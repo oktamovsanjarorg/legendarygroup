@@ -1,6 +1,7 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type {
   CreateGroupRequest,
+  GradingConfig,
   GroupDetail,
   GroupStatus,
   UpdateGroupRequest,
@@ -174,6 +175,31 @@ export class GroupsService {
       .update(groupTeachers)
       .set({ fromDate: to })
       .where(and(eq(groupTeachers.groupId, g.id), eq(groupTeachers.fromDate, g.startDate)));
+  }
+
+  /**
+   * BR-33 baho sozlamasi. Tranzaksiya chaqiruvchiniki: shkala o'zgarsa saqlangan baholarni
+   * grades moduli shu tranzaksiyada qayta hisoblaydi (BR-33a). Qaytaradi — oldingi sozlama.
+   */
+  async setGradingConfig(
+    ctx: AuditContext,
+    tx: Transaction,
+    id: string,
+    config: GradingConfig,
+  ): Promise<{ before: GradingConfig; detail: GroupDetail }> {
+    const current = await this.lockOpen(tx, id);
+    const [row] = await tx
+      .update(groups)
+      .set({ gradingConfig: config })
+      .where(eq(groups.id, id))
+      .returning();
+    const detail = await this.recordChange(tx, {
+      ctx,
+      action: 'group.update',
+      before: current,
+      after: row,
+    });
+    return { before: current.gradingConfig, detail };
   }
 
   async lock(tx: Transaction, id: string): Promise<GroupRow> {

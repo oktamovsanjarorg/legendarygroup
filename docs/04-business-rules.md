@@ -72,6 +72,7 @@
 ## G. Baholar va testlar
 
 - **BR-33** Guruh sozlamasi: baho shkalasi (`0–5` standart, yoki `0–100`), baholanadigan turlar (uy vazifasi, faollik).
+- **BR-33a** Shkala o'zgartirilsa (Admin/Director, `group.manage`) guruhning saqlangan baholari shu tranzaksiyada yangi shkalaga o'tkaziladi: `round(baho × yangi_max / eski_max)`, yarim — yuqoriga (0–5 → 0–100: ×20; 0–100 → 0–5: 87 → 4). Audit `grade.rescale` (eski/yangi shkala, baholar soni). Shkala o'zgarmasa baholarga tegilmaydi (qayta yuborish xavfsiz).
 - **BR-34** Test bali `0..max_score`; foiz = ball / max × 100.
 - **BR-35** Excel import: o'quvchi moslashtirish tartibi — 1) o'quvchi ID ustuni bo'lsa, 2) F.I.Sh aniq mosligi guruh ichida, 3) noaniq moslik (fuzzy) — faqat taklif, inson tasdiqlaydi. Topilmagan qator import qilinmaydi va hisobotda ko'rsatiladi. Import atomar (hammasi yoki hech biri), qayta import — mavjud natijalarni yangilaydi (versiya saqlanadi).
 

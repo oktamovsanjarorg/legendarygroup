@@ -573,6 +573,13 @@
 - **AC:** savol → qisqa javob va ekran tugmasi; faqat o'qish; RBAC chaqiruvchiniki; yozish — forma orqali; forbidden testi; kalitsiz — tushuntirish.
 - **Bajarildi (2026-11-25):** API `assistant` moduli (`assistant.service.test.ts`, `assistant.int.test.ts`), Mini App MS-35 (`assistant-flow.test.tsx`, Storybook). Model — DeepSeek'ka almashtirildi (T-173, Q-119).
 
+### ✅ T-182 · Guruh baho shkalasini o'zgartirish (API, BR-33a)
+
+- **Bog'liq:** T-301, T-303 · **Talablar:** FR-GRD-1, BR-33, BR-33a
+- **Sabab (egasi, 2026-11-30):** «darsni 100 lik sistemada baholash imkoniyati kirit». 0–100 shkala API va baho ekranida bor edi, lekin shkala faqat guruh yaratilganda kursdan olinardi — mavjud guruhni 0–100 ga o'tkazib bo'lmasdi; `PATCH /groups` orqali o'zgartirilsa eski baholar (0–5) 0–100 deb o'qilib reyting buzilardi.
+- **AC:** `PUT /grades/groups/:id/config` (`group.manage`) — shkala va turlar; shkala o'zgarsa saqlangan baholar shu tranzaksiyada o'tkaziladi (BR-33a), audit `grade.rescale`; `PATCH /groups` endi `gradingConfig` qabul qilmaydi; forbidden testi.
+- **Bajarildi (2026-11-30):** `rescaleGrade` (domain, property test), `GroupsService.setGradingConfig` (org, tranzaksiya chaqiruvchiniki — modul chegarasi), `GradingConfigService` (grades). Test: `grading-config.int.test.ts` (forbidden, 0–5 → 0–100, qayta yuborish, 87 qo'yish, 0–100 → 0–5, 400).
+
 ### ✅ T-181 · Mini App: arxivdagi o'quvchini o'chirish tugmasi
 
 - **Bog'liq:** T-180, T-144 · **Talablar:** FR-STU-6, 11-ux MS-05a · **Qaror:** Q-124
