@@ -10,7 +10,7 @@ import {
   seed,
 } from '@lg/db';
 import { addDays, formatDateToYmd } from '@lg/domain';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, gt, lt } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { dispatchEvents } from '../../test/dispatch-event.js';
 import { tokensForAllRoles } from '../../test/role-tokens.js';
@@ -98,6 +98,18 @@ describe('Q-102: guruh holati va hisob', () => {
 
   it('toʻxtatilgan: qolgan darslar bekor (BR-5), yangi oyga hisob yoʻq', async () => {
     const g = await activeGroup('Pauza');
+    // Oyning oxirgi kunida (dars vaqti o'tgach) qolgan dars yo'q — kutilgani shundan hisoblanadi.
+    const ahead = await db
+      .select()
+      .from(lessons)
+      .where(
+        and(
+          eq(lessons.groupId, g.groupId),
+          eq(lessons.status, 'scheduled'),
+          gt(lessons.date, today),
+          lt(lessons.date, `${next}-01`),
+        ),
+      );
     await setStatus(g.groupId, 'paused');
     const cancelled = await db
       .select()
@@ -107,7 +119,7 @@ describe('Q-102: guruh holati va hisob', () => {
       .select()
       .from(lessons)
       .where(and(eq(lessons.groupId, g.groupId), eq(lessons.status, 'scheduled')));
-    expect(cancelled.length).toBeGreaterThan(0);
+    expect(cancelled.length).toBeGreaterThanOrEqual(ahead.length);
     expect(left.filter((l) => l.date > today)).toHaveLength(0);
     await generate(next);
     expect(await periodsOf(g.studentId)).toEqual([period]);
