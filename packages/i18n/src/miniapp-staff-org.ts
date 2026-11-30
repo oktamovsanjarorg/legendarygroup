@@ -39,6 +39,7 @@ export const staffOrgMessages = {
     monthAttendance: 'Oylik davomat',
     tests: 'Testlar va natijalar',
     actions: 'Amallar',
+    statusActions: 'Guruh holati',
     changeSchedule: 'Jadvalni almashtirish',
     addTeacher: 'Ustoz biriktirish',
     grading: 'Baholash',

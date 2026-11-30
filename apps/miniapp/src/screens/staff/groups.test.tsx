@@ -124,7 +124,26 @@ describe('MS-12/MS-20 Guruhlar (T-136, T-149)', () => {
     expect(onEndTeacher).toHaveBeenCalledWith('a2');
     cleanup();
     wrap(groupView({ canManage: false }));
-    expect(screen.queryByText(c.actions)).toBeNull();
+    expect(screen.queryByText(c.statusActions)).toBeNull();
+    expect(screen.queryByRole('button', { name: c.grading })).toBeNull();
+    expect(screen.queryByRole('button', { name: c.edit })).toBeNull();
+  });
+
+  it('T-186: asosiy amallar tepada — davomat, baholash, jadval, ustoz, tahrirlash', () => {
+    const on = {
+      onAttendance: vi.fn(),
+      onGrading: vi.fn(),
+      onSchedule: vi.fn(),
+      onTeacher: vi.fn(),
+      onEdit: vi.fn(),
+    };
+    wrap(groupView(on));
+    const tiles = [c.monthAttendance, c.grading, c.changeSchedule, c.addTeacher, c.edit];
+    for (const name of tiles) fireEvent.click(button(name));
+    for (const fn of Object.values(on)) expect(fn).toHaveBeenCalledOnce();
+    // Amallar oʻquvchilar roʻyxatidan oldin (pastga surish shart emas).
+    const html = document.body.innerHTML;
+    expect(html.indexOf(c.grading)).toBeLessThan(html.indexOf(c.students));
   });
 
   it('MS-25: testlar havolasi faqat ruxsat (onTests) boʻlsa', () => {

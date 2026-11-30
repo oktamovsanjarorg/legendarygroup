@@ -14,9 +14,11 @@ import {
   SearchField,
   Section,
   Segmented,
+  type QuickAction,
+  QuickActions,
   useMainButton,
-  useSecondaryButton,
 } from '@lg/ui-tg';
+import { CalendarCheck, CalendarClock, ClipboardList, Pencil, Star, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import { scheduleText } from '../../data/staff-groups.js';
 import { EmptyRow, InfoSection, Screen } from './form-kit.js';
@@ -180,10 +182,7 @@ function Actions({ p }: { p: GroupViewProps }) {
   );
   if (flow.length === 0) return null;
   return (
-    <Section title={c.actions}>
-      {link(c.changeSchedule, p.onSchedule)}
-      {link(c.addTeacher, p.onTeacher)}
-      {link(c.grading, p.onGrading)}
+    <Section title={c.statusActions}>
       {flow.map((s) => link(c.to[s], () => setNext(s), s === 'finished'))}
       <ConfirmSheet
         open={next !== null}
@@ -199,16 +198,32 @@ function Actions({ p }: { p: GroupViewProps }) {
   );
 }
 
+/** T-186: asosiy amallar kartochka tepasida — pastga surmasdan ko'rinadi. */
+function GroupQuickActions({ p }: { p: GroupViewProps }) {
+  const open = p.group.status !== 'finished';
+  const manage = p.canManage && open;
+  const items: (QuickAction | false)[] = [
+    p.canEditPast && {
+      key: 'att',
+      label: c.monthAttendance,
+      icon: CalendarCheck,
+      onClick: p.onAttendance,
+    },
+    !!p.onTests && { key: 'tests', label: c.tests, icon: ClipboardList, onClick: p.onTests },
+    p.canManage && { key: 'grading', label: c.grading, icon: Star, onClick: p.onGrading },
+    manage && { key: 'sched', label: c.changeSchedule, icon: CalendarClock, onClick: p.onSchedule },
+    manage && { key: 'teacher', label: c.addTeacher, icon: UserPlus, onClick: p.onTeacher },
+    manage && { key: 'edit', label: c.edit, icon: Pencil, onClick: p.onEdit },
+  ];
+  return <QuickActions items={items.filter((x): x is QuickAction => x !== false)} />;
+}
+
 /** Guruh kartochkasi (MS-12; amallar — MS-20, `group.manage`). */
 export function GroupView(p: GroupViewProps) {
   const g = p.group;
-  useSecondaryButton({
-    text: c.edit,
-    visible: p.canManage && g.status !== 'finished',
-    onClick: p.onEdit,
-  });
   return (
     <Screen title={g.name} subtitle={c.statuses[g.status]}>
+      <GroupQuickActions p={p} />
       <InfoSection
         items={[
           { label: c.course, value: g.course.name },
@@ -224,8 +239,6 @@ export function GroupView(p: GroupViewProps) {
           },
         ]}
       />
-      <Teachers p={p} />
-      <Roster p={p} />
       <Section title={c.upcoming}>
         {p.lessons.length === 0 && <EmptyRow text={c.noLessons} />}
         {p.lessons.slice(0, 6).map((l) => (
@@ -237,21 +250,9 @@ export function GroupView(p: GroupViewProps) {
             onClick={() => p.onLesson(l.id)}
           />
         ))}
-        {p.canEditPast && (
-          <ListItem
-            title={<span className="text-link">{c.monthAttendance}</span>}
-            chevron
-            onClick={p.onAttendance}
-          />
-        )}
-        {p.onTests && (
-          <ListItem
-            title={<span className="text-link">{c.tests}</span>}
-            chevron
-            onClick={p.onTests}
-          />
-        )}
       </Section>
+      <Teachers p={p} />
+      <Roster p={p} />
       {p.canManage && <Actions p={p} />}
     </Screen>
   );
