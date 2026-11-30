@@ -297,3 +297,44 @@ describe('T-177: oʻquvchilar roʻyxati kurs (fan) boʻyicha', () => {
     expect(found).not.toContain(free);
   });
 });
+
+describe('T-187: oʻquvchilar roʻyxati fan boʻyicha tartib', () => {
+  type Row = { id: string; fullName: string; course: string | null };
+  it('fan (A–Z) → ism; fani yoʻqlar oxirida; cursor sahifalari ham shu tartibda', async () => {
+    const idOf = async (url: string, body: object) =>
+      (await call('POST', url, body)).json<{ id: string }>().id;
+    const arab = await idOf('courses', {
+      name: 'Arab tili',
+      defaultMonthlyPrice: '400000',
+      lessonDurationMin: 60,
+    });
+    const grp = await idOf('groups', {
+      courseId: arab,
+      name: 'Arab-1',
+      maxStudents: 5,
+      startDate: start,
+    });
+    s['Zuhra'] = await idOf('students', { fullName: 'Zuhra Arabova' });
+    expect((await enroll('Zuhra', grp)).statusCode).toBe(201);
+
+    const all = (await call('GET', 'students?limit=100&sort=course')).json<{ items: Row[] }>()
+      .items;
+    expect(all[0]?.course).toBe('Arab tili');
+    expect(all[0]?.id).toBe(s['Zuhra']);
+    const firstNone = all.findIndex((r) => r.course === null);
+    expect(firstNone).toBeGreaterThan(0);
+    expect(all.slice(firstNone).every((r) => r.course === null)).toBe(true);
+    const ielts = all.filter((r) => r.course === 'IELTS').map((r) => r.fullName);
+    expect(ielts).toEqual([...ielts].sort());
+
+    const seen: string[] = [];
+    let cursor: string | null = null;
+    do {
+      const url: string = `students?limit=2&sort=course${cursor ? `&cursor=${cursor}` : ''}`;
+      const page: { items: Row[]; nextCursor: string | null } = (await call('GET', url)).json();
+      seen.push(...page.items.map((i) => i.id));
+      cursor = page.nextCursor;
+    } while (cursor);
+    expect(seen).toEqual(all.map((i) => i.id));
+  });
+});

@@ -150,6 +150,7 @@ describe('M-STU-04 Oʻquvchi Profil ekrani (T-126)', () => {
           groups: [{ id: 'g1', name: 'IELTS 7.0 (A)' }],
           frozen: false,
           guardian: null,
+          course: null,
         }}
         onSettings={onSettings}
       />,

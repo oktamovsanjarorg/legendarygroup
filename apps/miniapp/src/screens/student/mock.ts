@@ -36,6 +36,7 @@ export const STUDENT: StudentListRow = {
   groups: [{ id: 'g1', name: 'IELTS 7.0 (A)' }],
   frozen: false,
   guardian: null,
+  course: null,
 };
 
 export const PROGRESS: StudentProgressResponse = {

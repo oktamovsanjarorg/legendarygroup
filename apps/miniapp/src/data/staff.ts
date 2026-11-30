@@ -133,7 +133,7 @@ export function useStudentCard(id: string) {
         .filter((e) => e.state === 'active' || e.state === 'frozen')
         .map((e) => e.group);
       return {
-        hit: studentHit({ ...s, groups, frozen: false, guardian: null }, debt),
+        hit: studentHit({ ...s, groups, frozen: false, guardian: null, course: null }, debt),
         enrollments,
         student: s,
         archivedAt: s.archivedAt,

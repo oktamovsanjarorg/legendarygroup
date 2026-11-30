@@ -23,6 +23,7 @@ export function StudentListScreen(p: { title?: string; onOpen: (s: StudentHit) =
         courses={courses.data ?? []}
         items={list.data ?? []}
         loading={list.isPending}
+        refreshing={list.isPlaceholderData}
         hasMore={list.hasNextPage}
         loadingMore={list.isFetchingNextPage}
         onFilters={setFilters}

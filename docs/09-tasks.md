@@ -586,6 +586,13 @@
 - **AC:** Director «Ko'proq» → «Hisobni noldan boshlash»: oy tanlash → ko'rib chiqish (jami, oylar, o'quvchilar) → sabab → ActionSheet ogohlantirish → MainButton «Qarzlarni hisobdan chiqarish»; 5 holat; 409 bo'lsa ro'yxat yangilanadi; ruxsatsiz — ForbiddenState.
 - **Bajarildi (2026-12-03):** MS-36 `DebtResetView` + `StaffDebtResetPage` (`/staff/debt-reset`, Ko'proq → Boshqaruv, faqat `debt.write_off`); standart oy — o'tgan oy (joriy oy hisobi qoladi), joriy oyni ham tanlash mumkin; idempotency kaliti server javobidan keyingina yangilanadi. Testlar: `debt-reset.test.tsx` (ko'rinish, sabab → MainButton → tasdiq, bo'sh holat, oy almashtirish), `staff-menu.test.ts`; Storybook «MS-36».
 
+### ✅ T-187 · O'quvchilar: «Fan bo'yicha» tartib, tartib almashgani ko'rinadi
+
+- **Bog'liq:** T-177, T-178 · **Talablar:** FR-STU-5, 11-ux §4
+- **Sabab (egasi, 2026-11-30):** «fanlar bo'yicha sortlash ham bo'lsin; hozirgi sort ishlamayotgandek ko'rinyapti».
+- **Tekshiruv:** prod'da DB tartibi to'g'ri (A–Z), Mini App'da ham (e2e). «Ishlamayotgandek» — tartib almashganda yangi sahifa 20 ta qarz so'rovidan keyin keladi, shu vaqt eski ro'yxat hech qanday belgisiz turardi; «Kod» va «Yangi» — bir martada import qilingan o'quvchilarda bir-birining teskarisi.
+- **Bajarildi (2026-11-30):** `sort=course` — bugungi fan (A–Z) → ism → id, fani yo'qlar oxirida; keyset cursor (`currentCourseName` — org modulining SQL'i, aliaslar aniq); ro'yxat qatorida `course`. Mini App: «Fan bo'yicha» — fan sarlavhali bo'limlar; tartib/filtr almashganda eski ro'yxat xira va «Yangilanmoqda…». Testlar: `enrollments.int.test.ts` (tartib, fansizlar oxirida, sahifalar), `student-list.test.tsx` (+2).
+
 ### ✅ T-186 · Guruh kartochkasi: amallar tepada
 
 - **Bog'liq:** T-136, T-183 · **Talablar:** 11-ux §5

@@ -85,7 +85,7 @@ export const UpdateGuardianLinkRequest = z
 
 /** Qidiruv (FR-STU-5): `q` — ism (normalizatsiya bilan), kod yoki telefon (o'quvchi/ota-ona). */
 /** Ro'yxat tartibi (T-177): yangi qo'shilgan, ism (A–Z), kod. */
-export const STUDENT_SORTS = ['newest', 'name', 'code'] as const;
+export const STUDENT_SORTS = ['newest', 'name', 'code', 'course'] as const;
 export type StudentSort = (typeof STUDENT_SORTS)[number];
 
 export const StudentListQuery = z.object({
@@ -134,6 +134,8 @@ export const StudentListRow = StudentListItem.extend({
   frozen: z.boolean(),
   /** Asosiy ota-ona. */
   guardian: z.object({ fullName: z.string(), phone: z.string().nullable() }).nullable(),
+  /** T-187: bugungi fani (bir nechta bo'lsa — alifbo bo'yicha birinchisi); `sort=course`da bo'lim. */
+  course: z.string().nullable(),
 });
 
 export const StudentDetail = StudentListItem.extend({
