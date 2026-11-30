@@ -20,6 +20,7 @@ import {
 import { useState } from 'react';
 import { scheduleText } from '../../data/staff-groups.js';
 import { EmptyRow, InfoSection, Screen } from './form-kit.js';
+import { gradingText } from './group-grading.js';
 import { ConfirmSheet } from './kit.js';
 
 const c = t.staffGroups;
@@ -98,6 +99,8 @@ export interface GroupViewProps {
   onStudent: (id: string) => void;
   onLesson: (id: string) => void;
   onAttendance: () => void;
+  /** MS-12a Baholash sozlamasi (BR-33). */
+  onGrading: () => void;
   /** MS-25 Testlar — `test.manage` bo'lsa. */
   onTests?: () => void;
 }
@@ -180,6 +183,7 @@ function Actions({ p }: { p: GroupViewProps }) {
     <Section title={c.actions}>
       {link(c.changeSchedule, p.onSchedule)}
       {link(c.addTeacher, p.onTeacher)}
+      {link(c.grading, p.onGrading)}
       {flow.map((s) => link(c.to[s], () => setNext(s), s === 'finished'))}
       <ConfirmSheet
         open={next !== null}
@@ -210,6 +214,7 @@ export function GroupView(p: GroupViewProps) {
           { label: c.course, value: g.course.name },
           { label: c.schedule, value: scheduleText(g.slots) || c.noSchedule },
           { label: c.room, value: g.room?.name ?? c.noRoom },
+          { label: c.grading, value: gradingText(g.gradingConfig) },
           { label: c.price, value: formatMoney(BigInt(g.monthlyPrice)) },
           {
             label: c.dates,

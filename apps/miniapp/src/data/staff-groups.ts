@@ -88,7 +88,7 @@ export function updateGroupBody(f: GroupForm, g: GroupDetail): Record<string, un
     maxStudents: max(f),
     startDate: f.startDate,
     endDate: f.endDate || null,
-  } satisfies Record<keyof Omit<UpdateGroupRequest, 'gradingConfig'>, unknown>;
+  } satisfies Record<keyof UpdateGroupRequest, unknown>;
   const prev: typeof next = { ...g, roomId: g.room?.id ?? null };
   const keys = Object.keys(next) as (keyof typeof next)[];
   const patch = Object.fromEntries(
