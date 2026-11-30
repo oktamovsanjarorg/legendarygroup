@@ -143,9 +143,14 @@ export const teacherMessages = {
     openHint: 'Uy vazifasi va darsdagi faollik',
     title: 'Baholar',
     kind: 'Baho turi',
-    save: 'Baholarni saqlash ({n})',
-    saved: 'Baholar saqlandi.',
-    savedOffline: 'Internet yoʻq — baholar telefonda saqlandi, aloqa tiklanganda yuboriladi.',
+    save: 'Saqlash ({n})',
+    saved: 'Baholar va izohlar saqlandi.',
+    savedOffline:
+      'Internet yoʻq — baholar va izohlar telefonda saqlandi, aloqa tiklanganda yuboriladi.',
+    addComment: 'Izoh yozish',
+    addCommentFor: '{name}: izoh yozish',
+    commentFor: '{name}: izoh',
+    commentVisibility: 'Izohni kim koʻradi',
     locked:
       'Baho qoʻyish muddati tugagan (dars kunidan keyin 3 kun). Tuzatish — administrator orqali.',
     off: 'Bu guruhda baholash yoqilmagan',

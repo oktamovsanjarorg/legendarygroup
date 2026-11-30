@@ -4,7 +4,7 @@ import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { changedGrades, lessonGrades } from '../../data/grades-map.js';
+import { changedGrades, draftComments, lessonGrades } from '../../data/grades-map.js';
 import { AttendanceView } from './attendance.js';
 import { GradesView, type GradesViewProps } from './grades.js';
 import { LESSON, ROSTER } from './mock.js';
@@ -35,7 +35,7 @@ const view = (over: Partial<GradesViewProps> = {}) => {
 };
 
 describe('MT-02b Baholar (FR-GRD-1, BR-33, BR-37)', () => {
-  it('0–5: baho tanlash → MainButton «Baholarni saqlash (2)»; tur almashtirilsa alohida', async () => {
+  it('0–5: baho tanlash → MainButton «Saqlash (2)»; tur almashtirilsa alohida', async () => {
     const { wa, onSave } = view();
     expect(wa.MainButton.params.is_visible).toBeFalsy();
     fireEvent.click(
@@ -49,7 +49,7 @@ describe('MT-02b Baholar (FR-GRD-1, BR-33, BR-37)', () => {
         .getByRole('radiogroup', { name: g.pick.replace('{name}', S1.name) })
         .querySelectorAll('button')[4]!,
     );
-    await waitFor(() => expect(wa.MainButton.params.text).toBe('Baholarni saqlash (2)'));
+    await waitFor(() => expect(wa.MainButton.params.text).toBe('Saqlash (2)'));
     expect(wa.closingConfirmation).toBe(true);
     act(() => wa.MainButton.click());
     expect(onSave.mock.calls[0]?.[0]).toEqual(
@@ -96,6 +96,85 @@ describe('MT-02b Baholar (FR-GRD-1, BR-33, BR-37)', () => {
       comments: [],
     });
     expect(r.kinds).toEqual(['homework']);
+  });
+
+  it('FR-GRD-2: izoh — 0–100 shkalada ham; kim koʻrishi tanlanadi; saqlangach tozalanadi', async () => {
+    const { wa, onSave } = view({
+      grades: {
+        scale: '0_100',
+        kinds: ['homework'],
+        saved: {},
+        comments: { [S1.id]: [{ id: 'c1', text: 'Oldingi izoh', visibility: 'guardian' }] },
+        date: '2026-11-26',
+      },
+    });
+    expect(screen.getByText('Oldingi izoh')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(g.pick.replace('{name}', S1.name)), {
+      target: { value: '87' },
+    });
+    fireEvent.click(
+      screen.getByRole('button', { name: g.addCommentFor.replace('{name}', S1.name) }),
+    );
+    fireEvent.change(screen.getByLabelText(g.commentFor.replace('{name}', S1.name)), {
+      target: { value: '  Uy vazifasi yaxshi, talaffuz ustida ishlasin.  ' },
+    });
+    fireEvent.click(
+      screen.getByRole('button', { name: g.addCommentFor.replace('{name}', S2.name) }),
+    );
+    fireEvent.click(screen.getAllByRole('radio', { name: t.student.internal })[1]!);
+    await waitFor(() => expect(wa.MainButton.params.text).toBe('Saqlash (2)'));
+    act(() => wa.MainButton.click());
+    expect(onSave).toHaveBeenCalledWith(
+      [{ studentId: S1.id, kind: 'homework', value: 87 }],
+      [
+        {
+          studentId: S1.id,
+          text: 'Uy vazifasi yaxshi, talaffuz ustida ishlasin.',
+          visibility: 'guardian',
+        },
+      ],
+    );
+    await waitFor(() =>
+      expect(screen.queryByLabelText(g.commentFor.replace('{name}', S1.name))).toBeNull(),
+    );
+  });
+
+  it('muddat tugagan — izoh yozish tugmasi yoʻq; boʻsh izoh yuborilmaydi', () => {
+    view({ locked: true });
+    expect(
+      screen.queryByRole('button', { name: g.addCommentFor.replace('{name}', S1.name) }),
+    ).toBeNull();
+    expect(
+      draftComments({
+        a: { text: '  ', visibility: 'guardian' },
+        b: { text: 'x', visibility: 'internal' },
+      }),
+    ).toEqual([{ studentId: 'b', text: 'x', visibility: 'internal' }]);
+  });
+
+  it('lessonGrades: izohlar oʻquvchi boʻyicha, eskisi avval', () => {
+    const c = (id: string, text: string) => ({
+      id,
+      studentId: 's1',
+      groupId: 'g',
+      lessonId: 'l',
+      text,
+      visibility: 'guardian' as const,
+      createdBy: 'u',
+      createdAt: '',
+      updatedAt: '',
+    });
+    const r = lessonGrades({
+      lessonId: 'l',
+      groupId: 'g',
+      groupName: 'G',
+      date: '2026-11-26',
+      scale: '0_100',
+      allowedKinds: ['homework'],
+      grades: [],
+      comments: [c('c2', 'yangi'), c('c1', 'eski')],
+    });
+    expect(r.comments?.s1?.map((x) => x.text)).toEqual(['eski', 'yangi']);
   });
 
   it('davomat saqlangan — «Baho qoʻyish» havolasi', () => {

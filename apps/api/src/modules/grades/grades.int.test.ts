@@ -185,6 +185,30 @@ describe('T-301 Baholar va ustoz izohlari (FR-GRD-1, 2, BR-33)', () => {
     expect(dbComments.length).toBe(2);
   });
 
+  it('idempotentlik: offline navbat bir xil izohni qayta yuborsa — ikkinchi yozuv yoʻq', async () => {
+    const body = {
+      grades: [{ studentId: student1Id, kind: 'homework', value: 5 }],
+      comments: [
+        { studentId: student1Id, text: 'Vazifani aʼlo darajada bajardi.', visibility: 'guardian' },
+        { studentId: student2Id, text: 'Formulalarni takrorlasin.', visibility: 'guardian' },
+        { studentId: student2Id, text: 'Formulalarni takrorlasin.', visibility: 'guardian' },
+      ],
+    };
+    for (let i = 0; i < 2; i++)
+      expect(
+        (await call('POST', `grades/lessons/${lessonId}`, teacherToken, body)).statusCode,
+      ).toBe(201);
+    const rows = await db
+      .select()
+      .from(teacherComments)
+      .where(eq(teacherComments.lessonId, lessonId));
+    expect(rows.map((r) => r.text).sort()).toEqual([
+      'Formulalarni takrorlasin.',
+      'Ichki eslatma: keyingi darsda qoʻshimcha formula berish kerak.',
+      'Vazifani aʼlo darajada bajardi.',
+    ]);
+  });
+
   it('BR-33 shkaladan oshiq baho kiritilganda rad etiladi (400 GRADE_SCALE_EXCEEDED)', async () => {
     const res = await call('POST', `grades/lessons/${lessonId}`, teacherToken, {
       grades: [{ studentId: student2Id, kind: 'homework', value: 8 }],
