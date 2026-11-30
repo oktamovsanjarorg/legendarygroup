@@ -8,6 +8,7 @@ import { AttendanceDayView, GroupMonthView } from './attendance.js';
 import { CalendarView, LessonView } from './calendar.js';
 import { CatalogView, CourseFormView, courseRows, RoomFormView } from './catalog.js';
 import { GroupFormView, GroupScheduleView, GroupTeacherView } from './group-forms.js';
+import { GroupGradingView } from './group-grading.js';
 import { GroupsView, GroupView } from './groups.js';
 import { HolidaysView } from './holidays.js';
 import { lesson } from './lists-mock.js';
@@ -56,6 +57,7 @@ export const MS12_Card: Story = {
       onEdit={noop}
       onSchedule={noop}
       onTeacher={noop}
+      onGrading={noop}
       onEndTeacher={noop}
       onStatus={noop}
       onStudent={noop}
@@ -249,3 +251,14 @@ export const MS13_Month: Story = {
 export const Loading: Story = stateStories.Loading;
 export const Error: Story = stateStories.Error;
 export const Forbidden: Story = stateStories.Forbidden;
+
+export const MS12a_Grading: Story = {
+  render: () => (
+    <GroupGradingView
+      groupName="ENG-1 · Ingliz tili"
+      initial={{ scale: '0_5', kinds: ['homework', 'activity'] }}
+      saving={false}
+      onSave={noop}
+    />
+  ),
+};

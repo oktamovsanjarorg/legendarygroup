@@ -96,6 +96,7 @@ describe('MS-12/MS-20 Guruhlar (T-136, T-149)', () => {
       onEdit={noop}
       onSchedule={noop}
       onTeacher={noop}
+      onGrading={noop}
       onEndTeacher={noop}
       onStatus={noop}
       onStudent={noop}

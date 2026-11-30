@@ -63,6 +63,7 @@ import {
   StaffSettingsSectionPage,
   StaffStartPage,
 } from './pages/staff-settings.js';
+import { StaffGroupGradingPage } from './pages/staff-group-grading.js';
 import { StaffForecastsPage, StaffReportPage, StaffReportsPage } from './pages/staff-reports.js';
 import { StaffDebtorsPage } from './pages/staff-debtors.js';
 import { StaffExpenseNewPage, StaffExpensePage, StaffFinancePage } from './pages/staff-finance.js';
@@ -206,6 +207,7 @@ export const staffRoutes = [
   route('/staff/groups/$id/edit', StaffGroupEditPage),
   route('/staff/groups/$id/schedule', StaffGroupSchedulePage),
   route('/staff/groups/$id/teacher', StaffGroupTeacherPage),
+  route('/staff/groups/$id/grading', StaffGroupGradingPage),
   route('/staff/groups/$id/attendance', StaffGroupAttendancePage),
   route('/staff/groups/$id/tests', StaffTestsPage),
   route('/staff/groups/$id/tests/new', StaffTestCreatePage),

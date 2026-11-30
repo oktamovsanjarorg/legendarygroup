@@ -573,6 +573,12 @@
 - **AC:** savol → qisqa javob va ekran tugmasi; faqat o'qish; RBAC chaqiruvchiniki; yozish — forma orqali; forbidden testi; kalitsiz — tushuntirish.
 - **Bajarildi (2026-11-25):** API `assistant` moduli (`assistant.service.test.ts`, `assistant.int.test.ts`), Mini App MS-35 (`assistant-flow.test.tsx`, Storybook). Model — DeepSeek'ka almashtirildi (T-173, Q-119).
 
+### ✅ T-183 · Mini App: guruh baholash sozlamasi (MS-12a)
+
+- **Bog'liq:** T-182 · **Talablar:** FR-GRD-1, BR-33, BR-33a
+- **AC:** guruh kartochkasida «Baholash» qatori (shkala va turlar); Amallar → «Baholash» (`group.manage`) — 5 / 100 balli, turlar; shkala almashsa — baholar qanday o'tkazilishi aytiladi; saqlangach MS-12.
+- **Bajarildi (2026-11-30):** `GroupGradingView`, `StaffGroupGradingPage` (`/staff/groups/$id/grading`, ruxsatsiz — ForbiddenState). Testlar: `group-grading.test.tsx`; Storybook «MS12a_Grading».
+
 ### ✅ T-182 · Guruh baho shkalasini o'zgartirish (API, BR-33a)
 
 - **Bog'liq:** T-301, T-303 · **Talablar:** FR-GRD-1, BR-33, BR-33a
