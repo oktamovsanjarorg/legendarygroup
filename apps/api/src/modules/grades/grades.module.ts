@@ -5,6 +5,7 @@ import { OrgModule } from '../org/index.js';
 import { StudentsModule } from '../students/index.js';
 import { TelegramModule } from '../telegram/index.js';
 import { GradesController } from './grades.controller.js';
+import { GradingConfigService } from './grading-config.service.js';
 import { GradesRepository } from './grades.repository.js';
 import { GradesService } from './grades.service.js';
 import { ProgressRepository } from './progress.repository.js';
@@ -13,7 +14,13 @@ import { ProgressService } from './progress.service.js';
 @Module({
   imports: [DbModule, AuditModule, OrgModule, StudentsModule, TelegramModule],
   controllers: [GradesController],
-  providers: [GradesRepository, GradesService, ProgressRepository, ProgressService],
+  providers: [
+    GradesRepository,
+    GradesService,
+    GradingConfigService,
+    ProgressRepository,
+    ProgressService,
+  ],
   exports: [GradesService, GradesRepository, ProgressService, ProgressRepository],
 })
 export class GradesModule {}

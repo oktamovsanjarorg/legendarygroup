@@ -1,6 +1,18 @@
-import { Controller, Get, Inject, Param, ParseUUIDPipe, Post, Query, Req } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Inject,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+  Query,
+  Req,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
+  GradingConfig,
+  type GroupDetail,
   type GroupLeaderboardResponse,
   type LessonGradesResponse,
   SetLessonGradesRequest,
@@ -16,6 +28,7 @@ import { RequirePermission } from '../../common/decorators/access.decorators.js'
 import { ZodBody, ZodQuery } from '../../common/decorators/zod.decorators.js';
 import { CurrentUser, type RequestUser } from '../auth/index.js';
 import { GradesService } from './grades.service.js';
+import { GradingConfigService } from './grading-config.service.js';
 import { ProgressService } from './progress.service.js';
 
 @ApiTags('Grades')
@@ -25,7 +38,20 @@ export class GradesController {
   constructor(
     @Inject(GradesService) private readonly grades: GradesService,
     @Inject(ProgressService) private readonly progress: ProgressService,
+    @Inject(GradingConfigService) private readonly config: GradingConfigService,
   ) {}
+
+  @Put('groups/:groupId/config')
+  @RequirePermission('group.manage')
+  @NoAudit('GroupsService.setGradingConfig (before/after) va grade.rescale — bitta tranzaksiyada')
+  @ApiOperation({ summary: 'BR-33 Guruh baho sozlamasi; shkala oʻzgarsa baholar oʻtkaziladi' })
+  async setGradingConfig(
+    @Param('groupId', ParseUUIDPipe) groupId: string,
+    @ZodBody(GradingConfig) body: GradingConfig,
+    @Req() req: FastifyRequest,
+  ): Promise<GroupDetail> {
+    return this.config.set(auditContext(req), groupId, body);
+  }
 
   @Get('lessons/:lessonId')
   @RequirePermission('results.view')

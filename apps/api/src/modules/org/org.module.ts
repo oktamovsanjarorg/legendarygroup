@@ -47,6 +47,7 @@ import { RoomsService } from './rooms.service.js';
     HolidaysService,
   ],
   exports: [
+    GroupsService,
     LessonHeldService,
     CoursesService,
     RoomsService,

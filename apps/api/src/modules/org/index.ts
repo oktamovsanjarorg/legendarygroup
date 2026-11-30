@@ -4,3 +4,4 @@ export * from './groups-query.service.js';
 export * from './lessons/lessons-query.service.js';
 export * from './lessons/lesson-held.service.js';
 export * from './courses.service.js';
+export * from './groups.service.js';

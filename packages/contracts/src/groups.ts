@@ -73,8 +73,12 @@ export const CreateGroupRequest = GroupFields.partial({ monthlyPrice: true, grad
   })
   .refine(datesOrdered, { message: 'DATE_RANGE', path: ['endDate'] });
 
-/** `startDate` — faqat yig'ilayotgan guruhda o'zgaradi (service tekshiradi). */
-export const UpdateGroupRequest = GroupFields.partial()
+/**
+ * `startDate` — faqat yig'ilayotgan guruhda o'zgaradi (service tekshiradi). Baho sozlamasi —
+ * alohida `PUT /grades/groups/:id/config` (shkala o'zgarsa baholar qayta hisoblanadi, BR-33a).
+ */
+export const UpdateGroupRequest = GroupFields.omit({ gradingConfig: true })
+  .partial()
   .refine((v) => Object.keys(v).length > 0, { message: 'EMPTY_PATCH' })
   .refine(datesOrdered, { message: 'DATE_RANGE', path: ['endDate'] });
 
