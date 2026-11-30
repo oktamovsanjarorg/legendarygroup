@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { changedGrades, draftComments, lessonGrades } from '../../data/grades-map.js';
 import { AttendanceView } from './attendance.js';
 import { GradesView, type GradesViewProps } from './grades.js';
+import { LessonTabs } from './lesson-tabs.js';
 import { LESSON, ROSTER } from './mock.js';
 
 afterEach(cleanup);
@@ -177,10 +178,11 @@ describe('MT-02b Baholar (FR-GRD-1, BR-33, BR-37)', () => {
     expect(r.comments?.s1?.map((x) => x.text)).toEqual(['eski', 'yangi']);
   });
 
-  it('davomat saqlangan — «Baho qoʻyish» havolasi', () => {
+  it('T-185: davomat saqlangan — katta tugma «Baho qoʻyish»; oʻzgartirilsa yana «Saqlash»', () => {
     const onGrades = vi.fn();
+    const wa = createFakeWebApp();
     wrap(
-      createFakeWebApp(),
+      wa,
       <AttendanceView
         lesson={LESSON}
         students={ROSTER}
@@ -189,7 +191,18 @@ describe('MT-02b Baholar (FR-GRD-1, BR-33, BR-37)', () => {
         onGrades={onGrades}
       />,
     );
-    fireEvent.click(screen.getByText(g.open));
+    expect(wa.MainButton.params.text).toBe(g.open);
+    expect(wa.MainButton.params.is_visible).toBe(true);
+    act(() => wa.MainButton.click());
     expect(onGrades).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByText(ROSTER[0]!.name));
+    expect(wa.MainButton.params.text).toMatch(/^Saqlash/);
+  });
+
+  it('T-185: «Davomat | Baho va izoh» almashtirgichi', () => {
+    const onChange = vi.fn();
+    wrap(createFakeWebApp(), <LessonTabs active="attendance" onChange={onChange} />);
+    fireEvent.click(screen.getByRole('radio', { name: t.lessonTabs.grades }));
+    expect(onChange).toHaveBeenCalledWith('grades');
   });
 });

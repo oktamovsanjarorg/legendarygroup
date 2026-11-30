@@ -155,6 +155,7 @@ export const MS22_Lesson: Story = {
       can={lessonActions(lesson, today)}
       busy={false}
       onAttendance={noop}
+      onGrades={noop}
       onGroup={noop}
       onCancel={noop}
       onMove={noop}

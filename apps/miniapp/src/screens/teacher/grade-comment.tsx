@@ -1,5 +1,5 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { Segmented, TextArea } from '@lg/ui-tg';
+import { Segmented } from '@lg/ui-tg';
 import { Lock, MessageSquare } from 'lucide-react';
 import type { CommentDraft, LessonComment } from '../../data/grades-map.js';
 
@@ -30,14 +30,15 @@ export function RowComments(p: Props) {
       ))}
       {draft ? (
         <>
-          <TextArea
-            label={g.commentFor.replace('{name}', p.name)}
+          <textarea
+            aria-label={g.commentFor.replace('{name}', p.name)}
             placeholder={t.student.commentPlaceholder}
             value={draft.text}
-            rows={3}
+            rows={2}
             maxLength={1000}
             disabled={p.disabled}
             onChange={(e) => p.onChange({ ...draft, text: e.target.value })}
+            className="w-full resize-none rounded-xl border border-border bg-bg px-3 py-2 text-base text-text outline-none placeholder:text-text-muted focus:border-primary"
           />
           <Segmented
             label={g.commentVisibility}

@@ -573,6 +573,12 @@
 - **AC:** savol → qisqa javob va ekran tugmasi; faqat o'qish; RBAC chaqiruvchiniki; yozish — forma orqali; forbidden testi; kalitsiz — tushuntirish.
 - **Bajarildi (2026-11-25):** API `assistant` moduli (`assistant.service.test.ts`, `assistant.int.test.ts`), Mini App MS-35 (`assistant-flow.test.tsx`, Storybook). Model — DeepSeek'ka almashtirildi (T-173, Q-119).
 
+### ✅ T-185 · Baho qo'yish oson topiladi
+
+- **Bog'liq:** T-184, T-301 · **Talablar:** FR-GRD-1, 2, 11-ux §5
+- **Sabab (egasi, 2026-11-30):** «dasturni qulayroq va soddaroq qil, rostini aytsam men ham topolmadim». Prod'da bitta ham baho yo'q edi: «Baho qo'yish» faqat davomat saqlangach, ro'yxatning eng pastida chiqardi; Director/Admin uchun baho ekraniga yo'l yo'q edi.
+- **Bajarildi (2026-11-30):** dars ekrani tepasida doim «Davomat | Baho va izoh» (`LessonTabs`) — ustozda ham, xodimning dars davomatida ham; davomat saqlangach MainButton o'zi «Baho qo'yish»ga aylanadi (pastdagi havola olib tashlandi); xodimning dars kartochkasida (MS-22) «Baho qo'yish» qatori; izoh maydoni ixcham (chegarali, ortiqcha yorliqsiz). Testlar: `grades.test.tsx` (MainButton, almashtirgich), e2e `attendance.spec.ts` (saqlash → MainButton → baho).
+
 ### ✅ T-184 · Baho ekranida dars izohi (MT-02b)
 
 - **Bog'liq:** T-301, T-183 · **Talablar:** FR-GRD-2

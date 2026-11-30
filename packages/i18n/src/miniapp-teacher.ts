@@ -138,6 +138,12 @@ export const teacherMessages = {
       'Natijalar ota-onalarga yuboriladi. Eʼlondan keyin ballarni oʻzgartirib boʻlmaydi.',
     chooseFile: 'Excel fayl tanlash (.xlsx)',
   },
+  /** T-185: dars ekrani tepasidagi almashtirgich. */
+  lessonTabs: {
+    label: 'Dars boʻlimi',
+    attendance: 'Davomat',
+    grades: 'Baho va izoh',
+  },
   grades: {
     open: 'Baho qoʻyish',
     openHint: 'Uy vazifasi va darsdagi faollik',

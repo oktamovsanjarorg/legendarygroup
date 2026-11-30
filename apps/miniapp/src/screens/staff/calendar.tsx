@@ -77,6 +77,8 @@ export interface LessonViewProps {
   can: ReturnType<typeof lessonActions>;
   busy: boolean;
   onAttendance: () => void;
+  /** T-185: baho va izohlar (bekor qilinmagan darsda). */
+  onGrades: () => void;
   onGroup: () => void;
   onCancel: () => void;
   onMove: () => void;
@@ -125,6 +127,16 @@ export function LessonView(p: LessonViewProps) {
       subtitle={[c.statuses[l.status], c.kinds[l.kind]].filter(Boolean).join(' · ')}
     >
       <LessonInfo lesson={l} />
+      {l.status !== 'cancelled' && (
+        <Section>
+          <ListItem
+            title={<span className="text-link">{t.grades.open}</span>}
+            subtitle={t.grades.openHint}
+            chevron
+            onClick={p.onGrades}
+          />
+        </Section>
+      )}
       {any && (
         <Section title={c.actions}>
           {link(can.replace, c.substituteSet, p.onReplace)}

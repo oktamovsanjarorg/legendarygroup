@@ -3,14 +3,13 @@ import {
   AttendanceRow,
   type AttendanceMark,
   EmptyState,
-  ListItem,
   Section,
   TextArea,
   useClosingConfirmation,
   useHaptic,
   useMainButton,
 } from '@lg/ui-tg';
-import { CheckCircle2, Star, WifiOff } from 'lucide-react';
+import { CheckCircle2, WifiOff } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
   cameCount,
@@ -45,29 +44,11 @@ export interface AttendanceViewProps {
   onGrades?: () => void;
 }
 
-/** Davomat saqlangan (yoki hozirgina saqlandi / navbatga tushdi) — baho qo'yishga havola. */
-function GradesLink(
-  p: Pick<AttendanceViewProps, 'saved' | 'quietUntil' | 'queuedOffline' | 'onGrades'> & {
-    dirty: boolean;
-  },
-) {
-  const { onGrades } = p;
-  const done = (Boolean(p.saved) && !p.dirty) || Boolean(p.quietUntil ?? p.queuedOffline);
-  if (!done || !onGrades) return null;
-  return (
-    <div className="px-2">
-      <Section>
-        <ListItem
-          title={t.grades.open}
-          subtitle={t.grades.openHint}
-          before={<Star className="size-5 text-primary" aria-hidden />}
-          chevron
-          onClick={onGrades}
-        />
-      </Section>
-    </div>
-  );
-}
+/** Davomat saqlangan (yoki hozirgina saqlandi / navbatga tushdi) — endi baho qo'yish navbati. */
+const attendanceDone = (
+  p: Pick<AttendanceViewProps, 'saved' | 'quietUntil' | 'queuedOffline'>,
+  dirty: boolean,
+) => (Boolean(p.saved) && !dirty) || Boolean(p.quietUntil ?? p.queuedOffline);
 
 function SaveNotice({
   quietUntil,
@@ -109,12 +90,31 @@ function ReasonBlock(p: { reason: AttendanceViewProps['reason']; lockedText?: st
   );
 }
 
+/** MainButton: saqlash; saqlangach — «Baho qo'yish» (T-185), keyingi qadam o'zi ko'rinadi. */
+function useAttendanceButton(p: AttendanceViewProps, marks: Marks, dirty: boolean) {
+  const { students, readOnly = false, reason } = p;
+  const toGrades = Boolean(p.onGrades) && (readOnly || attendanceDone(p, dirty));
+  useMainButton(
+    toGrades
+      ? { text: t.grades.open, onClick: () => p.onGrades?.(), visible: students.length > 0 }
+      : {
+          text: t.attendance.save
+            .replace('{present}', String(cameCount(marks)))
+            .replace('{total}', String(students.length)),
+          onClick: () => p.onSave(marks),
+          loading: p.saving,
+          disabled: reason !== undefined && reason.value.trim().length < 3,
+          visible: !readOnly && students.length > 0 && (dirty || !p.saved),
+        },
+  );
+}
+
 /**
  * MT-02 Davomat (FR-ATT-1/2/7, BR-30/31). Mezon: 20 kishi, 2 kelmagan — ≤ 4 teginish
- * (darsni ochish + 2 qator + MainButton), 11-ux §5. Saqlangach — «Baho qo'yish» (MT-02b).
+ * (darsni ochish + 2 qator + MainButton), 11-ux §5. Saqlangach MainButton — «Baho qo'yish» (MT-02b).
  */
 export function AttendanceView(props: AttendanceViewProps) {
-  const { lesson, students, saved, saving, onSave, readOnly = false, reason } = props;
+  const { lesson, students, saved, saving, readOnly = false, reason } = props;
   const base = useMemo(() => initialMarks(students, saved), [students, saved]);
   const [marks, setMarks] = useState<Marks>(() => ({ ...base, ...props.draft }));
   const [sheetFor, setSheetFor] = useState<RosterStudent | null>(null);
@@ -125,15 +125,7 @@ export function AttendanceView(props: AttendanceViewProps) {
     setMarks((m) => ({ ...m, [id]: mark }));
   };
   useClosingConfirmation(dirty);
-  useMainButton({
-    text: t.attendance.save
-      .replace('{present}', String(cameCount(marks)))
-      .replace('{total}', String(students.length)),
-    onClick: () => onSave(marks),
-    loading: saving,
-    disabled: reason !== undefined && reason.value.trim().length < 3,
-    visible: !readOnly && students.length > 0 && (dirty || !saved),
-  });
+  useAttendanceButton(props, marks, dirty);
   if (students.length === 0)
     return (
       <main className="flex flex-col gap-3 pb-6">
@@ -161,7 +153,6 @@ export function AttendanceView(props: AttendanceViewProps) {
           ))}
         </Section>
       </div>
-      <GradesLink {...props} dirty={dirty} />
       <MarkSheet
         name={sheetFor?.name ?? null}
         onClose={() => setSheetFor(null)}
