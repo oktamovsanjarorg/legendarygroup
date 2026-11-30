@@ -41,6 +41,13 @@ export const staffOrgMessages = {
     actions: 'Amallar',
     changeSchedule: 'Jadvalni almashtirish',
     addTeacher: 'Ustoz biriktirish',
+    grading: 'Baholash',
+    gradingScale: 'Baho shkalasi',
+    gradingKinds: 'Nima baholanadi',
+    gradingOff: 'Oʻchirilgan',
+    gradingOffHint: 'Hech biri tanlanmasa, ustoz bu guruhda baho qoʻymaydi.',
+    rescaleUp: 'Qoʻyilgan baholar 100 ballikka oʻtkaziladi: 5 → 100, 4 → 80, 3 → 60.',
+    rescaleDown: 'Qoʻyilgan baholar 5 ballikka yaxlitlanadi: 87 → 4, 90 → 5. Aniqlik yoʻqoladi.',
     endAssistant: 'Yordamchini chiqarish',
     endAssistantAsk: '{name} bugundan keyin bu guruhda dars bermaydi.',
     to: {

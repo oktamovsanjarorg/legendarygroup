@@ -99,6 +99,7 @@ export function StaffGroupPage() {
             onEdit={() => void navigate({ to: '/staff/groups/$id/edit', params })}
             onSchedule={() => void navigate({ to: '/staff/groups/$id/schedule', params })}
             onTeacher={() => void navigate({ to: '/staff/groups/$id/teacher', params })}
+            onGrading={() => void navigate({ to: '/staff/groups/$id/grading', params })}
             onEndTeacher={(a) =>
               call.mutate({ path: `/groups/${id}/teachers/${a}/end`, body: { to: today } })
             }
