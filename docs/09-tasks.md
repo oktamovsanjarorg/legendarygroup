@@ -573,6 +573,12 @@
 - **AC:** savol → qisqa javob va ekran tugmasi; faqat o'qish; RBAC chaqiruvchiniki; yozish — forma orqali; forbidden testi; kalitsiz — tushuntirish.
 - **Bajarildi (2026-11-25):** API `assistant` moduli (`assistant.service.test.ts`, `assistant.int.test.ts`), Mini App MS-35 (`assistant-flow.test.tsx`, Storybook). Model — DeepSeek'ka almashtirildi (T-173, Q-119).
 
+### ✅ T-186 · Guruh kartochkasi: amallar tepada
+
+- **Bog'liq:** T-136, T-183 · **Talablar:** 11-ux §5
+- **Sabab (egasi, 2026-11-30):** «guruhni tanladim, keyin amallar va boshqalar pastda yotibdi, ko'rinmaydi».
+- **Bajarildi (2026-11-30):** MS-12 sarlavha ostida plitkalar — Oylik davomat, Testlar, Baholash, Jadval, Ustoz biriktirish, Tahrirlash (SecondaryButton o'rniga); yaqin darslar o'quvchilar ro'yxatidan oldin; pastda faqat «Guruh holati» (faollashtirish/to'xtatish/yakunlash). Test: `groups.test.tsx` (plitkalar, tartib, ruxsatsiz — yo'q).
+
 ### ✅ T-185 · Baho qo'yish oson topiladi
 
 - **Bog'liq:** T-184, T-301 · **Talablar:** FR-GRD-1, 2, 11-ux §5
