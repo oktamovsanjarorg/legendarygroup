@@ -134,9 +134,30 @@ export class GradesRepository {
     }
   }
 
+  /**
+   * Izoh — qo'shiladi (tarix). Idempotent: shu darsda shu muallifning o'quvchiga aynan shu
+   * matnli izohi bo'lsa — qayta yozilmaydi (offline navbat javob yo'qolgach qayta yuboradi).
+   */
   async insertCommentsBatch(tx: Transaction, records: NewTeacherCommentRow[]): Promise<void> {
+    const lessonIds = [...new Set(records.flatMap((r) => (r.lessonId ? [r.lessonId] : [])))];
     if (records.length === 0) return;
-    await tx.insert(teacherComments).values(records);
+    const existing =
+      lessonIds.length === 0
+        ? []
+        : await tx
+            .select({
+              lessonId: teacherComments.lessonId,
+              studentId: teacherComments.studentId,
+              createdBy: teacherComments.createdBy,
+              text: teacherComments.text,
+            })
+            .from(teacherComments)
+            .where(inArray(teacherComments.lessonId, lessonIds));
+    const key = (r: Pick<NewTeacherCommentRow, 'lessonId' | 'studentId' | 'createdBy' | 'text'>) =>
+      JSON.stringify([r.lessonId ?? null, r.studentId, r.createdBy, r.text]);
+    const seen = new Set(existing.map(key));
+    const fresh = records.filter((r) => !seen.has(key(r)) && Boolean(seen.add(key(r))));
+    if (fresh.length > 0) await tx.insert(teacherComments).values(fresh);
   }
 
   async findStudentGrades(studentId: string, groupId?: string, from?: string, to?: string) {

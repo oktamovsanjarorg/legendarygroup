@@ -1,4 +1,4 @@
-import type { GradedKind, GradeItemInput } from '@lg/contracts';
+import type { GradedKind, GradeItemInput, LessonCommentItemInput } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import {
   EmptyState,
@@ -12,10 +12,14 @@ import { CheckCircle2, Star, WifiOff } from 'lucide-react';
 import { useState } from 'react';
 import {
   changedGrades,
+  type CommentDraft,
+  type CommentDrafts,
+  draftComments,
   gradeKey,
   type GradeValues,
   type LessonGrades,
 } from '../../data/grades-map.js';
+import { RowComments } from './grade-comment.js';
 import type { RosterStudent } from './attendance-marks.js';
 import { LessonHeader, type LessonInfo } from './lesson-header.js';
 
@@ -31,7 +35,8 @@ export interface GradesViewProps {
   locked: boolean;
   saving?: boolean;
   result?: 'saved' | 'queued' | null;
-  onSave: (items: GradeItemInput[]) => void;
+  /** Tugagach (navbatga tushsa ham) yozilgan izohlar tozalanadi; xatoda — qoladi. */
+  onSave: (items: GradeItemInput[], comments: LessonCommentItemInput[]) => unknown;
 }
 
 /** 0–5: oltita tugma; tanlangani to'q. */
@@ -111,6 +116,9 @@ interface GradeRowsProps {
   disabled: boolean;
   hint?: string;
   onPick: (studentId: string, v: number) => void;
+  comments: NonNullable<LessonGrades['comments']>;
+  drafts: CommentDrafts;
+  onDraft: (studentId: string, draft: CommentDraft) => void;
 }
 
 function GradeRows(p: GradeRowsProps) {
@@ -133,6 +141,13 @@ function GradeRows(p: GradeRowsProps) {
               disabled={p.disabled}
               onPick={(v) => p.onPick(s.id, v)}
             />
+            <RowComments
+              name={s.name}
+              saved={p.comments[s.id] ?? []}
+              draft={p.drafts[s.id]}
+              disabled={p.disabled}
+              onChange={(d) => p.onDraft(s.id, d)}
+            />
           </div>
         ))}
       </Section>
@@ -140,20 +155,33 @@ function GradeRows(p: GradeRowsProps) {
   );
 }
 
-/** MT-02b Baholar (FR-GRD-1, BR-33, BR-37): davomatdan keyin bir oqimda — dars → baho. */
+/** Baholar va izoh qoralamalari; MainButton — o'zgarishlar soni bilan. */
+function useGradesForm(p: GradesViewProps) {
+  const [values, setValues] = useState<GradeValues>(p.grades.saved);
+  const [drafts, setDrafts] = useState<CommentDrafts>({});
+  const changed = changedGrades(p.grades.saved, values);
+  const comments = draftComments(drafts);
+  const n = changed.length + comments.length;
+  useClosingConfirmation(n > 0);
+  useMainButton({
+    text: g.save.replace('{n}', String(n)),
+    onClick: () =>
+      void Promise.resolve(p.onSave(changed, comments)).then(
+        () => setDrafts({}),
+        () => undefined,
+      ),
+    loading: p.saving,
+    visible: !p.locked && n > 0,
+  });
+  return { values, setValues, drafts, setDrafts };
+}
+
+/** MT-02b Baholar (FR-GRD-1, 2, BR-33, BR-37): davomatdan keyin bir oqimda — dars → baho, izoh. */
 export function GradesView(p: GradesViewProps) {
   const { grades } = p;
   const [kind, setKind] = useState<GradedKind | undefined>(grades.kinds[0]);
-  const [values, setValues] = useState<GradeValues>(grades.saved);
+  const { values, setValues, drafts, setDrafts } = useGradesForm(p);
   const h = useHaptic();
-  const changed = changedGrades(grades.saved, values);
-  useClosingConfirmation(changed.length > 0);
-  useMainButton({
-    text: g.save.replace('{n}', String(changed.length)),
-    onClick: () => p.onSave(changed),
-    loading: p.saving,
-    visible: !p.locked && changed.length > 0,
-  });
   if (!kind)
     return (
       <main className="flex flex-col gap-3 pb-6">
@@ -195,6 +223,9 @@ export function GradesView(p: GradesViewProps) {
         disabled={p.locked || Boolean(p.saving)}
         hint={p.locked ? undefined : grades.scale === '0_5' ? g.hint : g.hint100}
         onPick={pick}
+        comments={grades.comments ?? {}}
+        drafts={drafts}
+        onDraft={(id, d) => setDrafts((cur) => ({ ...cur, [id]: d }))}
       />
     </main>
   );

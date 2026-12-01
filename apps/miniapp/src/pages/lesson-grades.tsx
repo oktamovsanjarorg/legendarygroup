@@ -44,7 +44,9 @@ export function LessonGradesPage() {
                 locked={clock.nowMs() > editDeadline(gr.date).getTime()}
                 saving={save.isPending}
                 result={result}
-                onSave={(items) => save.mutate(items, { onSuccess: setResult })}
+                onSave={(items, comments) =>
+                  save.mutateAsync({ grades: items, comments }).then(setResult)
+                }
               />
             </>
           )}

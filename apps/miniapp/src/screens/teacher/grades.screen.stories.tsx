@@ -47,6 +47,35 @@ export const Yuz: Story = {
   ),
 };
 
+/** FR-GRD-2: oldingi izoh va yangisi yozilmoqda (ochiq maydonni ko'rish — «Izoh yozish» ni bosing). */
+export const Izohlar: Story = {
+  render: () => (
+    <GradesView
+      lesson={LESSON}
+      students={ROSTER}
+      absent={new Set()}
+      grades={{
+        scale: '0_100',
+        kinds: ['homework', 'activity'],
+        saved: { 's1:homework': 87, 's2:homework': 64 },
+        comments: {
+          s1: [
+            {
+              id: 'c1',
+              text: 'Uy vazifasi toʻliq, talaffuz ustida ishlasin.',
+              visibility: 'guardian',
+            },
+          ],
+          s2: [{ id: 'c2', text: 'Ota-onasi bilan gaplashish kerak.', visibility: 'internal' }],
+        },
+        date: '2026-11-26',
+      }}
+      locked={false}
+      onSave={noop}
+    />
+  ),
+};
+
 export const MuddatTugagan: Story = {
   render: () => (
     <GradesView

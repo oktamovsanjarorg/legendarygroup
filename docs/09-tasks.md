@@ -573,6 +573,13 @@
 - **AC:** savol → qisqa javob va ekran tugmasi; faqat o'qish; RBAC chaqiruvchiniki; yozish — forma orqali; forbidden testi; kalitsiz — tushuntirish.
 - **Bajarildi (2026-11-25):** API `assistant` moduli (`assistant.service.test.ts`, `assistant.int.test.ts`), Mini App MS-35 (`assistant-flow.test.tsx`, Storybook). Model — DeepSeek'ka almashtirildi (T-173, Q-119).
 
+### ✅ T-184 · Baho ekranida dars izohi (MT-02b)
+
+- **Bog'liq:** T-301, T-183 · **Talablar:** FR-GRD-2
+- **Sabab (egasi, 2026-11-30):** «izoh yozish imkoniyati ham bo'lsin». Izoh faqat o'quvchi profilidan (MT-06), oxirgi darsga yozilardi; baho qo'yayotganda yozib bo'lmasdi.
+- **AC:** MT-02b'da har o'quvchi ostida shu darsdagi izohlar (ichki — qulf belgisi) va «Izoh yozish» → matn + kim ko'radi (ota-ona / ichki); baholar bilan bitta «Saqlash (n)»; muddat tugasa (BR-37) — yozib bo'lmaydi; offline navbatda izoh ham; qayta yuborishda izoh ikki marta yozilmaydi.
+- **Bajarildi (2026-11-30):** `RowComments`, `useGradesForm`, `draftComments`; navbat (`QueuedGrades.comments`). API: `insertCommentsBatch` — aynan shu (dars, o'quvchi, muallif, matn) izoh bo'lsa yozilmaydi. Testlar: `grades.test.tsx` (izoh 0–100 da, ko'rinish, tozalanish, muddat), `grades.int.test.ts` (idempotentlik); Storybook «Izohlar».
+
 ### ✅ T-183 · Mini App: guruh baholash sozlamasi (MS-12a)
 
 - **Bog'liq:** T-182 · **Talablar:** FR-GRD-1, BR-33, BR-33a

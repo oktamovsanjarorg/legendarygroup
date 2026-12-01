@@ -132,10 +132,10 @@ describe('W-11 Jadval (T-104)', () => {
     const calls = fakeApi(['group.view'], handler);
     renderApp('/calendar');
     await userEvent.setup().click(await screen.findByRole('tab', { name: t.calendar.month }));
-    await waitFor(() =>
-      expect(calls.filter((c) => c.path.startsWith('/lessons?'))).toHaveLength(2),
-    );
-    const q = new URLSearchParams(calls.at(-1)?.path.split('?')[1]);
+    const lessons = () => calls.filter((c) => c.path.startsWith('/lessons?'));
+    await waitFor(() => expect(lessons()).toHaveLength(2));
+    // Oxirgi so'rov — darslar emas bo'lishi mumkin (dekabrda keyingi yil bayramlari ham so'raladi).
+    const q = new URLSearchParams(lessons().at(-1)?.path.split('?')[1]);
     const days = (Date.parse(q.get('to') ?? '') - Date.parse(q.get('from') ?? '')) / 86_400_000 + 1;
     expect(days % 7).toBe(0);
     expect(days).toBeLessThanOrEqual(42);

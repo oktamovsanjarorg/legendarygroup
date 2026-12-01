@@ -1,4 +1,4 @@
-import type { GradeItemInput, LessonGradesResponse } from '@lg/contracts';
+import type { GradeItemInput, LessonCommentItemInput, LessonGradesResponse } from '@lg/contracts';
 import { ApiError, type ApiClient } from '@lg/ui-core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
@@ -7,10 +7,20 @@ import { useApi } from './deps.js';
 import { lessonGrades } from './grades-map.js';
 import { lessonQueue } from './lesson-queue.js';
 
-/** Offline baholar (11-ux §7): baho upsert — qayta yuborish xavfsiz (dars×o'quvchi×tur bitta). */
+/**
+ * Offline baholar (11-ux §7): baho upsert — qayta yuborish xavfsiz (dars×o'quvchi×tur bitta);
+ * izoh — server aynan shu izohni ikkinchi marta yozmaydi.
+ */
 interface QueuedGrades {
   lessonId: string;
   grades: GradeItemInput[];
+  /** Eski navbat yozuvlarida yo'q. */
+  comments?: LessonCommentItemInput[];
+}
+
+export interface GradesSave {
+  grades: GradeItemInput[];
+  comments: LessonCommentItemInput[];
 }
 const queue = lessonQueue<QueuedGrades>('lg.grades.queue');
 
@@ -25,7 +35,10 @@ export function useLessonGrades(lessonId: string) {
 }
 
 const post = (api: ApiClient, q: QueuedGrades) =>
-  api.request(`/grades/lessons/${q.lessonId}`, { method: 'POST', body: { grades: q.grades } });
+  api.request(`/grades/lessons/${q.lessonId}`, {
+    method: 'POST',
+    body: { grades: q.grades, comments: q.comments ?? [] },
+  });
 
 const isNetwork = (e: unknown) => !(e instanceof ApiError);
 
@@ -33,18 +46,22 @@ export function useSaveGrades(lessonId: string) {
   const api = useApi();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (grades: GradeItemInput[]): Promise<'saved' | 'queued'> => {
-      const item = { lessonId, grades };
+    mutationFn: async ({ grades, comments }: GradesSave): Promise<'saved' | 'queued'> => {
+      const item = { lessonId, grades, comments };
       try {
         await post(api, item);
         return 'saved';
       } catch (e) {
         if (!isNetwork(e)) throw e;
         // Shu darsning navbatdagi baholari bilan birlashtiriladi (oxirgi qiymat ustun).
-        const prev = queue.queued().find((q) => q.lessonId === lessonId)?.grades ?? [];
+        const prev = queue.queued().find((q) => q.lessonId === lessonId);
         const key = (g: GradeItemInput) => `${g.studentId}:${g.kind}`;
-        const merged = new Map([...prev, ...grades].map((g) => [key(g), g]));
-        queue.enqueue({ lessonId, grades: [...merged.values()] });
+        const merged = new Map([...(prev?.grades ?? []), ...grades].map((g) => [key(g), g]));
+        queue.enqueue({
+          lessonId,
+          grades: [...merged.values()],
+          comments: [...(prev?.comments ?? []), ...comments],
+        });
         return 'queued';
       }
     },
