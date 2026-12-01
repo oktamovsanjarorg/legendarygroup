@@ -80,6 +80,7 @@ export function StaffLessonPage() {
             can={lessonActions(lesson, today)}
             busy={call.isPending}
             onAttendance={() => void navigate({ to: '/staff/lessons/$id/attendance', params })}
+            onGrades={() => void navigate({ to: '/lesson/$id/grades', params })}
             onGroup={() =>
               void navigate({ to: '/staff/groups/$id', params: { id: lesson.group.id } })
             }

@@ -52,6 +52,7 @@ describe('MS-22 Darslar kalendari (T-151, BR-5)', () => {
     const props = {
       busy: false,
       onAttendance: noop,
+      onGrades: noop,
       onGroup: noop,
       onCancel: noop,
       onMove: noop,

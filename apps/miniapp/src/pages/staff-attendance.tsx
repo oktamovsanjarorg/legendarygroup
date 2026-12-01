@@ -17,6 +17,7 @@ import { useGroup } from '../data/staff-groups.js';
 import { addDays, atTashkent } from '../data/time.js';
 import { AttendanceDayView, GroupMonthView } from '../screens/staff/attendance.js';
 import { AttendanceView } from '../screens/teacher/attendance.js';
+import { LessonTabs } from '../screens/teacher/lesson-tabs.js';
 import { ErrorNotice } from './notice.js';
 
 const c = t.staffAttendance;
@@ -91,10 +92,13 @@ export function StaffLessonAttendancePage() {
   const mark = useMarkAttendance(id);
   const [reason, setReason] = useState('');
   const [result, setResult] = useState<SaveResult | null>(null);
+  const navigate = useNavigate();
+  const toGrades = () => void navigate({ to: '/lesson/$id/grades', params: { id } });
   return (
     <QueryView query={query} rows={8}>
       {(d) => (
         <>
+          <LessonTabs active="attendance" onChange={(tab) => tab === 'grades' && toGrades()} />
           <ErrorNotice error={mark.error} />
           <AttendanceView
             lesson={d.lesson}
@@ -106,6 +110,7 @@ export function StaffLessonAttendancePage() {
             reason={d.date < today ? { value: reason, onChange: setReason } : undefined}
             quietUntil={result?.kind === 'saved' ? result.quietUntil : null}
             queuedOffline={result?.kind === 'queued'}
+            onGrades={toGrades}
             onSave={(marks) =>
               mark.mutate(
                 { marks, reason: d.date < today ? reason.trim() : undefined },
