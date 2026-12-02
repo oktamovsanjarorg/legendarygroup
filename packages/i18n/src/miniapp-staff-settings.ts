@@ -41,7 +41,7 @@ export const staffSettingsMessages = {
     off: 'Oʻchirilgan',
     threshold: 'Oyda jarimasiz qoldirish mumkin (dars)',
     perLesson: 'Keyingi har dars uchun jarima',
-    late: 'Kechikish chegarasi, daqiqa (5–60)',
+    late: 'Kech qolish chegarasi — ota-onaga xabar va jarima uchun, daqiqa (5–60)',
     penaltyHint: 'Oy yopilganda hisoblanadi. Guruhda alohida qoida boʻlsa, oʻsha ishlaydi.',
     morning: 'Qarz eslatmalari vaqti',
     evening: 'Direktorga kunlik xulosa vaqti',

@@ -50,21 +50,26 @@ describe('BR-30 canEditAttendance', () => {
 
 describe('BR-31, BR-10 shouldNotifyAbsenceOrLate', () => {
   it('kelmadi (absent) uchun xabar yuboriladi', () => {
-    expect(shouldNotifyAbsenceOrLate({ status: 'absent' })).toBe(true);
+    expect(shouldNotifyAbsenceOrLate({ status: 'absent' }, 15)).toBe(true);
   });
 
   it('keldi (present) yoki sababli (excused) uchun xabar yuborilmaydi', () => {
-    expect(shouldNotifyAbsenceOrLate({ status: 'present' })).toBe(false);
-    expect(shouldNotifyAbsenceOrLate({ status: 'excused' })).toBe(false);
+    expect(shouldNotifyAbsenceOrLate({ status: 'present' }, 15)).toBe(false);
+    expect(shouldNotifyAbsenceOrLate({ status: 'excused' }, 15)).toBe(false);
   });
 
   it('15 daqiqadan kam kechikish uchun xabar yuborilmaydi (BR-10)', () => {
-    expect(shouldNotifyAbsenceOrLate({ status: 'late', lateMinutes: 10 })).toBe(false);
-    expect(shouldNotifyAbsenceOrLate({ status: 'late', lateMinutes: 14 })).toBe(false);
+    expect(shouldNotifyAbsenceOrLate({ status: 'late', lateMinutes: 10 }, 15)).toBe(false);
+    expect(shouldNotifyAbsenceOrLate({ status: 'late', lateMinutes: 14 }, 15)).toBe(false);
   });
 
   it('15 daqiqa va undan koʻp kechikish uchun xabar yuboriladi (BR-10)', () => {
-    expect(shouldNotifyAbsenceOrLate({ status: 'late', lateMinutes: 15 })).toBe(true);
-    expect(shouldNotifyAbsenceOrLate({ status: 'late', lateMinutes: 25 })).toBe(true);
+    expect(shouldNotifyAbsenceOrLate({ status: 'late', lateMinutes: 15 }, 15)).toBe(true);
+    expect(shouldNotifyAbsenceOrLate({ status: 'late', lateMinutes: 25 }, 15)).toBe(true);
+  });
+
+  it('BR-10: chegara sozlamadan — 10 daqiqa boʻlsa 12 daqiqalik kechikish xabar qilinadi', () => {
+    expect(shouldNotifyAbsenceOrLate({ status: 'late', lateMinutes: 12 }, 10)).toBe(true);
+    expect(shouldNotifyAbsenceOrLate({ status: 'late', lateMinutes: 9 }, 10)).toBe(false);
   });
 });

@@ -300,7 +300,8 @@ export const staffMessages = {
     pay: 'Toʻlov qabul qilish',
     remind: 'Eslatma yuborish',
     card: 'Oʻquvchi kartochkasi',
-    noTelegram: 'Ota-ona botga ulanmagan — eslatma yetib bormaydi, qoʻngʻiroq qiling.',
+    noTelegram:
+      'Eslatma yetib bormaydi (ota-ona botga ulanmagan yoki «Xabar oladi» oʻchirilgan) — qoʻngʻiroq qiling.',
     remindSent: '{name}: eslatma yuborildi.',
     cancel: 'Yopish',
     more: 'Yana koʻrsatish',
