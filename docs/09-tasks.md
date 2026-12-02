@@ -573,6 +573,13 @@
 - **AC:** savol → qisqa javob va ekran tugmasi; faqat o'qish; RBAC chaqiruvchiniki; yozish — forma orqali; forbidden testi; kalitsiz — tushuntirish.
 - **Bajarildi (2026-11-25):** API `assistant` moduli (`assistant.service.test.ts`, `assistant.int.test.ts`), Mini App MS-35 (`assistant-flow.test.tsx`, Storybook). Model — DeepSeek'ka almashtirildi (T-173, Q-119).
 
+### ✅ T-190 · Oy yopilishi: BR-3/BR-5 yagona maxraj, kredit asosi va aʼzolik oynasi
+
+- **Bog'liq:** T-202, T-203, T-165 · **Talablar:** BR-3, BR-5, BR-9 · **Qaror:** Q-125
+- **Sabab (egasi, 2026-12-02: «loyihani oʻrganib chiq va mantiqiy nomuvofiqliklarni aniqla, aniq qismlarni toʻgʻrila»):** auditda uchta pul xatosi topildi: (1) kredit asosi — oʻtgan oy qatorining net summasi (oldingi oy krediti ayrilgan) edi, ketma-ket oylarda kredit kichrayib borardi; (2) oy oʻrtasida kelgan oʻquvchiga aʼzo boʻlmasidan oldin bekor qilingan darslar uchun ham kredit berilardi; (3) BR-3 maxraji bekor qilinganlarsiz edi — kelgan oʻquvchi bir darsga koʻproq toʻlab, keyin kreditni ham olardi.
+- **AC:** `countPlannedLessons` — oddiy darslar, bekor qilinganlari bilan (BR-3 = BR-5 maxraji, oldindan koʻrish `GET /billing/first-month` ham); kredit asosi — qator summasi + shu qatorga yozilgan `credit` ledger yozuvi; maxraj va kredit — aʼzolik oynasida. Qizil test avval.
+- **Bajarildi (2026-12-02):** `billing.repository.ts`, `month-close.repository.ts`, `month-close.service.ts`; test `month-close-credit.int.test.ts` (3 ssenariy, avval qizil). Mavjud billing/students/org int testlari oʻzgarishsiz yashil.
+
 ### ✅ T-186 · Guruh kartochkasi: amallar tepada
 
 - **Bog'liq:** T-136, T-183 · **Talablar:** 11-ux §5
