@@ -27,10 +27,8 @@ export class AttendanceNoticeService implements OnModuleInit {
   }
 
   async handleAttendanceMarked(payload: EventPayloads['AttendanceMarked']): Promise<void> {
-    const isLateEligible = payload.status === 'late' && (payload.lateMinutes ?? 0) >= 15;
-    const isAbsentEligible = payload.status === 'absent';
-
-    if (isAbsentEligible || isLateEligible) {
+    // Kech qolish chegarasi (BR-10, sozlamada) oyna o'tgach processor'da tekshiriladi.
+    if (payload.status === 'absent' || payload.status === 'late') {
       await this.scheduleNotice(payload.lessonId, payload.studentId);
       return;
     }
