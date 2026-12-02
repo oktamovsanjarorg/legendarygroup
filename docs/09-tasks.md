@@ -619,6 +619,13 @@
 - **AC:** `countPlannedLessons` — oddiy darslar, bekor qilinganlari bilan (BR-3 = BR-5 maxraji, oldindan koʻrish `GET /billing/first-month` ham); kredit asosi — qator summasi + shu qatorga yozilgan `credit` ledger yozuvi; maxraj va kredit — aʼzolik oynasida. Qizil test avval.
 - **Bajarildi (2026-12-02):** `billing.repository.ts`, `month-close.repository.ts`, `month-close.service.ts`; test `month-close-credit.int.test.ts` (3 ssenariy, avval qizil). Mavjud billing/students/org int testlari oʻzgarishsiz yashil.
 
+### ✅ T-191 · Bildirishnomalar: kech qolish chegarasi sozlamadan, «Xabar oladi» hamma joyda
+
+- **Bog'liq:** T-113, T-132, T-161 · **Talablar:** BR-10, BR-21, FR-ATT-3, FR-RPT-4
+- **Sabab (mantiqiy audit, 2026-12-02):** (1) sozlamadagi «Kech qolish chegarasi» faqat jarimaga taʼsir qilardi, ota-onaga xabar 15 daqiqaga qotirilgan edi (Q-107 dagi «saqlanadi, taʼsir qilmaydi»); (2) «Xabar oladi» (`notify`) belgisi toʻlov va eʼlonda hisobga olinardi, davomat xabarida va qarz eslatmasida — yoʻq.
+- **AC:** xabar va jarima bitta chegaradan (guruh sozlamasi ustun, aks holda markaz); `shouldNotifyAbsenceOrLate(item, chegara)`; davomat xabari — faqat `notify = true` ota-onalarga; qarz eslatmasi — Telegram ulangan va `notify = true` ota-onalardan asosiysi birinchi; qarzdorlar roʻyxatidagi `canRemind` ham shunday. Qizil test avval.
+- **Bajarildi (2026-12-02):** `attendance-notice.{processor,service}.ts`, `debt-reminders.service.ts`, `debtors.{repository,service}.ts`, domen `attendance.policy.ts`; testlar `attendance-notices-prefs.int.test.ts`, `debt-reminders-notify.int.test.ts` (avval qizil), domen testi. Kechiktirish oynasi (1–30 daqiqa) — oʻzgarishsiz, FR-ATT-3 da izohlandi.
+
 ### ✅ T-186 · Guruh kartochkasi: amallar tepada
 
 - **Bog'liq:** T-136, T-183 · **Talablar:** 11-ux §5

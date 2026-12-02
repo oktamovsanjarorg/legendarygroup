@@ -175,7 +175,7 @@ export class DebtorsService {
       reminders,
       critical,
       guardian: primary ? { name: primary.fullName, phone: primary.phone } : null,
-      canRemind: guardians.some((g) => g.linked),
+      canRemind: guardians.some((g) => g.linked && g.notify),
       remindedToday: params.remindedToday,
     };
   }

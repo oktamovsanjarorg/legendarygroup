@@ -1,4 +1,6 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import { DEFAULT_SYSTEM_SETTINGS, PenaltyConfigSchema } from '@lg/contracts';
+import { shouldNotifyAbsenceOrLate } from '@lg/domain';
 import {
   attendance,
   type Database,
@@ -11,6 +13,7 @@ import {
 import { and, eq } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { NotificationsService } from '../notifications/index.js';
+import { SettingsService } from '../settings/index.js';
 
 export interface AttendanceNoticeJobData {
   lessonId: string;
@@ -24,7 +27,17 @@ export class AttendanceNoticeProcessor {
   constructor(
     @Inject(DB_TOKEN) private readonly db: Database,
     @Inject(NotificationsService) private readonly notifications: NotificationsService,
+    @Optional() @Inject(SettingsService) private readonly settings?: SettingsService,
   ) {}
+
+  /** BR-10: kech qolish chegarasi — guruh sozlamasi ustun (BR-8 jarimasi bilan bir xil), aks holda markaz. */
+  private async lateThreshold(groupConfig: Record<string, unknown> | null): Promise<number> {
+    const base = this.settings
+      ? (await this.settings.getSettings()).penaltyConfig
+      : DEFAULT_SYSTEM_SETTINGS.penaltyConfig;
+    const own = PenaltyConfigSchema.partial().safeParse(groupConfig ?? {});
+    return (own.success ? own.data.lateThresholdMin : undefined) ?? base.lateThresholdMin;
+  }
 
   /**
    * BR-31 3 daqiqalik tuzatish oynasi o'tgach, davomat holatini tekshirib
@@ -41,6 +54,7 @@ export class AttendanceNoticeProcessor {
         groupName: groups.name,
         date: lessons.date,
         branchId: groups.branchId,
+        penaltyConfig: groups.penaltyConfig,
       })
       .from(attendance)
       .innerJoin(lessons, eq(lessons.id, attendance.lessonId))
@@ -54,7 +68,8 @@ export class AttendanceNoticeProcessor {
     }
 
     const isAbsent = current.status === 'absent';
-    const isLateEligible = current.status === 'late' && (current.lateMinutes ?? 0) >= 15;
+    const threshold = await this.lateThreshold(current.penaltyConfig);
+    const isLateEligible = !isAbsent && shouldNotifyAbsenceOrLate(current, threshold);
 
     // BR-31: Agar 3 daqiqalik oyna ichida o'quvchi "keldi"ga o'zgargan bo'lsa — xabar bekor!
     if (!isAbsent && !isLateEligible) {
@@ -70,7 +85,8 @@ export class AttendanceNoticeProcessor {
       .select({ guardianUserId: guardians.userId })
       .from(studentGuardians)
       .innerJoin(guardians, eq(guardians.id, studentGuardians.guardianId))
-      .where(eq(studentGuardians.studentId, studentId));
+      // «Xabar oladi» (T-191): o'chirilgan ota-onaga bormaydi — to'lov xabari bilan bir xil qoida.
+      .where(and(eq(studentGuardians.studentId, studentId), eq(studentGuardians.notify, true)));
 
     const validParentUserIds = parentRows
       .map((r) => r.guardianUserId)

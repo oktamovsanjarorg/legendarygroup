@@ -176,7 +176,7 @@ export const errorMessages = {
   PENALTY_ALREADY_PAID: 'Toʻlangan jarimani bekor qilib boʻlmaydi — avval toʻlovni storno qiling.',
   NOT_RETRYABLE: 'Bu xabar yetkazilgan yoki navbatda — qayta yuborib boʻlmaydi.',
   GUARDIAN_TELEGRAM_NOT_LINKED:
-    'Ota-ona Telegram botga ulanmagan — eslatma yetib bormaydi. Qoʻngʻiroq qiling.',
+    'Ota-onaga Telegram orqali xabar yetmaydi: botga ulanmagan yoki «Xabar oladi» oʻchirilgan. Qoʻngʻiroq qiling.',
   REMINDER_ALREADY_SENT: 'Bugun bu oʻquvchi boʻyicha eslatma yuborilgan.',
   CASH_ALREADY_CLOSED: 'Bu kun kassasi allaqachon yopilgan.',
   CASH_DATE_IN_FUTURE: 'Kelajak kun kassasini yopib boʻlmaydi.',

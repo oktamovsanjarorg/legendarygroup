@@ -39,6 +39,8 @@ export interface DebtorGuardian {
   phone: string;
   fullName: string;
   linked: boolean;
+  /** «Xabar oladi» (`student_guardians.notify`) — eslatma faqat shularga (T-191). */
+  notify: boolean;
 }
 
 export interface DebtorInvoiceInfo {
@@ -204,6 +206,7 @@ export class DebtorsRepository {
         phone: guardians.phone,
         fullName: guardians.fullName,
         linked: sql<boolean>`${users.telegramId} is not null`,
+        notify: studentGuardians.notify,
       })
       .from(studentGuardians)
       .innerJoin(guardians, eq(guardians.id, studentGuardians.guardianId))
