@@ -7,7 +7,7 @@ import { AppException } from '../../common/errors/app.exception.js';
 import type { RequestUser } from '../auth/index.js';
 import { NotificationsService } from '../notifications/index.js';
 import { StudentScopeService } from '../students/index.js';
-import { DebtorsRepository } from './debtors.repository.js';
+import { type DebtorGuardian, DebtorsRepository } from './debtors.repository.js';
 import { diffInDays } from './debtors.service.js';
 
 type OpenInvoice = Awaited<ReturnType<DebtorsRepository['findAllOpenInvoicesWithDetails']>>[number];
@@ -20,6 +20,9 @@ interface DueReminder {
  * Qarz eslatmalari (BR-21, Q-100): o'quvchi bo'yicha kuniga bitta xabar, faqat yetib boradigan
  * ota-onaga. Yuborilmagan xabar `payment_reminders`ga yozilmaydi.
  */
+/** BR-21: Telegram ulangan va «Xabar oladi» yoqilgan ota-ona (asosiysi birinchi), T-191. */
+const remindable = (g: DebtorGuardian): boolean => g.linked && g.notify;
+
 @Injectable()
 export class DebtRemindersService {
   private readonly logger = new Logger(DebtRemindersService.name);
@@ -38,9 +41,7 @@ export class DebtRemindersService {
     const debtors = await this.repo.findStudentsWithPositiveLedger(DEFAULT_BRANCH_ID);
     const student = debtors.find((s) => s.id === studentId);
     if (!student) throw new AppException(HttpStatus.BAD_REQUEST, 'BAD_REQUEST');
-    const guardian = (await this.repo.findGuardians([studentId]))
-      .get(studentId)
-      ?.find((g) => g.linked);
+    const guardian = (await this.repo.findGuardians([studentId])).get(studentId)?.find(remindable);
     if (!guardian?.userId)
       throw new AppException(HttpStatus.CONFLICT, 'GUARDIAN_TELEGRAM_NOT_LINKED');
 
@@ -81,7 +82,7 @@ export class DebtRemindersService {
 
     let sentCount = 0;
     for (const [studentId, open] of byStudent) {
-      const guardian = guardians.get(studentId)?.find((g) => g.linked);
+      const guardian = guardians.get(studentId)?.find(remindable);
       if (!guardian?.userId) continue;
       const due = await this.dueReminders(open);
       if (due.length === 0) continue;

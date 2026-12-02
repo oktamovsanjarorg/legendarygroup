@@ -23,7 +23,7 @@
 - **BR-7** O'quvchi **sababsiz qatnashmagan** darslar uchun narx **kamaytirilmaydi** — abonement to'liq to'lanadi (qatnashmaslik o'quvchi zimmasida).
 - **BR-8** **Jarima (ixtiyoriy, sozlanadi):** oy davomida sababsiz qatnashmagan darslar soni `N`dan oshsa (standart ⚠️ `N = 3`), har bir ortiqcha qoldirilgan dars uchun `X` so'm (standart ⚠️ `X = 0`, ya'ni o'chirilgan) yoki ota-onaga ogohlantirish. Jarima keyingi oy invoice'iga alohida qator sifatida qo'shiladi, Admin bekor qila oladi (sabab bilan, audit).
 - **BR-9** **Sababli** qatnashmaslik (oldindan xabar berilgan yoki Admin tasdiqlagan — kasallik, ma'lumotnoma): jarimaga sanalmaydi, lekin abonement baribir kamaymaydi ⚠️. Uzoq muddatli sababli (≥ 2 hafta, masalan kasalxona) — Admin "muzlatish" (freeze) qiladi: kredit = `prorate(narx, muzlatilgan davrga tushgan rejalashtirilgan darslar, oydagi jami rejalashtirilgan darslar)`, har oy uchun alohida hisoblanadi.
-- **BR-10** **Kech qolish:** `≥ 15 daqiqa` ⚠️ kech qolish ota-onaga xabar qilinadi; 3 ta kech qolish = 1 sababsiz qatnashmaslik (jarima hisobi uchun) ⚠️.
+- **BR-10** **Kech qolish:** `≥ 15 daqiqa` ⚠️ kech qolish ota-onaga xabar qilinadi (chegara — sozlamadagi `penaltyConfig.lateThresholdMin`, guruh sozlamasi ustun; xabar va jarima bitta chegaradan, T-191); 3 ta kech qolish = 1 sababsiz qatnashmaslik (jarima hisobi uchun) ⚠️.
 
 ## C. To'lovlar
 
@@ -46,7 +46,7 @@
 ## D. Qarzdorlik
 
 - **BR-20** Qarz = ledger yig'indisi musbat bo'lsa (ishora qoidasi — [05-data-model.md](05-data-model.md) `ledger_entries`). "Muddati o'tgan qarz" — to'lov muddati o'tgan invoice qatorlarining to'lanmagan qismi.
-- **BR-21** Eslatmalar: muddatdan 3 kun oldin, muddat kuni, +3 kun, +7 kun. Keyin — haftada 1 marta. Bir o'quvchiga kuniga bitta xabar (jami to'lanmagan summa), faqat Telegram ulangan ota-onaga (Q-100). Ota-ona bildirishnomani o'chira olmaydi.
+- **BR-21** Eslatmalar: muddatdan 3 kun oldin, muddat kuni, +3 kun, +7 kun. Keyin — haftada 1 marta. Bir o'quvchiga kuniga bitta xabar (jami to'lanmagan summa), faqat Telegram ulangan va «Xabar oladi» (`student_guardians.notify`) yoqilgan ota-onaga — asosiysi birinchi (Q-100, T-191). Ota-ona bildirishnomani o'chira olmaydi.
 - **BR-22** Qarz `≥ 1 oylik narx` va muddatdan `≥ 14 kun` o'tsa ⚠️ — Admin dashboard'ida "kritik" belgisi (avtomatik guruhdan chiqarilmaydi — qaror inson tomonidan).
 
 ## E. Ustoz oyligi
