@@ -65,8 +65,12 @@ export class MonthCloseService {
     range: { from: string; to: string },
     base: unknown,
   ): Promise<MonthAdjustment> {
-    const { total, cancelled } = await this.repo.lessonCounts(r.groupId, range.from, range.to);
-    const frozen = await this.repo.frozenLessons(r.enrollmentId, r.groupId, range.from, range.to);
+    // T-190: undirilgan summa a'zolik boshlangan kundan oy oxirigacha bo'lgan darslar uchun (BR-3);
+    // kredit — shu oynada va a'zolik tugaguncha bekor qilinganlar (BR-4 — oy to'liq undirilgan).
+    const from = r.startDate > range.from ? r.startDate : range.from;
+    const until = r.endDate !== null && r.endDate < range.to ? r.endDate : range.to;
+    const { total, cancelled } = await this.repo.lessonCounts(r.groupId, from, range.to, until);
+    const frozen = await this.repo.frozenLessons(r.enrollmentId, r.groupId, from, range.to);
     const lessonCredit = calculateLessonCredit(r.amount, cancelled, total);
     const freezeCredit = calculateFreezeCredit(r.amount, frozen, total);
     const credit = lessonCredit + freezeCredit;
