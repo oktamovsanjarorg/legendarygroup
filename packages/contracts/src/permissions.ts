@@ -33,6 +33,7 @@ export const PERMISSIONS = [
   'payment.refund',
   'discount.grant',
   'penalty.waive',
+  'debt.write_off',
   'billing.view',
   'cash.close',
 

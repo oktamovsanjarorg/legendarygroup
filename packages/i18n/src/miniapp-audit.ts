@@ -73,6 +73,7 @@ export const auditActionMessages = {
     'billing.payment.reverse': 'Toʻlov bekor qilindi (storno)',
     'billing.payment.refund': 'Pul qaytarildi',
     'billing.penalty.waive': 'Jarima kechirildi',
+    'billing.debt.write_off': 'Qarz hisobdan chiqarildi',
     'billing.setup_done': 'Toʻlov holati sozlandi',
     'billing.opening_debt': 'Eski qarz kiritildi',
     'billing.invoices_generate': 'Oylik hisoblar yozildi',
