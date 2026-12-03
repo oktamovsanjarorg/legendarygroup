@@ -29,6 +29,7 @@ import {
   Users,
   UserSearch,
   Wallet,
+  Eraser,
 } from 'lucide-react';
 import type { StaffMenuKey } from '../../data/staff-menu.js';
 
@@ -59,6 +60,7 @@ export const STAFF_ICONS: Record<StaffMenuKey, LucideIcon> = {
   payroll: HandCoins,
   reports: FileChartColumn,
   forecasts: TrendingUp,
+  debtReset: Eraser,
   people: IdCard,
   settings: Settings,
   help: CircleHelp,

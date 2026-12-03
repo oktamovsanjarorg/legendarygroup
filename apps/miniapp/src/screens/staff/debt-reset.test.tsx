@@ -1,0 +1,75 @@
+import type { DebtWriteOffPreview } from '@lg/contracts';
+import { miniappMessages as t } from '@lg/i18n';
+import { TelegramProvider } from '@lg/ui-tg';
+import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { DebtResetView } from './debt-reset.js';
+
+afterEach(cleanup);
+const c = t.debtReset;
+
+const PREVIEW: DebtWriteOffPreview = {
+  throughPeriod: '2026-11',
+  studentCount: 1,
+  total: '800000',
+  periods: [
+    { period: '2026-10', studentCount: 1, amount: '500000' },
+    { period: '2026-11', studentCount: 1, amount: '300000' },
+  ],
+  students: [
+    {
+      studentId: '01900000-0000-7000-8000-0000000000a1',
+      fullName: 'Aliyev Aziz',
+      amount: '800000',
+    },
+  ],
+};
+
+const view = (preview = PREVIEW, onSubmit = vi.fn(), onStep = vi.fn()) => {
+  const wa: FakeWebApp = createFakeWebApp();
+  render(
+    <TelegramProvider webApp={wa}>
+      <DebtResetView
+        period="2026-11"
+        current="2026-12"
+        onStep={onStep}
+        preview={preview}
+        busy={false}
+        done={null}
+        onSubmit={onSubmit}
+      />
+    </TelegramProvider>,
+  );
+  return { wa, onSubmit, onStep };
+};
+
+describe('MS-36 Hisobni noldan boshlash (T-194, BR-38)', () => {
+  it('BR-38: oʻquvchi va oylar boʻyicha summa koʻrinadi; sababsiz tugma yoʻq', () => {
+    const { wa } = view();
+    expect(screen.getByText('Aliyev Aziz')).toBeTruthy();
+    expect(screen.getByText(c.byPeriod)).toBeTruthy();
+    expect(screen.getByText(c.explain)).toBeTruthy();
+    expect(wa.MainButton.params.is_visible).toBe(false);
+  });
+
+  it('BR-38: sabab → MainButton → ogohlantirish → tasdiq — sabab yuboriladi', () => {
+    const { wa, onSubmit } = view();
+    fireEvent.change(screen.getByLabelText(c.reason), { target: { value: '  Noldan  ' } });
+    expect(wa.MainButton.params.is_visible).toBe(true);
+    act(() => wa.MainButton.click());
+    expect(screen.getByText(c.confirmTitle)).toBeTruthy();
+    expect(onSubmit).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: c.confirm }));
+    expect(onSubmit).toHaveBeenCalledWith('Noldan');
+  });
+
+  it('BR-38: qarz yoʻq — boʻsh holat, tugma yoʻq; oy almashtirish ishlaydi', () => {
+    const empty = { ...PREVIEW, studentCount: 0, total: '0', periods: [], students: [] };
+    const { wa, onStep } = view(empty);
+    expect(screen.getByText(c.empty)).toBeTruthy();
+    expect(wa.MainButton.params.is_visible).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: t.staffKit.prevMonth }));
+    expect(onStep).toHaveBeenCalledWith(-1);
+  });
+});

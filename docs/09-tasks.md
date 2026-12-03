@@ -580,10 +580,11 @@
 - **AC:** `GET /billing/debt-write-off/preview?throughPeriod=YYYY-MM` — oylar va o'quvchilar bo'yicha kechiriladigan summa; `POST /billing/debt-write-off` (`throughPeriod`, `reason`, `expectedTotal`) — faqat Director (`debt.write_off`); kelajak oy — 400 `WRITE_OFF_FUTURE_PERIOD`; ko'rilgan jami eskirgan — 409 `WRITE_OFF_CHANGED`; ledger o'chirilmaydi (`write_off` yozuvi); to'lov, avans, keyingi oylar tegilmaydi; audit `billing.debt.write_off`; qayta ishga tushirish xavfsiz; forbidden testi.
 - **Bajarildi (2026-12-03):** `DebtWriteOffRepository/Service/Controller` (billing), migratsiya `0046_debt_write_off` (ledger turi `write_off` — expand). Test: `billing/debt-write-off.int.test.ts` (forbidden: admin/teacher/guardian, kelajak oy, ko'rib chiqish, 409, kechirish + holatlar + audit, takror, keyingi to'lov avans bo'ladi, pul invariantlari). Mini App ekrani — T-194.
 
-### ⬜ T-194 · Mini App: «Hisobni noldan boshlash» ekrani (Director)
+### ✅ T-194 · Mini App: «Hisobni noldan boshlash» ekrani (Director)
 
 - **Bog'liq:** T-193 · **Talablar:** BR-38, 11-ux §3
 - **AC:** Director «Ko'proq» → «Hisobni noldan boshlash»: oy tanlash → ko'rib chiqish (jami, oylar, o'quvchilar) → sabab → ActionSheet ogohlantirish → MainButton «Qarzlarni hisobdan chiqarish»; 5 holat; 409 bo'lsa ro'yxat yangilanadi; ruxsatsiz — ForbiddenState.
+- **Bajarildi (2026-12-03):** MS-36 `DebtResetView` + `StaffDebtResetPage` (`/staff/debt-reset`, Ko'proq → Boshqaruv, faqat `debt.write_off`); standart oy — o'tgan oy (joriy oy hisobi qoladi), joriy oyni ham tanlash mumkin; idempotency kaliti server javobidan keyingina yangilanadi. Testlar: `debt-reset.test.tsx` (ko'rinish, sabab → MainButton → tasdiq, bo'sh holat, oy almashtirish), `staff-menu.test.ts`; Storybook «MS-36».
 
 ### ✅ T-186 · Guruh kartochkasi: amallar tepada
 
