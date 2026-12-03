@@ -10,14 +10,26 @@ import {
 import { type Database, guardians, studentGuardians, students, type Transaction } from '@lg/db';
 import type { Clock } from '@lg/domain';
 import { normalizeUz } from '@lg/i18n';
-import { and, asc, desc, eq, exists, ilike, inArray, or, type SQL, sql } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  exists,
+  getTableColumns,
+  ilike,
+  inArray,
+  or,
+  type SQL,
+  sql,
+} from 'drizzle-orm';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import type { RequestUser } from '../auth/index.js';
 import { archivedFilter } from '../../common/db/archive.js';
-import { GroupsQueryService } from '../org/index.js';
-import { STUDENT_ORDER } from './student-list-order.js';
+import { currentCourseName, GroupsQueryService } from '../org/index.js';
+import { studentOrder } from './student-list-order.js';
 import { studentListExtras } from './student-list-extras.js';
 import { StudentScopeService } from './student-scope.service.js';
 import { type GuardianLink, toDetail, toListItem } from './students.serializer.js';
@@ -82,12 +94,16 @@ export class StudentsQueryService {
   async list(user: RequestUser, p: StudentListParams): Promise<StudentListResult> {
     const scope = this.scope.scopeFor(user);
     const after = p.cursor ? decodeCursor(p.cursor) : null;
-    const order = STUDENT_ORDER[p.sort ?? 'newest'];
+    const today = this.clock.today();
+    const order = studentOrder(p.sort ?? 'newest', today);
     const courseGroups = p.courseId
       ? (await this.groups.list(user, { status: 'current', courseId: p.courseId })).map((g) => g.id)
       : null;
     const rows = await this.db
-      .select()
+      .select({
+        ...getTableColumns(students),
+        course: currentCourseName(sql`${students}.id`, today),
+      })
       .from(students)
       .where(
         and(
@@ -105,13 +121,17 @@ export class StudentsQueryService {
     const last = page.at(-1);
     const extras = await studentListExtras(this.db, {
       ids: page.map((r) => r.id),
-      today: this.clock.today(),
+      today,
       viewer: { role: user.role, guardianId: await this.scope.guardianIdOf(user) },
       groupNames: (ids) => this.groups.namesOf(ids),
     });
     const none = { groups: [], frozen: false, guardian: null };
     return {
-      items: page.map((r) => ({ ...toListItem(r), ...(extras.get(r.id) ?? none) })),
+      items: page.map((r) => ({
+        ...toListItem(r),
+        ...(extras.get(r.id) ?? none),
+        course: r.course,
+      })),
       nextCursor: rows.length > p.limit && last ? encodeCursor(last.id) : null,
     };
   }

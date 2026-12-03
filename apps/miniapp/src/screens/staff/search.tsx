@@ -9,6 +9,8 @@ export interface StudentHit {
   phone: string;
   groups: readonly string[];
   debt: bigint;
+  /** T-187: bugungi fani (ro'yxatda «Fan bo'yicha» bo'limi). */
+  course?: string | null;
 }
 
 /**

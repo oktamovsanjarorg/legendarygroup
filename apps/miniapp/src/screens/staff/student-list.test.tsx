@@ -73,4 +73,38 @@ describe('MS-04 Oʻquvchilar roʻyxati (T-177)', () => {
     view({ items: [], hasMore: false, filters: { ...DEFAULT_FILTERS, q: 'Zzz' } });
     expect(screen.getByText(t.search.notFound)).toBeTruthy();
   });
+
+  it('T-187: «Fan boʻyicha» — fan sarlavhalari; fani yoʻqlar alohida boʻlimda', () => {
+    const p = view();
+    fireEvent.change(screen.getByLabelText(c.sort), { target: { value: 'course' } });
+    expect(p.onFilters).toHaveBeenCalledWith({ ...DEFAULT_FILTERS, sort: 'course' });
+    cleanup();
+    const hit = (id: string, name: string, course: string | null) => ({
+      id,
+      code: id,
+      name,
+      phone: '',
+      groups: [],
+      debt: 0n,
+      course,
+    });
+    view({
+      filters: { ...DEFAULT_FILTERS, sort: 'course' },
+      items: [
+        hit('a', 'Ali', 'Arab tili'),
+        hit('b', 'Bek', 'Arab tili'),
+        hit('c', 'Vali', 'IELTS'),
+        hit('d', 'Gani', null),
+      ],
+    });
+    const titles = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+    expect(titles).toEqual(['Arab tili', 'IELTS', c.noCourse]);
+    expect(studentListUrl({ ...DEFAULT_FILTERS, sort: 'course' }, null)).toContain('sort=course');
+  });
+
+  it('T-187: tartib almashganda eski roʻyxat xira va «Yangilanmoqda…»', () => {
+    view({ refreshing: true });
+    expect(screen.getByRole('status').textContent).toBe(c.refreshing);
+    expect(document.querySelector('[aria-busy="true"]')).not.toBeNull();
+  });
 });

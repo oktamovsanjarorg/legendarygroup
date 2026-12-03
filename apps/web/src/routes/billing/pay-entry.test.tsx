@@ -16,6 +16,7 @@ const row: StudentListRow = {
   groups: [{ id: 'g1', name: 'IELTS 7.0' }],
   frozen: false,
   guardian: null,
+  course: null,
 };
 const preview = (amount: string): PaymentPreview =>
   amount === '0'

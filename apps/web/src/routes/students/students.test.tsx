@@ -19,6 +19,7 @@ const row: StudentListRow = {
   groups: [{ id: GROUP, name: 'IELTS 7.0 — B2-guruh' }],
   frozen: false,
   guardian: { fullName: 'Aliyev Bahodir', phone: '+998901234567' },
+  course: null,
 };
 const detail: StudentDetail = {
   id: SID,

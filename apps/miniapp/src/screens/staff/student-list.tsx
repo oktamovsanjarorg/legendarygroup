@@ -15,7 +15,7 @@ import type { StudentFilters } from '../../data/staff-students.js';
 import type { StudentHit } from './search.js';
 
 const c = t.students;
-const SORTS: readonly StudentSort[] = ['name', 'code', 'newest'];
+const SORTS: readonly StudentSort[] = ['name', 'course', 'code', 'newest'];
 
 export interface StudentListViewProps {
   /** Sarlavha (sukut — «O'quvchilar»; to'lov uchun — «Kimdan to'lov?»). */
@@ -24,6 +24,8 @@ export interface StudentListViewProps {
   courses: readonly { id: string; name: string }[];
   items: readonly StudentHit[];
   loading: boolean;
+  /** Tartib/filtr almashdi, yangi ro'yxat kelmoqda — eski ro'yxat xira (T-187). */
+  refreshing?: boolean;
   hasMore: boolean;
   loadingMore: boolean;
   onFilters: (f: StudentFilters) => void;
@@ -68,22 +70,51 @@ function Filters(p: Pick<StudentListViewProps, 'filters' | 'courses' | 'onFilter
   );
 }
 
-function Rows(p: Pick<StudentListViewProps, 'items' | 'onOpen'>) {
+function Row({ s, onOpen }: { s: StudentHit; onOpen: (s: StudentHit) => void }) {
   return (
-    <Section>
-      {p.items.map((s) => (
-        <ListItem
-          key={s.id}
-          title={s.name}
-          subtitle={[s.code, ...s.groups].join(' · ')}
-          after={
-            s.debt > 0n ? <StatusChip tone="danger">{formatMoney(-s.debt)}</StatusChip> : undefined
-          }
-          chevron
-          onClick={() => p.onOpen(s)}
-        />
+    <ListItem
+      title={s.name}
+      subtitle={[s.code, ...s.groups].join(' · ')}
+      after={
+        s.debt > 0n ? <StatusChip tone="danger">{formatMoney(-s.debt)}</StatusChip> : undefined
+      }
+      chevron
+      onClick={() => onOpen(s)}
+    />
+  );
+}
+
+/** «Fan bo'yicha»: ketma-ket bir xil fan — bitta bo'lim (server shu tartibda beradi). */
+function bySections(items: readonly StudentHit[]) {
+  const out: { title: string; items: StudentHit[] }[] = [];
+  for (const s of items) {
+    const title = s.course ?? c.noCourse;
+    const last = out.at(-1);
+    if (last?.title === title) last.items.push(s);
+    else out.push({ title, items: [s] });
+  }
+  return out;
+}
+
+function Rows(p: Pick<StudentListViewProps, 'items' | 'onOpen'> & { sections: boolean }) {
+  if (!p.sections)
+    return (
+      <Section>
+        {p.items.map((s) => (
+          <Row key={s.id} s={s} onOpen={p.onOpen} />
+        ))}
+      </Section>
+    );
+  return (
+    <>
+      {bySections(p.items).map((sec) => (
+        <Section key={sec.title} title={sec.title}>
+          {sec.items.map((s) => (
+            <Row key={s.id} s={s} onOpen={p.onOpen} />
+          ))}
+        </Section>
       ))}
-    </Section>
+    </>
   );
 }
 
@@ -104,6 +135,11 @@ export function StudentListView(p: StudentListViewProps) {
         onChange={(q) => p.onFilters({ ...f, q })}
       />
       <Filters filters={f} courses={p.courses} onFilters={p.onFilters} />
+      {p.refreshing && (
+        <p role="status" className="px-4 text-sm text-text-muted">
+          {c.refreshing}
+        </p>
+      )}
       {empty ? (
         <EmptyState
           title={f.q.trim().length >= 2 ? t.search.notFound : c.empty}
@@ -111,7 +147,12 @@ export function StudentListView(p: StudentListViewProps) {
           action={<Users className="size-6 text-text-muted" aria-hidden />}
         />
       ) : (
-        <Rows items={p.items} onOpen={p.onOpen} />
+        <div
+          aria-busy={p.refreshing || undefined}
+          className={`flex flex-col gap-3 transition-opacity ${p.refreshing ? 'opacity-50' : ''}`}
+        >
+          <Rows items={p.items} onOpen={p.onOpen} sections={f.sort === 'course'} />
+        </div>
       )}
       {p.hasMore && (
         <button
