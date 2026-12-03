@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { PeriodSchema } from './billing.js';
 
 /**
- * BR-38 (T-193): qarzni hisobdan chiqarish — "hisobni noldan boshlash". Tanlangan oygacha
+ * BR-39 (T-193): qarzni hisobdan chiqarish — "hisobni noldan boshlash". Tanlangan oygacha
  * (shu oy ham) barcha to'lanmagan qoldiq kechiriladi; avans va keyingi oylar tegilmaydi.
  */
 const Money = z.string().regex(/^\d{1,15}$/, 'AMOUNT_DIGITS');

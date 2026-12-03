@@ -2,7 +2,7 @@ import type { DebtWriteOffInput, DebtWriteOffPreview, DebtWriteOffResult } from 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi } from './deps.js';
 
-/** BR-38 (T-194): tanlangan oygacha kechiriladigan qarz (oy almashsa — yangidan yuklanadi). */
+/** BR-39 (T-194): tanlangan oygacha kechiriladigan qarz (oy almashsa — yangidan yuklanadi). */
 export function useDebtResetPreview(throughPeriod: string) {
   const api = useApi();
   return useQuery({

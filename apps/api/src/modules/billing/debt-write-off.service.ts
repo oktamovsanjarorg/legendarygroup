@@ -26,7 +26,7 @@ function groupBy<K>(lines: readonly WriteOffLine[], key: (l: WriteOffLine) => K)
 }
 
 /**
- * BR-38 (T-193): "hisobni noldan boshlash". Qarz o'chirilmaydi — tanlangan oygacha har
+ * BR-39 (T-193): "hisobni noldan boshlash". Qarz o'chirilmaydi — tanlangan oygacha har
  * to'lanmagan qator qoldig'i `write_off` yozuvi bilan kechiriladi (ledger o'zgarmaydi, tarix
  * qoladi). To'lov emas: kassaga, daromadga va ustoz foiziga (BR-24) kirmaydi. Avans va keyingi
  * oylar tegilmaydi. Qayta ishga tushirish xavfsiz: kechirilgan qatorda qoldiq qolmaydi.

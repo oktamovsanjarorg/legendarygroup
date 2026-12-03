@@ -24,7 +24,7 @@ export class DebtWriteOffController {
   @Get('preview')
   @RequirePermission('debt.write_off')
   @NoAudit('GET preview')
-  @ApiOperation({ summary: 'BR-38: tanlangan oygacha kechiriladigan qarz (koʻrib chiqish)' })
+  @ApiOperation({ summary: 'BR-39: tanlangan oygacha kechiriladigan qarz (koʻrib chiqish)' })
   async preview(
     @ZodQuery(DebtWriteOffPreviewQuery) query: DebtWriteOffPreviewQueryInput,
   ): Promise<DebtWriteOffPreview> {
@@ -34,7 +34,7 @@ export class DebtWriteOffController {
   @Post()
   @RequirePermission('debt.write_off')
   @NoAudit('DebtWriteOffService ichida (har oʻquvchiga)')
-  @ApiOperation({ summary: 'BR-38: qarzni hisobdan chiqarish — hisobni noldan boshlash' })
+  @ApiOperation({ summary: 'BR-39: qarzni hisobdan chiqarish — hisobni noldan boshlash' })
   async writeOff(
     @Req() req: FastifyRequest,
     @ZodBody(DebtWriteOffRequest) body: DebtWriteOffInput,

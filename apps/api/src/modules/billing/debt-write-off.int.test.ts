@@ -127,7 +127,7 @@ afterAll(async () => {
   await t.close();
 });
 
-describe('Qarzni hisobdan chiqarish (T-193, BR-38)', () => {
+describe('Qarzni hisobdan chiqarish (T-193, BR-39)', () => {
   it('forbidden: Admin, Ustoz, Ota-ona — 403 (debt.write_off faqat Director)', async () => {
     for (const role of ['admin', 'teacher', 'guardian'] as const) {
       expect((await preview(prev, role)).statusCode).toBe(403);
@@ -140,14 +140,14 @@ describe('Qarzni hisobdan chiqarish (T-193, BR-38)', () => {
     expect(await balanceOf(aId)).toBe(800_000n);
   });
 
-  it('BR-38: kelajak oy — 400, notoʻgʻri format — 400', async () => {
+  it('BR-39: kelajak oy — 400, notoʻgʻri format — 400', async () => {
     const res = await preview(shift(cur, 1));
     expect(res.statusCode).toBe(400);
     expect(res.json<{ code: string }>().code).toBe('WRITE_OFF_FUTURE_PERIOD');
     expect((await preview('2026-13')).statusCode).toBe(400);
   });
 
-  it('BR-38: koʻrib chiqish — tanlangan oygacha qoldiq, joriy oy kirmaydi', async () => {
+  it('BR-39: koʻrib chiqish — tanlangan oygacha qoldiq, joriy oy kirmaydi', async () => {
     const res = await preview(prev);
     expect(res.statusCode).toBe(200);
     const body = res.json<DebtWriteOffPreview>();
@@ -162,14 +162,14 @@ describe('Qarzni hisobdan chiqarish (T-193, BR-38)', () => {
     ]);
   });
 
-  it('BR-38: koʻrib chiqishdan keyin summa oʻzgargan — 409, hech narsa yozilmaydi', async () => {
+  it('BR-39: koʻrib chiqishdan keyin summa oʻzgargan — 409, hech narsa yozilmaydi', async () => {
     const res = await writeOff({ throughPeriod: prev, reason: 'Noldan', expectedTotal: '700000' });
     expect(res.statusCode).toBe(409);
     expect(res.json<{ code: string }>().code).toBe('WRITE_OFF_CHANGED');
     expect(await balanceOf(aId)).toBe(800_000n);
   });
 
-  it('BR-38: kechiriladi — balans 0, toʻlov va joriy oy tegilmaydi, audit', async () => {
+  it('BR-39: kechiriladi — balans 0, toʻlov va joriy oy tegilmaydi, audit', async () => {
     const res = await writeOff({
       throughPeriod: prev,
       reason: 'Hisobni noldan boshlash',
@@ -201,7 +201,7 @@ describe('Qarzni hisobdan chiqarish (T-193, BR-38)', () => {
     expect(log?.after).toMatchObject({ writtenOff: '800000', throughPeriod: prev });
   });
 
-  it('BR-38: qayta ishga tushirish xavfsiz — ikkinchi marta hech narsa yozilmaydi', async () => {
+  it('BR-39: qayta ishga tushirish xavfsiz — ikkinchi marta hech narsa yozilmaydi', async () => {
     const body = (await preview(prev)).json<DebtWriteOffPreview>();
     expect(body.total).toBe('0');
     const res = await writeOff({ throughPeriod: prev, reason: 'Takror', expectedTotal: '0' });
@@ -209,7 +209,7 @@ describe('Qarzni hisobdan chiqarish (T-193, BR-38)', () => {
     expect(await balanceOf(aId)).toBe(0n);
   });
 
-  it('BR-38: keyingi toʻlov kechirilgan oyga ketmaydi — avans boʻladi', async () => {
+  it('BR-39: keyingi toʻlov kechirilgan oyga ketmaydi — avans boʻladi', async () => {
     const res = await call('POST', 'billing/payments', 'admin', {
       studentId: aId,
       amount: '100000',

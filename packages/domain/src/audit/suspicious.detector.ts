@@ -41,7 +41,7 @@ const SUSPICIOUS_ACTION_RULES: Record<
   'billing.debt.write_off': {
     riskLevel: 'high',
     title: 'Qarz hisobdan chiqarildi',
-    description: 'Oʻquvchi qarzi kechirildi (BR-38) — pul tushmagan.',
+    description: 'Oʻquvchi qarzi kechirildi (BR-39) — pul tushmagan.',
   },
 };
 
