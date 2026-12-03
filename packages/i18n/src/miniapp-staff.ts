@@ -68,6 +68,7 @@ export const staffMessages = {
       payroll: 'Oyliklar',
       reports: 'Hisobotlar',
       forecasts: 'Prognozlar',
+      debtReset: 'Hisobni noldan boshlash',
       people: 'Xodimlar',
       settings: 'Sozlamalar',
       help: 'Yordam',

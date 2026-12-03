@@ -64,6 +64,7 @@ import {
   StaffStartPage,
 } from './pages/staff-settings.js';
 import { StaffGroupGradingPage } from './pages/staff-group-grading.js';
+import { StaffDebtResetPage } from './pages/staff-debt-reset.js';
 import { StaffForecastsPage, StaffReportPage, StaffReportsPage } from './pages/staff-reports.js';
 import { StaffDebtorsPage } from './pages/staff-debtors.js';
 import { StaffExpenseNewPage, StaffExpensePage, StaffFinancePage } from './pages/staff-finance.js';
@@ -167,6 +168,7 @@ export const staffRoutes = [
   route('/staff/reports', StaffReportsPage),
   route('/staff/reports/$type', StaffReportPage),
   route('/staff/forecasts', StaffForecastsPage),
+  route('/staff/debt-reset', StaffDebtResetPage),
   route('/staff/payroll', StaffPayrollPage),
   route('/staff/payroll/run/$period', StaffPayrollRunPage),
   route('/staff/payroll/run/$period/bonus', StaffPayrollBonusPage),

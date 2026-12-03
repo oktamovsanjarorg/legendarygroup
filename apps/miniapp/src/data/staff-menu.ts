@@ -29,6 +29,7 @@ export type StaffMenuKey =
   | 'payroll'
   | 'reports'
   | 'forecasts'
+  | 'debtReset'
   | 'people'
   | 'settings'
   | 'audit'
@@ -114,6 +115,12 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
     section: 'director',
     permission: 'stats.operational',
     to: '/staff/forecasts',
+  },
+  {
+    key: 'debtReset',
+    section: 'director',
+    permission: 'debt.write_off',
+    to: '/staff/debt-reset',
   },
   { key: 'people', section: 'director', permission: 'staff.manage', to: '/staff/people' },
   { key: 'settings', section: 'director', permission: 'settings.manage', to: '/staff/settings' },

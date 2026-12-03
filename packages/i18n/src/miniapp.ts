@@ -5,6 +5,7 @@ import { onboardingMessages } from './miniapp-onboarding.js';
 import { assistantMessages } from './miniapp-assistant.js';
 import { guardianMessages } from './miniapp-guardian.js';
 import { staffMessages } from './miniapp-staff.js';
+import { debtResetMessages } from './miniapp-debt-reset.js';
 import { staffListMessages } from './miniapp-staff-lists.js';
 import { staffOrgMessages } from './miniapp-staff-org.js';
 import { staffPayrollMessages } from './miniapp-staff-payroll.js';
@@ -58,6 +59,7 @@ export const miniappMessages = {
   ...staffReportMessages,
   ...staffSettingsMessages,
   ...staffHelpMessages,
+  ...debtResetMessages,
   ...onboardingMessages,
   ...assistantMessages,
   ...auditActionMessages,
