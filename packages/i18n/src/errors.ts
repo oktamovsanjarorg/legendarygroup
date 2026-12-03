@@ -37,6 +37,9 @@ export const errorMessages = {
     'Bu guruh hisobiga toʻlov qilingan. Avval toʻlovni bekor qiling, keyin guruhdan olib tashlang.',
   BILLING_ALREADY_SET:
     'Bu oʻquvchining hisobi allaqachon boshlangan. Tuzatish — toʻlovni bekor qilish yoki qarzni kechirish orqali.',
+  WRITE_OFF_CHANGED:
+    'Koʻrib chiqqaningizdan keyin qarzlar oʻzgardi (toʻlov yoki yangi hisob). Roʻyxatni yangilab, qayta tasdiqlang.',
+  WRITE_OFF_FUTURE_PERIOD: 'Kelajakdagi oyni tanlab boʻlmaydi. Joriy yoki oʻtgan oyni tanlang.',
   OPENING_DEBT_PERIOD_EXISTS:
     'Bu oy uchun hisob allaqachon bor. Shu oyni belgilamang — qarzi kartochkada koʻrinadi.',
   FILE_TYPE_NOT_ALLOWED:

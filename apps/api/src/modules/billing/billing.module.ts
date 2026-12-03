@@ -44,6 +44,9 @@ import { EnrollmentBillingService } from './enrollment-billing.service.js';
 import { EnrollmentRemoveController } from './enrollment-remove.controller.js';
 import { EnrollmentRemoveService } from './enrollment-remove.service.js';
 import { StudentDeleteController } from './student-delete.controller.js';
+import { DebtWriteOffController } from './debt-write-off.controller.js';
+import { DebtWriteOffRepository } from './debt-write-off.repository.js';
+import { DebtWriteOffService } from './debt-write-off.service.js';
 import { StudentDeleteService } from './student-delete.service.js';
 
 @Module({
@@ -66,9 +69,12 @@ import { StudentDeleteService } from './student-delete.service.js';
     StudentBillingSetupController,
     EnrollmentRemoveController,
     StudentDeleteController,
+    DebtWriteOffController,
     ReceiptSendController,
   ],
   providers: [
+    DebtWriteOffRepository,
+    DebtWriteOffService,
     MonthCloseRepository,
     MonthCloseService,
     BillingRepository,

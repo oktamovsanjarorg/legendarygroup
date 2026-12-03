@@ -16,6 +16,8 @@ export const LEDGER_ENTRY_TYPES = [
   'refund',
   'reversal',
   'credit',
+  /** BR-38: qarzni hisobdan chiqarish (kechirish) — to'lov emas, ustoz foiziga kirmaydi. */
+  'write_off',
 ] as const;
 export type LedgerEntryType = (typeof LEDGER_ENTRY_TYPES)[number];
 

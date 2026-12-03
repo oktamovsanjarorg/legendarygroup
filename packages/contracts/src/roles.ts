@@ -20,6 +20,7 @@ export const NON_DELEGABLE_PERMISSIONS = [
   'approval.decide',
   'payment.refund',
   'student.delete',
+  'debt.write_off',
 ] as const satisfies readonly Permission[];
 
 /**

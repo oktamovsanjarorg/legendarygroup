@@ -88,6 +88,7 @@ RBAC qatlamida ✅/🔸/🟡 = rolda **bor**; ❌/—/D/faqat ⬆️ = rolda **y
 | `payment.refund`         | Pulni qaytarish                                    |    ✅    |              ⬆️              |                 ❌                 |                   ❌                   |    ❌    |
 | `discount.grant`         | Chegirma                                           |    ✅    | 🟡 ≤ limit / ⬆️ undan yuqori |                 ❌                 |                   ❌                   |    ❌    |
 | `penalty.waive`          | Jarimani bekor qilish                              |    ✅    |          ✅ (sabab)          |                 ❌                 |                   ❌                   |    ❌    |
+| `debt.write_off`         | Qarzni hisobdan chiqarish (BR-38) ⚠️               |    ✅    |              ❌              |                 ❌                 |                   ❌                   |    ❌    |
 | `billing.view`           | Qarz, balans, to'lovlar tarixi                     |    ✅    |              ✅              |                 ❌                 |                   🔸                   |    ❌    |
 | `cash.close`             | Kassa kunlik yopish                                |    ✅    |              ✅              |                 ❌                 |                   ❌                   |    ❌    |
 | **Moliya va oylik**      |                                                    |          |                              |                                    |                                        |          |
@@ -103,7 +104,7 @@ RBAC qatlamida ✅/🔸/🟡 = rolda **bor**; ❌/—/D/faqat ⬆️ = rolda **y
 | `stats.operational`      | Davomat/natija statistikasi                        |    ✅    |              ✅              |                 🔸                 |                   🔸                   |    ❌    |
 | `approval.decide`        | Tasdiqlash so'rovlarini hal qilish                 |    ✅    |              ❌              |                 ❌                 |                   ❌                   |    ❌    |
 
-**Delegatsiya qilinmaydi (hech qachon Admin'ga berilmaydi):** `staff.*`, `settings.manage`, `audit.view`, `payroll.manage`, `approval.decide`, `payment.refund`, `student.delete` (Q-124 — qaytarib bo'lmaydigan amal).
+**Delegatsiya qilinmaydi (hech qachon Admin'ga berilmaydi):** `staff.*`, `settings.manage`, `audit.view`, `payroll.manage`, `approval.decide`, `payment.refund`, `student.delete` (Q-124 — qaytarib bo'lmaydigan amal), `debt.write_off` (Q-126 — pul tushmagan holda qarzni yopadi).
 
 **Override qoidasi (`user_permission_overrides`):** `granted = true` — faqat `DELEGABLE_PERMISSIONS` (`expense.manage`, `finance.view`) va faqat Admin'ga; `granted = false` — rolning istalgan standart ruxsatini shu foydalanuvchidan olib qo'yish (cheklash). O'zgarish → `permissions_version + 1`.
 

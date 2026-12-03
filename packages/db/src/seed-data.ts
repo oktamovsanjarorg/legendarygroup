@@ -38,6 +38,7 @@ export const PERMISSION_DESCRIPTIONS: Record<Permission, string> = {
   'payment.refund': 'Pulni qaytarish',
   'discount.grant': 'Chegirma',
   'penalty.waive': 'Jarimani bekor qilish',
+  'debt.write_off': 'Qarzni hisobdan chiqarish (hisobni noldan boshlash)',
   'billing.view': 'Qarz, balans, toʻlovlar tarixi',
   'cash.close': 'Kassa kunlik yopish',
   'expense.manage': 'Xarajatlar',

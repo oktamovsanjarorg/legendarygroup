@@ -29,6 +29,7 @@ export const permissionLabels = {
   'payment.refund': 'Pulni qaytarish',
   'discount.grant': 'Chegirma',
   'penalty.waive': 'Jarimani bekor qilish',
+  'debt.write_off': 'Qarzni hisobdan chiqarish',
   'billing.view': 'Qarz, balans, toʻlovlar tarixi',
   'cash.close': 'Kassani kunlik yopish',
   'expense.manage': 'Xarajatlar',

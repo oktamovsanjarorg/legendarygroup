@@ -38,6 +38,11 @@ const SUSPICIOUS_ACTION_RULES: Record<
     title: 'Jarima bekor qilindi',
     description: 'Kechikish uchun hisoblangan jarima bekor qilindi.',
   },
+  'billing.debt.write_off': {
+    riskLevel: 'high',
+    title: 'Qarz hisobdan chiqarildi',
+    description: 'Oʻquvchi qarzi kechirildi (BR-38) — pul tushmagan.',
+  },
 };
 
 /** Audit jurnalidagi haqiqiy amal nomlari (test: API shu nomlarni yozadi). */
