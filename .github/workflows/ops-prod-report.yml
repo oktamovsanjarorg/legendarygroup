@@ -1,0 +1,37 @@
+name: Ops — Prod hisoboti (faqat oʻqish)
+
+# Prod holatini AWS konsolga kirmasdan koʻrish: qarz/avans yigʻindisi, oylar boʻyicha qoldiq,
+# toʻlovlar, server xotirasi. SQL `BEGIN READ ONLY … ROLLBACK` — hech narsa yozilmaydi.
+# OIDC rol faqat `environment:production`ga ishonadi → har ishga tushirish qoʻlda tasdiqlanadi.
+# Natija — run sahifasidagi Summary (faqat yigʻindilar, PII yoʻq).
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ops-prod-report
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  report:
+    name: Read-only hisobot
+    runs-on: ubuntu-24.04
+    environment:
+      name: production
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: AWS (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Hisobot
+        env:
+          INSTANCE: ${{ vars.LG_INSTANCE_ID }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+        run: bash infra/scripts/ssm-report.sh "$INSTANCE" "$AWS_REGION"
