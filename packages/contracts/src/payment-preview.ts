@@ -13,5 +13,16 @@ export const PaymentPreviewSchema = z.object({
   /** Oy bo'yicha (YYYY-MM) taqsimot, eng eskisidan; `closes` — oy to'liq yopiladi. */
   parts: z.array(z.object({ period: z.string(), amount: z.string(), closes: z.boolean() })),
   advance: z.string(),
+  /**
+   * T-195 (BR-40): taklif — bu summa bilan qaysi kundan qaysi kungacha to'langan bo'ladi
+   * (`until: null` — oylik narx noma'lum yoki bir kunga yetmaydi). Xodim tuzatishi mumkin.
+   */
+  coverage: z.object({
+    from: z.string(),
+    until: z.string().nullable(),
+    /** Hozir to'langan oxirgi kun (oldingi to'lovlar bo'yicha), yo'q bo'lsa `null`. */
+    paidUntil: z.string().nullable(),
+    monthlyPrice: z.string(),
+  }),
 });
 export type PaymentPreview = z.infer<typeof PaymentPreviewSchema>;

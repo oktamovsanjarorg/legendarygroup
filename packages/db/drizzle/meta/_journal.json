@@ -330,6 +330,13 @@
       "when": 1796301302623,
       "tag": "0046_debt_write_off",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1796328125567,
+      "tag": "0047_payment_coverage",
+      "breakpoints": true
     }
   ]
 }

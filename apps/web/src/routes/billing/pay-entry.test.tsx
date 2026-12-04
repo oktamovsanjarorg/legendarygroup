@@ -18,9 +18,10 @@ const row: StudentListRow = {
   guardian: null,
   course: null,
 };
+const coverage = { from: '2026-10-01', until: null, paidUntil: null, monthlyPrice: '650000' };
 const preview = (amount: string): PaymentPreview =>
   amount === '0'
-    ? { debt: '1300000', parts: [], advance: '0' }
+    ? { debt: '1300000', parts: [], advance: '0', coverage }
     : {
         debt: '1300000',
         parts: [
@@ -28,6 +29,7 @@ const preview = (amount: string): PaymentPreview =>
           { period: '2026-11', amount: '650000', closes: true },
         ],
         advance: '200000',
+        coverage: { ...coverage, until: '2026-12-31' },
       };
 const saved = { id: 'p1', receiptNumber: 'LG-2026-000513' } as PaymentDetail;
 

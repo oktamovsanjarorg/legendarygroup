@@ -20,6 +20,8 @@ import { BillingBalanceRepository } from './billing-balance.repository.js';
 import { BillingRepository } from './billing.repository.js';
 import { notifyPaymentReceipt, type PaymentReceiptNotice } from './payment-notify.js';
 import { receiptYear } from './receipt-year.js';
+import { serializePayment } from './billing.serializer.js';
+import { PaymentCoverageService } from './payment-coverage.service.js';
 
 /** API body + `Idempotency-Key` sarlavhasi (BR-11, faqat sarlavhadan — interceptor ham ko'radi). */
 export type CreatePaymentCommand = CreatePaymentInput & { idempotencyKey?: string };
@@ -49,6 +51,7 @@ export class PaymentsService {
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(EnvService) private readonly env: EnvService,
+    @Inject(PaymentCoverageService) private readonly coverage: PaymentCoverageService,
     @Optional() @Inject(TelegramOutbox) private readonly telegramOutbox?: TelegramOutbox,
   ) {}
 
@@ -114,6 +117,8 @@ export class PaymentsService {
         method: input.method,
         receiptNumber,
         allocationsCount: allocs.length,
+        coversFrom: payment.coversFrom,
+        coversUntil: payment.coversUntil,
       },
     });
     // O'tkazma cheki tasdiqlanganda ota-onaga o'z xabari boradi (BR-13) — bu yerda faqat kassa.
@@ -128,26 +133,25 @@ export class PaymentsService {
         });
 
     return {
-      id: payment.id,
-      branchId: payment.branchId,
-      studentId: payment.studentId,
-      amount: payment.amount.toString(),
-      method: payment.method,
-      paidAt: payment.paidAt.toISOString(),
-      receivedBy: payment.receivedBy,
-      receiptNumber,
-      allocations: allocs.map((a) => ({
-        invoiceLineId: a.invoiceLineId,
-        amount: a.amount.toString(),
-      })),
-      advance: advance.toString(),
-      createdAt: payment.createdAt.toISOString(),
+      ...serializePayment(payment, receiptNumber, allocs, advance),
       ...(notified === null ? {} : { guardiansNotified: notified }),
     };
   }
 
+  /**
+   * T-195 (BR-40): xodim tuzatgan muddat yoki taklif (qulf ichida — oxirgi to'langan kun aniq).
+   * Taklif bir kunga ham yetmasa — muddat yozilmaydi.
+   */
+  private async coverOf(tx: Transaction, p: PaymentTxParams) {
+    if (p.input.coversFrom && p.input.coversUntil)
+      return { from: p.input.coversFrom, until: p.input.coversUntil };
+    const s = await this.coverage.suggest(p.input.studentId, p.amount, tx);
+    return s.until ? { from: s.from, until: s.until } : { from: null, until: null };
+  }
+
   private async executePaymentTx(tx: Transaction, p: PaymentTxParams): Promise<PaymentTxResult> {
     await this.balance.lockStudent(tx, p.input.studentId);
+    const cover = await this.coverOf(tx, p);
     const openLines = await this.balance.openLines(tx, p.input.studentId);
     const allocation = allocateFifo(
       p.amount,
@@ -162,6 +166,8 @@ export class PaymentsService {
       receivedBy: p.userId,
       submissionId: p.input.submissionId,
       idempotencyKey: p.input.idempotencyKey,
+      coversFrom: cover.from,
+      coversUntil: cover.until,
     });
 
     const allocs = allocation.parts.map((part) => ({
@@ -207,22 +213,7 @@ export class PaymentsService {
     for (const row of rows) {
       const receipt = await this.repo.findReceiptByPaymentId(row.id);
       const allocs = await this.repo.findAllocationsByPaymentId(row.id);
-      result.push({
-        id: row.id,
-        branchId: row.branchId,
-        studentId: row.studentId,
-        amount: row.amount.toString(),
-        method: row.method,
-        paidAt: row.paidAt.toISOString(),
-        receivedBy: row.receivedBy,
-        receiptNumber: receipt?.number ?? null,
-        allocations: allocs.map((a) => ({
-          invoiceLineId: a.invoiceLineId,
-          amount: a.amount.toString(),
-        })),
-        advance: '0',
-        createdAt: row.createdAt.toISOString(),
-      });
+      result.push(serializePayment(row, receipt?.number ?? null, allocs));
     }
 
     return result;
@@ -236,22 +227,7 @@ export class PaymentsService {
     const receipt = await this.repo.findReceiptByPaymentId(payment.id);
     const allocs = await this.repo.findAllocationsByPaymentId(payment.id);
 
-    return {
-      id: payment.id,
-      branchId: payment.branchId,
-      studentId: payment.studentId,
-      amount: payment.amount.toString(),
-      method: payment.method,
-      paidAt: payment.paidAt.toISOString(),
-      receivedBy: payment.receivedBy,
-      receiptNumber: receipt?.number ?? null,
-      allocations: allocs.map((a) => ({
-        invoiceLineId: a.invoiceLineId,
-        amount: a.amount.toString(),
-      })),
-      advance: '0',
-      createdAt: payment.createdAt.toISOString(),
-    };
+    return serializePayment(payment, receipt?.number ?? null, allocs);
   }
 
   /**

@@ -6,6 +6,7 @@ import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import type { RequestUser } from '../auth/index.js';
 import { StudentScopeService } from '../students/index.js';
 import { BillingBalanceRepository } from './billing-balance.repository.js';
+import { PaymentCoverageService } from './payment-coverage.service.js';
 import type { OpenLineInfo } from './billing.types.js';
 
 interface PeriodPart {
@@ -46,6 +47,7 @@ export class PaymentPreviewService {
     @Inject(DB_TOKEN) private readonly db: Database,
     @Inject(BillingBalanceRepository) private readonly balance: BillingBalanceRepository,
     @Inject(StudentScopeService) private readonly studentScope: StudentScopeService,
+    @Inject(PaymentCoverageService) private readonly coverage: PaymentCoverageService,
   ) {}
 
   async preview(user: RequestUser, q: PaymentPreviewQueryInput): Promise<PaymentPreview> {
@@ -60,6 +62,7 @@ export class PaymentPreviewService {
       debt: debt.toString(),
       parts: groupByPeriod(lines, res.parts),
       advance: res.advance.toString(),
+      coverage: await this.coverage.suggest(q.studentId, BigInt(q.amount)),
     };
   }
 }
