@@ -3,9 +3,10 @@ import type {
   InvoiceLine,
   InvoiceWithLines,
   LedgerEntry,
+  PaymentDetail,
   StudentLedgerSummary,
 } from '@lg/contracts';
-import type { InvoiceLineRow, InvoiceRow, LedgerEntryRow } from '@lg/db';
+import type { InvoiceLineRow, InvoiceRow, LedgerEntryRow, PaymentRow } from '@lg/db';
 import { isDebtCritical } from '@lg/domain';
 
 export function serializeInvoiceLine(row: InvoiceLineRow): InvoiceLine {
@@ -78,5 +79,32 @@ export function serializeStudentLedgerSummary(
     totalDebt: debt.toString(),
     totalAdvance: advance.toString(),
     isCritical: critical,
+  };
+}
+
+/** To'lov javobi (ro'yxat, bitta, kiritish) — bitta shakl; `advance` faqat kiritish javobida. */
+export function serializePayment(
+  row: PaymentRow,
+  receiptNumber: string | null,
+  allocs: readonly { invoiceLineId: string; amount: bigint }[],
+  advance = 0n,
+): PaymentDetail {
+  return {
+    id: row.id,
+    branchId: row.branchId,
+    studentId: row.studentId,
+    amount: row.amount.toString(),
+    method: row.method,
+    paidAt: row.paidAt.toISOString(),
+    receivedBy: row.receivedBy,
+    receiptNumber,
+    allocations: allocs.map((a) => ({
+      invoiceLineId: a.invoiceLineId,
+      amount: a.amount.toString(),
+    })),
+    advance: advance.toString(),
+    coversFrom: row.coversFrom,
+    coversUntil: row.coversUntil,
+    createdAt: row.createdAt.toISOString(),
   };
 }

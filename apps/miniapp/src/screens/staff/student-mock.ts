@@ -157,6 +157,8 @@ export const finance: StudentFinance = {
       receiptNumber: 'LG-2026-000100',
       allocations: [],
       advance: '120000',
+      coversFrom: '2026-11-01',
+      coversUntil: '2026-12-31',
       createdAt: '2026-11-05T10:00:00Z',
     },
   ],

@@ -88,10 +88,17 @@ export const payments = pgTable(
     submissionId: uuid('submission_id'),
     reversalOf: uuid('reversal_of'),
     idempotencyKey: text('idempotency_key').unique(),
+    /** T-195 (BR-40): qaysi muddat uchun (taklif — `coverageUntil`, xodim tuzatadi). */
+    coversFrom: date('covers_from', { mode: 'string' }),
+    coversUntil: date('covers_until', { mode: 'string' }),
     createdAt: createdAt(),
   },
   (t) => [
     uniqueIndex('payments_reversal_of_uq').on(t.reversalOf),
+    check(
+      'payments_covers_check',
+      sql`(${t.coversFrom} IS NULL) = (${t.coversUntil} IS NULL) AND (${t.coversUntil} IS NULL OR ${t.coversUntil} >= ${t.coversFrom})`,
+    ),
     index('payments_branch_id_idx').on(t.branchId),
     index('payments_student_id_idx').on(t.studentId),
     index('payments_paid_at_idx').on(t.paidAt),

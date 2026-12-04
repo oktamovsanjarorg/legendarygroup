@@ -573,6 +573,18 @@
 - **AC:** savol → qisqa javob va ekran tugmasi; faqat o'qish; RBAC chaqiruvchiniki; yozish — forma orqali; forbidden testi; kalitsiz — tushuntirish.
 - **Bajarildi (2026-11-25):** API `assistant` moduli (`assistant.service.test.ts`, `assistant.int.test.ts`), Mini App MS-35 (`assistant-flow.test.tsx`, Storybook). Model — DeepSeek'ka almashtirildi (T-173, Q-119).
 
+### ✅ T-195 · To'lov qaysi muddat uchun — taklif va tuzatish (BR-40)
+
+- **Bog'liq:** T-131, T-204 · **Talablar:** FR-PAY-1, BR-12, BR-40 · **Qaror:** Q-127
+- **Sabab (egasi, 2026-12-04):** «to'lovni kiritganda qaysi muddat uchun kiritganini yozsin… platforma o'zi hisoblab ko'rsatsin, xohlasa to'g'rilay olsin».
+- **AC:** preview javobida `coverage` (from, until, paidUntil, monthlyPrice); `POST /billing/payments` — ixtiyoriy `coversFrom`+`coversUntil` (birga, until ≥ from, aks holda 400); berilmasa taklif saqlanadi; to'lov javobi va ro'yxatda `coversFrom/coversUntil`; storno qilingan to'lov "to'langan" muddatga kirmaydi; pul taqsimoti o'zgarmaydi.
+- **Bajarildi (2026-12-04):** domen `coverageUntil`, `addMonthsClamped` (fast-check xossalari), `PaymentCoverageService`, migratsiya `0047_payment_coverage` (expand, CHECK). Testlar: `coverage.test.ts`, `payment-coverage.int.test.ts` (hisobsiz, chegirma, ochiq qarz, ketma-ket to'lov, tuzatish, 400). Mini App va chek — T-196.
+
+### ⬜ T-196 · Mini App: to'lov muddati — ko'rsatish va tuzatish (BR-40)
+
+- **Bog'liq:** T-195 · **Talablar:** BR-40, 11-ux §3
+- **AC:** MS-07 da «Qaysi muddat uchun: 4-dekabr — 3-yanvar» (summa o'zgarsa yangilanadi) va «O'zgartirish» → ikki sana; to'lovlar tarixi, o'quvchi kartochkasi («To'langan: … gacha»), chek PDF/bot xabarida muddat.
+
 ### ✅ T-193 · Qarzni hisobdan chiqarish — hisobni noldan boshlash (BR-39)
 
 - **Bog'liq:** T-165, T-203 · **Talablar:** BR-20, BR-39 · **Qaror:** Q-126

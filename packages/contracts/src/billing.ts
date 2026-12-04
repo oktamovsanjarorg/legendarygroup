@@ -103,14 +103,27 @@ export const GenerateInvoicesRequest = z.object({
 });
 export type GenerateInvoicesInput = z.infer<typeof GenerateInvoicesRequest>;
 
-export const CreatePaymentRequest = z.object({
-  studentId: z.string().uuid(),
-  amount: z.string().regex(/^\d+$/, 'AMOUNT_POSITIVE_DIGITS'),
-  method: z.enum(PAYMENT_METHODS),
-  paidAt: z.iso.datetime({ offset: true }).optional(),
-  notes: z.string().max(500).optional(),
-  submissionId: z.string().uuid().optional(),
-});
+export const CreatePaymentRequest = z
+  .object({
+    studentId: z.string().uuid(),
+    amount: z.string().regex(/^\d+$/, 'AMOUNT_POSITIVE_DIGITS'),
+    method: z.enum(PAYMENT_METHODS),
+    paidAt: z.iso.datetime({ offset: true }).optional(),
+    notes: z.string().max(500).optional(),
+    submissionId: z.string().uuid().optional(),
+    /**
+     * T-195 (BR-40): qaysi muddat uchun — xodim tuzatgan bo'lsa. Ikkalasi birga; berilmasa server
+     * o'zi hisoblaydi (`coverageUntil`).
+     */
+    coversFrom: z.iso.date().optional(),
+    coversUntil: z.iso.date().optional(),
+  })
+  .refine(
+    (v) =>
+      (v.coversFrom === undefined) === (v.coversUntil === undefined) &&
+      (v.coversFrom === undefined || v.coversUntil === undefined || v.coversUntil >= v.coversFrom),
+    { message: 'COVERAGE_RANGE', path: ['coversUntil'] },
+  );
 export type CreatePaymentInput = z.infer<typeof CreatePaymentRequest>;
 
 export const PaymentAllocationSchema = z.object({
@@ -130,6 +143,9 @@ export const PaymentDetailSchema = z.object({
   receiptNumber: z.string().nullable(),
   allocations: z.array(PaymentAllocationSchema),
   advance: z.string(),
+  /** T-195 (BR-40): qaysi muddat uchun; eski to'lovlarda `null`. */
+  coversFrom: z.string().nullable(),
+  coversUntil: z.string().nullable(),
   createdAt: z.string(),
   /** Faqat kiritish javobida: chek botda nechta ota-onaga ketdi (0 — hech kimga). */
   guardiansNotified: z.number().int().min(0).optional(),

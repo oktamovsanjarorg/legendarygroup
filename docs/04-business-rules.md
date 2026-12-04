@@ -29,6 +29,7 @@
 
 - **BR-11** To'lov usullari: `cash` (naqd), `card_terminal` (markazdagi terminal), `transfer` (ota-ona kartaga o'tkazdi — chek bilan), `other`.
 - **BR-12** To'lov **avval eng eski ochiq qarzga** taqsimlanadi (FIFO), Admin qo'lda boshqa taqsimlashni tanlashi mumkin. Ortiqcha summa — o'quvchi balansiga (avans).
+- **BR-40** To'lov **qaysi muddat uchun** (T-195, Q-127): har to'lovda `covers_from`–`covers_until` saqlanadi. Taklif — `coverageUntil()` (domen): boshlanish — oxirgi to'langan kundan keyingi kun, lekin hisob holatidan oldin emas (ochiq qarz — eng eski qarz oyi boshi; qarz yo'q — oxirgi yozilgan hisob oyidan keyingi oy; hisob yo'q — bugun); summa oylik narx (faol a'zoliklar, chegirma bilan) bo'yicha `from` kunidan oyma-oy, qoldiq — keyingi oy oralig'i kunlariga `prorate` (pastga). Kiritayotgan xodim muddatni tuzata oladi; berilmasa taklif yoziladi, bir kunga ham yetmasa — bo'sh. Muddat **faqat yozuv**: pul taqsimoti (BR-12, FIFO) va ledger o'zgarmaydi.
 - **BR-13** **O'tkazma chekini tasdiqlash oqimi:**
   ```
   ota-ona yubordi → pending_review ──(Admin tasdiqladi)──► confirmed → ledger'ga kredit → PDF chek → ota-onaga

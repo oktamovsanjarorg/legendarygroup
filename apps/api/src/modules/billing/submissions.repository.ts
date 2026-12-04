@@ -14,6 +14,7 @@ import {
 import { allocateFifo, type Clock } from '@lg/domain';
 import { and, desc, eq, gte, inArray, isNull } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
+import { PaymentCoverageService } from './payment-coverage.service.js';
 import { BillingBalanceRepository } from './billing-balance.repository.js';
 import { BillingRepository } from './billing.repository.js';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
@@ -34,6 +35,7 @@ export class SubmissionsRepository {
     @Inject(BillingRepository) private readonly billingRepo: BillingRepository,
     @Inject(BillingBalanceRepository) private readonly balance: BillingBalanceRepository,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
+    @Inject(PaymentCoverageService) private readonly coverage: PaymentCoverageService,
   ) {}
 
   async createSubmission(
@@ -284,6 +286,8 @@ export class SubmissionsRepository {
       openLines.map((l) => ({ id: l.id, dueDate: l.dueDate, outstanding: l.outstanding })),
     );
 
+    // BR-40: ota-ona cheki — muddat taklifi avtomatik (xodim kassada kiritganda tuzata oladi).
+    const cover = await this.coverage.suggest(p.studentId, p.amount, tx);
     const payment = await this.billingRepo.insertPayment(tx, {
       studentId: p.studentId,
       amount: p.amount,
@@ -291,6 +295,8 @@ export class SubmissionsRepository {
       paidAt: now,
       receivedBy: p.userId,
       submissionId: p.submissionId,
+      coversFrom: cover.until ? cover.from : null,
+      coversUntil: cover.until,
     });
 
     const receiptNumber = await this.billingRepo.getNextReceiptNumber(tx, receiptYear(now));
