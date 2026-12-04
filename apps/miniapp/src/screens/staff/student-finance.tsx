@@ -22,6 +22,7 @@ import { useState } from 'react';
 import type { StudentFinance } from '../../data/staff-payments.js';
 import { EmptyRow, Fields, Screen } from './form-kit.js';
 import { ChoiceSection } from './kit.js';
+import { coverText } from './payments.js';
 
 const c = t.staffFinance;
 const TONES: Record<Invoice['status'], ChipTone> = {
@@ -90,6 +91,7 @@ export function StudentFinanceView(p: {
             subtitle={[
               formatDateTime(new Date(x.paidAt)),
               t.staffPay.methods[x.method],
+              coverText(x),
               x.receiptNumber,
             ]
               .filter(Boolean)

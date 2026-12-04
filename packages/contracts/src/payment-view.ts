@@ -20,6 +20,9 @@ export const PaymentViewSchema = z.object({
   createdBy: z.string().nullable(),
   /** O'tkazma cheki orqali (FR-PAY-4) — tasdiqlagan xodim `createdBy`. */
   viaSubmission: z.boolean(),
+  /** BR-40 (T-195): qaysi muddat uchun; eski to'lovlarda `null`. */
+  coversFrom: z.string().nullable(),
+  coversUntil: z.string().nullable(),
   /** Oy bo'yicha taqsimot (BR-12). */
   allocations: z.array(z.object({ period: z.string(), amount: z.string() })),
   /** BR-16: bekor qilingan bo'lsa — sabab. */
@@ -97,6 +100,9 @@ export const PaymentHistoryItemSchema = z.object({
   receiptNumber: z.string().nullable(),
   /** Chek bekor qilingan (BR-16). */
   cancelled: z.boolean(),
+  /** BR-40: qaysi muddat uchun. */
+  coversFrom: z.string().nullable(),
+  coversUntil: z.string().nullable(),
 });
 export type PaymentHistoryItem = z.infer<typeof PaymentHistoryItemSchema>;
 

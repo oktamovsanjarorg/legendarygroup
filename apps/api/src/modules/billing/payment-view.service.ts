@@ -71,6 +71,8 @@ export class PaymentViewService {
         : null,
       createdBy: row.createdBy,
       viaSubmission: row.p.submissionId !== null,
+      coversFrom: row.p.coversFrom,
+      coversUntil: row.p.coversUntil,
       allocations: await this.allocations(id),
       reversed:
         row.cancelReason && row.cancelledAt
