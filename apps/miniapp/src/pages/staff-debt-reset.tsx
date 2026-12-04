@@ -12,7 +12,7 @@ import { useMe } from '../session/session.js';
 import { ErrorNotice } from './notice.js';
 
 /**
- * MS-36 Hisobni noldan boshlash (T-194, BR-38). Standart — o'tgan oy (joriy oy hisobi qoladi);
+ * MS-36 Hisobni noldan boshlash (T-194, BR-39). Standart — o'tgan oy (joriy oy hisobi qoladi);
  * Director joriy oyni ham tanlay oladi. Server javob bersa kalit yangilanadi (aloqa uzilsa — yo'q).
  */
 export function StaffDebtResetPage() {

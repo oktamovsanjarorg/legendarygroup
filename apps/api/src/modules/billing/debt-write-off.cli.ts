@@ -20,7 +20,7 @@ import { DebtWriteOffService } from './debt-write-off.service.js';
 import { DiscountsRepository } from './discounts.repository.js';
 
 export const WRITE_OFF_HELP = `  node dist/cli.js billing:write-off --through 2026-12                 (koʻrib chiqish, yozmaydi)
-  node dist/cli.js billing:write-off --through 2026-12 --expected 74100000 --reason "…"  (BR-38)`;
+  node dist/cli.js billing:write-off --through 2026-12 --expected 74100000 --reason "…"  (BR-39)`;
 
 /** Audit bajaruvchisi — faol Director (amal uning qarori bilan, CLI — faqat vosita). */
 async function directorId(db: Database): Promise<string> {
@@ -48,7 +48,7 @@ function serviceFor(db: Database): DebtWriteOffService {
 }
 
 /**
- * BR-38 (T-193): `billing:write-off` — Mini App MS-36 bilan bir xil servis. `--expected`siz —
+ * BR-39 (T-193): `billing:write-off` — Mini App MS-36 bilan bir xil servis. `--expected`siz —
  * faqat ko'rib chiqish; `--expected` (ko'rilgan jami) va `--reason` bilan — yozadi. O'rtada
  * to'lov kelsa jami mos kelmaydi va hech narsa yozilmaydi (`WRITE_OFF_CHANGED`).
  */

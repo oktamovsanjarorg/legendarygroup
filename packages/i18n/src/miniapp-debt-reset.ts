@@ -1,4 +1,4 @@
-/** MS-36 Hisobni noldan boshlash (T-194, BR-38) — faqat Director. */
+/** MS-36 Hisobni noldan boshlash (T-194, BR-39) — faqat Director. */
 export const debtResetMessages = {
   debtReset: {
     title: 'Hisobni noldan boshlash',

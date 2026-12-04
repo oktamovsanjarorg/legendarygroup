@@ -44,8 +44,8 @@ const view = (preview = PREVIEW, onSubmit = vi.fn(), onStep = vi.fn()) => {
   return { wa, onSubmit, onStep };
 };
 
-describe('MS-36 Hisobni noldan boshlash (T-194, BR-38)', () => {
-  it('BR-38: oʻquvchi va oylar boʻyicha summa koʻrinadi; sababsiz tugma yoʻq', () => {
+describe('MS-36 Hisobni noldan boshlash (T-194, BR-39)', () => {
+  it('BR-39: oʻquvchi va oylar boʻyicha summa koʻrinadi; sababsiz tugma yoʻq', () => {
     const { wa } = view();
     expect(screen.getByText('Aliyev Aziz')).toBeTruthy();
     expect(screen.getByText(c.byPeriod)).toBeTruthy();
@@ -53,7 +53,7 @@ describe('MS-36 Hisobni noldan boshlash (T-194, BR-38)', () => {
     expect(wa.MainButton.params.is_visible).toBe(false);
   });
 
-  it('BR-38: sabab → MainButton → ogohlantirish → tasdiq — sabab yuboriladi', () => {
+  it('BR-39: sabab → MainButton → ogohlantirish → tasdiq — sabab yuboriladi', () => {
     const { wa, onSubmit } = view();
     fireEvent.change(screen.getByLabelText(c.reason), { target: { value: '  Noldan  ' } });
     expect(wa.MainButton.params.is_visible).toBe(true);
@@ -64,7 +64,7 @@ describe('MS-36 Hisobni noldan boshlash (T-194, BR-38)', () => {
     expect(onSubmit).toHaveBeenCalledWith('Noldan');
   });
 
-  it('BR-38: qarz yoʻq — boʻsh holat, tugma yoʻq; oy almashtirish ishlaydi', () => {
+  it('BR-39: qarz yoʻq — boʻsh holat, tugma yoʻq; oy almashtirish ishlaydi', () => {
     const empty = { ...PREVIEW, studentCount: 0, total: '0', periods: [], students: [] };
     const { wa, onStep } = view(empty);
     expect(screen.getByText(c.empty)).toBeTruthy();

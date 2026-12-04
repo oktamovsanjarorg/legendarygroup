@@ -88,7 +88,7 @@ RBAC qatlamida ✅/🔸/🟡 = rolda **bor**; ❌/—/D/faqat ⬆️ = rolda **y
 | `payment.refund`         | Pulni qaytarish                                    |    ✅    |              ⬆️              |                 ❌                 |                   ❌                   |    ❌    |
 | `discount.grant`         | Chegirma                                           |    ✅    | 🟡 ≤ limit / ⬆️ undan yuqori |                 ❌                 |                   ❌                   |    ❌    |
 | `penalty.waive`          | Jarimani bekor qilish                              |    ✅    |          ✅ (sabab)          |                 ❌                 |                   ❌                   |    ❌    |
-| `debt.write_off`         | Qarzni hisobdan chiqarish (BR-38) ⚠️               |    ✅    |              ❌              |                 ❌                 |                   ❌                   |    ❌    |
+| `debt.write_off`         | Qarzni hisobdan chiqarish (BR-39) ⚠️               |    ✅    |              ❌              |                 ❌                 |                   ❌                   |    ❌    |
 | `billing.view`           | Qarz, balans, to'lovlar tarixi                     |    ✅    |              ✅              |                 ❌                 |                   🔸                   |    ❌    |
 | `cash.close`             | Kassa kunlik yopish                                |    ✅    |              ✅              |                 ❌                 |                   ❌                   |    ❌    |
 | **Moliya va oylik**      |                                                    |          |                              |                                    |                                        |          |

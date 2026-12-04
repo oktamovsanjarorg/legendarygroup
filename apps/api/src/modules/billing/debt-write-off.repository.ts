@@ -5,7 +5,7 @@ import { eq, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { DiscountsRepository } from './discounts.repository.js';
 
-/** To'lanmagan qoldig'i bor hisob qatori (BR-38 — hisobdan chiqarish nomzodi). */
+/** To'lanmagan qoldig'i bor hisob qatori (BR-39 — hisobdan chiqarish nomzodi). */
 export interface WriteOffLine {
   lineId: string;
   invoiceId: string;
@@ -29,7 +29,7 @@ interface LineRow extends Record<string, unknown> {
 }
 
 /**
- * BR-38: tanlangan oygacha (shu oy ham) to'lanmagan qoldiq. "To'langan" — yagona ta'rif
+ * BR-39: tanlangan oygacha (shu oy ham) to'lanmagan qoldiq. "To'langan" — yagona ta'rif
  * (`@lg/db` billing-sql): storno qilingan to'lov taqsimoti hisobga olinmaydi.
  */
 @Injectable()

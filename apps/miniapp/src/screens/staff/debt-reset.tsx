@@ -84,7 +84,7 @@ function ConfirmSheet(p: {
   );
 }
 
-/** MS-36 Hisobni noldan boshlash (BR-38, `debt.write_off`): ko'rib chiqish → sabab → tasdiq. */
+/** MS-36 Hisobni noldan boshlash (BR-39, `debt.write_off`): ko'rib chiqish → sabab → tasdiq. */
 export function DebtResetView(p: DebtResetViewProps) {
   const [reason, setReason] = useState('');
   const [confirm, setConfirm] = useState(false);
