@@ -11,7 +11,7 @@ import {
   students,
   users,
 } from '@lg/db';
-import { amountInWords, formatDateTime, formatMoney } from '@lg/i18n';
+import { amountInWords, formatDateTime, formatMoney, formatYmd } from '@lg/i18n';
 import { eq } from 'drizzle-orm';
 import {
   PDFDocument,
@@ -53,6 +53,23 @@ interface DrawBodyParams {
   staffName: string;
   fontBold: PDFFont;
   fontReg: PDFFont;
+}
+
+/** Chek qatorlari; BR-40 — qaysi muddat uchun (eski to'lovlarda — yo'q). */
+function receiptRows(p: DrawBodyParams): [string, string][] {
+  const { payment, student } = p;
+  const cover: [string, string][] =
+    payment.coversFrom && payment.coversUntil
+      ? [['Muddat:', `${formatYmd(payment.coversFrom)} - ${formatYmd(payment.coversUntil)}`]]
+      : [];
+  return [
+    ['Sana va vaqt:', formatDateTime(payment.paidAt)],
+    ["O'quvchi:", `${student.fullName} (LG-${student.code})`],
+    ['Guruh / Kurs:', p.groupName],
+    ...cover,
+    ["To'lov usuli:", methodLabel(payment.method)],
+    ['Qabul qildi:', p.staffName],
+  ];
 }
 
 @Injectable()
@@ -198,14 +215,8 @@ export class ReceiptPdfService {
   }
 
   private drawReceiptBody(p: DrawBodyParams): void {
-    const { page, payment, student, groupName, staffName, fontBold, fontReg } = p;
-    const lines: [string, string][] = [
-      ['Sana va vaqt:', formatDateTime(payment.paidAt)],
-      ["O'quvchi:", `${student.fullName} (LG-${student.code})`],
-      ['Guruh / Kurs:', groupName],
-      ["To'lov usuli:", methodLabel(payment.method)],
-      ['Qabul qildi:', staffName],
-    ];
+    const { page, payment, fontBold, fontReg } = p;
+    const lines = receiptRows(p);
 
     let y = 440;
     for (const line of lines) {

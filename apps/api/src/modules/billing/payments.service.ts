@@ -130,6 +130,7 @@ export class PaymentsService {
           amount,
           receiptNumber,
           verifyToken,
+          cover: { from: payment.coversFrom, until: payment.coversUntil },
         });
 
     return {

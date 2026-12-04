@@ -580,10 +580,11 @@
 - **AC:** preview javobida `coverage` (from, until, paidUntil, monthlyPrice); `POST /billing/payments` — ixtiyoriy `coversFrom`+`coversUntil` (birga, until ≥ from, aks holda 400); berilmasa taklif saqlanadi; to'lov javobi va ro'yxatda `coversFrom/coversUntil`; storno qilingan to'lov "to'langan" muddatga kirmaydi; pul taqsimoti o'zgarmaydi.
 - **Bajarildi (2026-12-04):** domen `coverageUntil`, `addMonthsClamped` (fast-check xossalari), `PaymentCoverageService`, migratsiya `0047_payment_coverage` (expand, CHECK). Testlar: `coverage.test.ts`, `payment-coverage.int.test.ts` (hisobsiz, chegirma, ochiq qarz, ketma-ket to'lov, tuzatish, 400). Mini App va chek — T-196.
 
-### ⬜ T-196 · Mini App: to'lov muddati — ko'rsatish va tuzatish (BR-40)
+### ✅ T-196 · Mini App: to'lov muddati — ko'rsatish va tuzatish (BR-40)
 
 - **Bog'liq:** T-195 · **Talablar:** BR-40, 11-ux §3
 - **AC:** MS-07 da «Qaysi muddat uchun: 4-dekabr — 3-yanvar» (summa o'zgarsa yangilanadi) va «O'zgartirish» → ikki sana; to'lovlar tarixi, o'quvchi kartochkasi («To'langan: … gacha»), chek PDF/bot xabarida muddat.
+- **Bajarildi (2026-12-04):** `PayCoverage` (MS-07: taklif, «Hozir to'langan: … gacha», «O'zgartirish» → ikki sana, noto'g'ri oraliq qo'llanmaydi, «Hisoblangan muddatga qaytarish»); tuzatilmasa server taklifni o'zi yozadi. Muddat: to'lovlar tarixi (MS-24), to'lov tafsiloti, o'quvchi moliyasi, chek PDF («Muddat:»), ota-onaga bot xabari. Testlar: `pay.test.tsx` (+3). O'quvchi kartochkasidagi umumiy «to'langan … gacha» — keyingi bosqich.
 
 ### ✅ T-193 · Qarzni hisobdan chiqarish — hisobni noldan boshlash (BR-39)
 

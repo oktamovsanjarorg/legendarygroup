@@ -10,6 +10,7 @@ import { QueryView } from '../data/query-view.js';
 import { useCreatePayment, usePayPreview } from '../data/staff-pay.js';
 import { useStudentCard } from '../data/staff.js';
 import { PayDoneView, PayView } from '../screens/staff/pay.js';
+import type { CoverRange } from '../screens/staff/pay-coverage.js';
 import { StudentListScreen } from './student-list-screen.js';
 
 function PayForm({ id, student }: { id: string; student: { name: string; code: string } }) {
@@ -20,6 +21,7 @@ function PayForm({ id, student }: { id: string; student: { name: string; code: s
     draft?.amount ? BigInt(draft.amount) : null,
   );
   const [method, setMethod] = useState<PaymentMethod>('cash');
+  const [cover, setCover] = useState<CoverRange | null>(null);
   const preview = usePayPreview(id, amount);
   const create = useCreatePayment(key);
   const pdf = useReceiptPdf();
@@ -53,7 +55,18 @@ function PayForm({ id, student }: { id: string; student: { name: string; code: s
         saving={create.isPending}
         onAmount={setAmount}
         onMethod={setMethod}
-        onSave={() => amount && create.mutate({ studentId: id, amount: amount.toString(), method })}
+        cover={cover}
+        onCover={setCover}
+        onSave={() =>
+          amount &&
+          create.mutate({
+            studentId: id,
+            amount: amount.toString(),
+            method,
+            // BR-40: tuzatilmagan bo'lsa server taklifni o'zi yozadi (qulf ichida — aniqroq).
+            ...(cover ? { coversFrom: cover.from, coversUntil: cover.until } : {}),
+          })
+        }
       />
     </>
   );

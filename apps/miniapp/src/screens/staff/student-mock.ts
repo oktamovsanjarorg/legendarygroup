@@ -84,6 +84,8 @@ export const paymentView: PaymentView = {
   verifyUrl: null,
   createdBy: 'Aliyeva Nodira',
   viaSubmission: false,
+  coversFrom: '2026-11-01',
+  coversUntil: '2026-11-30',
   allocations: [{ period: '2026-11', amount: '600000' }],
   reversed: null,
   canReverseNow: false,
@@ -99,6 +101,8 @@ const row = (over: Partial<PaymentHistoryItem>): PaymentHistoryItem => ({
   paidAt: '2026-11-20T10:00:00Z',
   receiptNumber: 'LG-2026-000123',
   cancelled: false,
+  coversFrom: '2026-11-01',
+  coversUntil: '2026-11-30',
   ...over,
 });
 export const historyItems = [

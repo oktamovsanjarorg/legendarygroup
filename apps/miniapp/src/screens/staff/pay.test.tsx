@@ -96,3 +96,60 @@ describe('MS-07 toʻlov kiritish (T-131, BR-12)', () => {
     expect(screen.getByText(/botga ulanmagan/)).toBeTruthy();
   });
 });
+
+describe('MS-07 qaysi muddat uchun (T-196, BR-40)', () => {
+  const cov = { from: '2026-12-01', until: '2026-12-31', paidUntil: '2026-11-30' };
+  const c = t.staffPay;
+
+  it('BR-40: summa yoʻq — «summani kiriting»; bor — taklif va hozir toʻlangan sana', () => {
+    const wa = createFakeWebApp();
+    const { rerender } = wrap(wa, <PayView {...props({ onCover: vi.fn() })} />);
+    expect(screen.getByText(c.coverageEnterAmount)).toBeTruthy();
+    rerender(
+      <TelegramProvider webApp={wa}>
+        <PayView
+          {...props({ amount: 400000n, preview: { ...PREVIEW, coverage: cov }, onCover: vi.fn() })}
+        />
+      </TelegramProvider>,
+    );
+    expect(screen.getByText('01.12.2026 — 31.12.2026')).toBeTruthy();
+    expect(screen.getByText(c.paidUntil.replace('{date}', '30.11.2026'))).toBeTruthy();
+  });
+
+  it('BR-40: oʻzgartirish — ikki sana, notoʻgʻri oraliq qoʻllanmaydi, toʻgʻrisi qaytadi', () => {
+    const wa = createFakeWebApp();
+    const onCover = vi.fn();
+    wrap(
+      wa,
+      <PayView {...props({ amount: 400000n, preview: { ...PREVIEW, coverage: cov }, onCover })} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: c.coverageEdit }));
+    const until = screen.getByLabelText(c.coverageUntil);
+    fireEvent.change(until, { target: { value: '2026-11-15' } });
+    expect(screen.getByText(c.coverageBad)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: c.coverageApply })).toBeNull();
+    fireEvent.change(until, { target: { value: '2027-01-15' } });
+    fireEvent.click(screen.getByRole('button', { name: c.coverageApply }));
+    expect(onCover).toHaveBeenCalledWith({ from: '2026-12-01', until: '2027-01-15' });
+  });
+
+  it('BR-40: tuzatilgan — belgi va «hisoblangan muddatga qaytarish»', () => {
+    const wa = createFakeWebApp();
+    const onCover = vi.fn();
+    wrap(
+      wa,
+      <PayView
+        {...props({
+          amount: 400000n,
+          preview: { ...PREVIEW, coverage: cov },
+          cover: { from: '2026-12-10', until: '2027-01-09' },
+          onCover,
+        })}
+      />,
+    );
+    expect(screen.getByText('10.12.2026 — 09.01.2027')).toBeTruthy();
+    expect(screen.getByText(c.coverageEdited)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: c.coverageReset }));
+    expect(onCover).toHaveBeenCalledWith(null);
+  });
+});

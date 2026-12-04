@@ -11,6 +11,7 @@ import {
   useMainButton,
 } from '@lg/ui-tg';
 import { CheckCircle2 } from 'lucide-react';
+import { type CoverRange, PayCoverage } from './pay-coverage.js';
 
 const p = t.staffPay;
 const METHODS = ['cash', 'card', 'bank', 'other'] as const satisfies readonly PaymentMethod[];
@@ -19,6 +20,8 @@ export interface PayPreview {
   debt: bigint;
   parts: readonly { period: string; amount: bigint; closes: boolean }[];
   advance: bigint;
+  /** BR-40 taklifi. */
+  coverage?: { from: string; until: string | null; paidUntil: string | null };
 }
 
 export interface PayViewProps {
@@ -31,6 +34,9 @@ export interface PayViewProps {
   onAmount: (v: bigint | null) => void;
   onMethod: (m: PaymentMethod) => void;
   onSave: () => void;
+  /** T-196 (BR-40): xodim tuzatgan muddat. */
+  cover?: CoverRange | null;
+  onCover?: (v: CoverRange | null) => void;
 }
 
 function Allocation({ preview }: { preview: PayPreview }) {
@@ -52,22 +58,11 @@ function Allocation({ preview }: { preview: PayPreview }) {
   );
 }
 
-/** MS-07 To'lov kiritish (T-131): summa → usul → MainButton; taqsimot — serverdan. */
-export function PayView(props: PayViewProps) {
-  const { student, preview, amount, method, saving } = props;
-  useMainButton({
-    text: p.save.replace('{amount}', amount ? formatMoney(amount) : ''),
-    onClick: props.onSave,
-    loading: saving,
-    visible: amount !== null && amount > 0n,
-  });
-  const debt = preview?.debt ?? 0n;
+/** Qarz va «Qarzni to'liq» tugmasi. */
+function DebtBox(props: { debt: bigint; amount: bigint | null; onAmount: (v: bigint) => void }) {
+  const { debt } = props;
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
-      <header className="px-2">
-        <h1 className="text-xl font-semibold text-text">{student.name}</h1>
-        <p className="text-sm text-text-muted">{student.code}</p>
-      </header>
+    <>
       <div className={`flex flex-col gap-1 rounded-xl p-4 ${debt > 0n ? 'bg-danger-bg' : 'bg-bg'}`}>
         <span className="text-sm text-text-muted">{p.debt}</span>
         {debt > 0n ? (
@@ -76,20 +71,49 @@ export function PayView(props: PayViewProps) {
           <span className="text-sm text-text">{p.noDebt}</span>
         )}
       </div>
-      <MoneyInput label={p.amount} value={amount} onChange={props.onAmount} />
-      {debt > 0n && amount !== debt && (
+      {debt > 0n && props.amount !== debt && (
         <div className="px-2">
           <InlineButton onClick={() => props.onAmount(debt)}>
             {p.payDebt.replace('{amount}', formatMoney(debt))}
           </InlineButton>
         </div>
       )}
+    </>
+  );
+}
+
+/** MS-07 To'lov kiritish (T-131): summa → usul → MainButton; taqsimot — serverdan. */
+export function PayView(props: PayViewProps) {
+  const { student, preview, amount, method, saving } = props;
+  const has = amount !== null && amount > 0n;
+  useMainButton({
+    text: p.save.replace('{amount}', has ? formatMoney(amount) : ''),
+    onClick: props.onSave,
+    loading: saving,
+    visible: has,
+  });
+  return (
+    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
+      <header className="px-2">
+        <h1 className="text-xl font-semibold text-text">{student.name}</h1>
+        <p className="text-sm text-text-muted">{student.code}</p>
+      </header>
+      <DebtBox debt={preview?.debt ?? 0n} amount={amount} onAmount={props.onAmount} />
+      <MoneyInput label={p.amount} value={amount} onChange={props.onAmount} />
       <Segmented
         label={p.method}
         value={method}
         options={METHODS.map((m) => ({ value: m, label: p.methods[m] }))}
         onChange={props.onMethod}
       />
+      {props.onCover && (
+        <PayCoverage
+          suggested={(has && preview?.coverage) || null}
+          override={props.cover ?? null}
+          hasAmount={has}
+          onOverride={props.onCover}
+        />
+      )}
       {amount !== null && preview && <Allocation preview={preview} />}
     </main>
   );

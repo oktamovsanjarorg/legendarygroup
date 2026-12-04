@@ -1,4 +1,4 @@
-import { botMessages, formatMoney } from '@lg/i18n';
+import { botMessages, formatMoney, formatYmd } from '@lg/i18n';
 import { type Database, guardians, studentGuardians, students, users } from '@lg/db';
 import { and, eq, isNotNull } from 'drizzle-orm';
 import type { TelegramOutbox } from '../telegram/index.js';
@@ -10,7 +10,16 @@ export interface PaymentReceiptNotice {
   receiptNumber: string;
   /** QR tekshiruv sahifasi (PII'siz, W-34). */
   verifyUrl: string;
+  /** BR-40: qaysi muddat uchun (bo'lmasa — qator yo'q). */
+  cover?: { from: string | null; until: string | null };
 }
+
+const coverLine = (c: PaymentReceiptNotice['cover']) =>
+  c?.from && c.until
+    ? botMessages.paymentReceipt.coverage
+        .replace('{from}', formatYmd(c.from))
+        .replace('{until}', formatYmd(c.until))
+    : '';
 
 /**
  * FR-PAY-2: to'lov saqlangach chek ota-onaga botda. Faqat `notify` yoqilgan va botga ulangan
@@ -41,7 +50,8 @@ export async function notifyPaymentReceipt(
     const text = m.text
       .replace('{student}', r.student)
       .replace('{amount}', formatMoney(n.amount, { withCurrency: true }))
-      .replace('{number}', n.receiptNumber);
+      .replace('{number}', n.receiptNumber)
+      .concat(coverLine(n.cover));
     await outbox.enqueue(
       {
         method: 'sendMessage',

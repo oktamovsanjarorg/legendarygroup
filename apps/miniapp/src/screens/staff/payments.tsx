@@ -14,15 +14,21 @@ import { FileText, Undo2, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { EmptyRow, Fields, InfoSection, Screen } from './form-kit.js';
 import { PeriodBar } from './kit.js';
+import { rangeText } from './pay-coverage.js';
 
 const c = t.staffPayments;
 const ALL = 'all';
 const METHODS = ['cash', 'card', 'bank', 'other'] as const satisfies readonly PaymentMethod[];
 
+/** BR-40: «01.12.2026 — 31.12.2026»; eski to'lovlarda — yo'q. */
+export const coverText = (x: { coversFrom: string | null; coversUntil: string | null }) =>
+  x.coversFrom && x.coversUntil ? rangeText({ from: x.coversFrom, until: x.coversUntil }) : null;
+
 const rowText = (i: PaymentHistoryItem) =>
   [
     formatDateTime(new Date(i.paidAt)),
     i.kind === 'payment' ? t.staffPay.methods[i.method] : c.kinds[i.kind],
+    coverText(i),
     i.receiptNumber,
   ]
     .filter(Boolean)
@@ -134,6 +140,7 @@ export function PaymentDetailView(p: PaymentViewProps) {
       )}
       <InfoSection
         items={[
+          { label: c.coverage, value: coverText(v) },
           { label: c.method, value: t.staffPay.methods[v.method] },
           { label: c.receipt, value: v.receiptNumber },
           {

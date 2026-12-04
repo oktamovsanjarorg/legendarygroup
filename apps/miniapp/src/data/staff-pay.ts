@@ -8,6 +8,7 @@ export const payPreview = (p: PaymentPreview): PayPreview => ({
   debt: BigInt(p.debt),
   parts: p.parts.map((x) => ({ period: x.period, amount: BigInt(x.amount), closes: x.closes })),
   advance: BigInt(p.advance),
+  coverage: p.coverage,
 });
 
 /** BR-12 FIFO taqsimot — server hisoblaydi; summa yo'q bo'lsa 0 (faqat qarz). */

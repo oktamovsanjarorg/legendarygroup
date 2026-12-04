@@ -56,6 +56,8 @@ export class PaymentHistoryService {
         paidAt: r.p.paidAt.toISOString(),
         receiptNumber: r.receiptNumber,
         cancelled: r.cancelledId !== null,
+        coversFrom: r.p.coversFrom,
+        coversUntil: r.p.coversUntil,
       })),
       total: sum?.total ?? '0',
       nextCursor: rows.length > q.limit ? (page.at(-1)?.p.id ?? null) : null,

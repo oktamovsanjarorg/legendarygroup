@@ -117,6 +117,7 @@ export const staffStudentMessages = {
     allMethods: 'Hammasi',
     kinds: { payment: 'Toʻlov', reversal: 'Storno', refund: 'Qaytarish' },
     cancelled: 'Bekor qilingan',
+    coverage: 'Qaysi muddat uchun',
     more: 'Yana yuklash',
     detail: 'Toʻlov',
     student: 'Oʻquvchi',

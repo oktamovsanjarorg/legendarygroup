@@ -19,6 +19,8 @@ const view = (over: Partial<PaymentView> = {}): PaymentView => ({
   verifyUrl: 'https://app.lg.uz/verify/abc',
   createdBy: 'Admin Ali',
   viaSubmission: false,
+  coversFrom: null,
+  coversUntil: null,
   allocations: [{ period: '2026-11', amount: '650000' }],
   reversed: null,
   canReverseNow: true,

@@ -88,6 +88,8 @@ export const botMessages = {
   },
   paymentReceipt: {
     text: '✅ Toʻlov qabul qilindi\n{student}: {amount}\nChek raqami: {number}',
+    /** BR-40: qaysi muddat uchun (bo'lsa — matn oxiriga). */
+    coverage: '\nMuddat: {from} — {until}',
     verify: 'Chekni tekshirish',
   },
   receiptUploadHelp: {
