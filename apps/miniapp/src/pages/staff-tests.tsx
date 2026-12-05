@@ -52,17 +52,14 @@ export function StaffTestCreatePage() {
           onSubmit={(test) =>
             online &&
             !create.isPending &&
-            create.mutate(
-              { ...test, sections: [] },
-              {
-                onSuccess: (x) =>
-                  void navigate({
-                    to: '/staff/groups/$id/tests/$testId',
-                    params: { id, testId: x.id },
-                    replace: true,
-                  }),
-              },
-            )
+            create.mutate(test, {
+              onSuccess: (x) =>
+                void navigate({
+                  to: '/staff/groups/$id/tests/$testId',
+                  params: { id, testId: x.id },
+                  replace: true,
+                }),
+            })
           }
         />
       )}

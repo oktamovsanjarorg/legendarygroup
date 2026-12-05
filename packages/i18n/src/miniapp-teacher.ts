@@ -101,6 +101,16 @@ export const teacherMessages = {
     maxScoreHint: '1 dan {max} gacha butun son',
     maxScoreError: 'Maks. ball 1 dan {max} gacha boʻlsin',
     submit: 'Test yaratish',
+    sections: 'Boʻlimlar (ixtiyoriy)',
+    sectionsHint:
+      'Masalan: Reading, Listening. Boʻlim boʻlsa — maks. ball ularning yigʻindisi; Excel shablonida har boʻlimga ustun chiqadi.',
+    addSection: 'Boʻlim qoʻshish',
+    removeSection: 'Boʻlimni olib tashlash',
+    sectionName: '{n}-boʻlim nomi',
+    sectionMax: '{n}-boʻlim maks. bali',
+    sectionNameError: 'Nom 1–50 belgi, takrorlanmasin',
+    sectionMaxError: 'Ball 1 dan {max} gacha',
+    sumHint: 'Boʻlimlar yigʻindisi',
   },
   testImport: {
     title: 'Natijalarni import qilish',

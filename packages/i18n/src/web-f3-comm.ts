@@ -28,6 +28,14 @@ export const webF3CommMessages = {
       maxLabel: 'Maksimal ball',
       submit: 'Yaratish',
       invalid: 'Nom va musbat maksimal ballni kiriting',
+      sections: 'Boʻlimlar (ixtiyoriy)',
+      sectionsHint:
+        'Boʻlim boʻlsa — maksimal ball ularning yigʻindisi; Excel shablonida har boʻlimga ustun.',
+      sectionName: 'Boʻlim nomi',
+      sectionMax: 'Maks. ball',
+      addSection: '+ Boʻlim',
+      removeSection: 'Olib tashlash',
+      sectionInvalid: 'Boʻlim nomi 1–50 belgi (takrorlanmasin), ball musbat butun son',
     },
     import: {
       title: 'Excel import',

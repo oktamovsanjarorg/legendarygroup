@@ -21,17 +21,14 @@ export function TeacherTestCreatePage() {
 
   const submit = (test: NewTest) => {
     if (!online || create.isPending) return;
-    create.mutate(
-      { ...test, sections: [] },
-      {
-        onSuccess: (created) =>
-          void navigate({
-            to: '/group/$id/tests/$testId/import',
-            params: { id, testId: created.id },
-            replace: true,
-          }),
-      },
-    );
+    create.mutate(test, {
+      onSuccess: (created) =>
+        void navigate({
+          to: '/group/$id/tests/$testId/import',
+          params: { id, testId: created.id },
+          replace: true,
+        }),
+    });
   };
 
   return (
