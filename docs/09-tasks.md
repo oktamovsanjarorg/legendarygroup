@@ -990,17 +990,19 @@
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
 - **Biznes mantiqi koʻrib chiqildi (2026-12-06):** KPI Redis'da 5 daqiqa (navbat va soʻrovlar soni keshdan emas — T-165), tushum — sof (storno/refund manfiy qator), kunlik xulosa sozlangan vaqtda (Q-107) faqat Direktorga, kuniga bitta (dedupe). Oʻzgartirish talab qilinmadi.
 
-### 🟨 T-501 · Hisobotlar to'plami va eksport
+### ✅ T-501 · Hisobotlar to'plami va eksport
 
 - **Bog'liq:** T-405 · **Talablar:** FR-DASH-2, 4
 - **AC:** daromad (oy/kurs/guruh/ustoz), qarz aging, davomat, cohort (o'quvchi saqlanishi), lid konversiyasi, ustoz samaradorligi; Excel/PDF eksport; og'ir so'rovlar uchun materialized view'lar (tungi yangilanish).
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
+- **Biznes mantiqi koʻrib chiqildi (2026-12-06):** daromad va qarz aging — `finance.view` (Admin'da standart yoʻq, D); umumiy eksport/yuborish marshruti (`stats.operational`) moliyaviy turni service'da `finance.view` bilan tekshiradi; tungi materialized view yangilanishi endi xatoda alert beradi (T-304 commit'i). Oʻzgartirish talab qilinmadi.
 
-### 🟨 T-502 · Prognozlar va churn risk
+### ✅ T-502 · Prognozlar va churn risk
 
 - **Bog'liq:** T-501 · **Talablar:** FR-DASH-3, BR-36
 - **AC:** tushum prognozi (1–3 oy, ishonch oralig'i bilan), churn ball (komponentlar tushuntirilgan — "nega xavfli"), xavfli o'quvchilar ro'yxati, guruh to'lishi; haftalik Director xulosasi; tarixiy ma'lumotda backtest hisoboti.
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
+- **Biznes mantiqi koʻrib chiqildi (2026-12-06):** tushum prognozi ishonch oraligʻi bilan (`finance.view`), churn ball komponentlari bilan (BR-36), backtest — oʻtgan oy boshidagi holat va haqiqiy natija; haftalik xulosa (dushanba 09:00) xavfli oʻquvchilar, dedupe haftalik. Oʻzgartirish talab qilinmadi.
 
 ### 🟨 T-503 · Landing sayt
 
