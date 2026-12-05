@@ -1,6 +1,6 @@
 # ADR 0003 — Bitta EC2 + Docker Compose, boshqariladigan RDS
 
-- **Holat:** Qabul qilingan · 2026-11-10
+- **Holat:** Qabul qilingan · 2026-11-10 · hosting qismi ADR 0009 (Hetzner, 2026-12-05) bilan almashtirilgan
 
 ## Kontekst
 
