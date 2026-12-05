@@ -29,7 +29,7 @@ interface Props {
   rows: readonly ImportRow[];
   importing?: boolean;
   onDecide: (row: number, decision: 'accept' | 'reject') => void;
-  /** Ustunlarni qo'lda moslash — API hali qo'llamaydi; berilmasa havola ko'rinmaydi. */
+  /** Ustunlarni qo'lda moslash (MT-08a, FR-GRD-4); berilmasa havola ko'rinmaydi. */
   onChangeColumns?: () => void;
   onImport: () => void;
   /** Fayl tahlil qilingan, natijalar hali saqlanmagan — MainButton "Import qilish" faqat shunda. */

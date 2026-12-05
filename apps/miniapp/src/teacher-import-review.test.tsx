@@ -26,6 +26,7 @@ const preview: ImportPreviewResponse = {
   ],
   suggested: [],
   unmatched: [],
+  headers: [],
 };
 
 const result: TestResultItem = {

@@ -52,7 +52,10 @@ export function useTestActions(
     mutationFn: (accepted: ReadonlySet<string>) =>
       api.request(`/tests/${testId}/import-confirm`, {
         method: 'POST',
-        body: confirmBody(preview ?? { matched: [], suggested: [], unmatched: [] }, accepted),
+        body: confirmBody(
+          preview ?? { matched: [], suggested: [], unmatched: [], headers: [] },
+          accepted,
+        ),
       }),
     onSuccess: () => {
       setPreview(null);

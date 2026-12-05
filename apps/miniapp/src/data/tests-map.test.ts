@@ -7,6 +7,8 @@ import {
   MAX_EXCEL_BYTES,
   toColumnMaps,
   toGroupTest,
+  columnLetter,
+  previewColumnMaps,
   toGroupTests,
   toImportRows,
   validateExcelFile,
@@ -41,7 +43,24 @@ describe('tests-map (T-302, BR-35)', () => {
       { rowNumber: 3, rawIdentifier: 'Nomaʼlum', reason: 'NOT_FOUND' },
       { rowNumber: 5, rawIdentifier: 'Xato ball', reason: 'INVALID_SCORE' },
     ],
+    headers: ['Kod', 'F.I.Sh', 'Umumiy', 'Reading'],
+    columns: { code: 1, name: 2, score: 3, sections: { Reading: 4 } },
   };
+
+  it('FR-GRD-4: moslashtirish — harf va sarlavha; tasdiqda columns', () => {
+    expect(columnLetter(1)).toBe('A');
+    expect(columnLetter(27)).toBe('AA');
+    const maps = previewColumnMaps(preview.columns!, preview.headers, [
+      { name: 'Reading', maxScore: 40 },
+    ]);
+    expect(maps.map((m) => m.column)).toEqual([
+      'A · Kod',
+      'B · F.I.Sh',
+      'C · Umumiy',
+      'D · Reading',
+    ]);
+    expect(confirmImportBody(preview, new Map()).columns).toEqual(preview.columns);
+  });
 
   it('toGroupTest: draft va published holatlari, sana konvertatsiyasi', () => {
     const item1: TestListItem = {

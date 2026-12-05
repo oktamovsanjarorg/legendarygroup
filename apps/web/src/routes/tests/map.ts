@@ -69,6 +69,8 @@ export function confirmBody(p: ImportPreviewResponse, accepted: ReadonlySet<stri
           sectionScores: s.sectionScores,
         })),
     ],
+    // FR-GRD-4: qo'llangan moslashtirish keyingi import uchun eslab qolinadi.
+    ...(p.columns ? { columns: p.columns } : {}),
   };
 }
 

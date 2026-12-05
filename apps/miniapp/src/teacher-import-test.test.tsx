@@ -39,6 +39,7 @@ describe('Ustoz MT-08 Excel import, fuzzy qaror va tasdiqlash (T-302, BR-35)', (
         },
       ],
       unmatched: [],
+      headers: [],
     };
 
     const calls = setupApi({ preview, tests: [{ ...baseTest(), resultsCount: 0 }] });

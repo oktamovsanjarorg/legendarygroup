@@ -49,6 +49,7 @@ const preview: ImportPreviewResponse = {
     },
   ],
   unmatched: [{ rowNumber: 4, rawIdentifier: '???', reason: 'topilmadi' }],
+  headers: [],
 };
 
 const handler = (c: Call) => {

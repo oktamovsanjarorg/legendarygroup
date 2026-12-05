@@ -117,6 +117,12 @@ export const teacherMessages = {
     mapping: 'Ustunlar',
     change: 'Oʻzgartirish',
     column: '{c} ustun',
+    columnsTitle: 'Ustunlarni moslashtirish',
+    columnsHint:
+      'Har maydon fayldagi qaysi ustunda. Tanlov shu guruhdagi keyingi importlar uchun eslab qolinadi.',
+    columnsApply: 'Qoʻllash',
+    columnNone: '— yoʻq —',
+    columnsNeedStudent: 'Oʻquvchi kodi yoki F.I.Sh ustunidan kamida bittasini tanlang.',
     fields: {
       student: 'Oʻquvchi (F.I.Sh)',
       studentId: 'Oʻquvchi ID',

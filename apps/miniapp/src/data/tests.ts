@@ -1,6 +1,7 @@
 import type {
   CreateTestRequest,
   ExcelImportConfirmRequest,
+  ImportColumns,
   ImportPreviewResponse,
   TestDetailResponse,
   TestItem,
@@ -56,10 +57,10 @@ export function useCreateTest(groupId: string) {
 export function useImportPreview(testId: string) {
   const api = useApi();
   return useMutation({
-    mutationFn: (fileBase64: string) =>
+    mutationFn: (body: { fileBase64: string; columns?: ImportColumns }) =>
       api.request<ImportPreviewResponse>(`/tests/${testId}/import-preview`, {
         method: 'POST',
-        body: { fileBase64 },
+        body,
       }),
   });
 }
@@ -128,10 +129,10 @@ export function useImportTarget(importId: string) {
 export function useImportPreviewFile(testId: string) {
   const api = useApi();
   return useMutation({
-    mutationFn: (importId: string) =>
+    mutationFn: (body: { importId: string; columns?: ImportColumns }) =>
       api.request<ImportPreviewResponse>(`/tests/${testId}/import-preview-file`, {
         method: 'POST',
-        body: { importId },
+        body,
       }),
   });
 }

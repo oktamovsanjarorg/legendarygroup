@@ -1,5 +1,6 @@
 import type {
   ExcelImportConfirmRequest,
+  ImportColumns,
   ImportPreviewResponse,
   TestListItem,
   TestSection,
@@ -68,6 +69,39 @@ export function toImportRows(
 }
 
 /** Standart ustun xaritasi: B — F.I.Sh, C — Ball, D.. — Bo'limlar. */
+/** Ustun raqami → Excel harfi (1 → A, 27 → AA). */
+export function columnLetter(n: number): string {
+  let out = '';
+  for (let x = n; x > 0; x = Math.floor((x - 1) / 26)) {
+    out = String.fromCharCode(65 + ((x - 1) % 26)) + out;
+  }
+  return out;
+}
+
+/** Faylda qo'llangan moslashtirish (FR-GRD-4) — sarlavha bilan. */
+export function previewColumnMaps(
+  columns: ImportColumns,
+  headers: readonly string[],
+  sections: readonly TestSection[] = [],
+): ColumnMap[] {
+  const at = (n: number) => {
+    const h = headers[n - 1];
+    return h ? `${columnLetter(n)} · ${h}` : columnLetter(n);
+  };
+  const out: ColumnMap[] = [];
+  if (columns.code !== null)
+    out.push({ column: at(columns.code), field: t.testImport.fields.studentId });
+  if (columns.name !== null)
+    out.push({ column: at(columns.name), field: t.testImport.fields.student });
+  out.push({ column: at(columns.score), field: t.testImport.fields.score });
+  for (const sec of sections) {
+    const c = columns.sections[sec.name];
+    if (c)
+      out.push({ column: at(c), field: t.testImport.fields.section.replace('{name}', sec.name) });
+  }
+  return out;
+}
+
 export function toColumnMaps(sections: readonly TestSection[] = []): ColumnMap[] {
   const cols: ColumnMap[] = [
     { column: 'B', field: t.testImport.fields.student },
@@ -102,7 +136,7 @@ export function confirmImportBody(
         sectionScores: s.sectionScores,
       })),
   ];
-  return { results };
+  return p.columns ? { results, columns: p.columns } : { results };
 }
 
 /** Fayl tekshiruvi: ≤ 5 MB va .xlsx. */

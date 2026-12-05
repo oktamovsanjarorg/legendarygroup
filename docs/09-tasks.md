@@ -338,7 +338,7 @@
 
 - **Bog'liq:** T-302, T-305, T-114 · **Talablar:** FR-GRD-4a, FR-GRD-4 · **Qarorlar:** Q-92 · **Bajaruvchi:** Claude
 - **AC:** `teacher_student_codes` (0038); `GET/PUT /api/teacher-codes` — faqat ustoz, oʻz guruhi, band kod — 409 `STUDENT_CODE_TAKEN`, bir soʻrovda almashtirish, `null` — olib tashlash, audit `student.teacher_code_set`; taklif — eng kichik boʻsh kodlar; Excel shabloni/importi testni yaratgan ustoz kodlari bilan; Mini App MT-05 → «Oʻquvchi kodlari» (MT-05a) ekrani: roʻyxat, taklif oldindan toʻldirilgan, MainButton «Saqlash», 5 holat, Storybook.
-- **Holat:** API + import — PR 1 ✅; Mini App MT-05a ekrani — PR 2 ✅ (Storybook: `miniapp/Ustoz/MT-05a`). Qolgan: haqiqiy Telegram'da qoʻlda sinov.
+- **Holat:** API + import — PR 1 ✅; Mini App MT-05a ekrani — PR 2 ✅ (Storybook: `miniapp/Ustoz/MT-05a`). 500 qatorli fayl ≤ 10 s — `excel-test.service.test.ts`. Qolgan: haqiqiy Telegram'da qoʻlda sinov.
 
 ### ✅ T-130 · Mini App xodim: «Ko'proq» menyusi va tablar (MS-06)
 
@@ -870,7 +870,7 @@
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
 - **Biznes mantiqi ko'rib chiqildi (2026-11-26):** API — BR-37 muddat serverda (ustoz: dars kuni + 3 kun; keyin Admin/Director sabab bilan), faqat guruhdagi o'quvchi (BR-32), bitta tranzaksiya va bitta audit yozuvi (#108). Mini App'da baho qo'yish ekrani yo'q edi (web yopilgan) — MT-02b: davomat saqlangach «Baho qo'yish», 0–5 tugmalar / 0–100 maydon, tur tanlash, kelmaganlar belgili, muddat tugasa faqat ko'rish, offline navbat (`lesson-queue.ts`, davomat bilan umumiy). Testlar: `grades.test.tsx`, e2e `attendance.spec.ts` (davomat → baho), Storybook «MT-02b Baholar».
 
-### 🟨 T-302 · Testlar va Excel import
+### ✅ T-302 · Testlar va Excel import
 
 - **Bog'liq:** T-301, T-019 · **Talablar:** FR-GRD-3, 4, 6, BR-34, 35
 - **AC:** test yaratish (bo'limlar), shablon yuklab olish (botdan ham), `.xlsx` — ustoz faylni **botga yuboradi** yoki Mini App'da yuklaydi → Mini App ko'rib chiqish ekrani ochiladi → ustun moslashtirish (eslab qolinadi) → moslashtirish (ID → aniq ism → fuzzy taklif) → oldindan ko'rish va xatolar → atomar import → versiya; e'lon qilish → ota-onaga xabar. 500 qatorli fayl ≤ 10 s.
@@ -883,7 +883,7 @@
   - Integratsiya testlari: `tests.int.test.ts` (13 ta test: RBAC, test yaratish, guruh testlari ro'yxati, BR-34 ball cheklovi, BR-34 bo'lim bali cheklovi, versiyalanish, Excel shablon yuklab olish, BR-35 Excel preview, BR-35 Excel import confirm, test e'lon qilish va outbox event, e'lon qilingan testni o'zgartirish taqiqi, ota-ona scope va IDOR himoyasi).
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
 - **Mini App ulandi (2026-11-16, A4, #46):** MT-07 ro'yxat (holat: kiritilmagan / kiritilgan — `resultsCount` / e'lon qilingan), MT-07a yaratish formasi (nom, sana, maks. ball), MT-08 import (preview → fuzzy qaror → confirm → tasdiq bilan e'lon); yordamchi ustoz faqat ko'radi (Q-62). Qolgan: bo'limli test yaratish UI'da yo'q (web W-19 da ham), Excel'ni botga yuborish (B-04).
-- **Davomi (2026-12-06):** boʻlimli test — MT-07a va W-19 (`@lg/ui-core` `forms/test-sections`, maks. ball = yigʻindi); **B-04** — ustoz `.xlsx`ni botga yuboradi → `POST /internal/tests/excel` (asosiy ustozmi, eʼlon qilinmagan testlari; bittasi boʻlsa darhol, koʻp boʻlsa tugma bilan tanlash) → API faylni Telegram'dan oʻzi oladi (`test_import`, kutilayotgan `imports` yozuvi, audit `test.import_upload`) → «Koʻrib chiqish» `imp_<importId>` → `/imports/$importId` → MT-08 saqlangan fayldan avtomatik oldindan koʻrish. Testlar: `test-bot-import.int.test.ts` (9), `excel-upload.test.ts` (5), Mini App/web forma testlari. Qolgan: ustun moslashtirishni eslab qolish (FR-GRD-4).
+- **Davomi (2026-12-06):** boʻlimli test — MT-07a va W-19 (`@lg/ui-core` `forms/test-sections`, maks. ball = yigʻindi); **B-04** — ustoz `.xlsx`ni botga yuboradi → `POST /internal/tests/excel` (asosiy ustozmi, eʼlon qilinmagan testlari; bittasi boʻlsa darhol, koʻp boʻlsa tugma bilan tanlash) → API faylni Telegram'dan oʻzi oladi (`test_import`, kutilayotgan `imports` yozuvi, audit `test.import_upload`) → «Koʻrib chiqish» `imp_<importId>` → `/imports/$importId` → MT-08 saqlangan fayldan avtomatik oldindan koʻrish. Testlar: `test-bot-import.int.test.ts` (9), `excel-upload.test.ts` (5), Mini App/web forma testlari. Ustunlarni moslashtirish (FR-GRD-4): sarlavhadan aniqlash, MT-08a «Ustunlar → Oʻzgartirish» (Storybook `miniapp/Ustoz/MT-08a`), tasdiqlangan moslashtirish ustoz+guruh uchun eslab qolinadi (Mini App va web). 500 qatorli fayl ≤ 10 s — `excel-test.service.test.ts`. Qolgan: haqiqiy Telegram'da qoʻlda sinov.
 
 ### ✅ T-303 · O'quvchi progressi va reyting
 

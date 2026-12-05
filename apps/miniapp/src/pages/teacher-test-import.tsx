@@ -1,4 +1,4 @@
-import type { ImportPreviewResponse, TestDetailResponse } from '@lg/contracts';
+import type { ImportColumns, ImportPreviewResponse, TestDetailResponse } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { errorText } from '@lg/ui-core';
 import { useParams } from '@tanstack/react-router';
@@ -8,6 +8,7 @@ import { useTeacherGroup } from '../data/teacher.js';
 import {
   confirmImportBody,
   fileBase64,
+  previewColumnMaps,
   toColumnMaps,
   toImportRows,
   validateExcelFile,
@@ -20,6 +21,7 @@ import {
   usePublishTest,
   useTestDetail,
 } from '../data/tests.js';
+import { ImportColumnsView } from '../screens/teacher/test-import-columns.js';
 import { type ImportRow, TestImportView } from '../screens/teacher/test-import.js';
 import { useMe } from '../session/session.js';
 import { useOnline } from '../use-online.js';
@@ -27,27 +29,47 @@ import { OkNotice } from './notice.js';
 
 const FROM = '/group/$id/tests/$testId/import';
 
-function useTestImport(testId: string, importId?: string) {
+type Source = { fileBase64: string } | { importId: string };
+
+/** Oldindan ko'rish (fayl yoki botga yuborilgan import); `columns` — MT-08a tanlovi. */
+function usePreviewRun(testId: string, onDone: (src: Source, res: ImportPreviewResponse) => void) {
   const previewMutation = useImportPreview(testId);
   const fileMutation = useImportPreviewFile(testId);
+  const run = (src: Source, o: { columns?: ImportColumns; onError?: () => void } = {}) => {
+    const opts = {
+      onSuccess: (res: ImportPreviewResponse) => onDone(src, res),
+      ...(o.onError ? { onError: o.onError } : {}),
+    };
+    const columns = o.columns ? { columns: o.columns } : {};
+    if ('importId' in src) fileMutation.mutate({ ...src, ...columns }, opts);
+    else previewMutation.mutate({ ...src, ...columns }, opts);
+  };
+  return { run, isPending: previewMutation.isPending || fileMutation.isPending };
+}
+
+function useTestImport(testId: string, importId?: string) {
   const [preview, setPreview] = useState<ImportPreviewResponse | null>(null);
   const [decisions, setDecisions] = useState<ReadonlyMap<number, 'accept' | 'reject'>>(new Map());
   const [fileName, setFileName] = useState<string | undefined>();
   const [fileError, setFileError] = useState<string | undefined>();
+  const [source, setSource] = useState<Source | null>(null);
+  const [editing, setEditing] = useState(false);
+  const pendingName = useRef<string | undefined>(undefined);
+  const { run, isPending } = usePreviewRun(testId, (src, res) => {
+    setPreview(res);
+    setDecisions(new Map());
+    setSource(src);
+    setEditing(false);
+    if (pendingName.current) setFileName(pendingName.current);
+  });
 
   const handleFileSelect = async (file: File) => {
     const valid = validateExcelFile(file);
     if (!valid.ok) return setFileError(valid.error);
     setFileError(undefined);
     try {
-      const b64 = await fileBase64(file);
-      previewMutation.mutate(b64, {
-        onSuccess: (res) => {
-          setPreview(res);
-          setFileName(file.name);
-          setDecisions(new Map());
-        },
-      });
+      pendingName.current = file.name;
+      run({ fileBase64: await fileBase64(file) });
     } catch {
       setFileError(t.testImport.fileUnreadable);
     }
@@ -58,6 +80,7 @@ function useTestImport(testId: string, importId?: string) {
     setPreview(null);
     setFileName(undefined);
     setDecisions(new Map());
+    setSource(null);
   };
 
   // B-04: botga yuborilgan fayl — ekran ochilishi bilan bir marta oldindan ko'riladi.
@@ -65,14 +88,9 @@ function useTestImport(testId: string, importId?: string) {
   useEffect(() => {
     if (!importId || started.current) return;
     started.current = true;
-    fileMutation.mutate(importId, {
-      onSuccess: (res) => {
-        setPreview(res);
-        setFileName(t.testImport.fromBot);
-      },
-      onError: () => setFileError(t.testImport.fromBotFailed),
-    });
-  }, [importId, fileMutation]);
+    pendingName.current = t.testImport.fromBot;
+    run({ importId }, { onError: () => setFileError(t.testImport.fromBotFailed) });
+  });
 
   const handleDecide = (row: number, decision: 'accept' | 'reject') => {
     setDecisions((prev) => new Map(prev).set(row, decision));
@@ -83,10 +101,14 @@ function useTestImport(testId: string, importId?: string) {
     decisions,
     fileName,
     fileError,
-    isPending: previewMutation.isPending || fileMutation.isPending,
+    editing,
+    isPending,
     handleFileSelect,
     handleDecide,
     reset,
+    editColumns: source && preview?.columns ? () => setEditing(true) : undefined,
+    cancelColumns: () => setEditing(false),
+    applyColumns: (columns: ImportColumns) => source && run(source, { columns }),
   };
 }
 
@@ -151,25 +173,51 @@ export function TestImportScreen(p: {
     <>
       <OkNotice text={sendTemplate.isSuccess ? t.testImport.templateSent : null} />
       <QueryView query={detailQuery}>
-        {(test) => (
-          <TestImportContent
-            test={test}
-            preview={imp.preview}
-            decisions={imp.decisions}
-            fileName={imp.fileName}
-            fileError={imp.fileError ?? (actionError ? errorText(actionError) : undefined)}
-            online={online}
-            canManage={canManage}
-            isImporting={imp.isPending || confirmMutation.isPending}
-            onFileSelect={imp.handleFileSelect}
-            onDownloadTemplate={() => !sendTemplate.isPending && sendTemplate.mutate(testId)}
-            onDecide={imp.handleDecide}
-            onImport={handleImport}
-            onPublish={handlePublish}
-          />
-        )}
+        {(test) =>
+          imp.editing ? (
+            <ColumnsStep test={test} imp={imp} />
+          ) : (
+            <TestImportContent
+              test={test}
+              preview={imp.preview}
+              decisions={imp.decisions}
+              fileName={imp.fileName}
+              fileError={imp.fileError ?? (actionError ? errorText(actionError) : undefined)}
+              online={online}
+              canManage={canManage}
+              isImporting={imp.isPending || confirmMutation.isPending}
+              onFileSelect={imp.handleFileSelect}
+              onDownloadTemplate={() => !sendTemplate.isPending && sendTemplate.mutate(testId)}
+              onDecide={imp.handleDecide}
+              onImport={handleImport}
+              onPublish={handlePublish}
+              onChangeColumns={canManage ? imp.editColumns : undefined}
+            />
+          )
+        }
       </QueryView>
     </>
+  );
+}
+
+/** MT-08a: faylda qo'llangan moslashtirishni o'zgartirish (FR-GRD-4). */
+function ColumnsStep({
+  test,
+  imp,
+}: {
+  test: TestDetailResponse;
+  imp: ReturnType<typeof useTestImport>;
+}) {
+  if (!imp.preview?.columns) return null;
+  return (
+    <ImportColumnsView
+      headers={imp.preview.headers}
+      sections={test.sections}
+      value={imp.preview.columns}
+      loading={imp.isPending}
+      onApply={imp.applyColumns}
+      onCancel={imp.cancelColumns}
+    />
   );
 }
 
@@ -187,6 +235,7 @@ function TestImportContent(p: {
   onDecide: (row: number, decision: 'accept' | 'reject') => void;
   onImport: () => void;
   onPublish: () => void;
+  onChangeColumns?: (() => void) | undefined;
 }) {
   const rows: ImportRow[] = p.preview
     ? toImportRows(p.preview, p.decisions)
@@ -201,7 +250,12 @@ function TestImportContent(p: {
     <TestImportView
       testName={p.test.title}
       maxScore={p.test.maxScore}
-      columns={toColumnMaps(p.test.sections)}
+      columns={
+        p.preview?.columns
+          ? previewColumnMaps(p.preview.columns, p.preview.headers, p.test.sections)
+          : toColumnMaps(p.test.sections)
+      }
+      {...(p.onChangeColumns ? { onChangeColumns: p.onChangeColumns } : {})}
       rows={rows}
       importing={p.isImporting}
       reviewing={p.preview !== null}
