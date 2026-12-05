@@ -133,6 +133,7 @@
 - **Bajarildi (2026-11-14):** `GET /api/health/metrics` (Prometheus OpenMetrics: uptime, heap/rss xotira, DB va Redis statusi, kutayotgan to'lov va ota-ona arizalari ko'rsatkichlari); `scripts/send-telegram-alert.sh` (texnik Telegram guruhiga HTML formatli alert yuborish); `scripts/monitor-health-alerts.sh` (ketma-ket 2 marta healthcheck xatosi, disk > 80%, DB/Redis uzilishi monitoringi); `docs/runbooks/monitoring-alerting.md` runbook'i yaratildi.
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Real AWS/GitHub muhitida hali ishga tushirilmagan — prod deploy'da sinaladi.
 - **Prod'ga o'rnatildi (2026-11-15):** `infra/scripts/monitor.sh` — tashqi health (2 marta ketma-ket), disk > 80%, konteyner holati; deploy'da `lg-monitor.timer` (5 daq) o'rnatiladi; alert chati — SSM `ALERTS_TELEGRAM_CHAT_ID`. Sentry/Grafana — hali yo'q. **2026-11-22:** `/api/health/metrics` tashqariga yopildi (Caddy 404, faqat Docker tarmog'idan).
+- **Ilova alertlari (2026-12-06):** kod `alert: true` loglarini (dead-letter job — BR-2 oylik invoice yiqilsa ham) «monitoring texnik chatga yuboradi» deb hisoblardi, lekin `monitor.sh` ularni oʻqimasdi — alert hech qayerga bormasdi. `infra/scripts/alert-logs.py` (Nest JSON va pino formatlari) + `monitor.sh` 5-qadam: api va worker loglaridan har yangi hodisa — Telegram. Keyingi deploy bilan serverga tushadi.
 
 ### 🟨 T-021 · Prod'ni Hetzner'ga ko'chirish
 
