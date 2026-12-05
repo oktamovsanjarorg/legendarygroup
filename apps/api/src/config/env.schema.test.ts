@@ -57,4 +57,20 @@ describe('Config env validatsiyasi (T-004)', () => {
       expect.not.objectContaining({ message: expect.stringContaining(secret) }),
     );
   });
+
+  it('ADR 0010: utest — ikkalasi bo‘sh (o‘chiq) yoki ikkalasi birga', () => {
+    expect(validateEnv({ ...valid, UTEST_API_URL: '', UTEST_API_KEY: '' }).UTEST_API_URL).toBe(
+      undefined,
+    );
+    const on = validateEnv({
+      ...valid,
+      UTEST_API_URL: 'https://utest.example/api/v1',
+      UTEST_API_KEY: 'k'.repeat(64),
+    });
+    expect(on.UTEST_API_KEY).toHaveLength(64);
+    expect(() => validateEnv({ ...valid, UTEST_API_URL: 'https://utest.example/api/v1' })).toThrow(
+      'UTEST_API_KEY',
+    );
+    expect(() => validateEnv({ ...valid, UTEST_API_KEY: 'k'.repeat(64) })).toThrow('UTEST_API_KEY');
+  });
 });
