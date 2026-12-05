@@ -27,3 +27,9 @@ export const toItems = (marks: Marks): AttendanceItemInput[] =>
       ? { studentId, status: 'late', lateMinutes: m.minutes }
       : { studentId, status: m.kind },
   );
+
+/** Saqlanganidan farq qilgan belgilar (BR-30: yopilgan oy — har biri alohida so'rov). */
+export function changedItems(marks: Marks, saved: Marks | undefined): AttendanceItemInput[] {
+  const same = (id: string) => JSON.stringify(saved?.[id]) === JSON.stringify(marks[id]);
+  return toItems(marks).filter((i) => !same(i.studentId));
+}

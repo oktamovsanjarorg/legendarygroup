@@ -194,6 +194,9 @@ export const staffOrgMessages = {
     reason: 'Oʻzgartirish sababi',
     reasonHint: 'Oʻtgan kun davomati sabab bilan oʻzgaradi va auditga yoziladi.',
     locked: 'Bu dars davomatini oʻzgartirib boʻlmaydi.',
+    monthClosed:
+      'Bu oy yopilgan: oʻzgartirishlar Direktorga tasdiqlash soʻrovi sifatida yuboriladi (har oʻquvchi alohida).',
+    requestsSent: 'Direktorga {n} ta soʻrov yuborildi. Qaror boʻlgach, botga xabar keladi.',
     month: 'Oylik davomat',
     perStudent: 'Oʻquvchilar boʻyicha',
     perLesson: 'Darslar boʻyicha',

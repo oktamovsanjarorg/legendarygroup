@@ -29,7 +29,7 @@ const handler = (locked: boolean) => (c: Call) => {
   if (c.path.startsWith('/attendance/groups?')) return json(200, grid);
   if (c.method === 'POST' && c.path.startsWith('/attendance/lessons/'))
     return locked
-      ? json(409, { code: 'ATTENDANCE_LOCKED_PAST', message: 'Yopilgan' })
+      ? json(409, { code: 'ATTENDANCE_MONTH_CLOSED', message: 'Yopilgan' })
       : json(201, {});
   if (c.method === 'POST') return json(201, { id: 'a' });
   return undefined;

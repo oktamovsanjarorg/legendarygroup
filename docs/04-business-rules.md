@@ -67,7 +67,7 @@
 ## F. Davomat
 
 - **BR-29** Davomat holatlari: `PRESENT`, `ABSENT`, `LATE(daqiqa)`, `EXCUSED`.
-- **BR-30** Ustoz o'zgartirishi mumkin — dars kuni 23:59 gacha. Keyin — Admin, sabab bilan.
+- **BR-30** Ustoz o'zgartirishi mumkin — dars kuni 23:59 gacha. Keyin — Admin, sabab bilan. Yopilgan (o'tgan kalendar) oy — faqat Director; Admin — tasdiqlash so'rovi (`attendance_edit`, 02 §5).
 - **BR-31** "Kelmadi/kech qoldi" xabari davomat saqlangandan keyin **3 daqiqalik tuzatish oynasi** o'tgach yuboriladi (ustoz xatoni tuzatishga ulguradi; oyna ichida "keldi"ga o'zgarsa — xabar bekor). Oynadan keyingi tuzatishda — tuzatish xabari ("Uzr, xatolik: farzandingiz darsda"). Jami kechikish ≤ 5 daqiqa ⚠️ (Q-19).
 - **BR-32** Enrollment sanasidan oldingi va chiqib ketgandan keyingi darslarda o'quvchi ro'yxatda ko'rinmaydi.
 

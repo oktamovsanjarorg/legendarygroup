@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import type { Marks } from '../screens/teacher/attendance-marks.js';
 import { useOnline } from '../use-online.js';
 import { enqueue, flush, type QueuedMark } from './attendance-queue.js';
-import { QUIET_MS, roster, savedMarks, toItems } from './attendance-map.js';
+import { changedItems, QUIET_MS, roster, savedMarks, toItems } from './attendance-map.js';
 import { useApi, useClock } from './deps.js';
 import { courseNames, lessonInfo } from './teacher-map.js';
 
@@ -95,4 +95,27 @@ export function useAttendanceQueueFlush(): void {
       }
     }).then(() => qc.invalidateQueries({ queryKey: ['teacher'] }));
   }, [api, online, qc]);
+}
+
+/**
+ * BR-30 / 02 §5: yopilgan oy davomati — Admin o'zgartirmaydi, Director'ga `attendance_edit`
+ * so'rovi (har o'zgargan o'quvchi — alohida, payload bitta o'quvchi). Natija — so'rovlar soni.
+ */
+export function useRequestAttendanceEdit(lessonId: string) {
+  const api = useApi();
+  return useMutation({
+    mutationFn: async (p: { marks: Marks; saved: Marks | undefined; reason: string }) => {
+      const items = changedItems(p.marks, p.saved);
+      for (const i of items)
+        await api.request('/approvals', {
+          method: 'POST',
+          body: {
+            type: 'attendance_edit',
+            payload: { lessonId, ...i, reason: p.reason },
+            reason: p.reason,
+          },
+        });
+      return items.length;
+    },
+  });
 }

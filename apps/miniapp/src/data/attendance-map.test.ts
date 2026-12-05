@@ -1,7 +1,7 @@
 import type { LessonAttendance } from '@lg/contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { enqueue, flush, queued } from './attendance-queue.js';
-import { roster, savedMarks, toItems } from './attendance-map.js';
+import { changedItems, roster, savedMarks, toItems } from './attendance-map.js';
 
 const att = {
   records: [
@@ -39,5 +39,30 @@ describe('davomat (T-111, FR-ATT-2/6/7)', () => {
     expect(queued().map((q) => q.body.clientMutationId)).toEqual(['b', 'c']);
     await flush(async (q) => (q.lessonId === 'L1' ? 'sent' : 'retry'));
     expect(queued().map((q) => q.lessonId)).toEqual(['L2']);
+  });
+});
+
+describe('BR-30 yopilgan oy: faqat oʻzgargan belgilar soʻrovga', () => {
+  it('saqlanganidan farqlilari (kech qolish daqiqasi ham)', () => {
+    const saved = {
+      a: { kind: 'present' },
+      b: { kind: 'absent' },
+      c: { kind: 'late', minutes: 10 },
+    } as const;
+    const marks = {
+      a: { kind: 'present' },
+      b: { kind: 'excused' },
+      c: { kind: 'late', minutes: 25 },
+    } as const;
+    expect(changedItems(marks, saved)).toEqual([
+      { studentId: 'b', status: 'excused' },
+      { studentId: 'c', status: 'late', lateMinutes: 25 },
+    ]);
+  });
+
+  it('saqlanmagan dars — hammasi', () => {
+    expect(changedItems({ a: { kind: 'present' } }, undefined)).toEqual([
+      { studentId: 'a', status: 'present' },
+    ]);
   });
 });

@@ -142,6 +142,15 @@ describe('Approvals API (T-119, 02 §5)', () => {
     expect(enr.find((e) => e.id === f.enrollment)?.discountPercent).toBe(50);
   });
 
+  it('davomat (BR-30): Admin yopilgan oyni toʻgʻridan-toʻgʻri oʻzgartirmaydi — 409', async () => {
+    const res = await call('POST', `attendance/lessons/${f.lesson}`, 'admin', {
+      items: [{ studentId: f.student, status: 'absent' }],
+      changeReason: 'Jurnalda xato',
+    });
+    expect(res.statusCode).toBe(409);
+    expect(res.json<{ code: string }>().code).toBe('ATTENDANCE_MONTH_CLOSED');
+  });
+
   it('davomat (BR-30): oʻtgan oy belgisi oʻzgaradi', async () => {
     const r = await request('attendance_edit', {
       lessonId: f.lesson,

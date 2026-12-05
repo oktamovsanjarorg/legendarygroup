@@ -68,3 +68,40 @@ describe('BR-31, BR-10 shouldNotifyAbsenceOrLate', () => {
     expect(shouldNotifyAbsenceOrLate({ status: 'late', lateMinutes: 25 })).toBe(true);
   });
 });
+
+describe('BR-30 / 02 §5: yopilgan oy davomati — Admin Director tasdigʻi bilan', () => {
+  const now = new Date('2026-12-06T10:00:00+05:00');
+
+  it('BR-30: Admin oʻtgan oy darsini toʻgʻridan-toʻgʻri oʻzgartirmaydi — soʻrov', () => {
+    expect(
+      canEditAttendance({
+        lessonDate: '2026-11-30',
+        userRole: 'admin',
+        hasEditPastPermission: true,
+        now,
+      }),
+    ).toEqual({ allowed: false, requiresReason: true, reason: 'ATTENDANCE_MONTH_CLOSED' });
+  });
+
+  it('BR-30: Admin joriy oyning oʻtgan kunini sabab bilan oʻzgartiradi', () => {
+    expect(
+      canEditAttendance({
+        lessonDate: '2026-12-01',
+        userRole: 'admin',
+        hasEditPastPermission: true,
+        now,
+      }),
+    ).toEqual({ allowed: true, requiresReason: true });
+  });
+
+  it('BR-30: Director (tasdiqlovchi) yopilgan oyni ham sabab bilan oʻzgartiradi', () => {
+    expect(
+      canEditAttendance({
+        lessonDate: '2026-10-15',
+        userRole: 'director',
+        hasEditPastPermission: true,
+        now,
+      }),
+    ).toEqual({ allowed: true, requiresReason: true });
+  });
+});

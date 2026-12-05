@@ -85,7 +85,7 @@ export function MarkDrawer({ c, today, onDone, onClose }: DrawerProps) {
   const [status, setStatus] = useState<AttendanceStatus>('present');
   const [reason, setReason] = useState('');
   const past = c.lessonDate < today;
-  const locked = mark.error instanceof ApiError && mark.error.code === 'ATTENDANCE_LOCKED_PAST';
+  const locked = mark.error instanceof ApiError && mark.error.code === 'ATTENDANCE_MONTH_CLOSED';
   // Yopilgan oy xatosidan keyin xuddi shu tugma so'rov yuboradi (BR-30 → T-119).
   const save = () =>
     mark.mutate(

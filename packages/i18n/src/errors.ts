@@ -126,6 +126,8 @@ export const errorMessages = {
   SUBMISSION_NOT_PENDING: 'Chek koʻrib chiqish kutilayotgan holatda emas.',
   LATE_MINUTES_REQUIRED: 'Kech qolgan daqiqani kiriting.',
   ATTENDANCE_LOCKED_PAST: 'Ustoz faqat dars kuni davomatni oʻzgartirishi mumkin.',
+  ATTENDANCE_MONTH_CLOSED:
+    'Bu oy yopilgan — oʻzgartirish Direktor tasdigʻi bilan. Soʻrov yuboring.',
   LESSON_MONTH_CLOSED:
     'Oʻtgan oy yopilgan — bu darsni bekor qilib yoki qoplab boʻlmaydi. Qoʻshimcha dars qoʻying.',
   PAYMENT_IN_FUTURE: 'Toʻlov sanasi kelajakda boʻlmaydi.',

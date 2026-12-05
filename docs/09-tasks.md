@@ -284,7 +284,7 @@
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). UI maket qabulisiz qilingan (T-017c) — qabul va UI ko'rib chiqish qolgan.
 - **Mini App API'ga ulandi (2026-11-14):** bugun, guruhlar, jadval, davomat (`/lesson/$id`, offline navbat FR-ATT-6), guruh, o'quvchi kartasi + izoh, oylik (`GET /payroll/my`). Mock yo'q. Qolgan: testlar ro'yxati/Excel import va e'lon ekranlari ulanmagan.
 
-### 🟨 T-119 · Tasdiqlash so'rovlari (approval requests)
+### ✅ T-119 · Tasdiqlash so'rovlari (approval requests)
 
 - **Bog'liq:** T-008, T-109 · **Talablar:** 02-roles-permissions.md §5
 - **AC:** `approval_requests` jadvali va umumiy mexanizm (type → bajariladigan amal handler'i); Admin so'rov yaratadi (sabab majburiy); Director'ga bot xabari inline "Tasdiqlash / Rad etish" + Mini App "So'rovlar" tabi; 48 soatda avtomatik bekor; qaror → amal bir tranzaksiyada bajariladi; so'rovchiga natija; audit. F2 dagi chegirma/storno/refund shu mexanizmdan foydalanadi.
@@ -296,6 +296,7 @@
   - Integratsiya testlari: `approvals.int.test.ts` (9 ta test: RBAC, to'liq tasdiqlash va rad etish oqimlari, 48 soat expired, takroriy qaror taqiqi, audit jurnali).
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
 - **Tuzatildi (2026-11-14):** tasdiqlangan so'rov amalni bajarmasdi — `ApprovalExecutor` (chegirma, storno, refund, davomat), payload'lar amallarga moslandi. Qolgan: so'rovchiga bot xabari, web/Mini App'da so'rov yaratish formasi.
+- **Yakunlandi (2026-12-06):** soʻrovchiga natija — `ApprovalNotifier` (`ApprovalDecided` → bildirishnoma) allaqachon bor edi; chegirma/storno/refund formalari Mini App (MS) va web'da bor. Topilgan xato: 02 §5 «oʻtgan oy davomatini oʻzgartirish — Admin soʻraydi, Director hal qiladi» bajarilmasdi — `canEditAttendance` Admin'ga yopilgan oyni ham toʻgʻridan-toʻgʻri ruxsat berardi, web'dagi soʻrov yoʻli esa hech qachon ishga tushmasdi (`ATTENDANCE_LOCKED_PAST` kutardi). Endi: yopilgan oy (dars oyi < joriy oy) — faqat Director; Admin — 409 `ATTENDANCE_MONTH_CLOSED` → web W-12 va Mini App (xodim dars davomati) har oʻzgargan oʻquvchi uchun `attendance_edit` soʻrovi. Testlar: domen (BR-30, 3 ta), `approvals.int.test.ts`, `attendance-map.test.ts`.
 
 ### 🟨 T-120 · Director/Admin Mini App xodim rejimi
 
