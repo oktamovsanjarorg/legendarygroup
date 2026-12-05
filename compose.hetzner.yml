@@ -1,0 +1,72 @@
+# Legendary Group — Hetzner qatlami (T-021, ADR 0009). Har doim `compose.prod.yml` ustiga:
+#
+#   docker compose --env-file /etc/lg/production.env -f compose.prod.yml -f compose.hetzner.yml up -d
+#
+# Farqi prod'dan: Postgres shu hostda konteynerda (RDS yo'q), fayllar S3'da qoladi — kalit
+# IAM roli o'rniga cheklangan IAM user'dan (faqat files bucket + backups'ga yozish).
+# Server: Hetzner CPX12 (1 vCPU, 2 GB + 2 GB swap). Haqiqiy sarf ~330 MB (2026-12-05 o'lchov),
+# limitlar — yuqori chegara, rezerv emas.
+name: lg-prod
+
+services:
+  postgres:
+    image: postgres:18.6-alpine
+    restart: unless-stopped
+    init: true
+    security_opt: ['no-new-privileges:true']
+    logging:
+      driver: json-file
+      options: { max-size: '10m', max-file: '5' }
+    # 2 GB RAM uchun: kichik shared_buffers, sekin so'rovlar logga.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - effective_cache_size=512MB
+      - -c
+      - max_connections=60
+      - -c
+      - log_min_duration_statement=1000
+      - -c
+      - timezone=UTC
+    environment:
+      # Jadval egasi — RDS'dagi bilan bir xil nom (dump egalik/grant'lari o'zgarmay tiklanadi).
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: ${POSTGRES_DB:?}
+      TZ: UTC
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources: { limits: { memory: 512M, cpus: '1.0' } }
+
+  migrate:
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    environment:
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?}
+    depends_on:
+      postgres: { condition: service_healthy }
+    deploy:
+      resources: { limits: { memory: 512M, cpus: '1.0' } }
+
+  worker:
+    environment:
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?}
+    depends_on:
+      postgres: { condition: service_healthy }
+    deploy:
+      resources: { limits: { memory: 512M, cpus: '1.0' } }
+
+volumes:
+  postgres_data:
