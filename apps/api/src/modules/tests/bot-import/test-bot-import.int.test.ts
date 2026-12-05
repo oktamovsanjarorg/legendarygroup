@@ -199,3 +199,37 @@ describe('B-04: MT-08 deep link (imp_<importId>)', () => {
     expect(res.statusCode).toBe(404);
   });
 });
+
+describe('FR-GRD-4: moslashtirish eslab qolinadi', () => {
+  const COLS = { code: null, name: 3, score: 1, sections: {} };
+  let shuffled: string;
+
+  beforeAll(async () => {
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('Skaner');
+    ws.addRow(['Natija', 'Sinf', 'Talaba']);
+    ws.addRow([27, '7-A', 'Karimov Jasur']);
+    shuffled = Buffer.from(await wb.xlsx.writeBuffer()).toString('base64');
+  });
+
+  const preview = (testId: string, columns?: object) =>
+    call('POST', `tests/${testId}/import-preview`, teacher, { fileBase64: shuffled, columns });
+
+  it('tanlangan ustunlar bilan — mos keladi; tasdiqlanganda saqlanadi', async () => {
+    const res = (await preview(test1, COLS)).json<ImportPreviewResponse>();
+    expect(res.headers).toEqual(['Natija', 'Sinf', 'Talaba']);
+    expect(res.matched.map((m) => [m.studentId, m.score])).toEqual([[studentId, 27]]);
+    const ok = await call('POST', `tests/${test1}/import-confirm`, teacher, {
+      results: [{ studentId, score: 27 }],
+      columns: COLS,
+    });
+    expect(ok.statusCode).toBe(201);
+  });
+
+  it('keyingi importda ustunlar tanlanmasa — eslab qolingani', async () => {
+    const other = await newTest('Unit 4');
+    const res = (await preview(other)).json<ImportPreviewResponse>();
+    expect(res.columns).toEqual(COLS);
+    expect(res.matched).toHaveLength(1);
+  });
+});

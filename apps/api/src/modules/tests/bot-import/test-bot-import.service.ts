@@ -1,6 +1,7 @@
 import type {
   BotExcelRequest,
   BotExcelResult,
+  ImportColumns,
   ImportPreviewResponse,
   TestImportTarget,
 } from '@lg/contracts';
@@ -101,13 +102,14 @@ export class TestBotImportService {
   async preview(
     actor: RequestUser,
     testId: string,
-    importId: string,
+    req: { importId: string; columns?: ImportColumns | undefined },
   ): Promise<ImportPreviewResponse> {
+    const { importId } = req;
     const target = await this.target(actor, importId);
     if (target.testId !== testId) throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
     const row = await this.repo.findImport(importId);
     const file = row?.fileId ? await this.files.readForDelivery(row.fileId) : null;
     if (!file) throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
-    return this.testsService.previewImport(actor, testId, file.body);
+    return this.testsService.previewImport(actor, testId, file.body, req.columns);
   }
 }

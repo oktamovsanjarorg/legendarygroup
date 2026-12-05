@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ImportColumnsSchema } from './tests-import.js';
 
 /**
  * B-04 (T-302): ustoz `.xlsx` ni botga yuboradi → MT-08. Bot faqat Telegram `file_id` ni beradi;
@@ -37,5 +38,8 @@ export const TestImportTargetSchema = z.object({
 });
 export type TestImportTarget = z.infer<typeof TestImportTargetSchema>;
 
-export const ImportPreviewFileRequest = z.object({ importId: z.string().uuid() });
+export const ImportPreviewFileRequest = z.object({
+  importId: z.string().uuid(),
+  columns: ImportColumnsSchema.optional(),
+});
 export type ImportPreviewFileRequest = z.infer<typeof ImportPreviewFileRequest>;

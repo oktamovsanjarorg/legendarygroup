@@ -1,6 +1,7 @@
 import type {
   CreateTestRequest,
   ExcelImportConfirmRequest,
+  ImportColumns,
   ImportPreviewResponse,
   RecordTestResultsRequest,
   TestDetailResponse,
@@ -176,6 +177,7 @@ export class TestsService {
     actor: RequestUser,
     testId: string,
     buffer: Buffer,
+    columns?: ImportColumns,
   ): Promise<ImportPreviewResponse> {
     const test = await this.loadTest(actor, testId, 'manage');
     if (test.status === 'published') {
@@ -187,6 +189,7 @@ export class TestsService {
       buffer,
       { maxScore: test.maxScore, sections: test.sections },
       students,
+      columns ?? (await this.repo.lastColumns(actor.id, test.groupId)),
     );
   }
 
@@ -214,7 +217,12 @@ export class TestsService {
     await this.repo.recordImport({
       branchId: test.branchId,
       kind: 'test_results',
-      mapping: { testId, importedCount: req.results.length },
+      mapping: {
+        testId,
+        groupId: test.groupId,
+        importedCount: req.results.length,
+        columns: req.columns,
+      },
       status: 'completed',
       report: { importedStudentsCount: req.results.length },
       createdBy: actor.id,

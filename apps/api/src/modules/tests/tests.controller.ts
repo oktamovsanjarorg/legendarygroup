@@ -2,6 +2,7 @@ import {
   CreateTestRequest,
   DEFAULT_BRANCH_ID,
   ExcelImportConfirmRequest,
+  ImportColumnsSchema,
   type ImportPreviewResponse,
   RecordTestResultsRequest,
   type TestDetailResponse,
@@ -35,6 +36,7 @@ import { TestsService } from './tests.service.js';
 
 const ImportPreviewBody = z.object({
   fileBase64: z.string().min(1),
+  columns: ImportColumnsSchema.optional(),
 });
 
 @ApiTags('Tests')
@@ -150,10 +152,10 @@ export class TestsController {
   async previewImport(
     @CurrentUser() actor: RequestUser,
     @Param('id', ParseUUIDPipe) id: string,
-    @ZodBody(ImportPreviewBody) body: { fileBase64: string },
+    @ZodBody(ImportPreviewBody) body: z.output<typeof ImportPreviewBody>,
   ): Promise<ImportPreviewResponse> {
     const buffer = Buffer.from(body.fileBase64, 'base64');
-    return this.service.previewImport(actor, id, buffer);
+    return this.service.previewImport(actor, id, buffer, body.columns);
   }
 
   @Post(':id/import-confirm')

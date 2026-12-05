@@ -11,7 +11,7 @@ import {
   type TestRow,
   tests,
 } from '@lg/db';
-import type { TestSectionScore } from '@lg/contracts';
+import { type ImportColumns, ImportColumnsSchema, type TestSectionScore } from '@lg/contracts';
 import { Inject, Injectable } from '@nestjs/common';
 import { and, desc, eq, gte, isNull, lte, or, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
@@ -200,5 +200,25 @@ export class TestsRepository {
     const [row] = await this.db.insert(imports).values(data).returning();
     if (!row) throw new Error('IMPORT_LOG_FAILED');
     return row;
+  }
+
+  /** FR-GRD-4: shu ustoz shu guruhda oxirgi tasdiqlagan moslashtirish. */
+  async lastColumns(userId: string, groupId: string): Promise<ImportColumns | null> {
+    const [row] = await this.db
+      .select({ mapping: imports.mapping })
+      .from(imports)
+      .where(
+        and(
+          eq(imports.createdBy, userId),
+          eq(imports.kind, 'test_results'),
+          eq(imports.status, 'completed'),
+          sql`${imports.mapping}->>'groupId' = ${groupId}`,
+          sql`${imports.mapping}->'columns' IS NOT NULL`,
+        ),
+      )
+      .orderBy(desc(imports.createdAt))
+      .limit(1);
+    const parsed = ImportColumnsSchema.safeParse((row?.mapping as { columns?: unknown })?.columns);
+    return parsed.success ? parsed.data : null;
   }
 }

@@ -52,9 +52,9 @@ export class TestImportsController {
   preview(
     @CurrentUser() actor: RequestUser,
     @Param('id', ParseUUIDPipe) id: string,
-    @ZodBody(ImportPreviewFileRequest) body: ImportPreviewFileRequest,
+    @ZodBody(ImportPreviewFileRequest) body: z.output<typeof ImportPreviewFileRequest>,
   ): Promise<ImportPreviewResponse> {
-    return this.service.preview(actor, id, body.importId);
+    return this.service.preview(actor, id, body);
   }
 }
 

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ImportColumnsSchema } from './tests-import.js';
 
 export const TEST_STATUSES = ['draft', 'published'] as const;
 export type TestStatus = (typeof TEST_STATUSES)[number];
@@ -122,6 +123,9 @@ export const ImportPreviewResponseSchema = z.object({
   matched: z.array(MatchedStudentImportRow),
   unmatched: z.array(UnmatchedStudentImportRow),
   suggested: z.array(SuggestedStudentImportRow),
+  /** 1-qator sarlavhalari va qo'llangan moslashtirish (FR-GRD-4). */
+  headers: z.array(z.string()).default([]),
+  columns: ImportColumnsSchema.optional(),
 });
 export type ImportPreviewResponse = z.infer<typeof ImportPreviewResponseSchema>;
 
@@ -135,5 +139,7 @@ export const ExcelImportConfirmRequest = z.object({
       }),
     )
     .min(1),
+  /** Qo'llangan moslashtirish — keyingi import uchun eslab qolinadi (FR-GRD-4). */
+  columns: ImportColumnsSchema.optional(),
 });
 export type ExcelImportConfirmRequest = z.infer<typeof ExcelImportConfirmRequest>;
