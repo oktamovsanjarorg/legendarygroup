@@ -806,7 +806,7 @@
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
 - **Biznes mantiqi koʻrib chiqildi (2026-12-06):** oylik zanjir (BR-2) — avval oʻtgan oy tuzatishlari (kredit BR-5/BR-9, jarima BR-8), xato boʻlsa invoice yaratilmaydi; idempotentlik (oʻquvchi+davr), yangi aʼzolik — darhol proporsional (BR-3, `enrollment-billing`); job xatosi — 3 urinish, soʻng dead-letter + `alert: true` log (T-016 texnik chatga); o'zgarmas jadvallar — `forbid_mutation()` (`billing-integrity.int.test.ts`). Oʻzgartirish talab qilinmadi.
 
-### 🟨 T-203 · Chegirma, muzlatish, jarima
+### ✅ T-203 · Chegirma, muzlatish, jarima
 
 - **Bog'liq:** T-202, T-119 · **Talablar:** FR-PAY-6, BR-8, 9, 10, 18
 - **AC:** chegirma (Admin limiti; undan yuqori — T-119 so'rovi orqali), freeze → kredit, oy yakunida jarima qatorlari (sozlamaga ko'ra), Admin bekor qilishi (sabab, audit); sozlamalar UI.
@@ -816,8 +816,9 @@
   - Jarimani bekor qilish (`POST /api/billing/invoices/:invoiceId/lines/:lineId/waive`, `penalty.waive` ruxsati bilan). Jarima qatori o'chiriladi, invoice total qayta hisoblanadi, ledgerga kamayish yoziladi (`entryType: 'discount'`), audit jurnali saqlanadi.
   - Integratsiya testlari: `discounts.int.test.ts` (8 ta test: RBAC, limit tekshiruvi, Director istisnosi, noto'g'ri line xatosi, invoice va ledger kamayishi, audit jurnali).
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
+- **Biznes mantiqi koʻrib chiqildi (2026-12-06):** chegirma — Admin limitidan yuqorisi Director soʻrovi orqali (Mini App/web formasi `/approvals` ga yoʻnaltiradi), BR-18 eng kattasi; muzlatish krediti BR-9 (oy boʻyicha, `prorate`); jarima BR-8 — guruh sozlamasi ustun, BR-10 kech ≥ chegara sanaladi, Admin bekor qiladi (`penalty.waive`, sabab, audit). Oʻzgartirish talab qilinmadi.
 
-### 🟨 T-204 · To'lov kiritish (Admin, web)
+### ✅ T-204 · To'lov kiritish (Admin, web)
 
 - **Bog'liq:** T-202 · **Talablar:** FR-PAY-2, 6, BR-11, 12
 - **AC:** tez forma (o'quvchi qidiruv → qarz ko'rinadi → summa → usul → Enter), FIFO taqsimlash yoki qo'lda, avans balansga, `Idempotency-Key` (ikki marta bosish = bitta to'lov), ≤ 30 s ssenariy E2E testida.
@@ -828,13 +829,15 @@
   - RBAC: `payment.create`, `payment.read`, `payment.manage` va ommaviy `@Public` receipt tekshirish.
   - Integratsiya testlari: `payments.int.test.ts` (8 ta test: FIFO taqsimlash, avans, chek generatsiyasi, immutability trigger tekshiruvlari).
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
+- **Biznes mantiqi koʻrib chiqildi (2026-12-06):** BR-11 `Idempotency-Key` — interceptor kalitni handler'dan oldin atomar band qiladi (parallel — 409 `IDEMPOTENCY_IN_PROGRESS`), takror — oʻsha toʻlov, boshqa soʻrov bilan bir xil kalit — 409; DB'da `payments.idempotency_key` unique; FIFO taqsimlash BR-12 domen funksiyasi; scope (`StudentScopeService`). Oʻzgartirish talab qilinmadi.
 
-### 🟨 T-205 · PDF chek va tekshirish sahifasi
+### ✅ T-205 · PDF chek va tekshirish sahifasi
 
 - **Bog'liq:** T-204 · **Talablar:** FR-PAY-8, BR-19
 - **AC:** chek shabloni (logo, raqam, o'quvchi, guruh, oy, summa raqam+so'z bilan, usul, kassir, QR); worker'da PDF (Chromium), S3; ota-onaga botda PDF; QR → ommaviy `/verify/{token}` sahifa (faqat raqam, sana, summa, holat — PII yo'q); bekor qilingan chek "BEKOR QILINGAN".
 - **Bajarildi (2026-11-13):** `ReceiptPdfService` (pdf-lib, qrcode, A5 kvitansiya shabloni, oʻzbekcha summa soʻz bilan, QR kod, bekor qilingan holat shtampi); `GET /api/billing/receipts/:number/pdf`, `GET /api/billing/receipts/verify/:token` (ommaviy, PII siz); Web `/verify/$token` sahifasi; 6 ta integratsiya testi.
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
+- **Biznes mantiqi koʻrib chiqildi (2026-12-06):** chek raqami yillik hisoblagich, PDF'da QR → `/verify/<token>` (taxmin qilib boʻlmaydigan token), ommaviy tekshiruv — faqat chekdagi minimal maʼlumot; bekor qilingan chek tekshiruvda «bekor qilingan». Oʻzgartirish talab qilinmadi.
 
 ### 🟨 T-206 · Ota-ona: o'tkazma cheki yuborish (bot + Mini App)
 
@@ -844,21 +847,23 @@
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). UI maket qabulisiz qilingan (T-017c) — qabul va UI ko'rib chiqish qolgan.
 - **Mini App (2026-11-14):** `/pay` — fayl to'g'ridan-to'g'ri S3'ga, yuborish, `/submission/$id` holati.
 
-### 🟨 T-207 · Tasdiqlash navbati (Admin)
+### ✅ T-207 · Tasdiqlash navbati (Admin)
 
 - **Bog'liq:** T-206, T-204, T-205, T-120 · **Talablar:** FR-PAY-4, 5, BR-13, 14, 15
 - **AC:** web + Mini App'da navbat (rasm katta ko'rinishda, zoom), tasdiqlash (summa tahriri) / rad etish (sabab shablonlari); dublikat ogohlantirishi; parallel tasdiqlashdan himoya (optimistic lock — ikki Admin bir vaqtda bosa olmaydi); natija ota-onaga; yangi chek kelganda Admin'ga bot xabari; 24 soat → Director eslatmasi.
 - **Bajarildi (2026-11-13):** `GET /api/billing/submissions`, `POST /api/billing/submissions/:id/lock` (5 daqiqalik lock, `LOCKED_BY_OTHER`), `POST /api/billing/submissions/:id/confirm` (summa tahriri, FIFO taqsimot, rasmiy to'lov, kvitansiya generatsiya, audit), `POST /api/billing/submissions/:id/reject` (sabab bilan rad etish); 10 ta integratsiya testi.
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
+- **Biznes mantiqi koʻrib chiqildi (2026-12-06):** BR-13 — qaror `WHERE status = 'pending_review'` (ikki marta tasdiqlanmaydi). Tuzatildi: yumshoq qulf «tekshir-keyin-yoz» edi — parallel ikki Admin ikkalasi ham qulflay olardi; endi UPDATE shartida (qulfsiz / oʻziniki / muddati oʻtgan) atomar, yutqazgan — 409 `LOCKED_BY_OTHER`.
 
-### 🟨 T-208 · Qarzdorlik va eslatmalar
+### ✅ T-208 · Qarzdorlik va eslatmalar
 
 - **Bog'liq:** T-202, T-109 · **Talablar:** FR-PAY-7, BR-20, 21, 22
 - **AC:** qarzdorlar ro'yxati (filtr, saralash, eksport), aging, kritik belgisi; eslatma jadvali (BR-21) worker'da; ota-ona Mini App'da balans va to'lovlar tarixi.
 - **Bajarildi (2026-11-13):** `DebtorsService` va `DebtorsRepository` (`GET /api/billing/debtors`, CSV export, manual remind); BR-21 avtomatik eslatmalar jadvali (`billing.debtor-reminders` har kuni 09:00 da); BR-22 kritik qarz belgisi; `0022_payment_reminders.sql` append-only jadval migratsiyasi; 9 ta integratsiya testi.
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
+- **Biznes mantiqi koʻrib chiqildi (2026-12-06):** BR-21 jadvali (−3, muddat kuni, +3, +7, soʻng haftalik), oʻquvchiga kuniga bitta xabar (dedupe), sozlangan vaqt (Q-107), faqat yetib boradiganlarga; BR-22 kritik qarz — domen (property test T-201). Oʻzgartirish talab qilinmadi.
 
-### 🟨 T-209 · Storno, refund, kassa yopish
+### ✅ T-209 · Storno, refund, kassa yopish
 
 - **Bog'liq:** T-204 · **Talablar:** FR-PAY-9, 10, BR-16, 17
 - **AC:** storno (teskari ledger, chek bekor; kiritilgan kundan keyin — T-119 so'rovi), refund (Director yoki T-119 so'rovi), kunlik kassa yopish (kutilgan vs sanalgan, farq izohi); hammasi audit'da.
@@ -876,6 +881,7 @@
 ## F3 — Natijalar va hisobotlar
 
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
+- **Biznes mantiqi koʻrib chiqildi (2026-12-06):** storno — shu kuni Admin, keyin Director tasdigʻi (BR-16, `approval.decide`), refund — avansdan, tasdiq bilan (BR-17), hammasi teskari ledger yozuvi (UPDATE/DELETE yoʻq, trigger), kassa yopish; testlar `storno-refund-cash.int.test.ts`. Oʻzgartirish talab qilinmadi.
 
 ### ✅ T-301 · Baholar va izohlar
 

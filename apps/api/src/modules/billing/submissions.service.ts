@@ -133,7 +133,8 @@ export class SubmissionsService {
 
     const lockedUntil = new Date(now.getTime() + LOCK_MINUTES * 60 * 1000);
     const updated = await this.repo.lockSubmission(id, user.id, lockedUntil);
-    if (!updated) throw new AppException(HttpStatus.CONFLICT, 'ALREADY_REVIEWED');
+    // Parallel boshqa Admin ulgurdi (yoki allaqachon ko'rilgan).
+    if (!updated) throw new AppException(HttpStatus.CONFLICT, 'LOCKED_BY_OTHER');
 
     return this.serializeSingle(updated);
   }

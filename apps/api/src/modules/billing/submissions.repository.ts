@@ -12,13 +12,14 @@ import {
   type Transaction,
 } from '@lg/db';
 import { allocateFifo, type Clock } from '@lg/domain';
-import { and, desc, eq, gte, inArray, isNull } from 'drizzle-orm';
+import { and, desc, eq, isNull, lt, or } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { PaymentCoverageService } from './payment-coverage.service.js';
 import { BillingBalanceRepository } from './billing-balance.repository.js';
 import { BillingRepository } from './billing.repository.js';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { receiptYear } from './receipt-year.js';
+import { type DuplicateParams, findDuplicateSubmission } from './submission-duplicate.js';
 
 export interface EnrichedSubmissionRow extends PaymentSubmissionRow {
   studentName: string;
@@ -150,7 +151,18 @@ export class SubmissionsRepository {
     const [row] = await this.db
       .update(paymentSubmissions)
       .set({ reviewLockedBy: userId, reviewLockedUntil: lockedUntil, updatedAt: this.clock.now() })
-      .where(and(eq(paymentSubmissions.id, id), eq(paymentSubmissions.status, 'pending_review')))
+      .where(
+        and(
+          eq(paymentSubmissions.id, id),
+          eq(paymentSubmissions.status, 'pending_review'),
+          // BR-13: atomar — parallel ikki Admin'dan faqat bittasi qulflaydi.
+          or(
+            isNull(paymentSubmissions.reviewLockedBy),
+            eq(paymentSubmissions.reviewLockedBy, userId),
+            lt(paymentSubmissions.reviewLockedUntil, this.clock.now()),
+          ),
+        ),
+      )
       .returning();
     return row ?? null;
   }
@@ -176,50 +188,9 @@ export class SubmissionsRepository {
     return row ?? null;
   }
 
-  /** BR-15 Dublikat tekshiruvi: bir xil fayl yoki 10 daqiqa ichida bir xil summa. */
-  async checkDuplicate(params: {
-    studentId: string;
-    amount: bigint;
-    fileId?: string;
-    thresholdMinutes?: number;
-  }): Promise<{ isDuplicate: boolean; reason?: string }> {
-    const { studentId, amount, fileId, thresholdMinutes = 10 } = params;
-
-    if (fileId) {
-      const [byFile] = await this.db
-        .select({ id: paymentSubmissions.id })
-        .from(paymentSubmissions)
-        .where(
-          and(
-            eq(paymentSubmissions.fileId, fileId),
-            eq(paymentSubmissions.status, 'pending_review'),
-          ),
-        );
-      if (byFile)
-        return { isDuplicate: true, reason: 'Aynan shu chek fayli allaqachon yuborilgan.' };
-    }
-
-    const tenMinAgo = new Date(this.clock.now().getTime() - thresholdMinutes * 60 * 1000);
-    const [byAmountAndTime] = await this.db
-      .select({ id: paymentSubmissions.id })
-      .from(paymentSubmissions)
-      .where(
-        and(
-          eq(paymentSubmissions.studentId, studentId),
-          eq(paymentSubmissions.amountClaimed, amount),
-          gte(paymentSubmissions.createdAt, tenMinAgo),
-          inArray(paymentSubmissions.status, ['pending_review', 'confirmed']),
-        ),
-      );
-
-    if (byAmountAndTime) {
-      return {
-        isDuplicate: true,
-        reason: `So'nggi ${thresholdMinutes} daqiqa ichida shu o'quvchiga aynan shunday summa yuborilgan.`,
-      };
-    }
-
-    return { isDuplicate: false };
+  /** BR-15 Dublikat tekshiruvi — `submission-duplicate.ts`. */
+  checkDuplicate(params: DuplicateParams): Promise<{ isDuplicate: boolean; reason?: string }> {
+    return findDuplicateSubmission(this.db, this.clock.now(), params);
   }
 
   /** Chekni tasdiqlab to'lov va kvitansiya yaratadi (BR-13, BR-19). */
