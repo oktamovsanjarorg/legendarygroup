@@ -1,6 +1,6 @@
 # ADR 0009 — Prod Hetzner'ga: bitta server, Postgres konteynerda, S3 AWS'da qoladi
 
-- **Holat:** Qabul qilingan · 2026-12-05 (egasi: "loyihani Hetzner'ga ko'chiraylik")
+- **Holat:** ⏸ To'xtatilgan · 2026-12-06 (egasi: «hozircha AWS'da qoladi») — qabul qilingan edi 2026-12-05. Xarajat — [aws-cost.md](../runbooks/aws-cost.md).
 - **O'rnini bosadi:** ADR 0003'ning hosting qismi (EC2 + RDS + ECR + SSM deploy)
 
 ## Kontekst

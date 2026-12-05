@@ -134,11 +134,13 @@
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Real AWS/GitHub muhitida hali ishga tushirilmagan — prod deploy'da sinaladi.
 - **Prod'ga o'rnatildi (2026-11-15):** `infra/scripts/monitor.sh` — tashqi health (2 marta ketma-ket), disk > 80%, konteyner holati; deploy'da `lg-monitor.timer` (5 daq) o'rnatiladi; alert chati — SSM `ALERTS_TELEGRAM_CHAT_ID`. Sentry/Grafana — hali yo'q. **2026-11-22:** `/api/health/metrics` tashqariga yopildi (Caddy 404, faqat Docker tarmog'idan).
 
-### 🟨 T-021 · Prod'ni Hetzner'ga ko'chirish
+### ⏸ T-021 · Prod'ni Hetzner'ga ko'chirish (to'xtatilgan)
 
 - **Bog'liq:** T-011, T-014, T-015, T-016 · **ADR:** 0009 · **Runbook:** `docs/runbooks/hetzner-migration.md`
 - **AC:** prod bitta Hetzner serverda (Postgres konteynerda), S3 AWS'da qoladi (cheklangan IAM user'lar); image'lar GHCR (amd64), deploy GitHub Actions → SSH (`production` tasdig'i bilan), deploydan oldin backup, avto-rollback; kunlik shifrlangan `pg_dump` → S3 (Object Lock); monitoring timer; host mustahkamlangan; ma'lumot yo'qotishsiz ko'chirish (qatorlar soni mos); AWS EC2/RDS/ECR o'chiriladi.
 - **Bajarildi (2026-12-05):** server tayyorlandi (`bootstrap-host.sh`), `compose.hetzner.yml`, `hetzner/{remote-deploy,backup,cutover-restore}.sh`, `cd-hetzner.yml` (hozircha faqat qo'lda), env + IAM user'lar + GitHub environment sirlari; sinov ko'chirishi — 67 jadval mos. **Qolgan:** birinchi deploy, ko'chirish kuni (DNS — egasi, eskiz.uz), AWS resurslarini o'chirish, `release` trigger'ni o'tkazish.
+
+- **To'xtatildi (2026-12-06, egasi):** «yangi serverga ko'chirishga shoshilmayman, hozircha AWS'da qoladi». Hetzner serveri va `cd-hetzner.yml` (faqat qo'lda) tegilmadi; DNS AWS'da. O'rniga AWS xarajati — [runbooks/aws-cost.md](runbooks/aws-cost.md), `infra/scripts/aws-cost-cut.sh`.
 
 ### ✅ T-017a · UX: ekranlar xaritasi va oqimlar
 
