@@ -48,6 +48,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # Seed @lg/contracts va boshqa paketlarning dist'idan import qiladi (2026-12-01 drill shu
+      # sababli yiqilgan: ERR_MODULE_NOT_FOUND).
+      - name: Build db dependencies
+        run: pnpm turbo build --filter=@lg/db^...
+
       - name: Run Migrations on Source Database
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/legendary_drill_source
@@ -70,3 +75,16 @@ jobs:
         run: |
           chmod +x scripts/backup.sh scripts/restore.sh scripts/backup-restore-drill.sh
           ./scripts/backup-restore-drill.sh
+
+      # Drill yiqilsa — jim qolmasin (2026-12-01 xatosi hech kimga bormagan).
+      - name: Notify failure
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ADMIN_CHAT_ID: ${{ secrets.TELEGRAM_ADMIN_CHAT_ID }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_ADMIN_CHAT_ID" ] || exit 0
+          curl -fsS -m 10 "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_ADMIN_CHAT_ID}" \
+            --data-urlencode "text=🚨 LG: oylik backup/restore drill yiqildi — ${RUN_URL}"
