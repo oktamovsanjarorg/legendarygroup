@@ -3,7 +3,7 @@ import { webMessages as t } from '@lg/i18n';
 import { Button, ErrorState, ForbiddenState, LoadingState } from '@lg/ui-web';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { Archive, ArchiveRestore, ChevronLeft, Pencil, UserPlus } from 'lucide-react';
+import { Archive, ArchiveRestore, ChevronLeft, Pencil, UserPlus, WalletCards } from 'lucide-react';
 import { useState } from 'react';
 import { api } from '../../api/client.js';
 import { errorView } from '../../api/errors.js';
@@ -14,13 +14,15 @@ import { EnrollmentsTab } from './enrollments-tab.js';
 import { InfoTab } from './info-tab.js';
 import { ReceiptsTab } from './receipts-tab.js';
 import { EditDrawer, EnrollDrawer, GuardianDrawer } from './student-drawers.js';
-import { useStudent, useStudentCall } from './use-students.js';
+import { SetupDrawer, useSetupState } from './setup-drawer.js';
+import { useEnrollments, useStudent, useStudentCall } from './use-students.js';
+import { todayYmd } from '../../lib/today.js';
 
 const c = t.studentCard;
 /** Davomat, baholar, hisob tablari — o'z vazifalari bilan (T-112, T-301, T-202). */
 const tabsFor = (perms: ReadonlySet<string>): readonly CardTab[] =>
   perms.has('billing.view') ? ['info', 'groups', 'receipts'] : ['info', 'groups'];
-type Panel = 'edit' | 'guardian' | 'enroll' | null;
+type Panel = 'edit' | 'guardian' | 'enroll' | 'setup' | null;
 
 const useGroupOptions = (enabled: boolean) =>
   useQuery({
@@ -33,9 +35,11 @@ const useGroupOptions = (enabled: boolean) =>
 interface ActionsProps {
   s: StudentDetail;
   onPanel: (p: Panel) => void;
+  /** T-145: joriy oy hisobi hali yo'q — boshlang'ich holatni sozlash mumkin. */
+  needsSetup: boolean;
 }
 
-function Actions({ s, onPanel }: ActionsProps) {
+function Actions({ s, onPanel, needsSetup }: ActionsProps) {
   const act = useStudentCall();
   const archived = Boolean(s.archivedAt);
   const toggleArchive = () => {
@@ -56,6 +60,12 @@ function Actions({ s, onPanel }: ActionsProps) {
       </Button>
       {!archived && (
         <>
+          {needsSetup && (
+            <Button variant="secondary" onClick={() => onPanel('setup')}>
+              <WalletCards className="size-4" aria-hidden />
+              {c.setup.open}
+            </Button>
+          )}
           <Button variant="secondary" onClick={() => onPanel('edit')}>
             <Pencil className="size-4" aria-hidden />
             {c.edit}
@@ -90,6 +100,9 @@ function Card({ s, canManage }: { s: StudentDetail; canManage: boolean }) {
   const [tab, setTab] = useState<CardTab>('info');
   const [panel, setPanel] = useState<Panel>(null);
   const groups = useGroupOptions(canManage);
+  const setup = useSetupState(s.id, canManage && !s.archivedAt);
+  const enrollments = useEnrollments(panel === 'setup' ? s.id : '');
+  const today = todayYmd();
   const close = () => setPanel(null);
   const editable = canManage && !s.archivedAt;
   return (
@@ -98,7 +111,9 @@ function Card({ s, canManage }: { s: StudentDetail; canManage: boolean }) {
         s={{ name: s.fullName, code: `LG-${s.code}`, status: s.archivedAt ? 'archived' : 'active' }}
         tab={tab}
         tabs={tabsFor(permissions)}
-        actions={canManage && <Actions s={s} onPanel={setPanel} />}
+        actions={
+          canManage && <Actions s={s} onPanel={setPanel} needsSetup={setup.data?.done === false} />
+        }
         onTab={setTab}
       >
         <TabBody
@@ -111,6 +126,14 @@ function Card({ s, canManage }: { s: StudentDetail; canManage: boolean }) {
       </StudentCardView>
       {panel === 'edit' && <EditDrawer s={s} onClose={close} />}
       {panel === 'guardian' && <GuardianDrawer s={s} onClose={close} />}
+      {panel === 'setup' && enrollments.data && (
+        <SetupDrawer
+          studentId={s.id}
+          enrollments={enrollments.data.filter((e) => e.endDate === null || e.endDate >= today)}
+          today={today}
+          onClose={close}
+        />
+      )}
       {panel === 'enroll' && (
         <EnrollDrawer
           s={s}

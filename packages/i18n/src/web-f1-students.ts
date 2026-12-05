@@ -63,6 +63,18 @@ export const webF1StudentsMessages = {
     },
   },
   studentCard: {
+    /** W-06 boshlangʻich holat (T-145, Q-94). */
+    setup: {
+      open: 'Toʻlov holatini sozlash',
+      title: 'Toʻlov holati (boshlangʻich)',
+      hint: 'Oʻquvchi qachon kelgan va qaysi oylar uchun toʻlamagan? Kiritilmagan oʻtgan oylar toʻlangan hisoblanadi. Bir marta — toʻlov qabul qilishdan oldin.',
+      startDate: 'Kelgan sana',
+      unpaid: 'Toʻlanmagan',
+      amount: '{month} — qarz',
+      noMonths: 'Shu oyda kelgan — oldingi oy yoʻq.',
+      current: 'Joriy oy hisobi kelgan sanaga qarab avtomatik yoziladi.',
+      badDate: 'Sana bugundan keyin boʻlmasin.',
+    },
     tabs: {
       info: 'Maʼlumot',
       groups: 'Guruhlar',

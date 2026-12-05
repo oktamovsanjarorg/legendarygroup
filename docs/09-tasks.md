@@ -426,12 +426,13 @@
 - **AC:** MS-05 guruh qatori → MS-05a (oxirgi kun ≥ boshlangan sana, sabab, izoh, MainButton); «Arxivlash» — ActionSheet tasdiq, faol guruh boʻlsa bloklangan (server 409 `STUDENT_HAS_ACTIVE_GROUPS`); arxivda — belgi, «Arxivdan chiqarish», toʻlov tugmasi yoʻq. `student.manage`siz — amallar koʻrinmaydi.
 - **Bajarildi (2026-11-22):** `data/staff-student.ts`, `screens/staff/{student-manage,leave}.tsx`, `pages/staff-student.tsx`; story, unit testlar.
 
-### 🟨 T-145 · Boshlangʻich holat: kelgan sana va tizimdan oldingi qarz (oʻquvchi kartochkasidan)
+### ✅ T-145 · Boshlangʻich holat: kelgan sana va tizimdan oldingi qarz (oʻquvchi kartochkasidan)
 
 - **Bog'liq:** T-201, T-204, T-144 · **Talablar:** FR-PAY-1, BR-3, BR-12 · **Qaror:** Q-94
 - **Sabab (egasi, 2026-11-22):** oʻquvchilar har xil sanada kelgan, tizimga hozir oʻtilmoqda; «oldingi oyni toʻladi, bu oyni yoʻq» kabi holatlar kartochkadan hal qilinishi kerak.
 - **AC:** `POST /billing/students/:id/setup` — har aʼzolik uchun haqiqiy kelgan sana (guruh ochilishidan oldin ham), tizimdan oldingi toʻlanmagan oylar (oy + summa); keyin joriy oy hisobi (BR-3 kelgan sana boʻyicha). Bir marta: joriy oy hisobi bor boʻlsa — 409 `BILLING_ALREADY_SET`. Toʻlov — oddiy yoʻl, FIFO. UI: Mini App MS-05b va web W-06.
 - **Bajarildi (2026-11-22):** server — `student-setup.{service,controller}.ts`, `EnrollmentsService.correctStartDate`, `BillingGeneratorService.generateForStudent`; int testlar. Mini App MS-05b (`screens/staff/setup.tsx`, `pages/staff-setup.tsx`) — kartochkada hisob boshlanmagan boʻlsa «Toʻlov holatini sozlash». Qolgan: web W-06.
+- **Web W-06 (2026-12-06):** kartochkada hisob boshlanmagan boʻlsa «Toʻlov holatini sozlash» → drawer (har faol guruh: kelgan sana, oldingi oylar — belgilansa summa guruh narxi bilan, oʻzgartiriladi). Qoida Mini App bilan umumiy — `@lg/ui-core` `billing-setup` (`monthsBefore`, `setupRequest`). Test: `setup-drawer.test.tsx`.
 
 ### ✅ T-143 · Mini App: moliya xulosasi (MS-19, Director)
 
