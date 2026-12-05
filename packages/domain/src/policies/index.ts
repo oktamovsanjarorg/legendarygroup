@@ -17,6 +17,11 @@ export function addDays(ymd: string, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** `YYYY-MM-DD` — oyning oxirgi kunimi (ertaga boshqa oy). */
+export function isLastDayOfMonth(ymd: string): boolean {
+  return addDays(ymd, 1).slice(0, 7) !== ymd.slice(0, 7);
+}
+
 export type StaffRole = 'director' | 'admin' | 'teacher';
 
 /** BR-30: Ustoz — faqat dars kuni (00:00–23:59, Toshkent); dars bekor qilinmagan. Admin/Director — har doim. */

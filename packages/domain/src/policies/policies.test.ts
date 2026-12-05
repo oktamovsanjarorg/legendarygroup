@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  isLastDayOfMonth,
   addDays,
   canEditPayroll,
   canGrantDiscount,
@@ -142,5 +143,19 @@ describe('BR-13: canReviewSubmission', () => {
       allowed: false,
       reason: 'ALREADY_REVIEWED',
     });
+  });
+});
+
+describe('isLastDayOfMonth (FR-RPT-3 oylik hisobot — oy oxiri)', () => {
+  it.each([
+    ['2026-12-31', true],
+    ['2026-11-30', true],
+    ['2027-02-28', true],
+    ['2028-02-29', true],
+    ['2028-02-28', false],
+    ['2026-12-28', false],
+    ['2026-11-29', false],
+  ])('%s → %s', (ymd, expected) => {
+    expect(isLastDayOfMonth(ymd)).toBe(expected);
   });
 });

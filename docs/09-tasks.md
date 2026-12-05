@@ -920,12 +920,13 @@
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
 - **Biznes mantiqi ko'rib chiqildi (2026-11-26):** reyting ko'rinishi (ota-ona/o'quvchi — faqat o'z o'rni, T-126), davomat, test foizi tekshirildi. Tuzatildi: 0–5 shkalali guruhda o'rtacha baho (4,8) foiz deb olinib reytingga ~2 ball qo'shardi — baho deyarli ta'sir qilmasdi; endi guruh shkalasiga qarab 0..100 ga keltiriladi. Guruhda hali test/baho bo'lmasa — o'sha komponent tashlanib, ulushlar qayta taqsimlanadi (aks holda hamma ball 35% past chiqardi). Domen + int test.
 
-### 🟨 T-304 · Haftalik va oylik ota-ona hisobotlari
+### ✅ T-304 · Haftalik va oylik ota-ona hisobotlari
 
 - **Bog'liq:** T-303, T-208 · **Talablar:** FR-RPT-2, 3
 - **AC:** yakshanba 19:00 haftalik, oy oxiri oylik (PDF + Mini App havolasi); har farzand alohida; navbat orqali (yuzlab ota-ona — rate limit); oldindan ko'rish (Admin uchun namunaviy hisobot).
 - **Bajarildi (2026-11-13):** `@lg/contracts` da `ParentDigestReportSchema`, `ParentDigestQuerySchema`, `weekly_parent_report`, `monthly_parent_report`; `@lg/domain` da shablon generatorlari; `0029_notifications.sql` check constraintlari; `ParentDigestRepository`, `ParentDigestService` (pdf-lib bilan A4 hisobot, preview, avtomatik navbatga qo'yish); `reports.cron.ts` (yakshanba 19:00, oy oxiri 20:00); `reports.controller.ts` (`GET /api/reports/parent-digest/preview`, `GET /api/reports/parent-digest/:studentId/pdf`, `POST /api/reports/parent-digest/dispatch`); 10 ta integratsiya testi yashil.
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
+- **Biznes mantiqi koʻrib chiqildi (2026-12-06):** har farzand alohida, navbat orqali (Telegram outbox rate limit), dedupe davr+oʻquvchi+ota-ona, PDF va Mini App havolasi, Admin uchun oldindan koʻrish bor. Tuzatildi: oylik hisobot cron'i 28–31 kunlari uygʻonib, 28-sanada chala oy bilan ketardi (keyingi kunlar dedupe tufayli jim) — endi faqat oyning oxirgi kuni (`isLastDayOfMonth`, domen testi). Tungi materialized view yangilanishi xatoni yutardi — endi qayta urinish va dead-letter + alert.
 
 ### ✅ T-305 · Ommaviy e'lonlar
 
@@ -977,7 +978,7 @@
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). UI maket qabulisiz qilingan (T-017c) — qabul va UI ko'rib chiqish qolgan.
 - **Bot ogohlantirishi (2026-12-06):** audit jurnali, filtrlar, «Shubhali harakatlar» va xodim faolligi bor edi, lekin AC dagi Direktorga bot xabari yoʻq edi. `audit.suspicious-alert` cron (10 daq, oyna 1 soat): yuqori xavfli amal (storno, refund, qarzni kechirish) — Direktorlarga `staff_task`, dedupe — audit yozuvi ID'si (qayta ishga tushsa takrorlanmaydi). Oʻrta xavfli (chegirma, oʻtgan davomat, jarima bekor) — faqat roʻyxatda, shovqin boʻlmasin (standart taklif; egasi kengaytirishi mumkin). Test: `audit-log.int.test.ts`. Qolgan: UI maket qabuli (T-017c).
 
-### 🟨 T-405 · Director dashboard
+### ✅ T-405 · Director dashboard
 
 - **Bog'liq:** T-208, T-112, T-207 · **Talablar:** FR-DASH-1, 5
 - **AC:** web bosh sahifa KPI'lar + Mini App ixcham versiya; ma'lumotlar ≤ 5 daq kesh; kunlik xulosa botga (21:00).
@@ -987,6 +988,7 @@
 ## F5 — Analitika, sayt, mustahkamlash
 
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
+- **Biznes mantiqi koʻrib chiqildi (2026-12-06):** KPI Redis'da 5 daqiqa (navbat va soʻrovlar soni keshdan emas — T-165), tushum — sof (storno/refund manfiy qator), kunlik xulosa sozlangan vaqtda (Q-107) faqat Direktorga, kuniga bitta (dedupe). Oʻzgartirish talab qilinmadi.
 
 ### 🟨 T-501 · Hisobotlar to'plami va eksport
 
