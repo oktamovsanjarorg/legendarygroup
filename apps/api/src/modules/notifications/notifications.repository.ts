@@ -7,7 +7,7 @@ import {
   users,
 } from '@lg/db';
 import type { NotificationStatus, NotificationType } from '@lg/contracts';
-import { and, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, like, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 
 /** Tranzaksiya ichida ham (event handler) ishlashi uchun. */
@@ -132,6 +132,20 @@ export class NotificationsRepository {
   }
 
   /** ID bo'yicha bildirishnomani topadi */
+  /** Kalit prefiksi bo'yicha yuborilgan/navbatdagi xabar oluvchilari (BR-31 tuzatish). */
+  async recipientsByDedupePrefix(prefix: string): Promise<string[]> {
+    const rows = await this.db
+      .selectDistinct({ userId: notifications.userId })
+      .from(notifications)
+      .where(
+        and(
+          like(notifications.dedupeKey, `${prefix}%`),
+          inArray(notifications.status, ['sent', 'queued']),
+        ),
+      );
+    return rows.map((r) => r.userId);
+  }
+
   async findStatuses(ids: string[]) {
     if (ids.length === 0) return [];
     return this.db

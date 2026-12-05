@@ -61,3 +61,21 @@ export function shouldNotifyAbsenceOrLate(item: {
   if (item.status === 'late' && (item.lateMinutes ?? 0) >= 15) return true;
   return false;
 }
+
+/**
+ * BR-31: davomat o'zgarganda qaysi xabar —
+ * - `schedule`: kelmadi yoki kech ≥ 15 daq (BR-10) — tuzatish oynasidan keyin xabar;
+ * - `correct`: avval «kelmadi»/«kech» bo'lgan, endi bola darsda bo'lgani ma'lum (keldi yoki
+ *   kech, «kelmadi» dan keyin) — xabar ketgan bo'lsa, tuzatish xabari;
+ * - `none`: boshqa hollar (sababli ham — bola darsda bo'lmagan).
+ */
+export function attendanceNoticeAction(e: {
+  status: AttendanceStatus;
+  previousStatus: AttendanceStatus | null;
+  lateMinutes?: number | null;
+}): 'schedule' | 'correct' | 'none' {
+  const attended = e.status === 'present' || e.status === 'late';
+  if (e.previousStatus === 'absent' && attended) return 'correct';
+  if (e.previousStatus === 'late' && e.status === 'present') return 'correct';
+  return shouldNotifyAbsenceOrLate(e) ? 'schedule' : 'none';
+}

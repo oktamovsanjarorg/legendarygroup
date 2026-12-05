@@ -1,7 +1,8 @@
 import { Inject, Injectable, Logger, type OnModuleInit, Optional } from '@nestjs/common';
-import type { EventPayloads } from '@lg/contracts';
-import { type Database, groups, lessons, notifications, students } from '@lg/db';
-import { and, eq, inArray, like } from 'drizzle-orm';
+import type { AttendanceStatus, EventPayloads } from '@lg/contracts';
+import { type Database, groups, lessons, students } from '@lg/db';
+import { attendanceNoticeAction } from '@lg/domain';
+import { eq } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { QUEUES, QueueService } from '../../common/queue/queue.service.js';
 import { EventHandlers } from '../outbox/index.js';
@@ -27,20 +28,15 @@ export class AttendanceNoticeService implements OnModuleInit {
   }
 
   async handleAttendanceMarked(payload: EventPayloads['AttendanceMarked']): Promise<void> {
-    const isLateEligible = payload.status === 'late' && (payload.lateMinutes ?? 0) >= 15;
-    const isAbsentEligible = payload.status === 'absent';
-
-    if (isAbsentEligible || isLateEligible) {
-      await this.scheduleNotice(payload.lessonId, payload.studentId);
-      return;
-    }
-
-    if (
-      payload.status === 'present' &&
-      (payload.previousStatus === 'absent' || payload.previousStatus === 'late')
-    ) {
+    const action = attendanceNoticeAction({
+      status: payload.status as AttendanceStatus,
+      previousStatus: payload.previousStatus as AttendanceStatus | null,
+      lateMinutes: payload.lateMinutes,
+    });
+    if (action === 'schedule') await this.scheduleNotice(payload.lessonId, payload.studentId);
+    // Oyna ichida bo'lsa — kechiktirilgan ish joriy holatni o'qiydi (kech ≥ 15 — kech xabari).
+    if (action === 'correct')
       await this.handlePossibleCorrection(payload.lessonId, payload.studentId);
-    }
   }
 
   /** BR-31: 3 daqiqalik tuzatish oynasi bilan delayed job rejalashtirish. */
@@ -68,22 +64,11 @@ export class AttendanceNoticeService implements OnModuleInit {
    * ("Uzr, xatolik: farzandingiz darsda").
    */
   async handlePossibleCorrection(lessonId: string, studentId: string): Promise<void> {
-    const dedupePrefix = `att:${lessonId}:${studentId}:%`;
-    const sentNotifs = await this.db
-      .select({
-        id: notifications.id,
-        recipient: notifications.recipient,
-        userId: notifications.userId,
-      })
-      .from(notifications)
-      .where(
-        and(
-          like(notifications.dedupeKey, dedupePrefix),
-          inArray(notifications.status, ['sent', 'queued']),
-        ),
-      );
+    const recipients = await this.notifications.recipientsByDedupePrefix(
+      `att:${lessonId}:${studentId}:`,
+    );
 
-    if (sentNotifs.length === 0) {
+    if (recipients.length === 0) {
       // Demak, oyna ichida tuzatilgan — ota-onaga hali xabar ketmagan.
       return;
     }
@@ -91,16 +76,16 @@ export class AttendanceNoticeService implements OnModuleInit {
     const info = await this.getStudentLessonInfo(lessonId, studentId);
     if (!info) return;
 
-    for (const notif of sentNotifs) {
+    for (const userId of recipients) {
       await this.notifications.notify({
-        userId: notif.userId,
+        userId,
         type: 'attendance_correction',
         payload: {
           studentName: info.studentName,
           groupName: info.groupName,
           date: info.date,
         },
-        dedupeKey: `att:corr:${lessonId}:${studentId}:${notif.userId}`,
+        dedupeKey: `att:corr:${lessonId}:${studentId}:${userId}`,
         branchId: info.branchId,
       });
     }

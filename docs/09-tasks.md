@@ -276,12 +276,14 @@
 
 - **Web UI (2026-12-06):** W-12 jadval va sabab bilan tahrirlash avval qilingan edi (hujjat eskirgan); qoʻshildi — «Belgilanmagan darslar» paneli (`GET /attendance/unmarked`, `attendance.edit_past`), bosilsa oʻsha guruh jadvali. Yopilgan oy — Director soʻrovi (T-119). Test: `attendance.test.tsx`.
 
-### 🟨 T-113 · "Kelmadi/kech qoldi" xabari ota-onaga
+### ✅ T-113 · "Kelmadi/kech qoldi" xabari ota-onaga
 
 - **Bog'liq:** T-111, T-109, T-110 · **Talablar:** FR-ATT-3, BR-31
 - **AC:** `AttendanceMarked` event → BR-31 tuzatish oynasi (3 daq, sozlanadi) tugagach ≤ 1 daq ichida xabar (jami ≤ 5 daq); kech qolish — faqat ≥ 15 daq (BR-10); ko'p marta saqlash — bitta xabar (dedup); xato tuzatilsa tuzatish xabari (BR-31 tasdiqlangan varianti); integratsiya testi event → xabar.
 - **Bajarildi (2026-11-13):** `packages/contracts/src/events.ts` (`AttendanceMarked` hodisasi); `packages/contracts/src/notifications.ts` (`attendance_correction` turi); `packages/domain/src/notifications/notification.policy.ts` (tuzatish xabari shabloni); `packages/db` (`dedupe_key` ustuni va unique indeksi); `apps/api/src/modules/attendance/` (`AttendanceNoticeService`, `AttendanceNoticeProcessor`, delayed job, dedup, BR-31 3 daqiqalik tuzatish oynasi va oyna ichida bekor qilish, oynadan keyin tuzatilsa `attendance_correction` yuborish); `attendance-notices.int.test.ts` da 6 ta integratsiya testi yashil.
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
+
+- **Biznes mantiqi koʻrib chiqildi (2026-12-06):** BR-31 xatosi tuzatildi — «kelmadi» xabari ketgach ustoz «kech qoldi» ga oʻzgartirsa tuzatish xabari ketmasdi (faqat «keldi» da ketardi); qaror endi domen funksiyasida `attendanceNoticeAction` (schedule / correct / none, unit testlar BR-31). Modul chegarasi: attendance moduli `notifications` jadvalini toʻgʻridan-toʻgʻri oʻqirdi — `NotificationsService.recipientsByDedupePrefix` orqali. Oyna (sozlamadan, standart 3 daq), BR-10 ≥ 15 daq, dedup (ota-ona boʻyicha kalit) — toʻgʻri.
 
 ### ✅ T-114 · Ustoz Mini App (to'liq)
 

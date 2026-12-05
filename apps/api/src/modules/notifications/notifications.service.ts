@@ -244,4 +244,12 @@ export class NotificationsService {
       rows.map((r) => [r.id, { status: r.status, failedReason: r.failedReason, sentAt: r.sentAt }]),
     );
   }
+
+  /**
+   * Shu prefiksli kalit bilan xabar olgan (yoki navbatdagi) foydalanuvchilar — boshqa modullar
+   * `notifications` jadvaliga to'g'ridan-to'g'ri murojaat qilmasin (modul chegarasi).
+   */
+  recipientsByDedupePrefix(prefix: string): Promise<string[]> {
+    return this.repo.recipientsByDedupePrefix(prefix);
+  }
 }

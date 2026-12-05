@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { canEditAttendance, shouldNotifyAbsenceOrLate } from './attendance.policy.js';
+import {
+  attendanceNoticeAction,
+  canEditAttendance,
+  shouldNotifyAbsenceOrLate,
+} from './attendance.policy.js';
 
 describe('BR-30 canEditAttendance', () => {
   const now = new Date('2026-11-13T15:00:00Z'); // Bugun: 2026-11-13
@@ -103,5 +107,27 @@ describe('BR-30 / 02 §5: yopilgan oy davomati — Admin Director tasdigʻi bila
         now,
       }),
     ).toEqual({ allowed: true, requiresReason: true });
+  });
+});
+
+describe('BR-31: davomat oʻzgarganda qaysi xabar (attendanceNoticeAction)', () => {
+  const a = (status: string, previousStatus: string | null, lateMinutes: number | null = null) =>
+    attendanceNoticeAction({ status, previousStatus, lateMinutes } as never);
+
+  it('BR-31: kelmadi / kech ≥ 15 — xabar rejalashtiriladi', () => {
+    expect(a('absent', null)).toBe('schedule');
+    expect(a('late', 'present', 20)).toBe('schedule');
+    expect(a('late', null, 10)).toBe('none');
+  });
+
+  it('BR-31: «kelmadi» dan keyin bola darsda boʻlgan (keldi yoki kech) — tuzatish', () => {
+    expect(a('present', 'absent')).toBe('correct');
+    expect(a('late', 'absent', 5)).toBe('correct');
+    expect(a('late', 'absent', 25)).toBe('correct');
+    expect(a('present', 'late', null)).toBe('correct');
+  });
+
+  it('BR-31: sababliga oʻzgarsa — tuzatish emas', () => {
+    expect(a('excused', 'absent')).toBe('none');
   });
 });
