@@ -793,7 +793,7 @@
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
 - **Biznes mantiqi koʻrib chiqildi (2026-12-06):** funksiyalar sof, `bigint`, BR-3/5/8/9/12/18/20/22/38 boʻyicha toʻgʻri (floor — oʻquvchi foydasiga, chegirmalar qoʻshilmaydi, invoice jami ≥ 0). Yetishmagan property testlar qoʻshildi (`money.property.test.ts`: prorate chegarasi va monotonligi, qismlar yigʻindisi ≤ summa, chegirma + toʻlov = narx, eng katta chegirma, kreditlar ≤ narx, BR-22). Coverage oʻlchovi yoʻq edi — `@vitest/coverage-v8` 5.1.0 (vitest bilan bir xil), `pnpm -F @lg/domain test:coverage` (billing ≥ 95%, hozir 97.9%).
 
-### 🟨 T-202 · Ledger, invoice jadvallari va avto-generatsiya
+### ✅ T-202 · Ledger, invoice jadvallari va avto-generatsiya
 
 - **Bog'liq:** T-201, T-106, T-005, T-115 · **Talablar:** FR-PAY-1, BR-2, 3, 5, 6, 20
 - **AC:** migratsiyalar (invoices, invoice_lines, ledger_entries, payments, allocations, receipts, receipt_cancellations, receipt_counters — 05-data-model.md; o'zgarmaslar `forbid_mutation()` trigger + `lg_app` grant bilan); oyning 1-sanasi 00:05 job — idempotent (qayta ishga tushsa dublikat yo'q), bekor qilingan darslar krediti, yangi enrollment uchun proporsional invoice darhol; job ishlamasa alert.
@@ -804,6 +804,7 @@
   - Worker: `billing.invoices-generate` cron job (`5 0 1 * *`) idempotent oylik invoice generatsiyasi.
   - Integratsiya testlari: `billing.int.test.ts` (11 ta test: RBAC, avto-generatsiya, idempotensiya, qidiruv, ledger va balans, DB `forbid_mutation()` trigger immutability).
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
+- **Biznes mantiqi koʻrib chiqildi (2026-12-06):** oylik zanjir (BR-2) — avval oʻtgan oy tuzatishlari (kredit BR-5/BR-9, jarima BR-8), xato boʻlsa invoice yaratilmaydi; idempotentlik (oʻquvchi+davr), yangi aʼzolik — darhol proporsional (BR-3, `enrollment-billing`); job xatosi — 3 urinish, soʻng dead-letter + `alert: true` log (T-016 texnik chatga); o'zgarmas jadvallar — `forbid_mutation()` (`billing-integrity.int.test.ts`). Oʻzgartirish talab qilinmadi.
 
 ### 🟨 T-203 · Chegirma, muzlatish, jarima
 
