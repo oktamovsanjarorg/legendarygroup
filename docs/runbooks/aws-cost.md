@@ -46,3 +46,21 @@ narxi sezilmaydi, lekin shaxsiy ma'lumot: kerak bo'lmasa o'chiring.
 
 - RDS: `aws rds restore-db-instance-from-db-snapshot --db-snapshot-identifier lg-prod-final-<sana> …`
 - Sinf/tur: xuddi shu buyruqlar eski qiymat bilan (`db.t4g.small`, `t4g.medium`).
+
+## 4. Terraform bilan moslik
+
+`envs/prod` o'lchamlari skript qiymatlariga keltirildi (`t4g.small`, `db.t4g.micro`) — keyingi
+`tofu apply` ularni qaytarib kattalashtirmaydi.
+
+⚠️ Terraform state'dagi RDS — `lg-prod` (`local.name`); haqiqiy ishlayotgan baza `lg-prod-v2`
+(24-noyabr ko'chirishida qo'lda yaratilgan). Skript `lg-prod`ni o'chirgach, `tofu plan` uni qayta
+yaratmoqchi bo'ladi. Shuning uchun **`tofu apply`dan oldin** state'ni moslang:
+
+```bash
+cd infra/terraform/envs/prod
+tofu state rm aws_db_instance.main                                # `tofu state list` bilan tekshiring
+tofu import aws_db_instance.main lg-prod-v2
+# database.tf: identifier = "${local.name}-v2" — so'ng `tofu plan` o'zgarishsiz bo'lishi kerak
+```
+
+Bu qilinmaguncha prod uchun `tofu apply` ishlatilmaydi.

@@ -22,12 +22,12 @@ variable "github_repo" {
 
 variable "instance_type" {
   type    = string
-  default = "t4g.medium"
+  default = "t4g.small" # 2026-12-06 xarajat qisqartirish (aws-cost.md)
 }
 
 variable "db_instance_class" {
   type    = string
-  default = "db.t4g.small"
+  default = "db.t4g.micro" # 2026-12-06 xarajat qisqartirish (aws-cost.md)
 }
 
 variable "db_engine_version" {
