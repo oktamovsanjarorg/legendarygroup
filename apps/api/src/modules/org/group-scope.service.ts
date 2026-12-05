@@ -75,4 +75,24 @@ export class GroupScopeService {
       );
     if (!main) throw new AppException(HttpStatus.FORBIDDEN, 'FORBIDDEN');
   }
+
+  /**
+   * B-04: foydalanuvchi bugun asosiy ustozi bo'lgan guruhlar (bot — rolsiz, faqat Telegram ID
+   * orqali keladi; Excel'ni faqat asosiy ustoz import qiladi — Q-62).
+   */
+  async mainGroupsOf(userId: string): Promise<Array<{ id: string; name: string }>> {
+    const today = this.clock.today();
+    return this.db
+      .select({ id: groups.id, name: groups.name })
+      .from(groupTeachers)
+      .innerJoin(groups, eq(groups.id, groupTeachers.groupId))
+      .where(
+        and(
+          eq(groupTeachers.teacherId, userId),
+          eq(groupTeachers.role, 'main'),
+          lte(groupTeachers.fromDate, today),
+          or(isNull(groupTeachers.toDate), gte(groupTeachers.toDate, today)),
+        ),
+      );
+  }
 }

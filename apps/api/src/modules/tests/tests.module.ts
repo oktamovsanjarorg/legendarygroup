@@ -12,6 +12,13 @@ import { ExcelTestService } from './excel-test.service.js';
 import { TestsController } from './tests.controller.js';
 import { TestsRepository } from './tests.repository.js';
 import { TestsService } from './tests.service.js';
+import { TestBotImportService } from './bot-import/test-bot-import.service.js';
+import {
+  InternalTestsController,
+  TestImportsController,
+} from './bot-import/test-imports.controller.js';
+import { TestImportsRepository } from './bot-import/test-imports.repository.js';
+import { TelegramFileClient } from './bot-import/telegram-file.client.js';
 
 @Module({
   imports: [
@@ -23,13 +30,16 @@ import { TestsService } from './tests.service.js';
     NotificationsModule,
     FilesModule,
   ],
-  controllers: [TestsController],
+  controllers: [TestsController, TestImportsController, InternalTestsController],
   providers: [
     TestsRepository,
     ExcelTestService,
     TestsService,
     TestResultsNotifier,
     TestTemplateDeliveryService,
+    TestImportsRepository,
+    TelegramFileClient,
+    TestBotImportService,
   ],
   exports: [TestsService, TestsRepository, ExcelTestService],
 })
