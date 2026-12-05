@@ -21,6 +21,7 @@ export function toGroupTest(x: TestListItem): GroupTest {
     date: new Date(iso),
     maxScore: x.maxScore,
     state: testState(x),
+    source: x.source,
   };
 }
 

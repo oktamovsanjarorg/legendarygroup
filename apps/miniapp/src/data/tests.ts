@@ -2,9 +2,12 @@ import type {
   CreateTestRequest,
   ExcelImportConfirmRequest,
   ImportPreviewResponse,
+  LinkUtestTestRequest,
+  LinkUtestTestResponse,
   TestDetailResponse,
   TestItem,
   TestListItem,
+  UtestSyncResult,
 } from '@lg/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi } from './deps.js';
@@ -110,5 +113,35 @@ export function useSendTemplate() {
         method: 'POST',
         body: {},
       }),
+  });
+}
+
+/** MT-07b: utest testini guruhga ulash (T-198, ADR 0010) — darhol sinxronlanadi. */
+export function useLinkUtest(groupId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Omit<LinkUtestTestRequest, 'groupId'>) =>
+      api.request<LinkUtestTestResponse>('/tests/utest', {
+        method: 'POST',
+        body: { ...body, groupId },
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: [...TESTS_KEY, 'group', groupId] });
+    },
+  });
+}
+
+/** MT-08: utest natijalarini yangilash (T-198). */
+export function useUtestSync(testId: string, groupId?: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      api.request<UtestSyncResult>(`/tests/${testId}/utest-sync`, { method: 'POST', body: {} }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: [...TESTS_KEY, 'detail', testId] });
+      if (groupId) void qc.invalidateQueries({ queryKey: [...TESTS_KEY, 'group', groupId] });
+    },
   });
 }
