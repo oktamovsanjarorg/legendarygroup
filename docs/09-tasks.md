@@ -242,7 +242,7 @@
 - **Backend bajarildi (2026-11-12):** `leads`, `lead_events` (0018; bitta telefonda bitta ochiq lid). Domen: `LEAD_STATUS_FLOW` (`won` — faqat aylantirish, `lost` → `new` qayta ochish), `conversionPercent`. API: `GET/POST /api/leads` (kanban filtrlari, ism/telefon qidiruvi; takror — 409 `LEAD_EXISTS` + `leadId`), `GET/PATCH /:id`, `POST /:id/status` (rad — sabab majburiy), `POST /:id/trial` (rejalashtirilgan dars), `POST /:id/convert` (o'quvchi + ixtiyoriy guruhga yozish + `won` — bitta tranzaksiya), `GET /api/leads/stats` (manba voronkasi); `POST /api/public/leads` (landing: limitlar, bot tuzog'i, har doim 202). Q-87. Sinov darsidagi lid ustoz ro'yxatida — davomat bilan (T-111); landing ulanishi — T-503.
 - **UI bajarildi (2026-11-13):** W-08 `apps/web/src/routes/leads` — kanban (5 holat ustuni), ism/telefon qidiruvi, joriy oy manba statistikasi (jami, konversiya, manbalar); yangi lid (409 `LEAD_EXISTS` — "O'sha lidni ochish"); lid paneli: holat tugmalari (faqat ruxsat etilgan o'tishlar; rad etish — sabab majburiy; rad etilgan lidni qayta ochish), sinov darsiga yozish (guruh → yaqin 14 kundagi rejalashtirilgan dars), tahrirlash, o'quvchiga aylantirish (ism, tug'ilgan sana, ixtiyoriy ota-ona va guruhga yozish — sinov guruhi oldindan tanlangan; dublikatda "Baribir qo'shish") → o'quvchi kartochkasiga o'tadi. `LEAD_STATUS_FLOW` — `@lg/contracts`ga ko'chirildi (API va UI bitta jadvaldan). Mas'ul xodimni tayinlash UI'si — Admin/Director katalogi endpoint'i bilan (hozircha faqat ko'rsatiladi). Qo'shimcha: `router` ildizida `errorComponent` (kutilmagan xato — oq sahifa emas).
 
-### 🟨 T-109 · Bildirishnomalar moduli
+### ✅ T-109 · Bildirishnomalar moduli
 
 - **Bog'liq:** T-010, T-005 · **Talablar:** FR-RPT-4, 6
 - **AC:** shablonlar (i18n), `notify(userId, template, payload)` API → outbox → navbat; holatlar (queued/sent/failed/blocked); qayta urinish; foydalanuvchi sozlamalari (majburiy turlarni o'chirib bo'lmaydi); Admin uchun "yetib bormagan xabarlar" ro'yxati.
@@ -250,6 +250,7 @@
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
 
 - **Sozlamalar UI (2026-12-06):** FR-RPT-4 sozlamalari uchun API bor edi, UI yoʻq edi (ota-ona «Bildirishnomalar» bandi faqat rol tanlashni ochardi). C-04 Sozlamalar → «Bildirishnomalar»: har tur kalit (`role=switch`), majburiylari oʻchirilmaydi, saqlash — `PATCH /notifications/preferences`. Storybook `miniapp/Umumiy/C-04 Bildirishnomalar`; test `settings-feedback.test.tsx`.
+- **Biznes mantiqi koʻrib chiqildi (2026-12-06):** `notify` — tur oʻchirilgan boʻlsa yubormaydi (majburiylar har doim), dedupe kaliti bilan bir marta, Telegram yoʻq — `failed` (W-22/MS-26 da koʻrinadi), navbat ishlamasa — `failed` (osilib qolmaydi); qayta yuborish faqat `failed/blocked` va Telegram ulangan boʻlsa, atomar claim bilan; javob kontekstidan tashqari xabar faqat shu modul orqali. Boshqa modul `notifications` jadvalini oʻqishi tuzatildi (T-113). Sozlamalar UI — C-04 (yuqorida).
 
 ### 🟨 T-110 · Ota-ona onboarding (bot)
 

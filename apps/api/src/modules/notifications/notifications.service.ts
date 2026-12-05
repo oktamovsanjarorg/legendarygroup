@@ -101,10 +101,6 @@ export class NotificationsService {
     return notif.id;
   }
 
-  /**
-   * Navbatga qo'yish: matn va (bo'lsa) fayl alohida xabar — caption 1024 belgi bilan cheklangan.
-   * Navbat ishlamasa — `failed`: aks holda `queued` qator dedupe tufayli hech qachon yuborilmasdi.
-   */
   /** Har xabar ostida — Mini App (Q-99: hamma ish ilova ichida, tashqi sayt yo'q). */
   private withAppButton<T extends object>(message: T) {
     const button = {
@@ -114,6 +110,10 @@ export class NotificationsService {
     return { ...message, reply_markup: { inline_keyboard: [[button]] } };
   }
 
+  /**
+   * Navbatga qo'yish: matn va (bo'lsa) fayl alohida xabar — caption 1024 belgi bilan cheklangan.
+   * Navbat ishlamasa — `failed`: aks holda `queued` qator dedupe tufayli hech qachon yuborilmasdi.
+   */
   async enqueue(notif: NotificationRow, chatId: string, dedupeKey?: string): Promise<void> {
     const payload = notif.payload;
     const rendered = renderNotificationTemplate(notif.type, payload);
@@ -144,10 +144,6 @@ export class NotificationsService {
     await this.repo.markSent(id, this.clock.now());
   }
 
-  /**
-   * Q-99: yangi ish haqida botga ulangan faol Admin/Director'larga. `dedupeKey` — hodisa ID'si
-   * (event qayta yetkazilsa ham har xodimga bir marta).
-   */
   /** Fayl so'ragan foydalanuvchi botga ulanganmi (ulanmagan — `notify` faqat `failed` yozadi). */
   async hasTelegram(userId: string): Promise<boolean> {
     const [user] = await this.db
@@ -157,6 +153,10 @@ export class NotificationsService {
     return Boolean(user?.telegramId);
   }
 
+  /**
+   * Q-99: yangi ish haqida botga ulangan faol Admin/Director'larga. `dedupeKey` — hodisa ID'si
+   * (event qayta yetkazilsa ham har xodimga bir marta).
+   */
   async notifyStaff(task: StaffTask): Promise<void> {
     for (const userId of await this.staff.linkedManagerIds(task.roles))
       await this.notify({
