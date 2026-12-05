@@ -247,6 +247,8 @@
 - **Bajarildi (2026-11-13):** `packages/contracts/src/notifications.ts` (`NOTIFICATION_TYPES`, `MANDATORY_NOTIFICATION_TYPES`, preferences, undelivered DTOlar); `packages/domain/src/notifications/` (`isNotificationMandatory`, `validatePreferenceUpdate`, `renderNotificationTemplate`); `packages/db` `0029_notifications.sql` migratsiyasi (`notifications`, `notification_preferences` jadvallari, indekslar); `apps/api/src/modules/notifications/` (`GET/PATCH /api/notifications/preferences`, `GET /api/notifications/undelivered`, `POST /api/notifications/undelivered/:id/retry`, `NotificationsService.notify` API); 5 ta integratsiya testi yashil.
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
 
+- **Sozlamalar UI (2026-12-06):** FR-RPT-4 sozlamalari uchun API bor edi, UI yoʻq edi (ota-ona «Bildirishnomalar» bandi faqat rol tanlashni ochardi). C-04 Sozlamalar → «Bildirishnomalar»: har tur kalit (`role=switch`), majburiylari oʻchirilmaydi, saqlash — `PATCH /notifications/preferences`. Storybook `miniapp/Umumiy/C-04 Bildirishnomalar`; test `settings-feedback.test.tsx`.
+
 ### 🟨 T-110 · Ota-ona onboarding (bot)
 
 - **Bog'liq:** T-007, T-105, T-109 · **Talablar:** FR-AUTH-1
@@ -755,10 +757,12 @@
 - **Bajarildi (2026-11-14):** `apps/web/src/screens/f1/wizard.tsx` to'liq 8 qadamli W-33 ustasi (markaz, rekvizitlar, kurs, xona, ustoz, guruh, o'quvchi, taklif QR); `apps/web/src/routes/wizard/index.tsx` (progress `localStorage` da saqlanadi, o'tkazib yuborish va yakunlash); `apps/web/src/router.tsx` ga `/wizard` marshruti qo'shildi; 5 ta unit testi yashil (`pnpm --filter @lg/web test src/routes/wizard/wizard.test.tsx`).
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). UI maket qabulisiz qilingan (T-017c) — qabul va UI ko'rib chiqish qolgan.
 
-### 🟨 T-118 · Ichki fikr-mulohaza tugmasi
+### ✅ T-118 · Ichki fikr-mulohaza tugmasi
 
 - **Bog'liq:** T-009, T-109
 - **AC:** Mini App va web'da "Taklif / xato haqida xabar" — matn + ixtiyoriy skrinshot + avtomatik kontekst (ekran, rol, versiya, requestId) → DB'ga (`feedbacks`) va outbox (`feedback.created`); `POST /api/feedback`, `GET /api/feedback` (Direktor); UI: `FeedbackDialog` (`packages/ui-web`), 5/5 integratsiya testlari yashil.
+
+- **Mini App ulandi (2026-12-06):** C-05 ekrani (`FeedbackView`) bor edi, lekin hech qayerga ulanmagan — ota-ona «Koʻproq → Ilova haqida fikr» va har rol uchun C-04 Sozlamalar (Telegram sozlamalar tugmasi) → `/feedback`: matn (≥ 5 belgi — API bilan bir xil), ixtiyoriy skrinshot (`feedback_screenshot`), kontekst avtomatik (ekran, rol, ilova versiyasi `__APP_VERSION__`, Telegram versiyasi/platformasi). Test: `settings-feedback.test.tsx`.
 
 ---
 

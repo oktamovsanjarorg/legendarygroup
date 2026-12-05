@@ -3,6 +3,7 @@ import { ForbiddenPage } from './layout.js';
 import { root } from './route-root.js';
 import { staffRoutes } from './routes-staff.js';
 import { HomePage } from './pages/home.js';
+import { FeedbackPage } from './pages/feedback.js';
 import { SettingsPage } from './pages/settings.js';
 import {
   StudentProfilePage,
@@ -40,6 +41,11 @@ import { TeacherTestImportPage } from './pages/teacher-test-import.js';
 import { TeacherTestsPage } from './pages/teacher-tests.js';
 
 const home = createRoute({ getParentRoute: () => root, path: '/', component: HomePage });
+const feedback = createRoute({
+  getParentRoute: () => root,
+  path: '/feedback',
+  component: FeedbackPage,
+});
 const settings = createRoute({
   getParentRoute: () => root,
   path: '/settings',
@@ -198,6 +204,7 @@ const guardianTickets = createRoute({
 const routeTree = root.addChildren([
   home,
   settings,
+  feedback,
   forbidden,
   teacherGroups,
   teacherSchedule,

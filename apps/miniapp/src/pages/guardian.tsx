@@ -24,13 +24,14 @@ import { ResultsView } from '../screens/guardian/results.js';
 
 /** "Ko'proq" menyusi → ekran (jadval va bildirishnomalar — sozlamalarda). */
 const MORE_ROUTES: Partial<
-  Record<MoreTarget, '/absence' | '/tickets' | '/settings' | '/child-schedule'>
+  Record<MoreTarget, '/absence' | '/tickets' | '/settings' | '/child-schedule' | '/feedback'>
 > = {
   absence: '/absence',
   schedule: '/child-schedule',
   tickets: '/tickets',
   notifications: '/settings',
   settings: '/settings',
+  feedback: '/feedback',
 };
 
 /** Ota-ona tablari (T-116) — haqiqiy API, faqat o'z farzandlari (server scope). */

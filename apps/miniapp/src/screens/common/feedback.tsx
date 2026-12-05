@@ -18,7 +18,7 @@ export function FeedbackView({ sending, sent, screenshotName, onAttach, onSend }
   useMainButton({
     text: t.feedback.send,
     onClick: () => onSend(text.trim()),
-    disabled: text.trim().length < 3,
+    disabled: text.trim().length < 5, // API: kamida 5 belgi
     loading: sending,
     visible: !sent,
   });

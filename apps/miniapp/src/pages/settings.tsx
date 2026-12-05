@@ -1,13 +1,17 @@
 import type { RoleCode } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { errorText } from '@lg/ui-core';
-import { useHaptic } from '@lg/ui-tg';
+import { ListItem, Section, useHaptic } from '@lg/ui-tg';
+import { MessageSquareHeart } from 'lucide-react';
+import { QueryView } from '../data/query-view.js';
+import { useNotificationPrefs, useToggleNotification } from '../data/notification-prefs.js';
+import { NotificationPrefsView } from '../screens/common/notification-prefs.js';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useMe, useSession } from '../session/session.js';
 import { RoleList } from './role-list.js';
 
-/** C-04: sozlamalar — rol almashtirish (FR-AUTH-5). Bildirishnomalar bo'limi — T-109. */
+/** C-04: sozlamalar — rol almashtirish (FR-AUTH-5), bildirishnomalar (FR-RPT-4), fikr (C-05). */
 export function SettingsPage() {
   const me = useMe();
   const { selectRole } = useSession();
@@ -41,6 +45,34 @@ export function SettingsPage() {
         onSelect={(r) => void change(r)}
       />
       {error && <p className="px-1 text-sm text-danger">{error}</p>}
+      <NotificationsSection />
+      <Section>
+        <ListItem
+          before={<MessageSquareHeart className="size-5" aria-hidden />}
+          title={t.settings.feedback}
+          chevron
+          onClick={() => void navigate({ to: '/feedback' })}
+        />
+      </Section>
     </main>
+  );
+}
+
+function NotificationsSection() {
+  const prefs = useNotificationPrefs();
+  const toggle = useToggleNotification();
+  return (
+    <div className="-mx-2 pt-2">
+      {toggle.isError && <p className="px-3 text-sm text-danger">{errorText(toggle.error)}</p>}
+      <QueryView query={prefs}>
+        {(items) => (
+          <NotificationPrefsView
+            items={items}
+            busy={toggle.isPending ? (toggle.variables?.type ?? null) : null}
+            onToggle={(type, enabled) => toggle.mutate({ type, enabled })}
+          />
+        )}
+      </QueryView>
+    </div>
   );
 }

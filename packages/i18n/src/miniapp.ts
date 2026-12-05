@@ -40,6 +40,10 @@ export const miniappMessages = {
     title: 'Sozlamalar',
     role: 'Faol rol',
     current: 'Joriy',
+    notifications: 'Bildirishnomalar',
+    notificationsHint: 'Majburiy xabarlar (toʻlov, davomat) oʻchirilmaydi.',
+    mandatory: 'Majburiy',
+    feedback: 'Taklif yoki xato haqida yozish',
   },
   tabs: {
     today: 'Bugun',
