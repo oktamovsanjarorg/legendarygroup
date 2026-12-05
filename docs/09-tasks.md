@@ -174,6 +174,7 @@
 - **Bog'liq:** T-015
 - **AC:** prod dump → ism, telefon, telegram_id, rasm, izohlar soxtalashtiriladi (deterministik HMAC-SHA256, bog'lanishlar saqlanadi) → staging'ga; `packages/db/src/anonymize.ts` va `scripts/anonymize.sh`; anonimlashtirilmagan ma'lumot staging'ga tushmasligi CI unit testida tekshirilgan (`packages/db/src/anonymize.test.ts`).
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Real AWS/GitHub muhitida hali ishga tushirilmagan — prod deploy'da sinaladi.
+- **Toʻldirildi (2026-12-06):** faqat asosiy jadvallar (users, students, guardians, leads, soʻrovlar) soxtalashtirilardi; erkin matn PII bilan staging'ga tushardi — ustoz izohlari, murojaatlar, eʼlon oluvchilar (ism, telefon), bildirishnoma matni va payload, sabab/izohlar, idempotency javob tanalari, audit diff'lari, IP va user-agent. `anonymize-text.ts`: hammasi tozalanadi; oʻzgarmas jadvallarda (audit_logs, receipt_cancellations) trigger faqat shu tranzaksiyada oʻchiriladi va qayta yoqiladi. Test: `anonymize.int.test.ts` (avval qizil). Qolgan: haqiqiy staging'ga birinchi koʻchirish (egasi).
 
 ### ✅ T-019 · Fayllar moduli (S3)
 

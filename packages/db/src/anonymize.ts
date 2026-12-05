@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import { anonymizeFreeText } from './anonymize-text.js';
 import { eq, sql } from 'drizzle-orm';
 import { closeDb, createDb, type Database, type Transaction } from './client.js';
 import { isMain, loadRootEnv, maskUrl, requireDatabaseUrl } from './env.js';
@@ -212,6 +213,7 @@ export async function anonymizeDatabase(
     const gCount = await anonymizeGuardians(tx, anon);
     const lCount = await anonymizeLeads(tx, anon);
     await anonymizeRequestsAndSubmissions(tx, anon);
+    await anonymizeFreeText(tx);
     return { users: uCount, students: sCount, guardians: gCount, leads: lCount };
   });
 }
