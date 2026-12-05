@@ -23,6 +23,7 @@
     "./theme.css": "./theme.css"
   },
   "dependencies": {
+    "@lg/contracts": "workspace:*",
     "@lg/i18n": "workspace:*"
   }
 }

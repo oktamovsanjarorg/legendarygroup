@@ -679,6 +679,9 @@ importers:
 
   packages/ui-core:
     dependencies:
+      '@lg/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       '@lg/i18n':
         specifier: workspace:*
         version: link:../i18n
