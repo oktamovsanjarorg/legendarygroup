@@ -30,6 +30,22 @@ function merge(current: SystemSettings, patch: UpdateSystemSettings): SystemSett
   };
 }
 
+type Plain = Record<string, unknown>;
+const obj = (v: unknown): Plain => (v && typeof v === 'object' ? (v as Plain) : {});
+
+/** Saqlangan qiymat ustiga standartlar (ichki bo'limlar ham). */
+function withDefaults(stored: unknown): Plain {
+  const v = obj(stored);
+  const d = DEFAULT_SYSTEM_SETTINGS as unknown as Plain;
+  return {
+    ...d,
+    ...v,
+    centerInfo: { ...obj(d['centerInfo']), ...obj(v['centerInfo']) },
+    penaltyConfig: { ...obj(d['penaltyConfig']), ...obj(v['penaltyConfig']) },
+    notificationTimes: { ...obj(d['notificationTimes']), ...obj(v['notificationTimes']) },
+  };
+}
+
 @Injectable()
 export class SettingsService {
   constructor(
@@ -45,7 +61,8 @@ export class SettingsService {
     if (!row) {
       return DEFAULT_SYSTEM_SETTINGS;
     }
-    return SystemSettingsSchema.parse(row.value);
+    // Keyin qo'shilgan kalitlar eski yozuvda yo'q — standart qiymat bilan (500 emas).
+    return SystemSettingsSchema.parse(withDefaults(row.value));
   }
 
   /** Davr hisobining to'lov muddati (BR-2): sozlangan kun; oldingi hisoblar o'zgarmaydi. */

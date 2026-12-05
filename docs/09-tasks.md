@@ -747,12 +747,14 @@
 - **AC va qarorlar (D1–D6):** [`docs/tasks/A-9-student-panel.md`](tasks/A-9-student-panel.md).
 - **Review (2026-11-17, `feat/t-126-student-panel`):** agy 5 commit, CI yashil edi. Tuzatildi: oʻquvchiga ichki izohlar, istalgan guruh reytingi va sinfdoshlar roʻyxati ochiq edi (`group.view`, `stats.operational` olib tashlandi; reyting ota-ona/oʻquvchiga 403); kod xeshi noyob (0036); bot — «Men oʻquvchiman» `/start`da, oʻquvchi kontakti ota-ona soʻrovi yaratmaydi; Mini App vaqti UTC edi, matnlar i18n'ga; Storybook story'lar (M-STU-01/03/04, W-06 blok) qoʻshildi. Bot: nomaʼlum raqamda «ota-ona / oʻquvchi» tanlovi. Lokal E2E (2026-11-18): bot + API + Mini App 36/36, web W-06 brauzerda 12/12. Review 2 (2026-11-18): telefon boʻyicha topilgan boshqa Telegram'li akkaunt (xodim 2FA) qayta bogʻlanardi → `in_use` natijasi, bot xabari. Qolgan: UI maket qabuli (T-017c), haqiqiy Telegram'da qoʻlda sinov.
 
-### 🟨 T-115 · Tizim sozlamalari
+### ✅ T-115 · Tizim sozlamalari
 
 - **Bog'liq:** T-008 · **Talablar:** FR-SYS-1
 - **AC:** Director uchun sozlamalar sahifasi: markaz ma'lumotlari, logo, karta rekvizitlari (bir nechta), to'lov muddati kuni (1–28, standart 10), jarima va kech qolish qoidalari, bildirishnoma vaqtlari, bayramlar, Admin chegirma limiti; har o'zgarish audit'da; sozlama tiplangan (Zod) va standart qiymatlar `10-open-questions.md` takliflariga mos.
 - **Backend bajarildi (2026-11-13):** `@lg/contracts` `settings.ts` (Zod sxemalar: `centerInfo`, `paymentCards`, `billingDueDay`, `penaltyConfig`, `notificationTimes`, `adminDiscountLimitPercent`, `DEFAULT_SYSTEM_SETTINGS`); `apps/api/src/modules/settings` (`GET /api/settings/public` ommaviy, `GET/PATCH /api/settings` faqat Director `settings.manage` ruxsati bilan, audit jurnali diff bilan yoziladi). Integratsiya testlari `settings.int.test.ts`.
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
+
+- **Biznes mantiqi koʻrib chiqildi (2026-12-06):** Director-only (`settings.manage`), diff bilan audit, parallel saqlashda advisory lock, logo faqat `center_logo`, kartalar va muddat kuni sxemada — toʻgʻri; taʼsirlari `settings-effects.int.test.ts`da. Tuzatildi: keyin qoʻshilgan kalit eski yozuvda boʻlmasa `getSettings` 500 berardi (hamma bogʻliq amal yiqilardi) — endi standart qiymatlar bilan birlashtiriladi (qizil test avval).
 
 ### ✅ T-116 · Ota-ona Mini App bosh sahifasi
 

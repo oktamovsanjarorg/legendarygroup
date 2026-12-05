@@ -1,5 +1,5 @@
 import { type RoleCode } from '@lg/contracts';
-import { auditLogs, closeDb, createDb, type Database, seed } from '@lg/db';
+import { auditLogs, closeDb, createDb, type Database, seed, settings } from '@lg/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { tokensForAllRoles } from '../../test/role-tokens.js';
@@ -130,5 +130,20 @@ describe('Settings API (T-115, FR-SYS-1)', () => {
       const res = await call('PATCH', 'settings', 'director', {});
       expect(res.statusCode).toBe(400);
     });
+  });
+});
+
+describe('T-115: eski saqlangan sozlama (keyin qoʻshilgan kalitsiz)', () => {
+  it('yoʻq kalit — standart qiymat, 500 emas', async () => {
+    const res = await call('GET', 'settings', 'director');
+    const current = res.json<Record<string, unknown>>();
+    const { absenceNoticeWindowMinutes: _drop, ...old } = current;
+    await db
+      .insert(settings)
+      .values({ key: 'system', value: old })
+      .onConflictDoUpdate({ target: settings.key, set: { value: old } });
+    const after = await call('GET', 'settings', 'director');
+    expect(after.statusCode).toBe(200);
+    expect(after.json<{ absenceNoticeWindowMinutes: number }>().absenceNoticeWindowMinutes).toBe(3);
   });
 });
