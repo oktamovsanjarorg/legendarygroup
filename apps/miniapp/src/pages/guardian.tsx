@@ -15,11 +15,19 @@ import { GuardianHomeView } from '../screens/guardian/home.js';
 import { type MoreTarget, MoreView } from '../screens/guardian/more.js';
 import { PaymentsView } from '../screens/guardian/payments.js';
 import { ReceiptView } from '../screens/guardian/receipt.js';
+import { ScheduleView } from '../screens/teacher/schedule.js';
+import { useStudentSchedule } from '../data/student-panel.js';
+import { useClock } from '../data/deps.js';
+import { ChildSwitcher } from '@lg/ui-tg';
+import { useState } from 'react';
 import { ResultsView } from '../screens/guardian/results.js';
 
 /** "Ko'proq" menyusi → ekran (jadval va bildirishnomalar — sozlamalarda). */
-const MORE_ROUTES: Partial<Record<MoreTarget, '/absence' | '/tickets' | '/settings'>> = {
+const MORE_ROUTES: Partial<
+  Record<MoreTarget, '/absence' | '/tickets' | '/settings' | '/child-schedule'>
+> = {
   absence: '/absence',
+  schedule: '/child-schedule',
   tickets: '/tickets',
   notifications: '/settings',
   settings: '/settings',
@@ -132,6 +140,44 @@ export function GuardianReceiptPage({ number }: { number: string }) {
           <ErrorNotice error={pdf.error} />
           <OkNotice text={pdf.isSuccess ? t.receiptSent : null} />
           <ReceiptView r={r} onPdf={() => pdf.mutate(number)} pdfLoading={pdf.isPending} />
+        </>
+      )}
+    </QueryView>
+  );
+}
+
+/** MG-10 Farzand jadvali (T-116): haftalik (M-STU-02 bilan bir xil); farzand tanlovi umumiy. */
+export function GuardianSchedulePage() {
+  const children = useChildren();
+  const [childId, setChildId] = useSelectedChild(children.data?.map((c) => c.id) ?? []);
+  const [day, setDay] = useState(useClock().today());
+  const schedule = useStudentSchedule(childId, day);
+  const tabs = (children.data ?? []).map((c) => ({
+    id: c.id,
+    name: c.fullName.split(' ')[1] ?? c.fullName,
+  }));
+  return (
+    <QueryView
+      query={children}
+      empty={{ when: (c) => c.length === 0, title: t.childHome.empty, hint: t.childHome.emptyHint }}
+    >
+      {() => (
+        <>
+          {tabs.length > 1 && (
+            <div className="px-2 pt-3">
+              <ChildSwitcher
+                items={tabs}
+                selected={childId ?? ''}
+                onSelect={setChildId}
+                label={t.more.schedule}
+              />
+            </div>
+          )}
+          <QueryView query={schedule}>
+            {({ days, byDay }) => (
+              <ScheduleView week={days} selected={day} lessons={byDay(day)} onSelect={setDay} />
+            )}
+          </QueryView>
         </>
       )}
     </QueryView>

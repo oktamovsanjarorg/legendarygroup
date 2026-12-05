@@ -12,6 +12,7 @@ import {
 import { useMe } from './session/session.js';
 import {
   GuardianMorePage,
+  GuardianSchedulePage,
   GuardianPaymentsPage,
   GuardianReceiptPage,
   GuardianResultsPage,
@@ -160,6 +161,11 @@ const guardianReceipt = createRoute({
     return <GuardianReceiptPage number={number} />;
   },
 });
+const guardianSchedule = createRoute({
+  getParentRoute: () => root,
+  path: '/child-schedule',
+  component: GuardianSchedulePage,
+});
 const guardianMore = createRoute({
   getParentRoute: () => root,
   path: '/more',
@@ -211,6 +217,7 @@ const routeTree = root.addChildren([
   guardianPayments,
   guardianReceipt,
   guardianMore,
+  guardianSchedule,
   guardianPay,
   guardianSubmission,
   guardianAbsence,

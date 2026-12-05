@@ -13,10 +13,11 @@ interface Props {
   selected: string;
   lessons: readonly ScheduleLesson[];
   onSelect: (date: string) => void;
-  onOpen: (lesson: ScheduleLesson) => void;
+  /** Ustoz — dars → MT-02; o'quvchi va ota-ona (M-STU-02, MG-10) — faqat ko'rish. */
+  onOpen?: (lesson: ScheduleLesson) => void;
 }
 
-/** MT-09 Jadval: haftalik, o'rinbosar darslari belgili; dars → MT-02. */
+/** MT-09 Jadval (MG-10, M-STU-02 ham): haftalik, o'rinbosar darslari belgili; ustozda dars → MT-02. */
 export function ScheduleView({ week, selected, lessons, onSelect, onOpen }: Props) {
   return (
     <main className="flex flex-col gap-3 p-2 pt-3">
@@ -41,7 +42,7 @@ export function ScheduleView({ week, selected, lessons, onSelect, onOpen }: Prop
               title={l.groupName}
               subtitle={
                 <span className="flex flex-col items-start gap-1">
-                  {l.courseName} · {l.room}
+                  {[l.courseName, l.room].filter(Boolean).join(' · ')}
                   {l.substituteFor && (
                     <StatusChip tone="warning">
                       {t.schedule.substituteFor.replace('{name}', l.substituteFor)}
@@ -49,8 +50,7 @@ export function ScheduleView({ week, selected, lessons, onSelect, onOpen }: Prop
                   )}
                 </span>
               }
-              chevron
-              onClick={() => onOpen(l)}
+              {...(onOpen ? { chevron: true, onClick: () => onOpen(l) } : {})}
             />
           ))}
         </Section>

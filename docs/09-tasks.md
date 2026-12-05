@@ -740,12 +740,13 @@
 - **Backend bajarildi (2026-11-13):** `@lg/contracts` `settings.ts` (Zod sxemalar: `centerInfo`, `paymentCards`, `billingDueDay`, `penaltyConfig`, `notificationTimes`, `adminDiscountLimitPercent`, `DEFAULT_SYSTEM_SETTINGS`); `apps/api/src/modules/settings` (`GET /api/settings/public` ommaviy, `GET/PATCH /api/settings` faqat Director `settings.manage` ruxsati bilan, audit jurnali diff bilan yoziladi). Integratsiya testlari `settings.int.test.ts`.
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
 
-### 🟨 T-116 · Ota-ona Mini App bosh sahifasi
+### ✅ T-116 · Ota-ona Mini App bosh sahifasi
 
 - **Bog'liq:** T-110, T-111
 - **AC:** farzandlar ro'yxati (bir nechta bo'lsa `ChildSwitcher` orqali almashtirish), har farzand: bugungi/oxirgi davomat, guruh, jadval; balans va "To'lash" MainButton; 4 tab: Asosiy (`/`), Natijalar (`/results`), To'lovlar (`/payments`), Ko'proq (`/more`); testlar 100% yashil.
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). UI maket qabulisiz qilingan (T-017c) — qabul va UI ko'rib chiqish qolgan.
 - **Mini App API'ga ulandi (2026-11-14):** bosh sahifa, natijalar, to'lovlar (`GET /students/:id/lessons` qo'shildi), 'kela olmaydi', murojaatlar. Qolgan: farzand jadvali, chek PDF'ini Mini App'dan ochish.
+- **Davomi (2026-12-06):** MG-10 farzand jadvali — «Koʻproq → Dars jadvali» hech qayerga olib bormasdi; endi `/child-schedule`: haftalik (M-STU-02 bilan bir xil `useStudentSchedule` + `ScheduleView`, faqat koʻrish), bir nechta farzand — almashtirgich; deep link yoʻli `MG-10`. Chek PDF — MG-05a «PDF» tugmasi chatga yuboradi (allaqachon bor edi). Test: `guardian-schedule.test.tsx`. Qolgan: haqiqiy Telegram'da qoʻlda sinov.
 
 ### 🟨 T-117 · Birinchi ishga tushirish ustasi (Director)
 

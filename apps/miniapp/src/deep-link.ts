@@ -85,6 +85,7 @@ export const SCREEN_PATHS: Readonly<Record<string, (id?: string) => string>> = {
   'MG-07': (id) => (id ? `/submission/${id}` : '/payments'),
   'MG-08': () => '/absence',
   'MG-09': () => '/tickets',
+  'MG-10': () => '/child-schedule',
   'MS-01': () => '/',
   'MS-02': () => '/staff/queue',
   'MS-03': (id) => (id ? `/staff/approvals/${id}` : '/staff/approvals'),

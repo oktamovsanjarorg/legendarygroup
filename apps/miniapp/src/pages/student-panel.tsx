@@ -89,7 +89,6 @@ function StudentScheduleInner({
           selected={selected}
           lessons={byDay(selected)}
           onSelect={onSelect}
-          onOpen={() => undefined}
         />
       )}
     </QueryView>
