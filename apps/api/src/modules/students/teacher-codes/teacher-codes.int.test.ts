@@ -188,4 +188,27 @@ describe('Ustozning oʻz oʻquvchi kodlari (T-128, Q-92)', () => {
       [ids.s2, 7],
     ]);
   });
+
+  it('T-192: Admin yaratgan test ham guruh asosiy ustozining kodlari bilan moslanadi', async () => {
+    const test = await call('POST', 'tests', admin, {
+      groupId: groupA,
+      title: 'Titul 2 (Admin)',
+      date: '2026-11-16',
+      maxScore: 30,
+      sections: [],
+    });
+    expect(test.statusCode).toBe(201);
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('Sheet1');
+    ws.addRow(['Kodi', 'F.I.Sh', 'Umumiy ball']);
+    ws.addRow(['001', '', 25]);
+    ws.addRow(['007', '', 20]);
+    const fileBase64 = Buffer.from(await wb.xlsx.writeBuffer()).toString('base64');
+    const url = `tests/${test.json<TestItem>().id}/import-preview`;
+    const preview = (await call('POST', url, admin, { fileBase64 })).json<ImportPreviewResponse>();
+    expect(preview.matched.map((m) => [m.studentId, m.studentCode])).toEqual([
+      [ids.s1, 1],
+      [ids.s2, 7],
+    ]);
+  });
 });

@@ -579,6 +579,12 @@
 - **AC:** savol → qisqa javob va ekran tugmasi; faqat o'qish; RBAC chaqiruvchiniki; yozish — forma orqali; forbidden testi; kalitsiz — tushuntirish.
 - **Bajarildi (2026-11-25):** API `assistant` moduli (`assistant.service.test.ts`, `assistant.int.test.ts`), Mini App MS-35 (`assistant-flow.test.tsx`, Storybook). Model — DeepSeek'ka almashtirildi (T-173, Q-119).
 
+### ✅ T-192 · Titul kodlari — Admin yaratgan testda ham asosiy ustozniki
+
+- **Bogʻliq:** T-128 · **Talablar:** FR-GRD-4a · **Qaror:** Q-92
+- **Bug:** Excel shablon/import kodlari testni **yaratgan** foydalanuvchining kod bazasidan olinardi; Admin yaratgan testda kod yoʻq — titul skaneridagi `001`, `007` hech kimga mos kelmasdi.
+- **Bajarildi (2026-12-06):** `GroupScopeService.mainTeacherOn(groupId, date)`; `TestsService.candidates` — test kuni amaldagi asosiy ustozning kodlari (boʻlmasa — yaratuvchi). Test: `teacher-codes.int.test.ts` «T-192: Admin yaratgan test…».
+
 ### ✅ T-195 · To'lov qaysi muddat uchun — taklif va tuzatish (BR-40)
 
 - **Bog'liq:** T-131, T-204 · **Talablar:** FR-PAY-1, BR-12, BR-40 · **Qaror:** Q-127

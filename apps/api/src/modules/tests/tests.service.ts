@@ -244,13 +244,15 @@ export class TestsService {
    * o'zgartirish, ball, import, e'lon — faqat asosiy ustoz yoki Admin/Director.
    */
   /**
-   * Shablon va import uchun oʻquvchilar (T-128): kod — testni yaratgan ustozning oʻz kodi
-   * (1–999), boʻlmasa umumiy raqam (10001+). Diapazonlar kesishmaydi.
+   * Shablon va import uchun oʻquvchilar (T-128): kod — guruhning test kuni amaldagi asosiy
+   * ustozining oʻz kodi (1–999; T-192 — Admin yaratgan testda ham), boʻlmasa umumiy raqam
+   * (10001+). Diapazonlar kesishmaydi.
    */
   private async candidates(test: { groupId: string; date: string; createdBy: string }) {
     const list = await this.repo.findGroupActiveStudents(test.groupId, test.date);
+    const owner = (await this.groupScope.mainTeacherOn(test.groupId, test.date)) ?? test.createdBy;
     const own = await this.teacherCodes.codesFor(
-      test.createdBy,
+      owner,
       list.map((s) => s.id),
     );
     return list.map((s) => ({ ...s, code: own.get(s.id) ?? s.code }));

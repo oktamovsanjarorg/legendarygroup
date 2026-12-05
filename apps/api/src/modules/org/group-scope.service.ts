@@ -75,4 +75,20 @@ export class GroupScopeService {
       );
     if (!main) throw new AppException(HttpStatus.FORBIDDEN, 'FORBIDDEN');
   }
+
+  /** Guruhning `date` kuni amaldagi asosiy ustozi (T-192: titul kodlari egasi) yoki `null`. */
+  async mainTeacherOn(groupId: string, date: string): Promise<string | null> {
+    const [row] = await this.db
+      .select({ teacherId: groupTeachers.teacherId })
+      .from(groupTeachers)
+      .where(
+        and(
+          eq(groupTeachers.groupId, groupId),
+          eq(groupTeachers.role, 'main'),
+          lte(groupTeachers.fromDate, date),
+          or(isNull(groupTeachers.toDate), gte(groupTeachers.toDate, date)),
+        ),
+      );
+    return row?.teacherId ?? null;
+  }
 }
