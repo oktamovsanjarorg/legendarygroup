@@ -71,8 +71,8 @@ export const SCREEN_PATHS: Readonly<Record<string, (id?: string) => string>> = {
   'MT-01': () => '/',
   'MT-02': (id) => (id ? `/lesson/${id}` : '/'),
   'MT-04': () => '/groups',
-  // MT-08 (import ko'rib chiqish) yo'li guruh va test id'sini talab qiladi — link'da faqat import id.
-  'MT-08': () => '/',
+  // B-04: botga yuborilgan Excel — import yozuvidan test va guruh topiladi (T-302).
+  'MT-08': (id) => (id ? `/imports/${id}` : '/'),
   'MT-09': () => '/schedule',
   'MG-01': () => '/',
   'MG-02': () => '/results',

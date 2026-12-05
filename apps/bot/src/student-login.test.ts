@@ -38,6 +38,7 @@ const memoryStore = (): BotStore => {
 
 function fakeApi(): InternalApi {
   return {
+    excelImport: async () => ({ status: 'not_teacher' }),
     shareContact: async () => ({ result: 'not_found' }),
     checkStatus: async (telegramId) => {
       if (telegramId === 55) {

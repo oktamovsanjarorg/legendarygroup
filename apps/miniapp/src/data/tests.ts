@@ -4,6 +4,7 @@ import type {
   ImportPreviewResponse,
   TestDetailResponse,
   TestItem,
+  TestImportTarget,
   TestListItem,
 } from '@lg/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -109,6 +110,28 @@ export function useSendTemplate() {
       api.request<{ status: 'queued' }>(`/tests/${testId}/template/send`, {
         method: 'POST',
         body: {},
+      }),
+  });
+}
+
+/** B-04: botga yuborilgan Excel (`imp_<importId>`) — qaysi test va guruh. */
+export function useImportTarget(importId: string) {
+  const api = useApi();
+  return useQuery({
+    queryKey: [...TESTS_KEY, 'import', importId],
+    queryFn: () => api.request<TestImportTarget>(`/tests/imports/${importId}`),
+    enabled: Boolean(importId),
+  });
+}
+
+/** B-04: saqlangan fayldan oldindan ko'rish (Mini App faylni qayta yuklamaydi). */
+export function useImportPreviewFile(testId: string) {
+  const api = useApi();
+  return useMutation({
+    mutationFn: (importId: string) =>
+      api.request<ImportPreviewResponse>(`/tests/${testId}/import-preview-file`, {
+        method: 'POST',
+        body: { importId },
       }),
   });
 }

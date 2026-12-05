@@ -4,6 +4,7 @@ import type { UserFromGetMe } from 'grammy/types';
 import { type DedupeStore, dedupeUpdates } from './dedupe.js';
 import type { BotEnv } from './env.js';
 import type { InternalApi } from './internal-api.js';
+import { registerExcelUpload } from './excel-upload.js';
 import { registerStaffLogin } from './staff-login.js';
 import { registerStaffOnboarding } from './staff-onboarding.js';
 import { registerStudentLogin } from './student-login.js';
@@ -45,6 +46,8 @@ export function createBot(deps: BotDeps): Bot {
   bot.command('help', (ctx: Context) =>
     ctx.reply(`<b>${t.help.title}</b>\n${t.help.body}`, { parse_mode: 'HTML' }),
   );
+  // Ustoz natijalar Excel'ini yuboradi → MT-08 (B-04, T-302); ustoz bo'lmasa — keyingi handler
+  registerExcelUpload(bot, deps.api, deps.store, () => openAppKeyboard(url));
   // To'lov cheki (rasm yoki fayl) kelganda — ilovaga yo'naltirish (T-206)
   bot.on(['message:photo', 'message:document'], (ctx: Context) =>
     ctx.reply(`<b>${t.receiptUploadHelp.title}</b>\n\n${t.receiptUploadHelp.body}`, {

@@ -1,4 +1,6 @@
 import {
+  BotExcelResult,
+  type BotExcelResult as ExcelResult,
   BotGuardianContactResult,
   type BotGuardianContactResult as GuardianContactResult,
   BotStudentLinkResult,
@@ -35,6 +37,12 @@ export interface InternalApi {
   }): Promise<BotStudentLinkResult>;
   /** "Telegram orqali kirish" tasdig'i — tugmani bosgan akkaunt xodimniki bo'lsa `true`. */
   confirmTelegramLogin(challengeId: string, telegramId: number): Promise<boolean>;
+  /** B-04: Excel natijalar fayli — qaysi test / saqlash (T-302). */
+  excelImport(input: {
+    telegramId: number;
+    telegramFileId: string;
+    testId?: string;
+  }): Promise<ExcelResult>;
 }
 
 type Fetch = typeof fetch;
@@ -86,5 +94,6 @@ export function createInternalApi(
           TelegramLoginConfirmResult,
         )
       ).confirmed,
+    excelImport: (input) => post('tests/excel', input, BotExcelResult),
   };
 }

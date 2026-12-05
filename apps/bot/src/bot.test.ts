@@ -79,6 +79,7 @@ function fakeApi(): InternalApi & { shared: unknown[] } {
         : { result: 'request_created' };
     },
     linkStudent: async () => ({ result: 'invalid' }),
+    excelImport: async () => ({ status: 'not_teacher' }),
   };
 }
 

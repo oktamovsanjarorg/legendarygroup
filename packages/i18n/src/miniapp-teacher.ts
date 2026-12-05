@@ -147,6 +147,8 @@ export const teacherMessages = {
     publishConfirm:
       'Natijalar ota-onalarga yuboriladi. Eʼlondan keyin ballarni oʻzgartirib boʻlmaydi.',
     chooseFile: 'Excel fayl tanlash (.xlsx)',
+    fromBot: 'Botga yuborilgan fayl',
+    fromBotFailed: 'Botga yuborilgan faylni ochib boʻlmadi — faylni shu yerda qayta tanlang.',
   },
   /** T-185: dars ekrani tepasidagi almashtirgich. */
   lessonTabs: {

@@ -101,6 +101,15 @@ export const botMessages = {
     body: 'Barcha maʼlumotlar (davomat, dars jadvali, baholar va toʻlovlar) ilova ichida joylashgan.\n\nIlovani ochish uchun pastdagi tugmani bosing yoki /help buyrugʻidan foydalaning.',
   },
   openApp: 'Ilovani ochish',
+  /** B-04 (T-302): ustoz Excel natijalarini botga yuboradi. */
+  excelImport: {
+    noTests:
+      'Bu Excel faylni qaysi testga yuklashni topa olmadim: sizda eʼlon qilinmagan test yoʻq. Avval ilovada test yarating, soʻng faylni qayta yuboring.',
+    choose: '📊 Natijalar qaysi testga?',
+    ready: '📊 «{title}» testi uchun fayl qabul qilindi. Natijalarni koʻrib chiqib, import qiling.',
+    review: 'Koʻrib chiqish',
+    expired: 'Fayl eskirdi — iltimos, Excel faylni qayta yuboring.',
+  },
   menuButton: 'Ilova',
   error: 'Kutilmagan xato yuz berdi. Birozdan keyin qayta urinib koʻring.',
 } as const;

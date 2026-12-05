@@ -2,7 +2,7 @@ import type { ImportPreviewResponse, TestDetailResponse } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { errorText } from '@lg/ui-core';
 import { useParams } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { QueryView } from '../data/query-view.js';
 import { useTeacherGroup } from '../data/teacher.js';
 import {
@@ -15,6 +15,7 @@ import {
 import {
   useImportConfirm,
   useImportPreview,
+  useImportPreviewFile,
   useSendTemplate,
   usePublishTest,
   useTestDetail,
@@ -26,8 +27,9 @@ import { OkNotice } from './notice.js';
 
 const FROM = '/group/$id/tests/$testId/import';
 
-function useTestImport(testId: string) {
+function useTestImport(testId: string, importId?: string) {
   const previewMutation = useImportPreview(testId);
+  const fileMutation = useImportPreviewFile(testId);
   const [preview, setPreview] = useState<ImportPreviewResponse | null>(null);
   const [decisions, setDecisions] = useState<ReadonlyMap<number, 'accept' | 'reject'>>(new Map());
   const [fileName, setFileName] = useState<string | undefined>();
@@ -58,6 +60,20 @@ function useTestImport(testId: string) {
     setDecisions(new Map());
   };
 
+  // B-04: botga yuborilgan fayl — ekran ochilishi bilan bir marta oldindan ko'riladi.
+  const started = useRef(false);
+  useEffect(() => {
+    if (!importId || started.current) return;
+    started.current = true;
+    fileMutation.mutate(importId, {
+      onSuccess: (res) => {
+        setPreview(res);
+        setFileName(t.testImport.fromBot);
+      },
+      onError: () => setFileError(t.testImport.fromBotFailed),
+    });
+  }, [importId, fileMutation]);
+
   const handleDecide = (row: number, decision: 'accept' | 'reject') => {
     setDecisions((prev) => new Map(prev).set(row, decision));
   };
@@ -67,7 +83,7 @@ function useTestImport(testId: string) {
     decisions,
     fileName,
     fileError,
-    isPending: previewMutation.isPending,
+    isPending: previewMutation.isPending || fileMutation.isPending,
     handleFileSelect,
     handleDecide,
     reset,
@@ -89,15 +105,35 @@ export function TeacherTestImportPage() {
   );
 }
 
+/** B-04: `imp_<importId>` → bot orqali kelgan fayl bilan MT-08. */
+export function TeacherTestImportFilePage() {
+  const { id, testId, importId } = useParams({ from: '/group/$id/tests/$testId/import/$importId' });
+  const me = useMe();
+  const groupQuery = useTeacherGroup(id, me.id);
+  return (
+    <TestImportScreen
+      groupId={id}
+      testId={testId}
+      importId={importId}
+      canManage={groupQuery.data?.group.role === 'main'}
+    />
+  );
+}
+
 /** MT-08 / MS-25b: ustoz va xodim uchun bir xil oqim (T-154). */
-export function TestImportScreen(p: { groupId: string; testId: string; canManage: boolean }) {
+export function TestImportScreen(p: {
+  groupId: string;
+  testId: string;
+  canManage: boolean;
+  importId?: string;
+}) {
   const { groupId: id, testId, canManage } = p;
   const online = useOnline();
   const detailQuery = useTestDetail(testId);
   const confirmMutation = useImportConfirm(testId, id);
   const publishMutation = usePublishTest(testId, id);
   const sendTemplate = useSendTemplate();
-  const imp = useTestImport(testId);
+  const imp = useTestImport(testId, p.importId);
 
   const handleImport = () => {
     if (!canManage || !imp.preview || !online || confirmMutation.isPending) return;
