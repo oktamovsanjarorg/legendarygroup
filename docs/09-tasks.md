@@ -127,6 +127,7 @@
 - **AC:** kunlik pg_dump (shifrlangan, SHA256 checksum) → S3; oylik arxiv; oylik avtomatik restore drill job (`scripts/backup-restore-drill.sh` va `.github/workflows/backup-restore-drill.yml`) + Telegram hisobot; `docs/runbooks/restore.md` (PITR va dump'dan tiklash qadamlari) — sinab ko'rilgan.
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Real AWS/GitHub muhitida hali ishga tushirilmagan — prod deploy'da sinaladi.
 - **Restore drill (2026-11-15):** prod RDS avtomatik snapshot'idan vaqtinchalik instansiyaga tiklandi va prod bilan solishtirildi — natija `docs/runbooks/restore.md` da.
+- **Drill tuzatildi (2026-12-06):** 1-dekabrdagi rejali oylik drill `ERR_MODULE_NOT_FOUND` (@lg/contracts dist) bilan yiqilgan va hech kimga bildirilmagan edi. Seed'dan oldin `pnpm turbo build --filter=@lg/db^...`, yiqilsa — Telegram xabari. Qoʻlda ishga tushirildi (run 47585122785) — yashil. Prod zaxirasi — RDS avtomatik backup (PITR 14 kun) + deploy oldidan snapshot.
 
 ### 🟨 T-016 · Monitoring va alertlar
 
