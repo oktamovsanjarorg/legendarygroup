@@ -73,6 +73,9 @@ export const webF1Messages = {
   attendanceGrid: {
     title: 'Davomat',
     unmarkedOnly: 'Faqat belgilanmaganlar',
+    unmarkedTitle: 'Belgilanmagan darslar ({n})',
+    unmarkedItem: '{date}, {time} · {teacher}',
+    unmarkedAgo: '{n} daq oldin boshlangan',
     editPast: 'Oʻtgan davomatni tahrirlash sabab bilan yoziladi (audit).',
     legend: 'Belgilar: ✓ keldi · ✕ kelmadi · ◷ kech · – sababli',
     marks: {

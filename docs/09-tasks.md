@@ -212,12 +212,14 @@
 - **Backend bajarildi (2026-11-12):** `groups`, `group_teachers`, `schedule_slots`, `schedule_occupancy` (0012) + EXCLUDE USING gist (0013, `btree_gist`): xona/ustoz to'qnashuvi, bir davrda bitta asosiy ustoz, ustoz takrori — DB darajasida; 409 `SCHEDULE_CONFLICT` tafsiloti (qaysi xona/ustoz, qaysi guruh, qaysi vaqt). Domen: `occupancyFor`, `findSlotOverlap`, `planScheduleChange`, holat o'tishlari (`forming → active ⇄ paused → finished`). `GroupScopeService` (Ustoz — bugun amaldagi biriktirishlari, Q-64) + matritsa testi. API: `GET /api/groups` (`status`, `courseId`, `roomId`, `teacherId`), `GET /:id`, `POST` (slotlar/ustozlar bilan, narx/baho kursdan), `PATCH`, `POST /:id/status`, `PUT /:id/schedule` (sanadan), `POST /:id/teachers` (yangi asosiy — almashtirish, FR-ORG-6), `POST /:id/teachers/:assignmentId/end`. Q-66 (faol guruhli kurs/xona arxivlanmaydi), Q-69. `StaffDirectoryService` (rbac public). O'rinbosar va dars darajasidagi to'qnashuv — T-104; enrollment soni ≤ `max_students` — T-106.
 - **UI bajarildi (2026-11-13):** W-10 `apps/web/src/routes/groups` — ro'yxat (Joriy/Tugagan/Hammasi; jadval `Du/Ch/Ju 15:00`, to'lganlik), yangi guruh formasi (kurs, asosiy/yordamchi ustoz, xona, haftalik jadval — kunlar + vaqt bloklari, sig'im, sana, narx — bo'sh bo'lsa kursdan), 409 `SCHEDULE_CONFLICT` — tushunarli xabar (qaysi xona/ustoz, qachon, qaysi guruh); tafsilot paneli: holat tugmalari (faqat ruxsat etilgan o'tishlar, yakunlash tasdiq bilan), ma'lumotni tahrirlash, jadvalni sanadan almashtirish, ustoz biriktirish/chiqarish, bugungi o'quvchilar ro'yxati; yakunlangan guruh va `group.manage`siz foydalanuvchi — faqat o'qish. Maket formasi (`GroupFormFields`, `SlotsEditor`) haqiqiy ekranda ishlatiladi. **API qo'shimchalari:** `GET /api/teachers` (faol ustozlar: id, ism — `group.view`; `GET /staff` faqat Director'ga, Admin esa ustoz tanlashi kerak), `GET /api/groups/student-counts` (joriy guruhlarda bugun yozilganlar soni, scope — guruh ro'yxati bilan bir xil). `GROUP_STATUS_FLOW` — `@lg/contracts`ga ko'chirildi (API va UI bitta jadvaldan; `@lg/domain` qayta eksport qiladi). `@lg/i18n`: `toYmd`, `formatYmd`.
 
-### 🟨 T-104 · Darslar generatsiyasi va kalendar
+### ✅ T-104 · Darslar generatsiyasi va kalendar
 
 - **Bog'liq:** T-103, T-005 · **Talablar:** FR-ORG-5, BR-5
 - **AC:** worker har kuni darslarni gorizontgacha generatsiya qiladi — kamida 4 hafta va keyingi kalendar oyining oxirigacha (FR-ORG-5; idempotent: unique(group_id, date, start_time)); bayramlar jadvali; dars bekor qilish (sabab), ko'chirish, qo'shimcha dars; ustoz uchun kalendar ko'rinishi (web + miniapp); jadval o'zgarsa kelajakdagi darslar qayta hisoblanadi (o'tganlari o'zgarmaydi).
 - **Backend bajarildi (2026-11-12):** `lessons`, `holidays` (0016) + EXCLUDE (0017: xona/ustoz/guruh vaqt to'qnashuvi, bekor qilinganlar hisobga olinmaydi). Domen: `lessonHorizon` (≥ 28 kun va keyingi oy oxiri), `planLessons` (bayramsiz), `teacherOn`, `holidayEffect`. `LessonSyncService` — har guruh yozish amalidan keyin (jadval, ustoz, xona, holat, sanalar) va cron `org.lessons-generate` (har kuni 00:15, idempotent): yetishmagani yaratiladi, jadvaldan chiqqani o'chiriladi, o'tmish/`done`/qoplangan darslar saqlanadi, qo'lda qo'yilgan o'rinbosar/xona saqlanadi. API: `GET /api/lessons` (kalendar ≤ 62 kun, `groupId`/`teacherId`/`roomId`), `GET /:id`, `POST` (qo'shimcha), `PATCH /:id` (o'rinbosar/xona), `POST /:id/cancel` (BR-5: kredit yoki keyin qoplash, Q-16), `/restore`, `/move` (bekor + qoplovchi), `/makeup`; `GET /api/lessons/:id/students`; `GET/POST /api/holidays`, `DELETE /:date`. Scope: Ustoz — biriktirilgan guruh darslari (Q-64) + o'rinbosar darsi dars kuni tugaguncha (02 §3). Q-66 — kelajakdagi darsli xona arxivlanmaydi. Q-86. Kredit hisobi — T-203; `done` holati — davomat (T-110).
 - **Web UI bajarildi (2026-11-13):** W-11 `apps/web/src/routes/calendar` — hafta va oy ko'rinishi (oy — to'liq haftalar to'ri, ≤ 42 kun; kunni bosish — o'sha hafta), guruh/ustoz filtri, bayramlar belgisi; dars paneli (`lesson.manage`): o'rinbosar/boshqa xona (shu dars uchun), ko'chirish, bekor qilish (sabab majburiy, BR-5 kredit tanlovi), tiklash, qoplovchi dars; qo'shimcha dars; yil bayramlari (qo'shish/olib tashlash). `group.view` bilan faqat ko'rish (Ustoz — o'z darslari). Xona tanlovi — `course.manage` bo'lsa. **Qolgan:** Mini App kalendari (MT-09) — T-114 bilan.
+
+- **Tekshirildi (2026-12-06):** Mini App kalendari MT-09 (`/schedule`, haftalik `DayStrip`, oʻrinbosar belgisi) ulangan — oʻquvchi (M-STU-02) va ota-ona (MG-10) ham shu koʻrinishda.
 
 ### ✅ T-105 · O'quvchilar va ota-onalar
 
@@ -258,17 +260,21 @@
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). UI maket qabulisiz qilingan (T-017c) — qabul va UI ko'rib chiqish qolgan.
 - **Real API'ga ulandi (2026-11-15):** maketdagi qattiq qiymatlar ("ANVAR QODIROV" karta, `inv_demo` havola, hech narsa saqlanmasdi) olib tashlandi. Har qadam holati serverdan (sozlamalar, kurs, xona, ustoz, guruh, o'quvchi soni); amal — mavjud real formalar (kurs/xona/ustoz taklifi/o'quvchi drawer'lari, sozlamalar va guruhlar sahifasi). Oxirgi qadam — `GET /settings/public` dagi `botUrl` (env'dan) va QR. Bo'sh tizimda (kurs yo'q) bosh sahifada Director'ga usta banneri. Faqat `settings.manage`.
 
-### 🟨 T-111 · Davomat (Mini App, Ustoz)
+### ✅ T-111 · Davomat (Mini App, Ustoz)
 
 - **Bog'liq:** T-104, T-106, T-009 · **Talablar:** FR-ATT-1, 2, 4, 6, BR-29, 30
 - **AC:** "Bugungi darslarim" → guruh → ro'yxat (standart "keldi"), bir teginishda holat o'zgartirish + haptic, kech qolish daqiqasi, MainButton "Saqlash"; offline: lokal navbat + `client_mutation_id`, qayta ulanganda sinxronizatsiya, UI'da "sinxronlanmagan" belgisi; tahrirlash muddati qoidasi; 20 o'quvchi ≤ 20 s (qo'lda sinov).
 - **Backend bajarildi (2026-11-13):** `packages/contracts/src/attendance.ts` (`ATTENDANCE_STATUSES`, `AttendanceItemSchema`, `MarkAttendanceRequest`, `LessonAttendanceSchema`, `GroupAttendanceQuery`, `StudentAttendanceHistoryQuery`); `packages/domain/src/attendance/` (`canEditAttendance` — BR-30 ustoz faqat dars kuni 23:59 gacha, admin o'tgan kunga sabab bilan; `shouldNotifyAbsenceOrLate` — BR-31/BR-10 kechikish ≥ 15 daqiqa); `packages/db` `0023_attendance.sql` migratsiyasi (`attendance` jadvali, unique `(lesson_id, student_id)`, check `late_minutes`); `apps/api/src/modules/attendance/` (`GET /api/attendance/lessons/:lessonId`, `POST /api/attendance/lessons/:lessonId` idempotent `clientMutationId` bilan, `GET /api/attendance/history`); BR-32 guruhda dars sanasida enrollment tekshiruvi; BR-31 Telegram xabarnoma navbati; 9 ta integratsiya testi. Qolgan: Mini App ekrani.
 
-### 🟨 T-112 · Davomat (Web, Admin) va eslatmalar
+- **Tekshirildi (2026-12-06):** «Qolgan: Mini App ekrani» eskirgan — MT-02 (`pages/lesson.tsx`, `screens/teacher/attendance.tsx`): standart «keldi», bir teginish + haptic, kech daqiqasi, MainButton, offline navbat `client_mutation_id` bilan, «sinxronlanmagan» belgisi, BR-30 muddat. Qolgan: 20 oʻquvchi ≤ 20 s — haqiqiy Telegram'da qoʻlda sinov.
+
+### ✅ T-112 · Davomat (Web, Admin) va eslatmalar
 
 - **Bog'liq:** T-111 · **Talablar:** FR-ATT-4, 5
 - **AC:** guruh × sana jadval ko'rinishi, o'tgan davomatni sabab bilan o'zgartirish (audit), belgilanmagan darslar ro'yxati; worker: 30 daq → ustozga, 2 soat → Admin'ga eslatma.
 - **Backend bajarildi (2026-11-14):** Admin uchun o'tgan kun davomatini `changeReason` bilan o'zgartirish (`attendance.edit_past`), audit logi, dars va o'quvchi davomat tarixi API; `GET /api/attendance/unmarked` belgilanmagan darslar ro'yxati (W-12); `AttendanceCron` va `AttendanceService.sendAttendanceReminders` (FR-ATT-5: 30 daq ustozga, 2 soat adminga eslatma). Qolgan: Web UI.
+
+- **Web UI (2026-12-06):** W-12 jadval va sabab bilan tahrirlash avval qilingan edi (hujjat eskirgan); qoʻshildi — «Belgilanmagan darslar» paneli (`GET /attendance/unmarked`, `attendance.edit_past`), bosilsa oʻsha guruh jadvali. Yopilgan oy — Director soʻrovi (T-119). Test: `attendance.test.tsx`.
 
 ### 🟨 T-113 · "Kelmadi/kech qoldi" xabari ota-onaga
 
@@ -277,12 +283,14 @@
 - **Bajarildi (2026-11-13):** `packages/contracts/src/events.ts` (`AttendanceMarked` hodisasi); `packages/contracts/src/notifications.ts` (`attendance_correction` turi); `packages/domain/src/notifications/notification.policy.ts` (tuzatish xabari shabloni); `packages/db` (`dedupe_key` ustuni va unique indeksi); `apps/api/src/modules/attendance/` (`AttendanceNoticeService`, `AttendanceNoticeProcessor`, delayed job, dedup, BR-31 3 daqiqalik tuzatish oynasi va oyna ichida bekor qilish, oynadan keyin tuzatilsa `attendance_correction` yuborish); `attendance-notices.int.test.ts` da 6 ta integratsiya testi yashil.
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
 
-### 🟨 T-114 · Ustoz Mini App (to'liq)
+### ✅ T-114 · Ustoz Mini App (to'liq)
 
 - **Bog'liq:** T-111, T-017c
 - **AC:** 11-ux.md §2 bo'yicha 4 tab: Bugun (`/`), Guruhlarim (`/groups`), Jadval (`/schedule`), Profil (`/profile`); `tabs.ts` va `router.tsx` to'liq ulandi; o'rinbosar ustoz darsi belgili; barcha komponent va routing testlari yashil.
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). UI maket qabulisiz qilingan (T-017c) — qabul va UI ko'rib chiqish qolgan.
 - **Mini App API'ga ulandi (2026-11-14):** bugun, guruhlar, jadval, davomat (`/lesson/$id`, offline navbat FR-ATT-6), guruh, o'quvchi kartasi + izoh, oylik (`GET /payroll/my`). Mock yo'q. Qolgan: testlar ro'yxati/Excel import va e'lon ekranlari ulanmagan.
+
+- **Tekshirildi (2026-12-06):** testlar roʻyxati/Excel import (MT-07/08, B-04 — T-302) va eʼlon (MT-10) ulangan; «Qolgan» qatori eskirgan.
 
 ### ✅ T-119 · Tasdiqlash so'rovlari (approval requests)
 

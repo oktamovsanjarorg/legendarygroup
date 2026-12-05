@@ -12,6 +12,7 @@ import { addDays } from '../../lib/ymd.js';
 import { AttendanceGridView } from '../../screens/f1/attendance-grid.js';
 import { toGrid } from './grid-map.js';
 import { type CellTarget, MarkDrawer } from './mark-drawer.js';
+import { UnmarkedPanel } from './unmarked-panel.js';
 
 /** Jadval oralig'i: so'nggi 4 hafta + bugun (FR-ATT-4). */
 const SPAN_DAYS = 27;
@@ -80,6 +81,7 @@ function AttendanceScreen() {
     queryKey: ['groups', 'list', 'current'],
     queryFn: () => api.request<GroupListItem[]>('/groups?status=current'),
   });
+  const { permissions } = useAuth();
   const [picked, setPicked] = useState<string | null>(null);
   if (groups.isPending) return <LoadingState rows={4} />;
   if (groups.isError)
@@ -87,7 +89,12 @@ function AttendanceScreen() {
   const options = groups.data.map((g) => ({ value: g.id, label: g.name }));
   const groupId = picked ?? options[0]?.value;
   if (!groupId) return <EmptyState title={t.attendanceGrid.noGroups} />;
-  return <Grid key={groupId} groupId={groupId} groups={options} onGroup={setPicked} />;
+  return (
+    <>
+      {permissions.has('attendance.edit_past') && <UnmarkedPanel onGroup={setPicked} />}
+      <Grid key={groupId} groupId={groupId} groups={options} onGroup={setPicked} />
+    </>
+  );
 }
 
 /** W-12 Davomat (T-112, FR-ATT-4/5, BR-30): `attendance.mark` + guruhlar ro'yxati. */

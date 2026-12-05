@@ -89,4 +89,46 @@ describe('W-12 Davomat (T-112, FR-ATT-4/5, BR-30)', () => {
       ]),
     );
   });
+
+  it('FR-ATT-5: belgilanmagan darslar paneli (attendance.edit_past) — bosilsa guruh tanlanadi', async () => {
+    const G2 = '0190a000-0000-7000-8000-0000000000d2';
+    const calls = fakeApi(['group.view', 'attendance.mark', 'attendance.edit_past'], (c) => {
+      if (c.path === '/attendance/unmarked')
+        return json(200, {
+          items: [
+            {
+              lessonId: L1,
+              groupId: G2,
+              groupName: 'Matematika A1',
+              courseName: 'Matematika',
+              teacherId: S,
+              teacherName: 'Karimov Rustam',
+              date: today,
+              startTime: '09:00',
+              endTime: '10:30',
+              minutesPassed: 45,
+            },
+          ],
+        });
+      if (c.path === '/groups?status=current')
+        return json(200, [
+          { id: G, name: 'IELTS' },
+          { id: G2, name: 'Matematika A1' },
+        ]);
+      return handler(false)(c);
+    });
+    renderApp('/attendance');
+    expect(await screen.findByText(g.unmarkedTitle.replace('{n}', '1'))).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: /Matematika A1.*Karimov Rustam/ }));
+    await waitFor(() =>
+      expect(calls.some((c) => c.path.startsWith(`/attendance/groups?groupId=${G2}`))).toBe(true),
+    );
+  });
+
+  it('attendance.edit_past yoʻq — panel soʻralmaydi', async () => {
+    const calls = fakeApi(['group.view', 'attendance.mark'], handler(false));
+    renderApp('/attendance');
+    await screen.findByText('Aliyev Jasur');
+    expect(calls.some((c) => c.path === '/attendance/unmarked')).toBe(false);
+  });
 });
