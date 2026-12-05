@@ -87,6 +87,22 @@ export class AuditLogRepository {
     return rows;
   }
 
+  /** T-404: shu vaqtdan keyingi aniq shubhali amallar (ogohlantirish uchun). */
+  async suspiciousActionsSince(since: Date, actions: readonly string[]) {
+    return this.db
+      .select({
+        id: auditLogs.id,
+        action: auditLogs.action,
+        at: auditLogs.at,
+        actorName: users.fullName,
+      })
+      .from(auditLogs)
+      .leftJoin(users, eq(auditLogs.actorId, users.id))
+      .where(and(inArray(auditLogs.action, [...actions]), gte(auditLogs.at, since)))
+      .orderBy(auditLogs.at)
+      .limit(100);
+  }
+
   async findSuspiciousLogs(limit = 50): Promise<RawAuditLogRow[]> {
     const hour = sql`extract(hour from ${auditLogs.at} at time zone 'Asia/Tashkent')`;
     const rows = await this.db

@@ -975,6 +975,7 @@
 - **Bog'liq:** T-008, T-009 · **Talablar:** FR-AUD-2, 3
 - **AC:** filtrlanadigan audit jurnali (kim/nima/qachon, diff ko'rinishi), shubhali harakatlar qoidalari va Director'ga bot ogohlantirishi, xodim faolligi hisoboti.
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). UI maket qabulisiz qilingan (T-017c) — qabul va UI ko'rib chiqish qolgan.
+- **Bot ogohlantirishi (2026-12-06):** audit jurnali, filtrlar, «Shubhali harakatlar» va xodim faolligi bor edi, lekin AC dagi Direktorga bot xabari yoʻq edi. `audit.suspicious-alert` cron (10 daq, oyna 1 soat): yuqori xavfli amal (storno, refund, qarzni kechirish) — Direktorlarga `staff_task`, dedupe — audit yozuvi ID'si (qayta ishga tushsa takrorlanmaydi). Oʻrta xavfli (chegirma, oʻtgan davomat, jarima bekor) — faqat roʻyxatda, shovqin boʻlmasin (standart taklif; egasi kengaytirishi mumkin). Test: `audit-log.int.test.ts`. Qolgan: UI maket qabuli (T-017c).
 
 ### 🟨 T-405 · Director dashboard
 

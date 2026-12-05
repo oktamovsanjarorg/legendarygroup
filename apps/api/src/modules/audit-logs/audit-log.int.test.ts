@@ -10,9 +10,13 @@ import {
   closeDb,
   createDb,
   type Database,
+  notifications,
   payments,
   seed,
+  users,
 } from '@lg/db';
+import { and, eq } from 'drizzle-orm';
+import { SuspiciousAlertCron } from './suspicious-alert.cron.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
@@ -216,5 +220,38 @@ describe('T-404: Audit UI va shubhali harakatlar (FR-AUD-1, 2, 3)', () => {
     // 30 daqiqa bo'lishi kerak
     expect(testAdmin?.avgResponseTimeMinutes).toBe(30);
     expect(testAdmin?.avgResponseTimeFormatted).toBe('30 daq');
+  });
+});
+
+describe('T-404: yuqori xavfli amal — Direktorga bot xabari (FR-AUD-2)', () => {
+  it('refund — xabar (bir marta, qayta ishga tushsa ham); chegirma — xabarsiz', async () => {
+    const director = await createUserWithRole(db, 'director', '+998907770011');
+    await db.update(users).set({ telegramId: 9_404_001n }).where(eq(users.id, director));
+    const now = new Date();
+    await db.insert(auditLogs).values([
+      {
+        actorId: adminUserId,
+        actorRole: 'admin',
+        action: 'billing.payment.refund',
+        entity: 'payment',
+        at: now,
+      },
+      {
+        actorId: adminUserId,
+        actorRole: 'admin',
+        action: 'billing.discount.set',
+        entity: 'enrollment',
+        at: now,
+      },
+    ]);
+    const cron = t.app.get(SuspiciousAlertCron);
+    await cron.run();
+    await cron.run();
+    const sent = await db
+      .select()
+      .from(notifications)
+      .where(and(eq(notifications.userId, director), eq(notifications.type, 'staff_task')));
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.title).toContain('refund');
   });
 });

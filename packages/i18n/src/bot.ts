@@ -81,6 +81,9 @@ export const botMessages = {
     leadBody: '{name} ariza qoldirdi. Ilovada «Lidlar»ni oching.',
     linkTitle: 'Yangi bogʻlanish soʻrovi',
     linkBody: '{name} botga ulanmoqchi. Ilovada «Bogʻlanish soʻrovlari»ni oching.',
+    /** T-404 (FR-AUD-2): yuqori xavfli amal — Direktorga. */
+    suspiciousTitle: '⚠️ {title}',
+    suspiciousBody: '{actor}, {time}. Ilovada «Audit jurnali»ni oching.',
   },
   submission: {
     confirmed: 'Toʻlovingiz tasdiqlandi. Chek raqami: {number}',
