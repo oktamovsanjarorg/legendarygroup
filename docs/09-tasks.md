@@ -1026,6 +1026,7 @@
 - **Bajarildi (2026-11-14):** `docs/security/asvs-l2-checklist.md` (OWASP ASVS 4.0 Level 2 to'liq 14 ta bob bo'yicha tahlil); har bir rol (ota-ona, ustoz, admin) uchun IDOR testlari integratsiya testlarida tasdiqlangan (begona o'quvchi ma'lumotlariga 404 qaytarish); `scripts/zap-scan.sh` (OWASP ZAP baseline dinamik skaner skripti); `docs/runbooks/security-audit.md` runbook'i yaratildi.
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Real AWS/GitHub muhitida hali ishga tushirilmagan — prod deploy'da sinaladi.
 - **IDOR tuzatishlari (2026-11-14):** billing ro'yxatlari/qarzdorlar, markaz hisobotlari va prognozlar (`@CenterWide`), parent-digest, test tarixi, testlar moduli (guruh scope, Q-62), chek raqami bo'yicha PDF, oylik jami. Har biri — qizil test bilan.
+- **Bogʻliqliklar (2026-12-06):** `pnpm audit --prod` — 6 ta (1 high: minimatch ReDoS). `pnpm-workspace.yaml` `overrides` bilan patch yangilanish: glob 14.0.6, minimatch 11.0.9 (7 kunlik `minimumReleaseAge` dan oʻtgan eng yangi tuzatilgani). Qolgan 3 ta (glob 13 — `@bull-board`/`@fastify/static`, uuid 8 — `exceljs`): major yangilanish talab qiladi, foydalanuvchi kiritgan naqsh/bufer u yerga yetmaydi — ekspluatatsiya qilinmaydi; yuqori paketlar yangilanganda yopiladi. Qolgan: ZAP skaneri staging'da (egasi ishga tushiradi).
 
 ### 🟨 T-506 · Foydalanuvchi qo'llanmalari va runbook'lar
 

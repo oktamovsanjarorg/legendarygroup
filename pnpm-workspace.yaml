@@ -11,3 +11,8 @@ allowBuilds:
   esbuild: true
   # BullMQ'ning ixtiyoriy native tezlatgichi — prebuilt binar yoki JS fallback, build kerak emas
   msgpackr-extract: false
+
+# T-505 (pnpm audit): tranzitiv zaifliklar — faqat patch yangilanish (bir xil major).
+overrides:
+  'glob@14': 14.0.6
+  'minimatch@11': 11.0.9
