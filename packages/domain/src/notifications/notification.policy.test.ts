@@ -68,3 +68,15 @@ describe('Telegram matni: foydalanuvchi matni formatlashni buzmaydi (T-109)', ()
     expect(telegramMessage({ title: '', body: 'x' }).text).toBe('x');
   });
 });
+
+describe('T-199: test_assigned — oʻquvchiga utest havolasi', () => {
+  it('test va guruh nomi bilan, majburiy emas', () => {
+    const r = renderNotificationTemplate('test_assigned', {
+      testTitle: 'DTM sinov',
+      groupName: 'DTM-01',
+    });
+    expect(r.title).toBe('Yangi test');
+    expect(r.body).toContain('«DTM sinov» testi (DTM-01)');
+    expect(isNotificationMandatory('test_assigned')).toBe(false);
+  });
+});

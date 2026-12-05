@@ -17,6 +17,7 @@ export const NOTIFICATION_TITLES_UZ: Record<NotificationType, string> = {
   ticket_reply: 'Murojaatga javob',
   staff_task: 'Yangi ish (xodim)',
   report_file: 'Hisobot fayli',
+  test_assigned: 'Yangi test (oʻquvchiga)',
 };
 
 /**
@@ -104,6 +105,10 @@ const TEMPLATE_RENDERERS: Record<NotificationType, TemplateRenderer> = {
   }),
   report_file: (p) => ({ title: String(p.title ?? ''), body: String(p.body ?? '') }),
   staff_task: (p) => ({ title: String(p.title ?? ''), body: String(p.body ?? '') }),
+  test_assigned: (p) => ({
+    title: 'Yangi test',
+    body: `«${String(p.testTitle ?? '')}» testi (${String(p.groupName ?? '')}). Topshirish uchun pastdagi «Testni ochish» tugmasini bosing — natija ustozingizga avtomatik boradi.`,
+  }),
 };
 
 /**

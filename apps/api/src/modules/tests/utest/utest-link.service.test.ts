@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { AuditService } from '../../../common/audit/audit.service.js';
 import { SYSTEM_ACTOR } from '../../../common/audit/audit.service.js';
 import type { RequestUser } from '../../auth/index.js';
+import type { NotificationsService } from '../../notifications/index.js';
 import type { GroupScopeService } from '../../org/index.js';
 import type { TestsRepository } from '../tests.repository.js';
 import { UtestLinkService } from './utest-link.service.js';
@@ -17,6 +18,7 @@ describe('UtestLinkService — UTEST_API_URL/KEY yo‘q', () => {
     {} as GroupScopeService,
     {} as AuditService,
     new FixedClock(new Date('2026-12-05T10:00:00Z')),
+    {} as NotificationsService,
   );
   const actor = { id: 'u1', role: 'teacher', sessionId: null, pv: 1 } as RequestUser;
 

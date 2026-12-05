@@ -181,5 +181,7 @@ export type UtestSyncResult = z.infer<typeof UtestSyncResultSchema>;
 export const LinkUtestTestResponseSchema = z.object({
   test: TestSchema,
   sync: UtestSyncResultSchema,
+  /** T-199: test havolasi bot orqali yuborilgan o'quvchilar soni. */
+  notified: z.number().int().min(0),
 });
 export type LinkUtestTestResponse = z.infer<typeof LinkUtestTestResponseSchema>;

@@ -113,6 +113,7 @@ export const staffListMessages = {
       ticket_reply: 'Murojaatga javob',
       staff_task: 'Xodimga yangi ish',
       report_file: 'Hisobot fayli',
+      test_assigned: 'Yangi test (oʻquvchiga)',
     },
     retry: 'Qayta yuborish',
     retryAll: 'Hammasini qayta yuborish ({n})',
