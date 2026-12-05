@@ -12,10 +12,12 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -b --noEmit",
     "lint": "eslint src --ext .ts",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "test:coverage": "vitest run --coverage --coverage.include='src/billing/*.ts' --coverage.exclude='**/*.test.ts' --coverage.thresholds.statements=95 --coverage.thresholds.lines=95 src/billing"
   },
   "devDependencies": {
     "@lg/config": "workspace:*",
+    "@vitest/coverage-v8": "5.1.0",
     "fast-check": "4.10.2"
   },
   "exports": {

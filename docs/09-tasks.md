@@ -785,12 +785,13 @@
 
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). UI maket qabulisiz qilingan (T-017c) — qabul va UI ko'rib chiqish qolgan.
 
-### 🟨 T-201 · Billing domen paketi (sof mantiq)
+### ✅ T-201 · Billing domen paketi (sof mantiq)
 
 - **Bog'liq:** T-001 · **Talablar:** BR-1…BR-20
 - **AC:** `packages/domain/billing`: proporsional narx, invoice qatorlari, chegirma qo'llash, jarima hisobi, FIFO taqsimlash, balans ledger'dan; barcha funksiyalar sof, `bigint`; unit + property-based testlar, har BR uchun test; coverage ≥ 95%.
 - **Bajarildi (2026-11-13):** `packages/domain/src/billing/*`: `prorate` (BR-38) va `roundDownToThousand` (BR-3); `allocateFifo` (BR-12); `applyDiscounts`, `bestDiscount`, `validateAdminDiscount` (BR-18); `calculateMidMonthEnrollmentPrice` (BR-3), `calculateLessonCredit` (BR-5), `calculateFreezeCredit` (BR-9), `calculatePenalty` (BR-8), `lateToUnexcusedAbsences` (BR-10); `computeLedgerNet`, `computeStudentBalance` (BR-20), `isDebtCritical` (BR-22); `planEnrollmentInvoiceLines`, `computeInvoiceTotal` (BR-1, BR-6). Barcha funksiyalar sof `bigint`, fast-check property testlari va unit testlar bilan qoplangan.
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
+- **Biznes mantiqi koʻrib chiqildi (2026-12-06):** funksiyalar sof, `bigint`, BR-3/5/8/9/12/18/20/22/38 boʻyicha toʻgʻri (floor — oʻquvchi foydasiga, chegirmalar qoʻshilmaydi, invoice jami ≥ 0). Yetishmagan property testlar qoʻshildi (`money.property.test.ts`: prorate chegarasi va monotonligi, qismlar yigʻindisi ≤ summa, chegirma + toʻlov = narx, eng katta chegirma, kreditlar ≤ narx, BR-22). Coverage oʻlchovi yoʻq edi — `@vitest/coverage-v8` 5.1.0 (vitest bilan bir xil), `pnpm -F @lg/domain test:coverage` (billing ≥ 95%, hozir 97.9%).
 
 ### 🟨 T-202 · Ledger, invoice jadvallari va avto-generatsiya
 
