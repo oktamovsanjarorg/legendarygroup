@@ -36,3 +36,9 @@ export const ListAbsenceNoticesQuerySchema = z.object({
   status: z.enum(ABSENCE_NOTICE_STATUSES).optional(),
 });
 export type ListAbsenceNoticesQuery = z.infer<typeof ListAbsenceNoticesQuerySchema>;
+
+/** `PATCH /attendance/absence-notices/:id/status` (Ustoz/Admin). */
+export const UpdateAbsenceNoticeStatusSchema = z.object({
+  status: z.enum(ABSENCE_NOTICE_STATUSES),
+});
+export type UpdateAbsenceNoticeStatusRequest = z.infer<typeof UpdateAbsenceNoticeStatusSchema>;

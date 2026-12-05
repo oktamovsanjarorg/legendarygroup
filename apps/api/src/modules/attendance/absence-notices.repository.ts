@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { AbsenceNoticeStatus } from '@lg/contracts';
 import { absenceNotices, type Database, students, users } from '@lg/db';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, inArray, ne } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import type { Clock } from '@lg/domain';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
@@ -56,15 +56,15 @@ export class AbsenceNoticesRepository {
         reason: absenceNotices.reason,
       })
       .from(absenceNotices)
-      .where(and(eq(absenceNotices.date, date)));
-
-    const map = new Map<string, string>();
-    for (const r of rows) {
-      if (studentIds.includes(r.studentId)) {
-        map.set(r.studentId, r.reason);
-      }
-    }
-    return map;
+      .where(
+        and(
+          eq(absenceNotices.date, date),
+          inArray(absenceNotices.studentId, studentIds),
+          // Bekor qilingan xabar «sababli» qilmaydi (FR-ATT-7).
+          ne(absenceNotices.status, 'cancelled'),
+        ),
+      );
+    return new Map(rows.map((r) => [r.studentId, r.reason]));
   }
 
   /** Xabarnomalar ro'yxati */
@@ -73,10 +73,16 @@ export class AbsenceNoticesRepository {
     studentId?: string;
     date?: string;
     status?: AbsenceNoticeStatus;
+    /** Ota-ona — faqat o'zi yuborganlari (sahifalashdan oldin). */
+    guardianUserId?: string;
+    id?: string;
     limit: number;
     offset: number;
   }) {
     const conditions = [eq(absenceNotices.branchId, params.branchId)];
+    if (params.guardianUserId)
+      conditions.push(eq(absenceNotices.guardianUserId, params.guardianUserId));
+    if (params.id) conditions.push(eq(absenceNotices.id, params.id));
     if (params.studentId) conditions.push(eq(absenceNotices.studentId, params.studentId));
     if (params.date) conditions.push(eq(absenceNotices.date, params.date));
     if (params.status) conditions.push(eq(absenceNotices.status, params.status));
@@ -96,6 +102,11 @@ export class AbsenceNoticesRepository {
       .offset(params.offset);
 
     return rows;
+  }
+
+  async findById(id: string) {
+    const [row] = await this.db.select().from(absenceNotices).where(eq(absenceNotices.id, id));
+    return row ?? null;
   }
 
   /** Xabarnoma holatini yangilash */

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Inject, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
+import { Controller, Get, Inject, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   type AbsenceNoticeItem,
@@ -7,6 +7,7 @@ import {
   CreateAbsenceNoticeSchema,
   type ListAbsenceNoticesQuery,
   ListAbsenceNoticesQuerySchema,
+  UpdateAbsenceNoticeStatusSchema,
 } from '@lg/contracts';
 import { Audit, NoAudit } from '../../common/audit/audit.decorator.js';
 import { RequirePermission } from '../../common/decorators/access.decorators.js';
@@ -49,8 +50,8 @@ export class AbsenceNoticesController {
   async updateStatus(
     @CurrentUser() actor: RequestUser,
     @Param('id', ParseUUIDPipe) id: string,
-    @Body('status') status: AbsenceNoticeStatus,
+    @ZodBody(UpdateAbsenceNoticeStatusSchema) body: { status: AbsenceNoticeStatus },
   ): Promise<AbsenceNoticeItem> {
-    return this.service.updateStatus(actor, id, status);
+    return this.service.updateStatus(actor, id, body.status);
   }
 }

@@ -377,5 +377,80 @@ describe('Murojaatlar va sababli xabarnoma (T-306 / FR-RPT-7, FR-ATT-7)', () => 
       expect(list.items.length).toBeGreaterThan(0);
       expect(list.items.some((i) => i.reason.includes('Shifokor'))).toBe(true);
     });
+
+    it('T-306: javobda ota-ona ismi (ID emas)', async () => {
+      const res = await t.app.inject({
+        method: 'POST',
+        url: '/api/attendance/absence-notices',
+        headers: { authorization: `Bearer ${guardian1Token}` },
+        payload: { studentId: student1Id, date: '2026-11-27', reason: 'Toʻy' },
+      });
+      expect(res.json<{ guardianName: string }>().guardianName).not.toBe(guardian1UserId);
+    });
+
+    it('T-306: ota-ona roʻyxati sahifalashdan oldin filtrlanadi (begona yangi xabar boʻlsa ham)', async () => {
+      await t.app.inject({
+        method: 'POST',
+        url: '/api/attendance/absence-notices',
+        headers: { authorization: `Bearer ${tokens.get('admin')}` },
+        payload: { studentId: student2Id, date: '2026-11-28', reason: 'Admin kiritdi' },
+      });
+      const res = await t.app.inject({
+        method: 'GET',
+        url: '/api/attendance/absence-notices?limit=1',
+        headers: { authorization: `Bearer ${guardian1Token}` },
+      });
+      const items = res.json<{ items: Array<{ studentId: string }> }>().items;
+      expect(items).toHaveLength(1);
+      expect(items[0]?.studentId).toBe(student1Id);
+    });
+
+    it('T-306: holat — notoʻgʻri qiymat 400; ustoz begona oʻquvchi xabarini oʻzgartirmaydi (404)', async () => {
+      const list = await t.app.inject({
+        method: 'GET',
+        url: `/api/attendance/absence-notices?studentId=${student2Id}`,
+        headers: { authorization: `Bearer ${tokens.get('admin')}` },
+      });
+      const alien = list.json<{ items: Array<{ id: string }> }>().items[0]!.id;
+      const bad = await t.app.inject({
+        method: 'PATCH',
+        url: `/api/attendance/absence-notices/${alien}/status`,
+        headers: { authorization: `Bearer ${tokens.get('admin')}` },
+        payload: { status: 'nimadir' },
+      });
+      expect(bad.statusCode).toBe(400);
+      const res = await t.app.inject({
+        method: 'PATCH',
+        url: `/api/attendance/absence-notices/${alien}/status`,
+        headers: { authorization: `Bearer ${teacherToken}` },
+        payload: { status: 'acknowledged' },
+      });
+      expect(res.statusCode).toBe(404);
+    });
+
+    it('T-306 (FR-ATT-7): bekor qilingan xabar — davomatda «sababli» emas', async () => {
+      const list = await t.app.inject({
+        method: 'GET',
+        url: `/api/attendance/absence-notices?studentId=${student1Id}&date=2026-11-20`,
+        headers: { authorization: `Bearer ${tokens.get('admin')}` },
+      });
+      const id = list.json<{ items: Array<{ id: string }> }>().items[0]!.id;
+      const res = await t.app.inject({
+        method: 'PATCH',
+        url: `/api/attendance/absence-notices/${id}/status`,
+        headers: { authorization: `Bearer ${teacherToken}` },
+        payload: { status: 'cancelled' },
+      });
+      expect(res.statusCode).toBe(200);
+      const att = await t.app.inject({
+        method: 'GET',
+        url: `/api/attendance/lessons/${lessonId}`,
+        headers: { authorization: `Bearer ${teacherToken}` },
+      });
+      const st = att
+        .json<{ expectedStudents: Array<{ id: string; advanceAbsenceReason: string | null }> }>()
+        .expectedStudents.find((x) => x.id === student1Id);
+      expect(st?.advanceAbsenceReason ?? null).toBeNull();
+    });
   });
 });

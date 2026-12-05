@@ -6,11 +6,12 @@ import {
   DEFAULT_BRANCH_ID,
   type ListAbsenceNoticesQuery,
 } from '@lg/contracts';
-import { type Database, guardians, studentGuardians, students } from '@lg/db';
+import { type Database, guardians, studentGuardians } from '@lg/db';
 import { and, eq } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import type { RequestUser } from '../auth/index.js';
+import { StudentScopeService } from '../students/index.js';
 import { AbsenceNoticesRepository } from './absence-notices.repository.js';
 
 @Injectable()
@@ -18,6 +19,7 @@ export class AbsenceNoticesService {
   constructor(
     @Inject(AbsenceNoticesRepository) private readonly repo: AbsenceNoticesRepository,
     @Inject(DB_TOKEN) private readonly db: Database,
+    @Inject(StudentScopeService) private readonly studentScope: StudentScopeService,
   ) {}
 
   private async isParentOf(guardianUserId: string, studentId: string): Promise<boolean> {
@@ -29,12 +31,11 @@ export class AbsenceNoticesService {
     return Boolean(row);
   }
 
-  private async findStudentName(studentId: string): Promise<string> {
-    const [row] = await this.db
-      .select({ fullName: students.fullName })
-      .from(students)
-      .where(eq(students.id, studentId));
-    return row ? row.fullName : '—';
+  /** Javob shakli — ro'yxat bilan bir xil (o'quvchi va ota-ona ismi bilan). */
+  private async item(id: string): Promise<AbsenceNoticeItem> {
+    const [r] = await this.repo.list({ branchId: DEFAULT_BRANCH_ID, id, limit: 1, offset: 0 });
+    if (!r) throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
+    return toItem(r);
   }
 
   /** Oldindan sababli yo'qlik xabarini berish (FR-ATT-7) */
@@ -48,7 +49,6 @@ export class AbsenceNoticesService {
         throw new AppException(HttpStatus.FORBIDDEN, 'FORBIDDEN');
       }
     }
-
     const row = await this.repo.create({
       branchId: DEFAULT_BRANCH_ID,
       studentId: dto.studentId,
@@ -56,25 +56,10 @@ export class AbsenceNoticesService {
       date: dto.date,
       reason: dto.reason,
     });
-
-    const studentName = await this.findStudentName(dto.studentId);
-
-    return {
-      id: row.id,
-      branchId: row.branchId,
-      studentId: row.studentId,
-      studentName,
-      guardianUserId: row.guardianUserId,
-      guardianName: actor.id,
-      date: row.date,
-      reason: row.reason,
-      status: row.status,
-      createdAt: row.createdAt.toISOString(),
-      updatedAt: row.updatedAt.toISOString(),
-    };
+    return this.item(row.id);
   }
 
-  /** Sababli xabarlar ro'yxati */
+  /** Sababli xabarlar ro'yxati; ota-ona — faqat o'zi yuborganlari. */
   async listNotices(
     actor: RequestUser,
     query: ListAbsenceNoticesQuery,
@@ -84,32 +69,14 @@ export class AbsenceNoticesService {
       studentId: query.studentId,
       date: query.date,
       status: query.status,
+      guardianUserId: actor.role === 'guardian' ? actor.id : undefined,
       limit: query.limit,
       offset: query.offset,
     });
-
-    // Ota-ona faqat o'z farzandlarini ko'radi
-    const filtered =
-      actor.role === 'guardian' ? rows.filter((r) => r.notice.guardianUserId === actor.id) : rows;
-
-    return {
-      items: filtered.map((r) => ({
-        id: r.notice.id,
-        branchId: r.notice.branchId,
-        studentId: r.notice.studentId,
-        studentName: r.studentName,
-        guardianUserId: r.notice.guardianUserId,
-        guardianName: r.guardianName,
-        date: r.notice.date,
-        reason: r.notice.reason,
-        status: r.notice.status,
-        createdAt: r.notice.createdAt.toISOString(),
-        updatedAt: r.notice.updatedAt.toISOString(),
-      })),
-    };
+    return { items: rows.map(toItem) };
   }
 
-  /** Sababli xabar holatini yangilash (Ustoz / Admin tasdiqlashi) */
+  /** Holat (Ustoz / Admin): ustoz — faqat o'z o'quvchisi (scope'dan tashqari — 404). */
   async updateStatus(
     actor: RequestUser,
     id: string,
@@ -118,23 +85,26 @@ export class AbsenceNoticesService {
     if (actor.role === 'guardian') {
       throw new AppException(HttpStatus.FORBIDDEN, 'FORBIDDEN');
     }
-    const updated = await this.repo.updateStatus(id, status);
-    if (!updated) {
-      throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
-    }
-    const studentName = await this.findStudentName(updated.studentId);
-    return {
-      id: updated.id,
-      branchId: updated.branchId,
-      studentId: updated.studentId,
-      studentName,
-      guardianUserId: updated.guardianUserId,
-      guardianName: '—',
-      date: updated.date,
-      reason: updated.reason,
-      status: updated.status,
-      createdAt: updated.createdAt.toISOString(),
-      updatedAt: updated.updatedAt.toISOString(),
-    };
+    const notice = await this.repo.findById(id);
+    if (!notice) throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
+    await this.studentScope.assertVisible(actor, notice.studentId);
+    await this.repo.updateStatus(id, status);
+    return this.item(id);
   }
 }
+
+type ListRow = Awaited<ReturnType<AbsenceNoticesRepository['list']>>[number];
+
+const toItem = (r: ListRow): AbsenceNoticeItem => ({
+  id: r.notice.id,
+  branchId: r.notice.branchId,
+  studentId: r.notice.studentId,
+  studentName: r.studentName,
+  guardianUserId: r.notice.guardianUserId,
+  guardianName: r.guardianName,
+  date: r.notice.date,
+  reason: r.notice.reason,
+  status: r.notice.status,
+  createdAt: r.notice.createdAt.toISOString(),
+  updatedAt: r.notice.updatedAt.toISOString(),
+});

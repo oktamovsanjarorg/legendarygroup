@@ -925,11 +925,13 @@
 - **Mini App ulandi (2026-11-16, A4, #46):** MT-10 — asosiy ustoz o'z guruhiga e'lon (qabul qiluvchilar soni, tasdiq, takroriy bosishdan himoya). Qolgan: e'longa fayl/rasm biriktirish (Mini App'da `onAttach` ulanmagan).
 - **Yakunlandi (2026-12-06):** fayl/rasm biriktirish MT-10 va MS-15'da allaqachon ulangan (`useFilePicker('announcement')`, b67c7c4) — hujjat eskirgan edi. Biznes mantiqi koʻrib chiqildi: ustoz — faqat oʻzi asosiy boʻlgan guruhga (Q-62), fayl — faqat muallif yuklagan `announcement` fayli, auditoriya (hamma/kurs/guruh/qarzdorlar) serverda, ikki marta bosish — 2 daqiqalik dublikat himoyasi, yuborish — outbox + worker (qayta ishga tushirishga xavfsiz, dedupe eʼlon+foydalanuvchi), statistika bildirishnomaning haqiqiy holatidan. Topilgan xato: MT-10'da hook early return'dan keyin chaqirilardi — tuzatildi; shu turdagi xatolar uchun ESLint `react-hooks/rules-of-hooks` yoqildi (yana 3 ta xato topildi va tuzatildi: MS qaytarish soʻrovi va chegirma soʻrovi yuborilgach ekran yiqilardi, MS-25 test yaratish).
 
-### 🟨 T-306 · Murojaatlar va "sababli" oldindan xabar
+### ✅ T-306 · Murojaatlar va "sababli" oldindan xabar
 
 - **Bog'liq:** T-110, T-111 · **Talablar:** FR-RPT-7, FR-ATT-7
 - **AC:** ota-ona botda savol → ticket → Admin web'da javob → botga; "Farzandim kela olmaydi" (sana, sabab) → ustoz ro'yxatida "sababli" oldindan belgilangan.
 - **Bajarildi (2026-11-13):** `packages/contracts` da `tickets.ts` va `absence-notices.ts` DTOlari; `packages/db` da `0031_tickets_and_absence_notices.sql` migratsiyasi (`tickets`, `ticket_messages`, `absence_notices` jadvallari); `apps/api/src/modules/tickets/` (ota-ona savol yo'llashi, xodim javobi va bildirishnoma integratsiyasi); `apps/api/src/modules/attendance/absence-notices.*` (oldindan sababli xabar berish va ustoz dars davomatini ochganda `expectedStudents` ichida sababli izoh ko'rinishi); 8 ta integratsiya testi yashil.
+
+- **Biznes mantiqi koʻrib chiqildi (2026-12-06):** murojaatlar (T-138 bilan) — toʻgʻri. Sababli xabarnomada 4 xato tuzatildi (avval qizil testlar, `tickets.int.test.ts`): ota-ona roʻyxati sahifalashdan _keyin_ filtrlanardi (sahifa boʻsh chiqishi mumkin edi); javobda ota-ona ismi oʻrniga ID; holat oʻzgartirish — qiymat tekshirilmasdi va ustoz istalgan oʻquvchi xabarini oʻzgartira olardi (endi Zod + `StudentScopeService`, begona — 404); bekor qilingan xabar ham davomatda «sababli» koʻrinardi.
 
 ---
 
