@@ -20,6 +20,7 @@ import {
   useTestDetail,
 } from '../data/tests.js';
 import { type ImportRow, TestImportView } from '../screens/teacher/test-import.js';
+import { UtestPanelBlock } from './teacher-utest-panel.js';
 import { useMe } from '../session/session.js';
 import { useOnline } from '../use-online.js';
 import { OkNotice } from './notice.js';
@@ -116,21 +117,26 @@ export function TestImportScreen(p: { groupId: string; testId: string; canManage
       <OkNotice text={sendTemplate.isSuccess ? t.testImport.templateSent : null} />
       <QueryView query={detailQuery}>
         {(test) => (
-          <TestImportContent
-            test={test}
-            preview={imp.preview}
-            decisions={imp.decisions}
-            fileName={imp.fileName}
-            fileError={imp.fileError ?? (actionError ? errorText(actionError) : undefined)}
-            online={online}
-            canManage={canManage}
-            isImporting={imp.isPending || confirmMutation.isPending}
-            onFileSelect={imp.handleFileSelect}
-            onDownloadTemplate={() => !sendTemplate.isPending && sendTemplate.mutate(testId)}
-            onDecide={imp.handleDecide}
-            onImport={handleImport}
-            onPublish={handlePublish}
-          />
+          <>
+            {test.source === 'utest' && test.externalCode && (
+              <UtestPanelBlock test={test} groupId={id} canManage={canManage && online} />
+            )}
+            <TestImportContent
+              test={test}
+              preview={imp.preview}
+              decisions={imp.decisions}
+              fileName={imp.fileName}
+              fileError={imp.fileError ?? (actionError ? errorText(actionError) : undefined)}
+              online={online}
+              canManage={canManage}
+              isImporting={imp.isPending || confirmMutation.isPending}
+              onFileSelect={imp.handleFileSelect}
+              onDownloadTemplate={() => !sendTemplate.isPending && sendTemplate.mutate(testId)}
+              onDecide={imp.handleDecide}
+              onImport={handleImport}
+              onPublish={handlePublish}
+            />
+          </>
         )}
       </QueryView>
     </>
