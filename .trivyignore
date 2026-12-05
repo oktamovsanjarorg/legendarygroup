@@ -1,0 +1,5 @@
+# T-013 Trivy istisnolari — har biri sabab va muddat bilan (muddat o'tsa CI yana qizil bo'ladi).
+
+# Caddy binaridagi golang.org/x/net/html DoS: Caddy konfiguratsiyamizda HTML parse qilinmaydi
+# (templates/markdown yo'q). Caddy yangi relizida yopiladi — CADDY_IMAGE ni yangilang.
+CVE-2026-78661 exp:2027-01-31

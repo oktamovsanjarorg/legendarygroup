@@ -2,15 +2,16 @@
 # Legendary Group — barcha image'lar bitta multi-stage fayldan (T-011, 06 §3).
 # Targetlar: api, worker, bot (Node), web (Caddy + web/miniapp statik).
 #   docker buildx build -f infra/docker/Dockerfile --target api --platform linux/arm64,linux/amd64 .
-# Runtime: node:*-slim, root emas (`node`), faqat prod dependency'lar, HEALTHCHECK.
+# Runtime: node:*-slim (npm'siz, OS yangilangan), root emas (`node`), faqat prod dependency'lar,
+# HEALTHCHECK.
 
 ARG NODE_IMAGE=node:26.11.1-slim
-ARG CADDY_IMAGE=caddy:2.10.2-alpine
+ARG CADDY_IMAGE=caddy:2.11.9-alpine
 
 # ---------- deps: lockfile bo'yicha paketlarni yuklash (kod o'zgarsa ham kesh saqlanadi) ----------
 # Cross-build: deps/build har doim build mashinasi arxitekturasida (BUILDPLATFORM) ishlaydi —
 # QEMU emulyatsiyasi kerak emas. Native paketlar (sharp) TARGETARCH uchun tanlanadi; runtime
-# bosqichlarida RUN yo'q (faqat COPY), shuning uchun ular ham emulyatsiyasiz quriladi.
+# bosqichlarida faqat OS yangilanishi (native build'da ishlaydi).
 FROM --platform=$BUILDPLATFORM ${NODE_IMAGE} AS deps
 ARG TARGETARCH
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true
@@ -39,6 +40,14 @@ RUN --mount=type=cache,id=lg-pnpm-$TARGETARCH,target=/pnpm/store \
 # ---------- Node runtime asosi ----------
 FROM ${NODE_IMAGE} AS runtime
 ENV NODE_ENV=production
+# T-013/T-505 (Trivy): OS paketlarining xavfsizlik yangilanishlari; npm/corepack runtime'da kerak
+# emas (`node dist/*.js`) — ular bilan kelgan tar/undici zaifliklari ham ketadi. Build'lar native
+# (CI/CD: arm64 runner) — bu RUN emulyatsiya talab qilmaydi.
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/* \
+      /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 WORKDIR /app
 # Kod root'ga tegishli va faqat o'qiladi; jarayon — `node` (uid 1000).
 USER node
@@ -71,6 +80,8 @@ FROM --platform=$BUILDPLATFORM busybox:1.37 AS caddy-dirs
 RUN mkdir -p /out/data /out/config
 
 FROM ${CADDY_IMAGE} AS web
+# Trivy: Alpine paketlarining xavfsizlik yangilanishlari (native build).
+RUN apk upgrade --no-cache
 COPY infra/caddy/Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /repo/apps/web/dist /srv/web
 COPY --from=build /repo/apps/miniapp/dist /srv/miniapp

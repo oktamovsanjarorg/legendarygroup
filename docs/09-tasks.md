@@ -98,6 +98,7 @@
 - **Bog'liq:** T-004, T-005, T-009, T-010
 - **AC:** multi-stage, non-root, healthcheck, arm64+amd64; `compose.staging.yml`, `compose.prod.yml`; Caddy (TLS avtomatik, marshrutlar `/api`, `/bot/webhook`, `/`, `/app`, xavfsizlik headerlari); image hajmi api ≤ 250 MB.
 - **Bajarildi (2026-11-13, amd64 da sinalgan):** `infra/docker/Dockerfile` (targetlar api/worker/bot/web; cross-build — deps/build `BUILDPLATFORM`da, native paketlar `TARGETARCH` uchun), `infra/caddy/Caddyfile` (TLS avtomatik, `/api` `/bot/webhook` `/app` `/`, HSTS/CSP/X-Frame, admin o'chiq, `/internal` va Bull Board tashqariga chiqmaydi), `compose.prod.yml` + `compose.staging.yml` qatlami (Postgres konteynerda), `migrate` servisi (`cli db:migrate`: migratsiya + seed + ilova login'iga `lg_app`), `deploy.env.example`. Hamma o'zgaruvchi `${X:?}` — standartsiz. Lokal smoke: barcha servislar healthy, marshrutlar va sarlavhalar tekshirildi, ilova DB login'i audit'ni o'zgartira olmaydi. Hajm: api siqilgan 119 MB (ochilgan 467 MB, shundan 257 MB — `node:slim` asosi). **Qolgan:** arm64 build — `pnpm fetch` arm64 bosqichida segfault (izolyatsiyada takrorlanmadi; CI'da `--no-cache` bilan tekshiriladi, T-013) — **2026-11-22: hal bo'lgan**, CI'dagi `Docker Build Check (arm64)` yashil, prod image'lar native arm64'da quriladi; bot haqiqiy token/domen bilan (BotFather — egasidan).
+- **Trivy (2026-12-06):** web image'dagi Caddy 2.10.2 — 111 ta HIGH/CRITICAL (internetga ochiq!) → `caddy:2.11.9-alpine` + `apk upgrade`; Caddyfile yangi versiyada `caddy validate` — toʻgʻri. Node runtime: `apt-get upgrade`, npm/corepack olib tashlandi (runtime'da kerak emas; tar/undici zaifliklari ketdi). Hammasi 0 (bitta istisno `.trivyignore` da). Keyingi deploy bilan prod'ga tushadi.
 
 ### 🟨 T-012 · AWS infratuzilma (Terraform/OpenTofu)
 
@@ -111,6 +112,7 @@
 - **AC:** 06-infrastructure.md §4 dagi PR pipeline'ning barcha bosqichlari; turbo remote cache; PR'da coverage hisoboti; branch protection qoidalari hujjatlangan; o'rtacha CI vaqti ≤ 10 daq.
 - **Bajarildi (2026-11-13):** `.github/workflows/ci.yml` (lint, format:check, typecheck, unit testlar, integratsiya testlari Postgres 18 + Redis 7 servislari bilan, Docker buildx keshli 4 ta konteyner tekshiruvi); `docs/runbooks/branch-protection.md` (`main` uchun branch protection qoidalari to'liq hujjatlandi).
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). CI GitHub'da hali ishga tushmagan (push qilinmagan).
+- **06 §4 bilan solishtirildi (2026-12-06):** CI GitHub'da ishlaydi (oʻrtacha ~3 daq, yashil). Yetishmayotganlar qoʻshildi: coverage gate (billing domeni ≥ 95%), `pnpm audit --prod --audit-level=high`, Trivy (4 image, tuzatilgan HIGH/CRITICAL — qizil; istisnolar `.trivyignore` da sabab va muddat bilan). Qolgan: turbo remote cache (Vercel hisobi — egasi), CodeQL (GitHub Advanced Security — private repo uchun pullik).
 
 ### 🟨 T-014 · CD: staging va production
 
