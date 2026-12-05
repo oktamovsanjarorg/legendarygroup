@@ -204,9 +204,10 @@ export function StaffRefundPage() {
   const [key] = useState(() => crypto.randomUUID());
   const back = () =>
     void navigate({ to: '/staff/student/$id/finance', params: { id }, replace: true });
+  const finance = useStudentFinance(id);
   if (call.isSuccess && !direct) return <OkNotice text={f.requestSent} />;
   return (
-    <QueryView query={useStudentFinance(id)}>
+    <QueryView query={finance}>
       {(d) => (
         <>
           <ErrorNotice error={call.error} />
@@ -262,9 +263,10 @@ export function StaffDiscountPage() {
       replace: true,
     });
   const e = card.data?.enrollments.find((x) => x.id === enrollmentId);
+  const discounts = useDiscounts();
   if (sent) return <OkNotice text={t.staffDiscounts.requestSent} />;
   return (
-    <QueryView query={useDiscounts()}>
+    <QueryView query={discounts}>
       {(d) =>
         e ? (
           <>

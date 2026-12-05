@@ -22,12 +22,12 @@ export function TeacherAnnouncePage() {
   const groupQuery = useTeacherGroup(id, me.id);
   const previewQuery = useAnnouncementPreview(id);
   const sendMutation = useSendAnnouncement(id);
+  const picker = useFilePicker('announcement');
 
   if (groupQuery.data && groupQuery.data.group.role !== 'main') {
     return <ForbiddenState onHome={() => void navigate({ to: '/' })} />;
   }
 
-  const picker = useFilePicker('announcement');
   const handleSend = (text: string) => {
     if (!online || sendMutation.isPending) return;
     const groupName = groupQuery.data?.group.name ?? '';

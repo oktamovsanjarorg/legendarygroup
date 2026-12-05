@@ -40,9 +40,10 @@ export function StaffTestCreatePage() {
   const today = useClock().today();
   const canManage = useCanManage();
   const create = useCreateTest(id);
+  const groupQuery = useGroup(id);
   if (!canManage) return <ForbiddenState onHome={() => void navigate({ to: '/' })} />;
   return (
-    <QueryView query={useGroup(id)}>
+    <QueryView query={groupQuery}>
       {(group) => (
         <TestCreateView
           groupName={group.name}

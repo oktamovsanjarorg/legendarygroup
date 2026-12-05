@@ -2,6 +2,7 @@ import js from '@eslint/js';
 import tsParser from '@typescript-eslint/parser';
 import tsPlugin from '@typescript-eslint/eslint-plugin';
 import boundaries from 'eslint-plugin-boundaries';
+import reactHooks from 'eslint-plugin-react-hooks';
 
 /** Paketlar orasidagi chegaralar (03-architecture.md §2, §4). */
 const forbid = (files, patterns, message) => ({
@@ -18,6 +19,19 @@ const APPS = ['@lg/api', '@lg/api/*', '@lg/worker', '@lg/bot', '@lg/web', '@lg/m
 
 export default [
   js.configs.recommended,
+  // Hook tartibi (early return'dan keyin hook — render'lar orasida tartib buziladi).
+  // Faqat `rules-of-hooks`: React Compiler qoidalari bu loyihada ishlatilmaydi.
+  {
+    files: [
+      'apps/miniapp/**/*.tsx',
+      'apps/web/**/*.tsx',
+      'packages/ui-*/**/*.tsx',
+      'apps/*/src/**/use-*.ts',
+    ],
+    ignores: ['**/*.stories.tsx'],
+    plugins: { 'react-hooks': reactHooks },
+    rules: { 'react-hooks/rules-of-hooks': 'error' },
+  },
   {
     ignores: [
       '**/dist/**',

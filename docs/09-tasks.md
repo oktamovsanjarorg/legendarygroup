@@ -899,13 +899,14 @@
 - **Bajarildi (2026-11-13):** `@lg/contracts` da `ParentDigestReportSchema`, `ParentDigestQuerySchema`, `weekly_parent_report`, `monthly_parent_report`; `@lg/domain` da shablon generatorlari; `0029_notifications.sql` check constraintlari; `ParentDigestRepository`, `ParentDigestService` (pdf-lib bilan A4 hisobot, preview, avtomatik navbatga qo'yish); `reports.cron.ts` (yakshanba 19:00, oy oxiri 20:00); `reports.controller.ts` (`GET /api/reports/parent-digest/preview`, `GET /api/reports/parent-digest/:studentId/pdf`, `POST /api/reports/parent-digest/dispatch`); 10 ta integratsiya testi yashil.
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
 
-### 🟨 T-305 · Ommaviy e'lonlar
+### ✅ T-305 · Ommaviy e'lonlar
 
 - **Bog'liq:** T-109 · **Talablar:** FR-RPT-5
 - **AC:** auditoriya tanlash (hamma / kurs / guruh / qarzdorlar), matn + rasm/fayl, oldindan ko'rish, yetkazilish statistikasi.
 - **Bajarildi (2026-11-13):** `packages/contracts/src/announcements.ts` (`CreateAnnouncementSchema`, `AnnouncementPreviewResponseSchema`, `AnnouncementStatsSchema` DTOlari); `packages/db` da `0030_announcements.sql` migratsiyasi (`announcements`, `announcement_recipients` jadvallari); `apps/api/src/modules/announcements/` (`AnnouncementsRepository`, `AnnouncementsService`, `AnnouncementsController` preview, create, list, stats endpointlari, teacher faqat o'z guruhiga yuborish scope tekshiruvi); 5 ta integratsiya testi yashil.
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
 - **Mini App ulandi (2026-11-16, A4, #46):** MT-10 — asosiy ustoz o'z guruhiga e'lon (qabul qiluvchilar soni, tasdiq, takroriy bosishdan himoya). Qolgan: e'longa fayl/rasm biriktirish (Mini App'da `onAttach` ulanmagan).
+- **Yakunlandi (2026-12-06):** fayl/rasm biriktirish MT-10 va MS-15'da allaqachon ulangan (`useFilePicker('announcement')`, b67c7c4) — hujjat eskirgan edi. Biznes mantiqi koʻrib chiqildi: ustoz — faqat oʻzi asosiy boʻlgan guruhga (Q-62), fayl — faqat muallif yuklagan `announcement` fayli, auditoriya (hamma/kurs/guruh/qarzdorlar) serverda, ikki marta bosish — 2 daqiqalik dublikat himoyasi, yuborish — outbox + worker (qayta ishga tushirishga xavfsiz, dedupe eʼlon+foydalanuvchi), statistika bildirishnomaning haqiqiy holatidan. Topilgan xato: MT-10'da hook early return'dan keyin chaqirilardi — tuzatildi; shu turdagi xatolar uchun ESLint `react-hooks/rules-of-hooks` yoqildi (yana 3 ta xato topildi va tuzatildi: MS qaytarish soʻrovi va chegirma soʻrovi yuborilgach ekran yiqilardi, MS-25 test yaratish).
 
 ### 🟨 T-306 · Murojaatlar va "sababli" oldindan xabar
 
