@@ -38,3 +38,4 @@ export * from './absence-notices.js';
 export * from './guardian-link-requests.js';
 export * from './feedback.js';
 export * from './assistant.js';
+export * from './results.js';
