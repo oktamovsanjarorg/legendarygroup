@@ -60,6 +60,11 @@ export interface WebApp {
   /** Tashqi havola — tizim brauzerida (Mini App ochiq qoladi). */
   openLink(url: string): void;
   /**
+   * Faylni qurilmaga yuklab olish (8.0): Telegram o'z oynasini ko'rsatadi (ADR 0011). `accepted` —
+   * foydalanuvchi «Yuklab olish»ni bosdimi.
+   */
+  downloadFile?(params: { url: string; file_name: string }, cb?: (accepted: boolean) => void): void;
+  /**
    * Telefon raqamni so'rash (6.9+): ulashilsa, kontakt bot chatiga ham boradi — bot bog'laydi.
    * `shared` — rozi bo'ldimi; `res.response` — Telegram imzolagan kontakt (serverda tekshiriladi).
    */
@@ -100,6 +105,7 @@ export const FEATURE_VERSION = {
   bottomBarColor: '7.10',
   safeArea: '8.0',
   fullscreen: '8.0',
+  downloadFile: '8.0',
 } as const;
 
 export type Feature = keyof typeof FEATURE_VERSION;

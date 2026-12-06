@@ -57,6 +57,8 @@ export interface FakeWebApp extends WebApp {
   closed: boolean;
   /** `openLink` bilan ochilgan havolalar. */
   links: string[];
+  /** `downloadFile` so'rovlari (T-213). */
+  downloads: { url: string; file_name: string }[];
   /** `requestContact` chaqiruvlari soni va javobi (standart — rozi). */
   contactRequests: number;
   /** `requestFullscreen` chaqiruvlari soni. */
@@ -111,6 +113,7 @@ export function createFakeWebApp(o: FakeOptions = {}): FakeWebApp {
     requestFullscreen: () => void (wa.fullscreenRequests += 1),
     close: () => void (wa.closed = true),
     openLink: (url) => void wa.links.push(url),
+    downloadFile: (params, cb) => void (wa.downloads.push(params), cb?.(true)),
     requestContact: (cb) => {
       wa.contactRequests += 1;
       cb?.(wa.contactAnswer, wa.contactAnswer ? { response: wa.contactResponse } : undefined);
@@ -139,6 +142,7 @@ export function createFakeWebApp(o: FakeOptions = {}): FakeWebApp {
     closingConfirmation: false,
     closed: false,
     links: [],
+    downloads: [],
     contactRequests: 0,
     fullscreenRequests: 0,
     contactAnswer: true,
