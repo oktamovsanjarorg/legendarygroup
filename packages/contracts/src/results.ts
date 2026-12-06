@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { ATTENDANCE_STATUSES } from './attendance.js';
 import { GRADED_KINDS } from './groups.js';
 import { GRADE_SCALES } from './org.js';
+import { FileLinkResponse, FileSendResult } from './downloads.js';
 
 /**
  * «Natijalar» hisobotlari (T-211): davomat, uyga vazifa, faollik va testlar bitta joyda.
@@ -56,18 +57,14 @@ export const ResultsFileRequest = z.object({
 export type ResultsFileRequest = z.infer<typeof ResultsFileRequest>;
 
 /** Yuklab olish havolasi (T-213, ADR 0011): `WebApp.downloadFile` uchun, 10 daqiqa. */
-export const ResultsLinkResponse = z.object({
-  url: z.url(),
-  fileName: z.string(),
-  expiresAt: z.string(),
-});
-export type ResultsLinkResponse = z.infer<typeof ResultsLinkResponse>;
+export const ResultsLinkResponse = FileLinkResponse;
+export type ResultsLinkResponse = FileLinkResponse;
 
 /** Botga: PDF va Excel bitta kartochkada (T-213). */
 export const ResultsSendRequest = z.object({ request: ResultsReportRequest });
 export type ResultsSendRequest = z.infer<typeof ResultsSendRequest>;
-export const ResultsSendResult = z.object({ status: z.enum(['queued', 'already_sent']) });
-export type ResultsSendResult = z.infer<typeof ResultsSendResult>;
+export const ResultsSendResult = FileSendResult;
+export type ResultsSendResult = FileSendResult;
 
 const Pct = z.number().nullable();
 

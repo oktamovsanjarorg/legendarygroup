@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { FileSendResult } from './downloads.js';
 
 export const REPORT_TYPES = [
   'revenue',
@@ -11,17 +12,29 @@ export const REPORT_TYPES = [
 export type ReportType = (typeof REPORT_TYPES)[number];
 
 /** Fayl bot chatiga (T-158): ekrandagi filtr bilan bir xil. */
-export const SendReportRequest = z.object({
-  format: z.enum(['excel', 'pdf']),
+/** MS-29 hisobot filtri (fayl uchun): davr va kesim. */
+export const ReportFileFilter = z.object({
   from: z.iso.date().optional(),
   to: z.iso.date().optional(),
   groupBy: z.enum(['month', 'course', 'group', 'teacher']).optional(),
 });
+export type ReportFileFilter = z.infer<typeof ReportFileFilter>;
+
+/** T-215: yuklab olish havolasi — bitta format. */
+export const ReportLinkRequest = ReportFileFilter.extend({ format: z.enum(['excel', 'pdf']) });
+export type ReportLinkRequest = z.infer<typeof ReportLinkRequest>;
+
+/**
+ * Botga kartochka (T-215): PDF va Excel birga. `format` — eski Mini App versiyalari yuboradi,
+ * e'tiborga olinmaydi (ikkala fayl ham keladi).
+ */
+export const SendReportRequest = ReportFileFilter.extend({
+  format: z.enum(['excel', 'pdf']).optional(),
+});
 export type SendReportRequest = z.infer<typeof SendReportRequest>;
 
-/** `already_sent` — 10 daqiqa ichida xuddi shu fayl so'ralgan. */
-export const SendReportResult = z.object({ status: z.enum(['queued', 'already_sent']) });
-export type SendReportResult = z.infer<typeof SendReportResult>;
+export const SendReportResult = FileSendResult;
+export type SendReportResult = FileSendResult;
 
 // 1. Revenue Report
 export const RevenueReportQuerySchema = z.object({

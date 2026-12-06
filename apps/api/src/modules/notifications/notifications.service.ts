@@ -110,10 +110,6 @@ export class NotificationsService {
     return notif.id;
   }
 
-  /**
-   * Navbatga qo'yish: matn va (bo'lsa) fayl alohida xabar — caption 1024 belgi bilan cheklangan.
-   * Navbat ishlamasa — `failed`: aks holda `queued` qator dedupe tufayli hech qachon yuborilmasdi.
-   */
   /** Har xabar ostida — Mini App (Q-99: hamma ish ilova ichida, tashqi sayt yo'q). */
   private withAppButton<T extends object>(message: T) {
     const button = {
@@ -123,6 +119,10 @@ export class NotificationsService {
     return { ...message, reply_markup: { inline_keyboard: [[button]] } };
   }
 
+  /**
+   * Navbatga qo'yish: matn va (bo'lsa) fayl alohida xabar — caption 1024 belgi bilan cheklangan.
+   * Navbat ishlamasa — `failed`: aks holda `queued` qator dedupe tufayli hech qachon yuborilmasdi.
+   */
   async enqueue(notif: NotificationRow, chatId: string, dedupeKey?: string): Promise<void> {
     const payload = notif.payload;
     const rendered = renderNotificationTemplate(notif.type, payload);
