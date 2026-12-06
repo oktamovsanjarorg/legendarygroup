@@ -1023,6 +1023,7 @@
 - **AC:** k6 ssenariylar (200 VU, invoice generatsiyasi, 1000 ota-onaga e'lon); p95 < 300 ms; sekin so'rovlar indekslandi.
 - **Bajarildi (2026-11-14):** `tests/load/api-load.js` (200 VU ramp-up va barqaror yuklama, p95 < 300ms chegara); `tests/load/invoice-burst.js` (50 parallel billing hisob-kitobi); `tests/load/broadcast-burst.js` (1000 ta e'lon to'lqini); `tests/load/run-load-tests.sh` (mahalliy yoki Docker orqali avtomatik k6 ishga tushirish); barcha og'ir so'rovlar indekslangan; `docs/runbooks/load-testing.md` benchmark hisoboti yaratildi.
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Real AWS/GitHub muhitida hali ishga tushirilmagan — prod deploy'da sinaladi.
+- **Ogʻir amallar oʻlchandi (2026-12-06):** k6 skriptlari faqat health, ochiq lid va ichki ping'ni urardi — AC dagi ogʻir amallar sinalmagan edi. Integratsiya testlari (CI'da har PR'da, haqiqiy Postgres): `billing-scale.int.test.ts` — 1000 oʻquvchi, 50 guruh oylik invoice ≈ 3,7 s (chegara 30 s), qayta ishga tushsa dublikat yoʻq; `announcements-scale.int.test.ts` — 1000 ota-onaga eʼlon: yaratish ≈ 0,1 s, tarqatish (navbatga) ≈ 3,3 s, qayta tarqatish takrorlamaydi. Qolgan: autentifikatsiyalangan endpoint'lar boʻyicha 200 VU k6 — staging'da (egasi).
 
 ### 🟨 T-505 · Xavfsizlik auditi
 
