@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ClockModule } from '../../common/clock/clock.module.js';
-import { FilesModule } from '../files/index.js';
+import { DownloadsModule } from '../downloads/index.js';
 import { GradesModule } from '../grades/index.js';
 import { NotificationsModule } from '../notifications/index.js';
 import { SettingsModule } from '../settings/index.js';
@@ -19,7 +19,7 @@ import { ReportsService } from './reports.service.js';
 @Module({
   imports: [
     ClockModule,
-    FilesModule,
+    DownloadsModule,
     GradesModule,
     NotificationsModule,
     SettingsModule,

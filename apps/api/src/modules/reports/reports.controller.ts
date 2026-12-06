@@ -34,6 +34,8 @@ import {
   type RevenueReportQuery,
   RevenueReportQuerySchema,
   type RevenueReportResponse,
+  type FileLinkResponse,
+  ReportLinkRequest,
   SendReportRequest,
   type SendReportResult,
   type TeacherPerformanceReportQuery,
@@ -166,12 +168,27 @@ export class ReportsController {
     res.send(file.buffer);
   }
 
+  @Post(':reportType/link')
+  @HttpCode(HttpStatus.OK)
+  @CenterWide()
+  @RequirePermission('stats.operational')
+  @Audit({ action: 'report.download', entity: 'report' })
+  @ApiOperation({ summary: 'T-215: hisobot faylini yuklab olish havolasi (Telegram downloadFile)' })
+  async link(
+    @Param('reportType') reportType: string,
+    @CurrentUser() actor: RequestUser,
+    @ZodBody(ReportLinkRequest) body: ReportLinkRequest,
+    @Req() req: FastifyRequest,
+  ): Promise<FileLinkResponse> {
+    return this.delivery.link(actor, asReportType(reportType), body, auditContext(req));
+  }
+
   @Post(':reportType/send')
   @HttpCode(HttpStatus.ACCEPTED)
   @CenterWide()
   @RequirePermission('stats.operational')
   @Audit({ action: 'report.send', entity: 'report' })
-  @ApiOperation({ summary: 'T-158: Hisobot faylini soʻragan xodimning bot chatiga yuborish' })
+  @ApiOperation({ summary: 'T-158/T-215: PDF va Excel — soʻragan xodimning bot chatiga kartochka' })
   async send(
     @Param('reportType') reportType: string,
     @CurrentUser() actor: RequestUser,

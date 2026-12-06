@@ -12,6 +12,7 @@ export const reportMessages = {
     continued: '(davomi)',
     legend: 'Belgilar:',
     summary: 'Xulosa',
+    rows: 'Qatorlar',
   },
   titles: {
     revenue: 'Tushum',

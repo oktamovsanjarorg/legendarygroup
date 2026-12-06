@@ -11,8 +11,9 @@ import type { Clock } from '@lg/domain';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import type { RequestUser } from '../auth/index.js';
+import type { CardFiles } from '../downloads/index.js';
 import { PermissionsService } from '../rbac/index.js';
-import { ReportsExporterService } from './reports-exporter.service.js';
+import { ReportsExporterService, tableDoc, totalKpis } from './reports-exporter.service.js';
 import { monthEnd } from './reports-retention.js';
 import { type ReportDataMap, reportTable } from './reports-table.js';
 import { ReportsRepository } from './reports.repository.js';
@@ -219,18 +220,23 @@ export class ReportsService {
   }
 
   /** Hisobot fayli (Excel yoki PDF); moliyaviysi — `finance.view` (FR-FIN-3). */
+  /** Ruxsat, ma'lumot va jadval — fayl va kartochka uchun umumiy. */
+  private async prepare(type: ReportType, actor: RequestUser, filter: ReportFilter) {
+    await this.assertCanExport(actor, type);
+    const data = await this.reportData(type, actor, filter);
+    const today = this.clock.today();
+    const table = reportTable(type, data, { ...filter, today });
+    return { table, name: `hisobot-${type}-${filter.to ?? today}` };
+  }
+
   async exportReport(
     reportType: ReportType,
     format: 'excel' | 'pdf',
     actor: RequestUser,
     filter: ReportFilter = {},
   ): Promise<ReportFile> {
-    await this.assertCanExport(actor, reportType);
-    const data = await this.reportData(reportType, actor, filter);
-    const today = this.clock.today();
-    const table = reportTable(reportType, data, { ...filter, today });
+    const { table, name } = await this.prepare(reportType, actor, filter);
     const base = { title: table.title, subtitle: table.subtitle };
-    const name = `hisobot-${reportType}-${filter.to ?? today}`;
     if (format === 'excel')
       return {
         ...base,
@@ -243,6 +249,33 @@ export class ReportsService {
       buffer: await this.exporter.exportToPdf(table),
       filename: `${name}.pdf`,
       mimeType: PDF_MIME,
+    };
+  }
+
+  /** Botga kartochka (T-215): PDF va Excel bitta vaqt belgisi bilan, «Jami» — raqamlar. */
+  async exportBoth(
+    reportType: ReportType,
+    actor: RequestUser,
+    filter: ReportFilter = {},
+  ): Promise<CardFiles> {
+    const { table, name } = await this.prepare(reportType, actor, filter);
+    const ctx = await this.exporter.context();
+    const doc = tableDoc(table);
+    const [pdf, excel] = await Promise.all([
+      this.exporter.pdf(doc, ctx),
+      this.exporter.excel(doc, ctx),
+    ]);
+    return {
+      ctx,
+      pdf: {
+        buffer: pdf,
+        filename: `${name}.pdf`,
+        mimeType: PDF_MIME,
+        title: table.title,
+        subtitle: table.subtitle,
+        kpis: totalKpis(table),
+      },
+      excel: { buffer: excel, filename: `${name}.xlsx`, mimeType: XLSX_MIME },
     };
   }
 }
