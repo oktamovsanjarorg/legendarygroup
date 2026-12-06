@@ -10,7 +10,11 @@ const meta: Meta = { title: 'miniapp/Xodim/MS-29, MS-30 Hisobot va prognoz' };
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const common = { sending: false, onSend: noop, onStudent: noop, onGroupBy: noop };
+const common = {
+  file: { busy: false, onDownload: noop, onSend: noop },
+  onStudent: noop,
+  onGroupBy: noop,
+};
 
 export const MS29_Menu: Story = {
   render: () => <ReportsMenuView types={REPORT_TYPES} onOpen={noop} />,

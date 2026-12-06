@@ -1,6 +1,4 @@
 import type { OverviewBy, ResultsReportRequest } from '@lg/contracts';
-import { resultsMessages as t } from '@lg/i18n';
-import { useHaptic } from '@lg/ui-tg';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useClock } from '../data/deps.js';
@@ -17,12 +15,10 @@ import {
 } from '../data/results.js';
 import { shiftPeriod } from '../data/staff-finance.js';
 import { JournalView } from '../screens/results/journal.js';
-import type { FileProps, PeriodProps } from '../screens/results/kit.js';
+import type { PeriodProps } from '../screens/results/kit.js';
 import { AttentionView, OverviewView } from '../screens/results/overview.js';
 import { StudentResultsView, TestResultsView } from '../screens/results/student.js';
-import { ErrorNotice, OkNotice } from './notice.js';
-
-const u = t.ui;
+import { useFileActions } from './file-actions.js';
 
 /** Davr holati: oy (yoki 3 oy / yil) — tanlangan oy bilan tugaydi. */
 function usePeriod(): { range: { from: string; to: string }; props: PeriodProps } {
@@ -42,33 +38,7 @@ function usePeriod(): { range: { from: string; to: string }; props: PeriodProps 
 }
 
 /** Yuklab olish / botga (ADR 0011) va natija xabari. */
-function useFile(request: ResultsReportRequest): { props: FileProps; notice: React.JSX.Element } {
-  const haptic = useHaptic();
-  const { download, send } = useResultsFile(request);
-  const done = { onSuccess: () => haptic.success(), onError: () => haptic.error() };
-  const ok = download.isSuccess
-    ? u.downloaded
-    : send.data && (send.data.status === 'queued' ? u.sent : u.alreadySent);
-  return {
-    props: {
-      busy: download.isPending || send.isPending,
-      onDownload: (f) => {
-        send.reset();
-        download.mutate(f, done);
-      },
-      onSend: () => {
-        download.reset();
-        send.mutate(undefined, done);
-      },
-    },
-    notice: (
-      <>
-        <ErrorNotice error={download.error ?? send.error} />
-        <OkNotice text={ok ?? null} />
-      </>
-    ),
-  };
-}
+const useFile = (request: ResultsReportRequest) => useFileActions(useResultsFile(request));
 
 function useGo() {
   const navigate = useNavigate();

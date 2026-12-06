@@ -10,13 +10,13 @@ import {
   type ReportType,
   type RevenueForecastResponse,
   type RevenueReportResponse,
-  type SendReportRequest,
-  type SendReportResult,
+  type ReportFileFilter,
   type TeacherPerformanceReportResponse,
 } from '@lg/contracts';
 import { formatMoney, formatPeriod, miniappMessages as t, reportMessages as r } from '@lg/i18n';
-import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useApi } from './deps.js';
+import { useFileDelivery } from './file-delivery.js';
 import { periodRange, shiftPeriod } from './staff-finance.js';
 
 const KEY = ['staff', 'reports'] as const;
@@ -210,11 +210,13 @@ export function useReport(type: ReportType, f: ReportFilter) {
   });
 }
 
-export function useSendReport(type: ReportType) {
-  const api = useApi();
-  return useMutation({
-    mutationFn: (body: SendReportRequest) =>
-      api.request<SendReportResult>(`/reports/${type}/send`, { method: 'POST', body }),
+/** T-215: MS-29 fayli — yuklab olish va botga kartochka (ADR 0011). */
+export function useReportFile(type: ReportType, filter: ReportFileFilter) {
+  return useFileDelivery({
+    link: `/reports/${type}/link`,
+    linkBody: (format) => ({ format, ...filter }),
+    send: `/reports/${type}/send`,
+    sendBody: filter,
   });
 }
 

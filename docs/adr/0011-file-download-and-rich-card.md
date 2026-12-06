@@ -17,18 +17,21 @@ bogʻliq edi. Endi ikkita yangi imkoniyat bor:
 
 ## Qaror
 
-1. **Yuklab olish.** `POST /api/results/link` faylni yaratadi, `files`ga saqlaydi va **tasodifiy
+1. **Yuklab olish.** `POST /api/results/link` (MS-29 uchun `POST /api/reports/:type/link`, T-215) faylni yaratadi, `files`ga saqlaydi va **tasodifiy
    token** beradi (Redis, 10 daqiqa). `GET /api/downloads/:token` `@Public()`: token — kalit
    (192 bit), ruxsat havola berilganda tekshirilgan. Sarlavhalar: `attachment`
    (`filename*` UTF-8), `Access-Control-Allow-Origin: https://web.telegram.org`, `no-store`.
    Muddat oʻtsa — 404. Mini App `downloadFile` boʻlmagan eski Telegram'da havolani
    `openLink` bilan ochadi.
-2. **Botga.** `POST /api/results/send` PDF va Excel'ni yaratib, **bitta Rich Message**
+2. **Botga.** `POST /api/results/send` (MS-29: `POST /api/reports/:type/send`) PDF va Excel'ni yaratib, **bitta Rich Message**
    yuboradi: sarlavha, davr, asosiy raqamlar jadvali, ikki fayl bloki va «Ilovada ochish»
    tugmasi. Yuborish faqat `notifications` moduli orqali, navbat bilan amalga oshadi (CLAUDE.md). Telegram
    `sendRichMessage`ni 4xx bilan rad etsa (eski server, cheklov) — **zaxira**: oddiy matn va
    ikki `sendDocument`. 10 daqiqa ichida bir xil soʻrov qayta yuborilmaydi.
-3. ADR 0008 §5 bekor qilinmaydi: bot chatidagi fayl tarixda qoladi va ulashish oson. Endi esa
+3. **Bitta yoʻl.** Havola, `/downloads` va kartochka — `modules/downloads` (`DownloadLinksService`,
+   `FileCardService`); hisobot modullari faqat faylni yasaydi. MS-29 da «Jami» qatori kartochka
+   raqamlariga aylanadi; eski Mini App yuboradigan `format` eʼtiborga olinmaydi (ikkala fayl keladi).
+4. ADR 0008 §5 bekor qilinmaydi: bot chatidagi fayl tarixda qoladi va ulashish oson. Endi esa
    foydalanuvchi faylni darhol qurilmaga saqlashi ham mumkin.
 
 ## Oqibatlar

@@ -949,6 +949,7 @@
 
 - **Bogʻliq:** T-213
 - **AC:** MS-29 dagi «Fayl» — yuklab olish (PDF/Excel) va botga kartochka, T-213 bilan bir xil.
+- **Bajarildi (2026-12-07):** umumiy `modules/downloads` (havola, `GET /api/downloads/:token`, `FileCardService` — dedupe, saqlash, Rich Message); «Natijalar» va MS-29 shundan foydalanadi. `POST /api/reports/:type/link`; `/send` endi PDF + Excel kartochkasi («Jami» qatori — raqamlar jadvali), eski `format` maydoni eʼtiborga olinmaydi. Mini App MS-29 — «Natijalar» bilan bir xil fayl menyusi (`useFileDelivery`, `useFileActions`). Qoʻshimcha: MS-33 da nomi yoʻq 7 ta audit amali (`results.*`, `receipt.send`, `grade.rescale`, `student.delete`, `test.template_send`) — nomlandi va manbadagi har amal nomini tekshiradigan test qoʻshildi. Testlar: reports int 4 (kartochka, havola, RBAC), audit nomlari 1, MS-29 ekran.
 
 ## F4 — Oylik va moliya
 

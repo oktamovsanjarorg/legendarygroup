@@ -1,4 +1,4 @@
-import { miniappMessages as t, reportMessages as r } from '@lg/i18n';
+import { miniappMessages as t, reportMessages as r, resultsMessages as res } from '@lg/i18n';
 import { TelegramProvider } from '@lg/ui-tg';
 import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -67,7 +67,8 @@ describe('MS-29 maʼlumot qatlami (T-158)', () => {
 });
 
 describe('MS-29/MS-30 ekranlari', () => {
-  it('fayl: MainButton → Excel/PDF tanlovi; qarzdor — kartochkaga', () => {
+  it('fayl (T-215): MainButton → PDF / Excel / botga; qarzdor — kartochkaga', () => {
+    const onDownload = vi.fn();
     const onSend = vi.fn();
     const onStudent = vi.fn();
     const wa = wrap(
@@ -78,17 +79,19 @@ describe('MS-29/MS-30 ekranlari', () => {
         groupBy={null}
         onGroupBy={noop}
         period={null}
-        sending={false}
-        onSend={onSend}
+        file={{ busy: false, onDownload, onSend }}
         onStudent={onStudent}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: /Soliyeva/ }));
     expect(onStudent).toHaveBeenCalledWith('s2');
     act(() => wa.MainButton.click());
-    expect(onSend).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: t.staffReports.pdf }));
-    expect(onSend).toHaveBeenCalledWith('pdf');
+    expect(onDownload).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: res.ui.pdf }));
+    expect(onDownload).toHaveBeenCalledWith('pdf');
+    act(() => wa.MainButton.click());
+    fireEvent.click(screen.getByRole('button', { name: res.ui.bot }));
+    expect(onSend).toHaveBeenCalled();
   });
 
   it('prognoz: standart — faqat xavflilar; Admin’da pul koʻrinmaydi', () => {
