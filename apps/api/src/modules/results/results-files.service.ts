@@ -2,16 +2,21 @@ import { Inject, Injectable } from '@nestjs/common';
 import { PDF_MIME, type ResultsFormat, type ResultsReportRequest, XLSX_MIME } from '@lg/contracts';
 import type { Clock } from '@lg/domain';
 import { formatDateTime, resultsMessages as t } from '@lg/i18n';
-import { CLOCK_TOKEN } from '../../../common/clock/clock.tokens.js';
-import { renderExcel } from '../../../common/export/excel-renderer.js';
-import { type ExportDoc, fileSlug, type Kpi } from '../../../common/export/export-doc.js';
-import { renderPdf } from '../../../common/export/pdf-renderer.js';
-import type { RequestUser } from '../../auth/index.js';
-import { SettingsService } from '../../settings/index.js';
-import { ResultsService } from '../results.service.js';
-import { journalDoc } from './journal-doc.js';
-import { studentDoc } from './student-doc.js';
-import { attentionDoc, overviewDoc, testDoc } from './summary-docs.js';
+import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
+import { renderExcel } from '../../common/export/excel-renderer.js';
+import {
+  type ExportContext,
+  type ExportDoc,
+  fileSlug,
+  type Kpi,
+} from '../../common/export/export-doc.js';
+import { renderPdf } from '../../common/export/pdf-renderer.js';
+import type { RequestUser } from '../auth/index.js';
+import { SettingsService } from '../settings/index.js';
+import { ResultsService } from './results.service.js';
+import { journalDoc } from './results-journal-doc.js';
+import { studentDoc } from './results-student-doc.js';
+import { attentionDoc, overviewDoc, testDoc } from './results-summary-docs.js';
 
 export interface ResultsFile {
   buffer: Buffer;
@@ -68,18 +73,41 @@ export class ResultsFilesService {
     }
   }
 
+  async context(): Promise<ExportContext> {
+    const now = this.clock.now();
+    const org = (await this.settings.getSettings()).centerInfo.name;
+    return { org, now, generatedAt: formatDateTime(now) };
+  }
+
   async render(
     user: RequestUser,
     req: ResultsReportRequest,
     format: ResultsFormat,
   ): Promise<ResultsFile> {
     const { doc, name } = await this.document(user, req);
-    const now = this.clock.now();
-    const ctx = {
-      org: (await this.settings.getSettings()).centerInfo.name,
-      now,
-      generatedAt: formatDateTime(now),
-    };
+    return this.file(doc, name, format, await this.context());
+  }
+
+  /** Bitta hujjatdan ikkala format (bot kartochkasi): ma'lumot bir marta o'qiladi. */
+  async renderBoth(
+    user: RequestUser,
+    req: ResultsReportRequest,
+  ): Promise<{ pdf: ResultsFile; excel: ResultsFile; ctx: ExportContext }> {
+    const { doc, name } = await this.document(user, req);
+    const ctx = await this.context();
+    const [pdf, excel] = await Promise.all([
+      this.file(doc, name, 'pdf', ctx),
+      this.file(doc, name, 'excel', ctx),
+    ]);
+    return { pdf, excel, ctx };
+  }
+
+  private async file(
+    doc: ExportDoc,
+    name: string,
+    format: ResultsFormat,
+    ctx: ExportContext,
+  ): Promise<ResultsFile> {
     const base = { title: doc.title, subtitle: doc.subtitle, kpis: doc.kpis ?? [] };
     if (format === 'excel')
       return {

@@ -9,7 +9,7 @@ import {
   type LegendItem,
   percentTone,
   type Tone,
-} from '../../../common/export/export-doc.js';
+} from '../../common/export/export-doc.js';
 
 /** «Natijalar» fayllari uchun umumiy bo'laklar (T-212). */
 

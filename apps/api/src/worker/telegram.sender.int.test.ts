@@ -18,6 +18,7 @@ interface Hit {
 }
 const hits: Hit[] = [];
 const uploads: string[] = [];
+const calls: { chatId: string; method: string }[] = [];
 const rateLimitedOnce = new Set<string>();
 let fake: FastifyInstance;
 
@@ -25,11 +26,19 @@ async function startFakeTelegram(): Promise<string> {
   fake = Fastify();
   fake.addContentTypeParser('multipart/form-data', { parseAs: 'string' }, (_req, body, done) => {
     uploads.push(String(body));
-    done(null, { chat_id: 'file' });
+    const chat = /name="chat_id"\r\n\r\n([^\r]*)/.exec(String(body))?.[1] ?? 'file';
+    done(null, { chat_id: chat });
   });
   fake.post('/bot:token/:method', async (req, reply) => {
     const { chat_id: chatId } = req.body as { chat_id: string };
+    const { method } = req.params as { method: string };
     hits.push({ chatId, at: Date.now() });
+    calls.push({ chatId, method });
+    // T-213: eski Telegram — kartochkani tanimaydi.
+    if (chatId === 'oldtg' && method === 'sendRichMessage')
+      return reply
+        .code(400)
+        .send({ ok: false, error_code: 400, description: 'Bad Request: method not found' });
     if (chatId === 'blocked')
       return reply.code(403).send({
         ok: false,
@@ -135,5 +144,55 @@ describe('Telegram yuboruvchi (T-010, FR-RPT-6)', () => {
     const dead = t.ctx.get(QueueService).queue(QUEUES.deadLetter);
     await waitFor(async () => (await dead.getJob(`telegram__${id}`)) !== undefined);
     expect(hitsOf('bad')).toHaveLength(1);
+  });
+
+  it('T-213: Rich Message — bitta multipart, fayllar attach nomi bilan', async () => {
+    vi.spyOn(t.ctx.get(FilesService), 'readForDelivery').mockResolvedValue({
+      body: Buffer.from('FAYL-MAZMUN'),
+      mime: 'application/pdf',
+    });
+    const before = uploads.length;
+    await t.ctx.get(TelegramOutbox).enqueue({
+      method: 'sendRichMessage',
+      chatId: '400',
+      payload: { rich_message: { blocks: [{ type: 'heading', text: 'Jurnal', size: 2 }] } },
+      files: [
+        { id: 'a', name: 'jurnal.pdf', attach: 'f0' },
+        { id: 'b', name: 'jurnal.xlsx', attach: 'f1' },
+      ],
+      fallback: { text: 'Jurnal' },
+    });
+    await waitFor(() => calls.some((c) => c.chatId === '400'));
+    const body = uploads.slice(before).join('');
+    expect(body).toContain('name="f0"; filename="jurnal.pdf"');
+    expect(body).toContain('name="f1"; filename="jurnal.xlsx"');
+    expect(body).toContain('{"blocks":[{"type":"heading"');
+    expect(calls.filter((c) => c.chatId === '400').map((c) => c.method)).toEqual([
+      'sendRichMessage',
+    ]);
+  });
+
+  it('T-213: kartochka rad etilsa — matn va har fayl alohida hujjat', async () => {
+    vi.spyOn(t.ctx.get(FilesService), 'readForDelivery').mockResolvedValue({
+      body: Buffer.from('X'),
+      mime: 'application/pdf',
+    });
+    await t.ctx.get(TelegramOutbox).enqueue({
+      method: 'sendRichMessage',
+      chatId: 'oldtg',
+      payload: { rich_message: { blocks: [] } },
+      files: [
+        { id: 'a', name: 'a.pdf', attach: 'f0' },
+        { id: 'b', name: 'b.xlsx', attach: 'f1' },
+      ],
+      fallback: { text: 'Jurnal' },
+    });
+    await waitFor(() => calls.filter((c) => c.chatId === 'oldtg').length >= 4, 10_000);
+    expect(calls.filter((c) => c.chatId === 'oldtg').map((c) => c.method)).toEqual([
+      'sendRichMessage',
+      'sendMessage',
+      'sendDocument',
+      'sendDocument',
+    ]);
   });
 });

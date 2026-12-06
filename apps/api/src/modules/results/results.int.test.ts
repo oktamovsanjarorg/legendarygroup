@@ -15,13 +15,15 @@ import {
   grades,
   guardians,
   lessons,
+  notifications,
   seed,
   teacherComments,
   testResults,
   tests,
+  users,
 } from '@lg/db';
 import { addDays, formatDateToYmd } from '@lg/domain';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import ExcelJS from 'exceljs';
 import { writeFile } from 'node:fs/promises';
 import { PDFDocument } from 'pdf-lib';
@@ -38,6 +40,7 @@ let tokens: Map<RoleCode, string>;
 let teacherToken: string;
 let otherTeacherToken: string;
 let parentToken: string;
+let teacherId: string;
 let groupId: string;
 let s1: string;
 let s2: string;
@@ -178,7 +181,7 @@ beforeAll(async () => {
   await seed(t.db.url, { withTestDirector: false });
   db = createDb(t.db.url, { max: 2 });
   tokens = await tokensForAllRoles(t, db);
-  const teacherId = await createUserWithRole(db, 'teacher');
+  teacherId = await createUserWithRole(db, 'teacher');
   teacherToken = await tokenFor(t, db, teacherId, 'teacher');
   otherTeacherToken = await tokenFor(t, db, await createUserWithRole(db, 'teacher'), 'teacher');
   const r = await setup(tokens.get('admin')!, teacherId);
@@ -344,5 +347,80 @@ describe('T-212 natijalar fayllari', () => {
     expect((await file(parentToken, 'pdf', requests()[2]!)).statusCode).toBe(403);
     expect((await file(parentToken, 'pdf', requests()[1]!)).statusCode).toBe(200);
     expect((await file(otherTeacherToken, 'excel', requests()[0]!)).statusCode).toBe(404);
+  });
+});
+
+describe('T-213 yuklab olish va bot kartochkasi', () => {
+  const post = (url: string, token: string, payload: object) =>
+    t.app.inject({
+      method: 'POST',
+      url: `/api/results/${url}`,
+      payload,
+      headers: { authorization: `Bearer ${token}` },
+    });
+  const journal = () => ({ report: 'journal', query: { from, to: today, groupId } });
+
+  it('havola → Telegram yuklab oladi: sarlavhalar, mazmun; notoʻgʻri token — 404', async () => {
+    const res = await post('link', teacherToken, { format: 'pdf', request: journal() });
+    expect(res.statusCode).toBe(200);
+    const link = res.json<{ url: string; fileName: string }>();
+    expect(link.fileName).toMatch(/^jurnal-res-b1-.*\.pdf$/);
+    const path = new URL(link.url).pathname;
+    expect(path).toMatch(/^\/api\/downloads\/[A-Za-z0-9_-]{32}$/);
+    const dl = await t.app.inject({
+      method: 'GET',
+      url: path,
+      headers: { origin: 'https://web.telegram.org' },
+    });
+    expect(dl.statusCode).toBe(200);
+    expect(dl.headers['content-type']).toBe('application/pdf');
+    expect(dl.headers['content-disposition']).toContain(`attachment; filename="${link.fileName}"`);
+    expect(dl.headers['access-control-allow-origin']).toBe('https://web.telegram.org');
+    expect(dl.headers['cache-control']).toBe('private, no-store');
+    expect(dl.rawPayload.subarray(0, 4).toString()).toBe('%PDF');
+    const bad = await t.app.inject({ method: 'GET', url: `/api/downloads/${'A'.repeat(32)}` });
+    expect(bad.statusCode).toBe(404);
+    expect((await t.app.inject({ method: 'GET', url: '/api/downloads/qisqa' })).statusCode).toBe(
+      404,
+    );
+  });
+
+  it('havola ham scope bilan: begona ustoz — 404, ota-ona guruh jurnali — 403', async () => {
+    expect(
+      (await post('link', otherTeacherToken, { format: 'excel', request: journal() })).statusCode,
+    ).toBe(404);
+    expect(
+      (await post('link', parentToken, { format: 'excel', request: journal() })).statusCode,
+    ).toBe(403);
+  });
+
+  it('botga: Telegram yoʻq — 409; bor — bitta kartochka (PDF + Excel), takror — already_sent', async () => {
+    const res = await post('send', teacherToken, { request: journal() });
+    expect(res.statusCode).toBe(409);
+    await db.update(users).set({ telegramId: 880_021n }).where(eq(users.id, teacherId));
+    const first = await post('send', teacherToken, { request: journal() });
+    expect(first.statusCode).toBe(202);
+    expect(first.json()).toEqual({ status: 'queued' });
+    expect((await post('send', teacherToken, { request: journal() })).json()).toEqual({
+      status: 'already_sent',
+    });
+    const rows = await db
+      .select()
+      .from(notifications)
+      .where(and(eq(notifications.userId, teacherId), eq(notifications.type, 'report_file')));
+    expect(rows).toHaveLength(1);
+    const payload = rows[0]!.payload as {
+      rich: { blocks: { type: string }[] };
+      files: { fileName: string }[];
+    };
+    expect(payload.files.map((f) => f.fileName.split('.').pop())).toEqual(['pdf', 'xlsx']);
+    expect(payload.rich.blocks.map((b) => b.type)).toEqual([
+      'heading',
+      'paragraph',
+      'table',
+      'document',
+      'document',
+      'footer',
+    ]);
   });
 });
