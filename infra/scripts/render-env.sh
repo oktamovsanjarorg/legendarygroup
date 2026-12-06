@@ -56,6 +56,10 @@ if params.get('ALERTS_TELEGRAM_CHAT_ID'):
 # Ixtiyoriy: AI yordamchi (Q-114, Q-119 — DeepSeek). Yo'q bo'lsa — yordamchi o'chiq (503).
 if params.get('DEEPSEEK_API_KEY'):
     env['DEEPSEEK_API_KEY'] = params['DEEPSEEK_API_KEY']
+# Ixtiyoriy: utest (ADR 0010) — ikkalasi birga; bittasi bo'lsa ilova ishga tushmaydi (env sxemasi).
+for k in ('UTEST_API_URL', 'UTEST_API_KEY'):
+    if params.get(k):
+        env[k] = params[k]
 env['DATABASE_URL'] = url(params['APP_DB_LOGIN'], params['APP_DB_PASSWORD'])
 env['MIGRATION_DATABASE_URL'] = url(owner['username'], owner['password'])
 

@@ -37,6 +37,9 @@ x-api-env: &api-env
   JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?}
   # AI yordamchi (Q-114, Q-119 — DeepSeek): bo'sh — yordamchi o'chiq, qolgani ishlaydi.
   DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+  # utest (ADR 0010): ikkalasi birga yoki bo'sh — bog'lanish o'chiq. Cron worker'da ishlaydi.
+  UTEST_API_URL: ${UTEST_API_URL:-}
+  UTEST_API_KEY: ${UTEST_API_KEY:-}
   S3_REGION: ${S3_REGION:?}
   S3_BUCKET_FILES: ${S3_BUCKET_FILES:?}
 

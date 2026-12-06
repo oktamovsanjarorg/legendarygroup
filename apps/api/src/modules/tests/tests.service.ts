@@ -29,6 +29,7 @@ import { GroupScopeService } from '../org/index.js';
 import { OutboxService } from '../outbox/index.js';
 import { StudentScopeService, TeacherCodesService } from '../students/index.js';
 import { ExcelTestService } from './excel-test.service.js';
+import { mapTestRow } from './tests.mapper.js';
 import { TestsRepository } from './tests.repository.js';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 
@@ -60,7 +61,7 @@ export class TestsService {
       status: 'draft',
       createdBy: actor.id,
     });
-    return this.mapTestRow(row);
+    return mapTestRow(row);
   }
 
   async updateTest(actor: RequestUser, id: string, req: UpdateTestRequest): Promise<TestItem> {
@@ -81,7 +82,7 @@ export class TestsService {
       sections: req.sections,
     });
     if (!updated) throw new NotFoundException({ code: 'TEST_NOT_FOUND' });
-    return this.mapTestRow(updated);
+    return mapTestRow(updated);
   }
 
   async getTest(actor: RequestUser, id: string): Promise<TestDetailResponse> {
@@ -103,7 +104,7 @@ export class TestsService {
     }));
 
     return {
-      ...this.mapTestRow(test),
+      ...mapTestRow(test),
       results: mappedResults,
     };
   }
@@ -111,7 +112,7 @@ export class TestsService {
   async listGroupTests(actor: RequestUser, groupId: string): Promise<TestListItem[]> {
     await this.groupScope.assertVisible(actor, groupId);
     const rows = await this.repo.findTestsByGroupId(groupId);
-    return rows.map((r) => ({ ...this.mapTestRow(r), resultsCount: r.resultsCount }));
+    return rows.map((r) => ({ ...mapTestRow(r), resultsCount: r.resultsCount }));
   }
 
   async recordResults(
@@ -139,7 +140,7 @@ export class TestsService {
 
   async publishTest(actor: RequestUser, testId: string): Promise<TestItem> {
     const test = await this.loadTest(actor, testId, 'manage');
-    if (test.status === 'published') return this.mapTestRow(test);
+    if (test.status === 'published') return mapTestRow(test);
     if ((await this.repo.findTestResultsWithStudents(testId)).length === 0) {
       throw new BadRequestException({ code: 'TEST_NO_RESULTS' });
     }
@@ -157,7 +158,7 @@ export class TestsService {
       title: updated.title,
     });
 
-    return this.mapTestRow(updated);
+    return mapTestRow(updated);
   }
 
   async getTemplate(actor: RequestUser, testId: string): Promise<Buffer> {
@@ -285,22 +286,5 @@ export class TestsService {
     if (mode === 'manage') await this.groupScope.assertCanManage(actor, test.groupId);
     else await this.groupScope.assertVisible(actor, test.groupId);
     return test;
-  }
-
-  private mapTestRow(row: TestRow): TestItem {
-    return {
-      id: row.id,
-      branchId: row.branchId,
-      groupId: row.groupId,
-      title: row.title,
-      date: row.date,
-      maxScore: row.maxScore,
-      sections: row.sections ?? [],
-      status: row.status,
-      publishedAt: row.publishedAt ? new Date(row.publishedAt).toISOString() : null,
-      createdBy: row.createdBy,
-      createdAt: new Date(row.createdAt).toISOString(),
-      updatedAt: new Date(row.updatedAt).toISOString(),
-    };
   }
 }

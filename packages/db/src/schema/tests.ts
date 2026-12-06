@@ -1,4 +1,9 @@
-import { TEST_STATUSES, type TestSection, type TestSectionScore } from '@lg/contracts';
+import {
+  TEST_SOURCES,
+  TEST_STATUSES,
+  type TestSection,
+  type TestSectionScore,
+} from '@lg/contracts';
 import { sql } from 'drizzle-orm';
 import {
   check,
@@ -35,6 +40,11 @@ export const tests = pgTable(
     sections: jsonb('sections').$type<TestSection[]>().notNull().default([]),
     status: text('status', { enum: TEST_STATUSES }).notNull().default('draft'),
     publishedAt: timestamp('published_at', { withTimezone: true }),
+    /** ADR 0010: `utest` — natijalar utest testidan sinxronlanadi. */
+    source: text('source', { enum: TEST_SOURCES }).notNull().default('manual'),
+    externalCode: text('external_code'),
+    externalLink: text('external_link'),
+    externalSyncedAt: timestamp('external_synced_at', { withTimezone: true }),
     createdBy: uuid('created_by')
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
@@ -47,6 +57,14 @@ export const tests = pgTable(
     index('tests_date_idx').on(t.date),
     check('tests_status_check', oneOf(t.status, TEST_STATUSES)),
     check('tests_max_score_check', sql`${t.maxScore} > 0`),
+    check('tests_source_check', oneOf(t.source, TEST_SOURCES)),
+    // Bitta guruhga bitta utest testi bir marta (Q-128); turli guruhlarga — mumkin.
+    uniqueIndex('tests_group_external_code_idx')
+      .on(t.groupId, t.externalCode)
+      .where(sql`${t.externalCode} IS NOT NULL`),
+    index('tests_utest_sync_idx')
+      .on(t.createdAt)
+      .where(sql`${t.source} = 'utest' AND ${t.status} = 'draft'`),
   ],
 );
 

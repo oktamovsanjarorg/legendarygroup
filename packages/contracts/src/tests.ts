@@ -3,6 +3,10 @@ import { z } from 'zod';
 export const TEST_STATUSES = ['draft', 'published'] as const;
 export type TestStatus = (typeof TEST_STATUSES)[number];
 
+/** Natija manbasi (ADR 0010): `manual` — qo'lda/Excel, `utest` — utest testidan sinxron. */
+export const TEST_SOURCES = ['manual', 'utest'] as const;
+export type TestSource = (typeof TEST_SOURCES)[number];
+
 export const TestSectionSchema = z.object({
   name: z.string().min(1).max(50),
   maxScore: z.number().int().positive(),
@@ -58,6 +62,12 @@ export const TestSchema = z.object({
   sections: z.array(TestSectionSchema),
   status: z.enum(TEST_STATUSES),
   publishedAt: z.string().nullable(),
+  source: z.enum(TEST_SOURCES),
+  /** utest test kodi (ADR 0010); qo'lda testda `null`. */
+  externalCode: z.string().nullable(),
+  /** O'quvchi testni ochadigan havola (`t.me/<utest bot>?startapp=<kod>`). */
+  externalLink: z.string().nullable(),
+  externalSyncedAt: z.string().nullable(),
   createdBy: z.string().uuid(),
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -137,3 +147,39 @@ export const ExcelImportConfirmRequest = z.object({
     .min(1),
 });
 export type ExcelImportConfirmRequest = z.infer<typeof ExcelImportConfirmRequest>;
+
+/** utest test kodi — utest generatori alifbosi (ADR 0010, utest `ADR-104`). */
+export const UTEST_CODE_PATTERN = /^[A-Za-z0-9]{4,12}$/;
+
+/** `POST /tests/utest` — utest testini guruhga ulash (T-197, Q-128). */
+export const LinkUtestTestRequest = z.object({
+  groupId: z.string().uuid(),
+  code: z
+    .string()
+    .trim()
+    .regex(UTEST_CODE_PATTERN)
+    .transform((c) => c.toUpperCase()),
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+});
+export type LinkUtestTestRequest = z.infer<typeof LinkUtestTestRequest>;
+
+/** Sinxron natijasi: nechta yozildi va kim topilmadi (faqat ism — Telegram ID chiqmaydi). */
+export const UtestSyncResultSchema = z.object({
+  imported: z.number().int().min(0),
+  updated: z.number().int().min(0),
+  unchanged: z.number().int().min(0),
+  unmatched: z.array(z.object({ name: z.string() })),
+  /** utest natijani hali yopiq tutadi (`after_close`) — import qilinmadi. */
+  hidden: z.boolean(),
+  syncedAt: z.string(),
+});
+export type UtestSyncResult = z.infer<typeof UtestSyncResultSchema>;
+
+export const LinkUtestTestResponseSchema = z.object({
+  test: TestSchema,
+  sync: UtestSyncResultSchema,
+});
+export type LinkUtestTestResponse = z.infer<typeof LinkUtestTestResponseSchema>;

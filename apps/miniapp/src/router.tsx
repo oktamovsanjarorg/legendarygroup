@@ -35,6 +35,7 @@ import {
 import { TeacherAnnouncePage } from './pages/teacher-announce.js';
 import { TeacherCodesPage } from './pages/teacher-codes.js';
 import { TeacherTestCreatePage } from './pages/teacher-test-create.js';
+import { TeacherUtestLinkPage } from './pages/teacher-utest-link.js';
 import { TeacherTestImportPage } from './pages/teacher-test-import.js';
 import { TeacherTestsPage } from './pages/teacher-tests.js';
 
@@ -103,6 +104,11 @@ const teacherTestCreate = createRoute({
   getParentRoute: () => root,
   path: '/group/$id/tests/new',
   component: TeacherTestCreatePage,
+});
+const teacherUtestLink = createRoute({
+  getParentRoute: () => root,
+  path: '/group/$id/tests/utest',
+  component: TeacherUtestLinkPage,
 });
 const teacherTestImport = createRoute({
   getParentRoute: () => root,
@@ -200,6 +206,7 @@ const routeTree = root.addChildren([
   teacherGroup,
   teacherTests,
   teacherTestCreate,
+  teacherUtestLink,
   teacherTestImport,
   teacherAnnounce,
   teacherCodes,

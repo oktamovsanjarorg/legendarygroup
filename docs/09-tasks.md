@@ -579,6 +579,20 @@
 - **AC:** savol → qisqa javob va ekran tugmasi; faqat o'qish; RBAC chaqiruvchiniki; yozish — forma orqali; forbidden testi; kalitsiz — tushuntirish.
 - **Bajarildi (2026-11-25):** API `assistant` moduli (`assistant.service.test.ts`, `assistant.int.test.ts`), Mini App MS-35 (`assistant-flow.test.tsx`, Storybook). Model — DeepSeek'ka almashtirildi (T-173, Q-119).
 
+### ✅ T-197 · Testlar utest bilan bogʻlanadi — API (ADR 0010)
+
+- **Bogʻliq:** T-154, T-126 · **Talablar:** FR-GRD-3, FR-GRD-6, BR-34 · **Qaror:** Q-128, ADR 0010
+- **Sabab (egasi, 2026-12-05):** «utest loyihamizdagi kabi test olish imkoniyati… ikkalasini bogʻlab birga ishlaydigan qilib ber».
+- **AC:** `POST /tests/utest` (`groupId`, `code`, ixtiyoriy `date`) — utest testi LG testiga ulanadi (`source = 'utest'`, nom/maks./boʻlimlar utest'dan) va darhol sinxronlanadi; `POST /tests/:id/utest-sync` — natijalar Telegram ID boʻyicha `test_results`ga (oʻzgarmagani yozilmaydi), javobda `imported/updated/unchanged/unmatched/hidden`; cron `tests.utest-sync` (15 daq); `UTEST_API_URL`/`UTEST_API_KEY` boʻlmasa 503 `UTEST_DISABLED`; utest ishlamasa 502 `UTEST_UNAVAILABLE`; audit `test.utest_link`, `test.utest_sync`; forbidden testlari (ota-ona, oʻquvchi, yordamchi ustoz, begona guruh ustozi).
+- **utest tomoni:** `feat/lg-hamkor` (utest `ADR-104`) — `PARTNER_LG_API_KEY`, `X-Teacher-Telegram-Id`.
+- **Bajarildi (2026-12-05):** `tests/utest/` — `utest.client` (Zod, 15 s), `utest-mapping` (BR-34 yaxlitlash, fast-check), `UtestLinkService`, `UtestController`, cron `tests.utest-sync`; migratsiya `0048_utest_link`. Testlar: `utest-mapping.test.ts`, `utest.client.test.ts`, `utest-link.service.test.ts` (503), `utest.int.test.ts` (13 ta: forbidden, NO_TELEGRAM, begona test, ulash, 409, idempotent sinxron, yangilanish, cron, yopiq natija, 502, qoʻlda test, eʼlondan keyin). Prod env: `UTEST_API_URL`/`UTEST_API_KEY` (compose, render-env).
+
+### ✅ T-198 · Mini App: utest testini ulash va natijalarni yangilash
+
+- **Bogʻliq:** T-197 · **Talablar:** FR-GRD-3, 11-ux §2 · **Qaror:** Q-128
+- **AC:** MT-07 da «utest testini ulash» → kod kiritish (MT-07b) → ulangan test; test kartochkasida «utest» belgisi, «Oʻquvchilarga havola» (nusxalash/ulashish), «Natijalarni yangilash» va topilmagan oʻquvchilar roʻyxati; 5 holat; Storybook.
+- **Bajarildi (2026-12-05):** `UtestLinkView` (MT-07b, `/group/$id/tests/utest`, faqat asosiy ustoz), `UtestPanel` MT-08 ustida (havola nusxalash, yangilash — faqat `draft`, natija xulosasi, yopiq natija, topilmaganlar), MT-07 da belgi va tugma. Yuklanmoqda/xato/offline/ruxsat yoʻq — mavjud `QueryView`/`ForbiddenState`/`useOnline`. Testlar: `utest.test.tsx` (13 ta); Storybook `MT-07b utest bilan bogʻlash` (6 story). Ulashish — nusxalash orqali (WebApp `openTelegramLink` hali oʻralmagan).
+
 ### ✅ T-195 · To'lov qaysi muddat uchun — taklif va tuzatish (BR-40)
 
 - **Bog'liq:** T-131, T-204 · **Talablar:** FR-PAY-1, BR-12, BR-40 · **Qaror:** Q-127

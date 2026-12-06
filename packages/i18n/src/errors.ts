@@ -146,6 +146,13 @@ export const errorMessages = {
   TEST_STUDENT_NOT_IN_GROUP: 'Bu oʻquvchi test kuni guruhda emas — natija yozilmaydi.',
   TEST_HAS_RESULTS: 'Natijalar kiritilgan — maks. ball va boʻlimlarni oʻzgartirib boʻlmaydi.',
   TEST_NO_RESULTS: 'Natija kiritilmagan — eʼlon qilish uchun avval natijalarni yuklang.',
+  UTEST_DISABLED:
+    'utest bilan bogʻlanish hali yoqilmagan. Direktor server sozlamasida yoqishi kerak.',
+  UTEST_UNAVAILABLE: 'utest hozir javob bermayapti. Birozdan keyin qayta urinib koʻring.',
+  UTEST_TEST_NOT_FOUND:
+    'utest testi topilmadi. Kodni tekshiring — test aynan sizning utest akkauntingizda yaratilgan boʻlishi kerak.',
+  UTEST_ALREADY_LINKED: 'Bu utest testi shu guruhga allaqachon ulangan.',
+  UTEST_NOT_LINKED: 'Bu test utest bilan bogʻlanmagan.',
   CONTRACT_NOT_FOUND: 'Ustoz shartnomasi topilmadi.',
   PAYROLL_ALREADY_APPROVED: 'Tasdiqlangan oylik hisobini oʻzgartirib boʻlmaydi.',
   PAYROLL_NOT_DRAFT: 'Faqat qoralama (draft) holatidagi oylik hisobini tasdiqlash mumkin.',

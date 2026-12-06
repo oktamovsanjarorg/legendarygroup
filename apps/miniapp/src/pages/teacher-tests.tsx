@@ -22,6 +22,10 @@ export function TeacherTestsPage() {
     if (canManage && online) void navigate({ to: '/group/$id/tests/new', params: { id } });
   };
 
+  const handleLinkUtest = () => {
+    if (canManage && online) void navigate({ to: '/group/$id/tests/utest', params: { id } });
+  };
+
   const handleOpen = (test: GroupTest) => {
     void navigate({
       to: '/group/$id/tests/$testId/import',
@@ -36,6 +40,7 @@ export function TeacherTestsPage() {
       canManage={canManage && online}
       onCreate={handleCreate}
       onOpen={handleOpen}
+      onLinkUtest={handleLinkUtest}
     />
   );
 }
@@ -47,6 +52,7 @@ export function TestsScreen(p: {
   canManage: boolean;
   onCreate: () => void;
   onOpen: (test: GroupTest) => void;
+  onLinkUtest?: () => void;
 }) {
   return (
     <QueryView query={p.query}>
@@ -57,6 +63,7 @@ export function TestsScreen(p: {
           canManage={p.canManage}
           onCreate={p.onCreate}
           onOpen={p.onOpen}
+          onLinkUtest={p.onLinkUtest}
         />
       )}
     </QueryView>
