@@ -1,0 +1,162 @@
+import { resultsMessages as r } from '@lg/i18n';
+import { TelegramProvider } from '@lg/ui-tg';
+import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { spanRange } from '../../data/results.js';
+import { attentionReasons, markText, pctText } from '../../data/results-format.js';
+import { JournalView } from './journal.js';
+import type { FileProps, PeriodProps } from './kit.js';
+import { AttentionView, OverviewView } from './overview.js';
+import { attentionMock, journalMock, overviewMock, studentMock, testMock } from './results-mock.js';
+import { StudentResultsView, TestResultsView } from './student.js';
+
+afterEach(cleanup);
+const wrap = (ui: ReactNode): FakeWebApp => {
+  const wa = createFakeWebApp();
+  render(<TelegramProvider webApp={wa}>{ui}</TelegramProvider>);
+  return wa;
+};
+const noop = () => undefined;
+const period = (o: Partial<PeriodProps> = {}): PeriodProps => ({
+  period: '2026-12',
+  current: '2026-12',
+  span: 1,
+  onStep: noop,
+  onSpan: noop,
+  ...o,
+});
+const file = (o: Partial<FileProps> = {}): FileProps => ({
+  busy: false,
+  onDownload: noop,
+  onSend: noop,
+  ...o,
+});
+
+describe('T-214 natijalar: yordamchilar', () => {
+  it('davr: oy, chorak, yil — tanlangan oy bilan tugaydi (yil boshidan oshmaydi)', () => {
+    expect(spanRange('2026-02', 1)).toEqual({ from: '2026-02-01', to: '2026-02-28' });
+    expect(spanRange('2026-02', 3)).toEqual({ from: '2025-12-01', to: '2026-02-28' });
+    expect(spanRange('2026-12', 12)).toEqual({ from: '2026-01-01', to: '2026-12-31' });
+  });
+
+  it('jurnal belgisi va foiz', () => {
+    expect(markText({ att: 'present', lateMin: null, hw: 5, act: 4 })).toBe('✓ 5 (4)');
+    expect(markText({ att: null, lateMin: null, hw: null, act: null })).toBe('—');
+    expect(pctText(66.7)).toBe('66,7%');
+    expect(pctText(null)).toBe('—');
+  });
+
+  it('eʼtibor sabablari serverdagi qoida bilan bir xil', () => {
+    expect(attentionReasons(attentionMock.rows[0]!.summary)).toEqual([
+      'attendance',
+      'homework',
+      'tests',
+    ]);
+    expect(attentionReasons(journalMock.students[0]!.summary)).toEqual([]);
+  });
+});
+
+describe('T-214 natijalar ekranlari', () => {
+  it('bosh ekran: KPI, guruhga oʻtish, eʼtibor plitkasi, kesim', () => {
+    const onGroup = vi.fn();
+    const onAttention = vi.fn();
+    const onBy = vi.fn();
+    wrap(
+      <OverviewView
+        data={overviewMock}
+        attention={attentionMock}
+        by="group"
+        onBy={onBy}
+        period={period()}
+        file={file()}
+        onGroup={onGroup}
+        onAttention={onAttention}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Ingliz tili B1/ }));
+    expect(onGroup).toHaveBeenCalledWith(overviewMock.rows[0]!.id);
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(r.kpi.attention) }));
+    expect(onAttention).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('radio', { name: r.by.teacher }));
+    expect(onBy).toHaveBeenCalledWith('teacher');
+    expect(screen.getByText('78,2%')).toBeDefined();
+  });
+
+  it('fayl: MainButton → PDF / Excel / botga', () => {
+    const onDownload = vi.fn();
+    const onSend = vi.fn();
+    const wa = wrap(
+      <JournalView
+        data={journalMock}
+        period={period()}
+        file={file({ onDownload, onSend })}
+        onStudent={noop}
+        onTest={noop}
+      />,
+    );
+    expect(wa.MainButton.params.text).toBe(r.ui.file);
+    act(() => wa.MainButton.click());
+    fireEvent.click(screen.getByRole('button', { name: r.ui.excel }));
+    expect(onDownload).toHaveBeenCalledWith('excel');
+    act(() => wa.MainButton.click());
+    fireEvent.click(screen.getByRole('button', { name: r.ui.bot }));
+    expect(onSend).toHaveBeenCalled();
+  });
+
+  it('jurnal: oʻquvchi xulosasi va sababi, testga oʻtish, darslar', () => {
+    const onStudent = vi.fn();
+    const onTest = vi.fn();
+    wrap(
+      <JournalView
+        data={journalMock}
+        period={period()}
+        file={file()}
+        onStudent={onStudent}
+        onTest={onTest}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Bekzod/ }));
+    expect(onStudent).toHaveBeenCalledWith(journalMock.students[1]!.id);
+    expect(screen.getByText(/Topshirmagan: 3/)).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: /Unit 1/ }));
+    expect(onTest).toHaveBeenCalledWith(journalMock.tests[0]!.id);
+    expect(screen.getByText(/Present Simple/)).toBeDefined();
+  });
+
+  it('oʻquvchi: darsma-dars belgi, testdagi oʻrin, izoh', () => {
+    wrap(<StudentResultsView data={studentMock} period={period()} file={file()} />);
+    expect(screen.getByText('✓ 5 (4)')).toBeDefined();
+    expect(screen.getByText(/1-oʻrin/)).toBeDefined();
+    expect(screen.getByText('Juda faol')).toBeDefined();
+  });
+
+  it('test: oʻrinlar va yozmaganlar; eʼtibor roʻyxati', () => {
+    const onStudent = vi.fn();
+    wrap(<TestResultsView data={testMock} file={file()} onStudent={onStudent} />);
+    fireEvent.click(screen.getByRole('button', { name: /Bekzod/ }));
+    expect(onStudent).toHaveBeenCalledWith(testMock.missing[0]!.studentId);
+    cleanup();
+    wrap(
+      <AttentionView data={attentionMock} period={period()} file={file()} onStudent={onStudent} />,
+    );
+    expect(
+      screen.getByText(/Davomat past · Uyga vazifa topshirmagan · Test natijasi past/),
+    ).toBeDefined();
+  });
+
+  it('davr: «Yil» tanlansa — onSpan(12); keyingi oy yopiq (kelajak yoʻq)', () => {
+    const onSpan = vi.fn();
+    wrap(
+      <AttentionView
+        data={attentionMock}
+        period={period({ onSpan })}
+        file={file()}
+        onStudent={noop}
+      />,
+    );
+    fireEvent.click(screen.getByRole('radio', { name: r.ui.span[12] }));
+    expect(onSpan).toHaveBeenCalledWith(12);
+  });
+});
