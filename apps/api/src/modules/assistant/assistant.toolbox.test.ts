@@ -103,6 +103,14 @@ describe('Yordamchi vositalari (T-175, Q-122)', () => {
     expect(bad.isError).toBe(true);
   });
 
+  it('T-214 natijalar: oʻquvchi hisoboti student_id talab qiladi; umumiy — group.view', async () => {
+    const box = new AssistantToolbox(deps, user, perms('results.view'));
+    expect((await box.run('open_screen', { screen: 'studentResults' })).isError).toBe(true);
+    await box.run('open_screen', { screen: 'studentResults', student_id: SID });
+    expect(box.actions).toEqual([{ screen: 'studentResults', studentId: SID }]);
+    expect((await box.run('open_screen', { screen: 'results' })).isError).toBe(true);
+  });
+
   it('ruxsatsiz ekranga prefill ham oʻtmaydi', async () => {
     const box = new AssistantToolbox(deps, user, perms('student.view'));
     const r = await box.run('open_screen', { screen: 'addExpense', prefill: { amount: '1000' } });
