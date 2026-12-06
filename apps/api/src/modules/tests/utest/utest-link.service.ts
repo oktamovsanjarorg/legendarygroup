@@ -1,3 +1,4 @@
+import { botMessages } from '@lg/i18n';
 import type {
   LinkUtestTestRequest,
   LinkUtestTestResponse,
@@ -11,6 +12,7 @@ import { type AuditContext, AuditService } from '../../../common/audit/audit.ser
 import { CLOCK_TOKEN } from '../../../common/clock/clock.tokens.js';
 import { AppException } from '../../../common/errors/app.exception.js';
 import type { RequestUser } from '../../auth/index.js';
+import { NotificationsService } from '../../notifications/index.js';
 import { GroupScopeService } from '../../org/index.js';
 import { mapTestRow } from '../tests.mapper.js';
 import { TestsRepository } from '../tests.repository.js';
@@ -34,6 +36,7 @@ export class UtestLinkService {
     @Inject(GroupScopeService) private readonly groupScope: GroupScopeService,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
+    @Inject(NotificationsService) private readonly notifications: NotificationsService,
   ) {}
 
   async link(
@@ -73,8 +76,35 @@ export class UtestLinkService {
       after: { groupId: row.groupId, code: row.externalCode, maxScore: row.maxScore },
     });
     const sync = await this.apply(row, data, ctx);
+    const notified = await this.notifyStudents(row, data.test.link);
     const fresh = (await this.tests.findTestById(row.id)) ?? row;
-    return { test: mapTestRow(fresh), sync };
+    return { test: mapTestRow(fresh), sync, notified };
+  }
+
+  /**
+   * T-199 (Q-128 (7)): havola botga ulangan o'quvchilarning o'ziga — ota-onaga emas: utest
+   * topshiruvchini Telegram akkaunti bo'yicha taniydi, ota-ona ochsa natija unga yoziladi.
+   * Dedupe — bir testga bir o'quvchiga bir marta.
+   */
+  private async notifyStudents(test: TestRow, link: string): Promise<number> {
+    const userIds = await this.repo.studentUserIds(test.groupId, test.date);
+    const groupName = await this.repo.groupName(test.groupId);
+    let sent = 0;
+    for (const userId of userIds) {
+      const id = await this.notifications.notify({
+        userId,
+        type: 'test_assigned',
+        dedupeKey: `test-assigned-${test.id}-${userId}`,
+        payload: {
+          testTitle: test.title,
+          groupName,
+          actionUrl: link,
+          actionText: botMessages.openTest,
+        },
+      });
+      if (id) sent++;
+    }
+    return sent;
   }
 
   async sync(actor: RequestUser, testId: string, ctx: AuditContext): Promise<UtestSyncResult> {

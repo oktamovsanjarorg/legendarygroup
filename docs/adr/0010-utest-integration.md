@@ -23,6 +23,7 @@ users.telegram_id` (o'quvchi Mini App'ga ulangan bo'lishi kerak, Q-90). So'ng ha
   oqim: ko'rib chiqish → e'lon → ota-onaga xabar (FR-GRD-6), o'quvchi kartochkasi, oylik hisobot.
 - **Shartnoma:** `GET {UTEST_API_URL}/partner/v1/tests/:code/results`, `Authorization: Bearer
 UTEST_API_KEY`, `X-Teacher-Telegram-Id`. Javob Zod bilan tekshiriladi (`version: 1`).
+- **O'quvchiga havola** (T-199): ulanganda bot orqali o'quvchining o'ziga «Testni ochish» tugmasi bilan.
 - **Env:** `UTEST_API_URL`, `UTEST_API_KEY` — ikkalasi bo'lsa yoqiq, bo'lmasa 503
   `UTEST_DISABLED` (yashirin standart yo'q, AI yordamchidagi kabi — Q-119).
 

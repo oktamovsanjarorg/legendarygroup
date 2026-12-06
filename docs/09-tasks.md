@@ -593,6 +593,12 @@
 - **AC:** MT-07 da «utest testini ulash» → kod kiritish (MT-07b) → ulangan test; test kartochkasida «utest» belgisi, «Oʻquvchilarga havola» (nusxalash/ulashish), «Natijalarni yangilash» va topilmagan oʻquvchilar roʻyxati; 5 holat; Storybook.
 - **Bajarildi (2026-12-05):** `UtestLinkView` (MT-07b, `/group/$id/tests/utest`, faqat asosiy ustoz), `UtestPanel` MT-08 ustida (havola nusxalash, yangilash — faqat `draft`, natija xulosasi, yopiq natija, topilmaganlar), MT-07 da belgi va tugma. Yuklanmoqda/xato/offline/ruxsat yoʻq — mavjud `QueryView`/`ForbiddenState`/`useOnline`. Testlar: `utest.test.tsx` (13 ta); Storybook `MT-07b utest bilan bogʻlash` (6 story). Ulashish — nusxalash orqali (WebApp `openTelegramLink` hali oʻralmagan).
 
+### ✅ T-199 · utest testi havolasi oʻquvchiga bot orqali
+
+- **Bogʻliq:** T-197 · **Talablar:** FR-RPT-1 · **Qaror:** Q-128 (7), ADR 0010
+- **AC:** utest testi ulanganda guruhdagi botga ulangan har oʻquvchiga «Yangi test» xabari va «Testni ochish» (utest havolasi) tugmasi; ota-onaga yuborilmaydi; qayta ulashda takror yoʻq; javobda `notified`.
+- **Bajarildi (2026-12-05):** bildirishnoma turi `test_assigned` (`STUDENT_NOTIFICATION_TYPES` — ota-ona sozlamasida yoʻq), migratsiya `0049_notification_test_assigned`; `withAppButton` — `payload.actionUrl` (faqat `https://t.me/`) ustida alohida tugma. Testlar: `notification.policy.test.ts`, `utest.int.test.ts` (2 ta xabar, ulanmagan/begonaga yoʻq).
+
 ### ✅ T-195 · To'lov qaysi muddat uchun — taklif va tuzatish (BR-40)
 
 - **Bog'liq:** T-131, T-204 · **Talablar:** FR-PAY-1, BR-12, BR-40 · **Qaror:** Q-127

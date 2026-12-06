@@ -5,7 +5,7 @@ export const utestMessages = {
     badge: 'utest',
     linkTitle: 'utest testini ulash',
     linkHint:
-      'Testni utestʼda yarating va kalitni kiriting. Soʻng test kodini shu yerga yozing — natijalar oʻquvchilar topshirgan sari oʻzi keladi.',
+      'Testni utestʼda yarating va kalitni kiriting. Soʻng test kodini shu yerga yozing — havola botga ulangan oʻquvchilarga oʻzi yuboriladi, natijalar topshirgan sari keladi.',
     code: 'Test kodi',
     codePlaceholder: 'Masalan: K7M2QX',
     codeError: '4–12 ta lotin harfi yoki raqam',
@@ -14,7 +14,7 @@ export const utestMessages = {
     note: 'Faqat oʻz utest akkauntingizdagi test ulanadi. Natija oʻquvchiga Telegram akkaunti orqali bogʻlanadi — oʻquvchi Mini Appʼga ulangan boʻlishi kerak.',
     panelTitle: 'utest testi',
     studentLink: 'Oʻquvchilarga havola',
-    studentLinkHint: 'Nusxalab guruh chatiga yuboring',
+    studentLinkHint: 'Botga ulangan oʻquvchilarga yuborildi. Qolganlarga — nusxalab guruh chatiga',
     copy: 'Nusxalash',
     copied: 'Nusxalandi',
     refresh: 'Natijalarni yangilash',

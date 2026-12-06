@@ -22,6 +22,8 @@ export const NOTIFICATION_TYPES = [
   'staff_task',
   // T-158: xodim soʻragan hisobot fayli.
   'report_file',
+  // T-199: utest testi guruhga ulandi — oʻquvchiga havola (ADR 0010).
+  'test_assigned',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -42,6 +44,11 @@ export const STAFF_NOTIFICATION_TYPES = [
   'approval_decided',
   'staff_task',
   'report_file',
+] as const satisfies readonly NotificationType[];
+
+/** Faqat oʻquvchiga — ota-ona sozlamalarida koʻrsatilmaydi (T-199). */
+export const STUDENT_NOTIFICATION_TYPES = [
+  'test_assigned',
 ] as const satisfies readonly NotificationType[];
 
 export const NOTIFICATION_STATUSES = ['queued', 'sent', 'failed', 'blocked'] as const;

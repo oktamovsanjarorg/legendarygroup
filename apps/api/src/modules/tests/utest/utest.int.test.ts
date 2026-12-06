@@ -2,6 +2,7 @@ import type { LinkUtestTestResponse, RoleCode, UtestSyncResult } from '@lg/contr
 import {
   auditLogs,
   closeDb,
+  notifications,
   createDb,
   type Database,
   seed,
@@ -167,6 +168,19 @@ describe('T-197: utest testini ulash (ADR 0010)', () => {
     });
     expect(body.sync).toMatchObject({ imported: 2, updated: 0, hidden: false });
     expect(body.sync.unmatched).toEqual([{ name: 'Begona Bola' }]);
+
+    // T-199: havola botga ulangan ikki oʻquvchining oʻziga (ulanmagan va begona — yoʻq).
+    expect(body.notified).toBe(2);
+    const sent = await db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.type, 'test_assigned'));
+    expect(sent).toHaveLength(2);
+    expect(sent[0]?.payload).toMatchObject({
+      testTitle: 'DTM sinov — 1-blok',
+      groupName: 'DTM-01',
+      actionUrl: 'https://t.me/Utestappbot?startapp=DTM001',
+    });
 
     const rows = await db.select().from(testResults).where(eq(testResults.testId, linkedId));
     const r1 = rows.find((r) => r.studentId === s1)!;

@@ -3,6 +3,7 @@ import {
   DEFAULT_BRANCH_ID,
   NOTIFICATION_TYPES,
   STAFF_NOTIFICATION_TYPES,
+  STUDENT_NOTIFICATION_TYPES,
   type NotificationPreference,
   type NotificationStatus,
   type NotificationType,
@@ -105,13 +106,22 @@ export class NotificationsService {
    * Navbatga qo'yish: matn va (bo'lsa) fayl alohida xabar — caption 1024 belgi bilan cheklangan.
    * Navbat ishlamasa — `failed`: aks holda `queued` qator dedupe tufayli hech qachon yuborilmasdi.
    */
-  /** Har xabar ostida — Mini App (Q-99: hamma ish ilova ichida, tashqi sayt yo'q). */
-  private withAppButton<T extends object>(message: T) {
+  /**
+   * Har xabar ostida — Mini App (Q-99: hamma ish ilova ichida, tashqi sayt yo'q). T-199: payload'da
+   * `actionUrl` (faqat `https://t.me/...` — boshqa bot Mini App'i, masalan utest) bo'lsa — ustida
+   * alohida tugma.
+   */
+  private withAppButton<T extends object>(message: T, payload: Record<string, unknown> = {}) {
     const button = {
       text: botMessages.openApp,
       web_app: { url: this.env.get('TELEGRAM_MINIAPP_URL') },
     };
-    return { ...message, reply_markup: { inline_keyboard: [[button]] } };
+    const url = payload.actionUrl;
+    const action =
+      typeof url === 'string' && url.startsWith('https://t.me/')
+        ? [[{ text: String(payload.actionText ?? botMessages.openApp), url }]]
+        : [];
+    return { ...message, reply_markup: { inline_keyboard: [...action, [button]] } };
   }
 
   async enqueue(notif: NotificationRow, chatId: string, dedupeKey?: string): Promise<void> {
@@ -120,7 +130,11 @@ export class NotificationsService {
     const base = { chatId, notificationId: notif.id };
     try {
       await this.telegramOutbox.enqueue(
-        { ...base, method: 'sendMessage', payload: this.withAppButton(telegramMessage(rendered)) },
+        {
+          ...base,
+          method: 'sendMessage',
+          payload: this.withAppButton(telegramMessage(rendered), payload),
+        },
         { dedupeKey },
       );
       if (typeof payload.fileId === 'string')
@@ -179,8 +193,11 @@ export class NotificationsService {
     const stored = await this.repo.getUserPreferences(userId);
     const storedMap = new Map(stored.map((s) => [s.type, s.enabled]));
 
-    const staffOnly: readonly NotificationType[] = STAFF_NOTIFICATION_TYPES;
-    const shown = NOTIFICATION_TYPES.filter((x) => role !== 'guardian' || !staffOnly.includes(x));
+    const hidden: readonly NotificationType[] = [
+      ...STAFF_NOTIFICATION_TYPES,
+      ...STUDENT_NOTIFICATION_TYPES,
+    ];
+    const shown = NOTIFICATION_TYPES.filter((x) => role !== 'guardian' || !hidden.includes(x));
     return shown.map((type) => {
       const isMandatory = isNotificationMandatory(type);
       const enabled = isMandatory ? true : (storedMap.get(type) ?? true);
