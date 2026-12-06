@@ -28,7 +28,7 @@ function studentSubtitle(s: Row): string {
   const m = s.summary;
   // E'tibor sababi birinchi — qator qisqarsa ham ko'rinadi; davomat — o'ngdagi chipda.
   const reasons = attentionReasons(m);
-  const parts = reasons.length ? [`⚠ ${reasonsText(reasons)}`] : [];
+  const parts = reasons.length ? [fill(u.flagged, { r: reasonsText(reasons) })] : [];
   parts.push(
     fill(u.rowStudent, {
       h: m.homework.avg === null ? '—' : decimalText(m.homework.avg),

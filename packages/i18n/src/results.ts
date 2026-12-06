@@ -123,6 +123,7 @@ export const resultsMessages = {
     groups: 'Guruhlar',
     rowStudent: 'Uyga vazifa {h} · Test {t}',
     chipHint: 'Oʻngdagi foiz — davomat.',
+    flagged: '⚠ {r}',
     rowGroup: '{s} oʻquvchi · {l} dars',
     rowTeacher: '{g} guruh · {s} oʻquvchi',
     rowLesson: 'Keldi {p} · Kelmadi {a} · Uyga vazifa {h}',
