@@ -68,6 +68,7 @@ export const auditActionMessages = {
     'payroll.adjust_remove': 'Bonus yoki jarima olib tashlandi',
     'report.send': 'Hisobot fayli olindi',
     'report.download': 'Hisobot yuklab olindi',
+    'file.purge': 'Eski hisobot fayllari tozalandi',
     'results.download': 'Natijalar fayli yuklab olindi',
     'results.send': 'Natijalar botga yuborildi',
     'receipt.send': 'Chek botga yuborildi',

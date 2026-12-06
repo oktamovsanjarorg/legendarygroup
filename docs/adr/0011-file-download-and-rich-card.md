@@ -31,7 +31,10 @@ bogʻliq edi. Endi ikkita yangi imkoniyat bor:
 3. **Bitta yoʻl.** Havola, `/downloads` va kartochka — `modules/downloads` (`DownloadLinksService`,
    `FileCardService`); hisobot modullari faqat faylni yasaydi. MS-29 da «Jami» qatori kartochka
    raqamlariga aylanadi; eski Mini App yuboradigan `format` eʼtiborga olinmaydi (ikkala fayl keladi).
-4. ADR 0008 §5 bekor qilinmaydi: bot chatidagi fayl tarixda qoladi va ulashish oson. Endi esa
+4. **Saqlash muddati.** `report_export` fayllari vaqtinchalik: `files.purge-exports` (har kecha
+   03:30) 30 kundan eskilarini avval ombordan, keyin bazadan oʻchiradi va auditga bitta
+   `file.purge` yozadi. Kerak boʻlsa fayl qayta yaratiladi; bot chatidagi nusxa Telegram'da qoladi.
+5. ADR 0008 §5 bekor qilinmaydi: bot chatidagi fayl tarixda qoladi va ulashish oson. Endi esa
    foydalanuvchi faylni darhol qurilmaga saqlashi ham mumkin.
 
 ## Oqibatlar
