@@ -90,6 +90,9 @@ export function TeacherGroupPage() {
               })
             }
             onTests={() => void navigate({ to: '/group/$id/tests', params: { id } })}
+            onJournal={() =>
+              void navigate({ to: '/results/journal/$groupId', params: { groupId: id } })
+            }
             onCodes={() => void navigate({ to: '/group/$id/codes', params: { id } })}
             onAnnounce={
               d.group.role === 'main'
@@ -114,6 +117,7 @@ export function TeacherProfilePage() {
           months={months}
           onOpen={(m) => void navigate({ to: '/payroll/$id', params: { id: m.id } })}
           onSettings={() => void navigate({ to: '/settings' })}
+          onResults={() => void navigate({ to: '/results/overview' })}
         />
       )}
     </QueryView>

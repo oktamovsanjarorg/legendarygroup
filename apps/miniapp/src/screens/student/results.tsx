@@ -6,6 +6,8 @@ import { Award, FileQuestion, TrendingUp } from 'lucide-react';
 interface Props {
   tests: readonly TestResultItem[];
   progress: StudentProgressResponse | null;
+  /** T-214: o'z hisoboti — darsma-dars, testdagi o'rin, PDF/Excel. */
+  onReport?: () => void;
 }
 
 type ProgressTest = NonNullable<StudentProgressResponse['testResults']>[number];
@@ -93,7 +95,7 @@ function TestsSection({
 /**
  * M-STU-03 Oʻquvchi natijalari: testlar, ballar, reyting va grafik (T-126, D4).
  */
-export function StudentResultsView({ tests, progress }: Props) {
+export function StudentResultsView({ tests, progress, onReport }: Props) {
   const chartPoints: ChartPoint[] = (progress?.gradesTrend ?? []).map((g) => ({
     label: formatYmd(g.date).slice(0, 5),
     value: g.value,
@@ -103,6 +105,16 @@ export function StudentResultsView({ tests, progress }: Props) {
     <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
       <h1 className="px-2 text-2xl font-bold text-text">{t.studentPanel.resultsTitle}</h1>
       <RankCard rank={progress?.rank ?? null} total={progress?.totalStudents ?? null} />
+      {onReport && (
+        <Section>
+          <ListItem
+            title={t.results.fullReport}
+            subtitle={t.results.fullReportHint}
+            chevron
+            onClick={onReport}
+          />
+        </Section>
+      )}
       {chartPoints.length > 0 && (
         <section className="flex flex-col gap-2 rounded-xl bg-surface-alt p-4">
           <div className="flex items-center gap-2">

@@ -50,12 +50,14 @@ export const teacherMessages = {
     attendanceRate: 'Davomat {n}%',
     lastGrade: 'Oxirgi baho: {g}',
     tests: 'Testlar',
+    journal: 'Jurnal va natijalar',
     codes: 'Oʻquvchi kodlari',
     announce: 'Eʼlon yuborish',
     studentsSection: 'Oʻquvchilar',
   },
   student: {
     attendance: 'Davomat',
+    report: 'Toʻliq hisobot — PDF va Excel',
     grades: 'Baholar',
     comments: 'Izohlar',
     noGrades: 'Hali baho qoʻyilmagan',
@@ -71,6 +73,8 @@ export const teacherMessages = {
   },
   tests: {
     title: 'Testlar',
+    resultsSection: 'Natijalar va reyting',
+    resultsHint: 'Oʻrinlar, boʻlimlar, PDF va Excel',
     create: 'Test yaratish',
     maxScore: 'maks. {n} ball',
     draft: 'Natija kiritilmagan',
@@ -203,5 +207,6 @@ export const teacherMessages = {
     total: 'Jami',
     byStudent: 'Oʻquvchilar boʻyicha',
     settings: 'Sozlamalar',
+    results: 'Guruhlarim natijalari',
   },
 } as const;

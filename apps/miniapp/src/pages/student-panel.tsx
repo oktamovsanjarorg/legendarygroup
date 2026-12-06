@@ -111,10 +111,18 @@ export function StudentResultsPage() {
 
 function StudentResultsInner({ studentId }: { studentId: string }) {
   const query = useStudentResults(studentId);
-
+  const navigate = useNavigate();
   return (
     <QueryView query={query}>
-      {(data) => <StudentResultsView tests={data.tests} progress={data.progress} />}
+      {(data) => (
+        <StudentResultsView
+          tests={data.tests}
+          progress={data.progress}
+          onReport={() =>
+            void navigate({ to: '/results/student/$studentId', params: { studentId } })
+          }
+        />
+      )}
     </QueryView>
   );
 }

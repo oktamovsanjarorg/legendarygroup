@@ -1,6 +1,6 @@
 import { formatDateShort, miniappMessages as t } from '@lg/i18n';
 import { EmptyState, ListItem, Section, StatusChip, useMainButton } from '@lg/ui-tg';
-import { FileSpreadsheet } from 'lucide-react';
+import { FileSpreadsheet, Trophy } from 'lucide-react';
 
 export interface GroupTest {
   id: string;
@@ -23,10 +23,13 @@ interface Props {
   canManage: boolean;
   onCreate: () => void;
   onOpen: (test: GroupTest) => void;
+  /** T-214: e'lon qilingan test natijalari — o'rin, bo'limlar, PDF/Excel. */
+  onResults?: (test: GroupTest) => void;
 }
 
 /** MT-07 Testlar (FR-GRD-3). */
-export function TestsView({ groupName, tests, canManage, onCreate, onOpen }: Props) {
+export function TestsView({ groupName, tests, canManage, onCreate, onOpen, onResults }: Props) {
+  const published = tests.filter((x) => x.state === 'published');
   useMainButton({ text: t.tests.create, onClick: onCreate, visible: canManage });
   if (tests.length === 0)
     return (
@@ -58,6 +61,20 @@ export function TestsView({ groupName, tests, canManage, onCreate, onOpen }: Pro
           />
         ))}
       </Section>
+      {onResults && published.length > 0 && (
+        <Section title={t.tests.resultsSection}>
+          {published.map((x) => (
+            <ListItem
+              key={x.id}
+              before={<Trophy className="size-5" aria-hidden />}
+              title={x.name}
+              subtitle={t.tests.resultsHint}
+              chevron
+              onClick={() => onResults(x)}
+            />
+          ))}
+        </Section>
+      )}
     </main>
   );
 }

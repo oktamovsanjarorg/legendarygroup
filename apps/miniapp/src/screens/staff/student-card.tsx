@@ -1,6 +1,6 @@
 import { formatPhone, miniappMessages as t } from '@lg/i18n';
 import { ListItem, MoneyText, Section } from '@lg/ui-tg';
-import { CalendarCog, Phone, UserPlus, Wallet } from 'lucide-react';
+import { CalendarCog, GraduationCap, Phone, UserPlus, Wallet } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { EmptyRow } from './form-kit.js';
 import type { StudentHit } from './search.js';
@@ -86,7 +86,8 @@ function Guardians(p: {
   );
 }
 
-function CardActions({ onSetup, onPay }: { onSetup?: () => void; onPay?: () => void }) {
+function CardActions(p: { onSetup?: () => void; onPay?: () => void; onResults?: () => void }) {
+  const { onSetup, onPay, onResults } = p;
   return (
     <>
       {onSetup && (
@@ -109,6 +110,16 @@ function CardActions({ onSetup, onPay }: { onSetup?: () => void; onPay?: () => v
           />
         </Section>
       )}
+      {onResults && (
+        <Section>
+          <ListItem
+            before={<GraduationCap className="size-5" aria-hidden />}
+            title={t.studentCard.results}
+            chevron
+            onClick={onResults}
+          />
+        </Section>
+      )}
     </>
   );
 }
@@ -120,6 +131,7 @@ export function StudentCardView({
   onPay,
   manage,
   onSetup,
+  onResults,
   details,
 }: {
   s: StudentHit;
@@ -130,6 +142,8 @@ export function StudentCardView({
   manage?: StudentManageProps;
   /** T-145: hisob hali boshlanmagan — boshlang'ich holatni sozlash (MS-05b). */
   onSetup?: () => void;
+  /** T-214: davomat, uyga vazifa, testlar hisoboti (PDF/Excel). */
+  onResults?: () => void;
   /** MS-23: ma'lumotlar va ichki ekranlar (T-152). */
   details?: ReactNode;
 }) {
@@ -150,7 +164,7 @@ export function StudentCardView({
           <span className="text-xl font-semibold text-success">{t.childHome.settled}</span>
         )}
       </div>
-      <CardActions onSetup={onSetup} onPay={onPay} />
+      <CardActions onSetup={onSetup} onPay={onPay} onResults={onResults} />
       {manage?.m.archived && <ArchivedBanner />}
       {manage ? (
         <ManageGroups m={manage.m} onOpen={manage.onOpen} onEnroll={manage.onEnroll} />

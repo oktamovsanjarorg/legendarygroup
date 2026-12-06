@@ -66,6 +66,22 @@ function useManageLinks(id: string) {
   };
 }
 
+/** Kartochka tepasidagi o'tishlar: hisobni sozlash, to'lov, natijalar (T-214). */
+function cardLinks(
+  navigate: ReturnType<typeof useNavigate>,
+  id: string,
+  f: { open: boolean; needsSetup: boolean; canPay: boolean },
+) {
+  const go = (to: '/staff/student/$id/setup' | '/staff/student/$id/pay') => () =>
+    void navigate({ to, params: { id } });
+  return {
+    onSetup: f.needsSetup && f.open ? go('/staff/student/$id/setup') : undefined,
+    onPay: f.canPay && f.open ? go('/staff/student/$id/pay') : undefined,
+    onResults: () =>
+      void navigate({ to: '/results/student/$studentId', params: { studentId: id } }),
+  };
+}
+
 /** MS-05 O'quvchi kartochkasi; `student.manage` — guruhdan chiqarish va arxiv (T-144). */
 export function StaffStudentPage() {
   const { id } = useParams({ from: '/staff/student/$id' });
@@ -93,16 +109,7 @@ export function StaffStudentPage() {
               s={d.hit}
               guardians={d.guardians}
               details={<StudentDetails s={d.student} />}
-              onSetup={
-                needsSetup && !m.archived
-                  ? () => void navigate({ to: '/staff/student/$id/setup', params: { id } })
-                  : undefined
-              }
-              onPay={
-                canPay && !m.archived
-                  ? () => void navigate({ to: '/staff/student/$id/pay', params: { id } })
-                  : undefined
-              }
+              {...cardLinks(navigate, id, { open: !m.archived, needsSetup, canPay })}
               manage={
                 canManage
                   ? {

@@ -87,6 +87,10 @@ export function GuardianResultsPage() {
   const children = useChildren();
   const [childId, setChildId] = useSelectedChild(children.data?.map((c) => c.id) ?? []);
   const results = useChildResults(childId);
+  const navigate = useNavigate();
+  // T-214: test yoki «To'liq hisobot» — farzandning hisobot ekrani (oʻrin, boʻlimlar, PDF/Excel).
+  const openReport = () =>
+    childId && void navigate({ to: '/results/student/$studentId', params: { studentId: childId } });
   return (
     <QueryView
       query={children}
@@ -100,7 +104,8 @@ export function GuardianResultsPage() {
               selected={childId ?? ''}
               onSelect={setChildId}
               data={data}
-              onTest={() => undefined}
+              onTest={openReport}
+              onReport={openReport}
             />
           )}
         </QueryView>

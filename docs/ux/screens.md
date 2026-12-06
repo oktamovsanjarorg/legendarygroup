@@ -204,6 +204,19 @@ service'da (o'z guruhi/farzandi). `auth` — faqat tizimga kirgan bo'lish (`@Aut
 | B-06 | Xodimga kirish tasdig'i       | "Telegram orqali kirish" (ADR 0006) — "Tasdiqlash" tugmasi                              | inline callback           |
 | B-07 | `/help`                       | Yordam                                                                                  | —                         |
 
+### «Natijalar» (T-214, ADR 0011)
+
+Davr — oy / 3 oy / yil (tanlangan oy bilan tugaydi). Har ekranda MainButton «Yuklab olish» → PDF, Excel
+(Telegram `downloadFile` oynasi) yoki «Botga yuborish» (Rich Message kartochkasi: raqamlar jadvali + 2 fayl).
+
+| Kod   | Ekran                      | Kimga                           | Maʼlumot                                                            | Kirish                                           |
+| ----- | -------------------------- | ------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------ |
+| MR-01 | Natijalar (umumiy)         | Admin, Director, Ustoz          | KPI, guruh/ustoz/kurs kesimi, eʼtibor kerak soni                    | MS-06 «Natijalar», MT-11 «Guruhlarim natijalari» |
+| MR-02 | Guruh jurnali              | Admin, Director, Ustoz          | oʻquvchilar xulosasi, testlar, darslar kesimi                       | MS-12 «Jurnal», MT-05 «Jurnal va natijalar»      |
+| MR-03 | Oʻquvchi hisoboti          | Xodim, Ustoz, Ota-ona, Oʻquvchi | darsma-dars belgi, testdagi oʻrin, izohlar (ota-onaga ichkisi yoʻq) | MS-05, MT-06, MG-02, M-STU-03 «Toʻliq hisobot»   |
+| MR-04 | Test natijalari            | Admin, Director, Ustoz          | oʻrin, foiz, yozmaganlar                                            | MT-07/MS-25 «Natijalar va reyting», MR-02        |
+| MR-05 | Eʼtibor talab qiladiganlar | Admin, Director, Ustoz          | sabab (davomat / uyga vazifa / test) va raqamlar                    | MR-01 KPI plitkasi                               |
+
 ## 5. Deep link'lar (`startapp`)
 
 Format: `https://t.me/<bot>/app?startapp=<prefiks>_<id>` (≤ 64 belgi, `[A-Za-z0-9_-]`). Mini App router
@@ -212,23 +225,27 @@ Link boshqa rol uchun bo'lsa (masalan, Ustoz+Ota-ona `att_` ni Ota-ona rolida oc
 o'sha rol bor — avtomatik shu rolga o'tiladi (tanlov ekranisiz) va rol eslab qolinadi; rol yo'q bo'lsa —
 "Ruxsat yo'q". Ekran hali qurilmagan bo'lsa — bosh sahifa (`apps/miniapp/src/deep-link.ts` `SCREEN_PATHS`).
 
-| Prefiks | Ekran | Kimga          | Manba                           |
-| ------- | ----- | -------------- | ------------------------------- |
-| `att_`  | MT-02 | Ustoz          | eslatma "davomat belgilanmagan" |
-| `les_`  | MG-01 | Ota-ona        | kelmadi/kech xabari             |
-| `res_`  | MG-02 | Ota-ona        | baho/izoh xabari                |
-| `tst_`  | MG-03 | Ota-ona        | test natijasi e'loni            |
-| `rep_`  | MG-04 | Ota-ona        | haftalik/oylik hisobot          |
-| `bil_`  | MG-05 | Ota-ona        | qarz eslatmasi                  |
-| `pay_`  | MG-06 | Ota-ona        | chek rasmi botga yuborilganda   |
-| `sub_`  | MG-07 | Ota-ona        | chek tasdiqlandi/rad etildi     |
-| `tik_`  | MG-09 | Ota-ona        | murojaatga javob                |
-| `imp_`  | MT-08 | Ustoz          | Excel botga yuborilganda        |
-| `pay_q` | MS-02 | Admin/Director | yangi chek navbatda             |
-| `apr_`  | MS-03 | Director       | tasdiqlash so'rovi              |
-| `stu_`  | MS-05 | Admin/Director | o'quvchi bo'yicha xabar         |
-| `lnk`   | MS-11 | Admin/Director | yangi bog'lanish so'rovi        |
-| `stk_`  | MS-14 | Admin/Director | ota-ona murojaati               |
+| Prefiks | Ekran | Kimga                           | Manba                           |
+| ------- | ----- | ------------------------------- | ------------------------------- |
+| `att_`  | MT-02 | Ustoz                           | eslatma "davomat belgilanmagan" |
+| `les_`  | MG-01 | Ota-ona                         | kelmadi/kech xabari             |
+| `res_`  | MG-02 | Ota-ona                         | baho/izoh xabari                |
+| `tst_`  | MG-03 | Ota-ona                         | test natijasi e'loni            |
+| `rep_`  | MG-04 | Ota-ona                         | haftalik/oylik hisobot          |
+| `bil_`  | MG-05 | Ota-ona                         | qarz eslatmasi                  |
+| `pay_`  | MG-06 | Ota-ona                         | chek rasmi botga yuborilganda   |
+| `sub_`  | MG-07 | Ota-ona                         | chek tasdiqlandi/rad etildi     |
+| `tik_`  | MG-09 | Ota-ona                         | murojaatga javob                |
+| `imp_`  | MT-08 | Ustoz                           | Excel botga yuborilganda        |
+| `pay_q` | MS-02 | Admin/Director                  | yangi chek navbatda             |
+| `apr_`  | MS-03 | Director                        | tasdiqlash so'rovi              |
+| `stu_`  | MS-05 | Admin/Director                  | o'quvchi bo'yicha xabar         |
+| `lnk`   | MS-11 | Admin/Director                  | yangi bog'lanish so'rovi        |
+| `stk_`  | MS-14 | Admin/Director                  | ota-ona murojaati               |
+| `nat`   | MR-01 | Admin/Director/Ustoz            | «Natijalar» bosh ekrani         |
+| `jrn_`  | MR-02 | Admin/Director/Ustoz            | guruh jurnali (havola)          |
+| `rst_`  | MR-03 | Xodim, Ustoz, Ota-ona, Oʻquvchi | oʻquvchi hisoboti               |
+| `rts_`  | MR-04 | Admin/Director/Ustoz            | test natijalari                 |
 
 ## 6. Asosiy oqimlar
 
