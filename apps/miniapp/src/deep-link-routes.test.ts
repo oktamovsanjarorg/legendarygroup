@@ -36,7 +36,7 @@ describe("deep link prefikslari to'g'ri ekranga olib boradi", () => {
     [`les_${ID}`, '/'],
     [`res_${ID}`, '/results'],
     [`tst_${ID}`, '/results'],
-    [`rep_${ID}`, '/results'],
+    [`rep_${ID}`, `/results/student/${ID}`],
     [`bil_${ID}`, '/payments'],
     [`pay_${ID}`, '/pay'],
     [`sub_${ID}`, `/submission/${ID}`],

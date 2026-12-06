@@ -231,7 +231,7 @@ o'sha rol bor — avtomatik shu rolga o'tiladi (tanlov ekranisiz) va rol eslab q
 | `les_`  | MG-01 | Ota-ona                         | kelmadi/kech xabari             |
 | `res_`  | MG-02 | Ota-ona                         | baho/izoh xabari                |
 | `tst_`  | MG-03 | Ota-ona                         | test natijasi e'loni            |
-| `rep_`  | MG-04 | Ota-ona                         | haftalik/oylik hisobot          |
+| `rep_`  | MG-04 | Ota-ona                         | haftalik/oylik hisobot → MR-03  |
 | `bil_`  | MG-05 | Ota-ona                         | qarz eslatmasi                  |
 | `pay_`  | MG-06 | Ota-ona                         | chek rasmi botga yuborilganda   |
 | `sub_`  | MG-07 | Ota-ona                         | chek tasdiqlandi/rad etildi     |
