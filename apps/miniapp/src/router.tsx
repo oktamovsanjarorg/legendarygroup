@@ -1,6 +1,7 @@
 import { createMemoryHistory, createRoute, createRouter } from '@tanstack/react-router';
 import { ForbiddenPage } from './layout.js';
 import { root } from './route-root.js';
+import { resultsRoutes } from './routes-results.js';
 import { staffRoutes } from './routes-staff.js';
 import { HomePage } from './pages/home.js';
 import { SettingsPage } from './pages/settings.js';
@@ -216,6 +217,7 @@ const routeTree = root.addChildren([
   guardianAbsence,
   guardianTickets,
   ...staffRoutes,
+  ...resultsRoutes,
 ]);
 
 /**
