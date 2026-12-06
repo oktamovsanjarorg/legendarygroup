@@ -3,6 +3,8 @@ import { formatYmd, resultsMessages as t } from '@lg/i18n';
 import { ListItem, Section } from '@lg/ui-tg';
 import {
   attendanceTone,
+  pctTone,
+  testTone,
   decimalText,
   fill,
   pctText,
@@ -24,16 +26,16 @@ type Row = JournalResponse['students'][number];
 
 function studentSubtitle(s: Row): string {
   const m = s.summary;
-  const parts = [
+  // E'tibor sababi birinchi — qator qisqarsa ham ko'rinadi; davomat — o'ngdagi chipda.
+  const reasons = attentionReasons(m);
+  const parts = reasons.length ? [`⚠ ${reasonsText(reasons)}`] : [];
+  parts.push(
     fill(u.rowStudent, {
-      a: pctText(m.attendancePct),
       h: m.homework.avg === null ? '—' : decimalText(m.homework.avg),
       t: pctText(m.tests.avgPct),
     }),
-  ];
+  );
   if (m.homework.missing > 0) parts.push(fill(u.missingHomework, { n: m.homework.missing }));
-  const reasons = attentionReasons(m);
-  if (reasons.length) parts.push(reasonsText(reasons));
   return parts.join(' · ');
 }
 
@@ -93,11 +95,19 @@ export function JournalView(p: JournalViewProps) {
             value: pctText(j.totals.attendancePct),
             tone: tone(j.totals.attendancePct),
           },
-          { label: t.kpi.homework, value: pctText(j.totals.homeworkPct) },
-          { label: t.kpi.tests, value: pctText(j.totals.testPct) },
+          {
+            label: t.kpi.homework,
+            value: pctText(j.totals.homeworkPct),
+            tone: pctTone(j.totals.homeworkPct),
+          },
+          {
+            label: t.kpi.tests,
+            value: pctText(j.totals.testPct),
+            tone: testTone(j.totals.testPct),
+          },
         ]}
       />
-      <Section title={u.students}>
+      <Section title={u.students} footer={u.chipHint}>
         {j.students.length === 0 && <EmptyRow text={u.empty} />}
         {j.students.map((s) => (
           <ListItem

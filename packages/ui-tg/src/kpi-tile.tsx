@@ -5,11 +5,16 @@ interface Props {
   value: ReactNode;
   /** Qo'shimcha qator (masalan, "kecha: 82%"). */
   note?: string;
-  tone?: 'default' | 'danger' | 'warning';
+  tone?: 'default' | 'success' | 'danger' | 'warning';
   onClick?: () => void;
 }
 
-const TONE = { default: 'text-text', danger: 'text-danger', warning: 'text-warning' };
+const TONE = {
+  default: 'text-text',
+  success: 'text-success',
+  danger: 'text-danger',
+  warning: 'text-warning',
+};
 
 /** Ixcham KPI (MS-01, FR-DASH-5): bosilsa — tegishli ro'yxat. */
 export function KpiTile({ label, value, note, tone = 'default', onClick }: Props) {

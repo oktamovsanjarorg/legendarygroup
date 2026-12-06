@@ -2,7 +2,9 @@ import {
   ATTENTION_RULES,
   type AttentionReason,
   type JournalMark,
+  RESULTS_TONES,
   type ResultsSummary,
+  type ResultsToneKind,
 } from '@lg/contracts';
 import { resultsMessages as t } from '@lg/i18n';
 
@@ -14,15 +16,21 @@ export const decimalText = (n: number): string =>
 
 export const pctText = (v: number | null): string => (v === null ? '—' : `${decimalText(v)}%`);
 
-export type Tone = 'default' | 'warning' | 'danger';
+export type Tone = 'default' | 'success' | 'warning' | 'danger';
 
-/** Davomat: < 75% — qizil, < 90% — sariq. */
-export const attendanceTone = (v: number | null): Tone =>
-  v === null || v >= 90 ? 'default' : v >= ATTENTION_RULES.attendancePct ? 'warning' : 'danger';
+/** Rang — fayldagi bilan bir xil chegaralar (`RESULTS_TONES`): yashil / sariq / qizil. */
+export function pctTone(v: number | null, kind: ResultsToneKind = 'score'): Tone {
+  if (v === null) return 'default';
+  const r = RESULTS_TONES[kind];
+  return v >= r.good ? 'success' : v >= r.warn ? 'warning' : 'danger';
+}
 
-/** Natija (uyga vazifa, test): < 50% — qizil, < 80% — sariq. */
-export const scoreTone = (v: number | null): Tone =>
-  v === null || v >= 80 ? 'default' : v >= ATTENTION_RULES.testPct ? 'warning' : 'danger';
+export const attendanceTone = (v: number | null): Tone => pctTone(v, 'attendance');
+export const testTone = (v: number | null): Tone => pctTone(v, 'tests');
+
+/** Topshirilmagan uyga vazifa: qoidadagi songa yetsa — qizil. */
+export const missingTone = (n: number): Tone =>
+  n >= ATTENTION_RULES.homeworkMissing ? 'danger' : n > 0 ? 'warning' : 'default';
 
 export const fill = (text: string, v: Record<string, string | number>): string =>
   Object.entries(v).reduce((s, [k, x]) => s.replace(`{${k}}`, String(x)), text);

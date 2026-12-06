@@ -1,5 +1,5 @@
-import type { AttentionReason, JournalCell, ResultsSummary } from '@lg/contracts';
-import { ATTENTION_RULES } from '@lg/contracts';
+import type { AttentionReason, JournalCell, ResultsSummary, ResultsToneKind } from '@lg/contracts';
+import { ATTENTION_RULES, RESULTS_TONES } from '@lg/contracts';
 import { formatYmd, reportMessages, resultsMessages as t } from '@lg/i18n';
 import {
   type Cell,
@@ -20,12 +20,15 @@ export const periodText = (p: { from: string; to: string }): string =>
 
 export const pctText = (v: number | null): string => (v === null ? '—' : `${decimalText(v)}%`);
 
-/** Foiz katagi: rang — yaxshi/o'rta/past. */
-export const pctCell = (v: number | null, good = 85, warn = 60): Cell =>
-  v === null ? null : { v, tone: percentTone(v, good, warn) };
+/** Rang — `RESULTS_TONES` (ekran bilan bir xil). */
+export const toneOfPct = (v: number | null, kind: ResultsToneKind = 'score'): Tone | undefined =>
+  percentTone(v, RESULTS_TONES[kind].good, RESULTS_TONES[kind].warn);
 
-export const attendanceCell = (v: number | null): Cell =>
-  pctCell(v, 90, ATTENTION_RULES.attendancePct);
+/** Foiz katagi: rang — yaxshi/o'rta/past. */
+export const pctCell = (v: number | null, kind: ResultsToneKind = 'score'): Cell =>
+  v === null ? null : { v, tone: toneOfPct(v, kind) };
+
+export const attendanceCell = (v: number | null): Cell => pctCell(v, 'attendance');
 
 export const missingCell = (n: number): Cell =>
   n === 0 ? 0 : { v: n, tone: n >= ATTENTION_RULES.homeworkMissing ? 'bad' : 'warn' };
@@ -89,7 +92,7 @@ export const summaryCells = (s: ResultsSummary): Cell[] => [
   pctCell(s.homework.pct),
   missingCell(s.homework.missing),
   avgCell(s.activity.avg),
-  pctCell(s.tests.avgPct, 80, ATTENTION_RULES.testPct),
+  pctCell(s.tests.avgPct, 'tests'),
 ];
 
 /** Asosiy ko'rsatkichlar plitkasi (PDF tepasi, Excel «Xulosa», bot kartochkasi). */
@@ -105,14 +108,10 @@ export function summaryKpis(s: {
     tone: v === null ? undefined : tone,
   });
   return [
-    kpi(
-      t.kpi.attendance,
-      s.attendancePct,
-      percentTone(s.attendancePct, 90, ATTENTION_RULES.attendancePct),
-    ),
-    kpi(t.kpi.homework, s.homeworkPct, percentTone(s.homeworkPct)),
+    kpi(t.kpi.attendance, s.attendancePct, toneOfPct(s.attendancePct, 'attendance')),
+    kpi(t.kpi.homework, s.homeworkPct, toneOfPct(s.homeworkPct)),
     kpi(t.kpi.activity, s.activityPct),
-    kpi(t.kpi.tests, s.testPct, percentTone(s.testPct, 80, ATTENTION_RULES.testPct)),
+    kpi(t.kpi.tests, s.testPct, toneOfPct(s.testPct, 'tests')),
   ];
 }
 

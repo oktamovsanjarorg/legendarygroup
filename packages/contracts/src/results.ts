@@ -223,6 +223,18 @@ export type AttentionReason = (typeof ATTENTION_REASONS)[number];
 /** Chegaralar: davomat < 75%, uyga vazifa ≥ 2 marta yo'q, test o'rtachasi < 50%. */
 export const ATTENTION_RULES = { attendancePct: 75, homeworkMissing: 2, testPct: 50 } as const;
 
+/**
+ * Rang chegaralari — ekran (Mini App) va fayl (PDF/Excel) bir xil: `good` va yuqori — yashil,
+ * `warn` dan past — qizil, oralig'i — sariq. Past chegara — e'tibor qoidasi bilan bir xil.
+ */
+export const RESULTS_TONES = {
+  attendance: { good: 90, warn: ATTENTION_RULES.attendancePct },
+  /** Uyga vazifa va faollik bahosi (shkala foizi). */
+  score: { good: 85, warn: 60 },
+  tests: { good: 80, warn: ATTENTION_RULES.testPct },
+} as const;
+export type ResultsToneKind = keyof typeof RESULTS_TONES;
+
 export const AttentionResponse = z.object({
   from: z.string(),
   to: z.string(),

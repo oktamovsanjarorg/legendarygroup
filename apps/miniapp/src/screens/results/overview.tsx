@@ -12,7 +12,8 @@ import {
   fill,
   pctText,
   reasonsText,
-  scoreTone,
+  pctTone,
+  testTone,
 } from '../../data/results-format.js';
 import { EmptyRow, Screen } from '../staff/form-kit.js';
 import {
@@ -34,7 +35,6 @@ function rowSubtitle(r: OverviewRow, by: OverviewBy): string {
   return [
     ...head,
     fill(u.rowStudent, {
-      a: pctText(r.attendancePct),
       h: pctText(r.homeworkPct),
       t: pctText(r.testPct),
     }),
@@ -69,9 +69,9 @@ export function OverviewView(p: OverviewViewProps) {
           {
             label: t.kpi.homework,
             value: pctText(total.homeworkPct),
-            tone: scoreTone(total.homeworkPct),
+            tone: pctTone(total.homeworkPct),
           },
-          { label: t.kpi.tests, value: pctText(total.testPct), tone: scoreTone(total.testPct) },
+          { label: t.kpi.tests, value: pctText(total.testPct), tone: testTone(total.testPct) },
           {
             label: t.kpi.attention,
             value: String(n),
@@ -86,7 +86,7 @@ export function OverviewView(p: OverviewViewProps) {
         options={OVERVIEW_BY.map((b) => ({ value: b, label: t.by[b] }))}
         onChange={p.onBy}
       />
-      <Section title={t.by[p.by]}>
+      <Section title={t.by[p.by]} footer={u.chipHint}>
         {p.data.rows.length === 0 && <EmptyRow text={u.empty} />}
         {p.data.rows.map((r) => (
           <ListItem

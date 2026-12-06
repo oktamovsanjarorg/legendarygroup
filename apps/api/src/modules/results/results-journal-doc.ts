@@ -104,7 +104,7 @@ function testsSheet(j: JournalResponse): Sheet {
       i + 1,
       s.fullName,
       ...s.scores.map((v): Cell => v),
-      pctCell(s.summary.tests.avgPct, 80, 50),
+      pctCell(s.summary.tests.avgPct, 'tests'),
     ]),
   };
 }

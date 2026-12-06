@@ -80,7 +80,5 @@ export function FileMenu(p: FileProps) {
 
 /** Foiz belgisi: rang yagona belgi emas — qiymat matn bilan ham (design-system §1). */
 export const PctChip = ({ value, tone }: { value: number | null; tone: Tone }) => (
-  <StatusChip tone={tone === 'danger' ? 'danger' : tone === 'warning' ? 'warning' : 'muted'}>
-    {pctText(value)}
-  </StatusChip>
+  <StatusChip tone={tone === 'default' ? 'muted' : tone}>{pctText(value)}</StatusChip>
 );

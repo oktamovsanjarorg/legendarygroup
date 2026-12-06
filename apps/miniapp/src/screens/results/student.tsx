@@ -7,7 +7,9 @@ import {
   markText,
   pctText,
   reasonsText,
-  scoreTone,
+  missingTone,
+  pctTone,
+  testTone,
   attentionReasons,
 } from '../../data/results-format.js';
 import { EmptyRow, Screen } from '../staff/form-kit.js';
@@ -58,7 +60,7 @@ function GroupPart({ part }: { part: Part }) {
               ]
                 .filter(Boolean)
                 .join(' · ')}
-              after={<PctChip value={x.pct} tone={scoreTone(x.pct)} />}
+              after={<PctChip value={x.pct} tone={testTone(x.pct)} />}
             />
           ))}
         </Section>
@@ -104,14 +106,14 @@ export function StudentResultsView(p: StudentViewProps) {
           {
             label: t.kpi.homework,
             value: pctText(o.homework.pct),
-            tone: scoreTone(o.homework.pct),
+            tone: pctTone(o.homework.pct),
           },
           {
             label: t.kpi.homeworkMissing,
             value: String(o.homework.missing),
-            tone: o.homework.missing > 1 ? 'danger' : 'default',
+            tone: missingTone(o.homework.missing),
           },
-          { label: t.kpi.tests, value: pctText(o.tests.avgPct), tone: scoreTone(o.tests.avgPct) },
+          { label: t.kpi.tests, value: pctText(o.tests.avgPct), tone: testTone(o.tests.avgPct) },
         ]}
       />
       {p.data.groups.length === 0 && (
@@ -147,7 +149,7 @@ export function TestResultsView(p: TestViewProps) {
       <KpiGrid
         items={[
           { label: t.kpi.wrote, value: String(stats.count) },
-          { label: t.cols.average, value: pctText(stats.avgPct), tone: scoreTone(stats.avgPct) },
+          { label: t.cols.average, value: pctText(stats.avgPct), tone: testTone(stats.avgPct) },
           { label: t.kpi.median, value: pctText(stats.medianPct) },
           {
             label: t.kpi.missing,
@@ -164,7 +166,7 @@ export function TestResultsView(p: TestViewProps) {
             before={<span className="w-6 text-center font-semibold tabular-nums">{r.rank}</span>}
             title={r.fullName}
             subtitle={`${r.score}/${test.maxScore}`}
-            after={<PctChip value={r.pct} tone={scoreTone(r.pct)} />}
+            after={<PctChip value={r.pct} tone={testTone(r.pct)} />}
             onClick={() => p.onStudent(r.studentId)}
           />
         ))}

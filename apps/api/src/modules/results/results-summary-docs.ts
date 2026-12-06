@@ -27,7 +27,7 @@ const overviewCells = (r: OverviewRow, by: OverviewResponse['by']): Cell[] => [
   pctCell(r.homeworkPct),
   missingCell(r.homeworkMissing),
   pctCell(r.activityPct),
-  pctCell(r.testPct, 80, 50),
+  pctCell(r.testPct, 'tests'),
   r.attention ? { v: r.attention, tone: 'bad' } : 0,
 ];
 
@@ -114,7 +114,7 @@ export function testDoc(r: TestResultsResponse): ExportDoc {
           row.fullName,
           row.code,
           row.score,
-          pctCell(row.pct, 80, 50),
+          pctCell(row.pct, 'tests'),
           ...row.sections,
         ]),
       },
@@ -166,7 +166,7 @@ export function attentionDoc(a: AttentionResponse): ExportDoc {
           attendanceCell(r.summary.attendancePct),
           r.summary.absent,
           missingCell(r.summary.homework.missing),
-          pctCell(r.summary.tests.avgPct, 80, 50),
+          pctCell(r.summary.tests.avgPct, 'tests'),
           reasonsText(r.reasons),
         ]),
         note: t.notes.attention,
