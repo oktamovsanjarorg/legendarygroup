@@ -11,11 +11,13 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   tags: ['primary'],
-  render: () => <StudentView profile={PROFILE} canComment onAddComment={noop} />,
+  render: () => <StudentView profile={PROFILE} canComment onAddComment={noop} onReport={noop} />,
 };
 /** Yordamchi ustoz: izoh yozolmaydi (Q-62) — MainButton yo'q. */
 export const Assistant: Story = {
-  render: () => <StudentView profile={PROFILE} canComment={false} onAddComment={noop} />,
+  render: () => (
+    <StudentView profile={PROFILE} canComment={false} onAddComment={noop} onReport={noop} />
+  ),
 };
 export const Empty: Story = {
   render: () => (
@@ -23,13 +25,14 @@ export const Empty: Story = {
       profile={{ ...PROFILE, grades: [], comments: [], month: { ...PROFILE.month, marks: {} } }}
       canComment
       onAddComment={noop}
+      onReport={noop}
     />
   ),
 };
 export const Offline: Story = {
   render: () => (
     <OfflineFrame>
-      <StudentView profile={PROFILE} canComment onAddComment={noop} />
+      <StudentView profile={PROFILE} canComment onAddComment={noop} onReport={noop} />
     </OfflineFrame>
   ),
 };

@@ -48,6 +48,7 @@ export const MT05_MainTeacher: Story = {
       students={GROUP_STUDENTS}
       onStudent={noop}
       onTests={noop}
+      onJournal={noop}
       onAnnounce={noop}
     />
   ),
@@ -60,12 +61,15 @@ export const MT05_Assistant: Story = {
       students={GROUP_STUDENTS}
       onStudent={noop}
       onTests={noop}
+      onJournal={noop}
       onAnnounce={noop}
     />
   ),
 };
 export const MT05_Empty: Story = {
-  render: () => <GroupView group={main} students={[]} onStudent={noop} onTests={noop} />,
+  render: () => (
+    <GroupView group={main} students={[]} onStudent={noop} onTests={noop} onJournal={noop} />
+  ),
 };
 // CSF indekseri destrukturlashni tanimaydi — har holat alohida eksport.
 export const Loading: Story = stateStories.Loading;

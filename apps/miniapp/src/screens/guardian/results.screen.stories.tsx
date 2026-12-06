@@ -20,6 +20,7 @@ export const MG02_Results: Story = {
         onSelect={noop}
         data={RESULTS}
         onTest={noop}
+        onReport={noop}
       />
     </TabRoot>
   ),
@@ -40,6 +41,7 @@ export const MG02_NewStudent: Story = {
         month: { ...RESULTS.month, marks: {} },
       }}
       onTest={noop}
+      onReport={noop}
     />
   ),
 };

@@ -128,7 +128,7 @@ export const MS04_ListEmpty: Story = {
 };
 export const MS05_Card: Story = {
   tags: ['primary'],
-  render: () => <StudentCardView s={student} guardians={GUARDIANS} />,
+  render: () => <StudentCardView s={student} guardians={GUARDIANS} onResults={noop} />,
 };
 /** MS-06 Koʻproq — Director (navbat tabda emas). */
 export const MS06_Director: Story = {

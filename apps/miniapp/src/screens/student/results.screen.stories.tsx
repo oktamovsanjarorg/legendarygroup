@@ -3,6 +3,8 @@ import { OfflineFrame, STUDENT_TABS, stateStories, TabRoot } from '../story-kit.
 import { NO_TESTS, PROGRESS } from './mock.js';
 import { StudentResultsView } from './results.js';
 
+const noop = () => undefined;
+
 const meta: Meta = {
   title: 'miniapp/Oʻquvchi/M-STU-03 Natijalar',
   decorators: [
@@ -19,15 +21,15 @@ type Story = StoryObj<typeof meta>;
 /** Guruhdagi oʻrin, baholar dinamikasi va testlar (D4). */
 export const Default: Story = {
   tags: ['primary'],
-  render: () => <StudentResultsView tests={NO_TESTS} progress={PROGRESS} />,
+  render: () => <StudentResultsView onReport={noop} tests={NO_TESTS} progress={PROGRESS} />,
 };
 export const Empty: Story = {
-  render: () => <StudentResultsView tests={NO_TESTS} progress={null} />,
+  render: () => <StudentResultsView onReport={noop} tests={NO_TESTS} progress={null} />,
 };
 export const Offline: Story = {
   render: () => (
     <OfflineFrame>
-      <StudentResultsView tests={NO_TESTS} progress={PROGRESS} />
+      <StudentResultsView onReport={noop} tests={NO_TESTS} progress={PROGRESS} />
     </OfflineFrame>
   ),
 };
