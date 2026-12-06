@@ -925,6 +925,7 @@
 
 - **Bogʻliq:** T-210, T-301, T-302, T-303 · **Talablar:** FR-GRD-5, FR-RPT-2, 3, FR-DASH-2
 - **AC:** (1) **guruh jurnali** — oʻquvchi × dars: davomat belgisi, uyga vazifa va faollik bahosi; oʻquvchi xulosasi (davomat %, kelmagan/kechikkan, uyga vazifa oʻrtachasi va topshirmaganlar, faollik, test oʻrtachasi); testlar matritsasi; (2) **oʻquvchi hisoboti** — barcha guruhlari, darsma-dars tarix, testlar, ustoz izohlari (ota-onaga faqat `guardian`); (3) **umumiy** — guruhlar / ustozlar / kurslar kesimida; (4) **test natijalari** — boʻlimlar, oʻrin; (5) **eʼtibor talab qiladiganlar** — davomati past, uyga vazifa topshirmagan, natijasi tushgan. Davr: oy yoki ixtiyoriy oraliq. Scope: Director/Admin — hammasi, Ustoz — oʻz guruhlari, Ota-ona — oʻz farzandi (begona — 404). Har endpoint uchun forbidden testi.
+- **Bajarildi (2026-12-07):** `@lg/contracts` `results.ts`; `@lg/domain` `results/` (jurnal, xulosa, umumiy, test oʻrni — musobaqa tartibi, eʼtibor qoidalari `ATTENTION_RULES`); API `GET /api/results/{journal,student,overview,test,attention}`. Uyga vazifa «topshirmagan» — oʻsha darsda kamida bitta oʻquvchiga uyga vazifa bahosi qoʻyilgan, shu oʻquvchiga yoʻq. Davomat % — mavjud hisobotlar bilan bir xil: (keldi + kechikdi) / belgilangan. Qoralama test hech qayerda chiqmaydi. Testlar: domain 9, int 8.
 
 ### 🟨 T-212 · Natijalar hisobotlari: PDF va Excel fayllari
 
