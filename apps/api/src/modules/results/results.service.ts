@@ -24,6 +24,7 @@ import { resultsMessages as t } from '@lg/i18n';
 import { AppException } from '../../common/errors/app.exception.js';
 import type { RequestUser } from '../auth/index.js';
 import { GroupScopeService } from '../org/index.js';
+import { PermissionsService } from '../rbac/index.js';
 import { StudentScopeService } from '../students/index.js';
 import { ResultsDetailRepository } from './results-detail.repository.js';
 import { ResultsRepository } from './results.repository.js';
@@ -45,9 +46,17 @@ export class ResultsService {
     @Inject(ResultsDetailRepository) private readonly detail: ResultsDetailRepository,
     @Inject(GroupScopeService) private readonly groupScope: GroupScopeService,
     @Inject(StudentScopeService) private readonly studentScope: StudentScopeService,
+    @Inject(PermissionsService) private readonly permissions: PermissionsService,
   ) {}
 
+  /** Guruh hisobotlari — `group.view` (fayl endpointi `results.view` bilan ham shu yerdan o'tadi). */
+  private async assertGroupReports(user: RequestUser): Promise<void> {
+    const perms = await this.permissions.forUser(user.id, user.role, user.pv);
+    if (!perms.has('group.view')) throw new AppException(HttpStatus.FORBIDDEN, 'FORBIDDEN');
+  }
+
   async journal(user: RequestUser, q: JournalQueryInput): Promise<JournalResponse> {
+    await this.assertGroupReports(user);
     await this.groupScope.assertVisible(user, q.groupId);
     const [raw] = await this.repo.load([q.groupId], q);
     if (!raw) throw notFound();
@@ -55,6 +64,7 @@ export class ResultsService {
   }
 
   private async journals(user: RequestUser, p: { from: string; to: string }) {
+    await this.assertGroupReports(user);
     const ids = await this.repo.activeGroupIds(this.groupScope.scopeFor(user), p);
     const raws = await this.repo.load(ids, p);
     return raws.map((r) => ({
@@ -79,6 +89,7 @@ export class ResultsService {
 
   /** Qoralama test — 404: natijasi hali e'lon qilinmagan. */
   async test(user: RequestUser, q: TestResultsQueryInput): Promise<TestResultsResponse> {
+    await this.assertGroupReports(user);
     const raw = await this.detail.test(q.testId);
     if (!raw?.published) throw notFound();
     await this.groupScope.assertVisible(user, raw.groupId);

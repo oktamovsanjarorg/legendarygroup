@@ -68,13 +68,20 @@ function naturalWidths(sheet: Sheet, fonts: { regular: PDFFont; bold: PDFFont },
   });
 }
 
-/** Ortib qolgan joy matn ustunlariga (bo'lmasa — hammasiga) teng ulashiladi. */
+/**
+ * Ortib qolgan joy: avval matn ustunlari (ism, mavzu) tabiiy chegarasigacha, qolgani hamma
+ * ustunga mutanosib — jadval sahifa kengligida, lekin bitta ustun «yoyilib» ketmaydi.
+ */
 function spread(widths: number[], cols: Column[], available: number): number[] {
-  const extra = available - widths.reduce((a, b) => a + b, 0);
-  const textIdx = cols.flatMap((c, i) => ((c.kind ?? 'text') === 'text' ? [i] : []));
-  const targets = textIdx.length > 0 ? textIdx : cols.map((_, i) => i);
-  const add = extra / targets.length;
-  return widths.map((w, i) => (targets.includes(i) ? w + add : w));
+  let extra = available - widths.reduce((a, b) => a + b, 0);
+  const out = widths.map((w, i) => {
+    if ((cols[i]?.kind ?? 'text') !== 'text' || extra <= 0) return w;
+    const add = Math.min(extra, Math.max(0, MAX_TEXT_COL * 0.6 - w));
+    extra -= add;
+    return w + add;
+  });
+  const sum = out.reduce((a, b) => a + b, 0);
+  return out.map((w) => w + (extra * w) / sum);
 }
 
 /** Qotirilgan ustunlar + qolganlari kenglikka sig'guncha — bo'laklar. */

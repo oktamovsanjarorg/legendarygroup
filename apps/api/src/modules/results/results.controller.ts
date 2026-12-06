@@ -1,5 +1,6 @@
-import { Controller, Get, Inject } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Inject, Post, Res } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { FastifyReply } from 'fastify';
 import {
   AttentionQuery,
   type AttentionQueryInput,
@@ -8,6 +9,7 @@ import {
   type JournalQueryInput,
   type JournalResponse,
   OverviewQuery,
+  ResultsFileRequest,
   type OverviewQueryInput,
   type OverviewResponse,
   StudentResultsQuery,
@@ -19,8 +21,9 @@ import {
 } from '@lg/contracts';
 import { NoAudit } from '../../common/audit/audit.decorator.js';
 import { RequirePermission } from '../../common/decorators/access.decorators.js';
-import { ZodQuery } from '../../common/decorators/zod.decorators.js';
+import { ZodBody, ZodQuery } from '../../common/decorators/zod.decorators.js';
 import { CurrentUser, type RequestUser } from '../auth/index.js';
+import { ResultsFilesService } from './files/results-files.service.js';
 import { ResultsService } from './results.service.js';
 
 /**
@@ -31,7 +34,10 @@ import { ResultsService } from './results.service.js';
 @ApiTags('Results')
 @Controller('results')
 export class ResultsController {
-  constructor(@Inject(ResultsService) private readonly service: ResultsService) {}
+  constructor(
+    @Inject(ResultsService) private readonly service: ResultsService,
+    @Inject(ResultsFilesService) private readonly files: ResultsFilesService,
+  ) {}
 
   @Get('journal')
   @RequirePermission('group.view')
@@ -88,5 +94,25 @@ export class ResultsController {
     @ZodQuery(AttentionQuery) q: AttentionQueryInput,
   ): Promise<AttentionResponse> {
     return this.service.attention(user, q);
+  }
+
+  /**
+   * Fayl to'g'ridan-to'g'ri (brauzer, test). Mini App'da — T-213 havolasi va bot kartochkasi.
+   * Ruxsat hisobotning o'zida (`results.view` — eng kengi; guruh hisobotlari service'da 403).
+   */
+  @Post('file')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermission('results.view')
+  @NoAudit('Natijalar fayli (oʻqish)')
+  @ApiOperation({ summary: 'T-212: natijalar hisobotini PDF yoki Excel faylida olish' })
+  async file(
+    @CurrentUser() user: RequestUser,
+    @ZodBody(ResultsFileRequest) body: ResultsFileRequest,
+    @Res() res: FastifyReply,
+  ): Promise<void> {
+    const f = await this.files.render(user, body.request, body.format);
+    res.header('Content-Type', f.mimeType);
+    res.header('Content-Disposition', `attachment; filename="${f.filename}"`);
+    res.send(f.buffer);
   }
 }

@@ -931,6 +931,7 @@
 
 - **Bogʻliq:** T-210, T-211
 - **AC:** T-211 dagi har hisobot uchun PDF (chop etishga tayyor, A4) va Excel (har boʻlim alohida varaq); jurnalda belgilar izohi; fayl nomi `jurnal-<guruh>-<oy>.pdf`.
+- **Bajarildi (2026-12-07):** `results/files/*` — jurnal (Oʻquvchilar xulosasi, Jurnal «✓ 5 (4)», Testlar, Darslar), oʻquvchi (Guruhlar, darsma-dars, Testlar oʻrni bilan, Izohlar), umumiy, test (oʻrin, boʻlimlar, Yozmaganlar), eʼtibor; `POST /api/results/file`. Guruh hisobotlari `group.view` service'da ham tekshiriladi (fayl endpointi `results.view` bilan ochiq). Int test: 5 hisobot × 2 format, ruxsat.
 
 ### 🟨 T-213 · Yuklab olish va botga kartochka (ADR 0011)
 
