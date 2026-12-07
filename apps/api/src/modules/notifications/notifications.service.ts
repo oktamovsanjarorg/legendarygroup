@@ -49,6 +49,15 @@ export interface StaffTask {
   roles?: readonly ManagerRole[];
 }
 
+/** Rich Message bildirishnomasi: `rich` — `InputRichMessage`, fayllar `attach://f<i>` (T-213). */
+interface RichPayload {
+  rich: Record<string, unknown>;
+  files: { fileId: string; fileName: string }[];
+}
+
+const isRich = (p: Record<string, unknown>): p is Record<string, unknown> & RichPayload =>
+  typeof p.rich === 'object' && p.rich !== null && Array.isArray(p.files);
+
 @Injectable()
 export class NotificationsService {
   constructor(
@@ -119,6 +128,10 @@ export class NotificationsService {
     const rendered = renderNotificationTemplate(notif.type, payload);
     const base = { chatId, notificationId: notif.id };
     try {
+      if (isRich(payload)) {
+        await this.enqueueRich(base, payload, telegramMessage(rendered), dedupeKey);
+        return;
+      }
       await this.telegramOutbox.enqueue(
         { ...base, method: 'sendMessage', payload: this.withAppButton(telegramMessage(rendered)) },
         { dedupeKey },
@@ -137,6 +150,33 @@ export class NotificationsService {
       await this.repo.updateStatus(notif.id, 'failed', { failedReason: ENQUEUE_FAILED });
       throw err;
     }
+  }
+
+  /**
+   * T-213 (ADR 0011): bitta Rich Message — xabar ichida fayl kartochkalari. Fayllar
+   * `attach://f<i>` bilan; rad etilsa worker oddiy matn + hujjatlarga o'tadi (`fallback`).
+   */
+  private async enqueueRich(
+    base: { chatId: string; notificationId: string },
+    payload: RichPayload,
+    text: object,
+    dedupeKey: string | undefined,
+  ): Promise<void> {
+    const files = payload.files.map((f, i) => ({
+      id: f.fileId,
+      name: f.fileName,
+      attach: `f${i}`,
+    }));
+    await this.telegramOutbox.enqueue(
+      {
+        ...base,
+        method: 'sendRichMessage',
+        payload: this.withAppButton({ rich_message: payload.rich }),
+        files,
+        fallback: this.withAppButton(text),
+      },
+      { dedupeKey },
+    );
   }
 
   /** Telegram qabul qildi (worker). */

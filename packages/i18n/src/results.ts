@@ -102,6 +102,11 @@ export const resultsMessages = {
     attention:
       'Mezonlar: davomat 75% dan past, uyga vazifa 2 va undan koʻp marta topshirilmagan yoki test oʻrtachasi 50% dan past.',
   },
+  card: {
+    pdf: 'PDF — chop etish va ulashish uchun',
+    excel: 'Excel — saralash va tahlil uchun',
+    footer: '{org} · Tayyorlandi: {date}',
+  },
   files: {
     journal: 'jurnal',
     student: 'oquvchi',

@@ -1,7 +1,7 @@
 import type { JournalResponse } from '@lg/contracts';
 import { attentionReasons } from '@lg/domain';
 import { formatYmd, resultsMessages as t } from '@lg/i18n';
-import type { Cell, ExportDoc, Kpi, Sheet } from '../../../common/export/export-doc.js';
+import type { Cell, ExportDoc, Kpi, Sheet } from '../../common/export/export-doc.js';
 import {
   attendanceCell,
   c,
@@ -14,7 +14,7 @@ import {
   SUMMARY_COLUMNS,
   summaryCells,
   summaryKpis,
-} from './doc-kit.js';
+} from './results-doc-kit.js';
 
 type Row = JournalResponse['students'][number];
 

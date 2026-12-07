@@ -1,6 +1,6 @@
-import { Controller, Get, HttpCode, HttpStatus, Inject, Post, Res } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Inject, Post, Req, Res } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { FastifyReply } from 'fastify';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import {
   AttentionQuery,
   type AttentionQueryInput,
@@ -10,6 +10,9 @@ import {
   type JournalResponse,
   OverviewQuery,
   ResultsFileRequest,
+  type ResultsLinkResponse,
+  ResultsSendRequest,
+  type ResultsSendResult,
   type OverviewQueryInput,
   type OverviewResponse,
   StudentResultsQuery,
@@ -19,11 +22,13 @@ import {
   type TestResultsQueryInput,
   type TestResultsResponse,
 } from '@lg/contracts';
-import { NoAudit } from '../../common/audit/audit.decorator.js';
+import { Audit, NoAudit } from '../../common/audit/audit.decorator.js';
+import { auditContext } from '../../common/audit/request-context.js';
 import { RequirePermission } from '../../common/decorators/access.decorators.js';
 import { ZodBody, ZodQuery } from '../../common/decorators/zod.decorators.js';
 import { CurrentUser, type RequestUser } from '../auth/index.js';
-import { ResultsFilesService } from './files/results-files.service.js';
+import { ResultsDeliveryService } from './results-delivery.service.js';
+import { ResultsFilesService } from './results-files.service.js';
 import { ResultsService } from './results.service.js';
 
 /**
@@ -37,6 +42,7 @@ export class ResultsController {
   constructor(
     @Inject(ResultsService) private readonly service: ResultsService,
     @Inject(ResultsFilesService) private readonly files: ResultsFilesService,
+    @Inject(ResultsDeliveryService) private readonly delivery: ResultsDeliveryService,
   ) {}
 
   @Get('journal')
@@ -114,5 +120,33 @@ export class ResultsController {
     res.header('Content-Type', f.mimeType);
     res.header('Content-Disposition', `attachment; filename="${f.filename}"`);
     res.send(f.buffer);
+  }
+
+  /** T-213: Telegram `downloadFile` uchun 10 daqiqalik havola (ADR 0011). */
+  @Post('link')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermission('results.view')
+  @Audit({ action: 'results.download', entity: 'report' })
+  @ApiOperation({ summary: 'T-213: natijalar faylini yuklab olish havolasi' })
+  link(
+    @CurrentUser() user: RequestUser,
+    @ZodBody(ResultsFileRequest) body: ResultsFileRequest,
+    @Req() req: FastifyRequest,
+  ): Promise<ResultsLinkResponse> {
+    return this.delivery.link(user, body, auditContext(req));
+  }
+
+  /** T-213: PDF va Excel bitta Rich Message kartochkasida — soʻragan foydalanuvchi chatiga. */
+  @Post('send')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @RequirePermission('results.view')
+  @Audit({ action: 'results.send', entity: 'report' })
+  @ApiOperation({ summary: 'T-213: natijalar hisobotini bot chatiga kartochka qilib yuborish' })
+  send(
+    @CurrentUser() user: RequestUser,
+    @ZodBody(ResultsSendRequest) body: ResultsSendRequest,
+    @Req() req: FastifyRequest,
+  ): Promise<ResultsSendResult> {
+    return this.delivery.send(user, body.request, auditContext(req));
   }
 }

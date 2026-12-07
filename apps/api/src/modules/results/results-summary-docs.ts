@@ -6,7 +6,7 @@ import type {
 } from '@lg/contracts';
 import { ATTENTION_REASONS } from '@lg/contracts';
 import { formatYmd, resultsMessages as t } from '@lg/i18n';
-import type { Cell, Column, ExportDoc } from '../../../common/export/export-doc.js';
+import type { Cell, Column, ExportDoc } from '../../common/export/export-doc.js';
 import {
   attendanceCell,
   c,
@@ -16,7 +16,7 @@ import {
   periodText,
   reasonsText,
   summaryKpis,
-} from './doc-kit.js';
+} from './results-doc-kit.js';
 
 const overviewCells = (r: OverviewRow, by: OverviewResponse['by']): Cell[] => [
   r.name,

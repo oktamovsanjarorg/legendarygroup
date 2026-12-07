@@ -1,7 +1,7 @@
 import type { StudentResultsResponse } from '@lg/contracts';
 import { attentionReasons } from '@lg/domain';
 import { formatYmd, resultsMessages as t } from '@lg/i18n';
-import type { ExportDoc, Kpi, Sheet } from '../../../common/export/export-doc.js';
+import type { ExportDoc, Kpi, Sheet } from '../../common/export/export-doc.js';
 import {
   c,
   journalCell,
@@ -13,7 +13,7 @@ import {
   SUMMARY_COLUMNS,
   summaryCells,
   summaryKpis,
-} from './doc-kit.js';
+} from './results-doc-kit.js';
 
 type Part = StudentResultsResponse['groups'][number];
 

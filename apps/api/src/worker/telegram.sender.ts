@@ -74,36 +74,71 @@ export class TelegramSender implements OnApplicationBootstrap {
       throw new DelayedError();
     }
 
-    const res = await fetch(`${this.apiBase}/${method}`, {
-      method: 'POST',
-      ...(await this.requestBody(job.data)),
-      signal: AbortSignal.timeout(15_000),
-    });
-    const body = (await res.json().catch(() => ({ ok: false }))) as TelegramResponse;
+    const { res, body } = await this.call(method, await this.requestBody(job.data));
     if (body.ok) {
       await this.markSent(job.data.notificationId);
       return { status: 'sent' };
     }
+    // T-213: kartochka rad etildi (eski Bot API, cheklov) — oddiy matn va fayllar.
+    if (method === 'sendRichMessage' && res.status === 400 && job.data.fallback)
+      return this.fallback(job.data);
     return this.handleError(res.status, body, chatId);
   }
 
+  private async call(
+    method: string,
+    init: { headers?: Record<string, string>; body: string | FormData },
+  ) {
+    const res = await fetch(`${this.apiBase}/${method}`, {
+      method: 'POST',
+      ...init,
+      signal: AbortSignal.timeout(30_000),
+    });
+    const body = (await res.json().catch(() => ({ ok: false }))) as TelegramResponse;
+    return { res, body };
+  }
+
+  /** Zaxira: matn, keyin har fayl alohida hujjat (bitta urinish ichida, tartib saqlanadi). */
+  private async fallback(m: TelegramMessage): Promise<unknown> {
+    const steps: TelegramMessage[] = [
+      { chatId: m.chatId, method: 'sendMessage', payload: m.fallback ?? {} },
+      ...(m.files ?? []).map((f): TelegramMessage => ({
+        chatId: m.chatId,
+        method: 'sendDocument',
+        payload: {},
+        file: { id: f.id, name: f.name },
+      })),
+    ];
+    for (const step of steps) {
+      const { res, body } = await this.call(step.method, await this.requestBody(step));
+      if (!body.ok) return this.handleError(res.status, body, m.chatId);
+    }
+    await this.markSent(m.notificationId);
+    return { status: 'sent', fallback: true };
+  }
+
   /** JSON yoki (fayl bo'lsa) multipart: maydon nomi usuldan — `sendPhoto` → `photo`. */
-  private async requestBody({ chatId, method, payload, file }: TelegramMessage) {
-    if (!file)
+  private async requestBody({ chatId, method, payload, file, files }: TelegramMessage) {
+    if (!file && !files?.length)
       return {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ chat_id: chatId, ...payload }),
       };
-    const stored = await this.files.readForDelivery(file.id);
-    if (!stored) throw new UnrecoverableError('FILE_NOT_FOUND');
     const form = new FormData();
     form.append('chat_id', chatId);
-    for (const [key, value] of Object.entries(payload)) form.append(key, String(value));
-    form.append(
-      method === 'sendPhoto' ? 'photo' : 'document',
-      new Blob([new Uint8Array(stored.body)], { type: stored.mime }),
-      file.name,
-    );
+    for (const [key, value] of Object.entries(payload))
+      form.append(key, typeof value === 'object' ? JSON.stringify(value) : String(value));
+    const parts = file ? [{ ...file, field: method === 'sendPhoto' ? 'photo' : 'document' }] : [];
+    for (const f of files ?? []) parts.push({ id: f.id, name: f.name, field: f.attach });
+    for (const part of parts) {
+      const stored = await this.files.readForDelivery(part.id);
+      if (!stored) throw new UnrecoverableError('FILE_NOT_FOUND');
+      form.append(
+        part.field,
+        new Blob([new Uint8Array(stored.body)], { type: stored.mime }),
+        part.name,
+      );
+    }
     return { body: form };
   }
 

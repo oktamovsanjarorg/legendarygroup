@@ -3,13 +3,20 @@ import { QUEUES, QueueService } from '../../common/queue/queue.service.js';
 
 /** Telegram Bot API usuli va uning parametrlari (faqat ishlatiladiganlar). */
 export interface TelegramMessage {
-  method: 'sendMessage' | 'sendDocument' | 'sendPhoto' | 'editMessageText';
+  method: 'sendMessage' | 'sendDocument' | 'sendPhoto' | 'editMessageText' | 'sendRichMessage';
   chatId: string;
   payload: Record<string, unknown>;
   /** Bildirishnoma (T-109) — yakuniy xatoda `TelegramSendFailed` shu ID bilan. */
   notificationId?: string;
   /** `sendDocument`/`sendPhoto`: saqlangan fayl (multipart bilan yuboriladi, havola emas). */
   file?: { id: string; name: string };
+  /**
+   * `sendRichMessage` (T-213, Bot API 10.3): xabar ichidagi fayl bloklari — `attach://<attach>`
+   * nomi bilan multipart'da yuboriladi.
+   */
+  files?: { id: string; name: string; attach: string }[];
+  /** `sendRichMessage` rad etilsa (4xx) — shu oddiy xabar va `files` alohida hujjat bo'lib ketadi. */
+  fallback?: Record<string, unknown>;
 }
 
 export const SEND_ATTEMPTS = 8;

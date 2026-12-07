@@ -55,6 +55,20 @@ export const ResultsFileRequest = z.object({
 });
 export type ResultsFileRequest = z.infer<typeof ResultsFileRequest>;
 
+/** Yuklab olish havolasi (T-213, ADR 0011): `WebApp.downloadFile` uchun, 10 daqiqa. */
+export const ResultsLinkResponse = z.object({
+  url: z.url(),
+  fileName: z.string(),
+  expiresAt: z.string(),
+});
+export type ResultsLinkResponse = z.infer<typeof ResultsLinkResponse>;
+
+/** Botga: PDF va Excel bitta kartochkada (T-213). */
+export const ResultsSendRequest = z.object({ request: ResultsReportRequest });
+export type ResultsSendRequest = z.infer<typeof ResultsSendRequest>;
+export const ResultsSendResult = z.object({ status: z.enum(['queued', 'already_sent']) });
+export type ResultsSendResult = z.infer<typeof ResultsSendResult>;
+
 const Pct = z.number().nullable();
 
 /** O'quvchining davr xulosasi (bitta guruhda yoki jami). */

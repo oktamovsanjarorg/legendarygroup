@@ -12,6 +12,10 @@ const REDACT = [
   'res.headers["set-cookie"]',
 ];
 
+/** Yuklab olish havolasidagi token logga tushmaydi (ADR 0011). */
+export const maskUrl = (url: string | undefined): string | undefined =>
+  url?.replace(/(\/api\/downloads\/)[^/?#]+/, '$1[yashirilgan]');
+
 export function createFastifyOptions(env: EnvService): FastifyServerOptions {
   const level = env.get('LOG_LEVEL');
   const pretty = env.get('NODE_ENV') === 'development';
@@ -25,6 +29,14 @@ export function createFastifyOptions(env: EnvService): FastifyServerOptions {
     logger: {
       level,
       redact: { paths: REDACT, censor: '[yashirilgan]' },
+      serializers: {
+        req: (req: { method: string; url?: string; host?: string; ip?: string }) => ({
+          method: req.method,
+          url: maskUrl(req.url),
+          host: req.host,
+          remoteAddress: req.ip,
+        }),
+      },
       ...(pretty && {
         transport: { target: 'pino-pretty', options: { singleLine: true, colorize: true } },
       }),
