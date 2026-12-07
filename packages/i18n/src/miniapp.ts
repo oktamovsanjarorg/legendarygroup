@@ -16,6 +16,7 @@ import { staffStudentMessages } from './miniapp-staff-students.js';
 import { staffWorkMessages } from './miniapp-staff-work.js';
 import { studentMessages } from './miniapp-student.js';
 import { teacherMessages } from './miniapp-teacher.js';
+import { todoMessages } from './miniapp-todo.js';
 import { webMessages } from './web.js';
 
 /** Telegram Mini App matnlari (C-*, MT-*, MG-*, MS-* — docs/ux/screens.md). */
@@ -48,6 +49,7 @@ export const miniappMessages = {
     profile: 'Profil',
   },
   ...teacherMessages,
+  ...todoMessages,
   ...guardianMessages,
   ...staffMessages,
   ...staffWorkMessages,

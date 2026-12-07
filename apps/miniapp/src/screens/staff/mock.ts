@@ -20,6 +20,15 @@ export const KPI: StaffKpi = {
   absentToday: 6,
   queue: 3,
   approvals: 2,
+  unmarkedList: [
+    {
+      id: 'l1',
+      group: 'IELTS 6.0 — B1',
+      time: '14:00',
+      teacher: 'Rustamov Aziz',
+      room: '204-xona',
+    },
+  ],
 };
 
 export const QUEUE: QueueItem[] = [

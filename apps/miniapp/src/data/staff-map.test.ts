@@ -27,9 +27,17 @@ describe('xodim Mini App (T-120, BR-14/15)', () => {
       absentToday: 3,
       queue: 4,
       approvals: 1,
+      todayLessons: [
+        { id: 'a', start: '09:00:00', group: 'A1', teacher: 'T', room: 'R', status: 'unmarked' },
+        { id: 'b', start: '10:00:00', group: 'B1', teacher: 'T', room: 'R', status: 'marked' },
+      ],
     } as DirectorDashboardKpi;
     expect(staffKpi(k, true)).toMatchObject({ revenue: 100n, absentToday: 3, approvals: 1 });
     expect(staffKpi(k, false).approvals).toBeUndefined();
+    // T-220: faqat belgilanmagan darslar — «Kutayotgan ishlar»ga.
+    expect(staffKpi(k, true).unmarkedList).toEqual([
+      { id: 'a', group: 'A1', time: '09:00', teacher: 'T', room: 'R' },
+    ]);
   });
 
   it('BR-15 dublikat: shu o‘quvchi, shu summa, 24 soat ichida; BR-14 lock — boshqa Admin', () => {

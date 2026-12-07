@@ -19,6 +19,15 @@ export const staffKpi = (k: DirectorDashboardKpi, isDirector: boolean): StaffKpi
   queue: k.queue,
   // Tasdiqlash so'rovlari — faqat Director qaror qiladi (approval.decide).
   approvals: isDirector ? k.approvals : undefined,
+  unmarkedList: k.todayLessons
+    .filter((l) => l.status === 'unmarked')
+    .map((l) => ({
+      id: l.id,
+      group: l.group,
+      time: l.start.slice(0, 5),
+      teacher: l.teacher,
+      room: l.room,
+    })),
 });
 
 const DAY_MS = 86_400_000;
