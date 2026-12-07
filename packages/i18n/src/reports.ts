@@ -5,6 +5,14 @@ export const reportMessages = {
   total: 'Jami',
   unassigned: 'Guruhga bogʻlanmagan',
   empty: 'Maʼlumot yoʻq',
+  /** PDF/Excel umumiy yozuvlari (T-210). */
+  export: {
+    page: 'Sahifa {n} / {total}',
+    generated: 'Tayyorlandi: {date}',
+    continued: '(davomi)',
+    legend: 'Belgilar:',
+    summary: 'Xulosa',
+  },
   titles: {
     revenue: 'Tushum',
     'debt-aging': 'Qarzdorlik',
