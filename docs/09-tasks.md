@@ -975,6 +975,13 @@
 - **Bogʻliq:** T-214 · **UX:** MR-01
 - **AC:** Ustozda «Natijalar» — oʻz guruhlari roʻyxati: davomat, vazifa, test (3 raqam) va «Eʼtibor kerak» soni; kesim tanlovi (guruh/ustoz/kurs) yoʻq.
 
+### ✅ T-220 · Xodim «Bugun»: kutayotgan ishlar roʻyxati
+
+- **Talablar:** FR-DASH-5, FR-ATT-5 · **UX:** MS-01, 11-ux §2
+- **Sabab (egasi, 2026-12-07):** «Sherzod loyihasini qara, qulay; bu katta boʻlsa ham noqulay». U yerda «Bugun» — raqam emas, gap bilan yozilgan ishlar va toʻgʻridan-toʻgʻri havola. Prod foydalanish (30 kun): davomatni Director belgilaydi (46), ustozlar deyarli ishlatmaydi.
+- **AC:** «Bugun» tepasida «Kutayotgan ishlar»: har belgilanmagan dars alohida (guruh, vaqt, ustoz, xona → dars davomati), cheklar, soʻrovlar, kelmaganlar; ruxsatsiz ish koʻrinmaydi; ish yoʻq — «Hammasi joyida». KPI pastda.
+- **Bajarildi (2026-12-07):** API `todayLessons[].status` (upcoming/unmarked/marked/cancelled; int test), Mini App `staffTodos` + `TodoList`. Testlar: unit 2 (tartib va havola; ruxsat/nol), staff-map 1, int 1.
+
 ## F4 — Oylik va moliya
 
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.

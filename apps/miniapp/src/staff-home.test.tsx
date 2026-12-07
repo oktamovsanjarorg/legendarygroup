@@ -23,6 +23,7 @@ const KPI = {
   absentToday: 0,
   queue: 0,
   approvals: 0,
+  todayLessons: [],
 };
 
 function fakeApi() {

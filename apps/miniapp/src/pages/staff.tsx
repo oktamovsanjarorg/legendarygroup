@@ -17,6 +17,7 @@ import type { StaffMenuKey } from '../data/staff-menu.js';
 import { type KpiTarget, StaffDashboardView } from '../screens/staff/dashboard.js';
 import { STAFF_ICONS } from '../screens/staff/menu-icons.js';
 import { ReviewView } from '../screens/staff/review.js';
+import { staffTodos } from '../data/staff-todo.js';
 import { useMe } from '../session/session.js';
 import { StudentListScreen } from './student-list-screen.js';
 
@@ -69,6 +70,8 @@ export function StaffDashboardPage() {
       {(k) => (
         <StaffDashboardView
           k={k}
+          todos={staffTodos(k, (p) => me.permissions.includes(p))}
+          onTodo={(i) => void navigate({ to: i.to, params: i.params })}
           actions={actions}
           onOpen={(target) => void navigate({ to: KPI_ROUTES[target] })}
         />

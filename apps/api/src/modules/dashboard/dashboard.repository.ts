@@ -23,7 +23,18 @@ export interface TodayLessonRow {
   group: string;
   teacher: string;
   room: string;
+  status: 'upcoming' | 'unmarked' | 'marked' | 'cancelled';
 }
+
+const lessonStatus = (r: {
+  cancelled: boolean;
+  marked: boolean;
+  ended: boolean;
+}): TodayLessonRow['status'] => {
+  if (r.cancelled) return 'cancelled';
+  if (r.marked) return 'marked';
+  return r.ended ? 'unmarked' : 'upcoming';
+};
 
 @Injectable()
 export class DashboardRepository {
@@ -194,11 +205,15 @@ export class DashboardRepository {
     return { queue: Number(queueRow?.count ?? 0), approvals: Number(appRow?.count ?? 0) };
   }
 
-  async getTodayLessons(branchId: string, todayYmd: string): Promise<TodayLessonRow[]> {
+  /** Bugungi darslar va holati (T-220): tugagan + davomatsiz — «unmarked» (FR-ATT-5). */
+  async getTodayLessons(branchId: string, todayYmd: string, now: Date): Promise<TodayLessonRow[]> {
     const rows = await this.db
       .select({
         id: lessons.id,
         start: lessons.startTime,
+        cancelled: sql<boolean>`${lessons.status} = 'cancelled'`,
+        marked: sql<boolean>`EXISTS (SELECT 1 FROM ${attendance} WHERE ${attendance.lessonId} = ${lessons.id})`,
+        ended: sql<boolean>`(${lessons.date} + ${lessons.endTime}) AT TIME ZONE 'Asia/Tashkent' <= ${now.toISOString()}::timestamptz`,
         groupName: groups.name,
         teacherName: users.fullName,
         roomName: rooms.name,
@@ -216,6 +231,7 @@ export class DashboardRepository {
       group: r.groupName,
       teacher: r.teacherName ?? 'Nomaʼlum',
       room: r.roomName ?? 'Xona',
+      status: lessonStatus(r),
     }));
   }
 

@@ -12,6 +12,8 @@ export const DashboardTodayLessonSchema = z.object({
   group: z.string(),
   teacher: z.string(),
   room: z.string(),
+  /** T-220: «Bugun» ishlar ro'yxati uchun; eski kesh javoblarida bo'lmasligi mumkin. */
+  status: z.enum(['upcoming', 'unmarked', 'marked', 'cancelled']).optional(),
 });
 export type DashboardTodayLesson = z.infer<typeof DashboardTodayLessonSchema>;
 

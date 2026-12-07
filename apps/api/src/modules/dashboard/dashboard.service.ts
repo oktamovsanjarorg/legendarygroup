@@ -93,7 +93,7 @@ export class DashboardService {
       this.repo.getTodayAttendanceStats(todayYmd, this.clock.now()),
       this.repo.getStudentFlow(branchId, year, month),
       this.repo.getPendingCounts(branchId),
-      this.repo.getTodayLessons(branchId, todayYmd),
+      this.repo.getTodayLessons(branchId, todayYmd, this.clock.now()),
     ]);
 
     const revenueDelta = calculatePercentageChange(revenueMonth, revenuePrevMonth);
