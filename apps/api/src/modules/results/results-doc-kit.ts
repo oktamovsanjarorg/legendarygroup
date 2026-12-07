@@ -64,7 +64,6 @@ export const JOURNAL_LEGEND: LegendItem[] = [
 ];
 
 /** O'rtacha baho (guruh shkalasida) — `4,5`. */
-export const avgCell = (v: number | null): Cell => v;
 
 /** Xulosa ustunlari (jurnal va o'quvchi hisobotida bir xil tartib). */
 export const SUMMARY_COLUMNS: Column[] = [
@@ -88,10 +87,10 @@ export const summaryCells = (s: ResultsSummary): Cell[] => [
   s.absent ? { v: s.absent, tone: 'bad' } : 0,
   s.excused,
   attendanceCell(s.attendancePct),
-  avgCell(s.homework.avg),
+  s.homework.avg,
   pctCell(s.homework.pct),
   missingCell(s.homework.missing),
-  avgCell(s.activity.avg),
+  s.activity.avg,
   pctCell(s.tests.avgPct, 'tests'),
 ];
 
