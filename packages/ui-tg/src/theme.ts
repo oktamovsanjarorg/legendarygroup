@@ -15,13 +15,12 @@ export function safeAreaCss(wa: WebApp): string {
     .join('\n');
 }
 
-const EVENTS: TelegramEvent[] = ['themeChanged', 'safeAreaChanged', 'contentSafeAreaChanged'];
+const EVENTS: TelegramEvent[] = ['safeAreaChanged', 'contentSafeAreaChanged'];
 
 /**
- * Tema (11-ux §3, Q-123): Telegram'dan faqat yorug'/tungi rejim — ranglar o'z palitramizdan.
- * Sabab: Telegram mavzulari (ayniqsa Desktop'ning to'q ko'k tungi mavzusi) ilovani xira va
- * notekis qilardi. Sarlavha, fon va pastki panel rangi sahifa foniga moslanadi. Rejim/zona
- * o'zgarsa — qayta qo'llanadi.
+ * Tema (11-ux §3, Q-123, T-216): Mini App doim yorug' — o'z palitramiz, Telegram tungi rejimda
+ * ham. Sabab (egasi, 2026-12-07): tungi palitra «juda to'q», ustozlarga og'ir. Sarlavha, fon va
+ * pastki panel rangi sahifa foniga moslanadi; xavfsiz zona o'zgarsa — qayta qo'llanadi.
  * Qaytaradi: obunani bekor qilish funksiyasi.
  */
 export function applyTelegramTheme(wa: WebApp, doc: Document = document): () => void {
@@ -29,8 +28,8 @@ export function applyTelegramTheme(wa: WebApp, doc: Document = document): () => 
   style.id = 'lg-theme';
   doc.head.append(style);
   const apply = () => {
-    const tokens = PALETTE[wa.colorScheme];
-    style.textContent = `:root{${toCssVariables(tokens)}\n${safeAreaCss(wa)}\ncolor-scheme:${wa.colorScheme};}`;
+    const tokens = PALETTE.light;
+    style.textContent = `:root{${toCssVariables(tokens)}\n${safeAreaCss(wa)}\ncolor-scheme:light;}`;
     if (supports(wa, 'headerColor')) {
       wa.setHeaderColor(tokens.surface);
       wa.setBackgroundColor(tokens.surface);
