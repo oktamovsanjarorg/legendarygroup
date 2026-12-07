@@ -20,6 +20,7 @@ import {
   type LessonGrades,
 } from '../../data/grades-map.js';
 import { RowComments } from './grade-comment.js';
+import { FivePicker, HundredInput } from './grade-picker.js';
 import type { RosterStudent } from './attendance-marks.js';
 import { LessonHeader, type LessonInfo } from './lesson-header.js';
 
@@ -37,59 +38,6 @@ export interface GradesViewProps {
   result?: 'saved' | 'queued' | null;
   /** Tugagach (navbatga tushsa ham) yozilgan izohlar tozalanadi; xatoda — qoladi. */
   onSave: (items: GradeItemInput[], comments: LessonCommentItemInput[]) => unknown;
-}
-
-/** 0–5: oltita tugma; tanlangani to'q. */
-function FivePicker(p: {
-  name: string;
-  value?: number;
-  disabled: boolean;
-  onPick: (v: number) => void;
-}) {
-  return (
-    <div role="radiogroup" aria-label={g.pick.replace('{name}', p.name)} className="flex gap-1.5">
-      {[0, 1, 2, 3, 4, 5].map((v) => (
-        <button
-          key={v}
-          type="button"
-          role="radio"
-          aria-checked={p.value === v}
-          disabled={p.disabled}
-          onClick={() => p.onPick(v)}
-          className={`size-10 rounded-full text-[15px] font-semibold tabular-nums transition-colors disabled:opacity-60 ${
-            p.value === v ? 'bg-primary text-primary-text' : 'bg-surface-alt text-text'
-          }`}
-        >
-          {v}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-/** 0–100: raqam maydoni. */
-function HundredInput(p: {
-  name: string;
-  value?: number;
-  disabled: boolean;
-  onPick: (v: number) => void;
-}) {
-  return (
-    <input
-      type="number"
-      inputMode="numeric"
-      min={0}
-      max={100}
-      aria-label={g.pick.replace('{name}', p.name)}
-      disabled={p.disabled}
-      value={p.value ?? ''}
-      onChange={(e) => {
-        const n = Number(e.target.value);
-        if (e.target.value !== '' && Number.isInteger(n) && n >= 0 && n <= 100) p.onPick(n);
-      }}
-      className="h-10 w-20 rounded-xl border border-border bg-bg px-3 text-right text-base tabular-nums text-text outline-none focus:border-primary"
-    />
-  );
 }
 
 function Notice({ result }: { result: GradesViewProps['result'] }) {

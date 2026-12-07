@@ -1,6 +1,6 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { CheckCircle2, Clock4, FileText, XCircle } from 'lucide-react';
-import { type ReactElement, useRef } from 'react';
+import { type ReactElement, type ReactNode, useRef } from 'react';
 import { type ChipTone, StatusChip } from './status-chip.js';
 
 /** Davomat holati (FR-ATT-1). Standart — keldi (FR-ATT-2). */
@@ -56,10 +56,13 @@ interface Props {
   /** Uzoq bosish: kech qoldi / sababli menyusi. */
   onMore: () => void;
   disabled?: boolean;
+  /** Qator ostidagi qo'shimcha (masalan, baho — MT-02, T-217); teginishga kirmaydi. */
+  children?: ReactNode;
 }
 
 /** MT-02 qatori: butun qator — bitta katta teginish maydoni (20 kishi ≤ 20 s, 11-ux §5). */
-export function AttendanceRow({ name, mark, preExcused, onToggle, onMore, disabled }: Props) {
+export function AttendanceRow(p: Props) {
+  const { name, mark, preExcused, onToggle, onMore, disabled } = p;
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const long = useRef(false);
   const chip = markChip(mark);
@@ -104,6 +107,7 @@ export function AttendanceRow({ name, mark, preExcused, onToggle, onMore, disabl
           {chip.label}
         </StatusChip>
       </button>
+      {p.children && <div className="px-4 pb-3">{p.children}</div>}
     </li>
   );
 }

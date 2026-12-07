@@ -1,0 +1,56 @@
+import { miniappMessages as t } from '@lg/i18n';
+
+const g = t.grades;
+
+/** 0–5: oltita tugma; tanlangani to'q. */
+export function FivePicker(p: {
+  name: string;
+  value?: number;
+  disabled: boolean;
+  onPick: (v: number) => void;
+}) {
+  return (
+    <div role="radiogroup" aria-label={g.pick.replace('{name}', p.name)} className="flex gap-1.5">
+      {[0, 1, 2, 3, 4, 5].map((v) => (
+        <button
+          key={v}
+          type="button"
+          role="radio"
+          aria-checked={p.value === v}
+          disabled={p.disabled}
+          onClick={() => p.onPick(v)}
+          className={`size-10 rounded-full text-[15px] font-semibold tabular-nums transition-colors disabled:opacity-60 ${
+            p.value === v ? 'bg-primary text-primary-text' : 'bg-surface-alt text-text'
+          }`}
+        >
+          {v}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** 0–100: raqam maydoni. */
+export function HundredInput(p: {
+  name: string;
+  value?: number;
+  disabled: boolean;
+  onPick: (v: number) => void;
+}) {
+  return (
+    <input
+      type="number"
+      inputMode="numeric"
+      min={0}
+      max={100}
+      aria-label={g.pick.replace('{name}', p.name)}
+      disabled={p.disabled}
+      value={p.value ?? ''}
+      onChange={(e) => {
+        const n = Number(e.target.value);
+        if (e.target.value !== '' && Number.isInteger(n) && n >= 0 && n <= 100) p.onPick(n);
+      }}
+      className="h-10 w-20 rounded-xl border border-border bg-bg px-3 text-right text-base tabular-nums text-text outline-none focus:border-primary"
+    />
+  );
+}
