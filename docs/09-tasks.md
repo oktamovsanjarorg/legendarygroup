@@ -937,7 +937,7 @@
 
 - **Bogʻliq:** T-212 · **Talablar:** FR-DASH-4
 - **AC:** Mini App'da Telegram'ning oʻz yuklab olish oynasi (`WebApp.downloadFile`, Bot API 8.0): server bir martalik qisqa muddatli havola beradi (`Content-Disposition`, `Access-Control-Allow-Origin: https://web.telegram.org`), eski Telegram'da — brauzerda ochiladi. «Botga yuborish» — Rich Message (Bot API 10.3) kartochkasi: sarlavha, asosiy raqamlar jadvali, PDF va Excel fayl bloklari, «Ilovada ochish» tugmasi; Telegram rad etsa — oddiy xabar + fayllar (zaxira). 10 daqiqa ichida takror bosish — bitta yuborish.
-- **Bajarildi (2026-12-07):** ADR 0011; `POST /api/results/link` → `GET /api/downloads/:token` (`@Public`, 192 bit token, Redis 10 daq., `Content-Disposition` + `Access-Control-Allow-Origin: https://web.telegram.org`, `no-store`; token logda yashiriladi); `POST /api/results/send` → `notifications` → `sendRichMessage` (sarlavha, davr, KPI jadvali, PDF va Excel fayl bloklari, footer, «Ilovani ochish»); 400 boʻlsa worker matn + 2 ta `sendDocument` yuboradi. Testlar: sender int 2, results int 3, unit 4.
+- **Bajarildi (2026-12-07):** ADR 0011; `POST /api/results/link` → `GET /api/downloads/:token` (`@Public`, 192 bit token, Redis 10 daq., `Content-Disposition` + `Access-Control-Allow-Origin: https://web.telegram.org`, `no-store`; token logda yashiriladi); `POST /api/results/send` → `notifications` → `sendRichMessage` (sarlavha, davr, KPI jadvali, PDF va Excel fayl bloklari, footer, «Ilovani ochish»); 400 boʻlsa worker matn + 2 ta `sendDocument` yuboradi. Testlar: sender int 2, results int 4 (havola va botga yuborishda scope: begona ustoz 404, ota-ona 403), unit 4.
 
 ### 🟨 T-214 · Mini App: «Natijalar» boʻlimi
 
