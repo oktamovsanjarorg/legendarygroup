@@ -915,41 +915,42 @@
 
 ---
 
-### 🟨 T-210 · Eksport poydevori: Unicode PDF va koʻp varaqli Excel
+### ✅ T-210 · Eksport poydevori: Unicode PDF va koʻp varaqli Excel
 
 - **Bogʻliq:** T-158 · **Talablar:** FR-DASH-4, FR-RPT-3
 - **AC:** bitta model (`ExportDoc`: KPI, bir nechta jadval, izoh, belgilar) → PDF va Excel. PDF: DejaVu Sans Condensed (oʻzbek ʻ/ʼ, kirill, ✓), sarlavha, KPI plitkalari, toʻq sarlavha qatori, zebra, rangli katak (yaxshi/ogohlantirish/yomon), har sahifada sarlavha qatori takrorlanadi, «Sahifa n / N» va tayyorlangan vaqt; ustun koʻp boʻlsa albom, shrift kichrayadi, baribir sigʻmasa ustunlar boʻlaklarga boʻlinadi (qotirilgan ustunlar takrorlanadi). Excel: «Xulosa» varagʻi, har jadval alohida varaq, sarlavha va chap ustunlar qotirilgan, avtofiltr, son son boʻlib qoladi (`#,##0`, `0.0%`), rangli katak, chop etish — albom, kenglikka sigʻdirish. Mavjud MS-29 hisobotlari shu poydevorga oʻtadi.
 - **Bajarildi (2026-12-07):** `apps/api/src/common/export/*`; `ReportsExporterService` adapter; unit testlar (`export.test.ts`).
 
-### 🟨 T-211 · Natijalar hisobotlari: maʼlumot va API
+### ✅ T-211 · Natijalar hisobotlari: maʼlumot va API
 
 - **Bogʻliq:** T-210, T-301, T-302, T-303 · **Talablar:** FR-GRD-5, FR-RPT-2, 3, FR-DASH-2
 - **AC:** (1) **guruh jurnali** — oʻquvchi × dars: davomat belgisi, uyga vazifa va faollik bahosi; oʻquvchi xulosasi (davomat %, kelmagan/kechikkan, uyga vazifa oʻrtachasi va topshirmaganlar, faollik, test oʻrtachasi); testlar matritsasi; (2) **oʻquvchi hisoboti** — barcha guruhlari, darsma-dars tarix, testlar, ustoz izohlari (ota-onaga faqat `guardian`); (3) **umumiy** — guruhlar / ustozlar / kurslar kesimida; (4) **test natijalari** — boʻlimlar, oʻrin; (5) **eʼtibor talab qiladiganlar** — davomati past, uyga vazifa topshirmagan, natijasi tushgan. Davr: oy yoki ixtiyoriy oraliq. Scope: Director/Admin — hammasi, Ustoz — oʻz guruhlari, Ota-ona — oʻz farzandi (begona — 404). Har endpoint uchun forbidden testi.
 - **Bajarildi (2026-12-07):** `@lg/contracts` `results.ts`; `@lg/domain` `results/` (jurnal, xulosa, umumiy, test oʻrni — musobaqa tartibi, eʼtibor qoidalari `ATTENTION_RULES`); API `GET /api/results/{journal,student,overview,test,attention}`. Uyga vazifa «topshirmagan» — oʻsha darsda kamida bitta oʻquvchiga uyga vazifa bahosi qoʻyilgan, shu oʻquvchiga yoʻq. Davomat % — mavjud hisobotlar bilan bir xil: (keldi + kechikdi) / belgilangan. Qoralama test hech qayerda chiqmaydi. Testlar: domain 9, int 8.
 
-### 🟨 T-212 · Natijalar hisobotlari: PDF va Excel fayllari
+### ✅ T-212 · Natijalar hisobotlari: PDF va Excel fayllari
 
 - **Bogʻliq:** T-210, T-211
 - **AC:** T-211 dagi har hisobot uchun PDF (chop etishga tayyor, A4) va Excel (har boʻlim alohida varaq); jurnalda belgilar izohi; fayl nomi `jurnal-<guruh>-<oy>.pdf`.
 - **Bajarildi (2026-12-07):** `results/results-*-doc.ts`, `results-files.service.ts` — jurnal (Oʻquvchilar xulosasi, Jurnal «✓ 5 (4)», Testlar, Darslar), oʻquvchi (Guruhlar, darsma-dars, Testlar oʻrni bilan, Izohlar), umumiy, test (oʻrin, boʻlimlar, Yozmaganlar), eʼtibor; `POST /api/results/file`. Guruh hisobotlari `group.view` service'da ham tekshiriladi (fayl endpointi `results.view` bilan ochiq). Int test: 5 hisobot × 2 format, ruxsat.
 
-### 🟨 T-213 · Yuklab olish va botga kartochka (ADR 0011)
+### ✅ T-213 · Yuklab olish va botga kartochka (ADR 0011)
 
 - **Bogʻliq:** T-212 · **Talablar:** FR-DASH-4
 - **AC:** Mini App'da Telegram'ning oʻz yuklab olish oynasi (`WebApp.downloadFile`, Bot API 8.0): server bir martalik qisqa muddatli havola beradi (`Content-Disposition`, `Access-Control-Allow-Origin: https://web.telegram.org`), eski Telegram'da — brauzerda ochiladi. «Botga yuborish» — Rich Message (Bot API 10.3) kartochkasi: sarlavha, asosiy raqamlar jadvali, PDF va Excel fayl bloklari, «Ilovada ochish» tugmasi; Telegram rad etsa — oddiy xabar + fayllar (zaxira). 10 daqiqa ichida takror bosish — bitta yuborish.
 - **Bajarildi (2026-12-07):** ADR 0011; `POST /api/results/link` → `GET /api/downloads/:token` (`@Public`, 192 bit token, Redis 10 daq., `Content-Disposition` + `Access-Control-Allow-Origin: https://web.telegram.org`, `no-store`; token logda yashiriladi); `POST /api/results/send` → `notifications` → `sendRichMessage` (sarlavha, davr, KPI jadvali, PDF va Excel fayl bloklari, footer, «Ilovani ochish»); 400 boʻlsa worker matn + 2 ta `sendDocument` yuboradi. Testlar: sender int 2, results int 4 (havola va botga yuborishda scope: begona ustoz 404, ota-ona 403), unit 4.
 
-### 🟨 T-214 · Mini App: «Natijalar» boʻlimi
+### ✅ T-214 · Mini App: «Natijalar» boʻlimi
 
 - **Bogʻliq:** T-211, T-213 · **Talablar:** FR-GRD-5, FR-DASH-4
 - **AC:** Xodim menyusida «Natijalar»: guruh jurnali (ekranda koʻrish: oʻquvchi roʻyxati → dars tarixi), oʻquvchi hisoboti, umumiy, testlar, eʼtibor talab qiladiganlar; har birida davr tanlash, PDF / Excel yuklab olish, botga yuborish. Kirish nuqtalari: guruh kartochkasi «Jurnal», oʻquvchi kartochkasi «Hisobot», test sahifasi «Natijalar fayli»; ota-ona — farzand natijalarida «Hisobot PDF». Har ekranda 5 holat, Storybook.
 - **Bajarildi (2026-12-07):** MR-01…05 (`docs/ux/screens.md`): umumiy (KPI, guruh/ustoz/kurs kesimi, «Eʼtibor kerak» plitkasi), eʼtibor roʻyxati (sababi bilan), guruh jurnali (oʻquvchi xulosasi, testlar, darslar kesimi), oʻquvchi hisoboti (darsma-dars «✓ 5 (4)», testdagi oʻrin, izohlar), test natijalari (oʻrin, yozmaganlar). Davr — oy / 3 oy / yil. MainButton «Yuklab olish» → PDF / Excel (`downloadFile`, eski Telegram — `openLink`) / «Botga yuborish». Kirish: MS-06 «Natijalar», MS-12 «Jurnal», MS-05 «Natijalar», MT-05 «Jurnal va natijalar», MT-06 «Toʻliq hisobot», MT-07/MS-25 «Natijalar va reyting» (eʼlon qilinganlar), MT-11 «Guruhlarim natijalari», MG-02 va M-STU-03 «Toʻliq hisobot»; deep link `nat`, `jrn_`, `rst_`, `rts_`. Testlar: ekran 10 (rang chegaralari `RESULTS_TONES` — fayl bilan bir xil), oqim 2 (deep link → jurnal → PDF `downloadFile`; eski Telegram → `openLink`, botga «allaqachon»).
 
-### 🟨 T-215 · MS-29 hisobotlari yangi yuklab olish oqimida
+### ✅ T-215 · MS-29 hisobotlari yangi yuklab olish oqimida
 
 - **Bogʻliq:** T-213
 - **AC:** MS-29 dagi «Fayl» — yuklab olish (PDF/Excel) va botga kartochka, T-213 bilan bir xil.
 - **Bajarildi (2026-12-07):** umumiy `modules/downloads` (havola, `GET /api/downloads/:token`, `FileCardService` — dedupe, saqlash, Rich Message); «Natijalar» va MS-29 shundan foydalanadi. `POST /api/reports/:type/link`; `/send` endi PDF + Excel kartochkasi («Jami» qatori — raqamlar jadvali), eski `format` maydoni eʼtiborga olinmaydi. Mini App MS-29 — «Natijalar» bilan bir xil fayl menyusi (`useFileDelivery`, `useFileActions`). Qoʻshimcha: MS-33 da nomi yoʻq 7 ta audit amali (`results.*`, `receipt.send`, `grade.rescale`, `student.delete`, `test.template_send`) — nomlandi va manbadagi har amal nomini tekshiradigan test qoʻshildi. Testlar: reports int 4 (kartochka, havola, RBAC), audit nomlari 1, MS-29 ekran. Saqlash: `report_export` fayllari 30 kundan keyin tozalanadi (`files.purge-exports`, int test) — avval har «Yuklab olish» omborda abadiy qolardi.
+- **Birlashtirildi (2026-12-07):** #136–#141 `main`ga (squash). Jonli tekshiruv: dev botda (`sendRichMessage`) jurnal kartochkasi — sarlavha, KPI jadvali, PDF va Excel fayllari, «Ilovani ochish» tugmasi — yetib keldi (200 OK).
 
 ## F4 — Oylik va moliya
 
