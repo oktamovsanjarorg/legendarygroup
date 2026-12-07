@@ -175,6 +175,13 @@ describe('T-405: Director Dashboard (FR-DASH-1, 5)', () => {
     }).format(new Date());
     expect(kpi.unmarked).toBe(1 + (nowHm >= '11:30' ? 1 : 0));
     expect(kpi.absentToday).toBe(1);
+    // T-220: har dars holati — «Bugun» ishlar ro'yxati shundan quriladi.
+    const byStart = new Map(kpi.todayLessons.map((l) => [l.start.slice(0, 5), l.status]));
+    expect(byStart.get('00:00')).toBe('unmarked');
+    expect(byStart.get('00:01')).toBe('cancelled');
+    expect(byStart.get('00:02')).toBe('marked');
+    expect(byStart.get('23:58')).toBe('upcoming');
+    expect(kpi.todayLessons.filter((l) => l.status === 'unmarked')).toHaveLength(kpi.unmarked);
     expect(kpi.cachedAt).toBeDefined();
   });
 
