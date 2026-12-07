@@ -952,11 +952,28 @@
 - **Bajarildi (2026-12-07):** umumiy `modules/downloads` (havola, `GET /api/downloads/:token`, `FileCardService` — dedupe, saqlash, Rich Message); «Natijalar» va MS-29 shundan foydalanadi. `POST /api/reports/:type/link`; `/send` endi PDF + Excel kartochkasi («Jami» qatori — raqamlar jadvali), eski `format` maydoni eʼtiborga olinmaydi. Mini App MS-29 — «Natijalar» bilan bir xil fayl menyusi (`useFileDelivery`, `useFileActions`). Qoʻshimcha: MS-33 da nomi yoʻq 7 ta audit amali (`results.*`, `receipt.send`, `grade.rescale`, `student.delete`, `test.template_send`) — nomlandi va manbadagi har amal nomini tekshiradigan test qoʻshildi. Testlar: reports int 4 (kartochka, havola, RBAC), audit nomlari 1, MS-29 ekran. Saqlash: `report_export` fayllari 30 kundan keyin tozalanadi (`files.purge-exports`, int test) — avval har «Yuklab olish» omborda abadiy qolardi.
 - **Birlashtirildi (2026-12-07):** #136–#141 `main`ga (squash). Jonli tekshiruv: dev botda (`sendRichMessage`) jurnal kartochkasi — sarlavha, KPI jadvali, PDF va Excel fayllari, «Ilovani ochish» tugmasi — yetib keldi (200 OK).
 
-### 🟨 T-216 · Mini App doim yorugʻ tema
+### ✅ T-216 · Mini App doim yorugʻ tema
 
 - **Talablar:** 11-ux §3, Q-123
 - **AC:** Telegram tungi rejimda ham Mini App oʻz yorugʻ palitrasida ochiladi; sarlavha, fon va pastki panel — yorugʻ fonga mos.
 - **Bajarildi (2026-12-07):** `applyTelegramTheme` — doim `PALETTE.light`, `color-scheme: light`; rejim almashishi kuzatilmaydi, xavfsiz zona kuzatiladi. Sabab: egasi — tungi palitra «juda toʻq». Testlar: tema 2 (tungi rejimda ham yorugʻ; rejim almashsa ham yorugʻ, xavfsiz zona qayta qoʻllanadi).
+
+### ✅ T-217 · Ustoz: bitta dars ekrani — davomat va baho birga
+
+- **Bogʻliq:** T-111, T-301 · **Talablar:** FR-ATT-1/2, FR-GRD-1/2, BR-30/31/33/37 · **UX:** 11-ux §2 «Dars ekrani», MT-02
+- **Sabab (egasi, 2026-12-07):** ustozlar uchun «juda koʻp ish qilib juda kam narsa olgandek»: davomat va baho ikki sahifada, ikki saqlash.
+- **AC:** Bitta roʻyxat: davomat belgisi va baho (ism ostida), izoh. Bitta MainButton «Saqlash · 18/20 keldi, 6 baho» — davomat va baholar birga (oflayn navbat ham). Saqlangach xulosa: kim kelmadi, nechta baho, ota-onaga xabar vaqti. Baho muddati tugagan yoki davomat qulflangan boʻlsa — faqat ochiq qismi tahrirlanadi. Alohida «Baholar» sahifasi va tablari olib tashlanadi (eski havola — shu ekranga). 5 holat, Storybook.
+- **Bajarildi (2026-12-07):** `LessonView` (`screens/teacher/lesson.tsx`), sahifa `/lesson/$id` davomatni, keyin baholarni yuboradi; ustozda `/lesson/$id/grades` → `/lesson/$id` (xodim MS-13 oqimi oʻzgarmadi). Testlar: unit 5 (birga saqlash + xulosa; faqat baho — davomat qayta yuborilmaydi, BR-31; BR-30/37 qulf; baholashsiz + oflayn; tugma matni), e2e MT-02 yangi oqimga. Skrinshotlar: `docs/ux/screens/miniapp/ustoz-mt-02-dars-davomat-baho/`.
+
+### ⬜ T-218 · Ustoz: bosh sahifada faqat kundalik ish
+
+- **Bogʻliq:** T-217 · **UX:** 11-ux §2
+- **AC:** Pastki menyu: Bugun, Guruhlarim, Jadval, «Yana». «Yana» ichida: natijalar, testlar, eʼlon, oylik, sozlamalar. Guruh sahifasida birinchi qatorda — oʻquvchilar; harakatlar ixcham.
+
+### ⬜ T-219 · Ustoz: natijalar — faqat oʻz guruhlari va 3 raqam
+
+- **Bogʻliq:** T-214 · **UX:** MR-01
+- **AC:** Ustozda «Natijalar» — oʻz guruhlari roʻyxati: davomat, vazifa, test (3 raqam) va «Eʼtibor kerak» soni; kesim tanlovi (guruh/ustoz/kurs) yoʻq.
 
 ## F4 — Oylik va moliya
 

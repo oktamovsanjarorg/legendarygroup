@@ -6,7 +6,9 @@ import { clickMainButton, mainButtonText, openMiniApp, signInitData } from '../.
 const a = m.attendance;
 
 test.describe('Mini App: davomat (MT-02, FR-ATT-1, BR-30)', () => {
-  test('Ustoz: bugungi dars → bitta “Kelmadi” → MainButton bilan saqlash', async ({ page }) => {
+  test('Ustoz: bitta “Kelmadi” + baho → bitta MainButton bilan saqlash, xulosa (T-217)', async ({
+    page,
+  }) => {
     const { attendance, telegramBotToken } = fixtures();
     const startParam = `att_${attendance.lessonId}`;
     const initData = signInitData(
@@ -16,39 +18,41 @@ test.describe('Mini App: davomat (MT-02, FR-ATT-1, BR-30)', () => {
     );
     await openMiniApp(page, { initData, startParam });
 
-    const [first = '', ...rest] = attendance.students;
+    const [first = '', second = '', ...rest] = attendance.students;
     const total = String(attendance.students.length);
-    await expect(page.getByLabel(`${first}: ${a.present}`)).toBeVisible();
-    for (const name of rest) await expect(page.getByLabel(`${name}: ${a.present}`)).toBeVisible();
+    for (const name of [first, second, ...rest])
+      await expect(page.getByLabel(`${name}: ${a.present}`)).toBeVisible();
 
     await page.getByLabel(`${first}: ${a.present}`).click();
     await expect(page.getByLabel(`${first}: ${a.absent}`)).toBeVisible();
+    // FR-GRD-1: baho shu ro'yxatda (guruh: 0–100, uy vazifasi).
+    await page.getByLabel(m.grades.pick.replace('{name}', second)).fill('87');
     await expect
       .poll(() => mainButtonText(page))
-      .toBe(a.save.replace('{present}', String(rest.length)).replace('{total}', total));
+      .toBe(
+        m.lesson.saveWithGrades
+          .replace('{present}', String(rest.length + 1))
+          .replace('{total}', total)
+          .replace('{n}', '1'),
+      );
 
     const saved = page.waitForResponse(
       (r) =>
         r.url().endsWith(`/attendance/lessons/${attendance.lessonId}`) &&
         r.request().method() !== 'GET',
     );
-    await clickMainButton(page);
-    expect((await saved).ok()).toBe(true);
-    await expect(page.getByRole('status')).toContainText(a.saved.split('{time}')[0] ?? '');
-
-    // FR-GRD-1, T-185: saqlangach katta tugma «Baho qoʻyish» (guruh: 0–100, uy vazifasi).
-    await expect.poll(() => mainButtonText(page)).toBe(m.grades.open);
-    await clickMainButton(page);
-    await page.getByLabel(m.grades.pick.replace('{name}', first)).fill('87');
-    await expect.poll(() => mainButtonText(page)).toBe(m.grades.save.replace('{n}', '1'));
     const graded = page.waitForResponse(
       (r) =>
         r.url().endsWith(`/grades/lessons/${attendance.lessonId}`) &&
         r.request().method() === 'POST',
     );
     await clickMainButton(page);
+    expect((await saved).ok()).toBe(true);
     expect((await graded).ok()).toBe(true);
-    await expect(page.getByRole('status')).toContainText(m.grades.saved);
+    const status = page.getByRole('status');
+    await expect(status).toContainText(m.lesson.summaryTitle);
+    await expect(status).toContainText(m.lesson.absentNames.replace('{names}', first));
+    await expect(status).toContainText(m.lesson.grades.replace('{n}', '1'));
   });
 });
 

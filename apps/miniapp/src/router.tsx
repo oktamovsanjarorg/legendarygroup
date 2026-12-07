@@ -23,7 +23,7 @@ import {
   GuardianSubmissionPage,
   GuardianTicketsPage,
 } from './pages/guardian-actions.js';
-import { LessonAttendancePage } from './pages/lesson.js';
+import { LessonPage } from './pages/lesson.js';
 import { LessonGradesPage } from './pages/lesson-grades.js';
 import { TeacherCommentPage, TeacherStudentPage } from './pages/student.js';
 import {
@@ -83,7 +83,7 @@ const teacherSchedule = createRoute({
 const teacherLesson = createRoute({
   getParentRoute: () => root,
   path: '/lesson/$id',
-  component: LessonAttendancePage,
+  component: LessonPage,
 });
 const teacherLessonGrades = createRoute({
   getParentRoute: () => root,

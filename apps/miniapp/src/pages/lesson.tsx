@@ -1,43 +1,67 @@
 import { errorMessages } from '@lg/i18n';
 import { errorText } from '@lg/ui-core';
-import { useNavigate, useParams } from '@tanstack/react-router';
-import { useState } from 'react';
-import { type SaveResult, useLessonAttendance, useMarkAttendance } from '../data/attendance.js';
+import { useParams } from '@tanstack/react-router';
+import { useLessonAttendance, useMarkAttendance } from '../data/attendance.js';
+import { useClock } from '../data/deps.js';
+import { useLessonGrades, useSaveGrades } from '../data/grades.js';
 import { QueryView } from '../data/query-view.js';
-import { AttendanceView } from '../screens/teacher/attendance.js';
-import { LessonTabs } from '../screens/teacher/lesson-tabs.js';
+import { editDeadline } from '../data/student-map.js';
+import { type LessonSaveInput, LessonView } from '../screens/teacher/lesson.js';
+import type { LessonSaveResult } from '../screens/teacher/lesson-form.js';
 
-/** MT-02 davomat belgilash (T-111, FR-ATT-1/2/6, BR-30/31). */
-export function LessonAttendancePage() {
-  const { id } = useParams({ from: '/lesson/$id' });
-  const query = useLessonAttendance(id);
+/** Davomat, keyin baholar — ketma-ket; biri oflayn navbatga tushsa — xulosada «oflayn». */
+function useSaveLesson(id: string) {
   const mark = useMarkAttendance(id);
-  const [result, setResult] = useState<SaveResult | null>(null);
-  const navigate = useNavigate();
-  const toGrades = () => void navigate({ to: '/lesson/$id/grades', params: { id } });
+  const grades = useSaveGrades(id);
+  const save = async (input: LessonSaveInput): Promise<LessonSaveResult> => {
+    const att = input.marks ? await mark.mutateAsync({ marks: input.marks }) : null;
+    const gr =
+      input.grades.length + input.comments.length > 0
+        ? await grades.mutateAsync({ grades: input.grades, comments: input.comments })
+        : null;
+    return {
+      quietUntil: att?.kind === 'saved' ? att.quietUntil : null,
+      offline: att?.kind === 'queued' || gr === 'queued',
+    };
+  };
+  const error = mark.error ?? grades.error;
+  return { save, saving: mark.isPending || grades.isPending, error };
+}
+
+/** MT-02 dars: davomat va baho bitta ekranda (T-217; T-111, T-301, BR-30/31/33/37). */
+export function LessonPage() {
+  const { id } = useParams({ from: '/lesson/$id' });
+  const clock = useClock();
+  const att = useLessonAttendance(id);
+  const gradesQuery = useLessonGrades(id);
+  const s = useSaveLesson(id);
   return (
-    <QueryView query={query} rows={8}>
-      {(d) => (
-        <>
-          <LessonTabs active="attendance" onChange={(tab) => tab === 'grades' && toGrades()} />
-          {mark.isError && (
-            <p role="alert" className="mx-4 mt-3 rounded-xl bg-danger-bg p-3 text-sm text-danger">
-              {errorText(mark.error)}
-            </p>
+    <QueryView query={att} rows={8}>
+      {(a) => (
+        <QueryView query={gradesQuery} rows={8}>
+          {(gr) => (
+            <>
+              {s.error && (
+                <p
+                  role="alert"
+                  className="mx-4 mt-3 rounded-xl bg-danger-bg p-3 text-sm text-danger"
+                >
+                  {errorText(s.error)}
+                </p>
+              )}
+              <LessonView
+                lesson={a.lesson}
+                students={a.students}
+                saved={a.saved}
+                attendanceLocked={a.canEdit ? undefined : errorMessages.ATTENDANCE_LOCKED_PAST}
+                grades={gr.kinds.length > 0 ? gr : null}
+                gradesLocked={clock.nowMs() > editDeadline(gr.date).getTime()}
+                saving={s.saving}
+                onSave={s.save}
+              />
+            </>
           )}
-          <AttendanceView
-            lesson={d.lesson}
-            students={d.students}
-            saved={d.saved}
-            saving={mark.isPending}
-            quietUntil={result?.kind === 'saved' ? result.quietUntil : null}
-            queuedOffline={result?.kind === 'queued'}
-            readOnly={!d.canEdit}
-            readOnlyText={errorMessages.ATTENDANCE_LOCKED_PAST}
-            onSave={(marks) => mark.mutate({ marks }, { onSuccess: setResult })}
-            onGrades={toGrades}
-          />
-        </>
+        </QueryView>
       )}
     </QueryView>
   );
