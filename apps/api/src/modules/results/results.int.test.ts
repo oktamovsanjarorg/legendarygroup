@@ -22,6 +22,9 @@ import {
 } from '@lg/db';
 import { addDays, formatDateToYmd } from '@lg/domain';
 import { eq } from 'drizzle-orm';
+import ExcelJS from 'exceljs';
+import { writeFile } from 'node:fs/promises';
+import { PDFDocument } from 'pdf-lib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
@@ -276,5 +279,70 @@ describe('T-211 natijalar: maʼlumot', () => {
       await get(`student?studentId=${s1}&${q}`, teacherToken)
     ).json<StudentResultsResponse>();
     expect(s.groups[0]!.comments).toHaveLength(2);
+  });
+});
+
+describe('T-212 natijalar fayllari', () => {
+  const file = (token: string, format: 'pdf' | 'excel', request: object) =>
+    t.app.inject({
+      method: 'POST',
+      url: '/api/results/file',
+      payload: { format, request },
+      headers: { authorization: `Bearer ${token}` },
+    });
+  const period = { from, to: today };
+  const requests = () => [
+    { report: 'journal', query: { ...period, groupId } },
+    { report: 'student', query: { ...period, studentId: s1 } },
+    { report: 'overview', query: { ...period, by: 'course' } },
+    { report: 'test', query: { testId } },
+    { report: 'attention', query: period },
+  ];
+
+  it('har hisobot — PDF va Excel; nom, tur, mazmun', async () => {
+    const dir = process.env['EXPORT_SAMPLE_DIR'];
+    for (const request of requests())
+      for (const format of ['pdf', 'excel'] as const) {
+        const res = await file(tokens.get('admin')!, format, request);
+        expect(res.statusCode, `${request.report} ${format}`).toBe(200);
+        const ext = format === 'pdf' ? '.pdf' : '.xlsx';
+        expect(res.headers['content-disposition']).toMatch(
+          new RegExp(`${request.report === 'student' ? 'oquvchi' : ''}.*\\${ext}"$`),
+        );
+        const body = res.rawPayload;
+        if (format === 'pdf') {
+          const pdf = await PDFDocument.load(body);
+          expect(pdf.getTitle()).toBeTruthy();
+        } else {
+          const wb = new ExcelJS.Workbook();
+          await wb.xlsx.load(body as never);
+          expect(wb.worksheets[0]!.name).toBe('Xulosa');
+        }
+        if (dir) await writeFile(`${dir}/${request.report}${ext}`, body);
+      }
+  });
+
+  it('jurnal Excel: oʻquvchilar varagʻi va jurnal belgilari', async () => {
+    const res = await file(teacherToken, 'excel', requests()[0]!);
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(res.rawPayload as never);
+    expect(wb.worksheets.map((w) => w.name)).toEqual([
+      'Xulosa',
+      'Oʻquvchilar',
+      'Jurnal',
+      'Testlar',
+      'Darslar',
+    ]);
+    const journal = wb.getWorksheet('Jurnal')!;
+    expect(journal.getCell(5, 2).value).toBe('Aziza Karimova');
+    expect(journal.getCell(5, 3).value).toBe('✓ 5');
+    expect(journal.getCell(6, 3).value).toBe('✗');
+  });
+
+  it('ruxsat faylda ham: ota-ona guruh jurnalini ololmaydi, begona ustoz — 404', async () => {
+    expect((await file(parentToken, 'pdf', requests()[0]!)).statusCode).toBe(403);
+    expect((await file(parentToken, 'pdf', requests()[2]!)).statusCode).toBe(403);
+    expect((await file(parentToken, 'pdf', requests()[1]!)).statusCode).toBe(200);
+    expect((await file(otherTeacherToken, 'excel', requests()[0]!)).statusCode).toBe(404);
   });
 });

@@ -45,6 +45,16 @@ export const ResultsReportRequest = z.discriminatedUnion('report', [
   z.object({ report: z.literal('attention'), query: AttentionQuery }),
 ]);
 
+export const RESULTS_FORMATS = ['pdf', 'excel'] as const;
+export type ResultsFormat = (typeof RESULTS_FORMATS)[number];
+
+/** Fayl so'rovi: qaysi hisobot (filtri bilan) va format (T-212). */
+export const ResultsFileRequest = z.object({
+  format: z.enum(RESULTS_FORMATS),
+  request: ResultsReportRequest,
+});
+export type ResultsFileRequest = z.infer<typeof ResultsFileRequest>;
+
 const Pct = z.number().nullable();
 
 /** O'quvchining davr xulosasi (bitta guruhda yoki jami). */
@@ -68,14 +78,14 @@ export const ResultsSummary = z.object({
   tests: z.object({ avgPct: Pct, count: z.number().int(), missed: z.number().int() }),
 });
 
-export const JournalCell = z
-  .object({
-    att: z.enum(ATTENDANCE_STATUSES).nullable(),
-    lateMin: z.number().int().nullable(),
-    hw: z.number().int().nullable(),
-    act: z.number().int().nullable(),
-  })
-  .nullable();
+export const JournalMark = z.object({
+  att: z.enum(ATTENDANCE_STATUSES).nullable(),
+  lateMin: z.number().int().nullable(),
+  hw: z.number().int().nullable(),
+  act: z.number().int().nullable(),
+});
+/** Jurnal katagi; o'quvchi o'sha kuni guruhda bo'lmagan — `null`. */
+export const JournalCell = JournalMark.nullable();
 
 export const ResultsGroupInfo = z.object({
   id: z.uuid(),
@@ -128,7 +138,7 @@ export const StudentResultsResponse = z.object({
     z.object({
       group: ResultsGroupInfo,
       lessons: z.array(
-        z.object({ date: z.string(), topic: z.string().nullable(), cell: JournalCell }),
+        z.object({ date: z.string(), topic: z.string().nullable(), cell: JournalMark }),
       ),
       tests: z.array(
         ResultsTestInfo.extend({
@@ -227,6 +237,7 @@ export type AttentionQueryInput = z.infer<typeof AttentionQuery>;
 export type ResultsReportRequest = z.infer<typeof ResultsReportRequest>;
 export type ResultsSummary = z.infer<typeof ResultsSummary>;
 export type JournalCell = z.infer<typeof JournalCell>;
+export type JournalMark = z.infer<typeof JournalMark>;
 export type ResultsGroupInfo = z.infer<typeof ResultsGroupInfo>;
 export type JournalResponse = z.infer<typeof JournalResponse>;
 export type StudentResultsResponse = z.infer<typeof StudentResultsResponse>;
