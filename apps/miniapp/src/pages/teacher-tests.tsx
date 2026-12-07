@@ -48,6 +48,7 @@ export function TestsScreen(p: {
   onCreate: () => void;
   onOpen: (test: GroupTest) => void;
 }) {
+  const navigate = useNavigate();
   return (
     <QueryView query={p.query}>
       {(tests) => (
@@ -57,6 +58,9 @@ export function TestsScreen(p: {
           canManage={p.canManage}
           onCreate={p.onCreate}
           onOpen={p.onOpen}
+          onResults={(x) =>
+            void navigate({ to: '/results/test/$testId', params: { testId: x.id } })
+          }
         />
       )}
     </QueryView>

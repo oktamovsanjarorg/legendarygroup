@@ -20,6 +20,8 @@ interface Rule {
 }
 
 const STAFF: readonly RoleCode[] = ['admin', 'director'];
+/** T-214: natijalar — xodim va ustoz (scope serverda). */
+const RESULTS: readonly RoleCode[] = ['admin', 'director', 'teacher'];
 
 /** Tartib muhim: aniq kalitlar prefikslardan oldin (`pay_q` ≠ `pay_<id>`). */
 export const DEEP_LINK_RULES: readonly Rule[] = [
@@ -38,6 +40,10 @@ export const DEEP_LINK_RULES: readonly Rule[] = [
   { key: 'tik', screen: 'MG-09', roles: ['guardian'] },
   { key: 'apr', screen: 'MS-03', roles: ['director'] },
   { key: 'stu', screen: 'MS-05', roles: STAFF },
+  { key: 'nat', screen: 'MR-01', roles: RESULTS, exact: true },
+  { key: 'jrn', screen: 'MR-02', roles: RESULTS },
+  { key: 'rst', screen: 'MR-03', roles: [...RESULTS, 'guardian', 'student'] },
+  { key: 'rts', screen: 'MR-04', roles: RESULTS },
 ];
 
 const PARAM = /^[A-Za-z0-9_-]{1,64}$/;
@@ -112,6 +118,11 @@ export const SCREEN_PATHS: Readonly<Record<string, (id?: string) => string>> = {
   'MS-34': () => '/staff/help',
   'MS-25': () => '/staff/groups',
   'MS-05': (id) => (id ? `/staff/student/${id}` : '/staff/search'),
+  // T-214 «Natijalar»: umumiy, guruh jurnali, o'quvchi hisoboti, test natijalari.
+  'MR-01': () => '/results/overview',
+  'MR-02': (id) => (id ? `/results/journal/${id}` : '/results/overview'),
+  'MR-03': (id) => (id ? `/results/student/${id}` : '/'),
+  'MR-04': (id) => (id ? `/results/test/${id}` : '/results/overview'),
 };
 
 export function deepLinkPath(

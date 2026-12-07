@@ -18,7 +18,15 @@ import {
   QuickActions,
   useMainButton,
 } from '@lg/ui-tg';
-import { CalendarCheck, CalendarClock, ClipboardList, Pencil, Star, UserPlus } from 'lucide-react';
+import {
+  BookOpenCheck,
+  CalendarCheck,
+  CalendarClock,
+  ClipboardList,
+  Pencil,
+  Star,
+  UserPlus,
+} from 'lucide-react';
 import { useState } from 'react';
 import { scheduleText } from '../../data/staff-groups.js';
 import { EmptyRow, InfoSection, Screen } from './form-kit.js';
@@ -105,6 +113,8 @@ export interface GroupViewProps {
   onGrading: () => void;
   /** MS-25 Testlar — `test.manage` bo'lsa. */
   onTests?: () => void;
+  /** T-214: jurnal — davomat, uyga vazifa, testlar; PDF/Excel/bot. */
+  onJournal?: () => void;
 }
 
 const teacherLine = (x: GroupTeacher, today: string) =>
@@ -208,6 +218,12 @@ function GroupQuickActions({ p }: { p: GroupViewProps }) {
       label: c.monthAttendance,
       icon: CalendarCheck,
       onClick: p.onAttendance,
+    },
+    !!p.onJournal && {
+      key: 'journal',
+      label: c.journal,
+      icon: BookOpenCheck,
+      onClick: p.onJournal,
     },
     !!p.onTests && { key: 'tests', label: c.tests, icon: ClipboardList, onClick: p.onTests },
     p.canManage && { key: 'grading', label: c.grading, icon: Star, onClick: p.onGrading },

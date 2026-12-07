@@ -1,0 +1,130 @@
+import type { JournalResponse } from '@lg/contracts';
+import { formatYmd, resultsMessages as t } from '@lg/i18n';
+import { ListItem, Section } from '@lg/ui-tg';
+import {
+  attendanceTone,
+  decimalText,
+  fill,
+  pctText,
+  reasonsText,
+  attentionReasons,
+} from '../../data/results-format.js';
+import { EmptyRow, Screen } from '../staff/form-kit.js';
+import {
+  FileMenu,
+  type FileProps,
+  KpiGrid,
+  PctChip,
+  PeriodControls,
+  type PeriodProps,
+} from './kit.js';
+
+const u = t.ui;
+type Row = JournalResponse['students'][number];
+
+function studentSubtitle(s: Row): string {
+  const m = s.summary;
+  const parts = [
+    fill(u.rowStudent, {
+      a: pctText(m.attendancePct),
+      h: m.homework.avg === null ? '—' : decimalText(m.homework.avg),
+      t: pctText(m.tests.avgPct),
+    }),
+  ];
+  if (m.homework.missing > 0) parts.push(fill(u.missingHomework, { n: m.homework.missing }));
+  const reasons = attentionReasons(m);
+  if (reasons.length) parts.push(reasonsText(reasons));
+  return parts.join(' · ');
+}
+
+const count = (
+  j: JournalResponse,
+  i: number,
+  f: (c: NonNullable<Row['cells'][number]>) => boolean,
+) =>
+  j.students.filter((s) => {
+    const c = s.cells[i];
+    return c != null && f(c);
+  }).length;
+
+export interface JournalViewProps {
+  data: JournalResponse;
+  period: PeriodProps;
+  file: FileProps;
+  onStudent: (id: string) => void;
+  onTest: (id: string) => void;
+}
+
+/** Darslar kesimi: nechta keldi / kelmadi / uyga vazifa baholandi. */
+function LessonsSection({ j }: { j: JournalResponse }) {
+  return (
+    <Section title={u.lessons}>
+      {j.lessons.length === 0 && <EmptyRow text={u.empty} />}
+      {j.lessons.map((l, i) => (
+        <ListItem
+          key={l.id}
+          title={l.topic ? `${formatYmd(l.date)} · ${l.topic}` : formatYmd(l.date)}
+          subtitle={fill(u.rowLesson, {
+            p: count(j, i, (c) => c.att === 'present' || c.att === 'late'),
+            a: count(j, i, (c) => c.att === 'absent'),
+            h: count(j, i, (c) => c.hw !== null),
+          })}
+        />
+      ))}
+    </Section>
+  );
+}
+
+/** Guruh jurnali (T-214): o'quvchilar xulosasi, darslar kesimi, testlar. */
+export function JournalView(p: JournalViewProps) {
+  const j = p.data;
+  const tone = (v: number | null) => attendanceTone(v);
+  return (
+    <Screen
+      title={`${u.journal} — ${j.group.name}`}
+      subtitle={`${j.group.courseName} · ${j.group.teacherName ?? t.noTeacher}`}
+    >
+      <PeriodControls {...p.period} />
+      <KpiGrid
+        items={[
+          { label: t.kpi.lessons, value: String(j.totals.lessons) },
+          {
+            label: t.kpi.attendance,
+            value: pctText(j.totals.attendancePct),
+            tone: tone(j.totals.attendancePct),
+          },
+          { label: t.kpi.homework, value: pctText(j.totals.homeworkPct) },
+          { label: t.kpi.tests, value: pctText(j.totals.testPct) },
+        ]}
+      />
+      <Section title={u.students}>
+        {j.students.length === 0 && <EmptyRow text={u.empty} />}
+        {j.students.map((s) => (
+          <ListItem
+            key={s.id}
+            title={s.fullName}
+            subtitle={studentSubtitle(s)}
+            after={<PctChip value={s.summary.attendancePct} tone={tone(s.summary.attendancePct)} />}
+            chevron
+            onClick={() => p.onStudent(s.id)}
+          />
+        ))}
+      </Section>
+      {j.tests.length > 0 && (
+        <Section title={u.tests}>
+          {j.tests.map((x) => (
+            <ListItem
+              key={x.id}
+              title={x.title}
+              subtitle={fill(u.rowTest, { d: formatYmd(x.date), m: x.maxScore })}
+              chevron
+              onClick={() => p.onTest(x.id)}
+            />
+          ))}
+        </Section>
+      )}
+      <LessonsSection j={j} />
+      <FileMenu {...p.file} />
+    </Screen>
+  );
+}

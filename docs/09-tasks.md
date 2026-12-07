@@ -931,7 +931,7 @@
 
 - **Bogʻliq:** T-210, T-211
 - **AC:** T-211 dagi har hisobot uchun PDF (chop etishga tayyor, A4) va Excel (har boʻlim alohida varaq); jurnalda belgilar izohi; fayl nomi `jurnal-<guruh>-<oy>.pdf`.
-- **Bajarildi (2026-12-07):** `results/files/*` — jurnal (Oʻquvchilar xulosasi, Jurnal «✓ 5 (4)», Testlar, Darslar), oʻquvchi (Guruhlar, darsma-dars, Testlar oʻrni bilan, Izohlar), umumiy, test (oʻrin, boʻlimlar, Yozmaganlar), eʼtibor; `POST /api/results/file`. Guruh hisobotlari `group.view` service'da ham tekshiriladi (fayl endpointi `results.view` bilan ochiq). Int test: 5 hisobot × 2 format, ruxsat.
+- **Bajarildi (2026-12-07):** `results/results-*-doc.ts`, `results-files.service.ts` — jurnal (Oʻquvchilar xulosasi, Jurnal «✓ 5 (4)», Testlar, Darslar), oʻquvchi (Guruhlar, darsma-dars, Testlar oʻrni bilan, Izohlar), umumiy, test (oʻrin, boʻlimlar, Yozmaganlar), eʼtibor; `POST /api/results/file`. Guruh hisobotlari `group.view` service'da ham tekshiriladi (fayl endpointi `results.view` bilan ochiq). Int test: 5 hisobot × 2 format, ruxsat.
 
 ### 🟨 T-213 · Yuklab olish va botga kartochka (ADR 0011)
 
@@ -943,6 +943,7 @@
 
 - **Bogʻliq:** T-211, T-213 · **Talablar:** FR-GRD-5, FR-DASH-4
 - **AC:** Xodim menyusida «Natijalar»: guruh jurnali (ekranda koʻrish: oʻquvchi roʻyxati → dars tarixi), oʻquvchi hisoboti, umumiy, testlar, eʼtibor talab qiladiganlar; har birida davr tanlash, PDF / Excel yuklab olish, botga yuborish. Kirish nuqtalari: guruh kartochkasi «Jurnal», oʻquvchi kartochkasi «Hisobot», test sahifasi «Natijalar fayli»; ota-ona — farzand natijalarida «Hisobot PDF». Har ekranda 5 holat, Storybook.
+- **Bajarildi (2026-12-07):** MR-01…05 (`docs/ux/screens.md`): umumiy (KPI, guruh/ustoz/kurs kesimi, «Eʼtibor kerak» plitkasi), eʼtibor roʻyxati (sababi bilan), guruh jurnali (oʻquvchi xulosasi, testlar, darslar kesimi), oʻquvchi hisoboti (darsma-dars «✓ 5 (4)», testdagi oʻrin, izohlar), test natijalari (oʻrin, yozmaganlar). Davr — oy / 3 oy / yil. MainButton «Yuklab olish» → PDF / Excel (`downloadFile`, eski Telegram — `openLink`) / «Botga yuborish». Kirish: MS-06 «Natijalar», MS-12 «Jurnal», MS-05 «Natijalar», MT-05 «Jurnal va natijalar», MT-06 «Toʻliq hisobot», MT-07/MS-25 «Natijalar va reyting» (eʼlon qilinganlar), MT-11 «Guruhlarim natijalari», MG-02 va M-STU-03 «Toʻliq hisobot»; deep link `nat`, `jrn_`, `rst_`, `rts_`. Testlar: ekran 9, oqim 2 (deep link → jurnal → PDF `downloadFile`; eski Telegram → `openLink`, botga «allaqachon»).
 
 ### 🟨 T-215 · MS-29 hisobotlari yangi yuklab olish oqimida
 

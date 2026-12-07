@@ -8,6 +8,7 @@ import {
   ProgressChart,
   Section,
 } from '@lg/ui-tg';
+import { FileText } from 'lucide-react';
 import type { StudentProfile } from '../teacher/student.js';
 
 export interface ResultTest {
@@ -32,6 +33,8 @@ interface Props {
   onSelect: (id: string) => void;
   data: ChildResults;
   onTest: (test: ResultTest) => void;
+  /** T-214: to'liq hisobot — darsma-dars, testlar, PDF/Excel/bot. */
+  onReport?: () => void;
 }
 
 /** Faqat ota-onaga ko'rinadigan ustoz izohlari. */
@@ -54,8 +57,46 @@ function CommentsSection({ comments }: { comments: ChildResults['comments'] }) {
   );
 }
 
+/** Testlar va baholar (bo'sh bo'lsa — bo'lim ko'rinmaydi). */
+function MarksSections({ data, onTest }: Pick<Props, 'data' | 'onTest'>) {
+  return (
+    <>
+      {data.tests.length > 0 && (
+        <Section title={t.results.tests}>
+          {data.tests.map((x) => (
+            <ListItem
+              key={x.id}
+              title={x.name}
+              subtitle={formatDateShort(x.date)}
+              after={
+                <span className="text-base font-semibold tabular-nums text-text">{x.percent}%</span>
+              }
+              chevron
+              onClick={() => onTest(x)}
+            />
+          ))}
+        </Section>
+      )}
+      {data.grades.length > 0 && (
+        <Section title={t.student.grades}>
+          {data.grades.map((g) => (
+            <ListItem
+              key={g.id}
+              title={t.student.gradeKinds[g.kind]}
+              subtitle={formatDateShort(g.date)}
+              after={
+                <span className="text-lg font-semibold tabular-nums text-text">{g.value}</span>
+              }
+            />
+          ))}
+        </Section>
+      )}
+    </>
+  );
+}
+
 /** MG-02 Natijalar (FR-GRD-5): davomat, baho, izoh, testlar, progress. */
-export function ResultsView({ childTabs, selected, onSelect, data, onTest }: Props) {
+export function ResultsView({ childTabs, selected, onSelect, data, onTest, onReport }: Props) {
   const avg = data.progress.at(-1)?.value;
   return (
     <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
@@ -66,6 +107,17 @@ export function ResultsView({ childTabs, selected, onSelect, data, onTest }: Pro
         label={t.results.title}
       />
       <h1 className="px-2 text-2xl font-bold text-text">{t.results.title}</h1>
+      {onReport && (
+        <Section>
+          <ListItem
+            before={<FileText className="size-5" aria-hidden />}
+            title={t.results.fullReport}
+            subtitle={t.results.fullReportHint}
+            chevron
+            onClick={onReport}
+          />
+        </Section>
+      )}
       <section className="flex flex-col gap-1.5">
         <h2 className="px-4 text-sm uppercase tracking-wide text-text-muted">
           {t.student.attendance} · {data.month.title}
@@ -83,30 +135,7 @@ export function ResultsView({ childTabs, selected, onSelect, data, onTest }: Pro
           summary={`${t.results.progress}: ${avg ?? '—'}`}
         />
       </section>
-      <Section title={t.results.tests}>
-        {data.tests.map((x) => (
-          <ListItem
-            key={x.id}
-            title={x.name}
-            subtitle={formatDateShort(x.date)}
-            after={
-              <span className="text-base font-semibold tabular-nums text-text">{x.percent}%</span>
-            }
-            chevron
-            onClick={() => onTest(x)}
-          />
-        ))}
-      </Section>
-      <Section title={t.student.grades}>
-        {data.grades.map((g) => (
-          <ListItem
-            key={g.id}
-            title={t.student.gradeKinds[g.kind]}
-            subtitle={formatDateShort(g.date)}
-            after={<span className="text-lg font-semibold tabular-nums text-text">{g.value}</span>}
-          />
-        ))}
-      </Section>
+      <MarksSections data={data} onTest={onTest} />
       <CommentsSection comments={data.comments} />
     </main>
   );

@@ -22,6 +22,8 @@ export const guardianMessages = {
   },
   results: {
     title: 'Natijalar',
+    fullReport: 'Toʻliq hisobot',
+    fullReportHint: 'Darsma-dars, testdagi oʻrni — PDF va Excel',
     progress: 'Oʻrtacha baho (haftalar boʻyicha)',
     progressEmpty: 'Grafik uchun hali yetarli baho yoʻq',
     tests: 'Testlar',

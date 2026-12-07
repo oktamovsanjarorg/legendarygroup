@@ -22,6 +22,9 @@ export function TeacherStudentPage() {
           <StudentView
             profile={d.profile}
             canComment={d.canComment}
+            onReport={() =>
+              void navigate({ to: '/results/student/$studentId', params: { studentId: id } })
+            }
             onAddComment={() =>
               d.lastLesson &&
               void navigate({

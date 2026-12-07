@@ -43,10 +43,12 @@ interface Props {
   /** Izoh — faqat asosiy ustoz (Q-62). */
   canComment: boolean;
   onAddComment: () => void;
+  /** T-214: to'liq hisobot (darsma-dars, testlar, PDF/Excel). */
+  onReport?: () => void;
 }
 
 /** MT-06 O'quvchi profili: davomat kalendari, baholar, izohlar. Ota-ona telefoni yo'q (Q-63). */
-export function StudentView({ profile, canComment, onAddComment }: Props) {
+export function StudentView({ profile, canComment, onAddComment, onReport }: Props) {
   useMainButton({ text: t.student.addComment, onClick: onAddComment, visible: canComment });
   return (
     <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
@@ -54,6 +56,11 @@ export function StudentView({ profile, canComment, onAddComment }: Props) {
         <h1 className="text-xl font-semibold text-text">{profile.name}</h1>
         <p className="text-sm text-text-muted">{profile.groupName}</p>
       </header>
+      {onReport && (
+        <Section>
+          <ListItem title={t.student.report} chevron onClick={onReport} />
+        </Section>
+      )}
       <section className="flex flex-col gap-1.5">
         <h2 className="px-4 text-sm uppercase tracking-wide text-text-muted">
           {t.student.attendance} · {profile.month.title}
