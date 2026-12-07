@@ -78,7 +78,7 @@ describe('eksport hujjati (T-210)', () => {
     const { width, height } = pages[0]!.getSize();
     expect(width).toBeGreaterThan(height);
     expect(pdf.getTitle()).toBe('Guruh jurnali — Ingliz tili B1');
-  });
+  }, 30_000); // ~1 s; turbo parallel yuklamasida 10 s dan oshishi mumkin
 
   it('Excel: xulosa + har jadval varaq, son son boʻlib, sarlavha qotirilgan', async () => {
     const wb = new ExcelJS.Workbook();
