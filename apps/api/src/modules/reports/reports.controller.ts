@@ -43,6 +43,7 @@ import {
   type TeacherPerformanceReportResponse,
 } from '@lg/contracts';
 import { CurrentUser, type RequestUser } from '../auth/index.js';
+import { contentDisposition } from '../downloads/index.js';
 import { Audit, NoAudit } from '../../common/audit/audit.decorator.js';
 import { auditContext } from '../../common/audit/request-context.js';
 import { CenterWide, RequirePermission } from '../../common/decorators/access.decorators.js';
@@ -164,7 +165,7 @@ export class ReportsController {
       throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
     const file = await this.service.exportReport(asReportType(reportType), format, actor);
     res.header('Content-Type', file.mimeType);
-    res.header('Content-Disposition', `attachment; filename="${file.filename}"`);
+    res.header('Content-Disposition', contentDisposition(file.filename));
     res.send(file.buffer);
   }
 
