@@ -952,6 +952,12 @@
 - **Bajarildi (2026-12-07):** umumiy `modules/downloads` (havola, `GET /api/downloads/:token`, `FileCardService` — dedupe, saqlash, Rich Message); «Natijalar» va MS-29 shundan foydalanadi. `POST /api/reports/:type/link`; `/send` endi PDF + Excel kartochkasi («Jami» qatori — raqamlar jadvali), eski `format` maydoni eʼtiborga olinmaydi. Mini App MS-29 — «Natijalar» bilan bir xil fayl menyusi (`useFileDelivery`, `useFileActions`). Qoʻshimcha: MS-33 da nomi yoʻq 7 ta audit amali (`results.*`, `receipt.send`, `grade.rescale`, `student.delete`, `test.template_send`) — nomlandi va manbadagi har amal nomini tekshiradigan test qoʻshildi. Testlar: reports int 4 (kartochka, havola, RBAC), audit nomlari 1, MS-29 ekran. Saqlash: `report_export` fayllari 30 kundan keyin tozalanadi (`files.purge-exports`, int test) — avval har «Yuklab olish» omborda abadiy qolardi.
 - **Birlashtirildi (2026-12-07):** #136–#141 `main`ga (squash). Jonli tekshiruv: dev botda (`sendRichMessage`) jurnal kartochkasi — sarlavha, KPI jadvali, PDF va Excel fayllari, «Ilovani ochish» tugmasi — yetib keldi (200 OK).
 
+### 🟨 T-216 · Mini App doim yorugʻ tema
+
+- **Talablar:** 11-ux §3, Q-123
+- **AC:** Telegram tungi rejimda ham Mini App oʻz yorugʻ palitrasida ochiladi; sarlavha, fon va pastki panel — yorugʻ fonga mos.
+- **Bajarildi (2026-12-07):** `applyTelegramTheme` — doim `PALETTE.light`, `color-scheme: light`; rejim almashishi kuzatilmaydi, xavfsiz zona kuzatiladi. Sabab: egasi — tungi palitra «juda toʻq». Testlar: tema 2 (tungi rejimda ham yorugʻ; rejim almashsa ham yorugʻ, xavfsiz zona qayta qoʻllanadi).
+
 ## F4 — Oylik va moliya
 
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.

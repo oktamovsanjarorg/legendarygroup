@@ -5,32 +5,33 @@ import { applyTelegramTheme, safeAreaCss } from './theme.js';
 
 const css = () => document.getElementById('lg-theme')?.textContent ?? '';
 
-describe('applyTelegramTheme (11-ux §3, Q-123)', () => {
-  it('Telegram ranglari emas — oʻz palitramiz; faqat rejim (tungi) olinadi', () => {
+describe('applyTelegramTheme (11-ux §3, Q-123, T-216)', () => {
+  it('Telegram tungi rejimda ham — oʻz yorugʻ palitramiz, Telegram ranglari emas', () => {
     const wa = createFakeWebApp({
       colorScheme: 'dark',
       themeParams: { bg_color: '#17212b', secondary_bg_color: '#232e3c', text_color: '#ffffff' },
     });
     const off = applyTelegramTheme(wa);
-    expect(css()).toContain(`--lg-bg: ${PALETTE.dark.bg};`);
+    expect(css()).toContain(`--lg-bg: ${PALETTE.light.bg};`);
     expect(css()).not.toContain('#17212b');
-    expect(css()).toContain('color-scheme:dark');
-    const s = PALETTE.dark.surface;
+    expect(css()).not.toContain(PALETTE.dark.surface);
+    expect(css()).toContain('color-scheme:light');
+    const s = PALETTE.light.surface;
     expect(wa.colors).toEqual({ header: s, background: s, bottomBar: s });
     off();
     expect(document.getElementById('lg-theme')).toBeNull();
   });
 
-  it("themeChanged (rejim almashdi) — qayta qo'llanadi; bekor qilingach — tinglamaydi", () => {
+  it('rejim almashsa ham yorugʻ qoladi; xavfsiz zona oʻzgarsa — qayta qoʻllanadi', () => {
     const wa = createFakeWebApp({ colorScheme: 'light' });
     const off = applyTelegramTheme(wa);
-    expect(css()).toContain(`--lg-bg: ${PALETTE.light.bg};`);
     wa.colorScheme = 'dark';
     wa.emit('themeChanged');
-    expect(css()).toContain(`--lg-bg: ${PALETTE.dark.bg};`);
+    expect(css()).toContain(`--lg-bg: ${PALETTE.light.bg};`);
+    wa.safeAreaInset = { top: 44, bottom: 0, left: 0, right: 0 };
+    wa.emit('safeAreaChanged');
+    expect(css()).toContain('--lg-safe-top: 44px;');
     off();
-    wa.colorScheme = 'light';
-    wa.emit('themeChanged');
     expect(document.getElementById('lg-theme')).toBeNull();
   });
 
