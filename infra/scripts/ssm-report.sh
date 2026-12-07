@@ -33,6 +33,14 @@ SELECT i.period, count(DISTINCT i.student_id) AS oquvchi,
 SELECT method, count(*) AS soni, sum(amount) AS summa FROM payments GROUP BY 1 ORDER BY 1;
 \echo '== O''quvchilar'
 SELECT count(*) FILTER (WHERE archived_at IS NULL) AS faol, count(*) AS jami FROM students;
+\echo '== Foydalanish (30 kun, audit): rol × amal — UX menyu tartibi uchun'
+SELECT coalesce(actor_role, 'tizim') AS rol, action AS amal, count(*) AS soni,
+       count(DISTINCT actor_id) AS kishi
+  FROM audit_logs WHERE at > now() - interval '30 days'
+ GROUP BY 1, 2 HAVING count(*) >= 3 ORDER BY 1, 3 DESC;
+\echo '== Faol foydalanuvchilar (30 kun, kirish bo''yicha)'
+SELECT coalesce(actor_role, '-') AS rol, count(DISTINCT actor_id) AS kishi, count(*) AS kirish
+  FROM audit_logs WHERE action = 'auth.login' AND at > now() - interval '30 days' GROUP BY 1 ORDER BY 2 DESC;
 ROLLBACK;
 SQLEOF
 )"
