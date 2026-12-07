@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { ResultsLinkResponse } from '@lg/contracts';
+import type { FileLinkResponse } from '@lg/contracts';
 import type { Clock } from '@lg/domain';
 import type { Redis } from 'ioredis';
 import { randomBytes } from 'node:crypto';
@@ -9,13 +9,19 @@ import { REDIS_TOKEN } from '../../common/redis/redis.tokens.js';
 import { EnvService } from '../../config/env.service.js';
 import type { RequestUser } from '../auth/index.js';
 import { FilesService } from '../files/index.js';
-import type { ResultsFile } from './results-files.service.js';
 
 /** Havola umri: yuklab olish oynasi ochilib, foydalanuvchi «Saqlash»ni bosishiga yetarli. */
 export const LINK_TTL_S = 10 * 60;
-const KEY = (token: string) => `results:dl:${token}`;
+const KEY = (token: string) => `downloads:dl:${token}`;
 /** 24 bayt → 32 belgili base64url. */
 export const TOKEN_RE = /^[A-Za-z0-9_-]{32}$/;
+
+/** Yetkaziladigan fayl (natijalar, MS-29 va boshqalar). */
+export interface DownloadableFile {
+  buffer: Buffer;
+  filename: string;
+  mimeType: string;
+}
 
 interface Entry {
   fileId: string;
@@ -24,7 +30,7 @@ interface Entry {
 }
 
 /**
- * Bir martalik bo'lmagan, lekin qisqa muddatli yuklab olish havolasi (T-213, ADR 0011):
+ * Bir martalik bo'lmagan, lekin qisqa muddatli yuklab olish havolasi (T-213/T-215, ADR 0011):
  * Telegram `downloadFile` faylni o'zi (cookie'siz) yuklaydi — token kalit vazifasini bajaradi.
  */
 @Injectable()
@@ -38,9 +44,9 @@ export class DownloadLinksService {
 
   async create(
     user: RequestUser,
-    file: ResultsFile,
+    file: DownloadableFile,
     ctx: AuditContext,
-  ): Promise<ResultsLinkResponse> {
+  ): Promise<FileLinkResponse> {
     const stored = await this.files.ingest(
       file.buffer,
       { purpose: 'report_export', declaredMime: file.mimeType, uploadedBy: user.id },

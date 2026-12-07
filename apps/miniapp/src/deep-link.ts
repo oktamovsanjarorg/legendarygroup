@@ -82,9 +82,10 @@ export const SCREEN_PATHS: Readonly<Record<string, (id?: string) => string>> = {
   'MT-09': () => '/schedule',
   'MG-01': () => '/',
   'MG-02': () => '/results',
-  // MG-03 (bitta test) va MG-04 (hisobot) — natijalar ekrani ichida.
+  // MG-03 (bitta test) — natijalar ekrani ichida.
   'MG-03': () => '/results',
-  'MG-04': () => '/results',
+  // MG-04 haftalik/oylik hisobot xabari → farzandning to'liq hisoboti (T-214, PDF/Excel).
+  'MG-04': (id) => (id ? `/results/student/${id}` : '/results'),
   'MG-05': () => '/payments',
   // Farzand MG-06 ichida tanlanadi (bir nechta farzand) — id yo'lga kirmaydi.
   'MG-06': () => '/pay',

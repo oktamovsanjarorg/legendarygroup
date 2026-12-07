@@ -17,6 +17,7 @@ const card = (m: StudentManage, onDelete?: () => void) => (
     s={s}
     guardians={GUARDIANS}
     onPay={m.archived ? undefined : noop}
+    onResults={noop}
     manage={{
       m,
       busy: false,

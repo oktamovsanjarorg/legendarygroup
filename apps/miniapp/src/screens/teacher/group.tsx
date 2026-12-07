@@ -1,6 +1,7 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { EmptyState, ListItem, Section, StatusChip } from '@lg/ui-tg';
 import { BookOpenCheck, FileSpreadsheet, Hash, Megaphone } from 'lucide-react';
+import { attendanceTone } from '../../data/results-format.js';
 import type { TeacherGroup } from './groups.js';
 
 export interface GroupStudent {
@@ -24,7 +25,11 @@ interface Props {
   onAnnounce?: () => void;
 }
 
-const rateTone = (n: number) => (n >= 85 ? 'success' : n >= 70 ? 'warning' : 'danger');
+/** Davomat rangi — «Natijalar» va PDF bilan bir xil chegara (`RESULTS_TONES`). */
+const rateTone = (n: number) => {
+  const tone = attendanceTone(n);
+  return tone === 'default' ? 'muted' : tone;
+};
 
 /** Guruh amallari: jurnal, testlar, kodlar, e'lon. */
 function GroupActions({ group, onJournal, onTests, onCodes, onAnnounce }: Props) {

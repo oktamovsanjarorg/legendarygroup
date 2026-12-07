@@ -1,6 +1,5 @@
 import { REPORT_TYPES, type ReportType } from '@lg/contracts';
-import { miniappMessages as t } from '@lg/i18n';
-import { ForbiddenState, useHaptic } from '@lg/ui-tg';
+import { ForbiddenState } from '@lg/ui-tg';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useClock } from '../data/deps.js';
@@ -14,14 +13,12 @@ import {
   reportTypesFor,
   useForecasts,
   useReport,
-  useSendReport,
+  useReportFile,
 } from '../data/staff-reports.js';
 import { ForecastsView } from '../screens/staff/forecasts.js';
 import { ReportDetailView, ReportsMenuView } from '../screens/staff/reports.js';
 import { useMe } from '../session/session.js';
-import { ErrorNotice, OkNotice } from './notice.js';
-
-const c = t.staffReports;
+import { useFileActions } from './file-actions.js';
 
 /** Kartochkadan orqaga — shu hisobotga. */
 function useOpenStudent() {
@@ -42,19 +39,16 @@ export function StaffReportsPage() {
 }
 
 function Report({ type }: { type: ReportType }) {
-  const haptic = useHaptic();
   const toStudent = useOpenStudent();
   const current = useClock().today().slice(0, 7);
   const groups = REPORT_GROUPS[type] ?? [];
   const [period, setPeriod] = useState(current);
   const [groupBy, setGroupBy] = useState<ReportGroupBy | null>(groups[0] ?? null);
   const filter = reportFilter(type, groupBy, { period, current });
-  const send = useSendReport(type);
-  const sent = send.data && (send.data.status === 'queued' ? c.queued : c.alreadySent);
+  const file = useFileActions(useReportFile(type, filter));
   return (
     <>
-      <ErrorNotice error={send.error} />
-      <OkNotice text={sent ?? null} />
+      {file.notice}
       <QueryView query={useReport(type, filter)}>
         {(view) => (
           <ReportDetailView
@@ -68,13 +62,7 @@ function Report({ type }: { type: ReportType }) {
                 ? { value: period, current, onStep: (s) => setPeriod((x) => shiftPeriod(x, s)) }
                 : null
             }
-            sending={send.isPending}
-            onSend={(format) =>
-              send.mutate(
-                { format, ...filter },
-                { onSuccess: () => haptic.success(), onError: () => haptic.error() },
-              )
-            }
+            file={file.props}
             onStudent={toStudent}
           />
         )}

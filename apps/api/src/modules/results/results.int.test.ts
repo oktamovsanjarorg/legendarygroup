@@ -394,6 +394,11 @@ describe('T-213 yuklab olish va bot kartochkasi', () => {
     ).toBe(403);
   });
 
+  it('botga yuborish ham scope bilan: begona ustoz — 404, ota-ona guruh jurnali — 403', async () => {
+    expect((await post('send', otherTeacherToken, { request: journal() })).statusCode).toBe(404);
+    expect((await post('send', parentToken, { request: journal() })).statusCode).toBe(403);
+  });
+
   it('botga: Telegram yoʻq — 409; bor — bitta kartochka (PDF + Excel), takror — already_sent', async () => {
     const res = await post('send', teacherToken, { request: journal() });
     expect(res.statusCode).toBe(409);

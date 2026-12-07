@@ -3,16 +3,13 @@ import type {
   JournalResponse,
   OverviewBy,
   OverviewResponse,
-  ResultsFormat,
-  ResultsLinkResponse,
   ResultsReportRequest,
-  ResultsSendResult,
   StudentResultsResponse,
   TestResultsResponse,
 } from '@lg/contracts';
-import { supports, useWebApp } from '@lg/ui-tg';
-import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useApi } from './deps.js';
+import { useFileDelivery } from './file-delivery.js';
 import { periodRange, shiftPeriod } from './staff-finance.js';
 
 /** «Natijalar» (T-214): ekran ma'lumoti, yuklab olish va botga yuborish. */
@@ -74,28 +71,12 @@ export function useTestResults(testId: string) {
   });
 }
 
-/**
- * Fayl (ADR 0011): havola → Telegram'ning o'z yuklab olish oynasi (`downloadFile`, 8.0+);
- * eski Telegram'da — havola brauzerda ochiladi. Botga — PDF va Excel bitta kartochkada.
- */
+/** Fayl (ADR 0011): yuklab olish havolasi va botga kartochka. */
 export function useResultsFile(request: ResultsReportRequest) {
-  const api = useApi();
-  const wa = useWebApp();
-  const download = useMutation({
-    mutationFn: (format: ResultsFormat) =>
-      api.request<ResultsLinkResponse>('/results/link', {
-        method: 'POST',
-        body: { format, request },
-      }),
-    onSuccess: (r) => {
-      if (wa.downloadFile && supports(wa, 'downloadFile'))
-        wa.downloadFile({ url: r.url, file_name: r.fileName });
-      else wa.openLink(r.url);
-    },
+  return useFileDelivery({
+    link: '/results/link',
+    linkBody: (format) => ({ format, request }),
+    send: '/results/send',
+    sendBody: { request },
   });
-  const send = useMutation({
-    mutationFn: () =>
-      api.request<ResultsSendResult>('/results/send', { method: 'POST', body: { request } }),
-  });
-  return { download, send };
 }

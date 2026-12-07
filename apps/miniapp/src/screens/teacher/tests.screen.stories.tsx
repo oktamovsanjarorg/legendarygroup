@@ -13,16 +13,39 @@ type Story = StoryObj<typeof meta>;
 export const MT07_List: Story = {
   tags: ['primary'],
   render: () => (
-    <TestsView groupName={group} tests={TESTS} canManage onCreate={noop} onOpen={noop} />
+    <TestsView
+      groupName={group}
+      tests={TESTS}
+      canManage
+      onCreate={noop}
+      onOpen={noop}
+      onResults={noop}
+    />
   ),
 };
 export const MT07_Assistant: Story = {
   render: () => (
-    <TestsView groupName={group} tests={TESTS} canManage={false} onCreate={noop} onOpen={noop} />
+    <TestsView
+      groupName={group}
+      tests={TESTS}
+      canManage={false}
+      onCreate={noop}
+      onOpen={noop}
+      onResults={noop}
+    />
   ),
 };
 export const MT07_Empty: Story = {
-  render: () => <TestsView groupName={group} tests={[]} canManage onCreate={noop} onOpen={noop} />,
+  render: () => (
+    <TestsView
+      groupName={group}
+      tests={[]}
+      canManage
+      onCreate={noop}
+      onOpen={noop}
+      onResults={noop}
+    />
+  ),
 };
 /** BR-35: 2 ta noaniq moslik tasdiqlanmaguncha import yopiq. */
 export const MT08_NeedsReview: Story = {

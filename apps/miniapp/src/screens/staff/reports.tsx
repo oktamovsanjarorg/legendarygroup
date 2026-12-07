@@ -1,16 +1,8 @@
 import type { ReportType } from '@lg/contracts';
 import { miniappMessages as t, reportMessages as r } from '@lg/i18n';
-import {
-  ActionSheet,
-  KpiTile,
-  ListItem,
-  MoneyText,
-  Section,
-  Segmented,
-  useMainButton,
-} from '@lg/ui-tg';
-import { useState } from 'react';
+import { KpiTile, ListItem, MoneyText, Section, Segmented } from '@lg/ui-tg';
 import type { ReportGroupBy, ReportView } from '../../data/staff-reports.js';
+import { type FileProps, FileMenu } from '../results/kit.js';
 import { EmptyRow, Screen } from './form-kit.js';
 import { PeriodBar } from './kit.js';
 
@@ -49,8 +41,8 @@ export interface ReportDetailProps {
   onGroupBy: (g: ReportGroupBy) => void;
   /** `null` — davr tanlanmaydi (bugungi holat yoki 12 oy). */
   period: { value: string; current: string; onStep: (s: -1 | 1) => void } | null;
-  sending: boolean;
-  onSend: (format: 'excel' | 'pdf') => void;
+  /** T-215: PDF / Excel yuklab olish va botga kartochka («Natijalar» bilan bir xil). */
+  file: FileProps;
   onStudent: (id: string) => void;
 }
 
@@ -75,14 +67,8 @@ function Filters(p: ReportDetailProps) {
   );
 }
 
-/** MS-29a Bitta hisobot: filtr → xulosa → qatorlar; fayl — bot chatiga. */
+/** MS-29a Bitta hisobot: filtr → xulosa → qatorlar; fayl — yuklab olish yoki botga. */
 export function ReportDetailView(p: ReportDetailProps) {
-  const [ask, setAsk] = useState(false);
-  useMainButton({ text: c.file, loading: p.sending, onClick: () => setAsk(true) });
-  const send = (format: 'excel' | 'pdf') => () => {
-    setAsk(false);
-    p.onSend(format);
-  };
   return (
     <Screen title={r.titles[p.type]}>
       <Filters {...p} />
@@ -108,16 +94,7 @@ export function ReportDetailView(p: ReportDetailProps) {
           );
         })}
       </Section>
-      <ActionSheet
-        open={ask}
-        title={c.file}
-        cancelLabel={t.staffKit.cancel}
-        onClose={() => setAsk(false)}
-        actions={[
-          { label: c.excel, onSelect: send('excel') },
-          { label: c.pdf, onSelect: send('pdf') },
-        ]}
-      />
+      <FileMenu {...p.file} />
     </Screen>
   );
 }

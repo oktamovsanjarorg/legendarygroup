@@ -5,7 +5,15 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { spanRange } from '../../data/results.js';
-import { attentionReasons, markText, pctText } from '../../data/results-format.js';
+import {
+  attendanceTone,
+  attentionReasons,
+  markText,
+  missingTone,
+  pctText,
+  pctTone,
+  testTone,
+} from '../../data/results-format.js';
 import { JournalView } from './journal.js';
 import type { FileProps, PeriodProps } from './kit.js';
 import { AttentionView, OverviewView } from './overview.js';
@@ -46,6 +54,19 @@ describe('T-214 natijalar: yordamchilar', () => {
     expect(markText({ att: null, lateMin: null, hw: null, act: null })).toBe('—');
     expect(pctText(66.7)).toBe('66,7%');
     expect(pctText(null)).toBe('—');
+  });
+
+  it('rang chegaralari faylniki bilan bir xil (RESULTS_TONES)', () => {
+    expect([90, 89.9, 75, 74.9].map(attendanceTone)).toEqual([
+      'success',
+      'warning',
+      'warning',
+      'danger',
+    ]);
+    expect([85, 60, 59].map((v) => pctTone(v))).toEqual(['success', 'warning', 'danger']);
+    expect([80, 50, 49].map(testTone)).toEqual(['success', 'warning', 'danger']);
+    expect([0, 1, 2].map(missingTone)).toEqual(['default', 'warning', 'danger']);
+    expect(pctTone(null)).toBe('default');
   });
 
   it('eʼtibor sabablari serverdagi qoida bilan bir xil', () => {
@@ -119,7 +140,7 @@ describe('T-214 natijalar ekranlari', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: /Bekzod/ }));
     expect(onStudent).toHaveBeenCalledWith(journalMock.students[1]!.id);
-    expect(screen.getByText(/Topshirmagan: 3/)).toBeDefined();
+    expect(screen.getByText(/^⚠ Davomat past.*Topshirmagan: 3$/)).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: /Unit 1/ }));
     expect(onTest).toHaveBeenCalledWith(journalMock.tests[0]!.id);
     expect(screen.getByText(/Present Simple/)).toBeDefined();

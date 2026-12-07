@@ -34,6 +34,8 @@ import {
   type RevenueReportQuery,
   RevenueReportQuerySchema,
   type RevenueReportResponse,
+  type FileLinkResponse,
+  ReportLinkRequest,
   SendReportRequest,
   type SendReportResult,
   type TeacherPerformanceReportQuery,
@@ -41,6 +43,7 @@ import {
   type TeacherPerformanceReportResponse,
 } from '@lg/contracts';
 import { CurrentUser, type RequestUser } from '../auth/index.js';
+import { contentDisposition } from '../downloads/index.js';
 import { Audit, NoAudit } from '../../common/audit/audit.decorator.js';
 import { auditContext } from '../../common/audit/request-context.js';
 import { CenterWide, RequirePermission } from '../../common/decorators/access.decorators.js';
@@ -162,8 +165,23 @@ export class ReportsController {
       throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
     const file = await this.service.exportReport(asReportType(reportType), format, actor);
     res.header('Content-Type', file.mimeType);
-    res.header('Content-Disposition', `attachment; filename="${file.filename}"`);
+    res.header('Content-Disposition', contentDisposition(file.filename));
     res.send(file.buffer);
+  }
+
+  @Post(':reportType/link')
+  @HttpCode(HttpStatus.OK)
+  @CenterWide()
+  @RequirePermission('stats.operational')
+  @Audit({ action: 'report.download', entity: 'report' })
+  @ApiOperation({ summary: 'T-215: hisobot faylini yuklab olish havolasi (Telegram downloadFile)' })
+  async link(
+    @Param('reportType') reportType: string,
+    @CurrentUser() actor: RequestUser,
+    @ZodBody(ReportLinkRequest) body: ReportLinkRequest,
+    @Req() req: FastifyRequest,
+  ): Promise<FileLinkResponse> {
+    return this.delivery.link(actor, asReportType(reportType), body, auditContext(req));
   }
 
   @Post(':reportType/send')
@@ -171,7 +189,7 @@ export class ReportsController {
   @CenterWide()
   @RequirePermission('stats.operational')
   @Audit({ action: 'report.send', entity: 'report' })
-  @ApiOperation({ summary: 'T-158: Hisobot faylini soʻragan xodimning bot chatiga yuborish' })
+  @ApiOperation({ summary: 'T-158/T-215: PDF va Excel — soʻragan xodimning bot chatiga kartochka' })
   async send(
     @Param('reportType') reportType: string,
     @CurrentUser() actor: RequestUser,

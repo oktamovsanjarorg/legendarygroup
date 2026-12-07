@@ -229,7 +229,7 @@ describe('FR-DASH-4: fayl', () => {
   });
 });
 
-describe('T-158: fayl bot chatiga', () => {
+describe('T-158/T-215: fayl bot chatiga kartochka', () => {
   const send = (type: string, payload: object, token?: string) =>
     call('POST', `${type}/send`, { payload, token });
   const mine = () =>
@@ -240,20 +240,19 @@ describe('T-158: fayl bot chatiga', () => {
 
   it('RBAC: ota-ona/ustoz — 403; Admin moliyaviy hisobotni ololmaydi (FR-FIN-3)', async () => {
     for (const role of ['guardian', 'teacher'] as const)
-      expect((await send('attendance', { format: 'excel' }, tokens.get(role)!)).statusCode).toBe(
-        403,
-      );
+      expect((await send('attendance', {}, tokens.get(role)!)).statusCode).toBe(403);
     const admin = tokens.get('admin')!;
-    expect((await send('revenue', { format: 'excel' }, admin)).statusCode).toBe(403);
-    expect((await send('nomalum', { format: 'excel' }, admin)).statusCode).toBe(400);
+    expect((await send('revenue', {}, admin)).statusCode).toBe(403);
+    expect((await send('nomalum', {}, admin)).statusCode).toBe(400);
   });
 
-  it('fayl saqlanadi va navbatga; 10 daqiqada takror — bitta; boshqa davr — alohida', async () => {
+  it('PDF + Excel bitta kartochkada; 10 daqiqada takror — bitta; boshqa davr — alohida', async () => {
     const token = await tokenFor(t, db, userId, 'admin');
+    // `format` — eski Mini App yuboradi, e'tiborga olinmaydi.
     const body = { format: 'excel', from: '2026-06-01', to: '2026-06-30' };
     const both = await Promise.all([
       send('attendance', body, token),
-      send('attendance', body, token),
+      send('attendance', { ...body, format: 'pdf' }, token),
     ]);
     expect(both.map((r) => r.statusCode)).toEqual([202, 202]);
     expect(both.map((r) => r.json<{ status: string }>().status).sort()).toEqual([
@@ -263,11 +262,24 @@ describe('T-158: fayl bot chatiga', () => {
     const [n, ...rest] = await mine();
     expect(rest).toEqual([]);
     expect(n).toMatchObject({ title: 'Davomat', status: 'queued' });
-    const [file] = await db
-      .select()
-      .from(files)
-      .where(eq(files.id, String(n!.payload['fileId'])));
-    expect(file).toMatchObject({ purpose: 'report_export', uploadedBy: userId });
+    const payload = n!.payload as {
+      rich: { blocks: { type: string }[] };
+      files: { fileId: string; fileName: string }[];
+    };
+    expect(payload.rich.blocks.map((b) => b.type)).toEqual([
+      'heading',
+      'paragraph',
+      'table',
+      'document',
+      'document',
+      'footer',
+    ]);
+    expect(payload.files.map((f) => f.fileName)).toEqual([
+      'hisobot-attendance-2026-06-30.pdf',
+      'hisobot-attendance-2026-06-30.xlsx',
+    ]);
+    const stored = await db.select().from(files).where(eq(files.id, payload.files[0]!.fileId));
+    expect(stored[0]).toMatchObject({ purpose: 'report_export', uploadedBy: userId });
 
     await send('attendance', { ...body, to: '2026-06-29' }, token);
     expect(await mine()).toHaveLength(2);
@@ -275,8 +287,31 @@ describe('T-158: fayl bot chatiga', () => {
 
   it('botga ulanmagan xodim — NO_TELEGRAM (fayl "yuborildi" deb yolgʻon aytilmaydi)', async () => {
     const bare = await createUserWithRole(db, 'admin');
-    const res = await send('attendance', { format: 'excel' }, await tokenFor(t, db, bare, 'admin'));
+    const res = await send('attendance', {}, await tokenFor(t, db, bare, 'admin'));
     expect(res.statusCode).toBe(409);
     expect(res.json<{ code: string }>().code).toBe('NO_TELEGRAM');
+  });
+});
+
+describe('T-215: yuklab olish havolasi (Telegram downloadFile)', () => {
+  const link = (type: string, payload: object, token?: string) =>
+    call('POST', `${type}/link`, { payload, token });
+
+  it('havola → fayl: Content-Disposition, CORS web.telegram.org; RBAC', async () => {
+    const res = await link('attendance', { format: 'pdf', from: '2026-06-01', to: '2026-06-30' });
+    expect(res.statusCode).toBe(200);
+    const body = res.json<{ url: string; fileName: string }>();
+    expect(body.fileName).toBe('hisobot-attendance-2026-06-30.pdf');
+    const dl = await t.app.inject({ method: 'GET', url: new URL(body.url).pathname });
+    expect(dl.statusCode).toBe(200);
+    expect(dl.headers['content-disposition']).toContain('hisobot-attendance-2026-06-30.pdf');
+    expect(dl.headers['access-control-allow-origin']).toBe('https://web.telegram.org');
+    expect(dl.rawPayload.subarray(0, 4).toString()).toBe('%PDF');
+
+    expect((await link('attendance', { format: 'csv' })).statusCode).toBe(400);
+    expect((await link('attendance', { format: 'pdf' }, tokens.get('teacher')!)).statusCode).toBe(
+      403,
+    );
+    expect((await link('revenue', { format: 'pdf' }, tokens.get('admin')!)).statusCode).toBe(403);
   });
 });

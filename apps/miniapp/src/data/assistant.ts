@@ -35,6 +35,8 @@ const SCREEN_PATH: Record<AssistantScreen, string> = {
   finance: '/staff/finance',
   addExpense: '/staff/expenses/new',
   reports: '/staff/reports',
+  results: '/staff/results',
+  studentResults: '/staff/student/$id/results',
   announcements: '/staff/announcements',
   tickets: '/staff/tickets',
   newAnnouncement: '/staff/announcements/new',

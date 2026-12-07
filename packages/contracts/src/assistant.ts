@@ -39,6 +39,9 @@ export const ASSISTANT_SCREENS = [
   'people',
   'settings',
   'audit',
+  // T-214: natijalar — umumiy va o'quvchi hisoboti (davomat, uyga vazifa, testlar, PDF/Excel).
+  'results',
+  'studentResults',
 ] as const;
 export type AssistantScreen = (typeof ASSISTANT_SCREENS)[number];
 
@@ -73,10 +76,16 @@ export const ASSISTANT_SCREEN_PERMISSION: Record<AssistantScreen, Permission> = 
   people: 'staff.manage',
   settings: 'settings.manage',
   audit: 'audit.view',
+  results: 'group.view',
+  studentResults: 'results.view',
 };
 
 /** O'quvchi tanlanishi shart bo'lgan ekranlar. */
-export const ASSISTANT_STUDENT_SCREENS: readonly AssistantScreen[] = ['student', 'pay'];
+export const ASSISTANT_STUDENT_SCREENS: readonly AssistantScreen[] = [
+  'student',
+  'pay',
+  'studentResults',
+];
 
 export const AssistantTurn = z.object({
   role: z.enum(['user', 'assistant']),

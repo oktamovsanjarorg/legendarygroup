@@ -38,6 +38,8 @@ export const assistantMessages = {
       finance: 'Moliya',
       addExpense: 'Xarajat qoʻshish',
       reports: 'Hisobotlar',
+      results: 'Natijalar',
+      studentResults: 'Natijalar va hisobot',
       announcements: 'Eʼlonlar',
       tickets: 'Murojaatlar',
       newAnnouncement: 'Eʼlon yozish',

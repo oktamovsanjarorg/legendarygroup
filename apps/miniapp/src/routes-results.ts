@@ -22,5 +22,7 @@ export const resultsRoutes = [
   route('/results/attention', ResultsAttentionPage),
   route('/results/journal/$groupId', ResultsJournalPage),
   route('/results/student/$studentId', ResultsStudentPage),
+  // AI yordamchi tugmasi (o'quvchi ekranlari `/staff/student/$id/...`).
+  route('/staff/student/$id/results', ResultsStudentPage),
   route('/results/test/$testId', ResultsTestPage),
 ] as const;

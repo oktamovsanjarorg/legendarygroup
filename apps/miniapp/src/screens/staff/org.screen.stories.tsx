@@ -63,6 +63,7 @@ export const MS12_Card: Story = {
       onStudent={noop}
       onLesson={noop}
       onAttendance={noop}
+      onJournal={noop}
       onTests={noop}
     />
   ),

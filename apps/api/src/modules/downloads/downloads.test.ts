@@ -3,7 +3,7 @@ import { maskUrl } from '../../common/logger/logger.config.js';
 import { contentDisposition } from './downloads.controller.js';
 import { richCard } from './rich-card.js';
 
-describe('T-213 yetkazish', () => {
+describe('T-213/T-215 yetkazish', () => {
   it('kartochka: jadval kataklari tekislangan, fayllar attach://f<i>', () => {
     const card = richCard({
       title: 'Guruh jurnali — B1',

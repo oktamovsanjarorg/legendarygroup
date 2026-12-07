@@ -62,7 +62,7 @@ export const overviewMock: OverviewResponse = {
       homeworkMissing: 4,
       activityPct: 90,
       testPct: 76,
-      attention: 2,
+      attention: 1,
     },
     {
       id: 'g2',
@@ -76,7 +76,7 @@ export const overviewMock: OverviewResponse = {
       homeworkMissing: 9,
       activityPct: null,
       testPct: null,
-      attention: 4,
+      attention: 0,
     },
   ],
   total: {
@@ -91,7 +91,7 @@ export const overviewMock: OverviewResponse = {
     homeworkMissing: 13,
     activityPct: 90,
     testPct: 76,
-    attention: 6,
+    attention: 1,
   },
 };
 

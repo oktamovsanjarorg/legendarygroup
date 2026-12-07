@@ -56,7 +56,7 @@ function testsSheet(r: StudentResultsResponse): Sheet {
       p.group.name,
       x.score,
       x.maxScore,
-      pctCell(x.pct, 80, 50),
+      pctCell(x.pct, 'tests'),
       x.rank,
     ]),
   );
