@@ -143,6 +143,22 @@ export const teacherMessages = {
     chooseFile: 'Excel fayl tanlash (.xlsx)',
   },
   /** T-185: dars ekrani tepasidagi almashtirgich. */
+  lesson: {
+    hint: 'Hamma «keldi». Kelmaganni bosing; kech qolgan yoki sababli — bosib turing. Baho — ism ostida.',
+    save: 'Saqlash · {present}/{total} keldi',
+    saveWithGrades: 'Saqlash · {present}/{total} keldi, {n} baho',
+    saveGrades: 'Saqlash · {n} baho',
+    summaryTitle: 'Dars saqlandi',
+    summaryOffline: 'Internet yoʻq — telefonda saqlandi, aloqa tiklanganda oʻzi yuboriladi.',
+    came: '{present}/{total} keldi',
+    allCame: 'Hamma keldi',
+    absentNames: 'Kelmadi: {names}',
+    grades: '{n} ta baho qoʻyildi',
+    noGrades: 'Baho qoʻyilmadi',
+    notify:
+      'Kelmaganlarning ota-onasiga xabar {time} da ketadi. Shu vaqtgacha «keldi» qilsangiz, xabar ketmaydi.',
+    gradesLocked: 'Baho qoʻyish muddati tugagan — faqat davomat.',
+  },
   lessonTabs: {
     label: 'Dars boʻlimi',
     attendance: 'Davomat',

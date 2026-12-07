@@ -1,5 +1,5 @@
 import { errorText } from '@lg/ui-core';
-import { useNavigate, useParams } from '@tanstack/react-router';
+import { Navigate, useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useLessonAttendance } from '../data/attendance.js';
 import { useClock } from '../data/deps.js';
@@ -22,9 +22,16 @@ function useToAttendance(id: string) {
     });
 }
 
-/** MT-02b baho qo'yish (T-301, FR-GRD-1, BR-33/37): ro'yxat davomatdan, baholar — serverdan. */
+/** Ustozda alohida baho sahifasi yo'q (T-217) — eski havola dars ekraniga; xodim — MS-13 oqimi. */
 export function LessonGradesPage() {
   const { id } = useParams({ from: '/lesson/$id/grades' });
+  const teacher = useMe().activeRole === 'teacher';
+  if (teacher) return <Navigate to="/lesson/$id" params={{ id }} replace />;
+  return <StaffLessonGrades id={id} />;
+}
+
+/** MT-02b baho qo'yish xodim uchun (T-301, FR-GRD-1, BR-33/37): ro'yxat davomatdan. */
+function StaffLessonGrades({ id }: { id: string }) {
   const clock = useClock();
   const att = useLessonAttendance(id);
   const grades = useLessonGrades(id);
