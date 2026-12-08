@@ -35,6 +35,7 @@ function fakeApi() {
       return json(200, { next: 'done', accessToken: 't-director', user: director });
     if (path === '/auth/me') return json(200, { ...director, permissions: ['payment.create'] });
     if (path === '/dashboard/director') return json(200, KPI);
+    if (path === '/groups?status=current') return json(200, []);
     return json(500, { code: 'INTERNAL' });
   });
   return calls;
@@ -51,7 +52,7 @@ describe('MS-01 bosh sahifa (Q-99): tashqi panel yoʻq', () => {
     const wa = appWebApp();
     render(<App webApp={wa} />);
     fireEvent.click(await screen.findByRole('button', { name: t.staffMore.items.pay }));
-    await waitFor(() => expect(screen.getByText(t.staffPay.searchTitle)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(t.groupPay.noGroups)).toBeTruthy());
     expect(wa.MainButton.params.is_visible).toBeFalsy();
     expect(wa.links).toEqual([]);
     expect(calls).not.toContain('POST /auth/panel-handoff');
