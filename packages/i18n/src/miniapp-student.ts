@@ -34,7 +34,7 @@ export const studentMessages = {
     studentHint:
       'Havolani ota-onangizga Telegramda yuboring — ular raqamini ulashib, davomat va baholaringizni koʻradi.',
     staffHint:
-      'Havola Telegram orqali yuboriladi: ota-ona raqamini ulashib, darhol ulanadi. 7 kun amal qiladi, bir marta.',
+      'Havolani ota-onaga Telegram orqali yuboring: raqamini ulashib, darhol ulanadi. Oʻquvchining Telegrami shart emas. 7 kun amal qiladi, bir marta.',
     shareText:
       'Legendary Group ilovasiga ulaning — davomat, baholar va toʻlovlar bir joyda. Telefon raqamingizni ulashing, boʻldi.',
     link: 'Taklif havolasi (7 kun, bir martalik)',

@@ -17,7 +17,6 @@ export interface NewStudentViewProps {
   title?: string;
   saveText?: string;
   groupTitle?: string;
-  groupOptional?: boolean;
   /** BR-3: tanlangan guruh va sana bo'yicha birinchi oy (T-134). */
   quote?: FirstMonthQuote | null;
 }
@@ -59,15 +58,17 @@ function GroupPicker(p: {
   );
 }
 
-/** MS-04a Yangi oʻquvchi (Q-97): hammasi bitta ekranda, MainButton — «Qoʻshish». */
+/**
+ * MS-04a Yangi oʻquvchi (T-226, Q-132): ism-familiya + telefon; guruh ixtiyoriy (bosilsa —
+ * tanlanadi, qayta bosilsa — olib tashlanadi). Ota-ona — kartadagi havola orqali.
+ */
 export function NewStudentView(p: NewStudentViewProps) {
   const { today, groups, form, saving, onForm, onSave } = p;
-  const optional = p.groupOptional ?? false;
   useMainButton({
     text: p.saveText ?? c.save,
     onClick: onSave,
     loading: saving,
-    visible: newStudentValid(form, today, optional),
+    visible: newStudentValid(form, today),
   });
   const field = (key: keyof NewStudentForm) => ({
     value: form[key],
@@ -79,28 +80,23 @@ export function NewStudentView(p: NewStudentViewProps) {
       <Section>
         <li className="flex flex-col gap-3 px-4 py-3">
           <TextField label={c.fullName} autoComplete="off" {...field('fullName')} />
-          <TextField label={c.birthDate} type="date" max={today} {...field('birthDate')} />
           <TextField label={c.phone} type="tel" inputMode="tel" {...field('phone')} />
-          <TextField label={c.guardianName} autoComplete="off" {...field('guardianName')} />
-          <TextField
-            label={c.guardianPhone}
-            type="tel"
-            inputMode="tel"
-            {...field('guardianPhone')}
-          />
         </li>
       </Section>
       <GroupPicker
         title={p.groupTitle ?? c.group}
         groups={groups}
         value={form.groupId}
-        onPick={(id) => onForm({ ...form, groupId: optional && id === form.groupId ? '' : id })}
+        onPick={(id) => onForm({ ...form, groupId: id === form.groupId ? '' : id })}
       />
-      <Section footer={p.quote ? `${quoteText(p.quote)} ${c.startHint}` : c.startHint}>
-        <li className="px-4 py-3">
-          <TextField label={c.startDate} type="date" max={today} {...field('startDate')} />
-        </li>
-      </Section>
+      {form.groupId !== '' && (
+        <Section footer={p.quote ? `${quoteText(p.quote)} ${c.startHint}` : c.startHint}>
+          <li className="px-4 py-3">
+            <TextField label={c.startDate} type="date" max={today} {...field('startDate')} />
+          </li>
+        </Section>
+      )}
+      <p className="px-4 text-sm text-text-muted">{c.guardianHint}</p>
     </main>
   );
 }

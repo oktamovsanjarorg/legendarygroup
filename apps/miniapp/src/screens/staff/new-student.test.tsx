@@ -35,7 +35,7 @@ function Harness(p: { onSave: (f: NewStudentForm) => void }) {
 }
 
 describe('MS-04a Yangi oʻquvchi (Q-97)', () => {
-  it('ism + guruh tanlanmaguncha MainButton yoʻq; keyin — bitta bosish bilan saqlash', () => {
+  it('T-226: ism + telefon — yetarli; guruh ixtiyoriy, tanlansa kelgan sana chiqadi', () => {
     const wa = createFakeWebApp();
     const onSave = vi.fn();
     render(
@@ -45,10 +45,15 @@ describe('MS-04a Yangi oʻquvchi (Q-97)', () => {
     );
     expect(wa.MainButton.params).not.toMatchObject({ is_visible: true });
     fireEvent.change(screen.getByLabelText(c.fullName), { target: { value: 'Karimov Aziz' } });
-    fireEvent.change(screen.getByLabelText(c.guardianPhone), { target: { value: '901234567' } });
+    expect(screen.queryByLabelText(c.birthDate)).toBeNull();
+    expect(screen.queryByLabelText(c.guardianPhone)).toBeNull();
+    expect(wa.MainButton.params).not.toMatchObject({ is_visible: true });
+    fireEvent.change(screen.getByLabelText(c.phone), { target: { value: '90 123 45 67' } });
+    expect(wa.MainButton.params).toMatchObject({ is_visible: true, text: c.save });
+    expect(screen.queryByLabelText(c.startDate)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /2-guruh/ }));
     expect(screen.getByLabelText(c.selected)).toBeTruthy();
-    expect(wa.MainButton.params).toMatchObject({ is_visible: true, text: c.save });
+    expect(screen.getByLabelText(c.startDate)).toBeTruthy();
     wa.MainButton.click();
     expect(onSave).toHaveBeenCalledWith(
       expect.objectContaining({ fullName: 'Karimov Aziz', groupId: 'g2', startDate: TODAY }),
@@ -72,7 +77,7 @@ describe('MS-04a Yangi oʻquvchi (Q-97)', () => {
       birthDate: '2015-03-01',
     };
     expect(newStudentRequest(f, false).birthDate).toBe('2015-03-01');
-    expect(newStudentValid({ ...f, birthDate: TODAY }, TODAY)).toBe(false);
+    expect(newStudentValid({ ...f, birthDate: TODAY, phone: '901234567' }, TODAY)).toBe(false);
   });
 
   it('soʻrov: guruh + kelgan sana; ota-ona ismi boʻsh — nomi avtomatik; kelajak sana — yaroqsiz', () => {
@@ -99,6 +104,9 @@ describe('MS-04a Yangi oʻquvchi (Q-97)', () => {
     expect(newStudentValid({ ...f, startDate: '2026-12-01' }, TODAY)).toBe(false);
     expect(newStudentValid({ ...f, guardianName: 'Onasi', guardianPhone: '' }, TODAY)).toBe(false);
     expect(newStudentRequest({ ...f, guardianPhone: '' }, true).guardians).toEqual([]);
+    // Q-132: telefonsiz — yaroqsiz; guruhsiz — aʼzoliksiz
+    expect(newStudentValid({ ...f, guardianPhone: '' }, TODAY)).toBe(false);
+    expect(newStudentRequest({ ...f, groupId: '' }, false)).not.toHaveProperty('enrollment');
   });
 
   it('ochiq guruh yoʻq — izoh', () => {
