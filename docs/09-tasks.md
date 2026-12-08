@@ -982,6 +982,13 @@
 - **AC:** «Bugun» tepasida «Kutayotgan ishlar»: har belgilanmagan dars alohida (guruh, vaqt, ustoz, xona → dars davomati), cheklar, soʻrovlar, kelmaganlar; ruxsatsiz ish koʻrinmaydi; ish yoʻq — «Hammasi joyida». KPI pastda.
 - **Bajarildi (2026-12-07):** API `todayLessons[].status` (upcoming/unmarked/marked/cancelled; int test), Mini App `staffTodos` + `TodoList`. Testlar: unit 2 (tartib va havola; ruxsat/nol), staff-map 1, int 1.
 
+### ✅ T-221 · Oʻquvchi ham faqat raqam bilan (kodsiz) kiradi
+
+- **Bogʻliq:** T-126, T-110 · **Talablar:** FR-AUTH-1 · **Qaror:** Q-128
+- **Sabab (egasi, 2026-12-08):** «telefon raqamni oʻzi bilan hech qanday loginsiz ota-onalar ham, oʻquvchilar ham ulana olsin».
+- **AC:** botda `/start` — bitta tugma (raqam); kontakt: xodim → ota-ona → oʻquvchining oʻz raqami (`students.phone`, bitta faol oʻquvchi) → topilmasa «ota-ona soʻrovi / oʻquvchi kodi». Mini App C-03 ham shu tartibda. Raqam bir nechta oʻquvchida boʻlsa — kod bilan.
+- **Bajarildi (2026-12-08):** `POST /internal/student/link-by-phone`, `StudentLinkService.linkStudentByPhone` (kod oqimi bilan umumiy `attach`), bot `tryStudentByPhone`. Testlar: int 4, bot 4.
+
 ## F4 — Oylik va moliya
 
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.

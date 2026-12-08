@@ -2,7 +2,7 @@
 export const onboardingMessages = {
   onboarding: {
     title: 'Xush kelibsiz!',
-    hint: 'Kirish uchun telefon raqamingizni ulashing — tizim sizni oʻzi taniydi. Parol kerak emas.',
+    hint: 'Kirish uchun telefon raqamingizni ulashing — ota-ona ham, oʻquvchi ham. Tizim sizni oʻzi taniydi, login va parol kerak emas.',
     share: '📱 Raqamni ulashish',
     checking: 'Raqam tekshirilmoqda…',
     declined: 'Raqam ulashilmadi. Kirish uchun raqamni ulashish kerak.',

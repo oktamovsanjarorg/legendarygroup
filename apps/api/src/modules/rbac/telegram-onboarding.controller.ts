@@ -26,8 +26,8 @@ import { StudentLinkService } from './student-link.service.js';
 const ONBOARD_LIMIT: RateLimit = { scope: 'tg:onboard', limit: 20, windowS: 60 * 60 };
 
 /**
- * C-03 Mini App ichida bog'lanish (Q-111): bot qiladigan ishning o'zi — xodim → ota-ona,
- * o'quvchi — kod bilan. Kim ekanligi `initData`dan, raqam — Telegram imzolagan kontaktdan;
+ * C-03 Mini App ichida bog'lanish (Q-111): bot qiladigan ishning o'zi — xodim → ota-ona →
+ * o'quvchi o'z raqami bilan (T-221), topilmasa — kod bilan. Kim ekanligi `initData`dan, raqam — Telegram imzolagan kontaktdan;
  * kontakt boshqa odamniki bo'lsa — rad. Audit — link servislari ichida.
  */
 @Public()
@@ -71,6 +71,15 @@ export class TelegramOnboardingController {
     });
     const linked = ['guardian_linked', 'already_linked', 'staff_linked'].includes(g.result);
     if (linked) return { result: 'linked' };
+    if (g.result === 'not_found') {
+      // T-221: oʻquvchi — oʻz raqami bilan, kodsiz (ota-ona raqami yuqorida ota-ona boʻlib ulangan)
+      const s = await this.students.linkStudentByPhone({
+        telegramId: who.telegramId,
+        phone: who.phone,
+      });
+      if (s.result === 'linked' || s.result === 'already_linked') return { result: 'linked' };
+      if (s.result === 'in_use') return { result: 'conflict' };
+    }
     if (g.result === 'request_created' || g.result === 'pending_approval')
       return { result: g.result };
     return { result: g.result === 'conflict' ? 'conflict' : 'not_found' };

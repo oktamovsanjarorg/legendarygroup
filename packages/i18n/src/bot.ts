@@ -27,7 +27,7 @@ export const botMessages = {
   parentOnboarding: {
     welcomeTitle: '👋 Legendary Group oʻquv markaziga xush kelibsiz!',
     welcomeBody:
-      'Kirish uchun telefon raqamingizni ulashing — ota-ona, ustoz va xodimlar uchun bir xil. Parol kerak emas.\n\n<i>Tugmani bosish orqali siz shaxsiy maʼlumotlarni qayta ishlashga rozilik bildirasiz.</i>',
+      'Kirish uchun telefon raqamingizni ulashing — ota-ona, oʻquvchi, ustoz va xodimlar uchun bir xil. Login, parol yoki kod kerak emas.\n\n<i>Tugmani bosish orqali siz shaxsiy maʼlumotlarni qayta ishlashga rozilik bildirasiz.</i>',
     shareButton: '📱 Telefon raqamni ulashish',
     linkedTitle: '✅ Profilingiz muvaffaqiyatli bogʻlandi, {name}!',
     linkedChildren:

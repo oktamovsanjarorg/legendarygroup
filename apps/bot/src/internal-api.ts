@@ -2,6 +2,7 @@ import {
   BotGuardianContactResult,
   type BotGuardianContactResult as GuardianContactResult,
   BotStudentLinkResult,
+  BotStudentPhoneLinkResult,
   BotTelegramStatusResult,
   type BotTelegramStatusResult as StatusResult,
   TelegramLoginConfirmResult,
@@ -33,6 +34,11 @@ export interface InternalApi {
     phone: string;
     code: string;
   }): Promise<BotStudentLinkResult>;
+  /** T-221: oʻquvchini faqat oʻz raqami bilan (kodsiz) bogʻlash. */
+  linkStudentByPhone(input: {
+    telegramId: number;
+    phone: string;
+  }): Promise<BotStudentPhoneLinkResult>;
   /** "Telegram orqali kirish" tasdig'i — tugmani bosgan akkaunt xodimniki bo'lsa `true`. */
   confirmTelegramLogin(challengeId: string, telegramId: number): Promise<boolean>;
 }
@@ -77,6 +83,12 @@ export function createInternalApi(
         'student/link',
         { ...input, telegramId: String(input.telegramId) },
         BotStudentLinkResult,
+      ),
+    linkStudentByPhone: (input) =>
+      post(
+        'student/link-by-phone',
+        { ...input, telegramId: String(input.telegramId) },
+        BotStudentPhoneLinkResult,
       ),
     confirmTelegramLogin: async (challengeId, telegramId) =>
       (
