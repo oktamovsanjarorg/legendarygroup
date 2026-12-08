@@ -8,7 +8,12 @@ import {
 } from 'grammy';
 import type { BotStore } from './dedupe.js';
 import type { InternalApi } from './internal-api.js';
-import { studentCodeKey, STUDENT_CODE_TTL_S, takeStudentIntent } from './student-login.js';
+import {
+  studentCodeKey,
+  STUDENT_CODE_TTL_S,
+  takeStudentIntent,
+  tryStudentByPhone,
+} from './student-login.js';
 
 const shareKeyboard = () =>
   new Keyboard().requestContact(t.parentOnboarding.shareButton).resized().oneTime();
@@ -77,7 +82,8 @@ async function onNormalStart(
     `<b>${t.parentOnboarding.welcomeTitle}</b>\n\n${t.parentOnboarding.welcomeBody}`,
     {
       parse_mode: 'HTML',
-      reply_markup: shareKeyboard().row().text(t.studentLogin.enterCodeButton),
+      // T-221: hamma uchun bitta tugma — raqam; kod faqat raqam topilmaganda soʻraladi
+      reply_markup: shareKeyboard(),
     },
   );
 }
@@ -172,7 +178,8 @@ async function handleGuardianContact(input: GuardianContactInput): Promise<void>
     return;
   }
   if (res.result === 'not_found') {
-    await askWhoAreYou(ctx, phone);
+    // T-221: ota-ona emas — oʻquvchining oʻz raqamimi? Unda kodsiz ulanadi
+    if (!(await tryStudentByPhone(ctx, api, phone, openApp))) await askWhoAreYou(ctx, phone);
     return;
   }
   if (res.result === 'guardian_linked' || res.result === 'already_linked') {
@@ -206,7 +213,8 @@ export function registerStaffOnboarding(
 
     await store.set(studentCodeKey(ctx.from.id), contact.phone_number, 'EX', STUDENT_CODE_TTL_S);
     if (await takeStudentIntent(store, ctx.from.id)) {
-      // Oʻquvchi kirishi: ota-ona soʻrovi yaratilmaydi (T-126 bosqich 3)
+      // Oʻquvchi kirishi: ota-ona soʻrovi yaratilmaydi (T-126 bosqich 3); oʻz raqami — kodsiz (T-221)
+      if (await tryStudentByPhone(ctx, api, contact.phone_number, openApp)) return;
       await ctx.reply(t.studentLogin.promptCode, { reply_markup: { remove_keyboard: true } });
       return;
     }

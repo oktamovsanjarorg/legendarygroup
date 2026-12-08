@@ -179,6 +179,20 @@ export const BotStudentLinkResult = z.object({
   fullName: z.string().optional(),
 });
 
+/**
+ * T-221: oʻquvchi faqat raqam bilan (kodsiz). Raqam — Telegram imzolagan kontakt, shuning uchun
+ * egalik isbotlangan; `not_found` — raqam bitta faol oʻquvchiga mos kelmadi (kod bilan kirish qoladi).
+ */
+export const BotStudentPhoneLinkRequest = z.object({
+  telegramId: z.coerce.bigint().positive(),
+  phone: z.string().min(7).max(20),
+});
+
+export const BotStudentPhoneLinkResult = z.object({
+  result: z.enum(['linked', 'already_linked', 'in_use', 'not_found']),
+  fullName: z.string().optional(),
+});
+
 export const StudentListResult = z.object({
   items: z.array(StudentListRow),
   nextCursor: z.string().nullable(),
@@ -208,3 +222,5 @@ export type GuardianLookupResult = z.infer<typeof GuardianLookupResult>;
 export type StudentAccessCodeResult = z.infer<typeof StudentAccessCodeResult>;
 export type BotStudentLinkRequest = z.infer<typeof BotStudentLinkRequest>;
 export type BotStudentLinkResult = z.infer<typeof BotStudentLinkResult>;
+export type BotStudentPhoneLinkRequest = z.infer<typeof BotStudentPhoneLinkRequest>;
+export type BotStudentPhoneLinkResult = z.infer<typeof BotStudentPhoneLinkResult>;
