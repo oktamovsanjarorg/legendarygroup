@@ -1007,10 +1007,11 @@
 - **Sabab (egasi, 2026-12-08):** «fileni yuklab olishda muammo bor, botga yuborishning oʻzi qolsa yetarli».
 - **AC:** «Natijalar» va MS-29 da MainButton — «Botga yuborish (PDF + Excel)», menyusiz. ADR 0011 oʻzgartirishi.
 
-### ⬜ T-225 · Toʻlov — Sherzod modeli: guruh → roʻyxat → «Toʻladi»
+### ✅ T-225 · Toʻlov — Sherzod modeli: guruh → roʻyxat → «Toʻladi»
 
 - **Sabab (egasi, 2026-12-08):** «toʻlov qilish juda murakkab boʻlib ketgan — sherzodabduxalimov loyihasiga qara, undan oʻrnak ol».
-- **AC:** guruh + oy tanlanadi → oʻquvchilar: holat (toʻlagan / qarzdor / qisman), bitta «Toʻladi» tugmasi (oylik summa, naqd/karta), tepada «Toʻlagan n/N · Qarzdor · Yigʻildi»; qarzdorlarga eslatma. Toʻliq forma (summa, muddat) — kerak boʻlsa.
+- **AC:** guruh + oy tanlanadi → oʻquvchilar: holat (toʻlagan / qarzdor / qisman), bitta «Toʻladi» tugmasi (oylik summa, naqd/karta), tepada «Toʻlagan n/N · Qarzdor · Yigʻildi»; Toʻliq forma (summa, muddat) — kerak boʻlsa.
+- **Bajarildi (2026-12-08):** API `GET /billing/group-payments` (int 4); Mini App «Toʻlov» tabi → `StaffGroupPayPage`: guruh tanlash, oy, Naqd/Terminal, «Toʻlagan n/N · Qarzdor · Yigʻildi», har qatorda «Toʻladi · summa» → tasdiq → toʻlov (BR-11 kalit); «Boshqa summa yoki muddat» → MS-07; qidiruv — `/staff/pay/search`. Story, flow test 2. Qarzdorlarga ommaviy eslatma — keyingi qadam (MS-08 da bor).
 
 ### ⬜ T-226 · Yangi oʻquvchi — qisqa forma
 

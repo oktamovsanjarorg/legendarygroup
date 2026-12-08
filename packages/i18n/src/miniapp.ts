@@ -2,6 +2,7 @@ import { introMessages } from './miniapp-intro.js';
 import { auditActionMessages } from './miniapp-audit.js';
 import { staffHelpMessages } from './miniapp-help.js';
 import { onboardingMessages } from './miniapp-onboarding.js';
+import { groupPayMessages } from './miniapp-group-pay.js';
 import { assistantMessages } from './miniapp-assistant.js';
 import { guardianMessages } from './miniapp-guardian.js';
 import { staffMessages } from './miniapp-staff.js';
@@ -63,6 +64,7 @@ export const miniappMessages = {
   ...staffHelpMessages,
   ...debtResetMessages,
   ...onboardingMessages,
+  ...groupPayMessages,
   ...assistantMessages,
   ...auditActionMessages,
   ...studentMessages,

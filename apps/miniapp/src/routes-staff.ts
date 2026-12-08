@@ -92,6 +92,7 @@ import {
 import { StaffMorePage } from './pages/staff-more.js';
 import { StaffNewPage } from './pages/staff-new.js';
 import { StaffPayPage, StaffPaySearchPage } from './pages/staff-pay.js';
+import { StaffGroupPayPage } from './pages/staff-group-pay.js';
 import { StaffAssistantPage } from './pages/staff-assistant.js';
 import {
   StaffDiscountPage,
@@ -182,7 +183,8 @@ export const staffRoutes = [
   route('/staff/more', StaffMorePage),
   route('/staff/new', StaffNewPage),
   route('/staff/debtors', StaffDebtorsPage),
-  route('/staff/pay', StaffPaySearchPage),
+  route('/staff/pay', StaffGroupPayPage),
+  route('/staff/pay/search', StaffPaySearchPage),
   route('/staff/assistant', StaffAssistantPage),
   route('/staff/student/$id/pay', StaffPayPage),
   route('/staff/leads', StaffLeadsPage),

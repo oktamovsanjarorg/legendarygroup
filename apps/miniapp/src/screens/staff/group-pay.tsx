@@ -1,0 +1,196 @@
+import { formatMoney, miniappMessages as t } from '@lg/i18n';
+import { ActionSheet, KpiTile, ListItem, Section, Segmented, StatusChip } from '@lg/ui-tg';
+import { ChevronDown, Search } from 'lucide-react';
+import { useState } from 'react';
+import type { GroupPay, GroupPayRow } from '../../data/group-pay.js';
+import { EmptyRow } from './form-kit.js';
+import { PeriodBar } from './kit.js';
+
+const g = t.groupPay;
+export type QuickMethod = 'cash' | 'card';
+const TONE = { paid: 'success', partial: 'warning', unpaid: 'danger', none: 'muted' } as const;
+
+export interface GroupPayViewProps {
+  groups: readonly { id: string; name: string }[];
+  groupId: string | null;
+  onGroup: (id: string) => void;
+  period: string;
+  current: string;
+  onStep: (step: -1 | 1) => void;
+  method: QuickMethod;
+  onMethod: (m: QuickMethod) => void;
+  data: GroupPay | null;
+  /** Toʻlov ketayotgan oʻquvchi — tugmasi band. */
+  busyId: string | null;
+  onPay: (row: GroupPayRow) => void;
+  onOther: (studentId: string) => void;
+  onOpen: (studentId: string) => void;
+  onSearch: () => void;
+}
+
+function Row(p: { r: GroupPayRow; busy: boolean; onPay: () => void; onOpen: () => void }) {
+  const { r } = p;
+  const sub =
+    r.status === 'none'
+      ? null
+      : g.dueLine.replace('{due}', formatMoney(r.due)).replace('{paid}', formatMoney(r.paid));
+  return (
+    <li className="flex items-center gap-3 border-b border-border px-4 py-2 last:border-0">
+      <button
+        type="button"
+        className="flex min-h-11 min-w-0 flex-1 flex-col text-left"
+        onClick={p.onOpen}
+      >
+        <span className="flex items-center gap-2">
+          <span className="truncate text-base text-text">{r.name}</span>
+          <StatusChip tone={TONE[r.status]}>{g.status[r.status]}</StatusChip>
+        </span>
+        {sub && <span className="text-sm text-text-muted">{sub}</span>}
+      </button>
+      {r.toClose > 0n && (
+        <button
+          type="button"
+          disabled={p.busy}
+          onClick={p.onPay}
+          className="min-h-11 shrink-0 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-text active:opacity-70 disabled:opacity-50"
+        >
+          {g.pay.replace('{amount}', formatMoney(r.toClose))}
+        </button>
+      )}
+    </li>
+  );
+}
+
+function Totals({ d }: { d: GroupPay }) {
+  return (
+    <div className="grid grid-cols-3 gap-2">
+      <KpiTile label={g.paidCount} value={`${d.paidCount} / ${d.billedCount}`} tone="success" />
+      <KpiTile
+        label={g.debtors}
+        value={String(d.debtorCount)}
+        tone={d.debtorCount ? 'danger' : 'default'}
+      />
+      <KpiTile label={g.collected} value={formatMoney(d.collected)} />
+    </div>
+  );
+}
+
+function Toolbar(p: GroupPayViewProps & { onPickGroup: () => void }) {
+  const group = p.groups.find((x) => x.id === p.groupId);
+  return (
+    <>
+      <header className="px-2">
+        <h1 className="text-xl font-semibold text-text">{g.title}</h1>
+        <p className="text-sm text-text-muted">{g.hint}</p>
+      </header>
+      <Section>
+        <ListItem
+          title={group?.name ?? g.chooseGroup}
+          subtitle={g.group}
+          after={<ChevronDown className="size-5 text-text-muted" aria-hidden />}
+          onClick={p.onPickGroup}
+        />
+        <ListItem
+          before={<Search className="size-5 text-link" aria-hidden />}
+          title={<span className="text-link">{g.search}</span>}
+          onClick={p.onSearch}
+        />
+      </Section>
+      <PeriodBar period={p.period} current={p.current} onStep={p.onStep} />
+      <Segmented
+        label={g.method}
+        value={p.method}
+        onChange={p.onMethod}
+        options={[
+          { value: 'cash', label: t.staffPay.methods.cash },
+          { value: 'card', label: t.staffPay.methods.card },
+        ]}
+      />
+    </>
+  );
+}
+
+function ConfirmPay(p: {
+  ask: GroupPayRow | null;
+  method: QuickMethod;
+  onClose: () => void;
+  onPay: (r: GroupPayRow) => void;
+  onOther: (studentId: string) => void;
+}) {
+  const { ask } = p;
+  const title = ask
+    ? g.confirmTitle
+        .replace('{name}', ask.name)
+        .replace('{amount}', formatMoney(ask.toClose))
+        .replace('{method}', t.staffPay.methods[p.method])
+    : '';
+  const run = (f: () => void) => () => {
+    p.onClose();
+    f();
+  };
+  return (
+    <ActionSheet
+      open={ask !== null}
+      title={title}
+      cancelLabel={t.staffKit.cancel}
+      onClose={p.onClose}
+      actions={
+        ask
+          ? [
+              { label: g.confirm, onSelect: run(() => p.onPay(ask)) },
+              { label: g.otherAmount, onSelect: run(() => p.onOther(ask.studentId)) },
+            ]
+          : []
+      }
+    />
+  );
+}
+
+/**
+ * T-225 Toʻlovlar (Sherzod modeli): guruh va oy → kim toʻlagan, kim qarzdor; har qatorda bitta
+ * «Toʻladi» (shu oyni yopadigan summa). Boshqa summa/muddat — toʻliq forma (MS-07).
+ */
+export function GroupPayView(p: GroupPayViewProps) {
+  const [pickGroup, setPickGroup] = useState(false);
+  const [ask, setAsk] = useState<GroupPayRow | null>(null);
+  return (
+    <main className="flex flex-col gap-3 p-2 pt-3 pb-6">
+      <Toolbar {...p} onPickGroup={() => setPickGroup(true)} />
+      {p.data && <Totals d={p.data} />}
+      {p.data && (
+        <Section>
+          {p.data.rows.length === 0 && <EmptyRow text={g.empty} />}
+          {p.data.rows.map((r) => (
+            <Row
+              key={r.studentId}
+              r={r}
+              busy={p.busyId === r.studentId}
+              onPay={() => setAsk(r)}
+              onOpen={() => p.onOpen(r.studentId)}
+            />
+          ))}
+        </Section>
+      )}
+      <ActionSheet
+        open={pickGroup}
+        title={g.chooseGroup}
+        cancelLabel={t.staffKit.cancel}
+        onClose={() => setPickGroup(false)}
+        actions={p.groups.map((x) => ({
+          label: x.name,
+          onSelect: () => {
+            setPickGroup(false);
+            p.onGroup(x.id);
+          },
+        }))}
+      />
+      <ConfirmPay
+        ask={ask}
+        method={p.method}
+        onClose={() => setAsk(null)}
+        onPay={p.onPay}
+        onOther={p.onOther}
+      />
+    </main>
+  );
+}
