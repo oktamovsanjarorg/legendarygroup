@@ -1019,11 +1019,11 @@
 - **AC (Q-132):** ekranda faqat ism-familiya va telefon (ikkalasi majburiy); guruh — ixtiyoriy roʻyxat, tanlansa kelgan sana chiqadi. Tugʻilgan sana, ota-ona maydonlari yoʻq — ota-ona kartadagi havola orqali (T-222; oʻquvchining Telegrami shart emas — izohda aytiladi).
 - **Bajarildi (2026-12-09):** `NewStudentView`, `newStudentValid/Request` (guruhsiz — aʼzoliksiz), i18n; lid/yordamchi toʻldirgan ota-ona raqami (yashirin) avvalgidek yuboriladi. Mini App testlari 450.
 
-### 🟨 T-230 · Oʻquvchilar roʻyxati — teglar (kartani ochmasdan)
+### ✅ T-230 · Oʻquvchilar roʻyxati — teglar (kartani ochmasdan)
 
 - **Sabab (egasi, 2026-12-09):** «oʻquvchilarni har doim maksimal darajada teglar bilan, eng kerakli maʼlumotlarini chiroyli tarzda berib ketaveramiz — har safar oddiy maʼlumot uchun ham oʻquvchini tanlab kirib oʻtirmasin».
 - **AC:** har qatorda: ism; kod · telefon · guruhlar; teglar — qarz (yoki «✓ Qarz yoʻq»), «❄️ Muzlatilgan», «Bu oy N ta kelmadi» (≥3 — qizil), «N marta kechikdi», «📱 Botda / 📵 Botda yoʻq», «Ota-ona botda / yoʻq». Davomat — sahifa uchun bitta soʻrov (`GET /attendance/month-summary`).
-- **Bajarildi (2026-12-09):** MS-04 roʻyxat va qidiruv; `ListItem.meta`; `StudentListRow.telegram/guardianTelegram`. Qolgan: guruh ichidagi roʻyxat (roster), ustoz guruhi.
+- **Bajarildi (2026-12-09):** MS-04 roʻyxat va qidiruv; `ListItem.meta`; `StudentListRow.telegram/guardianTelegram`. Guruh sahifasi roʻyxati (roster) ham — telefon + teglar (`useGroupTags`, `/students?groupId=`).
 
 ### ⬜ T-227 · Statistika — bitta sahifa, koʻproq koʻrsatkich, oson topiladi
 

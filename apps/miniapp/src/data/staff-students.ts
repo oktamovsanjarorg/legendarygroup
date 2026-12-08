@@ -4,9 +4,10 @@ import type {
   StudentListRow,
   StudentSort,
 } from '@lg/contracts';
-import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useDebounced } from '../desk/desk-data.js';
 import { useApi } from './deps.js';
+import type { StudentHit } from '../screens/staff/search.js';
 import { studentHit } from './staff-map.js';
 
 /** Sahifa — 20 ta (har biriga qarz so'rovi bor). */
@@ -36,6 +37,45 @@ export function studentListUrl(f: StudentFilters, cursor: string | null): string
   return `/students?${p.toString()}`;
 }
 
+type Api = ReturnType<typeof useApi>;
+
+/** Oy davomati — sahifa uchun bitta soʻrov; olinmasa teg chiqmaydi (roʻyxat ishlayveradi). */
+async function monthOf(api: Api, ids: string): Promise<Map<string, AttendanceMonthItem>> {
+  if (!ids) return new Map();
+  return api
+    .request<{ items: AttendanceMonthItem[] }>(`/attendance/month-summary?ids=${ids}`)
+    .then((m) => new Map(m.items.map((i) => [i.studentId, i])))
+    .catch(() => new Map());
+}
+
+/** T-230: roʻyxat qatorlari + teglar (qarz, oy davomati). */
+async function tagged(api: Api, rows: readonly StudentListRow[]): Promise<StudentHit[]> {
+  const [month, items] = await Promise.all([
+    monthOf(api, rows.map((s) => s.id).join(',')),
+    Promise.all(
+      rows.map(async (s) => {
+        const sum = await api.request<StudentLedgerSummary>(`/billing/ledger/${s.id}/summary`);
+        return studentHit(s, -BigInt(sum.balance));
+      }),
+    ),
+  ]);
+  return items.map((h) => ({ ...h, month: month.get(h.id) ?? null }));
+}
+
+/** T-230: guruh ichidagi roʻyxat teglari — `studentId` → qator. */
+export function useGroupTags(groupId: string) {
+  const api = useApi();
+  return useQuery({
+    queryKey: ['staff', 'students', 'group-tags', groupId],
+    queryFn: async () => {
+      const r = await api.request<{ items: StudentListRow[] }>(
+        `/students?groupId=${groupId}&limit=100&status=active`,
+      );
+      return new Map((await tagged(api, r.items)).map((h) => [h.id, h]));
+    },
+  });
+}
+
 /**
  * MS-04 O'quvchilar (T-177): ro'yxat — qidiruv (≥ 2 belgi), kurs (fan), tartib va holat bo'yicha;
  * sahifalab («Yana ko'rsatish»). O'quvchilar ko'payganda ham tez topiladi.
@@ -52,24 +92,7 @@ export function useStudentList(f: StudentFilters) {
       const r = await api.request<{ items: StudentListRow[]; nextCursor: string | null }>(
         studentListUrl(filters, pageParam),
       );
-      const ids = r.items.map((s) => s.id).join(',');
-      const [month, items] = await Promise.all([
-        ids
-          ? api
-              .request<{ items: AttendanceMonthItem[] }>(`/attendance/month-summary?ids=${ids}`)
-              .then((m) => new Map(m.items.map((i) => [i.studentId, i])))
-              .catch(() => new Map<string, AttendanceMonthItem>())
-          : new Map<string, AttendanceMonthItem>(),
-        Promise.all(
-          r.items.map(async (s) => {
-            const sum = await api.request<StudentLedgerSummary>(`/billing/ledger/${s.id}/summary`);
-            return studentHit(s, -BigInt(sum.balance));
-          }),
-        ),
-      ]);
-      // Teglar uchun oy davomati — bitta soʻrov; olinmasa teg chiqmaydi (roʻyxat ishlayveradi)
-      const withMonth = items.map((h) => ({ ...h, month: month.get(h.id) ?? null }));
-      return { items: withMonth, next: r.nextCursor };
+      return { items: await tagged(api, r.items), next: r.nextCursor };
     },
     getNextPageParam: (last) => last.next ?? undefined,
     select: (d) => d.pages.flatMap((p) => p.items),

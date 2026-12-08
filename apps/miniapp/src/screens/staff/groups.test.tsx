@@ -106,6 +106,25 @@ describe('MS-12/MS-20 Guruhlar (T-136, T-149)', () => {
     />
   );
 
+  it('T-230: roster qatorida telefon va teglar (qarz, kelmagan, bot)', () => {
+    const hit = {
+      id: 's1',
+      code: 'LG-1001',
+      name: 'Aliyev Jasur',
+      phone: '+998901112233',
+      groups: [],
+      debt: 300_000n,
+      month: { absent: 2, late: 0 },
+      telegram: false,
+    };
+    wrap(groupView({ tags: new Map([['s1', hit]]) }));
+    expect(screen.getByText('+998901112233')).toBeTruthy();
+    expect(screen.getByText('Bu oy 2 ta kelmadi')).toBeTruthy();
+    expect(screen.getByText(t.studentTags.noBot)).toBeTruthy();
+    // teglar kelmagan oʻquvchi — holat matni avvalgidek
+    expect(screen.getByText(c.states.frozen)).toBeTruthy();
+  });
+
   it('yakunlash — oqibati bilan tasdiqlanadi (Q-102)', () => {
     const onStatus = vi.fn();
     wrap(groupView({ onStatus }));
