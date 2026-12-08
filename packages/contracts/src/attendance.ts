@@ -110,3 +110,21 @@ export const UnmarkedLessonsResponseSchema = z.object({
   items: z.array(UnmarkedLessonItemSchema),
 });
 export type UnmarkedLessonsResponse = z.infer<typeof UnmarkedLessonsResponseSchema>;
+
+/** Roʻyxat teglari: sahifadagi oʻquvchilarning shu oydagi davomati — bitta soʻrov. */
+export const AttendanceMonthQuery = z.object({
+  ids: z
+    .string()
+    .transform((s) => s.split(',').filter(Boolean))
+    .pipe(z.array(z.uuid()).min(1).max(100)),
+});
+export type AttendanceMonthQueryInput = z.output<typeof AttendanceMonthQuery>;
+
+export const AttendanceMonthItem = z.object({
+  studentId: z.string(),
+  present: z.number().int(),
+  absent: z.number().int(),
+  late: z.number().int(),
+  excused: z.number().int(),
+});
+export type AttendanceMonthItem = z.infer<typeof AttendanceMonthItem>;

@@ -109,4 +109,8 @@ export const studentHit = (s: StudentListRow, debt: bigint): StudentHit => ({
   groups: s.groups.map((g) => g.name),
   debt,
   course: s.course,
+  frozen: s.frozen,
+  telegram: s.telegram ?? false,
+  guardianTelegram: s.guardianTelegram ?? false,
+  month: null,
 });

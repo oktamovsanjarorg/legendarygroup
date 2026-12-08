@@ -372,3 +372,40 @@ describe('GET attendance/day (MS-13, T-137, FR-ATT-5)', () => {
       expect((await call('GET', `attendance/day?date=${TODAY}`, token)).statusCode).toBe(403);
   });
 });
+
+describe('Roʻyxat teglari: joriy oy davomati (month-summary)', () => {
+  const url = (ids: string[]) => `attendance/month-summary?ids=${ids.join(',')}`;
+  type Item = { studentId: string; present: number; absent: number; late: number; excused: number };
+
+  it('admin — tarix bilan mos sonlar; ustoz — oʻz guruhidagilar; ota-ona — oʻz farzandi', async () => {
+    const ids = [student1Id, student2Id, foreignStudentId];
+    const res = await call('GET', url(ids), tokens.get('admin')!);
+    expect(res.statusCode).toBe(200);
+    const items = res.json<{ items: Item[] }>().items;
+    expect(items.map((i) => i.studentId)).toEqual(ids);
+    const from = `${TODAY.slice(0, 7)}-01`;
+    const hist = await call(
+      'GET',
+      `attendance/history?studentId=${student1Id}&from=${from}&to=${TODAY}`,
+      tokens.get('admin')!,
+    );
+    const s1 = items[0]!;
+    expect(s1.present + s1.absent + s1.late + s1.excused).toBe(hist.json<unknown[]>().length);
+
+    const mine = await call('GET', url(ids), teacherToken);
+    expect(mine.json<{ items: Item[] }>().items.map((i) => i.studentId)).toEqual([
+      student1Id,
+      student2Id,
+    ]);
+    const other = await call('GET', url(ids), teacher2Token);
+    expect(other.json<{ items: Item[] }>().items).toEqual([]);
+    const own = await call('GET', url(ids), parentToken);
+    expect(own.json<{ items: Item[] }>().items.map((i) => i.studentId)).toEqual([student1Id]);
+  });
+
+  it('forbidden: tokensiz — 401; notoʻgʻri id — 400', async () => {
+    const res = await t.app.inject({ method: 'GET', url: `/api/${url([student1Id])}` });
+    expect(res.statusCode).toBe(401);
+    expect((await call('GET', url(['x']), tokens.get('admin')!)).statusCode).toBe(400);
+  });
+});

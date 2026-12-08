@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { BookOpen, Calendar, Clock, User } from 'lucide-react';
 import { ListItem, Section } from './section.js';
+import { StatusChip } from './status-chip.js';
 
 const meta = {
   title: 'ui-tg/Section',
@@ -13,6 +14,19 @@ export const Simple: Story = {
   render: () => (
     <Section>
       <ListItem title="Ingliz tili (IELTS)" subtitle="Boshlangʻich guruh" />
+      <ListItem
+        title="Allayarova Dilnura"
+        subtitle="LG-1042 · +998 90 123 45 67 · IELTS-A1"
+        meta={
+          <>
+            <StatusChip tone="danger">−400 000 soʻm</StatusChip>
+            <StatusChip tone="warning">Bu oy 2 ta kelmadi</StatusChip>
+            <StatusChip tone="muted">📱 Botda</StatusChip>
+          </>
+        }
+        chevron
+        onClick={() => undefined}
+      />
     </Section>
   ),
 };

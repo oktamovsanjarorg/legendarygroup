@@ -1,9 +1,9 @@
 import type { StudentListRow } from '@lg/contracts';
 import { type Database, enrollmentFreezes, enrollments, guardians, studentGuardians } from '@lg/db';
-import { and, eq, gte, inArray, isNull, lte, or } from 'drizzle-orm';
+import { and, eq, gte, inArray, isNotNull, isNull, lte, or } from 'drizzle-orm';
 import { guardianPhone, type Viewer } from './students.serializer.js';
 
-type Extras = Pick<StudentListRow, 'groups' | 'frozen' | 'guardian'>;
+type Extras = Pick<StudentListRow, 'groups' | 'frozen' | 'guardian' | 'guardianTelegram'>;
 
 interface Params {
   ids: readonly string[];
@@ -13,16 +13,30 @@ interface Params {
   groupNames: (ids: readonly string[]) => Promise<Map<string, string>>;
 }
 
+/** Birorta ota-onasi botga ulangan oʻquvchilar (roʻyxat tegi). */
+async function guardiansOnBot(db: Database, ids: string[]): Promise<string[]> {
+  const rows = await db
+    .selectDistinct({ studentId: studentGuardians.studentId })
+    .from(studentGuardians)
+    .innerJoin(guardians, eq(guardians.id, studentGuardians.guardianId))
+    .where(and(inArray(studentGuardians.studentId, ids), isNotNull(guardians.userId)));
+  return rows.map((r) => r.studentId);
+}
+
 /**
  * Ro'yxat sahifasi uchun qo'shimcha ma'lumot (W-05) — sahifadagi o'quvchilar soniga bog'liq
  * bo'lmagan 3–4 so'rov (N+1 emas): asosiy ota-ona, bugungi guruhlar, muzlatish holati.
  */
 export async function studentListExtras(db: Database, p: Params): Promise<Map<string, Extras>> {
   const out = new Map<string, Extras>(
-    p.ids.map((id) => [id, { groups: [], frozen: false, guardian: null }]),
+    p.ids.map((id) => [id, { groups: [], frozen: false, guardian: null, guardianTelegram: false }]),
   );
   if (p.ids.length === 0) return out;
   const ids = [...p.ids];
+  for (const id of await guardiansOnBot(db, ids)) {
+    const e = out.get(id);
+    if (e) e.guardianTelegram = true;
+  }
   const primary = await db
     .select({
       studentId: studentGuardians.studentId,

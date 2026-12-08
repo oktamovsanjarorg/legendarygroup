@@ -1,6 +1,7 @@
-import { formatMoney, miniappMessages as t, normalizeUz } from '@lg/i18n';
-import { EmptyState, ListItem, SearchField, Section, StatusChip } from '@lg/ui-tg';
+import { miniappMessages as t, normalizeUz } from '@lg/i18n';
+import { EmptyState, ListItem, SearchField, Section } from '@lg/ui-tg';
 import { SearchX } from 'lucide-react';
+import { StudentTags, studentLine } from './student-tags.js';
 
 export interface StudentHit {
   id: string;
@@ -11,6 +12,11 @@ export interface StudentHit {
   debt: bigint;
   /** T-187: bugungi fani (ro'yxatda «Fan bo'yicha» bo'limi). */
   course?: string | null;
+  /** Roʻyxat teglari (kartani ochmasdan): muzlatilgan, bot, ota-ona boti, oy davomati. */
+  frozen?: boolean;
+  telegram?: boolean;
+  guardianTelegram?: boolean;
+  month?: { absent: number; late: number } | null;
 }
 
 /**
@@ -64,12 +70,8 @@ export function SearchView({ title = t.search.title, query, results, onQuery, on
             <ListItem
               key={s.id}
               title={s.name}
-              subtitle={`${s.code} · ${s.groups.join(', ')}`}
-              after={
-                s.debt > 0n ? (
-                  <StatusChip tone="danger">{formatMoney(-s.debt)}</StatusChip>
-                ) : undefined
-              }
+              subtitle={studentLine(s)}
+              meta={<StudentTags s={s} />}
               chevron
               onClick={() => onOpen(s)}
             />

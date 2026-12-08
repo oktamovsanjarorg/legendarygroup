@@ -1,4 +1,9 @@
-import type { StudentLedgerSummary, StudentListRow, StudentSort } from '@lg/contracts';
+import type {
+  AttendanceMonthItem,
+  StudentLedgerSummary,
+  StudentListRow,
+  StudentSort,
+} from '@lg/contracts';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { useDebounced } from '../desk/desk-data.js';
 import { useApi } from './deps.js';
@@ -47,13 +52,24 @@ export function useStudentList(f: StudentFilters) {
       const r = await api.request<{ items: StudentListRow[]; nextCursor: string | null }>(
         studentListUrl(filters, pageParam),
       );
-      const items = await Promise.all(
-        r.items.map(async (s) => {
-          const sum = await api.request<StudentLedgerSummary>(`/billing/ledger/${s.id}/summary`);
-          return studentHit(s, -BigInt(sum.balance));
-        }),
-      );
-      return { items, next: r.nextCursor };
+      const ids = r.items.map((s) => s.id).join(',');
+      const [month, items] = await Promise.all([
+        ids
+          ? api
+              .request<{ items: AttendanceMonthItem[] }>(`/attendance/month-summary?ids=${ids}`)
+              .then((m) => new Map(m.items.map((i) => [i.studentId, i])))
+              .catch(() => new Map<string, AttendanceMonthItem>())
+          : new Map<string, AttendanceMonthItem>(),
+        Promise.all(
+          r.items.map(async (s) => {
+            const sum = await api.request<StudentLedgerSummary>(`/billing/ledger/${s.id}/summary`);
+            return studentHit(s, -BigInt(sum.balance));
+          }),
+        ),
+      ]);
+      // Teglar uchun oy davomati — bitta soʻrov; olinmasa teg chiqmaydi (roʻyxat ishlayveradi)
+      const withMonth = items.map((h) => ({ ...h, month: month.get(h.id) ?? null }));
+      return { items: withMonth, next: r.nextCursor };
     },
     getNextPageParam: (last) => last.next ?? undefined,
     select: (d) => d.pages.flatMap((p) => p.items),
