@@ -1,6 +1,5 @@
 import { resultsMessages as r } from '@lg/i18n';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
 import { journalMock } from './screens/results/results-mock.js';
@@ -45,7 +44,7 @@ function stubApi(sendStatus: 'queued' | 'already_sent' = 'queued') {
 }
 
 describe('T-214 «Natijalar» oqimi (deep link → jurnal → fayl)', () => {
-  it('PDF: server havolasi Telegram yuklab olish oynasiga beriladi', async () => {
+  it('T-224: MainButton — «Botga yuborish», menyusiz; yuklab olish yoʻq', async () => {
     const calls = stubApi();
     const wa = appWebApp({ startParam: `jrn_${journalMock.group.id}` });
     render(<App webApp={wa} clock={CLOCK} />);
@@ -55,30 +54,24 @@ describe('T-214 «Natijalar» oqimi (deep link → jurnal → fayl)', () => {
     expect(journal?.path).toContain('from=2026-11-01');
     expect(journal?.path).toContain('to=2026-11-30');
 
-    await waitFor(() => expect(wa.MainButton.params.text).toBe(r.ui.file));
+    await waitFor(() => expect(wa.MainButton.params.text).toBe(r.ui.bot));
     act(() => wa.MainButton.click());
-    await userEvent.click(await screen.findByRole('button', { name: r.ui.pdf }));
-    await waitFor(() => expect(wa.downloads).toEqual([{ url: URL, file_name: 'jurnal-b1.pdf' }]));
-    const link = calls.find((c) => c.path === '/results/link');
-    expect(link?.body).toMatchObject({
-      format: 'pdf',
+    expect(await screen.findByText(r.ui.sent)).toBeTruthy();
+    const send = calls.find((c) => c.path === '/results/send');
+    expect(send?.body).toMatchObject({
       request: { report: 'journal', query: { groupId: journalMock.group.id } },
     });
-    expect(await screen.findByText(r.ui.downloaded)).toBeTruthy();
+    expect(calls.some((c) => c.path === '/results/link')).toBe(false);
+    expect(wa.downloads).toEqual([]);
   });
 
-  it('eski Telegram (downloadFile yoʻq): havola brauzerda ochiladi; botga — xabar', async () => {
+  it('qayta yuborish — «hozirgina yuborilgan» xabari', async () => {
     stubApi('already_sent');
-    const wa = appWebApp({ startParam: `jrn_${journalMock.group.id}`, version: '7.10' });
+    const wa = appWebApp({ startParam: `jrn_${journalMock.group.id}` });
     render(<App webApp={wa} clock={CLOCK} />);
     await screen.findByText(/Aziza Karimova/);
-    await waitFor(() => expect(wa.MainButton.params.text).toBe(r.ui.file));
+    await waitFor(() => expect(wa.MainButton.params.text).toBe(r.ui.bot));
     act(() => wa.MainButton.click());
-    await userEvent.click(await screen.findByRole('button', { name: r.ui.excel }));
-    await waitFor(() => expect(wa.links).toContain(URL));
-    expect(wa.downloads).toEqual([]);
-    act(() => wa.MainButton.click());
-    await userEvent.click(await screen.findByRole('button', { name: r.ui.bot }));
     expect(await screen.findByText(r.ui.alreadySent)).toBeTruthy();
   });
 });

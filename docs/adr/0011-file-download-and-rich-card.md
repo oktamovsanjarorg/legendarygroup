@@ -44,3 +44,10 @@ bogʻliq edi. Endi ikkita yangi imkoniyat bor:
 - (−) Ommaviy token havolasi 10 daqiqa davomida kim qoʻlida boʻlsa ochiladi. Xavf kichik:
   havola faqat soʻragan xodimning Mini App'ida koʻrinadi, logga yozilmaydi (`/api/downloads/*`
   yoʻl tokeni maskalanadi).
+
+## Oʻzgartirish (2026-12-08, T-224)
+
+Egasi: «fileni yuklab olishda muammo borligi uchun fileni shunchaki botga yuborishning oʻzi qolsa yetarli».
+Mini App'da yuklab olish (1-yoʻl) olib tashlandi: MainButton endi menyusiz — **«Botga yuborish (PDF + Excel)»**.
+Sabab: `downloadFile` va brauzer havolasi koʻp qurilmada (ayniqsa Android va Desktop) ishonchsiz edi; bot kartochkasi
+hamma joyda ishlaydi va chatda qoladi. Server `…/link` endpointlari va `/api/downloads/:token` web panel uchun qoladi.

@@ -210,11 +210,9 @@ export function useReport(type: ReportType, f: ReportFilter) {
   });
 }
 
-/** T-215: MS-29 fayli — yuklab olish va botga kartochka (ADR 0011). */
+/** T-215: MS-29 fayli — botga kartochka (T-224) (ADR 0011). */
 export function useReportFile(type: ReportType, filter: ReportFileFilter) {
   return useFileDelivery({
-    link: `/reports/${type}/link`,
-    linkBody: (format) => ({ format, ...filter }),
     send: `/reports/${type}/send`,
     sendBody: filter,
   });

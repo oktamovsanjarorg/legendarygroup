@@ -11,7 +11,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const common = {
-  file: { busy: false, onDownload: noop, onSend: noop },
+  file: { busy: false, onSend: noop },
   onStudent: noop,
   onGroupBy: noop,
 };

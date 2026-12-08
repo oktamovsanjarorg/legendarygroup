@@ -1,6 +1,5 @@
-import { miniappMessages as m, resultsMessages as t } from '@lg/i18n';
-import { ActionSheet, KpiTile, Segmented, StatusChip, useMainButton } from '@lg/ui-tg';
-import { useState } from 'react';
+import { resultsMessages as t } from '@lg/i18n';
+import { KpiTile, Segmented, StatusChip, useMainButton } from '@lg/ui-tg';
 import type { Span } from '../../data/results.js';
 import { SPANS } from '../../data/results.js';
 import { pctText, type Tone } from '../../data/results-format.js';
@@ -48,34 +47,16 @@ export const KpiGrid = ({ items }: { items: readonly Kpi[] }) => (
 
 export interface FileProps {
   busy: boolean;
-  onDownload: (format: 'pdf' | 'excel') => void;
   onSend: () => void;
 }
 
 /**
- * «Yuklab olish» (ADR 0011): MainButton → PDF, Excel yoki botga kartochka. Telegram'ning
- * o'z tugmasi — har ekranda bir xil joyda.
+ * Fayl (ADR 0011, T-224): MainButton → PDF va Excel botga kartochka boʻlib keladi. Yuklab olish
+ * olib tashlandi — Telegram ichida koʻp qurilmada ishlamadi (egasi, 2026-12-08).
  */
 export function FileMenu(p: FileProps) {
-  const [open, setOpen] = useState(false);
-  useMainButton({ text: u.file, loading: p.busy, onClick: () => setOpen(true) });
-  const pick = (f: () => void) => () => {
-    setOpen(false);
-    f();
-  };
-  return (
-    <ActionSheet
-      open={open}
-      title={u.file}
-      cancelLabel={m.staffKit.cancel}
-      onClose={() => setOpen(false)}
-      actions={[
-        { label: u.pdf, onSelect: pick(() => p.onDownload('pdf')) },
-        { label: u.excel, onSelect: pick(() => p.onDownload('excel')) },
-        { label: u.bot, onSelect: pick(p.onSend) },
-      ]}
-    />
-  );
+  useMainButton({ text: u.bot, loading: p.busy, onClick: p.onSend });
+  return null;
 }
 
 /** Foiz belgisi: rang yagona belgi emas — qiymat matn bilan ham (design-system §1). */

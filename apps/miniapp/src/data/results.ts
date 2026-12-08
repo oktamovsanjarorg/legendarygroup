@@ -71,11 +71,9 @@ export function useTestResults(testId: string) {
   });
 }
 
-/** Fayl (ADR 0011): yuklab olish havolasi va botga kartochka. */
+/** Fayl (ADR 0011): botga kartochka (T-224). */
 export function useResultsFile(request: ResultsReportRequest) {
   return useFileDelivery({
-    link: '/results/link',
-    linkBody: (format) => ({ format, request }),
     send: '/results/send',
     sendBody: { request },
   });
