@@ -3,7 +3,7 @@ import { botMessages as t } from '@lg/i18n';
 import type { Bot, Context, InlineKeyboard } from 'grammy';
 import type { BotStore } from './dedupe.js';
 import { acceptPendingInvite, guardianInviteKey } from './guardian-invite.js';
-import { askWhoAreYou, escapeHtml } from './keyboards.js';
+import { askWhoAreYou, escapeHtml, TYPE_PHONE_CB } from './keyboards.js';
 import type { InternalApi } from './internal-api.js';
 import { studentCodeKey, STUDENT_CODE_TTL_S, takeStudentIntent } from './student-login.js';
 
@@ -65,7 +65,7 @@ async function onTypedPhone({ ctx, api, store, phone, openApp }: Typed): Promise
     await ctx.reply(t.studentLogin.promptCode, { reply_markup: { remove_keyboard: true } });
     return;
   }
-  await askWhoAreYou(ctx, phone);
+  await askWhoAreYou(ctx, phone, false);
 }
 
 /**
@@ -78,8 +78,9 @@ export function registerTypedPhone(
   store: BotStore,
   openApp: () => InlineKeyboard,
 ): void {
-  bot.hears(t.parentOnboarding.typeButton, async (ctx) => {
-    if (!ctx.from) return;
+  // Raqam bazada topilmagach chiqadigan «✍️ Boshqa raqamni yozish»
+  bot.callbackQuery(TYPE_PHONE_CB, async (ctx) => {
+    await ctx.answerCallbackQuery();
     await store.set(awaitKey(ctx.from.id), '1', 'EX', TTL_S);
     await ctx.reply(t.typedPhone.prompt, { reply_markup: { remove_keyboard: true } });
   });

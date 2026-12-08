@@ -29,7 +29,7 @@ export const botMessages = {
     welcomeBody:
       'Kirish uchun telefon raqamingizni ulashing — ota-ona, oʻquvchi, ustoz va xodimlar uchun bir xil. Login, parol yoki kod kerak emas.\n\n<i>Tugmani bosish orqali siz shaxsiy maʼlumotlarni qayta ishlashga rozilik bildirasiz.</i>',
     shareButton: '📱 Telefon raqamni ulashish',
-    typeButton: '✍️ Raqamni qoʻlda yozish',
+    typeButton: '✍️ Boshqa raqamni yozish',
     linkedTitle: '✅ Profilingiz muvaffaqiyatli bogʻlandi, {name}!',
     linkedChildren:
       'Farzand(lar)ingiz:\n{children}\n\nIlovani ochish uchun pastdagi tugmani bosing.',
@@ -40,7 +40,7 @@ export const botMessages = {
     pendingBody: 'Administrator arizangizni tasdiqlashi bilanoq sizga xabar yuboriladi.',
     unknownPhoneTitle: 'ℹ️ Raqam bazada topilmadi',
     unknownPhoneBody:
-      'Telefon raqamingiz ({phone}) oʻquv markaz bazasida yoʻq.\n\nSiz ota-onamisiz yoki oʻquvchimisiz?',
+      'Telefon raqamingiz ({phone}) oʻquv markaz bazasida yoʻq.\n\nSiz ota-onamisiz yoki oʻquvchimisiz? Markazga boshqa raqam berilgan boʻlsa — «Boshqa raqamni yozish».',
     requestButton: '👨‍👩‍👧 Ota-ona sifatida soʻrov yuborish',
     childrenFallback: 'Roʻyxatga olingan farzandlar mavjud',
     requestCreatedTitle: 'ℹ️ Soʻrov qabul qilindi',
@@ -61,7 +61,7 @@ export const botMessages = {
   /** T-222: ota-ona taklif havolasi (`/start gi_<token>`). */
   guardianInvite: {
     prompt:
-      '👨‍👩‍👧 Siz <b>{student}</b>ning ota-onasi sifatida taklif qilindingiz.\n\nUlanish uchun pastdagi tugma bilan telefon raqamingizni ulashing yoki qoʻlda yozing — login va parol kerak emas.',
+      '👨‍👩‍👧 Siz <b>{student}</b>ning ota-onasi sifatida taklif qilindingiz.\n\nUlanish uchun pastdagi tugma bilan telefon raqamingizni ulashing — login va parol kerak emas.',
     invalid:
       'Bu taklif havolasi eskirgan yoki allaqachon ishlatilgan. Farzandingizdan yoki markazdan yangi havola soʻrang.',
     linked:

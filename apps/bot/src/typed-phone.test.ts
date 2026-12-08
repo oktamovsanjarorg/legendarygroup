@@ -125,75 +125,72 @@ const T = botMessages.typedPhone;
 const TYPE = botMessages.parentOnboarding.typeButton;
 const lastText = (calls: Record<string, unknown>[]) => String(calls.at(-1)?.['text']);
 
-describe('T-223: raqamni qoʻlda yozish', () => {
-  it('/start klaviaturasida «Raqamni qoʻlda yozish» bor', async () => {
+const TYPE_CB = 'typed:start';
+
+describe('T-223: avval raqam tekshiriladi, topilmasa — qoʻlda yozish', () => {
+  it('/start — faqat «Raqamni ulashish» (yozish tugmasi yoʻq)', async () => {
     const { bot, calls } = setup();
     await bot.handleUpdate(start(''));
-    expect(JSON.stringify(calls.at(-1)?.['reply_markup'])).toContain(TYPE);
+    const markup = JSON.stringify(calls.at(-1)?.['reply_markup']);
+    expect(markup).toContain('request_contact');
+    expect(markup).not.toContain(TYPE);
   });
 
-  it('havola + yozilgan raqam → phoneVerified=false bilan qabul, E.164', async () => {
-    const { bot, calls, accepted } = setup();
-    await bot.handleUpdate(start(`gi_${VALID}`));
-    await bot.handleUpdate(text(TYPE));
+  it('raqam bazada yoʻq → «Boshqa raqamni yozish» → yozilgan raqam → faqat admin soʻrovi', async () => {
+    const { bot, calls, requests, guardianCalls } = setup();
+    await bot.handleUpdate(contact('+998907770001'));
+    expect(JSON.stringify(calls.at(-1)?.['reply_markup'])).toContain(TYPE_CB);
+    await bot.handleUpdate(callback(TYPE_CB));
     expect(lastText(calls)).toBe(T.prompt);
-    await bot.handleUpdate(text('90 777 00 00'));
-    expect(accepted).toEqual([
-      expect.objectContaining({ phone: '+998907770000', phoneVerified: false }),
-    ]);
-    expect(calls.some((c) => String(c['text']).includes('ota-ona sifatida ulandingiz'))).toBe(true);
+    await bot.handleUpdate(text('90 555 44 33'));
+    // Qayta yozishni taklif qilmaydi
+    const markup = JSON.stringify(calls.at(-1)?.['reply_markup']);
+    expect(markup).toContain('guardian:request');
+    expect(markup).not.toContain(TYPE_CB);
+    await bot.handleUpdate(callback('guardian:request'));
+    expect(requests).toEqual([expect.objectContaining({ phone: '+998905554433' })]);
+    expect(guardianCalls).toHaveLength(1); // faqat birinchi (ulashilgan) kontakt tekshiruvi
+    expect(calls.some((c) => String(c['text']).includes('administratorga yuborildi'))).toBe(true);
   });
 
-  it('havola + birovning raqami → taken xabari', async () => {
+  it('notoʻgʻri raqam → qayta soʻraladi', async () => {
     const { bot, calls } = setup();
-    await bot.handleUpdate(start(`gi_${VALID}`));
-    await bot.handleUpdate(text(TYPE));
-    await bot.handleUpdate(text('+998 90 222 00 00'));
-    expect(lastText(calls)).toBe(T.taken);
-  });
-
-  it('notoʻgʻri raqam → qayta soʻraladi, keyin toʻgʻrisi qabul qilinadi', async () => {
-    const { bot, calls, accepted } = setup();
-    await bot.handleUpdate(start(`gi_${VALID}`));
-    await bot.handleUpdate(text(TYPE));
+    await bot.handleUpdate(callback(TYPE_CB));
     await bot.handleUpdate(text('salom'));
     expect(lastText(calls)).toBe(T.invalid);
-    await bot.handleUpdate(text('907770000'));
-    expect(accepted).toHaveLength(1);
+    await bot.handleUpdate(text('905554433'));
+    expect(JSON.stringify(calls.at(-1)?.['reply_markup'])).toContain('guardian:request');
   });
 
-  it('oʻquvchi: «Men oʻquvchiman» → yozilgan raqam → kod → ulanadi', async () => {
+  it('oʻquvchi: «Men oʻquvchiman» → raqam topilmadi → yozish → kod → ulanadi', async () => {
     const { bot, calls } = setup();
     await bot.handleUpdate(text(botMessages.studentLogin.enterCodeButton));
-    await bot.handleUpdate(text(TYPE));
+    await bot.handleUpdate(contact('+998907770002'));
+    expect(lastText(calls)).toBe(botMessages.studentLogin.promptCode);
+    expect(JSON.stringify(calls.at(-1)?.['reply_markup'])).toContain(TYPE_CB);
+    await bot.handleUpdate(callback(TYPE_CB));
     await bot.handleUpdate(text('93 123 45 67'));
+    await bot.handleUpdate(callback('student:enter_code'));
     expect(lastText(calls)).toBe(botMessages.studentLogin.promptCode);
     await bot.handleUpdate(text('123456'));
     expect(calls.some((c) => String(c['text']).includes('Oʻquvchi Bek'))).toBe(true);
   });
 
-  it('havolasiz: kimsiz? → ota-ona → faqat admin soʻrovi (avtomatik ulash chaqirilmaydi)', async () => {
-    const { bot, calls, requests, guardianCalls } = setup();
-    await bot.handleUpdate(text(TYPE));
-    await bot.handleUpdate(text('90 555 44 33'));
-    expect(JSON.stringify(calls.at(-1)?.['reply_markup'])).toContain('guardian:request');
-    await bot.handleUpdate(callback('guardian:request'));
-    expect(requests).toEqual([expect.objectContaining({ phone: '+998905554433' })]);
-    expect(guardianCalls).toHaveLength(0);
-    expect(calls.some((c) => String(c['text']).includes('administratorga yuborildi'))).toBe(true);
+  it('havola + yozilgan raqam → phoneVerified=false; birovniki → taken', async () => {
+    const { bot, calls, accepted } = setup();
+    await bot.handleUpdate(start(`gi_${VALID}`));
+    await bot.handleUpdate(callback(TYPE_CB));
+    await bot.handleUpdate(text('90 777 00 00'));
+    expect(accepted).toEqual([
+      expect.objectContaining({ phone: '+998907770000', phoneVerified: false }),
+    ]);
+    await bot.handleUpdate(start(`gi_${VALID}`));
+    await bot.handleUpdate(callback(TYPE_CB));
+    await bot.handleUpdate(text('+998 90 222 00 00'));
+    expect(lastText(calls)).toBe(T.taken);
   });
 
-  it('keyin haqiqiy kontakt ulashilsa — «yozilgan» belgisi tozalanadi, odatiy oqim', async () => {
-    const { bot, requests, guardianCalls } = setup();
-    await bot.handleUpdate(text(TYPE));
-    await bot.handleUpdate(text('90 555 44 33'));
-    await bot.handleUpdate(contact('+998905554433'));
-    await bot.handleUpdate(callback('guardian:request'));
-    expect(requests).toHaveLength(0);
-    expect(guardianCalls).toHaveLength(2);
-  });
-
-  it('kutilmagan matn (raqam soʻralmagan) — oddiy javob, raqam deb olinmaydi', async () => {
+  it('kutilmagan matn (raqam soʻralmagan) — raqam deb olinmaydi', async () => {
     const { bot, requests, accepted } = setup();
     await bot.handleUpdate(text('905554433'));
     expect(requests).toHaveLength(0);
