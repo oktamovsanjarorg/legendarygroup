@@ -37,7 +37,6 @@ const period = (o: Partial<PeriodProps> = {}): PeriodProps => ({
 });
 const file = (o: Partial<FileProps> = {}): FileProps => ({
   busy: false,
-  onDownload: noop,
   onSend: noop,
   ...o,
 });
@@ -105,25 +104,20 @@ describe('T-214 natijalar ekranlari', () => {
     expect(screen.getByText('78,2%')).toBeDefined();
   });
 
-  it('fayl: MainButton → PDF / Excel / botga', () => {
-    const onDownload = vi.fn();
+  it('fayl (T-224): MainButton → darhol botga, menyusiz', () => {
     const onSend = vi.fn();
     const wa = wrap(
       <JournalView
         data={journalMock}
         period={period()}
-        file={file({ onDownload, onSend })}
+        file={file({ onSend })}
         onStudent={noop}
         onTest={noop}
       />,
     );
-    expect(wa.MainButton.params.text).toBe(r.ui.file);
+    expect(wa.MainButton.params.text).toBe(r.ui.bot);
     act(() => wa.MainButton.click());
-    fireEvent.click(screen.getByRole('button', { name: r.ui.excel }));
-    expect(onDownload).toHaveBeenCalledWith('excel');
-    act(() => wa.MainButton.click());
-    fireEvent.click(screen.getByRole('button', { name: r.ui.bot }));
-    expect(onSend).toHaveBeenCalled();
+    expect(onSend).toHaveBeenCalledOnce();
   });
 
   it('jurnal: oʻquvchi xulosasi va sababi, testga oʻtish, darslar', () => {

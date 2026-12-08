@@ -6,31 +6,19 @@ import { ErrorNotice, OkNotice } from './notice.js';
 
 const u = t.ui;
 
-/** Fayl menyusi (PDF / Excel / botga) holati va natija xabari — «Natijalar» va MS-29 uchun bitta. */
-export function useFileActions({ download, send }: FileDelivery): {
+/** «Botga yuborish» holati va natija xabari — «Natijalar» va MS-29 uchun bitta (T-224). */
+export function useFileActions({ send }: FileDelivery): {
   props: FileProps;
   notice: React.JSX.Element;
 } {
   const haptic = useHaptic();
   const done = { onSuccess: () => haptic.success(), onError: () => haptic.error() };
-  const ok = download.isSuccess
-    ? u.downloaded
-    : send.data && (send.data.status === 'queued' ? u.sent : u.alreadySent);
+  const ok = send.data && (send.data.status === 'queued' ? u.sent : u.alreadySent);
   return {
-    props: {
-      busy: download.isPending || send.isPending,
-      onDownload: (f) => {
-        send.reset();
-        download.mutate(f, done);
-      },
-      onSend: () => {
-        download.reset();
-        send.mutate(undefined, done);
-      },
-    },
+    props: { busy: send.isPending, onSend: () => send.mutate(undefined, done) },
     notice: (
       <>
-        <ErrorNotice error={download.error ?? send.error} />
+        <ErrorNotice error={send.error} />
         <OkNotice text={ok ?? null} />
       </>
     ),

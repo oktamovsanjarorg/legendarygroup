@@ -14,7 +14,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const noop = () => undefined;
-const file: FileProps = { busy: false, onDownload: noop, onSend: noop };
+const file: FileProps = { busy: false, onSend: noop };
 
 function usePeriod(): PeriodProps {
   const [span, setSpan] = useState<Span>(1);

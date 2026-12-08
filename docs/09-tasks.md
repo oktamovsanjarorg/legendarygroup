@@ -997,6 +997,35 @@
 - **Bajarildi — backend va bot (2026-12-08):** `guardian_invites` (0048), `GuardianInvitesService`, ichki `peek/accept`, bot `guardian-invite.ts`. Testlar: int 10, bot 4.
 - **Bajarildi — Mini App (2026-12-08):** «Ota-onani taklif qilish» — oʻquvchi profili (M-STU-04, «Ota-onam»), xodim kartochkasi (MS-05, arxivda yoʻq), ustozning oʻquvchi ekrani (MT-06; telefon koʻrinmaydi — Q-63). Bosilganda havola yaratiladi va Telegram ulashish oynasi (`openTelegramLink` → `t.me/share/url`) ochiladi; havola nusxa uchun qoladi. Story `M-STU-04/InviteSent`, test 2.
 
+### ⬜ T-223 · Raqamni qoʻlda yozish (Telegram raqami boshqa boʻlsa)
+
+- **Sabab (egasi, 2026-12-08):** ustoz: «Telegramdagi raqami hozir oʻzi ishlatadigan raqam boʻlmasligi mumkin, raqamni oʻzi kiritadigan qilsak». Oʻquvchi uchun ham.
+- **Qaror (Q-130):** SMS yoʻq (00-vision) — yozilgan raqam tasdiqlanmaydi. Shuning uchun: taklif havolasi orqali — yozilgan raqam bilan darhol ulanadi (havola — isbot); havolasiz — admin soʻrovi; oʻquvchi — yozilgan raqam + kod. Yozilgan raqam bilan xodim yoki boshqa (Telegrami bor) ota-ona akkauntiga kirib boʻlmaydi.
+
+### ✅ T-224 · Fayl — faqat botga (yuklab olish olib tashlandi)
+
+- **Sabab (egasi, 2026-12-08):** «fileni yuklab olishda muammo bor, botga yuborishning oʻzi qolsa yetarli».
+- **AC:** «Natijalar» va MS-29 da MainButton — «Botga yuborish (PDF + Excel)», menyusiz. ADR 0011 oʻzgartirishi.
+
+### ⬜ T-225 · Toʻlov — Sherzod modeli: guruh → roʻyxat → «Toʻladi»
+
+- **Sabab (egasi, 2026-12-08):** «toʻlov qilish juda murakkab boʻlib ketgan — sherzodabduxalimov loyihasiga qara, undan oʻrnak ol».
+- **AC:** guruh + oy tanlanadi → oʻquvchilar: holat (toʻlagan / qarzdor / qisman), bitta «Toʻladi» tugmasi (oylik summa, naqd/karta), tepada «Toʻlagan n/N · Qarzdor · Yigʻildi»; qarzdorlarga eslatma. Toʻliq forma (summa, muddat) — kerak boʻlsa.
+
+### ⬜ T-226 · Yangi oʻquvchi — qisqa forma
+
+- **Sabab (egasi, 2026-12-08):** «yangi oʻquvchi kiritish juda murakkab, ortiqcha narsalari koʻp».
+- **AC:** ekranda faqat: ism, telefon, ota-ona telefoni, guruh; qolgani «Qoʻshimcha» ichida yopiq.
+
+### ⬜ T-227 · Statistika — bitta sahifa, koʻproq koʻrsatkich, oson topiladi
+
+- **Sabab (egasi, 2026-12-08):** «natijalar, statistika juda chuqurlashib ketgan, oson topilishi kerak; statistikani koʻpaytir».
+- **AC:** bosh sahifa/menyudan bir bosishda; Sherzod «Statistika» namunasi: oʻquvchilar, faollar, davomat, test oʻrtachasi, «Eʼtibor kerak», guruhlar boʻyicha davomat, eng yaxshi natijalar, haftalik faollik, daromad (ruxsat boʻlsa).
+
+### ⬜ T-228 · «Natijalar» qayta koʻrib chiqish: utest integratsiyasi va Excel chala maʼlumotlar
+
+- **Sabab (egasi, 2026-12-08):** «natijalar boʻlimini ham qayta koʻrib chiq, utest integratsiyasini ham va Excel formatdagi chala maʼlumotlarni ham toʻgʻrila».
+
 ## F4 — Oylik va moliya
 
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.

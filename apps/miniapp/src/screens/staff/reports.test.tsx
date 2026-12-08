@@ -67,8 +67,7 @@ describe('MS-29 maʼlumot qatlami (T-158)', () => {
 });
 
 describe('MS-29/MS-30 ekranlari', () => {
-  it('fayl (T-215): MainButton → PDF / Excel / botga; qarzdor — kartochkaga', () => {
-    const onDownload = vi.fn();
+  it('fayl (T-224): MainButton → botga; qarzdor — kartochkaga', () => {
     const onSend = vi.fn();
     const onStudent = vi.fn();
     const wa = wrap(
@@ -79,19 +78,15 @@ describe('MS-29/MS-30 ekranlari', () => {
         groupBy={null}
         onGroupBy={noop}
         period={null}
-        file={{ busy: false, onDownload, onSend }}
+        file={{ busy: false, onSend }}
         onStudent={onStudent}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: /Soliyeva/ }));
     expect(onStudent).toHaveBeenCalledWith('s2');
+    expect(wa.MainButton.params.text).toBe(res.ui.bot);
     act(() => wa.MainButton.click());
-    expect(onDownload).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: res.ui.pdf }));
-    expect(onDownload).toHaveBeenCalledWith('pdf');
-    act(() => wa.MainButton.click());
-    fireEvent.click(screen.getByRole('button', { name: res.ui.bot }));
-    expect(onSend).toHaveBeenCalled();
+    expect(onSend).toHaveBeenCalledOnce();
   });
 
   it('prognoz: standart — faqat xavflilar; Admin’da pul koʻrinmaydi', () => {
