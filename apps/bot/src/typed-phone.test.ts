@@ -36,15 +36,33 @@ function fakeApi() {
   const accepted: { phoneVerified?: boolean; phone: string }[] = [];
   const requests: unknown[] = [];
   const guardianCalls: unknown[] = [];
+  const joins: { fullName: string; phone: string; phoneVerified: boolean }[] = [];
   const api: InternalApi = {
     shareContact: async () => ({ result: 'not_found' }),
-    checkStatus: async () => ({ status: 'not_registered' }),
+    checkStatus: async (id) =>
+      id === 55
+        ? { status: 'linked', role: 'student', fullName: 'Jasur Bek' }
+        : { status: 'not_registered' },
     shareGuardianContact: async (input) => (guardianCalls.push(input), { result: 'not_found' }),
     linkStudent: async (input) =>
       input.phone === '+998931234567' && input.code === '123456'
         ? { result: 'linked', fullName: 'Oʻquvchi Bek' }
         : { result: 'invalid' },
     linkStudentByPhone: async () => ({ result: 'not_found' }),
+    join: async (input) => {
+      joins.push(input);
+      if (input.phone === '+998935556677') return { result: 'linked', fullName: 'Malika Karimova' };
+      if (input.phone === '+998935550000') return { result: 'in_use' };
+      return { result: 'pending' };
+    },
+    decideJoin: async (_tg, data) =>
+      data === 'jr:ok'
+        ? { toast: 'Bajarildi', result: '✅ ONA-A guruhiga qoʻshildi' }
+        : { toast: 'Allaqachon koʻrib chiqilgan' },
+    selfInvite: async (tg) =>
+      tg === 42
+        ? { result: 'ok', url: 'https://t.me/lg_test_bot?start=gi_X' }
+        : { result: 'not_student' },
     requestGuardianByTypedPhone: async (input) => (
       requests.push(input),
       { result: 'request_created' }
@@ -59,7 +77,7 @@ function fakeApi() {
       return { result: 'linked', studentName: 'Ali <Valiyev>' };
     },
   };
-  return { api, accepted, guardianCalls, requests };
+  return { api, accepted, guardianCalls, requests, joins };
 }
 
 let updateId = 5000;
@@ -100,8 +118,8 @@ function setup() {
     botInfo,
     api: fake.api,
   });
-  bot.api.config.use(async (_prev, _method, payload) => {
-    calls.push(payload as Record<string, unknown>);
+  bot.api.config.use(async (_prev, method, payload) => {
+    calls.push({ ...(payload as Record<string, unknown>), _method: method });
     return { ok: true, result: true } as never;
   });
   return { bot, calls, ...fake };
@@ -117,7 +135,13 @@ const callback = (data: string, id = 42): Update => ({
     id: `cb${++updateId}`,
     from: from(id),
     chat_instance: 'i',
-    message: { message_id: updateId, date: 1_794_000_000, chat: chat(id), text: 'x' },
+    message: {
+      message_id: updateId,
+      date: 1_794_000_000,
+      chat: chat(id),
+      text: '🆕 Yangi oʻquvchi: Ali',
+      entities: [{ type: 'bold', offset: 0, length: 5 }],
+    },
     data,
   },
 });
@@ -126,57 +150,109 @@ const TYPE = botMessages.parentOnboarding.typeButton;
 const lastText = (calls: Record<string, unknown>[]) => String(calls.at(-1)?.['text']);
 
 const TYPE_CB = 'typed:start';
+const J = botMessages.join;
+const NAME = 'Dilnura Allayarova';
 
-describe('T-223: avval raqam tekshiriladi, topilmasa — qoʻlda yozish', () => {
-  it('/start — faqat «Raqamni ulashish» (yozish tugmasi yoʻq)', async () => {
+describe('T-229: havolasiz — oʻquvchi: ism → raqam → ustoz', () => {
+  it('/start → ism soʻraladi; ism → raqam tugmasi (yozish yoʻq)', async () => {
     const { bot, calls } = setup();
     await bot.handleUpdate(start(''));
+    expect(lastText(calls)).toBe(J.askName);
+    await bot.handleUpdate(text('Dilnura'));
+    expect(lastText(calls)).toBe(J.badName);
+    await bot.handleUpdate(text(NAME));
+    expect(lastText(calls)).toContain(NAME);
     const markup = JSON.stringify(calls.at(-1)?.['reply_markup']);
     expect(markup).toContain('request_contact');
     expect(markup).not.toContain(TYPE);
   });
 
-  it('raqam bazada yoʻq → «Boshqa raqamni yozish» → yozilgan raqam → faqat admin soʻrovi', async () => {
-    const { bot, calls, requests, guardianCalls } = setup();
+  it('raqam topilmadi → ustozga soʻrov (Telegram raqami) + «Boshqa raqamni yozish»', async () => {
+    const { bot, calls, joins, guardianCalls } = setup();
+    await bot.handleUpdate(start(''));
+    await bot.handleUpdate(text(NAME));
     await bot.handleUpdate(contact('+998907770001'));
+    expect(guardianCalls).toEqual([expect.objectContaining({ createRequest: false })]);
+    expect(joins).toEqual([
+      {
+        telegramId: 42,
+        username: undefined,
+        fullName: NAME,
+        phone: '+998907770001',
+        phoneVerified: true,
+      },
+    ]);
+    expect(lastText(calls)).toBe(J.pending);
     expect(JSON.stringify(calls.at(-1)?.['reply_markup'])).toContain(TYPE_CB);
+  });
+
+  it('«Boshqa raqamni yozish» → yozilgan raqam → soʻrov phoneVerified=false', async () => {
+    const { bot, calls, joins } = setup();
+    await bot.handleUpdate(start(''));
+    await bot.handleUpdate(text(NAME));
+    await bot.handleUpdate(contact('+998907770001'));
     await bot.handleUpdate(callback(TYPE_CB));
     expect(lastText(calls)).toBe(T.prompt);
-    await bot.handleUpdate(text('90 555 44 33'));
-    // Qayta yozishni taklif qilmaydi
-    const markup = JSON.stringify(calls.at(-1)?.['reply_markup']);
-    expect(markup).toContain('guardian:request');
-    expect(markup).not.toContain(TYPE_CB);
-    await bot.handleUpdate(callback('guardian:request'));
-    expect(requests).toEqual([expect.objectContaining({ phone: '+998905554433' })]);
-    expect(guardianCalls).toHaveLength(1); // faqat birinchi (ulashilgan) kontakt tekshiruvi
-    expect(calls.some((c) => String(c['text']).includes('administratorga yuborildi'))).toBe(true);
-  });
-
-  it('notoʻgʻri raqam → qayta soʻraladi', async () => {
-    const { bot, calls } = setup();
-    await bot.handleUpdate(callback(TYPE_CB));
     await bot.handleUpdate(text('salom'));
     expect(lastText(calls)).toBe(T.invalid);
-    await bot.handleUpdate(text('905554433'));
-    expect(JSON.stringify(calls.at(-1)?.['reply_markup'])).toContain('guardian:request');
+    await bot.handleUpdate(text('90 555 44 33'));
+    expect(joins.at(-1)).toMatchObject({ phone: '+998905554433', phoneVerified: false });
+    expect(lastText(calls)).toBe(J.pendingTyped);
   });
 
-  it('oʻquvchi: «Men oʻquvchiman» → raqam topilmadi → yozish → kod → ulanadi', async () => {
+  it('raqam ismdan oldin kelsa — avval ism, keyin oʻsha raqam bilan soʻrov', async () => {
+    const { bot, calls, joins } = setup();
+    await bot.handleUpdate(contact('+998935556677'));
+    expect(lastText(calls)).toBe(J.askName);
+    await bot.handleUpdate(text(NAME));
+    expect(joins).toEqual([
+      expect.objectContaining({ phone: '+998935556677', phoneVerified: true }),
+    ]);
+    expect(calls.some((c) => String(c['text']).includes('Malika Karimova'))).toBe(true);
+    expect(JSON.stringify(calls.at(-1)?.['reply_markup'])).toContain('inv:me');
+  });
+
+  it('oʻquvchi boshqa Telegramda → inUse', async () => {
     const { bot, calls } = setup();
-    await bot.handleUpdate(text(botMessages.studentLogin.enterCodeButton));
-    await bot.handleUpdate(contact('+998907770002'));
-    expect(lastText(calls)).toBe(botMessages.studentLogin.promptCode);
-    expect(JSON.stringify(calls.at(-1)?.['reply_markup'])).toContain(TYPE_CB);
-    await bot.handleUpdate(callback(TYPE_CB));
-    await bot.handleUpdate(text('93 123 45 67'));
-    await bot.handleUpdate(callback('student:enter_code'));
-    expect(lastText(calls)).toBe(botMessages.studentLogin.promptCode);
-    await bot.handleUpdate(text('123456'));
-    expect(calls.some((c) => String(c['text']).includes('Oʻquvchi Bek'))).toBe(true);
+    await bot.handleUpdate(start(''));
+    await bot.handleUpdate(text(NAME));
+    await bot.handleUpdate(contact('+998935550000'));
+    expect(lastText(calls)).toBe(botMessages.studentLogin.inUse);
   });
 
-  it('havola + yozilgan raqam → phoneVerified=false; birovniki → taken', async () => {
+  it('ustoz kartasi: «➕ guruh» → toast, karta ostiga natija; hal qilingan — alert', async () => {
+    const { bot, calls } = setup();
+    await bot.handleUpdate(callback('jr:ok', 77));
+    expect(calls.find((c) => c['_method'] === 'answerCallbackQuery')).toMatchObject({
+      text: 'Bajarildi',
+      show_alert: false,
+    });
+    const edit = calls.find((c) => c['_method'] === 'editMessageText');
+    expect(edit?.['text']).toBe('🆕 Yangi oʻquvchi: Ali\n\n✅ ONA-A guruhiga qoʻshildi');
+    calls.length = 0;
+    await bot.handleUpdate(callback('jr:old', 77));
+    expect(calls.find((c) => c['_method'] === 'answerCallbackQuery')).toMatchObject({
+      show_alert: true,
+    });
+    expect(calls.some((c) => c['_method'] === 'editMessageText')).toBe(false);
+  });
+
+  it('«Ota-onangizni ulang» → havola va «Ota-onamga yuborish»; oʻquvchi emas — xabar', async () => {
+    const { bot, calls } = setup();
+    await bot.handleUpdate(callback('inv:me'));
+    expect(lastText(calls)).toContain('https://t.me/lg_test_bot?start=gi_X');
+    expect(JSON.stringify(calls.at(-1)?.['reply_markup'])).toContain('t.me/share/url');
+    await bot.handleUpdate(callback('inv:me', 43));
+    expect(lastText(calls)).toBe(J.notStudent);
+  });
+
+  it('ulangan oʻquvchi /start → salom + «Ota-onangizni ulang»', async () => {
+    const { bot, calls } = setup();
+    await bot.handleUpdate(start('', 55));
+    expect(JSON.stringify(calls.at(-1)?.['reply_markup'])).toContain('inv:me');
+  });
+
+  it('havola + yozilgan raqam → ota-ona (phoneVerified=false); birovniki → taken', async () => {
     const { bot, calls, accepted } = setup();
     await bot.handleUpdate(start(`gi_${VALID}`));
     await bot.handleUpdate(callback(TYPE_CB));
@@ -190,10 +266,10 @@ describe('T-223: avval raqam tekshiriladi, topilmasa — qoʻlda yozish', () => 
     expect(lastText(calls)).toBe(T.taken);
   });
 
-  it('kutilmagan matn (raqam soʻralmagan) — raqam deb olinmaydi', async () => {
-    const { bot, requests, accepted } = setup();
+  it('kutilmagan matn (hech narsa soʻralmagan) — soʻrov emas', async () => {
+    const { bot, joins, accepted } = setup();
     await bot.handleUpdate(text('905554433'));
-    expect(requests).toHaveLength(0);
+    expect(joins).toHaveLength(0);
     expect(accepted).toHaveLength(0);
   });
 });

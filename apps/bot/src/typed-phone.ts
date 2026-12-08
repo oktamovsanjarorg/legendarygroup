@@ -3,9 +3,9 @@ import { botMessages as t } from '@lg/i18n';
 import type { Bot, Context, InlineKeyboard } from 'grammy';
 import type { BotStore } from './dedupe.js';
 import { acceptPendingInvite, guardianInviteKey } from './guardian-invite.js';
-import { askWhoAreYou, escapeHtml, TYPE_PHONE_CB } from './keyboards.js';
+import { escapeHtml, TYPE_PHONE_CB } from './keyboards.js';
+import { submitJoin } from './join.js';
 import type { InternalApi } from './internal-api.js';
-import { studentCodeKey, STUDENT_CODE_TTL_S, takeStudentIntent } from './student-login.js';
 
 const TTL_S = 10 * 60;
 const awaitKey = (tgId: number): string => `typed:await:${tgId}`;
@@ -58,14 +58,9 @@ async function onTypedPhone({ ctx, api, store, phone, openApp }: Typed): Promise
     await acceptPendingInvite({ ctx, api, store, phone, openApp, verified: false });
     return;
   }
-  // Kod bosqichi uchun raqam (T-126): kod — isbot, raqam unga mos boʻlishi kerak
-  await store.set(studentCodeKey(id), phone, 'EX', STUDENT_CODE_TTL_S);
+  // T-229: yozilgan raqam — tasdiqlanmagan, faqat ustoz kartasi orqali (Q-130/Q-131)
   await store.set(typedKey(id), '1', 'EX', TTL_S);
-  if (await takeStudentIntent(store, id)) {
-    await ctx.reply(t.studentLogin.promptCode, { reply_markup: { remove_keyboard: true } });
-    return;
-  }
-  await askWhoAreYou(ctx, phone, false);
+  await submitJoin({ ctx, api, store, phone, verified: false, openApp });
 }
 
 /**

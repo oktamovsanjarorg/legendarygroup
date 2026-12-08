@@ -58,6 +58,9 @@ function fakeApi(): InternalApi {
       return { result: 'not_found' };
     },
     peekGuardianInvite: async () => ({ result: 'invalid' }),
+    join: async () => ({ result: 'pending' }),
+    decideJoin: async () => ({ toast: 'Bajarildi' }),
+    selfInvite: async () => ({ result: 'not_student' }),
     requestGuardianByTypedPhone: async () => ({ result: 'request_created' }),
     acceptGuardianInvite: async () => ({ result: 'invalid' }),
     linkStudent: async (input) => {
@@ -146,17 +149,7 @@ function setup(api = fakeApi(), store = memoryStore()) {
   return { bot, calls, store };
 }
 
-describe('Oʻquvchi shaxsiy kod orqali kirish (T-126)', () => {
-  it('1. Kontakt ulashilganda Men oʻquvchiman tugmasi chiqadi', async () => {
-    const { bot, calls } = setup();
-    await bot.handleUpdate(contactUpdate('+998901112233', 42));
-
-    const reply = calls.find((c) => c.method === 'sendMessage');
-    expect(reply).toBeDefined();
-    const markup = JSON.stringify(reply?.payload['reply_markup']);
-    expect(markup).toContain('student:enter_code');
-  });
-
+describe('Oʻquvchi shaxsiy kod orqali kirish (T-126, zaxira yoʻl; asosiysi — T-229)', () => {
   it('2. Toʻgʻri 6 xonali kod → tabrik xabari va Mini App tugmasi', async () => {
     const { bot, calls, store } = setup();
     await bot.handleUpdate(contactUpdate('+998901112233', 42));
@@ -204,17 +197,6 @@ describe('Oʻquvchi shaxsiy kod orqali kirish (T-126)', () => {
     ).toBe(true);
   });
 
-  it('5. Kod kiritmasdan boshqa matn yuborilsa → unknownMessage ga oʻtadi', async () => {
-    const { bot, calls } = setup();
-    await bot.handleUpdate(contactUpdate('+998901112233', 42));
-    calls.length = 0;
-
-    await bot.handleUpdate(textUpdate('salom', 42));
-    expect(
-      calls.some((c) => String(c.payload['text']).includes(botMessages.unknownMessage.title)),
-    ).toBe(true);
-  });
-
   it('6. Kontakt ulashmasdan 6 xonali kod yozsa → kontakt soʻraydi', async () => {
     const { bot, calls } = setup();
     await bot.handleUpdate(textUpdate('123456', 99));
@@ -240,52 +222,5 @@ describe('Oʻquvchi shaxsiy kod orqali kirish (T-126)', () => {
     await bot.handleUpdate(commandUpdate('/start', 55));
 
     expect(calls.some((c) => String(c.payload['text']).includes('Jasur Bek'))).toBe(true);
-  });
-
-  it('9. «Men oʻquvchiman» → kontakt (raqam bazada yoʻq): ota-ona soʻrovi ketmaydi, kod soʻraladi', async () => {
-    const api = fakeApi();
-    let guardianRequests = 0;
-    api.shareGuardianContact = async () => {
-      guardianRequests += 1;
-      return { result: 'request_created' };
-    };
-    const { bot, calls } = setup(api);
-    await bot.handleUpdate(textUpdate(botMessages.studentLogin.enterCodeButton, 42));
-    await bot.handleUpdate(contactUpdate('+998901112233', 42));
-    expect(guardianRequests).toBe(0);
-    expect(String(calls.at(-1)?.payload['text'])).toBe(botMessages.studentLogin.promptCode);
-
-    await bot.handleUpdate(textUpdate('123456', 42));
-    expect(String(calls.at(-1)?.payload['text'])).toContain('Anvar Aliyev');
-  });
-
-  it('10. T-221: /start — bitta tugma (raqam), «Men oʻquvchiman» yoʻq', async () => {
-    const { bot, calls } = setup();
-    await bot.handleUpdate(commandUpdate('/start', 42));
-    const markup = JSON.stringify(calls.at(-1)?.payload['reply_markup']);
-    expect(markup).toContain(botMessages.parentOnboarding.shareButton);
-    expect(markup).not.toContain(botMessages.studentLogin.enterCodeButton);
-  });
-
-  it('11. T-221: oʻquvchi oʻz raqamini ulashadi → kodsiz bogʻlanadi, ilova tugmasi', async () => {
-    const { bot, calls } = setup();
-    await bot.handleUpdate(contactUpdate('+998935556677', 42));
-    const texts = calls.map((c) => String(c.payload['text']));
-    expect(texts.some((x) => x.includes('Malika Karimova'))).toBe(true);
-    expect(texts).not.toContain(botMessages.studentLogin.promptCode);
-    expect(JSON.stringify(calls.at(-1)?.payload['reply_markup'])).toContain('web_app');
-  });
-
-  it('12. T-221: «Men oʻquvchiman» bosilgan boʻlsa ham oʻz raqami — kodsiz', async () => {
-    const { bot, calls } = setup();
-    await bot.handleUpdate(textUpdate(botMessages.studentLogin.enterCodeButton, 42));
-    await bot.handleUpdate(contactUpdate('+998935556677', 42));
-    expect(calls.some((c) => String(c.payload['text']).includes('Malika Karimova'))).toBe(true);
-  });
-
-  it('13. T-221: oʻquvchi raqami boshqa Telegramga ulangan → inUse xabari', async () => {
-    const { bot, calls } = setup();
-    await bot.handleUpdate(contactUpdate('+998935550000', 42));
-    expect(String(calls.at(-1)?.payload['text'])).toBe(botMessages.studentLogin.inUse);
   });
 });

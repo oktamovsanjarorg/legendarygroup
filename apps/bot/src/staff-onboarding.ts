@@ -1,21 +1,12 @@
 import { botMessages as t } from '@lg/i18n';
-import {
-  type Bot,
-  type Context,
-  type InlineKeyboard,
-  InlineKeyboard as GrammyInline,
-} from 'grammy';
+import type { Bot, Context, InlineKeyboard } from 'grammy';
 import type { BotStore } from './dedupe.js';
-import { askWhoAreYou, escapeHtml, shareKeyboard, TYPE_PHONE_CB } from './keyboards.js';
+import { escapeHtml, shareKeyboard } from './keyboards.js';
+import { askName, inviteButton, submitJoin } from './join.js';
 import { clearTypedPhone, isTypedPhone, requestTypedGuardian } from './typed-phone.js';
 import { acceptPendingInvite, inviteTokenOf, startGuardianInvite } from './guardian-invite.js';
 import type { InternalApi } from './internal-api.js';
-import {
-  studentCodeKey,
-  STUDENT_CODE_TTL_S,
-  takeStudentIntent,
-  tryStudentByPhone,
-} from './student-login.js';
+import { studentCodeKey, STUDENT_CODE_TTL_S } from './student-login.js';
 
 async function handleLinkedStatus(
   ctx: Context,
@@ -34,7 +25,8 @@ async function handleLinkedStatus(
   }
   if (status.role === 'student') {
     const text = t.studentLogin.greeting.replace('{name}', escapeHtml(status.fullName ?? ''));
-    await ctx.reply(text, { parse_mode: 'HTML', reply_markup: openApp() });
+    // T-229: oʻquvchi ota-onasini oʻzi taklif qiladi
+    await ctx.reply(text, { parse_mode: 'HTML', reply_markup: inviteButton(openApp()) });
     return;
   }
   const text = t.parentOnboarding.staffGreeting.replace(
@@ -48,6 +40,7 @@ async function onNormalStart(
   ctx: Context,
   api: InternalApi,
   openApp: () => InlineKeyboard,
+  store: BotStore,
 ): Promise<void> {
   if (!ctx.from) return;
   const status = await api.checkStatus(ctx.from.id);
@@ -74,14 +67,9 @@ async function onNormalStart(
     return;
   }
 
-  await ctx.reply(
-    `<b>${t.parentOnboarding.welcomeTitle}</b>\n\n${t.parentOnboarding.welcomeBody}`,
-    {
-      parse_mode: 'HTML',
-      // T-221: hamma uchun bitta tugma — raqam; kod faqat raqam topilmaganda soʻraladi
-      reply_markup: shareKeyboard(),
-    },
-  );
+  // T-229 (Q-131): havolasiz kelgan — oʻquvchi: avval ism-familiya, keyin raqam
+  await ctx.reply(`<b>${t.parentOnboarding.welcomeTitle}</b>`, { parse_mode: 'HTML' });
+  await askName(ctx, store);
 }
 
 async function handleStaffContact(
@@ -141,12 +129,13 @@ interface GuardianContactInput {
   api: InternalApi;
   phone: string;
   openApp: () => InlineKeyboard;
-  /** `false` — topilmasa soʻrov yaratilmaydi, avval kimligi soʻraladi. */
+  /** `false` — topilmasa soʻrov yaratilmaydi: oʻquvchi soʻrovi (T-229). */
   createRequest: boolean;
+  store: BotStore;
 }
 
 async function handleGuardianContact(input: GuardianContactInput): Promise<void> {
-  const { ctx, api, phone, openApp, createRequest } = input;
+  const { ctx, api, phone, openApp, createRequest, store } = input;
   if (!ctx.from) return;
   const fullName =
     [ctx.from.first_name, ctx.from.last_name].filter(Boolean).join(' ') || 'Foydalanuvchi';
@@ -162,8 +151,8 @@ async function handleGuardianContact(input: GuardianContactInput): Promise<void>
     return;
   }
   if (res.result === 'not_found') {
-    // T-221: ota-ona emas — oʻquvchining oʻz raqamimi? Unda kodsiz ulanadi
-    if (!(await tryStudentByPhone(ctx, api, phone, openApp))) await askWhoAreYou(ctx, phone);
+    // T-229 (Q-131): ota-ona/xodim emas — oʻquvchi (raqam mos kelsa darhol, aks holda ustozga)
+    await submitJoin({ ctx, api, store, phone, verified: true, openApp });
     return;
   }
   if (res.result === 'guardian_linked' || res.result === 'already_linked') {
@@ -190,7 +179,7 @@ export function registerStaffOnboarding(
     // T-222: ota-ona taklif havolasi — `/start gi_<token>`
     const invite = inviteTokenOf(ctx.match);
     if (invite !== null) return startGuardianInvite(ctx, api, store, invite);
-    return onNormalStart(ctx, api, openApp);
+    return onNormalStart(ctx, api, openApp, store);
   });
 
   bot.on('message:contact', async (ctx) => {
@@ -204,26 +193,11 @@ export function registerStaffOnboarding(
     await clearTypedPhone(store, ctx.from.id);
     if (await acceptPendingInvite({ ctx, api, store, phone, openApp })) return;
 
-    await store.set(studentCodeKey(ctx.from.id), contact.phone_number, 'EX', STUDENT_CODE_TTL_S);
-    if (await takeStudentIntent(store, ctx.from.id)) {
-      // Oʻquvchi kirishi: ota-ona soʻrovi yaratilmaydi (T-126 bosqich 3); oʻz raqami — kodsiz (T-221)
-      if (await tryStudentByPhone(ctx, api, contact.phone_number, openApp)) return;
-      // Raqam topilmadi — kod yoki (markazga boshqa raqam berilgan boʻlsa) raqamni yozish (T-223)
-      await ctx.reply(t.studentLogin.promptCode, {
-        reply_markup: new GrammyInline().text(t.parentOnboarding.typeButton, TYPE_PHONE_CB),
-      });
-      return;
-    }
+    await store.set(studentCodeKey(ctx.from.id), phone, 'EX', STUDENT_CODE_TTL_S);
 
     const staffHandled = await handleStaffContact(ctx, api, contact, openApp);
     if (!staffHandled) {
-      await handleGuardianContact({
-        ctx,
-        api,
-        phone: contact.phone_number,
-        openApp,
-        createRequest: false,
-      });
+      await handleGuardianContact({ ctx, api, phone, openApp, createRequest: false, store });
     }
   });
 
@@ -237,6 +211,6 @@ export function registerStaffOnboarding(
     }
     // T-223: yozilgan raqam — bazadagi ota-onaga avtomatik ulanmaydi, faqat admin soʻrovi
     if (await isTypedPhone(store, ctx.from.id)) return requestTypedGuardian(ctx, api, phone);
-    await handleGuardianContact({ ctx, api, phone, openApp, createRequest: true });
+    await handleGuardianContact({ ctx, api, phone, openApp, createRequest: true, store });
   });
 }

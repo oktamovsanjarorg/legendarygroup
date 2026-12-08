@@ -3,6 +3,9 @@ import {
   BotGuardianInviteAcceptResult,
   BotGuardianInvitePeekResult,
   type BotGuardianContactResult as GuardianContactResult,
+  BotJoinDecideResult,
+  BotJoinResult,
+  BotSelfInviteResult,
   BotStudentLinkResult,
   BotStudentPhoneLinkResult,
   BotTelegramStatusResult,
@@ -59,6 +62,18 @@ export interface InternalApi {
     fullName: string;
     username?: string;
   }): Promise<GuardianContactResult>;
+  /** T-229: havolasiz kelgan oʻquvchi — ism + raqam. */
+  join(input: {
+    telegramId: number;
+    username?: string;
+    fullName: string;
+    phone: string;
+    phoneVerified: boolean;
+  }): Promise<z.output<typeof BotJoinResult>>;
+  /** T-229: ustoz kartadagi tugmani bosdi. */
+  decideJoin(telegramId: number, data: string): Promise<z.output<typeof BotJoinDecideResult>>;
+  /** T-229: oʻquvchi «Ota-onangizni ulang». */
+  selfInvite(telegramId: number): Promise<z.output<typeof BotSelfInviteResult>>;
   /** "Telegram orqali kirish" tasdig'i — tugmani bosgan akkaunt xodimniki bo'lsa `true`. */
   confirmTelegramLogin(challengeId: string, telegramId: number): Promise<boolean>;
 }
@@ -133,6 +148,7 @@ export function createInternalApi(
         { ...input, telegramId: String(input.telegramId) },
         BotGuardianContactResult,
       ),
+    ...joinApi(post),
     confirmTelegramLogin: async (challengeId, telegramId) =>
       (
         await post(
@@ -141,5 +157,17 @@ export function createInternalApi(
           TelegramLoginConfirmResult,
         )
       ).confirmed,
+  };
+}
+
+/** T-229: oʻquvchi soʻrovi, ustoz qarori, oʻquvchining ota-ona havolasi. */
+function joinApi(post: Post): Pick<InternalApi, 'join' | 'decideJoin' | 'selfInvite'> {
+  return {
+    join: (input) =>
+      post('join', { ...input, telegramId: String(input.telegramId) }, BotJoinResult),
+    decideJoin: (telegramId, data) =>
+      post('join/decide', { telegramId: String(telegramId), data }, BotJoinDecideResult),
+    selfInvite: (telegramId) =>
+      post('join/invite', { telegramId: String(telegramId) }, BotSelfInviteResult),
   };
 }
