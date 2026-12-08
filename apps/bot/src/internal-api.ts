@@ -50,7 +50,15 @@ export interface InternalApi {
     phone: string;
     fullName: string;
     username?: string;
+    phoneVerified?: boolean;
   }): Promise<z.output<typeof BotGuardianInviteAcceptResult>>;
+  /** T-223: qoʻlda yozilgan raqam — faqat admin soʻrovi. */
+  requestGuardianByTypedPhone(input: {
+    telegramId: number;
+    phone: string;
+    fullName: string;
+    username?: string;
+  }): Promise<GuardianContactResult>;
   /** "Telegram orqali kirish" tasdig'i — tugmani bosgan akkaunt xodimniki bo'lsa `true`. */
   confirmTelegramLogin(challengeId: string, telegramId: number): Promise<boolean>;
 }
@@ -118,6 +126,12 @@ export function createInternalApi(
         'guardian-invite/accept',
         { ...input, telegramId: String(input.telegramId) },
         BotGuardianInviteAcceptResult,
+      ),
+    requestGuardianByTypedPhone: (input) =>
+      post(
+        'guardian/request',
+        { ...input, telegramId: String(input.telegramId) },
+        BotGuardianContactResult,
       ),
     confirmTelegramLogin: async (challengeId, telegramId) =>
       (

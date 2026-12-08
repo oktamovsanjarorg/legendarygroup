@@ -27,6 +27,7 @@ import type { RequestUser } from '../auth/index.js';
 import { claimGuardianTelegram, normalizePhone } from '../rbac/index.js';
 import { ensurePrimary, findOrCreateGuardian } from './guardian-links.js';
 import { StudentScopeService } from './student-scope.service.js';
+import { typedPhoneAllowed } from './typed-phone.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const hashToken = (token: string): string => createHash('sha256').update(token).digest('hex');
@@ -98,6 +99,9 @@ export class GuardianInvitesService {
         if (!found) return { result: 'invalid' };
         const { invite, student } = found;
         if (student.phone === phone) return { result: 'own_phone' };
+        const verified = input.phoneVerified !== false;
+        const who = { phone, studentId: student.id, telegramId: input.telegramId };
+        if (!verified && !(await typedPhoneAllowed(tx, who))) return { result: 'phone_taken' };
         return this.linkGuardian(tx, invite, student, { ...input, phone });
       });
     } catch (err) {
@@ -130,7 +134,8 @@ export class GuardianInvitesService {
       guardian,
       telegramId: input.telegramId,
       username: input.username ?? null,
-      verifiedPhone: input.phone,
+      // Yozilgan raqam xodim akkauntini ochmasin (Q-98): tasdiqlanmagan — boʻsh
+      verifiedPhone: input.phoneVerified === false ? '' : input.phone,
     });
     if (!userId) throw new ClaimConflict();
 

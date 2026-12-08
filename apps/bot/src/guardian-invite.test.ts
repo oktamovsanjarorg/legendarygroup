@@ -41,6 +41,7 @@ function fakeApi() {
     shareGuardianContact: async (input) => (guardianCalls.push(input), { result: 'not_found' }),
     linkStudent: async () => ({ result: 'invalid' }),
     linkStudentByPhone: async () => ({ result: 'not_found' }),
+    requestGuardianByTypedPhone: async () => ({ result: 'request_created' }),
     confirmTelegramLogin: async () => false,
     peekGuardianInvite: async (token) =>
       token === VALID ? { result: 'valid', studentName: 'Ali <Valiyev>' } : { result: 'invalid' },

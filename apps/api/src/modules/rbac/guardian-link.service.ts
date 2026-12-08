@@ -149,6 +149,17 @@ export class GuardianLinkService {
     });
   }
 
+  /**
+   * T-223: raqam qoʻlda yozilgan (Telegram tasdiqlamagan) — bazadagi ota-onaga avtomatik
+   * bogʻlanmaydi, faqat admin soʻrovi (admin raqamni koʻrib tasdiqlaydi).
+   */
+  async requestByTypedPhone(input: BotGuardianContactRequest): Promise<BotGuardianContactResult> {
+    const phone = normalizePhone(input.phone);
+    return this.db.transaction((tx) =>
+      this.unknownPhone(tx, { ...input, createRequest: true }, phone),
+    );
+  }
+
   /** Raqam bazada yo'q: so'rov (so'ralgan bo'lsa) — admin navbatiga, T-110/T-126. */
   private async unknownPhone(
     tx: Transaction,

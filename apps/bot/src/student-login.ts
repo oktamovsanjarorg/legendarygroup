@@ -1,6 +1,7 @@
 import { botMessages as t } from '@lg/i18n';
-import { type Bot, type Context, type InlineKeyboard, Keyboard } from 'grammy';
+import { type Bot, type Context, type InlineKeyboard } from 'grammy';
 import type { BotStore } from './dedupe.js';
+import { escapeHtml, shareKeyboard } from './keyboards.js';
 import type { InternalApi } from './internal-api.js';
 
 export const STUDENT_CODE_TTL_S = 10 * 60; // 10 daqiqa (D3)
@@ -14,12 +15,6 @@ export async function takeStudentIntent(store: BotStore, tgId: number): Promise<
   if (intent) await store.del(studentIntentKey(tgId));
   return intent !== null;
 }
-
-const shareKeyboard = () =>
-  new Keyboard().requestContact(t.parentOnboarding.shareButton).resized().oneTime();
-
-const escapeHtml = (s: string) =>
-  s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 /**
  * T-221: oʻquvchi kodsiz — kontakt raqami oʻquvchining oʻz raqami boʻlsa, darhol bogʻlanadi.

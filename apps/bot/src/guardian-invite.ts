@@ -1,18 +1,13 @@
 import { GUARDIAN_INVITE_START_PREFIX, GuardianInviteToken } from '@lg/contracts';
 import { botMessages as t } from '@lg/i18n';
-import { type Context, type InlineKeyboard, Keyboard } from 'grammy';
+import { type Context, type InlineKeyboard } from 'grammy';
 import type { BotStore } from './dedupe.js';
+import { escapeHtml, shareKeyboard } from './keyboards.js';
 import type { InternalApi } from './internal-api.js';
 
 /** Havola bosilgandan keyin raqam ulashish uchun vaqt. */
 const INVITE_TTL_S = 60 * 60;
 export const guardianInviteKey = (tgId: number): string => `guardian:invite:${tgId}`;
-
-const shareKeyboard = () =>
-  new Keyboard().requestContact(t.parentOnboarding.shareButton).resized().oneTime();
-
-const escapeHtml = (s: string) =>
-  s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 /** `/start gi_<token>` dan token; boshqa parametr — `null`. */
 export function inviteTokenOf(startParam: string): string | null {
@@ -54,12 +49,15 @@ export async function acceptPendingInvite({
   store,
   phone,
   openApp,
+  verified = true,
 }: {
   ctx: Context;
   api: InternalApi;
   store: BotStore;
   phone: string;
   openApp: () => InlineKeyboard;
+  /** T-223: `false` — raqam qoʻlda yozilgan. */
+  verified?: boolean;
 }): Promise<boolean> {
   if (!ctx.from) return false;
   const key = guardianInviteKey(ctx.from.id);
@@ -72,6 +70,7 @@ export async function acceptPendingInvite({
     phone,
     fullName: [ctx.from.first_name, ctx.from.last_name].filter(Boolean).join(' ') || 'Ota-ona',
     username: ctx.from.username,
+    phoneVerified: verified,
   });
   const student = escapeHtml(res.studentName ?? '');
   const hide = { remove_keyboard: true } as const;
@@ -86,7 +85,9 @@ export async function acceptPendingInvite({
       ? t.guardianInvite.ownPhone
       : res.result === 'conflict'
         ? t.staffInvite.conflict
-        : t.guardianInvite.invalid;
+        : res.result === 'phone_taken'
+          ? t.typedPhone.taken
+          : t.guardianInvite.invalid;
   await ctx.reply(text, { reply_markup: hide });
   return true;
 }

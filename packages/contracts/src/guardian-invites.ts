@@ -23,6 +23,11 @@ export const BotGuardianInviteAcceptRequest = z.object({
   phone: z.string().min(7).max(20),
   fullName: z.string().min(1).max(200),
   username: z.string().max(64).optional(),
+  /**
+   * T-223: `false` — raqam qoʻlda yozilgan (Telegram tasdiqlamagan). Unda faqat yangi raqam yoki
+   * shu farzandning hali ulanmagan ota-onasi raqami qabul qilinadi.
+   */
+  phoneVerified: z.boolean().default(true),
 });
 
 export const GUARDIAN_INVITE_ACCEPT_RESULTS = [
@@ -35,6 +40,8 @@ export const GUARDIAN_INVITE_ACCEPT_RESULTS = [
   'own_phone',
   /** Raqam/Telegram boshqa akkauntga (xodim) bogʻlangan — Q-98. */
   'conflict',
+  /** T-223: yozilgan raqam bazada boshqa odamga tegishli — Telegram raqamini ulashish kerak. */
+  'phone_taken',
 ] as const;
 
 export const BotGuardianInviteAcceptResult = z.object({
@@ -45,5 +52,5 @@ export const BotGuardianInviteAcceptResult = z.object({
 export type GuardianInviteResult = z.infer<typeof GuardianInviteResult>;
 export type BotGuardianInvitePeekRequest = z.infer<typeof BotGuardianInvitePeekRequest>;
 export type BotGuardianInvitePeekResult = z.infer<typeof BotGuardianInvitePeekResult>;
-export type BotGuardianInviteAcceptRequest = z.infer<typeof BotGuardianInviteAcceptRequest>;
+export type BotGuardianInviteAcceptRequest = z.output<typeof BotGuardianInviteAcceptRequest>;
 export type BotGuardianInviteAcceptResult = z.infer<typeof BotGuardianInviteAcceptResult>;

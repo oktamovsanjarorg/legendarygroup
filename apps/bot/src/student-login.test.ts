@@ -58,6 +58,7 @@ function fakeApi(): InternalApi {
       return { result: 'not_found' };
     },
     peekGuardianInvite: async () => ({ result: 'invalid' }),
+    requestGuardianByTypedPhone: async () => ({ result: 'request_created' }),
     acceptGuardianInvite: async () => ({ result: 'invalid' }),
     linkStudent: async (input) => {
       if (input.code === '123456' && input.phone === '+998901112233') {
