@@ -13,6 +13,7 @@ import { StudentProfileView } from '../screens/student/profile.js';
 import { StudentResultsView } from '../screens/student/results.js';
 import { StudentTodayView } from '../screens/student/today.js';
 import { ScheduleView } from '../screens/teacher/schedule.js';
+import { GuardianInviteBlock } from './guardian-invite.js';
 
 /** `/students` boʻsh — Telegram oʻquvchiga bogʻlanmagan (uzilgan) holat. */
 const NOT_LINKED = {
@@ -141,6 +142,13 @@ export function StudentProfilePage() {
           <StudentProfileView
             student={student}
             onSettings={() => void navigate({ to: '/settings' })}
+            invite={
+              <GuardianInviteBlock
+                studentId={student.id}
+                title={t.guardianInvite.studentSection}
+                hint={t.guardianInvite.studentHint}
+              />
+            }
           />
         )
       }

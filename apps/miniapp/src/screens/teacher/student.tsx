@@ -8,6 +8,7 @@ import {
   useMainButton,
 } from '@lg/ui-tg';
 import { EyeOff, Users } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 export interface StudentGrade {
   id: string;
@@ -45,10 +46,12 @@ interface Props {
   onAddComment: () => void;
   /** T-214: to'liq hisobot (darsma-dars, testlar, PDF/Excel). */
   onReport?: () => void;
+  /** T-222: ota-onani havola bilan taklif qilish (telefon koʻrinmaydi — Q-63). */
+  invite?: ReactNode;
 }
 
 /** MT-06 O'quvchi profili: davomat kalendari, baholar, izohlar. Ota-ona telefoni yo'q (Q-63). */
-export function StudentView({ profile, canComment, onAddComment, onReport }: Props) {
+export function StudentView({ profile, canComment, onAddComment, onReport, invite }: Props) {
   useMainButton({ text: t.student.addComment, onClick: onAddComment, visible: canComment });
   return (
     <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
@@ -61,6 +64,7 @@ export function StudentView({ profile, canComment, onAddComment, onReport }: Pro
           <ListItem title={t.student.report} chevron onClick={onReport} />
         </Section>
       )}
+      {invite}
       <section className="flex flex-col gap-1.5">
         <h2 className="px-4 text-sm uppercase tracking-wide text-text-muted">
           {t.student.attendance} · {profile.month.title}

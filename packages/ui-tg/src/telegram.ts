@@ -59,6 +59,8 @@ export interface WebApp {
   close(): void;
   /** Tashqi havola — tizim brauzerida (Mini App ochiq qoladi). */
   openLink(url: string): void;
+  /** `t.me` havolasi — Telegram ichida (6.1+): ulashish oynasi, bot va h.k. */
+  openTelegramLink?(url: string): void;
   /**
    * Faylni qurilmaga yuklab olish (8.0): Telegram o'z oynasini ko'rsatadi (ADR 0011). `accepted` —
    * foydalanuvchi «Yuklab olish»ni bosdimi.

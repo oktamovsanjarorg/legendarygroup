@@ -133,6 +133,7 @@ export function StudentCardView({
   onSetup,
   onResults,
   details,
+  invite,
 }: {
   s: StudentHit;
   guardians: readonly Guardian[];
@@ -146,6 +147,8 @@ export function StudentCardView({
   onResults?: () => void;
   /** MS-23: ma'lumotlar va ichki ekranlar (T-152). */
   details?: ReactNode;
+  /** T-222: ota-onani havola bilan taklif qilish. */
+  invite?: ReactNode;
 }) {
   const active = manage && !manage.m.archived ? manage : undefined;
   return (
@@ -176,6 +179,7 @@ export function StudentCardView({
         </Section>
       )}
       <Guardians guardians={guardians} onEdit={active?.onGuardian} onAdd={active?.onAddGuardian} />
+      {invite}
       {details}
       {manage && <PastGroups m={manage.m} onOpen={manage.onOpen} />}
       {manage && <ArchiveSection {...manage} />}
