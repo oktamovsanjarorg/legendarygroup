@@ -1,7 +1,12 @@
 import { botMessages as t } from '@lg/i18n';
-import type { Bot, Context, InlineKeyboard } from 'grammy';
+import {
+  type Bot,
+  type Context,
+  type InlineKeyboard,
+  InlineKeyboard as GrammyInline,
+} from 'grammy';
 import type { BotStore } from './dedupe.js';
-import { askWhoAreYou, escapeHtml, shareKeyboard } from './keyboards.js';
+import { askWhoAreYou, escapeHtml, shareKeyboard, TYPE_PHONE_CB } from './keyboards.js';
 import { clearTypedPhone, isTypedPhone, requestTypedGuardian } from './typed-phone.js';
 import { acceptPendingInvite, inviteTokenOf, startGuardianInvite } from './guardian-invite.js';
 import type { InternalApi } from './internal-api.js';
@@ -203,7 +208,10 @@ export function registerStaffOnboarding(
     if (await takeStudentIntent(store, ctx.from.id)) {
       // Oʻquvchi kirishi: ota-ona soʻrovi yaratilmaydi (T-126 bosqich 3); oʻz raqami — kodsiz (T-221)
       if (await tryStudentByPhone(ctx, api, contact.phone_number, openApp)) return;
-      await ctx.reply(t.studentLogin.promptCode, { reply_markup: { remove_keyboard: true } });
+      // Raqam topilmadi — kod yoki (markazga boshqa raqam berilgan boʻlsa) raqamni yozish (T-223)
+      await ctx.reply(t.studentLogin.promptCode, {
+        reply_markup: new GrammyInline().text(t.parentOnboarding.typeButton, TYPE_PHONE_CB),
+      });
       return;
     }
 
