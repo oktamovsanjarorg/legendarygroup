@@ -4,7 +4,8 @@ import { type Database, roles, students, userRoles, users } from '@lg/db';
 import { and, eq, inArray } from 'drizzle-orm';
 import { DB_TOKEN } from '../../../common/db/db.tokens.js';
 import { GuardianInvitesService } from '../guardian-invites.service.js';
-import { parseJoinData } from './join-codec.js';
+import { FamilyFixService } from './family-fix.service.js';
+import { parseFamilyData, parseJoinData } from './join-codec.js';
 import { type JoinActor, JoinRefused, JoinRequestsService } from './join-requests.service.js';
 
 const STAFF = ['director', 'admin', 'teacher'] as const;
@@ -16,13 +17,17 @@ export class JoinBotService {
     @Inject(DB_TOKEN) private readonly db: Database,
     @Inject(JoinRequestsService) private readonly joins: JoinRequestsService,
     @Inject(GuardianInvitesService) private readonly invites: GuardianInvitesService,
+    @Inject(FamilyFixService) private readonly fixes: FamilyFixService,
   ) {}
 
   async decide(telegramId: bigint, data: string): Promise<BotJoinDecideResult> {
+    const fix = parseFamilyData(data);
     const a = parseJoinData(data);
-    if (!a) return { toast: 'Tugma eskirgan' };
+    if (!a && !fix) return { toast: 'Tugma eskirgan' };
     const actor = await this.actor(telegramId);
     if (!actor) return { toast: 'Bu amal faqat xodim uchun' };
+    if (fix) return this.refusable(() => this.fixes.apply(actor, fix));
+    if (!a) return { toast: 'Tugma eskirgan' };
     // `op` qiymatlari — qaror turlari bilan bir xil
     const d: JoinDecision =
       a.op === 'link'
@@ -30,9 +35,12 @@ export class JoinBotService {
         : a.op === 'group'
           ? { action: a.op, groupId: a.groupId }
           : { action: a.op };
+    return this.refusable(() => this.joins.decide(actor, a.requestId, d));
+  }
+
+  private async refusable(run: () => Promise<string>): Promise<BotJoinDecideResult> {
     try {
-      const result = await this.joins.decide(actor, a.requestId, d);
-      return { toast: 'Bajarildi', result };
+      return { toast: 'Bajarildi', result: await run() };
     } catch (err) {
       if (err instanceof JoinRefused) return { toast: err.message };
       throw err;

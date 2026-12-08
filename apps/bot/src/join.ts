@@ -149,6 +149,6 @@ export function registerJoin(
     if ((await store.get(awaitKey(ctx.from.id))) === null) return next();
     await onName(ctx, api, store, openApp);
   });
-  bot.callbackQuery(/^jr:/, (ctx) => onDecide(ctx, api));
+  bot.callbackQuery(/^j[rf]:/, (ctx) => onDecide(ctx, api));
   bot.callbackQuery(INVITE_CB, (ctx) => onInvite(ctx, api));
 }

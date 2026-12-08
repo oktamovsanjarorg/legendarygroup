@@ -7,3 +7,4 @@ export * from './guardian-link.service.js';
 export * from './student-link.service.js';
 export * from './telegram-claim.js';
 export * from './user-version.js';
+export * from './telegram-unlink.js';

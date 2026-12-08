@@ -1031,6 +1031,11 @@
 - **Muammo:** farzandlarga koʻpincha ota-ona raqami yoziladi (T-226 da telefon majburiy). Ota-ona botga kelsa: bitta farzand — oʻquvchi sifatida ulanib qolardi; ikki farzand — «yangi oʻquvchi» soʻrovi ustozga ketardi; havola orqali — «oʻquvchining oʻz raqami» deb rad etilardi.
 - **Bajarildi (2026-12-09, Q-133):** `FamilyPhoneService` — Telegram tasdiqlagan raqam faol oʻquvchi(lar)ga mos: ism ulardan biriga mos (`nameDistance`: tartibsiz, ≤1 harf xato, eng yaqini) — oʻquvchi; aks holda — ota-ona, shu raqamdagi **barcha** farzandlarga birdan (asosiy ota-ona), audit `guardian.family_phone_linked`, ustozga xabar. Bot: «ota-ona sifatida ulandingiz» + farzandlar roʻyxati. Havola: `own_phone` faqat oʻquvchi shu raqam bilan botga ulangan boʻlsa. Yozilgan raqam — oilaga ulanmaydi (ustoz kartasi). Int 714, unit/bot yashil.
 
+### ✅ T-232 · Avtomatik ulanishni bekor qilish / rolni almashtirish
+
+- **Sabab (egasi, 2026-12-09):** «ustoz bilmasdan oʻquvchini ota-ona qilib qoʻysa — uni bekor qilish imkoni ham kerak».
+- **Bajarildi (2026-12-09, Q-133):** «botga ulandi» xabarida tugmalar (`jf:*`): ota-ona deb ulangan — «🎓 Bu — X oʻzi» (ota-ona bekor, X oʻquvchi sifatida shu Telegram'ga), «↩️ Bekor qilish» (farzandlar bilan bogʻlanish uziladi; boshqa farzandi yoʻq boʻlsa — rol va Telegram ham); oʻquvchi deb ulangan — «👨‍👩‍👧 Bu — ota-onasi» (uziladi, shu raqamdagi farzandlarga ota-ona), «↩️ Bekor qilish». Ustoz — faqat oʻz guruhidagi oʻquvchilar; audit `guardian.family_phone_undone`, `student.telegram_unlinked`. Int 718.
+
 ### ⬜ T-227 · Statistika — bitta sahifa, koʻproq koʻrsatkich, oson topiladi
 
 - **Sabab (egasi, 2026-12-08):** «natijalar, statistika juda chuqurlashib ketgan, oson topilishi kerak; statistikani koʻpaytir».

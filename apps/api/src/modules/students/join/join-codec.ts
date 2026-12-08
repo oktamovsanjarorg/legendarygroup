@@ -39,3 +39,36 @@ export function parseJoinData(data: string): JoinAction | null {
   if (op === 'g') return { op: 'group', requestId, groupId: other };
   return null;
 }
+
+/**
+ * T-232: avtomatik ulanishni tuzatish (ustozga «botga ulandi» xabaridagi tugmalar).
+ * `jf:u:<ota-ona>` — ota-ona ulanishini bekor qilish, `jf:s:<ota-ona>:<oʻquvchi>` — bu oʻquvchining
+ * oʻzi edi, `jf:x:<oʻquvchi>` — oʻquvchi ulanishini bekor qilish, `jf:g:<oʻquvchi>` — bu ota-onasi edi.
+ */
+export type FamilyFix =
+  | { op: 'undoGuardian'; guardianId: string }
+  | { op: 'guardianIsStudent'; guardianId: string; studentId: string }
+  | { op: 'undoStudent'; studentId: string }
+  | { op: 'studentIsGuardian'; studentId: string };
+
+export const familyData = {
+  undoGuardian: (g: string) => `jf:u:${packId(g)}`,
+  guardianIsStudent: (g: string, s: string) => `jf:s:${packId(g)}:${packId(s)}`,
+  undoStudent: (s: string) => `jf:x:${packId(s)}`,
+  studentIsGuardian: (s: string) => `jf:g:${packId(s)}`,
+};
+
+export function parseFamilyData(data: string): FamilyFix | null {
+  const [tag, op, a, b] = data.split(':');
+  const id = tag === 'jf' && a ? unpackId(a) : null;
+  if (!id) return null;
+  if (op === 's') {
+    const studentId = b ? unpackId(b) : null;
+    return studentId ? { op: 'guardianIsStudent', guardianId: id, studentId } : null;
+  }
+  if (b !== undefined) return null;
+  if (op === 'u') return { op: 'undoGuardian', guardianId: id };
+  if (op === 'x') return { op: 'undoStudent', studentId: id };
+  if (op === 'g') return { op: 'studentIsGuardian', studentId: id };
+  return null;
+}

@@ -18,6 +18,7 @@ import { NotificationsService } from '../../notifications/index.js';
 import { StudentLinkService } from '../../rbac/index.js';
 import { EnrollmentsService } from '../enrollments.service.js';
 import { StudentsService } from '../students.service.js';
+import { familyData } from './join-codec.js';
 import { joinCard } from './join-card.js';
 import { FamilyPhoneService } from './family-phone.service.js';
 import { JoinQueryService } from './join-query.service.js';
@@ -70,15 +71,37 @@ export class JoinRequestsService {
     const m = await this.family.match(input.phone, input.fullName);
     if (m.kind === 'none') return null;
     if (m.kind === 'guardian') {
-      const r = await this.family.linkGuardian(input, m.children);
-      if (r.result === 'guardian_linked')
-        await this.linkedNotice(`${input.fullName} (ota-ona: ${r.children?.join(', ')})`, null);
-      return r;
+      const { res, guardianId } = await this.family.linkGuardian(input, m.children);
+      if (guardianId)
+        await this.linkedNotice({
+          title: `👨‍👩‍👧 ${input.fullName} — ota-ona sifatida botga ulandi`,
+          body: `Farzandlari (raqam bir xil): ${res.children?.join(', ')}. Bu farzandning oʻzi boʻlsa yoki xato boʻlsa — tugmani bosing.`,
+          studentIds: m.children.map((c) => c.id),
+          actions: [
+            ...m.children.slice(0, 3).map((c) => [
+              {
+                text: `🎓 Bu — ${c.fullName} oʻzi`,
+                data: familyData.guardianIsStudent(guardianId, c.id),
+              },
+            ]),
+            [{ text: '↩️ Bekor qilish', data: familyData.undoGuardian(guardianId) }],
+          ],
+        });
+      return res;
     }
     const r = await this.db.transaction((tx) =>
       this.link.attachById(tx, m.studentId, input.telegramId, input.phone),
     );
-    if (r.result === 'linked') await this.linkedNotice(r.fullName ?? input.fullName, m.studentId);
+    if (r.result === 'linked')
+      await this.linkedNotice({
+        title: `✅ ${r.fullName ?? input.fullName} botga ulandi`,
+        body: 'Raqami bazadagi oʻquvchi bilan mos keldi. Bu ota-onasi boʻlsa yoki xato boʻlsa — tugmani bosing.',
+        studentIds: [m.studentId],
+        actions: [
+          [{ text: '👨‍👩‍👧 Bu — ota-onasi', data: familyData.studentIsGuardian(m.studentId) }],
+          [{ text: '↩️ Bekor qilish', data: familyData.undoStudent(m.studentId) }],
+        ],
+      });
     return { result: r.result, fullName: r.fullName };
   }
 
@@ -244,20 +267,22 @@ export class JoinRequestsService {
   }
 
   /**
-   * Raqam mos kelib darhol ulandi — ustoz(lar) va adminga xabar (egasi: «ustozga xabar kelsin»).
-   * Xato boʻlsa — oʻquvchi kartasidan «Telegramdan uzish».
+   * Avtomatik ulanish (T-221/T-231) — ustoz(lar) va adminga xabar; tugmalar bilan tuzatiladi
+   * (T-232, egasi: «ustoz bilmasdan ota-ona qilib qoʻysa — bekor qilish imkoni kerak»).
    */
-  private async linkedNotice(fullName: string, studentId: string | null): Promise<void> {
-    for (const to of await this.query.recipients(studentId ? [studentId] : [])) {
+  private async linkedNotice(n: {
+    title: string;
+    body: string;
+    studentIds: string[];
+    actions: { text: string; data: string }[][];
+  }): Promise<void> {
+    for (const to of await this.query.recipients(n.studentIds)) {
       if (!to.manager && to.groups.length === 0) continue;
       await this.notifications.notify({
         userId: to.userId,
         type: 'staff_task',
-        dedupeKey: `join-linked-${studentId ?? fullName}-${to.userId}`,
-        payload: {
-          title: `✅ ${fullName} botga ulandi`,
-          body: 'Raqami bazadagi oʻquvchi bilan mos keldi. Xato boʻlsa — oʻquvchi kartasidan «Telegramdan uzish».',
-        },
+        dedupeKey: `join-linked-${n.actions.flat().at(-1)?.data ?? n.title}-${to.userId}`,
+        payload: { title: n.title, body: n.body, actions: n.actions },
       });
     }
   }
