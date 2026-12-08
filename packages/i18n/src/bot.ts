@@ -48,6 +48,18 @@ export const botMessages = {
     rejectedBody:
       'Sizning soʻrovingiz rad etilgan.\nSabab: {reason}\nSavollar boʻlsa, markaz administratoriga murojaat qiling.',
   },
+  /** T-222: ota-ona taklif havolasi (`/start gi_<token>`). */
+  guardianInvite: {
+    prompt:
+      '👨‍👩‍👧 Siz <b>{student}</b>ning ota-onasi sifatida taklif qilindingiz.\n\nUlanish uchun pastdagi tugma bilan telefon raqamingizni ulashing — login va parol kerak emas.',
+    invalid:
+      'Bu taklif havolasi eskirgan yoki allaqachon ishlatilgan. Farzandingizdan yoki markazdan yangi havola soʻrang.',
+    linked:
+      '✅ Siz <b>{student}</b>ga ota-ona sifatida ulandingiz!\n\nDavomat, baholar va toʻlovlarni ilovada koʻrasiz.',
+    alreadyLinked: 'Siz <b>{student}</b>ga allaqachon ulangansiz.',
+    ownPhone:
+      'Bu raqam oʻquvchining oʻziniki. Havolani ota-onangizga yuboring — ular oʻz raqami bilan ulanadi.',
+  },
   studentLogin: {
     greeting: '🎓 Assalomu alaykum, {name}!\n\nIlovani ochish uchun pastdagi tugmani bosing.',
     enterCodeButton: '🎓 Men oʻquvchiman',

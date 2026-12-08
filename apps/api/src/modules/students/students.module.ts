@@ -8,6 +8,11 @@ import { EnrollmentsService } from './enrollments.service.js';
 import { FreezesService } from './freezes.service.js';
 import { LeadConvertService } from './leads/lead-convert.service.js';
 import { LeadsQueryService } from './leads/leads-query.service.js';
+import {
+  GuardianInvitesController,
+  InternalGuardianInvitesController,
+} from './guardian-invites.controller.js';
+import { GuardianInvitesService } from './guardian-invites.service.js';
 import { GuardianLinkRequestsController } from './guardian-link-requests.controller.js';
 import { GroupFinishedHandler } from './group-finished.handler.js';
 import { GuardianLinkNotifier } from './guardian-link-notifier.js';
@@ -38,6 +43,8 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     StudentsController,
     StudentGuardiansController,
     GuardianLinkRequestsController,
+    GuardianInvitesController,
+    InternalGuardianInvitesController,
     EnrollmentsController,
     RosterController,
     LeadsController,
@@ -54,6 +61,7 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     StudentsQueryService,
     StudentGuardiansService,
     GuardianLinkRequestsService,
+    GuardianInvitesService,
     GuardianLinkNotifier,
     GroupFinishedHandler,
     StudentScopeService,

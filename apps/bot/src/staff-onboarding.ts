@@ -7,6 +7,7 @@ import {
   InlineKeyboard as GrammyInline,
 } from 'grammy';
 import type { BotStore } from './dedupe.js';
+import { acceptPendingInvite, inviteTokenOf, startGuardianInvite } from './guardian-invite.js';
 import type { InternalApi } from './internal-api.js';
 import {
   studentCodeKey,
@@ -202,7 +203,12 @@ export function registerStaffOnboarding(
   store: BotStore,
 ): void {
   // Eski `/start inv_<token>` havolalari ham shu yerga tushadi — token endi kerak emas (Q-98)
-  bot.command('start', (ctx) => onNormalStart(ctx, api, openApp));
+  bot.command('start', async (ctx) => {
+    // T-222: ota-ona taklif havolasi — `/start gi_<token>`
+    const invite = inviteTokenOf(ctx.match);
+    if (invite !== null) return startGuardianInvite(ctx, api, store, invite);
+    return onNormalStart(ctx, api, openApp);
+  });
 
   bot.on('message:contact', async (ctx) => {
     const { contact } = ctx.message;
@@ -210,6 +216,9 @@ export function registerStaffOnboarding(
       await ctx.reply(t.staffInvite.notOwn, { reply_markup: shareKeyboard() });
       return;
     }
+
+    const phone = contact.phone_number;
+    if (await acceptPendingInvite({ ctx, api, store, phone, openApp })) return;
 
     await store.set(studentCodeKey(ctx.from.id), contact.phone_number, 'EX', STUDENT_CODE_TTL_S);
     if (await takeStudentIntent(store, ctx.from.id)) {
