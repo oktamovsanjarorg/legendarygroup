@@ -1,12 +1,8 @@
 import { botMessages as t } from '@lg/i18n';
-import {
-  type Bot,
-  type Context,
-  type InlineKeyboard,
-  Keyboard,
-  InlineKeyboard as GrammyInline,
-} from 'grammy';
+import type { Bot, Context, InlineKeyboard } from 'grammy';
 import type { BotStore } from './dedupe.js';
+import { askWhoAreYou, escapeHtml, shareKeyboard } from './keyboards.js';
+import { clearTypedPhone, isTypedPhone, requestTypedGuardian } from './typed-phone.js';
 import { acceptPendingInvite, inviteTokenOf, startGuardianInvite } from './guardian-invite.js';
 import type { InternalApi } from './internal-api.js';
 import {
@@ -15,12 +11,6 @@ import {
   takeStudentIntent,
   tryStudentByPhone,
 } from './student-login.js';
-
-const shareKeyboard = () =>
-  new Keyboard().requestContact(t.parentOnboarding.shareButton).resized().oneTime();
-
-const escapeHtml = (s: string) =>
-  s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 async function handleLinkedStatus(
   ctx: Context,
@@ -120,18 +110,6 @@ async function handleStaffContact(
 
 type GuardianResult = Awaited<ReturnType<InternalApi['shareGuardianContact']>>;
 
-/** Raqam bazada yoʻq — kimligi soʻraladi: oʻquvchi kontakti soxta ota-ona soʻrovi yaratmasin (T-126). */
-async function askWhoAreYou(ctx: Context, phone: string): Promise<void> {
-  const choice = new GrammyInline()
-    .text(t.parentOnboarding.requestButton, 'guardian:request')
-    .row()
-    .text(t.studentLogin.enterCodeButton, 'student:enter_code');
-  await ctx.reply(
-    `<b>${t.parentOnboarding.unknownPhoneTitle}</b>\n\n${t.parentOnboarding.unknownPhoneBody.replace('{phone}', escapeHtml(phone))}`,
-    { parse_mode: 'HTML', reply_markup: choice },
-  );
-}
-
 async function replyGuardianLinked(
   ctx: Context,
   res: GuardianResult,
@@ -218,6 +196,7 @@ export function registerStaffOnboarding(
     }
 
     const phone = contact.phone_number;
+    await clearTypedPhone(store, ctx.from.id);
     if (await acceptPendingInvite({ ctx, api, store, phone, openApp })) return;
 
     await store.set(studentCodeKey(ctx.from.id), contact.phone_number, 'EX', STUDENT_CODE_TTL_S);
@@ -248,6 +227,8 @@ export function registerStaffOnboarding(
       await ctx.reply(t.parentOnboarding.welcomeBody, { reply_markup: shareKeyboard() });
       return;
     }
+    // T-223: yozilgan raqam — bazadagi ota-onaga avtomatik ulanmaydi, faqat admin soʻrovi
+    if (await isTypedPhone(store, ctx.from.id)) return requestTypedGuardian(ctx, api, phone);
     await handleGuardianContact({ ctx, api, phone, openApp, createRequest: true });
   });
 }

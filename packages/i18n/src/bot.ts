@@ -29,6 +29,7 @@ export const botMessages = {
     welcomeBody:
       'Kirish uchun telefon raqamingizni ulashing — ota-ona, oʻquvchi, ustoz va xodimlar uchun bir xil. Login, parol yoki kod kerak emas.\n\n<i>Tugmani bosish orqali siz shaxsiy maʼlumotlarni qayta ishlashga rozilik bildirasiz.</i>',
     shareButton: '📱 Telefon raqamni ulashish',
+    typeButton: '✍️ Raqamni qoʻlda yozish',
     linkedTitle: '✅ Profilingiz muvaffaqiyatli bogʻlandi, {name}!',
     linkedChildren:
       'Farzand(lar)ingiz:\n{children}\n\nIlovani ochish uchun pastdagi tugmani bosing.',
@@ -48,10 +49,19 @@ export const botMessages = {
     rejectedBody:
       'Sizning soʻrovingiz rad etilgan.\nSabab: {reason}\nSavollar boʻlsa, markaz administratoriga murojaat qiling.',
   },
+  /** T-223: raqamni qoʻlda yozish (Telegram raqami boshqa boʻlsa). */
+  typedPhone: {
+    prompt: 'Hozir ishlatadigan telefon raqamingizni yozing, masalan: 90 123 45 67',
+    invalid: 'Raqam notoʻgʻri. Masalan: 90 123 45 67 yoki +998 90 123 45 67',
+    taken:
+      'Bu raqam markaz bazasida boshqa akkauntga tegishli. Shu raqam bilan Telegram raqamini ulashing yoki markazga murojaat qiling.',
+    requestCreated:
+      'ℹ️ Soʻrov administratorga yuborildi ({phone}). Tasdiqlangach xabar beramiz.\n\nTezroq ulanish uchun: farzandingizdan yoki ustozdan ilovadagi «Ota-onani taklif qilish» havolasini soʻrang.',
+  },
   /** T-222: ota-ona taklif havolasi (`/start gi_<token>`). */
   guardianInvite: {
     prompt:
-      '👨‍👩‍👧 Siz <b>{student}</b>ning ota-onasi sifatida taklif qilindingiz.\n\nUlanish uchun pastdagi tugma bilan telefon raqamingizni ulashing — login va parol kerak emas.',
+      '👨‍👩‍👧 Siz <b>{student}</b>ning ota-onasi sifatida taklif qilindingiz.\n\nUlanish uchun pastdagi tugma bilan telefon raqamingizni ulashing yoki qoʻlda yozing — login va parol kerak emas.',
     invalid:
       'Bu taklif havolasi eskirgan yoki allaqachon ishlatilgan. Farzandingizdan yoki markazdan yangi havola soʻrang.',
     linked:

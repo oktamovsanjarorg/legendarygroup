@@ -5,6 +5,7 @@ import { type DedupeStore, dedupeUpdates } from './dedupe.js';
 import type { BotEnv } from './env.js';
 import type { InternalApi } from './internal-api.js';
 import { registerStaffLogin } from './staff-login.js';
+import { registerTypedPhone } from './typed-phone.js';
 import { registerStaffOnboarding } from './staff-onboarding.js';
 import { registerStudentLogin } from './student-login.js';
 
@@ -36,6 +37,8 @@ export function createBot(deps: BotDeps): Bot {
   const url = deps.env.TELEGRAM_MINIAPP_URL;
 
   bot.use(dedupeUpdates(deps.store));
+  // T-223: raqamni qoʻlda yozish — boshqa matn ishlovchilaridan oldin
+  registerTypedPhone(bot, deps.api, deps.store, () => openAppKeyboard(url));
   // Onboarding: `/start` va kontakt ulashish — xodim (Q-98), ota-ona (T-110)
   registerStaffOnboarding(bot, deps.api, () => openAppKeyboard(url), deps.store);
   // Oʻquvchi shaxsiy kod orqali kirish (T-126)

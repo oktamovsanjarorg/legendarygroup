@@ -29,4 +29,11 @@ export class InternalGuardianController {
   contact(@ZodBody(BotGuardianContactRequest) body: z.output<typeof BotGuardianContactRequest>) {
     return this.link.linkGuardianByContact(body);
   }
+
+  /** T-223: qoʻlda yozilgan raqam — faqat admin soʻrovi, avtomatik bogʻlanish yoʻq. */
+  @Post('request')
+  @HttpCode(HttpStatus.OK)
+  request(@ZodBody(BotGuardianContactRequest) body: z.output<typeof BotGuardianContactRequest>) {
+    return this.link.requestByTypedPhone(body);
+  }
 }
