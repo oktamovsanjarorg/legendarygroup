@@ -136,6 +136,9 @@ export const StudentListRow = StudentListItem.extend({
   guardian: z.object({ fullName: z.string(), phone: z.string().nullable() }).nullable(),
   /** T-187: bugungi fani (bir nechta bo'lsa — alifbo bo'yicha birinchisi); `sort=course`da bo'lim. */
   course: z.string().nullable(),
+  /** Roʻyxat teglari: oʻquvchi botga ulangan; birorta ota-onasi botga ulangan. */
+  telegram: z.boolean().optional(),
+  guardianTelegram: z.boolean().optional(),
 });
 
 export const StudentDetail = StudentListItem.extend({

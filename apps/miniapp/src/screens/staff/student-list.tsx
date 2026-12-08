@@ -1,5 +1,5 @@
 import type { StudentSort } from '@lg/contracts';
-import { formatMoney, miniappMessages as t } from '@lg/i18n';
+import { miniappMessages as t } from '@lg/i18n';
 import {
   EmptyState,
   FilterBar,
@@ -8,11 +8,11 @@ import {
   ListItem,
   SearchField,
   Section,
-  StatusChip,
 } from '@lg/ui-tg';
 import { ArrowDownAZ, BookOpen, Users } from 'lucide-react';
 import type { StudentFilters } from '../../data/staff-students.js';
 import type { StudentHit } from './search.js';
+import { StudentTags, studentLine } from './student-tags.js';
 
 const c = t.students;
 const SORTS: readonly StudentSort[] = ['name', 'course', 'code', 'newest'];
@@ -74,10 +74,8 @@ function Row({ s, onOpen }: { s: StudentHit; onOpen: (s: StudentHit) => void }) 
   return (
     <ListItem
       title={s.name}
-      subtitle={[s.code, ...s.groups].join(' · ')}
-      after={
-        s.debt > 0n ? <StatusChip tone="danger">{formatMoney(-s.debt)}</StatusChip> : undefined
-      }
+      subtitle={studentLine(s)}
+      meta={<StudentTags s={s} />}
       chevron
       onClick={() => onOpen(s)}
     />

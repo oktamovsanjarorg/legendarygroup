@@ -1,6 +1,9 @@
 import { Controller, Get, Inject, Param, ParseUUIDPipe, Post, Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
+  AttendanceMonthQuery,
+  type AttendanceMonthItem,
+  type AttendanceMonthQueryInput,
   type LessonAttendance,
   MarkAttendanceRequest,
   type MarkAttendanceInput,
@@ -16,6 +19,7 @@ import { auditContext } from '../../common/audit/request-context.js';
 import { RequirePermission } from '../../common/decorators/access.decorators.js';
 import { ZodBody, ZodQuery } from '../../common/decorators/zod.decorators.js';
 import { CurrentUser, type RequestUser } from '../auth/index.js';
+import { AttendanceMonthService } from './attendance-month.service.js';
 import { AttendanceService } from './attendance.service.js';
 import { UnmarkedLessonsService } from './unmarked-lessons.service.js';
 
@@ -26,7 +30,19 @@ export class AttendanceController {
   constructor(
     @Inject(AttendanceService) private readonly attendance: AttendanceService,
     @Inject(UnmarkedLessonsService) private readonly unmarked: UnmarkedLessonsService,
+    @Inject(AttendanceMonthService) private readonly month: AttendanceMonthService,
   ) {}
+
+  @Get('month-summary')
+  @RequirePermission('student.view')
+  @NoAudit('GET query')
+  @ApiOperation({ summary: 'Roʻyxat teglari: joriy oy davomati (sahifa uchun)' })
+  async monthSummary(
+    @CurrentUser() user: RequestUser,
+    @ZodQuery(AttendanceMonthQuery) query: AttendanceMonthQueryInput,
+  ): Promise<{ items: AttendanceMonthItem[] }> {
+    return { items: await this.month.summary(user, query.ids) };
+  }
 
   @Get('lessons/:lessonId')
   @RequirePermission('attendance.mark')

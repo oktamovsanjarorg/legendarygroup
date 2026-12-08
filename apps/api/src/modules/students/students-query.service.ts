@@ -125,12 +125,13 @@ export class StudentsQueryService {
       viewer: { role: user.role, guardianId: await this.scope.guardianIdOf(user) },
       groupNames: (ids) => this.groups.namesOf(ids),
     });
-    const none = { groups: [], frozen: false, guardian: null };
+    const none = { groups: [], frozen: false, guardian: null, guardianTelegram: false };
     return {
       items: page.map((r) => ({
         ...toListItem(r),
         ...(extras.get(r.id) ?? none),
         course: r.course,
+        telegram: r.userId !== null,
       })),
       nextCursor: rows.length > p.limit && last ? encodeCursor(last.id) : null,
     };

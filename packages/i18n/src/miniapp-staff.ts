@@ -189,6 +189,17 @@ export const staffMessages = {
     cancel: 'Bekor qilish',
   },
   /** MS-04a Yangi oʻquvchi (Q-97): bitta ekran — oʻquvchi, ota-ona, guruh, kelgan sana. */
+  /** Oʻquvchilar roʻyxati teglari (kartani ochmasdan). */
+  studentTags: {
+    paid: '✓ Qarz yoʻq',
+    frozen: '❄️ Muzlatilgan',
+    absent: 'Bu oy {n} ta kelmadi',
+    late: '{n} marta kechikdi',
+    bot: '📱 Botda',
+    noBot: '📵 Botda yoʻq',
+    parent: '👨‍👩‍👧 Ota-ona botda',
+    noParent: '👨‍👩‍👧 Ota-ona yoʻq',
+  },
   staffNew: {
     title: 'Yangi oʻquvchi',
     fullName: 'Familiya va ism',

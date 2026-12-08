@@ -25,6 +25,8 @@ export function Section({
 export interface ListItemProps {
   title: ReactNode;
   subtitle?: ReactNode;
+  /** Pastdagi teglar qatori (qisqartirilmaydi, oʻraladi). */
+  meta?: ReactNode;
   /** Chapdagi ikon/avatar. */
   before?: ReactNode;
   /** O'ngdagi qiymat (son, chip). */
@@ -38,6 +40,7 @@ export interface ListItemProps {
 export function ListItem({
   title,
   subtitle,
+  meta,
   before,
   after,
   chevron,
@@ -50,6 +53,7 @@ export function ListItem({
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="line-clamp-2 break-words text-base text-text">{title}</span>
         {subtitle && <span className="line-clamp-2 text-sm text-text-muted">{subtitle}</span>}
+        {meta && <span className="mt-1 flex flex-wrap gap-1">{meta}</span>}
       </span>
       {after && <span className="shrink-0 text-sm text-text-muted">{after}</span>}
       {chevron && (
