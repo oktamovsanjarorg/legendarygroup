@@ -17,6 +17,7 @@ import { useBillingSetupState } from '../data/staff-setup.js';
 import { useStudentCard } from '../data/staff.js';
 import { LeaveView } from '../screens/staff/leave.js';
 import { StudentCardView } from '../screens/staff/student-card.js';
+import { GuardianInviteBlock } from './guardian-invite.js';
 import { StudentInfo, StudentLinks } from '../screens/staff/student-edit.js';
 import { useMe } from '../session/session.js';
 
@@ -109,6 +110,11 @@ export function StaffStudentPage() {
               s={d.hit}
               guardians={d.guardians}
               details={<StudentDetails s={d.student} />}
+              invite={
+                !m.archived && (
+                  <GuardianInviteBlock studentId={id} hint={t.guardianInvite.staffHint} />
+                )
+              }
               {...cardLinks(navigate, id, { open: !m.archived, needsSetup, canPay })}
               manage={
                 canManage

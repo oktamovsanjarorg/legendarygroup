@@ -6,6 +6,7 @@ import { useAddComment, useTeacherStudent } from '../data/student.js';
 import { CommentComposer } from '../screens/teacher/comment-composer.js';
 import { StudentView } from '../screens/teacher/student.js';
 import { useMe } from '../session/session.js';
+import { GuardianInviteBlock } from './guardian-invite.js';
 
 const FROM = '/group/$groupId/student/$id';
 
@@ -22,6 +23,7 @@ export function TeacherStudentPage() {
           <StudentView
             profile={d.profile}
             canComment={d.canComment}
+            invite={<GuardianInviteBlock studentId={id} hint={t.guardianInvite.staffHint} />}
             onReport={() =>
               void navigate({ to: '/results/student/$studentId', params: { studentId: id } })
             }

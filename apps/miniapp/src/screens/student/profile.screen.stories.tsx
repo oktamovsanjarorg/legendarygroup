@@ -1,4 +1,6 @@
+import { miniappMessages as t } from '@lg/i18n';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { InviteGuardian } from '../common/invite-guardian.js';
 import { OfflineFrame, STUDENT_TABS, stateStories, TabRoot } from '../story-kit.js';
 import { STUDENT } from './mock.js';
 import { StudentProfileView } from './profile.js';
@@ -20,6 +22,24 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   tags: ['primary'],
   render: () => <StudentProfileView student={STUDENT} onSettings={noop} />,
+};
+/** T-222: ota-onani taklif qilish — havola yaratilgan (nusxa olish uchun koʻrinadi). */
+export const InviteSent: Story = {
+  render: () => (
+    <StudentProfileView
+      student={STUDENT}
+      onSettings={noop}
+      invite={
+        <InviteGuardian
+          title={t.guardianInvite.studentSection}
+          hint={t.guardianInvite.studentHint}
+          busy={false}
+          url="https://t.me/legendary_bot?start=gi_Q2xhdWRlUmVhZHlJbnZpdGVUb2tlbjAx"
+          onInvite={noop}
+        />
+      }
+    />
+  ),
 };
 /** Guruhga hali yozilmagan. */
 export const Empty: Story = {

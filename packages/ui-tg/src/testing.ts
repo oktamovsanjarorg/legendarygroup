@@ -113,6 +113,7 @@ export function createFakeWebApp(o: FakeOptions = {}): FakeWebApp {
     requestFullscreen: () => void (wa.fullscreenRequests += 1),
     close: () => void (wa.closed = true),
     openLink: (url) => void wa.links.push(url),
+    openTelegramLink: (url) => void wa.links.push(url),
     downloadFile: (params, cb) => void (wa.downloads.push(params), cb?.(true)),
     requestContact: (cb) => {
       wa.contactRequests += 1;

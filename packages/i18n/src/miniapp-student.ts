@@ -27,4 +27,18 @@ export const studentMessages = {
     notLinked: 'Oʻquvchi profili topilmadi',
     notLinkedHint: 'Telegram akkauntingiz oʻquvchiga bogʻlanmagan. Admindan yangi kod soʻrang.',
   },
+  /** T-222: ota-onani havola bilan taklif qilish (oʻquvchi profili va xodim kartochkasi). */
+  guardianInvite: {
+    title: 'Ota-onani taklif qilish',
+    studentSection: 'Ota-onam',
+    studentHint:
+      'Havolani ota-onangizga Telegramda yuboring — ular raqamini ulashib, davomat va baholaringizni koʻradi.',
+    staffHint:
+      'Havola Telegram orqali yuboriladi: ota-ona raqamini ulashib, darhol ulanadi. 7 kun amal qiladi, bir marta.',
+    shareText:
+      'Legendary Group ilovasiga ulaning — davomat, baholar va toʻlovlar bir joyda. Telefon raqamingizni ulashing, boʻldi.',
+    link: 'Taklif havolasi (7 kun, bir martalik)',
+    copy: 'Nusxa olish',
+    copied: 'Nusxa olindi',
+  },
 } as const;
