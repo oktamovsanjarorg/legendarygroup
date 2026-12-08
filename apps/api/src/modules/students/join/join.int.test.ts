@@ -296,3 +296,94 @@ describe('T-231 (Q-133): farzandlarga ota-ona raqami yozilgan (aka-uka bitta gur
     expect((await submit(TG + 72n, 'Begona Odam', FAMILY, false)).result).toBe('pending');
   });
 });
+
+describe('T-232: avtomatik ulanishni ustoz/admin tuzatadi', () => {
+  const kid = async (fullName: string, phone: string, enroll = true) => {
+    const id = idOf(await api('POST', 'students', admin, { fullName, phone }));
+    if (enroll)
+      await api('POST', 'enrollments', admin, {
+        studentId: id,
+        groupId: groupA,
+        startDate: '2026-11-01',
+      });
+    return id;
+  };
+  const noticeButton = async (userId: string, text: string) => {
+    const cards = await cardsFor(userId);
+    for (const c of cards.reverse()) {
+      const b = actionsOf(c.payload).find((x) => x.text.startsWith(text));
+      if (b) return b.data;
+    }
+    throw new Error(`tugma yoʻq: ${text}`);
+  };
+  const tgOf = async (studentId: string) => {
+    const [s] = await db.select().from(students).where(eq(students.id, studentId));
+    if (!s?.userId) return null;
+    const [u] = await db.select().from(users).where(eq(users.id, s.userId));
+    return u?.telegramId ?? null;
+  };
+
+  it('ota-ona deb ulangan → «Bu — X oʻzi»: ota-ona bekor, X oʻquvchi sifatida', async () => {
+    const x = await kid('Bobur Rasulov', '+998934450001');
+    await kid('Bonu Rasulova', '+998934450001');
+    expect((await submit(TG + 80n, 'Bobi Rasul', '+998934450001', true)).result).toBe(
+      'guardian_linked',
+    );
+    const data = await noticeButton(teacherId, '🎓 Bu — Bobur Rasulov');
+    const r = await press(TEACHER_TG, data);
+    expect(r.result).toContain('oʻquvchi sifatida');
+    expect(await tgOf(x)).toBe(TG + 80n);
+    const [g] = await db.select().from(guardians).where(eq(guardians.phone, '+998934450001'));
+    const links = await db
+      .select()
+      .from(studentGuardians)
+      .where(eq(studentGuardians.guardianId, g!.id));
+    expect(links).toEqual([]);
+    expect(g!.userId).toBeNull();
+    expect((await press(TEACHER_TG, data)).toast).toBe('Allaqachon bekor qilingan');
+  });
+
+  it('admin «Bekor qilish» → ota-ona uziladi, Telegram ham', async () => {
+    await kid('Kamola Sobirova', '+998934450002');
+    await kid('Kamron Sobirov', '+998934450002');
+    await submit(TG + 81n, 'Zuhra Sobirova', '+998934450002', true);
+    const [g] = await db.select().from(guardians).where(eq(guardians.phone, '+998934450002'));
+    const userId = g!.userId!;
+    const r = await press(ADMIN_TG, await noticeButton(adminId, '↩️ Bekor qilish'));
+    expect(r.result).toContain('bekor qilindi');
+    expect(
+      await db.select().from(studentGuardians).where(eq(studentGuardians.guardianId, g!.id)),
+    ).toEqual([]);
+    const [u] = await db.select().from(users).where(eq(users.id, userId));
+    expect(u?.telegramId).toBeNull();
+  });
+
+  it('oʻquvchi deb ulangan → «Bu — ota-onasi»: oʻquvchi uziladi, ota-ona boʻladi', async () => {
+    const x = await kid('Shahzod Nurmatov', '+998934450003');
+    expect((await submit(TG + 82n, 'Shahzod Nurmatov', '+998934450003', true)).result).toBe(
+      'linked',
+    );
+    const r = await press(TEACHER_TG, await noticeButton(teacherId, '👨‍👩‍👧 Bu — ota-onasi'));
+    expect(r.result).toContain('Ota-ona sifatida');
+    expect(await tgOf(x)).toBeNull();
+    const [g] = await db.select().from(guardians).where(eq(guardians.phone, '+998934450003'));
+    const [link] = await db
+      .select()
+      .from(studentGuardians)
+      .where(eq(studentGuardians.guardianId, g!.id));
+    expect(link?.studentId).toBe(x);
+    const [u] = await db.select().from(users).where(eq(users.id, g!.userId!));
+    expect(u?.telegramId).toBe(TG + 82n);
+  });
+
+  it('forbidden: ustoz oʻz guruhida boʻlmagan oʻquvchini tuzata olmaydi; xodim emas — rad', async () => {
+    const x = await kid('Guruhsiz Bola', '+998934450004', false);
+    await submit(TG + 83n, 'Guruhsiz Bola', '+998934450004', true);
+    const data = await noticeButton(adminId, '↩️ Bekor qilish');
+    expect((await press(TEACHER_TG, data)).toast).toBe('Bu oʻquvchi sizning guruhingizda emas');
+    expect((await press(TG + 83n, data)).toast).toBe('Bu amal faqat xodim uchun');
+    expect(await tgOf(x)).toBe(TG + 83n);
+    expect((await press(ADMIN_TG, data)).result).toContain('uzildi');
+    expect(await tgOf(x)).toBeNull();
+  });
+});

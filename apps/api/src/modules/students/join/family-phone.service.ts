@@ -48,9 +48,12 @@ export class FamilyPhoneService {
   }
 
   /** Ota-ona yozuvi (raqam boʻyicha topiladi/yaratiladi) → Telegram → har farzandga bogʻlanadi. */
-  async linkGuardian(input: FamilyInput, children: StudentRow[]): Promise<BotJoinResult> {
+  async linkGuardian(
+    input: FamilyInput,
+    children: StudentRow[],
+  ): Promise<{ res: BotJoinResult; guardianId: string | null }> {
     const names = children.map((c) => c.fullName);
-    const userId = await this.db.transaction(async (tx) => {
+    const linked = await this.db.transaction(async (tx) => {
       const { guardian } = await findOrCreateGuardian(tx, input);
       const id = await claimGuardianTelegram(tx, {
         guardian,
@@ -70,9 +73,11 @@ export class FamilyPhoneService {
         },
         tx,
       );
-      return id;
+      return guardian.id;
     });
-    return userId ? { result: 'guardian_linked', children: names } : { result: 'in_use' };
+    return linked
+      ? { res: { result: 'guardian_linked', children: names }, guardianId: linked }
+      : { res: { result: 'in_use' }, guardianId: null };
   }
 
   private async attach(tx: Transaction, studentId: string, guardianId: string): Promise<void> {

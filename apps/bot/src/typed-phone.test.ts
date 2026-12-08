@@ -58,7 +58,7 @@ function fakeApi() {
       return { result: 'pending' };
     },
     decideJoin: async (_tg, data) =>
-      data === 'jr:ok'
+      data === 'jr:ok' || data === 'jf:ok'
         ? { toast: 'Bajarildi', result: '✅ ONA-A guruhiga qoʻshildi' }
         : { toast: 'Allaqachon koʻrib chiqilgan' },
     selfInvite: async (tg) =>
@@ -246,6 +246,15 @@ describe('T-229: havolasiz — oʻquvchi: ism → raqam → ustoz', () => {
       show_alert: true,
     });
     expect(calls.some((c) => c['_method'] === 'editMessageText')).toBe(false);
+  });
+
+  it('T-232: «Bekor qilish» (jf:) ham shu yoʻl bilan — toast va natija', async () => {
+    const { bot, calls } = setup();
+    await bot.handleUpdate(callback('jf:ok', 77));
+    expect(calls.find((c) => c['_method'] === 'answerCallbackQuery')).toMatchObject({
+      text: 'Bajarildi',
+    });
+    expect(calls.some((c) => c['_method'] === 'editMessageText')).toBe(true);
   });
 
   it('«Ota-onangizni ulang» → havola va «Ota-onamga yuborish»; oʻquvchi emas — xabar', async () => {

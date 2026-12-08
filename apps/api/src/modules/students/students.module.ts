@@ -13,6 +13,7 @@ import {
   InternalGuardianInvitesController,
 } from './guardian-invites.controller.js';
 import { GuardianInvitesService } from './guardian-invites.service.js';
+import { FamilyFixService } from './join/family-fix.service.js';
 import { FamilyPhoneService } from './join/family-phone.service.js';
 import { JoinBotService } from './join/join-bot.service.js';
 import { InternalJoinController, JoinRequestsController } from './join/join.controller.js';
@@ -73,6 +74,7 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     JoinRequestsService,
     JoinBotService,
     FamilyPhoneService,
+    FamilyFixService,
     GuardianLinkNotifier,
     GroupFinishedHandler,
     StudentScopeService,
