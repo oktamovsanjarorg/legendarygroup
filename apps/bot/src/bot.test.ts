@@ -80,6 +80,8 @@ function fakeApi(): InternalApi & { shared: unknown[] } {
     },
     linkStudent: async () => ({ result: 'invalid' }),
     linkStudentByPhone: async () => ({ result: 'not_found' }),
+    peekGuardianInvite: async () => ({ result: 'invalid' }),
+    acceptGuardianInvite: async () => ({ result: 'invalid' }),
   };
 }
 

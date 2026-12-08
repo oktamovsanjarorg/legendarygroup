@@ -1,5 +1,7 @@
 import {
   BotGuardianContactResult,
+  BotGuardianInviteAcceptResult,
+  BotGuardianInvitePeekResult,
   type BotGuardianContactResult as GuardianContactResult,
   BotStudentLinkResult,
   BotStudentPhoneLinkResult,
@@ -39,17 +41,29 @@ export interface InternalApi {
     telegramId: number;
     phone: string;
   }): Promise<BotStudentPhoneLinkResult>;
+  /** T-222: ota-ona taklif havolasi — amal qiladimi va kimning farzandi. */
+  peekGuardianInvite(token: string): Promise<z.output<typeof BotGuardianInvitePeekResult>>;
+  /** T-222: havola egasi raqamini ulashdi — ota-ona sifatida bogʻlash. */
+  acceptGuardianInvite(input: {
+    token: string;
+    telegramId: number;
+    phone: string;
+    fullName: string;
+    username?: string;
+  }): Promise<z.output<typeof BotGuardianInviteAcceptResult>>;
   /** "Telegram orqali kirish" tasdig'i — tugmani bosgan akkaunt xodimniki bo'lsa `true`. */
   confirmTelegramLogin(challengeId: string, telegramId: number): Promise<boolean>;
 }
 
 type Fetch = typeof fetch;
 
-export function createInternalApi(
+type Post = <S extends z.ZodType>(path: string, body: unknown, schema: S) => Promise<z.output<S>>;
+
+function makePost(
   env: Pick<BotEnv, 'API_INTERNAL_URL' | 'INTERNAL_API_TOKEN'>,
-  fetchFn: Fetch = (...a) => fetch(...a),
-): InternalApi {
-  const post = async <S extends z.ZodType>(
+  fetchFn: Fetch,
+): Post {
+  return async <S extends z.ZodType>(
     path: string,
     body: unknown,
     schema: S,
@@ -63,6 +77,13 @@ export function createInternalApi(
     if (!res.ok) throw new Error(`internal API ${path}: ${res.status}`);
     return schema.parse(await res.json());
   };
+}
+
+export function createInternalApi(
+  env: Pick<BotEnv, 'API_INTERNAL_URL' | 'INTERNAL_API_TOKEN'>,
+  fetchFn: Fetch = (...a) => fetch(...a),
+): InternalApi {
+  const post = makePost(env, fetchFn);
   return {
     shareContact: (input) =>
       post(
@@ -89,6 +110,14 @@ export function createInternalApi(
         'student/link-by-phone',
         { ...input, telegramId: String(input.telegramId) },
         BotStudentPhoneLinkResult,
+      ),
+    peekGuardianInvite: (token) =>
+      post('guardian-invite/peek', { token }, BotGuardianInvitePeekResult),
+    acceptGuardianInvite: (input) =>
+      post(
+        'guardian-invite/accept',
+        { ...input, telegramId: String(input.telegramId) },
+        BotGuardianInviteAcceptResult,
       ),
     confirmTelegramLogin: async (challengeId, telegramId) =>
       (

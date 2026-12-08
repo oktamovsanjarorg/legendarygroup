@@ -989,6 +989,13 @@
 - **AC:** botda `/start` — bitta tugma (raqam); kontakt: xodim → ota-ona → oʻquvchining oʻz raqami (`students.phone`, bitta faol oʻquvchi) → topilmasa «ota-ona soʻrovi / oʻquvchi kodi». Mini App C-03 ham shu tartibda. Raqam bir nechta oʻquvchida boʻlsa — kod bilan.
 - **Bajarildi (2026-12-08):** `POST /internal/student/link-by-phone`, `StudentLinkService.linkStudentByPhone` (kod oqimi bilan umumiy `attach`), bot `tryStudentByPhone`. Testlar: int 4, bot 4.
 
+### 🟨 T-222 · Ota-onani havola bilan taklif qilish
+
+- **Bogʻliq:** T-221, T-110 · **Talablar:** FR-AUTH-1, FR-STU-2 · **Qaror:** Q-129
+- **Sabab (egasi, 2026-12-08):** «oʻquvchi ota-onasini link bilan taklif qila olishi kerak; bu linkni adminlar, oʻqituvchilar ham yarata olsin».
+- **AC:** `POST /students/:id/guardian-invite` → `t.me/<bot>?start=gi_<token>` (7 kun, bir martalik); kim yaratadi — `student.view` + scope (oʻquvchi — oʻzi, ustoz — oʻz guruhi, admin/direktor — hammasi, ota-ona — oʻz farzandi); botda havola → farzand ismi + raqam tugmasi → ota-ona admin tasdigʻisiz bogʻlanadi; oʻquvchining oʻz raqami, xodim raqami (Q-98) — rad; audit `guardian_invite.created/accepted`. Mini App: oʻquvchi bosh sahifasi va xodim oʻquvchi kartochkasida «Ota-onani taklif qilish» (ulashish oynasi).
+- **Bajarildi — backend va bot (2026-12-08):** `guardian_invites` (0048), `GuardianInvitesService`, ichki `peek/accept`, bot `guardian-invite.ts`. Testlar: int 10, bot 4. Qolgan: Mini App tugmalari.
+
 ## F4 — Oylik va moliya
 
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.

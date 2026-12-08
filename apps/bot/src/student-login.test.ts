@@ -57,6 +57,8 @@ function fakeApi(): InternalApi {
       if (input.phone === '+998935550000') return { result: 'in_use' };
       return { result: 'not_found' };
     },
+    peekGuardianInvite: async () => ({ result: 'invalid' }),
+    acceptGuardianInvite: async () => ({ result: 'invalid' }),
     linkStudent: async (input) => {
       if (input.code === '123456' && input.phone === '+998901112233') {
         return { result: 'linked', fullName: 'Anvar Aliyev' };

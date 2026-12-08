@@ -1,0 +1,49 @@
+import { z } from 'zod';
+
+/** T-222: ota-ona taklif havolasi 7 kun amal qiladi, bir martalik. */
+export const GUARDIAN_INVITE_TTL_DAYS = 7;
+/** `/start gi_<token>` — Telegram start parametri (≤ 64 belgi, `[A-Za-z0-9_-]`). */
+export const GUARDIAN_INVITE_START_PREFIX = 'gi_';
+export const GuardianInviteToken = z.string().regex(/^[A-Za-z0-9_-]{32}$/);
+
+export const GuardianInviteResult = z.object({
+  url: z.string().url(),
+  expiresAt: z.string(),
+});
+
+export const BotGuardianInvitePeekRequest = z.object({ token: GuardianInviteToken });
+export const BotGuardianInvitePeekResult = z.object({
+  result: z.enum(['valid', 'invalid']),
+  studentName: z.string().optional(),
+});
+
+export const BotGuardianInviteAcceptRequest = z.object({
+  token: GuardianInviteToken,
+  telegramId: z.coerce.bigint().positive(),
+  phone: z.string().min(7).max(20),
+  fullName: z.string().min(1).max(200),
+  username: z.string().max(64).optional(),
+});
+
+export const GUARDIAN_INVITE_ACCEPT_RESULTS = [
+  'linked',
+  /** Bu ota-ona shu farzandga allaqachon bogʻlangan — havola sarflanmaydi. */
+  'already_linked',
+  /** Havola yoʻq, ishlatilgan yoki muddati oʻtgan. */
+  'invalid',
+  /** Oʻquvchining oʻz raqami — oʻzini ota-ona qilib boʻlmaydi. */
+  'own_phone',
+  /** Raqam/Telegram boshqa akkauntga (xodim) bogʻlangan — Q-98. */
+  'conflict',
+] as const;
+
+export const BotGuardianInviteAcceptResult = z.object({
+  result: z.enum(GUARDIAN_INVITE_ACCEPT_RESULTS),
+  studentName: z.string().optional(),
+});
+
+export type GuardianInviteResult = z.infer<typeof GuardianInviteResult>;
+export type BotGuardianInvitePeekRequest = z.infer<typeof BotGuardianInvitePeekRequest>;
+export type BotGuardianInvitePeekResult = z.infer<typeof BotGuardianInvitePeekResult>;
+export type BotGuardianInviteAcceptRequest = z.infer<typeof BotGuardianInviteAcceptRequest>;
+export type BotGuardianInviteAcceptResult = z.infer<typeof BotGuardianInviteAcceptResult>;

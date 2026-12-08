@@ -109,6 +109,8 @@ export const auditActionMessages = {
     'guardian.rename': 'Ota-ona maʼlumoti oʻzgardi',
     'guardian_link_request.rejected': 'Bogʻlanish soʻrovi rad etildi',
     'guardian_link_request.approved': 'Bogʻlanish soʻrovi tasdiqlandi',
+    'guardian_invite.created': 'Ota-ona taklif havolasi yaratildi',
+    'guardian_invite.accepted': 'Ota-ona havola orqali ulandi',
     'group.update': 'Guruh tahrirlandi',
     'group.status': 'Guruh holati oʻzgardi',
     'group.create': 'Guruh ochildi',
