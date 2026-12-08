@@ -14,6 +14,7 @@ export * from './lessons.js';
 export * from './leads.js';
 export * from './settings.js';
 export * from './billing.js';
+export * from './group-payments.js';
 export * from './billing-setup.js';
 export * from './debt-write-off.js';
 export * from './payment-preview.js';

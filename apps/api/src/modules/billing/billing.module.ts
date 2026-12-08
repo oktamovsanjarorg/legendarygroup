@@ -50,6 +50,8 @@ import { DebtWriteOffService } from './debt-write-off.service.js';
 import { PaymentCoverageService } from './payment-coverage.service.js';
 import { StudentDeleteService } from './student-delete.service.js';
 
+import { GroupPaymentsController } from './group-payments.controller.js';
+import { GroupPaymentsService } from './group-payments.service.js';
 @Module({
   imports: [
     DbModule,
@@ -63,6 +65,7 @@ import { StudentDeleteService } from './student-delete.service.js';
     FilesModule,
   ],
   controllers: [
+    GroupPaymentsController,
     PaymentPreviewController,
     BillingController,
     DebtorsController,
@@ -74,6 +77,7 @@ import { StudentDeleteService } from './student-delete.service.js';
     ReceiptSendController,
   ],
   providers: [
+    GroupPaymentsService,
     DebtWriteOffRepository,
     DebtWriteOffService,
     PaymentCoverageService,
