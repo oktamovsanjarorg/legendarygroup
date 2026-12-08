@@ -41,6 +41,9 @@ function fakeApi() {
     shareGuardianContact: async (input) => (guardianCalls.push(input), { result: 'not_found' }),
     linkStudent: async () => ({ result: 'invalid' }),
     linkStudentByPhone: async () => ({ result: 'not_found' }),
+    join: async () => ({ result: 'pending' }),
+    decideJoin: async () => ({ toast: 'Bajarildi' }),
+    selfInvite: async () => ({ result: 'not_student' }),
     requestGuardianByTypedPhone: async () => ({ result: 'request_created' }),
     confirmTelegramLogin: async () => false,
     peekGuardianInvite: async (token) =>
@@ -138,6 +141,9 @@ describe('T-222: ota-ona taklif havolasi', () => {
   it('oddiy /start — taklif oqimi emas', async () => {
     const { bot, calls } = setup();
     await bot.handleUpdate(start(''));
-    expect(String(calls.at(-1)?.['text'])).toContain(botMessages.parentOnboarding.welcomeTitle);
+    expect(
+      calls.some((c) => String(c['text']).includes(botMessages.parentOnboarding.welcomeTitle)),
+    ).toBe(true);
+    expect(String(calls.at(-1)?.['text'])).toBe(botMessages.join.askName);
   });
 });

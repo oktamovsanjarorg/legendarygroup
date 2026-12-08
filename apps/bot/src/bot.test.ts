@@ -80,6 +80,9 @@ function fakeApi(): InternalApi & { shared: unknown[] } {
     },
     linkStudent: async () => ({ result: 'invalid' }),
     linkStudentByPhone: async () => ({ result: 'not_found' }),
+    join: async () => ({ result: 'pending' }),
+    decideJoin: async () => ({ toast: 'Bajarildi' }),
+    selfInvite: async () => ({ result: 'not_student' }),
     requestGuardianByTypedPhone: async () => ({ result: 'request_created' }),
     peekGuardianInvite: async () => ({ result: 'invalid' }),
     acceptGuardianInvite: async () => ({ result: 'invalid' }),
@@ -130,14 +133,12 @@ describe('Bot (T-010, T-110)', () => {
     );
   });
 
-  it('/start yangi foydalanuvchi — maxfiylik roziligi va raqam ulashish tugmasi', async () => {
+  it('/start yangi foydalanuvchi — salom va ism-familiya soʻraladi (T-229)', async () => {
     const { bot, calls } = setup();
     await bot.handleUpdate(command('/start', 99));
-    expect(calls).toHaveLength(1);
-    const { method, payload } = calls[0]!;
-    expect(method).toBe('sendMessage');
-    expect(payload['text']).toContain(botMessages.parentOnboarding.welcomeTitle);
-    expect(JSON.stringify(payload['reply_markup'])).toContain('"request_contact":true');
+    expect(calls).toHaveLength(2);
+    expect(calls[0]?.payload['text']).toContain(botMessages.parentOnboarding.welcomeTitle);
+    expect(calls[1]?.payload['text']).toBe(botMessages.join.askName);
   });
 
   it('/start soʻrovi kutilayotgan foydalanuvchi — kutilmoqda xabari', async () => {
@@ -204,23 +205,6 @@ describe('Bot (T-010, T-110)', () => {
   });
 });
 
-let cbId = 0;
-const callback = (data: string, userId = 42): Update => ({
-  update_id: 50_000 + (cbId += 1),
-  callback_query: {
-    id: `cb${cbId}`,
-    from: { id: userId, is_bot: false, first_name: 'Ali' },
-    chat_instance: 'i',
-    message: {
-      message_id: 900 + cbId,
-      date: 1_794_000_000,
-      chat: { id: userId, type: 'private', first_name: 'Ali' },
-      text: 'prompt',
-    },
-    data,
-  },
-});
-
 const contact = (phone: string, contactUserId = 42): Update => ({
   update_id: ++updateId,
   message: {
@@ -233,11 +217,11 @@ const contact = (phone: string, contactUserId = 42): Update => ({
 });
 
 describe('Ustozni ulash (T-101) va Ota-ona onboarding (T-110)', () => {
-  it('Q-98: eski /start inv_<token> havolasi ham oddiy /start kabi — raqam tugmasi', async () => {
+  it('Q-98: eski /start inv_<token> havolasi ham oddiy /start kabi', async () => {
     const { bot, calls } = setup();
     await bot.handleUpdate(command('/start inv_old', 99));
     expect(calls[0]?.payload['text']).toContain(botMessages.parentOnboarding.welcomeTitle);
-    expect(JSON.stringify(calls[0]?.payload['reply_markup'])).toContain('"request_contact":true');
+    expect(calls[1]?.payload['text']).toBe(botMessages.join.askName);
   });
 
   it('Q-98: ota-ona soʻrovi kutilayotgan odam ham raqamini qayta ulasha oladi', async () => {
@@ -279,22 +263,12 @@ describe('Ustozni ulash (T-101) va Ota-ona onboarding (T-110)', () => {
     expect(JSON.stringify(calls[1]?.payload['reply_markup'])).toContain('web_app');
   });
 
-  it('nomaʼlum raqam — soʻrov darhol yaratilmaydi, «ota-ona / oʻquvchi» tanlovi (T-126)', async () => {
+  it('nomaʼlum raqam — ota-ona soʻrovi yaratilmaydi, oʻquvchi sifatida ism soʻraladi (T-229)', async () => {
     const api = fakeApi();
     const { bot, calls } = setup(undefined, api);
     await bot.handleUpdate(contact('+998990001122'));
-    expect(calls).toHaveLength(1);
-    expect(calls[0]?.payload['text']).toContain(botMessages.parentOnboarding.unknownPhoneTitle);
-    const markup = JSON.stringify(calls[0]?.payload['reply_markup']);
-    expect(markup).toContain('guardian:request');
-    expect(markup).toContain('student:enter_code');
     expect(api.shared.at(-1)).toMatchObject({ createRequest: false });
-
-    await bot.handleUpdate(callback('guardian:request'));
-    expect(api.shared.at(-1)).toMatchObject({ phone: '+998990001122', createRequest: true });
-    expect(calls.at(-1)?.payload['text']).toContain(
-      botMessages.parentOnboarding.requestCreatedTitle,
-    );
+    expect(calls.at(-1)?.payload['text']).toBe(botMessages.join.askName);
   });
 
   it('Q-98: ota-ona oqimida conflict — aniq xabar, «soʻrov qabul qilindi» emas', async () => {

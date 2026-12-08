@@ -49,6 +49,25 @@ export const botMessages = {
     rejectedBody:
       'Sizning soʻrovingiz rad etilgan.\nSabab: {reason}\nSavollar boʻlsa, markaz administratoriga murojaat qiling.',
   },
+  /** T-229 (Q-131): havolasiz kelgan — oʻquvchi; ism → raqam → ustoz tasdigʻi. */
+  join: {
+    askName:
+      '✍️ Ustoz sizni tanishi uchun <b>ism va familiyangizni</b> yozing, hujjatdagidek.\n\nMasalan: <i>Dilnura Allayarova</i>\n\n<i>Ota-onalar farzandi yoki ustoz yuborgan havola orqali ulanadi.</i>',
+    badName: 'Ism va familiyani toʻliq yozing (ikki soʻz). Masalan: Dilnura Allayarova',
+    askPhone: 'Rahmat, <b>{name}</b>! Endi telefon raqamingizni ulashing 👇',
+    linked:
+      '✅ Xush kelibsiz, <b>{name}</b>! Siz markaz bazasida bor ekansiz — profilingiz ulandi.',
+    pending:
+      '⏳ Soʻrovingiz ustozga yuborildi. Ustoz tasdiqlagach shu yerga xabar keladi.\n\nMarkazga boshqa raqam berilgan boʻlsa — «Boshqa raqamni yozish».',
+    pendingTyped: '⏳ Soʻrovingiz ustozga yuborildi. Ustoz tasdiqlagach shu yerga xabar keladi.',
+    inviteButton: '👨‍👩‍👧 Ota-onangizni ulang',
+    inviteText:
+      '👨‍👩‍👧 Bu havolani ota-onangizga yuboring — ular bosib, raqamini ulashadi va davomat, baholar, toʻlovlarni koʻradi. Havola 7 kun amal qiladi, bir marta.\n\n{url}',
+    inviteShare: '📤 Ota-onamga yuborish',
+    shareText:
+      'Legendary Group: davomatim, baholarim va toʻlovlarni koʻrish uchun shu havolani bosing.',
+    notStudent: 'Bu tugma faqat oʻquvchi uchun.',
+  },
   /** T-223: raqamni qoʻlda yozish (Telegram raqami boshqa boʻlsa). */
   typedPhone: {
     prompt: 'Hozir ishlatadigan telefon raqamingizni yozing, masalan: 90 123 45 67',
