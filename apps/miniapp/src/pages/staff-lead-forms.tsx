@@ -149,7 +149,6 @@ function ConvertForm({ lead }: { lead: LeadDto }) {
             title={c.convert}
             saveText={c.convertSave}
             groupTitle={c.convertGroup}
-            groupOptional
             today={today}
             groups={list}
             form={form}

@@ -1013,10 +1013,11 @@
 - **AC:** guruh + oy tanlanadi → oʻquvchilar: holat (toʻlagan / qarzdor / qisman), bitta «Toʻladi» tugmasi (oylik summa, naqd/karta), tepada «Toʻlagan n/N · Qarzdor · Yigʻildi»; Toʻliq forma (summa, muddat) — kerak boʻlsa.
 - **Bajarildi (2026-12-08):** API `GET /billing/group-payments` (int 4); Mini App «Toʻlov» tabi → `StaffGroupPayPage`: guruh tanlash, oy, Naqd/Terminal, «Toʻlagan n/N · Qarzdor · Yigʻildi», har qatorda «Toʻladi · summa» → tasdiq → toʻlov (BR-11 kalit); «Boshqa summa yoki muddat» → MS-07; qidiruv — `/staff/pay/search`. Story, flow test 2. Qarzdorlarga ommaviy eslatma — keyingi qadam (MS-08 da bor).
 
-### ⬜ T-226 · Yangi oʻquvchi — qisqa forma
+### ✅ T-226 · Yangi oʻquvchi — qisqa forma
 
-- **Sabab (egasi, 2026-12-08):** «yangi oʻquvchi kiritish juda murakkab, ortiqcha narsalari koʻp».
-- **AC:** ekranda faqat: ism, telefon, ota-ona telefoni, guruh; qolgani «Qoʻshimcha» ichida yopiq.
+- **Sabab (egasi, 2026-12-08):** «yangi oʻquvchi kiritish juda murakkab, ortiqcha narsalari koʻp»; 2026-12-09: «oʻquvchini qoʻshishda ism-familiyasi, telefon raqami boʻlsa — zarur va yetarli»; «oʻquvchining Telegrami yoʻq boʻlsa ham ota-onasiga havola bersa — ota-onasi ulanaversin».
+- **AC (Q-132):** ekranda faqat ism-familiya va telefon (ikkalasi majburiy); guruh — ixtiyoriy roʻyxat, tanlansa kelgan sana chiqadi. Tugʻilgan sana, ota-ona maydonlari yoʻq — ota-ona kartadagi havola orqali (T-222; oʻquvchining Telegrami shart emas — izohda aytiladi).
+- **Bajarildi (2026-12-09):** `NewStudentView`, `newStudentValid/Request` (guruhsiz — aʼzoliksiz), i18n; lid/yordamchi toʻldirgan ota-ona raqami (yashirin) avvalgidek yuboriladi. Mini App testlari 450.
 
 ### ⬜ T-227 · Statistika — bitta sahifa, koʻproq koʻrsatkich, oson topiladi
 

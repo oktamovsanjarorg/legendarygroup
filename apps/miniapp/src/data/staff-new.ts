@@ -28,13 +28,18 @@ export const emptyNewStudent = (today: string): NewStudentForm => ({
   startDate: today,
 });
 
-/** Ism va guruh majburiy; ota-ona ismi yozilsa — telefoni ham. */
-export function newStudentValid(f: NewStudentForm, today: string, groupOptional = false): boolean {
+const phoneOk = (v: string) => v.replace(/\D/g, '').length >= 9;
+
+/**
+ * T-226 (Q-132): ism-familiya + telefon — zarur va yetarli. Guruh ixtiyoriy (tanlansa — kelgan
+ * sana). Ota-ona — kartadagi havola orqali; lid/yordamchi toʻldirgan ota-ona raqami ham oʻtadi.
+ */
+export function newStudentValid(f: NewStudentForm, today: string): boolean {
   const guardianOk = f.guardianName.trim() === '' || f.guardianPhone.trim() !== '';
   return (
     f.fullName.trim().length >= 3 &&
-    (groupOptional || f.groupId !== '') &&
-    f.startDate !== '' &&
+    (phoneOk(f.phone) || phoneOk(f.guardianPhone)) &&
+    (f.groupId === '' || f.startDate !== '') &&
     f.startDate <= today &&
     (f.birthDate === '' || f.birthDate < today) &&
     guardianOk
@@ -55,7 +60,7 @@ export function newStudentRequest(
     guardians: gPhone
       ? [{ fullName: gName, phone: gPhone, relation: 'guardian', isPrimary: true }]
       : [],
-    enrollment: { groupId: f.groupId, startDate: f.startDate },
+    ...(f.groupId ? { enrollment: { groupId: f.groupId, startDate: f.startDate } } : {}),
     allowDuplicate,
   };
 }
