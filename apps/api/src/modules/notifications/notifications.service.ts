@@ -27,6 +27,7 @@ import { TelegramOutbox } from '../telegram/index.js';
 import { EnvService } from '../../config/env.service.js';
 import { botMessages } from '@lg/i18n';
 import { NotificationsRepository } from './notifications.repository.js';
+import { parseActions } from './notify-actions.js';
 
 /** `failedReason`: foydalanuvchida Telegram yo'q. */
 export const NO_TELEGRAM = 'NO_TELEGRAM';
@@ -110,13 +111,19 @@ export class NotificationsService {
     return notif.id;
   }
 
-  /** Har xabar ostida — Mini App (Q-99: hamma ish ilova ichida, tashqi sayt yo'q). */
-  private withAppButton<T extends object>(message: T) {
+  /**
+   * Har xabar ostida — Mini App (Q-99: hamma ish ilova ichida, tashqi sayt yo'q). `actions` —
+   * botdagi qaror tugmalari (T-229: ustoz kartasi), ilova tugmasidan yuqorida.
+   */
+  private withAppButton<T extends object>(message: T, actions?: unknown) {
     const button = {
       text: botMessages.openApp,
       web_app: { url: this.env.get('TELEGRAM_MINIAPP_URL') },
     };
-    return { ...message, reply_markup: { inline_keyboard: [[button]] } };
+    const rows = parseActions(actions).map((row) =>
+      row.map((b) => ({ text: b.text, callback_data: b.data })),
+    );
+    return { ...message, reply_markup: { inline_keyboard: [...rows, [button]] } };
   }
 
   /**
@@ -133,7 +140,11 @@ export class NotificationsService {
         return;
       }
       await this.telegramOutbox.enqueue(
-        { ...base, method: 'sendMessage', payload: this.withAppButton(telegramMessage(rendered)) },
+        {
+          ...base,
+          method: 'sendMessage',
+          payload: this.withAppButton(telegramMessage(rendered), payload.actions),
+        },
         { dedupeKey },
       );
       if (typeof payload.fileId === 'string')

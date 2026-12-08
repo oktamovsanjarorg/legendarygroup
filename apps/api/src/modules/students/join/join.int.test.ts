@@ -1,0 +1,237 @@
+import type { BotJoinDecideResult, BotJoinResult, StudentJoinRequestItem } from '@lg/contracts';
+import {
+  closeDb,
+  createDb,
+  type Database,
+  enrollments,
+  notifications,
+  seed,
+  studentJoinRequests,
+  students,
+  users,
+} from '@lg/db';
+import { and, eq } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createUserWithRole, tokenFor } from '../../../test/role-tokens.js';
+import { TEST_ENV } from '../../../test/env.js';
+import { createRealTestApp, type TestApp } from '../../../test/test-app.js';
+
+/** T-229 (Q-131): havolasiz oʻquvchi → ism + raqam → ustoz kartasi → qaror. */
+let t: TestApp;
+let db: Database;
+let admin: string;
+let adminId: string;
+let teacherId: string;
+let groupA = '';
+let groupB = '';
+let knownId = '';
+const TG = BigInt(Date.now()) * 10n + 5n;
+const ADMIN_TG = TG + 1000n;
+const TEACHER_TG = TG + 2000n;
+
+const internal = (url: string, payload: object) =>
+  t.app.inject({
+    method: 'POST',
+    url: `/internal/join${url}`,
+    headers: { 'x-internal-token': TEST_ENV.INTERNAL_API_TOKEN },
+    payload,
+  });
+const api = (method: 'GET' | 'POST', url: string, token: string, payload?: object) =>
+  t.app.inject({
+    method,
+    url: `/api/${url}`,
+    payload,
+    headers: { authorization: `Bearer ${token}` },
+  });
+const idOf = (r: { json: <T>() => T }) => r.json<{ id: string }>().id;
+const submit = async (tg: bigint, fullName: string, phone: string, phoneVerified: boolean) =>
+  (
+    await internal('', { telegramId: String(tg), fullName, phone, phoneVerified })
+  ).json<BotJoinResult>();
+const pendingOf = async (tg: bigint) =>
+  (
+    await db
+      .select()
+      .from(studentJoinRequests)
+      .where(and(eq(studentJoinRequests.telegramId, tg), eq(studentJoinRequests.status, 'pending')))
+  )[0]!;
+const cardsFor = (userId: string) =>
+  db
+    .select()
+    .from(notifications)
+    .where(and(eq(notifications.userId, userId), eq(notifications.type, 'staff_task')));
+const actionsOf = (p: unknown) =>
+  ((p as { actions?: { text: string; data: string }[][] }).actions ?? []).flat();
+const press = async (tg: bigint, data: string) =>
+  (await internal('/decide', { telegramId: String(tg), data })).json<BotJoinDecideResult>();
+
+beforeAll(async () => {
+  t = await createRealTestApp();
+  await seed(t.db.url, { withTestDirector: false });
+  db = createDb(t.db.url, { max: 2 });
+  adminId = await createUserWithRole(db, 'admin');
+  admin = await tokenFor(t, db, adminId, 'admin');
+  teacherId = await createUserWithRole(db, 'teacher');
+  await db.update(users).set({ telegramId: ADMIN_TG }).where(eq(users.id, adminId));
+  await db.update(users).set({ telegramId: TEACHER_TG }).where(eq(users.id, teacherId));
+  const courseId = idOf(
+    await api('POST', 'courses', admin, {
+      name: 'Ona tili',
+      defaultMonthlyPrice: '1',
+      lessonDurationMin: 60,
+    }),
+  );
+  const group = (name: string, teachers: object[]) =>
+    api('POST', 'groups', admin, {
+      courseId,
+      name,
+      maxStudents: 20,
+      startDate: '2026-11-01',
+      monthlyPrice: '1',
+      teachers,
+    });
+  groupA = idOf(await group('ONA-A', [{ teacherId, role: 'main' }]));
+  groupB = idOf(await group('ONA-B', []));
+  knownId = idOf(
+    await api('POST', 'students', admin, {
+      fullName: 'Dilnura Allayarova',
+      phone: '+998934440001',
+    }),
+  );
+  await api('POST', 'enrollments', admin, {
+    studentId: knownId,
+    groupId: groupA,
+    startDate: '2026-11-01',
+  });
+});
+
+afterAll(async () => {
+  await closeDb(db);
+  await t.close();
+});
+
+describe('T-229: bot soʻrovi', () => {
+  it('Telegram raqami bazadagi oʻquvchiniki → darhol ulanadi, ustoz/admin xabar oladi', async () => {
+    const id = idOf(
+      await api('POST', 'students', admin, { fullName: 'Raqamli Bola', phone: '+998934440009' }),
+    );
+    await api('POST', 'enrollments', admin, {
+      studentId: id,
+      groupId: groupA,
+      startDate: '2026-11-01',
+    });
+    expect((await submit(TG + 1n, 'Raqamli Bola', '+998934440009', true)).result).toBe('linked');
+    const cards = await cardsFor(teacherId);
+    expect(cards.some((c) => c.title?.includes('botga ulandi'))).toBe(true);
+  });
+
+  it('topilmadi → pending; admin va ustozga karta: oʻxshash ism «Bogʻlash», guruh tugmalari', async () => {
+    expect((await submit(TG + 2n, 'Dilnura Allayarova', '+998934440099', false)).result).toBe(
+      'pending',
+    );
+    const req = await pendingOf(TG + 2n);
+    expect(req.phoneVerified).toBe(false);
+    const adminCard = (await cardsFor(adminId)).find((c) => c.title?.includes('Dilnura'));
+    const a = actionsOf(adminCard?.payload);
+    expect(a.some((b) => b.text.startsWith('🔗 Bogʻlash: Dilnura Allayarova'))).toBe(true);
+    expect(a.some((b) => b.text === '➕ ONA-B')).toBe(true);
+    const teacherCard = (await cardsFor(teacherId)).find((c) => c.title?.includes('Dilnura'));
+    const tb = actionsOf(teacherCard?.payload);
+    expect(tb.some((b) => b.text === '➕ ONA-A')).toBe(true);
+    expect(tb.some((b) => b.text === '➕ ONA-B')).toBe(false);
+    expect(a.every((b) => Buffer.byteLength(b.data) <= 64)).toBe(true);
+  });
+
+  it('qayta yuborish — bitta kutilayotgan soʻrov (yangilanadi)', async () => {
+    await submit(TG + 2n, 'Dilnura Allayarova', '+998934440098', false);
+    const rows = await db
+      .select()
+      .from(studentJoinRequests)
+      .where(eq(studentJoinRequests.telegramId, TG + 2n));
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.phone).toBe('+998934440098');
+  });
+
+  it('ustoz «Bogʻlash» (oʻz guruhidagi) → ulanadi, oʻquvchiga «qabul qilindi» + «Ota-onangizni ulang»', async () => {
+    const card = (await cardsFor(teacherId)).find((c) => c.title?.includes('Dilnura'));
+    const link = actionsOf(card?.payload).find((b) => b.text.startsWith('🔗'))!;
+    const r = await press(TEACHER_TG, link.data);
+    expect(r).toEqual({ toast: 'Bajarildi', result: '🔗 Bazadagi oʻquvchiga bogʻlandi' });
+    const [s] = await db.select().from(students).where(eq(students.id, knownId));
+    const [u] = await db.select().from(users).where(eq(users.id, s!.userId!));
+    expect(u?.telegramId).toBe(TG + 2n);
+    const [welcome] = await db
+      .select()
+      .from(notifications)
+      .where(and(eq(notifications.userId, u!.id), eq(notifications.type, 'student_accepted')));
+    expect(actionsOf(welcome?.payload)).toEqual([
+      { text: '👨‍👩‍👧 Ota-onangizni ulang', data: 'inv:me' },
+    ]);
+    expect((await press(ADMIN_TG, link.data)).toast).toBe('Allaqachon koʻrib chiqilgan');
+  });
+
+  it('ustoz boshqa guruhga qoʻsha olmaydi; admin «➕ ONA-B» → yangi oʻquvchi, guruhga yozildi', async () => {
+    await submit(TG + 3n, 'Yangi Keldi', '+998934440077', true);
+    const card = (await cardsFor(adminId)).find((c) => c.title?.includes('Yangi Keldi'));
+    const toB = actionsOf(card?.payload).find((b) => b.text === '➕ ONA-B')!;
+    expect((await press(TEACHER_TG, toB.data)).toast).toBe('Bu guruh sizniki emas');
+    expect((await press(ADMIN_TG, toB.data)).result).toBe('✅ ONA-B guruhiga qoʻshildi');
+    const [s] = await db.select().from(students).where(eq(students.fullName, 'Yangi Keldi'));
+    expect(s?.phone).toBe('+998934440077');
+    const [e] = await db.select().from(enrollments).where(eq(enrollments.studentId, s!.id));
+    expect(e?.groupId).toBe(groupB);
+  });
+
+  it('«Begona» → rad; xodim boʻlmagan Telegram — ruxsat yoʻq', async () => {
+    await submit(TG + 4n, 'Begona Odam', '+998934440066', false);
+    const card = (await cardsFor(adminId)).find((c) => c.title?.includes('Begona Odam'));
+    const reject = actionsOf(card?.payload).find((b) => b.text === '🚫 Begona')!;
+    expect((await press(TG + 4n, reject.data)).toast).toBe('Bu amal faqat xodim uchun');
+    expect((await press(TEACHER_TG, reject.data)).result).toBe('🚫 Rad etildi');
+  });
+});
+
+describe('T-229: Mini App va «Ota-onangizni ulang»', () => {
+  it('roʻyxat — xodimga; ota-ona/oʻquvchi — 403; qaror app orqali', async () => {
+    await submit(TG + 5n, 'App Orqali', '+998934440055', false);
+    const list = (await api('GET', 'students/join-requests', admin)).json<
+      StudentJoinRequestItem[]
+    >();
+    const item = list.find((x) => x.fullName === 'App Orqali')!;
+    expect(item.phoneVerified).toBe(false);
+    const guardian = await tokenFor(t, db, await createUserWithRole(db, 'guardian'), 'guardian');
+    expect((await api('GET', 'students/join-requests', guardian)).statusCode).toBe(403);
+    const res = await api('POST', `students/join-requests/${item.id}/decide`, admin, {
+      action: 'reject',
+    });
+    expect(res.json<{ result: string }>().result).toBe('🚫 Rad etildi');
+    const again = await api('POST', `students/join-requests/${item.id}/decide`, admin, {
+      action: 'reject',
+    });
+    expect(again.statusCode).toBe(409);
+  });
+
+  it('oʻquvchi oʻz havolasini oladi; oʻquvchi boʻlmagan — not_student', async () => {
+    const ok = (await internal('/invite', { telegramId: String(TG + 2n) })).json<{
+      result: string;
+      url: string;
+    }>();
+    expect(ok.result).toBe('ok');
+    expect(ok.url).toContain('?start=gi_');
+    const no = (await internal('/invite', { telegramId: String(TG + 99n) })).json<{
+      result: string;
+    }>();
+    expect(no.result).toBe('not_student');
+  });
+
+  it('/start holati: kutilayotgan oʻquvchi soʻrovi → pending_approval', async () => {
+    await submit(TG + 6n, 'Kutayotgan Bola', '+998934440044', false);
+    const res = await t.app.inject({
+      method: 'POST',
+      url: '/internal/guardian/status',
+      headers: { 'x-internal-token': TEST_ENV.INTERNAL_API_TOKEN },
+      payload: { telegramId: String(TG + 6n) },
+    });
+    expect(res.json<{ status: string }>().status).toBe('pending_approval');
+  });
+});

@@ -1,0 +1,154 @@
+import { Inject, Injectable } from '@nestjs/common';
+import type { JoinSuggestion } from '@lg/contracts';
+import { type Database, type Transaction } from '@lg/db';
+import type { Clock } from '@lg/domain';
+import { normalizeUz } from '@lg/i18n';
+import { sql } from 'drizzle-orm';
+import { CLOCK_TOKEN } from '../../../common/clock/clock.tokens.js';
+import { DB_TOKEN } from '../../../common/db/db.tokens.js';
+import { StaffDirectoryService } from '../../rbac/index.js';
+
+/** Kartani oladigan xodim: Director/Admin — hamma tugma; ustoz — faqat oʻz guruhlari. */
+export interface JoinRecipient {
+  userId: string;
+  manager: boolean;
+  groups: { id: string; name: string }[];
+}
+
+/** Ustoz kartasida koʻp guruh tugmasi chat ekranini toʻldirmasin. */
+const MAX_GROUP_BUTTONS = 6;
+
+/**
+ * T-229: soʻrov uchun oʻxshash oʻquvchilar (raqam aynan yoki ism oʻxshash — `pg_trgm`) va kartani
+ * oluvchi xodimlar. Faqat oʻqish.
+ */
+@Injectable()
+export class JoinQueryService {
+  constructor(
+    @Inject(DB_TOKEN) private readonly db: Database,
+    @Inject(CLOCK_TOKEN) private readonly clock: Clock,
+    @Inject(StaffDirectoryService) private readonly staff: StaffDirectoryService,
+  ) {}
+
+  /** Telegram'ga hali ulanmagan faol oʻquvchilardan 3 ta eng oʻxshashi. */
+  async suggestions(
+    fullName: string,
+    phone: string,
+    db: Database | Transaction = this.db,
+  ): Promise<JoinSuggestion[]> {
+    const name = normalizeUz(fullName);
+    const today = this.clock.today();
+    const rows = await db.execute<{
+      id: string;
+      full_name: string;
+      group_id: string | null;
+      group_name: string | null;
+      by_phone: boolean;
+    }>(sql`
+      SELECT s.id, s.full_name, (s.phone = ${phone}) AS by_phone,
+        cur.group_id, cur.group_name
+      FROM students s
+      LEFT JOIN LATERAL (
+        SELECT g.id AS group_id, g.name AS group_name FROM enrollments e
+        JOIN groups g ON g.id = e.group_id
+        WHERE e.student_id = s.id AND e.start_date <= ${today}
+          AND (e.end_date IS NULL OR e.end_date >= ${today})
+        ORDER BY e.start_date DESC LIMIT 1) cur ON true
+      WHERE s.archived_at IS NULL AND s.user_id IS NULL
+        AND (s.phone = ${phone} OR similarity(s.search_name, ${name}) > 0.35)
+      ORDER BY (s.phone = ${phone}) DESC, similarity(s.search_name, ${name}) DESC
+      LIMIT 3
+    `);
+    return rows.map((r) => ({
+      studentId: r.id,
+      fullName: r.full_name,
+      groupId: r.group_id,
+      groupName: r.group_name,
+      byPhone: r.by_phone,
+    }));
+  }
+
+  /**
+   * Kartani kim oladi: Director/Admin (botga ulangan) va ustozlar — oʻxshash oʻquvchi boʻlsa
+   * uning guruhi ustozlari, boʻlmasa guruhi bor barcha ustozlar.
+   */
+  async recipients(suggested: readonly string[]): Promise<JoinRecipient[]> {
+    const managers = await this.staff.linkedManagerIds(['admin', 'director']);
+    const allGroups = await this.currentGroups();
+    const out = new Map<string, JoinRecipient>(
+      managers.map((id) => [
+        id,
+        { userId: id, manager: true, groups: allGroups.slice(0, MAX_GROUP_BUTTONS) },
+      ]),
+    );
+    for (const t of await this.teachers(suggested)) {
+      if (out.has(t.userId)) continue;
+      out.set(t.userId, { ...t, manager: false });
+    }
+    return [...out.values()];
+  }
+
+  /** Ustozning bugungi guruhlari (qaror tekshiruvi uchun). */
+  async teacherGroupIds(teacherId: string, tx: Transaction): Promise<string[]> {
+    const today = this.clock.today();
+    const rows = await tx.execute<{ id: string }>(sql`
+      SELECT gt.group_id AS id FROM group_teachers gt
+      WHERE gt.teacher_id = ${teacherId} AND gt.from_date <= ${today}
+        AND (gt.to_date IS NULL OR gt.to_date >= ${today})`);
+    return rows.map((r) => r.id);
+  }
+
+  /** Oʻquvchi bugun shu guruhlardan birida oʻqiydimi. */
+  async enrolledIn(tx: Transaction, studentId: string, groupIds: string[]): Promise<boolean> {
+    if (groupIds.length === 0) return false;
+    const today = this.clock.today();
+    const rows = await tx.execute<{ n: number }>(sql`
+      SELECT 1 AS n FROM enrollments e
+      WHERE e.student_id = ${studentId} AND e.start_date <= ${today}
+        AND (e.end_date IS NULL OR e.end_date >= ${today})
+        AND e.group_id IN (${sql.join(
+          groupIds.map((g) => sql`${g}`),
+          sql`, `,
+        )})
+      LIMIT 1`);
+    return rows.length > 0;
+  }
+
+  private async currentGroups(): Promise<{ id: string; name: string }[]> {
+    return this.db.execute<{ id: string; name: string }>(sql`
+      SELECT g.id, g.name FROM groups g
+      WHERE g.status NOT IN ('finished', 'paused') ORDER BY g.name`);
+  }
+
+  private async teachers(suggested: readonly string[]) {
+    const today = this.clock.today();
+    const onlyFor = suggested.length
+      ? sql`AND g.id IN (SELECT e.group_id FROM enrollments e
+          WHERE e.student_id IN (${sql.join(
+            suggested.map((s) => sql`${s}`),
+            sql`, `,
+          )})
+            AND e.start_date <= ${today} AND (e.end_date IS NULL OR e.end_date >= ${today}))`
+      : sql``;
+    const rows = await this.db.execute<{
+      user_id: string;
+      group_id: string;
+      group_name: string;
+    }>(sql`
+      SELECT u.id AS user_id, g.id AS group_id, g.name AS group_name
+      FROM group_teachers gt
+      JOIN users u ON u.id = gt.teacher_id
+      JOIN groups g ON g.id = gt.group_id
+      WHERE u.status = 'active' AND u.telegram_id IS NOT NULL
+        AND gt.from_date <= ${today} AND (gt.to_date IS NULL OR gt.to_date >= ${today})
+        AND g.status NOT IN ('finished', 'paused') ${onlyFor}
+      ORDER BY g.name`);
+    const by = new Map<string, { userId: string; groups: { id: string; name: string }[] }>();
+    for (const r of rows) {
+      const t = by.get(r.user_id) ?? { userId: r.user_id, groups: [] };
+      t.groups.push({ id: r.group_id, name: r.group_name });
+      by.set(r.user_id, t);
+    }
+    return [...by.values()];
+  }
+}

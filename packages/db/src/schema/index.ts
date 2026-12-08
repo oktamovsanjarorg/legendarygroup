@@ -8,6 +8,7 @@ export * from './system.js';
 export * from './org.js';
 export * from './students.js';
 export * from './guardian-invites.js';
+export * from './student-join-requests.js';
 export * from './groups.js';
 export * from './enrollments.js';
 export * from './lessons.js';

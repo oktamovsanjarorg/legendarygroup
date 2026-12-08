@@ -16,6 +16,7 @@ export const NOTIFICATION_TITLES_UZ: Record<NotificationType, string> = {
   link_approved: 'Profil bogʻlandi',
   ticket_reply: 'Murojaatga javob',
   staff_task: 'Yangi ish (xodim)',
+  student_accepted: 'Oʻquvchi qabul qilindi',
   report_file: 'Hisobot fayli',
 };
 
@@ -104,6 +105,10 @@ const TEMPLATE_RENDERERS: Record<NotificationType, TemplateRenderer> = {
   }),
   report_file: (p) => ({ title: String(p.title ?? ''), body: String(p.body ?? '') }),
   staff_task: (p) => ({ title: String(p.title ?? ''), body: String(p.body ?? '') }),
+  student_accepted: (p) => ({
+    title: 'Ustoz sizni qabul qildi ✅',
+    body: `${p.groupName ? `Guruh: ${String(p.groupName)}\n\n` : ''}Darslar, davomat va natijalaringiz ilovada. Endi ota-onangizni ham ulang — ular davomat va toʻlovlarni koʻradi.`,
+  }),
 };
 
 /**

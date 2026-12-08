@@ -13,6 +13,10 @@ import {
   InternalGuardianInvitesController,
 } from './guardian-invites.controller.js';
 import { GuardianInvitesService } from './guardian-invites.service.js';
+import { JoinBotService } from './join/join-bot.service.js';
+import { InternalJoinController, JoinRequestsController } from './join/join.controller.js';
+import { JoinQueryService } from './join/join-query.service.js';
+import { JoinRequestsService } from './join/join-requests.service.js';
 import { GuardianLinkRequestsController } from './guardian-link-requests.controller.js';
 import { GroupFinishedHandler } from './group-finished.handler.js';
 import { GuardianLinkNotifier } from './guardian-link-notifier.js';
@@ -45,6 +49,8 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     GuardianLinkRequestsController,
     GuardianInvitesController,
     InternalGuardianInvitesController,
+    JoinRequestsController,
+    InternalJoinController,
     EnrollmentsController,
     RosterController,
     LeadsController,
@@ -62,6 +68,9 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     StudentGuardiansService,
     GuardianLinkRequestsService,
     GuardianInvitesService,
+    JoinQueryService,
+    JoinRequestsService,
+    JoinBotService,
     GuardianLinkNotifier,
     GroupFinishedHandler,
     StudentScopeService,
