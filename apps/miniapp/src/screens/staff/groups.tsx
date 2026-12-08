@@ -32,6 +32,8 @@ import { scheduleText } from '../../data/staff-groups.js';
 import { EmptyRow, InfoSection, Screen } from './form-kit.js';
 import { gradingText } from './group-grading.js';
 import { ConfirmSheet } from './kit.js';
+import type { StudentHit } from './search.js';
+import { StudentTags } from './student-tags.js';
 
 const c = t.staffGroups;
 export type GroupsFilter = keyof typeof c.filters;
@@ -97,6 +99,8 @@ export interface GroupViewProps {
   group: GroupDetail;
   today: string;
   roster: readonly RosterItem[];
+  /** T-230: oʻquvchi teglari (`studentId` → qator); yuklanmagan boʻlsa — teglarsiz. */
+  tags?: ReadonlyMap<string, StudentHit>;
   lessons: readonly LessonDto[];
   canManage: boolean;
   canEditPast: boolean;
@@ -158,6 +162,10 @@ function Teachers({ p }: { p: GroupViewProps }) {
   );
 }
 
+const rosterLine = (s: RosterItem, hit?: StudentHit) =>
+  [c.states[s.state], hit?.phone].filter(Boolean).join(' · ') || undefined;
+const tagsOf = (hit?: StudentHit) => (hit ? <StudentTags s={hit} /> : undefined);
+
 function Roster({ p }: { p: GroupViewProps }) {
   const list = p.roster.filter((s) => s.state !== 'ended');
   const filled = c.filled
@@ -170,7 +178,8 @@ function Roster({ p }: { p: GroupViewProps }) {
         <ListItem
           key={s.enrollmentId}
           title={s.fullName}
-          subtitle={c.states[s.state] || undefined}
+          subtitle={rosterLine(s, p.tags?.get(s.studentId))}
+          meta={tagsOf(p.tags?.get(s.studentId))}
           chevron
           onClick={() => p.onStudent(s.studentId)}
         />

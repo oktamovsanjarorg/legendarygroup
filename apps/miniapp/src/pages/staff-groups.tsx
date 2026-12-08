@@ -26,6 +26,7 @@ import {
 import { type GroupsFilter, GroupsView, GroupView } from '../screens/staff/groups.js';
 import { useMe } from '../session/session.js';
 import { ErrorNotice } from './notice.js';
+import { useGroupTags } from '../data/staff-students.js';
 
 const c = t.staffGroups;
 
@@ -80,6 +81,7 @@ export function StaffGroupPage() {
   const { permissions } = useMe();
   const today = useClock().today();
   const roster = useRoster(id);
+  const tags = useGroupTags(id);
   const lessons = useUpcomingLessons(id);
   const call = useStaffCall<GroupDetail>();
   const params = { id };
@@ -92,6 +94,7 @@ export function StaffGroupPage() {
             group={group}
             today={today}
             roster={roster.data?.items ?? []}
+            tags={tags.data}
             lessons={lessons.data ?? []}
             canManage={permissions.includes('group.manage')}
             canEditPast={permissions.includes('attendance.edit_past')}
