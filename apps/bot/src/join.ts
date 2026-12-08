@@ -59,6 +59,15 @@ export async function submitJoin(s: Submit): Promise<void> {
     await ctx.reply(t.openApp, { reply_markup: inviteButton(s.openApp()) });
     return;
   }
+  if (res.result === 'guardian_linked') {
+    const list = (res.children ?? []).map((n) => `• ${escapeHtml(n)}`).join('\n');
+    await ctx.reply(t.join.guardianLinked.replace('{children}', list), {
+      parse_mode: 'HTML',
+      reply_markup: hide,
+    });
+    await ctx.reply(t.openApp, { reply_markup: s.openApp() });
+    return;
+  }
   if (res.result === 'in_use') {
     await ctx.reply(t.studentLogin.inUse, { reply_markup: hide });
     return;

@@ -6,6 +6,8 @@ import {
   enrollments,
   notifications,
   seed,
+  guardians,
+  studentGuardians,
   studentJoinRequests,
   students,
   users,
@@ -233,5 +235,64 @@ describe('T-229: Mini App va «Ota-onangizni ulang»', () => {
       payload: { telegramId: String(TG + 6n) },
     });
     expect(res.json<{ status: string }>().status).toBe('pending_approval');
+  });
+});
+
+describe('T-231 (Q-133): farzandlarga ota-ona raqami yozilgan (aka-uka bitta guruhda)', () => {
+  const FAMILY = '+998934447777';
+  const kid = async (fullName: string) => {
+    const id = idOf(await api('POST', 'students', admin, { fullName, phone: FAMILY }));
+    await api('POST', 'enrollments', admin, {
+      studentId: id,
+      groupId: groupA,
+      startDate: '2026-11-01',
+    });
+    return id;
+  };
+
+  it('ota-ona (boshqa ism) → ikkala farzandga ota-ona; oʻquvchi sifatida ulanmaydi', async () => {
+    const a = await kid('Aziz Karimov');
+    const b = await kid('Aziza Karimova');
+    const r = await submit(TG + 70n, 'Gulnora Karimova', FAMILY, true);
+    expect(r).toEqual({
+      result: 'guardian_linked',
+      children: expect.arrayContaining(['Aziz Karimov', 'Aziza Karimova']),
+    });
+    const [g] = await db.select().from(guardians).where(eq(guardians.phone, FAMILY));
+    const links = await db
+      .select()
+      .from(studentGuardians)
+      .where(eq(studentGuardians.guardianId, g!.id));
+    expect(links.map((l) => l.studentId).sort()).toEqual([a, b].sort());
+    expect(links.every((l) => l.isPrimary)).toBe(true);
+    const kids = await db.select().from(students).where(eq(students.phone, FAMILY));
+    expect(kids.every((k) => k.userId === null)).toBe(true);
+    const [u] = await db.select().from(users).where(eq(users.id, g!.userId!));
+    expect(u?.telegramId).toBe(TG + 70n);
+    expect(await pendingOf(TG + 70n)).toBeUndefined();
+  });
+
+  it('raqam bitta oʻquvchiniki, ism unga mos (tartib/harf farqi) → oʻquvchi; boshqa ism → ota-ona', async () => {
+    const solo = idOf(
+      await api('POST', 'students', admin, {
+        fullName: 'Sardor Toshmatov',
+        phone: '+998934448888',
+      }),
+    );
+    expect((await submit(TG + 71n, 'toshmatov sardor', '+998934448888', true)).result).toBe(
+      'linked',
+    );
+    const [k] = await db.select().from(students).where(eq(students.id, solo));
+    const [u] = await db.select().from(users).where(eq(users.id, k!.userId!));
+    expect(u?.telegramId).toBe(TG + 71n);
+    await api('POST', 'students', admin, { fullName: 'Malika Yusupova', phone: '+998934448889' });
+    expect(await submit(TG + 73n, 'Nodira Yusupova', '+998934448889', true)).toEqual({
+      result: 'guardian_linked',
+      children: ['Malika Yusupova'],
+    });
+  });
+
+  it('yozilgan (tasdiqlanmagan) raqam — oilaga ulanmaydi, ustoz kartasiga', async () => {
+    expect((await submit(TG + 72n, 'Begona Odam', FAMILY, false)).result).toBe('pending');
   });
 });

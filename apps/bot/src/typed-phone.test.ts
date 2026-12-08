@@ -53,6 +53,8 @@ function fakeApi() {
       joins.push(input);
       if (input.phone === '+998935556677') return { result: 'linked', fullName: 'Malika Karimova' };
       if (input.phone === '+998935550000') return { result: 'in_use' };
+      if (input.phone === '+998935557777')
+        return { result: 'guardian_linked', children: ['Aziz <K>', 'Aziza K'] };
       return { result: 'pending' };
     },
     decideJoin: async (_tg, data) =>
@@ -210,6 +212,15 @@ describe('T-229: havolasiz — oʻquvchi: ism → raqam → ustoz', () => {
     ]);
     expect(calls.some((c) => String(c['text']).includes('Malika Karimova'))).toBe(true);
     expect(JSON.stringify(calls.at(-1)?.['reply_markup'])).toContain('inv:me');
+  });
+
+  it('T-231: raqam farzandlarniki, ism boshqa → ota-ona sifatida ulandi, farzandlar roʻyxati', async () => {
+    const { bot, calls } = setup();
+    await bot.handleUpdate(start(''));
+    await bot.handleUpdate(text('Gulnora Karimova'));
+    await bot.handleUpdate(contact('+998935557777'));
+    const msg = calls.find((c) => String(c['text']).includes('ota-ona sifatida'));
+    expect(String(msg?.['text'])).toContain('• Aziz &lt;K&gt;\n• Aziza K');
   });
 
   it('oʻquvchi boshqa Telegramda → inUse', async () => {

@@ -7,9 +7,9 @@ import {
   normalizePhone,
   type StudentJoinRequestItem,
 } from '@lg/contracts';
-import { type Database, studentJoinRequests, students, type Transaction, users } from '@lg/db';
+import { type Database, studentJoinRequests, type Transaction, users } from '@lg/db';
 import type { Clock } from '@lg/domain';
-import { and, desc, eq, isNotNull } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { type AuditContext, AuditService } from '../../../common/audit/audit.service.js';
 import { CLOCK_TOKEN } from '../../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../../common/db/db.tokens.js';
@@ -19,6 +19,7 @@ import { StudentLinkService } from '../../rbac/index.js';
 import { EnrollmentsService } from '../enrollments.service.js';
 import { StudentsService } from '../students.service.js';
 import { joinCard } from './join-card.js';
+import { FamilyPhoneService } from './family-phone.service.js';
 import { JoinQueryService } from './join-query.service.js';
 
 type JoinRow = typeof studentJoinRequests.$inferSelect;
@@ -49,19 +50,36 @@ export class JoinRequestsService {
     @Inject(StudentsService) private readonly students: StudentsService,
     @Inject(EnrollmentsService) private readonly enrollments: EnrollmentsService,
     @Inject(JoinQueryService) private readonly query: JoinQueryService,
+    @Inject(FamilyPhoneService) private readonly family: FamilyPhoneService,
   ) {}
 
   async submit(input: BotJoinRequest): Promise<BotJoinResult> {
     const phone = normalizePhone(input.phone);
     if (!phone) throw new AppException(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR');
     if (input.phoneVerified) {
-      const r = await this.link.linkStudentByPhone({ telegramId: input.telegramId, phone });
-      if (r.result === 'linked') await this.linkedNotice(r.fullName ?? input.fullName, phone);
-      if (r.result !== 'not_found') return { result: r.result, fullName: r.fullName };
+      const done = await this.byFamilyPhone({ ...input, phone });
+      if (done) return done;
     }
     const row = await this.upsertPending({ ...input, phone });
     await this.sendCards(row);
     return { result: 'pending' };
+  }
+
+  /** T-231 (Q-133): raqam bazadagi oʻquvchi(lar)niki — oʻquvchi yoki ota-ona; `null` — yoʻq. */
+  private async byFamilyPhone(input: BotJoinRequest & { phone: string }) {
+    const m = await this.family.match(input.phone, input.fullName);
+    if (m.kind === 'none') return null;
+    if (m.kind === 'guardian') {
+      const r = await this.family.linkGuardian(input, m.children);
+      if (r.result === 'guardian_linked')
+        await this.linkedNotice(`${input.fullName} (ota-ona: ${r.children?.join(', ')})`, null);
+      return r;
+    }
+    const r = await this.db.transaction((tx) =>
+      this.link.attachById(tx, m.studentId, input.telegramId, input.phone),
+    );
+    if (r.result === 'linked') await this.linkedNotice(r.fullName ?? input.fullName, m.studentId);
+    return { result: r.result, fullName: r.fullName };
   }
 
   /** Kutilayotgan soʻrovlar (Mini App «Bugun») — oʻxshash oʻquvchilar bilan. */
@@ -229,17 +247,13 @@ export class JoinRequestsService {
    * Raqam mos kelib darhol ulandi — ustoz(lar) va adminga xabar (egasi: «ustozga xabar kelsin»).
    * Xato boʻlsa — oʻquvchi kartasidan «Telegramdan uzish».
    */
-  private async linkedNotice(fullName: string, phone: string): Promise<void> {
-    const [s] = await this.db
-      .select({ id: students.id })
-      .from(students)
-      .where(and(eq(students.phone, phone), isNotNull(students.userId)));
-    for (const to of await this.query.recipients(s ? [s.id] : [])) {
+  private async linkedNotice(fullName: string, studentId: string | null): Promise<void> {
+    for (const to of await this.query.recipients(studentId ? [studentId] : [])) {
       if (!to.manager && to.groups.length === 0) continue;
       await this.notifications.notify({
         userId: to.userId,
         type: 'staff_task',
-        dedupeKey: `join-linked-${s?.id ?? phone}-${to.userId}`,
+        dedupeKey: `join-linked-${studentId ?? fullName}-${to.userId}`,
         payload: {
           title: `✅ ${fullName} botga ulandi`,
           body: 'Raqami bazadagi oʻquvchi bilan mos keldi. Xato boʻlsa — oʻquvchi kartasidan «Telegramdan uzish».',

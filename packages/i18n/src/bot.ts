@@ -59,6 +59,8 @@ export const botMessages = {
       '✅ Xush kelibsiz, <b>{name}</b>! Siz markaz bazasida bor ekansiz — profilingiz ulandi.',
     pending:
       '⏳ Soʻrovingiz ustozga yuborildi. Ustoz tasdiqlagach shu yerga xabar keladi.\n\nMarkazga boshqa raqam berilgan boʻlsa — «Boshqa raqamni yozish».',
+    guardianLinked:
+      '✅ Xush kelibsiz! Bu raqam markazda farzandlaringizga yozilgan — siz ota-ona sifatida ulandingiz:\n{children}\n\nDavomat, baholar va toʻlovlar shu yerga keladi.',
     pendingTyped: '⏳ Soʻrovingiz ustozga yuborildi. Ustoz tasdiqlagach shu yerga xabar keladi.',
     inviteButton: '👨‍👩‍👧 Ota-onangizni ulang',
     inviteText:

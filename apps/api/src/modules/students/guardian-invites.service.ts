@@ -98,7 +98,9 @@ export class GuardianInvitesService {
         const found = await this.findUsable(tx, input.token, true);
         if (!found) return { result: 'invalid' };
         const { invite, student } = found;
-        if (student.phone === phone) return { result: 'own_phone' };
+        // T-231: farzandga ota-ona raqami yozilgan boʻlishi mumkin — raqam oʻquvchiniki deb
+        // faqat u shu raqam bilan botga ulangan boʻlsa hisoblanadi
+        if (student.phone === phone && student.userId !== null) return { result: 'own_phone' };
         const verified = input.phoneVerified !== false;
         const who = { phone, studentId: student.id, telegramId: input.telegramId };
         if (!verified && !(await typedPhoneAllowed(tx, who))) return { result: 'phone_taken' };

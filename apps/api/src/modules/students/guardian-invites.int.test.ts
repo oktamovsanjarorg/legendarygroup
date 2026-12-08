@@ -185,9 +185,25 @@ describe('T-222: ota-ona havola orqali ulanadi', () => {
     expect((await accept(token, '+998932220097', tg + 2n)).result).toBe('linked');
   });
 
-  it('oʻquvchining oʻz raqami → own_phone', async () => {
+  it('botga ulangan oʻquvchining oʻz raqami → own_phone', async () => {
     const token = await invite(tokens.get('admin')!);
     expect((await accept(token, '+998932220001', tg + 3n)).result).toBe('own_phone');
+  });
+
+  it('T-231: botga ulanmagan oʻquvchiga ota-ona raqami yozilgan → ota-ona ulanadi', async () => {
+    const kidId = idOf(
+      await api('students', tokens.get('admin')!, {
+        fullName: 'Oila Bola',
+        phone: '+998932220055',
+      }),
+    );
+    const r = await t.app.inject({
+      method: 'POST',
+      url: `/api/students/${kidId}/guardian-invite`,
+      headers: { authorization: `Bearer ${tokens.get('admin')!}` },
+    });
+    const token = tokenOf(r.json<{ url: string }>().url);
+    expect((await accept(token, '+998932220055', tg + 4n)).result).toBe('linked');
   });
 
   it('muddati oʻtgan havola → invalid', async () => {

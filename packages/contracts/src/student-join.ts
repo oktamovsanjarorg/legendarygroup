@@ -21,10 +21,13 @@ export type BotJoinRequest = z.output<typeof BotJoinRequest>;
 export const BotJoinResult = z.object({
   /**
    * `linked` — Telegram tasdiqlagan raqam oʻquvchiga mos keldi, darhol ulandi;
-   * `pending` — ustoz/admin kartada hal qiladi; `in_use` — oʻquvchi boshqa Telegram'da.
+   * `pending` — ustoz/admin kartada hal qiladi; `in_use` — oʻquvchi boshqa Telegram'da;
+   * `guardian_linked` — T-231: raqam farzand(lar)ga yozilgan, ism ularniki emas — ota-ona.
    */
-  result: z.enum(['linked', 'already_linked', 'pending', 'in_use']),
+  result: z.enum(['linked', 'already_linked', 'pending', 'in_use', 'guardian_linked']),
   fullName: z.string().optional(),
+  /** `guardian_linked`: ulangan farzandlar. */
+  children: z.array(z.string()).optional(),
 });
 export type BotJoinResult = z.infer<typeof BotJoinResult>;
 

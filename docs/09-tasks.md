@@ -1025,6 +1025,12 @@
 - **AC:** har qatorda: ism; kod · telefon · guruhlar; teglar — qarz (yoki «✓ Qarz yoʻq»), «❄️ Muzlatilgan», «Bu oy N ta kelmadi» (≥3 — qizil), «N marta kechikdi», «📱 Botda / 📵 Botda yoʻq», «Ota-ona botda / yoʻq». Davomat — sahifa uchun bitta soʻrov (`GET /attendance/month-summary`).
 - **Bajarildi (2026-12-09):** MS-04 roʻyxat va qidiruv; `ListItem.meta`; `StudentListRow.telegram/guardianTelegram`. Guruh sahifasi roʻyxati (roster) ham — telefon + teglar (`useGroupTags`, `/students?groupId=`).
 
+### ✅ T-231 · Bir raqamda bir necha farzand (aka-uka bitta guruhda) — ota-ona toʻgʻri ulanadi
+
+- **Sabab (egasi, 2026-12-09):** «ikkita bolasi ham bitta guruhda oʻqiydigan ota-onalar ham boʻlishi mumkin — shuni ham toʻgʻrilash kerak».
+- **Muammo:** farzandlarga koʻpincha ota-ona raqami yoziladi (T-226 da telefon majburiy). Ota-ona botga kelsa: bitta farzand — oʻquvchi sifatida ulanib qolardi; ikki farzand — «yangi oʻquvchi» soʻrovi ustozga ketardi; havola orqali — «oʻquvchining oʻz raqami» deb rad etilardi.
+- **Bajarildi (2026-12-09, Q-133):** `FamilyPhoneService` — Telegram tasdiqlagan raqam faol oʻquvchi(lar)ga mos: ism ulardan biriga mos (`nameDistance`: tartibsiz, ≤1 harf xato, eng yaqini) — oʻquvchi; aks holda — ota-ona, shu raqamdagi **barcha** farzandlarga birdan (asosiy ota-ona), audit `guardian.family_phone_linked`, ustozga xabar. Bot: «ota-ona sifatida ulandingiz» + farzandlar roʻyxati. Havola: `own_phone` faqat oʻquvchi shu raqam bilan botga ulangan boʻlsa. Yozilgan raqam — oilaga ulanmaydi (ustoz kartasi). Int 714, unit/bot yashil.
+
 ### ⬜ T-227 · Statistika — bitta sahifa, koʻproq koʻrsatkich, oson topiladi
 
 - **Sabab (egasi, 2026-12-08):** «natijalar, statistika juda chuqurlashib ketgan, oson topilishi kerak; statistikani koʻpaytir».
