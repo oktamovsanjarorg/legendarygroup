@@ -1036,6 +1036,13 @@
 - **Sabab (egasi, 2026-12-09):** «ustoz bilmasdan oʻquvchini ota-ona qilib qoʻysa — uni bekor qilish imkoni ham kerak».
 - **Bajarildi (2026-12-09, Q-133):** «botga ulandi» xabarida tugmalar (`jf:*`): ota-ona deb ulangan — «🎓 Bu — X oʻzi» (ota-ona bekor, X oʻquvchi sifatida shu Telegram'ga), «↩️ Bekor qilish» (farzandlar bilan bogʻlanish uziladi; boshqa farzandi yoʻq boʻlsa — rol va Telegram ham); oʻquvchi deb ulangan — «👨‍👩‍👧 Bu — ota-onasi» (uziladi, shu raqamdagi farzandlarga ota-ona), «↩️ Bekor qilish». Ustoz — faqat oʻz guruhidagi oʻquvchilar; audit `guardian.family_phone_undone`, `student.telegram_unlinked`. Int 718.
 
+### ⬜ T-233 · Hisobdan chiqarilgan oy yopiladi — keyin qoʻshilganga shu oy hisoblanmaydi
+
+- **Sabab (egasi, 2026-12-09):** «toʻlov boʻyicha noaniqlik boʻlmasin … keyin bunday muammo boʻlmasligi uchun hujjatda muammoni qoldir». **Qaror:** Q-134 · **Qoida:** BR-39, BR-3, Q-95.
+- **Muammo:** BR-39 faqat oʻsha paytdagi qoldiqni kechiradi. Keyin oy ichida qoʻshilgan/qayta hisoblangan aʼzolik (`EnrollmentBillingService.billFirstMonth`, `rebill`, `GroupResumed`) yopilgan oyga yangi qarz yozadi — boshqalar 0, yangisi qarzdor.
+- **AC:** write-off tasdiqlanganda `through` oyi saqlanadi (settings/billing, audit bilan); `billFirstMonth`/`rebill`/oylik generator `period ≤ yopiq oy` boʻlsa qator yozmaydi; birinchi hisob — keyingi oy (BR-3 proporsiyasi faqat ochiq oyda). Int test nomida BR-39: nollashdan keyin 1-sanadan kelgan oʻquvchi — shu oy qarzi 0, keyingi oy toʻliq.
+- **Holat (2026-12-09):** prod tuzatildi qoʻlda (LG-10112, 600 000 → write-off, audit); kod tuzatishi kutilmoqda.
+
 ### ⬜ T-227 · Statistika — bitta sahifa, koʻproq koʻrsatkich, oson topiladi
 
 - **Sabab (egasi, 2026-12-08):** «natijalar, statistika juda chuqurlashib ketgan, oson topilishi kerak; statistikani koʻpaytir».
