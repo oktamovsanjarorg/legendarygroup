@@ -22,6 +22,8 @@ export const NOTIFICATION_TYPES = [
   'staff_task',
   // T-158: xodim soʻragan hisobot fayli.
   'report_file',
+  // T-229: oʻquvchini ustoz qabul qildi — oʻquvchiga («Ota-onangizni ulang» tugmasi bilan).
+  'student_accepted',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -34,6 +36,7 @@ export const MANDATORY_NOTIFICATION_TYPES = [
   'link_approved',
   'ticket_reply',
   'report_file',
+  'student_accepted',
 ] as const;
 export type MandatoryNotificationType = (typeof MANDATORY_NOTIFICATION_TYPES)[number];
 

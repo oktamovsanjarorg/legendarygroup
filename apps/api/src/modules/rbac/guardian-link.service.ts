@@ -10,6 +10,7 @@ import {
   guardians,
   roles,
   studentGuardians,
+  studentJoinRequests,
   students,
   type Transaction,
   userRoles,
@@ -84,6 +85,9 @@ export class GuardianLinkService {
       .orderBy(desc(guardianLinkRequests.createdAt))
       .limit(1);
 
+    // T-229: oʻquvchi soʻrovi ustoz kartasida kutilmoqda
+    if (await this.hasPendingJoin(telegramId)) return { status: 'pending_approval' };
+
     if (req) {
       if (req.status === 'pending') {
         return { status: 'pending_approval' };
@@ -94,6 +98,19 @@ export class GuardianLinkService {
     }
 
     return { status: 'not_registered' };
+  }
+
+  private async hasPendingJoin(telegramId: bigint): Promise<boolean> {
+    const [join] = await this.db
+      .select({ id: studentJoinRequests.id })
+      .from(studentJoinRequests)
+      .where(
+        and(
+          eq(studentJoinRequests.telegramId, telegramId),
+          eq(studentJoinRequests.status, 'pending'),
+        ),
+      );
+    return join !== undefined;
   }
 
   async linkGuardianByContact(input: BotGuardianContactRequest): Promise<BotGuardianContactResult> {

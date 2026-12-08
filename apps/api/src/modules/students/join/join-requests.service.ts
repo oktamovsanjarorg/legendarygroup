@@ -1,0 +1,264 @@
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import {
+  type BotJoinRequest,
+  type BotJoinResult,
+  CreateStudentRequest,
+  type JoinDecision,
+  normalizePhone,
+  type StudentJoinRequestItem,
+} from '@lg/contracts';
+import { type Database, studentJoinRequests, students, type Transaction, users } from '@lg/db';
+import type { Clock } from '@lg/domain';
+import { and, desc, eq, isNotNull } from 'drizzle-orm';
+import { type AuditContext, AuditService } from '../../../common/audit/audit.service.js';
+import { CLOCK_TOKEN } from '../../../common/clock/clock.tokens.js';
+import { DB_TOKEN } from '../../../common/db/db.tokens.js';
+import { AppException } from '../../../common/errors/app.exception.js';
+import { NotificationsService } from '../../notifications/index.js';
+import { StudentLinkService } from '../../rbac/index.js';
+import { EnrollmentsService } from '../enrollments.service.js';
+import { StudentsService } from '../students.service.js';
+import { joinCard } from './join-card.js';
+import { JoinQueryService } from './join-query.service.js';
+
+type JoinRow = typeof studentJoinRequests.$inferSelect;
+
+/** Qaror qiluvchi xodim: Director/Admin — hammasi; ustoz — oʻz guruhlari doirasida. */
+export interface JoinActor {
+  userId: string;
+  role: 'director' | 'admin' | 'teacher';
+}
+
+/** Kutilmagan holat: qaror bajarilmadi (xabar — foydalanuvchiga). */
+export class JoinRefused extends Error {}
+
+const INVITE_ACTION = [[{ text: '👨‍👩‍👧 Ota-onangizni ulang', data: 'inv:me' }]];
+
+/**
+ * T-229 (Q-131): havolasiz kelgan oʻquvchi. Telegram tasdiqlagan raqam bazadagi oʻquvchiga mos
+ * kelsa — darhol ulanadi (T-221) va ustozga xabar; aks holda soʻrov ustoz/admin kartasiga.
+ */
+@Injectable()
+export class JoinRequestsService {
+  constructor(
+    @Inject(DB_TOKEN) private readonly db: Database,
+    @Inject(CLOCK_TOKEN) private readonly clock: Clock,
+    @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(NotificationsService) private readonly notifications: NotificationsService,
+    @Inject(StudentLinkService) private readonly link: StudentLinkService,
+    @Inject(StudentsService) private readonly students: StudentsService,
+    @Inject(EnrollmentsService) private readonly enrollments: EnrollmentsService,
+    @Inject(JoinQueryService) private readonly query: JoinQueryService,
+  ) {}
+
+  async submit(input: BotJoinRequest): Promise<BotJoinResult> {
+    const phone = normalizePhone(input.phone);
+    if (!phone) throw new AppException(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR');
+    if (input.phoneVerified) {
+      const r = await this.link.linkStudentByPhone({ telegramId: input.telegramId, phone });
+      if (r.result === 'linked') await this.linkedNotice(r.fullName ?? input.fullName, phone);
+      if (r.result !== 'not_found') return { result: r.result, fullName: r.fullName };
+    }
+    const row = await this.upsertPending({ ...input, phone });
+    await this.sendCards(row);
+    return { result: 'pending' };
+  }
+
+  /** Kutilayotgan soʻrovlar (Mini App «Bugun») — oʻxshash oʻquvchilar bilan. */
+  async list(): Promise<StudentJoinRequestItem[]> {
+    const rows = await this.db
+      .select()
+      .from(studentJoinRequests)
+      .where(eq(studentJoinRequests.status, 'pending'))
+      .orderBy(desc(studentJoinRequests.createdAt));
+    return Promise.all(
+      rows.map(async (r) => ({
+        id: r.id,
+        fullName: r.fullName,
+        phone: r.phone,
+        phoneVerified: r.phoneVerified,
+        username: r.telegramUsername,
+        createdAt: r.createdAt.toISOString(),
+        suggestions: await this.query.suggestions(r.fullName, r.phone),
+      })),
+    );
+  }
+
+  /**
+   * Qaror: bogʻlash / guruhga yangi oʻquvchi / rad. Natija matni — kartaga yoziladi.
+   * Allaqachon hal qilingan — `JoinRefused`.
+   */
+  async decide(actor: JoinActor, requestId: string, d: JoinDecision): Promise<string> {
+    const ctx: AuditContext = {
+      actorId: actor.userId,
+      actorRole: actor.role,
+      ip: null,
+      userAgent: null,
+      requestId: null,
+    };
+    const done = await this.db.transaction(async (tx) => {
+      const req = await this.lockPending(tx, requestId);
+      const { studentId, text, groupName } = await this.apply({ tx, ctx, actor, req, d });
+      await tx
+        .update(studentJoinRequests)
+        .set({
+          status: d.action === 'reject' ? 'rejected' : 'approved',
+          studentId,
+          resolvedBy: actor.userId,
+          resolvedAt: this.clock.now(),
+        })
+        .where(eq(studentJoinRequests.id, req.id));
+      const action = d.action === 'reject' ? 'student_join.rejected' : 'student_join.approved';
+      await this.audit.record(
+        ctx,
+        { action, entity: 'student_join_request', entityId: req.id, after: { ...d, studentId } },
+        tx,
+      );
+      return { req, text, groupName };
+    });
+    if (d.action !== 'reject') await this.welcome(done.req.telegramId, done.groupName);
+    return done.text;
+  }
+
+  private async apply({
+    tx,
+    ctx,
+    actor,
+    req,
+    d,
+  }: {
+    tx: Transaction;
+    ctx: AuditContext;
+    actor: JoinActor;
+    req: JoinRow;
+    d: JoinDecision;
+  }): Promise<{ studentId: string | null; text: string; groupName: string | null }> {
+    if (d.action === 'reject') return { studentId: null, text: '🚫 Rad etildi', groupName: null };
+    const mine =
+      actor.role === 'teacher' ? await this.query.teacherGroupIds(actor.userId, tx) : null;
+    if (d.action === 'link') {
+      if (mine && !(await this.query.enrolledIn(tx, d.studentId, mine)))
+        throw new JoinRefused('Bu oʻquvchi sizning guruhingizda emas');
+      await this.attach(tx, d.studentId, req);
+      return { studentId: d.studentId, text: '🔗 Bazadagi oʻquvchiga bogʻlandi', groupName: null };
+    }
+    if (mine && !mine.includes(d.groupId)) throw new JoinRefused('Bu guruh sizniki emas');
+    const input = CreateStudentRequest.parse({ fullName: req.fullName, phone: req.phone });
+    const { enrollment: _e, ...student } = input;
+    const created = await this.students.create(ctx, { ...student, allowDuplicate: true }, tx);
+    const today = this.clock.today();
+    const e = await this.enrollments.enroll(
+      ctx,
+      { studentId: created.id, groupId: d.groupId, startDate: today },
+      tx,
+    );
+    await this.attach(tx, created.id, req);
+    return {
+      studentId: created.id,
+      text: `✅ ${e.group.name} guruhiga qoʻshildi`,
+      groupName: e.group.name,
+    };
+  }
+
+  private async attach(tx: Transaction, studentId: string, req: JoinRow): Promise<void> {
+    const r = await this.link.attachById(tx, studentId, req.telegramId, req.phone);
+    if (r.result === 'in_use')
+      throw new JoinRefused('Bu oʻquvchi yoki raqam boshqa Telegram akkauntga ulangan');
+  }
+
+  private async lockPending(tx: Transaction, id: string): Promise<JoinRow> {
+    const [req] = await tx
+      .select()
+      .from(studentJoinRequests)
+      .where(and(eq(studentJoinRequests.id, id), eq(studentJoinRequests.status, 'pending')))
+      .for('update');
+    if (!req) throw new JoinRefused('Allaqachon koʻrib chiqilgan');
+    return req;
+  }
+
+  private async upsertPending(input: BotJoinRequest & { phone: string }): Promise<JoinRow> {
+    const values = {
+      fullName: input.fullName,
+      phone: input.phone,
+      phoneVerified: input.phoneVerified,
+      telegramUsername: input.username ?? null,
+    };
+    return this.db.transaction(async (tx) => {
+      const [existing] = await tx
+        .select()
+        .from(studentJoinRequests)
+        .where(
+          and(
+            eq(studentJoinRequests.telegramId, input.telegramId),
+            eq(studentJoinRequests.status, 'pending'),
+          ),
+        )
+        .for('update');
+      const [row] = existing
+        ? await tx
+            .update(studentJoinRequests)
+            .set(values)
+            .where(eq(studentJoinRequests.id, existing.id))
+            .returning()
+        : await tx
+            .insert(studentJoinRequests)
+            .values({ ...values, telegramId: input.telegramId })
+            .returning();
+      if (!row) throw new Error('soʻrov yozilmadi');
+      return row;
+    });
+  }
+
+  /** Har oluvchiga oʻz kartasi (ustoz — oʻz guruhlari). Takroriy yuborishda — bir marta. */
+  private async sendCards(req: JoinRow): Promise<void> {
+    const suggestions = await this.query.suggestions(req.fullName, req.phone);
+    const ids = suggestions.map((s) => s.studentId);
+    const card = { ...req, username: req.telegramUsername };
+    for (const to of await this.query.recipients(ids)) {
+      const c = joinCard(card, suggestions, to);
+      await this.notifications.notify({
+        userId: to.userId,
+        type: 'staff_task',
+        dedupeKey: `join-${req.id}-${req.phone}-${to.userId}`,
+        payload: { title: c.title, body: c.body, actions: c.actions },
+      });
+    }
+  }
+
+  /**
+   * Raqam mos kelib darhol ulandi — ustoz(lar) va adminga xabar (egasi: «ustozga xabar kelsin»).
+   * Xato boʻlsa — oʻquvchi kartasidan «Telegramdan uzish».
+   */
+  private async linkedNotice(fullName: string, phone: string): Promise<void> {
+    const [s] = await this.db
+      .select({ id: students.id })
+      .from(students)
+      .where(and(eq(students.phone, phone), isNotNull(students.userId)));
+    for (const to of await this.query.recipients(s ? [s.id] : [])) {
+      if (!to.manager && to.groups.length === 0) continue;
+      await this.notifications.notify({
+        userId: to.userId,
+        type: 'staff_task',
+        dedupeKey: `join-linked-${s?.id ?? phone}-${to.userId}`,
+        payload: {
+          title: `✅ ${fullName} botga ulandi`,
+          body: 'Raqami bazadagi oʻquvchi bilan mos keldi. Xato boʻlsa — oʻquvchi kartasidan «Telegramdan uzish».',
+        },
+      });
+    }
+  }
+
+  /** Qabul qilingan oʻquvchiga: «Ustoz sizni qabul qildi» + «Ota-onangizni ulang». */
+  private async welcome(telegramId: bigint, groupName: string | null): Promise<void> {
+    const [u] = await this.db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.telegramId, telegramId));
+    if (!u) return;
+    await this.notifications.notify({
+      userId: u.id,
+      type: 'student_accepted',
+      payload: { groupName, actions: INVITE_ACTION },
+    });
+  }
+}

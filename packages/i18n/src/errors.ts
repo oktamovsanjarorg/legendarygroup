@@ -155,6 +155,7 @@ export const errorMessages = {
   TELEGRAM_LINK_CONFLICT:
     'Bu Telegram bogʻlanmaydi: u boshqa profilga ulangan yoki raqam xodimniki. Xodim ilovada oʻz raqamini ulashsin.',
   REQUEST_NOT_FOUND: 'Bogʻlanish soʻrovi topilmadi.',
+  JOIN_REFUSED: 'Bu soʻrov boʻyicha qaror qabul qilib boʻlmadi.',
   STUDENT_NOT_FOUND: 'Oʻquvchi topilmadi.',
   PAYROLL_NOT_APPROVED: 'Oylik avval tasdiqlanishi kerak, keyin toʻlangan deb belgilanadi.',
   PAYROLL_NEGATIVE_NET:

@@ -1027,6 +1027,13 @@
 
 - **Sabab (egasi, 2026-12-08):** «natijalar boʻlimini ham qayta koʻrib chiq, utest integratsiyasini ham va Excel formatdagi chala maʼlumotlarni ham toʻgʻrila».
 
+### 🟨 T-229 · Botga havolasiz kelgan — oʻquvchi; ustoz kartada tasdiqlaydi (Sherzod modeli)
+
+- **Bogʻliq:** T-221, T-222, T-223 · **Qaror:** Q-131
+- **Sabab (egasi, 2026-12-08):** «botga kiradi, ism-familiya va raqamni kiritadi; bazada boʻlmasa raqamni qoʻlda kiriting deydi; mos tushsa qabul qilinadi, oʻquvchi botga qoʻshiladi + ustozga tasdiqlash uchun xabar keladi; keyin oʻquvchi ota-onasini taklif qila oladi»; «linksiz kelganlar oʻzi oʻquvchi hisoblanaveradi … ustozga bazada bor yoki yangi oʻquvchi deb keladi — sherzodabduxalimov loyihasidan ideya ol».
+- **AC:** /start (roʻyxatda yoʻq) → ism-familiya → «Raqamni ulashish» → (xodim/ota-ona raqami — avvalgidek) → Telegram raqami oʻquvchiniki — darhol ulanadi, ustoz/adminga «✅ X botga ulandi»; topilmasa — «✍️ Boshqa raqamni yozish» yoki «Yangi oʻquvchiman» → soʻrov. Ustoz/admin kartasi: telefon, @username, «🔗 Bogʻlash: oʻxshash oʻquvchi · guruh» (raqam yoki ism `pg_trgm`), «➕ guruh» (ustoz — oʻz guruhlari), «🚫 Begona». Qaror → oʻquvchiga «Ustoz sizni qabul qildi» + «👨‍👩‍👧 Ota-onangizni ulang» (T-222 havolasi). Mini App: kirish sahifasi shu oqim; xodim «Bugun»da «Yangi oʻquvchilar».
+- **Bajarildi — API (2026-12-08):** `student_join_requests` (0049), `student_accepted` bildirishnomasi (0050), bildirishnomada callback tugmalari (`payload.actions`), `POST /internal/join`, `/internal/join/decide`, `/internal/join/invite`, `GET /students/join-requests`, `POST /students/join-requests/:id/decide`. Int 9, unit 3. Qolgan: bot, Mini App.
+
 ## F4 — Oylik va moliya
 
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.

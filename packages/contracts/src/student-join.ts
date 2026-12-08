@@ -1,0 +1,80 @@
+import { z } from 'zod';
+
+/** T-229: ism-familiya — kamida ikki soʻz (ism va familiya), hujjatdagidek. */
+export const JoinFullName = z
+  .string()
+  .trim()
+  .min(3)
+  .max(80)
+  .refine((s) => s.split(/\s+/).length >= 2, 'NAME_NEEDS_SURNAME');
+
+export const BotJoinRequest = z.object({
+  telegramId: z.coerce.bigint().positive(),
+  username: z.string().max(64).optional(),
+  fullName: JoinFullName,
+  phone: z.string().min(7).max(20),
+  /** `false` — raqam qoʻlda yozilgan (Q-130). */
+  phoneVerified: z.boolean(),
+});
+export type BotJoinRequest = z.output<typeof BotJoinRequest>;
+
+export const BotJoinResult = z.object({
+  /**
+   * `linked` — Telegram tasdiqlagan raqam oʻquvchiga mos keldi, darhol ulandi;
+   * `pending` — ustoz/admin kartada hal qiladi; `in_use` — oʻquvchi boshqa Telegram'da.
+   */
+  result: z.enum(['linked', 'already_linked', 'pending', 'in_use']),
+  fullName: z.string().optional(),
+});
+export type BotJoinResult = z.infer<typeof BotJoinResult>;
+
+/** Ustoz kartadagi tugmani bosdi: `data` — callback (`jr:l|g|x:…`). */
+export const BotJoinDecideRequest = z.object({
+  telegramId: z.coerce.bigint().positive(),
+  data: z.string().min(3).max(64),
+});
+export type BotJoinDecideRequest = z.output<typeof BotJoinDecideRequest>;
+
+export const BotJoinDecideResult = z.object({
+  /** Qisqa javob (callback toast). */
+  toast: z.string(),
+  /** Hal qilindi — karta tugmalari olib tashlanadi, ostiga `result` yoziladi. */
+  result: z.string().optional(),
+});
+export type BotJoinDecideResult = z.infer<typeof BotJoinDecideResult>;
+
+/** Oʻquvchi botda «Ota-onangizni ulang» bosdi (T-222 havolasi, oʻzi uchun). */
+export const BotSelfInviteRequest = z.object({ telegramId: z.coerce.bigint().positive() });
+export const BotSelfInviteResult = z.object({
+  result: z.enum(['ok', 'not_student']),
+  url: z.string().optional(),
+});
+export type BotSelfInviteResult = z.infer<typeof BotSelfInviteResult>;
+
+export const JoinSuggestion = z.object({
+  studentId: z.string(),
+  fullName: z.string(),
+  groupId: z.string().nullable(),
+  groupName: z.string().nullable(),
+  /** Raqam aynan mos (aks holda — ism oʻxshash). */
+  byPhone: z.boolean(),
+});
+
+export const StudentJoinRequestItem = z.object({
+  id: z.string(),
+  fullName: z.string(),
+  phone: z.string(),
+  phoneVerified: z.boolean(),
+  username: z.string().nullable(),
+  createdAt: z.string(),
+  suggestions: z.array(JoinSuggestion),
+});
+export type StudentJoinRequestItem = z.infer<typeof StudentJoinRequestItem>;
+export type JoinSuggestion = z.infer<typeof JoinSuggestion>;
+
+export const JoinDecision = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('link'), studentId: z.string().uuid() }),
+  z.object({ action: z.literal('group'), groupId: z.string().uuid() }),
+  z.object({ action: z.literal('reject') }),
+]);
+export type JoinDecision = z.infer<typeof JoinDecision>;

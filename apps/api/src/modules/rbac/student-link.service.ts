@@ -106,6 +106,25 @@ export class StudentLinkService {
     });
   }
 
+  /**
+   * T-229: ustoz qaror qilgan oʻquvchini (soʻrov egasining) Telegram'iga bogʻlash — chaqiruvchi
+   * tranzaksiyasi ichida. Arxivdagi/yoʻq oʻquvchi — `in_use` (bogʻlanmaydi).
+   */
+  async attachById(
+    tx: Tx,
+    studentId: string,
+    telegramId: bigint,
+    phone: string,
+  ): Promise<AttachResult> {
+    const [student] = await tx
+      .select()
+      .from(students)
+      .where(eq(students.id, studentId))
+      .for('update');
+    if (!student || student.archivedAt !== null) return { result: 'in_use' };
+    return this.attach(tx, student, telegramId, phone);
+  }
+
   /** Topilgan oʻquvchini Telegram akkauntga bogʻlash — kod va raqam oqimi uchun bitta yoʻl. */
   private async attach(
     tx: Tx,
