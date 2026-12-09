@@ -28,6 +28,11 @@ services:
       - max_connections=60
       - -c
       - log_min_duration_statement=1000
+      # Sekin so'rovlar statistikasi (apps1 monitoring o'qiydi; kengaytma — apps1-monitor setup-project-db.sh).
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - pg_stat_statements.track=top
       - -c
       - timezone=UTC
     environment:
