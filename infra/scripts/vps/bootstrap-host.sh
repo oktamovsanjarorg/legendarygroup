@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Legendary Group — Hetzner hostini tayyorlash (T-021, ADR 0009). Root sifatida, idempotent:
+# Legendary Group — VPS hostini tayyorlash (Contabo) (T-021, ADR 0009). Root sifatida, idempotent:
 #
 #   sudo bash bootstrap-host.sh "<lgdeploy ochiq SSH kaliti>"
 #
@@ -8,7 +8,7 @@
 # yangilanishlari, SSH — faqat kalit, root kira olmaydi; `lgdeploy` user (docker guruhi, sudo YO'Q) —
 # GitHub Actions shu bilan kiradi; /opt/lg, /var/lib/lg, /var/backups/lg; systemd timerlar
 # (lg-monitor — 5 daqiqa, lg-backup — har kuni 02:00 Toshkent). Server yo'qolsa — yangi hostda
-# shu skript + runbook (docs/runbooks/hetzner-migration.md §Tiklash).
+# shu skript + runbook (docs/runbooks/vps-migration.md §Tiklash).
 # ==============================================================================
 set -euo pipefail
 
@@ -86,7 +86,7 @@ U
 unit lg-monitor 'Legendary Group prod monitoring (T-016)' \
   /opt/lg/current/infra/scripts/monitor.sh $'OnBootSec=2min\nOnUnitActiveSec=5min'
 unit lg-backup 'Legendary Group kunlik DB backup (T-021)' \
-  '/opt/lg/current/infra/scripts/hetzner/backup.sh daily' 'OnCalendar=*-*-* 02:00:00 Asia/Tashkent'
+  '/opt/lg/current/infra/scripts/vps/backup.sh daily' 'OnCalendar=*-*-* 02:00:00 Asia/Tashkent'
 systemctl daemon-reload
 # Birinchi deploy'gacha /opt/lg/current yo'q — servis shunchaki yiqiladi, deploydan keyin ishlaydi.
 systemctl enable --now lg-monitor.timer lg-backup.timer >/dev/null 2>&1

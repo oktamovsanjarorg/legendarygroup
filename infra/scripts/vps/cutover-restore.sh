@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Legendary Group — dump'dan Hetzner Postgres'ini tiklash (T-021; runbook hetzner-migration.md).
+# Legendary Group — dump'dan VPS Postgres'ini tiklash (T-021; runbook vps-migration.md).
 # `lgdeploy` sifatida, /opt/lg/current ichidan:
 #
 #   cutover-restore.sh <dump fayl (pg_dump -Fc, shifrlanmagan)> <kutilgan sha256>
 #
-# Ko'chirish kuni (RDS → Hetzner) va server yo'qolganda (backup.sh dump'i, `age -d` bilan ochilgan).
+# Ko'chirish kuni (RDS → VPS) va server yo'qolganda (backup.sh dump'i, `age -d` bilan ochilgan).
 # api/worker/bot to'xtatiladi → baza NOLDAN yaratiladi (eski ma'lumot o'chadi!) → `lg_app` roli →
 # pg_restore (xato bo'lsa — to'xtaydi) → migrate (ilova login'i + yangi migratsiyalar) → stek ko'tariladi.
 # ==============================================================================
@@ -22,7 +22,7 @@ source "$ENV_FILE"
 set +a
 LG_TAG="$(cat /var/lib/lg/production.current_tag)"
 export LG_TAG
-C=(docker compose -p lg-prod --env-file "$ENV_FILE" -f compose.prod.yml -f compose.hetzner.yml)
+C=(docker compose -p lg-prod --env-file "$ENV_FILE" -f compose.prod.yml -f compose.vps.yml)
 PSQL=(docker exec -i lg-prod-postgres-1 psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER")
 
 echo "== 1/4 ilova to'xtatiladi (postgres va redis qoladi)"

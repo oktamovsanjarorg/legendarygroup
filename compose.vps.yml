@@ -1,10 +1,10 @@
-# Legendary Group — Hetzner qatlami (T-021, ADR 0009). Har doim `compose.prod.yml` ustiga:
+# Legendary Group — VPS qatlami (Contabo) (T-021, ADR 0009). Har doim `compose.prod.yml` ustiga:
 #
-#   docker compose --env-file /etc/lg/production.env -f compose.prod.yml -f compose.hetzner.yml up -d
+#   docker compose --env-file /etc/lg/production.env -f compose.prod.yml -f compose.vps.yml up -d
 #
 # Farqi prod'dan: Postgres shu hostda konteynerda (RDS yo'q), fayllar S3'da qoladi — kalit
 # IAM roli o'rniga cheklangan IAM user'dan (faqat files bucket + backups'ga yozish).
-# Server: Hetzner CPX12 (1 vCPU, 2 GB + 2 GB swap). Haqiqiy sarf ~330 MB (2026-12-05 o'lchov),
+# Server: Contabo Cloud VPS 6 `apps1` (6 vCPU, 12 GB + 2 GB swap; boshqa loyihalar bilan umumiy). LG sarfi ~330 MB (2026-12-05 o'lchov),
 # limitlar — yuqori chegara, rezerv emas.
 name: lg-prod
 
