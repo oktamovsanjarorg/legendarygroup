@@ -70,11 +70,13 @@ services:
 
   # 80/443 — umumiy edge'da (bir server, bir nechta loyiha; runbook vps-migration.md §Edge).
   # Edge SNI bo'yicha TLS'ni ochmasdan shu Caddy'ga uzatadi (sertifikatlar LG'da qoladi), 443'da
-  # PROXY protocol bilan — mijozning haqiqiy IP'si (rate limit) saqlanadi.
+  # PROXY protocol bilan — mijozning haqiqiy IP'si (rate limit) saqlanadi. :9180 — HTTP metrikalari
+  # (apps1-monitor Prometheus'i edge tarmog'i orqali o'qiydi).
   caddy:
     ports: !reset []
     volumes:
-      - ./infra/caddy/vps:/etc/caddy/global.d:ro
+      - ./infra/caddy/vps/global:/etc/caddy/global.d:ro
+      - ./infra/caddy/vps/sites:/etc/caddy/sites.d:ro
     networks:
       default: {}
       edge:

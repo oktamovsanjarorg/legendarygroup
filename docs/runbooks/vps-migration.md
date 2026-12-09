@@ -24,7 +24,7 @@ CI — `lgdeploy` (sudo'siz, docker guruhi). Env: `/etc/lg/production.env`.
 
 80/443 — LG'da emas, umumiy edge'da: repo `oktamovsanjarorg/apps1-edge`, serverda `/opt/edge` (nginx).
 443 — SNI bo'yicha passthrough (TLS LG Caddy'sida, sertifikatlar `caddy_data`da) + PROXY protocol
-(`infra/caddy/vps/proxy-protocol.caddy` — Caddy mijoz IP'sini ko'radi, rate limit to'g'ri ishlaydi).
+(`infra/caddy/vps/global/proxy-protocol.caddy` — Caddy mijoz IP'sini ko'radi, rate limit to'g'ri ishlaydi). HTTP metrikalari — `global/metrics.caddy` + `sites/metrics.caddy` (`lg-caddy:9180`, faqat edge tarmog'ida).
 LG Caddy'si `edge` tarmog'ida `lg-caddy` taxallusi bilan (`compose.vps.yml`). Edge LG'dan **oldin**
 ko'tariladi — `edge` tarmog'i bo'lmasa LG deploy'i yiqiladi. HTTP/3 yo'q (h1/h2).
 

@@ -8,8 +8,8 @@
 {
 	# Admin API o'chiq — konfiguratsiyani tarmoqdan o'zgartirib bo'lmaydi.
 	admin off
-	# Hostga xos global sozlamalar (ixtiyoriy): VPS'da — umumiy edge orqali PROXY protocol
-	# (`infra/caddy/vps/`, compose.vps.yml mount qiladi). AWS'da papka yo'q — hech narsa qo'shilmaydi.
+	# Hostga xos global sozlamalar (ixtiyoriy): VPS'da — edge orqali PROXY protocol va metrikalar
+	# (`infra/caddy/vps/global/`, compose.vps.yml mount qiladi). AWS'da papka yo'q — hech narsa qo'shilmaydi.
 	import /etc/caddy/global.d/*.caddy
 	log {
 		output stdout
@@ -152,3 +152,7 @@ www.{$SITE_DOMAIN} {
 {$LEGACY_DOMAIN} {
 	redir https://{$APP_DOMAIN}{uri} 308
 }
+
+# Hostga xos qo'shimcha saytlar (ixtiyoriy): VPS'da — monitoring uchun metrikalar endpoint'i
+# (`infra/caddy/vps/sites/`). AWS'da papka yo'q.
+import /etc/caddy/sites.d/*.caddy

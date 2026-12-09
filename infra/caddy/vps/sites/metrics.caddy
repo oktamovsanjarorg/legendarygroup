@@ -1,0 +1,4 @@
+# Prometheus endpoint — faqat Docker tarmoqlarida (edge): port publish qilinmaydi, edge nginx 9180'ni uzatmaydi.
+:9180 {
+	metrics
+}
