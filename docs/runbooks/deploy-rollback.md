@@ -104,11 +104,11 @@ Tartib muhim: S3 CORS va env yangilanmasdan deploy qilinsa, Mini App'dan chek yu
 
 1. DNS: `app`, apex va `www` → server IP (`77.216.231.250`). Tekshiruv: `dig +short app.<domen>`.
 2. S3 CORS: `prod.tfvars`da `app_domain = "app.<domen>"` → `tofu plan` (faqat `aws_s3_bucket_cors_configuration.files` o'zgaradi) → `tofu apply`.
-3. Serverda `/etc/lg/production.env`: `APP_DOMAIN`, `SITE_DOMAIN`, `LEGACY_DOMAIN`; `apps1-edge` `nginx.conf`dagi ikkala map'ga yangi domenlar.
+3. Serverda `/etc/lg/production.env`: `APP_DOMAIN`, `SITE_DOMAIN`; `apps1-edge` `nginx.conf`dagi ikkala map'ga yangi domenlar.
 4. GitHub: `gh variable set APP_DOMAIN --env production --body app.<domen>` (smoke-test manzili).
 5. Prod deploy (`CD — Production (VPS — Contabo)`, workflow_dispatch). Bot ishga tushganda webhook va menyu tugmasini
    yangi `APP_DOMAIN` bilan o'zi qayta ro'yxatdan o'tkazadi; Caddy yangi hostlar uchun sertifikat oladi.
 6. BotFather → `/myapps` → Mini App URL'ini `https://app.<domen>/app/` ga o'zgartiring (`t.me/<bot>/app?startapp=…` havolalari uchun).
-7. Tekshiruv: `curl -sI https://app.<domen>/api/health/ready` → 200; `curl -sI https://<eski-host>/x` → 308 `app.<domen>/x`;
+7. Tekshiruv: `curl -sI https://app.<domen>/api/health/ready` → 200;
    `curl -sI https://<domen>` → 200 (sayt), `curl -s https://<domen>/sitemap.xml` → XML.
 8. Google Search Console → Sayt xaritalari: `https://<domen>/sitemap.xml` ni qayta yuboring; URL tekshiruvi → "Indekslashni so'rash".

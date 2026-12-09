@@ -8,13 +8,13 @@ CI — `lgdeploy` (sudo'siz, docker guruhi). Env: `/etc/lg/production.env`.
 
 - Prod — Contabo `apps1`. Yakuniy dump: 68 jadvalning qatorlar soni mos, `forbid_mutation` 11 ta, S3 o'qiladi, birinchi
   `db/daily` backup yozildi. Yozuv to'xtashi — ~2 daqiqa (21:11–21:13 Toshkent).
-- **DNS:** `app.`, apex, `www.` — Contabo'da (tasdiqlangan); `legendarygroup.uzbek-talim.uz` hali AWS IP'sida. AWS EC2'da `lg-forward` (nginx, TCP uzatish 80/443 → `77.216.231.250`)
-  trafikni Contabo'ga uzatadi. DNS o'zgarib, TTL o'tguncha **EC2 `lg-prod` o'chirilmaydi**. Uzatgich orqali kelganlarning
-  IP'si bitta (AWS) ko'rinadi — IP bo'yicha rate limit umumiy bo'ladi, shuning uchun DNS'ni cho'zmaslik kerak.
+- **DNS:** `app.`, apex, `www.` — Contabo'da. Eski sinov domeni `legendarygroup.uzbek-talim.uz` kerak emas (egasi, 2026-12-09) —
+  Caddy, edge va env'dan olib tashlandi.
+- AWS EC2 `lg-prod` **to'xtatilgan** (vaqtinchalik uzatgich bilan birga). Qayta yoqilsa ham ilova konteynerlari to'xtagan holda qoladi.
 - AWS'da `api`/`worker`/`bot`/`caddy` va `lg-monitor.timer` to'xtatilgan — **qayta yoqilmaydi** (eski baza, o'sha bot).
 - RDS `lg-prod` va `lg-prod-v2` **to'xtatilgan** (yakuniy snapshot `lg-prod-v2-final-20261209`). AWS 7 kundan keyin ularni o'zi
   qayta yoqadi — 2026-12-16 gacha o'chirish kerak.
-- Qolgan: eski domen DNS'i (egasi) → `lg-forward` va EC2'ni to'xtatish → 2026-12-16 da EC2/RDS/ECR o'chirish.
+- Qolgan: 2026-12-16 da EC2 (+ Elastic IP), RDS, ECR o'chirish.
 
 ## Tayyor
 
