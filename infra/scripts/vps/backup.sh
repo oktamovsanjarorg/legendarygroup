@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Legendary Group — Postgres backup (T-021, ADR 0009; 06 §5). Hetzner'da RDS PITR yo'q — shu
+# Legendary Group — Postgres backup (T-021, ADR 0009; 06 §5). VPS'da RDS PITR yo'q — shu
 # skript yagona himoya, shuning uchun har kuni (lg-backup.timer, 02:00 Toshkent) + har deploydan oldin.
 #
 #   backup.sh daily|predeploy

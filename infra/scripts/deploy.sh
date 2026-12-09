@@ -54,7 +54,7 @@ COMPOSE_ARGS=(--env-file "$ENV_FILE" -f compose.prod.yml)
 if [[ "$ENV" == "staging" ]]; then
   COMPOSE_ARGS+=(-f compose.staging.yml)
 fi
-# Hosting qatlami (T-021): Hetzner'da `compose.hetzner.yml` (Postgres konteynerda).
+# Hosting qatlami (T-021): VPS'da (Contabo) `compose.vps.yml` (Postgres konteynerda).
 if [[ -n "${LG_EXTRA_COMPOSE:-}" ]]; then
   COMPOSE_ARGS+=(-f "$LG_EXTRA_COMPOSE")
 fi

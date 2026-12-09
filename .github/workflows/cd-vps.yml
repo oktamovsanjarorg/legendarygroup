@@ -1,12 +1,12 @@
-name: CD — Production (Hetzner)
+name: CD — Production (VPS — Contabo)
 
 # T-021 (ADR 0009): qo'lda → `production` environment (egasi tasdiqlaydi) → amd64 image'lar
-# GHCR'ga → SSH (`lgdeploy`, sudo'siz) orqali serverda hetzner/remote-deploy.sh (deploydan oldin
+# GHCR'ga → SSH (`lgdeploy`, sudo'siz) orqali serverda vps/remote-deploy.sh (deploydan oldin
 # DB backup, migratsiya, healthcheck, avto-rollback) → tashqi smoke test.
-# Ko'chirish tugagach (runbook hetzner-migration.md) `release` trigger shu yerga o'tadi.
+# Ko'chirish tugagach (runbook vps-migration.md) `release` trigger shu yerga o'tadi.
 #
-# Environment `production`: Variables — HETZNER_HOST, APP_DOMAIN;
-#   Secrets — HETZNER_SSH_KEY (lgdeploy maxfiy kaliti), HETZNER_KNOWN_HOSTS (`ssh-keyscan` natijasi).
+# Environment `production`: Variables — VPS_HOST, APP_DOMAIN;
+#   Secrets — VPS_SSH_KEY (lgdeploy maxfiy kaliti), VPS_KNOWN_HOSTS (`ssh-keyscan` natijasi).
 # Ilova sirlari GitHub'da YO'Q — faqat serverda /etc/lg/production.env.
 
 on:
@@ -56,7 +56,7 @@ jobs:
           [[ "$tag" =~ ^[A-Za-z0-9._-]{1,100}$ ]] || { echo "Yaroqsiz teg: $tag" >&2; exit 1; }
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "registry=${REGISTRY,,}" >> "$GITHUB_OUTPUT"
-          echo "### Deploy (Hetzner): \`$tag\` ($(git rev-parse HEAD))" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Deploy (VPS): \`$tag\` ($(git rev-parse HEAD))" >> "$GITHUB_STEP_SUMMARY"
 
       - name: GHCR login
         uses: docker/login-action@v3
@@ -92,14 +92,14 @@ jobs:
 
       - name: SSH
         env:
-          KEY: ${{ secrets.HETZNER_SSH_KEY }}
-          KNOWN: ${{ secrets.HETZNER_KNOWN_HOSTS }}
+          KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN: ${{ secrets.VPS_KNOWN_HOSTS }}
         run: |
           install -d -m 0700 ~/.ssh
           printf '%s\n' "$KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
           printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
           printf 'Host lg\n  HostName %s\n  User lgdeploy\n  IdentityFile ~/.ssh/id_deploy\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n' \
-            "${{ vars.HETZNER_HOST }}" > ~/.ssh/config
+            "${{ vars.VPS_HOST }}" > ~/.ssh/config
 
       # Reliz to'plami: compose fayllari + skriptlar + reliz yozuvlari (serverga git kerak emas).
       - name: Serverda deploy
@@ -109,16 +109,16 @@ jobs:
         run: |
           git log --format='%H %s' -n 100 > release-log.txt
           dir="/opt/lg/releases/${TAG}"
-          tar -czf - compose.prod.yml compose.hetzner.yml infra/scripts release-log.txt \
+          tar -czf - compose.prod.yml compose.vps.yml infra/scripts release-log.txt \
             | ssh lg "rm -rf '$dir' && mkdir -p '$dir' && tar -xz -C '$dir'"
           printf '%s' "$GHCR_TOKEN" \
-            | ssh lg "'$dir/infra/scripts/hetzner/remote-deploy.sh' '$TAG' '${GITHUB_ACTOR}'"
+            | ssh lg "'$dir/infra/scripts/vps/remote-deploy.sh' '$TAG' '${GITHUB_ACTOR}'"
 
-      # --resolve: DNS qayerga qarashidan qat'i nazar aynan Hetzner serveri tekshiriladi.
+      # --resolve: DNS qayerga qarashidan qat'i nazar aynan VPS serveri tekshiriladi.
       - name: Smoke test (tashqaridan, HTTPS)
         if: inputs.smoke
         env:
-          HOST: ${{ vars.HETZNER_HOST }}
+          HOST: ${{ vars.VPS_HOST }}
           DOMAIN: ${{ vars.APP_DOMAIN }}
         run: |
           for path in /api/health/ready / /app/; do

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Legendary Group — Hetzner serverdagi deploy (T-021, ADR 0009). GitHub Actions SSH orqali
+# Legendary Group — VPS (Contabo) serverdagi deploy (T-021, ADR 0009). GitHub Actions SSH orqali
 # `lgdeploy` user'i sifatida chaqiradi; reliz to'plami /opt/lg/releases/<TAG> ga ochilgan.
 #
 #   echo "$GHCR_TOKEN" | remote-deploy.sh <TAG> <GHCR_USER>
@@ -9,9 +9,9 @@
 # logout — serverda uzoq muddatli registry kaliti saqlanmaydi.
 #
 # 1. deploydan oldin DB backup (backup.sh — RDS snapshot o'rniga)
-# 2. GHCR login → deploy.sh production (compose.hetzner.yml qatlami bilan) → logout
+# 2. GHCR login → deploy.sh production (compose.vps.yml qatlami bilan) → logout
 # 3. /opt/lg/current → shu reliz; eski relizlar va image'lar tozalanadi; Telegram xabari
-# Env: /etc/lg/production.env (qo'lda, 0640 root:lgdeploy — runbook hetzner-migration.md).
+# Env: /etc/lg/production.env (qo'lda, 0640 root:lgdeploy — runbook vps-migration.md).
 # ==============================================================================
 set -euo pipefail
 
@@ -22,7 +22,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SCRIPTS="$(cd "$HERE/.." && pwd)"
 RELEASE_DIR="$(cd "$SCRIPTS/../.." && pwd)"
 ENV_FILE=/etc/lg/production.env
-export STATE_DIR=/var/lib/lg LG_EXTRA_COMPOSE=compose.hetzner.yml
+export STATE_DIR=/var/lib/lg LG_EXTRA_COMPOSE=compose.vps.yml
 [[ -r "$ENV_FILE" ]] || { echo "XATO: $ENV_FILE o'qib bo'lmaydi" >&2; exit 1; }
 
 STAGE="boshlanish"
