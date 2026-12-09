@@ -1065,10 +1065,12 @@
 - **Muammo:** arxivlash / «Telegramdan uzish» oʻquvchi rolini olardi, lekin Telegram akkaunt qolardi; bot rolsiz akkauntni «ulangan» (hatto xodim) deb bilardi. Butunlay oʻchirish (Q-124) ham akkaunt va ota-ona ulanishini qoldirardi.
 - **Bajarildi (2026-12-09):** `dropRole` (rbac) — rol olinsa va boshqa roli qolmasa Telegram uziladi, sessiyalar yopiladi; arxivlash, «Telegramdan uzish», T-232 tuzatish, butunlay oʻchirish shu yoʻl bilan. Oʻchirishda boshqa farzandi qolmagan ota-ona ham uziladi (T-235). Bot: rolsiz akkaunt — «roʻyxatda yoʻq». Migratsiya 0053 — qolib ketgan rolsiz akkauntlarning Telegrami uziladi (audit `user.telegram_released`). Pul tarixi bor oʻquvchi butunlay oʻchmaydi (ledger) — arxiv yetadi: bot ishlamaydi, roʻyxatlarda koʻrinmaydi. Int 728.
 
-### ⬜ T-227 · Statistika — bitta sahifa, koʻproq koʻrsatkich, oson topiladi
+### 🟨 T-227 · Statistika — bitta sahifa, koʻproq koʻrsatkich, oson topiladi
 
 - **Sabab (egasi, 2026-12-08):** «natijalar, statistika juda chuqurlashib ketgan, oson topilishi kerak; statistikani koʻpaytir».
 - **AC:** bosh sahifa/menyudan bir bosishda; Sherzod «Statistika» namunasi: oʻquvchilar, faollar, davomat, test oʻrtachasi, «Eʼtibor kerak», guruhlar boʻyicha davomat, eng yaxshi natijalar, haftalik faollik, daromad (ruxsat boʻlsa).
+- **Bajarildi — 1-qism (2026-12-10, egasi: «natijalar boʻlimi yashirinib qolmaganmi?»):** bosh sahifada «Oʻquvchilar natijasi · shu oy» (`ResultsHomeCard`: davomat, test oʻrtachasi, «Eʼtibor kerak» → MR-05, «Natijalar» → MR-01) — Director/Admin (MS-01) va Ustozda (MT-01, darssiz kunda ham). Menyuda «Natijalar» — «Darslar» boshida; MT-11 da oyliklar tepasida. MS-01 koʻrsatkichlarida faqat tushum va bugungi davomat: cheklar, soʻrovlar, belgilanmagan darslar, kelmaganlar — «Kutayotgan ishlar»da. Flow test 5.
+- **Qoldi:** eng yaxshi natijalar, haftalik faollik, daromad — MR-01 da.
 
 ### ⬜ T-228 · «Natijalar» qayta koʻrib chiqish: utest integratsiyasi va Excel chala maʼlumotlar
 

@@ -3,6 +3,8 @@ import { must, OfflineFrame, STAFF_TABS, stateStories, TabRoot } from '../story-
 import { ApprovalDecisionView, ApprovalsView } from './approvals.js';
 import { StaffDashboardView } from './dashboard.js';
 import { staffTodos } from '../../data/staff-todo.js';
+import { ResultsHomeCard } from '../results/home-card.js';
+import { overviewMock } from '../results/results-mock.js';
 import { StaffMoreView } from './more.js';
 import { ROLE_PERMISSIONS } from '@lg/contracts';
 import { staffMenuFor } from '../../data/staff-menu.js';
@@ -24,6 +26,7 @@ const root = (active: string, node: React.ReactNode) => (
   </TabRoot>
 );
 const all = () => true;
+const results = <ResultsHomeCard total={overviewMock.total} onOpen={noop} onAttention={noop} />;
 const first = must(QUEUE[0]);
 const dup = must(QUEUE[1]);
 const discount = must(APPROVALS[0]);
@@ -32,13 +35,17 @@ const student = must(STUDENTS[0]);
 export const MS01_Director: Story = {
   tags: ['primary'],
   render: () =>
-    root('/', <StaffDashboardView k={KPI} todos={staffTodos(KPI, all)} onOpen={noop} />),
+    root(
+      '/',
+      <StaffDashboardView k={KPI} todos={staffTodos(KPI, all)} results={results} onOpen={noop} />,
+    ),
 };
 /** T-220: kutayotgan ish yo'q — «Hammasi joyida». */
 export const MS01_AllDone: Story = {
-  render: () => root('/', <StaffDashboardView k={KPI} todos={[]} onOpen={noop} />),
+  render: () =>
+    root('/', <StaffDashboardView k={KPI} todos={[]} results={results} onOpen={noop} />),
 };
-/** Admin: "So'rovlar" plitkasi yo'q. */
+/** Admin: so'rovlar ishi yo'q. */
 export const MS01_Admin: Story = {
   render: () =>
     root(

@@ -3,7 +3,6 @@ export const teacherMessages = {
   today: {
     title: 'Bugun',
     empty: 'Bugun darsingiz yoʻq',
-    emptyHint: 'Haftalik jadvalni koʻrishingiz mumkin.',
     emptyAction: 'Jadvalni koʻrish',
     unmarkedWarning: '{n} ta darsda davomat belgilanmagan',
     lessonNow: 'Hozir',

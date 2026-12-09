@@ -1,6 +1,7 @@
 import { formatTime, miniappMessages as t } from '@lg/i18n';
-import { EmptyState, InlineButton, ListItem, Section, StatusChip } from '@lg/ui-tg';
-import { AlertTriangle } from 'lucide-react';
+import { ListItem, Section, StatusChip } from '@lg/ui-tg';
+import { AlertTriangle, CalendarX } from 'lucide-react';
+import type { ReactNode } from 'react';
 import type { LessonInfo } from './lesson-header.js';
 
 export type LessonState =
@@ -36,17 +37,27 @@ interface Props {
   lessons: readonly TodayLesson[];
   onOpen: (lesson: TodayLesson) => void;
   onSchedule: () => void;
+  /** «Oʻquvchilar natijasi» bloki (T-227); darssiz kunda ham koʻrinadi. */
+  results?: ReactNode;
 }
 
 /** MT-01 Bugun (FR-ATT-1/5): bugungi darslar; belgilanmaganlar tepada ogohlantirish bilan. */
-export function TodayView({ lessons, onOpen, onSchedule }: Props) {
+export function TodayView({ lessons, onOpen, onSchedule, results }: Props) {
   if (lessons.length === 0)
     return (
-      <EmptyState
-        title={t.today.empty}
-        hint={t.today.emptyHint}
-        action={<InlineButton onClick={onSchedule}>{t.today.emptyAction}</InlineButton>}
-      />
+      <main className="flex flex-col gap-3 p-2 pt-3">
+        <h1 className="px-2 text-2xl font-bold text-text">{t.today.title}</h1>
+        <Section>
+          <ListItem
+            before={<CalendarX className="size-5" aria-hidden />}
+            title={t.today.empty}
+            subtitle={t.today.emptyAction}
+            chevron
+            onClick={onSchedule}
+          />
+        </Section>
+        {results}
+      </main>
     );
   const unmarked = lessons.filter((l) => l.state.kind === 'unmarked').length;
   return (
@@ -86,6 +97,7 @@ export function TodayView({ lessons, onOpen, onSchedule }: Props) {
           />
         ))}
       </Section>
+      {results}
     </main>
   );
 }

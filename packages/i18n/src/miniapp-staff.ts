@@ -80,11 +80,7 @@ export const staffMessages = {
   dashboard: {
     title: 'Bugun',
     revenue: 'Bugungi tushum',
-    attendance: 'Davomat',
-    unmarked: 'Belgilanmagan darslar',
-    queue: 'Cheklar navbatda',
-    approvals: 'Tasdiqlash soʻrovlari',
-    absentToday: 'Bugun kelmaganlar',
+    attendance: 'Bugungi davomat',
     vsYesterday: 'kecha: {v}',
   },
   review: {

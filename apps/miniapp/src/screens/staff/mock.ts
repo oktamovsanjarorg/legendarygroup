@@ -16,7 +16,6 @@ export const KPI: StaffKpi = {
   revenue: 4_550_000n,
   revenueYesterday: 3_900_000n,
   attendancePercent: 91,
-  unmarkedLessons: 1,
   absentToday: 6,
   queue: 3,
   approvals: 2,

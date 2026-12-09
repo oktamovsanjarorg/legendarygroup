@@ -76,6 +76,8 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
     permission: 'expense.manage',
     to: '/staff/expenses/new',
   },
+  // T-214: davomat, uyga vazifa, testlar; «Darslar» boshida — oson topilsin (T-227)
+  { key: 'results', section: 'lessons', permission: 'group.view', to: '/staff/results' },
   // `group.view` ustozda ham bor — xodim menyusi faqat Admin/Director tablari bilan ko'rinadi
   { key: 'groups', section: 'lessons', permission: 'group.view', to: '/staff/groups' },
   { key: 'calendar', section: 'lessons', permission: 'lesson.manage', to: '/staff/calendar' },
@@ -109,8 +111,6 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
   },
   { key: 'finance', section: 'director', permission: 'finance.view', to: '/staff/finance' },
   { key: 'payroll', section: 'director', permission: 'payroll.manage', to: '/staff/payroll' },
-  // T-214: davomat, uyga vazifa, testlar — ko'rish, PDF/Excel, botga kartochka
-  { key: 'results', section: 'director', permission: 'group.view', to: '/staff/results' },
   // `stats.operational` ustozda ham bor (scope bilan) — markaz hisobotlari faqat xodim menyusida
   { key: 'reports', section: 'director', permission: 'stats.operational', to: '/staff/reports' },
   {
