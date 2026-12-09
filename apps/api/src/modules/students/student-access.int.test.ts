@@ -4,9 +4,10 @@ import {
   type StudentAccessCodeResult,
   type StudentDetail,
 } from '@lg/contracts';
-import { auditLogs, closeDb, createDb, type Database, seed, students } from '@lg/db';
+import { readFileSync } from 'node:fs';
+import { auditLogs, closeDb, createDb, type Database, seed, students, users } from '@lg/db';
 import { addDays, formatDateToYmd } from '@lg/domain';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { TEST_ENV } from '../../test/env.js';
@@ -256,6 +257,39 @@ describe('Oʻquvchi kirish kodi va Telegram bogʻlanish (T-126, D1–D6)', () =>
     await call('POST', `students/${sId}/archive`, adminToken);
 
     expect((await call('GET', `students/${sId}`, token)).statusCode).toBe(401);
+    // T-237: bot ham ishlamaydi — Telegram uzilgan, holat «roʻyxatda yoʻq»
+    const [u] = await db.select().from(users).where(eq(users.id, row!.userId!));
+    expect(u?.telegramId).toBeNull();
+    const st = await t.app.inject({
+      method: 'POST',
+      url: '/internal/guardian/status',
+      headers: internalHeaders,
+      payload: { telegramId: tgId(7) },
+    });
+    expect(st.json<{ status: string }>().status).toBe('not_registered');
+  });
+
+  it('T-237 migratsiya 0053: rolsiz akkauntning qolib ketgan Telegrami uziladi (idempotent)', async () => {
+    const [u] = await db
+      .insert(users)
+      .values({
+        fullName: 'Eski Oʻquvchi',
+        phone: '+998906660053',
+        telegramId: 906_660_053n,
+        status: 'active',
+      })
+      .returning();
+    const file = new URL(
+      '../../../../../packages/db/drizzle/0053_release_roleless_telegram.sql',
+      import.meta.url,
+    );
+    const migration = readFileSync(file, 'utf8');
+    await db.execute(sql.raw(migration));
+    await db.execute(sql.raw(migration));
+    const [after] = await db.select().from(users).where(eq(users.id, u!.id));
+    expect(after?.telegramId).toBeNull();
+    const logs = await db.select().from(auditLogs).where(eq(auditLogs.entityId, u!.id));
+    expect(logs.map((l) => l.action)).toEqual(['user.telegram_released']);
   });
 
   it('10. Forbidden: oʻquvchi begona oʻquvchini, toʻlovlarni va xodim endpointlarini ololmaydi', async () => {

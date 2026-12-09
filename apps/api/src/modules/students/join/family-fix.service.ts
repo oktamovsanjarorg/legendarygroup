@@ -2,11 +2,9 @@ import { Inject, Injectable } from '@nestjs/common';
 import {
   type Database,
   guardians,
-  roles,
   studentGuardians,
   students,
   type Transaction,
-  userRoles,
   users,
 } from '@lg/db';
 import type { Clock } from '@lg/domain';
@@ -14,7 +12,7 @@ import { and, eq, inArray } from 'drizzle-orm';
 import { type AuditContext, AuditService } from '../../../common/audit/audit.service.js';
 import { CLOCK_TOKEN } from '../../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../../common/db/db.tokens.js';
-import { releaseOrphanGuardian, StudentLinkService, unlinkTelegram } from '../../rbac/index.js';
+import { dropRole, releaseOrphanGuardian, StudentLinkService } from '../../rbac/index.js';
 import { ensurePrimary } from '../guardian-links.js';
 import type { FamilyFix } from './join-codec.js';
 import { FamilyPhoneService } from './family-phone.service.js';
@@ -95,13 +93,8 @@ export class FamilyFixService {
   private async unlinkStudent(tx: Transaction, actor: JoinActor, studentId: string) {
     const [s] = await tx.select().from(students).where(eq(students.id, studentId)).for('update');
     if (!s?.userId) throw new JoinRefused('Allaqachon bekor qilingan');
-    const [role] = await tx.select().from(roles).where(eq(roles.code, 'student'));
-    if (role)
-      await tx
-        .delete(userRoles)
-        .where(and(eq(userRoles.userId, s.userId), eq(userRoles.roleId, role.id)));
     await tx.update(students).set({ userId: null }).where(eq(students.id, studentId));
-    await unlinkTelegram(tx, s.userId, this.clock.now());
+    await dropRole(tx, s.userId, 'student', this.clock.now());
     await this.audit.record(
       ctxOf(actor),
       { action: 'student.telegram_unlinked', entity: 'student', entityId: studentId },

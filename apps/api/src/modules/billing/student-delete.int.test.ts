@@ -9,11 +9,12 @@ import {
   seed,
   studentGuardians,
   students,
+  users,
 } from '@lg/db';
 import { addDays, formatDateToYmd } from '@lg/domain';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { tokensForAllRoles } from '../../test/role-tokens.js';
+import { createUserWithRole, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
 
 let t: TestApp;
@@ -99,6 +100,23 @@ describe('DELETE /students/:id — arxivdagi oʻquvchini oʻchirish (Q-124, FR-S
 
     expect((await call('GET', `students/${id}`, 'director')).statusCode).toBe(404);
     expect((await del(id)).statusCode).toBe(404);
+  });
+
+  it('T-237: oʻchirilgan oʻquvchining botga ulangan ota-onasi (boshqa farzandi yoʻq) — bot uziladi', async () => {
+    const id = await idOf('students', {
+      fullName: 'Botli Bola',
+      guardians: [{ fullName: 'Botli Ona', phone: '+998901112299', relation: 'mother' }],
+    });
+    const [g] = await db.select().from(guardians).where(eq(guardians.phone, '+998901112299'));
+    const userId = await createUserWithRole(db, 'guardian', '+998901112299');
+    await db.update(users).set({ telegramId: 901_112_299n }).where(eq(users.id, userId));
+    await db.update(guardians).set({ userId }).where(eq(guardians.id, g!.id));
+    expect((await call('POST', `students/${id}/archive`, 'admin')).statusCode).toBe(200);
+    expect((await del(id)).statusCode).toBe(204);
+    const [after] = await db.select().from(guardians).where(eq(guardians.id, g!.id));
+    expect(after?.userId).toBeNull();
+    const [u] = await db.select().from(users).where(eq(users.id, userId));
+    expect(u?.telegramId).toBeNull();
   });
 
   it('forbidden: Admin, Ustoz, Ota-ona — 403 (student.delete faqat Director)', async () => {

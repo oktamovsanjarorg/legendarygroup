@@ -111,6 +111,7 @@ export const auditActionMessages = {
     'guardian_link_request.approved': 'Bogʻlanish soʻrovi tasdiqlandi',
     'guardian_invite.created': 'Ota-ona taklif havolasi yaratildi',
     'guardian_invite.accepted': 'Ota-ona havola orqali ulandi',
+    'user.telegram_released': 'Rolsiz akkauntning Telegrami uzildi',
     'guardian.orphan_released': 'Farzandsiz qolgan ota-ona akkaunti yopildi',
     'guardian.family_phone_undone': 'Ota-ona ulanishi bekor qilindi',
     'guardian.family_phone_linked': 'Ota-ona farzandlari raqami bilan ulandi',
