@@ -1,6 +1,17 @@
 import type { RoleCode } from '@lg/contracts';
-import { closeDb, createDb, type Database, guardians, seed } from '@lg/db';
-import { eq } from 'drizzle-orm';
+import { readFileSync } from 'node:fs';
+import {
+  auditLogs,
+  closeDb,
+  createDb,
+  type Database,
+  guardians,
+  roles,
+  seed,
+  userRoles,
+  users,
+} from '@lg/db';
+import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
@@ -17,6 +28,7 @@ let parent = '';
 let own = '';
 let foreign = '';
 let ownGuardianId = '';
+let parentUserId = '';
 
 const get = (url: string, token: string) =>
   t.app.inject({
@@ -63,6 +75,8 @@ beforeAll(async () => {
   ownGuardianId = a.guardians[0]!.guardianId;
   // Bot orqali bog'lanish (T-110) simulyatsiyasi: guardians.user_id to'ldiriladi.
   const userId = await createUserWithRole(db, 'guardian', '+998935550001');
+  parentUserId = userId;
+  await db.update(users).set({ telegramId: 998_935_550_001n }).where(eq(users.id, userId));
   await db.update(guardians).set({ userId }).where(eq(guardians.id, ownGuardianId));
   parent = await tokenFor(t, db, userId, 'guardian');
 });
@@ -140,6 +154,53 @@ describe('Arxiv va uzilish', () => {
     const rest = res.json<{ isPrimary: boolean }[]>();
     expect(rest).toHaveLength(1);
     expect(rest[0]?.isPrimary).toBe(true);
-    expect((await get(`students/${own}`, parent)).statusCode).toBe(404);
+    // T-235: oxirgi farzandi edi — akkaunt yopiladi (token eskiradi), panel qolib ketmaydi
+    expect((await get(`students/${own}`, parent)).statusCode).toBe(401);
+    const [g] = await db.select().from(guardians).where(eq(guardians.id, ownGuardianId));
+    expect(g?.userId).toBeNull();
+    const [u] = await db.select().from(users).where(eq(users.id, parentUserId));
+    expect(u?.telegramId).toBeNull();
+  });
+
+  it('T-235: ota-ona ham ustoz boʻlsa — faqat ota-ona roli olinadi, Telegram qoladi', async () => {
+    const kid = (
+      await admin('POST', 'students', {
+        fullName: 'Ustoz Farzandi',
+        guardians: [{ fullName: 'Ustoz Ota', phone: '+998935550077', relation: 'father' }],
+      })
+    ).json<{ id: string; guardians: { guardianId: string }[] }>();
+    const gid = kid.guardians[0]!.guardianId;
+    const userId = await createUserWithRole(db, 'teacher', '+998935550077');
+    await db.update(users).set({ telegramId: 998_935_550_077n }).where(eq(users.id, userId));
+    const [role] = await db.select().from(roles).where(eq(roles.code, 'guardian'));
+    await db.insert(userRoles).values({ userId, roleId: role!.id });
+    await db.update(guardians).set({ userId }).where(eq(guardians.id, gid));
+    expect((await admin('DELETE', `students/${kid.id}/guardians/${gid}`)).statusCode).toBe(200);
+    const [u] = await db.select().from(users).where(eq(users.id, userId));
+    expect(u?.telegramId).toBe(998_935_550_077n);
+    const left = await db.select().from(userRoles).where(eq(userRoles.userId, userId));
+    expect(left.map((r) => r.roleId)).not.toContain(role!.id);
+  });
+
+  it('T-235 migratsiya 0051: qolib ketgan farzandsiz ota-ona akkaunti yopiladi (idempotent)', async () => {
+    const userId = await createUserWithRole(db, 'guardian', '+998935550088');
+    await db.update(users).set({ telegramId: 998_935_550_088n }).where(eq(users.id, userId));
+    const [g] = await db
+      .insert(guardians)
+      .values({ fullName: 'Eski Ota', phone: '+998935550088', userId })
+      .returning();
+    const file = new URL(
+      '../../../../../packages/db/drizzle/0051_release_orphan_guardians.sql',
+      import.meta.url,
+    );
+    const migration = readFileSync(file, 'utf8');
+    await db.execute(sql.raw(migration));
+    await db.execute(sql.raw(migration));
+    const [after] = await db.select().from(guardians).where(eq(guardians.id, g!.id));
+    expect(after?.userId).toBeNull();
+    const [u] = await db.select().from(users).where(eq(users.id, userId));
+    expect(u?.telegramId).toBeNull();
+    const logs = await db.select().from(auditLogs).where(eq(auditLogs.entityId, g!.id));
+    expect(logs.map((l) => l.action)).toEqual(['guardian.orphan_released']);
   });
 });

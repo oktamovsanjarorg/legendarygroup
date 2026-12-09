@@ -1,12 +1,15 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type { GuardianInput, StudentGuardian, UpdateGuardianLinkRequest } from '@lg/contracts';
 import { type Database, guardians, studentGuardians, students, type Transaction } from '@lg/db';
+import type { Clock } from '@lg/domain';
 import { and, eq } from 'drizzle-orm';
 import type { z } from 'zod';
 import { maskPii } from '../../common/audit/audit-diff.js';
 import { type AuditContext, AuditService } from '../../common/audit/audit.service.js';
+import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
+import { releaseOrphanGuardian } from '../rbac/index.js';
 import { ensurePrimary, findOrCreateGuardian, makePrimary } from './guardian-links.js';
 import { StudentsQueryService } from './students-query.service.js';
 import { toGuardian } from './students.serializer.js';
@@ -24,6 +27,7 @@ export class StudentGuardiansService {
     @Inject(DB_TOKEN) private readonly db: Database,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(StudentsQueryService) private readonly query: StudentsQueryService,
+    @Inject(CLOCK_TOKEN) private readonly clock: Clock,
   ) {}
 
   async link(ctx: AuditContext, studentId: string, input: LinkInput): Promise<StudentGuardian[]> {
@@ -103,6 +107,8 @@ export class StudentGuardiansService {
       const before = await this.lockLink(tx, ids);
       await tx.delete(studentGuardians).where(this.linkWhere(ids));
       if (before.isPrimary) await ensurePrimary(tx, ids.studentId);
+      // T-235: oxirgi farzandi edi — panel ochiq qolmasin (rol/Telegram)
+      await releaseOrphanGuardian(tx, ids.guardianId, this.clock.now());
       await this.audit.record(
         ctx,
         {
