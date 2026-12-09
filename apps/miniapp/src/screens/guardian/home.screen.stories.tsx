@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { GUARDIAN_TABS, OfflineFrame, stateStories, TabRoot } from '../story-kit.js';
 import { GuardianHomeView } from './home.js';
-import { CHILDREN } from './mock.js';
+import { latestResult } from '../../data/results-map.js';
+import { CHILDREN, RESULTS } from './mock.js';
 
 const noop = () => undefined;
 const first = CHILDREN[0] ?? { id: 'x', name: '—', today: { kind: 'none' as const }, debt: 0n };
@@ -21,7 +22,16 @@ type Story = StoryObj<typeof meta>;
 /** Ikki farzand, birinchisida qarz — MainButton "To'lash". */
 export const Default: Story = {
   tags: ['primary'],
-  render: () => <GuardianHomeView items={CHILDREN} selected="c1" onSelect={noop} onPay={noop} />,
+  render: () => (
+    <GuardianHomeView
+      items={CHILDREN}
+      selected="c1"
+      onSelect={noop}
+      onPay={noop}
+      last={latestResult(RESULTS)}
+      onResults={noop}
+    />
+  ),
 };
 /** Ikkinchi farzand: avans, dars hali boshlanmagan. */
 export const SecondChildAdvance: Story = {

@@ -9,6 +9,7 @@ import {
   useChildren,
   useChildSummaries,
 } from '../data/guardian.js';
+import { latestResult } from '../data/results-map.js';
 import { QueryView } from '../data/query-view.js';
 import { useSelectedChild } from '../data/selected-child.js';
 import { GuardianHomeView } from '../screens/guardian/home.js';
@@ -31,6 +32,8 @@ export function GuardianHomePage() {
   const children = useChildren();
   const summaries = useChildSummaries(children.data);
   const [childId, setChildId] = useSelectedChild(children.data?.map((c) => c.id) ?? []);
+  // «Natijalar» tabi bilan bir xil kesh: tab darhol ochiladi. Xato bo'lsa — faqat blok chiqmaydi.
+  const results = useChildResults(childId);
   return (
     <QueryView
       query={children}
@@ -44,6 +47,8 @@ export function GuardianHomePage() {
               selected={childId ?? ''}
               onSelect={setChildId}
               onPay={() => void navigate({ to: '/pay' })}
+              last={results.data && latestResult(results.data)}
+              onResults={() => void navigate({ to: '/results' })}
             />
           )}
         </QueryView>

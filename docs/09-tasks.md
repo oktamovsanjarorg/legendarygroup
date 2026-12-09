@@ -1070,6 +1070,7 @@
 - **Sabab (egasi, 2026-12-08):** «natijalar, statistika juda chuqurlashib ketgan, oson topilishi kerak; statistikani koʻpaytir».
 - **AC:** bosh sahifa/menyudan bir bosishda; Sherzod «Statistika» namunasi: oʻquvchilar, faollar, davomat, test oʻrtachasi, «Eʼtibor kerak», guruhlar boʻyicha davomat, eng yaxshi natijalar, haftalik faollik, daromad (ruxsat boʻlsa).
 - **Bajarildi — 1-qism (2026-12-10, egasi: «natijalar boʻlimi yashirinib qolmaganmi?»):** bosh sahifada «Oʻquvchilar natijasi · shu oy» (`ResultsHomeCard`: davomat, test oʻrtachasi, «Eʼtibor kerak» → MR-05, «Natijalar» → MR-01) — Director/Admin (MS-01) va Ustozda (MT-01, darssiz kunda ham). Menyuda «Natijalar» — «Darslar» boshida; MT-11 da oyliklar tepasida. MS-01 koʻrsatkichlarida faqat tushum va bugungi davomat: cheklar, soʻrovlar, belgilanmagan darslar, kelmaganlar — «Kutayotgan ishlar»da. Flow test 5.
+- **Bajarildi — 2-qism (2026-12-10):** MG-01 da «Oxirgi natija» (eng yangi test yoki baho → MG-02). Web W-04: «Oy tushumi», «Umumiy qarz», «Cheklar navbatda» kartalari bosilsa hech narsa ochmasdi — endi /pnl, /debtors, /payments/queue; «Davomat» — /attendance; ruxsat yoʻq boʻlsa karta bosilmaydi; qarz 0 — qizil emas.
 - **Qoldi:** eng yaxshi natijalar, haftalik faollik, daromad — MR-01 da.
 
 ### ⬜ T-228 · «Natijalar» qayta koʻrib chiqish: utest integratsiyasi va Excel chala maʼlumotlar

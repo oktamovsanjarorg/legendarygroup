@@ -1,4 +1,4 @@
-import type { DirectorDashboardKpi } from '@lg/contracts';
+import type { DirectorDashboardKpi, Permission } from '@lg/contracts';
 import { webMessages as t } from '@lg/i18n';
 import { Card, CardTitle, ErrorState, LoadingState } from '@lg/ui-web';
 import { useQuery } from '@tanstack/react-query';
@@ -7,7 +7,7 @@ import { api, ApiError } from '../api/client.js';
 import { useAuth } from '../auth/auth.js';
 import { SetupBanner } from '../components/setup-banner.js';
 import { TelegramLinkCard } from '../components/telegram-link-card.js';
-import { DashboardView, type WebKpi } from '../screens/f1/dashboard.js';
+import { DashboardView, type KpiTarget, type WebKpi } from '../screens/f1/dashboard.js';
 import type { LessonCell } from '../screens/f1/types.js';
 
 const toKpi = (k: DirectorDashboardKpi): WebKpi => ({
@@ -34,9 +34,20 @@ const toLessons = (k: DirectorDashboardKpi): LessonCell[] =>
     room: l.room,
   }));
 
+/** KPI kartasi → ekran (menyudagi ruxsat bilan bir xil, `layout/nav.ts`). */
+const KPI_ROUTES = {
+  payments: { to: '/pnl', permission: 'finance.view' },
+  debtors: { to: '/debtors', permission: 'payment.review' },
+  students: { to: '/students', permission: 'student.view' },
+  attendance: { to: '/attendance', permission: 'attendance.mark' },
+  queue: { to: '/payments/queue', permission: 'payment.review' },
+  unmarked: { to: '/calendar', permission: 'group.view' },
+} as const satisfies Record<KpiTarget, { to: string; permission: Permission }>;
+
 /** W-04 bosh sahifa (T-405): Director/Admin — KPI'lar (5 daqiqalik kesh), boshqalar — salom. */
 function StaffDashboard({ title }: { title: string }) {
   const navigate = useNavigate();
+  const { permissions } = useAuth();
   const q = useQuery({
     queryKey: ['dashboard', 'director'],
     queryFn: () => api.request<DirectorDashboardKpi>('/dashboard/director'),
@@ -65,10 +76,8 @@ function StaffDashboard({ title }: { title: string }) {
       title={title}
       k={toKpi(q.data)}
       lessons={toLessons(q.data)}
-      onOpen={(target) => {
-        if (target === 'students') void navigate({ to: '/students' });
-        if (target === 'attendance' || target === 'unmarked') void navigate({ to: '/calendar' });
-      }}
+      onOpen={(target) => void navigate({ to: KPI_ROUTES[target].to })}
+      canOpen={(target) => permissions.has(KPI_ROUTES[target].permission)}
     />
   );
 }

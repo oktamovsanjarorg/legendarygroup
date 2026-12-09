@@ -38,16 +38,20 @@ function DailyBars({ daily }: { daily: WebKpi['daily'] }) {
   );
 }
 
+export type KpiTarget = 'payments' | 'debtors' | 'students' | 'attendance' | 'queue' | 'unmarked';
+
 interface Props {
   title: string;
   k: WebKpi;
   lessons: readonly LessonCell[];
-  onOpen: (
-    target: 'payments' | 'debtors' | 'students' | 'attendance' | 'queue' | 'unmarked',
-  ) => void;
+  onOpen: (target: KpiTarget) => void;
+  /** Ekranga ruxsat yo'q — karta bosilmaydi (o'lik tugma emas, T-227). */
+  canOpen?: (target: KpiTarget) => boolean;
 }
 
-function KpiRow({ k, onOpen }: Pick<Props, 'k' | 'onOpen'>) {
+function KpiRow({ k, onOpen, canOpen }: Pick<Props, 'k' | 'onOpen' | 'canOpen'>) {
+  const open = (target: KpiTarget) =>
+    !canOpen || canOpen(target) ? () => onOpen(target) : undefined;
   const up = k.revenueDelta >= 0;
   return (
     <div className="mb-6 grid grid-cols-3 gap-4 2xl:grid-cols-6">
@@ -59,46 +63,46 @@ function KpiRow({ k, onOpen }: Pick<Props, 'k' | 'onOpen'>) {
           up,
           good: up,
         }}
-        onClick={() => onOpen('payments')}
+        onClick={open('payments')}
       />
       <KpiCard
         label={t.dashboard.debtTotal}
         value={formatMoney(k.debtTotal)}
-        tone="danger"
-        onClick={() => onOpen('debtors')}
+        tone={k.debtTotal > 0n ? 'danger' : 'default'}
+        onClick={open('debtors')}
       />
       <KpiCard
         label={t.dashboard.activeStudents}
         value={k.activeStudents}
-        onClick={() => onOpen('students')}
+        onClick={open('students')}
       />
       <KpiCard
         label={t.dashboard.attendance}
         value={`${k.attendance}%`}
-        onClick={() => onOpen('attendance')}
+        onClick={open('attendance')}
       />
       <KpiCard
         label={t.dashboard.queue}
         value={k.queue}
         tone={k.queue ? 'warning' : 'default'}
-        onClick={() => onOpen('queue')}
+        onClick={open('queue')}
       />
       <KpiCard
         label={t.dashboard.unmarked}
         value={k.unmarked}
         tone={k.unmarked ? 'danger' : 'default'}
-        onClick={() => onOpen('unmarked')}
+        onClick={open('unmarked')}
       />
     </div>
   );
 }
 
 /** W-04 Bosh sahifa (FR-DASH-1). */
-export function DashboardView({ title, k, lessons, onOpen }: Props) {
+export function DashboardView({ title, k, lessons, onOpen, canOpen }: Props) {
   return (
     <>
       <PageHeader title={title} />
-      <KpiRow k={k} onOpen={onOpen} />
+      <KpiRow k={k} onOpen={onOpen} canOpen={canOpen} />
       <div className="grid grid-cols-3 gap-4">
         <Card className="col-span-2">
           <CardTitle className="mb-4 text-base">{t.dashboard.revenueChart}</CardTitle>

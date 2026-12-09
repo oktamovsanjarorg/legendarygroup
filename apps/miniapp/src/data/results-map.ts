@@ -1,6 +1,7 @@
 import type { StudentProgressResponse } from '@lg/contracts';
-import { formatDate } from '@lg/i18n';
+import { formatDate, miniappMessages as t } from '@lg/i18n';
 import type { ChartPoint } from '@lg/ui-tg';
+import type { LastResult } from '../screens/guardian/home.js';
 import type { ChildResults } from '../screens/guardian/results.js';
 import { monthCalendar, type AttendanceHistoryRow } from './student-map.js';
 import { atTashkent, weekDates } from './time.js';
@@ -57,4 +58,17 @@ export function childResults(input: {
     })),
     progress: weeklyProgress(input.history.grades),
   };
+}
+
+/** MG-01 «Oxirgi natija» (T-227): eng yangi test yoki baho; bir kunda ikkalasi boʻlsa — test. */
+export function latestResult(d: Pick<ChildResults, 'tests' | 'grades'>): LastResult | undefined {
+  const all: LastResult[] = [
+    ...d.tests.map((x) => ({ title: x.name, date: x.date, value: `${x.percent}%` })),
+    ...d.grades.map((g) => ({
+      title: t.student.gradeKinds[g.kind],
+      date: g.date,
+      value: g.value,
+    })),
+  ];
+  return all.reduce<LastResult | undefined>((a, b) => (a && a.date >= b.date ? a : b), undefined);
 }
