@@ -1,0 +1,4 @@
+# VPS: HTTP metrikalari har domen bo'yicha (so'rovlar, status kodlari, javob vaqti) — apps1-monitor o'qiydi.
+metrics {
+	per_host
+}
