@@ -1059,6 +1059,12 @@
 - **Muammo:** uzilgan/eski ota-ona yozuvi (farzandsiz) bazada qoladi; shu raqamni ulashgan odam ota-ona boʻlib ulanib, boʻsh panelga tushardi.
 - **Bajarildi (2026-12-09):** `linkGuardianByContact` — farzandi yoʻq yozuv topilmagan hisoblanadi (bot va Mini App): odam oʻquvchi oqimiga (T-229) oʻtadi; havola/oila oqimi (T-222/T-231) farzand bilan birga ulaydi. Migratsiya 0052 — shu orada boʻsh panelga tushganlarni 0051 qoidasi bilan tozalaydi (audit). Int 726.
 
+### ✅ T-237 · Arxivlangan/oʻchirilgan oʻquvchiga bot ishlamaydi
+
+- **Sabab (egasi, 2026-12-09):** «bitta user yaratib guruhga qoʻshib, keyin chiqarib tashladim — baribir bot u uchun ishlayapti; userga doir hamma narsani toʻliq oʻchirish imkonini qoʻshmadingda».
+- **Muammo:** arxivlash / «Telegramdan uzish» oʻquvchi rolini olardi, lekin Telegram akkaunt qolardi; bot rolsiz akkauntni «ulangan» (hatto xodim) deb bilardi. Butunlay oʻchirish (Q-124) ham akkaunt va ota-ona ulanishini qoldirardi.
+- **Bajarildi (2026-12-09):** `dropRole` (rbac) — rol olinsa va boshqa roli qolmasa Telegram uziladi, sessiyalar yopiladi; arxivlash, «Telegramdan uzish», T-232 tuzatish, butunlay oʻchirish shu yoʻl bilan. Oʻchirishda boshqa farzandi qolmagan ota-ona ham uziladi (T-235). Bot: rolsiz akkaunt — «roʻyxatda yoʻq». Migratsiya 0053 — qolib ketgan rolsiz akkauntlarning Telegrami uziladi (audit `user.telegram_released`). Pul tarixi bor oʻquvchi butunlay oʻchmaydi (ledger) — arxiv yetadi: bot ishlamaydi, roʻyxatlarda koʻrinmaydi. Int 728.
+
 ### ⬜ T-227 · Statistika — bitta sahifa, koʻproq koʻrsatkich, oson topiladi
 
 - **Sabab (egasi, 2026-12-08):** «natijalar, statistika juda chuqurlashib ketgan, oson topilishi kerak; statistikani koʻpaytir».

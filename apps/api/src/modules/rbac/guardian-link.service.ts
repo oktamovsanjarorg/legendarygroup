@@ -71,11 +71,9 @@ export class GuardianLinkService {
         };
       }
 
-      return {
-        status: 'linked',
-        role: roleCodes[0] ?? 'staff',
-        fullName: user.fullName,
-      };
+      // T-237: rolsiz akkaunt (arxiv/oʻchirilgan oʻquvchi) — ulangan emas, yangi kelgan kabi
+      if (roleCodes.length > 0)
+        return { status: 'linked', role: roleCodes[0], fullName: user.fullName };
     }
 
     const [req] = await this.db

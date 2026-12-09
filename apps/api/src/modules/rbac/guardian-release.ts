@@ -1,7 +1,6 @@
-import { guardians, roles, studentGuardians, type Transaction, userRoles, users } from '@lg/db';
-import { and, eq } from 'drizzle-orm';
-import { unlinkTelegram } from './telegram-unlink.js';
-import { bumpPermissionsVersion } from './user-version.js';
+import { guardians, studentGuardians, type Transaction, users } from '@lg/db';
+import { eq } from 'drizzle-orm';
+import { dropRole } from './role-release.js';
 
 /**
  * T-235: ota-ona oxirgi farzandidan uzilsa — panel «farzandingiz bogʻlanmagan» boʻlib qolmasin.
@@ -27,18 +26,7 @@ export async function releaseOrphanGuardian(
     .where(eq(studentGuardians.guardianId, guardianId))
     .limit(1);
   if (left) return u?.tg ?? null;
-  const [role] = await tx.select().from(roles).where(eq(roles.code, 'guardian'));
-  if (role)
-    await tx
-      .delete(userRoles)
-      .where(and(eq(userRoles.userId, userId), eq(userRoles.roleId, role.id)));
   await tx.update(guardians).set({ userId: null }).where(eq(guardians.id, guardianId));
-  const [other] = await tx
-    .select({ id: userRoles.roleId })
-    .from(userRoles)
-    .where(eq(userRoles.userId, userId))
-    .limit(1);
-  if (other) await bumpPermissionsVersion(tx, userId);
-  else await unlinkTelegram(tx, userId, now);
+  await dropRole(tx, userId, 'guardian', now);
   return u?.tg ?? null;
 }

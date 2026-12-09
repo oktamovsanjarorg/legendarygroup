@@ -372,6 +372,13 @@
       "when": 1796806519485,
       "tag": "0052_release_childless_guardians",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1796811389869,
+      "tag": "0053_release_roleless_telegram",
+      "breakpoints": true
     }
   ]
 }

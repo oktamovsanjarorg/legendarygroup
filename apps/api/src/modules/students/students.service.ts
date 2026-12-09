@@ -9,12 +9,10 @@ import type {
 import {
   type Database,
   enrollments,
-  roles,
   studentGuardians,
   students,
   type StudentRow,
   type Transaction,
-  userRoles,
 } from '@lg/db';
 import type { Clock } from '@lg/domain';
 import { normalizeUz } from '@lg/i18n';
@@ -28,7 +26,7 @@ import { AppException } from '../../common/errors/app.exception.js';
 import type { RequestUser } from '../auth/index.js';
 import { FilesService } from '../files/index.js';
 import { type ArchiveVerb, assertArchiveTransition } from '../../common/db/archive.js';
-import { bumpPermissionsVersion, hashAccessCode } from '../rbac/index.js';
+import { dropRole, hashAccessCode } from '../rbac/index.js';
 import { assertUniquePhones, findOrCreateGuardian, normalizePrimary } from './guardian-links.js';
 import { StudentScopeService } from './student-scope.service.js';
 import { StudentsQueryService } from './students-query.service.js';
@@ -211,13 +209,8 @@ export class StudentsService {
     studentId: string,
     userId: string,
   ): Promise<void> {
-    const [studentRole] = await tx.select().from(roles).where(eq(roles.code, 'student'));
-    if (studentRole) {
-      await tx
-        .delete(userRoles)
-        .where(and(eq(userRoles.userId, userId), eq(userRoles.roleId, studentRole.id)));
-    }
-    await bumpPermissionsVersion(tx, userId);
+    // T-237: boshqa roli boʻlmasa Telegram ham uziladi — arxivlangan oʻquvchiga bot ishlamasin
+    await dropRole(tx, userId, 'student', this.clock.now());
     await tx.update(students).set({ userId: null }).where(eq(students.id, studentId));
   }
 
