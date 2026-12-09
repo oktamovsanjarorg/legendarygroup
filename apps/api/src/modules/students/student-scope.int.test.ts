@@ -128,6 +128,13 @@ describe('Arxiv va uzilish', () => {
   });
 
   it('bogʻlanish uzilsa — kirish darhol yopiladi; asosiy boshqa ota-onaga oʻtadi', async () => {
+    // T-234: biriktirilmagan ustoz — 404 (oʻz guruhidagini uza oladi — join.int.test)
+    const asTeacher = await t.app.inject({
+      method: 'DELETE',
+      url: `/api/students/${own}/guardians/${ownGuardianId}`,
+      headers: { authorization: `Bearer ${tokens.get('teacher')!}` },
+    });
+    expect(asTeacher.statusCode).toBe(404);
     const res = await admin('DELETE', `students/${own}/guardians/${ownGuardianId}`);
     expect(res.statusCode).toBe(200);
     const rest = res.json<{ isPrimary: boolean }[]>();

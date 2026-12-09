@@ -26,10 +26,15 @@ import { NoAudit } from '../../common/audit/audit.decorator.js';
 import { auditContext } from '../../common/audit/request-context.js';
 import { RequirePermission } from '../../common/decorators/access.decorators.js';
 import { ZodBody, ZodQuery } from '../../common/decorators/zod.decorators.js';
+import { AppException } from '../../common/errors/app.exception.js';
+import { CurrentUser, type RequestUser } from '../auth/index.js';
 import { StudentGuardiansService } from './student-guardians.service.js';
+import { StudentScopeService } from './student-scope.service.js';
 import { StudentsQueryService } from './students-query.service.js';
 
-/** Ota-onalar va bog'lanishlar (T-105, FR-STU-2). Hammasi `student.manage`. */
+const STAFF_UNLINK = new Set(['director', 'admin', 'teacher']);
+
+/** Ota-onalar va bog'lanishlar (T-105, FR-STU-2). Uzishdan tashqari hammasi `student.manage`. */
 @ApiTags('Students')
 @ApiBearerAuth()
 @Controller()
@@ -37,6 +42,7 @@ export class StudentGuardiansController {
   constructor(
     @Inject(StudentGuardiansService) private readonly links: StudentGuardiansService,
     @Inject(StudentsQueryService) private readonly query: StudentsQueryService,
+    @Inject(StudentScopeService) private readonly scope: StudentScopeService,
   ) {}
 
   @Get('guardians/lookup')
@@ -86,15 +92,22 @@ export class StudentGuardiansController {
     return this.links.update(auditContext(req), { studentId: id, guardianId }, body);
   }
 
+  /**
+   * T-234 (egasi: «ota-onani uzish huquqi ustozda ham boʻlishi kerak»): xodim — Director/Admin
+   * hammasi, ustoz — oʻz guruhidagi oʻquvchi (scope, boshqasi 404). Ota-ona/oʻquvchi — 403.
+   */
   @Delete('students/:id/guardians/:guardianId')
-  @RequirePermission('student.manage')
+  @RequirePermission('student.view')
   @NoAudit('StudentGuardiansService.unlink ichida')
   @ApiOperation({ summary: 'Bogʻlanishni uzish — ota-ona kirishi darhol yopiladi' })
-  unlink(
+  async unlink(
+    @CurrentUser() user: RequestUser,
     @Param('id', ParseUUIDPipe) id: string,
     @Param('guardianId', ParseUUIDPipe) guardianId: string,
     @Req() req: FastifyRequest,
   ): Promise<StudentGuardian[]> {
+    if (!STAFF_UNLINK.has(user.role)) throw new AppException(HttpStatus.FORBIDDEN, 'FORBIDDEN');
+    await this.scope.assertVisible(user, id);
     return this.links.unlink(auditContext(req), { studentId: id, guardianId });
   }
 }

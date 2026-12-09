@@ -116,6 +116,7 @@ export function StaffStudentPage() {
                 )
               }
               {...cardLinks(navigate, id, { open: !m.archived, needsSetup, canPay })}
+              onGuardian={!canManage && !m.archived ? open.onGuardian : undefined}
               manage={
                 canManage
                   ? {

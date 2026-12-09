@@ -114,7 +114,6 @@ export function GuardianEditView(p: {
   onUnlink: () => void;
 }) {
   const { form, onForm } = p;
-  const [confirm, setConfirm] = useState(false);
   useMainButton({
     text: c.save,
     disabled: form.fullName.trim().length < 2,
@@ -134,23 +133,51 @@ export function GuardianEditView(p: {
         />
       </Fields>
       <LinkOptions form={form} onForm={onForm} />
+      <UnlinkSection name={form.fullName} busy={p.saving} onUnlink={p.onUnlink} />
+    </Screen>
+  );
+}
+
+/** «Oʻquvchidan uzish» — tasdiq bilan (tahrir va ustoz koʻrinishi uchun umumiy). */
+function UnlinkSection(p: { name: string; busy: boolean; onUnlink: () => void }) {
+  const [confirm, setConfirm] = useState(false);
+  return (
+    <>
       <Section>
         <ListItem
           before={<Unlink className="size-5 text-danger" aria-hidden />}
           title={<span className="text-danger">{c.unlink}</span>}
-          onClick={p.saving ? undefined : () => setConfirm(true)}
+          onClick={p.busy ? undefined : () => setConfirm(true)}
         />
       </Section>
       <ConfirmSheet
         open={confirm}
         danger
-        title={c.unlinkTitle.replace('{name}', form.fullName)}
+        title={c.unlinkTitle.replace('{name}', p.name)}
         action={c.unlink}
         onClose={() => setConfirm(false)}
         onConfirm={p.onUnlink}
       >
         <p className="px-4 pb-2 text-sm text-text-muted">{c.unlinkText}</p>
       </ConfirmSheet>
+    </>
+  );
+}
+
+/**
+ * T-234: ustoz (`student.manage`siz) — ota-onani faqat koʻradi, qoʻngʻiroq qiladi va xato
+ * ulangan boʻlsa uzadi (egasi: «ota-onani uzish huquqi ustozda ham boʻlishi kerak»).
+ */
+export function GuardianUnlinkView(p: {
+  name: string;
+  phone: string | null;
+  busy: boolean;
+  onUnlink: () => void;
+}) {
+  return (
+    <Screen title={p.name} subtitle={p.phone ? formatPhone(p.phone) : undefined}>
+      {p.phone && <CallLink phone={p.phone} />}
+      <UnlinkSection name={p.name} busy={p.busy} onUnlink={p.onUnlink} />
     </Screen>
   );
 }
