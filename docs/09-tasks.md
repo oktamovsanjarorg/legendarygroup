@@ -1053,6 +1053,12 @@
 - **Sabab (egasi, 2026-12-09):** «ota-ona uzilsa, uning paneli qolib ketyapti — "farzandingiz hali bogʻlanmagan" deb».
 - **Bajarildi (2026-12-09):** `releaseOrphanGuardian` (rbac) — uzishda (`DELETE …/guardians/:id`, T-232 bekor qilish) farzandi qolmagan boʻlsa: «guardian» roli olinadi, yozuv akkauntdan ajratiladi; boshqa roli yoʻq boʻlsa — Telegram uziladi, sessiyalar yopiladi, tokenlar eskiradi (`permissions_version`). Ota-ona ham ustoz boʻlsa — faqat ota-ona roli olinadi. Migratsiya 0051 — prod'da qolib ketganlarni bir marta tozalaydi (audit `guardian.orphan_released`, idempotent). Int 722.
 
+### ✅ T-236 · Farzandsiz ota-ona yozuvi raqam bilan ulanmaydi
+
+- **Sabab (egasi, 2026-12-09):** «ism-familiyadan keyin telefon raqamni yubordim — "farzandingiz hali bogʻlanmagan" deb turibdi».
+- **Muammo:** uzilgan/eski ota-ona yozuvi (farzandsiz) bazada qoladi; shu raqamni ulashgan odam ota-ona boʻlib ulanib, boʻsh panelga tushardi.
+- **Bajarildi (2026-12-09):** `linkGuardianByContact` — farzandi yoʻq yozuv topilmagan hisoblanadi (bot va Mini App): odam oʻquvchi oqimiga (T-229) oʻtadi; havola/oila oqimi (T-222/T-231) farzand bilan birga ulaydi. Migratsiya 0052 — shu orada boʻsh panelga tushganlarni 0051 qoidasi bilan tozalaydi (audit). Int 726.
+
 ### ⬜ T-227 · Statistika — bitta sahifa, koʻproq koʻrsatkich, oson topiladi
 
 - **Sabab (egasi, 2026-12-08):** «natijalar, statistika juda chuqurlashib ketgan, oson topilishi kerak; statistikani koʻpaytir».

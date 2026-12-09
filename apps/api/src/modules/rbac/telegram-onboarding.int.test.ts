@@ -1,5 +1,5 @@
 import type { RoleCode, TelegramAuthResult } from '@lg/contracts';
-import { closeDb, createDb, type Database, guardianLinkRequests, seed } from '@lg/db';
+import { closeDb, createDb, type Database, guardianLinkRequests, guardians, seed } from '@lg/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { TEST_ENV } from '../../test/env.js';
 import { createUserWithRole, tokensForAllRoles } from '../../test/role-tokens.js';
@@ -178,6 +178,21 @@ describe('T-229: Mini App — havolasiz kelgan oʻquvchi (ism + raqam)', () => {
     expect(st.json()).toEqual({ status: 'pending_approval' });
     const typed = await post('auth/telegram/join', { ...base, phone: '90 777 11 98' });
     expect(typed.json()).toEqual({ result: 'pending' });
+    expect((await signIn(id)).json<{ code: string }>().code).toBe('TELEGRAM_NOT_LINKED');
+  });
+
+  it('T-236: farzandi yoʻq ota-ona yozuvi — ota-ona boʻlib ulanmaydi, oʻquvchi soʻrovi ketadi', async () => {
+    const id = (tg += 1);
+    await db.insert(guardians).values({ fullName: 'Uzilgan Ota', phone: '+998937771155' });
+    const contact = contactFor(id, '+998937771155');
+    const c = await post('auth/telegram/contact', { initData: initDataFor(id), contact });
+    expect(c.json()).toEqual({ result: 'not_found' });
+    const j = await post('auth/telegram/join', {
+      initData: initDataFor(id),
+      fullName: 'Sardor Aliyev',
+      contact,
+    });
+    expect(j.json()).toEqual({ result: 'pending' });
     expect((await signIn(id)).json<{ code: string }>().code).toBe('TELEGRAM_NOT_LINKED');
   });
 
