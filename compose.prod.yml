@@ -51,7 +51,6 @@ services:
     environment:
       APP_DOMAIN: ${APP_DOMAIN:?}
       SITE_DOMAIN: ${SITE_DOMAIN:?}
-      LEGACY_DOMAIN: ${LEGACY_DOMAIN:?}
     volumes:
       # Sertifikatlar — yo'qolsa Let's Encrypt limitiga urilish mumkin, shuning uchun doimiy.
       - caddy_data:/data

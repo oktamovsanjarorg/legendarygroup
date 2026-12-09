@@ -1,9 +1,9 @@
 # Legendary Group — kirish nuqtasi (T-011, 06 §1). Tizim bitta hostda (APP_DOMAIN), yo'llar bilan:
 #   /api/*        → api:3000        /bot/webhook → bot:3002
 #   /app/*        → Mini App statik  /, /verify/* → web panel statik (SPA)
-# SITE_DOMAIN (apex) — markazning tashrif sayti (T-503, /srv/site), www → apex; LEGACY_DOMAIN — eski manzil.
+# SITE_DOMAIN (apex) — markazning tashrif sayti (T-503, /srv/site), www → apex.
 # TLS — avtomatik (Let's Encrypt). `/internal/*` (bot ↔ api) va Bull Board tashqariga CHIQMAYDI.
-# Majburiy env (yashirin standart yo'q): APP_DOMAIN, SITE_DOMAIN, LEGACY_DOMAIN. ACME email yo'q — Let's Encrypt 2025-yildan
+# Majburiy env (yashirin standart yo'q): APP_DOMAIN, SITE_DOMAIN. ACME email yo'q — Let's Encrypt 2025-yildan
 # muddat eslatmalarini yubormaydi; hisob emailsiz ro'yxatdan o'tadi (shaxsiy ma'lumot ketmaydi).
 {
 	# Admin API o'chiq — konfiguratsiyani tarmoqdan o'zgartirib bo'lmaydi.
@@ -146,11 +146,6 @@
 
 www.{$SITE_DOMAIN} {
 	redir https://{$SITE_DOMAIN}{uri} 308
-}
-
-# Eski manzil — yo'l saqlangan holda yangi hostga (eski taklif/chek havolalari ishlashda davom etadi).
-{$LEGACY_DOMAIN} {
-	redir https://{$APP_DOMAIN}{uri} 308
 }
 
 # Hostga xos qo'shimcha saytlar (ixtiyoriy): VPS'da — monitoring uchun metrikalar endpoint'i
