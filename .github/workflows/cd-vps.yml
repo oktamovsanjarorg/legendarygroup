@@ -109,7 +109,7 @@ jobs:
         run: |
           git log --format='%H %s' -n 100 > release-log.txt
           dir="/opt/lg/releases/${TAG}"
-          tar -czf - compose.prod.yml compose.vps.yml infra/scripts release-log.txt \
+          tar -czf - compose.prod.yml compose.vps.yml infra/scripts infra/caddy/vps release-log.txt \
             | ssh lg "rm -rf '$dir' && mkdir -p '$dir' && tar -xz -C '$dir'"
           printf '%s' "$GHCR_TOKEN" \
             | ssh lg "'$dir/infra/scripts/vps/remote-deploy.sh' '$TAG' '${GITHUB_ACTOR}'"

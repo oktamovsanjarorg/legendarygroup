@@ -1,0 +1,13 @@
+# VPS (Contabo apps1): 443 — umumiy edge (nginx stream, SNI) orqali, PROXY protocol v1 bilan.
+# Faqat Docker tarmoqlaridan (edge konteyneri) kelgan PROXY sarlavhasiga ishoniladi.
+# HTTP/3 (UDP) edge'dan o'tmaydi — faqat h1/h2, brauzer h3'ni sinab vaqt yo'qotmasin.
+servers :443 {
+	listener_wrappers {
+		proxy_protocol {
+			timeout 5s
+			allow 172.16.0.0/12 192.168.0.0/16 10.0.0.0/8
+		}
+		tls
+	}
+	protocols h1 h2
+}

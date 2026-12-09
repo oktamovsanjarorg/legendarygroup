@@ -20,6 +20,14 @@ CI — `lgdeploy` (sudo'siz, docker guruhi). Env: `/etc/lg/production.env`.
   (`mv_monthly_revenue` — materialized view, tiklashda yangilanadi), `lg_app` grant'lari (250),
   `forbid_mutation` triggerlari (11), 47 migratsiya joyida.
 
+## Edge (bir server — bir nechta loyiha)
+
+80/443 — LG'da emas, umumiy edge'da: repo `oktamovsanjarorg/apps1-edge`, serverda `/opt/edge` (nginx).
+443 — SNI bo'yicha passthrough (TLS LG Caddy'sida, sertifikatlar `caddy_data`da) + PROXY protocol
+(`infra/caddy/vps/proxy-protocol.caddy` — Caddy mijoz IP'sini ko'radi, rate limit to'g'ri ishlaydi).
+LG Caddy'si `edge` tarmog'ida `lg-caddy` taxallusi bilan (`compose.vps.yml`). Edge LG'dan **oldin**
+ko'tariladi — `edge` tarmog'i bo'lmasa LG deploy'i yiqiladi. HTTP/3 yo'q (h1/h2).
+
 ## Ko'chirish kuni (to'xtalish ~15–30 daqiqa)
 
 0. **Bir kun oldin (egasi, eskiz.uz):** `app.`, apex, `www.` va `legendarygroup.uzbek-talim.uz` A-yozuvlari
@@ -48,7 +56,7 @@ ma'lumot RDS'da. 5-qadamdan keyin VPS'da yozilgan ma'lumot faqat VPS'da — qayt
 ## Tiklash (server yo'qolsa)
 
 1. Yangi VPS (Ubuntu 24.04), operator kaliti root'ga; avval `sanjar` sudo user'i, keyin bootstrap (root yopiladi).
-2. `sudo bash bootstrap-host.sh "$(cat ~/.ssh/lg-hetzner-deploy.pub)"`.
+2. `sudo bash bootstrap-host.sh "$(cat ~/.ssh/lg-hetzner-deploy.pub)"`; edge — `apps1-edge` README bo'yicha.
 3. Env: S3 `lg-prod-backups-…/secrets/` dagi eng oxirgi `production-*.env.age` → `age -d -i backup-age.key`
    → `/etc/lg/production.env` (0640 root:lgdeploy). Backup bucket'ni o'qish — AWS admin (IAM user o'qiy olmaydi).
 4. GitHub `VPS_HOST`/`VPS_KNOWN_HOSTS` yangilanadi → deploy (`smoke: false`).

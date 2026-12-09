@@ -8,6 +8,9 @@
 {
 	# Admin API o'chiq — konfiguratsiyani tarmoqdan o'zgartirib bo'lmaydi.
 	admin off
+	# Hostga xos global sozlamalar (ixtiyoriy): VPS'da — umumiy edge orqali PROXY protocol
+	# (`infra/caddy/vps/`, compose.vps.yml mount qiladi). AWS'da papka yo'q — hech narsa qo'shilmaydi.
+	import /etc/caddy/global.d/*.caddy
 	log {
 		output stdout
 		format json

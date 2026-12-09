@@ -68,5 +68,21 @@ services:
     deploy:
       resources: { limits: { memory: 512M, cpus: '1.0' } }
 
+  # 80/443 — umumiy edge'da (bir server, bir nechta loyiha; runbook vps-migration.md §Edge).
+  # Edge SNI bo'yicha TLS'ni ochmasdan shu Caddy'ga uzatadi (sertifikatlar LG'da qoladi), 443'da
+  # PROXY protocol bilan — mijozning haqiqiy IP'si (rate limit) saqlanadi.
+  caddy:
+    ports: !reset []
+    volumes:
+      - ./infra/caddy/vps:/etc/caddy/global.d:ro
+    networks:
+      default: {}
+      edge:
+        aliases: [lg-caddy]
+
+networks:
+  edge:
+    external: true
+
 volumes:
   postgres_data:
