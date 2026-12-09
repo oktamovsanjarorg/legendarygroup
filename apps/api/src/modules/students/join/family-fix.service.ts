@@ -14,7 +14,7 @@ import { and, eq, inArray } from 'drizzle-orm';
 import { type AuditContext, AuditService } from '../../../common/audit/audit.service.js';
 import { CLOCK_TOKEN } from '../../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../../common/db/db.tokens.js';
-import { StudentLinkService, unlinkTelegram } from '../../rbac/index.js';
+import { releaseOrphanGuardian, StudentLinkService, unlinkTelegram } from '../../rbac/index.js';
 import { ensurePrimary } from '../guardian-links.js';
 import type { FamilyFix } from './join-codec.js';
 import { FamilyPhoneService } from './family-phone.service.js';
@@ -78,7 +78,7 @@ export class FamilyFixService {
       .delete(studentGuardians)
       .where(and(eq(studentGuardians.guardianId, g.id), inArray(studentGuardians.studentId, ids)));
     for (const id of ids) await ensurePrimary(tx, id);
-    const tg = await this.releaseGuardianUser(tx, g);
+    const tg = await releaseOrphanGuardian(tx, g.id, this.clock.now());
     await this.audit.record(
       ctxOf(actor),
       {
@@ -90,26 +90,6 @@ export class FamilyFixService {
       tx,
     );
     return tg;
-  }
-
-  /** Boshqa farzandi qolmagan ota-ona akkaunti: rol olinadi, Telegram uziladi. */
-  private async releaseGuardianUser(tx: Transaction, g: typeof guardians.$inferSelect) {
-    if (!g.userId) return null;
-    const [left] = await tx
-      .select({ id: studentGuardians.studentId })
-      .from(studentGuardians)
-      .where(eq(studentGuardians.guardianId, g.id))
-      .limit(1);
-    const [u] = await tx.select({ tg: users.telegramId }).from(users).where(eq(users.id, g.userId));
-    if (left) return u?.tg ?? null;
-    const [role] = await tx.select().from(roles).where(eq(roles.code, 'guardian'));
-    if (role)
-      await tx
-        .delete(userRoles)
-        .where(and(eq(userRoles.userId, g.userId), eq(userRoles.roleId, role.id)));
-    await tx.update(guardians).set({ userId: null }).where(eq(guardians.id, g.id));
-    await unlinkTelegram(tx, g.userId, this.clock.now());
-    return u?.tg ?? null;
   }
 
   private async unlinkStudent(tx: Transaction, actor: JoinActor, studentId: string) {

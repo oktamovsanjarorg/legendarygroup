@@ -1048,6 +1048,11 @@
 - **Sabab (egasi, 2026-12-09):** «ota-onani uzish huquqi ustozda ham boʻlishi kerak».
 - **Bajarildi (2026-12-09):** `DELETE /students/:id/guardians/:guardianId` — `student.view` + rol Director/Admin/ustoz; ustoz — faqat oʻz guruhidagi oʻquvchi (scope, aks holda 404); ota-ona/oʻquvchi — 403. Mini App: `student.manage`siz xodim kartada ota-onani bosadi → `GuardianUnlinkView` (qoʻngʻiroq + «Oʻquvchidan uzish», tasdiq bilan); tahrir/qoʻshish — avvalgidek faqat `student.manage`. Audit `student.guardian_unlink`.
 
+### ✅ T-235 · Oxirgi farzandidan uzilgan ota-onaning paneli yopiladi
+
+- **Sabab (egasi, 2026-12-09):** «ota-ona uzilsa, uning paneli qolib ketyapti — "farzandingiz hali bogʻlanmagan" deb».
+- **Bajarildi (2026-12-09):** `releaseOrphanGuardian` (rbac) — uzishda (`DELETE …/guardians/:id`, T-232 bekor qilish) farzandi qolmagan boʻlsa: «guardian» roli olinadi, yozuv akkauntdan ajratiladi; boshqa roli yoʻq boʻlsa — Telegram uziladi, sessiyalar yopiladi, tokenlar eskiradi (`permissions_version`). Ota-ona ham ustoz boʻlsa — faqat ota-ona roli olinadi. Migratsiya 0051 — prod'da qolib ketganlarni bir marta tozalaydi (audit `guardian.orphan_released`, idempotent). Int 722.
+
 ### ⬜ T-227 · Statistika — bitta sahifa, koʻproq koʻrsatkich, oson topiladi
 
 - **Sabab (egasi, 2026-12-08):** «natijalar, statistika juda chuqurlashib ketgan, oson topilishi kerak; statistikani koʻpaytir».
