@@ -11,6 +11,7 @@ export const guardianMessages = {
     todayNoLesson: 'Bugun dars yoʻq',
     todayPending: 'Bugungi dars {time} da',
     nextLesson: 'Keyingi dars',
+    lastResult: 'Oxirgi natija',
     balance: 'Balans',
     debt: 'Qarz',
     advance: 'Oldindan toʻlangan',

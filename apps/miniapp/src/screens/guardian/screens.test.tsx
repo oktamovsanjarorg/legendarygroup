@@ -74,6 +74,27 @@ describe('MG-01 / MG-07 MainButton', () => {
     expect(screen.queryByRole('button', { name: 'Toʻlash' })).toBeNull();
   });
 
+  it('T-227: «Oxirgi natija» → Natijalar; natija boʻlmasa blok yoʻq', () => {
+    const onResults = vi.fn();
+    const last = { title: 'Unit 5', date: new Date(0), value: '76%' };
+    const view = (p: { last?: typeof last }) => (
+      <GuardianHomeView
+        items={CHILDREN}
+        selected="c1"
+        onSelect={noop}
+        onPay={noop}
+        onResults={onResults}
+        {...p}
+      />
+    );
+    const wa = createFakeWebApp();
+    const r = wrap(wa, view({ last }));
+    fireEvent.click(screen.getByRole('button', { name: /Unit 5/ }));
+    expect(onResults).toHaveBeenCalledOnce();
+    r.rerender(<TelegramProvider webApp={wa}>{view({})}</TelegramProvider>);
+    expect(screen.queryByText('Oxirgi natija')).toBeNull();
+  });
+
   it('«Qayta yuborish» faqat rad etilgan chekda (BR-13)', async () => {
     const wa = createFakeWebApp();
     const s = { childName: 'A', amount: 1n, sentAt: new Date(0) };

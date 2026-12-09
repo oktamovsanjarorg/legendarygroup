@@ -83,15 +83,39 @@ function BalanceCard({ debt, dueDate }: Pick<ChildSummary, 'debt' | 'dueDate'>) 
   );
 }
 
+/** Eng yangi test yoki baho (T-227). */
+export interface LastResult {
+  title: string;
+  date: Date;
+  value: string;
+}
+
+function LastResultSection({ r, onOpen }: { r: LastResult; onOpen?: () => void }) {
+  return (
+    <Section title={t.childHome.lastResult}>
+      <ListItem
+        title={r.title}
+        subtitle={formatDateShort(r.date)}
+        after={<span className="text-lg font-semibold tabular-nums text-text">{r.value}</span>}
+        chevron
+        onClick={onOpen}
+      />
+    </Section>
+  );
+}
+
 interface Props {
   items: readonly ChildSummary[];
   selected: string;
   onSelect: (id: string) => void;
   onPay: () => void;
+  /** Tanlangan farzandniki; hali natija yoʻq — blok chiqmaydi. */
+  last?: LastResult;
+  onResults?: () => void;
 }
 
 /** MG-01 Asosiy: farzand holati bir qarashda; qarz bo'lsa — «To'lash» (tab ildizi, Q-113) → MG-06. */
-export function GuardianHomeView({ items, selected, onSelect, onPay }: Props) {
+export function GuardianHomeView({ items, selected, onSelect, onPay, last, onResults }: Props) {
   const child = items.find((c) => c.id === selected) ?? items[0];
   if (!child)
     return <EmptyState title={t.childHome.noChildren} hint={t.childHome.noChildrenHint} />;
@@ -115,6 +139,7 @@ export function GuardianHomeView({ items, selected, onSelect, onPay }: Props) {
       )}
       <BalanceCard debt={child.debt} dueDate={child.dueDate} />
       {child.debt > 0n && <PrimaryButton onClick={onPay}>{t.childHome.pay}</PrimaryButton>}
+      {last && <LastResultSection r={last} onOpen={onResults} />}
     </main>
   );
 }
