@@ -33,6 +33,12 @@ export function PayrollView({ months, onOpen, onSettings, onResults }: ListProps
   return (
     <main className="flex flex-col gap-4 p-2 pt-3">
       <h1 className="px-2 text-2xl font-bold text-text">{t.payroll.title}</h1>
+      {/* Oylar ko'paygach pastga tushib ketmasin (T-227). */}
+      {onResults && (
+        <Section>
+          <ListItem title={t.payroll.results} chevron onClick={onResults} />
+        </Section>
+      )}
       {months.length === 0 ? (
         <EmptyState title={t.payroll.empty} hint={t.payroll.emptyHint} />
       ) : (
@@ -50,7 +56,6 @@ export function PayrollView({ months, onOpen, onSettings, onResults }: ListProps
         </Section>
       )}
       <Section>
-        {onResults && <ListItem title={t.payroll.results} chevron onClick={onResults} />}
         <ListItem title={t.payroll.settings} chevron onClick={onSettings} />
       </Section>
     </main>

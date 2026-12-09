@@ -111,6 +111,9 @@ export const resultsMessages = {
   ui: {
     title: 'Natijalar',
     menu: 'Natijalar',
+    homeTitle: 'Oʻquvchilar natijasi · shu oy',
+    homeHint: 'Guruhlar, testlar, uyga vazifa — hammasi shu yerda',
+    homeFailed: 'Raqamlar yuklanmadi — batafsil koʻrish uchun bosing',
     span: { 1: 'Oy', 3: '3 oy', 12: 'Yil' },
     spanLabel: 'Davr',
     byLabel: 'Kesim',

@@ -14,7 +14,6 @@ export const staffKpi = (k: DirectorDashboardKpi, isDirector: boolean): StaffKpi
   revenue: BigInt(k.revenueToday),
   revenueYesterday: BigInt(k.revenueYesterday),
   attendancePercent: k.attendance,
-  unmarkedLessons: k.unmarked,
   absentToday: k.absentToday,
   queue: k.queue,
   // Tasdiqlash so'rovlari — faqat Director qaror qiladi (approval.decide).

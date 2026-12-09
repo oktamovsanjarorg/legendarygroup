@@ -19,6 +19,7 @@ import { STAFF_ICONS } from '../screens/staff/menu-icons.js';
 import { ReviewView } from '../screens/staff/review.js';
 import { staffTodos } from '../data/staff-todo.js';
 import { useMe } from '../session/session.js';
+import { HomeResults } from './home-results.js';
 import { StudentListScreen } from './student-list-screen.js';
 
 const Alert = ({ error }: { error: unknown }) => (
@@ -31,10 +32,6 @@ const Alert = ({ error }: { error: unknown }) => (
 const KPI_ROUTES: Record<KpiTarget, string> = {
   payments: '/staff/payments',
   attendance: '/staff/attendance',
-  unmarked: '/staff/attendance',
-  absent: '/staff/attendance',
-  queue: '/staff/queue',
-  approvals: '/staff/approvals',
 };
 
 /** Bosh sahifadagi tezkor amallar: eng ko'p ishlar, ruxsatga qarab (Q-113). */
@@ -73,6 +70,7 @@ export function StaffDashboardPage() {
           todos={staffTodos(k, (p) => me.permissions.includes(p))}
           onTodo={(i) => void navigate({ to: i.to, params: i.params })}
           actions={actions}
+          results={<HomeResults />}
           onOpen={(target) => void navigate({ to: KPI_ROUTES[target] })}
         />
       )}

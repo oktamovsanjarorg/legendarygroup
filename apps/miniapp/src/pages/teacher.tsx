@@ -15,6 +15,7 @@ import { PayrollDetailView, PayrollView } from '../screens/teacher/payroll.js';
 import { GroupsView } from '../screens/teacher/groups.js';
 import { ScheduleView } from '../screens/teacher/schedule.js';
 import { TodayView } from '../screens/teacher/today.js';
+import { HomeResults } from './home-results.js';
 import { useMe } from '../session/session.js';
 
 /** Ustoz tablari (T-114) — haqiqiy API. */
@@ -28,6 +29,7 @@ export function TeacherTodayPage() {
           lessons={lessons}
           onOpen={(l) => void navigate({ to: '/lesson/$id', params: { id: l.id } })}
           onSchedule={() => void navigate({ to: '/schedule' })}
+          results={<HomeResults />}
         />
       )}
     </QueryView>
