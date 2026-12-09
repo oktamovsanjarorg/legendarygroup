@@ -4,6 +4,16 @@ Server (2026-12-09 dan): Contabo Cloud VPS 6 `apps1` `77.216.231.250` (EU, 6 vCP
 sherzodabduxalimov uchun umumiy). Kirish: operator — `ssh apps1` (`sanjar`, sudo, kalit `~/.ssh/contabo1`);
 CI — `lgdeploy` (sudo'siz, docker guruhi). Env: `/etc/lg/production.env`.
 
+## Holat: 2026-12-09 21:13 da ko'chirildi
+
+- Prod — Contabo `apps1`. Yakuniy dump: 68 jadvalning qatorlar soni mos, `forbid_mutation` 11 ta, S3 o'qiladi, birinchi
+  `db/daily` backup yozildi. Yozuv to'xtashi — ~2 daqiqa (21:11–21:13 Toshkent).
+- **DNS hali AWS IP'sida bo'lishi mumkin:** AWS EC2'da `lg-forward` (nginx, TCP uzatish 80/443 → `77.216.231.250`)
+  trafikni Contabo'ga uzatadi. DNS o'zgarib, TTL o'tguncha **EC2 `lg-prod` o'chirilmaydi**. Uzatgich orqali kelganlarning
+  IP'si bitta (AWS) ko'rinadi — IP bo'yicha rate limit umumiy bo'ladi, shuning uchun DNS'ni cho'zmaslik kerak.
+- AWS'da `api`/`worker`/`bot`/`caddy` va `lg-monitor.timer` to'xtatilgan — **qayta yoqilmaydi** (eski baza, o'sha bot).
+- Qolgan: DNS (egasi) → 1 hafta kuzatuv → AWS EC2/RDS/ECR o'chirish; `ops-prod-report.yml` hali AWS/RDS'ni o'qiydi.
+
 ## Tayyor
 
 > 2026-12-05 dagi ishlar avvalgi Hetzner serverida (`5.222.68.150`) bajarilgan; Contabo'da hozircha faqat
@@ -32,7 +42,7 @@ ko'tariladi — `edge` tarmog'i bo'lmasa LG deploy'i yiqiladi. HTTP/3 yo'q (h1/h
 
 0. **Bir kun oldin (egasi, eskiz.uz):** `app.`, apex, `www.` va `legendarygroup.uzbek-talim.uz` A-yozuvlari
    TTL'ini 3600 → 300 ga tushirish.
-1. **Image'lar va stek:** Actions → _CD — Production (Hetzner)_ → `smoke: false`. Bo'sh bazada stek ko'tariladi
+1. **Image'lar va stek:** Actions → _CD — Production (VPS — Contabo)_ → `smoke: false`. Bo'sh bazada stek ko'tariladi
    (DNS hali AWS'da — Caddy sertifikat ololmaydi, bu normal).
 2. **AWS'da ilovani to'xtatish** (SSM, `i-07ca8804414e23455`): `docker compose -p lg-prod stop worker bot api`.
    Caddy qoladi (502). Telegram webhook'larni o'zi qayta urinadi; xabarlar DB outbox'da — yo'qolmaydi.
@@ -41,7 +51,9 @@ ko'tariladi — `edge` tarmog'i bo'lmasa LG deploy'i yiqiladi. HTTP/3 yo'q (h1/h
 4. **VPS'da tiklash** (`lgdeploy`): dump'ni S3'dan `/var/backups/lg/cutover.dump`ga (files kalitlari bilan) →
    `/opt/lg/current/infra/scripts/vps/cutover-restore.sh /var/backups/lg/cutover.dump <sha256>`.
    Skript qatorlar sonini chiqaradi — RDS'dagi bilan solishtiriladi.
-5. **DNS (egasi):** to'rtala A-yozuv → `5.222.68.150`. Caddy sertifikatlarni oladi (1–2 daqiqa);
+5. **DNS (egasi):** uchta A-yozuv (`app.`, apex, `legendarygroup.uzbek-talim.uz`) → `77.216.231.250`; `www.` — CNAME,
+   o'zi ergashadi. So'ng VPS'da `docker restart lg-prod-caddy-1` (DNS'gacha yiqilgan ACME urinishlari kutish
+   oralig'ini uzaytirgan bo'ladi) — Caddy sertifikatlarni oladi (1–2 daqiqa);
    bot ishga tushganda `setWebhook` qiladi.
 6. **Tekshiruv:** `curl https://app.legendary-academy.uz/api/health/ready`; Mini App va panelga kirish;
    botga `/start`; fayl yuklash/ochish (S3). Actions'da deploy'ni `smoke: true` bilan qayta ishga tushirish.
