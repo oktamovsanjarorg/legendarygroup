@@ -1,15 +1,17 @@
 name: CD — Production (VPS — Contabo)
 
-# T-021 (ADR 0009): qo'lda → `production` environment (egasi tasdiqlaydi) → amd64 image'lar
+# T-021 (ADR 0009): reliz yoki qo'lda → `production` environment (egasi tasdiqlaydi) → amd64 image'lar
 # GHCR'ga → SSH (`lgdeploy`, sudo'siz) orqali serverda vps/remote-deploy.sh (deploydan oldin
 # DB backup, migratsiya, healthcheck, avto-rollback) → tashqi smoke test.
-# Ko'chirish tugagach (runbook vps-migration.md) `release` trigger shu yerga o'tadi.
+# 2026-12-09 dan yagona prod deploy (AWS'niki olib tashlandi — runbook vps-migration.md).
 #
 # Environment `production`: Variables — VPS_HOST, APP_DOMAIN;
 #   Secrets — VPS_SSH_KEY (lgdeploy maxfiy kaliti), VPS_KNOWN_HOSTS (`ssh-keyscan` natijasi).
 # Ilova sirlari GitHub'da YO'Q — faqat serverda /etc/lg/production.env.
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       ref:
@@ -116,7 +118,7 @@ jobs:
 
       # --resolve: DNS qayerga qarashidan qat'i nazar aynan VPS serveri tekshiriladi.
       - name: Smoke test (tashqaridan, HTTPS)
-        if: inputs.smoke
+        if: github.event_name == 'release' || inputs.smoke
         env:
           HOST: ${{ vars.VPS_HOST }}
           DOMAIN: ${{ vars.APP_DOMAIN }}
