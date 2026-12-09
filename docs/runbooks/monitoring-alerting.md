@@ -51,7 +51,7 @@ Quyidagi hodisalar yuz berganda darhol Telegram guruhiga bildirishnoma yuborilad
 
 ## 4. Prod'da ishga tushirish (systemd timer)
 
-Prod serverda cron yo'q (Amazon Linux 2023). `infra/scripts/remote-deploy.sh` har deploy'da
+Prod — Contabo `apps1`. `infra/scripts/vps/bootstrap-host.sh`
 `lg-monitor.service` + `lg-monitor.timer` ni o'rnatadi: har 5 daqiqada
 `/opt/lg/current/infra/scripts/monitor.sh`.
 
@@ -64,6 +64,6 @@ Prod serverda cron yo'q (Amazon Linux 2023). `infra/scripts/remote-deploy.sh` ha
 - API: 5xx > 2% va p95 > 1 s — oxirgi 5 daqiqa (kamida 20 so'rov), `infra/scripts/api-stats.py`
   API pino loglaridan (`/api/health/*` hisobga olinmaydi).
 - Bir xil alert ko'pi bilan soatiga bir marta; tiklanganda "✅ tiklandi".
-- Chat: SSM `/lg/prod/ALERTS_TELEGRAM_CHAT_ID` (ixtiyoriy; yo'q bo'lsa faqat jurnal). Bot — asosiy bot tokeni.
+- Chat: `/etc/lg/production.env` → `ALERTS_TELEGRAM_CHAT_ID` (ixtiyoriy; yo'q bo'lsa faqat jurnal). Bot — asosiy bot tokeni.
 - Jurnal: `journalctl -u lg-monitor --since -1h`; holat: `systemctl list-timers lg-monitor.timer`.
 - Lokal/staging uchun eski `scripts/monitor-health-alerts.sh` qoladi.

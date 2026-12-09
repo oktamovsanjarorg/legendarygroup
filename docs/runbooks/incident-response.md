@@ -34,7 +34,8 @@ Ushbu runbook tizimda nosozliklar, buzilishlar yoki xavfsizlik hodisalari yuz be
 
 - **Agar yangi relizdan keyin buzilgan bo'lsa:** darhol bitta buyruqli rollback bajaring:
   ```bash
-  ./infra/scripts/rollback.sh production
+  # serverda (ssh apps1), lgdeploy sifatida, /opt/lg/current ichida
+  LG_EXTRA_COMPOSE=compose.vps.yml ./infra/scripts/rollback.sh production
   ```
 - **Agar baza lock bo'lib qolgan bo'lsa:** qulflagan so'rovni bekor qiling (`pg_terminate_backend`).
 - **Agar konteyner xotiradan to'lgan bo'lsa (OOM):** servisni qayta ishga tushiring:

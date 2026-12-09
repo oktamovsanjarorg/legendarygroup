@@ -1,18 +1,24 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Legendary Group — prod holati hisoboti (faqat o'qish). GitHub Actions runner'da ishlaydi.
+# Legendary Group — prod holati hisoboti (faqat o'qish; T-021). VPS'da `lgdeploy` sifatida:
 #
-#   ssm-report.sh <INSTANCE_ID> <REGION>
+#   ssh lg bash -s < infra/scripts/vps/report.sh     (Actions: ops-prod-report.yml)
 #
-# Serverda: SQL `BEGIN READ ONLY … ROLLBACK` ichida (hech narsa yozilmaydi) va xotira/disk.
+# SQL `BEGIN READ ONLY … ROLLBACK` ichida (hech narsa yozilmaydi) va xotira/disk.
 # Chiqishda faqat yig'indilar — ism, telefon yo'q (log GitHub'da qoladi, PII taqiqlangan).
 # ==============================================================================
 set -euo pipefail
 
-INSTANCE="${1:?INSTANCE_ID}"
-REGION="${2:?REGION}"
-
-SQL="$(cat <<'SQLEOF'
+echo "== Server: $(uname -m), $(nproc) CPU"
+free -m
+df -h / | tail -1
+echo "== Konteynerlar xotirasi"
+docker stats --no-stream --format '{{.Name}} {{.MemUsage}} {{.CPUPerc}}' | grep '^lg-prod'
+set -a
+# shellcheck source=/dev/null
+source /etc/lg/production.env
+set +a
+docker exec -i lg-prod-postgres-1 psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -X -q <<'SQLEOF'
 BEGIN READ ONLY;
 \echo '== Qarz (BR-20: ledger yig''indisi > 0)'
 SELECT count(*) AS qarzdorlar, coalesce(sum(b), 0) AS jami_qarz
@@ -43,40 +49,3 @@ SELECT coalesce(actor_role, '-') AS rol, count(DISTINCT actor_id) AS kishi, coun
   FROM audit_logs WHERE action = 'auth.login' AND at > now() - interval '30 days' GROUP BY 1 ORDER BY 2 DESC;
 ROLLBACK;
 SQLEOF
-)"
-B64="$(printf '%s\n' "$SQL" | base64 -w0)"
-
-PARAMS="$(jq -n --arg q "$B64" '{
-  commands: [
-    "set -euo pipefail",
-    "echo \"== Server: $(uname -m), $(nproc) CPU\"; free -m; df -h / | tail -1",
-    "echo \"== Konteynerlar xotirasi\"; docker stats --no-stream --format \"{{.Name}} {{.MemUsage}} {{.CPUPerc}}\"",
-    "set -a; . /etc/lg/production.env; set +a",
-    "echo \($q) | base64 -d | docker run --rm -i --network host -e DATABASE_URL postgres:18-alpine psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -X -q"
-  ],
-  executionTimeout: ["300"]
-}')"
-
-CMD_ID="$(aws ssm send-command --region "$REGION" --instance-ids "$INSTANCE" \
-  --document-name AWS-RunShellScript --comment "lg read-only report" \
-  --parameters "$PARAMS" --timeout-seconds 300 --query Command.CommandId --output text)"
-echo "SSM buyruq: ${CMD_ID}"
-
-status=Pending
-for _ in $(seq 1 60); do
-  status="$(aws ssm get-command-invocation --region "$REGION" --command-id "$CMD_ID" \
-    --instance-id "$INSTANCE" --query Status --output text 2>/dev/null || echo Pending)"
-  case "$status" in Success|Failed|Cancelled|TimedOut|Undeliverable|Terminated) break ;; esac
-  sleep 5
-done
-
-out() {
-  aws ssm get-command-invocation --region "$REGION" --command-id "$CMD_ID" \
-    --instance-id "$INSTANCE" --query "$1" --output text
-}
-REPORT="$(out StandardOutputContent)"
-echo "$REPORT"
-echo "::group::Server stderr"; out StandardErrorContent; echo "::endgroup::"
-{ echo '### Prod hisoboti (faqat oʻqish)'; echo '```'; echo "$REPORT"; echo '```'; } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
-echo "Holat: ${status}"
-[[ "$status" == "Success" ]]

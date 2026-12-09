@@ -1,8 +1,8 @@
 name: Ops — Prod hisoboti (faqat oʻqish)
 
-# Prod holatini AWS konsolga kirmasdan koʻrish: qarz/avans yigʻindisi, oylar boʻyicha qoldiq,
+# Prod holatini serverga kirmasdan koʻrish: qarz/avans yigʻindisi, oylar boʻyicha qoldiq,
 # toʻlovlar, server xotirasi. SQL `BEGIN READ ONLY … ROLLBACK` — hech narsa yozilmaydi.
-# OIDC rol faqat `environment:production`ga ishonadi → har ishga tushirish qoʻlda tasdiqlanadi.
+# SSH kaliti faqat `production` environment'da → har ishga tushirish qoʻlda tasdiqlanadi.
 # Natija — run sahifasidagi Summary (faqat yigʻindilar, PII yoʻq).
 
 on:
@@ -14,7 +14,6 @@ concurrency:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
   report:
@@ -25,13 +24,22 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: AWS (OIDC)
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
-          aws-region: ${{ vars.AWS_REGION }}
+      - name: SSH
+        env:
+          KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -d -m 0700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
       - name: Hisobot
         env:
-          INSTANCE: ${{ vars.LG_INSTANCE_ID }}
-          AWS_REGION: ${{ vars.AWS_REGION }}
-        run: bash infra/scripts/ssm-report.sh "$INSTANCE" "$AWS_REGION"
+          HOST: ${{ vars.VPS_HOST }}
+        run: |
+          set -o pipefail
+          ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "lgdeploy@$HOST" bash -s \
+            < infra/scripts/vps/report.sh | tee report.txt
+          { echo '### Prod hisoboti (faqat oʻqish)'; echo '```'; cat report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: SSH kalitini oʻchirish
+        if: always()
+        run: rm -f ~/.ssh/id_deploy

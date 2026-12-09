@@ -2,7 +2,7 @@
 # ==============================================================================
 # Texnik chatga Telegram xabari (T-016): monitor alertlari bilan bir xil chat.
 #   notify-telegram.sh "<matn>"
-# TELEGRAM_BOT_TOKEN, ALERTS_TELEGRAM_CHAT_ID — /etc/lg/production.env (render-env.sh).
+# TELEGRAM_BOT_TOKEN, ALERTS_TELEGRAM_CHAT_ID — /etc/lg/production.env.
 # Chat sozlanmagan bo'lsa — faqat stdout'ga; xabar yetmasa deploy yiqilmaydi.
 # ==============================================================================
 set -uo pipefail
