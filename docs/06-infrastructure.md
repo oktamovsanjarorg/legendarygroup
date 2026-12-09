@@ -10,10 +10,14 @@
 
 - Har muhit uchun **alohida bot token, alohida AWS resurslari, alohida S3 bucket, alohida sirlar**.
 - **Marshrutlash (bitta host, yo'llar bilan — CORS va `SameSite=Strict` cookie oddiy qoladi):** `/api/*` → api · `/bot/webhook` → bot · `/app/*` → miniapp · `/verify/*` va `/` → web. Staging: `staging.<domen>` xuddi shu yo'llar bilan (hozircha lokal, DNS yozuvi yo'q).
-- **Domen (2026-11-16):** `legendary-academy.uz` (DNS — eskiz.uz). `app.legendary-academy.uz` — tizim (`APP_DOMAIN`); apex — markazning tashrif sayti (`SITE_DOMAIN`, T-503: Astro `apps/site`, `/srv/site`; `robots.txt`/`sitemap.xml` Caddy'da), `www` → apex 308; panel `noindex`; `legendarygroup.uzbek-talim.uz` — eski manzil (`LEGACY_DOMAIN`), yo'l saqlangan 308 redirect. `mail`/`webmail`/`ftp` va MX/SPF — eskiz hostingida, tegilmaydi (shu sababli apex'da HSTS `includeSubDomains` yo'q). Uchala qiymat SSM `/lg/prod/`da majburiy (`render-env.sh`); almashtirish tartibi — [runbook](runbooks/deploy-rollback.md#5-domenni-almashtirish).
+- **Domen (2026-11-16):** `legendary-academy.uz` (DNS — eskiz.uz). `app.legendary-academy.uz` — tizim (`APP_DOMAIN`); apex — markazning tashrif sayti (`SITE_DOMAIN`, T-503: Astro `apps/site`, `/srv/site`; `robots.txt`/`sitemap.xml` Caddy'da), `www` → apex 308; panel `noindex`; `legendarygroup.uzbek-talim.uz` — eski manzil (`LEGACY_DOMAIN`), yo'l saqlangan 308 redirect. `mail`/`webmail`/`ftp` va MX/SPF — eskiz hostingida, tegilmaydi (shu sababli apex'da HSTS `includeSubDomains` yo'q). Uchala qiymat `/etc/lg/production.env`da majburiy; almashtirish tartibi — [runbook](runbooks/deploy-rollback.md#5-domenni-almashtirish).
 - Staging'dan prod'ga hech qachon haqiqiy xabar yuborilmaydi (staging bot faqat test foydalanuvchilari allowlist'iga yozadi).
 
-## 2. AWS arxitekturasi
+## 2. AWS arxitekturasi (tarixiy — 2026-12-09 gacha)
+
+> **Hozirgi prod — Contabo VPS `apps1`** (ADR 0009, T-021): Postgres konteynerda, image'lar GHCR'da, deploy GitHub Actions → SSH,
+> sirlar `/etc/lg/production.env`da. AWS'da faqat S3 (fayllar, backup) qoladi. Amaldagi tartib: [vps-migration](runbooks/vps-migration.md),
+> [deploy-rollback](runbooks/deploy-rollback.md), [restore](runbooks/restore.md). Quyidagi bo'limlardagi EC2/RDS/ECR/SSM — eski holat.
 
 **Region:** `eu-central-1` (Frankfurt) — Toshkentga eng yaqin, barcha xizmatlar mavjud. AWS'da faqat production (staging — lokal). Kod: `infra/terraform` (T-012), narx: `docs/runbooks/costs.md`.
 
@@ -87,19 +91,18 @@ main'ga merge:
 
 Reliz tegi (vX.Y.Z):
   → PRODUCTION deploy — GitHub Environment "production" (qo'lda tasdiqlash: Director/texnik mas'ul)
-  → deploydan oldin RDS snapshot
+  → deploydan oldin shifrlangan backup (S3)
   → migratsiya → rolling restart (compose, health-check bilan) → smoke test
   → xato bo'lsa avtomatik rollback (oldingi image tegi)
 ```
 
-- Deploy mexanizmi: GitHub Actions → **OIDC** orqali AWS (uzoq muddatli kalitlar yo'q) → SSM Run Command → serverda `deploy.sh` (image pull, migrate, `docker compose up -d`).
+- Deploy mexanizmi: GitHub Actions → SSH (`lgdeploy`, sudo'siz) → serverda `vps/remote-deploy.sh` → `deploy.sh` (image pull, migrate, `docker compose up -d`).
 - Prod deploy vaqti: ish vaqtidan tashqari tavsiya etiladi (darslar 8:00–20:00).
 
 ## 5. Backup va tiklash
 
 | Nima                   | Qanday                                               | Qayerga                            | Saqlash muddati              |
 | ---------------------- | ---------------------------------------------------- | ---------------------------------- | ---------------------------- |
-| PostgreSQL (uzluksiz)  | RDS automated backups + PITR                         | AWS ichki                          | 14 kun                       |
 | PostgreSQL (mantiqiy)  | Har kuni 02:00 `pg_dump -Fc` → shifrlangan (age/KMS) | `s3://lg-prod-backups/db/daily/`   | 35 kun → keyin Glacier       |
 | PostgreSQL (oylik)     | Har oy 1-sanasi                                      | `s3://lg-prod-backups/db/monthly/` | 1 yil (Glacier Deep Archive) |
 | Fayllar (cheklar, PDF) | S3 versioning + Cross-Region Replication             | boshqa region bucket               | 1 yil eski versiyalar        |

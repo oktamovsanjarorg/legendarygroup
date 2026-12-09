@@ -23,27 +23,25 @@ Ushbu runbook Telegram bot tokeni sizib chiqqanda (compromise) yoki rejali almas
 
 ### 2-qadam: Server konfiguratsiyasini yangilash
 
-Serverda `/etc/lg/prod.env` faylidagi qiymatni yangilang:
+Serverda `/etc/lg/production.env` faylidagi qiymatni yangilang:
 
 ```bash
-sudo sed -i 's/^TELEGRAM_BOT_TOKEN=.*/TELEGRAM_BOT_TOKEN="YANGI_TOKEN"/' /etc/lg/prod.env
+sudo sed -i 's/^TELEGRAM_BOT_TOKEN=.*/TELEGRAM_BOT_TOKEN=YANGI_TOKEN/' /etc/lg/production.env
 ```
-
-_(AWS SSM Parameter Store ishlatilsa: `aws ssm put-parameter --name "/lg/prod/TELEGRAM_BOT_TOKEN" --value "YANGI_TOKEN" --type "SecureString" --overwrite`)_
 
 ### 3-qadam: Bot servisini qayta ishga tushirish
 
-Faqat bot servisini rolling usulida yangilang:
+Token'dan api, worker va bot foydalanadi (`ssh apps1`, `/opt/lg/current` ichida; `LG_TAG` — deploy-rollback.md §1a):
 
 ```bash
-docker compose --env-file /etc/lg/prod.env -f compose.prod.yml up -d --no-deps bot
+docker compose -p lg-prod --env-file /etc/lg/production.env -f compose.prod.yml -f compose.vps.yml up -d --no-deps api worker bot
 ```
 
 ### 4-qadam: Tekshirish (Verification)
 
 1. Bot loglarini ko'ring:
    ```bash
-   docker compose --env-file /etc/lg/prod.env -f compose.prod.yml logs --tail 30 bot
+   docker compose -p lg-prod --env-file /etc/lg/production.env -f compose.prod.yml -f compose.vps.yml logs --tail 30 bot
    ```
 2. Telegramda botga `/start` va `/help` yuborib ko'ring.
 3. Menyu tugmasi (Mini App) to'g'ri ochilayotganini tekshiring.
