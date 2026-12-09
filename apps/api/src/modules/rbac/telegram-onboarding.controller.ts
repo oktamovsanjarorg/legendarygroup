@@ -71,15 +71,7 @@ export class TelegramOnboardingController {
     });
     const linked = ['guardian_linked', 'already_linked', 'staff_linked'].includes(g.result);
     if (linked) return { result: 'linked' };
-    if (g.result === 'not_found') {
-      // T-221: oʻquvchi — oʻz raqami bilan, kodsiz (ota-ona raqami yuqorida ota-ona boʻlib ulangan)
-      const s = await this.students.linkStudentByPhone({
-        telegramId: who.telegramId,
-        phone: who.phone,
-      });
-      if (s.result === 'linked' || s.result === 'already_linked') return { result: 'linked' };
-      if (s.result === 'in_use') return { result: 'conflict' };
-    }
+    // T-229: topilmasa — Mini App ism bilan `POST /auth/telegram/join` (oʻquvchi / T-231 oila)
     if (g.result === 'request_created' || g.result === 'pending_approval')
       return { result: g.result };
     return { result: g.result === 'conflict' ? 'conflict' : 'not_found' };

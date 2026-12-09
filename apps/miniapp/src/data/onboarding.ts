@@ -1,12 +1,8 @@
-import type {
-  BotStudentLinkResult,
-  TelegramOnboardResult,
-  TelegramOnboardStatus,
-} from '@lg/contracts';
+import type { BotJoinResult, TelegramOnboardResult, TelegramOnboardStatus } from '@lg/contracts';
 import { useWebApp } from '@lg/ui-tg';
 import { useApi } from './deps.js';
 
-/** C-03 (Q-111): Mini App ichida bog'lanish — bot oraliq bo'g'in emas. */
+/** C-03 (Q-111, T-229): Mini App ichida bog'lanish — bot bilan bir xil oqim. */
 export function useOnboard() {
   const api = useApi();
   const { initData } = useWebApp();
@@ -18,16 +14,18 @@ export function useOnboard() {
         body: { initData },
         retry: false,
       }),
-    contact: (contact: string, createRequest: boolean) =>
+    /** Xodim yoki bazadagi ota-ona — darhol; boshqasi `not_found` (soʻrov yaratilmaydi). */
+    contact: (contact: string) =>
       api.request<TelegramOnboardResult>('/auth/telegram/contact', {
         method: 'POST',
-        body: { initData, contact, createRequest },
+        body: { initData, contact, createRequest: false },
         retry: false,
       }),
-    student: (contact: string, code: string) =>
-      api.request<BotStudentLinkResult>('/auth/telegram/student', {
+    /** T-229: havolasiz kelgan — oʻquvchi: imzolangan kontakt yoki qoʻlda yozilgan raqam. */
+    join: (fullName: string, by: { contact: string } | { phone: string }) =>
+      api.request<BotJoinResult>('/auth/telegram/join', {
         method: 'POST',
-        body: { initData, contact, code },
+        body: { initData, fullName, ...by },
         retry: false,
       }),
   };

@@ -1,11 +1,11 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { ListItem, Section, StateShell, TextField, useMainButton } from '@lg/ui-tg';
-import { GraduationCap, Hourglass, Smartphone, UserRoundX } from 'lucide-react';
+import { Hourglass, Smartphone } from 'lucide-react';
 
 const c = t.onboarding;
 
-export type OnboardPhase =
-  'start' | 'checking' | 'declined' | 'unknown' | 'requested' | 'conflict' | 'student';
+/** T-229: `name` — ism va raqam; `requested` — ustoz kutilmoqda; `typed` — raqamni qoʻlda yozish. */
+export type OnboardPhase = 'name' | 'checking' | 'requested' | 'typed';
 
 export interface OnboardingViewProps {
   phase: OnboardPhase;
@@ -13,54 +13,56 @@ export interface OnboardingViewProps {
   canShare: boolean;
   busy: boolean;
   error: string | null;
-  code: string;
-  onCode: (code: string) => void;
+  fullName: string;
+  /** Ism avval kiritilgan (raqamni yozishda qayta soʻralmaydi). */
+  nameKnown: boolean;
+  phone: string;
+  onFullName: (v: string) => void;
+  onPhone: (v: string) => void;
   onShare: () => void;
-  onRequest: () => void;
-  onStudent: () => void;
+  onTyped: () => void;
+  onSendTyped: () => void;
   onBack: () => void;
   onRefresh: () => void;
-  onSubmitCode: () => void;
   onBot: () => void;
 }
 
-const MAIN: Record<OnboardPhase, keyof typeof c> = {
-  start: 'share',
-  checking: 'share',
-  declined: 'share',
-  conflict: 'share',
-  unknown: 'request',
-  requested: 'refresh',
-  student: 'enter',
-};
+/** Ism-familiya: kamida ikki soʻz (bot va server bilan bir xil). */
+export const nameReady = (v: string) =>
+  v
+    .trim()
+    .split(/\s+/)
+    .filter((w) => w.length >= 2).length >= 2;
+const phoneReady = (v: string) => v.replace(/\D/g, '').length >= 9;
 
 function useOnboardButton(p: OnboardingViewProps) {
-  const action: Record<OnboardPhase, () => void> = {
-    start: p.onShare,
-    checking: p.onShare,
-    declined: p.onShare,
-    conflict: p.onShare,
-    unknown: p.onRequest,
-    requested: p.onRefresh,
-    student: p.onSubmitCode,
-  };
   const old = !p.canShare;
+  const by: Record<OnboardPhase, { text: string; onClick: () => void; ok: boolean }> = {
+    name: { text: c.share, onClick: p.onShare, ok: nameReady(p.fullName) },
+    checking: { text: c.share, onClick: p.onShare, ok: true },
+    requested: { text: c.refresh, onClick: p.onRefresh, ok: true },
+    typed: {
+      text: c.send,
+      onClick: p.onSendTyped,
+      ok: phoneReady(p.phone) && nameReady(p.fullName),
+    },
+  };
+  const b = by[p.phase];
   useMainButton({
-    text: old ? c.backToBot : c[MAIN[p.phase]],
-    onClick: old ? p.onBot : action[p.phase],
+    text: old ? c.backToBot : b.text,
+    onClick: old ? p.onBot : b.onClick,
     loading: p.busy || p.phase === 'checking',
-    disabled: !old && p.phase === 'student' && !/^\d{6}$/.test(p.code),
+    disabled: !old && !b.ok,
   });
 }
 
-const HINT: Partial<Record<OnboardPhase, string>> = {
-  start: c.hint,
-  checking: c.checking,
-  declined: c.hint,
-  conflict: c.conflict,
-};
+const Link = ({ text, onClick }: { text: string; onClick: () => void }) => (
+  <Section>
+    <ListItem title={<span className="text-link">{text}</span>} onClick={onClick} />
+  </Section>
+);
 
-/** C-03 Xush kelibsiz (Q-111): raqam ulashish, o'quvchi kodi, noma'lum raqam — so'rov. */
+/** C-03 Xush kelibsiz (T-229, Q-131): ism → raqam → ulanadi yoki ustoz tasdigʻi. */
 export function OnboardingView(p: OnboardingViewProps) {
   useOnboardButton(p);
   const error = p.error && (
@@ -76,67 +78,45 @@ export function OnboardingView(p: OnboardingViewProps) {
         hint={c.oldClient}
       />
     );
-  if (p.phase === 'student') return <StudentForm p={p} error={error} />;
-  if (p.phase === 'unknown' || p.phase === 'requested') {
-    const requested = p.phase === 'requested';
+  if (p.phase === 'requested')
     return (
       <StateShell
-        icon={
-          requested ? (
-            <Hourglass className="size-10" aria-hidden />
-          ) : (
-            <UserRoundX className="size-10" aria-hidden />
-          )
-        }
-        title={requested ? c.requestedTitle : c.unknownTitle}
-        hint={requested ? c.requestedHint : c.unknownHint}
+        icon={<Hourglass className="size-10" aria-hidden />}
+        title={c.pendingTitle}
+        hint={c.pendingHint}
       >
         {error}
-        {!requested && <StudentLink onStudent={p.onStudent} />}
+        <Link text={c.typeOther} onClick={p.onTyped} />
       </StateShell>
     );
-  }
-  return (
-    <StateShell
-      icon={<Smartphone className="size-10" aria-hidden />}
-      title={c.title}
-      hint={HINT[p.phase]}
-    >
-      {error}
-      <StudentLink onStudent={p.onStudent} />
-    </StateShell>
-  );
-}
-
-function StudentLink({ onStudent }: { onStudent: () => void }) {
-  return (
-    <button
-      type="button"
-      className="mt-2 flex items-center gap-2 text-base text-link"
-      onClick={onStudent}
-    >
-      <GraduationCap className="size-5" aria-hidden />
-      {c.student}
-    </button>
-  );
-}
-
-function StudentForm({ p, error }: { p: OnboardingViewProps; error: React.ReactNode }) {
+  const typed = p.phase === 'typed';
   return (
     <main className="flex flex-col gap-4 p-4">
-      <h1 className="text-xl font-semibold text-text">{c.studentTitle}</h1>
-      <p className="text-sm text-text-muted">{c.studentHint}</p>
+      <h1 className="text-xl font-semibold text-text">{typed ? c.typedTitle : c.title}</h1>
+      <p className="text-sm text-text-muted">{typed ? c.typedHint : c.hint}</p>
       {error}
-      <TextField
-        label={c.code}
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        value={p.code}
-        onChange={(e) => p.onCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-      />
-      <Section>
-        <ListItem title={<span className="text-link">{c.back}</span>} onClick={p.onBack} />
-      </Section>
+      {(!typed || !p.nameKnown) && (
+        <TextField
+          label={c.fullName}
+          autoComplete="name"
+          value={p.fullName}
+          onChange={(e) => p.onFullName(e.target.value)}
+        />
+      )}
+      {typed && (
+        <TextField
+          label={c.phone}
+          type="tel"
+          inputMode="tel"
+          value={p.phone}
+          onChange={(e) => p.onPhone(e.target.value)}
+        />
+      )}
+      {typed ? (
+        <Link text={c.back} onClick={p.onBack} />
+      ) : (
+        <p className="text-sm text-text-muted">{c.fullNameHint}</p>
+      )}
     </main>
   );
 }

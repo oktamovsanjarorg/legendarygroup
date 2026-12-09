@@ -81,3 +81,19 @@ export const JoinDecision = z.discriminatedUnion('action', [
   z.object({ action: z.literal('reject') }),
 ]);
 export type JoinDecision = z.infer<typeof JoinDecision>;
+
+/**
+ * T-229 (Mini App C-03): havolasiz kelgan — oʻquvchi. `contact` — Telegram imzolagan kontakt
+ * (raqam tasdiqlangan); `phone` — qoʻlda yozilgan (tasdiqlanmagan, faqat ustoz kartasi).
+ */
+export const TelegramJoinRequest = z
+  .object({
+    initData: z.string().min(10).max(4096),
+    fullName: JoinFullName,
+    contact: z.string().min(10).max(4096).optional(),
+    phone: z.string().min(7).max(20).optional(),
+  })
+  .refine((v) => (v.contact === undefined) !== (v.phone === undefined), {
+    message: 'contact yoki phone — bittasi',
+  });
+export type TelegramJoinRequest = z.input<typeof TelegramJoinRequest>;

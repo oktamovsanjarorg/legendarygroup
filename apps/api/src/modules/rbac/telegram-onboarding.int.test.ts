@@ -142,3 +142,68 @@ describe('Q-111: Mini App ichida bogʻlanish (botsiz)', () => {
     expect(r.next === 'done' && r.user.activeRole).toBe('student');
   });
 });
+
+describe('T-229: Mini App — havolasiz kelgan oʻquvchi (ism + raqam)', () => {
+  const admin = () => ({ authorization: `Bearer ${tokens.get('admin') ?? ''}` });
+  const newStudent = (fullName: string, phone: string) =>
+    t.app.inject({
+      method: 'POST',
+      url: '/api/students',
+      headers: admin(),
+      payload: { fullName, phone },
+    });
+
+  it('raqam va ism bazadagi oʻquvchiniki → darhol ulanadi va kiradi', async () => {
+    const id = (tg += 1);
+    await newStudent('Rustamova Madina', '+998937771100');
+    const res = await post('auth/telegram/join', {
+      initData: initDataFor(id),
+      fullName: 'Madina Rustamova',
+      contact: contactFor(id, '+998937771100'),
+    });
+    expect(res.json<{ result: string }>().result).toBe('linked');
+    const r = (await signIn(id)).json<TelegramAuthResult>();
+    expect(r.next === 'done' && r.user.activeRole).toBe('student');
+  });
+
+  it('topilmadi → ustozga soʻrov, status — kutilmoqda; qoʻlda yozilgan raqam ham soʻrov', async () => {
+    const id = (tg += 1);
+    const base = { initData: initDataFor(id), fullName: 'Yangi Bola' };
+    const res = await post('auth/telegram/join', {
+      ...base,
+      contact: contactFor(id, '+998937771199'),
+    });
+    expect(res.json()).toEqual({ result: 'pending' });
+    const st = await post('auth/telegram/status', { initData: initDataFor(id) });
+    expect(st.json()).toEqual({ status: 'pending_approval' });
+    const typed = await post('auth/telegram/join', { ...base, phone: '90 777 11 98' });
+    expect(typed.json()).toEqual({ result: 'pending' });
+    expect((await signIn(id)).json<{ code: string }>().code).toBe('TELEGRAM_NOT_LINKED');
+  });
+
+  it('rad: begona kontakt — 400, soxta initData — 401, ism bitta soʻz / ikkala raqam — 400', async () => {
+    const id = (tg += 1);
+    const join = (body: object) =>
+      post('auth/telegram/join', { initData: initDataFor(id), ...body });
+    expect(
+      (await join({ fullName: 'Ali Valiyev', contact: contactFor(id + 9, '+998931234567') }))
+        .statusCode,
+    ).toBe(400);
+    expect((await join({ fullName: 'Ali', phone: '901234567' })).statusCode).toBe(400);
+    expect(
+      (
+        await join({
+          fullName: 'Ali Valiyev',
+          phone: '901234567',
+          contact: contactFor(id, '+998931234567'),
+        })
+      ).statusCode,
+    ).toBe(400);
+    const bad = await post('auth/telegram/join', {
+      initData: 'auth_date=1&hash=00',
+      fullName: 'Ali Valiyev',
+      phone: '901234567',
+    });
+    expect(bad.statusCode).toBe(401);
+  });
+});
