@@ -5,6 +5,7 @@ import {
   type Database,
   guardianLinkRequests,
   guardians,
+  studentGuardians,
   notifications,
   seed,
   users,
@@ -175,6 +176,10 @@ describe('Ota-ona onboarding va bogʻlanish soʻrovlari (T-110 / FR-AUTH-1)', ()
         phone: '+998902223344',
       })
       .returning();
+    // T-236: farzandsiz ota-ona yozuvi ulanmaydi — farzandi bor
+    await db
+      .insert(studentGuardians)
+      .values({ studentId, guardianId: g!.id, relation: 'father', isPrimary: false });
 
     const contactRes = await t.app.inject({
       method: 'POST',

@@ -100,6 +100,15 @@ export class GuardianLinkService {
     return { status: 'not_registered' };
   }
 
+  private async hasChildren(tx: Transaction, guardianId: string): Promise<boolean> {
+    const [link] = await tx
+      .select({ id: studentGuardians.studentId })
+      .from(studentGuardians)
+      .where(eq(studentGuardians.guardianId, guardianId))
+      .limit(1);
+    return link !== undefined;
+  }
+
   private async hasPendingJoin(telegramId: bigint): Promise<boolean> {
     const [join] = await this.db
       .select({ id: studentJoinRequests.id })
@@ -122,7 +131,10 @@ export class GuardianLinkService {
         .where(eq(guardians.phone, phone))
         .for('update');
 
-      if (!existingGuardian) return this.unknownPhone(tx, input, phone);
+      // T-236: farzandi yoʻq ota-ona yozuvi (uzilgan/eski) — ota-ona emas: boʻsh panel ochilmasin,
+      // odam oʻquvchi oqimiga (T-229) oʻtadi
+      if (!existingGuardian || !(await this.hasChildren(tx, existingGuardian.id)))
+        return this.unknownPhone(tx, input, phone);
 
       const userId = await claimGuardianTelegram(tx, {
         guardian: { ...existingGuardian, phone },

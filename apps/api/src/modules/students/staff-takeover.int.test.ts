@@ -5,6 +5,7 @@ import {
   guardianLinkRequests,
   guardians,
   seed,
+  studentGuardians,
   users,
 } from '@lg/db';
 import { eq } from 'drizzle-orm';
@@ -37,6 +38,21 @@ describe('Xavfsizlik: xodim Telegramini ota-ona oqimi orqali egallash (Q-98)', (
     await t.close();
   });
 
+  /** T-236: ota-ona faqat farzandi bilan ulanadi — har yozuvga bitta farzand. */
+  const withChild = async (guardianId: string) => {
+    const res = await t.app.inject({
+      method: 'POST',
+      url: '/api/students',
+      headers: { authorization: `Bearer ${admin}` },
+      payload: { fullName: `Farzand ${guardianId.slice(-4)}` },
+    });
+    await db.insert(studentGuardians).values({
+      studentId: res.json<{ id: string }>().id,
+      guardianId,
+      relation: 'mother',
+      isPrimary: true,
+    });
+  };
   const row = async (id: string) => (await db.select().from(users).where(eq(users.id, id)))[0]!;
   const approve = (requestId: string, guardianId: string) =>
     t.app.inject({
@@ -82,13 +98,19 @@ describe('Xavfsizlik: xodim Telegramini ota-ona oqimi orqali egallash (Q-98)', (
       .update(guardians)
       .set({ userId: directorId, phone: '+998900000668' })
       .where(eq(guardians.phone, (await row(directorId)).phone));
+    const [g] = await db.select().from(guardians).where(eq(guardians.phone, '+998900000668'));
+    await withChild(g!.id);
     const res = await contact(ATTACKER, '+998900000668');
     expect(res.json()).toEqual({ result: 'conflict' });
     expect((await row(directorId)).telegramId).toBe(DIRECTOR_TG);
   });
 
   it('band Telegram — 500 emas, conflict', async () => {
-    await db.insert(guardians).values({ fullName: 'Ona', phone: '+998900000669' });
+    const [g] = await db
+      .insert(guardians)
+      .values({ fullName: 'Ona', phone: '+998900000669' })
+      .returning();
+    await withChild(g!.id);
     const res = await contact(DIRECTOR_TG, '+998900000669');
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({ result: 'conflict' });
@@ -97,7 +119,11 @@ describe('Xavfsizlik: xodim Telegramini ota-ona oqimi orqali egallash (Q-98)', (
   });
 
   it('oddiy ota-ona oqimi ishlaydi: yangi Telegram bilan qayta ulanish', async () => {
-    await db.insert(guardians).values({ fullName: 'Ota', phone: '+998900000670' });
+    const [g] = await db
+      .insert(guardians)
+      .values({ fullName: 'Ota', phone: '+998900000670' })
+      .returning();
+    await withChild(g!.id);
     expect((await contact(777001n, '+998900000670')).json()).toMatchObject({
       result: 'guardian_linked',
     });
