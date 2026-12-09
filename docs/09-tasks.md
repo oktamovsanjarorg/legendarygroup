@@ -1043,6 +1043,11 @@
 - **AC:** write-off tasdiqlanganda `through` oyi saqlanadi (settings/billing, audit bilan); `billFirstMonth`/`rebill`/oylik generator `period ≤ yopiq oy` boʻlsa qator yozmaydi; birinchi hisob — keyingi oy (BR-3 proporsiyasi faqat ochiq oyda). Int test nomida BR-39: nollashdan keyin 1-sanadan kelgan oʻquvchi — shu oy qarzi 0, keyingi oy toʻliq.
 - **Holat (2026-12-09):** prod tuzatildi qoʻlda (LG-10112, 600 000 → write-off, audit); kod tuzatishi kutilmoqda.
 
+### ✅ T-234 · Ustoz ham ota-onani oʻquvchidan uza oladi
+
+- **Sabab (egasi, 2026-12-09):** «ota-onani uzish huquqi ustozda ham boʻlishi kerak».
+- **Bajarildi (2026-12-09):** `DELETE /students/:id/guardians/:guardianId` — `student.view` + rol Director/Admin/ustoz; ustoz — faqat oʻz guruhidagi oʻquvchi (scope, aks holda 404); ota-ona/oʻquvchi — 403. Mini App: `student.manage`siz xodim kartada ota-onani bosadi → `GuardianUnlinkView` (qoʻngʻiroq + «Oʻquvchidan uzish», tasdiq bilan); tahrir/qoʻshish — avvalgidek faqat `student.manage`. Audit `student.guardian_unlink`.
+
 ### ⬜ T-227 · Statistika — bitta sahifa, koʻproq koʻrsatkich, oson topiladi
 
 - **Sabab (egasi, 2026-12-08):** «natijalar, statistika juda chuqurlashib ketgan, oson topilishi kerak; statistikani koʻpaytir».

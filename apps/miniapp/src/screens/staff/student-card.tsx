@@ -124,6 +124,19 @@ function CardActions(p: { onSetup?: () => void; onPay?: () => void; onResults?: 
   );
 }
 
+function DebtBox({ debt }: { debt: bigint }) {
+  return (
+    <div className={`flex flex-col gap-1 rounded-xl p-4 ${debt > 0n ? 'bg-danger-bg' : 'bg-bg'}`}>
+      <span className="text-sm text-text-muted">{t.studentCard.debt}</span>
+      {debt > 0n ? (
+        <MoneyText amount={-debt} className="text-2xl font-bold" />
+      ) : (
+        <span className="text-xl font-semibold text-success">{t.childHome.settled}</span>
+      )}
+    </div>
+  );
+}
+
 /** MS-05 O'quvchi kartochkasi: guruhlar, qarz, ota-ona telefoni (qo'ng'iroq — `tel:`). */
 export function StudentCardView({
   s,
@@ -134,6 +147,7 @@ export function StudentCardView({
   onResults,
   details,
   invite,
+  onGuardian,
 }: {
   s: StudentHit;
   guardians: readonly Guardian[];
@@ -149,6 +163,8 @@ export function StudentCardView({
   details?: ReactNode;
   /** T-222: ota-onani havola bilan taklif qilish. */
   invite?: ReactNode;
+  /** T-234: `student.manage`siz xodim (ustoz) — ota-onani ochib uzadi. */
+  onGuardian?: (guardianId: string) => void;
 }) {
   const active = manage && !manage.m.archived ? manage : undefined;
   return (
@@ -157,16 +173,7 @@ export function StudentCardView({
         <h1 className="text-xl font-semibold text-text">{s.name}</h1>
         <p className="text-sm text-text-muted">{s.code}</p>
       </header>
-      <div
-        className={`flex flex-col gap-1 rounded-xl p-4 ${s.debt > 0n ? 'bg-danger-bg' : 'bg-bg'}`}
-      >
-        <span className="text-sm text-text-muted">{t.studentCard.debt}</span>
-        {s.debt > 0n ? (
-          <MoneyText amount={-s.debt} className="text-2xl font-bold" />
-        ) : (
-          <span className="text-xl font-semibold text-success">{t.childHome.settled}</span>
-        )}
-      </div>
+      <DebtBox debt={s.debt} />
       <CardActions onSetup={onSetup} onPay={onPay} onResults={onResults} />
       {manage?.m.archived && <ArchivedBanner />}
       {manage ? (
@@ -178,7 +185,11 @@ export function StudentCardView({
           ))}
         </Section>
       )}
-      <Guardians guardians={guardians} onEdit={active?.onGuardian} onAdd={active?.onAddGuardian} />
+      <Guardians
+        guardians={guardians}
+        onEdit={active?.onGuardian ?? onGuardian}
+        onAdd={active?.onAddGuardian}
+      />
       {invite}
       {details}
       {manage && <PastGroups m={manage.m} onOpen={manage.onOpen} />}

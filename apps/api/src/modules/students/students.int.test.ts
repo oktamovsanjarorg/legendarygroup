@@ -66,13 +66,17 @@ describe('Ruxsat: har endpoint uchun forbidden (CLAUDE.md)', () => {
     ['POST', `students/${someId}/restore`],
     ['POST', `students/${someId}/guardians`, ali.guardians[0]],
     ['PATCH', `students/${someId}/guardians/${someId}`, { notify: true }],
-    ['DELETE', `students/${someId}/guardians/${someId}`],
     ['GET', 'guardians/lookup?phone=901234567'],
     ['PATCH', `guardians/${someId}`, { fullName: 'Yangi Ism' }],
   ];
   it.each(['teacher', 'guardian'] as const)('%s → yozish/lookup 403', async (role) => {
     for (const [method, url, body] of manage)
       expect((await call(method, url, role, body)).statusCode, `${method} ${url}`).toBe(403);
+  });
+  it('T-234 uzish: ota-ona — 403; ustoz — begona oʻquvchi 404', async () => {
+    const url = `students/${someId}/guardians/${someId}`;
+    expect((await call('DELETE', url, 'guardian')).statusCode).toBe(403);
+    expect((await call('DELETE', url, 'teacher')).statusCode).toBe(404);
   });
   it('token yoʻq → 401', async () => {
     expect((await t.app.inject({ method: 'GET', url: '/api/students' })).statusCode).toBe(401);

@@ -17,7 +17,7 @@ import { StudentAccessView, StudentAttendanceView } from './student-access.js';
 import { StudentCardView } from './student-card.js';
 import { StudentInfo, StudentLinks } from './student-edit.js';
 import { EnrollmentView, EnrollView, FreezeView, TransferView } from './student-enroll.js';
-import { GuardianEditView, GuardianNewView } from './student-guardian.js';
+import { GuardianEditView, GuardianNewView, GuardianUnlinkView } from './student-guardian.js';
 import { attendanceItems, enrollment, groupOptions, studentDetail, TODAY } from './student-mock.js';
 
 afterEach(cleanup);
@@ -119,6 +119,43 @@ describe('MS-23 maʼlumotlar (T-152, FR-STU-1/2)', () => {
         onUnlink={onUnlink}
       />,
     );
+    fireEvent.click(button(t.staffGuardian.unlink));
+    expect(onUnlink).not.toHaveBeenCalled();
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: t.staffGuardian.unlink }),
+    );
+    expect(onUnlink).toHaveBeenCalledOnce();
+  });
+});
+
+describe('T-234: ustoz ota-onani uza oladi (tahrirsiz)', () => {
+  it('kartada ota-ona bosiladi (manage yoʻq); ekranda faqat qoʻngʻiroq va uzish — tasdiq bilan', () => {
+    const onGuardian = vi.fn();
+    const hit = { id: 's1', code: 'LG-1', name: 'Karimov Aziz', phone: '', groups: [], debt: 0n };
+    const g = {
+      id: 'g1',
+      name: 'Karimova Zuhra',
+      relation: 'Onasi',
+      phone: '+998901234567',
+      telegramLinked: true,
+      isPrimary: true,
+      notify: true,
+    };
+    wrap(<StudentCardView s={hit} guardians={[g]} onGuardian={onGuardian} />);
+    fireEvent.click(button(/Karimova Zuhra/));
+    expect(onGuardian).toHaveBeenCalledWith('g1');
+    expect(screen.queryByText(t.staffProfile.addGuardian)).toBeNull();
+    cleanup();
+    const onUnlink = vi.fn();
+    wrap(
+      <GuardianUnlinkView
+        name="Karimova Zuhra"
+        phone="+998901234567"
+        busy={false}
+        onUnlink={onUnlink}
+      />,
+    );
+    expect(screen.queryByLabelText(t.staffGuardian.name)).toBeNull();
     fireEvent.click(button(t.staffGuardian.unlink));
     expect(onUnlink).not.toHaveBeenCalled();
     fireEvent.click(

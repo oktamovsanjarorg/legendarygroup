@@ -38,7 +38,7 @@ const internal = (url: string, payload: object) =>
     headers: { 'x-internal-token': TEST_ENV.INTERNAL_API_TOKEN },
     payload,
   });
-const api = (method: 'GET' | 'POST', url: string, token: string, payload?: object) =>
+const api = (method: 'GET' | 'POST' | 'DELETE', url: string, token: string, payload?: object) =>
   t.app.inject({
     method,
     url: `/api/${url}`,
@@ -374,6 +374,18 @@ describe('T-232: avtomatik ulanishni ustoz/admin tuzatadi', () => {
     expect(link?.studentId).toBe(x);
     const [u] = await db.select().from(users).where(eq(users.id, g!.userId!));
     expect(u?.telegramId).toBe(TG + 82n);
+  });
+
+  it('T-234: ustoz oʻz guruhidagi oʻquvchining ota-onasini kartadan uza oladi', async () => {
+    const x = await kid('Oydin Qodirova', '+998934450005');
+    await submit(TG + 84n, 'Ra’no Qodirova', '+998934450005', true);
+    const [g] = await db.select().from(guardians).where(eq(guardians.phone, '+998934450005'));
+    const token = await tokenFor(t, db, teacherId, 'teacher');
+    const res = await api('DELETE', `students/${x}/guardians/${g!.id}`, token);
+    expect(res.statusCode).toBe(200);
+    expect(
+      await db.select().from(studentGuardians).where(eq(studentGuardians.guardianId, g!.id)),
+    ).toEqual([]);
   });
 
   it('forbidden: ustoz oʻz guruhida boʻlmagan oʻquvchini tuzata olmaydi; xodim emas — rad', async () => {

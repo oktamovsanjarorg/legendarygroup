@@ -17,7 +17,12 @@ import {
 import { useStudentCard } from '../data/staff.js';
 import { StudentAccessView, StudentAttendanceView } from '../screens/staff/student-access.js';
 import { StudentEditView } from '../screens/staff/student-edit.js';
-import { GuardianEditView, GuardianNewView } from '../screens/staff/student-guardian.js';
+import {
+  GuardianEditView,
+  GuardianNewView,
+  GuardianUnlinkView,
+} from '../screens/staff/student-guardian.js';
+import { useMe } from '../session/session.js';
 import { ErrorNotice } from './notice.js';
 
 export function useToStudent() {
@@ -129,13 +134,39 @@ function GuardianEditor({ studentId, g }: { studentId: string; g: StudentGuardia
   );
 }
 
+/** T-234: ustoz — faqat uzish (tahrir — `student.manage`). */
+function GuardianUnlinker({ studentId, g }: { studentId: string; g: StudentGuardian }) {
+  const toStudent = useToStudent();
+  const link = useStaffCall();
+  const path = `/students/${studentId}/guardians/${g.guardianId}`;
+  return (
+    <>
+      <ErrorNotice error={link.error} />
+      <GuardianUnlinkView
+        name={g.fullName}
+        phone={g.phone}
+        busy={link.isPending}
+        onUnlink={() =>
+          link.mutate({ path, method: 'DELETE' }, { onSuccess: () => toStudent(studentId) })
+        }
+      />
+    </>
+  );
+}
+
 export function StaffGuardianEditPage() {
   const { id, guardianId } = useParams({ from: '/staff/student/$id/guardian/$guardianId' });
+  const canManage = useMe().permissions.includes('student.manage');
   return (
     <QueryView query={useStudentCard(id)}>
       {(d) => {
         const g = d.student.guardians.find((x) => x.guardianId === guardianId);
-        return g ? <GuardianEditor studentId={id} g={g} /> : null;
+        if (!g) return null;
+        return canManage ? (
+          <GuardianEditor studentId={id} g={g} />
+        ) : (
+          <GuardianUnlinker studentId={id} g={g} />
+        );
       }}
     </QueryView>
   );
