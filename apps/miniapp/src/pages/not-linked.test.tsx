@@ -15,10 +15,12 @@ const user = (role: string) => ({
   activeRole: role,
 });
 
-const onboardKey = (path: string, body: Record<string, unknown>) =>
-  path.endsWith('student') ? 'student' : body['createRequest'] ? 'request' : 'contact';
+const onboardResult = (path: string, onboard: Record<string, unknown>): string | null => {
+  if (path !== '/auth/telegram/contact' && path !== '/auth/telegram/join') return null;
+  return String(onboard[path.endsWith('join') ? 'join' : 'contact'] ?? 'not_found');
+};
 
-/** Soxta API: `onboard` — bog'lash javobi; bog'langach `/auth/telegram` kiradi. */
+/** Soxta API: `contact` — xodim/ota-ona javobi, `join` — oʻquvchi soʻrovi; bogʻlangach kiradi. */
 function fakeApi(onboard: Record<string, unknown>, role = 'guardian') {
   let linked = false;
   const calls: { path: string; body: Record<string, unknown> }[] = [];
@@ -33,12 +35,10 @@ function fakeApi(onboard: Record<string, unknown>, role = 'guardian') {
     if (path === '/auth/me') return json(200, { ...user(role), permissions: [] });
     if (path === '/auth/telegram/status')
       return json(200, { status: onboard['status'] ?? 'not_registered' });
-    if (path === '/auth/telegram/contact' || path === '/auth/telegram/student') {
-      const result = onboard[onboardKey(path, body)];
-      if (result === 'linked') linked = true;
-      return json(200, { result });
-    }
-    return json(404, { code: 'NOT_FOUND' });
+    const result = onboardResult(path, onboard);
+    if (result === null) return json(404, { code: 'NOT_FOUND' });
+    if (['linked', 'guardian_linked'].includes(result)) linked = true;
+    return json(200, { result });
   });
   return calls;
 }
@@ -51,62 +51,98 @@ afterEach(() => {
 const main = (wa: ReturnType<typeof appWebApp>, text: string) =>
   waitFor(() => expect(wa.MainButton.params).toMatchObject({ text, is_visible: true }));
 
-describe('C-03 Xush kelibsiz — Mini App ichida kirish (Q-111)', () => {
-  it('«bogʻlanmagan» yozuvi yoʻq; raqam ulashiladi → server bogʻlaydi → ilova ochiladi', async () => {
-    const calls = fakeApi({ contact: 'linked' });
+const NAME = 'Dilnura Allayarova';
+const typeName = async (name = NAME) =>
+  fireEvent.change(await screen.findByLabelText(c.fullName), { target: { value: name } });
+
+describe('C-03 Xush kelibsiz — T-229: ism → raqam → ulanadi yoki ustoz tasdigʻi', () => {
+  it('«Men oʻquvchiman» va kod yoʻq; ism yozilmaguncha tugma oʻchiq', async () => {
+    fakeApi({});
     const wa = appWebApp();
     render(<App webApp={wa} />);
     expect(await screen.findByText(c.title)).toBeTruthy();
-    expect(screen.queryByText(/bogʻlanmagan/i)).toBeNull();
+    expect(screen.queryByText(/oʻquvchiman/i)).toBeNull();
+    expect(screen.queryByText(/kod/i)).toBeNull();
+    await waitFor(() =>
+      expect(wa.MainButton.params).toMatchObject({ text: c.share, is_active: false }),
+    );
+    await typeName('Dilnura');
+    expect(wa.MainButton.params).toMatchObject({ is_active: false });
+    await typeName();
+    expect(wa.MainButton.params).toMatchObject({ text: c.share, is_active: true });
+  });
+
+  it('xodim/ota-ona raqami — darhol kiradi (soʻrov yuborilmaydi)', async () => {
+    const calls = fakeApi({ contact: 'linked' });
+    const wa = appWebApp();
+    render(<App webApp={wa} />);
+    await typeName();
     await main(wa, c.share);
     act(() => wa.MainButton.click());
     await waitFor(() => expect(screen.queryByText(c.title)).toBeNull());
-    const sent = calls.find((x) => x.path === '/auth/telegram/contact');
-    expect(sent?.body).toMatchObject({ contact: wa.contactResponse, createRequest: false });
-    expect(wa.closed).toBe(false);
+    expect(calls.find((x) => x.path === '/auth/telegram/contact')?.body).toMatchObject({
+      contact: wa.contactResponse,
+      createRequest: false,
+    });
+    expect(calls.some((x) => x.path === '/auth/telegram/join')).toBe(false);
   });
 
-  it('nomaʼlum raqam → «Men ota-onaman» soʻrovi → kutish ekrani', async () => {
-    fakeApi({ contact: 'not_found', request: 'request_created' });
+  it('oʻquvchi raqami bazada — ism bilan join → kiradi', async () => {
+    const calls = fakeApi({ contact: 'not_found', join: 'linked' }, 'student');
     const wa = appWebApp();
     render(<App webApp={wa} />);
+    await typeName();
     await main(wa, c.share);
     act(() => wa.MainButton.click());
-    expect(await screen.findByText(c.unknownTitle)).toBeTruthy();
-    await main(wa, c.request);
+    await waitFor(() => expect(screen.queryByText(c.title)).toBeNull());
+    expect(calls.find((x) => x.path === '/auth/telegram/join')?.body).toMatchObject({
+      fullName: NAME,
+      contact: wa.contactResponse,
+    });
+  });
+
+  it('topilmadi → «ustozga yuborildi»; «Boshqa raqamni yozish» → yozilgan raqam bilan soʻrov', async () => {
+    const calls = fakeApi({ contact: 'not_found', join: 'pending' });
+    const wa = appWebApp();
+    render(<App webApp={wa} />);
+    await typeName();
+    await main(wa, c.share);
     act(() => wa.MainButton.click());
-    expect(await screen.findByText(c.requestedTitle)).toBeTruthy();
+    expect(await screen.findByText(c.pendingTitle)).toBeTruthy();
     await main(wa, c.refresh);
     act(() => wa.MainButton.click());
     expect(await screen.findByText(c.notYet)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: c.typeOther }));
+    expect(screen.queryByLabelText(c.fullName)).toBeNull();
+    fireEvent.change(screen.getByLabelText(c.phone), { target: { value: '90 555 44 33' } });
+    await main(wa, c.send);
+    act(() => wa.MainButton.click());
+    expect(await screen.findByText(c.pendingTitle)).toBeTruthy();
+    expect(calls.filter((x) => x.path === '/auth/telegram/join').at(-1)?.body).toMatchObject({
+      fullName: NAME,
+      phone: '90 555 44 33',
+    });
   });
 
-  it('oʻquvchi: kod Mini App ichida; notoʻgʻri — xabar, toʻgʻri — kiradi', async () => {
-    let result = 'invalid';
-    const onboard = {
-      get student() {
-        return result;
-      },
-    };
-    fakeApi(onboard, 'student');
+  it('raqam boshqa Telegramda — tushuntirish', async () => {
+    fakeApi({ contact: 'conflict' });
     const wa = appWebApp();
     render(<App webApp={wa} />);
-    fireEvent.click(await screen.findByRole('button', { name: c.student }));
-    fireEvent.change(screen.getByLabelText(c.code), { target: { value: '12a3456' } });
-    await main(wa, c.enter);
+    await typeName();
+    await main(wa, c.share);
     act(() => wa.MainButton.click());
-    expect(await screen.findByText(c.codeInvalid)).toBeTruthy();
-    result = 'linked';
-    act(() => wa.MainButton.click());
-    await waitFor(() => expect(screen.queryByText(c.studentTitle)).toBeNull());
+    expect(await screen.findByText(c.conflict)).toBeTruthy();
   });
 
-  it('soʻrov yuborgan ota-ona qayta ochsa — darhol kutish ekrani', async () => {
+  it('soʻrov yuborgan qayta ochsa — kutish ekrani; raqam yozishda ism soʻraladi', async () => {
     fakeApi({ status: 'pending_approval' });
     const wa = appWebApp();
     render(<App webApp={wa} />);
-    expect(await screen.findByText(c.requestedTitle)).toBeTruthy();
+    expect(await screen.findByText(c.pendingTitle)).toBeTruthy();
     await main(wa, c.refresh);
+    fireEvent.click(screen.getByRole('button', { name: c.typeOther }));
+    expect(screen.getByLabelText(c.fullName)).toBeTruthy();
+    expect(screen.getByLabelText(c.phone)).toBeTruthy();
   });
 
   it('raqamni ulashmasa — tushuntirish, qayta soʻraydi', async () => {
@@ -114,6 +150,7 @@ describe('C-03 Xush kelibsiz — Mini App ichida kirish (Q-111)', () => {
     const wa = appWebApp();
     wa.contactAnswer = false;
     render(<App webApp={wa} />);
+    await typeName();
     await main(wa, c.share);
     act(() => wa.MainButton.click());
     expect(await screen.findByText(c.declined)).toBeTruthy();

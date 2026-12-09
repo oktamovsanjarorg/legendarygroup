@@ -1,4 +1,4 @@
-import type { BotStudentLinkResult } from '@lg/contracts';
+import type { BotJoinResult } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { errorText } from '@lg/ui-core';
 import { supports, useHaptic, useWebApp } from '@lg/ui-tg';
@@ -8,37 +8,18 @@ import { type OnboardPhase, OnboardingView } from '../screens/common/onboarding.
 import { useSession } from '../session/session.js';
 
 const c = t.onboarding;
-const STUDENT_ERRORS: Partial<Record<BotStudentLinkResult['result'], string>> = {
-  invalid: c.codeInvalid,
-  in_use: c.codeInUse,
-  rate_limited: c.rateLimited,
-};
+const ENTERS: readonly BotJoinResult['result'][] = ['linked', 'already_linked', 'guardian_linked'];
 
-/**
- * C-03 Birinchi kirish (Q-111): raqam Telegram'ning o'z oynasida ulashiladi, server imzoni
- * tekshirib darhol bog'laydi va ilova kiradi — botga chiqish yo'q.
- */
-/** Raqam (bir marta so'raladi, xotirada) + band holat va xato bilan amal. */
-function useContactRun(onDeclined: () => void) {
-  const wa = useWebApp();
+/** Band holat va xato bilan amal (bitta joyda). */
+function useRun() {
   const haptic = useHaptic();
-  const [contact, setContact] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const askContact = () =>
-    contact
-      ? Promise.resolve(contact)
-      : new Promise<string | null>((done) =>
-          wa.requestContact?.((ok, r) => done(ok && r?.response ? r.response : null)),
-        );
-  const run = async (fn: (c: string) => Promise<void>) => {
-    const got = await askContact();
-    if (!got) return (setError(c.declined), onDeclined());
-    setContact(got);
+  const run = async (fn: () => Promise<void>) => {
     setBusy(true);
     setError(null);
     try {
-      await fn(got);
+      await fn();
     } catch (e) {
       haptic.error();
       setError(errorText(e));
@@ -49,7 +30,7 @@ function useContactRun(onDeclined: () => void) {
   return { run, busy, error, setError };
 }
 
-/** Qayta ochilganda: so'rov kutilyapti — kutish ekrani; rad etilgan — sababi bilan. */
+/** Qayta ochilganda: soʻrov kutilyapti — kutish ekrani; rad etilgan — sababi bilan. */
 function useResumeRequest(
   status: ReturnType<typeof useOnboard>['status'],
   setPhase: (p: OnboardPhase) => void,
@@ -72,13 +53,12 @@ function useOnboardFlow() {
   const haptic = useHaptic();
   const { relink } = useSession();
   const onboard = useOnboard();
-  const [phase, setPhase] = useState<OnboardPhase>('start');
-  const [prev, setPrev] = useState<OnboardPhase>('start');
-  const [code, setCode] = useState('');
+  const [phase, setPhase] = useState<OnboardPhase>('name');
+  const [fullName, setFullName] = useState('');
+  const [nameKnown, setNameKnown] = useState(false);
+  const [phone, setPhone] = useState('');
   const canShare = supports(wa, 'requestContact') && typeof wa.requestContact === 'function';
-  const { run, busy, error, setError } = useContactRun(() =>
-    setPhase((p) => (p === 'student' ? p : 'declined')),
-  );
+  const { run, busy, error, setError } = useRun();
   useResumeRequest(onboard.status, setPhase, setError);
 
   const enter = async () => {
@@ -86,73 +66,73 @@ function useOnboardFlow() {
     if (ok) haptic.success();
     return ok;
   };
-
-  const byPhone = (createRequest: boolean) =>
-    run(async (got) => {
-      if (!createRequest) setPhase('checking');
-      const { result } = await onboard.contact(got, createRequest);
+  const after = async (r: BotJoinResult) => {
+    if (ENTERS.includes(r.result)) return void (await enter());
+    if (r.result === 'in_use') return (setPhase('name'), setError(c.conflict));
+    setNameKnown(true);
+    setPhase('requested');
+  };
+  const askContact = () =>
+    new Promise<string | null>((done) =>
+      wa.requestContact?.((ok, r) => done(ok && r?.response ? r.response : null)),
+    );
+  // T-229: xodim/ota-ona — avvalgidek; aks holda oʻquvchi soʻrovi (ism bilan)
+  const share = () =>
+    run(async () => {
+      const contact = await askContact();
+      if (!contact) return setError(c.declined);
+      setPhase('checking');
+      const name = fullName.trim();
+      const { result } = await onboard.contact(contact).finally(() => setPhase('name'));
       if (result === 'linked') return void (await enter());
-      setPhase(
-        result === 'not_found' ? 'unknown' : result === 'conflict' ? 'conflict' : 'requested',
-      );
+      if (result === 'conflict') return setError(c.conflict);
+      await after(await onboard.join(name, { contact }));
     });
-  const byCode = () =>
-    run(async (got) => {
-      const { result } = await onboard.student(got, code);
-      if (result === 'linked' || result === 'already_linked') return void (await enter());
-      setError(STUDENT_ERRORS[result] ?? c.codeInvalid);
-    });
+  const sendTyped = () =>
+    run(async () => after(await onboard.join(fullName.trim(), { phone: phone.trim() })));
 
   return {
     wa,
     phase,
     setPhase,
-    prev,
-    setPrev,
-    code,
-    setCode,
+    fullName,
+    setFullName,
+    nameKnown,
+    phone,
+    setPhone,
     busy,
     error,
     setError,
     canShare,
-    byPhone,
-    byCode,
+    share,
+    sendTyped,
     enter,
   };
 }
 
+/**
+ * C-03 Birinchi kirish (Q-111, T-229): ism → raqam (Telegram oynasi) → server tanisa darhol
+ * kiradi; aks holda soʻrov ustozga. «Men oʻquvchiman / kod» va ota-ona soʻrovi yoʻq (Q-131).
+ */
 export function NotLinkedPage() {
-  const {
-    wa,
-    phase,
-    setPhase,
-    prev,
-    setPrev,
-    code,
-    setCode,
-    busy,
-    error,
-    setError,
-    canShare,
-    byPhone,
-    byCode,
-    enter,
-  } = useOnboardFlow();
+  const f = useOnboardFlow();
   return (
     <OnboardingView
-      phase={phase}
-      canShare={canShare}
-      busy={busy}
-      error={error}
-      code={code}
-      onCode={setCode}
-      onShare={() => void byPhone(false)}
-      onRequest={() => void byPhone(true)}
-      onStudent={() => (setError(null), setPrev(phase), setPhase('student'))}
-      onBack={() => (setError(null), setPhase(prev))}
-      onRefresh={() => void enter().then((ok) => ok || setError(c.notYet))}
-      onSubmitCode={() => void byCode()}
-      onBot={() => wa.close()}
+      phase={f.phase}
+      canShare={f.canShare}
+      busy={f.busy}
+      error={f.error}
+      fullName={f.fullName}
+      nameKnown={f.nameKnown}
+      phone={f.phone}
+      onFullName={f.setFullName}
+      onPhone={f.setPhone}
+      onShare={() => void f.share()}
+      onTyped={() => (f.setError(null), f.setPhase('typed'))}
+      onSendTyped={() => void f.sendTyped()}
+      onBack={() => (f.setError(null), f.setPhase('requested'))}
+      onRefresh={() => void f.enter().then((ok) => ok || f.setError(c.notYet))}
+      onBot={() => f.wa.close()}
     />
   );
 }
