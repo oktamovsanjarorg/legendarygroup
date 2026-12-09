@@ -14,6 +14,7 @@ import { renderPdf } from '../../common/export/pdf-renderer.js';
 import type { RequestUser } from '../auth/index.js';
 import { SettingsService } from '../settings/index.js';
 import { ResultsService } from './results.service.js';
+import { periodSlug } from './results-doc-kit.js';
 import { journalDoc } from './results-journal-doc.js';
 import { studentDoc } from './results-student-doc.js';
 import { attentionDoc, overviewDoc, testDoc } from './results-summary-docs.js';
@@ -51,16 +52,16 @@ export class ResultsFilesService {
         const j = await this.results.journal(user, req.query);
         return {
           doc: journalDoc(j),
-          name: `${f.journal}-${fileSlug(j.group.name)}-${j.from}_${j.to}`,
+          name: `${f.journal}-${fileSlug(j.group.name)}-${periodSlug(j)}`,
         };
       }
       case 'student': {
         const s = await this.results.student(user, req.query);
-        return { doc: studentDoc(s), name: `${f.student}-${s.student.code}-${s.from}_${s.to}` };
+        return { doc: studentDoc(s), name: `${f.student}-${s.student.code}-${periodSlug(s)}` };
       }
       case 'overview': {
         const o = await this.results.overview(user, req.query);
-        return { doc: overviewDoc(o), name: `${f.overview}-${o.by}-${o.from}_${o.to}` };
+        return { doc: overviewDoc(o), name: `${f.overview}-${o.by}-${periodSlug(o)}` };
       }
       case 'test': {
         const r = await this.results.test(user, req.query);
@@ -68,7 +69,7 @@ export class ResultsFilesService {
       }
       case 'attention': {
         const a = await this.results.attention(user, req.query);
-        return { doc: attentionDoc(a), name: `${f.attention}-${a.from}_${a.to}` };
+        return { doc: attentionDoc(a), name: `${f.attention}-${periodSlug(a)}` };
       }
     }
   }

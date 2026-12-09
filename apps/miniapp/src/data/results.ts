@@ -16,11 +16,12 @@ import { periodRange, shiftPeriod } from './staff-finance.js';
 
 const KEY = ['results'] as const;
 
-export type Span = 1 | 3 | 12;
-export const SPANS: readonly Span[] = [1, 3, 12];
+/** Davr: 0 — bitta kun (T-238), qolgani — oylar soni. */
+export type Span = 0 | 1 | 3 | 12;
+export const SPANS: readonly Span[] = [0, 1, 3, 12];
 
 /** Tanlangan oy bilan tugaydigan davr: oy, chorak yoki yil. */
-export function spanRange(period: string, span: Span): { from: string; to: string } {
+export function spanRange(period: string, span: Exclude<Span, 0>): { from: string; to: string } {
   return { from: periodRange(shiftPeriod(period, -(span - 1))).from, to: periodRange(period).to };
 }
 

@@ -206,8 +206,8 @@ service'da (o'z guruhi/farzandi). `auth` — faqat tizimga kirgan bo'lish (`@Aut
 
 ### «Natijalar» (T-214, ADR 0011)
 
-Davr — oy / 3 oy / yil (tanlangan oy bilan tugaydi). Har ekranda MainButton «Yuklab olish» → PDF, Excel
-(Telegram `downloadFile` oynasi) yoki «Botga yuborish» (Rich Message kartochkasi: raqamlar jadvali + 2 fayl).
+Davr — kun (T-238: qadam yoki taqvim) / oy / 3 oy / yil (tanlangan oy bilan tugaydi). Har ekranda MainButton
+«Botga yuborish» (T-224; Rich Message kartochkasi: raqamlar jadvali + PDF va Excel).
 
 | Kod   | Ekran                      | Kimga                           | Maʼlumot                                                            | Kirish                                              |
 | ----- | -------------------------- | ------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------- |

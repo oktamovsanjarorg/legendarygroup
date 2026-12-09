@@ -16,20 +16,23 @@ type Story = StoryObj<typeof meta>;
 const noop = () => undefined;
 const file: FileProps = { busy: false, onSend: noop };
 
-function usePeriod(): PeriodProps {
-  const [span, setSpan] = useState<Span>(1);
-  return { period: '2026-12', current: '2026-12', span, onSpan: setSpan, onStep: noop };
+function usePeriod(initial: Span): PeriodProps {
+  const [span, setSpan] = useState<Span>(initial);
+  const [day, setDay] = useState(DAY.today);
+  return { ...PERIOD, ...DAY, span, onSpan: setSpan, day, onDay: setDay };
 }
 
+const DAY = { day: '2026-12-10', today: '2026-12-10', onDay: noop };
 const PERIOD: PeriodProps = {
   period: '2026-12',
   current: '2026-12',
   span: 1,
   onSpan: noop,
   onStep: noop,
+  ...DAY,
 };
 
-function Overview() {
+function Overview({ span = 1 }: { span?: Span }) {
   const [by, setBy] = useState<OverviewBy>('group');
   return (
     <OverviewView
@@ -37,7 +40,7 @@ function Overview() {
       attention={attentionMock}
       by={by}
       onBy={setBy}
-      period={usePeriod()}
+      period={usePeriod(span)}
       file={file}
       onGroup={noop}
       onAttention={noop}
@@ -46,6 +49,8 @@ function Overview() {
 }
 
 export const MR01_Overview: Story = { tags: ['primary'], render: () => <Overview /> };
+/** T-238: kunlik — sana tanlovi bilan. */
+export const MR01_Day: Story = { render: () => <Overview span={0} /> };
 export const MR01_Empty: Story = {
   render: () => (
     <OverviewView

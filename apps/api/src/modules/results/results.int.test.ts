@@ -342,6 +342,40 @@ describe('T-212 natijalar fayllari', () => {
     expect(journal.getCell(6, 3).value).toBe('✗');
   });
 
+  it('T-238: kunlik jurnal — faqat shu kun darsi, nomda va ichida bitta sana', async () => {
+    const day = addDays(today, -5);
+    const res = await file(teacherToken, 'excel', {
+      report: 'journal',
+      query: { groupId, from: day, to: day },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['content-disposition']).toContain(`-${day}.xlsx"`);
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(res.rawPayload as never);
+    const journal = wb.getWorksheet('Jurnal')!;
+    expect(journal.getCell(5, 3).value).toBe('K 4');
+    expect(journal.getCell(6, 3).value).toBe('✗');
+    // №, oʻquvchi, bitta dars, davomat — boshqa kun ustuni yoʻq.
+    expect(journal.getRow(5).cellCount).toBe(4);
+    const text = JSON.stringify(wb.getWorksheet('Xulosa')!.getSheetValues());
+    expect(text).toContain('Sana: ');
+    expect(text).not.toContain('Davr: ');
+  });
+
+  it('T-238: dars boʻlmagan kun — boʻsh, lekin fayl yasaladi', async () => {
+    for (const report of ['journal', 'overview'] as const) {
+      const period = { from: today, to: today };
+      const request =
+        report === 'journal'
+          ? { report, query: { ...period, groupId } }
+          : { report, query: { ...period, by: 'group' } };
+      for (const format of ['pdf', 'excel'] as const) {
+        const res = await file(tokens.get('admin')!, format, request);
+        expect(res.statusCode, `${report} ${format}`).toBe(200);
+      }
+    }
+  });
+
   it('ruxsat faylda ham: ota-ona guruh jurnalini ololmaydi, begona ustoz — 404', async () => {
     expect((await file(parentToken, 'pdf', requests()[0]!)).statusCode).toBe(403);
     expect((await file(parentToken, 'pdf', requests()[2]!)).statusCode).toBe(403);

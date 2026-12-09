@@ -33,6 +33,9 @@ const period = (o: Partial<PeriodProps> = {}): PeriodProps => ({
   span: 1,
   onStep: noop,
   onSpan: noop,
+  day: '2026-12-10',
+  today: '2026-12-10',
+  onDay: noop,
   ...o,
 });
 const file = (o: Partial<FileProps> = {}): FileProps => ({
@@ -173,5 +176,28 @@ describe('T-214 natijalar ekranlari', () => {
     );
     fireEvent.click(screen.getByRole('radio', { name: r.ui.span[12] }));
     expect(onSpan).toHaveBeenCalledWith(12);
+  });
+
+  it('T-238: «Kun» — oldingi kun va taqvim; kelajak va boʻsh sana olinmaydi', () => {
+    const onDay = vi.fn();
+    wrap(
+      <AttentionView
+        data={attentionMock}
+        period={period({ span: 0, onDay })}
+        file={file()}
+        onStudent={noop}
+      />,
+    );
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Keyingi kun' }).disabled).toBe(
+      true,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Oldingi kun' }));
+    expect(onDay).toHaveBeenLastCalledWith('2026-12-09');
+    const input = screen.getByLabelText(r.ui.dayLabel);
+    fireEvent.change(input, { target: { value: '2026-12-01' } });
+    expect(onDay).toHaveBeenLastCalledWith('2026-12-01');
+    fireEvent.change(input, { target: { value: '2026-12-25' } });
+    fireEvent.change(input, { target: { value: '' } });
+    expect(onDay).toHaveBeenCalledTimes(2);
   });
 });

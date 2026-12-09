@@ -1,6 +1,7 @@
 /** Hisobotlar (T-158): Mini App ro'yxati va Excel/PDF ustunlari bitta manbadan. */
 export const reportMessages = {
   period: 'Davr: {from} – {to}',
+  day: 'Sana: {date}',
   asOf: 'Holat: {date}',
   total: 'Jami',
   unassigned: 'Guruhga bogʻlanmagan',

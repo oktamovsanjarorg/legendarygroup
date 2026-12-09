@@ -1073,6 +1073,12 @@
 - **Bajarildi — 2-qism (2026-12-10):** MG-01 da «Oxirgi natija» (eng yangi test yoki baho → MG-02). Web W-04: «Oy tushumi», «Umumiy qarz», «Cheklar navbatda» kartalari bosilsa hech narsa ochmasdi — endi /pnl, /debtors, /payments/queue; «Davomat» — /attendance; ruxsat yoʻq boʻlsa karta bosilmaydi; qarz 0 — qizil emas.
 - **Qoldi:** eng yaxshi natijalar, haftalik faollik, daromad — MR-01 da.
 
+### ✅ T-238 · «Natijalar» — kunlik
+
+- **Sabab (egasi, 2026-12-10):** «natijalarni kunlik qilib yuklab olish imkoniyati kerak».
+- **AC:** davr tanlovida «Kun» (standart — bugun; oldingi/keyingi kun yoki taqvim, kelajak yoʻq) — MR-01, 02, 03, 05; fayl (PDF + Excel) shu kun uchun, sarlavha va nomda bitta sana.
+- **Bajarildi (2026-12-10):** `Span` 0 = kun, `DayBar`; davr barcha «Natijalar» ekranida umumiy (`results-period.ts`), bosh sahifadan kirilsa — joriy oy; API oʻzgarmadi (`from = to`), `periodText`/`periodSlug`. Fayl — botga (T-224). Testlar: int 2, Mini App 2.
+
 ### ⬜ T-228 · «Natijalar» qayta koʻrib chiqish: utest integratsiyasi va Excel chala maʼlumotlar
 
 - **Sabab (egasi, 2026-12-08):** «natijalar boʻlimini ham qayta koʻrib chiq, utest integratsiyasini ham va Excel formatdagi chala maʼlumotlarni ham toʻgʻrila».

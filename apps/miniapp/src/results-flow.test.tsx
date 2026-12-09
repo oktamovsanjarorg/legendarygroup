@@ -1,13 +1,15 @@
 import { resultsMessages as r } from '@lg/i18n';
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
+import { resetResultsPeriod } from './data/results-period.js';
 import { journalMock } from './screens/results/results-mock.js';
 import { appWebApp } from './test-webapp.js';
 import { CLOCK, json } from './teacher-flow-helpers.test-util.js';
 
 afterEach(() => {
   cleanup();
+  resetResultsPeriod();
   vi.unstubAllGlobals();
 });
 
@@ -63,6 +65,32 @@ describe('T-214 «Natijalar» oqimi (deep link → jurnal → fayl)', () => {
     });
     expect(calls.some((c) => c.path === '/results/link')).toBe(false);
     expect(wa.downloads).toEqual([]);
+  });
+
+  it('T-238: «Kun» — bugungi natija, botga ham shu kun', async () => {
+    const calls = stubApi();
+    const wa = appWebApp({ startParam: `jrn_${journalMock.group.id}` });
+    render(<App webApp={wa} clock={CLOCK} />);
+    fireEvent.click(await screen.findByRole('radio', { name: r.ui.span[0] }));
+    const day = { from: '2026-11-16', to: '2026-11-16' };
+    await waitFor(() =>
+      expect(calls.some((c) => c.path.includes(new URLSearchParams(day).toString()))).toBe(true),
+    );
+    await waitFor(() => expect(wa.MainButton.params.text).toBe(r.ui.bot));
+    act(() => wa.MainButton.click());
+    expect(await screen.findByText(r.ui.sent)).toBeTruthy();
+    expect(calls.find((c) => c.path === '/results/send')?.body).toMatchObject({
+      request: { report: 'journal', query: day },
+    });
+    // Oʻquvchiga kirilganda ham tanlangan kun qoladi (oyga qaytmaydi).
+    fireEvent.click(screen.getByText(/Aziza Karimova/));
+    await waitFor(() =>
+      expect(
+        calls.some(
+          (c) => c.path.startsWith('/results/student?') && c.path.includes('from=2026-11-16'),
+        ),
+      ).toBe(true),
+    );
   });
 
   it('qayta yuborish — «hozirgina yuborilgan» xabari', async () => {
