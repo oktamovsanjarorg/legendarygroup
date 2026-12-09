@@ -15,8 +15,16 @@ import {
 
 export const c = t.cols;
 
-export const periodText = (p: { from: string; to: string }): string =>
-  reportMessages.period.replace('{from}', formatYmd(p.from)).replace('{to}', formatYmd(p.to));
+type Period = { from: string; to: string };
+
+/** Kunlik hisobotda (T-238) bitta sana, aks holda oraliq. */
+export const periodText = (p: Period): string =>
+  p.from === p.to
+    ? reportMessages.day.replace('{date}', formatYmd(p.from))
+    : reportMessages.period.replace('{from}', formatYmd(p.from)).replace('{to}', formatYmd(p.to));
+
+/** Fayl nomidagi davr: `2026-12-10` yoki `2026-12-01_2026-12-31`. */
+export const periodSlug = (p: Period): string => (p.from === p.to ? p.from : `${p.from}_${p.to}`);
 
 export const pctText = (v: number | null): string => (v === null ? '—' : `${decimalText(v)}%`);
 

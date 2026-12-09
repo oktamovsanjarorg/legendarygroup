@@ -1,11 +1,8 @@
 import type { OverviewBy, ResultsReportRequest } from '@lg/contracts';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
-import { useClock } from '../data/deps.js';
 import { QueryView } from '../data/query-view.js';
 import {
-  type Span,
-  spanRange,
   useAttention,
   useJournal,
   useOverview,
@@ -13,29 +10,11 @@ import {
   useStudentResults,
   useTestResults,
 } from '../data/results.js';
-import { shiftPeriod } from '../data/staff-finance.js';
+import { useResultsPeriod } from '../data/results-period.js';
 import { JournalView } from '../screens/results/journal.js';
-import type { PeriodProps } from '../screens/results/kit.js';
 import { AttentionView, OverviewView } from '../screens/results/overview.js';
 import { StudentResultsView, TestResultsView } from '../screens/results/student.js';
 import { useFileActions } from './file-actions.js';
-
-/** Davr holati: oy (yoki 3 oy / yil) — tanlangan oy bilan tugaydi. */
-function usePeriod(): { range: { from: string; to: string }; props: PeriodProps } {
-  const current = useClock().today().slice(0, 7);
-  const [period, setPeriod] = useState(current);
-  const [span, setSpan] = useState<Span>(1);
-  return {
-    range: spanRange(period, span),
-    props: {
-      period,
-      current,
-      span,
-      onSpan: setSpan,
-      onStep: (s) => setPeriod((x) => shiftPeriod(x, s)),
-    },
-  };
-}
 
 /** Yuklab olish / botga (ADR 0011) va natija xabari. */
 const useFile = (request: ResultsReportRequest) => useFileActions(useResultsFile(request));
@@ -55,7 +34,7 @@ function useGo() {
 /** «Natijalar» bosh ekrani (T-214): Director/Admin — markaz, Ustoz — o'z guruhlari. */
 export function ResultsOverviewPage() {
   const go = useGo();
-  const { range, props } = usePeriod();
+  const { range, props } = useResultsPeriod();
   const [by, setBy] = useState<OverviewBy>('group');
   const attention = useAttention(range);
   const file = useFile({ report: 'overview', query: { ...range, by } });
@@ -82,7 +61,7 @@ export function ResultsOverviewPage() {
 
 export function ResultsAttentionPage() {
   const go = useGo();
-  const { range, props } = usePeriod();
+  const { range, props } = useResultsPeriod();
   const file = useFile({ report: 'attention', query: range });
   return (
     <>
@@ -99,7 +78,7 @@ export function ResultsAttentionPage() {
 export function ResultsJournalPage() {
   const { groupId } = useParams({ from: '/results/journal/$groupId' });
   const go = useGo();
-  const { range, props } = usePeriod();
+  const { range, props } = useResultsPeriod();
   const file = useFile({ report: 'journal', query: { ...range, groupId } });
   return (
     <>
@@ -123,7 +102,7 @@ export function ResultsStudentPage() {
   // `/results/student/$studentId` yoki yordamchidan `/staff/student/$id/results`.
   const params: { studentId?: string; id?: string } = useParams({ strict: false });
   const studentId = params.studentId ?? params.id ?? '';
-  const { range, props } = usePeriod();
+  const { range, props } = useResultsPeriod();
   const file = useFile({ report: 'student', query: { ...range, studentId } });
   return (
     <>

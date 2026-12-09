@@ -1,9 +1,11 @@
-import { resultsMessages as t } from '@lg/i18n';
+import { formatYmd, miniappMessages as m, resultsMessages as t } from '@lg/i18n';
 import { KpiTile, Segmented, StatusChip, useMainButton } from '@lg/ui-tg';
+import { CalendarDays } from 'lucide-react';
 import type { Span } from '../../data/results.js';
 import { SPANS } from '../../data/results.js';
 import { pctText, type Tone } from '../../data/results-format.js';
-import { PeriodBar } from '../staff/kit.js';
+import { addDays } from '../../data/time.js';
+import { PeriodBar, StepBar } from '../staff/kit.js';
 
 const u = t.ui;
 
@@ -13,9 +15,54 @@ export interface PeriodProps {
   span: Span;
   onStep: (s: -1 | 1) => void;
   onSpan: (s: Span) => void;
+  /** «Kun» tanlanganda (T-238), `YYYY-MM-DD`. */
+  day: string;
+  today: string;
+  onDay: (ymd: string) => void;
 }
 
-/** Davr: oy / 3 oy / yil va oy almashtirish (tanlangan oy bilan tugaydi). */
+/** Kompyuterda maydonning oʻzi bosilsa taqvim ochilmaydi; eski WebView'da — oddiy maydon. */
+function openPicker(input: HTMLInputElement): void {
+  try {
+    input.showPicker();
+  } catch {
+    input.focus();
+  }
+}
+
+/** Kun: yonma-yon qadam yoki sanani bosib taqvimdan; kelajak yoʻq. */
+function DayBar({ day, today, onDay }: Pick<PeriodProps, 'day' | 'today' | 'onDay'>) {
+  return (
+    <StepBar
+      label={
+        // Sana oʻz formatimizda; ustidagi koʻrinmas maydon telefon taqvimini ochadi.
+        <span className="relative flex min-h-11 items-center gap-2 rounded-xl bg-bg px-4 focus-within:ring-2 focus-within:ring-primary">
+          <CalendarDays className="size-5 text-link" aria-hidden />
+          <span className="tabular-nums">{formatYmd(day)}</span>
+          <input
+            type="date"
+            aria-label={u.dayLabel}
+            value={day}
+            max={today}
+            onClick={(e) => openPicker(e.currentTarget)}
+            // Tozalangan yoki kelajak sana — oldingi tanlov qoladi.
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v && v <= today) onDay(v);
+            }}
+            className="absolute inset-0 size-full cursor-pointer opacity-0"
+          />
+        </span>
+      }
+      prevLabel={m.staffAttendance.prevDay}
+      nextLabel={m.staffAttendance.nextDay}
+      nextDisabled={day >= today}
+      onStep={(s) => onDay(addDays(day, s))}
+    />
+  );
+}
+
+/** Davr: kun / oy / 3 oy / yil va kun yoki oy almashtirish (tanlangan oy bilan tugaydi). */
 export function PeriodControls(p: PeriodProps) {
   return (
     <div className="flex flex-col gap-2">
@@ -25,7 +72,11 @@ export function PeriodControls(p: PeriodProps) {
         options={SPANS.map((s) => ({ value: `${s}`, label: u.span[s] }))}
         onChange={(v) => p.onSpan(Number(v) as Span)}
       />
-      <PeriodBar period={p.period} current={p.current} onStep={p.onStep} />
+      {p.span === 0 ? (
+        <DayBar day={p.day} today={p.today} onDay={p.onDay} />
+      ) : (
+        <PeriodBar period={p.period} current={p.current} onStep={p.onStep} />
+      )}
     </div>
   );
 }
