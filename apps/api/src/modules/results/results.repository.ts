@@ -63,13 +63,17 @@ export class ResultsRepository {
     return rows.map((r) => r.id);
   }
 
-  async load(groupIds: readonly string[], p: Period): Promise<RawGroupData[]> {
+  /**
+   * Arxivdagi o'quvchilar guruh hisobotlariga kirmaydi (FR-STU-6); `studentId` — o'quvchining
+   * o'z hisoboti: arxivda bo'lsa ham tarixi ochiq (02 §3).
+   */
+  async load(groupIds: readonly string[], p: Period, studentId?: string): Promise<RawGroupData[]> {
     if (groupIds.length === 0) return [];
     const ids = [...groupIds];
     const [meta, ls, enr, att, gr, ts] = await Promise.all([
       this.meta(ids, p),
       this.lessons(ids, p),
-      this.enrollments(ids, p),
+      this.enrollments(ids, p, studentId),
       this.attendance(ids, p),
       this.grades(ids, p),
       this.tests(ids, p),
@@ -151,7 +155,7 @@ export class ResultsRepository {
       .orderBy(asc(lessons.date), asc(lessons.startTime));
   }
 
-  private enrollments(ids: string[], p: Period) {
+  private enrollments(ids: string[], p: Period, studentId?: string) {
     return this.db
       .select({
         groupId: enrollments.groupId,
@@ -168,6 +172,7 @@ export class ResultsRepository {
           inArray(enrollments.groupId, ids),
           lte(enrollments.startDate, p.to),
           or(isNull(enrollments.endDate), gte(enrollments.endDate, p.from)),
+          or(isNull(students.archivedAt), studentId ? eq(students.id, studentId) : undefined),
         ),
       );
   }

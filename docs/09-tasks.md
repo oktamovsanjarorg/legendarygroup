@@ -1079,6 +1079,12 @@
 - **AC:** davr tanlovida «Kun» (standart — bugun; oldingi/keyingi kun yoki taqvim, kelajak yoʻq) — MR-01, 02, 03, 05; fayl (PDF + Excel) shu kun uchun, sarlavha va nomda bitta sana.
 - **Bajarildi (2026-12-10):** `Span` 0 = kun, `DayBar`; davr barcha «Natijalar» ekranida umumiy (`results-period.ts`), bosh sahifadan kirilsa — joriy oy; API oʻzgarmadi (`from = to`), `periodText`/`periodSlug`. Fayl — botga (T-224). Testlar: int 2, Mini App 2.
 
+### ✅ T-239 · Arxivlangan oʻquvchi guruhlarda koʻrinmaydi
+
+- **Sabab (egasi, 2026-12-10):** «arxivlangan oʻquvchilar guruhlarda chiqib qolyapti» (takroriy — T-179 dan keyin ham).
+- **Muammo:** guruh roʻyxatlari faqat aʼzolik sanasiga qarardi: bugun chiqarilib arxivlangan oʻquvchi kun oxirigacha roʻyxat va davomatda, oy ichida arxivlangani esa butun oy toʻlovlar, natijalar va davomat jadvalida chiqardi.
+- **Bajarildi (2026-12-10):** arxiv sharti (BR-32) — guruh/dars roʻyxati, oʻquvchilar soni, ustoz scope'i, davomat (dars, jadval, kun nazorati, belgilanmaganlar), guruh toʻlovlari, natijalar, guruh eʼlonlari, dashboard va toʻlganlik. Ochiq qoladi: oʻquvchining oʻz tarixi/hisoboti, «Qarzdorlar»dagi qarzi; toʻlagan puli guruh tushumida sanaladi. Test: `students/student-archive-lists.int.test.ts`.
+
 ### ⬜ T-228 · «Natijalar» qayta koʻrib chiqish: utest integratsiyasi va Excel chala maʼlumotlar
 
 - **Sabab (egasi, 2026-12-08):** «natijalar boʻlimini ham qayta koʻrib chiq, utest integratsiyasini ham va Excel formatdagi chala maʼlumotlarni ham toʻgʻrila».

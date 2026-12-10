@@ -2,7 +2,7 @@ import { HttpStatus } from '@nestjs/common';
 import type { OrgListFilter } from '@lg/contracts';
 import { isUniqueViolation } from '@lg/db';
 import type { ErrorCode } from '@lg/i18n';
-import { isNotNull, isNull, type SQL } from 'drizzle-orm';
+import { isNotNull, isNull, sql, type SQL } from 'drizzle-orm';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import { AppException } from '../errors/app.exception.js';
 
@@ -14,6 +14,13 @@ export function archivedFilter(column: AnyPgColumn, f: OrgListFilter): SQL | und
   if (f === 'archived') return isNotNull(column);
   return undefined;
 }
+
+/**
+ * FR-STU-6: arxivdagi o'quvchi guruh ro'yxatlariga kirmaydi — a'zolik sanasi bugunni yoki oyni
+ * qamrasa ham. `students` qo'shilmagan so'rovlar uchun; `studentId` — tashqi so'rovdagi ustun.
+ */
+export const studentNotArchived = (studentId: AnyPgColumn | SQL): SQL =>
+  sql`not exists (select 1 from students s_ where s_.id = ${studentId} and s_.archived_at is not null)`;
 
 /** Arxiv holatiga mos amalmi: takroriy arxivlash/chiqarish — 409. */
 export function assertArchiveTransition(archivedAt: Date | null, verb: ArchiveVerb): void {

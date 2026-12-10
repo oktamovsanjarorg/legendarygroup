@@ -10,6 +10,7 @@ import { type Database, enrollmentFreezes, enrollments, students } from '@lg/db'
 import { type Clock, enrollmentState } from '@lg/domain';
 import { and, asc, count, desc, eq, gte, inArray, isNull, lte, or } from 'drizzle-orm';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
+import { studentNotArchived } from '../../common/db/archive.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import type { RequestUser } from '../auth/index.js';
@@ -116,6 +117,7 @@ export class EnrollmentsQueryService {
           ),
           lte(enrollments.startDate, day),
           or(isNull(enrollments.endDate), gte(enrollments.endDate, day)),
+          studentNotArchived(enrollments.studentId),
         ),
       )
       .groupBy(enrollments.groupId);
@@ -135,6 +137,7 @@ export class EnrollmentsQueryService {
           eq(enrollments.groupId, groupId),
           lte(enrollments.startDate, day),
           or(isNull(enrollments.endDate), gte(enrollments.endDate, day)),
+          isNull(students.archivedAt),
         ),
       )
       .orderBy(asc(students.fullName));

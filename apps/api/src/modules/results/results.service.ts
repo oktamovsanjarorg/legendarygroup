@@ -106,7 +106,7 @@ export class ResultsService {
       this.detail.comments(q.studentId, q, !staff),
     ]);
     if (!student) throw notFound();
-    const raws = await this.repo.load(groupIds, q);
+    const raws = await this.repo.load(groupIds, q, q.studentId);
     const groups = raws.flatMap((r) => {
       const own = comments
         .filter((c) => c.groupId === r.group.id)

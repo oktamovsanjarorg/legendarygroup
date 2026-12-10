@@ -20,6 +20,7 @@ interface Row extends Record<string, unknown> {
   due: string;
   paid: string;
   to_close: string;
+  archived: boolean;
 }
 
 /** Oyning birinchi kuni va keyingi oyning birinchi kuni (`YYYY-MM-DD`). */
@@ -40,6 +41,8 @@ function statusOf(due: bigint, paid: bigint): GroupPayStatus {
  * T-225 (Sherzod modeli): guruhning shu oydagi aʼzolari va har birining shu oy uchun
  * hisob/toʻlov holati. `toClose` — shu oygacha (shu oy ham) barcha qoldiq: toʻlov BR-12 boʻyicha
  * avval eski qarzni yopadi, shuning uchun shu oyni yopish uchun aynan shuncha kerak.
+ * Arxivdagi oʻquvchi roʻyxatda yoʻq (FR-STU-6; qarzi — «Qarzdorlar»da), lekin uning toʻlagan puli
+ * `collected`da qoladi: kassa tushumi kamayib koʻrinmasin.
  * Faqat markazni toʻliq koʻradigan xodim (Director/Admin) — boshqa oʻquvchilarning pul holati.
  */
 @Injectable()
@@ -57,21 +60,23 @@ export class GroupPaymentsService {
       .where(eq(groups.id, q.groupId));
     if (!group) throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
     const raw = await this.rows(q.groupId, q.period);
-    const rows: GroupPaymentRow[] = raw.map((r) => {
-      const due = BigInt(r.due);
-      const paid = BigInt(r.paid);
-      const toClose = BigInt(r.to_close);
-      return {
-        studentId: r.student_id,
-        fullName: r.full_name,
-        code: r.code,
-        phone: r.phone,
-        due: due.toString(),
-        paid: paid.toString(),
-        status: statusOf(due, paid),
-        toClose: (toClose > 0n ? toClose : 0n).toString(),
-      };
-    });
+    const rows: GroupPaymentRow[] = raw
+      .filter((r) => !r.archived)
+      .map((r) => {
+        const due = BigInt(r.due);
+        const paid = BigInt(r.paid);
+        const toClose = BigInt(r.to_close);
+        return {
+          studentId: r.student_id,
+          fullName: r.full_name,
+          code: r.code,
+          phone: r.phone,
+          due: due.toString(),
+          paid: paid.toString(),
+          status: statusOf(due, paid),
+          toClose: (toClose > 0n ? toClose : 0n).toString(),
+        };
+      });
     const billed = rows.filter((r) => r.status !== 'none');
     return {
       group,
@@ -81,7 +86,7 @@ export class GroupPaymentsService {
         paidCount: billed.filter((r) => r.status === 'paid').length,
         billedCount: billed.length,
         debtorCount: billed.filter((r) => r.status !== 'paid').length,
-        collected: rows.reduce((s, r) => s + BigInt(r.paid), 0n).toString(),
+        collected: raw.reduce((s, r) => s + BigInt(r.paid), 0n).toString(),
       },
     };
   }
@@ -103,14 +108,14 @@ export class GroupPaymentsService {
         LEFT JOIN enrollments e ON e.id = l.enrollment_id
         WHERE i.student_id IN (SELECT student_id FROM members) AND i.period <= ${period}
       )
-      SELECT s.id AS student_id, s.full_name, s.code, s.phone,
+      SELECT s.id AS student_id, s.full_name, s.code, s.phone, s.archived_at IS NOT NULL AS archived,
         coalesce(sum(ls.amount) FILTER (WHERE ls.period = ${period} AND ls.group_id = ${groupId}), 0)::text AS due,
         coalesce(sum(ls.paid) FILTER (WHERE ls.period = ${period} AND ls.group_id = ${groupId}), 0)::text AS paid,
         coalesce(sum(ls.amount - ls.paid), 0)::text AS to_close
       FROM members m
       JOIN students s ON s.id = m.student_id
       LEFT JOIN line_state ls ON ls.student_id = s.id
-      GROUP BY s.id, s.full_name, s.code, s.phone
+      GROUP BY s.id, s.full_name, s.code, s.phone, s.archived_at
       ORDER BY s.full_name
     `);
   }

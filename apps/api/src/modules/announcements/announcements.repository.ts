@@ -18,6 +18,7 @@ import {
   users,
 } from '@lg/db';
 import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lte, or, sql } from 'drizzle-orm';
+import { studentNotArchived } from '../../common/db/archive.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import type { Clock } from '@lg/domain';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
@@ -106,6 +107,7 @@ export class AnnouncementsRepository {
         and(
           'groupId' in by ? eq(groups.id, by.groupId) : eq(groups.courseId, by.courseId),
           or(isNull(enrollments.endDate), gte(enrollments.endDate, today)),
+          studentNotArchived(enrollments.studentId),
         ),
       );
     return rows.map((r) => r.studentId);
