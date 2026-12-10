@@ -15,6 +15,7 @@ import {
 import { tashkentDayRange, tashkentMonthRange } from '@lg/domain';
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, eq, gte, isNotNull, lt, ne, sql } from 'drizzle-orm';
+import { studentNotArchived } from '../../common/db/archive.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 
 export interface TodayLessonRow {
@@ -105,6 +106,7 @@ export class DashboardRepository {
         and(
           eq(groups.branchId, branchId),
           sql`(${enrollments.endDate} IS NULL OR ${enrollments.endDate} >= ${todayYmd})`,
+          studentNotArchived(enrollments.studentId),
         ),
       );
     return Number(row?.count ?? 0);

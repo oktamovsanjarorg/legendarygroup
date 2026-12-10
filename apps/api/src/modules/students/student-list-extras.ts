@@ -1,6 +1,7 @@
 import type { StudentListRow } from '@lg/contracts';
 import { type Database, enrollmentFreezes, enrollments, guardians, studentGuardians } from '@lg/db';
 import { and, eq, gte, inArray, isNotNull, isNull, lte, or } from 'drizzle-orm';
+import { studentNotArchived } from '../../common/db/archive.js';
 import { guardianPhone, type Viewer } from './students.serializer.js';
 
 type Extras = Pick<StudentListRow, 'groups' | 'frozen' | 'guardian' | 'guardianTelegram'>;
@@ -57,6 +58,7 @@ export async function studentListExtras(db: Database, p: Params): Promise<Map<st
         inArray(enrollments.studentId, ids),
         lte(enrollments.startDate, p.today),
         or(isNull(enrollments.endDate), gte(enrollments.endDate, p.today)),
+        studentNotArchived(enrollments.studentId),
       ),
     );
   if (current.length === 0) return out;

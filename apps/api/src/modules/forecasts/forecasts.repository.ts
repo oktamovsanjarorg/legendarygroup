@@ -10,6 +10,7 @@ import {
   students,
 } from '@lg/db';
 import { and, eq, gte, inArray, isNull, lt, lte, sql } from 'drizzle-orm';
+import { studentNotArchived } from '../../common/db/archive.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import {
   collectionRateBp,
@@ -169,6 +170,7 @@ export class ForecastsRepository {
           eq(enrollments.groupId, groups.id),
           lte(enrollments.startDate, today),
           sql`(${enrollments.endDate} IS NULL OR ${enrollments.endDate} >= ${today})`,
+          studentNotArchived(enrollments.studentId),
         ),
       )
       .where(and(eq(groups.branchId, branchId), sql`${groups.status} <> 'finished'`))

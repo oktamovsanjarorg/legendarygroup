@@ -2,11 +2,13 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { DayAttendance } from '@lg/contracts';
 import { attendance, type Database, enrollments, groups, lessons, students, users } from '@lg/db';
 import { hhmm } from '@lg/domain';
-import { and, asc, eq, inArray, ne, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
+import { studentNotArchived } from '../../common/db/archive.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 
 const count = (cond: ReturnType<typeof sql>) =>
-  sql<number>`(select count(*)::int from ${attendance} a where a.lesson_id = ${lessons.id} ${cond})`;
+  sql<number>`(select count(*)::int from ${attendance} a where a.lesson_id = ${lessons.id}
+    and ${studentNotArchived(sql`a.student_id`)} ${cond})`;
 
 /** MS-13 Davomat nazorati (T-137, FR-ATT-5): kun darslari, kim belgilanmagan, kim kelmagan. */
 @Injectable()
@@ -25,7 +27,8 @@ export class DayAttendanceService {
         status: lessons.status,
         expected: sql<number>`(select count(*)::int from ${enrollments} e
           where e.group_id = ${lessons.groupId} and e.start_date <= ${lessons.date}
-          and (e.end_date is null or e.end_date >= ${lessons.date}))`,
+          and (e.end_date is null or e.end_date >= ${lessons.date})
+          and ${studentNotArchived(sql`e.student_id`)})`,
         marked: count(sql``),
         came: count(sql`and a.status in ('present', 'late')`),
       })
@@ -64,6 +67,7 @@ export class DayAttendanceService {
         and(
           eq(lessons.date, date),
           ne(lessons.status, 'cancelled'),
+          isNull(students.archivedAt),
           inArray(attendance.status, ['absent', 'late', 'excused']),
         ),
       )

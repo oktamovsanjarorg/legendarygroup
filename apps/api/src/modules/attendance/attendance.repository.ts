@@ -16,6 +16,7 @@ import {
   users,
 } from '@lg/db';
 import { and, desc, eq, gte, inArray, isNull, lte, or, sql } from 'drizzle-orm';
+import { studentNotArchived } from '../../common/db/archive.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import type { Clock } from '@lg/domain';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
@@ -61,8 +62,16 @@ export class AttendanceRepository {
     return row ?? null;
   }
 
-  /** BR-32 Dars sanasida guruhda faol bo'lgan o'quvchilar ro'yxati. */
-  async findExpectedStudents(groupId: string, lessonDate: string): Promise<ExpectedStudentRow[]> {
+  /**
+   * BR-32 Dars sanasida guruhda faol bo'lgan o'quvchilar; arxivdagilar ko'rinmaydi (FR-STU-6).
+   * `withArchived` — saqlash tekshiruvi uchun: ro'yxat ochilgach arxivlangan o'quvchi ustozning
+   * (offline navbatdagi) butun davomatini rad ettirmasin.
+   */
+  async findExpectedStudents(
+    groupId: string,
+    lessonDate: string,
+    withArchived = false,
+  ): Promise<ExpectedStudentRow[]> {
     const rows = await this.db
       .select({
         id: students.id,
@@ -79,6 +88,7 @@ export class AttendanceRepository {
           eq(enrollments.groupId, groupId),
           lte(enrollments.startDate, lessonDate),
           or(isNull(enrollments.endDate), gte(enrollments.endDate, lessonDate)),
+          withArchived ? undefined : isNull(students.archivedAt),
         ),
       )
       .orderBy(students.fullName);
@@ -170,7 +180,8 @@ export class AttendanceRepository {
       lte(lessons.date, params.to),
       sql`exists (select 1 from ${enrollments} e where e.group_id = ${lessons.groupId}
         and e.start_date <= ${lessons.date}
-        and (e.end_date is null or e.end_date >= ${lessons.date}))`,
+        and (e.end_date is null or e.end_date >= ${lessons.date})
+        and ${studentNotArchived(sql`e.student_id`)})`,
     ];
     if (params.branchId) conds.push(eq(groups.branchId, params.branchId));
 

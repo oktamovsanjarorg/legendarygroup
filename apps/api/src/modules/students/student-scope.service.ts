@@ -3,6 +3,7 @@ import { type Database, enrollments, guardians, studentGuardians, students } fro
 import type { Clock } from '@lg/domain';
 import { and, eq, gte, inArray, isNull, lte, or, type SQL, sql } from 'drizzle-orm';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
+import { studentNotArchived } from '../../common/db/archive.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import type { RequestUser } from '../auth/index.js';
@@ -50,7 +51,7 @@ export class StudentScopeService {
     return NOTHING;
   }
 
-  /** `groupIds` guruhlariga bugun yozilgan o'quvchilar (subquery). */
+  /** `groupIds` guruhlariga bugun yozilgan, arxivda bo'lmagan o'quvchilar (subquery). */
   enrolledOn(groupIds: string[] | ReturnType<GroupScopeService['activeAssignments']>) {
     const today = this.clock.today();
     return this.db
@@ -61,6 +62,7 @@ export class StudentScopeService {
           inArray(enrollments.groupId, groupIds),
           lte(enrollments.startDate, today),
           or(isNull(enrollments.endDate), gte(enrollments.endDate, today)),
+          studentNotArchived(enrollments.studentId),
         ),
       );
   }

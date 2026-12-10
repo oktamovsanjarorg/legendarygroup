@@ -50,6 +50,7 @@ export class AttendanceGridService {
           eq(enrollments.groupId, q.groupId),
           lte(enrollments.startDate, q.to),
           or(isNull(enrollments.endDate), gte(enrollments.endDate, q.from)),
+          isNull(students.archivedAt),
         ),
       )
       .orderBy(asc(students.fullName));

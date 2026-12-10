@@ -92,7 +92,7 @@ export class ResultsDetailRepository {
         })
         .from(testResults)
         .innerJoin(students, eq(students.id, testResults.studentId))
-        .where(eq(testResults.testId, testId)),
+        .where(and(eq(testResults.testId, testId), isNull(students.archivedAt))),
       this.db
         .selectDistinct({
           studentId: students.id,
@@ -106,6 +106,7 @@ export class ResultsDetailRepository {
             eq(enrollments.groupId, t.groupId),
             lte(enrollments.startDate, t.date),
             or(isNull(enrollments.endDate), gte(enrollments.endDate, t.date)),
+            isNull(students.archivedAt),
           ),
         ),
     ]);

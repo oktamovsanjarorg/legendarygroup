@@ -74,7 +74,10 @@ export class AttendanceService {
       ...s,
       advanceAbsenceReason: absenceMap.get(s.id) ?? freezeReason,
     }));
-    const records = await this.repo.findLessonAttendance(lessonId);
+    const visible = new Set(expected.map((s) => s.id));
+    const records = (await this.repo.findLessonAttendance(lessonId)).filter((r) =>
+      visible.has(r.studentId),
+    );
 
     return {
       lessonId: lesson.id,
@@ -173,7 +176,7 @@ export class AttendanceService {
       throw new AppException(HttpStatus.BAD_REQUEST, 'CHANGE_REASON_REQUIRED');
     }
 
-    const expected = await this.repo.findExpectedStudents(lesson.groupId, lesson.date);
+    const expected = await this.repo.findExpectedStudents(lesson.groupId, lesson.date, true);
     const validStudentIds = new Set(expected.map((s) => s.id));
     for (const item of input.items) {
       if (!validStudentIds.has(item.studentId)) {
