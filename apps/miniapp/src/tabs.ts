@@ -9,7 +9,7 @@ import {
   Ellipsis,
   House,
   LayoutGrid,
-  Sparkles,
+  UserCheck,
   UserRound,
   Users,
   Wallet,
@@ -32,13 +32,13 @@ const GUARDIAN_TABS: readonly TabItem[] = [
 /** Ildizda ruxsati bo'lmagan tab ko'rsatilmaydi (masalan, `payment.create`siz Admin). */
 export type RoleTab = TabItem & { permission?: string };
 
-/** AI yordamchi (Q-114): xodim tablarida — boshqaruvni oddiy savol bilan. */
-const ASSISTANT_TAB: RoleTab = {
-  screen: 'MS-35',
-  to: '/staff/assistant',
-  label: t.stabs.assistant,
-  icon: Sparkles,
-  permission: 'student.manage',
+/** Davomat (T-246): xodim har kuni belgilaydi. AI yordamchi — menyuda va kompyuterda yuqorida. */
+const ATTENDANCE_TAB: RoleTab = {
+  screen: 'MS-13',
+  to: '/staff/attendance',
+  label: t.stabs.attendance,
+  icon: UserCheck,
+  permission: 'attendance.edit_past',
 };
 
 /**
@@ -48,6 +48,7 @@ const ASSISTANT_TAB: RoleTab = {
 const ADMIN_TABS: readonly RoleTab[] = [
   { screen: 'MS-01', to: '/', label: t.stabs.today, icon: CalendarCheck },
   { screen: 'MS-04', to: '/staff/search', label: t.stabs.students, icon: Users },
+  ATTENDANCE_TAB,
   {
     screen: 'MS-07',
     to: '/staff/pay',
@@ -55,7 +56,6 @@ const ADMIN_TABS: readonly RoleTab[] = [
     icon: Wallet,
     permission: 'payment.create',
   },
-  ASSISTANT_TAB,
   { screen: 'MS-06', to: '/staff/more', label: t.stabs.menu, icon: LayoutGrid },
 ];
 
@@ -63,6 +63,7 @@ const ADMIN_TABS: readonly RoleTab[] = [
 const DIRECTOR_TABS: readonly RoleTab[] = [
   { screen: 'MS-01', to: '/', label: t.stabs.today, icon: CalendarCheck },
   { screen: 'MS-04', to: '/staff/search', label: t.stabs.students, icon: Users },
+  ATTENDANCE_TAB,
   {
     screen: 'MS-19',
     to: '/staff/finance',
@@ -70,7 +71,6 @@ const DIRECTOR_TABS: readonly RoleTab[] = [
     icon: ChartLine,
     permission: 'finance.view',
   },
-  ASSISTANT_TAB,
   { screen: 'MS-06', to: '/staff/more', label: t.stabs.menu, icon: LayoutGrid },
 ];
 
@@ -83,8 +83,8 @@ const STUDENT_TABS: readonly TabItem[] = [
 
 /**
  * Pastki menyu rolga qarab (11-ux §2, Q-113): Ustoz — Bugun/Guruhlarim/Jadval/Profil; Ota-ona —
- * Asosiy/Natijalar/To'lovlar/Ko'proq; Admin — Bugun/O'quvchilar/To'lov/Yordamchi/Menyu;
- * Director — Bugun/O'quvchilar/Moliya/Yordamchi/Menyu; O'quvchi — Bugun/Jadval/Natijalar/Profil.
+ * Asosiy/Natijalar/To'lovlar/Ko'proq; Admin — Bugun/O'quvchilar/Davomat/To'lov/Menyu;
+ * Director — Bugun/O'quvchilar/Davomat/Moliya/Menyu; O'quvchi — Bugun/Jadval/Natijalar/Profil.
  */
 export const TABS: Readonly<Record<RoleCode, readonly RoleTab[]>> = {
   director: DIRECTOR_TABS,

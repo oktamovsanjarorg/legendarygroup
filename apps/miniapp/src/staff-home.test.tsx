@@ -68,7 +68,8 @@ describe('MS-01 bosh sahifa (Q-99): tashqi panel yoʻq', () => {
     render(<App webApp={appWebApp()} />);
     const side = await screen.findByRole('navigation', { name: 'Boʻlimlar' });
     expect(side.textContent).toContain(t.stabs.students);
-    expect(side.textContent).toContain(t.staffMore.sections.money);
+    expect(side.textContent).toContain(t.staffMore.items.pay);
+    expect(side.textContent).toContain(t.staffMore.sections.self);
     expect(side.textContent).not.toContain(t.stabs.menu);
     expect(screen.getAllByRole('navigation')).toHaveLength(1);
   });

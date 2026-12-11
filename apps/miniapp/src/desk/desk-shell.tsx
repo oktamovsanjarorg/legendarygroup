@@ -64,12 +64,31 @@ function useCommands(side: readonly SideNavGroup[], query: string, openAssistant
   return { commands, dynamic };
 }
 
+/** O'ng paneldagi yordamchi: Telegram tugmalari asosiy ekranniki bo'lib qoladi. */
+function Assistant({ onClose }: { onClose: () => void }) {
+  return (
+    <AssistantPanel onClose={onClose}>
+      <PassiveControls>
+        <Suspense fallback={<LoadingState />}>
+          <StaffAssistantPage />
+        </Suspense>
+      </PassiveControls>
+    </AssistantPanel>
+  );
+}
+
 /**
  * Kompyuter qobig'i (T-174): chapda yon panel (logo, bo'limlar, foydalanuvchi), tepada qidiruv va
  * AI yordamchi tugmasi, o'ngda — yordamchi paneli (sahifani yopmasdan). Ctrl/⌘ K — buyruqlar
  * oynasi, Ctrl/⌘ J — yordamchi. Telefon kengligida ishlatilmaydi.
  */
-export function DeskShell(p: { path: string; side: readonly SideNavGroup[]; children: ReactNode }) {
+export function DeskShell(p: {
+  path: string;
+  side: readonly SideNavGroup[];
+  /** `null` — bosh sahifa. */
+  onBack: (() => void) | null;
+  children: ReactNode;
+}) {
   const navigate = useNavigate();
   const me = useMe();
   const mod = modKey(useWebApp().platform);
@@ -100,18 +119,16 @@ export function DeskShell(p: { path: string; side: readonly SideNavGroup[]; chil
         }
       />
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar mod={mod} onSearch={openPalette} assistant={panel} onAssistant={toggleAssistant} />
+        <TopBar
+          onBack={p.onBack}
+          mod={mod}
+          onSearch={openPalette}
+          assistant={panel}
+          onAssistant={toggleAssistant}
+        />
         <div className="min-w-0 flex-1">{p.children}</div>
       </div>
-      {panel && (
-        <AssistantPanel onClose={() => setAssistant(false)}>
-          <PassiveControls>
-            <Suspense fallback={<LoadingState />}>
-              <StaffAssistantPage />
-            </Suspense>
-          </PassiveControls>
-        </AssistantPanel>
-      )}
+      {panel && <Assistant onClose={() => setAssistant(false)} />}
       <CommandPalette
         open={palette}
         onClose={() => setPalette(false)}

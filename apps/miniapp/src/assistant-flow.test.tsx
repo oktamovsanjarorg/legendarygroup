@@ -1,4 +1,4 @@
-import { appWebApp } from './test-webapp.js';
+import { appWebApp, narrow } from './test-webapp.js';
 import { miniappMessages as t } from '@lg/i18n';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -17,6 +17,7 @@ const admin = {
 const c = t.assistant;
 
 function fakeApi(opts: { enabled: boolean; chat?: (body: unknown) => Response; perms?: string[] }) {
+  narrow();
   const asked: unknown[] = [];
   const paths: string[] = [];
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
@@ -41,7 +42,9 @@ function fakeApi(opts: { enabled: boolean; chat?: (body: unknown) => Response; p
 }
 
 const openAssistant = async () => {
-  fireEvent.click(await screen.findByRole('button', { name: t.stabs.assistant }));
+  // T-246: pastki menyuda emas — «Menyu» ichida.
+  fireEvent.click(await screen.findByRole('button', { name: t.stabs.menu }));
+  fireEvent.click(await screen.findByText(t.staffMore.items.assistant));
 };
 
 afterEach(() => {

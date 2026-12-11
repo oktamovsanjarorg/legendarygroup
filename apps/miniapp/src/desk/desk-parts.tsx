@@ -1,7 +1,7 @@
 import type { RoleCode } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { useFullscreenToggle, useWebApp } from '@lg/ui-tg';
-import { Maximize2, Minimize2, Search, Settings, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, Maximize2, Minimize2, Search, Settings, Sparkles, X } from 'lucide-react';
 import { lazy, type ReactNode, Suspense } from 'react';
 
 const d = t.desk;
@@ -73,6 +73,8 @@ export function UserCard(p: { name: string; role: RoleCode; onSettings: () => vo
 
 /** Yuqori panel: qidiruv (Ctrl/⌘ K) va AI yordamchi tugmasi. */
 export function TopBar(p: {
+  /** Orqaga (T-246): to'liq ekranda Telegram tugmasi ko'zga tashlanmaydi. `null` — bosh sahifa. */
+  onBack: (() => void) | null;
   /** «Ctrl» yoki «⌘». */
   mod: string;
   onSearch: () => void;
@@ -81,6 +83,16 @@ export function TopBar(p: {
 }) {
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-bg/90 px-6 backdrop-blur">
+      {p.onBack && (
+        <button
+          type="button"
+          onClick={p.onBack}
+          className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-semibold text-text transition-colors hover:bg-surface"
+        >
+          <ArrowLeft className="size-4" aria-hidden />
+          {d.back}
+        </button>
+      )}
       <button
         type="button"
         onClick={p.onSearch}

@@ -32,7 +32,6 @@ function shellFlags(o: {
   const { path, tabs, side, wide, typing } = o;
   const isRoot = path === '/' || tabs.some((t) => t.to === path);
   return {
-    isRoot,
     // Klaviatura ochiq — menyu yashirinadi (aks holda klaviatura ustiga sakraydi, T-175).
     showTabs: !wide && !typing && isRoot && tabs.length > 0,
     showSide: wide && side.some((g) => g.items.length > 0),
@@ -54,7 +53,7 @@ export function AppLayout() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const { tabs, side } = useNavModel();
   const wide = useWide();
-  const { isRoot, showTabs, showSide } = shellFlags({
+  const { showTabs, showSide } = shellFlags({
     path,
     tabs,
     side,
@@ -63,16 +62,16 @@ export function AppLayout() {
   });
   const split = useSplit(path);
   useDesktopFullscreen(useWebApp(), side.length > 1);
+  // Tabdan tabga o'tish tarixni cho'zmaydi: istalgan tabdan «Orqaga» — «Bugun»ga (T-246).
   const go = (to: string) => {
     h.selection();
-    void navigate({ to });
+    void navigate({ to, replace: path !== '/' });
   };
-
-  useBackButton(
-    isRoot
-      ? null
-      : () => (router.history.canGoBack() ? router.history.back() : void navigate({ to: '/' })),
-  );
+  const back = () =>
+    router.history.canGoBack() ? router.history.back() : void navigate({ to: '/' });
+  // Faqat bosh sahifada orqaga yo'l yo'q; qolgan hamma ekranda, tablarda ham bor.
+  const onBack = path === '/' ? null : back;
+  useBackButton(onBack);
   useSettingsButton(path === '/settings' ? null : () => void navigate({ to: '/settings' }));
 
   return (
@@ -87,7 +86,7 @@ export function AppLayout() {
       {!online && <OfflineBanner />}
       <ExpandBanner on={!wide && side.length > 1} />
       {showSide ? (
-        <DeskShell path={path} side={side}>
+        <DeskShell path={path} side={side} onBack={onBack}>
           {split ? (
             <SplitView split={split.split} detail={split.detail} />
           ) : (

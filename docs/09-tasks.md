@@ -1124,6 +1124,11 @@
 - **Sabab (egasi, 2026-12-11):** «oʻzi avtomatik fullscreen boʻlgandan keyin uni kichkina qilib turish imkoniyati yoʻq»; «sidebardagi katta logo nimasi».
 - **Qilindi:** yuqori panelda «Kichraytirish/Kengaytirish». Kichraytirilgani eslab qolinadi — keyingi ochilishda toʻliq ekran soʻralmaydi. Yon panel logotipi — bitta qator: kichik «LA», nom va shior (T-244 dagi katta logotip oʻrniga).
 
+### ✅ T-246 · Navigatsiya: orqaga hamma joyda, tartibli yon panel
+
+- **Sabab (egasi, 2026-12-11):** «sidebar tashkillashtirilmagan»; «AI yordamchi uchun navigatsiyada alohida tugma kerak emas, oʻrniga koʻproq zarurini»; «oʻquvchilardan orqaga qaytish ishlamaydi».
+- **Qilindi:** (1) «Orqaga» bosh sahifadan boshqa hamma ekranda, tablarda ham; kompyuterda yuqori panelda koʻrinadigan tugma. Telefonda istalgan tabdan — «Bugun»ga. (2) Yon panelda faol boʻlim ham bosiladi (ichki ekrandan roʻyxatga); oʻquvchi kartasida «Oʻquvchilar» belgilanadi. (3) Yordamchi tabi oʻrniga «Davomat»; yordamchi — «Menyu» → «Yordam»da, kompyuterda yuqorida. (4) Boʻlimlar: kunlik ishlar doim ochiq (Bugun, Oʻquvchilar, Davomat, Guruhlar, Toʻlov kiritish, Qarzdorlar), qolgani — Qabul, Oʻqish, Pul, Aloqa, Nazorat, Sozlash, Yordam. Q-113/Q-114/Q-121 shu bilan yangilandi.
+
 ### ⬜ T-228 · «Natijalar» qayta koʻrib chiqish: utest integratsiyasi va Excel chala maʼlumotlar
 
 - **Sabab (egasi, 2026-12-08):** «natijalar boʻlimini ham qayta koʻrib chiq, utest integratsiyasini ham va Excel formatdagi chala maʼlumotlarni ham toʻgʻrila».
