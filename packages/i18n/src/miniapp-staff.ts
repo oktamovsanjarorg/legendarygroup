@@ -11,7 +11,6 @@ export const staffMessages = {
   /** Kompyuter qobigʻi (T-174): yon panel, qidiruv, yordamchi paneli. */
   desk: {
     brand: 'Legendary',
-    brandNote: 'Boshqaruv paneli',
     search: 'Qidirish yoki oʻtish…',
     palette: 'Boʻlim, oʻquvchi yoki savol yozing…',
     empty: 'Hech narsa topilmadi',

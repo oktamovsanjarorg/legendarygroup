@@ -1,35 +1,20 @@
 import type { RoleCode } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { Search, Settings, Sparkles, X } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { lazy, type ReactNode, Suspense } from 'react';
 
 const d = t.desk;
 
-/** C-01 logotipi (T-243): ochilishdagi kabi — kvadrat chiqadi, «L» chiziladi. */
-export function LogoMark() {
-  return (
-    <svg viewBox="0 0 64 64" className="lg-logo size-9 shrink-0" aria-hidden>
-      <rect className="lg-logo-tile fill-primary" width="64" height="64" rx="14" />
-      <path
-        className="lg-logo-mark stroke-primary-text"
-        d="M24 14v32h20"
-        fill="none"
-        strokeWidth={8}
-        strokeDasharray={52}
-      />
-    </svg>
-  );
-}
+// Faqat keng ekranda kerak: telefonda ochilish kodiga qo'shilmaydi (T-242).
+const DeskLogo = lazy(() => import('./desk-logo.js'));
 
-/** Logo va nom (yon panel tepasi). */
+/** Yon panel tepasi: markazning to'liq logotipi (T-244). Joyi oldindan band — sakramaydi. */
 export function Brand() {
   return (
-    <div className="flex items-center gap-2.5">
-      <LogoMark />
-      <span className="flex min-w-0 flex-col leading-tight">
-        <span className="truncate text-[15px] font-bold text-text">{d.brand}</span>
-        <span className="truncate text-xs text-text-muted">{d.brandNote}</span>
-      </span>
+    <div className="mx-auto aspect-[472/371] w-44" role="img" aria-label={d.brand}>
+      <Suspense fallback={null}>
+        <DeskLogo />
+      </Suspense>
     </div>
   );
 }
