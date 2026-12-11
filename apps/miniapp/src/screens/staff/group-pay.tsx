@@ -28,7 +28,20 @@ export interface GroupPayViewProps {
   onSearch: () => void;
 }
 
-function Row(p: { r: GroupPayRow; busy: boolean; onPay: () => void; onOpen: () => void }) {
+const PAY_BTN =
+  'min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold active:opacity-70 disabled:opacity-50';
+
+interface RowProps {
+  r: GroupPayRow;
+  busy: boolean;
+  /** Joriy oy: avans koʻrinadi va hisobsiz oʻquvchidan ham toʻlov olinadi (T-240). */
+  now: boolean;
+  onPay: () => void;
+  onOther: () => void;
+  onOpen: () => void;
+}
+
+function Row(p: RowProps) {
   const { r } = p;
   const sub =
     r.status === 'none'
@@ -41,20 +54,30 @@ function Row(p: { r: GroupPayRow; busy: boolean; onPay: () => void; onOpen: () =
         className="flex min-h-11 min-w-0 flex-1 flex-col text-left"
         onClick={p.onOpen}
       >
-        <span className="flex items-center gap-2">
-          <span className="truncate text-base text-text">{r.name}</span>
+        <span className="flex flex-wrap items-center gap-x-2">
+          <span className="text-base break-words text-text">{r.name}</span>
           <StatusChip tone={TONE[r.status]}>{g.status[r.status]}</StatusChip>
         </span>
         {sub && <span className="text-sm text-text-muted">{sub}</span>}
+        {p.now && r.advance > 0n && (
+          <span className="text-sm text-success">
+            {g.advance.replace('{amount}', formatMoney(r.advance))}
+          </span>
+        )}
       </button>
       {r.toClose > 0n && (
         <button
           type="button"
           disabled={p.busy}
           onClick={p.onPay}
-          className="min-h-11 shrink-0 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-text active:opacity-70 disabled:opacity-50"
+          className={`${PAY_BTN} bg-primary text-primary-text`}
         >
           {g.pay.replace('{amount}', formatMoney(r.toClose))}
+        </button>
+      )}
+      {p.now && r.status === 'none' && r.toClose === 0n && (
+        <button type="button" onClick={p.onOther} className={`${PAY_BTN} text-link`}>
+          {g.payAny}
         </button>
       )}
     </li>
@@ -63,14 +86,16 @@ function Row(p: { r: GroupPayRow; busy: boolean; onPay: () => void; onOpen: () =
 
 function Totals({ d }: { d: GroupPay }) {
   return (
-    <div className="grid grid-cols-3 gap-2">
+    <div className="grid grid-cols-2 gap-2">
       <KpiTile label={g.paidCount} value={`${d.paidCount} / ${d.billedCount}`} tone="success" />
       <KpiTile
         label={g.debtors}
         value={String(d.debtorCount)}
         tone={d.debtorCount ? 'danger' : 'default'}
       />
-      <KpiTile label={g.collected} value={formatMoney(d.collected)} />
+      <div className="col-span-2 grid">
+        <KpiTile label={g.collected} value={formatMoney(d.collected)} />
+      </div>
     </div>
   );
 }
@@ -165,7 +190,9 @@ export function GroupPayView(p: GroupPayViewProps) {
               key={r.studentId}
               r={r}
               busy={p.busyId === r.studentId}
+              now={p.period === p.current}
               onPay={() => setAsk(r)}
+              onOther={() => p.onOther(r.studentId)}
               onOpen={() => p.onOpen(r.studentId)}
             />
           ))}

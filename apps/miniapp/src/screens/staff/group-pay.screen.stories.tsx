@@ -14,6 +14,7 @@ const DATA: GroupPay = {
       paid: 400_000n,
       status: 'paid',
       toClose: 0n,
+      advance: 0n,
     },
     {
       studentId: 's2',
@@ -23,6 +24,7 @@ const DATA: GroupPay = {
       paid: 150_000n,
       status: 'partial',
       toClose: 250_000n,
+      advance: 0n,
     },
     {
       studentId: 's3',
@@ -32,6 +34,7 @@ const DATA: GroupPay = {
       paid: 0n,
       status: 'unpaid',
       toClose: 800_000n,
+      advance: 0n,
     },
     {
       studentId: 's4',
@@ -41,12 +44,13 @@ const DATA: GroupPay = {
       paid: 0n,
       status: 'none',
       toClose: 0n,
+      advance: 400_000n,
     },
   ],
   paidCount: 1,
   billedCount: 3,
   debtorCount: 2,
-  collected: 550_000n,
+  collected: 28_800_000n,
 };
 const props: GroupPayViewProps = {
   groups: [

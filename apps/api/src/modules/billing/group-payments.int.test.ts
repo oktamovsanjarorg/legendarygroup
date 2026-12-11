@@ -98,6 +98,22 @@ describe('GET billing/group-payments (T-225)', () => {
     expect(row(r, 'Vali Qarzdor')).toMatchObject({ status: 'unpaid', toClose: '400000' });
   });
 
+  it('T-240: hisobsiz oyda oldindan toʻlagan — avansi koʻrinadi, boshqalarda 0', async () => {
+    const early = await call('POST', 'students', 'admin', { fullName: 'Erta Toʻlagan' });
+    const studentId = early.json<{ id: string }>().id;
+    // Event (worker) ishlamaydi — hisob yozilmagan, toʻlov toʻliq avansga tushadi
+    await call('POST', 'enrollments', 'admin', { studentId, groupId, startDate: '2026-10-01' });
+    const paid = await call('POST', 'billing/payments', 'admin', {
+      studentId,
+      amount: '400000',
+      method: 'cash',
+    });
+    expect(paid.statusCode).toBe(201);
+    const r = (await list('2026-12')).json<GroupPaymentsResponse>();
+    expect(row(r, 'Erta Toʻlagan')).toMatchObject({ status: 'none', advance: '400000' });
+    expect(row(r, 'Vali Qarzdor').advance).toBe('0');
+  });
+
   it('hisob yozilmagan oy → none', async () => {
     const r = (await list('2026-12')).json<GroupPaymentsResponse>();
     expect(r.rows.every((x) => x.status === 'none')).toBe(true);

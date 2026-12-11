@@ -1086,6 +1086,12 @@
 - **Muammo:** guruh roʻyxatlari faqat aʼzolik sanasiga qarardi: bugun chiqarilib arxivlangan oʻquvchi kun oxirigacha roʻyxat va davomatda, oy ichida arxivlangani esa butun oy toʻlovlar, natijalar va davomat jadvalida chiqardi.
 - **Bajarildi (2026-12-10):** arxiv sharti (BR-32) — guruh/dars roʻyxati, oʻquvchilar soni, ustoz scope'i, davomat (dars, jadval, kun nazorati, belgilanmaganlar), guruh toʻlovlari, natijalar, guruh eʼlonlari, dashboard va toʻlganlik. Ochiq qoladi: oʻquvchining oʻz tarixi/hisoboti, «Qarzdorlar»dagi qarzi; toʻlagan puli guruh tushumida sanaladi. Test: `students/student-archive-lists.int.test.ts`.
 
+### ✅ T-240 · Guruh toʻlovlarida avans koʻrinadi
+
+- **Sabab (egasi, 2026-12-10):** «toʻlovlar boʻyicha noaniqliklar yoʻqmi, toʻliq qarab chiq».
+- **Muammo:** hisob yozilmagan oyda (dekabr nollangan, BR-39) toʻlagan oʻquvchi ham «Hisob yoʻq» boʻlib turardi — kim toʻlagani koʻrinmasdi, roʻyxatdan toʻlov kiritib ham boʻlmasdi. Bitta toʻlovdagi tarmoq xatosidan keyin umumiy idempotentlik kaliti keyingi oʻquvchilarning toʻlovini 409 bilan toʻsishi mumkin edi.
+- **Bajarildi (2026-12-11):** joriy oyda qatorda «Oldindan toʻlangan: … (keyingi hisobga oʻtadi)» va hisobsiz oʻquvchida «Toʻlov» (toʻliq forma, MS-07); API `advance`. Kalit — oʻquvchi + summa + usul boʻyicha, muvaffaqiyatgacha (BR-11). «Yigʻildi» summasi va oʻquvchi ismi endi kesilmaydi.
+
 ### ⬜ T-228 · «Natijalar» qayta koʻrib chiqish: utest integratsiyasi va Excel chala maʼlumotlar
 
 - **Sabab (egasi, 2026-12-08):** «natijalar boʻlimini ham qayta koʻrib chiq, utest integratsiyasini ham va Excel formatdagi chala maʼlumotlarni ham toʻgʻrila».
