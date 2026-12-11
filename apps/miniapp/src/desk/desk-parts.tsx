@@ -1,40 +1,20 @@
-import { LOGO_MONOGRAM_PATH, LOGO_MONOGRAM_VIEWBOX } from '../brand-logo.js';
 import type { RoleCode } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { Search, Settings, Sparkles, X } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { lazy, type ReactNode, Suspense } from 'react';
 
 const d = t.desk;
 
-/** Markaz monogrammasi (T-244): avval chiziladi, keyin to'ladi — ochilish ekranidagi kabi. */
-export function LogoMark() {
-  return (
-    <svg
-      viewBox={LOGO_MONOGRAM_VIEWBOX}
-      className="lg-logo h-9 w-12 shrink-0 text-text"
-      aria-hidden
-    >
-      <path
-        className="lg-logo-mark"
-        d={LOGO_MONOGRAM_PATH}
-        pathLength={1}
-        fill="currentColor"
-        stroke="currentColor"
-        strokeWidth={1.5}
-      />
-    </svg>
-  );
-}
+// Faqat keng ekranda kerak: telefonda ochilish kodiga qo'shilmaydi (T-242).
+const DeskLogo = lazy(() => import('./desk-logo.js'));
 
-/** Logo va nom (yon panel tepasi). */
+/** Yon panel tepasi: markazning to'liq logotipi (T-244). Joyi oldindan band — sakramaydi. */
 export function Brand() {
   return (
-    <div className="flex items-center gap-2.5">
-      <LogoMark />
-      <span className="flex min-w-0 flex-col leading-tight">
-        <span className="truncate text-[15px] font-bold text-text">{d.brand}</span>
-        <span className="truncate text-xs text-text-muted">{d.brandNote}</span>
-      </span>
+    <div className="mx-auto aspect-[472/371] w-44" role="img" aria-label={d.brand}>
+      <Suspense fallback={null}>
+        <DeskLogo />
+      </Suspense>
     </div>
   );
 }

@@ -1117,7 +1117,7 @@
 ### ✅ T-244 · Markaz logotipi: ochilish ekrani va yon panel
 
 - **Sabab (egasi, 2026-12-11):** «axir logotip katta L emas-ku, men bergan logoni qoʻy» (`legendarygrouplogo.jpg`: «LA» monogrammasi + «Zulmatdan yorugʻlik sari»).
-- **Qilindi:** rasm vektorga oʻtkazildi (`apps/miniapp/src/brand-logo.ts`). Ochilish: «LA» chiziladi → toʻladi → shior chapdan oʻngga ochiladi, kutish davomida monogramma sekin «nafas oladi». Kompyuter yon paneli: monogramma chiziladi va toʻladi. T-242/T-243 dagi «L» belgisi oʻrniga.
+- **Qilindi:** rasm vektorga oʻtkazildi (`apps/miniapp/src/brand-logo.ts`). Ochilish: «LA» chiziladi → toʻladi → shior chapdan oʻngga ochiladi, kutish davomida monogramma sekin «nafas oladi». Kompyuter yon paneli: toʻliq logotip (shiori bilan) shu animatsiyada. T-242/T-243 dagi «L» belgisi oʻrniga.
 
 ### ⬜ T-228 · «Natijalar» qayta koʻrib chiqish: utest integratsiyasi va Excel chala maʼlumotlar
 

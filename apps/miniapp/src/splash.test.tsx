@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import html from '../index.html?raw';
 import boot from '../public/boot.js?raw';
 import { App } from './app.js';
-import { LOGO_FULL_VIEWBOX, LOGO_MONOGRAM_PATH, LOGO_TAGLINE_PATH } from './brand-logo.js';
+import { LOGO_VIEWBOX, LOGO_MONOGRAM_PATH, LOGO_TAGLINE_PATH } from './brand-logo.js';
 import { appWebApp } from './test-webapp.js';
 
 const json = (status: number, body: unknown) =>
@@ -70,7 +70,7 @@ describe('C-01: ochilish ekrani (T-242)', () => {
   });
 
   it('T-244: ochilishdagi logotip — markaz logotipi (yon panel bilan bir manba)', () => {
-    expect(html).toContain(`viewBox="${LOGO_FULL_VIEWBOX}"`);
+    expect(html).toContain(`viewBox="${LOGO_VIEWBOX}" fill-rule="evenodd"`);
     expect(html).toContain(`d="${LOGO_MONOGRAM_PATH}"`);
     expect(html).toContain(`d="${LOGO_TAGLINE_PATH}"`);
   });

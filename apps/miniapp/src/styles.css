@@ -16,30 +16,34 @@ body {
   overscroll-behavior: none;
 }
 
-/* T-244: yon panel monogrammasi — ochilish ekranidagi (index.html) kabi: chiziladi, keyin to'ladi. */
-.lg-logo-mark {
-  fill-opacity: 0;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation:
-    lg-logo-draw 0.9s ease-in-out forwards,
-    lg-logo-fill 0.4s 0.7s ease-out forwards;
+/* T-244: yon panel logotipi — ochilish ekranidagi (index.html) kabi. Harakatsiz holat — tayyor logotip. */
+@media (prefers-reduced-motion: no-preference) {
+  .lg-logo-mark {
+    stroke-dasharray: 1;
+    animation:
+      lg-logo-draw 1.1s ease-in-out both,
+      lg-logo-fill 0.5s 0.9s ease-out both;
+  }
+  .lg-logo-tag {
+    animation: lg-logo-wipe 0.8s 1.2s ease-out both;
+  }
 }
 @keyframes lg-logo-draw {
-  to {
-    stroke-dashoffset: 0;
+  from {
+    stroke-dashoffset: 1;
   }
 }
 @keyframes lg-logo-fill {
-  to {
-    fill-opacity: 1;
-    stroke-width: 0;
+  from {
+    fill-opacity: 0;
+    stroke-width: 1.5;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .lg-logo-mark {
-    animation: none;
-    fill-opacity: 1;
-    stroke-width: 0;
+@keyframes lg-logo-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
   }
 }
