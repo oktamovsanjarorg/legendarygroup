@@ -18,12 +18,21 @@
 }
 
 # SPA: hash'li asset'lar — uzoq kesh, index.html — har doim yangi; noma'lum yo'l → index.html.
+# Yo'q asset (yangi versiyadan oldin ochilgan ilova eski kod bo'lagini so'radi, T-242) — 404: aks
+# holda index.html «skript» bo'lib qaytardi va bir yilga keshlanardi. Ilova o'zini yangilaydi.
 (spa) {
-	@assets path /assets/*
+	@assets {
+		path /assets/*
+		file {path}
+	}
 	header @assets Cache-Control "public, max-age=31536000, immutable"
 	@html path / /index.html
 	header @html Cache-Control "no-cache"
-	try_files {path} /index.html
+	@route {
+		not path /assets/*
+		not file {path}
+	}
+	rewrite @route /index.html
 	file_server
 }
 

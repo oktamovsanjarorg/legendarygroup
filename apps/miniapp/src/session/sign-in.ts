@@ -28,6 +28,7 @@ export async function signIn(
   const active = r.next === 'done' ? r.user.activeRole : undefined;
   const target = roleForLink(link, userRoles, active);
   if (target) r = await exchange(target);
-  if (r.next === 'done') await store.set(r.user.activeRole);
+  // Kutilmaydi: CloudStorage — Telegram serveriga borib-kelish, ochilishni cho'zardi (T-242).
+  if (r.next === 'done' && r.user.activeRole !== remembered) void store.set(r.user.activeRole);
   return r;
 }

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { GRADED_KINDS, type GradedKind } from './graded-kinds.js';
 import { GRADE_SCALES } from './org.js';
 
 /** Guruhlar va jadval (T-103, FR-ORG-3/4/6). */
@@ -6,8 +7,7 @@ import { GRADE_SCALES } from './org.js';
 export const GROUP_STATUSES = ['forming', 'active', 'paused', 'finished'] as const;
 export const GROUP_TEACHER_ROLES = ['main', 'assistant'] as const;
 /** Baholanadigan turlar (BR-33). */
-export const GRADED_KINDS = ['homework', 'activity'] as const;
-export type GradedKind = (typeof GRADED_KINDS)[number];
+export { GRADED_KINDS, type GradedKind };
 
 export type GroupStatus = (typeof GROUP_STATUSES)[number];
 

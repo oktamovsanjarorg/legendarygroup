@@ -2,6 +2,7 @@ import { miniappMessages as t } from '@lg/i18n';
 import {
   type Command,
   CommandPalette,
+  LoadingState,
   modKey,
   PassiveControls,
   SideNav,
@@ -11,14 +12,15 @@ import {
 } from '@lg/ui-tg';
 import { useNavigate } from '@tanstack/react-router';
 import { Sparkles, UserRound } from 'lucide-react';
-import { type ReactNode, useCallback, useMemo, useState } from 'react';
+import { type ReactNode, Suspense, useCallback, useMemo, useState } from 'react';
 import { useAssistantChat } from '../data/assistant.js';
-import { StaffAssistantPage } from '../pages/staff-assistant.js';
+import { staff } from '../role-bundles.js';
 import { useMe } from '../session/session.js';
 import { useQuickStudents } from './desk-data.js';
 import { AssistantPanel, Brand, TopBar, UserCard } from './desk-parts.js';
 
 const d = t.desk;
+const StaffAssistantPage = staff('StaffAssistantPage');
 const ASSISTANT_PATH = '/staff/assistant';
 
 /** Buyruqlar: barcha bo'limlar + yozilganga qarab o'quvchilar va yordamchiga savol. */
@@ -104,7 +106,9 @@ export function DeskShell(p: { path: string; side: readonly SideNavGroup[]; chil
       {panel && (
         <AssistantPanel onClose={() => setAssistant(false)}>
           <PassiveControls>
-            <StaffAssistantPage />
+            <Suspense fallback={<LoadingState />}>
+              <StaffAssistantPage />
+            </Suspense>
           </PassiveControls>
         </AssistantPanel>
       )}

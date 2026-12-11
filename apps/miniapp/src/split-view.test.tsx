@@ -82,7 +82,7 @@ describe('Keng ekran: roʻyxat + tafsilot (T-164)', () => {
       [...side.querySelectorAll('button')].find((b) => b.textContent === t.stabs.students) ?? side,
     );
     expect(await screen.findByText(t.split.pick)).toBeTruthy();
-    const input = screen.getByPlaceholderText(t.search.placeholder) as HTMLInputElement;
+    const input = (await screen.findByPlaceholderText(t.search.placeholder)) as HTMLInputElement;
     fireEvent.change(input, { target: { value: 'Ali' } });
     fireEvent.click(await screen.findByText('Ali Valiyev'));
     await waitFor(() => expect(paths).toContain(`/students/${SID}`));

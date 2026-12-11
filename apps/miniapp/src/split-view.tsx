@@ -1,16 +1,9 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { PassiveControls } from '@lg/ui-tg';
+import { LoadingState, PassiveControls } from '@lg/ui-tg';
 import { Outlet } from '@tanstack/react-router';
 import { MousePointerClick } from 'lucide-react';
-import { useState } from 'react';
-import { StaffApprovalsPage, StaffSearchPage } from './pages/staff.js';
-import { StaffAnnouncementsPage } from './pages/staff-announcements.js';
-import { StaffDebtorsPage } from './pages/staff-debtors.js';
-import { StaffGroupsPage } from './pages/staff-groups.js';
-import { StaffLeadsPage } from './pages/staff-leads.js';
-import { StaffPaymentsPage } from './pages/staff-payments.js';
-import { StaffPeoplePage } from './pages/staff-people.js';
-import { StaffTicketsPage } from './pages/staff-tickets.js';
+import { Suspense, useState } from 'react';
+import { staff } from './role-bundles.js';
 
 interface Split {
   list: string;
@@ -21,21 +14,21 @@ interface Split {
 
 /** Keng ekranda ro'yxat + tafsilot (T-164): qaysi ro'yxat qaysi ekranlar bilan yonma-yon. */
 export const SPLITS: readonly Split[] = [
-  { list: '/staff/search', List: StaffSearchPage, details: ['/staff/student/'] },
-  { list: '/staff/debtors', List: StaffDebtorsPage, details: ['/staff/student/'] },
+  { list: '/staff/search', List: staff('StaffSearchPage'), details: ['/staff/student/'] },
+  { list: '/staff/debtors', List: staff('StaffDebtorsPage'), details: ['/staff/student/'] },
   {
     list: '/staff/payments',
-    List: StaffPaymentsPage,
+    List: staff('StaffPaymentsPage'),
     details: ['/staff/payments/', '/staff/student/'],
   },
-  { list: '/staff/leads', List: StaffLeadsPage, details: ['/staff/leads/'] },
-  { list: '/staff/approvals', List: StaffApprovalsPage, details: ['/staff/approvals/'] },
-  { list: '/staff/groups', List: StaffGroupsPage, details: ['/staff/groups/'] },
-  { list: '/staff/tickets', List: StaffTicketsPage, details: ['/staff/tickets/'] },
-  { list: '/staff/people', List: StaffPeoplePage, details: ['/staff/people/'] },
+  { list: '/staff/leads', List: staff('StaffLeadsPage'), details: ['/staff/leads/'] },
+  { list: '/staff/approvals', List: staff('StaffApprovalsPage'), details: ['/staff/approvals/'] },
+  { list: '/staff/groups', List: staff('StaffGroupsPage'), details: ['/staff/groups/'] },
+  { list: '/staff/tickets', List: staff('StaffTicketsPage'), details: ['/staff/tickets/'] },
+  { list: '/staff/people', List: staff('StaffPeoplePage'), details: ['/staff/people/'] },
   {
     list: '/staff/announcements',
-    List: StaffAnnouncementsPage,
+    List: staff('StaffAnnouncementsPage'),
     details: ['/staff/announcements/'],
   },
 ];
@@ -74,7 +67,9 @@ export function SplitView({ split, detail }: { split: Split; detail: boolean }) 
         className="sticky top-14 h-[calc(100vh-3.5rem)] w-[420px] shrink-0 overflow-y-auto border-r border-border px-2"
       >
         <PassiveControls active={detail}>
-          <List key={split.list} />
+          <Suspense fallback={<LoadingState />}>
+            <List key={split.list} />
+          </Suspense>
         </PassiveControls>
       </section>
       <div className="min-w-0 flex-1">
