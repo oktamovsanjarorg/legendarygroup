@@ -14,6 +14,8 @@ test.describe('Mini App: birinchi ochilish tanishtiruvi (C-06, T-125)', () => {
     });
     await openMiniApp(page, { initData, startParam: null });
 
+    // C-01 (T-242): logotip ekrani ilova tayyor bo'lgach ketadi.
+    await expect(page.locator('#splash')).toHaveCount(0);
     for (const [i, card] of cards.entries()) {
       await expect(page.getByRole('heading', { name: card.title })).toBeVisible();
       await expect

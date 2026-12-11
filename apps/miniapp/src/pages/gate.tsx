@@ -4,6 +4,7 @@ import { ApiError, errorText } from '@lg/ui-core';
 import { ErrorState, LoadingState, useHaptic } from '@lg/ui-tg';
 import { useState } from 'react';
 import { useSession } from '../session/session.js';
+import { SplashEnd } from '../splash.js';
 import { IntroGate } from './intro.js';
 import { NotLinkedPage } from './not-linked.js';
 import { RoleList } from './role-list.js';
@@ -38,8 +39,21 @@ export function ChooseRolePage({ roles }: { roles: RoleCode[] }) {
 const messageOf = (e: unknown): string =>
   e instanceof ApiError && isErrorCode(e.code) && !e.message ? errorMessages[e.code] : errorText(e);
 
-/** C-01: splash va kirish xatolari. */
+/**
+ * C-01: splash va kirish xatolari. Birinchi ochilishda `loading` logotip ostida (`splash.ts`);
+ * skelet faqat «Qayta urinish»da ko'rinadi.
+ */
 export function SessionGate({ children }: { children: React.ReactNode }) {
+  const { status } = useSession().state;
+  return (
+    <>
+      {status !== 'loading' && status !== 'ready' && <SplashEnd />}
+      <SessionScreen>{children}</SessionScreen>
+    </>
+  );
+}
+
+function SessionScreen({ children }: { children: React.ReactNode }) {
   const { state, retry } = useSession();
   switch (state.status) {
     case 'loading':

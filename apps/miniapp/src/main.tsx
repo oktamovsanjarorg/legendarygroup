@@ -5,6 +5,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app.js';
 import { OpenInTelegramPage } from './pages/open-in-telegram.js';
+import { hideSplash } from './splash.js';
 import './styles.css';
 
 document.title = t.appTitle;
@@ -14,8 +15,7 @@ const root = createRoot(el);
 const wa = getWebApp();
 
 if (wa) {
-  wa.ready();
-  wa.expand();
+  // ready/expand va sarlavha rangi — `public/boot.js`da, shu koddan oldin (T-242).
   // Ro'yxatni pastga surish ilovani yopib yubormasin (Bot API 7.7+).
   if (supports(wa, 'verticalSwipes')) wa.disableVerticalSwipes?.();
   applyTelegramTheme(wa);
@@ -29,4 +29,5 @@ if (wa) {
   style.textContent = `:root{${toCssVariables(PALETTE.light)}}`;
   document.head.append(style);
   root.render(<OpenInTelegramPage />);
+  hideSplash();
 }
