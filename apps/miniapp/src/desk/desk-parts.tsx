@@ -5,13 +5,27 @@ import type { ReactNode } from 'react';
 
 const d = t.desk;
 
+/** C-01 logotipi (T-243): ochilishdagi kabi — kvadrat chiqadi, «L» chiziladi. */
+export function LogoMark() {
+  return (
+    <svg viewBox="0 0 64 64" className="lg-logo size-9 shrink-0" aria-hidden>
+      <rect className="lg-logo-tile fill-primary" width="64" height="64" rx="14" />
+      <path
+        className="lg-logo-mark stroke-primary-text"
+        d="M24 14v32h20"
+        fill="none"
+        strokeWidth={8}
+        strokeDasharray={52}
+      />
+    </svg>
+  );
+}
+
 /** Logo va nom (yon panel tepasi). */
 export function Brand() {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-text">
-        LG
-      </span>
+      <LogoMark />
       <span className="flex min-w-0 flex-col leading-tight">
         <span className="truncate text-[15px] font-bold text-text">{d.brand}</span>
         <span className="truncate text-xs text-text-muted">{d.brandNote}</span>

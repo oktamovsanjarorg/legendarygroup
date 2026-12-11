@@ -15,3 +15,32 @@ body {
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
 }
+
+/* T-243: yon panel logotipi — ochilish ekranidagi (index.html) animatsiya bilan bir xil. */
+.lg-logo {
+  overflow: visible;
+}
+.lg-logo-tile {
+  transform-origin: center;
+  animation: lg-logo-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.lg-logo-mark {
+  animation: lg-logo-draw 0.55s 0.2s ease-out both;
+}
+@keyframes lg-logo-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+@keyframes lg-logo-draw {
+  from {
+    stroke-dashoffset: 52;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-logo-tile,
+  .lg-logo-mark {
+    animation: none;
+  }
+}

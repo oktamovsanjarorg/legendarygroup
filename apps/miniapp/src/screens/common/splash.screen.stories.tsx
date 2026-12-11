@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Brand } from '../../desk/desk-parts.js';
 import html from '../../../index.html?raw';
 
 /** C-01 (T-242): ochilish ekrani — `index.html`dagi haqiqiy logotip va uslub. */
@@ -11,4 +12,13 @@ export default meta;
 
 export const Logo: StoryObj = {
   render: () => <div className="h-screen" dangerouslySetInnerHTML={{ __html: markup }} />,
+};
+
+/** Kompyuter yon paneli tepasi (T-243) — ochilishdagi logotip, «L» chiziladi. */
+export const DeskBrand: StoryObj = {
+  render: () => (
+    <div className="w-64 bg-bg p-4">
+      <Brand />
+    </div>
+  ),
 };
