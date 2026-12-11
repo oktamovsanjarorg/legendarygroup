@@ -20,9 +20,13 @@ import {
   studentGuardians,
   students,
 } from '@lg/db';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { Clock } from '@lg/domain';
+import { eq } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
+import { ParentDigestService } from './parent-digest.service.js';
 
 let t: TestApp;
 let db: Database;
@@ -324,6 +328,28 @@ describe('T-501: Hisobotlar toʻplami va eksport (FR-DASH-2, 4)', () => {
       expect(res.statusCode).toBe(201);
       const data = res.json<{ dispatchedCount: number }>();
       expect(data.dispatchedCount).toBeGreaterThanOrEqual(1);
+    });
+
+    it('T-241: dars va baho yoʻq — null (100% yoki 0 emas); hafta — 7 kun', async () => {
+      const r = await t.app.get(ParentDigestService).getDigestReport(studentId, 'weekly');
+      expect([r.totalLessons, r.attendanceRatePercent, r.averageGrade]).toEqual([0, null, null]);
+      expect((Date.parse(r.periodTo) - Date.parse(r.periodFrom)) / 86_400_000).toBe(6);
+    });
+
+    it('FR-RPT-3: oylik hisobot faqat oyning oxirgi kuni; arxivdagi farzandga yoʻq', async () => {
+      const digest = t.app.get(ParentDigestService);
+      const today = vi.spyOn(t.app.get<Clock>(CLOCK_TOKEN), 'today');
+      try {
+        today.mockReturnValue('2026-12-28');
+        expect(await digest.dispatchMonthEnd()).toBe(0);
+        today.mockReturnValue('2026-12-31');
+        expect(await digest.dispatchMonthEnd()).toBe(1);
+        await db.update(students).set({ archivedAt: new Date() }).where(eq(students.id, studentId));
+        expect(await digest.dispatchMonthEnd()).toBe(0);
+      } finally {
+        today.mockRestore();
+        await db.update(students).set({ archivedAt: null }).where(eq(students.id, studentId));
+      }
     });
   });
 });

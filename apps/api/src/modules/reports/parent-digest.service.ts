@@ -9,11 +9,16 @@ import { pdfText } from '../../common/pdf/pdf-text.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import type { Database } from '@lg/db';
 import { AppException } from '../../common/errors/app.exception.js';
+import { formatMoney } from '@lg/i18n';
 import { EnvService } from '../../config/env.service.js';
 import type { RequestUser } from '../auth/index.js';
 import { NotificationsService } from '../notifications/index.js';
 import { ProgressService } from '../grades/index.js';
 import { ParentDigestRepository } from './parent-digest.repository.js';
+
+/** Davrda belgilangan dars bo'lmasa — «—» (100% emas). */
+const percentText = (r: ParentDigestReport) =>
+  r.attendanceRatePercent === null ? '—' : `${r.attendanceRatePercent}%`;
 
 @Injectable()
 export class ParentDigestService {
@@ -53,7 +58,9 @@ export class ParentDigestService {
     const { rank, totalStudents } = await this.resolveRankInfo(studentId, groupId);
 
     const attendanceRatePercent =
-      att.totalLessons > 0 ? Math.round((att.attendedLessons * 1000) / att.totalLessons) / 10 : 100;
+      att.totalLessons > 0
+        ? Math.round((att.attendedLessons * 1000) / att.totalLessons) / 10
+        : null;
 
     return {
       studentId: student.id,
@@ -154,15 +161,15 @@ export class ParentDigestService {
 
     drawRow(
       'Davomat:',
-      `${report.attendedLessons} / ${report.totalLessons} dars (${report.attendanceRatePercent}%)`,
+      `${report.attendedLessons} / ${report.totalLessons} dars (${percentText(report)})`,
     );
-    drawRow("O'rtacha baho:", `${report.averageGrade} ball`);
+    drawRow("O'rtacha baho:", report.averageGrade === null ? '—' : `${report.averageGrade} ball`);
     drawRow("Guruhdagi o'rni:", report.rank ? `${report.rank} / ${report.totalStudents}` : '—');
     drawRow(
       "To'lov holati:",
       report.paymentStatus.status === 'paid'
         ? "To'langan"
-        : `Qarzdorlik: ${report.paymentStatus.debtAmount} so'm`,
+        : `Qarzdorlik: ${formatMoney(BigInt(report.paymentStatus.debtAmount))} so'm`,
     );
 
     y -= 10;
@@ -189,7 +196,7 @@ export class ParentDigestService {
         const payText =
           report.paymentStatus.status === 'paid'
             ? '✅ Toʻlangan'
-            : `⚠️ Qarzdorlik: ${report.paymentStatus.debtAmount} soʻm`;
+            : `⚠️ Qarzdorlik: ${formatMoney(BigInt(report.paymentStatus.debtAmount))} soʻm`;
 
         await this.notifications.notify({
           userId: link.guardianUserId,
@@ -214,7 +221,16 @@ export class ParentDigestService {
     return dispatched;
   }
 
-  /** Oy oxiri 20:00: Oylik hisobotlarni yuborish (FR-RPT-3) */
+  /**
+   * Cron 28–31-sanalarda ishlaydi, hisobot — faqat oyning oxirgi kuni: aks holda 28-sanada chala
+   * oy ketib, dedupe tufayli to'lig'i umuman yuborilmasdi.
+   */
+  async dispatchMonthEnd(): Promise<number> {
+    if (!addDays(this.clock.today(), 1).endsWith('-01')) return 0;
+    return this.dispatchMonthlyDigest();
+  }
+
+  /** Oylik hisobotlarni yuborish (FR-RPT-3) */
   async dispatchMonthlyDigest(): Promise<number> {
     const links = await this.repo.findAllGuardianStudents();
     let dispatched = 0;
@@ -232,7 +248,7 @@ export class ParentDigestService {
           type: 'monthly_parent_report',
           payload: {
             studentName: report.studentName,
-            attendancePercent: report.attendanceRatePercent,
+            attendance: percentText(report),
             averageGrade: report.averageGrade,
             testScore: testText,
             rank: report.rank,
@@ -252,7 +268,7 @@ export class ParentDigestService {
 
   private resolveDateRange(period: 'weekly' | 'monthly'): { from: string; to: string } {
     const to = this.clock.today();
-    if (period === 'weekly') return { from: addDays(to, -7), to };
+    if (period === 'weekly') return { from: addDays(to, -6), to }; // 7 kun, bugun bilan
 
     // monthly: oyning 1-kunidan
     const from = `${to.slice(0, 7)}-01`;

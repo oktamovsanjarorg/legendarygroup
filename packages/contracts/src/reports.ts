@@ -223,8 +223,9 @@ export const ParentDigestReportSchema = z.object({
   periodTo: z.string(),
   totalLessons: z.number().int().nonnegative(),
   attendedLessons: z.number().int().nonnegative(),
-  attendanceRatePercent: z.number().min(0).max(100),
-  averageGrade: z.number().min(0).max(100),
+  /** Davrda belgilangan dars / baho bo'lmasa — `null` (100% yoki 0 ball deb ko'rsatilmaydi). */
+  attendanceRatePercent: z.number().min(0).max(100).nullable(),
+  averageGrade: z.number().min(0).max(100).nullable(),
   comments: z.array(z.string()),
   paymentStatus: z.object({
     status: z.enum(['paid', 'pending', 'overdue']),

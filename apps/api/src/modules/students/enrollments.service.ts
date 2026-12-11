@@ -126,6 +126,11 @@ export class EnrollmentsService {
         },
         tx,
       );
+      await this.outbox.publish(
+        'EnrollmentEnded',
+        { enrollmentId: row.id, studentId: row.studentId },
+        tx,
+      );
       return this.dto(tx, row);
     });
   }
@@ -156,6 +161,11 @@ export class EnrollmentsService {
           before: enrollmentAudit(e),
           after: enrollmentAudit(row),
         },
+        tx,
+      );
+      await this.outbox.publish(
+        'EnrollmentEnded',
+        { enrollmentId: row.id, studentId: row.studentId },
         tx,
       );
     }

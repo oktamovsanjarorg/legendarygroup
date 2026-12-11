@@ -3,6 +3,8 @@ import {
   closeDb,
   createDb,
   type Database,
+  enrollments,
+  students,
   auditLogs,
   grades,
   guardians,
@@ -293,6 +295,30 @@ describe('T-301 Baholar va ustoz izohlari (FR-GRD-1, 2, BR-33)', () => {
       expect(data.rank).toBe(1);
       expect(data.totalStudents).toBe(2);
       expect(data.gradesTrend.length).toBe(2);
+    });
+
+    it('T-241: ketgan va arxivdagi oʻquvchi reytingda oʻrin egallamaydi', async () => {
+      const add = async (fullName: string, archived: boolean) => {
+        const [s] = await db
+          .insert(students)
+          .values({
+            fullName,
+            searchName: fullName.toLowerCase(),
+            archivedAt: archived ? new Date() : null,
+          })
+          .returning({ id: students.id });
+        await db.insert(enrollments).values({
+          studentId: s!.id,
+          groupId,
+          startDate: addDays(today, -30),
+          endDate: archived ? today : addDays(today, -1),
+          endReason: 'left',
+        });
+      };
+      await add('Ketgan Bola', false);
+      await add('Arxiv Bola', true);
+      const res = await call('GET', `grades/groups/${groupId}/leaderboard`, teacherToken);
+      expect(res.json<{ students: unknown[] }>().students).toHaveLength(2);
     });
 
     it('ota-ona begona oʻquvchining progressini koʻra olmaydi (404 IDOR himoyasi)', async () => {

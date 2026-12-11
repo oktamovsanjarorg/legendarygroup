@@ -7,7 +7,8 @@ import { TodoList } from './todo-list.js';
 export interface StaffKpi {
   revenue: bigint;
   revenueYesterday: bigint;
-  attendancePercent: number;
+  /** `null` — bugun davomat belgilanmagan. */
+  attendancePercent: number | null;
   absentToday: number;
   queue: number;
   /** Faqat Director (approval.decide). */
@@ -38,7 +39,7 @@ function KpiGrid({ k, onOpen }: { k: StaffKpi; onOpen: (target: KpiTarget) => vo
       />
       <KpiTile
         label={t.dashboard.attendance}
-        value={`${k.attendancePercent}%`}
+        value={k.attendancePercent === null ? '—' : `${k.attendancePercent}%`}
         onClick={() => onOpen('attendance')}
       />
     </div>

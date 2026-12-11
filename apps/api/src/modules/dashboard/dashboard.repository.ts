@@ -14,7 +14,7 @@ import {
 } from '@lg/db';
 import { tashkentDayRange, tashkentMonthRange } from '@lg/domain';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq, gte, isNotNull, lt, ne, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, lt, lte, ne, sql } from 'drizzle-orm';
 import { studentNotArchived } from '../../common/db/archive.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 
@@ -36,6 +36,16 @@ const lessonStatus = (r: {
   if (r.marked) return 'marked';
   return r.ended ? 'unmarked' : 'upcoming';
 };
+
+/** Dars kuni guruhda (arxivda bo'lmagan) o'quvchi bormi — bo'lmasa davomat kutilmaydi (FR-ATT-5). */
+const hasStudents = sql`EXISTS (SELECT 1 FROM enrollments e WHERE e.group_id = ${lessons.groupId}
+  AND e.start_date <= ${lessons.date} AND (e.end_date IS NULL OR e.end_date >= ${lessons.date})
+  AND ${studentNotArchived(sql`e.student_id`)})`;
+
+/** Ko'chib kelgan (Q-103) — yangi o'quvchi emas. */
+const transferredIn = sql`EXISTS (SELECT 1 FROM enrollments prev
+  WHERE prev.student_id = ${enrollments.studentId} AND prev.end_reason = 'transferred'
+    AND prev.end_date = ${enrollments.startDate} - 1)`;
 
 @Injectable()
 export class DashboardRepository {
@@ -105,6 +115,7 @@ export class DashboardRepository {
       .where(
         and(
           eq(groups.branchId, branchId),
+          lte(enrollments.startDate, todayYmd),
           sql`(${enrollments.endDate} IS NULL OR ${enrollments.endDate} >= ${todayYmd})`,
           studentNotArchived(enrollments.studentId),
         ),
@@ -128,7 +139,7 @@ export class DashboardRepository {
       })
       .from(attendance)
       .innerJoin(lessons, eq(attendance.lessonId, lessons.id))
-      .where(eq(lessons.date, todayYmd));
+      .where(and(eq(lessons.date, todayYmd), studentNotArchived(attendance.studentId)));
 
     const [unmarkedRow] = await this.db
       .select({ count: sql<number>`count(*)` })
@@ -139,6 +150,7 @@ export class DashboardRepository {
           ne(lessons.status, 'cancelled'),
           sql`(${lessons.date} + ${lessons.endTime}) AT TIME ZONE 'Asia/Tashkent' <= ${now.toISOString()}::timestamptz`,
           sql`NOT EXISTS (SELECT 1 FROM ${attendance} WHERE ${attendance.lessonId} = ${lessons.id})`,
+          hasStudents,
         ),
       );
 
@@ -169,6 +181,7 @@ export class DashboardRepository {
           eq(groups.branchId, branchId),
           gte(enrollments.startDate, startYmd),
           lt(enrollments.startDate, nextStartYmd),
+          sql`NOT ${transferredIn}`,
         ),
       );
 
@@ -179,7 +192,7 @@ export class DashboardRepository {
       .where(
         and(
           eq(groups.branchId, branchId),
-          isNotNull(enrollments.endDate),
+          eq(enrollments.endReason, 'left'), // ko'chgan yoki tugatgan — ketgan emas
           gte(enrollments.endDate, startYmd),
           lt(enrollments.endDate, nextStartYmd),
         ),
@@ -215,7 +228,7 @@ export class DashboardRepository {
         start: lessons.startTime,
         cancelled: sql<boolean>`${lessons.status} = 'cancelled'`,
         marked: sql<boolean>`EXISTS (SELECT 1 FROM ${attendance} WHERE ${attendance.lessonId} = ${lessons.id})`,
-        ended: sql<boolean>`(${lessons.date} + ${lessons.endTime}) AT TIME ZONE 'Asia/Tashkent' <= ${now.toISOString()}::timestamptz`,
+        ended: sql<boolean>`(${lessons.date} + ${lessons.endTime}) AT TIME ZONE 'Asia/Tashkent' <= ${now.toISOString()}::timestamptz AND ${hasStudents}`,
         groupName: groups.name,
         teacherName: users.fullName,
         roomName: rooms.name,

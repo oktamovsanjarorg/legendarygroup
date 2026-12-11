@@ -10,7 +10,7 @@ import {
   testResults,
   tests,
 } from '@lg/db';
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, isNull, lte, or, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 
 export interface GroupStudentRow {
@@ -53,8 +53,8 @@ export class ProgressRepository {
     return row ?? null;
   }
 
-  /** Guruhning faol o'quvchilari */
-  async findGroupStudents(groupId: string): Promise<GroupStudentRow[]> {
+  /** Guruhning bugungi o'quvchilari: ketgan va arxivdagi reytingda o'rin egallamaydi. */
+  async findGroupStudents(groupId: string, today: string): Promise<GroupStudentRow[]> {
     const rows = await this.db
       .select({
         studentId: students.id,
@@ -63,7 +63,14 @@ export class ProgressRepository {
       })
       .from(enrollments)
       .innerJoin(students, eq(students.id, enrollments.studentId))
-      .where(eq(enrollments.groupId, groupId))
+      .where(
+        and(
+          eq(enrollments.groupId, groupId),
+          lte(enrollments.startDate, today),
+          or(isNull(enrollments.endDate), gte(enrollments.endDate, today)),
+          isNull(students.archivedAt),
+        ),
+      )
       .orderBy(students.fullName);
 
     return rows.map((r) => ({
@@ -183,13 +190,14 @@ export class ProgressRepository {
     }));
   }
 
-  /** O'quvchi qatnashadigan asosiy guruhni topish */
+  /** O'quvchining hozirgi guruhi (bo'lmasa — oxirgisi), eski guruh emas. */
   async findStudentPrimaryGroup(studentId: string) {
     const [row] = await this.db
       .select({ groupId: enrollments.groupId, groupName: groups.name })
       .from(enrollments)
       .innerJoin(groups, eq(groups.id, enrollments.groupId))
       .where(eq(enrollments.studentId, studentId))
+      .orderBy(sql`${enrollments.endDate} desc nulls first`, desc(enrollments.startDate))
       .limit(1);
     return row ?? null;
   }

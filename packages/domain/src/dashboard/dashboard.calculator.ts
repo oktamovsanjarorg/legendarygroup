@@ -16,7 +16,10 @@ export function calculatePercentageChange(current: bigint, previous: bigint): nu
 /**
  * Davomat foizi (0 - 100 oralig'ida butun foiz).
  */
-export function calculateAttendancePercent(attendedCount: number, totalCount: number): number {
-  if (totalCount <= 0) return 100;
+export function calculateAttendancePercent(
+  attendedCount: number,
+  totalCount: number,
+): number | null {
+  if (totalCount <= 0) return null; // davomat belgilanmagan — 100% ham, 0% ham emas
   return Math.min(100, Math.max(0, Math.round((attendedCount * 100) / totalCount)));
 }
