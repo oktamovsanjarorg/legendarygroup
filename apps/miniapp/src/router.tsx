@@ -4,40 +4,18 @@ import { root } from './route-root.js';
 import { resultsRoutes } from './routes-results.js';
 import { staffRoutes } from './routes-staff.js';
 import { HomePage } from './pages/home.js';
+import { ScreenError } from './pages/screen-error.js';
 import { SettingsPage } from './pages/settings.js';
-import {
-  StudentProfilePage,
-  StudentResultsPage,
-  StudentSchedulePage,
-} from './pages/student-panel.js';
+import { family, teacher } from './role-bundles.js';
 import { useMe } from './session/session.js';
-import {
-  GuardianMorePage,
-  GuardianPaymentsPage,
-  GuardianReceiptPage,
-  GuardianResultsPage,
-} from './pages/guardian.js';
-import {
-  GuardianAbsencePage,
-  GuardianPayPage,
-  GuardianSubmissionPage,
-  GuardianTicketsPage,
-} from './pages/guardian-actions.js';
-import { LessonPage } from './pages/lesson.js';
-import { LessonGradesPage } from './pages/lesson-grades.js';
-import { TeacherCommentPage, TeacherStudentPage } from './pages/student.js';
-import {
-  TeacherGroupPage,
-  TeacherGroupsPage,
-  TeacherPayrollPage,
-  TeacherProfilePage,
-  TeacherSchedulePage,
-} from './pages/teacher.js';
-import { TeacherAnnouncePage } from './pages/teacher-announce.js';
-import { TeacherCodesPage } from './pages/teacher-codes.js';
-import { TeacherTestCreatePage } from './pages/teacher-test-create.js';
-import { TeacherTestImportPage } from './pages/teacher-test-import.js';
-import { TeacherTestsPage } from './pages/teacher-tests.js';
+
+const StudentSchedulePage = family('StudentSchedulePage');
+const TeacherSchedulePage = teacher('TeacherSchedulePage');
+const StudentResultsPage = family('StudentResultsPage');
+const GuardianResultsPage = family('GuardianResultsPage');
+const StudentProfilePage = family('StudentProfilePage');
+const TeacherProfilePage = teacher('TeacherProfilePage');
+const GuardianReceiptPage = family('GuardianReceiptPage');
 
 const home = createRoute({ getParentRoute: () => root, path: '/', component: HomePage });
 const settings = createRoute({
@@ -73,7 +51,7 @@ function ProfileRoute() {
 const teacherGroups = createRoute({
   getParentRoute: () => root,
   path: '/groups',
-  component: TeacherGroupsPage,
+  component: teacher('TeacherGroupsPage'),
 });
 const teacherSchedule = createRoute({
   getParentRoute: () => root,
@@ -83,52 +61,52 @@ const teacherSchedule = createRoute({
 const teacherLesson = createRoute({
   getParentRoute: () => root,
   path: '/lesson/$id',
-  component: LessonPage,
+  component: teacher('LessonPage'),
 });
 const teacherLessonGrades = createRoute({
   getParentRoute: () => root,
   path: '/lesson/$id/grades',
-  component: LessonGradesPage,
+  component: teacher('LessonGradesPage'),
 });
 const teacherGroup = createRoute({
   getParentRoute: () => root,
   path: '/group/$id',
-  component: TeacherGroupPage,
+  component: teacher('TeacherGroupPage'),
 });
 const teacherTests = createRoute({
   getParentRoute: () => root,
   path: '/group/$id/tests',
-  component: TeacherTestsPage,
+  component: teacher('TeacherTestsPage'),
 });
 const teacherTestCreate = createRoute({
   getParentRoute: () => root,
   path: '/group/$id/tests/new',
-  component: TeacherTestCreatePage,
+  component: teacher('TeacherTestCreatePage'),
 });
 const teacherTestImport = createRoute({
   getParentRoute: () => root,
   path: '/group/$id/tests/$testId/import',
-  component: TeacherTestImportPage,
+  component: teacher('TeacherTestImportPage'),
 });
 const teacherCodes = createRoute({
   getParentRoute: () => root,
   path: '/group/$id/codes',
-  component: TeacherCodesPage,
+  component: teacher('TeacherCodesPage'),
 });
 const teacherAnnounce = createRoute({
   getParentRoute: () => root,
   path: '/group/$id/announce',
-  component: TeacherAnnouncePage,
+  component: teacher('TeacherAnnouncePage'),
 });
 const teacherStudent = createRoute({
   getParentRoute: () => root,
   path: '/group/$groupId/student/$id',
-  component: TeacherStudentPage,
+  component: teacher('TeacherStudentPage'),
 });
 const teacherComment = createRoute({
   getParentRoute: () => root,
   path: '/group/$groupId/student/$id/comment/$lessonId',
-  component: TeacherCommentPage,
+  component: teacher('TeacherCommentPage'),
 });
 const teacherProfile = createRoute({
   getParentRoute: () => root,
@@ -139,7 +117,7 @@ const teacherProfile = createRoute({
 const teacherPayroll = createRoute({
   getParentRoute: () => root,
   path: '/payroll/$id',
-  component: TeacherPayrollPage,
+  component: teacher('TeacherPayrollPage'),
 });
 
 // Ota-ona (guardian)
@@ -151,7 +129,7 @@ const guardianResults = createRoute({
 const guardianPayments = createRoute({
   getParentRoute: () => root,
   path: '/payments',
-  component: GuardianPaymentsPage,
+  component: family('GuardianPaymentsPage'),
 });
 const guardianReceipt = createRoute({
   getParentRoute: () => root,
@@ -164,7 +142,7 @@ const guardianReceipt = createRoute({
 const guardianMore = createRoute({
   getParentRoute: () => root,
   path: '/more',
-  component: GuardianMorePage,
+  component: family('GuardianMorePage'),
 });
 
 // Xodim (staff - admin/director)
@@ -172,22 +150,22 @@ const guardianMore = createRoute({
 const guardianPay = createRoute({
   getParentRoute: () => root,
   path: '/pay',
-  component: GuardianPayPage,
+  component: family('GuardianPayPage'),
 });
 const guardianSubmission = createRoute({
   getParentRoute: () => root,
   path: '/submission/$id',
-  component: GuardianSubmissionPage,
+  component: family('GuardianSubmissionPage'),
 });
 const guardianAbsence = createRoute({
   getParentRoute: () => root,
   path: '/absence',
-  component: GuardianAbsencePage,
+  component: family('GuardianAbsencePage'),
 });
 const guardianTickets = createRoute({
   getParentRoute: () => root,
   path: '/tickets',
-  component: GuardianTicketsPage,
+  component: family('GuardianTicketsPage'),
 });
 
 const routeTree = root.addChildren([
@@ -225,7 +203,11 @@ const routeTree = root.addChildren([
  * orqaga yurish faqat `BackButton` orqali. Boshlang'ich yo'l — deep link (screens.md §5).
  */
 export const createAppRouter = (initialPath = '/') =>
-  createRouter({ routeTree, history: createMemoryHistory({ initialEntries: [initialPath] }) });
+  createRouter({
+    routeTree,
+    history: createMemoryHistory({ initialEntries: [initialPath] }),
+    defaultErrorComponent: ScreenError,
+  });
 
 declare module '@tanstack/react-router' {
   interface Register {

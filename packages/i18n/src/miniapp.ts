@@ -23,6 +23,8 @@ import { webMessages } from './web.js';
 /** Telegram Mini App matnlari (C-*, MT-*, MG-*, MS-* — docs/ux/screens.md). */
 export const miniappMessages = {
   appTitle: 'Legendary Group',
+  /** C-01: `apps/miniapp/index.html`da takrorlanadi (kod kelmasidan ko'rinadi), tengligi testda. */
+  splashSlow: 'Internet sekin. Ochilmasa, ilovani yopib, qayta oching.',
   roles: webMessages.roles,
   permissions: webMessages.permissions,
   openInTelegram: {

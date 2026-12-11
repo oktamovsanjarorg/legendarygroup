@@ -1102,6 +1102,13 @@
   4. Bosh sahifa va kunlik xulosa: davomat belgilanmagan kuni «100%» → «—»; oʻquvchisiz guruh darsi «belgilanmagan» emas; koʻchgan/tugatgan «ketgan» emas; hali boshlamagan «faol» emas.
 - **Test:** `enrollment-billing`, `reports`, `grades`, `dashboard` int testlari.
 
+### ✅ T-242 · Mini App ochilishi: logotip animatsiyasi va yengil yuklanish
+
+- **Sabab (egasi, 2026-12-11):** «dastur ochilish vaqtida ortiqcha yuklanish bir nimalarni kamaytirib, uni oʻrniga logochani animatsion yuklanish qilib chiqarish kerak».
+- **Qilindi (2026-12-11):** C-01 logotip `index.html` ichida — ilova kodidan oldin koʻrinadi, kirish, kod va birinchi maʼlumot tugaguncha turadi (koʻpi bilan 4 s, keyin ekran oʻz skeletini koʻrsatadi); oraliq skeletlar yoʻq. Harakatni kamaytirish sozlamasi hisobga olingan. 12 s dan keyin — «internet sekin» matni.
+- Kod rol boʻyicha boʻlindi (`role-bundles.ts`): ochilishda qobiq va shu rolning bosh sahifasi, qolgani fonda. Caddy: yoʻq asset — 404.
+- **Test:** `splash.test.tsx`, e2e `miniapp/intro.spec.ts`.
+
 ### ⬜ T-228 · «Natijalar» qayta koʻrib chiqish: utest integratsiyasi va Excel chala maʼlumotlar
 
 - **Sabab (egasi, 2026-12-08):** «natijalar boʻlimini ham qayta koʻrib chiq, utest integratsiyasini ham va Excel formatdagi chala maʼlumotlarni ham toʻgʻrila».

@@ -8,11 +8,115 @@
     />
     <meta name="format-detection" content="telephone=no" />
     <title>Legendary Group</title>
-    <!-- Rasmiy Telegram WebApp skripti: ilova kodidan oldin, sinxron (initData hash'dan o'qiladi). -->
-    <script src="https://telegram.org/js/telegram-web-app.js?59"></script>
+    <!-- C-01 (T-242): ochilish ekrani. Uslub shu yerda — hech qanday fayl kutilmaydi. -->
+    <style id="splash-css">
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #f4f5f7;
+        color: #111827;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        transition: opacity 0.2s ease-out;
+      }
+      #splash.out {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #splash svg {
+        width: 88px;
+        height: 88px;
+        overflow: visible;
+      }
+      #splash .ring {
+        fill: none;
+        stroke: #1d4ed8;
+        stroke-width: 2;
+        opacity: 0;
+        transform-origin: center;
+        animation: lg-ring 1.8s 0.7s ease-out infinite;
+      }
+      #splash .tile {
+        fill: #1d4ed8;
+        transform-origin: center;
+        animation: lg-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+      }
+      #splash .mark {
+        fill: none;
+        stroke: #fff;
+        stroke-width: 8;
+        stroke-dasharray: 52;
+        animation: lg-draw 0.55s 0.2s ease-out both;
+      }
+      #splash .name {
+        margin: 24px 0 0;
+        font-size: 20px;
+        font-weight: 700;
+        animation: lg-rise 0.4s 0.35s ease-out both;
+      }
+      #splash .slow {
+        margin: 8px 32px 0;
+        font-size: 16px;
+        text-align: center;
+        color: #4b5563;
+        animation: lg-rise 0.4s 12s ease-out both;
+      }
+      @keyframes lg-pop {
+        from {
+          opacity: 0;
+          transform: scale(0.7);
+        }
+      }
+      @keyframes lg-draw {
+        from {
+          stroke-dashoffset: 52;
+        }
+      }
+      @keyframes lg-rise {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+      }
+      @keyframes lg-ring {
+        0% {
+          opacity: 0.5;
+          transform: scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(1.5);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #splash .ring,
+        #splash .tile,
+        #splash .mark,
+        #splash .name {
+          animation: none;
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="splash" role="status" aria-label="Yuklanmoqda…">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect class="ring" width="64" height="64" rx="14" />
+        <rect class="tile" width="64" height="64" rx="14" />
+        <path class="mark" d="M24 14v32h20" />
+      </svg>
+      <p class="name">Legendary Group</p>
+      <p class="slow">Internet sekin. Ochilmasa, ilovani yopib, qayta oching.</p>
+    </div>
     <div id="root"></div>
+    <!-- Rasmiy Telegram WebApp skripti: ilova kodidan oldin, sinxron (initData hash'dan o'qiladi).
+         Logotipdan keyin — u yuklanguncha ekran bo'sh turmaydi. -->
+    <script src="https://telegram.org/js/telegram-web-app.js?59"></script>
+    <script src="/boot.js"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

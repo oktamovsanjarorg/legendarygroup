@@ -1,11 +1,5 @@
 import { createRoute } from '@tanstack/react-router';
-import {
-  ResultsAttentionPage,
-  ResultsJournalPage,
-  ResultsOverviewPage,
-  ResultsStudentPage,
-  ResultsTestPage,
-} from './pages/results.js';
+import { results } from './role-bundles.js';
 import { root } from './route-root.js';
 
 const route = <P extends string>(path: P, component: () => React.JSX.Element) =>
@@ -16,13 +10,13 @@ const route = <P extends string>(path: P, component: () => React.JSX.Element) =>
  * Ruxsat serverda — ekran faqat 403/404 ni ko'rsatadi (QueryView).
  */
 export const resultsRoutes = [
-  route('/results/overview', ResultsOverviewPage),
+  route('/results/overview', results('ResultsOverviewPage')),
   // Xodim menyusidagi yo'l (MS-06 bandlari `/staff/` ostida).
-  route('/staff/results', ResultsOverviewPage),
-  route('/results/attention', ResultsAttentionPage),
-  route('/results/journal/$groupId', ResultsJournalPage),
-  route('/results/student/$studentId', ResultsStudentPage),
+  route('/staff/results', results('ResultsOverviewPage')),
+  route('/results/attention', results('ResultsAttentionPage')),
+  route('/results/journal/$groupId', results('ResultsJournalPage')),
+  route('/results/student/$studentId', results('ResultsStudentPage')),
   // AI yordamchi tugmasi (o'quvchi ekranlari `/staff/student/$id/...`).
-  route('/staff/student/$id/results', ResultsStudentPage),
-  route('/results/test/$testId', ResultsTestPage),
+  route('/staff/student/$id/results', results('ResultsStudentPage')),
+  route('/results/test/$testId', results('ResultsTestPage')),
 ] as const;

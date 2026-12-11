@@ -3,14 +3,16 @@ import { type Clock, systemClock } from './data/clock.js';
 import { TelegramProvider, type WebApp } from '@lg/ui-tg';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { createApi } from './api.js';
 import { DepsProvider } from './data/deps.js';
 import { type DeepLink, deepLinkPath, parseStartParam, roleForLink } from './deep-link.js';
 import { SessionGate } from './pages/gate.js';
+import { preloadHome, warmUp } from './role-bundles.js';
 import { createAppRouter } from './router.js';
 import { cloudRoleStore } from './session/role-store.js';
 import { SessionProvider, useSession } from './session/session.js';
+import { useSplashUntilSettled } from './splash.js';
 
 /** Deep link → boshlang'ich yo'l; foydalanuvchida link roli yo'q — "Ruxsat yo'q". */
 function initialPath(link: DeepLink | null, roles: readonly RoleCode[], active: RoleCode): string {
@@ -27,6 +29,9 @@ function Routes() {
   const [router] = useState(() =>
     createAppRouter(me ? initialPath(link, me.roles, me.activeRole) : '/'),
   );
+  const role = me?.activeRole;
+  const onDone = useCallback(() => role && warmUp(role), [role]);
+  useSplashUntilSettled(router, onDone);
   return <RouterProvider router={router} />;
 }
 
@@ -54,6 +59,7 @@ export function App({ webApp, clock }: { webApp: WebApp; clock?: Clock }) {
           store={deps.store}
           link={deps.link}
           roleRef={deps.roleRef}
+          prepare={preloadHome}
         >
           <DepsProvider api={deps.api} clock={deps.clock}>
             <SessionGate>

@@ -46,6 +46,8 @@ interface ProviderProps {
   link: DeepLink | null;
   /** API klient eskirgan tokenni yangilashda shu rolni oladi. */
   roleRef: { current: RoleCode | undefined };
+  /** Rol ma'lum bo'lishi bilan bosh sahifa kodi yuklanadi (T-242); `ready` shuni kutadi. */
+  prepare?: (role: RoleCode) => Promise<void>;
   children: ReactNode;
 }
 
@@ -64,29 +66,43 @@ async function relinkWith(
   }
 }
 
-export function SessionProvider({ api, initData, store, link, roleRef, children }: ProviderProps) {
+/** `POST /auth/telegram`; rol oldindan ma'lum bo'lsa, bosh sahifa kodi so'rov bilan parallel ketadi. */
+function useExchange(api: ApiClient, initData: string, prepare: (r: RoleCode) => Promise<void>) {
+  return useCallback(
+    (role: RoleCode | undefined) => {
+      if (role) void prepare(role);
+      return api.request<TelegramAuthResult>('/auth/telegram', {
+        method: 'POST',
+        body: { initData, role },
+        retry: false,
+      });
+    },
+    [api, initData, prepare],
+  );
+}
+
+const nothing = async () => undefined;
+
+export function SessionProvider(props: ProviderProps) {
+  const { api, initData, store, link, roleRef, children, prepare = nothing } = props;
   const [state, setState] = useState<SessionState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const linkRef = useRef(link);
 
-  const exchange = useCallback(
-    (role: RoleCode | undefined) =>
-      api.request<TelegramAuthResult>('/auth/telegram', {
-        method: 'POST',
-        body: { initData, role },
-        retry: false,
-      }),
-    [api, initData],
-  );
+  const exchange = useExchange(api, initData, prepare);
 
   const apply = useCallback(
     async (r: TelegramAuthResult) => {
       if (r.next === 'choose_role') return setState({ status: 'choose_role', roles: r.roles });
       roleRef.current = r.user.activeRole;
       api.setToken(r.accessToken);
-      setState({ status: 'ready', me: await api.request<MeResult>('/auth/me') });
+      const [me] = await Promise.all([
+        api.request<MeResult>('/auth/me'),
+        prepare(r.user.activeRole),
+      ]);
+      setState({ status: 'ready', me });
     },
-    [api, roleRef],
+    [api, roleRef, prepare],
   );
 
   const fail = useCallback((e: unknown) => {

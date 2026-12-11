@@ -1,0 +1,17 @@
+/** Ustoz ekranlari — alohida yuklanadigan bo'lak (T-242). */
+export { LessonPage } from '../pages/lesson.js';
+export { LessonGradesPage } from '../pages/lesson-grades.js';
+export { TeacherCommentPage, TeacherStudentPage } from '../pages/student.js';
+export {
+  TeacherGroupPage,
+  TeacherGroupsPage,
+  TeacherPayrollPage,
+  TeacherProfilePage,
+  TeacherSchedulePage,
+  TeacherTodayPage,
+} from '../pages/teacher.js';
+export { TeacherAnnouncePage } from '../pages/teacher-announce.js';
+export { TeacherCodesPage } from '../pages/teacher-codes.js';
+export { TeacherTestCreatePage } from '../pages/teacher-test-create.js';
+export { TeacherTestImportPage } from '../pages/teacher-test-import.js';
+export { TeacherTestsPage } from '../pages/teacher-tests.js';

@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { IntroView, introKindOf } from '../screens/common/intro.js';
 import { cloudIntroStore, type IntroStore } from '../session/intro-store.js';
 import { useSession } from '../session/session.js';
+import { SplashEnd } from '../splash.js';
 
 type Phase = 'checking' | 'show' | 'done';
 
@@ -37,14 +38,17 @@ export function IntroGate({
   if (phase === 'checking') return <LoadingState />;
   if (phase === 'done' || !kind) return <>{children}</>;
   return (
-    <IntroView
-      kind={kind}
-      index={index}
-      onIndex={setIndex}
-      onDone={() => {
-        setPhase('done');
-        void s.markSeen(kind);
-      }}
-    />
+    <>
+      <SplashEnd />
+      <IntroView
+        kind={kind}
+        index={index}
+        onIndex={setIndex}
+        onDone={() => {
+          setPhase('done');
+          void s.markSeen(kind);
+        }}
+      />
+    </>
   );
 }
