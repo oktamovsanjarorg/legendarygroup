@@ -5,6 +5,7 @@ import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { SettingsService } from '../settings/index.js';
 import { BillingBalanceRepository } from './billing-balance.repository.js';
 import { BillingRepository } from './billing.repository.js';
+import { ClosedMonthRepository } from './closed-month.repository.js';
 import type { ActiveEnrollmentInfo } from './billing.types.js';
 import { applyAdjustments, type PreparedLine } from './month-adjustments.js';
 import { MonthCloseService } from './month-close.service.js';
@@ -42,9 +43,13 @@ export class BillingGeneratorService {
     @Inject(BillingBalanceRepository) private readonly balance: BillingBalanceRepository,
     @Inject(MonthCloseService) private readonly monthClose: MonthCloseService,
     @Inject(SettingsService) private readonly settings: SettingsService,
+    @Inject(ClosedMonthRepository) private readonly closed: ClosedMonthRepository,
   ) {}
 
   async generateMonthlyInvoices(period: string, customDueDate?: string): Promise<GenerateResult> {
+    // BR-39 (T-233): hisobdan chiqarilgan oyga hisob yozilmaydi.
+    if (await this.closed.isClosed(period))
+      return { period, invoicesCreated: 0, linesCreated: 0, totalAmount: '0' };
     const { monthStart, monthEnd } = this.calculateMonthDates(period);
     const dueDate = customDueDate ?? (await this.settings.dueDateOf(period));
 

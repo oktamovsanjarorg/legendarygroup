@@ -7,6 +7,7 @@ import { SettingsService } from '../settings/index.js';
 import { BillingBalanceRepository } from './billing-balance.repository.js';
 import { BillingGeneratorService, ledgerFor } from './billing-generator.service.js';
 import { BillingRepository } from './billing.repository.js';
+import { ClosedMonthRepository } from './closed-month.repository.js';
 import type { ActiveEnrollmentInfo } from './billing.types.js';
 import { openEnrollmentIds } from './group-billing.repository.js';
 import type { PreparedLine } from './month-adjustments.js';
@@ -51,6 +52,7 @@ export class EnrollmentBillingService implements OnModuleInit {
     @Inject(BillingBalanceRepository) private readonly balance: BillingBalanceRepository,
     @Inject(BillingGeneratorService) private readonly generator: BillingGeneratorService,
     @Inject(SettingsService) private readonly settings: SettingsService,
+    @Inject(ClosedMonthRepository) private readonly closed: ClosedMonthRepository,
   ) {}
 
   onModuleInit(): void {
@@ -70,6 +72,7 @@ export class EnrollmentBillingService implements OnModuleInit {
    */
   async rebill(tx: Transaction, enrollmentId: string): Promise<void> {
     const period = this.clock.today().slice(0, 7);
+    if (await this.closed.isClosed(period, tx)) return; // BR-39: yopiq oy
     const e = await this.repo.findEnrollmentInfo(tx, enrollmentId);
     const invoice = e && (await this.repo.findInvoiceByStudentAndPeriod(tx, e.studentId, period));
     const old = invoice && (await this.repo.findEnrollmentLine(tx, invoice.id, enrollmentId));
@@ -112,6 +115,7 @@ export class EnrollmentBillingService implements OnModuleInit {
     const period = this.clock.today().slice(0, 7);
     const monthStart = `${period}-01`;
     const monthEnd = monthEndOf(period);
+    if (await this.closed.isClosed(period, tx)) return; // BR-39: birinchi hisob — keyingi oy
     const e = await this.repo.findEnrollmentInfo(tx, enrollmentId);
     // Kelajak oydan boshlanadi — o'sha oyning 1-sanasidagi generator yozadi.
     if (!e || !billable(e, monthStart, monthEnd)) return;

@@ -69,6 +69,7 @@ describe('MS-04a Yangi oʻquvchi (Q-97)', () => {
       lessonsTotal: 8,
     };
     expect(quoteText(q)).toContain('4/8');
+    expect(quoteText({ ...q, amount: '0' })).toContain(t.staffNew.firstMonthClosed.slice(-10));
     expect(quoteText({ ...q, amount: '400000' })).toContain(t.staffNew.firstMonthFull.slice(-10));
     const f = {
       ...emptyNewStudent(TODAY),

@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { addDaysYmd, addMonthsClamped, coverageUntil } from './coverage.js';
+import { addDaysYmd, addMonthsClamped, coverageUntil, coverageWithDebt } from './coverage.js';
 
 const PRICE = 400_000n;
 
@@ -64,6 +64,43 @@ describe('coverageUntil (T-195, BR-40)', () => {
           );
         },
       ),
+    );
+  });
+});
+
+describe('coverageWithDebt (BR-40, BR-3, BR-12)', () => {
+  const at = { monthlyPrice: PRICE, next: '2027-02-01' };
+
+  it('oy oʻrtasida kelgan: proporsional qoldiq toʻlansa — oy oxirigacha', () => {
+    const open = [{ period: '2027-01', outstanding: 200_000n }];
+    const p = { ...at, from: '2027-01-16', open };
+    expect(coverageWithDebt({ ...p, amount: 200_000n })).toBe('2027-01-31');
+    expect(coverageWithDebt({ ...p, amount: 600_000n })).toBe('2027-02-28');
+    expect(coverageWithDebt({ ...p, amount: 100_000n })).toBe('2027-01-23');
+    expect(coverageWithDebt({ ...p, amount: 0n })).toBeNull();
+  });
+
+  it('eski qarz + shu oy: har oy oʻz qoldigʻi bilan yopiladi', () => {
+    const open = [
+      { period: '2026-12', outstanding: 50_000n },
+      { period: '2027-01', outstanding: PRICE },
+    ];
+    const p = { ...at, from: '2026-12-01', open };
+    expect(coverageWithDebt({ ...p, amount: 50_000n })).toBe('2026-12-31');
+    expect(coverageWithDebt({ ...p, amount: 450_000n })).toBe('2027-01-31');
+  });
+
+  it('xossa: barcha qarz toʻlansa — oxirgi ochiq oyning oxirgi kuni', () => {
+    const money = fc.bigInt({ min: 1n, max: 5_000_000n });
+    fc.assert(
+      fc.property(money, money, (a, b) => {
+        const open = [
+          { period: '2026-12', outstanding: a },
+          { period: '2027-01', outstanding: b },
+        ];
+        const r = coverageWithDebt({ ...at, from: '2026-12-01', open, amount: a + b });
+        expect(r).toBe('2027-01-31');
+      }),
     );
   });
 });

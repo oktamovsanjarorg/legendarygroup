@@ -202,6 +202,7 @@ export const staffMessages = {
     birthDate: 'Tugʻilgan sana (ixtiyoriy)',
     firstMonth: '{month}: {sum} ({left}/{total} dars qolgan).',
     firstMonthFull: '{month}: {sum} (toʻliq oy).',
+    firstMonthClosed: '{month}: hisob yozilmaydi (oy yopilgan). Toʻlov keyingi oydan.',
     phone: 'Telefon raqami',
     guardianHint:
       'Ota-ona keyin ulanadi: oʻquvchi kartasidagi «Ota-onani taklif qilish» havolasini yuboring — oʻquvchining Telegrami shart emas.',

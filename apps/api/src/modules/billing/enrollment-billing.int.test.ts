@@ -210,3 +210,42 @@ describe('T-134: birinchi oy narxi oldindan (BR-3)', () => {
     expect((await quote(`groupId=${g.b}&startDate=bad`)).statusCode).toBe(400);
   });
 });
+
+it('BR-39/Q-134: hisobdan chiqarilgan oyga keyin qoʻshilgan oʻquvchi — shu oy 0, keyingi oy toʻliq', async () => {
+  const debt = (
+    await call(
+      `billing/debt-write-off/preview?throughPeriod=${period}`,
+      undefined,
+      'director',
+      'GET',
+    )
+  ).json<{ total: string }>();
+  expect(BigInt(debt.total)).toBeGreaterThan(0n);
+  const body = { throughPeriod: period, reason: 'Noldan', expectedTotal: debt.total };
+  expect((await call('billing/debt-write-off', body, 'director')).statusCode).toBe(201);
+
+  const s = await idOf('students', { fullName: 'Keyin Kelgan' });
+  const e = await idOf('enrollments', { studentId: s, groupId: g.a, startDate: `${period}-01` });
+  await deliver(e);
+  expect(await invoiceOf(s)).toBeNull();
+  const generator = t.app.get(BillingGeneratorService);
+  expect((await generator.generateMonthlyInvoices(period)).invoicesCreated).toBe(0);
+  const quote = await call(
+    `billing/first-month?groupId=${g.a}&startDate=${today}`,
+    undefined,
+    'admin',
+    'GET',
+  );
+  expect(quote.json<{ amount: string }>().amount).toBe('0');
+
+  const next = addDays(`${period}-28`, 7).slice(0, 7);
+  const cover = await call(
+    `billing/payments/preview?studentId=${s}&amount=600000`,
+    undefined,
+    'admin',
+    'GET',
+  );
+  expect(cover.json<{ coverage: { from: string } }>().coverage.from).toBe(`${next}-01`);
+  await generator.generateMonthlyInvoices(next);
+  expect(await invoiceOf(s)).toMatchObject({ period: next, total: 600_000n });
+});

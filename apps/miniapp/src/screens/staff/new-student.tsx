@@ -21,8 +21,14 @@ export interface NewStudentViewProps {
   quote?: FirstMonthQuote | null;
 }
 
+/** Yopiq oy (BR-39) — 0, lekin darslar qolgan. */
+const quoteTemplate = (q: FirstMonthQuote) => {
+  if (q.amount === q.monthlyPrice) return c.firstMonthFull;
+  return q.amount === '0' && q.lessonsLeft > 0 ? c.firstMonthClosed : c.firstMonth;
+};
+
 export const quoteText = (q: FirstMonthQuote) =>
-  (q.amount === q.monthlyPrice ? c.firstMonthFull : c.firstMonth)
+  quoteTemplate(q)
     .replace('{month}', formatPeriod(q.period))
     .replace('{sum}', formatMoney(BigInt(q.amount)))
     .replace('{left}', String(q.lessonsLeft))
