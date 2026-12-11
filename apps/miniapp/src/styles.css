@@ -16,31 +16,30 @@ body {
   overscroll-behavior: none;
 }
 
-/* T-243: yon panel logotipi — ochilish ekranidagi (index.html) animatsiya bilan bir xil. */
-.lg-logo {
-  overflow: visible;
-}
-.lg-logo-tile {
-  transform-origin: center;
-  animation: lg-logo-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
-}
+/* T-244: yon panel monogrammasi — ochilish ekranidagi (index.html) kabi: chiziladi, keyin to'ladi. */
 .lg-logo-mark {
-  animation: lg-logo-draw 0.55s 0.2s ease-out both;
-}
-@keyframes lg-logo-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.7);
-  }
+  fill-opacity: 0;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation:
+    lg-logo-draw 0.9s ease-in-out forwards,
+    lg-logo-fill 0.4s 0.7s ease-out forwards;
 }
 @keyframes lg-logo-draw {
-  from {
-    stroke-dashoffset: 52;
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes lg-logo-fill {
+  to {
+    fill-opacity: 1;
+    stroke-width: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lg-logo-tile,
   .lg-logo-mark {
     animation: none;
+    fill-opacity: 1;
+    stroke-width: 0;
   }
 }

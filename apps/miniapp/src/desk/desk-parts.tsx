@@ -1,3 +1,4 @@
+import { LOGO_MONOGRAM_PATH, LOGO_MONOGRAM_VIEWBOX } from '../brand-logo.js';
 import type { RoleCode } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { Search, Settings, Sparkles, X } from 'lucide-react';
@@ -5,17 +6,21 @@ import type { ReactNode } from 'react';
 
 const d = t.desk;
 
-/** C-01 logotipi (T-243): ochilishdagi kabi — kvadrat chiqadi, «L» chiziladi. */
+/** Markaz monogrammasi (T-244): avval chiziladi, keyin to'ladi — ochilish ekranidagi kabi. */
 export function LogoMark() {
   return (
-    <svg viewBox="0 0 64 64" className="lg-logo size-9 shrink-0" aria-hidden>
-      <rect className="lg-logo-tile fill-primary" width="64" height="64" rx="14" />
+    <svg
+      viewBox={LOGO_MONOGRAM_VIEWBOX}
+      className="lg-logo h-9 w-12 shrink-0 text-text"
+      aria-hidden
+    >
       <path
-        className="lg-logo-mark stroke-primary-text"
-        d="M24 14v32h20"
-        fill="none"
-        strokeWidth={8}
-        strokeDasharray={52}
+        className="lg-logo-mark"
+        d={LOGO_MONOGRAM_PATH}
+        pathLength={1}
+        fill="currentColor"
+        stroke="currentColor"
+        strokeWidth={1.5}
       />
     </svg>
   );
