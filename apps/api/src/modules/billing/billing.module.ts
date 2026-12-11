@@ -14,6 +14,7 @@ import { BillingGeneratorService } from './billing-generator.service.js';
 import { MonthCloseRepository } from './month-close.repository.js';
 import { MonthCloseService } from './month-close.service.js';
 import { BillingController } from './billing.controller.js';
+import { ClosedMonthRepository } from './closed-month.repository.js';
 import { BillingCron } from './billing.cron.js';
 import { BillingBalanceRepository } from './billing-balance.repository.js';
 import { BillingRepository } from './billing.repository.js';
@@ -77,6 +78,7 @@ import { GroupPaymentsService } from './group-payments.service.js';
     ReceiptSendController,
   ],
   providers: [
+    ClosedMonthRepository,
     GroupPaymentsService,
     DebtWriteOffRepository,
     DebtWriteOffService,

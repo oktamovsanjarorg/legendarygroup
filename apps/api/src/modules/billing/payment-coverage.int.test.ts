@@ -114,6 +114,38 @@ describe('Toʻlov qaysi muddat uchun (T-195, BR-40)', () => {
     expect(c.until).toBe('2026-12-31');
   });
 
+  it('BR-40/BR-3: oy oʻrtasida kelgan — kelgan kundan, proporsional summa oy oxirigacha', async () => {
+    const id = await newStudent('Oʻrtada Kelgan');
+    const [enr] = await db
+      .update(enrollments)
+      .set({ startDate: '2026-11-16' })
+      .where(eq(enrollments.studentId, id))
+      .returning({ id: enrollments.id });
+    const [inv] = await db
+      .insert(invoices)
+      .values({ studentId: id, period: '2026-11', dueDate: '2026-11-16', total: 200_000n })
+      .returning({ id: invoices.id });
+    const [line] = await db
+      .insert(invoiceLines)
+      .values({
+        invoiceId: inv!.id,
+        enrollmentId: enr!.id,
+        kind: 'tuition',
+        amount: 200_000n,
+        description: 'Oylik',
+      })
+      .returning({ id: invoiceLines.id });
+    await db.insert(ledgerEntries).values({
+      studentId: id,
+      entryType: 'invoice',
+      amount: 200_000n,
+      refTable: 'invoice_lines',
+      refId: line!.id,
+    });
+    expect(await preview(id, '200000')).toMatchObject({ from: '2026-11-16', until: '2026-11-30' });
+    expect((await preview(id, '600000')).until).toBe('2026-12-31');
+  });
+
   it('BR-40: taklif saqlanadi; keyingi toʻlov oxirgi toʻlangan kundan keyin boshlanadi', async () => {
     const id = await newStudent('Ketma-ket Oʻquvchi');
     const first = await pay(id, '400000');

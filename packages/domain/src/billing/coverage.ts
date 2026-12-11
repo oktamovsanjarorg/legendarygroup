@@ -42,3 +42,42 @@ export function coverageUntil({ from, amount, monthlyPrice }: CoverageInput): st
   if (full === 0n && restDays === 0) return null;
   return addDaysYmd(restStart, restDays - 1);
 }
+
+/** To'lanmagan oy qoldig'i (`YYYY-MM`, musbat summa). */
+export interface OpenPeriod {
+  period: string;
+  outstanding: bigint;
+}
+
+export const monthEndYmd = (period: string): string =>
+  addDaysYmd(addMonthsClamped(`${period}-01`, 1), -1);
+
+const laterOf = (a: string, b: string): string => (a > b ? a : b);
+
+/**
+ * BR-40: qarzi bor o'quvchi. Pul BR-12 bo'yicha avval ochiq oylarni yopadi, shuning uchun oy o'z
+ * qoldig'i to'lansa — oxirigacha to'langan (birinchi oy proporsional bo'lsa ham); yetmasa — qolgan
+ * kunlarga mutanosib. Ortgani `next` (hisob yozilmagan birinchi kun) dan oylik narx bo'yicha.
+ */
+export function coverageWithDebt(
+  p: CoverageInput & { open: readonly OpenPeriod[]; next: string },
+): string | null {
+  let rest = p.amount;
+  let cursor = p.from;
+  let until: string | null = null;
+  for (const o of p.open) {
+    const end = monthEndYmd(o.period);
+    if (end < cursor) continue;
+    const start = laterOf(cursor, `${o.period}-01`);
+    if (rest < o.outstanding) {
+      const span = BigInt((toMs(end) - toMs(start)) / DAY_MS + 1);
+      const days = rest > 0n ? Number(prorate(span, rest, o.outstanding)) : 0;
+      return days > 0 ? addDaysYmd(start, days - 1) : until;
+    }
+    rest -= o.outstanding;
+    until = end;
+    cursor = addDaysYmd(end, 1);
+  }
+  const from = until ? laterOf(cursor, p.next) : cursor;
+  return coverageUntil({ from, amount: rest, monthlyPrice: p.monthlyPrice }) ?? until;
+}

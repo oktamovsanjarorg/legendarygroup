@@ -22,7 +22,9 @@ export class BillingCron implements OnModuleInit {
   onModuleInit(): void {
     this.cron.register({
       id: 'billing.invoices-generate',
-      pattern: '5 0 1 * *', // Har oyning 1-sanasi 00:05 (BR-2)
+      // BR-2: 1-sana 00:05, so'ng shu kuni har soat. Worker 00:05 da o'chiq bo'lsa BullMQ vazifani
+      // keyingi oyga suradi — butun oy hisobsiz qolardi. Takror xavfsiz: hisobi bori o'tkaziladi.
+      pattern: '5 * 1 * *',
       run: async () => {
         const today = this.clock.today(); // 'YYYY-MM-DD'
         const period = today.slice(0, 7); // 'YYYY-MM'

@@ -6,6 +6,7 @@ import { eq } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { BillingRepository } from './billing.repository.js';
+import { ClosedMonthRepository } from './closed-month.repository.js';
 
 const monthEndOf = (period: string): string => {
   const [y, m] = period.split('-').map(Number) as [number, number];
@@ -14,13 +15,15 @@ const monthEndOf = (period: string): string => {
 
 /**
  * T-134: BR-3 — generator (`calculateEnrollmentLine`) bilan bir xil hisob: kelgan kundan oy
- * oxirigacha rejalashtirilgan darslar / oydagi jami; dars yo'q bo'lsa — to'liq narx.
+ * oxirigacha rejalashtirilgan darslar / oydagi jami; dars yo'q bo'lsa — to'liq narx. Yopiq oy
+ * (BR-39) — 0.
  */
 @Injectable()
 export class FirstMonthQuoteService {
   constructor(
     @Inject(DB_TOKEN) private readonly db: Database,
     @Inject(BillingRepository) private readonly repo: BillingRepository,
+    @Inject(ClosedMonthRepository) private readonly closed: ClosedMonthRepository,
   ) {}
 
   async quote(q: FirstMonthQueryInput): Promise<FirstMonthQuote> {
@@ -37,14 +40,15 @@ export class FirstMonthQuoteService {
       q.startDate > monthStart
         ? await this.repo.countPlannedLessons(q.groupId, q.startDate, monthEnd)
         : total;
-    const amount =
+    const closed = await this.closed.isClosed(period);
+    const price =
       q.startDate > monthStart && total > 0
         ? calculateMidMonthEnrollmentPrice(group.price, left, total)
         : group.price;
     return {
       period,
       monthlyPrice: group.price.toString(),
-      amount: amount.toString(),
+      amount: closed ? '0' : price.toString(),
       lessonsLeft: left,
       lessonsTotal: total,
     };
