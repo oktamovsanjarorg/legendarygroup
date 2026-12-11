@@ -31,9 +31,10 @@ export function usePayPreview(studentId: string, amount: bigint | null) {
 
 /**
  * To'lov yaratish (BR-11): `key` — ekran ochilganda bir marta; qayta yuborishda (tarmoq xatosi,
- * ikki marta bosish) o'zgarmaydi — server o'sha to'lovni qaytaradi.
+ * ikki marta bosish) o'zgarmaydi — server o'sha to'lovni qaytaradi. Ro'yxatda ko'p o'quvchiga
+ * to'lansa — funksiya: kalit so'rov mazmuni bo'yicha.
  */
-export function useCreatePayment(key: string) {
+export function useCreatePayment(key: string | ((body: CreatePaymentInput) => string)) {
   const api = useApi();
   const qc = useQueryClient();
   return useMutation({
@@ -41,7 +42,7 @@ export function useCreatePayment(key: string) {
       api.request<PaymentDetail>('/billing/payments', {
         method: 'POST',
         body,
-        headers: { 'idempotency-key': key },
+        headers: { 'idempotency-key': typeof key === 'string' ? key : key(body) },
       }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['billing'] });

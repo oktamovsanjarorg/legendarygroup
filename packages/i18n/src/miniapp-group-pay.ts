@@ -18,6 +18,8 @@ export const groupPayMessages = {
       none: 'Hisob yoʻq',
     },
     dueLine: 'Oylik {due} · toʻlangan {paid}',
+    advance: 'Oldindan toʻlangan: {amount} (keyingi hisobga oʻtadi)',
+    payAny: 'Toʻlov',
     olderDebt: 'eski qarz bilan',
     confirmTitle: '{name}: {amount} — {method}',
     confirm: 'Tasdiqlash',

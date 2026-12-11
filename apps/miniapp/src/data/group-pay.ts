@@ -11,6 +11,8 @@ export interface GroupPayRow {
   status: GroupPayStatus;
   /** «Toʻladi» summasi (BR-12 — shu oygacha qoldiq); `0n` — tugma yoʻq. */
   toClose: bigint;
+  /** Hali hisobga oʻtmagan toʻlov (T-240). */
+  advance: bigint;
 }
 
 export interface GroupPay {
@@ -31,6 +33,7 @@ export const groupPay = (r: GroupPaymentsResponse): GroupPay => ({
     paid: BigInt(x.paid),
     status: x.status,
     toClose: BigInt(x.toClose),
+    advance: BigInt(x.advance),
   })),
   paidCount: r.totals.paidCount,
   billedCount: r.totals.billedCount,

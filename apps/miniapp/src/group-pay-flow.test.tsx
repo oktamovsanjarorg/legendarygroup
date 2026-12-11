@@ -1,5 +1,5 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
 import { appWebApp } from './test-webapp.js';
@@ -34,6 +34,7 @@ const LIST = {
       paid: '400000',
       status: 'paid',
       toClose: '0',
+      advance: '0',
     },
     {
       studentId: 's2',
@@ -44,12 +45,31 @@ const LIST = {
       paid: '0',
       status: 'unpaid',
       toClose: '800000',
+      advance: '0',
+    },
+    {
+      studentId: 's3',
+      fullName: 'Erta Toʻlagan',
+      code: 10003,
+      phone: null,
+      due: '0',
+      paid: '0',
+      status: 'none',
+      toClose: '0',
+      advance: '600000',
     },
   ],
   totals: { paidCount: 1, billedCount: 2, debtorCount: 1, collected: '400000' },
 };
 
-function stub() {
+const GETS: Record<string, unknown> = {
+  '/auth/telegram': { next: 'done', accessToken: 't', user: admin },
+  '/auth/me': { ...admin, permissions: ['payment.create', 'billing.view', 'student.view'] },
+  '/groups?status=current': GROUPS,
+};
+
+function stub(failFirstPay = false) {
+  let fail = failFirstPay;
   const calls: { method: string; path: string; body: unknown; key: string | null }[] = [];
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
     const path = String(url).replace('/api', '');
@@ -61,17 +81,15 @@ function stub() {
       body: init?.body ? JSON.parse(String(init.body)) : null,
       key: headers.get('idempotency-key'),
     });
-    if (path === '/auth/telegram')
-      return json(200, { next: 'done', accessToken: 't', user: admin });
-    if (path === '/auth/me')
-      return json(200, {
-        ...admin,
-        permissions: ['payment.create', 'billing.view', 'student.view'],
-      });
-    if (path === '/groups?status=current') return json(200, GROUPS);
+    if (path in GETS) return json(200, GETS[path]);
     if (path.startsWith('/billing/group-payments?')) return json(200, LIST);
-    if (path === '/billing/payments' && method === 'POST')
-      return json(201, { id: 'p1', receiptNumber: 'LG-2026-000042' });
+    if (path === '/billing/payments' && method === 'POST') {
+      const failed = fail;
+      fail = false;
+      return failed
+        ? json(500, { code: 'INTERNAL_ERROR' })
+        : json(201, { id: 'p1', receiptNumber: 'LG-2026-000042' });
+    }
     return json(404, { code: 'NOT_FOUND' });
   });
   return calls;
@@ -107,5 +125,32 @@ describe('T-225 Toʻlovlar: guruh → roʻyxat → «Toʻladi»', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Toʻladi ·/ }));
     fireEvent.click(await screen.findByRole('button', { name: t.groupPay.otherAmount }));
     await waitFor(() => expect(screen.queryByText(t.groupPay.title)).toBeNull());
+  });
+
+  it('T-240: hisobsiz oʻquvchi — avansi koʻrinadi, «Toʻlov» toʻliq formani ochadi', async () => {
+    stub();
+    render(<App webApp={appWebApp()} clock={CLOCK} />);
+    fireEvent.click((await screen.findAllByText(t.stabs.pay))[0]!);
+    expect(await screen.findByText(/Oldindan toʻlangan: 600/)).toBeTruthy();
+    const row = screen.getByText('Erta Toʻlagan').closest('li')!;
+    fireEvent.click(within(row).getByRole('button', { name: t.groupPay.payAny }));
+    await waitFor(() => expect(screen.queryByText(t.groupPay.title)).toBeNull());
+  });
+
+  it('BR-11: xatodan keyin qayta bosish — oʻsha kalit; muvaffaqiyatdan keyin — yangisi', async () => {
+    const calls = stub(true);
+    render(<App webApp={appWebApp()} clock={CLOCK} />);
+    fireEvent.click((await screen.findAllByText(t.stabs.pay))[0]!);
+    const posts = () => calls.filter((c) => c.path === '/billing/payments');
+    for (const n of [1, 2, 3]) {
+      const button = await screen.findByRole('button', { name: /Toʻladi ·/ });
+      await waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
+      fireEvent.click(button);
+      fireEvent.click(await screen.findByRole('button', { name: t.groupPay.confirm }));
+      await waitFor(() => expect(posts()).toHaveLength(n));
+    }
+    const [a, b, c] = posts().map((x) => x.key);
+    expect(b).toBe(a);
+    expect(c).not.toBe(a);
   });
 });

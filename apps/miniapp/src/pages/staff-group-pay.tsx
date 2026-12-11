@@ -1,7 +1,8 @@
 import { miniappMessages as t } from '@lg/i18n';
+import type { CreatePaymentInput } from '@lg/contracts';
 import { useHaptic } from '@lg/ui-tg';
 import { useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useClock } from '../data/deps.js';
 import { type GroupPayRow, useGroupPayments } from '../data/group-pay.js';
 import { QueryView } from '../data/query-view.js';
@@ -11,21 +12,30 @@ import { useCreatePayment } from '../data/staff-pay.js';
 import { GroupPayView, type QuickMethod } from '../screens/staff/group-pay.js';
 import { ErrorNotice, OkNotice } from './notice.js';
 
-/** Bitta «Toʻladi»: har bosishga yangi idempotentlik kaliti (BR-11) — takroriy bosish bitta toʻlov. */
+const signOf = (b: CreatePaymentInput) => [b.studentId, b.amount, b.method].join(':');
+
+/**
+ * Bitta «Toʻladi» (BR-11): kalit oʻquvchi + summa + usul boʻyicha, muvaffaqiyatgacha saqlanadi —
+ * tarmoq xatosidan keyin qayta bosish bitta toʻlov. Umumiy kalit boʻlsa, bittasidagi xato
+ * keyingi oʻquvchilarning toʻlovini ham 409 bilan toʻsib qoʻyardi.
+ */
 function usePayOne() {
-  const [key, setKey] = useState(() => crypto.randomUUID());
-  const create = useCreatePayment(key);
+  const keys = useRef(new Map<string, string>());
+  const create = useCreatePayment((body) => {
+    const sign = signOf(body);
+    const key = keys.current.get(sign) ?? crypto.randomUUID();
+    keys.current.set(sign, key);
+    return key;
+  });
   const [who, setWho] = useState<GroupPayRow | null>(null);
   const haptic = useHaptic();
   const pay = (r: GroupPayRow, method: QuickMethod) => {
     setWho(r);
-    create.mutate(
-      { studentId: r.studentId, amount: r.toClose.toString(), method },
-      {
-        onSuccess: () => (haptic.success(), setKey(crypto.randomUUID())),
-        onError: () => haptic.error(),
-      },
-    );
+    const body = { studentId: r.studentId, amount: r.toClose.toString(), method };
+    create.mutate(body, {
+      onSuccess: () => (haptic.success(), keys.current.delete(signOf(body))),
+      onError: () => haptic.error(),
+    });
   };
   return { create, who, pay };
 }
