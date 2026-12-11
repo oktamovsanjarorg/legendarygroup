@@ -14,7 +14,8 @@ import {
   testResults,
   tests,
 } from '@lg/db';
-import { and, desc, eq, gte, inArray, lte, sql } from 'drizzle-orm';
+import { tashkentDayRange } from '@lg/domain';
+import { and, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 
 export interface GuardianStudentLink {
@@ -42,7 +43,14 @@ export class ParentDigestRepository {
       .from(studentGuardians)
       .innerJoin(guardians, eq(guardians.id, studentGuardians.guardianId))
       .innerJoin(students, eq(students.id, studentGuardians.studentId))
-      .where(sql`${guardians.userId} IS NOT NULL`);
+      // Arxivdagi farzand va bildirishnomasi o'chirilgan bog'lanish — hisobotsiz (to'lov cheki kabi).
+      .where(
+        and(
+          isNotNull(guardians.userId),
+          eq(studentGuardians.notify, true),
+          isNull(students.archivedAt),
+        ),
+      );
 
     return rows
       .filter((r): r is typeof r & { guardianUserId: string } => Boolean(r.guardianUserId))
@@ -75,16 +83,20 @@ export class ParentDigestRepository {
   }
 
   /** O'quvchining davr ichidagi o'rtacha bahosi */
-  async getStudentAverageGrade(studentId: string, from: string, to: string): Promise<number> {
+  async getStudentAverageGrade(
+    studentId: string,
+    from: string,
+    to: string,
+  ): Promise<number | null> {
     const [row] = await this.db
       .select({
-        avgGrade: sql<number>`round(avg(${grades.value})::numeric, 1)::float`,
+        avgGrade: sql<number | null>`round(avg(${grades.value})::numeric, 1)::float`,
       })
       .from(grades)
       .innerJoin(lessons, eq(lessons.id, grades.lessonId))
       .where(and(eq(grades.studentId, studentId), gte(lessons.date, from), lte(lessons.date, to)));
 
-    return Number(row?.avgGrade ?? 0);
+    return row?.avgGrade == null ? null : Number(row.avgGrade);
   }
 
   /** O'quvchining davr ichidagi ustoz izohlari (faqat guardian ko'rinishidagilari) */
@@ -97,8 +109,8 @@ export class ParentDigestRepository {
         and(
           eq(teacherComments.studentId, studentId),
           eq(teacherComments.visibility, 'guardian'),
-          gte(sql`to_char(${teacherComments.createdAt}, 'YYYY-MM-DD')`, from),
-          lte(sql`to_char(${teacherComments.createdAt}, 'YYYY-MM-DD')`, to),
+          gte(teacherComments.createdAt, tashkentDayRange(from).start),
+          lt(teacherComments.createdAt, tashkentDayRange(to).end),
         ),
       )
       .orderBy(desc(teacherComments.createdAt))
@@ -172,12 +184,13 @@ export class ParentDigestRepository {
     }));
   }
 
-  /** O'quvchining asosiy guruh ID sini topish */
+  /** O'quvchining hozirgi guruhi (bo'lmasa — oxirgisi), eski guruh emas. */
   async findStudentGroupId(studentId: string): Promise<string | null> {
     const [row] = await this.db
       .select({ groupId: enrollments.groupId })
       .from(enrollments)
       .where(eq(enrollments.studentId, studentId))
+      .orderBy(sql`${enrollments.endDate} desc nulls first`, desc(enrollments.startDate))
       .limit(1);
     return row?.groupId ?? null;
   }

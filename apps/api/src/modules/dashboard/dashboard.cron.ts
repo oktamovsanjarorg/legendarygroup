@@ -42,7 +42,7 @@ export class DashboardCron implements OnModuleInit {
     const rows: [string, string | number][] = [
       [t.revenueToday, formatMoney(BigInt(kpi.revenueToday))],
       [t.revenueMonth, formatMoney(BigInt(kpi.revenueMonth))],
-      [t.attendance, `${kpi.attendance}%`],
+      [t.attendance, kpi.attendance === null ? '—' : `${kpi.attendance}%`],
       [t.unmarked, kpi.unmarked],
       [t.joined, kpi.joined],
       [t.activeStudents, kpi.activeStudents],

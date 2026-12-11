@@ -39,19 +39,19 @@ const call = (url: string, payload?: object, role: RoleCode = 'admin', method = 
 const idOf = async (url: string, body: object) => (await call(url, body)).json<{ id: string }>().id;
 
 /** Worker o'rniga: shu a'zolik event'ini (ikki marta — qayta yetkazish) iste'mol qilish. */
-const deliver = async (enrollmentId: string) => {
-  const rows = await db
-    .select()
-    .from(outboxEvents)
-    .where(eq(outboxEvents.type, 'EnrollmentCreated'));
+const deliver = async (
+  enrollmentId: string,
+  type: 'EnrollmentCreated' | 'EnrollmentEnded' = 'EnrollmentCreated',
+) => {
+  const rows = await db.select().from(outboxEvents).where(eq(outboxEvents.type, type));
   const ev = rows.find(
     (r) => (r.payload as { enrollmentId: string }).enrollmentId === enrollmentId,
   );
-  if (!ev) throw new Error('EnrollmentCreated yoʻq');
+  if (!ev) throw new Error(`${type} yoʻq`);
   for (const _ of [1, 2])
     await t.app.get(EventHandlers).dispatch({
       eventId: ev.id,
-      type: 'EnrollmentCreated',
+      type,
       payload: ev.payload as EventPayloads['EnrollmentCreated'],
       occurredAt: new Date().toISOString(),
     });
@@ -208,6 +208,34 @@ describe('T-134: birinchi oy narxi oldindan (BR-3)', () => {
   it('RBAC: ustoz — 403; notoʻgʻri sana — 400', async () => {
     expect((await quote(`groupId=${g.b}&startDate=2027-02-15`, 'teacher')).statusCode).toBe(403);
     expect((await quote(`groupId=${g.b}&startDate=bad`)).statusCode).toBe(400);
+  });
+});
+
+describe('T-241/BR-4: guruhdan chiqish va yozilgan hisob', () => {
+  const leave = async (name: string, endDate: string, pay?: string) => {
+    const s = await idOf('students', { fullName: name });
+    const startDate = addDays(`${period}-01`, -20);
+    const e = await idOf('enrollments', { studentId: s, groupId: g.a, startDate });
+    await deliver(e);
+    if (pay) await call('billing/payments', { studentId: s, amount: pay, method: 'cash' });
+    const res = await call(`enrollments/${e}/end`, { endDate, reason: 'left' });
+    expect(res.statusCode, res.body).toBeLessThan(300);
+    await deliver(e, 'EnrollmentEnded');
+    const [inv] = await db.select().from(invoices).where(eq(invoices.studentId, s));
+    return [inv?.total, inv?.status];
+  };
+  const lastMonth = addDays(`${period}-01`, -1);
+
+  it('oʻtgan oyda ketgan, kech belgilandi — shu oy hisobi bekor', async () => {
+    expect(await leave('Kech Belgilangan', lastMonth)).toEqual([0n, 'void']);
+  });
+
+  it('shu oyda ketgan — toʻliq; toʻlov tekkan hisobga tegilmaydi', async () => {
+    expect(await leave('Shu Oyda Ketgan', today)).toEqual([600_000n, 'open']);
+    expect(await leave('Toʻlagan Ketgan', lastMonth, '100000')).toEqual([
+      600_000n,
+      'partially_paid',
+    ]);
   });
 });
 

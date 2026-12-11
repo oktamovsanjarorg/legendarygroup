@@ -1092,6 +1092,16 @@
 - **Muammo:** hisob yozilmagan oyda (dekabr nollangan, BR-39) toʻlagan oʻquvchi ham «Hisob yoʻq» boʻlib turardi — kim toʻlagani koʻrinmasdi, roʻyxatdan toʻlov kiritib ham boʻlmasdi. Bitta toʻlovdagi tarmoq xatosidan keyin umumiy idempotentlik kaliti keyingi oʻquvchilarning toʻlovini 409 bilan toʻsishi mumkin edi.
 - **Bajarildi (2026-12-11):** joriy oyda qatorda «Oldindan toʻlangan: … (keyingi hisobga oʻtadi)» va hisobsiz oʻquvchida «Toʻlov» (toʻliq forma, MS-07); API `advance`. Kalit — oʻquvchi + summa + usul boʻyicha, muvaffaqiyatgacha (BR-11). «Yigʻildi» summasi va oʻquvchi ismi endi kesilmaydi.
 
+### ✅ T-241 · Mantiqiy tekshiruv: chiqish, ota-ona hisoboti, reyting, bosh sahifa
+
+- **Sabab (egasi, 2026-12-11):** «men xato gap aytib qoʻyishim yoki tushuntira olmay qolishim mumkin — hamma qismni oʻzing mantiqiy tekshirib chiq».
+- **Topildi va tuzatildi (2026-12-11):**
+  1. Oʻtgan oyda ketgan oʻquvchi keyingi oyda belgilansa, yangi oy hisobi qarz boʻlib qolardi → `EnrollmentEnded`: chiqqan oydan keyingi, toʻlov tegmagan hisob bekor (BR-4, audit `billing.cancelled_after_leave`).
+  2. Oylik ota-ona hisoboti 28-sanada chala ketib, oxirgi kuni takror deb yuborilmasdi → faqat oyning oxirgi kuni. Haftalik — 7 kun (8 emas). Arxivdagi farzandga yoʻq. Dars yoki baho yoʻq — «—» (100% / 0 emas). Qarz oʻqiladigan koʻrinishda.
+  3. Guruh reytingida ketgan va arxivdagilar ham oʻrin egallardi; «asosiy guruh» eski guruh boʻlishi mumkin edi → hozirgisi.
+  4. Bosh sahifa va kunlik xulosa: davomat belgilanmagan kuni «100%» → «—»; oʻquvchisiz guruh darsi «belgilanmagan» emas; koʻchgan/tugatgan «ketgan» emas; hali boshlamagan «faol» emas.
+- **Test:** `enrollment-billing`, `reports`, `grades`, `dashboard` int testlari.
+
 ### ⬜ T-228 · «Natijalar» qayta koʻrib chiqish: utest integratsiyasi va Excel chala maʼlumotlar
 
 - **Sabab (egasi, 2026-12-08):** «natijalar boʻlimini ham qayta koʻrib chiq, utest integratsiyasini ham va Excel formatdagi chala maʼlumotlarni ham toʻgʻrila».

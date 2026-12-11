@@ -16,7 +16,7 @@ describe('Dashboard Calculator (FR-DASH-1)', () => {
     expect(calculateAttendancePercent(18, 20)).toBe(90);
     expect(calculateAttendancePercent(0, 20)).toBe(0);
     expect(calculateAttendancePercent(20, 20)).toBe(100);
-    // Darslar bo'lmasa 100%
-    expect(calculateAttendancePercent(0, 0)).toBe(100);
+    // Davomat belgilanmagan — foiz yo'q (100% deb ko'rsatilmaydi)
+    expect(calculateAttendancePercent(0, 0)).toBeNull();
   });
 });

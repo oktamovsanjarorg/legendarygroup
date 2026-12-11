@@ -5,11 +5,13 @@ import {
   closeDb,
   createDb,
   type Database,
+  enrollments,
+  groups,
   lessons,
   payments,
   seed,
 } from '@lg/db';
-import { formatDateToYmd } from '@lg/domain';
+import { addDays, formatDateToYmd } from '@lg/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
@@ -100,6 +102,38 @@ beforeAll(async () => {
     },
   });
   const groupId = groupRes.json<{ id: string }>().id;
+  await t.app.inject({
+    method: 'POST',
+    url: '/api/enrollments',
+    headers: { authorization: `Bearer ${adminToken}` },
+    payload: { studentId, groupId, startDate: todayYmd },
+  });
+  // T-241: o'quvchisiz guruh — darsi davomat kutmaydi; undan ko'chgan — «ketgan» ham, «yangi» ham emas
+  const [empty] = await db
+    .insert(groups)
+    .values({
+      courseId,
+      name: 'BOʻSH-01',
+      maxStudents: 10,
+      startDate: todayYmd,
+      monthlyPrice: 1n,
+      gradingConfig: { scale: '0_5', kinds: ['homework'] },
+    })
+    .returning();
+  await db.insert(lessons).values({
+    groupId: empty!.id,
+    date: todayYmd,
+    startTime: '00:00',
+    endTime: '00:01',
+    status: 'scheduled',
+  });
+  await db.insert(enrollments).values({
+    studentId,
+    groupId: empty!.id,
+    startDate: addDays(todayYmd, -1),
+    endDate: addDays(todayYmd, -1),
+    endReason: 'transferred',
+  });
 
   await db.insert(lessons).values({
     groupId,
@@ -175,6 +209,8 @@ describe('T-405: Director Dashboard (FR-DASH-1, 5)', () => {
     }).format(new Date());
     expect(kpi.unmarked).toBe(1 + (nowHm >= '11:30' ? 1 : 0));
     expect(kpi.absentToday).toBe(1);
+    expect(kpi.activeStudents).toBe(1);
+    expect(kpi.left).toBe(0);
     // T-220: har dars holati — «Bugun» ishlar ro'yxati shundan quriladi.
     const byStart = new Map(kpi.todayLessons.map((l) => [l.start.slice(0, 5), l.status]));
     expect(byStart.get('00:00')).toBe('unmarked');

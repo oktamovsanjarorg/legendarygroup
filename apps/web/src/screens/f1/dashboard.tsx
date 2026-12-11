@@ -7,7 +7,8 @@ export interface WebKpi {
   revenueDelta: number;
   debtTotal: bigint;
   activeStudents: number;
-  attendance: number;
+  /** `null` — bugun davomat belgilanmagan. */
+  attendance: number | null;
   queue: number;
   unmarked: number;
   joined: number;
@@ -78,7 +79,7 @@ function KpiRow({ k, onOpen, canOpen }: Pick<Props, 'k' | 'onOpen' | 'canOpen'>)
       />
       <KpiCard
         label={t.dashboard.attendance}
-        value={`${k.attendance}%`}
+        value={k.attendance === null ? '—' : `${k.attendance}%`}
         onClick={open('attendance')}
       />
       <KpiCard

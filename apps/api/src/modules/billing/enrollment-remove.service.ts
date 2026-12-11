@@ -1,4 +1,4 @@
-import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import {
   type Database,
   enrollments,
@@ -9,9 +9,10 @@ import {
 } from '@lg/db';
 import { computeInvoiceTotal } from '@lg/domain';
 import { and, eq, gt } from 'drizzle-orm';
-import { type AuditContext } from '../../common/audit/audit.service.js';
+import { type AuditContext, AuditService, SYSTEM_ACTOR } from '../../common/audit/audit.service.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
+import { EventHandlers } from '../outbox/index.js';
 import { EnrollmentsService } from '../students/index.js';
 import { BillingBalanceRepository } from './billing-balance.repository.js';
 import { DiscountsRepository } from './discounts.repository.js';
@@ -22,13 +23,59 @@ import { DiscountsRepository } from './discounts.repository.js';
  * To'lov tegsa — avval to'lovni bekor qilish (storno), keyin bu.
  */
 @Injectable()
-export class EnrollmentRemoveService {
+export class EnrollmentRemoveService implements OnModuleInit {
   constructor(
     @Inject(DB_TOKEN) private readonly db: Database,
     @Inject(EnrollmentsService) private readonly enrollments: EnrollmentsService,
     @Inject(BillingBalanceRepository) private readonly balance: BillingBalanceRepository,
     @Inject(DiscountsRepository) private readonly repo: DiscountsRepository,
+    @Inject(EventHandlers) private readonly events: EventHandlers,
+    @Inject(AuditService) private readonly audit: AuditService,
   ) {}
+
+  onModuleInit(): void {
+    this.events.on('EnrollmentEnded', 'billing.cancel-after-leave', (e, tx) =>
+      this.cancelAfterLeave(tx, e.payload),
+    );
+  }
+
+  /**
+   * T-241 (BR-4): chiqqan oy to'liq, keyingi oylar — yo'q. Chiqish kechikib kiritilsa (dekabrda
+   * ketgan, yanvarda belgilandi) yanvar hisobi allaqachon yozilgan bo'ladi — bekor qilinadi.
+   * To'lov tegmagan qatorlar; ko'chirishda tegilmaydi (oy bir marta, eski guruhda — Q-103).
+   */
+  private async cancelAfterLeave(
+    tx: Transaction,
+    p: { enrollmentId: string; studentId: string },
+  ): Promise<void> {
+    await this.balance.lockStudent(tx, p.studentId);
+    const [e] = await tx
+      .select({ endDate: enrollments.endDate, reason: enrollments.endReason })
+      .from(enrollments)
+      .where(eq(enrollments.id, p.enrollmentId));
+    if (!e?.endDate || e.reason === 'transferred') return;
+    const left = e.endDate.slice(0, 7);
+    const lines = (await this.linesOf(tx, p.enrollmentId)).filter(
+      (l) => l.period > left && BigInt(l.allocated) === 0n,
+    );
+    if (lines.length === 0) return;
+    for (const l of lines) await this.zeroLine(tx, p.studentId, l);
+    await this.balance.refreshInvoiceStatuses(tx, p.studentId);
+    const after = {
+      endDate: e.endDate,
+      cancelled: lines.map((l) => ({ period: l.period, amount: l.amount.toString() })),
+    };
+    await this.audit.record(
+      SYSTEM_ACTOR,
+      {
+        action: 'billing.cancelled_after_leave',
+        entity: 'enrollment',
+        entityId: p.enrollmentId,
+        after,
+      },
+      tx,
+    );
+  }
 
   async remove(ctx: AuditContext, enrollmentId: string): Promise<void> {
     await this.db.transaction(async (tx) => {
@@ -55,6 +102,7 @@ export class EnrollmentRemoveService {
         invoiceId: invoiceLines.invoiceId,
         amount: invoiceLines.amount,
         branchId: invoices.branchId,
+        period: invoices.period,
         allocated: lineAllocatedSql(invoiceLines.id),
       })
       .from(invoiceLines)

@@ -24,7 +24,8 @@ export const DirectorDashboardKpiSchema = z.object({
   revenueYesterday: z.string().regex(/^\d+$/),
   debtTotal: z.string().regex(/^\d+$/),
   activeStudents: z.number().int().min(0),
-  attendance: z.number().int().min(0).max(100),
+  /** Bugungi davomat, %; hali belgilanmagan yoki dars yo'q — `null`. */
+  attendance: z.number().int().min(0).max(100).nullable(),
   queue: z.number().int().min(0),
   unmarked: z.number().int().min(0),
   /** Bugun belgilangan davomatda "kelmadi" (sababsiz). */

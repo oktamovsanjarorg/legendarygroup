@@ -22,6 +22,8 @@ export const EVENT_TYPES = [
   'ApprovalDecided',
   // Q-95: guruhga yozildi — billing joriy oy qatorini darhol yozadi (BR-3, BR-6).
   'EnrollmentCreated',
+  // T-241: guruhdan chiqdi/tugatdi — billing chiqqan oydan keyingi toʻlanmagan hisobni bekor qiladi (BR-4).
+  'EnrollmentEnded',
   // T-138: murojaatga xabar yozildi — xodim javobi ota-onaga, ota-ona xabari xodimlarga.
   'TicketMessageCreated',
   // T-135: nomaʼlum raqam soʻrov qoldirdi / soʻrov tasdiqlandi.
@@ -48,6 +50,7 @@ export interface EventPayloads {
   TelegramSendFailed: { notificationId: string; error: string };
   TestResultsPublished: { testId: string; groupId: string; title: string };
   EnrollmentCreated: { enrollmentId: string; studentId: string };
+  EnrollmentEnded: { enrollmentId: string; studentId: string };
   TicketMessageCreated: { ticketId: string; messageId: string };
   GroupFinished: { groupId: string; date: string };
   GroupResumed: { groupId: string; date: string };
