@@ -1119,6 +1119,11 @@
 - **Sabab (egasi, 2026-12-11):** «axir logotip katta L emas-ku, men bergan logoni qoʻy» (`legendarygrouplogo.jpg`: «LA» monogrammasi + «Zulmatdan yorugʻlik sari»).
 - **Qilindi:** rasm vektorga oʻtkazildi (`apps/miniapp/src/brand-logo.ts`). Ochilish: «LA» chiziladi → toʻladi → shior chapdan oʻngga ochiladi, kutish davomida monogramma sekin «nafas oladi». Kompyuter yon paneli: toʻliq logotip (shiori bilan) shu animatsiyada. T-242/T-243 dagi «L» belgisi oʻrniga.
 
+### ✅ T-245 · Kompyuter: oynani kichraytirish va ixcham logotip
+
+- **Sabab (egasi, 2026-12-11):** «oʻzi avtomatik fullscreen boʻlgandan keyin uni kichkina qilib turish imkoniyati yoʻq»; «sidebardagi katta logo nimasi».
+- **Qilindi:** yuqori panelda «Kichraytirish/Kengaytirish». Kichraytirilgani eslab qolinadi — keyingi ochilishda toʻliq ekran soʻralmaydi. Yon panel logotipi — bitta qator: kichik «LA», nom va shior (T-244 dagi katta logotip oʻrniga).
+
 ### ⬜ T-228 · «Natijalar» qayta koʻrib chiqish: utest integratsiyasi va Excel chala maʼlumotlar
 
 - **Sabab (egasi, 2026-12-08):** «natijalar boʻlimini ham qayta koʻrib chiq, utest integratsiyasini ham va Excel formatdagi chala maʼlumotlarni ham toʻgʻrila».

@@ -1,13 +1,13 @@
-import { LOGO_MONOGRAM_PATH, LOGO_TAGLINE_PATH, LOGO_VIEWBOX } from '../brand-logo.js';
+import { LOGO_MONOGRAM_PATH, LOGO_MONOGRAM_VIEWBOX } from '../brand-logo.js';
 
-/** Ochilish ekranidagi kabi: «LA» chiziladi va to'ladi, keyin shior ochiladi. */
+/** Ochilish ekranidagi «LA»: chiziladi, keyin to'ladi. Shior bu o'lchamda o'qilmaydi — yonida matn. */
 export default function DeskLogo() {
   return (
     <svg
-      viewBox={LOGO_VIEWBOX}
+      viewBox={LOGO_MONOGRAM_VIEWBOX}
       fillRule="evenodd"
       fill="currentColor"
-      className="text-text"
+      className="size-full text-text"
       aria-hidden
     >
       <path
@@ -17,7 +17,6 @@ export default function DeskLogo() {
         stroke="currentColor"
         strokeWidth={0}
       />
-      <path className="lg-logo-tag" d={LOGO_TAGLINE_PATH} />
     </svg>
   );
 }

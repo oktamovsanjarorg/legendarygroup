@@ -11,6 +11,7 @@ export const staffMessages = {
   /** Kompyuter qobigʻi (T-174): yon panel, qidiruv, yordamchi paneli. */
   desk: {
     brand: 'Legendary',
+    motto: 'Zulmatdan yorugʻlik sari',
     search: 'Qidirish yoki oʻtish…',
     palette: 'Boʻlim, oʻquvchi yoki savol yozing…',
     empty: 'Hech narsa topilmadi',
@@ -24,6 +25,7 @@ export const staffMessages = {
     expandTitle: 'Kompyuter koʻrinishi',
     expandHint: 'Yon panel, tezkor qidiruv va yordamchi paneli — toʻliq ekranda.',
     expand: 'Kengaytirish',
+    shrink: 'Kichraytirish',
     expandManual: 'Oynani kattalashtiring yoki toʻliq ekranga oʻting.',
   },
   /** Keng ekran: roʻyxat + tafsilot (T-164). */
