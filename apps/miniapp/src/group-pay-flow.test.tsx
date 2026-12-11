@@ -100,7 +100,7 @@ describe('T-225 Toʻlovlar: guruh → roʻyxat → «Toʻladi»', () => {
     const calls = stub();
     const wa = appWebApp();
     render(<App webApp={wa} clock={CLOCK} />);
-    fireEvent.click((await screen.findAllByText(t.stabs.pay))[0]!);
+    fireEvent.click((await screen.findAllByText(t.staffMore.items.pay))[0]!);
     expect(await screen.findByText('Vali Qarzdor')).toBeTruthy();
     const list = calls.find((c) => c.path.startsWith('/billing/group-payments?'));
     expect(list?.path).toContain('groupId=g1');
@@ -121,7 +121,7 @@ describe('T-225 Toʻlovlar: guruh → roʻyxat → «Toʻladi»', () => {
   it('«Boshqa summa» — toʻliq formaga (MS-07)', async () => {
     stub();
     render(<App webApp={appWebApp()} clock={CLOCK} />);
-    fireEvent.click((await screen.findAllByText(t.stabs.pay))[0]!);
+    fireEvent.click((await screen.findAllByText(t.staffMore.items.pay))[0]!);
     fireEvent.click(await screen.findByRole('button', { name: /Toʻladi ·/ }));
     fireEvent.click(await screen.findByRole('button', { name: t.groupPay.otherAmount }));
     await waitFor(() => expect(screen.queryByText(t.groupPay.title)).toBeNull());
@@ -130,7 +130,7 @@ describe('T-225 Toʻlovlar: guruh → roʻyxat → «Toʻladi»', () => {
   it('T-240: hisobsiz oʻquvchi — avansi koʻrinadi, «Toʻlov» toʻliq formani ochadi', async () => {
     stub();
     render(<App webApp={appWebApp()} clock={CLOCK} />);
-    fireEvent.click((await screen.findAllByText(t.stabs.pay))[0]!);
+    fireEvent.click((await screen.findAllByText(t.staffMore.items.pay))[0]!);
     expect(await screen.findByText(/Oldindan toʻlangan: 600/)).toBeTruthy();
     const row = screen.getByText('Erta Toʻlagan').closest('li')!;
     fireEvent.click(within(row).getByRole('button', { name: t.groupPay.payAny }));
@@ -140,7 +140,7 @@ describe('T-225 Toʻlovlar: guruh → roʻyxat → «Toʻladi»', () => {
   it('BR-11: xatodan keyin qayta bosish — oʻsha kalit; muvaffaqiyatdan keyin — yangisi', async () => {
     const calls = stub(true);
     render(<App webApp={appWebApp()} clock={CLOCK} />);
-    fireEvent.click((await screen.findAllByText(t.stabs.pay))[0]!);
+    fireEvent.click((await screen.findAllByText(t.staffMore.items.pay))[0]!);
     const posts = () => calls.filter((c) => c.path === '/billing/payments');
     for (const n of [1, 2, 3]) {
       const button = await screen.findByRole('button', { name: /Toʻladi ·/ });

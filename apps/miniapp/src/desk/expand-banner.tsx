@@ -1,5 +1,5 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { canGoFullscreen, isDesktopClient, useWebApp } from '@lg/ui-tg';
+import { isDesktopClient, useFullscreenToggle, useWebApp } from '@lg/ui-tg';
 import { Maximize2 } from 'lucide-react';
 
 const d = t.desk;
@@ -10,8 +10,9 @@ const d = t.desk;
  */
 export function ExpandBanner({ on }: { on: boolean }) {
   const wa = useWebApp();
+  const fs = useFullscreenToggle(wa);
   if (!on || !isDesktopClient(wa)) return null;
-  const can = canGoFullscreen(wa);
+  const can = fs !== null && !fs.full;
   return (
     <div className="flex items-center gap-3 border-b border-border bg-primary/10 px-4 py-2.5">
       <Maximize2 className="size-5 shrink-0 text-primary" aria-hidden />
@@ -22,7 +23,7 @@ export function ExpandBanner({ on }: { on: boolean }) {
       {can && (
         <button
           type="button"
-          onClick={() => wa.requestFullscreen?.()}
+          onClick={fs.toggle}
           className="min-h-10 shrink-0 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-text"
         >
           {d.expand}

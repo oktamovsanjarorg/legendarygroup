@@ -3,7 +3,8 @@
  * (02 matritsa) va yoʻl; tabda turgan ekran Koʻproq'da takrorlanmaydi. Yangi ekran (T-131…T-143)
  * shu roʻyxatga qoʻshiladi — qurilmagan ekran koʻrsatilmaydi.
  */
-export type StaffSection = 'students' | 'money' | 'lessons' | 'comms' | 'director' | 'self';
+export type StaffSection =
+  'admission' | 'lessons' | 'money' | 'comms' | 'control' | 'setup' | 'self';
 export type StaffMenuKey =
   | 'newStudent'
   | 'leads'
@@ -34,6 +35,7 @@ export type StaffMenuKey =
   | 'people'
   | 'settings'
   | 'audit'
+  | 'assistant'
   | 'help'
   | 'sessions';
 
@@ -46,50 +48,48 @@ export interface StaffMenuItem {
 }
 
 export const STAFF_SECTIONS: readonly StaffSection[] = [
-  'students',
-  'money',
+  'admission',
   'lessons',
+  'money',
   'comms',
-  'director',
+  'control',
+  'setup',
   'self',
 ];
 
 export const STAFF_MENU: readonly StaffMenuItem[] = [
-  { key: 'newStudent', section: 'students', permission: 'student.manage', to: '/staff/new' },
-  { key: 'leads', section: 'students', permission: 'lead.manage', to: '/staff/leads' },
+  { key: 'newStudent', section: 'admission', permission: 'student.manage', to: '/staff/new' },
+  { key: 'leads', section: 'admission', permission: 'lead.manage', to: '/staff/leads' },
   {
     key: 'linkRequests',
-    section: 'students',
+    section: 'admission',
     permission: 'student.manage',
     to: '/staff/link-requests',
   },
-  { key: 'pay', section: 'money', permission: 'payment.create', to: '/staff/pay' },
-  // `billing.view` ota-onada ham bor — markaz ro'yxati faqat xodimga (web W-15 bilan bir xil)
-  { key: 'debtors', section: 'money', permission: 'payment.review', to: '/staff/debtors' },
-  { key: 'payments', section: 'money', permission: 'payment.review', to: '/staff/payments' },
-  { key: 'discounts', section: 'money', permission: 'discount.grant', to: '/staff/discounts' },
-  { key: 'queue', section: 'money', permission: 'payment.review', to: '/staff/queue' },
-  { key: 'cash', section: 'money', permission: 'cash.close', to: '/staff/cash' },
-  {
-    key: 'addExpense',
-    section: 'money',
-    permission: 'expense.manage',
-    to: '/staff/expenses/new',
-  },
-  // T-214: davomat, uyga vazifa, testlar; «Darslar» boshida — oson topilsin (T-227)
+  // T-214: davomat, uyga vazifa, testlar; boʻlim boshida — oson topilsin (T-227)
   { key: 'results', section: 'lessons', permission: 'group.view', to: '/staff/results' },
   // `group.view` ustozda ham bor — xodim menyusi faqat Admin/Director tablari bilan ko'rinadi
   { key: 'groups', section: 'lessons', permission: 'group.view', to: '/staff/groups' },
-  { key: 'calendar', section: 'lessons', permission: 'lesson.manage', to: '/staff/calendar' },
   {
     key: 'attendance',
     section: 'lessons',
     permission: 'attendance.edit_past',
     to: '/staff/attendance',
   },
+  { key: 'calendar', section: 'lessons', permission: 'lesson.manage', to: '/staff/calendar' },
+  { key: 'holidays', section: 'lessons', permission: 'lesson.manage', to: '/staff/holidays' },
   { key: 'courses', section: 'lessons', permission: 'course.manage', to: '/staff/courses' },
   { key: 'rooms', section: 'lessons', permission: 'course.manage', to: '/staff/rooms' },
-  { key: 'holidays', section: 'lessons', permission: 'lesson.manage', to: '/staff/holidays' },
+  { key: 'pay', section: 'money', permission: 'payment.create', to: '/staff/pay' },
+  // `billing.view` ota-onada ham bor — markaz ro'yxati faqat xodimga (web W-15 bilan bir xil)
+  { key: 'debtors', section: 'money', permission: 'payment.review', to: '/staff/debtors' },
+  { key: 'payments', section: 'money', permission: 'payment.review', to: '/staff/payments' },
+  { key: 'queue', section: 'money', permission: 'payment.review', to: '/staff/queue' },
+  { key: 'cash', section: 'money', permission: 'cash.close', to: '/staff/cash' },
+  { key: 'addExpense', section: 'money', permission: 'expense.manage', to: '/staff/expenses/new' },
+  { key: 'discounts', section: 'money', permission: 'discount.grant', to: '/staff/discounts' },
+  { key: 'finance', section: 'money', permission: 'finance.view', to: '/staff/finance' },
+  { key: 'payroll', section: 'money', permission: 'payroll.manage', to: '/staff/payroll' },
   { key: 'tickets', section: 'comms', permission: 'ticket.handle', to: '/staff/tickets' },
   {
     key: 'announcements',
@@ -97,40 +97,30 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
     permission: 'announcement.send',
     to: '/staff/announcements',
   },
-  {
-    key: 'undelivered',
-    section: 'comms',
-    permission: 'student.manage',
-    to: '/staff/undelivered',
-  },
-  {
-    key: 'approvals',
-    section: 'director',
-    permission: 'approval.decide',
-    to: '/staff/approvals',
-  },
-  { key: 'finance', section: 'director', permission: 'finance.view', to: '/staff/finance' },
-  { key: 'payroll', section: 'director', permission: 'payroll.manage', to: '/staff/payroll' },
+  { key: 'undelivered', section: 'comms', permission: 'student.manage', to: '/staff/undelivered' },
+  { key: 'approvals', section: 'control', permission: 'approval.decide', to: '/staff/approvals' },
   // `stats.operational` ustozda ham bor (scope bilan) — markaz hisobotlari faqat xodim menyusida
-  { key: 'reports', section: 'director', permission: 'stats.operational', to: '/staff/reports' },
-  {
-    key: 'forecasts',
-    section: 'director',
-    permission: 'stats.operational',
-    to: '/staff/forecasts',
-  },
-  {
-    key: 'debtReset',
-    section: 'director',
-    permission: 'debt.write_off',
-    to: '/staff/debt-reset',
-  },
-  { key: 'people', section: 'director', permission: 'staff.manage', to: '/staff/people' },
-  { key: 'settings', section: 'director', permission: 'settings.manage', to: '/staff/settings' },
-  { key: 'audit', section: 'director', permission: 'audit.view', to: '/staff/audit' },
+  { key: 'reports', section: 'control', permission: 'stats.operational', to: '/staff/reports' },
+  { key: 'forecasts', section: 'control', permission: 'stats.operational', to: '/staff/forecasts' },
+  { key: 'audit', section: 'control', permission: 'audit.view', to: '/staff/audit' },
+  { key: 'people', section: 'setup', permission: 'staff.manage', to: '/staff/people' },
+  { key: 'settings', section: 'setup', permission: 'settings.manage', to: '/staff/settings' },
+  { key: 'debtReset', section: 'setup', permission: 'debt.write_off', to: '/staff/debt-reset' },
+  { key: 'assistant', section: 'self', permission: 'student.manage', to: '/staff/assistant' },
   { key: 'help', section: 'self', permission: null, to: '/staff/help' },
   { key: 'sessions', section: 'self', permission: null, to: '/staff/sessions' },
 ];
+
+/** Yon panelda «Bugun» va «Oʻquvchilar»dan keyin doim ochiq turadigan kunlik ishlar (T-246). */
+export const DAILY_KEYS: readonly StaffMenuKey[] = ['attendance', 'groups', 'pay', 'debtors'];
+
+/** Band ichidagi, yoʻli boshqacha boshlanadigan ekranlar: yon panelda shu band faol koʻrinadi. */
+export const INNER_PATHS: Partial<Record<StaffMenuKey | 'students', readonly string[]>> = {
+  students: ['/staff/student'],
+  calendar: ['/staff/lessons'],
+  results: ['/results'],
+  finance: ['/staff/expenses'],
+};
 
 /** Ruxsat bor va tabda yoʻq bandlar, boʻlimlar tartibida. */
 export function staffMenuFor(

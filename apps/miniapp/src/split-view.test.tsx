@@ -1,6 +1,6 @@
-import { appWebApp } from './test-webapp.js';
+import { appWebApp, narrow } from './test-webapp.js';
 import { miniappMessages as t } from '@lg/i18n';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
 import { resolveSplit, SPLITS } from './split-view.js';
@@ -90,5 +90,44 @@ describe('Keng ekran: roʻyxat + tafsilot (T-164)', () => {
     expect((screen.getByPlaceholderText(t.search.placeholder) as HTMLInputElement).value).toBe(
       'Ali',
     );
+  });
+
+  it('T-246: kompyuterda oʻquvchidan roʻyxatga, roʻyxatdan «Bugun»ga qaytiladi; boʻlim belgilangan', async () => {
+    wide();
+    fakeApi();
+    render(<App webApp={appWebApp()} />);
+    const side = await screen.findByRole('navigation', { name: 'Boʻlimlar' });
+    const item = (name: string) =>
+      [...side.querySelectorAll('button')].find((b) => b.textContent === name)!;
+    expect(screen.queryByRole('button', { name: t.desk.back })).toBeNull();
+    fireEvent.click(item(t.stabs.students));
+    fireEvent.click(await screen.findByText('Ali Valiyev'));
+    await waitFor(() => expect(screen.queryByText(t.split.pick)).toBeNull());
+    expect(item(t.stabs.students).getAttribute('aria-current')).toBe('page');
+
+    fireEvent.click(item(t.stabs.students)); // faol boʻlim ham roʻyxatga qaytaradi
+    expect(await screen.findByText(t.split.pick)).toBeTruthy();
+    const back = () => fireEvent.click(screen.getByRole('button', { name: t.desk.back }));
+    back();
+    await waitFor(() => expect(screen.queryByText(t.split.pick)).toBeNull());
+    back();
+    expect(await screen.findByText(t.split.pick)).toBeTruthy();
+    back();
+    await waitFor(() => expect(screen.queryByRole('button', { name: t.desk.back })).toBeNull());
+    expect(item(t.stabs.today).getAttribute('aria-current')).toBe('page');
+  });
+
+  it('T-246: telefonda tabdan Telegram «Orqaga»si «Bugun»ga qaytaradi', async () => {
+    narrow();
+    fakeApi();
+    const wa = appWebApp({ platform: 'android' });
+    render(<App webApp={wa} />);
+    fireEvent.click(await screen.findByRole('button', { name: t.stabs.students }));
+    await screen.findByText('Ali Valiyev');
+    expect(wa.BackButton.visible).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: t.stabs.menu }));
+    await screen.findByRole('heading', { name: t.staffMore.title });
+    act(() => wa.BackButton.click());
+    await waitFor(() => expect(wa.BackButton.visible).toBe(false));
   });
 });

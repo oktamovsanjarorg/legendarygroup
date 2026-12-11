@@ -27,15 +27,52 @@ export const isDesktopClient = (wa: WebApp) => DESKTOP.has(wa.platform);
 export const canGoFullscreen = (wa: WebApp) =>
   isDesktopClient(wa) && supports(wa, 'fullscreen') && !wa.isFullscreen;
 
+const WINDOW_MODE = 'lg.desk.window';
+
+/** Shu kompyuterda foydalanuvchi kichik oynani tanlaganmi (saqlab bo'lmasa — yo'q). */
+function prefersWindow(): boolean {
+  try {
+    return localStorage.getItem(WINDOW_MODE) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function rememberWindow(small: boolean) {
+  try {
+    if (small) localStorage.setItem(WINDOW_MODE, '1');
+    else localStorage.removeItem(WINDOW_MODE);
+  } catch {
+    // Saqlash taqiqlangan — tanlov faqat shu ochilishda amal qiladi.
+  }
+}
+
 /**
  * Xodim kompyuterda (Telegram Desktop/macOS) — to'liq ekran (T-164, Q-115): sukut bo'yicha Mini App
- * tor oynada ochiladi va yon panel/yonma-yon ko'rinish ko'rinmaydi. Bir marta so'raladi.
+ * tor oynada ochiladi va yon panel/yonma-yon ko'rinish ko'rinmaydi. Foydalanuvchi bir marta
+ * kichraytirgan bo'lsa (bizning tugma yoki Telegram'niki) — keyingi ochilishlarda so'ralmaydi (T-245).
  */
 export function useDesktopFullscreen(wa: WebApp, on: boolean) {
   useEffect(() => {
-    if (!on || !canGoFullscreen(wa)) return;
-    wa.requestFullscreen?.();
+    if (!on || !isDesktopClient(wa) || !supports(wa, 'fullscreen')) return;
+    if (!prefersWindow() && !wa.isFullscreen) wa.requestFullscreen?.();
+    const remember = () => rememberWindow(!wa.isFullscreen);
+    wa.onEvent('fullscreenChanged', remember);
+    return () => wa.offEvent('fullscreenChanged', remember);
   }, [wa, on]);
+}
+
+/** To'liq ekran holati va almashtirish; `null` — bu mijozda boshqarib bo'lmaydi. */
+export function useFullscreenToggle(wa: WebApp): { full: boolean; toggle: () => void } | null {
+  const [full, setFull] = useState(!!wa.isFullscreen);
+  useEffect(() => {
+    const sync = () => setFull(!!wa.isFullscreen);
+    sync();
+    wa.onEvent('fullscreenChanged', sync);
+    return () => wa.offEvent('fullscreenChanged', sync);
+  }, [wa]);
+  if (!isDesktopClient(wa) || !supports(wa, 'fullscreen')) return null;
+  return { full, toggle: () => (full ? wa.exitFullscreen?.() : wa.requestFullscreen?.()) };
 }
 
 /** Klaviatura yorlig'i: macOS'da ⌘, boshqalarda Ctrl. */

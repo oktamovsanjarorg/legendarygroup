@@ -6,6 +6,8 @@ export interface SideNavItem {
   label: string;
   icon: LucideIcon;
   badge?: number;
+  /** Shu bandga tegishli, yo'li boshqacha boshlanadigan ekranlar (masalan, o'quvchi kartasi). */
+  inner?: readonly string[];
 }
 
 export interface SideNavGroup {
@@ -36,13 +38,14 @@ interface SideNavProps {
 
 /** Eng uzun mos yo'l: `/staff/student/1` ichida «O'quvchilar» faol. */
 export function activeItem(groups: readonly SideNavGroup[], path: string): string | null {
-  let best: string | null = null;
-  for (const g of groups)
-    for (const i of g.items) {
-      const hit = i.to === '/' ? path === '/' : path === i.to || path.startsWith(`${i.to}/`);
-      if (hit && (best === null || i.to.length > best.length)) best = i.to;
-    }
-  return best;
+  const under = (base: string) =>
+    base === '/' ? path === '/' : path === base || path.startsWith(`${base}/`);
+  let best: { to: string; length: number } | null = null;
+  for (const i of groups.flatMap((g) => g.items))
+    for (const base of [i.to, ...(i.inner ?? [])])
+      if (under(base) && base.length > (best?.length ?? 0))
+        best = { to: i.to, length: base.length };
+  return best?.to ?? null;
 }
 
 const STORE = 'lg_side_open';
@@ -85,7 +88,7 @@ function Item({ item, on, onSelect }: { item: SideNavItem; on: boolean; onSelect
     <button
       type="button"
       aria-current={on ? 'page' : undefined}
-      onClick={() => !on && onSelect()}
+      onClick={onSelect}
       className={`group flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] transition-colors ${
         on
           ? 'bg-primary/10 font-semibold text-primary'
@@ -176,7 +179,8 @@ export function SideNav({ groups, active, onSelect, brand, footer, search }: Sid
             current={current}
             open={open.has(g.key)}
             onToggle={() => toggle(g.key)}
-            onSelect={onSelect}
+            // Aynan shu ekranda — hech narsa; ichki ekranda (guruh, o'quvchi) — ro'yxatga (T-246).
+            onSelect={(i) => i.to !== active && onSelect(i)}
           />
         ))}
       </div>

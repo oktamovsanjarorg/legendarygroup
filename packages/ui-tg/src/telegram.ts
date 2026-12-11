@@ -42,7 +42,11 @@ export interface CloudStorage {
 }
 
 export type TelegramEvent =
-  'themeChanged' | 'safeAreaChanged' | 'contentSafeAreaChanged' | 'viewportChanged';
+  | 'themeChanged'
+  | 'safeAreaChanged'
+  | 'contentSafeAreaChanged'
+  | 'viewportChanged'
+  | 'fullscreenChanged';
 
 export interface WebApp {
   initData: string;
@@ -73,6 +77,7 @@ export interface WebApp {
   requestContact?(cb?: (shared: boolean, res?: { response?: string }) => void): void;
   /** To'liq ekran (8.0): Telegram Desktop'da tor oyna o'rniga — keng ekran rejimi (T-164). */
   requestFullscreen?(): void;
+  exitFullscreen?(): void;
   isFullscreen?: boolean;
   MainButton: BottomButton;
   SecondaryButton: BottomButton;

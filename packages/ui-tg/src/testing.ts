@@ -94,6 +94,21 @@ const cmp = (a: string, b: string): number => {
   return 0;
 };
 
+/** To'liq ekran (8.0): so'rov darhol bajariladi va hodisa chiqadi. */
+const fullscreen = (get: () => FakeWebApp) => {
+  const set = (on: boolean) => {
+    get().isFullscreen = on;
+    get().emit('fullscreenChanged');
+  };
+  return {
+    requestFullscreen: () => {
+      get().fullscreenRequests += 1;
+      set(true);
+    },
+    exitFullscreen: () => set(false),
+  };
+};
+
 /** Testlar va Storybook uchun Telegram WebApp o'rnini bosuvchi (holatni yozib boradi). */
 export function createFakeWebApp(o: FakeOptions = {}): FakeWebApp {
   const listeners = new Map<TelegramEvent, Set<() => void>>();
@@ -110,7 +125,7 @@ export function createFakeWebApp(o: FakeOptions = {}): FakeWebApp {
     isVersionAtLeast: (v) => cmp(version, v) >= 0,
     ready: () => undefined,
     expand: () => undefined,
-    requestFullscreen: () => void (wa.fullscreenRequests += 1),
+    ...fullscreen(() => wa),
     close: () => void (wa.closed = true),
     openLink: (url) => void wa.links.push(url),
     openTelegramLink: (url) => void wa.links.push(url),

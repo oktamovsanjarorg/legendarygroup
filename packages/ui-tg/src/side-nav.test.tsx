@@ -108,4 +108,30 @@ describe('PassiveControls va toʻliq ekran (T-164)', () => {
     render(<Probe wa={phone} />);
     expect(phone.fullscreenRequests).toBe(0);
   });
+
+  it('T-245: kichraytirilsa eslab qoladi — keyingi ochilishda toʻliq ekran soʻralmaydi', async () => {
+    localStorage.clear();
+    const { createFakeWebApp } = await import('./testing.js');
+    const { useDesktopFullscreen, useFullscreenToggle } = await import('./desk.js');
+    function Probe({ wa }: { wa: ReturnType<typeof createFakeWebApp> }) {
+      useDesktopFullscreen(wa, true);
+      const fs = useFullscreenToggle(wa);
+      return <button onClick={fs?.toggle}>{fs?.full ? 'kichraytir' : 'kengaytir'}</button>;
+    }
+    const first = createFakeWebApp();
+    const r = render(<Probe wa={first} />);
+    fireEvent.click(r.getByText('kichraytir'));
+    expect(first.isFullscreen).toBe(false);
+    r.unmount();
+
+    const second = createFakeWebApp();
+    const r2 = render(<Probe wa={second} />);
+    expect(second.fullscreenRequests).toBe(0);
+    fireEvent.click(r2.getByText('kengaytir'));
+    r2.unmount();
+
+    const third = createFakeWebApp();
+    render(<Probe wa={third} />);
+    expect(third.fullscreenRequests).toBe(1);
+  });
 });

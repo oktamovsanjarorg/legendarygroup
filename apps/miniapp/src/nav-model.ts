@@ -1,7 +1,13 @@
 import { miniappMessages as t } from '@lg/i18n';
-import type { SideNavGroup, TabItem } from '@lg/ui-tg';
+import type { SideNavGroup, SideNavItem, TabItem } from '@lg/ui-tg';
 import { useStaffKpi } from './data/staff.js';
-import { type StaffMenuKey, staffMenuFor } from './data/staff-menu.js';
+import {
+  DAILY_KEYS,
+  INNER_PATHS,
+  type StaffMenuItem,
+  type StaffMenuKey,
+  staffMenuFor,
+} from './data/staff-menu.js';
 import { STAFF_ICONS } from './screens/staff/menu-icons.js';
 import { useMe } from './session/session.js';
 import { tabsFor } from './tabs.js';
@@ -26,20 +32,35 @@ export function useNavModel(): { tabs: readonly TabItem[]; side: readonly SideNa
     x.to === '/' && staff && waiting > 0 ? { ...x, badge: waiting } : x,
   );
   if (!staff) return { tabs: withBadge, side: [{ key: 'main', items: withBadge }] };
-  // Yon panelda hamma bo'lim ko'rinadi: «Menyu» tabi kerak emas.
-  const main = withBadge.filter((x) => x.to !== '/staff/more');
-  const groups = staffMenuFor(
-    me.permissions,
-    main.map((x) => x.to),
-  ).map((g) => ({
-    key: g.section,
-    title: t.staffMore.sections[g.section],
-    items: g.items.map((i) => ({
-      to: i.to,
-      label: t.staffMore.items[i.key],
-      icon: STAFF_ICONS[i.key],
-      badge: counts[i.key] || undefined,
-    })),
-  }));
-  return { tabs: withBadge, side: [{ key: 'main', items: main }, ...groups] };
+  return { tabs: withBadge, side: staffSide(withBadge, me.permissions, counts) };
+}
+
+/** Yon panel (T-246): kunlik ishlar doim ochiq, qolgani — ma'no bo'yicha yig'iladigan bo'limlarda. */
+function staffSide(
+  tabs: readonly TabItem[],
+  permissions: readonly string[],
+  counts: Partial<Record<StaffMenuKey, number>>,
+): SideNavGroup[] {
+  const item = (i: StaffMenuItem): SideNavItem => ({
+    to: i.to,
+    label: t.staffMore.items[i.key],
+    icon: STAFF_ICONS[i.key],
+    badge: counts[i.key] || undefined,
+    inner: INNER_PATHS[i.key],
+  });
+  // AI yordamchi kompyuterda doim yuqori panelda — bu yerda takrorlanmaydi.
+  const groups = staffMenuFor(permissions, ['/staff/assistant']);
+  const all = groups.flatMap((g) => g.items);
+  const daily = DAILY_KEYS.flatMap((key) => all.filter((i) => i.key === key));
+  const first = tabs
+    .filter((x) => x.to === '/' || x.to === '/staff/search')
+    .map((x) => (x.to === '/' ? x : { ...x, inner: INNER_PATHS.students }));
+  const rest = groups
+    .map((g) => ({
+      key: g.section,
+      title: t.staffMore.sections[g.section],
+      items: g.items.filter((i) => !daily.includes(i)).map(item),
+    }))
+    .filter((g) => g.items.length > 0);
+  return [{ key: 'main', items: [...first, ...daily.map(item)] }, ...rest];
 }

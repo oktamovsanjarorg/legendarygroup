@@ -1,6 +1,7 @@
 import type { RoleCode } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
-import { Search, Settings, Sparkles, X } from 'lucide-react';
+import { useFullscreenToggle, useWebApp } from '@lg/ui-tg';
+import { ArrowLeft, Maximize2, Minimize2, Search, Settings, Sparkles, X } from 'lucide-react';
 import { lazy, type ReactNode, Suspense } from 'react';
 
 const d = t.desk;
@@ -8,14 +9,37 @@ const d = t.desk;
 // Faqat keng ekranda kerak: telefonda ochilish kodiga qo'shilmaydi (T-242).
 const DeskLogo = lazy(() => import('./desk-logo.js'));
 
-/** Yon panel tepasi: markazning to'liq logotipi (T-244). Joyi oldindan band — sakramaydi. */
+/** Yon panel tepasi: kichik logotip, markaz nomi va shiori — bitta ixcham qator (T-245). */
 export function Brand() {
   return (
-    <div className="mx-auto aspect-[472/371] w-44" role="img" aria-label={d.brand}>
-      <Suspense fallback={null}>
-        <DeskLogo />
-      </Suspense>
+    <div className="flex items-center gap-2.5">
+      <span className="h-8 w-11 shrink-0">
+        <Suspense fallback={null}>
+          <DeskLogo />
+        </Suspense>
+      </span>
+      <span className="flex min-w-0 flex-col leading-tight">
+        <span className="truncate text-[15px] font-bold text-text">{d.brand}</span>
+        <span className="truncate text-xs text-text-muted">{d.motto}</span>
+      </span>
     </div>
+  );
+}
+
+/** Oynani kichraytirish / to'liq ekran (T-245): Telegram'da bu tugma yo'q. */
+function WindowToggle() {
+  const fs = useFullscreenToggle(useWebApp());
+  if (!fs) return null;
+  const Icon = fs.full ? Minimize2 : Maximize2;
+  return (
+    <button
+      type="button"
+      onClick={fs.toggle}
+      className="flex h-9 shrink-0 items-center gap-2 rounded-lg border border-border px-3 text-sm font-semibold text-text transition-colors hover:bg-surface"
+    >
+      <Icon className="size-4" aria-hidden />
+      {fs.full ? d.shrink : d.expand}
+    </button>
   );
 }
 
@@ -49,6 +73,8 @@ export function UserCard(p: { name: string; role: RoleCode; onSettings: () => vo
 
 /** Yuqori panel: qidiruv (Ctrl/⌘ K) va AI yordamchi tugmasi. */
 export function TopBar(p: {
+  /** Orqaga (T-246): to'liq ekranda Telegram tugmasi ko'zga tashlanmaydi. `null` — bosh sahifa. */
+  onBack: (() => void) | null;
   /** «Ctrl» yoki «⌘». */
   mod: string;
   onSearch: () => void;
@@ -57,6 +83,16 @@ export function TopBar(p: {
 }) {
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-bg/90 px-6 backdrop-blur">
+      {p.onBack && (
+        <button
+          type="button"
+          onClick={p.onBack}
+          className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-semibold text-text transition-colors hover:bg-surface"
+        >
+          <ArrowLeft className="size-4" aria-hidden />
+          {d.back}
+        </button>
+      )}
       <button
         type="button"
         onClick={p.onSearch}
@@ -83,6 +119,7 @@ export function TopBar(p: {
         {d.assistant}
         <kbd className="rounded bg-black/10 px-1.5 font-sans text-[11px] leading-5">{p.mod} J</kbd>
       </button>
+      <WindowToggle />
     </header>
   );
 }
