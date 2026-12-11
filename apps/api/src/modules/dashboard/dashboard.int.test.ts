@@ -123,8 +123,8 @@ beforeAll(async () => {
   await db.insert(lessons).values({
     groupId: empty!.id,
     date: todayYmd,
-    startTime: '00:00',
-    endTime: '00:01',
+    startTime: '00:03',
+    endTime: '00:04',
     status: 'scheduled',
   });
   await db.insert(enrollments).values({
@@ -216,6 +216,7 @@ describe('T-405: Director Dashboard (FR-DASH-1, 5)', () => {
     expect(byStart.get('00:00')).toBe('unmarked');
     expect(byStart.get('00:01')).toBe('cancelled');
     expect(byStart.get('00:02')).toBe('marked');
+    expect(byStart.get('00:03')).not.toBe('unmarked'); // o'quvchisiz guruh
     expect(byStart.get('23:58')).toBe('upcoming');
     expect(kpi.todayLessons.filter((l) => l.status === 'unmarked')).toHaveLength(kpi.unmarked);
     expect(kpi.cachedAt).toBeDefined();
