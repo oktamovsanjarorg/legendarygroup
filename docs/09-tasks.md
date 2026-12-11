@@ -1109,6 +1109,11 @@
 - Kod rol boʻyicha boʻlindi (`role-bundles.ts`): ochilishda qobiq va shu rolning bosh sahifasi, qolgani fonda. Caddy: yoʻq asset — 404.
 - **Test:** `splash.test.tsx`, e2e `miniapp/intro.spec.ts`.
 
+### ✅ T-243 · Kompyuterda yon panel logotipi — chiziladigan «L»
+
+- **Sabab (egasi, 2026-12-11):** «desktopda logo shuni chiziladigan qil».
+- **Qilindi:** yon panel tepasidagi «LG» yozuvi oʻrniga C-01 logotipi (`LogoMark`): kvadrat chiqadi, «L» chiziladi; harakatni kamaytirish sozlamasida — animatsiyasiz.
+
 ### ⬜ T-228 · «Natijalar» qayta koʻrib chiqish: utest integratsiyasi va Excel chala maʼlumotlar
 
 - **Sabab (egasi, 2026-12-08):** «natijalar boʻlimini ham qayta koʻrib chiq, utest integratsiyasini ham va Excel formatdagi chala maʼlumotlarni ham toʻgʻrila».
