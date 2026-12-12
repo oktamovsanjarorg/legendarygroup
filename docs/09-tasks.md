@@ -612,6 +612,13 @@
 - **Tekshiruv:** prod'da DB tartibi to'g'ri (A–Z), Mini App'da ham (e2e). «Ishlamayotgandek» — tartib almashganda yangi sahifa 20 ta qarz so'rovidan keyin keladi, shu vaqt eski ro'yxat hech qanday belgisiz turardi; «Kod» va «Yangi» — bir martada import qilingan o'quvchilarda bir-birining teskarisi.
 - **Bajarildi (2026-11-30):** `sort=course` — bugungi fan (A–Z) → ism → id, fani yo'qlar oxirida; keyset cursor (`currentCourseName` — org modulining SQL'i, aliaslar aniq); ro'yxat qatorida `course`. Mini App: «Fan bo'yicha» — fan sarlavhali bo'limlar; tartib/filtr almashganda eski ro'yxat xira va «Yangilanmoqda…». Testlar: `enrollments.int.test.ts` (tartib, fansizlar oxirida, sahifalar), `student-list.test.tsx` (+2).
 
+### ✅ T-191 · Bildirishnomalar: kech qolish chegarasi sozlamadan, «Xabar oladi» hamma joyda
+
+- **Bog'liq:** T-113, T-132, T-161 · **Talablar:** BR-10, BR-21, FR-ATT-3, FR-RPT-4
+- **Sabab (mantiqiy audit, 2026-12-02):** (1) sozlamadagi «Kech qolish chegarasi» faqat jarimaga taʼsir qilardi, ota-onaga xabar 15 daqiqaga qotirilgan edi (Q-107 dagi «saqlanadi, taʼsir qilmaydi»); (2) «Xabar oladi» (`notify`) belgisi toʻlov va eʼlonda hisobga olinardi, davomat xabarida va qarz eslatmasida — yoʻq.
+- **AC:** xabar va jarima bitta chegaradan (guruh sozlamasi ustun, aks holda markaz); `shouldNotifyAbsenceOrLate(item, chegara)`; davomat xabari — faqat `notify = true` ota-onalarga; qarz eslatmasi — Telegram ulangan va `notify = true` ota-onalardan asosiysi birinchi; qarzdorlar roʻyxatidagi `canRemind` ham shunday. Qizil test avval.
+- **Bajarildi (2026-12-02):** `attendance-notice.{processor,service}.ts`, `debt-reminders.service.ts`, `debtors.{repository,service}.ts`, domen `attendance.policy.ts`; testlar `attendance-notices-prefs.int.test.ts`, `debt-reminders-notify.int.test.ts` (avval qizil), domen testi. Kechiktirish oynasi (1–30 daqiqa) — oʻzgarishsiz, FR-ATT-3 da izohlandi.
+
 ### ✅ T-186 · Guruh kartochkasi: amallar tepada
 
 - **Bog'liq:** T-136, T-183 · **Talablar:** 11-ux §5
