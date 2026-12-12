@@ -48,6 +48,8 @@ export const auditActionMessages = {
     'rbac.override_removed': 'Ruxsat standartga qaytarildi',
     'ticket.update': 'Murojaat holati oʻzgardi',
     'ticket.reply': 'Murojaatga javob',
+    'chat.reply': 'Xabarga javob',
+    'chat.handled': 'Xabar: javob shart emas',
     'ticket.create': 'Murojaat yuborildi',
     'test.update': 'Test tahrirlandi',
     'test.create': 'Test yaratildi',

@@ -32,6 +32,7 @@ import { RosterController } from './roster.controller.js';
 import { StudentGuardiansController } from './student-guardians.controller.js';
 import { StudentGuardiansService } from './student-guardians.service.js';
 import { StudentScopeService } from './student-scope.service.js';
+import { PeopleDirectoryService } from './people-directory.service.js';
 import { StudentsQueryService } from './students-query.service.js';
 import { StudentsController } from './students.controller.js';
 import { StudentIntakeService } from './student-intake.service.js';
@@ -80,6 +81,7 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     GuardianLinkNotifier,
     GroupFinishedHandler,
     StudentScopeService,
+    PeopleDirectoryService,
     LeadsQueryService,
     LeadNotifier,
     LeadsService,
@@ -88,6 +90,7 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
   ],
   exports: [
     StudentScopeService,
+    PeopleDirectoryService,
     StudentsQueryService,
     EnrollmentsQueryService,
     EnrollmentsService,
