@@ -22,6 +22,7 @@ export const threadRows: ChatThreadRow[] = [
     lastAt: '2026-12-12T05:10:00Z',
     lastDirection: 'in',
     waiting: true,
+    unread: 2,
     problem: false,
   },
   {
@@ -33,6 +34,7 @@ export const threadRows: ChatThreadRow[] = [
     lastAt: '2026-12-11T12:00:00Z',
     lastDirection: 'out',
     waiting: false,
+    unread: 0,
     problem: true,
   },
 ];

@@ -1,54 +1,74 @@
 import type { ChatListFilter, ChatThreadRow } from '@lg/contracts';
 import { miniappMessages } from '@lg/i18n';
-import { EmptyState, SearchField, Segmented } from '@lg/ui-tg';
-import { PenSquare } from 'lucide-react';
-import { Avatar, listTime } from './kit.js';
+import { PenSquare, Search, X } from 'lucide-react';
+import { FULL_HEIGHT, listTime, TgAvatar } from './tg.js';
 
 const c = miniappMessages.chat;
+const FILTERS: readonly ChatListFilter[] = ['all', 'waiting', 'problems'];
 
 export const aboutLine = (x: Pick<ChatThreadRow, 'role' | 'about'>): string | null =>
-  x.about ? (x.role === 'guardian' ? `👨‍👩‍👧 ${x.about}` : `🎓 ${x.about}`) : null;
+  x.about ? (x.role === 'guardian' ? `👨‍👩‍👦 ${x.about}` : `🎓 ${x.about}`) : null;
 
-function Row({ x, today, onOpen }: { x: ChatThreadRow; today: string; onOpen: () => void }) {
+function Badges({ x, on }: { x: ChatThreadRow; on: boolean }) {
+  return (
+    <span className="flex shrink-0 items-center gap-1">
+      {x.problem && (
+        <span
+          aria-label={c.problemBadge}
+          className="grid size-5 place-items-center rounded-full bg-red-500 text-[11px] font-bold text-white"
+        >
+          !
+        </span>
+      )}
+      {x.unread > 0 && (
+        <span
+          aria-label={c.waitingBadge}
+          className={`grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px] font-bold ${on ? 'bg-white text-primary' : 'bg-primary text-primary-text'}`}
+        >
+          {x.unread}
+        </span>
+      )}
+    </span>
+  );
+}
+
+function Row({
+  x,
+  on,
+  today,
+  onOpen,
+}: {
+  x: ChatThreadRow;
+  on: boolean;
+  today: string;
+  onOpen: () => void;
+}) {
   const about = aboutLine(x);
+  const muted = on ? 'text-white/80' : 'text-text-muted';
   return (
     <li>
       <button
         type="button"
         onClick={onOpen}
-        className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left active:bg-surface-alt"
+        aria-current={on || undefined}
+        className={`flex w-full items-center gap-3 px-3 py-2 text-left ${on ? 'bg-primary text-white' : 'active:bg-surface-alt'}`}
       >
-        <Avatar id={x.userId} name={x.name} />
-        <span className="flex min-w-0 flex-1 flex-col border-b border-border/60 pb-2">
+        <TgAvatar id={x.userId} name={x.name} size={50} />
+        <span className="min-w-0 flex-1 border-b border-border/60 py-1">
           <span className="flex items-baseline justify-between gap-2">
-            <span className="truncate font-semibold text-text">{x.name}</span>
-            <span className="shrink-0 text-xs text-text-muted">{listTime(x.lastAt, today)}</span>
+            <span className="truncate font-semibold">{x.name}</span>
+            <span className={`shrink-0 text-xs ${muted}`}>{listTime(x.lastAt, today)}</span>
           </span>
-          <span className="flex items-center justify-between gap-2">
-            <span className="truncate text-sm text-text-muted">
-              {x.lastDirection === 'out' && <span className="text-primary">{c.you}</span>}
+          <span className="mt-0.5 flex items-center justify-between gap-2">
+            <span className={`truncate text-sm ${muted}`}>
+              {x.lastDirection === 'out' && !x.lastText.startsWith('🤖') && (
+                <span className={on ? '' : 'text-primary'}>{c.you}</span>
+              )}
               {x.lastText}
             </span>
-            <span className="flex shrink-0 items-center gap-1">
-              {x.problem && (
-                <span
-                  title={c.problemBadge}
-                  aria-label={c.problemBadge}
-                  className="flex size-5 items-center justify-center rounded-full bg-danger text-[11px] font-bold text-white"
-                >
-                  !
-                </span>
-              )}
-              {x.waiting && (
-                <span
-                  title={c.waitingBadge}
-                  aria-label={c.waitingBadge}
-                  className="size-3 rounded-full bg-primary"
-                />
-              )}
-            </span>
+            <Badges x={x} on={on} />
           </span>
-          {about && <span className="truncate text-[11px] text-text-muted">{about}</span>}
+          {about && <span className={`block truncate text-[11px] ${muted}`}>{about}</span>}
         </span>
       </button>
     </li>
@@ -56,57 +76,83 @@ function Row({ x, today, onOpen }: { x: ChatThreadRow; today: string; onOpen: ()
 }
 
 interface Props {
-  items: readonly ChatThreadRow[];
+  items: readonly ChatThreadRow[] | undefined;
   filter: ChatListFilter;
   q: string;
   today: string;
+  /** Keng ekranda ochiq suhbat — qator belgilanadi. */
+  active?: string;
   onFilter: (f: ChatListFilter) => void;
   onQ: (q: string) => void;
   onOpen: (x: ChatThreadRow) => void;
   onNew: () => void;
 }
 
-/** MS-37 Xabarlar: Telegram'dagidek suhbatlar roʻyxati (ADR 0012). */
+function SearchRow(p: Props) {
+  return (
+    <div className="flex items-center gap-2 px-3 pt-3 pb-2">
+      <label className="flex h-10 flex-1 items-center gap-2 rounded-full bg-surface-alt px-3.5 text-text-muted">
+        <Search size={17} aria-hidden />
+        <input
+          value={p.q}
+          onChange={(e) => p.onQ(e.target.value)}
+          placeholder={c.search}
+          aria-label={c.search}
+          className="min-w-0 flex-1 bg-transparent text-base text-text outline-none"
+        />
+        {p.q && (
+          <button type="button" aria-label={c.clear} onClick={() => p.onQ('')}>
+            <X size={16} aria-hidden />
+          </button>
+        )}
+      </label>
+      <button
+        type="button"
+        onClick={p.onNew}
+        aria-label={c.newChat}
+        title={c.newChat}
+        className="grid size-10 place-items-center rounded-full text-primary active:bg-surface-alt"
+      >
+        <PenSquare size={20} aria-hidden />
+      </button>
+    </div>
+  );
+}
+
+/** MS-37 Xabarlar: suhbatlar roʻyxati — Telegram kabi (Sherzod loyihasidagi TgChatList). */
 export function ChatThreadsView(p: Props) {
   return (
-    <main className="flex flex-col gap-3 p-2 pt-3 pb-6">
-      <header className="flex items-center justify-between px-2">
-        <h1 className="text-2xl font-bold text-text">{c.title}</h1>
-        <button
-          type="button"
-          onClick={p.onNew}
-          aria-label={c.newChat}
-          title={c.newChat}
-          className="flex size-11 items-center justify-center rounded-full text-primary active:bg-surface-alt"
-        >
-          <PenSquare className="size-5" aria-hidden />
-        </button>
-      </header>
-      <SearchField
-        value={p.q}
-        placeholder={c.searchPlaceholder}
-        clearLabel={c.clear}
-        onChange={p.onQ}
-      />
-      <Segmented<ChatListFilter>
-        label={c.filterLabel}
-        value={p.filter}
-        options={[
-          { value: 'all', label: c.filters.all },
-          { value: 'waiting', label: c.filters.waiting },
-          { value: 'problems', label: c.filters.problems },
-        ]}
-        onChange={p.onFilter}
-      />
-      {p.items.length === 0 ? (
-        <EmptyState title={c.empty[p.filter]} hint={p.filter === 'all' ? c.emptyHint : undefined} />
-      ) : (
-        <ul className="flex flex-col">
-          {p.items.map((x) => (
-            <Row key={x.userId} x={x} today={p.today} onOpen={() => p.onOpen(x)} />
-          ))}
-        </ul>
-      )}
-    </main>
+    <div className={`${FULL_HEIGHT} bg-bg text-text`}>
+      <SearchRow {...p} />
+      <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-border px-3">
+        {FILTERS.map((k) => (
+          <button
+            key={k}
+            type="button"
+            role="tab"
+            aria-selected={p.filter === k}
+            onClick={() => p.onFilter(k)}
+            className={`shrink-0 border-b-2 px-2.5 pt-1 pb-2 text-sm font-semibold ${p.filter === k ? 'border-primary text-primary' : 'border-transparent text-text-muted'}`}
+          >
+            {c.filters[k]}
+          </button>
+        ))}
+      </div>
+      <ul className="min-h-0 flex-1 overflow-y-auto">
+        {!p.items && <li className="p-6 text-center text-sm text-text-muted">{c.loading}</li>}
+        {p.items?.length === 0 && (
+          <li className="p-6 text-center text-sm text-text-muted">{c.empty[p.filter]}</li>
+        )}
+        {p.items?.map((x) => (
+          <Row
+            key={x.userId}
+            x={x}
+            on={x.userId === p.active}
+            today={p.today}
+            onOpen={() => p.onOpen(x)}
+          />
+        ))}
+      </ul>
+    </div>
   );
 }

@@ -137,7 +137,10 @@ export class ChatRepository {
   }
 
   /** Roʻyxat: kutayotganlar tepada, keyin eng yangisi. `owners` — scope (null — hammasi). */
-  async threads(owners: readonly string[] | null, waitingOnly: boolean): Promise<ThreadHead[]> {
+  async threads(
+    owners: readonly string[] | null,
+    waitingOnly: boolean,
+  ): Promise<(ThreadHead & { unread: number })[]> {
     if (owners?.length === 0) return [];
     const where: SQL[] = [];
     if (owners) where.push(inArray(chatThreads.userId, [...owners]));
@@ -147,6 +150,12 @@ export class ChatRepository {
         userId: chatThreads.userId,
         lastMessageAt: chatThreads.lastMessageAt,
         waitingSince: chatThreads.waitingSince,
+        // Kutish boshlangandan beri kelgan xabarlar soni (Telegram'dagi raqamli belgi).
+        unread: sql<number>`(
+          SELECT count(*)::int FROM ${chatMessages} m
+          WHERE m.thread_user_id = ${chatThreads.userId} AND m.direction = 'in'
+            AND ${chatThreads.waitingSince} IS NOT NULL AND m.created_at >= ${chatThreads.waitingSince}
+        )`,
       })
       .from(chatThreads)
       .where(where.length ? and(...where) : undefined)

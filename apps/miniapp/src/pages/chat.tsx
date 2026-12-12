@@ -1,32 +1,29 @@
 import type { ChatListFilter } from '@lg/contracts';
-import { useHaptic } from '@lg/ui-tg';
-import { useNavigate, useParams } from '@tanstack/react-router';
+import { useHaptic, useWide } from '@lg/ui-tg';
+import { useNavigate, useParams, useRouterState } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useChatActions, useChatPeople, useChatThread, useChatThreads } from '../data/chat.js';
 import { useClock } from '../data/deps.js';
 import { QueryView } from '../data/query-view.js';
-import { ChatThreadView } from '../screens/chat/thread.js';
-import { ChatThreadsView } from '../screens/chat/threads.js';
 import { ChatNewView } from '../screens/chat/new.js';
+import { ChatPick, ChatThreadView } from '../screens/chat/thread.js';
+import { ChatThreadsView } from '../screens/chat/threads.js';
 import { useMe } from '../session/session.js';
 import { ErrorNotice } from './notice.js';
 
-const DAY_MS = 86_400_000;
+/** Toshkent boʻyicha bugungi kun — roʻyxat vaqti va kun ajratgichlari uchun. */
+export const useToday = (): string => useClock().today();
 
-/** «Bugun» va «Kecha» (Toshkent) — kun ajratgichlari uchun. */
-export function useDays() {
-  const clock = useClock();
-  const ymd = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tashkent' });
-  return { today: clock.today(), yesterday: ymd.format(new Date(clock.nowMs() - DAY_MS)) };
-}
+const PREFIX = '/staff/chat/';
 
-/** MS-37 Xabarlar (xodim va ustoz, ADR 0012). */
+/** MS-37 Xabarlar (xodim va ustoz, ADR 0012). Keng ekranda ochiq suhbat belgilanadi. */
 export function ChatThreadsPage() {
   const navigate = useNavigate();
+  const path = useRouterState({ select: (s) => s.location.pathname });
   const [filter, setFilter] = useState<ChatListFilter>('all');
   const [q, setQ] = useState('');
   const query = useChatThreads(filter, q);
-  const { today } = useDays();
+  const today = useToday();
   return (
     <QueryView query={query}>
       {(list) => (
@@ -35,6 +32,7 @@ export function ChatThreadsPage() {
           filter={filter}
           q={q}
           today={today}
+          active={path.startsWith(PREFIX) ? path.slice(PREFIX.length) : undefined}
           onFilter={setFilter}
           onQ={setQ}
           onOpen={(x) => void navigate({ to: '/staff/chat/$userId', params: { userId: x.userId } })}
@@ -53,7 +51,8 @@ export function ChatThreadPage() {
   const query = useChatThread(userId);
   const { reply, handled } = useChatActions(userId);
   const [text, setText] = useState('');
-  const days = useDays();
+  const today = useToday();
+  const wide = useWide();
   const me = useMe();
   return (
     <QueryView query={query}>
@@ -64,10 +63,12 @@ export function ChatThreadPage() {
           <>
             <ErrorNotice error={reply.error ?? handled.error} />
             <ChatThreadView
+              key={userId}
               thread={thread}
               text={text}
               busy={reply.isPending}
-              {...days}
+              today={today}
+              enterSends={wide}
               onText={setText}
               onSend={() =>
                 reply.mutate(text.trim(), {
@@ -92,7 +93,10 @@ export function ChatThreadPage() {
   );
 }
 
-/** MS-37 «Yangi xabar». */
+/** Keng ekranda suhbat tanlanmaganda (split-view oʻng paneli). */
+export const ChatPickPage = (): React.JSX.Element => <ChatPick />;
+
+/** «Yangi xabar». */
 export function ChatNewPage() {
   const navigate = useNavigate();
   const [q, setQ] = useState('');

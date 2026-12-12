@@ -5,7 +5,7 @@ import { useMyChat, useMyChatSend } from '../data/chat.js';
 import { QueryView } from '../data/query-view.js';
 import { MyChatView } from '../screens/chat/mine.js';
 import { useMe } from '../session/session.js';
-import { useDays } from './chat.js';
+import { useToday } from './chat.js';
 
 /** MG-12 / M-STU-05: ota-ona va oʻquvchining yozishmasi. */
 export function MyChatPage() {
@@ -14,7 +14,7 @@ export function MyChatPage() {
   const send = useMyChatSend();
   const haptic = useHaptic();
   const [text, setText] = useState('');
-  const days = useDays();
+  const today = useToday();
   return (
     <QueryView query={query}>
       {(chat) => (
@@ -24,7 +24,7 @@ export function MyChatPage() {
           text={text}
           busy={send.isPending}
           error={send.error ? errorText(send.error) : null}
-          {...days}
+          today={today}
           onText={setText}
           onSend={() =>
             send.mutate(text.trim(), {

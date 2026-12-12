@@ -6,7 +6,7 @@ const meta: Meta = { title: 'miniapp/Xabarlar — ota-ona va oʻquvchi (ADR 0012
 export default meta;
 type Story = StoryObj<typeof meta>;
 const noop = () => undefined;
-const DAYS = { today: '2026-12-12', yesterday: '2026-12-11' };
+const TODAY = '2026-12-12';
 
 export const MG12_Mine: Story = {
   tags: ['primary'],
@@ -16,7 +16,7 @@ export const MG12_Mine: Story = {
       role="guardian"
       text=""
       busy={false}
-      {...DAYS}
+      today={TODAY}
       onText={noop}
       onSend={noop}
     />
@@ -29,7 +29,7 @@ export const MSTU05_Empty: Story = {
       role="student"
       text=""
       busy={false}
-      {...DAYS}
+      today={TODAY}
       onText={noop}
       onSend={noop}
     />

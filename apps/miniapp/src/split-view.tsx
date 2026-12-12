@@ -10,6 +10,8 @@ interface Split {
   List: () => React.JSX.Element;
   /** Shu prefiks bilan boshlanadigan ekranlar o'ng panelda ochiladi. */
   details: readonly string[];
+  /** Telegram kabi butun balandlikdagi ekranlar (Xabarlar): chekkasiz, tanlanmaganda — o'z ko'rsatmasi. */
+  Pick?: () => React.JSX.Element;
 }
 
 /** Keng ekranda ro'yxat + tafsilot (T-164): qaysi ro'yxat qaysi ekranlar bilan yonma-yon. */
@@ -25,7 +27,12 @@ export const SPLITS: readonly Split[] = [
   { list: '/staff/approvals', List: staff('StaffApprovalsPage'), details: ['/staff/approvals/'] },
   { list: '/staff/groups', List: staff('StaffGroupsPage'), details: ['/staff/groups/'] },
   { list: '/staff/tickets', List: staff('StaffTicketsPage'), details: ['/staff/tickets/'] },
-  { list: '/staff/chat', List: chat('ChatThreadsPage'), details: ['/staff/chat/'] },
+  {
+    list: '/staff/chat',
+    List: chat('ChatThreadsPage'),
+    details: ['/staff/chat/'],
+    Pick: chat('ChatPickPage'),
+  },
   { list: '/staff/people', List: staff('StaffPeoplePage'), details: ['/staff/people/'] },
   {
     list: '/staff/announcements',
@@ -58,14 +65,29 @@ export function useSplit(path: string) {
   return r;
 }
 
+function PickHint() {
+  return (
+    <div className="flex h-full items-center justify-center p-8">
+      <div className="flex max-w-xs flex-col items-center gap-3 text-center">
+        <span className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+          <MousePointerClick className="size-7" aria-hidden />
+        </span>
+        <p className="text-sm text-text-muted">{t.split.pick}</p>
+      </div>
+    </div>
+  );
+}
+
 /** Chapda ro'yxat (tafsilotda — Telegram tugmalari passiv), o'ngda tafsilot yoki ko'rsatma. */
 export function SplitView({ split, detail }: { split: Split; detail: boolean }) {
-  const { List } = split;
+  const { List, Pick } = split;
+  // Xabarlar (Pick bor) — Telegram kabi: 360 px ro'yxat, o'ngda chekkasiz butun balandlikdagi suhbat.
+  const full = Boolean(Pick);
   return (
-    <div className="flex min-h-[calc(100vh-3.5rem)]">
+    <div className={`flex min-h-[calc(100vh-3.5rem)] ${full ? 'lg-chat-split' : ''}`}>
       <section
         aria-label={t.split.list}
-        className="sticky top-14 h-[calc(100vh-3.5rem)] w-[420px] shrink-0 overflow-y-auto border-r border-border px-2"
+        className={`sticky top-14 h-[calc(100vh-3.5rem)] shrink-0 overflow-y-auto border-r border-border ${full ? 'w-[360px]' : 'w-[420px] px-2'}`}
       >
         <PassiveControls active={detail}>
           <Suspense fallback={<LoadingState />}>
@@ -73,20 +95,17 @@ export function SplitView({ split, detail }: { split: Split; detail: boolean }) 
           </Suspense>
         </PassiveControls>
       </section>
-      <div className="min-w-0 flex-1">
+      <div className={`min-w-0 flex-1 ${full ? 'h-[calc(100vh-3.5rem)]' : ''}`}>
         {detail ? (
-          <div className="mx-auto max-w-3xl px-4 py-3">
+          <div className={full ? 'h-full' : 'mx-auto max-w-3xl px-4 py-3'}>
             <Outlet />
           </div>
+        ) : Pick ? (
+          <Suspense fallback={<LoadingState />}>
+            <Pick />
+          </Suspense>
         ) : (
-          <div className="flex h-full items-center justify-center p-8">
-            <div className="flex max-w-xs flex-col items-center gap-3 text-center">
-              <span className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                <MousePointerClick className="size-7" aria-hidden />
-              </span>
-              <p className="text-sm text-text-muted">{t.split.pick}</p>
-            </div>
-          </div>
+          <PickHint />
         )}
       </div>
     </div>

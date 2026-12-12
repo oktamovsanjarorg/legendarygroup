@@ -82,6 +82,7 @@ export class ChatViewService {
           lastAt: h.lastMessageAt.toISOString(),
           lastDirection: last.direction,
           waiting: h.waitingSince !== null,
+          unread: h.waitingSince === null ? 0 : Math.max(1, h.unread),
           problem: problems.has(h.userId),
         },
       ];

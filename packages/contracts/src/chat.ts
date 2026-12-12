@@ -73,6 +73,8 @@ export const ChatThreadRowSchema = ChatPersonSchema.extend({
   lastDirection: z.enum(CHAT_DIRECTIONS),
   /** Javob kutilyapti (BR-47). */
   waiting: z.boolean(),
+  /** Javob kutayotgan xabarlar soni (kutmasa — 0). */
+  unread: z.number().int().nonnegative(),
   /** Oxirgi 7 kunda bot xabari yetib bormagan. */
   problem: z.boolean(),
 });
