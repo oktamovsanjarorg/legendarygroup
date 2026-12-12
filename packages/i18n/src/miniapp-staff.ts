@@ -56,7 +56,7 @@ export const staffMessages = {
       approvals: 'Tasdiqlash soʻrovlari',
       leads: 'Lidlar',
       linkRequests: 'Bogʻlanish soʻrovlari',
-      tickets: 'Murojaatlar',
+      chat: 'Xabarlar',
       announcements: 'Eʼlonlar',
       undelivered: 'Yetib bormagan xabarlar',
       groups: 'Guruhlar',

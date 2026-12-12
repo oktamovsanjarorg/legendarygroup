@@ -17,6 +17,7 @@ import { ScheduleView } from '../screens/teacher/schedule.js';
 import { TodayView } from '../screens/teacher/today.js';
 import { HomeResults } from './home-results.js';
 import { useMe } from '../session/session.js';
+import { TeacherChatEntry } from './chat-entry.js';
 
 /** Ustoz tablari (T-114) — haqiqiy API. */
 export function TeacherTodayPage() {
@@ -29,7 +30,12 @@ export function TeacherTodayPage() {
           lessons={lessons}
           onOpen={(l) => void navigate({ to: '/lesson/$id', params: { id: l.id } })}
           onSchedule={() => void navigate({ to: '/schedule' })}
-          results={<HomeResults />}
+          results={
+            <>
+              <TeacherChatEntry />
+              <HomeResults />
+            </>
+          }
         />
       )}
     </QueryView>

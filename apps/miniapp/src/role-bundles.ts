@@ -19,11 +19,13 @@ const loadStaff = () => import('./bundles/staff.js');
 const loadTeacher = () => import('./bundles/teacher.js');
 const loadFamily = () => import('./bundles/family.js');
 const loadResults = () => import('./bundles/results.js');
+const loadChat = () => import('./bundles/chat.js');
 
 export const staff = bundle(loadStaff);
 export const teacher = bundle(loadTeacher);
 export const family = bundle(loadFamily);
 export const results = bundle(loadResults);
+export const chat = bundle(loadChat);
 const staffHome = bundle(() => import('./pages/staff.js'));
 
 /** Rolning bosh sahifasi. */
@@ -41,11 +43,11 @@ export async function preloadHome(role: RoleCode): Promise<void> {
 }
 
 const REST: Record<RoleCode, readonly (() => Promise<unknown>)[]> = {
-  director: [loadStaff, loadResults],
-  admin: [loadStaff, loadResults],
-  teacher: [loadResults],
-  guardian: [loadResults],
-  student: [],
+  director: [loadStaff, loadResults, loadChat],
+  admin: [loadStaff, loadResults, loadChat],
+  teacher: [loadResults, loadChat],
+  guardian: [loadResults, loadChat],
+  student: [loadChat],
 };
 
 /** Rolning qolgan ekranlari — fonda. Yuklanmasa jim: ekran ochilganda qayta uriniladi. */

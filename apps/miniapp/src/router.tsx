@@ -3,6 +3,7 @@ import { ForbiddenPage } from './layout.js';
 import { root } from './route-root.js';
 import { resultsRoutes } from './routes-results.js';
 import { staffRoutes } from './routes-staff.js';
+import { chatRoutes } from './routes-chat.js';
 import { HomePage } from './pages/home.js';
 import { ScreenError } from './pages/screen-error.js';
 import { SettingsPage } from './pages/settings.js';
@@ -195,6 +196,7 @@ const routeTree = root.addChildren([
   guardianAbsence,
   guardianTickets,
   ...staffRoutes,
+  ...chatRoutes,
   ...resultsRoutes,
 ]);
 

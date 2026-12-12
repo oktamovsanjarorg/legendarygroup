@@ -8,6 +8,7 @@ import {
   type StaffMenuKey,
   staffMenuFor,
 } from './data/staff-menu.js';
+import { useChatWaiting } from './data/chat.js';
 import { STAFF_ICONS } from './screens/staff/menu-icons.js';
 import { useMe } from './session/session.js';
 import { tabsFor } from './tabs.js';
@@ -22,12 +23,14 @@ export function useNavModel(): { tabs: readonly TabItem[]; side: readonly SideNa
   const me = useMe();
   const staff = isStaff(me.activeRole);
   const kpi = useStaffKpi(me.activeRole === 'director', staff);
+  const chat = useChatWaiting(staff && me.permissions.includes('chat.handle'));
   const tabs = tabsFor(me.activeRole, me.permissions);
   const counts: Partial<Record<StaffMenuKey, number>> = {
     queue: kpi.data?.queue,
     approvals: kpi.data?.approvals,
+    chat: chat.data,
   };
-  const waiting = (counts.queue ?? 0) + (counts.approvals ?? 0);
+  const waiting = (counts.queue ?? 0) + (counts.approvals ?? 0) + (counts.chat ?? 0);
   const withBadge = tabs.map((x) =>
     x.to === '/' && staff && waiting > 0 ? { ...x, badge: waiting } : x,
   );

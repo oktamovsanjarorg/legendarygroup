@@ -13,6 +13,8 @@ export interface StaffKpi {
   queue: number;
   /** Faqat Director (approval.decide). */
   approvals?: number;
+  /** ADR 0012: javob kutayotgan suhbatlar (`/chat/waiting-count`). */
+  chatWaiting?: number;
   /** T-220: tugagan, davomati yo'q darslar — «Kutayotgan ishlar»da birma-bir. */
   unmarkedList?: readonly UnmarkedLesson[];
 }

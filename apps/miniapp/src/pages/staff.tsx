@@ -18,6 +18,7 @@ import { type KpiTarget, StaffDashboardView } from '../screens/staff/dashboard.j
 import { STAFF_ICONS } from '../screens/staff/menu-icons.js';
 import { ReviewView } from '../screens/staff/review.js';
 import { staffTodos } from '../data/staff-todo.js';
+import { useChatWaiting } from '../data/chat.js';
 import { useMe } from '../session/session.js';
 import { HomeResults } from './home-results.js';
 import { StudentListScreen } from './student-list-screen.js';
@@ -49,6 +50,7 @@ export function StaffDashboardPage() {
   const me = useMe();
   const navigate = useNavigate();
   const query = useStaffKpi(me.activeRole === 'director');
+  const chat = useChatWaiting(me.permissions.includes('chat.handle'));
   const badges: Partial<Record<StaffMenuKey, number>> = {
     queue: query.data?.queue,
     approvals: query.data?.approvals,
@@ -67,7 +69,7 @@ export function StaffDashboardPage() {
       {(k) => (
         <StaffDashboardView
           k={k}
-          todos={staffTodos(k, (p) => me.permissions.includes(p))}
+          todos={staffTodos({ ...k, chatWaiting: chat.data }, (p) => me.permissions.includes(p))}
           onTodo={(i) => void navigate({ to: i.to, params: i.params })}
           actions={actions}
           results={<HomeResults />}
