@@ -15,10 +15,20 @@ import { DB_TOKEN } from '../../common/db/db.tokens.js';
 export interface PrevTuition {
   enrollmentId: string;
   groupId: string;
+  /** O'sha oy uchun undirilgan o'qish summasi — qatorga qo'llangan oldingi oy krediti qaytarilgan. */
   amount: bigint;
   period: string;
+  /** A'zolik oynasi (T-190): kredit faqat shu kunlardagi darslar uchun. */
+  startDate: string;
+  endDate: string | null;
   penaltyConfig: Record<string, unknown> | null;
 }
+
+/** Qatorga yozilgan BR-5/9 krediti ledger'da `credit` (manfiy) — qator summasi undan keyingi net. */
+const GROSS_TUITION = sql<string>`${invoiceLines.amount} + coalesce((
+  select -sum(le.amount) from ledger_entries le
+  where le.ref_table = 'invoice_lines' and le.ref_id = ${invoiceLines.id}
+    and le.entry_type = 'credit'), 0)`;
 
 /** BR-2 oy yopish uchun o'tgan oy ma'lumotlari (o'qish; yozish — generator tranzaksiyasida). */
 @Injectable()
@@ -54,8 +64,10 @@ export class MonthCloseRepository {
       .select({
         enrollmentId: invoiceLines.enrollmentId,
         groupId: enrollments.groupId,
-        amount: invoiceLines.amount,
+        amount: GROSS_TUITION,
         period: invoices.period,
+        startDate: enrollments.startDate,
+        endDate: enrollments.endDate,
         penaltyConfig: groups.penaltyConfig,
       })
       .from(invoiceLines)
@@ -76,14 +88,15 @@ export class MonthCloseRepository {
   }
 
   /**
-   * Guruhning oydagi oddiy (regular) darslari: jami (asl jadval, bekor qilinganlar bilan),
-   * markaz bekor qilgan va qo'shimcha dars bilan qoplanmaganlar (BR-5 — kredit).
+   * Guruhning oydagi oddiy (regular) darslari `from..to`: jami (asl jadval, bekor qilinganlar
+   * bilan — BR-3 bilan bir xil maxraj) va `until` gacha markaz bekor qilgan, qo'shimcha dars bilan
+   * qoplanmaganlar (BR-5 — kredit; a'zolik tugagandan keyingisi sanalmaydi, T-190).
    */
-  async lessonCounts(groupId: string, from: string, to: string) {
+  async lessonCounts(groupId: string, from: string, to: string, until: string = to) {
     const [row] = await this.db
       .select({
         total: sql<number>`count(*)::int`,
-        cancelled: sql<number>`count(*) filter (where ${lessons.status} = 'cancelled' and ${lessons.compensation} is distinct from 'makeup')::int`,
+        cancelled: sql<number>`count(*) filter (where ${lessons.status} = 'cancelled' and ${lessons.compensation} is distinct from 'makeup' and ${lessons.date} <= ${until})::int`,
       })
       .from(lessons)
       .where(

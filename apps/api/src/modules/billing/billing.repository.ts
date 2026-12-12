@@ -28,7 +28,7 @@ import {
   type ReceiptRow,
   type Transaction,
 } from '@lg/db';
-import { and, desc, eq, gte, inArray, isNull, lte, ne, or, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNull, lte, or, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { billableGroup, notTransferredIn } from './group-billing.repository.js';
 import type { ActiveEnrollmentInfo } from './billing.types.js';
@@ -182,6 +182,11 @@ export class BillingRepository {
       .where(eq(invoices.id, invoiceId));
   }
 
+  /**
+   * BR-3 maxraji (T-190): oydagi asl jadval bo'yicha oddiy darslar, bekor qilinganlari bilan —
+   * BR-5 krediti bilan bir xil. Bekor qilingan dars kredit bilan qoplanadi; maxrajdan chiqarilsa
+   * oy o'rtasida kelgan o'quvchi bir darsga ko'proq to'lardi va kreditni ham olardi.
+   */
   async countPlannedLessons(groupId: string, fromDate: string, toDate: string): Promise<number> {
     const [row] = await this.db
       .select({ count: sql<number>`count(*)::int` })
@@ -189,9 +194,9 @@ export class BillingRepository {
       .where(
         and(
           eq(lessons.groupId, groupId),
+          eq(lessons.kind, 'regular'),
           gte(lessons.date, fromDate),
           lte(lessons.date, toDate),
-          ne(lessons.status, 'cancelled'),
         ),
       );
     return row?.count ?? 0;

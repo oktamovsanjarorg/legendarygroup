@@ -612,6 +612,13 @@
 - **Tekshiruv:** prod'da DB tartibi to'g'ri (A–Z), Mini App'da ham (e2e). «Ishlamayotgandek» — tartib almashganda yangi sahifa 20 ta qarz so'rovidan keyin keladi, shu vaqt eski ro'yxat hech qanday belgisiz turardi; «Kod» va «Yangi» — bir martada import qilingan o'quvchilarda bir-birining teskarisi.
 - **Bajarildi (2026-11-30):** `sort=course` — bugungi fan (A–Z) → ism → id, fani yo'qlar oxirida; keyset cursor (`currentCourseName` — org modulining SQL'i, aliaslar aniq); ro'yxat qatorida `course`. Mini App: «Fan bo'yicha» — fan sarlavhali bo'limlar; tartib/filtr almashganda eski ro'yxat xira va «Yangilanmoqda…». Testlar: `enrollments.int.test.ts` (tartib, fansizlar oxirida, sahifalar), `student-list.test.tsx` (+2).
 
+### ✅ T-190 · Oy yopilishi: BR-3/BR-5 yagona maxraj, kredit asosi va aʼzolik oynasi
+
+- **Bog'liq:** T-202, T-203, T-165 · **Talablar:** BR-3, BR-5, BR-9 · **Qaror:** Q-125
+- **Sabab (egasi, 2026-12-02: «loyihani oʻrganib chiq va mantiqiy nomuvofiqliklarni aniqla, aniq qismlarni toʻgʻrila»):** auditda uchta pul xatosi topildi: (1) kredit asosi — oʻtgan oy qatorining net summasi (oldingi oy krediti ayrilgan) edi, ketma-ket oylarda kredit kichrayib borardi; (2) oy oʻrtasida kelgan oʻquvchiga aʼzo boʻlmasidan oldin bekor qilingan darslar uchun ham kredit berilardi; (3) BR-3 maxraji bekor qilinganlarsiz edi — kelgan oʻquvchi bir darsga koʻproq toʻlab, keyin kreditni ham olardi.
+- **AC:** `countPlannedLessons` — oddiy darslar, bekor qilinganlari bilan (BR-3 = BR-5 maxraji, oldindan koʻrish `GET /billing/first-month` ham); kredit asosi — qator summasi + shu qatorga yozilgan `credit` ledger yozuvi; maxraj va kredit — aʼzolik oynasida. Qizil test avval.
+- **Bajarildi (2026-12-02):** `billing.repository.ts`, `month-close.repository.ts`, `month-close.service.ts`; test `month-close-credit.int.test.ts` (3 ssenariy, avval qizil). Mavjud billing/students/org int testlari oʻzgarishsiz yashil.
+
 ### ✅ T-186 · Guruh kartochkasi: amallar tepada
 
 - **Bog'liq:** T-136, T-183 · **Talablar:** 11-ux §5
