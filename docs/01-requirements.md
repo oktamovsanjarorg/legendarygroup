@@ -88,7 +88,25 @@ Har bir talab ID'ga ega (`FR-<modul>-<raqam>`). Vazifalar ([09-tasks.md](09-task
 - **FR-RPT-4** Ota-ona bildirishnoma sozlamalari (qaysi xabarlar kelsin); "kelmadi" va to'lov xabarlarini o'chirib bo'lmaydi.
 - **FR-RPT-5** Ommaviy e'lon: Admin/Director tanlangan guruh(lar) ota-onalariga xabar yuboradi (rasm/fayl bilan), yetkazilish statistikasi.
 - **FR-RPT-6** Telegram cheklovlariga rioya: navbat orqali yuborish (umumiy ≤ 25 xabar/s, bitta chatga ≤ 1 xabar/s), bot bloklangan bo'lsa — belgilanadi va Admin'ga ko'rsatiladi.
-- **FR-RPT-7** Ota-onadan murojaat (bot orqali savol) → Admin'ga ticket; javob botga qaytadi.
+- **FR-RPT-7** ~~Ota-onadan murojaat (bot orqali savol) → Admin'ga ticket~~ → **FR-MSG** bilan almashtirildi (ADR 0012, 2026-12-12).
+
+## MSG — Xabarlar (ADR 0012)
+
+- **FR-MSG-1** Ota-ona va oʻquvchi botga istalgan xabar (matn, rasm, ovoz, video, fayl, audio) yoki Mini App'dan matn yozadi — bitta uzluksiz yozishmaga tushadi; 30 daqiqada bir marta «yetkazildi» tasdigʻi.
+- **FR-MSG-2** Xodimlarga (Director/Admin va bolaning asosiy ustozi) Telegram'da karta keladi; kartaga Reply — javob egasiga boradi.
+- **FR-MSG-3** Mini App «Xabarlar»: suhbatlar roʻyxati (qidiruv; hammasi / javob kutmoqda / muammolar), suhbat, «Javob shart emas», yangi xabar (istalgan ota-ona/oʻquvchiga).
+- **FR-MSG-4** Xodim suhbatda shu odamga bot yuborgan hamma xabarni (davomat, toʻlov, hisobot, eʼlon) va yetib bormaganlarini koʻradi.
+- **FR-MSG-5** Ustoz faqat hozirgi guruhlaridagi oʻquvchilar va ularning ota-onalari bilan yozisha oladi.
+
+## TST — Onlayn test (ADR 0013)
+
+- **FR-TST-1** Ustoz onlayn test yaratadi: nomi, guruh, savollar soni, fayl (PDF/rasm, ixtiyoriy), kalit; qoʻshimcha — vaqt chegarasi, ochilish oynasi, bloklar (turli ball), yozma savollar, shkala; shablon.
+- **FR-TST-2** Kalit erkin formatda kiritiladi (ketma-ket, raqamlangan, kirill, raqam) va saqlashdan oldin katakchalarda koʻrsatiladi; xato aniq aytiladi.
+- **FR-TST-3** Oʻquvchi Mini App'da topshiradi: javoblar varagʻi va «Tez kiritish», navigator, avtosaqlash, offline navbat; bir urinish; vaqt server boʻyicha.
+- **FR-TST-4** Avtomatik baholash; natija `test_results`ga tushadi (reyting, ota-ona xabari, hisobotlar).
+- **FR-TST-5** Kalit tuzatilsa hamma natija qayta baholanadi, oʻzgarganlarga xabar boradi.
+- **FR-TST-6** Ustozga savol tahlili: qiyinlik, diskriminatsiya, chalgʻituvchi variantlar, «Eng qiyin 5 savol»; Excel/PDF.
+- **FR-TST-7** Qogʻoz test: ustoz oʻquvchi javoblarini qator qilib yoki Excel bilan kiritadi — xuddi shunday baholanadi.
 
 ## DASH — Statistika, prognoz, monitoring
 

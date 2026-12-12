@@ -1132,6 +1132,7 @@
 ### ⬜ T-228 · «Natijalar» qayta koʻrib chiqish: utest integratsiyasi va Excel chala maʼlumotlar
 
 - **Sabab (egasi, 2026-12-08):** «natijalar boʻlimini ham qayta koʻrib chiq, utest integratsiyasini ham va Excel formatdagi chala maʼlumotlarni ham toʻgʻrila».
+- **2026-12-12:** utest integratsiyasi bekor (egasi: «integratsiya qilib oʻtirmasdan… oʻzimizda»; ADR 0013) — onlayn test F9 (T-270…T-281) da quriladi; T-197…T-199 (PR #134/#135) yopildi. Bu vazifada faqat Excel chala maʼlumotlar qismi qoladi.
 
 ### 🟨 T-229 · Botga havolasiz kelgan — oʻquvchi; ustoz kartada tasdiqlaydi (Sherzod modeli)
 
@@ -1235,3 +1236,107 @@
 
 - **Bog'liq:** T-507
 - **AC:** prod'da Director birinchi ishga tushirish ustasi (T-117) orqali markaz, kurs, ustoz, guruh(lar) va o'quvchilarni kiritadi; ustoz va ota-onalar botga ulanadi; real davomat, baho, to'lov va chek oqimlari ishlaydi; fikr-mulohaza tugmasi (T-118) orqali kelgan kamchiliklar backlog'ga vazifa bo'lib tushadi va tuzatiladi; keyingi ustozlarni qo'shishga tayyorlik loyiha egasi tomonidan tasdiqlanadi.
+
+## F7 — Xabarlar (ADR 0012, `plan-2026-12.md` §A)
+
+### ✅ T-250 · Reja: xabarlar, ota-ona/oʻquvchi rejimlari, oʻz test tizimi
+
+- **Sabab (egasi, 2026-12-12):** «sherzodabduxalimov loyihasidek xabarlar boʻlimini yarat + ota-ona, oʻquvchi rejimlarini rejalashtir; utest bilan integratsiya qilmasdan test yaratish va baholashni oʻzimizda; UI/UX yoʻnalishlari».
+- **AC:** `plan-2026-12.md`, ADR 0012, ADR 0013, FR-MSG, FR-TST, BR-41…BR-46, Q-135…Q-140, ekran ID'lari (MS-37/38, MG-12, M-STU-05…08, MT-12…14), vazifalar F7–F9.
+
+### ⬜ T-251 · Xabarlar: maʼlumot va kontrakt
+
+- **Talablar:** FR-MSG-1…3 · **ADR:** 0012
+- **AC:** migratsiya (expand): `chat_threads`, `chat_messages` (`forbid_mutation`), `notifications.telegram_message_id`, bildirishnoma turlari `chat_message`, `chat_reply`; eski `ticket_messages` → `chat_messages` koʻchirish (idempotent); ruxsatlar `chat.handle`, `chat.handle_own`, `chat.write`; Zod sxemalar `packages/contracts/src/chat.ts`.
+
+### ⬜ T-252 · Xabarlar: API
+
+- **Bogʻliq:** T-251 · **Talablar:** FR-MSG-1…5, BR-47
+- **AC:** `GET /chat/threads` (q, filter all|waiting|problems), `GET /chat/threads/:userId` (vaqt chizigʻi), `POST /chat/threads/:userId/messages`, `POST /chat/threads/:userId/handled`, `GET /chat/people`, `GET /chat/me`, `POST /chat/me/messages`, `GET /chat/media/:id`, `POST /internal/chat/inbox`; scope (Ustoz — oʻz guruhlari), begona — 404; audit; karta xodimlarga; har endpoint uchun forbidden testi.
+
+### ⬜ T-253 · Xabarlar: bot va worker
+
+- **Bogʻliq:** T-252
+- **AC:** worker `message_id`ni yozadi; bot — erkin xabar (matn/rasm/ovoz/video/fayl/audio) → inbox, «✅ Yetkazildi» (30 daqiqada bir), xodim Reply → javob («✅ Ismga yuborildi»); roʻyxatdan oʻtmaganga eski javob.
+
+### ⬜ T-254 · Mini App xodim: «Xabarlar» (MS-37, MS-38)
+
+- **Bogʻliq:** T-252 · **UX:** `plan-2026-12.md` §A
+- **AC:** roʻyxat (qidiruv, filtrlar, son belgilari), suhbat (pufakchalar, kun ajratgichi, bot xabarlari, «Javob shart emas», telefon, oʻquvchi kartasi), yangi xabar; «Bugun»da «Javob kutmoqda · N», Menyu va yon panelda «Xabarlar»; kompyuterda ikki panel; 5 holat; testlar.
+
+### ⬜ T-255 · Mini App ota-ona va oʻquvchi: yozishma (MG-12, M-STU-05)
+
+- **Bogʻliq:** T-252
+- **AC:** ota-ona «Koʻproq» → «Xabarlar» (MG-09 «Murojaat» oʻrniga), «Asosiy»da «💬 Markazga yozish»; oʻquvchi «Bugun»da «💬 Ustozga yozish»; boʻsh holat yoʻriqnomasi; 5 holat; testlar.
+
+### ⬜ T-256 · Murojaat (tickets) API'sini olib tashlash (contract)
+
+- **Bogʻliq:** T-255 prod'da ≥ 2 hafta
+- **AC:** web W-21 «Xabarlar»ga almashtiriladi; `tickets` endpoint'lari va jadvallari olib tashlanadi (migratsiya — contract).
+
+## F8 — Ota-ona va oʻquvchi rejimlari (`plan-2026-12.md` §B)
+
+### ⬜ T-260 · Ota-ona «Asosiy» (MG-01): Diqqat kartasi va tez amallar
+
+- **AC:** §B1 jadvali: farzand chiplari, «Diqqat» (qarz, bugun kelmadi, yangi natija, markaz javobi), bugun, oxirgi natijalar (oʻrtachaga nisbatan ↑↓), toʻlov holati, tez amallar; bitta API (`GET /guardian/home?studentId=`); 5 holat.
+
+### ⬜ T-261 · Ota-ona test natijasi (MG-03): onlayn test tafsiloti
+
+- **Bogʻliq:** T-273 · **AC:** ball, toʻgʻri/xato/boʻsh, boʻlimlar, guruh oʻrtachasi, eng koʻp xato qilingan savollar; oʻrin yoʻq (Q-42).
+
+### ⬜ T-262 · Bildirishnomalarda ish tugmasi (deep link)
+
+- **AC:** har ota-ona/oʻquvchi xabari ostida bitta tugma: «Natijani koʻrish», «Toʻlash», «Javob yozish», «Testni boshlash» (`startapp`).
+
+### ⬜ T-263 · Oʻquvchi «Bugun» (M-STU-01): ochiq testlar, darslar, natija, yozish
+
+- **Bogʻliq:** T-273 · **AC:** §B2: ochiq testlar (muddat, qolgan vaqt, «Boshlash»), bugungi darslar, «Haftani koʻrish», oxirgi natija, «💬 Ustozga yozish».
+
+### ⬜ T-264 · Oʻquvchi tablari: «Testlar» (M-STU-06) «Jadval» oʻrniga
+
+- **Qaror:** Q-139 · **AC:** Bugun · Testlar · Natijalar · Profil; jadval — «Bugun» ichida.
+
+### ⬜ T-265 · Oʻquvchi «Profil»: ota-onani ulash va sozlamalar
+
+- **AC:** «👨‍👩‍👧 Ota-onamni ulash» (T-222 havolasi, ulangan ota-onalar roʻyxati), bildirishnoma sozlamalari.
+
+### ⬜ T-266 · Ota-ona sozlamalari: farzand boʻyicha xabarlar
+
+- **AC:** C-04 da farzand boʻyicha bildirishnoma turlari, haftalik hisobot kuni.
+
+## F9 — Oʻz onlayn test tizimimiz (ADR 0013, `plan-2026-12.md` §C)
+
+### ⬜ T-270 · Domen: kalit parseri va baholash dvigateli
+
+- **Talablar:** FR-TST-2, BR-41…BR-44
+- **AC:** `parseKey` (ketma-ket / raqamlangan, kirill, raqam, aniq xato matnlari), `normalizeChoice/Text/Numeric`, `gradeAttempt` (millipoint, `choice/any/numeric/text/void`, bloklar, clamp), shkalalar (`percent`, `five_point`, `dtm189`); utest 01 §9 jadvalidagi 24 holat + fast-check.
+
+### ⬜ T-271 · Onlayn test: migratsiya va kontrakt
+
+- **AC:** `tests.mode/question_count/scale/settings/file_id/key_version`, `test_answer_keys`, `test_attempts`, `test_results.score_milli` (expand); Zod sxemalar.
+
+### ⬜ T-272 · API: onlayn test yaratish, kalit, fayl, ochish/yopish
+
+- **AC:** RBAC (`test.manage`, guruh scope), kalit faqat xodimga, audit, forbidden testlari; ochilganda oʻquvchilarga «Test ochildi».
+
+### ⬜ T-273 · API: urinish — boshlash, avtosaqlash, topshirish, muddat
+
+- **Talablar:** BR-45, BR-46 · **AC:** bir urinish, server `deadline_at`, `client_seq` idempotent, kech javob rad, sweeper; natija → `test_results` (FR-GRD-6 xabari oʻzgarishsiz).
+
+### ⬜ T-274 · Mini App ustoz: test yaratish (MT-12), kalit (MT-13), test sahifasi (MT-14)
+
+### ⬜ T-275 · Mini App oʻquvchi: testlar (M-STU-06), topshirish (M-STU-07), natija (M-STU-08)
+
+- **AC:** javoblar varagʻi + «Tez kiritish», navigator, avtosaqlash belgisi, offline navbat, boʻsh savollar ogohlantirishi; 320 px da gorizontal siljish yoʻq.
+
+### ⬜ T-276 · Bot: test ochildi, muddat eslatmasi, natija
+
+### ⬜ T-277 · Qayta baholash (kalit tuzatilsa), `void`, audit, xabar
+
+### ⬜ T-278 · Savol tahlili, «Eng qiyin 5 savol», eksport
+
+### ⬜ T-279 · Qogʻoz test: javoblar qatorini kiritish, Excel'da `answers` ustuni
+
+### ⬜ T-280 · Shablonlar, bloklar (DTM), yozma javoblar
+
+### ⬜ T-281 · Rasch (≥ 15 topshiruvchi) va daraja

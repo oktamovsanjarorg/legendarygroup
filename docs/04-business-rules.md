@@ -80,6 +80,14 @@
 
 - **BR-37** Ustoz baho va izohni dars kuni + 3 kun ichida (oxirgi kun 23:59 gacha) yozadi/tahrirlaydi; keyin — faqat Admin, sabab bilan (audit).
 
+- **BR-41** Onlayn test bali — **millipoint** (`bigint`, ball × 1000), float yoʻq; yakuniy ball `test_results.score_milli`, `score` = pastga yaxlitlangan butun (eski ekranlar). Baholash — `packages/domain` sof funksiyasi (ADR 0013).
+- **BR-42** Boʻsh javob — 0 ball, jarima yoʻq (jarima sozlangan boʻlsa ham); yigʻindi 0 dan past emas; `void` savol — hammaga toʻliq ball.
+- **BR-43** Normalizatsiya: variant harfi — lotin/kirill (pozitsiya boʻyicha: а б в г д е → a b c d e f), raqam (1→a), katta-kichik; matn — NFKC, kichik harf, apostroflar bitta, oxirgi tinish belgisi yoʻq; raqam — vergul = nuqta, mingliklar ajratgichi, kasr `1/2`; tolerance chegarasi inklyuziv.
+- **BR-44** Kalit savollar sonidan farq qilsa yoki variant chegarasidan tashqari harf boʻlsa — saqlanmaydi, aniq xato (qaysi savol).
+- **BR-45** Bir oʻquvchi — bir urinish. Vaqt — serverda (`deadline_at`); muddatdan keyin kelgan javob qabul qilinmaydi, urinish avtomatik topshiriladi.
+- **BR-46** Kalit oʻzgarsa `key_version + 1`, hamma topshirilgan urinish qayta baholanadi (idempotent); eski natija auditda; oʻquvchi va ota-onaga — faqat natijasi oʻzgarganlarga xabar.
+- **BR-47** Xabarlar (ADR 0012): `chat_messages` oʻzgarmaydi; «javob kutilmoqda» — suhbat egasidan kelgan xabardan keyin xodim javobi yoki «Javob shart emas»gacha; bir soatda 30 dan ortiq kiruvchi xabar saqlanadi, lekin xodimga karta yuborilmaydi.
+
 ## H. Churn risk (v1 qoidaviy model)
 
 - **BR-36** Ball 0–100, komponentlari (og'irliklar sozlanadi):
