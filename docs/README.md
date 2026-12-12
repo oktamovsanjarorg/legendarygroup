@@ -26,6 +26,7 @@
 | 13  | [13-antigravity.md](13-antigravity.md)             | Antigravity (agy) uchun parallel vazifalar: ishga tushirish, qoidalar, A-1…A-4    |
 | —   | [../CLAUDE.md](../CLAUDE.md)                       | Kod yozuvchi AI agentlar uchun qat'iy qoidalar                                    |
 | —   | [adr/](adr/)                                       | Arxitektura qarorlari jurnali (ADR)                                               |
+| —   | [plan-2026-12.md](plan-2026-12.md)                 | Reja: Xabarlar, ota-ona/oʻquvchi rejimlari, oʻz onlayn test tizimi (UI/UX bilan)  |
 
 ## Qisqacha
 
