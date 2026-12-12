@@ -48,13 +48,12 @@ export function canEditAttendance(params: CanEditAttendanceParams): CanEditAtten
 /**
  * BR-31, BR-10 "Kelmadi / kech qoldi" xabari qoidasi:
  * - Kelmadi (absent) -> xabar yuboriladi
- * - Kech qoldi (late) -> faqat kechikish >= 15 daqiqa bo'lsa xabar yuboriladi
+ * - Kech qoldi (late) -> kechikish sozlamadagi chegaradan (standart 15 daqiqa) kam bo'lmasa
  */
-export function shouldNotifyAbsenceOrLate(item: {
-  status: AttendanceStatus;
-  lateMinutes?: number | null;
-}): boolean {
+export function shouldNotifyAbsenceOrLate(
+  item: { status: AttendanceStatus; lateMinutes?: number | null },
+  lateThresholdMin: number,
+): boolean {
   if (item.status === 'absent') return true;
-  if (item.status === 'late' && (item.lateMinutes ?? 0) >= 15) return true;
-  return false;
+  return item.status === 'late' && (item.lateMinutes ?? 0) >= lateThresholdMin;
 }
