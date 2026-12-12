@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import html from '../index.html?raw';
 import boot from '../public/boot.js?raw';
 import { App } from './app.js';
+import { hideSplash } from './splash.js';
 import { LOGO_VIEWBOX, LOGO_MONOGRAM_PATH, LOGO_TAGLINE_PATH } from './brand-logo.js';
 import { appWebApp } from './test-webapp.js';
 
@@ -53,6 +54,13 @@ describe('C-01: ochilish ekrani (T-242)', () => {
     expect(splash()?.className).toBe('');
     api.release();
     await waitFor(() => expect(splash()).toBeNull());
+  });
+
+  it('soʻnayotgan logotip darhol «holat» emas (ekran oʻquvchisi va e2e uni koʻrmaydi)', () => {
+    splash()?.setAttribute('role', 'status');
+    hideSplash();
+    expect(splash()?.getAttribute('role')).toBeNull();
+    expect(splash()?.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('bogʻlanmagan foydalanuvchi — logotip xush kelibsiz ekraniga joy beradi', async () => {

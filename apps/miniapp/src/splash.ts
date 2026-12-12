@@ -17,6 +17,9 @@ export function hideSplash(doc: Document = document): void {
   const el = doc.getElementById('splash');
   if (!el || el.classList.contains('out')) return;
   el.classList.add('out');
+  // So'nayotgan logotip endi «holat» emas: ekran o'quvchisi va testlar uni ko'rmaydi.
+  el.removeAttribute('role');
+  el.setAttribute('aria-hidden', 'true');
   setTimeout(() => el.remove(), FADE_MS);
 }
 
