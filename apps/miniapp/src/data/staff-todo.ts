@@ -2,6 +2,7 @@ import { miniappMessages as t } from '@lg/i18n';
 import type { StaffKpi } from '../screens/staff/dashboard.js';
 
 const d = t.todo;
+const chatT = t.chat;
 
 /** «Kutayotgan ishlar» bandi (T-220): gap + izoh + to'g'ridan-to'g'ri havola. */
 export interface TodoItem {
@@ -15,12 +16,28 @@ export interface TodoItem {
 
 const n = (s: string, v: number) => s.replace('{n}', String(v));
 
+/** ADR 0012: javob kutayotgan yozishmalar — birinchi (odam kutib turibdi). */
+function chatTodo(k: StaffKpi, can: (permission: string) => boolean): TodoItem[] {
+  const waiting = k.chatWaiting ?? 0;
+  if (waiting === 0 || !can('chat.handle')) return [];
+  return [
+    {
+      key: 'chat',
+      tone: 'warning',
+      title: n(chatT.todo, waiting),
+      hint: chatT.todoHint,
+      to: '/staff/chat',
+    },
+  ];
+}
+
 /**
  * Muhimlik tartibida: belgilanmagan darslar (har biri alohida), cheklar, so'rovlar, kelmaganlar.
  * Ruxsati yo'q ishi ko'rinmaydi (`can`).
  */
 export function staffTodos(k: StaffKpi, can: (permission: string) => boolean): TodoItem[] {
   const out: TodoItem[] = [];
+  out.push(...chatTodo(k, can));
   if (can('attendance.edit_past'))
     for (const l of k.unmarkedList ?? [])
       out.push({

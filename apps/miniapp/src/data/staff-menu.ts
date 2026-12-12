@@ -22,7 +22,7 @@ export type StaffMenuKey =
   | 'courses'
   | 'rooms'
   | 'holidays'
-  | 'tickets'
+  | 'chat'
   | 'announcements'
   | 'undelivered'
   | 'approvals'
@@ -90,7 +90,8 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
   { key: 'discounts', section: 'money', permission: 'discount.grant', to: '/staff/discounts' },
   { key: 'finance', section: 'money', permission: 'finance.view', to: '/staff/finance' },
   { key: 'payroll', section: 'money', permission: 'payroll.manage', to: '/staff/payroll' },
-  { key: 'tickets', section: 'comms', permission: 'ticket.handle', to: '/staff/tickets' },
+  // ADR 0012: «Murojaatlar» oʻrniga — ota-ona va oʻquvchi bilan yozishma
+  { key: 'chat', section: 'comms', permission: 'chat.handle', to: '/staff/chat' },
   {
     key: 'announcements',
     section: 'comms',

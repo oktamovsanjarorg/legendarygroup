@@ -3,7 +3,7 @@ import { LoadingState, PassiveControls } from '@lg/ui-tg';
 import { Outlet } from '@tanstack/react-router';
 import { MousePointerClick } from 'lucide-react';
 import { Suspense, useState } from 'react';
-import { staff } from './role-bundles.js';
+import { chat, staff } from './role-bundles.js';
 
 interface Split {
   list: string;
@@ -25,6 +25,7 @@ export const SPLITS: readonly Split[] = [
   { list: '/staff/approvals', List: staff('StaffApprovalsPage'), details: ['/staff/approvals/'] },
   { list: '/staff/groups', List: staff('StaffGroupsPage'), details: ['/staff/groups/'] },
   { list: '/staff/tickets', List: staff('StaffTicketsPage'), details: ['/staff/tickets/'] },
+  { list: '/staff/chat', List: chat('ChatThreadsPage'), details: ['/staff/chat/'] },
   { list: '/staff/people', List: staff('StaffPeoplePage'), details: ['/staff/people/'] },
   {
     list: '/staff/announcements',
