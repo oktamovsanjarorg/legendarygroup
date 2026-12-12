@@ -31,6 +31,7 @@ import { ForecastsModule } from './modules/forecasts/index.js';
 import { NotificationsModule } from './modules/notifications/index.js';
 import { AnnouncementsModule } from './modules/announcements/index.js';
 import { TicketsModule } from './modules/tickets/index.js';
+import { ChatModule } from './modules/chat/index.js';
 import { FeedbackModule } from './modules/feedback/index.js';
 import { AssistantModule } from './modules/assistant/index.js';
 import { OrgModule } from './modules/org/org.module.js';
@@ -85,6 +86,7 @@ export class AppModule {
         NotificationsModule,
         AnnouncementsModule,
         TicketsModule,
+        ChatModule,
         FeedbackModule,
         AssistantModule,
         HealthModule,

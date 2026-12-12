@@ -184,6 +184,8 @@ export const errorMessages = {
   EXPENSE_DATE_IN_FUTURE: 'Xarajat sanasi bugundan keyin boʻlishi mumkin emas.',
   TICKET_CLOSED: 'Murojaat yopilgan. Javob yozish uchun avval qayta oching.',
   NO_TELEGRAM: 'Foydalanuvchi Telegram botga ulanmagan — avval botga ulanishi kerak.',
+  CHAT_UNREACHABLE: 'Bu odam botga ulanmagan yoki botni bloklagan — xabar yetib bormaydi.',
+  CHAT_MEDIA_UNAVAILABLE: 'Faylni Telegramʼdan olib boʻlmadi (20 MB dan katta yoki eskirgan).',
 } as const;
 
 export type ErrorCode = keyof typeof errorMessages;
