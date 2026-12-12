@@ -44,6 +44,7 @@ function fakeApi() {
     join: async () => ({ result: 'pending' }),
     decideJoin: async () => ({ toast: 'Bajarildi' }),
     selfInvite: async () => ({ result: 'not_student' }),
+    chatInbox: async () => ({ status: 'skip' }),
     requestGuardianByTypedPhone: async () => ({ result: 'request_created' }),
     confirmTelegramLogin: async () => false,
     peekGuardianInvite: async (token) =>

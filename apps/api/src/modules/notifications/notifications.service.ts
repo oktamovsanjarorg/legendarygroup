@@ -56,6 +56,14 @@ interface RichPayload {
   files: { fileId: string; fileName: string }[];
 }
 
+/** ADR 0012: `payload.copy` — Telegram'dagi asl xabar (rasm/ovoz) nusxasi kartadan keyin. */
+function copyOf(p: Record<string, unknown>): { from_chat_id: string; message_id: number } | null {
+  const c = p.copy as { fromChatId?: unknown; messageId?: unknown } | undefined;
+  return c && typeof c.fromChatId === 'string' && typeof c.messageId === 'number'
+    ? { from_chat_id: c.fromChatId, message_id: c.messageId }
+    : null;
+}
+
 const isRich = (p: Record<string, unknown>): p is Record<string, unknown> & RichPayload =>
   typeof p.rich === 'object' && p.rich !== null && Array.isArray(p.files);
 
@@ -147,6 +155,12 @@ export class NotificationsService {
         },
         { dedupeKey },
       );
+      const copy = copyOf(payload);
+      if (copy)
+        await this.telegramOutbox.enqueue(
+          { ...base, method: 'copyMessage', payload: copy },
+          { dedupeKey: dedupeKey && `${dedupeKey}-copy` },
+        );
       if (typeof payload.fileId === 'string')
         await this.telegramOutbox.enqueue(
           {
@@ -191,8 +205,8 @@ export class NotificationsService {
   }
 
   /** Telegram qabul qildi (worker). */
-  async markSent(id: string): Promise<void> {
-    await this.repo.markSent(id, this.clock.now());
+  async markSent(id: string, telegramMessageId?: bigint): Promise<void> {
+    await this.repo.markSent(id, this.clock.now(), telegramMessageId);
   }
 
   /**
