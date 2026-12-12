@@ -61,6 +61,25 @@ export class StaffDirectoryService {
     return rows.map((r) => r.id);
   }
 
+  /**
+   * Bot: Telegram akkaunt egasi va uning faol rollari (ADR 0012 — xodim Reply'i yoki ota-ona
+   * xabari). Bloklangan — `null`.
+   */
+  async byTelegram(
+    telegramId: bigint,
+  ): Promise<{ id: string; pv: number; roles: RoleCode[] } | null> {
+    const rows = await this.db
+      .select({ id: users.id, pv: users.permissionsVersion, code: roles.code })
+      .from(users)
+      .leftJoin(userRoles, eq(userRoles.userId, users.id))
+      .leftJoin(roles, eq(roles.id, userRoles.roleId))
+      .where(and(eq(users.telegramId, telegramId), eq(users.status, 'active')));
+    const first = rows[0];
+    if (!first) return null;
+    const codes = rows.flatMap((r) => (r.code ? [r.code as RoleCode] : []));
+    return { id: first.id, pv: first.pv, roles: codes };
+  }
+
   private async hasActiveRole(
     userId: string,
     codes: readonly RoleCode[],

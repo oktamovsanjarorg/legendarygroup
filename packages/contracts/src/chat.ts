@@ -104,3 +104,29 @@ export type MyChat = z.infer<typeof MyChatSchema>;
 
 export const ChatWaitingCountSchema = z.object({ waitingCount: z.number().int().nonnegative() });
 export type ChatWaitingCount = z.infer<typeof ChatWaitingCountSchema>;
+
+/** Bot → API (ADR 0012): botga kelgan, boshqa ishlovchilar olmagan xabar. */
+export const BotChatInboxRequest = z.object({
+  telegramId: z.coerce.bigint().positive(),
+  messageId: z.coerce.bigint().positive(),
+  text: z.string().max(5000).nullish(),
+  media: z.object({ kind: z.enum(CHAT_MEDIA_KINDS), fileId: z.string().min(1).max(300) }).nullish(),
+  /** Xodim kartaga Reply qilgan boʻlsa — kartaning `message_id`si. */
+  replyTo: z.coerce.bigint().positive().nullish(),
+  /** Stiker, dumaloq video va h.k. — saqlanmaydi. */
+  unsupported: z.boolean().optional(),
+});
+export type BotChatInboxRequest = z.output<typeof BotChatInboxRequest>;
+
+export const BotChatInboxResult = z.object({
+  /**
+   * `ack` — ota-ona/oʻquvchi xabari saqlandi, «yetkazildi» deyiladi; `ok` — saqlandi, jim;
+   * `sent` — xodim javobi yuborildi (`name`); `skip` — bu xabar suhbat emas (bot oʻzi javob beradi);
+   * `unsupported`, `gone` (karta suhbati topilmadi), `unreachable` (egasi botda yoʻq).
+   */
+  status: z.enum(['ack', 'ok', 'sent', 'skip', 'unsupported', 'gone', 'unreachable']),
+  name: z.string().optional(),
+  /** Ota-ona rasm yubordi — chek boʻlsa ilovadan yuborish eslatmasi (Q-140). */
+  receiptHint: z.boolean().optional(),
+});
+export type BotChatInboxResult = z.infer<typeof BotChatInboxResult>;
