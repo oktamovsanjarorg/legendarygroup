@@ -3,6 +3,7 @@ import {
   ChildSwitcher,
   type ChildTab,
   EmptyState,
+  InlineButton,
   ListItem,
   MoneyText,
   Section,
@@ -112,10 +113,13 @@ interface Props {
   /** Tanlangan farzandniki; hali natija yoʻq — blok chiqmaydi. */
   last?: LastResult;
   onResults?: () => void;
+  /** MG-12: «💬 Markazga yozish» (ADR 0012). */
+  onChat?: () => void;
 }
 
 /** MG-01 Asosiy: farzand holati bir qarashda; qarz bo'lsa — «To'lash» (tab ildizi, Q-113) → MG-06. */
-export function GuardianHomeView({ items, selected, onSelect, onPay, last, onResults }: Props) {
+export function GuardianHomeView(p: Props) {
+  const { items, selected, onSelect, onPay, last, onResults, onChat } = p;
   const child = items.find((c) => c.id === selected) ?? items[0];
   if (!child)
     return <EmptyState title={t.childHome.noChildren} hint={t.childHome.noChildrenHint} />;
@@ -140,6 +144,7 @@ export function GuardianHomeView({ items, selected, onSelect, onPay, last, onRes
       <BalanceCard debt={child.debt} dueDate={child.dueDate} />
       {child.debt > 0n && <PrimaryButton onClick={onPay}>{t.childHome.pay}</PrimaryButton>}
       {last && <LastResultSection r={last} onOpen={onResults} />}
+      {onChat && <InlineButton onClick={onChat}>{t.chat.mine.open}</InlineButton>}
     </main>
   );
 }

@@ -1,7 +1,6 @@
-import type { PaymentSubmission, PublicSettings, TicketDetail, TicketItem } from '@lg/contracts';
+import type { PaymentSubmission, PublicSettings } from '@lg/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Submission } from '../screens/guardian/submission.js';
-import type { Ticket } from '../screens/guardian/tickets.js';
 import { useApi } from './deps.js';
 import { addDays } from './time.js';
 
@@ -74,53 +73,5 @@ export function useSendAbsence(today: string) {
           reason: v.reason,
         },
       }),
-  });
-}
-
-const OPEN: ReadonlySet<TicketItem['status']> = new Set(['open', 'in_progress']);
-const RECENT = 5;
-
-export const toTicket = (d: TicketDetail, meId: string): Ticket => {
-  const messages = d.messages.map((m) => ({
-    id: m.id,
-    from: m.authorId === meId ? ('me' as const) : ('center' as const),
-    text: m.text,
-    at: new Date(m.createdAt),
-  }));
-  return { id: d.id, status: messages.at(-1)?.from === 'center' ? 'answered' : 'open', messages };
-};
-
-/** MG-09 murojaatlar (FR-RPT-7): oxirgi 5 tasi, xabarlari bilan. */
-export function useMyTickets(meId: string) {
-  const api = useApi();
-  return useQuery({
-    queryKey: ['guardian', 'tickets'],
-    queryFn: async () => {
-      const { items } = await api.request<{ items: TicketItem[] }>('/tickets');
-      const recent = items.slice(0, RECENT);
-      const details = await Promise.all(
-        recent.map((i) => api.request<TicketDetail>(`/tickets/${i.id}`)),
-      );
-      return {
-        tickets: details.map((d) => toTicket(d, meId)),
-        openId: recent.find((i) => OPEN.has(i.status))?.id,
-      };
-    },
-  });
-}
-
-/** Ochiq murojaat bo'lsa — unga xabar, bo'lmasa yangi murojaat (mavzu — matn boshi). */
-export function useSendTicket() {
-  const api = useApi();
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ text, openId }: { text: string; openId?: string }) =>
-      openId
-        ? api.request(`/tickets/${openId}/messages`, { method: 'POST', body: { text } })
-        : api.request('/tickets', {
-            method: 'POST',
-            body: { subject: text.slice(0, 60), message: text },
-          }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['guardian', 'tickets'] }),
   });
 }

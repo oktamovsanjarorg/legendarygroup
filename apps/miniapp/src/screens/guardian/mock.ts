@@ -5,7 +5,6 @@ import type { Invoice, PaymentRow } from './payments.js';
 import type { ChildReport } from './report.js';
 import type { ChildResults } from './results.js';
 import type { TestResult } from './test-result.js';
-import type { Ticket } from './tickets.js';
 
 /** T-017c 3-qism maket ma'lumotlari (MG-*). Narx: 650 000 soʻm/oy. */
 const d = (iso: string) => new Date(`${iso}+05:00`);
@@ -144,36 +143,3 @@ export const PAYMENTS: PaymentRow[] = [
 ];
 
 export const CARD = { number: '8600 1234 5678 9012', holder: 'LEGENDARY GROUP MCHJ' };
-
-export const TICKETS: Ticket[] = [
-  {
-    id: 'k1',
-    status: 'answered',
-    messages: [
-      {
-        id: 'm1',
-        from: 'me',
-        text: 'Assalomu alaykum. Dekabrda dars jadvali oʻzgaradimi?',
-        at: d('2026-11-10T09:12:00'),
-      },
-      {
-        id: 'm2',
-        from: 'center',
-        text: 'Vaalaykum assalom! Yoʻq, jadval oʻzgarmaydi. Yangi yil taʼtili 30-dekabrdan.',
-        at: d('2026-11-10T10:05:00'),
-      },
-    ],
-  },
-  {
-    id: 'k2',
-    status: 'open',
-    messages: [
-      {
-        id: 'm3',
-        from: 'me',
-        text: 'Noyabr uchun chekni yubordim, tekshirib bera olasizmi?',
-        at: d('2026-11-12T08:40:00'),
-      },
-    ],
-  },
-];

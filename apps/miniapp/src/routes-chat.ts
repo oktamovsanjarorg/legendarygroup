@@ -13,4 +13,6 @@ export const chatRoutes = [
   route('/staff/chat', chat('ChatThreadsPage')),
   route('/staff/chat/new', chat('ChatNewPage')),
   route('/staff/chat/$userId', chat('ChatThreadPage')),
+  route('/chat', chat('MyChatPage')),
+  route('/tickets', chat('MyChatPage')),
 ];

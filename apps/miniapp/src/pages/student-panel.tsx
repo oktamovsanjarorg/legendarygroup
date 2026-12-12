@@ -14,6 +14,7 @@ import { StudentResultsView } from '../screens/student/results.js';
 import { StudentTodayView } from '../screens/student/today.js';
 import { ScheduleView } from '../screens/teacher/schedule.js';
 import { GuardianInviteBlock } from './guardian-invite.js';
+import { StudentChatEntry } from './student-chat-entry.js';
 
 /** `/students` boʻsh — Telegram oʻquvchiga bogʻlanmagan (uzilgan) holat. */
 const NOT_LINKED = {
@@ -41,12 +42,15 @@ function StudentTodayInner({ student }: { student: { id: string; fullName: strin
   return (
     <QueryView query={query}>
       {(data) => (
-        <StudentTodayView
-          studentName={student.fullName}
-          todayStatus={data.todayStatus}
-          todayLessons={data.todayLessons}
-          nextLesson={data.nextLesson}
-        />
+        <>
+          <StudentTodayView
+            studentName={student.fullName}
+            todayStatus={data.todayStatus}
+            todayLessons={data.todayLessons}
+            nextLesson={data.nextLesson}
+          />
+          <StudentChatEntry />
+        </>
       )}
     </QueryView>
   );

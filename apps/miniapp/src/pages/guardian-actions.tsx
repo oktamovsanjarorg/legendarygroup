@@ -5,10 +5,8 @@ import { useClock } from '../data/deps.js';
 import { useChildPayments, useChildren } from '../data/guardian.js';
 import {
   useMySubmission,
-  useMyTickets,
   usePaymentCard,
   useSendAbsence,
-  useSendTicket,
   useSubmitReceipt,
 } from '../data/guardian-actions.js';
 import { QueryView } from '../data/query-view.js';
@@ -16,9 +14,7 @@ import { useSelectedChild } from '../data/selected-child.js';
 import { AbsenceView } from '../screens/guardian/absence.js';
 import { PayView } from '../screens/guardian/pay.js';
 import { SubmissionView } from '../screens/guardian/submission.js';
-import { TicketsView } from '../screens/guardian/tickets.js';
 import { useFilePicker } from './use-file-picker.js';
-import { useMe } from '../session/session.js';
 
 const Alert = ({ error }: { error: unknown }) => (
   <p role="alert" className="mx-4 mt-3 rounded-xl bg-danger-bg p-3 text-sm text-danger">
@@ -106,27 +102,6 @@ export function GuardianAbsencePage() {
             sending={send.isPending}
             sent={send.isSuccess}
             onSend={(v) => send.mutate(v)}
-          />
-        </>
-      )}
-    </QueryView>
-  );
-}
-
-/** MG-09 murojaatlar (FR-RPT-7). */
-export function GuardianTicketsPage() {
-  const me = useMe();
-  const query = useMyTickets(me.id);
-  const send = useSendTicket();
-  return (
-    <QueryView query={query}>
-      {(d) => (
-        <>
-          {send.isError && <Alert error={send.error} />}
-          <TicketsView
-            tickets={d.tickets}
-            sending={send.isPending}
-            onSend={(text) => send.mutate({ text, openId: d.openId })}
           />
         </>
       )}
