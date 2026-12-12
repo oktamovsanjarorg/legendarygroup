@@ -1258,27 +1258,27 @@
 - **Sabab (egasi, 2026-12-12):** «sherzodabduxalimov loyihasidek xabarlar boʻlimini yarat + ota-ona, oʻquvchi rejimlarini rejalashtir; utest bilan integratsiya qilmasdan test yaratish va baholashni oʻzimizda; UI/UX yoʻnalishlari».
 - **AC:** `plan-2026-12.md`, ADR 0012, ADR 0013, FR-MSG, FR-TST, BR-41…BR-46, Q-135…Q-140, ekran ID'lari (MS-37/38, MG-12, M-STU-05…08, MT-12…14), vazifalar F7–F9.
 
-### ⬜ T-251 · Xabarlar: maʼlumot va kontrakt
+### ✅ T-251 · Xabarlar: maʼlumot va kontrakt
 
 - **Talablar:** FR-MSG-1…3 · **ADR:** 0012
 - **AC:** migratsiya (expand): `chat_threads`, `chat_messages` (`forbid_mutation`), `notifications.telegram_message_id`, bildirishnoma turlari `chat_message`, `chat_reply`; eski `ticket_messages` → `chat_messages` koʻchirish (idempotent); ruxsatlar `chat.handle`, `chat.handle_own`, `chat.write`; Zod sxemalar `packages/contracts/src/chat.ts`.
 
-### ⬜ T-252 · Xabarlar: API
+### ✅ T-252 · Xabarlar: API
 
 - **Bogʻliq:** T-251 · **Talablar:** FR-MSG-1…5, BR-47
 - **AC:** `GET /chat/threads` (q, filter all|waiting|problems), `GET /chat/threads/:userId` (vaqt chizigʻi), `POST /chat/threads/:userId/messages`, `POST /chat/threads/:userId/handled`, `GET /chat/people`, `GET /chat/me`, `POST /chat/me/messages`, `GET /chat/media/:id`, `POST /internal/chat/inbox`; scope (Ustoz — oʻz guruhlari), begona — 404; audit; karta xodimlarga; har endpoint uchun forbidden testi.
 
-### ⬜ T-253 · Xabarlar: bot va worker
+### ✅ T-253 · Xabarlar: bot va worker
 
 - **Bogʻliq:** T-252
 - **AC:** worker `message_id`ni yozadi; bot — erkin xabar (matn/rasm/ovoz/video/fayl/audio) → inbox, «✅ Yetkazildi» (30 daqiqada bir), xodim Reply → javob («✅ Ismga yuborildi»); roʻyxatdan oʻtmaganga eski javob.
 
-### ⬜ T-254 · Mini App xodim: «Xabarlar» (MS-37, MS-38)
+### ✅ T-254 · Mini App xodim: «Xabarlar» (MS-37, MS-38)
 
 - **Bogʻliq:** T-252 · **UX:** `plan-2026-12.md` §A
 - **AC:** roʻyxat (qidiruv, filtrlar, son belgilari), suhbat (pufakchalar, kun ajratgichi, bot xabarlari, «Javob shart emas», telefon, oʻquvchi kartasi), yangi xabar; «Bugun»da «Javob kutmoqda · N», Menyu va yon panelda «Xabarlar»; kompyuterda ikki panel; 5 holat; testlar.
 
-### ⬜ T-255 · Mini App ota-ona va oʻquvchi: yozishma (MG-12, M-STU-05)
+### ✅ T-255 · Mini App ota-ona va oʻquvchi: yozishma (MG-12, M-STU-05)
 
 - **Bogʻliq:** T-252
 - **AC:** ota-ona «Koʻproq» → «Xabarlar» (MG-09 «Murojaat» oʻrniga), «Asosiy»da «💬 Markazga yozish»; oʻquvchi «Bugun»da «💬 Ustozga yozish»; boʻsh holat yoʻriqnomasi; 5 holat; testlar.
