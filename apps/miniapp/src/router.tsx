@@ -163,11 +163,6 @@ const guardianAbsence = createRoute({
   path: '/absence',
   component: family('GuardianAbsencePage'),
 });
-const guardianTickets = createRoute({
-  getParentRoute: () => root,
-  path: '/tickets',
-  component: family('GuardianTicketsPage'),
-});
 
 const routeTree = root.addChildren([
   home,
@@ -194,7 +189,6 @@ const routeTree = root.addChildren([
   guardianPay,
   guardianSubmission,
   guardianAbsence,
-  guardianTickets,
   ...staffRoutes,
   ...chatRoutes,
   ...resultsRoutes,

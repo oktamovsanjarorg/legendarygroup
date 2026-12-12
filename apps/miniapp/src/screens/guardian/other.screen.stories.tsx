@@ -3,9 +3,8 @@ import { GUARDIAN_TABS, stateStories, TabRoot } from '../story-kit.js';
 import { SCHEDULE, WEEK } from '../teacher/mock-more.js';
 import { ScheduleView } from '../teacher/schedule.js';
 import { AbsenceView } from './absence.js';
-import { CHILD_TABS, TICKETS } from './mock.js';
+import { CHILD_TABS } from './mock.js';
 import { MoreView } from './more.js';
-import { TicketsView } from './tickets.js';
 
 const noop = () => undefined;
 const meta: Meta = { title: 'miniapp/Ota-ona/MG-08–11 Koʻproq' };
@@ -27,11 +26,6 @@ export const MG08_Absence: Story = {
 export const MG08_Sent: Story = {
   render: () => <AbsenceView childTabs={CHILD_TABS} initialChild="c1" sent onSend={noop} />,
 };
-export const MG09_Tickets: Story = {
-  tags: ['primary'],
-  render: () => <TicketsView tickets={TICKETS} onSend={noop} />,
-};
-export const MG09_Empty: Story = { render: () => <TicketsView tickets={[]} onSend={noop} /> };
 /** MG-10: farzand jadvali — Ustoz jadval ko'rinishi qayta ishlatiladi (o'rinbosar belgisisiz). */
 export const MG10_Schedule: Story = {
   render: () => (

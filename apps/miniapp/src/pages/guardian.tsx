@@ -19,9 +19,10 @@ import { ReceiptView } from '../screens/guardian/receipt.js';
 import { ResultsView } from '../screens/guardian/results.js';
 
 /** "Ko'proq" menyusi → ekran (jadval va bildirishnomalar — sozlamalarda). */
-const MORE_ROUTES: Partial<Record<MoreTarget, '/absence' | '/tickets' | '/settings'>> = {
+const MORE_ROUTES: Partial<Record<MoreTarget, '/absence' | '/chat' | '/settings'>> = {
   absence: '/absence',
-  tickets: '/tickets',
+  // ADR 0012: «Murojaatlar» oʻrniga markaz bilan yozishma (MG-12)
+  tickets: '/chat',
   notifications: '/settings',
   settings: '/settings',
 };
@@ -49,6 +50,7 @@ export function GuardianHomePage() {
               onPay={() => void navigate({ to: '/pay' })}
               last={results.data && latestResult(results.data)}
               onResults={() => void navigate({ to: '/results' })}
+              onChat={() => void navigate({ to: '/chat' })}
             />
           )}
         </QueryView>

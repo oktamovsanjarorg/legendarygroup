@@ -16,5 +16,4 @@ export {
   GuardianAbsencePage,
   GuardianPayPage,
   GuardianSubmissionPage,
-  GuardianTicketsPage,
 } from '../pages/guardian-actions.js';
