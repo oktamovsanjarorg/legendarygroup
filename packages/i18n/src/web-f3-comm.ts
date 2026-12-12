@@ -156,6 +156,8 @@ export const webF3CommMessages = {
       ticket_reply: 'Murojaatga javob',
       staff_task: 'Xodimga yangi ish',
       report_file: 'Hisobot fayli',
+      chat_message: 'Yangi xabar',
+      chat_reply: 'Markaz javobi',
       student_accepted: 'Oʻquvchi qabul qilindi',
     },
     cols: {

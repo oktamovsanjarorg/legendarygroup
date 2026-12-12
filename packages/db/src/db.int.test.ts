@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeDb, createDb, type Database } from './client.js';
 import { loadRootEnv, requireDatabaseUrl } from './env.js';
 import { runMigrations } from './migrate.js';
-import { auditLogs, rolePermissions, users } from './schema/index.js';
+import { auditLogs, chatMessages, chatThreads, rolePermissions, users } from './schema/index.js';
 import { seed } from './seed.js';
 
 loadRootEnv();
@@ -99,5 +99,43 @@ describe('audit_logs — faqat INSERT', () => {
       .returning();
     await db.insert(auditLogs).values({ actorId: u!.id, action: 'test', entity: 'test' });
     await expect(db.execute(sql`DELETE FROM users WHERE id = ${u!.id}`)).rejects.toThrow();
+  });
+});
+
+describe('chat_messages — faqat INSERT (ADR 0012, BR-47)', () => {
+  it('xabar yoziladi, UPDATE/DELETE bloklanadi; lg_app grant faqat INSERT/SELECT', async () => {
+    const [u] = await db
+      .insert(users)
+      .values({ fullName: 'Ota', phone: '+998900000098' })
+      .returning();
+    await db.insert(chatThreads).values({ userId: u!.id, lastMessageAt: new Date() });
+    await db.insert(chatMessages).values({
+      threadUserId: u!.id,
+      direction: 'in',
+      authorId: u!.id,
+      text: 'Salom',
+      channel: 'bot',
+    });
+    await expect(db.execute(sql`UPDATE chat_messages SET text = 'x'`)).rejects.toMatchObject(
+      IMMUTABLE,
+    );
+    await expect(db.execute(sql`DELETE FROM chat_messages`)).rejects.toMatchObject(IMMUTABLE);
+    const [p] = await db.execute<Record<string, boolean>>(sql`
+      SELECT has_table_privilege('lg_app', 'chat_messages', 'INSERT') AS ins,
+             has_table_privilege('lg_app', 'chat_messages', 'UPDATE') AS upd,
+             has_table_privilege('lg_app', 'chat_threads', 'UPDATE') AS thread_upd`);
+    expect(p).toEqual({ ins: true, upd: false, thread_upd: true });
+  });
+
+  it('matnsiz va mediasiz xabar rad etiladi', async () => {
+    const [t] = await db.select().from(chatThreads).limit(1);
+    await expect(
+      db.insert(chatMessages).values({
+        threadUserId: t!.userId,
+        direction: 'in',
+        authorId: t!.userId,
+        channel: 'app',
+      }),
+    ).rejects.toThrow();
   });
 });

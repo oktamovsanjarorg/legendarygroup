@@ -39,6 +39,9 @@ export const permissionLabels = {
   'announcement.send': 'Ommaviy eʼlon',
   'ticket.handle': 'Ota-ona murojaatlariga javob',
   'ticket.create': 'Murojaat yuborish',
+  'chat.handle': 'Xabarlar: hamma suhbatga javob',
+  'chat.handle_own': 'Xabarlar: oʻz guruhlari oʻquvchi va ota-onasi',
+  'chat.write': 'Markazga yoki ustozga yozish',
   'stats.operational': 'Davomat va natija statistikasi',
   'approval.decide': 'Tasdiqlash soʻrovlarini hal qilish',
 } as const;

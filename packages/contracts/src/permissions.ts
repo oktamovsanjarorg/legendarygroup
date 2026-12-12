@@ -47,6 +47,9 @@ export const PERMISSIONS = [
   'announcement.send',
   'ticket.handle',
   'ticket.create',
+  'chat.handle',
+  'chat.handle_own',
+  'chat.write',
 
   // Statistics & approvals
   'stats.operational',

@@ -18,6 +18,8 @@ export const NOTIFICATION_TITLES_UZ: Record<NotificationType, string> = {
   staff_task: 'Yangi ish (xodim)',
   student_accepted: 'Oʻquvchi qabul qilindi',
   report_file: 'Hisobot fayli',
+  chat_message: 'Yangi xabar (xodim)',
+  chat_reply: 'Markaz javobi',
 };
 
 /**
@@ -105,6 +107,9 @@ const TEMPLATE_RENDERERS: Record<NotificationType, TemplateRenderer> = {
   }),
   report_file: (p) => ({ title: String(p.title ?? ''), body: String(p.body ?? '') }),
   staff_task: (p) => ({ title: String(p.title ?? ''), body: String(p.body ?? '') }),
+  // ADR 0012: matnni API (`@lg/i18n` `chat`) tayyorlaydi.
+  chat_message: (p) => ({ title: String(p.title ?? ''), body: String(p.body ?? '') }),
+  chat_reply: (p) => ({ title: String(p.title ?? ''), body: String(p.body ?? '') }),
   student_accepted: (p) => ({
     title: 'Ustoz sizni qabul qildi ✅',
     body: `${p.groupName ? `Guruh: ${String(p.groupName)}\n\n` : ''}Darslar, davomat va natijalaringiz ilovada. Endi ota-onangizni ham ulang — ular davomat va toʻlovlarni koʻradi.`,

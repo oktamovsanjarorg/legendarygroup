@@ -42,6 +42,8 @@ const DIRECTOR_EXCLUDED: readonly Permission[] = [
   'payment.submit',
   'payroll.view_own',
   'ticket.create',
+  'chat.handle_own',
+  'chat.write',
 ];
 
 export const ROLE_PERMISSIONS: Readonly<Record<RoleCode, readonly Permission[]>> = {
@@ -69,6 +71,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<RoleCode, readonly Permission[]>>
     'cash.close',
     'announcement.send',
     'ticket.handle',
+    'chat.handle',
     'stats.operational',
   ],
   teacher: [
@@ -80,6 +83,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<RoleCode, readonly Permission[]>>
     'results.view',
     'payroll.view_own',
     'announcement.send',
+    'chat.handle_own',
     'stats.operational',
   ],
   guardian: [
@@ -89,7 +93,8 @@ export const ROLE_PERMISSIONS: Readonly<Record<RoleCode, readonly Permission[]>>
     'payment.submit',
     'billing.view',
     'ticket.create',
+    'chat.write',
     'stats.operational',
   ],
-  student: ['student.view', 'results.view'],
+  student: ['student.view', 'results.view', 'chat.write'],
 };
