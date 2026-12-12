@@ -9,6 +9,7 @@ import { registerJoin } from './join.js';
 import { registerTypedPhone } from './typed-phone.js';
 import { registerStaffOnboarding } from './staff-onboarding.js';
 import { registerStudentLogin } from './student-login.js';
+import { registerInbox } from './inbox.js';
 
 export interface BotDeps {
   env: Pick<BotEnv, 'TELEGRAM_BOT_TOKEN' | 'TELEGRAM_MINIAPP_URL'>;
@@ -51,6 +52,8 @@ export function createBot(deps: BotDeps): Bot {
   bot.command('help', (ctx: Context) =>
     ctx.reply(`<b>${t.help.title}</b>\n${t.help.body}`, { parse_mode: 'HTML' }),
   );
+  // ADR 0012: ota-ona/oʻquvchi xabari — yozishmaga; xodimning kartaga Reply'i — javob.
+  registerInbox(bot, deps.api);
   // To'lov cheki (rasm yoki fayl) kelganda — ilovaga yo'naltirish (T-206)
   bot.on(['message:photo', 'message:document'], (ctx: Context) =>
     ctx.reply(`<b>${t.receiptUploadHelp.title}</b>\n\n${t.receiptUploadHelp.body}`, {

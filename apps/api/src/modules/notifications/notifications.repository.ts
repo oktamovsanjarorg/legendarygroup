@@ -7,7 +7,7 @@ import {
   users,
 } from '@lg/db';
 import type { NotificationStatus, NotificationType } from '@lg/contracts';
-import { and, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 
 /** Tranzaksiya ichida ham (event handler) ishlashi uchun. */
@@ -124,7 +124,13 @@ export class NotificationsRepository {
   }
 
   /** Faqat navbatdagi xabar: fayl qismi yiqilgan bo'lsa, `failed` ustidan yozilmaydi. */
-  async markSent(id: string, at: Date) {
+  async markSent(id: string, at: Date, telegramMessageId?: bigint) {
+    // ADR 0012: birinchi xabar ID'si qoladi (karta; keyingi nusxa/fayl uni almashtirmaydi).
+    if (telegramMessageId !== undefined)
+      await this.db
+        .update(notifications)
+        .set({ telegramMessageId })
+        .where(and(eq(notifications.id, id), isNull(notifications.telegramMessageId)));
     await this.db
       .update(notifications)
       .set({ status: 'sent', sentAt: at, updatedAt: at })

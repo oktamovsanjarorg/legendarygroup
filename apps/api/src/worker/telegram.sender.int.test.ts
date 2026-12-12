@@ -1,4 +1,4 @@
-import { closeDb, createDb, type Database, outboxEvents } from '@lg/db';
+import { closeDb, createDb, type Database, notifications, outboxEvents, users } from '@lg/db';
 import { eq } from 'drizzle-orm';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -194,5 +194,38 @@ describe('Telegram yuboruvchi (T-010, FR-RPT-6)', () => {
       'sendDocument',
       'sendDocument',
     ]);
+  });
+
+  it('ADR 0012: karta `message_id`si saqlanadi, nusxa (copyMessage) uni almashtirmaydi', async () => {
+    const [u] = await db
+      .insert(users)
+      .values({ fullName: 'Admin', phone: '+998907771234' })
+      .returning();
+    const [n] = await db
+      .insert(notifications)
+      .values({ userId: u!.id, type: 'chat_message', recipient: '700', body: 'karta' })
+      .returning();
+    const outbox = t.ctx.get(TelegramOutbox);
+    await outbox.enqueue({
+      method: 'sendMessage',
+      chatId: '700',
+      payload: { text: 'karta' },
+      notificationId: n!.id,
+    });
+    await waitFor(async () => {
+      const [row] = await db.select().from(notifications).where(eq(notifications.id, n!.id));
+      return row?.telegramMessageId != null;
+    });
+    const [sent] = await db.select().from(notifications).where(eq(notifications.id, n!.id));
+    await outbox.enqueue({
+      method: 'copyMessage',
+      chatId: '700',
+      payload: { from_chat_id: '55', message_id: 9 },
+      notificationId: n!.id,
+    });
+    await waitFor(() => calls.some((c) => c.chatId === '700' && c.method === 'copyMessage'));
+    const [after] = await db.select().from(notifications).where(eq(notifications.id, n!.id));
+    expect(sent!.status).toBe('sent');
+    expect(after!.telegramMessageId).toBe(sent!.telegramMessageId);
   });
 });

@@ -65,6 +65,7 @@ function fakeApi() {
       tg === 42
         ? { result: 'ok', url: 'https://t.me/lg_test_bot?start=gi_X' }
         : { result: 'not_student' },
+    chatInbox: async () => ({ status: 'skip' }),
     requestGuardianByTypedPhone: async (input) => (
       requests.push(input),
       { result: 'request_created' }

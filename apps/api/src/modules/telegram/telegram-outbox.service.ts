@@ -3,7 +3,14 @@ import { QUEUES, QueueService } from '../../common/queue/queue.service.js';
 
 /** Telegram Bot API usuli va uning parametrlari (faqat ishlatiladiganlar). */
 export interface TelegramMessage {
-  method: 'sendMessage' | 'sendDocument' | 'sendPhoto' | 'editMessageText' | 'sendRichMessage';
+  method:
+    | 'sendMessage'
+    | 'sendDocument'
+    | 'sendPhoto'
+    | 'editMessageText'
+    | 'sendRichMessage'
+    // ADR 0012: ota-ona yuborgan rasm/ovoz xodimga (va xodimniki egasiga) — asl xabar nusxasi.
+    | 'copyMessage';
   chatId: string;
   payload: Record<string, unknown>;
   /** Bildirishnoma (T-109) — yakuniy xatoda `TelegramSendFailed` shu ID bilan. */
