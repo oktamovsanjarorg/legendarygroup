@@ -1,6 +1,7 @@
 import { NOTIFICATION_CHANNELS, NOTIFICATION_STATUSES, NOTIFICATION_TYPES } from '@lg/contracts';
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   boolean,
   check,
   index,
@@ -38,6 +39,8 @@ export const notifications = pgTable(
     jobId: text('job_id'),
     attempts: integer('attempts').notNull().default(0),
     failedReason: text('failed_reason'),
+    /** Telegram qaytargan `message_id` (ADR 0012: xodim kartaga Reply qilsa — suhbatni topish). */
+    telegramMessageId: bigint('telegram_message_id', { mode: 'bigint' }),
     sentAt: tstz('sent_at'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -48,6 +51,9 @@ export const notifications = pgTable(
     index('notifications_status_created_idx').on(t.status, t.createdAt),
     index('notifications_type_idx').on(t.type),
     uniqueIndex('notifications_dedupe_key_idx').on(t.dedupeKey),
+    index('notifications_tg_message_idx')
+      .on(t.recipient, t.telegramMessageId)
+      .where(sql`${t.telegramMessageId} IS NOT NULL`),
     check('notifications_type_check', oneOf(t.type, NOTIFICATION_TYPES)),
     check('notifications_channel_check', oneOf(t.channel, NOTIFICATION_CHANNELS)),
     check('notifications_status_check', oneOf(t.status, NOTIFICATION_STATUSES)),

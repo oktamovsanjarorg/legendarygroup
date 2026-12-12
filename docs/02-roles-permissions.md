@@ -100,6 +100,9 @@ RBAC qatlamida ✅/🔸/🟡 = rolda **bor**; ❌/—/D/faqat ⬆️ = rolda **y
 | `announcement.send`      | Ommaviy e'lon                                      |    ✅    |              ✅              | 🔸 (faqat `main`, o'z guruhlariga) |                   ❌                   |    ❌    |
 | `ticket.handle`          | Ota-ona murojaatlariga javob                       |    ✅    |              ✅              |                 ❌                 |                   ❌                   |    ❌    |
 | `ticket.create`          | Murojaat yuborish                                  |    —     |              —               |                 —                  |                   ✅                   |    —     |
+| `chat.handle`            | Xabarlar: hamma suhbatga javob (ADR 0012)          |    ✅    |              ✅              |                 ❌                 |                   ❌                   |    ❌    |
+| `chat.handle_own`        | Xabarlar: oʻz guruhlari oʻquvchi/ota-onasi         |    —     |              —               |                 🔸                 |                   —                    |    —     |
+| `chat.write`             | Markazga/ustozga yozish (oʻz yozishmasi)           |    —     |              —               |                 —                  |                   ✅                   |    ✅    |
 | **Statistika**           |                                                    |          |                              |                                    |                                        |          |
 | `stats.operational`      | Davomat/natija statistikasi                        |    ✅    |              ✅              |                 🔸                 |                   🔸                   |    ❌    |
 | `approval.decide`        | Tasdiqlash so'rovlarini hal qilish                 |    ✅    |              ❌              |                 ❌                 |                   ❌                   |    ❌    |
