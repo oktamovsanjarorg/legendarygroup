@@ -6,7 +6,7 @@ export const botMessages = {
   },
   help: {
     title: 'ℹ️ Yordam',
-    body: '/start — bosh menyu\n/help — yordam\nSavol boʻlsa — ilovadagi «Murojaat» boʻlimidan yozing.',
+    body: '/start — bosh menyu\n/help — yordam\nSavol boʻlsa — shu chatga yozing (matn, rasm yoki ovozli xabar), markaz javob beradi.',
   },
   staffInvite: {
     notOwn: 'Faqat oʻz telefon raqamingizni ulashing (pastdagi tugma orqali).',

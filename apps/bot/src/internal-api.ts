@@ -1,4 +1,5 @@
 import {
+  BotChatInboxResult,
   BotGuardianContactResult,
   BotGuardianInviteAcceptResult,
   BotGuardianInvitePeekResult,
@@ -10,6 +11,7 @@ import {
   BotStudentPhoneLinkResult,
   BotTelegramStatusResult,
   type BotTelegramStatusResult as StatusResult,
+  type ChatMediaKind,
   TelegramLoginConfirmResult,
   TelegramContactResult,
   type TelegramContactResult as ContactResult,
@@ -74,6 +76,15 @@ export interface InternalApi {
   decideJoin(telegramId: number, data: string): Promise<z.output<typeof BotJoinDecideResult>>;
   /** T-229: oʻquvchi «Ota-onangizni ulang». */
   selfInvite(telegramId: number): Promise<z.output<typeof BotSelfInviteResult>>;
+  /** ADR 0012: botga kelgan xabar — yozishmaga yoki xodim javobi. */
+  chatInbox(input: {
+    telegramId: number;
+    messageId: number;
+    text: string | null;
+    media: { kind: ChatMediaKind; fileId: string } | null;
+    replyTo: number | null;
+    unsupported: boolean;
+  }): Promise<z.output<typeof BotChatInboxResult>>;
   /** "Telegram orqali kirish" tasdig'i — tugmani bosgan akkaunt xodimniki bo'lsa `true`. */
   confirmTelegramLogin(challengeId: string, telegramId: number): Promise<boolean>;
 }
@@ -149,6 +160,8 @@ export function createInternalApi(
         BotGuardianContactResult,
       ),
     ...joinApi(post),
+    chatInbox: (input) =>
+      post('chat/inbox', { ...input, telegramId: String(input.telegramId) }, BotChatInboxResult),
     confirmTelegramLogin: async (challengeId, telegramId) =>
       (
         await post(

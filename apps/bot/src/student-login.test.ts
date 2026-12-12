@@ -61,6 +61,7 @@ function fakeApi(): InternalApi {
     join: async () => ({ result: 'pending' }),
     decideJoin: async () => ({ toast: 'Bajarildi' }),
     selfInvite: async () => ({ result: 'not_student' }),
+    chatInbox: async () => ({ status: 'skip' }),
     requestGuardianByTypedPhone: async () => ({ result: 'request_created' }),
     acceptGuardianInvite: async () => ({ result: 'invalid' }),
     linkStudent: async (input) => {

@@ -16,6 +16,8 @@ export const PER_CHAT_INTERVAL_MS = 1000;
 
 interface TelegramResponse {
   ok: boolean;
+  /** `sendMessage` va h.k.: yuborilgan xabar (ADR 0012 — `message_id` Reply uchun). */
+  result?: { message_id?: number } | true;
   error_code?: number;
   description?: string;
   parameters?: { retry_after?: number };
@@ -76,7 +78,9 @@ export class TelegramSender implements OnApplicationBootstrap {
 
     const { res, body } = await this.call(method, await this.requestBody(job.data));
     if (body.ok) {
-      await this.markSent(job.data.notificationId);
+      // Karta (matn) ID'si — Reply shu xabarga; nusxa/fayl ID'si yozilmaydi.
+      const cardId = method === 'sendMessage' ? messageIdOf(body) : undefined;
+      await this.markSent(job.data.notificationId, cardId);
       return { status: 'sent' };
     }
     // T-213: kartochka rad etildi (eski Bot API, cheklov) — oddiy matn va fayllar.
@@ -143,10 +147,10 @@ export class TelegramSender implements OnApplicationBootstrap {
   }
 
   /** Xabar Telegram'da — holat yozilmasa ham qayta yuborilmaydi (takroriy xabar bo'lmasin). */
-  private async markSent(notificationId: string | undefined): Promise<void> {
+  private async markSent(notificationId: string | undefined, messageId?: bigint): Promise<void> {
     if (!notificationId) return;
     await this.notifications
-      .markSent(notificationId)
+      .markSent(notificationId, messageId)
       .catch((e: unknown) => this.logger.error({ err: e }, 'bildirishnoma `sent` qilinmadi'));
   }
 
@@ -169,4 +173,10 @@ export class TelegramSender implements OnApplicationBootstrap {
       throw new UnrecoverableError(`Telegram ${status}: ${description}`);
     throw new Error(`Telegram ${status}: ${description}`);
   }
+}
+
+/** Telegram javobidagi `message_id` (bildirishnomaning birinchi xabari saqlanadi). */
+function messageIdOf(body: TelegramResponse): bigint | undefined {
+  const id = typeof body.result === 'object' ? body.result.message_id : undefined;
+  return typeof id === 'number' ? BigInt(id) : undefined;
 }

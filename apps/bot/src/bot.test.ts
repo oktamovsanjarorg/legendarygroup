@@ -83,6 +83,7 @@ function fakeApi(): InternalApi & { shared: unknown[] } {
     join: async () => ({ result: 'pending' }),
     decideJoin: async () => ({ toast: 'Bajarildi' }),
     selfInvite: async () => ({ result: 'not_student' }),
+    chatInbox: async () => ({ status: 'skip' }),
     requestGuardianByTypedPhone: async () => ({ result: 'request_created' }),
     peekGuardianInvite: async () => ({ result: 'invalid' }),
     acceptGuardianInvite: async () => ({ result: 'invalid' }),
