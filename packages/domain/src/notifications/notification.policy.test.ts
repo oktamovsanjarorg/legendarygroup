@@ -31,6 +31,20 @@ describe('Notification Domain Policy (FR-RPT-4)', () => {
   });
 
   describe('renderNotificationTemplate', () => {
+    it('davomat tuzatish: "kechikdi"ga tuzatilsa necha daqiqa kechikkani yoziladi, aks holda "darsda"', () => {
+      const late = renderNotificationTemplate('attendance_correction', {
+        studentName: 'Ali Valiyev',
+        lateMinutes: 20,
+      });
+      expect(late.title).toContain('kechikib keldi');
+      expect(late.body).toBe(
+        'Uzr, xatolik yuz bergan: Ali Valiyev darsga kelgan, 20 daqiqa kechikib keldi.',
+      );
+      expect(
+        renderNotificationTemplate('attendance_correction', { studentName: 'Ali' }).body,
+      ).toContain('bugun darsda qatnashmoqda');
+    });
+
     it('kelmadi shablonini toʻgʻri formatlaydi', () => {
       const rendered = renderNotificationTemplate('attendance_absent', {
         studentName: 'Ali Valiyev',

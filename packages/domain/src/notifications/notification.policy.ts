@@ -57,10 +57,16 @@ const TEMPLATE_RENDERERS: Record<NotificationType, TemplateRenderer> = {
     title: 'Davomat: Darsga kechikish',
     body: `${p.studentName ?? 'Oʻquvchi'} ${p.groupName ?? 'Guruh'} guruh darsiga ${p.minutes ?? 15} daqiqa kechikib keldi.`,
   }),
-  attendance_correction: (p) => ({
-    title: 'Davomat: Farzandingiz darsda',
-    body: `Uzr, xatolik yuz bergan: ${p.studentName ?? 'Farzandingiz'} bugun darsda qatnashmoqda.`,
-  }),
+  attendance_correction: (p) =>
+    typeof p.lateMinutes === 'number'
+      ? {
+          title: 'Davomat: Farzandingiz darsda (kechikib keldi)',
+          body: `Uzr, xatolik yuz bergan: ${p.studentName ?? 'Farzandingiz'} darsga kelgan, ${p.lateMinutes} daqiqa kechikib keldi.`,
+        }
+      : {
+          title: 'Davomat: Farzandingiz darsda',
+          body: `Uzr, xatolik yuz bergan: ${p.studentName ?? 'Farzandingiz'} bugun darsda qatnashmoqda.`,
+        },
   billing_invoice_created: (p) => ({
     title: 'Toʻlov hisob-fakturasi',
     body: `${p.studentName ?? 'Oʻquvchi'} uchun ${p.period ?? ''} davri toʻlovi yaratildi: ${p.amount ?? ''} soʻm. Muddat: ${p.dueDate ?? ''}.`,

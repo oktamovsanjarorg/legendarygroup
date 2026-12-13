@@ -284,4 +284,75 @@ describe('T-113: "Kelmadi/kech qoldi" xabari ota-onaga (FR-ATT-3, BR-31, BR-10)'
     expect(notifs[0]?.type).toBe('attendance_late');
     expect(notifs[0]?.body).toContain('25 daqiqa kechikib keldi');
   });
+
+  it('7. "Kelmadi" xabari ketgach "kechikdi"ga oʻzgarsa — ota-onaga necha daqiqa kechikkani bilan tuzatish', async () => {
+    const [l4] = await db
+      .insert(lessons)
+      .values({ groupId, date: TODAY, startTime: '16:00', endTime: '17:30', status: 'scheduled' })
+      .returning();
+    const lesson4Id = l4!.id;
+    await call('POST', `attendance/lessons/${lesson4Id}`, teacherToken, {
+      items: [{ studentId, status: 'absent' }],
+    });
+    await noticeProcessor.process({ lessonId: lesson4Id, studentId });
+
+    const res = await call('POST', `attendance/lessons/${lesson4Id}`, teacherToken, {
+      items: [{ studentId, status: 'late', lateMinutes: 20 }],
+    });
+    expect(res.statusCode).toBe(201);
+    const late = {
+      lessonId: lesson4Id,
+      studentId,
+      status: 'late',
+      lateMinutes: 20,
+      previousStatus: 'absent',
+      markedAt: new Date().toISOString(),
+    };
+    await noticeService.handleAttendanceMarked(late);
+    // Takroriy event (outbox qayta urinish) ikkinchi xabar bermaydi
+    await noticeService.handleAttendanceMarked(late);
+
+    const corr = await db
+      .select()
+      .from(notifications)
+      .where(
+        and(
+          eq(notifications.userId, parentUserId),
+          like(notifications.dedupeKey, `att:corr-late:${lesson4Id}:%`),
+        ),
+      );
+    expect(corr.map((n) => n.type)).toEqual(['attendance_correction']);
+    expect(corr[0]?.title).toContain('kechikib keldi');
+    expect(corr[0]?.body).toContain('20 daqiqa kechikib keldi');
+  });
+
+  it('8. Oyna ichida "kelmadi" → "kechikdi": tuzatish emas, oyna oxirida oddiy "kechikdi" xabari', async () => {
+    const [l5] = await db
+      .insert(lessons)
+      .values({ groupId, date: TODAY, startTime: '18:00', endTime: '19:30', status: 'scheduled' })
+      .returning();
+    const lesson5Id = l5!.id;
+    await call('POST', `attendance/lessons/${lesson5Id}`, teacherToken, {
+      items: [{ studentId, status: 'absent' }],
+    });
+    await call('POST', `attendance/lessons/${lesson5Id}`, teacherToken, {
+      items: [{ studentId, status: 'late', lateMinutes: 30 }],
+    });
+    await noticeService.handleAttendanceMarked({
+      lessonId: lesson5Id,
+      studentId,
+      status: 'late',
+      lateMinutes: 30,
+      previousStatus: 'absent',
+      markedAt: new Date().toISOString(),
+    });
+    await noticeProcessor.process({ lessonId: lesson5Id, studentId });
+
+    const notifs = await db
+      .select()
+      .from(notifications)
+      .where(like(notifications.dedupeKey, `att:%${lesson5Id}:%`));
+    expect(notifs.map((n) => n.type)).toEqual(['attendance_late']);
+    expect(notifs[0]?.body).toContain('30 daqiqa kechikib keldi');
+  });
 });
