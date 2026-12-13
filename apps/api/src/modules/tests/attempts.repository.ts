@@ -10,7 +10,7 @@ import {
   type Transaction,
 } from '@lg/db';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq, gte, isNull, lt, lte, or, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, isNull, lt, lte, or, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import type { Graded } from './attempts.logic.js';
 
@@ -118,6 +118,58 @@ export class AttemptsRepository {
       });
     if (!row) throw new Error('test_attempts: qator topilmadi');
     return row;
+  }
+
+  /** T-277: kalitning eski versiyasi bilan baholangan yopilgan urinishlar. */
+  async staleIds(testId: string, keyVersion: number): Promise<string[]> {
+    const rows = await this.db
+      .select({ id: testAttempts.id })
+      .from(testAttempts)
+      .where(
+        and(
+          eq(testAttempts.testId, testId),
+          inArray(testAttempts.status, ['submitted', 'expired']),
+          or(isNull(testAttempts.keyVersion), lt(testAttempts.keyVersion, keyVersion)),
+        ),
+      );
+    return rows.map((r) => r.id);
+  }
+
+  /**
+   * T-277: yangi kalit bilan natija. Ball o'zgarmasa `test_results` tegilmaydi (versiya oshmaydi);
+   * o'zgarsa yangilanadi va oldingi ball qaytadi (audit va xabar uchun).
+   */
+  async regrade(
+    tx: Transaction,
+    attempt: TestAttemptRow,
+    keyVersion: number,
+    graded: Graded,
+  ): Promise<{ before: number | null; changed: boolean }> {
+    await tx
+      .update(testAttempts)
+      .set({ keyVersion, result: graded.resultJson, updatedAt: sql`now()` })
+      .where(eq(testAttempts.id, attempt.id));
+    const [old] = await tx
+      .select({ score: testResults.score, scoreMilli: testResults.scoreMilli })
+      .from(testResults)
+      .where(
+        and(eq(testResults.testId, attempt.testId), eq(testResults.studentId, attempt.studentId)),
+      );
+    const before = old?.score ?? null;
+    if (old && old.scoreMilli === graded.scoreMilli) return { before, changed: false };
+    await tx
+      .update(testResults)
+      .set({
+        score: graded.score,
+        scoreMilli: graded.scoreMilli,
+        sectionScores: graded.sectionScores,
+        version: sql`${testResults.version} + 1`,
+        updatedAt: sql`now()`,
+      })
+      .where(
+        and(eq(testResults.testId, attempt.testId), eq(testResults.studentId, attempt.studentId)),
+      );
+    return { before, changed: true };
   }
 
   /** Sweeper: muddati (yoki test yopilishi) imtiyoz bilan o'tgan, hali ochiq urinishlar. */

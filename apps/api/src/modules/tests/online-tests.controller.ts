@@ -11,6 +11,7 @@ import {
   Get,
   Inject,
   Param,
+  ParseIntPipe,
   ParseUUIDPipe,
   Patch,
   Post,
@@ -77,6 +78,21 @@ export class OnlineTestsController {
     @ZodBody(SetAnswerKeyRequest) req: SetAnswerKeyRequest,
   ): Promise<OnlineTestView> {
     return this.service.setKey(actor, id, req, auditContext(httpReq));
+  }
+
+  @Post(':id/questions/:q/void')
+  @RequirePermission('test.manage')
+  @NoAudit('OnlineTestsService ichida audit yoziladi (oldingi kalit bilan)')
+  @ApiOperation({
+    summary: 'T-277, BR-42 Savolni bekor qilish — hammaga toʻliq ball, qayta baholash',
+  })
+  async voidQuestion(
+    @CurrentUser() actor: RequestUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('q', ParseIntPipe) q: number,
+    @Req() httpReq: FastifyRequest,
+  ): Promise<OnlineTestView> {
+    return this.service.voidQuestion(actor, id, q, auditContext(httpReq));
   }
 
   @Get(':id/key')

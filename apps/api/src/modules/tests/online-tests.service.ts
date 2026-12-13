@@ -121,7 +121,40 @@ export class OnlineTestsService {
       before: { keyVersion: test.keyVersion },
       after: { keyVersion, filled, questionCount: count },
     });
+    await this.keyChanged(id, test.keyVersion, keyVersion);
     return this.view({ ...test, keyVersion }, filled);
+  }
+
+  /** T-277 (BR-42): savol bekor qilinadi — hammaga to'liq ball; topshirilganlar qayta baholanadi. */
+  async voidQuestion(actor: RequestUser, id: string, q: number, ctx: AuditContext) {
+    const test = await this.load(actor, id);
+    const count = test.questionCount ?? 0;
+    if (q < 1 || q > count)
+      throw invalid('KEY_INVALID', [`Savol raqami 1..${count} oraligʻida boʻlsin.`]);
+    const rows = await this.repo.findKey(id);
+    const answers = Array.from({ length: count }, (_, i) =>
+      i + 1 === q ? ({ t: 'void' } as const) : (rows.find((r) => r.q === i + 1)?.expected ?? null),
+    );
+    const keyVersion = await this.repo.replaceKey(id, answers);
+    await this.audit.record(ctx, {
+      action: 'test.question.void',
+      entity: 'test',
+      entityId: id,
+      before: {
+        keyVersion: test.keyVersion,
+        q,
+        expected: rows.find((r) => r.q === q)?.expected ?? null,
+      },
+      after: { keyVersion, q },
+    });
+    await this.keyChanged(id, test.keyVersion, keyVersion);
+    return this.view({ ...test, keyVersion }, answers.filter(Boolean).length);
+  }
+
+  /** BR-46: kalit versiyasi oshgan bo'lsa — qayta baholash (worker, idempotent). */
+  private async keyChanged(testId: string, before: number, keyVersion: number) {
+    if (keyVersion > before)
+      await this.outbox.publish('OnlineTestKeyChanged', { testId, keyVersion });
   }
 
   async getKey(actor: RequestUser, id: string): Promise<AnswerKeyView> {

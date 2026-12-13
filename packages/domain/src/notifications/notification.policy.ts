@@ -22,6 +22,7 @@ export const NOTIFICATION_TITLES_UZ: Record<NotificationType, string> = {
   chat_reply: 'Markaz javobi',
   online_test_opened: 'Onlayn test ochildi',
   online_test_reminder: 'Onlayn test eslatmasi',
+  test_result_changed: 'Test natijasi tuzatildi',
 };
 
 /**
@@ -126,6 +127,10 @@ const TEMPLATE_RENDERERS: Record<NotificationType, TemplateRenderer> = {
   online_test_reminder: (p) => ({
     title: `Eslatma: ${String(p.testTitle ?? '')}`,
     body: `Test ${String(p.deadline ?? '')} da yopiladi, siz hali topshirmadingiz. Ulgurib qoling!`,
+  }),
+  test_result_changed: (p) => ({
+    title: `Natija tuzatildi: ${String(p.testTitle ?? '')}`,
+    body: `Ustoz test kalitidagi xatoni tuzatdi, natijalar qayta hisoblandi. ${String(p.studentName ?? 'Oʻquvchi')}: ${String(p.before ?? '')} → ${String(p.after ?? '')} ball.`,
   }),
   student_accepted: (p) => ({
     title: 'Ustoz sizni qabul qildi ✅',

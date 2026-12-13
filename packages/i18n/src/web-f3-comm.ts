@@ -161,6 +161,7 @@ export const webF3CommMessages = {
       student_accepted: 'Oʻquvchi qabul qilindi',
       online_test_opened: 'Onlayn test ochildi',
       online_test_reminder: 'Onlayn test eslatmasi',
+      test_result_changed: 'Test natijasi tuzatildi',
     },
     cols: {
       recipient: 'Qabul qiluvchi',
