@@ -90,3 +90,71 @@ export const AttemptAnswersSchema = z.record(
   z.string().max(L.maxTextAnswerLen).nullable(),
 );
 export type AttemptAnswers = z.infer<typeof AttemptAnswersSchema>;
+
+// ---------------- T-272: ustoz API ----------------
+
+const YMD = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u);
+const Sections = z.array(OnlineSectionSchema).min(1).max(L.maxSections);
+
+export const CreateOnlineTestRequest = z.object({
+  groupId: z.string().uuid(),
+  title: z.string().trim().min(1).max(120),
+  date: YMD,
+  questionCount: z.number().int().min(L.minQuestions).max(L.maxQuestions),
+  scale: z.enum(TEST_SCALES).default('percent'),
+  settings: OnlineTestSettingsSchema.optional(),
+  /** Berilmasa — bitta bo'lim, har savol 1 ball. */
+  sections: Sections.optional(),
+});
+export type CreateOnlineTestRequest = z.infer<typeof CreateOnlineTestRequest>;
+
+/** Savollar soni va bo'limlar urinish boshlangach o'zgarmaydi (natijalar buziladi). */
+export const UpdateOnlineTestRequest = z.object({
+  title: z.string().trim().min(1).max(120).optional(),
+  date: YMD.optional(),
+  questionCount: z.number().int().min(L.minQuestions).max(L.maxQuestions).optional(),
+  scale: z.enum(TEST_SCALES).optional(),
+  settings: OnlineTestSettingsSchema.optional(),
+  sections: Sections.optional(),
+  /** Savollar fayli (PDF/rasm) — `files` modulida yuklangan; null — olib tashlash. */
+  fileId: z.string().uuid().nullable().optional(),
+});
+export type UpdateOnlineTestRequest = z.infer<typeof UpdateOnlineTestRequest>;
+
+/** Kalit: matn (`1-a 2-b …` yoki `abcd…`, variantli) yoki har savol uchun aniq javob (null — hali yo'q). */
+export const SetAnswerKeyRequest = z.union([
+  z.object({ text: z.string().trim().min(1).max(4000) }).strict(),
+  z
+    .object({ answers: z.array(ExpectedAnswerSchema.nullable()).min(1).max(L.maxQuestions) })
+    .strict(),
+]);
+export type SetAnswerKeyRequest = z.infer<typeof SetAnswerKeyRequest>;
+
+/** draft — ochilmagan; scheduled — ochilish vaqti kelmagan; open — topshirish mumkin; closed — yopilgan. */
+export const ONLINE_TEST_STATES = ['draft', 'scheduled', 'open', 'closed'] as const;
+export type OnlineTestState = (typeof ONLINE_TEST_STATES)[number];
+
+/** Ustoz ko'rinishi (kalitsiz). */
+export interface OnlineTestView {
+  id: string;
+  groupId: string;
+  title: string;
+  date: string;
+  mode: 'online';
+  questionCount: number;
+  scale: TestScale;
+  settings: Partial<OnlineTestSettings>;
+  sections: OnlineSection[];
+  fileId: string | null;
+  keyVersion: number;
+  /** Kalitda nechta savol bor (questionCount ga teng bo'lmaguncha test ochilmaydi). */
+  keyCount: number;
+  state: OnlineTestState;
+}
+
+/** Faqat xodimga (test.manage). */
+export interface AnswerKeyView {
+  testId: string;
+  keyVersion: number;
+  answers: (ExpectedAnswer | null)[];
+}
