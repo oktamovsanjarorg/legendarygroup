@@ -929,6 +929,13 @@
 - **AC:** test sahifasida (ustoz MT-08 va xodim MS-25b) test kuni guruhda boʻlgan oʻquvchilar roʻyxati, har biriga ball maydoni (0..maks.). Faqat oʻzgarganlar saqlanadi, notoʻgʻri ball qizil va tugma nofaol. Excel import oʻsha sahifada qoladi («Yoki Excel orqali»). Excel koʻrib chiqilayotganda MainButton importniki. Yordamchi ustoz va eʼlon qilingan test — faqat koʻrish.
 - **Bajarildi (2026-12-13):** `screens/teacher/test-scores.tsx`, `data/tests.ts` (`useTestRoster` `?date=` bilan — API `assertResults` roʻyxati bilan bir xil, `useRecordResults`), `teacher-test-scores.test.tsx` (3 ta test).
 
+### ✅ T-312 · Dars ichidan tezkor test
+
+- **Bogʻliq:** T-311 · **Talablar:** FR-GRD-3, BR-34, Q-62 · **Bajaruvchi:** Claude
+- **Sabab:** dars oxiridagi kichik test uchun ustoz MT-02 → guruh → testlar → yaratish → natija sahifasiga oʻtardi (5+ ekran).
+- **AC:** MT-02 dars ekranida «Test natijasi» tugmasi (oʻrinbosar ustozga koʻrinmaydi) → bitta ekranda nom (standart «Test OO.KK»), maks. ball va dars kuni guruhda boʻlganlarga ball, bitta «Saqlash (N ta)». Test sanasi — dars kuni. Saqlangach MT-08 natija sahifasi ochiladi (u yerda eʼlon qilinadi). Yordamchi ustoz — ForbiddenState. Qayta urinishda test ikkinchi marta yaratilmaydi.
+- **Bajarildi (2026-12-13):** `screens/teacher/quick-test.tsx`, `pages/teacher-quick-test.tsx`, marshrut `/lesson/$id/quick-test`, `data/tests.ts` `useQuickTest`, `useLessonAttendance` → `groupId`; `quick-test.test.tsx` (2 ta test). API oʻzgarmadi (`POST /tests` + `POST /tests/:id/results`).
+
 ### ✅ T-303 · O'quvchi progressi va reyting
 
 - **Bog'liq:** T-302 · **Talablar:** FR-GRD-5

@@ -4,6 +4,7 @@ import {
   AttendanceRow,
   type AttendanceMark,
   EmptyState,
+  InlineButton,
   Section,
   Segmented,
   useClosingConfirmation,
@@ -55,6 +56,8 @@ export interface LessonViewProps {
   gradesLocked: boolean;
   saving?: boolean;
   onSave: (input: LessonSaveInput) => Promise<LessonSaveResult>;
+  /** T-312: tezkor test (faqat asosiy ustoz; o'rinbosarga berilmaydi). */
+  onQuickTest?: () => void;
 }
 
 export function SummaryCard({ s }: { s: LessonSummary }) {
@@ -225,6 +228,11 @@ export function LessonView(p: LessonViewProps) {
     <main className="flex flex-col gap-3 pb-6">
       <LessonHeader lesson={p.lesson} />
       <Notices props={p} summary={f.summary} />
+      {p.onQuickTest && (
+        <div className="px-4">
+          <InlineButton onClick={p.onQuickTest}>{t.quickTest.open}</InlineButton>
+        </div>
+      )}
       {p.grades && kind && <KindPicker kinds={p.grades.kinds} value={kind} onChange={setKind} />}
       <div className="px-2">
         <Section footer={p.attendanceLocked ? undefined : l.hint}>

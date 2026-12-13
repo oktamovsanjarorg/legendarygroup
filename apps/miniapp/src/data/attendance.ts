@@ -26,6 +26,8 @@ export function useLessonAttendance(lessonId: string) {
         saved: savedMarks(att),
         canEdit: att.canEdit,
         date: att.date,
+        /** T-312: tezkor test shu guruhga, dars kuniga yoziladi. */
+        groupId: lesson.group.id,
       };
     },
   });

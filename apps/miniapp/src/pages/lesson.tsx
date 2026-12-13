@@ -1,6 +1,6 @@
 import { errorMessages } from '@lg/i18n';
 import { errorText } from '@lg/ui-core';
-import { useParams } from '@tanstack/react-router';
+import { useNavigate, useParams } from '@tanstack/react-router';
 import { useLessonAttendance, useMarkAttendance } from '../data/attendance.js';
 import { useClock } from '../data/deps.js';
 import { useLessonGrades, useSaveGrades } from '../data/grades.js';
@@ -32,6 +32,7 @@ function useSaveLesson(id: string) {
 export function LessonPage() {
   const { id } = useParams({ from: '/lesson/$id' });
   const clock = useClock();
+  const navigate = useNavigate();
   const att = useLessonAttendance(id);
   const gradesQuery = useLessonGrades(id);
   const s = useSaveLesson(id);
@@ -58,6 +59,11 @@ export function LessonPage() {
                 gradesLocked={clock.nowMs() > editDeadline(gr.date).getTime()}
                 saving={s.saving}
                 onSave={s.save}
+                onQuickTest={
+                  a.lesson.substitute
+                    ? undefined
+                    : () => void navigate({ to: '/lesson/$id/quick-test', params: { id } })
+                }
               />
             </>
           )}
