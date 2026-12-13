@@ -17,9 +17,12 @@ import {
   useImportPreview,
   useSendTemplate,
   usePublishTest,
+  useRecordResults,
   useTestDetail,
+  useTestRoster,
 } from '../data/tests.js';
 import { type ImportRow, TestImportView } from '../screens/teacher/test-import.js';
+import type { ManualScores } from '../screens/teacher/test-scores.js';
 import { useMe } from '../session/session.js';
 import { useOnline } from '../use-online.js';
 import { OkNotice } from './notice.js';
@@ -89,6 +92,34 @@ export function TeacherTestImportPage() {
   );
 }
 
+/** T-311: ballarni qo'lda kiritish — test kuni guruhda bo'lganlar ro'yxati va saqlash. */
+function useManualScores(o: {
+  groupId: string;
+  testId: string;
+  date?: string;
+  canManage: boolean;
+  online: boolean;
+}) {
+  const record = useRecordResults(o.testId, o.groupId);
+  const roster = useTestRoster(o.groupId, o.date);
+  const scores = (test: TestDetailResponse): ManualScores | undefined =>
+    o.online && roster.data
+      ? {
+          students: roster.data.items.map((x) => ({ id: x.studentId, name: x.fullName })),
+          saved: Object.fromEntries(test.results.map((r) => [r.studentId, r.score])),
+          saving: record.isPending,
+          onSave: (results) => {
+            if (!o.canManage || record.isPending || results.length === 0) return;
+            record.mutate({
+              results: results.map((r) => ({ ...r, sectionScores: [] })),
+              clientMutationId: crypto.randomUUID(),
+            });
+          },
+        }
+      : undefined;
+  return { scores, error: record.error, isSuccess: record.isSuccess };
+}
+
 /** MT-08 / MS-25b: ustoz va xodim uchun bir xil oqim (T-154). */
 export function TestImportScreen(p: { groupId: string; testId: string; canManage: boolean }) {
   const { groupId: id, testId, canManage } = p;
@@ -98,6 +129,13 @@ export function TestImportScreen(p: { groupId: string; testId: string; canManage
   const publishMutation = usePublishTest(testId, id);
   const sendTemplate = useSendTemplate();
   const imp = useTestImport(testId);
+  const manual = useManualScores({
+    groupId: id,
+    testId,
+    date: detailQuery.data?.date,
+    canManage,
+    online,
+  });
 
   const handleImport = () => {
     if (!canManage || !imp.preview || !online || confirmMutation.isPending) return;
@@ -109,15 +147,22 @@ export function TestImportScreen(p: { groupId: string; testId: string; canManage
     if (!canManage || !online || publishMutation.isPending) return;
     publishMutation.mutate();
   };
-  const actionError = confirmMutation.error ?? publishMutation.error ?? sendTemplate.error;
+  const actionError =
+    confirmMutation.error ?? publishMutation.error ?? sendTemplate.error ?? manual.error;
 
+  const notice = sendTemplate.isSuccess
+    ? t.testImport.templateSent
+    : manual.isSuccess
+      ? t.testScores.saved
+      : null;
   return (
     <>
-      <OkNotice text={sendTemplate.isSuccess ? t.testImport.templateSent : null} />
+      <OkNotice text={notice} />
       <QueryView query={detailQuery}>
         {(test) => (
           <TestImportContent
             test={test}
+            scores={manual.scores(test)}
             preview={imp.preview}
             decisions={imp.decisions}
             fileName={imp.fileName}
@@ -139,6 +184,7 @@ export function TestImportScreen(p: { groupId: string; testId: string; canManage
 
 function TestImportContent(p: {
   test: TestDetailResponse;
+  scores?: ManualScores;
   preview: ImportPreviewResponse | null;
   decisions: ReadonlyMap<number, 'accept' | 'reject'>;
   fileName?: string;
@@ -179,6 +225,7 @@ function TestImportContent(p: {
       onDecide={p.onDecide}
       onImport={p.onImport}
       onPublish={p.onPublish}
+      scores={p.scores}
     />
   );
 }

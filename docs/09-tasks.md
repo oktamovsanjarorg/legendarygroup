@@ -898,6 +898,13 @@
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
 - **Mini App ulandi (2026-11-16, A4, #46):** MT-07 ro'yxat (holat: kiritilmagan / kiritilgan — `resultsCount` / e'lon qilingan), MT-07a yaratish formasi (nom, sana, maks. ball), MT-08 import (preview → fuzzy qaror → confirm → tasdiq bilan e'lon); yordamchi ustoz faqat ko'radi (Q-62). Qolgan: bo'limli test yaratish UI'da yo'q (web W-19 da ham), Excel'ni botga yuborish (B-04).
 
+### ✅ T-311 · Test ballarini qoʻlda kiritish (Excel'siz)
+
+- **Bogʻliq:** T-302 · **Talablar:** FR-GRD-3, BR-34 · **Bajaruvchi:** Claude
+- **Sabab (2026-12-13, Suhrob: "test natijalarini kiritish osonroq"):** natija faqat Excel import orqali kiritilardi. `POST /tests/:id/results` bor edi, lekin hech bir ekran chaqirmasdi; prod'da 30 kunda 0 test.
+- **AC:** test sahifasida (ustoz MT-08 va xodim MS-25b) test kuni guruhda boʻlgan oʻquvchilar roʻyxati, har biriga ball maydoni (0..maks.). Faqat oʻzgarganlar saqlanadi, notoʻgʻri ball qizil va tugma nofaol. Excel import oʻsha sahifada qoladi («Yoki Excel orqali»). Excel koʻrib chiqilayotganda MainButton importniki. Yordamchi ustoz va eʼlon qilingan test — faqat koʻrish.
+- **Bajarildi (2026-12-13):** `screens/teacher/test-scores.tsx`, `data/tests.ts` (`useTestRoster` `?date=` bilan — API `assertResults` roʻyxati bilan bir xil, `useRecordResults`), `teacher-test-scores.test.tsx` (3 ta test).
+
 ### ✅ T-303 · O'quvchi progressi va reyting
 
 - **Bog'liq:** T-302 · **Talablar:** FR-GRD-5

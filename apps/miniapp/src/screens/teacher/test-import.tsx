@@ -2,6 +2,7 @@ import { miniappMessages as t } from '@lg/i18n';
 import { ActionSheet, InlineButton, ListItem, Section, StatusChip, useMainButton } from '@lg/ui-tg';
 import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, HelpCircle } from 'lucide-react';
 import { useRef, useState, type ChangeEvent } from 'react';
+import { ManualEntry, type ManualScores, useManualEntry } from './test-scores.js';
 
 /** BR-35 moslashtirish natijasi: ID/aniq ism — mos; noaniq — taklif (inson tasdiqlaydi); xato — import qilinmaydi. */
 export type ImportRow =
@@ -43,6 +44,8 @@ interface Props {
   canPublish?: boolean;
   onPublish?: () => void;
   isPublished?: boolean;
+  /** T-311: ballarni qo'lda kiritish; berilmasa faqat Excel. */
+  scores?: ManualScores;
 }
 
 const icon = 'size-5';
@@ -66,10 +69,12 @@ export function TestImportView(p: Props) {
     e.target.value = '';
   };
 
+  const entry = useManualEntry({ ...p, manage });
   useImportButton(matched.length, fuzzy, {
     onImport: p.onImport,
     loading: p.importing === true,
     visible: manage && p.reviewing === true,
+    override: entry.button,
   });
   const choose = manage && p.onFileSelect ? () => fileInputRef.current?.click() : undefined;
 
@@ -88,7 +93,9 @@ export function TestImportView(p: Props) {
           {p.fileError}
         </p>
       )}
+      <ManualEntry entry={entry} />
       <MappingSection
+        title={entry.excelTitle}
         columns={p.columns}
         fileName={p.fileName}
         onChangeColumns={manage ? p.onChangeColumns : undefined}
@@ -98,26 +105,33 @@ export function TestImportView(p: Props) {
       {manage && p.canPublish && p.onPublish && <PublishSection onPublish={p.onPublish} />}
       <ReviewSection rows={fuzzy} onDecide={manage ? p.onDecide : undefined} />
       <ErrorsSection rows={errors} maxScore={p.maxScore} />
-      <MatchedSection rows={matched} />
+      <MatchedSection rows={matched} hidden={entry.manual !== null} />
     </main>
   );
 }
 
-/** MainButton "Import qilish (N ta)" — faqat ko'rib chiqishda; hal qilinmagan taklif bo'lsa nofaol. */
+/** MainButton "Import qilish (N ta)" — faqat ko'rib chiqishda; T-311 qo'lda kiritishda `override`. */
 function useImportButton(
   matchedCount: number,
   fuzzy: readonly Extract<ImportRow, { kind: 'fuzzy' }>[],
-  o: { onImport: () => void; loading: boolean; visible: boolean },
+  o: {
+    onImport: () => void;
+    loading: boolean;
+    visible: boolean;
+    override: Parameters<typeof useMainButton>[0] | null;
+  },
 ) {
   const pending = fuzzy.some((r) => !r.decision);
   const count = matchedCount + fuzzy.filter((r) => r.decision === 'accept').length;
-  useMainButton({
-    text: pending ? t.testImport.resolveFirst : t.testImport.submit.replace('{n}', String(count)),
-    onClick: o.onImport,
-    disabled: pending || count === 0,
-    loading: o.loading,
-    visible: o.visible,
-  });
+  useMainButton(
+    o.override ?? {
+      text: pending ? t.testImport.resolveFirst : t.testImport.submit.replace('{n}', String(count)),
+      onClick: o.onImport,
+      disabled: pending || count === 0,
+      loading: o.loading,
+      visible: o.visible,
+    },
+  );
 }
 
 /** BR-35: e'lon ota-onalarga xabar yuboradi va ballarni qotiradi — tasdiq bilan. */
@@ -182,12 +196,14 @@ function ReviewSection({
 }
 
 function MappingSection({
+  title,
   columns,
   fileName,
   onChangeColumns,
   onChooseFile,
   onDownloadTemplate,
 }: {
+  title?: string;
   columns: readonly ColumnMap[];
   fileName?: string;
   onChangeColumns?: () => void;
@@ -195,7 +211,7 @@ function MappingSection({
   onDownloadTemplate?: () => void;
 }) {
   return (
-    <Section title={t.testImport.mapping}>
+    <Section title={title ?? t.testImport.mapping}>
       {columns.map((c) => (
         <ListItem
           key={c.column}
@@ -249,7 +265,15 @@ function ErrorsSection({ rows, maxScore }: { rows: readonly Errored[]; maxScore:
   );
 }
 
-function MatchedSection({ rows }: { rows: readonly Extract<ImportRow, { kind: 'matched' }>[] }) {
+/** T-311: qo'lda kiritishda ballar maydonlarda ko'rinadi — bu ro'yxat takrorlanmaydi. */
+function MatchedSection({
+  rows,
+  hidden,
+}: {
+  rows: readonly Extract<ImportRow, { kind: 'matched' }>[];
+  hidden?: boolean;
+}) {
+  if (hidden) return null;
   return (
     <Section title={`${t.testImport.matched} · ${rows.length}`} footer={t.testImport.atomicNote}>
       {rows.map((r) => (

@@ -2,6 +2,8 @@ import type {
   CreateTestRequest,
   ExcelImportConfirmRequest,
   ImportPreviewResponse,
+  RecordTestResultsRequest,
+  RosterResult,
   TestDetailResponse,
   TestItem,
   TestListItem,
@@ -97,6 +99,33 @@ export function usePublishTest(testId: string, groupId?: string) {
       if (groupId) {
         void qc.invalidateQueries({ queryKey: [...TESTS_KEY, 'group', groupId] });
       }
+    },
+  });
+}
+
+/** T-311: test kuni guruhda bo'lganlar (API natija qabul qiladigan ro'yxat bilan bir xil). */
+export function useTestRoster(groupId: string, date: string | undefined) {
+  const api = useApi();
+  return useQuery({
+    queryKey: ['roster', groupId, date],
+    queryFn: () =>
+      api.request<RosterResult>(
+        `/groups/${groupId}/students?${new URLSearchParams({ date: date ?? '' }).toString()}`,
+      ),
+    enabled: Boolean(groupId && date),
+  });
+}
+
+/** T-311: ballarni qo'lda saqlash (FR-GRD-3, `POST /tests/:id/results`). */
+export function useRecordResults(testId: string, groupId?: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: RecordTestResultsRequest) =>
+      api.request<{ success: true }>(`/tests/${testId}/results`, { method: 'POST', body }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: [...TESTS_KEY, 'detail', testId] });
+      if (groupId) void qc.invalidateQueries({ queryKey: [...TESTS_KEY, 'group', groupId] });
     },
   });
 }
