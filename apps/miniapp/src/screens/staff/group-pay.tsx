@@ -7,7 +7,8 @@ import { EmptyRow } from './form-kit.js';
 import { PeriodBar } from './kit.js';
 
 const g = t.groupPay;
-export type QuickMethod = 'cash' | 'card';
+export const QUICK_METHODS = ['cash', 'card'] as const;
+export type QuickMethod = (typeof QUICK_METHODS)[number];
 const TONE = { paid: 'success', partial: 'warning', unpaid: 'danger', none: 'muted' } as const;
 
 export interface GroupPayViewProps {

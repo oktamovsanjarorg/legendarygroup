@@ -350,6 +350,15 @@
 - **Bog'liq:** T-130, T-204 · **Talablar:** FR-PAY-1/2, BR-12
 - **AC:** MS-05 kartochkasidan va MS-06'dan; preview (taqsimot) server'dan; `Idempotency-Key` forma ochilganda; MainButton Saqlash; chek raqami + PDF; e2e ssenariy. Har ekranda 5 holat, Storybook ekran story'si, faqat Telegram native tugmalar, RBAC (ruxsatsiz — «Ruxsat yo'q»).
 
+### ✅ T-309 · Toʻlov usulini eslab qolish (qurilmada, xodim boʻyicha)
+
+- **Bogʻliq:** T-131, T-225 · **Bajaruvchi:** Claude
+- **Sabab (LEGENDARY_CORE_PLAN §1):** karta bilan toʻlov qabul qiladigan xodim har safar «Naqd» dan «Karta» ga
+  oʻtkazardi — bitta ortiqcha bosish va adashib naqd yozish xavfi.
+- **Bajarildi:** `data/pay-method.ts` — oxirgi usul `localStorage` da (`lg.payMethod.<userId>`), faqat **muvaffaqiyatli**
+  toʻlovdan keyin yoziladi. MS-07 (barcha usullar) va T-225 guruh toʻlovi (faqat naqd/karta: saqlangan «Bank» —
+  standart «Naqd»). localStorage ishlamasa — xato yoʻq, standart. Qaytarish va tarix filtri oʻzgarmagan.
+
 ### ✅ T-132 · Mini App: qarzdorlar (MS-08)
 
 - **Bog'liq:** T-130, T-208 · **Talablar:** FR-PAY-7, BR-22

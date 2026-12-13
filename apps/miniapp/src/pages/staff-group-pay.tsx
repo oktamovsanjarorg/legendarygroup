@@ -5,11 +5,12 @@ import { useNavigate } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
 import { useClock } from '../data/deps.js';
 import { type GroupPayRow, useGroupPayments } from '../data/group-pay.js';
+import { usePayMethod } from '../data/pay-method.js';
 import { QueryView } from '../data/query-view.js';
 import { shiftPeriod } from '../data/staff-finance.js';
 import { useGroups } from '../data/staff-org.js';
 import { useCreatePayment } from '../data/staff-pay.js';
-import { GroupPayView, type QuickMethod } from '../screens/staff/group-pay.js';
+import { GroupPayView, QUICK_METHODS, type QuickMethod } from '../screens/staff/group-pay.js';
 import { ErrorNotice, OkNotice } from './notice.js';
 
 const signOf = (b: CreatePaymentInput) => [b.studentId, b.amount, b.method].join(':');
@@ -19,7 +20,7 @@ const signOf = (b: CreatePaymentInput) => [b.studentId, b.amount, b.method].join
  * tarmoq xatosidan keyin qayta bosish bitta toʻlov. Umumiy kalit boʻlsa, bittasidagi xato
  * keyingi oʻquvchilarning toʻlovini ham 409 bilan toʻsib qoʻyardi.
  */
-function usePayOne() {
+function usePayOne(remember: (m: QuickMethod) => void) {
   const keys = useRef(new Map<string, string>());
   const create = useCreatePayment((body) => {
     const sign = signOf(body);
@@ -33,7 +34,7 @@ function usePayOne() {
     setWho(r);
     const body = { studentId: r.studentId, amount: r.toClose.toString(), method };
     create.mutate(body, {
-      onSuccess: () => (haptic.success(), keys.current.delete(signOf(body))),
+      onSuccess: () => (haptic.success(), keys.current.delete(signOf(body)), remember(method)),
       onError: () => haptic.error(),
     });
   };
@@ -46,11 +47,11 @@ export function StaffGroupPayPage() {
   const current = useClock().today().slice(0, 7);
   const [period, setPeriod] = useState(current);
   const [picked, setPicked] = useState<string | null>(null);
-  const [method, setMethod] = useState<QuickMethod>('cash');
+  const [method, setMethod, remember] = usePayMethod(QUICK_METHODS, 'cash');
   const groups = useGroups('current');
   const groupId = picked ?? groups.data?.[0]?.id ?? null;
   const list = useGroupPayments(groupId, period);
-  const { create, who, pay } = usePayOne();
+  const { create, who, pay } = usePayOne(remember);
   const receipt = create.data?.receiptNumber;
   const done =
     receipt && who ? t.groupPay.done.replace('{name}', who.name).replace('{no}', receipt) : null;
