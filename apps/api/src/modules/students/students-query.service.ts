@@ -30,7 +30,7 @@ import type { RequestUser } from '../auth/index.js';
 import { archivedFilter } from '../../common/db/archive.js';
 import { currentCourseName, GroupsQueryService } from '../org/index.js';
 import { studentOrder } from './student-list-order.js';
-import { studentListExtras } from './student-list-extras.js';
+import { parentBotFilter, studentListExtras } from './student-list-extras.js';
 import { StudentScopeService } from './student-scope.service.js';
 import { type GuardianLink, toDetail, toListItem } from './students.serializer.js';
 
@@ -74,6 +74,8 @@ export interface StudentListParams {
   q?: string | undefined;
   groupId?: string | undefined;
   courseId?: string | undefined;
+  /** T-318: ota-onasi botda emas/ulangan. */
+  parentBot?: 'linked' | 'missing' | undefined;
   sort?: StudentSort | undefined;
   status: OrgListFilter;
   cursor?: string | undefined;
@@ -112,6 +114,7 @@ export class StudentsQueryService {
           searchCondition(this.db, p.q),
           p.groupId ? inArray(students.id, this.scope.enrolledOn([p.groupId])) : undefined,
           courseGroups ? inArray(students.id, this.scope.enrolledOn(courseGroups)) : undefined,
+          parentBotFilter(this.db, p.parentBot),
           after ? order.after(after) : undefined,
         ),
       )

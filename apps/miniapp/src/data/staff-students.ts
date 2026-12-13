@@ -19,6 +19,8 @@ export interface StudentFilters {
   courseId: string | null;
   sort: StudentSort;
   status: 'active' | 'archived';
+  /** T-318: faqat ota-onasi botda boʻlmaganlar (xabar bormaydi — taklif qilish uchun). */
+  noParentBot: boolean;
 }
 
 export const DEFAULT_FILTERS: StudentFilters = {
@@ -26,6 +28,7 @@ export const DEFAULT_FILTERS: StudentFilters = {
   courseId: null,
   sort: 'name',
   status: 'active',
+  noParentBot: false,
 };
 
 export function studentListUrl(f: StudentFilters, cursor: string | null): string {
@@ -33,6 +36,7 @@ export function studentListUrl(f: StudentFilters, cursor: string | null): string
   const q = f.q.trim();
   if (q.length >= 2) p.set('q', q);
   if (f.courseId) p.set('courseId', f.courseId);
+  if (f.noParentBot) p.set('parentBot', 'missing');
   if (cursor) p.set('cursor', cursor);
   return `/students?${p.toString()}`;
 }

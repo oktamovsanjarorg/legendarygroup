@@ -182,4 +182,9 @@ export const staffStudentMessages = {
     sendRequest: 'Directorga soʻrov',
     requestSent: 'Soʻrov Directorga yuborildi.',
   },
+  /** T-318: MS-04 filtri — ota-onasi botga ulanmagan oʻquvchilar (xabar bormaydi). */
+  parentBot: {
+    filter: 'Ota-ona botda emas',
+    hint: 'Bu oʻquvchilarning ota-onasiga bot xabarlari bormaydi. Kartochkani oching va «Ota-onani taklif qilish» havolasini yuboring.',
+  },
 } as const;

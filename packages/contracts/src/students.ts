@@ -95,6 +95,11 @@ export const StudentListQuery = z.object({
   groupId: z.uuid().optional(),
   /** Kurs (fan) bo'yicha: shu kursning amaldagi guruhlariga bugun yozilganlar (T-177). */
   courseId: z.uuid().optional(),
+  /**
+   * T-318: `missing` — birorta ota-onasi botga ulanmagan (unga hech qanday xabar bormaydi), taklif qilish uchun;
+   * `linked` — kamida bittasi ulangan.
+   */
+  parentBot: z.enum(['linked', 'missing']).optional(),
   sort: z.enum(STUDENT_SORTS).default('newest'),
   cursor: z.string().max(200).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),

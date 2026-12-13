@@ -35,7 +35,7 @@ export interface StudentListViewProps {
 
 const ALL = 'all';
 
-/** Fan, tartib, arxiv — bitta ixcham qator (T-178). */
+/** Fan, tartib, ota-ona botda emas (T-318), arxiv — bitta ixcham qator (T-178). */
 function Filters(p: Pick<StudentListViewProps, 'filters' | 'courses' | 'onFilters'>) {
   const f = p.filters;
   return (
@@ -60,6 +60,11 @@ function Filters(p: Pick<StudentListViewProps, 'filters' | 'courses' | 'onFilter
         defaultValue="name"
         options={SORTS.map((v) => ({ value: v, label: c.sorts[v] }))}
         onChange={(sort) => p.onFilters({ ...f, sort })}
+      />
+      <FilterToggle
+        label={t.parentBot.filter}
+        on={f.noParentBot}
+        onChange={(on) => p.onFilters({ ...f, noParentBot: on })}
       />
       <FilterToggle
         label={c.archived}
@@ -133,6 +138,7 @@ export function StudentListView(p: StudentListViewProps) {
         onChange={(q) => p.onFilters({ ...f, q })}
       />
       <Filters filters={f} courses={p.courses} onFilters={p.onFilters} />
+      {f.noParentBot && <p className="px-4 text-sm text-text-muted">{t.parentBot.hint}</p>}
       {p.refreshing && (
         <p role="status" className="px-4 text-sm text-text-muted">
           {c.refreshing}

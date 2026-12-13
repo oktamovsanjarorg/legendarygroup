@@ -261,6 +261,15 @@
   tugasa `failed`. W-22 «Qayta yuborish» SMS xabarni yana SMS bilan yuboradi (Telegram ulangan boʻlsa — Telegram).
 - **Keyingi:** T-315 Eskiz adapteri (kalitlar `.env`da), T-316 triggerlar/sozlamalar (tungi vaqt, kunlik limit),
   T-317 hisobot.
+### ✅ T-318 · «Ota-ona botda emas» filtri — kimni taklif qilish kerak
+
+- **Bogʻliq:** T-222 (taklif havolasi), T-230 (roʻyxat teglari) · **Bajaruvchi:** Claude
+- **Sabab (prod, 2026-12-13, faqat oʻqish):** 95 faol oʻquvchidan 95 tasining ota-onasi botga ulanmagan (7 tasida ota-ona
+  yozuvi umuman yoʻq) — davomat, baho, qarz xabarlari hech kimga bormaydi. Taklif havolasi (T-222) har kartochkada bor,
+  lekin kimga yuborish kerakligini topish uchun 95 kartochkani ochish kerak edi.
+- **Bajarildi:** `GET /students?parentBot=missing|linked` (scope oʻzgarmagan; `missing` — ota-onasidan hech biri botda emas,
+  ota-onasi yoʻqlar ham). Mini App MS-04 da «Ota-ona botda emas» filtri va izoh: kartochkani ochib «Ota-onani taklif
+  qilish» havolasini yuborish. SMS orqali havola yuborish — T-315/T-316 dan keyin.
 
 ### 🟨 T-110 · Ota-ona onboarding (bot)
 

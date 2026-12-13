@@ -1,6 +1,24 @@
 import type { StudentListRow } from '@lg/contracts';
-import { type Database, enrollmentFreezes, enrollments, guardians, studentGuardians } from '@lg/db';
-import { and, eq, gte, inArray, isNotNull, isNull, lte, or } from 'drizzle-orm';
+import {
+  type Database,
+  enrollmentFreezes,
+  enrollments,
+  guardians,
+  studentGuardians,
+  students,
+} from '@lg/db';
+import {
+  and,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lte,
+  notInArray,
+  or,
+  type SQL,
+} from 'drizzle-orm';
 import { studentNotArchived } from '../../common/db/archive.js';
 import { guardianPhone, type Viewer } from './students.serializer.js';
 
@@ -12,6 +30,24 @@ interface Params {
   viewer: Viewer;
   /** Guruh nomlari — org public servisi (`GroupsQueryService.namesOf`). */
   groupNames: (ids: readonly string[]) => Promise<Map<string, string>>;
+}
+
+/** Birorta ota-onasi botga ulangan oʻquvchilar — subquery (roʻyxat filtri, T-318). */
+const withParentOnBot = (db: Database) =>
+  db
+    .selectDistinct({ id: studentGuardians.studentId })
+    .from(studentGuardians)
+    .innerJoin(guardians, eq(guardians.id, studentGuardians.guardianId))
+    .where(isNotNull(guardians.userId));
+
+/** T-318: `missing` — ota-onasidan hech biri botda emas (ota-onasi umuman yoʻqlar ham). */
+export function parentBotFilter(
+  db: Database,
+  value: 'linked' | 'missing' | undefined,
+): SQL | undefined {
+  if (!value) return undefined;
+  const onBot = withParentOnBot(db);
+  return value === 'linked' ? inArray(students.id, onBot) : notInArray(students.id, onBot);
 }
 
 /** Birorta ota-onasi botga ulangan oʻquvchilar (roʻyxat tegi). */
