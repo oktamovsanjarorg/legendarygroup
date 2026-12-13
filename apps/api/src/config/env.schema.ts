@@ -29,6 +29,11 @@ export const envSchema = z.object({
     (v) => (v === '' ? undefined : v),
     z.string().min(20, 'DeepSeek API kaliti').optional(),
   ),
+  /**
+   * T-314: SMS kanali. `off` — yo'q (Telegram'siz ota-onaga xabar W-22 da «Telegram yo'q» bo'lib qoladi);
+   * `log` — SMS faqat logga yoziladi (staging). Haqiqiy provayder (Eskiz) — T-315, Sanjar qaroridan keyin.
+   */
+  SMS_PROVIDER: z.enum(['off', 'log']).default('off'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   /** S3 (prod — AWS, lokal — MinIO). Kalitlar bo'lmasa — SDK standart zanjiri (EC2 IAM roli). */
   S3_ENDPOINT: z.url().optional(),

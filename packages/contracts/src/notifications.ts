@@ -58,6 +58,16 @@ export const NOTIFICATION_STATUSES = ['queued', 'sent', 'failed', 'blocked'] as 
 export type NotificationStatus = (typeof NOTIFICATION_STATUSES)[number];
 
 export const NOTIFICATION_CHANNELS = ['telegram', 'sms', 'push'] as const;
+
+/**
+ * T-314: Telegram'i yo'q foydalanuvchiga SMS bilan boradigan turlar (LEGENDARY_CORE_PLAN §3, 1-bosqich).
+ * Qolganlari (hisobot, e'lon, chat, xodim xabarlari) — faqat Telegram.
+ */
+export const SMS_NOTIFICATION_TYPES = [
+  'attendance_absent',
+  'test_results_published',
+  'billing_reminder',
+] as const satisfies readonly NotificationType[];
 export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];
 
 // Preferences

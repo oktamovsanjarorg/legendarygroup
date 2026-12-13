@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { EventHandlers } from '../outbox/index.js';
+import { SmsOutbox } from '../sms/index.js';
 import { NotificationsRepository } from './notifications.repository.js';
 import { NotificationsService } from './notifications.service.js';
 
@@ -13,7 +14,8 @@ const RETRYABLE = new Set(['failed', 'blocked']);
  * Yetkazish holati (T-109, W-22): Telegram natijasi → bildirishnoma holati.
  * - `TelegramChatBlocked` (403) → shu chatdagi navbatdagi/yiqilgan xabarlar `blocked`;
  * - `TelegramSendFailed` (urinishlar tugadi) → `failed`;
- * - qayta yuborish — faqat `failed`/`blocked`, foydalanuvchining joriy Telegram'iga.
+ * - qayta yuborish — faqat `failed`/`blocked`, foydalanuvchining joriy Telegram'iga (T-314: Telegram
+ *   hali yo'q va xabar SMS bo'lgan bo'lsa — yana SMS).
  */
 @Injectable()
 export class NotificationDeliveryService implements OnModuleInit {
@@ -22,6 +24,7 @@ export class NotificationDeliveryService implements OnModuleInit {
     @Inject(NotificationsService) private readonly notifications: NotificationsService,
     @Inject(EventHandlers) private readonly events: EventHandlers,
     @Inject(DB_TOKEN) private readonly db: Database,
+    @Inject(SmsOutbox) private readonly sms: SmsOutbox,
   ) {}
 
   onModuleInit(): void {
@@ -44,6 +47,13 @@ export class NotificationDeliveryService implements OnModuleInit {
       .select({ telegramId: users.telegramId })
       .from(users)
       .where(eq(users.id, notif.userId));
+    // T-314: Telegram hali yo'q, lekin SMS yoqilgan — SMS'ni qayta yuborish (o'sha raqamga).
+    if (!user?.telegramId && notif.channel === 'sms' && this.sms.enabled()) {
+      const claimed = await this.repo.claimForRetry(id, notif.recipient, 'sms');
+      if (!claimed) throw new AppException(HttpStatus.CONFLICT, 'NOT_RETRYABLE');
+      await this.notifications.enqueueSms(claimed);
+      return;
+    }
     // Telefon raqami chat_id emas: Telegram bog'lanmaguncha qayta yuborish ma'nosiz.
     if (!user?.telegramId) throw new AppException(HttpStatus.CONFLICT, 'NO_TELEGRAM');
     const chatId = user.telegramId.toString();
