@@ -28,6 +28,10 @@ export const NOTIFICATION_TYPES = [
   'chat_message',
   // ADR 0012: markaz javobi — ota-ona/oʻquvchiga.
   'chat_reply',
+  // T-276 (F9): onlayn test ochildi — guruh oʻquvchilariga.
+  'online_test_opened',
+  // T-276 (F9): muddat tugashiga 1 soat qoldi, hali topshirmagan oʻquvchiga.
+  'online_test_reminder',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 

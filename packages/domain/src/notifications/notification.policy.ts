@@ -20,6 +20,8 @@ export const NOTIFICATION_TITLES_UZ: Record<NotificationType, string> = {
   report_file: 'Hisobot fayli',
   chat_message: 'Yangi xabar (xodim)',
   chat_reply: 'Markaz javobi',
+  online_test_opened: 'Onlayn test ochildi',
+  online_test_reminder: 'Onlayn test eslatmasi',
 };
 
 /**
@@ -116,6 +118,15 @@ const TEMPLATE_RENDERERS: Record<NotificationType, TemplateRenderer> = {
   // ADR 0012: matnni API (`@lg/i18n` `chat`) tayyorlaydi.
   chat_message: (p) => ({ title: String(p.title ?? ''), body: String(p.body ?? '') }),
   chat_reply: (p) => ({ title: String(p.title ?? ''), body: String(p.body ?? '') }),
+  // T-276: muddat API'da Toshkent vaqtida tayyorlanadi («13-dekabr, 18:00»).
+  online_test_opened: (p) => ({
+    title: `Yangi test: ${String(p.testTitle ?? '')}`,
+    body: `${p.deadline ? `Topshirish muddati: ${String(p.deadline)}.` : 'Muddat cheklanmagan.'}${p.timeLimitMin ? ` Vaqt: ${String(p.timeLimitMin)} daqiqa.` : ''}\nIlovada «Testlar» boʻlimidan boshlang.`,
+  }),
+  online_test_reminder: (p) => ({
+    title: `Eslatma: ${String(p.testTitle ?? '')}`,
+    body: `Test ${String(p.deadline ?? '')} da yopiladi, siz hali topshirmadingiz. Ulgurib qoling!`,
+  }),
   student_accepted: (p) => ({
     title: 'Ustoz sizni qabul qildi ✅',
     body: `${p.groupName ? `Guruh: ${String(p.groupName)}\n\n` : ''}Darslar, davomat va natijalaringiz ilovada. Endi ota-onangizni ham ulang — ular davomat va toʻlovlarni koʻradi.`,
