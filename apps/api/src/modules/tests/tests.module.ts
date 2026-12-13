@@ -18,6 +18,7 @@ import { ExcelTestService } from './excel-test.service.js';
 import { OnlineTestsController } from './online-tests.controller.js';
 import { OnlineTestsRepository } from './online-tests.repository.js';
 import { OnlineTestsService } from './online-tests.service.js';
+import { TestAnalysisService } from './test-analysis.service.js';
 import { TestsController } from './tests.controller.js';
 import { TestsRepository } from './tests.repository.js';
 import { TestsService } from './tests.service.js';
@@ -41,6 +42,7 @@ import { TestsService } from './tests.service.js';
     TestTemplateDeliveryService,
     OnlineTestsRepository,
     OnlineTestsService,
+    TestAnalysisService,
     AttemptsRepository,
     AttemptsService,
     AttemptsCron,

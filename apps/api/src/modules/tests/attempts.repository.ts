@@ -120,6 +120,19 @@ export class AttemptsRepository {
     return row;
   }
 
+  /** T-278: tahlil uchun yopilgan urinishlar (natija va javoblar). */
+  async finished(testId: string): Promise<Pick<TestAttemptRow, 'result' | 'answers'>[]> {
+    return this.db
+      .select({ result: testAttempts.result, answers: testAttempts.answers })
+      .from(testAttempts)
+      .where(
+        and(
+          eq(testAttempts.testId, testId),
+          inArray(testAttempts.status, ['submitted', 'expired']),
+        ),
+      );
+  }
+
   /** T-277: kalitning eski versiyasi bilan baholangan yopilgan urinishlar. */
   async staleIds(testId: string, keyVersion: number): Promise<string[]> {
     const rows = await this.db
