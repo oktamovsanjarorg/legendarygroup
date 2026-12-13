@@ -95,12 +95,17 @@ export class DiscountsService {
 
   private async executeWaiveTx(
     invoice: { id: string; branchId: string; studentId: string },
-    line: { id: string; amount: bigint },
+    stale: { id: string },
     input: WaivePenaltyInput,
     ctx: AuditContext,
   ): Promise<{ invoiceId: string; newTotal: string }> {
     return this.db.transaction(async (tx: Transaction) => {
       await this.balance.lockStudent(tx, invoice.studentId);
+      // Tashqaridagi tekshiruv parallel so'rovni to'xtatmaydi (ikkala so'rov ham summani > 0 ko'radi):
+      // qulf ostida qayta o'qiymiz, ikkinchisi 0 ni ko'rib 409 oladi.
+      const line = await this.repo.lockInvoiceLine(stale.id, tx);
+      if (!line || line.amount <= 0n)
+        throw new AppException(HttpStatus.CONFLICT, 'PENALTY_ALREADY_WAIVED');
       const [paid] = await tx
         .select({ allocated: lineAllocatedSql(sql`${line.id}::uuid`) })
         .from(sql`(SELECT 1) AS one`);

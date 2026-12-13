@@ -245,6 +245,40 @@ describe('Discounts & Penalties API (T-203, BR-8, BR-18)', () => {
         .where(eq(ledgerEntries.studentId, testStudentId));
       expect(entries.filter((e) => e.entryType === 'discount')).toHaveLength(1);
     });
+
+    it('BR-8: ikki marta tez bosish (parallel soʻrov) — bittasi 201, ikkinchisi 409; qarz bir marta kamayadi', async () => {
+      const [line] = await db
+        .insert(invoiceLines)
+        .values({
+          invoiceId: testInvoiceId,
+          enrollmentId: testEnrollmentId,
+          kind: 'penalty',
+          amount: 5000000n,
+          description: 'Ikkinchi jarima',
+        })
+        .returning();
+      await db.insert(ledgerEntries).values({
+        studentId: testStudentId,
+        entryType: 'invoice',
+        amount: 5000000n,
+        refTable: 'invoices',
+        refId: testInvoiceId,
+      });
+      const waive = () =>
+        call('POST', `billing/invoices/${testInvoiceId}/lines/${line!.id}/waive`, 'admin', {
+          reason: 'Ikki marta bosildi',
+        });
+      const codes = (await Promise.all([waive(), waive(), waive()])).map((r) => r.statusCode);
+      expect(codes.sort()).toEqual([201, 409, 409]);
+      const entries = await db
+        .select()
+        .from(ledgerEntries)
+        .where(eq(ledgerEntries.refId, line!.id));
+      expect(entries.map((e) => [e.entryType, e.amount])).toEqual([['discount', -5000000n]]);
+      const [inv] = await db.select().from(invoices).where(eq(invoices.id, testInvoiceId));
+      expect(inv!.total).toBe(50000000n);
+      await expectMoneyInvariants(db);
+    });
   });
 
   describe('Audit jurnali', () => {
