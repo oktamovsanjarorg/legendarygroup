@@ -1325,9 +1325,10 @@
 - **Talablar:** FR-TST-2, BR-41…BR-44
 - **AC:** `parseKey` (ketma-ket / raqamlangan, kirill, raqam, aniq xato matnlari), `normalizeChoice/Text/Numeric`, `gradeAttempt` (millipoint, `choice/any/numeric/text/void`, bloklar, clamp), shkalalar (`percent`, `five_point`, `dtm189`); utest 01 §9 jadvalidagi 24 holat + fast-check.
 
-### ⬜ T-271 · Onlayn test: migratsiya va kontrakt
+### ✅ T-271 · Onlayn test: migratsiya va kontrakt
 
 - **AC:** `tests.mode/question_count/scale/settings/file_id/key_version`, `test_answer_keys`, `test_attempts`, `test_results.score_milli` (expand); Zod sxemalar.
+- **Bajarildi (2026-12-13):** `0055_online_tests.sql` (faqat expand): `tests.mode` (standart `offline` — eski testlar oʻzgarishsiz), `question_count` (1..200, onlaynda majburiy), `scale`, `settings`, `online_sections` (bloklar, millipoint; offline `sections` shakli oʻzgarmadi), `file_id`, `key_version`; `test_answer_keys` (PK test+savol), `test_attempts` (bir test — bir urinish, `client_seq`, ochiq urinishlar muddati boʻyicha qisman indeks, topshirilganda `submitted_at` majburiy), `test_results.score_milli`. `@lg/contracts` `online-tests.ts`: `TEST_MODES`, `TEST_SCALES`, `ATTEMPT_STATUSES`, `OnlineTestSettingsSchema`, `ExpectedAnswerSchema` (domen `Expected` bilan bir xil), `OnlineSectionSchema`, `AttemptAnswersSchema`. API javoblari oʻzgarmagan (T-272 da). Testlar: kontrakt (5), migratsiya int (2), API tests/results/grades/reports int 86/86.
 
 ### ⬜ T-272 · API: onlayn test yaratish, kalit, fayl, ochish/yopish
 
