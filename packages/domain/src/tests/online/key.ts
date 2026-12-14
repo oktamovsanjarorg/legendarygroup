@@ -58,13 +58,15 @@ export function rangeText(nums: readonly number[]): string {
     : (parts[0] ?? '');
 }
 
-function countErrors(raw: readonly (string | null)[], count: number): string[] {
+function countErrors(raw: readonly (string | null)[], count: number, all: boolean): string[] {
   const given = raw.filter((x) => x !== null).length;
   const missing = Array.from({ length: count }, (_, i) => i + 1).filter((q) => !raw[q - 1]);
   if (raw.length > count) {
-    return [`Kalitda ${raw.length} ta javob bor, savollar soni ${count} ta.`];
+    return [
+      `${all ? 'Kalitda' : 'Qatorda'} ${raw.length} ta javob bor, savollar soni ${count} ta.`,
+    ];
   }
-  if (missing.length === 0) return [];
+  if (!all || missing.length === 0) return [];
   return [
     `Kalitda ${given} ta javob bor, savollar soni ${count} ta. ${rangeText(missing)} tushib qolganga oʻxshaydi.`,
   ];
@@ -75,12 +77,24 @@ function countErrors(raw: readonly (string | null)[], count: number): string[] {
  * Xato aniq tilda: qaysi savol yetishmaydi, qaysi savolda chegaradan tashqari harf.
  */
 export function parseKey(text: string, count: number, variants = 4): ParsedKey {
+  return parseLetters(text, count, variants, true);
+}
+
+/**
+ * T-279 (FR-TST-7): qogʻoz testda oʻquvchining javoblar qatori — kalit bilan bir xil yozuv (`abcd…`, `1a 2b`,
+ * kirill, raqam), lekin boʻsh savol xato emas (`-`/`_` yoki qator qisqa). Xato — ortiqcha javob yoki variant emas.
+ */
+export function parseAnswerRow(text: string, count: number, variants = 4): ParsedKey {
+  return parseLetters(text, count, variants, false);
+}
+
+function parseLetters(text: string, count: number, variants: number, all: boolean): ParsedKey {
   const t = text.normalize('NFKC').trim().replace(/\s+/gu, ' ');
   const raw = numbered(t, count) ?? sequential(t);
   const max =
     LETTERS[Math.min(Math.max(variants, KEY_LIMITS.minVariants), KEY_LIMITS.maxVariants) - 1] ??
     'd';
-  const errors = countErrors(raw, count);
+  const errors = countErrors(raw, count, all);
   const letters = Array.from({ length: count }, (_, i) => raw[i] ?? null);
   letters.forEach((l, i) => {
     if (l === null) return;

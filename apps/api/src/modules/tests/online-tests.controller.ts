@@ -3,6 +3,8 @@ import {
   CreateOnlineTestRequest,
   DEFAULT_BRANCH_ID,
   type OnlineTestView,
+  PaperAnswersRequest,
+  type PaperAnswersView,
   type TestAnalysisView,
   SetAnswerKeyRequest,
   UpdateOnlineTestRequest,
@@ -28,6 +30,7 @@ import { RequirePermission } from '../../common/decorators/access.decorators.js'
 import { ZodBody } from '../../common/decorators/zod.decorators.js';
 import { CurrentUser, type RequestUser } from '../auth/index.js';
 import { OnlineTestsService } from './online-tests.service.js';
+import { PaperAnswersService } from './paper-answers.service.js';
 import { TestAnalysisService } from './test-analysis.service.js';
 
 /** T-272 (FR-TST-1): onlayn test — ustoz tomoni. Hammasi `test.manage` va guruh doirasi. */
@@ -38,7 +41,21 @@ export class OnlineTestsController {
   constructor(
     @Inject(OnlineTestsService) private readonly service: OnlineTestsService,
     @Inject(TestAnalysisService) private readonly analysis: TestAnalysisService,
+    @Inject(PaperAnswersService) private readonly paper: PaperAnswersService,
   ) {}
+
+  @Put(':id/paper')
+  @RequirePermission('test.manage')
+  @NoAudit('PaperAnswersService ichida audit yoziladi (eski va yangi ball)')
+  @ApiOperation({ summary: 'T-279, FR-TST-7 Qogʻoz test: oʻquvchi javoblari qatori' })
+  async enterPaper(
+    @CurrentUser() actor: RequestUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() httpReq: FastifyRequest,
+    @ZodBody(PaperAnswersRequest) req: PaperAnswersRequest,
+  ): Promise<PaperAnswersView> {
+    return this.paper.enter(actor, id, req, auditContext(httpReq));
+  }
 
   @Get(':id/analysis')
   @RequirePermission('test.manage')

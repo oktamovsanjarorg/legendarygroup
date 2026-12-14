@@ -83,3 +83,16 @@ export interface MyOnlineTestItem {
     score: AttemptScoreView | null;
   } | null;
 }
+
+/** T-279 (FR-TST-7): qogʻoz test — ustoz oʻquvchi javoblarini qator qilib kiritadi (`abcd…`, `1a 2b`, «-» boʻsh). */
+export const PaperAnswersRequest = z
+  .object({ studentId: z.string().uuid(), answers: z.string().trim().min(1).max(2000) })
+  .strict();
+export type PaperAnswersRequest = z.infer<typeof PaperAnswersRequest>;
+
+export interface PaperAnswersView {
+  testId: string;
+  studentId: string;
+  answers: Record<string, string | null>;
+  score: AttemptScoreView | null;
+}
