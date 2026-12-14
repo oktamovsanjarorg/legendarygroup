@@ -47,6 +47,15 @@ export class DiscountsRepository {
     return row ?? null;
   }
 
+  /**
+   * Qatorni tranzaksiya ichida qulflab qayta o'qish: bir vaqtda kelgan ikki "bekor qilish" so'rovi
+   * tashqaridagi eski summani ko'rib, qarzni ikki marta kamaytirmasin.
+   */
+  async lockInvoiceLine(id: string, tx: Transaction): Promise<InvoiceLineRow | null> {
+    const [row] = await tx.select().from(invoiceLines).where(eq(invoiceLines.id, id)).for('update');
+    return row ?? null;
+  }
+
   async findInvoiceLines(invoiceId: string, tx?: Transaction): Promise<InvoiceLineRow[]> {
     const client = tx ?? this.db;
     return client.select().from(invoiceLines).where(eq(invoiceLines.invoiceId, invoiceId));
