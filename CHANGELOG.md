@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.3.0...legendarygroup-v0.3.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **db:** app role may refresh mv_monthly_revenue (GRANT MAINTAIN) ([#219](https://github.com/oktamovsanjarorg/legendarygroup/issues/219)) ([2a24e7d](https://github.com/oktamovsanjarorg/legendarygroup/commit/2a24e7d6f36c7407db038cb3be64d2cc8cf8492d))
+
 ## [0.3.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.2.0...legendarygroup-v0.3.0) (2026-12-14)
 
 
