@@ -1,0 +1,66 @@
+import { z } from 'zod';
+import {
+  type AttemptStatus,
+  AttemptAnswersSchema,
+  type OnlineSection,
+  type TestScale,
+} from './online-tests.js';
+
+// ---------------- T-273: o'quvchi urinishi (BR-45) ----------------
+
+/**
+ * Avtosaqlash: `answers` — o'zgargan javoblar (null — javobni o'chirish). `clientSeq` har saqlashda oshadi;
+ * serverdagidan katta bo'lmagan `clientSeq` qayta yuborilgan deb qabul qilinadi va hech narsa o'zgarmaydi.
+ */
+export const SaveAttemptRequest = z
+  .object({
+    clientSeq: z.number().int().min(1).max(1_000_000),
+    answers: AttemptAnswersSchema,
+  })
+  .strict();
+export type SaveAttemptRequest = z.infer<typeof SaveAttemptRequest>;
+
+/** Topshirish: oxirgi saqlanmagan javoblar bilan (ixtiyoriy). */
+export const SubmitAttemptRequest = SaveAttemptRequest.partial().strict();
+export type SubmitAttemptRequest = z.infer<typeof SubmitAttemptRequest>;
+
+/** Topshirilgan urinish natijasi; ball millipoint — satr (bigint). */
+export interface AttemptScoreView {
+  rawMilli: string;
+  maxMilli: string;
+  percent: number;
+  scaled: number | null;
+  grade: string | null;
+  correct: number;
+  wrong: number;
+  blank: number;
+}
+
+/** O'quvchi ko'rinishi: kalitsiz. Vaqt — serverniki (`serverNow`), klient taymeri shundan hisoblaydi. */
+export interface AttemptView {
+  id: string;
+  testId: string;
+  title: string;
+  questionCount: number;
+  variants: number;
+  scale: TestScale;
+  sections: OnlineSection[];
+  fileId: string | null;
+  status: AttemptStatus;
+  startedAt: string;
+  /** null — vaqt cheklanmagan va test yopilish vaqti yo'q. */
+  deadlineAt: string | null;
+  submittedAt: string | null;
+  serverNow: string;
+  answers: Record<string, string | null>;
+  clientSeq: number;
+  score: AttemptScoreView | null;
+}
+
+/** Avtosaqlash javobi: `saved: false` — eski/takroriy `clientSeq`, hech narsa o'zgarmadi. */
+export interface SaveAttemptResponse {
+  saved: boolean;
+  clientSeq: number;
+  deadlineAt: string | null;
+  serverNow: string;
+}

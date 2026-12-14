@@ -1380,9 +1380,14 @@
 - **AC:** RBAC (`test.manage`, guruh scope), kalit faqat xodimga, audit, forbidden testlari; ochilganda oʻquvchilarga «Test ochildi».
 - **Bajarildi (2026-12-13):** `POST /tests/online`, `GET|PATCH /tests/:id/online` (sozlamalar, boʻlimlar, `fileId`; urinish boshlangach savollar soni va boʻlimlar — 409 `TEST_HAS_ATTEMPTS`), `PUT|GET /tests/:id/key` (matn `1-a 2-b…`/`abcd…` yoki aniq javoblar; BR-44 xatolari `details`da; qayta kiritilsa `key_version + 1`; auditda kalitning oʻzi yoʻq), `POST /tests/:id/open|close` (kalit toʻliq boʻlmasa 409 `KEY_INCOMPLETE`; ochilganda bitta `OnlineTestOpened` outbox eventi — bot xabari T-276). Holat `settings.opensAt/closesAt` dan: draft / scheduled / open / closed. Boshqa guruh ustoziga 404. Testlar: int 5, unit 4; tests moduli int 26/26.
 
-### ⬜ T-273 · API: urinish — boshlash, avtosaqlash, topshirish, muddat
+### ✅ T-273 · API: urinish — boshlash, avtosaqlash, topshirish, muddat
 
 - **Talablar:** BR-45, BR-46 · **AC:** bir urinish, server `deadline_at`, `client_seq` idempotent, kech javob rad, sweeper; natija → `test_results` (FR-GRD-6 xabari oʻzgarishsiz).
+- **Bajarildi:** `POST|GET /tests/:id/attempt`, `PUT …/attempt/answers`, `POST …/attempt/submit` — faqat oʻz guruhidagi
+  oʻquvchi (boshqa rol 403, boshqa guruh 404). Muddat = vaqt chegarasi va test yopilishining eng ertasi; ustoz ertaroq
+  yopsa urinish ham tugaydi; tarmoq uchun 10 s imtiyoz. Kech saqlash — 409 `ATTEMPT_CLOSED`, urinish saqlangan javoblar
+  bilan yopiladi. Har daqiqa sweeper (`tests.attempt-sweeper`). Natija `test_results` (`score_milli`); ota-ona xabari —
+  eʼlon qilinganda, oʻzgarishsiz. Qayta baholash (BR-46) — T-277.
 
 ### ⬜ T-274 · Mini App ustoz: test yaratish (MT-12), kalit (MT-13), test sahifasi (MT-14)
 

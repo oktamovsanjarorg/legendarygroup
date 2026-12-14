@@ -150,6 +150,8 @@ export const errorMessages = {
   KEY_INCOMPLETE: 'Kalit toʻliq emas: hamma savolga javob kiriting, keyin testni oching.',
   TEST_NOT_OPEN: 'Test hali ochilmagan.',
   TEST_HAS_ATTEMPTS: 'Oʻquvchilar boshlagan — savollar soni va boʻlimlarni oʻzgartirib boʻlmaydi.',
+  ATTEMPT_CLOSED: 'Vaqt tugagan yoki test topshirilgan — javob qabul qilinmaydi.',
+  ANSWERS_INVALID: 'Javoblar notoʻgʻri: savol raqami testda yoʻq.',
   TEST_NO_RESULTS: 'Natija kiritilmagan — eʼlon qilish uchun avval natijalarni yuklang.',
   CONTRACT_NOT_FOUND: 'Ustoz shartnomasi topilmadi.',
   PAYROLL_ALREADY_APPROVED: 'Tasdiqlangan oylik hisobini oʻzgartirib boʻlmaydi.',
