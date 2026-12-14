@@ -67,6 +67,7 @@ export class OnlineTestNotifier implements OnModuleInit {
           testTitle: test.title,
           deadline: test.closesAt ? deadline(test.closesAt) : null,
           timeLimitMin: test.timeLimitMin,
+          appLink: `otst_${test.id}`,
         },
       });
     return users.length;
@@ -109,7 +110,11 @@ export class OnlineTestNotifier implements OnModuleInit {
         type: 'online_test_reminder',
         branchId: test.branchId,
         dedupeKey: `online-test-reminder-${test.id}-${u.studentId}`,
-        payload: { testTitle: test.title, deadline: formatTime(new Date(test.closesAt)) },
+        payload: {
+          testTitle: test.title,
+          deadline: formatTime(new Date(test.closesAt)),
+          appLink: `otst_${test.id}`,
+        },
       });
     return pending.length;
   }

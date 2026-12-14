@@ -33,6 +33,7 @@ describe("deep link prefikslari to'g'ri ekranga olib boradi", () => {
   const ID = '01a2b3c4-0000-7000-8000-000000000001';
   it.each([
     [`att_${ID}`, `/lesson/${ID}`],
+    [`otst_${ID}`, `/tests/${ID}`],
     [`les_${ID}`, '/'],
     [`res_${ID}`, '/results'],
     [`tst_${ID}`, '/results'],

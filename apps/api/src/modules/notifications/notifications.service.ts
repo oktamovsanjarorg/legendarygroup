@@ -29,7 +29,7 @@ import { TelegramOutbox } from '../telegram/index.js';
 import { EnvService } from '../../config/env.service.js';
 import { botMessages } from '@lg/i18n';
 import { NotificationsRepository } from './notifications.repository.js';
-import { parseActions } from './notify-actions.js';
+import { appUrl, parseActions } from './notify-actions.js';
 
 /** `failedReason`: foydalanuvchida Telegram yo'q. */
 export const NO_TELEGRAM = 'NO_TELEGRAM';
@@ -135,12 +135,12 @@ export class NotificationsService {
    * Har xabar ostida — Mini App (Q-99: hamma ish ilova ichida, tashqi sayt yo'q). `actions` —
    * botdagi qaror tugmalari (T-229: ustoz kartasi), ilova tugmasidan yuqorida.
    */
-  private withAppButton<T extends object>(message: T, actions?: unknown) {
+  private withAppButton<T extends object>(message: T, payload: Record<string, unknown> = {}) {
     const button = {
       text: botMessages.openApp,
-      web_app: { url: this.env.get('TELEGRAM_MINIAPP_URL') },
+      web_app: { url: appUrl(this.env.get('TELEGRAM_MINIAPP_URL'), payload['appLink']) },
     };
-    const rows = parseActions(actions).map((row) =>
+    const rows = parseActions(payload['actions']).map((row) =>
       row.map((b) => ({ text: b.text, callback_data: b.data })),
     );
     return { ...message, reply_markup: { inline_keyboard: [...rows, [button]] } };
@@ -163,7 +163,7 @@ export class NotificationsService {
         {
           ...base,
           method: 'sendMessage',
-          payload: this.withAppButton(telegramMessage(rendered), payload.actions),
+          payload: this.withAppButton(telegramMessage(rendered), payload),
         },
         { dedupeKey },
       );
@@ -219,9 +219,9 @@ export class NotificationsService {
       {
         ...base,
         method: 'sendRichMessage',
-        payload: this.withAppButton({ rich_message: payload.rich }),
+        payload: this.withAppButton({ rich_message: payload.rich }, { ...payload }),
         files,
-        fallback: this.withAppButton(text),
+        fallback: this.withAppButton(text, { ...payload }),
       },
       { dedupeKey },
     );
