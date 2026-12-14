@@ -1,9 +1,10 @@
 import type { ChatThread } from '@lg/contracts';
 import { miniappMessages } from '@lg/i18n';
-import { TextArea, useMainButton } from '@lg/ui-tg';
 import { Check, Phone, UserRound } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { Avatar, Timeline } from './kit.js';
+import { Composer } from './composer.js';
+import { TgMessages } from './messages.js';
+import { FULL_HEIGHT, TgAvatar, WALLPAPER } from './tg.js';
 
 const c = miniappMessages.chat;
 
@@ -12,79 +13,110 @@ interface Props {
   text: string;
   busy: boolean;
   today: string;
-  yesterday: string;
+  enterSends?: boolean;
   onText: (v: string) => void;
   onSend: () => void;
   onHandled: () => void;
   onCard?: () => void;
 }
 
-function subtitle(p: ChatThread['person']): string {
-  const role = c.roles[p.role];
-  return p.about ? `${role} · ${p.about}` : role;
+export function subtitle(p: ChatThread['person']): string {
+  if (p.role === 'guardian')
+    return `${c.roles.guardian} · ${p.students.map((s) => s.name).join(', ') || c.noChild}`;
+  return p.about ? `${c.roles.student} · ${p.about}` : c.roles.student;
 }
 
-const iconButton =
-  'flex size-11 items-center justify-center rounded-full text-text-muted active:bg-surface-alt';
+const iconBtn =
+  'grid size-10 place-items-center rounded-full text-text-muted active:bg-surface-alt';
 
-/** MS-38 Suhbat: yozishma + bot xabarlari, javob — MainButton «Yuborish» (ADR 0012). */
+function Header(p: Props) {
+  const { person } = p.thread;
+  return (
+    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-bg px-2 desk:px-4">
+      <TgAvatar id={person.userId} name={person.name} size={40} />
+      <div className="min-w-0 flex-1">
+        <h1 className="truncate leading-tight font-semibold">{person.name}</h1>
+        <p className="truncate text-[13px] text-text-muted">{subtitle(person)}</p>
+      </div>
+      {p.thread.waiting && (
+        <button
+          type="button"
+          onClick={p.onHandled}
+          title={c.handled}
+          aria-label={c.handled}
+          className="flex h-9 items-center gap-1 rounded-full px-3 text-sm font-semibold text-text-muted active:bg-surface-alt"
+        >
+          <Check size={16} aria-hidden />{' '}
+          <span aria-hidden className="hidden desk:inline">
+            {c.handled}
+          </span>
+        </button>
+      )}
+      {person.phone && (
+        <a
+          href={`tel:${person.phone}`}
+          title={person.phone}
+          aria-label={c.call}
+          className={iconBtn}
+        >
+          <Phone size={19} aria-hidden />
+        </a>
+      )}
+      {p.onCard && (
+        <button
+          type="button"
+          onClick={p.onCard}
+          title={c.card}
+          aria-label={c.card}
+          className={iconBtn}
+        >
+          <UserRound size={19} aria-hidden />
+        </button>
+      )}
+    </header>
+  );
+}
+
+/** MS-38 Suhbat — Telegram kabi (Sherzod loyihasidagi TgChatView). Xodim yozgani bot orqali egasiga boradi. */
 export function ChatThreadView(p: Props) {
   const { person, items } = p.thread;
   const end = useRef<HTMLDivElement>(null);
-  useMainButton({
-    text: c.send,
-    visible: person.reachable && p.text.trim() !== '',
-    loading: p.busy,
-    onClick: p.onSend,
-  });
   // Jingalak qavs: scrollIntoView Promise qaytarsa React uni tozalovchi deb chaqirmasin.
   useEffect(() => {
     end.current?.scrollIntoView?.({ block: 'end' });
-  }, [items.length]);
+  }, [items.length, person.userId]);
   return (
-    <main className="flex flex-col gap-3 p-2 pt-3 pb-6">
-      <header className="flex items-center gap-3 px-1">
-        <Avatar id={person.userId} name={person.name} size={44} />
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate text-lg font-semibold text-text">{person.name}</h1>
-          <p className="truncate text-sm text-text-muted">{subtitle(person)}</p>
-        </div>
-        {p.thread.waiting && (
-          <button type="button" onClick={p.onHandled} className={iconButton} title={c.handled}>
-            <Check className="size-5" aria-label={c.handled} />
-          </button>
+    <div className={`${FULL_HEIGHT} text-text`}>
+      <Header {...p} />
+      <div className="min-h-0 flex-1 overflow-y-auto" style={WALLPAPER}>
+        {items.length === 0 && (
+          <p className="p-6 text-center text-sm text-[#5b6b54]">{c.threadEmpty}</p>
         )}
-        {person.phone && (
-          <a href={`tel:${person.phone}`} className={iconButton} title={c.call}>
-            <Phone className="size-5" aria-label={c.call} />
-          </a>
-        )}
-        {p.onCard && (
-          <button type="button" onClick={p.onCard} className={iconButton} title={c.card}>
-            <UserRound className="size-5" aria-label={c.card} />
-          </button>
-        )}
-      </header>
-      {items.length === 0 ? (
-        <p className="p-6 text-center text-sm text-text-muted">{c.threadEmpty}</p>
-      ) : (
-        <Timeline items={items} mineSide="out" today={p.today} yesterday={p.yesterday} />
-      )}
-      <div ref={end} />
+        <TgMessages items={items} today={p.today} />
+        <div ref={end} />
+      </div>
       {person.reachable ? (
-        <TextArea
-          label={c.message}
-          placeholder={c.placeholder}
-          rows={Math.min(6, Math.max(2, p.text.split('\n').length))}
-          value={p.text}
-          maxLength={3000}
-          onChange={(e) => p.onText(e.target.value)}
+        <Composer
+          text={p.text}
+          busy={p.busy}
+          onText={p.onText}
+          onSend={p.onSend}
+          enterSends={p.enterSends}
         />
       ) : (
-        <p className="rounded-xl bg-surface-alt px-4 py-3 text-center text-sm text-text-muted">
+        <p className="shrink-0 border-t border-border bg-bg px-4 py-3 text-center text-sm text-text-muted">
           {c.unreachable}
         </p>
       )}
-    </main>
+    </div>
+  );
+}
+
+/** Keng ekranda suhbat tanlanmaganda — Telegram foni ustida koʻrsatma. */
+export function ChatPick() {
+  return (
+    <div className="grid h-full place-items-center" style={WALLPAPER}>
+      <span className="rounded-full bg-black/25 px-4 py-1.5 text-sm text-white">💬 {c.pick}</span>
+    </div>
   );
 }

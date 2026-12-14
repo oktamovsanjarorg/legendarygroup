@@ -8,7 +8,7 @@ import type {
 } from '@lg/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { useApi } from './deps.js';
+import { useApi, useOptionalApi } from './deps.js';
 
 /** Xabarlar (ADR 0012): roʻyxat 10 s, ochiq suhbat 8 s da yangilanadi (Sherzod modeli). */
 const KEY = ['chat'] as const;
@@ -98,25 +98,43 @@ export function useMyChatSend() {
   });
 }
 
-/** Xabardagi rasm/ovoz: token bilan yuklab, vaqtinchalik `blob:` havola. */
-export function useChatMedia(id: string | null) {
-  const api = useApi();
-  const [url, setUrl] = useState<string | null>(null);
+/** Yuklangan media havolalari (sessiya davomida; xabar oʻzgarmaydi — qayta yuklanmaydi). */
+const mediaCache = new Map<string, string>();
+
+/** Xabardagi rasm/ovoz: token bilan yuklanib, vaqtinchalik `blob:` havola (Sherzod kabi). */
+export function useChatMedia(
+  id: string,
+  enabled: boolean,
+): { url: string | null; loading: boolean } {
+  const api = useOptionalApi();
+  const on = enabled && api !== null;
+  const [url, setUrl] = useState<string | null>(() => mediaCache.get(id) ?? null);
+  const [loading, setLoading] = useState(on && !mediaCache.has(id));
   useEffect(() => {
-    if (!id) return;
+    if (!on || mediaCache.has(id)) return;
     let live = true;
-    let made: string | null = null;
     void api
-      .blob(`/chat/media/${id}`)
+      ?.blob(`/chat/media/${id}`)
       .then((b) => {
-        made = URL.createObjectURL(b);
+        const made = URL.createObjectURL(b);
+        mediaCache.set(id, made);
         if (live) setUrl(made);
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => live && setLoading(false));
     return () => {
       live = false;
-      if (made) URL.revokeObjectURL(made);
     };
-  }, [api, id]);
-  return url;
+  }, [api, id, on]);
+  return { url, loading };
+}
+
+/** Video va fayl: bosilganda yuklab, yangi oynada ochish. */
+export function useOpenChatMedia() {
+  const api = useOptionalApi();
+  return (id: string) =>
+    void api
+      ?.blob(`/chat/media/${id}`)
+      .then((b) => window.open(URL.createObjectURL(b), '_blank'))
+      .catch(() => undefined);
 }

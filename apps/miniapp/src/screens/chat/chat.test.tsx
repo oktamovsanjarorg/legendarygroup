@@ -1,31 +1,35 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { TelegramProvider } from '@lg/ui-tg';
-import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
+import { createFakeWebApp } from '@lg/ui-tg/testing';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { thread, threadRows } from './chat-mock.js';
-import { dayTitle, initials } from './kit.js';
-import { ChatThreadView } from './thread.js';
+import { ChatThreadView, subtitle } from './thread.js';
 import { ChatThreadsView } from './threads.js';
+import { dayLabel, initials, listTime } from './tg.js';
 
 afterEach(cleanup);
 const c = t.chat;
-const wrap = (ui: ReactNode): FakeWebApp => {
-  const wa = createFakeWebApp();
-  render(<TelegramProvider webApp={wa}>{ui}</TelegramProvider>);
-  return wa;
-};
+const wrap = (ui: ReactNode) =>
+  render(<TelegramProvider webApp={createFakeWebApp()}>{ui}</TelegramProvider>);
 const noop = () => undefined;
-const DAYS = { today: '2026-12-12', yesterday: '2026-12-11' };
+const TODAY = '2026-12-12';
 
-describe('Xabarlar — yordamchilar (ADR 0012)', () => {
-  it('bosh harflar va kun sarlavhasi', () => {
+describe('Xabarlar — Telegram kabi vaqt va avatar (ADR 0012)', () => {
+  it('bosh harflar, roʻyxat vaqti: bugun — soat, hafta ichida — kun nomi, eskisi — sana', () => {
     expect(initials('rustamov anvar')).toBe('RA');
     expect(initials(' ')).toBe('?');
-    expect(dayTitle('2026-12-12T05:00:00Z', DAYS.today, DAYS.yesterday)).toBe(c.today);
-    expect(dayTitle('2026-12-11T05:00:00Z', DAYS.today, DAYS.yesterday)).toBe(c.yesterday);
-    expect(dayTitle('2026-12-01T05:00:00Z', DAYS.today, DAYS.yesterday)).toBe('1-dekabr');
+    expect(listTime('2026-12-12T05:10:00Z', TODAY)).toBe('10:10');
+    expect(listTime('2026-12-10T05:00:00Z', TODAY)).toBe('Pay');
+    expect(listTime('2026-11-20T05:00:00Z', TODAY)).toBe('20.11.26');
+  });
+
+  it('kun ajratgichi: Bugun, Kecha, sana (boshqa yil — yili bilan)', () => {
+    expect(dayLabel('2026-12-12T05:00:00Z', TODAY)).toBe(c.today);
+    expect(dayLabel('2026-12-11T05:00:00Z', TODAY)).toBe(c.yesterday);
+    expect(dayLabel('2026-12-01T05:00:00Z', TODAY)).toBe('1-dekabr');
+    expect(dayLabel('2025-12-01T05:00:00Z', TODAY)).toBe('1-dekabr 2025');
   });
 });
 
@@ -36,7 +40,7 @@ describe('MS-37 Xabarlar roʻyxati', () => {
         items={threadRows}
         filter="all"
         q=""
-        today={DAYS.today}
+        today={TODAY}
         onFilter={noop}
         onQ={noop}
         onOpen={noop}
@@ -45,26 +49,31 @@ describe('MS-37 Xabarlar roʻyxati', () => {
       />,
     );
 
-  it('qatorda farzand, «Siz:», kutish va muammo belgisi; bosilsa — suhbat', () => {
+  it('qatorda farzand, «Siz:», kutayotganlar soni va muammo; bosilsa — suhbat', () => {
     const onOpen = vi.fn();
     view({ onOpen });
-    expect(screen.getByText('👨‍👩‍👧 Ali Rustamov')).toBeTruthy();
+    expect(screen.getByText('👨‍👩‍👦 Ali Rustamov')).toBeTruthy();
     expect(screen.getByText(c.you.trim())).toBeTruthy();
-    expect(screen.getByLabelText(c.waitingBadge)).toBeTruthy();
+    expect(screen.getByLabelText(c.waitingBadge).textContent).toBe('2');
     expect(screen.getByLabelText(c.problemBadge)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Rustamov Anvar/ }));
     expect(onOpen).toHaveBeenCalledWith(threadRows[0]);
   });
 
-  it('filtr va «Yangi xabar»; boʻsh holat filtrga mos', () => {
+  it('filtr tablari, «Yangi xabar», boʻsh holat filtrga mos; ochiq suhbat belgilanadi', () => {
     const onFilter = vi.fn();
     const onNew = vi.fn();
     view({ items: [], filter: 'waiting', onFilter, onNew });
     expect(screen.getByText(c.empty.waiting)).toBeTruthy();
-    fireEvent.click(screen.getByRole('radio', { name: c.filters.problems }));
+    fireEvent.click(screen.getByRole('tab', { name: c.filters.problems }));
     expect(onFilter).toHaveBeenCalledWith('problems');
     fireEvent.click(screen.getByRole('button', { name: c.newChat }));
     expect(onNew).toHaveBeenCalled();
+    cleanup();
+    view({ active: threadRows[1]?.userId });
+    expect(screen.getByRole('button', { name: /Malika/ }).getAttribute('aria-current')).toBe(
+      'true',
+    );
   });
 });
 
@@ -75,7 +84,7 @@ describe('MS-38 Suhbat', () => {
         thread={thread}
         text=""
         busy={false}
-        {...DAYS}
+        today={TODAY}
         onText={noop}
         onSend={noop}
         onHandled={noop}
@@ -83,21 +92,26 @@ describe('MS-38 Suhbat', () => {
       />,
     );
 
-  it('bot xabari, yetib bormagani, kun ajratgichi; MainButton faqat matn boʻlsa', () => {
-    const wa = view();
-    expect(screen.getByText(c.undelivered)).toBeTruthy();
+  it('sarlavha: ota-ona · farzandlari; bot xabari, kun ajratgichi, media', () => {
+    view();
+    expect(subtitle(thread.person)).toBe('ota-ona · Ali Rustamov');
+    expect(screen.getAllByText(c.bot).length).toBeGreaterThan(0);
     expect(screen.getByText(c.yesterday)).toBeTruthy();
-    expect(screen.getByText(c.media.voice)).toBeTruthy();
-    expect(wa.MainButton.params.is_visible).toBe(false);
-    cleanup();
-    const onSend = vi.fn();
-    const wa2 = view({ text: 'Salom', onSend });
-    expect(wa2.MainButton.params.is_visible).toBe(true);
-    wa2.MainButton.click();
-    expect(onSend).toHaveBeenCalled();
+    expect(screen.getByText(c.openMedia.replace('{kind}', c.media.voice))).toBeTruthy();
   });
 
-  it('«Javob shart emas» va qoʻngʻiroq; botga ulanmagan — yozish oʻrniga ogohlantirish', () => {
+  it('yuborish: boʻsh matnda oʻchiq; matn boʻlsa — tugma va (kompyuterda) Enter', () => {
+    const onSend = vi.fn();
+    view({ text: 'Salom', onSend, enterSends: true });
+    fireEvent.click(screen.getByRole('button', { name: c.send }));
+    fireEvent.keyDown(screen.getByLabelText(c.placeholder), { key: 'Enter' });
+    expect(onSend).toHaveBeenCalledTimes(2);
+    cleanup();
+    view();
+    expect(screen.getByRole('button', { name: c.send }).hasAttribute('disabled')).toBe(true);
+  });
+
+  it('«Javob shart emas» va qoʻngʻiroq; botga kirmagan — yozish oʻrniga ogohlantirish', () => {
     const onHandled = vi.fn();
     view({ onHandled });
     fireEvent.click(screen.getByRole('button', { name: c.handled }));
@@ -109,6 +123,6 @@ describe('MS-38 Suhbat', () => {
     view({ thread: { ...thread, waiting: false, person: { ...thread.person, reachable: false } } });
     expect(screen.queryByRole('button', { name: c.handled })).toBeNull();
     expect(screen.getByText(c.unreachable)).toBeTruthy();
-    expect(screen.queryByLabelText(c.message)).toBeNull();
+    expect(screen.queryByLabelText(c.placeholder)).toBeNull();
   });
 });

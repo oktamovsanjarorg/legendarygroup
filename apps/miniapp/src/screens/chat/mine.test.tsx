@@ -12,7 +12,7 @@ const c = t.chat;
 const wrap = (ui: ReactNode) =>
   render(<TelegramProvider webApp={createFakeWebApp()}>{ui}</TelegramProvider>);
 const noop = () => undefined;
-const DAYS = { today: '2026-12-12', yesterday: '2026-12-11' };
+const TODAY = '2026-12-12';
 
 describe('MG-12 / M-STU-05 Oʻz yozishmam', () => {
   it('xodim javobi «Markaz» nomi bilan; boʻsh holatda yoʻriqnoma', () => {
@@ -22,7 +22,7 @@ describe('MG-12 / M-STU-05 Oʻz yozishmam', () => {
         role="guardian"
         text=""
         busy={false}
-        {...DAYS}
+        today={TODAY}
         onText={noop}
         onSend={noop}
       />,
@@ -36,12 +36,14 @@ describe('MG-12 / M-STU-05 Oʻz yozishmam', () => {
         role="student"
         text=""
         busy={false}
-        {...DAYS}
+        today={TODAY}
         onText={noop}
         onSend={noop}
       />,
     );
     expect(screen.getByText(c.mine.studentTitle)).toBeTruthy();
     expect(screen.getByText(c.mine.emptyTitle)).toBeTruthy();
+    expect(screen.getByText(c.mine.emptyHintStudent)).toBeTruthy();
+    expect(screen.getByRole('button', { name: c.send }).hasAttribute('disabled')).toBe(true);
   });
 });

@@ -131,7 +131,7 @@ describe('Xabarlar (T-252, ADR 0012)', () => {
   it('FR-MSG-3: roʻyxat — kutayotgan va farzand ismi bilan; ustoz faqat oʻz guruhini koʻradi', async () => {
     const list = await api('GET', 'chat/threads?filter=waiting', tokens.get('admin')!, undefined);
     const row = list.json<ChatThreadList>().items.find((i) => i.userId === guardianId);
-    expect(row).toMatchObject({ role: 'guardian', about: 'Ali Valiyev', waiting: true });
+    expect(row).toMatchObject({ role: 'guardian', about: 'Ali Valiyev', waiting: true, unread: 1 });
     expect(list.json<ChatThreadList>().waitingCount).toBeGreaterThanOrEqual(1);
     const own = await api('GET', 'chat/threads', teacherToken, undefined);
     expect(own.json<ChatThreadList>().items.map((i) => i.userId)).toContain(guardianId);

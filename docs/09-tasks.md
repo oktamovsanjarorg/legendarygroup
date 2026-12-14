@@ -1296,6 +1296,13 @@
 - **Bogʻliq:** T-252
 - **AC:** ota-ona «Koʻproq» → «Xabarlar» (MG-09 «Murojaat» oʻrniga), «Asosiy»da «💬 Markazga yozish»; oʻquvchi «Bugun»da «💬 Ustozga yozish»; boʻsh holat yoʻriqnomasi; 5 holat; testlar.
 
+### ✅ T-257 · Xabarlar: Sherzod loyihasidagi koʻrinishga aynan moslash
+
+- **Bogʻliq:** T-254, T-255 · **Sabab (egasi, 2026-12-13):** «huddi oʻzidek boʻlsin degandim — boshqacha qilib qoʻyibsan».
+- **Bajarildi:** butun balandlikdagi chat, Telegram foni va pufakchalari, ✓✓, «🤖 Bot»; roʻyxatda qidiruv + ✏️, filtr tablari,
+  kutayotgan xabarlar soni (`unread`, API); pastda matn + dumaloq «Yuborish» (MainButton emas — 11-ux §8 istisnosi);
+  kompyuterda 360 px roʻyxat + suhbat, «Suhbatni tanlang»; ota-ona/oʻquvchi yozishmasi Sherzod Mini App'idagidek.
+
 ### ⬜ T-256 · Murojaat (tickets) API'sini olib tashlash (contract)
 
 - **Bogʻliq:** T-255 prod'da ≥ 2 hafta

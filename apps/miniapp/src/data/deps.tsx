@@ -24,4 +24,6 @@ function useDeps(): Deps {
 }
 
 export const useApi = (): ApiClient => useDeps().api;
+/** Storybook/testdagi sof koʻrinishlar uchun: provayder boʻlmasa — `null` (masalan, chat mediasi yuklanmaydi). */
+export const useOptionalApi = (): ApiClient | null => useContext(DepsContext)?.api ?? null;
 export const useClock = (): Clock => useDeps().clock;
