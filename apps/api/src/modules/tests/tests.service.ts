@@ -297,6 +297,7 @@ export class TestsService {
       maxScore: row.maxScore,
       sections: row.sections ?? [],
       status: row.status,
+      mode: row.mode,
       publishedAt: row.publishedAt ? new Date(row.publishedAt).toISOString() : null,
       createdBy: row.createdBy,
       createdAt: new Date(row.createdAt).toISOString(),

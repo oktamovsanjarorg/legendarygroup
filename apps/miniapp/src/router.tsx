@@ -85,6 +85,21 @@ const teacherTestCreate = createRoute({
   path: '/group/$id/tests/new',
   component: teacher('TeacherTestCreatePage'),
 });
+const teacherOnlineNew = createRoute({
+  getParentRoute: () => root,
+  path: '/group/$id/tests/online/new',
+  component: teacher('TeacherOnlineCreatePage'),
+});
+const teacherOnlineKey = createRoute({
+  getParentRoute: () => root,
+  path: '/group/$id/tests/$testId/key',
+  component: teacher('TeacherOnlineKeyPage'),
+});
+const teacherOnlineTest = createRoute({
+  getParentRoute: () => root,
+  path: '/group/$id/tests/$testId/online',
+  component: teacher('TeacherOnlineTestPage'),
+});
 const teacherTestImport = createRoute({
   getParentRoute: () => root,
   path: '/group/$id/tests/$testId/import',
@@ -177,6 +192,9 @@ const routeTree = root.addChildren([
   teacherTests,
   teacherTestCreate,
   teacherTestImport,
+  teacherOnlineNew,
+  teacherOnlineKey,
+  teacherOnlineTest,
   teacherAnnounce,
   teacherCodes,
   teacherStudent,

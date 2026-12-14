@@ -22,7 +22,15 @@ export function TeacherTestsPage() {
     if (canManage && online) void navigate({ to: '/group/$id/tests/new', params: { id } });
   };
 
+  const handleCreateOnline = () => {
+    if (canManage && online) void navigate({ to: '/group/$id/tests/online/new', params: { id } });
+  };
+
   const handleOpen = (test: GroupTest) => {
+    if (test.online) {
+      void navigate({ to: '/group/$id/tests/$testId/online', params: { id, testId: test.id } });
+      return;
+    }
     void navigate({
       to: '/group/$id/tests/$testId/import',
       params: { id, testId: test.id },
@@ -35,6 +43,7 @@ export function TeacherTestsPage() {
       groupName={groupQuery.data?.group.name ?? ''}
       canManage={canManage && online}
       onCreate={handleCreate}
+      onCreateOnline={handleCreateOnline}
       onOpen={handleOpen}
     />
   );
@@ -46,6 +55,7 @@ export function TestsScreen(p: {
   groupName: string;
   canManage: boolean;
   onCreate: () => void;
+  onCreateOnline?: () => void;
   onOpen: (test: GroupTest) => void;
 }) {
   const navigate = useNavigate();
@@ -57,6 +67,7 @@ export function TestsScreen(p: {
           tests={tests}
           canManage={p.canManage}
           onCreate={p.onCreate}
+          onCreateOnline={p.onCreateOnline}
           onOpen={p.onOpen}
           onResults={(x) =>
             void navigate({ to: '/results/test/$testId', params: { testId: x.id } })

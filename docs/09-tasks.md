@@ -1389,7 +1389,9 @@
   bilan yopiladi. Har daqiqa sweeper (`tests.attempt-sweeper`). Natija `test_results` (`score_milli`); ota-ona xabari —
   eʼlon qilinganda, oʻzgarishsiz. Qayta baholash (BR-46) — T-277.
 
-### ⬜ T-274 · Mini App ustoz: test yaratish (MT-12), kalit (MT-13), test sahifasi (MT-14)
+### ✅ T-274 · Mini App ustoz: test yaratish (MT-12), kalit (MT-13), test sahifasi (MT-14)
+
+- **Bajarildi (2026-12-14):** Guruh → Testlar: ikkinchi tugma «Onlayn test» (faqat asosiy ustoz), roʻyxatda «Onlayn» belgisi va MT-14 ga oʻtish (`TestItem.mode`). MT-12: nom, savollar soni; «Qoʻshimcha» — variantlar (A–D/A–E), vaqt, yopilish vaqti → MT-13: bitta matn maydoni, jonli katakchalar (boʻshi sariq), server xatolari savol boʻyicha; qoralamada «Saqlash va ochish», ochiq/yopiqda «Saqlash» (qayta baholanadi). MT-14: holat, kalit toʻliq emasligi, topshirganlar soni, vaqt/yopilish, «Eng qiyin 5 savol» (toʻgʻri/javobsiz %); ochish/yopish, «Kalitni tuzatish». Oqim testi 1, yordamchi testlari 2; 320 px — roʻyxat, sahifa, kalit siljishsiz. **Qolgani:** Excel/PDF eksportni Mini App'dan yuborish, guruhga yuborish (bot xabari T-276 da avtomatik), bloklar/yozma/shkala sozlamalari, topshirganlar roʻyxati va oʻrtacha.
 
 ### ✅ T-275 · Mini App oʻquvchi: testlar (M-STU-06), topshirish (M-STU-07), natija (M-STU-08)
 

@@ -1,5 +1,12 @@
 import { formatDateShort, miniappMessages as t } from '@lg/i18n';
-import { EmptyState, ListItem, Section, StatusChip, useMainButton } from '@lg/ui-tg';
+import {
+  EmptyState,
+  ListItem,
+  Section,
+  StatusChip,
+  useMainButton,
+  useSecondaryButton,
+} from '@lg/ui-tg';
 import { FileSpreadsheet, Trophy } from 'lucide-react';
 
 export interface GroupTest {
@@ -8,6 +15,8 @@ export interface GroupTest {
   date: Date;
   maxScore: number;
   state: 'draft' | 'imported' | 'published';
+  /** T-274: onlayn test — MT-14 sahifasi. */
+  online?: boolean;
 }
 
 const CHIP = {
@@ -22,15 +31,44 @@ interface Props {
   /** Test yaratish — faqat asosiy ustoz (test.manage, Q-62). */
   canManage: boolean;
   onCreate: () => void;
+  /** T-274: onlayn test yaratish (MT-12). */
+  onCreateOnline?: () => void;
   onOpen: (test: GroupTest) => void;
   /** T-214: e'lon qilingan test natijalari — o'rin, bo'limlar, PDF/Excel. */
   onResults?: (test: GroupTest) => void;
 }
 
-/** MT-07 Testlar (FR-GRD-3). */
-export function TestsView({ groupName, tests, canManage, onCreate, onOpen, onResults }: Props) {
-  const published = tests.filter((x) => x.state === 'published');
+function Chips({ test }: { test: GroupTest }) {
+  return (
+    <span className="flex flex-wrap gap-1">
+      <StatusChip tone={CHIP[test.state].tone}>{CHIP[test.state].label}</StatusChip>
+      {test.online && <StatusChip tone="info">{t.onlineTeacher.onlineChip}</StatusChip>}
+    </span>
+  );
+}
+
+/** MainButton — oddiy test, ikkinchi tugma — onlayn test (T-274). */
+function useCreateButtons(canManage: boolean, onCreate: () => void, onCreateOnline?: () => void) {
   useMainButton({ text: t.tests.create, onClick: onCreate, visible: canManage });
+  useSecondaryButton({
+    text: t.onlineTeacher.newOnline,
+    onClick: () => onCreateOnline?.(),
+    visible: canManage && Boolean(onCreateOnline),
+  });
+}
+
+/** MT-07 Testlar (FR-GRD-3). */
+export function TestsView({
+  groupName,
+  tests,
+  canManage,
+  onCreate,
+  onCreateOnline,
+  onOpen,
+  onResults,
+}: Props) {
+  const published = tests.filter((x) => x.state === 'published');
+  useCreateButtons(canManage, onCreate, onCreateOnline);
   if (tests.length === 0)
     return (
       <EmptyState
@@ -53,7 +91,7 @@ export function TestsView({ groupName, tests, canManage, onCreate, onOpen, onRes
             subtitle={
               <span className="flex flex-col items-start gap-1">
                 {formatDateShort(x.date)} · {t.tests.maxScore.replace('{n}', String(x.maxScore))}
-                <StatusChip tone={CHIP[x.state].tone}>{CHIP[x.state].label}</StatusChip>
+                <Chips test={x} />
               </span>
             }
             chevron
