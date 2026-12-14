@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { StudentProfileView } from './profile.js';
 import { StudentResultsView } from './results.js';
+import { TestResultView } from './test-result.js';
 import { StudentTodayView } from './today.js';
 
 afterEach(cleanup);
@@ -163,5 +164,51 @@ describe('M-STU-04 Oʻquvchi Profil ekrani (T-126)', () => {
 
     fireEvent.click(screen.getByText('Sozlamalar'));
     expect(onSettings).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('M-STU-08 Test natijasi: javoblar (T-275)', () => {
+  const score = {
+    rawMilli: '2000',
+    maxMilli: '4000',
+    percent: 50,
+    scaled: null,
+    grade: null,
+    correct: 1,
+    wrong: 1,
+    blank: 1,
+  };
+  const review = [
+    { q: 1, answer: 'a', correct: 'a', state: 'correct' as const },
+    { q: 2, answer: 'd', correct: 'b', state: 'wrong' as const },
+    { q: 3, answer: null, correct: 'c', state: 'blank' as const },
+    { q: 4, answer: 'a', correct: null, state: 'void' as const },
+  ];
+
+  it('review bor — «Javoblar» bo‘limi, har savol holati bilan', () => {
+    wrap(
+      createFakeWebApp(),
+      <TestResultView title="Mock" score={score} review={review} reveal="after_close" />,
+    );
+    expect(screen.getByText('Javoblar')).toBeDefined();
+    expect(screen.getByLabelText('2. Xato')).toBeDefined();
+    expect(screen.getByLabelText('4. bekor')).toBeDefined();
+    expect(screen.getByLabelText('3. Javobsiz').textContent).toContain('Toʻgʻri: c');
+    expect(screen.queryByText(/yopilgach/)).toBeNull();
+  });
+
+  it('review null: after_close — maslahat, never/after_submit — hech narsa', () => {
+    const { unmount } = wrap(
+      createFakeWebApp(),
+      <TestResultView title="Mock" score={score} review={null} reveal="after_close" />,
+    );
+    expect(screen.getByText('Toʻgʻri javoblar test yopilgach koʻrinadi')).toBeDefined();
+    unmount();
+    wrap(
+      createFakeWebApp(),
+      <TestResultView title="Mock" score={score} review={null} reveal="never" />,
+    );
+    expect(screen.queryByText(/yopilgach/)).toBeNull();
+    expect(screen.queryByText('Javoblar')).toBeNull();
   });
 });

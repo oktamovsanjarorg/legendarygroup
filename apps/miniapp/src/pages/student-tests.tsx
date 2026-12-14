@@ -163,7 +163,7 @@ export function StudentTestResultPage() {
     <QueryView query={query}>
       {(a) =>
         a?.score ? (
-          <TestResultView title={a.title} score={a.score} />
+          <TestResultView title={a.title} score={a.score} review={a.review} reveal={a.reveal} />
         ) : (
           <EmptyState title={m.notStarted} />
         )

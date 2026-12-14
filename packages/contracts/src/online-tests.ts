@@ -16,6 +16,7 @@ export type AttemptStatus = (typeof ATTEMPT_STATUSES)[number];
 
 /** Javoblarni ko'rsatish siyosati: hech qachon / test yopilgach / topshirgach. */
 export const ANSWER_REVEAL = ['never', 'after_close', 'after_submit'] as const;
+export type AnswerReveal = (typeof ANSWER_REVEAL)[number];
 
 /** utest `01 §10` chegaralari. */
 export const ONLINE_TEST_LIMITS = {

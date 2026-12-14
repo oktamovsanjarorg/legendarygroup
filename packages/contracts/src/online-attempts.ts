@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  type AnswerReveal,
   type AttemptStatus,
   AttemptAnswersSchema,
   type OnlineSection,
@@ -36,7 +37,15 @@ export interface AttemptScoreView {
   blank: number;
 }
 
-/** O'quvchi ko'rinishi: kalitsiz. Vaqt — serverniki (`serverNow`), klient taymeri shundan hisoblaydi. */
+/** T-275 (M-STU-08): savol bo'yicha ko'rib chiqish. `correct` — faqat `reveal` ruxsat bergandan keyin; bekor qilingan savolda null. */
+export interface AttemptReviewItem {
+  q: number;
+  answer: string | null;
+  correct: string | null;
+  state: 'correct' | 'wrong' | 'blank' | 'void';
+}
+
+/** O'quvchi ko'rinishi: kalitsiz (`review` bundan mustasno — u faqat `settings.reveal` ruxsat bersa). Vaqt — serverniki (`serverNow`), klient taymeri shundan hisoblaydi. */
 export interface AttemptView {
   id: string;
   testId: string;
@@ -55,6 +64,10 @@ export interface AttemptView {
   answers: Record<string, string | null>;
   clientSeq: number;
   score: AttemptScoreView | null;
+  /** null — urinish tugamagan yoki `reveal` hali ruxsat bermaydi (kalit javobda umuman bo'lmaydi). */
+  review: AttemptReviewItem[] | null;
+  /** Test sozlamasi: `review` null bo'lganda ekran «test yopilgach ko'rinadi» maslahatini ko'rsatadimi. */
+  reveal: AnswerReveal;
 }
 
 /** Avtosaqlash javobi: `saved: false` — eski/takroriy `clientSeq`, hech narsa o'zgarmadi. */
