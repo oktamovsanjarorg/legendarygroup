@@ -407,6 +407,13 @@
       "when": 1797200106485,
       "tag": "0057_notification_result_changed",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1797243363132,
+      "tag": "0058_mv_refresh_grant",
+      "breakpoints": true
     }
   ]
 }
