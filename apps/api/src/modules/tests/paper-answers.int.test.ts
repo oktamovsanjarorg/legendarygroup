@@ -1,6 +1,12 @@
-import type { PaperAnswersView, RoleCode } from '@lg/contracts';
+import type {
+  PaperAnswersView,
+  PaperBatchResult,
+  PaperImportPreview,
+  RoleCode,
+} from '@lg/contracts';
 import { closeDb, createDb, type Database, seed, students, testResults } from '@lg/db';
 import { and, eq } from 'drizzle-orm';
+import ExcelJS from 'exceljs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
@@ -136,5 +142,44 @@ describe('T-279 qogʻoz test: javoblar qatori (FR-TST-7)', () => {
     const res = await enter(id, p!.id, 'abcda');
     expect(res.statusCode).toBe(409);
     expect(res.json<{ code: string }>().code).toBe('ATTEMPT_IN_PROGRESS');
+  });
+});
+
+describe('T-279 qogʻoz test Excel: shablon → oldindan koʻrish → saqlash', () => {
+  it('«Javoblar» ustuni oʻqiladi, xato qator alohida, saqlashda har qator baholanadi', async () => {
+    const id = await paperTest();
+    const tpl = await call('GET', `tests/${id}/paper/template.xlsx`, teacher);
+    expect(tpl.statusCode).toBe(200);
+    const book = new ExcelJS.Workbook();
+    await book.xlsx.load(tpl.rawPayload as never);
+    const sheet = book.worksheets[0]!;
+    expect(sheet.getRow(1).getCell(3).text).toContain('Javoblar (5 ta');
+    expect(sheet.rowCount).toBe(1 + pupils.length);
+    sheet.getRow(2).getCell(3).value = 'abcda';
+    sheet.getRow(3).getCell(3).value = 'abz';
+    const fileBase64 = Buffer.from(await book.xlsx.writeBuffer()).toString('base64');
+
+    const preview = await call('POST', `tests/${id}/paper/preview`, teacher, { fileBase64 });
+    expect(preview.statusCode).toBe(201);
+    const view = preview.json<PaperImportPreview>();
+    expect(view.rows).toHaveLength(1);
+    expect(view.rows[0]).toMatchObject({ matchType: 'code', answers: 'abcda' });
+    expect(view.unmatched).toEqual([
+      expect.objectContaining({ rowNumber: 3, reason: '3-savolda «z» — variant emas.' }),
+    ]);
+
+    const stranger = idOf(
+      await call('POST', 'students', admin, { fullName: 'Begona 2', phone: '+998931230498' }),
+    );
+    const rows = [...view.rows.map((r) => ({ studentId: r.studentId, answers: r.answers }))];
+    rows.push({ studentId: stranger, answers: 'abcd' });
+    const saved = await call('PUT', `tests/${id}/paper/batch`, teacher, { rows });
+    expect(saved.statusCode).toBe(200);
+    const result = saved.json<PaperBatchResult>();
+    expect(result.entered[0]?.score).toMatchObject({ correct: 5 });
+    expect(result.failed).toEqual([{ studentId: stranger, code: 'STUDENT_NOT_IN_GROUP' }]);
+    expect((await call('PUT', `tests/${id}/paper/batch`, otherTeacher, { rows })).statusCode).toBe(
+      404,
+    );
   });
 });

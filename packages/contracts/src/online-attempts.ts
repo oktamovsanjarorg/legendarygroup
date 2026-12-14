@@ -96,3 +96,30 @@ export interface PaperAnswersView {
   answers: Record<string, string | null>;
   score: AttemptScoreView | null;
 }
+
+/** T-279: Excel'dan bir nechta qator (oldindan koʻrishdan keyin). Har qator alohida baholanadi. */
+export const PaperBatchRequest = z
+  .object({ rows: z.array(PaperAnswersRequest).min(1).max(300) })
+  .strict();
+export type PaperBatchRequest = z.infer<typeof PaperBatchRequest>;
+
+export interface PaperBatchResult {
+  entered: PaperAnswersView[];
+  failed: { studentId: string; code: string; details?: unknown }[];
+}
+
+/** T-279: qogʻoz test Excel'i — oldindan koʻrish (hech narsa saqlanmaydi). */
+export interface PaperImportRow {
+  rowNumber: number;
+  studentId: string;
+  studentName: string;
+  matchType: 'code' | 'exact_name' | 'suggested';
+  /** `suggested` — ism oʻxshashligi (0..1), ustoz tasdiqlaydi. */
+  similarity: number | null;
+  answers: string;
+}
+
+export interface PaperImportPreview {
+  rows: PaperImportRow[];
+  unmatched: { rowNumber: number; rawIdentifier: string; reason: string }[];
+}

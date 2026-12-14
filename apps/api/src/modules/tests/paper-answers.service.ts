@@ -1,9 +1,16 @@
-import type { AttemptAnswers, PaperAnswersRequest, PaperAnswersView } from '@lg/contracts';
+import type {
+  AttemptAnswers,
+  PaperAnswersRequest,
+  PaperAnswersView,
+  PaperBatchRequest,
+  PaperBatchResult,
+} from '@lg/contracts';
 import type { TestRow } from '@lg/db';
 import { type Clock, parseAnswerRow } from '@lg/domain';
 import {
   BadRequestException,
   ConflictException,
+  HttpException,
   Inject,
   Injectable,
   NotFoundException,
@@ -16,6 +23,11 @@ import { gradeTest, scoreView } from './attempts.logic.js';
 import { AttemptsRepository } from './attempts.repository.js';
 import { OnlineTestsRepository } from './online-tests.repository.js';
 import { TestsRepository } from './tests.repository.js';
+
+interface Loaded {
+  test: TestRow;
+  key: Awaited<ReturnType<OnlineTestsRepository['findKey']>>;
+}
 
 /** Qatordagi harflar → `AttemptAnswers` (boʻsh savol yozilmaydi). */
 export function rowAnswers(letters: readonly (string | null)[]): AttemptAnswers {
@@ -44,14 +56,48 @@ export class PaperAnswersService {
     req: PaperAnswersRequest,
     ctx: AuditContext,
   ): Promise<PaperAnswersView> {
+    return this.enterRow(await this.loadTest(actor, testId), req, ctx);
+  }
+
+  /** Excel'dan: test bir marta tekshiriladi; qator xatolari yigʻiladi, qolganlari saqlanadi. */
+  async batch(
+    actor: RequestUser,
+    testId: string,
+    req: PaperBatchRequest,
+    ctx: AuditContext,
+  ): Promise<PaperBatchResult> {
+    const loaded = await this.loadTest(actor, testId);
+    const out: PaperBatchResult = { entered: [], failed: [] };
+    for (const row of req.rows) {
+      try {
+        out.entered.push(await this.enterRow(loaded, row, ctx));
+      } catch (e) {
+        if (!(e instanceof HttpException)) throw e;
+        const body = e.getResponse() as { code?: string; details?: unknown };
+        out.failed.push({
+          studentId: row.studentId,
+          code: body.code ?? 'ERROR',
+          details: body.details,
+        });
+      }
+    }
+    return out;
+  }
+
+  private async enterRow(
+    { test, key }: Loaded,
+    req: PaperAnswersRequest,
+    ctx: AuditContext,
+  ): Promise<PaperAnswersView> {
     const { studentId } = req;
-    const { test, key, answers } = await this.load(actor, testId, req);
-    const existing = await this.repo.find(testId, studentId);
+    const answers = await this.rowOf(test, req);
+    const existing = await this.repo.find(test.id, studentId);
     if (existing?.status === 'started')
       throw new ConflictException({ code: 'ATTEMPT_IN_PROGRESS' });
     const now = this.clock.now();
     const attempt =
-      existing ?? (await this.repo.start({ testId, studentId, startedAt: now, deadlineAt: null }));
+      existing ??
+      (await this.repo.start({ testId: test.id, studentId, startedAt: now, deadlineAt: null }));
     const row = await this.repo.withLocked(attempt.id, async (tx, locked) => {
       const graded = gradeTest(test, key, answers);
       await this.repo.saveAnswers(tx, locked.id, { answers, clientSeq: locked.clientSeq });
@@ -79,23 +125,31 @@ export class PaperAnswersService {
       );
       return done;
     });
-    return { testId, studentId, answers, score: scoreView(row.result) };
+    return { testId: test.id, studentId, answers, score: scoreView(row.result) };
   }
 
-  /** Ustoz doirasi, toʻliq kalit, oʻquvchi test sanasida guruhda, qator xatosiz. */
-  private async load(actor: RequestUser, testId: string, req: PaperAnswersRequest) {
+  /** Ustoz doirasi va toʻliq kalit. */
+  private async loadTest(actor: RequestUser, testId: string): Promise<Loaded> {
     const test: TestRow | undefined = await this.tests.findTestById(testId);
     if (!test || test.mode !== 'online') throw new NotFoundException({ code: 'TEST_NOT_FOUND' });
     await this.groupScope.assertCanManage(actor, test.groupId);
-    const count = test.questionCount ?? 0;
     const key = await this.keys.findKey(testId);
-    if (key.length !== count)
+    if (key.length !== (test.questionCount ?? 0))
       throw new ConflictException({ code: 'KEY_INCOMPLETE', details: { keyCount: key.length } });
+    return { test, key };
+  }
+
+  /** Oʻquvchi test sanasida guruhda, qator xatosiz. */
+  private async rowOf(test: TestRow, req: PaperAnswersRequest): Promise<AttemptAnswers> {
     if (!(await this.repo.isEnrolled(req.studentId, test.groupId, test.date)))
       throw new NotFoundException({ code: 'STUDENT_NOT_IN_GROUP' });
-    const parsed = parseAnswerRow(req.answers, count, test.settings.variants ?? 4);
+    const parsed = parseAnswerRow(
+      req.answers,
+      test.questionCount ?? 0,
+      test.settings.variants ?? 4,
+    );
     if (parsed.errors.length)
       throw new BadRequestException({ code: 'ANSWERS_INVALID', details: parsed.errors });
-    return { test, key, answers: rowAnswers(parsed.letters) };
+    return rowAnswers(parsed.letters);
   }
 }
