@@ -6,7 +6,7 @@ Ushbu runbook Legendary Group tizimining **Staging** va **Production** muhitlari
 
 ## 1. Umumiy arxitektura va qoidalar
 
-- **Staging:** `main` branchiga har bir merge bo'lganda avtomatik ravishda deploy qilinadi (`.github/workflows/cd-staging.yml`).
+- **Staging:** alohida CD workflow yo'q (`cd-staging.yml` olib tashlandi: deploy qadami izohda edi); staging lokal ishga tushiriladi.
 - **Production:** Faqat reliz teglari (`vX.Y.Z`) e'lon qilinganda, GitHub Environment orqali inson tasdig'i (Director / DevOps) olingandan so'ng deploy qilinadi.
 - **Deploy vaqti:** Ish vaqtidan tashqari tavsiya etiladi (darslar 08:00–20:00 oralig'ida bo'ladi).
 - **Idempotentlik:** Deploy skripti bir necha marta qayta ishlatilganda ham tizim holatini buzmaydi.

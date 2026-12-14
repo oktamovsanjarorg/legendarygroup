@@ -1,7 +1,7 @@
 # Ekran maketlari (T-017c)
 
 Maket = Storybook ekran story'lari (`apps/*/src/**/*.screen.stories.tsx`, `ui-tg`/`ui-web` komponentlaridan,
-mock ma'lumot bilan) + shu papkadagi skrinshotlar. Maket kodi haqiqiy ekranda qayta ishlatiladi
+mock ma'lumot bilan). Skrinshotlar (PNG) repodan olib tashlangan (28 MB); kerak bo'lsa story'lardan qayta yaratiladi. Maket kodi haqiqiy ekranda qayta ishlatiladi
 (ekran vazifasi faqat API'ga ulaydi).
 
 - Jonli ko'rish: `pnpm -F @lg/storybook dev` → http://localhost:6006 (toolbar: Light / Dark / Custom).

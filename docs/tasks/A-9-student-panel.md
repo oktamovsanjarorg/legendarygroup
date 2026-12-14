@@ -26,7 +26,6 @@ Bu qarorlarni `docs/10-open-questions.md` ga **Q-90** qatori qilib yozing (takli
 ## 2. Avval oʻqing (majburiy)
 
 `CLAUDE.md`, `docs/12-ai-playbook.md` (§4, §5, §6, **§7 jadvali — oldingi xatolar**),
-`docs/13-antigravity.md` ("Har vazifa uchun umumiy qoidalar" — hammasi amal qiladi),
 `docs/02-roles-permissions.md`, `docs/05-data-model.md`, `docs/adr/0006-staff-auth.md`.
 
 **Andoza (namunaga qarab yozing, API'ni taxmin qilmang):**
