@@ -18,6 +18,8 @@ export const EVENT_TYPES = [
   'TestResultsPublished',
   // T-272: onlayn test ochildi — o'quvchilarga «Test ochildi» (bot xabari T-276).
   'OnlineTestOpened',
+  // T-277 (BR-46): kalit oʻzgardi — topshirilgan urinishlar qayta baholanadi.
+  'OnlineTestKeyChanged',
   // T-113: Davomat belgilandi — BR-31 3 daqiqalik tuzatish oynasidan keyin ota-onaga xabar.
   'AttendanceMarked',
   // T-119: Director tasdiqlash so'rovi bo'yicha qaror qildi — so'rovchiga xabar.
@@ -52,6 +54,7 @@ export interface EventPayloads {
   TelegramSendFailed: { notificationId: string; error: string };
   TestResultsPublished: { testId: string; groupId: string; title: string };
   OnlineTestOpened: { testId: string; groupId: string; title: string; closesAt: string | null };
+  OnlineTestKeyChanged: { testId: string; keyVersion: number };
   EnrollmentCreated: { enrollmentId: string; studentId: string };
   EnrollmentEnded: { enrollmentId: string; studentId: string };
   TicketMessageCreated: { ticketId: string; messageId: string };

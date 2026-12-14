@@ -32,6 +32,8 @@ export const NOTIFICATION_TYPES = [
   'online_test_opened',
   // T-276 (F9): muddat tugashiga 1 soat qoldi, hali topshirmagan oʻquvchiga.
   'online_test_reminder',
+  // T-277 (BR-46): kalit tuzatilib natija oʻzgardi — oʻquvchi va ota-onaga.
+  'test_result_changed',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 

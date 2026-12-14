@@ -11,6 +11,7 @@ import { StudentsModule } from '../students/index.js';
 import { AttemptsController } from './attempts.controller.js';
 import { AttemptsCron } from './attempts.cron.js';
 import { OnlineTestNotifier } from './online-test-notifier.js';
+import { AttemptsRegradeService } from './attempts-regrade.service.js';
 import { AttemptsRepository } from './attempts.repository.js';
 import { AttemptsService } from './attempts.service.js';
 import { ExcelTestService } from './excel-test.service.js';
@@ -44,6 +45,7 @@ import { TestsService } from './tests.service.js';
     AttemptsService,
     AttemptsCron,
     OnlineTestNotifier,
+    AttemptsRegradeService,
   ],
   exports: [TestsService, TestsRepository, ExcelTestService],
 })
