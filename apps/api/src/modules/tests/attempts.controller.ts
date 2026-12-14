@@ -1,5 +1,6 @@
 import {
   type AttemptView,
+  type MyOnlineTestItem,
   SaveAttemptRequest,
   type SaveAttemptResponse,
   SubmitAttemptRequest,
@@ -13,6 +14,7 @@ import { RequirePermission } from '../../common/decorators/access.decorators.js'
 import { ZodBody } from '../../common/decorators/zod.decorators.js';
 import { CurrentUser, type RequestUser } from '../auth/index.js';
 import { AttemptsService } from './attempts.service.js';
+import { MyTestsService } from './my-tests.service.js';
 
 /**
  * T-273 (FR-TST-3, BR-45): o'quvchi onlayn testni topshiradi. `results.view` — o'quvchida bor; servis faqat
@@ -68,5 +70,20 @@ export class AttemptsController {
     @ZodBody(SubmitAttemptRequest) req: SubmitAttemptRequest,
   ): Promise<AttemptView> {
     return this.service.submit(user, id, req, auditContext(httpReq));
+  }
+}
+
+/** T-275 (M-STU-06): o'quvchining onlayn testlari ro'yxati. */
+@ApiTags('Tests')
+@ApiBearerAuth()
+@Controller('tests/online/mine')
+export class MyTestsController {
+  constructor(@Inject(MyTestsService) private readonly service: MyTestsService) {}
+
+  @Get()
+  @RequirePermission('results.view')
+  @ApiOperation({ summary: 'FR-TST-3 Mening onlayn testlarim' })
+  async list(@CurrentUser() user: RequestUser): Promise<MyOnlineTestItem[]> {
+    return this.service.list(user);
   }
 }

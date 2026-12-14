@@ -15,6 +15,7 @@ import { staffReportMessages } from './miniapp-staff-reports.js';
 import { staffSettingsMessages } from './miniapp-staff-settings.js';
 import { staffStudentMessages } from './miniapp-staff-students.js';
 import { staffWorkMessages } from './miniapp-staff-work.js';
+import { onlineTestMessages } from './miniapp-online-test.js';
 import { studentMessages } from './miniapp-student.js';
 import { teacherMessages } from './miniapp-teacher.js';
 import { todoMessages } from './miniapp-todo.js';
@@ -72,6 +73,7 @@ export const miniappMessages = {
   ...assistantMessages,
   ...auditActionMessages,
   ...studentMessages,
+  ...onlineTestMessages,
   ...introMessages,
   feedback: {
     title: 'Taklif yoki xato haqida',

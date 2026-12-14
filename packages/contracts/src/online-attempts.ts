@@ -64,3 +64,22 @@ export interface SaveAttemptResponse {
   deadlineAt: string | null;
   serverNow: string;
 }
+
+// ---------------- T-275: o'quvchining onlayn testlari (M-STU-06) ----------------
+
+/** O'quvchi guruhidagi e'lon qilingan (qoralama emas) onlayn test va uning urinishi. */
+export interface MyOnlineTestItem {
+  testId: string;
+  title: string;
+  date: string;
+  state: 'scheduled' | 'open' | 'closed';
+  opensAt: string;
+  closesAt: string | null;
+  timeLimitMin: number | null;
+  questionCount: number;
+  attempt: {
+    status: AttemptStatus;
+    deadlineAt: string | null;
+    score: AttemptScoreView | null;
+  } | null;
+}

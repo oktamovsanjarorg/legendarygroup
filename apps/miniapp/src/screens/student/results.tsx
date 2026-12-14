@@ -8,6 +8,8 @@ interface Props {
   progress: StudentProgressResponse | null;
   /** T-214: o'z hisoboti — darsma-dars, testdagi o'rin, PDF/Excel. */
   onReport?: () => void;
+  /** T-275: onlayn testlar ro'yxati (M-STU-06). */
+  onTests?: () => void;
 }
 
 type ProgressTest = NonNullable<StudentProgressResponse['testResults']>[number];
@@ -95,7 +97,7 @@ function TestsSection({
 /**
  * M-STU-03 Oʻquvchi natijalari: testlar, ballar, reyting va grafik (T-126, D4).
  */
-export function StudentResultsView({ tests, progress, onReport }: Props) {
+export function StudentResultsView({ tests, progress, onReport, onTests }: Props) {
   const chartPoints: ChartPoint[] = (progress?.gradesTrend ?? []).map((g) => ({
     label: formatYmd(g.date).slice(0, 5),
     value: g.value,
@@ -105,6 +107,16 @@ export function StudentResultsView({ tests, progress, onReport }: Props) {
     <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
       <h1 className="px-2 text-2xl font-bold text-text">{t.studentPanel.resultsTitle}</h1>
       <RankCard rank={progress?.rank ?? null} total={progress?.totalStudents ?? null} />
+      {onTests && (
+        <Section>
+          <ListItem
+            title={t.onlineTest.entry}
+            subtitle={t.onlineTest.entryHint}
+            chevron
+            onClick={onTests}
+          />
+        </Section>
+      )}
       {onReport && (
         <Section>
           <ListItem

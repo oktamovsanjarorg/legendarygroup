@@ -2,6 +2,7 @@ import { createMemoryHistory, createRoute, createRouter } from '@tanstack/react-
 import { ForbiddenPage } from './layout.js';
 import { root } from './route-root.js';
 import { resultsRoutes } from './routes-results.js';
+import { studentTestRoutes } from './routes-tests.js';
 import { staffRoutes } from './routes-staff.js';
 import { chatRoutes } from './routes-chat.js';
 import { HomePage } from './pages/home.js';
@@ -192,6 +193,7 @@ const routeTree = root.addChildren([
   ...staffRoutes,
   ...chatRoutes,
   ...resultsRoutes,
+  ...studentTestRoutes,
 ]);
 
 /**
