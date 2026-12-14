@@ -116,6 +116,8 @@ export const staffListMessages = {
       chat_message: 'Yangi xabar',
       chat_reply: 'Markaz javobi',
       student_accepted: 'Oʻquvchi qabul qilindi',
+      online_test_opened: 'Onlayn test ochildi',
+      online_test_reminder: 'Onlayn test eslatmasi',
     },
     retry: 'Qayta yuborish',
     retryAll: 'Hammasini qayta yuborish ({n})',

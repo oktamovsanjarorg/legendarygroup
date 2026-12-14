@@ -1395,7 +1395,10 @@
 
 - **AC:** javoblar varagʻi + «Tez kiritish», navigator, avtosaqlash belgisi, offline navbat, boʻsh savollar ogohlantirishi; 320 px da gorizontal siljish yoʻq.
 
-### ⬜ T-276 · Bot: test ochildi, muddat eslatmasi, natija
+### ✅ T-276 · Bot: test ochildi, muddat eslatmasi, natija
+
+- **Bogʻliq:** T-272, T-273 · **Talablar:** FR-TST-4, F9 · **Bajaruvchi:** Claude
+- **Bajarildi (2026-12-13):** `tests/online-test-notifier.ts`: `OnlineTestOpened` → guruhda bugun faol, botga ulangan oʻquvchilarga «Yangi test» (muddat Toshkent vaqtida, vaqt chegarasi); cron `tests.online-reminder` (har 5 daqiqa) — muddatiga ≤ 1 soat qolgan ochiq testlarda hali topshirmaganlarga eslatma. Ikkalasi ham dedupe kaliti (test + oʻquvchi) bilan bir marta. Natija ota-onaga — mavjud eʼlon oqimi (`TestResultsPublished` → T-302 `TestResultsNotifier`). Yangi turlar `online_test_opened`, `online_test_reminder` (majburiy emas), migratsiya `0056` (faqat CHECK). Int test 3 ta.
 
 ### ⬜ T-277 · Qayta baholash (kalit tuzatilsa), `void`, audit, xabar
 

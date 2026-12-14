@@ -10,6 +10,7 @@ import { OrgModule } from '../org/index.js';
 import { StudentsModule } from '../students/index.js';
 import { AttemptsController } from './attempts.controller.js';
 import { AttemptsCron } from './attempts.cron.js';
+import { OnlineTestNotifier } from './online-test-notifier.js';
 import { AttemptsRepository } from './attempts.repository.js';
 import { AttemptsService } from './attempts.service.js';
 import { ExcelTestService } from './excel-test.service.js';
@@ -42,6 +43,7 @@ import { TestsService } from './tests.service.js';
     AttemptsRepository,
     AttemptsService,
     AttemptsCron,
+    OnlineTestNotifier,
   ],
   exports: [TestsService, TestsRepository, ExcelTestService],
 })
