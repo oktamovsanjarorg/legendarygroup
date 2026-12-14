@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { DEEP_LINK_RULES, deepLinkPath, parseStartParam, roleForLink } from './deep-link.js';
+import {
+  DEEP_LINK_RULES,
+  deepLinkPath,
+  parseStartParam,
+  roleForLink,
+  startParamOf,
+} from './deep-link.js';
 
 const UUID = '3f1c2a9e-8b7d-4c6e-9a1b-2d3e4f5a6b7c';
 
@@ -32,9 +38,9 @@ describe('parseStartParam (screens.md §5)', () => {
     expect(parseStartParam(param)).toBeNull();
   });
 
-  it('jadvaldagi har prefiks screens.md §5 dagi 19 qatorni qamraydi', () => {
-    expect(DEEP_LINK_RULES).toHaveLength(19);
-    expect(new Set(DEEP_LINK_RULES.map((r) => r.key)).size).toBe(19);
+  it('jadvaldagi har prefiks screens.md §5 dagi 20 qatorni qamraydi', () => {
+    expect(DEEP_LINK_RULES).toHaveLength(20);
+    expect(new Set(DEEP_LINK_RULES.map((r) => r.key)).size).toBe(20);
   });
 });
 
@@ -58,5 +64,13 @@ describe('roleForLink (FR-AUTH-5)', () => {
   it("foydalanuvchida yo'q — null", () => {
     expect(roleForLink(att, ['guardian'], 'guardian')).toBeNull();
     expect(roleForLink(null, ['guardian'], 'guardian')).toBeNull();
+  });
+});
+
+describe('startParamOf (T-276: bot tugmasi URL dagi ?startapp=)', () => {
+  it('Telegram start_param ustun; boʻlmasa URL', () => {
+    expect(startParamOf('tst_1', '?startapp=otst_2')).toBe('tst_1');
+    expect(startParamOf(undefined, '?startapp=otst_2')).toBe('otst_2');
+    expect(startParamOf(undefined, '')).toBeUndefined();
   });
 });

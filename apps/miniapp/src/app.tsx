@@ -6,7 +6,13 @@ import { RouterProvider } from '@tanstack/react-router';
 import { useCallback, useMemo, useState } from 'react';
 import { createApi } from './api.js';
 import { DepsProvider } from './data/deps.js';
-import { type DeepLink, deepLinkPath, parseStartParam, roleForLink } from './deep-link.js';
+import {
+  type DeepLink,
+  deepLinkPath,
+  parseStartParam,
+  roleForLink,
+  startParamOf,
+} from './deep-link.js';
 import { SessionGate } from './pages/gate.js';
 import { preloadHome, warmUp } from './role-bundles.js';
 import { createAppRouter } from './router.js';
@@ -44,7 +50,9 @@ export function App({ webApp, clock }: { webApp: WebApp; clock?: Clock }) {
       clock: clock ?? systemClock,
       api: createApi(webApp.initData, () => roleRef.current),
       store: cloudRoleStore(webApp),
-      link: parseStartParam(webApp.initDataUnsafe.start_param),
+      link: parseStartParam(
+        startParamOf(webApp.initDataUnsafe.start_param, globalThis.location?.search ?? ''),
+      ),
       queryClient: new QueryClient({
         defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
       }),

@@ -44,10 +44,20 @@ export const DEEP_LINK_RULES: readonly Rule[] = [
   { key: 'jrn', screen: 'MR-02', roles: RESULTS },
   { key: 'rst', screen: 'MR-03', roles: [...RESULTS, 'guardian', 'student'] },
   { key: 'rts', screen: 'MR-04', roles: RESULTS },
+  // T-276: «Test ochildi» / eslatma xabari → oʻquvchining test sahifasi (M-STU-07)
+  { key: 'otst', screen: 'M-STU-07', roles: ['student'] },
 ];
 
 const PARAM = /^[A-Za-z0-9_-]{1,64}$/;
 const ID = /^[A-Za-z0-9-]+$/;
+
+/**
+ * `start_param` (t.me/…/app?startapp=) yoki bot xabaridagi `web_app` tugmasi URL'idagi `?startapp=`
+ * (inline `web_app` tugmasi `start_param` bermaydi — T-276).
+ */
+export function startParamOf(fromTelegram: string | undefined, search: string): string | undefined {
+  return fromTelegram || new URLSearchParams(search).get('startapp') || undefined;
+}
 
 /** Noto'g'ri yoki noma'lum parametr — `null` (bosh sahifa ochiladi). */
 export function parseStartParam(
@@ -124,6 +134,7 @@ export const SCREEN_PATHS: Readonly<Record<string, (id?: string) => string>> = {
   'MR-02': (id) => (id ? `/results/journal/${id}` : '/results/overview'),
   'MR-03': (id) => (id ? `/results/student/${id}` : '/'),
   'MR-04': (id) => (id ? `/results/test/${id}` : '/results/overview'),
+  'M-STU-07': (id) => (id ? `/tests/${id}` : '/tests'),
 };
 
 export function deepLinkPath(
