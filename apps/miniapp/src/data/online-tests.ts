@@ -1,5 +1,6 @@
 import type { AttemptView, MyOnlineTestItem } from '@lg/contracts';
 import { ApiError } from '@lg/ui-core';
+import { useWebApp } from '@lg/ui-tg';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi } from './deps.js';
 
@@ -53,4 +54,14 @@ export function useAttemptDone(testId: string) {
     else void qc.invalidateQueries({ queryKey: attemptKey(testId) });
     void qc.invalidateQueries({ queryKey: MINE });
   };
+}
+
+/** Test savollari fayli (urinish boshlangach): 5 daqiqalik havola Telegram koʻruvchisida. */
+export function useOpenTestFile(testId: string) {
+  const api = useApi();
+  const wa = useWebApp();
+  return useMutation({
+    mutationFn: () => api.request<{ url: string }>(`${attemptPath(testId)}/file`),
+    onSuccess: (r) => wa.openLink(r.url),
+  });
 }

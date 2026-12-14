@@ -13,6 +13,7 @@ import {
   useAttempt,
   useAttemptDone,
   useMyTests,
+  useOpenTestFile,
   useStartAttempt,
 } from '../data/online-tests.js';
 import { QueryView } from '../data/query-view.js';
@@ -108,6 +109,7 @@ function Runner({ attempt }: { attempt: AttemptView }) {
   const left = useCountdown(attempt);
   const submit = useSubmit(attempt, sheet.submitBody, sheet.forget);
   const [confirm, setConfirm] = useState(false);
+  const file = useOpenTestFile(attempt.testId);
   const empty = blanks(sheet.answers, attempt.questionCount).length;
   useClosingConfirmation(true);
   // Vaqt tugadi: server urinishni yopadi, qayta so'raymiz
@@ -129,6 +131,8 @@ function Runner({ attempt }: { attempt: AttemptView }) {
         status={sheet.status}
         remainingMs={left}
         onSet={sheet.set}
+        onOpenFile={attempt.fileId ? () => file.mutate() : undefined}
+        openingFile={file.isPending}
       />
       {confirm && (
         <div

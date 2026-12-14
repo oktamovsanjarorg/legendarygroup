@@ -18,6 +18,7 @@ import {
 import { type AuditContext, AuditService } from '../../common/audit/audit.service.js';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import type { RequestUser } from '../auth/index.js';
+import { FilesService } from '../files/index.js';
 import { StudentScopeService } from '../students/index.js';
 import {
   effectiveDeadline,
@@ -52,7 +53,15 @@ export class AttemptsService {
     @Inject(StudentScopeService) private readonly scope: StudentScopeService,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
+    @Inject(FilesService) private readonly files: FilesService,
   ) {}
+
+  /** Test savollari fayli — faqat urinishni boshlagan oʻquvchiga (vaqt boshlanmasdan savollar koʻrinmaydi). */
+  async fileUrl(user: RequestUser, testId: string): Promise<{ url: string; expiresAt: string }> {
+    const { test } = await this.loadAttempt(user, testId);
+    if (!test.fileId) throw new NotFoundException({ code: 'FILE_NOT_FOUND' });
+    return this.files.scopedViewUrl(test.fileId);
+  }
 
   async start(user: RequestUser, testId: string): Promise<AttemptView> {
     const { test, studentId } = await this.load(user, testId);
