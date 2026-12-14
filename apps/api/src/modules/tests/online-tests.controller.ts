@@ -3,6 +3,7 @@ import {
   CreateOnlineTestRequest,
   DEFAULT_BRANCH_ID,
   type OnlineTestView,
+  type TestAnalysisView,
   SetAnswerKeyRequest,
   UpdateOnlineTestRequest,
 } from '@lg/contracts';
@@ -17,22 +18,53 @@ import {
   Post,
   Put,
   Req,
+  Res,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { FastifyRequest } from 'fastify';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import { Audit, NoAudit } from '../../common/audit/audit.decorator.js';
 import { auditContext } from '../../common/audit/request-context.js';
 import { RequirePermission } from '../../common/decorators/access.decorators.js';
 import { ZodBody } from '../../common/decorators/zod.decorators.js';
 import { CurrentUser, type RequestUser } from '../auth/index.js';
 import { OnlineTestsService } from './online-tests.service.js';
+import { TestAnalysisService } from './test-analysis.service.js';
 
 /** T-272 (FR-TST-1): onlayn test — ustoz tomoni. Hammasi `test.manage` va guruh doirasi. */
 @ApiTags('Tests')
 @ApiBearerAuth()
 @Controller('tests')
 export class OnlineTestsController {
-  constructor(@Inject(OnlineTestsService) private readonly service: OnlineTestsService) {}
+  constructor(
+    @Inject(OnlineTestsService) private readonly service: OnlineTestsService,
+    @Inject(TestAnalysisService) private readonly analysis: TestAnalysisService,
+  ) {}
+
+  @Get(':id/analysis')
+  @RequirePermission('test.manage')
+  @ApiOperation({ summary: 'FR-TST-6 Savol tahlili' })
+  async analyze(
+    @CurrentUser() actor: RequestUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<TestAnalysisView> {
+    return this.analysis.analyze(actor, id);
+  }
+
+  @Get(':id/analysis.xlsx')
+  @RequirePermission('test.manage')
+  @NoAudit('GET analysis export')
+  @ApiOperation({ summary: 'FR-TST-6 Savol tahlili (Excel)' })
+  async analysisXlsx(
+    @CurrentUser() actor: RequestUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Res() reply: FastifyReply,
+  ): Promise<void> {
+    const buffer = await this.analysis.workbook(actor, id);
+    reply
+      .header('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+      .header('Content-Disposition', `attachment; filename="test-analysis-${id}.xlsx"`)
+      .send(buffer);
+  }
 
   @Post('online')
   @RequirePermission('test.manage')

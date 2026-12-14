@@ -158,3 +158,23 @@ export interface AnswerKeyView {
   keyVersion: number;
   answers: (ExpectedAnswer | null)[];
 }
+
+// ---------------- T-278: savol tahlili ----------------
+
+/** FR-TST-6: bitta savol bo'yicha tahlil (ulushlar 0..100, diskriminatsiya −1..1 yoki null). */
+export interface QuestionAnalysisView {
+  q: number;
+  void: boolean;
+  correctPct: number;
+  blankPct: number;
+  discrimination: number | null;
+  options: Record<string, number>;
+}
+
+export interface TestAnalysisView {
+  testId: string;
+  attempts: number;
+  questions: QuestionAnalysisView[];
+  /** «Eng qiyin 5 savol» — savol raqamlari. */
+  hardest: number[];
+}

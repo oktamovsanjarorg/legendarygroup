@@ -1405,7 +1405,10 @@
 - **Bogʻliq:** T-273 · **Talablar:** BR-42, BR-46, FR-TST-5 · **Bajaruvchi:** Claude
 - **Bajarildi (2026-12-13):** kalit oʻzgarsa (`PUT /tests/:id/key`) yoki savol bekor qilinsa (`POST /tests/:id/questions/:q/void` — hammaga toʻliq ball, eski kalit auditda) `key_version + 1` va `OnlineTestKeyChanged` eventi. `AttemptsRegradeService` (worker): eski versiya bilan baholangan yopilgan urinishlar har biri oʻz qulfida qayta baholanadi (idempotent). Ball oʻzgarsa — `test_results` versiyasi +1, audit `test.attempt.regrade` (eski/yangi ball); oʻzgarmasa natija tegilmaydi. Test eʼlon qilingan boʻlsa — faqat oʻzgarganlarga (oʻquvchi va ota-onalari) `test_result_changed` xabari. Migratsiya `0057` (faqat CHECK). Int test 3 ta.
 
-### ⬜ T-278 · Savol tahlili, «Eng qiyin 5 savol», eksport
+### ✅ T-278 · Savol tahlili, «Eng qiyin 5 savol», eksport
+
+- **Bogʻliq:** T-277 · **Talablar:** FR-TST-6 · **Bajaruvchi:** Claude
+- **Bajarildi (2026-12-13):** `packages/domain/src/tests/online/analysis.ts` — `analyzeItems` (sof): qiyinlik (toʻgʻri ulushi), boʻsh ulushi, diskriminatsiya (yuqori/quyi 27%, kam topshiruvchida `null`), variantlar taqsimoti (`normalizeChoice`, boshqasi `other`), «Eng qiyin 5 savol» (bekor qilinganlarsiz; teng boʻlsa diskriminatsiya, keyin raqam). API: `GET /tests/:id/analysis` (JSON) va `GET /tests/:id/analysis.xlsx` (Excel: savol, %, variantlar, izoh) — `test.manage` + guruh doirasi; faqat yopilgan urinishlar (`submitted/expired`). Domen testi 4 ta, int test 3 ta. **Qolgani:** PDF eksport va ekran — T-274/T-275 UI bilan.
 
 ### ⬜ T-279 · Qogʻoz test: javoblar qatorini kiritish, Excel'da `answers` ustuni
 

@@ -22,3 +22,4 @@ export * from './results/index.js';
 export * from './tests/online/normalize.js';
 export * from './tests/online/key.js';
 export * from './tests/online/grade.js';
+export * from './tests/online/analysis.js';
