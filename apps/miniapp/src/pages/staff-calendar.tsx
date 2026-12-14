@@ -1,5 +1,5 @@
 import type { LessonDto } from '@lg/contracts';
-import { formatYmd, miniappMessages as t } from '@lg/i18n';
+import { miniappMessages as t } from '@lg/i18n';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useClock } from '../data/deps.js';
@@ -16,6 +16,7 @@ import { useTeachers } from '../data/staff-groups.js';
 import { useGroups, useRooms } from '../data/staff-org.js';
 import { addDays, weekDates } from '../data/time.js';
 import { CalendarView, LessonView } from '../screens/staff/calendar.js';
+import { weekTitle } from '../screens/staff/calendar-week.js';
 import { HolidaysView } from '../screens/staff/holidays.js';
 import {
   ExtraLessonView,
@@ -44,12 +45,12 @@ export function StaffCalendarPage() {
     <QueryView query={useWeekLessons(date)} rows={6}>
       {(list) => (
         <CalendarView
-          title={`${formatYmd(week[0] ?? date)} – ${formatYmd(week[6] ?? date)}`}
-          week={week.map((d) => ({
-            date: d,
-            day: Number(d.slice(8)),
-            busy: list.some((l) => l.date === d && l.status !== 'cancelled'),
-          }))}
+          title={weekTitle(week[0] ?? date, week[6] ?? date)}
+          week={week.map((d) => {
+            const count = list.filter((l) => l.date === d && l.status !== 'cancelled').length;
+            return { date: d, day: Number(d.slice(8)), busy: count > 0, count };
+          })}
+          today={today}
           selected={date}
           lessons={list
             .filter((l) => l.date === date)
