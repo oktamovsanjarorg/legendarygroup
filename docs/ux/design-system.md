@@ -12,11 +12,7 @@
 | Telegram    | `resolveTelegramTheme(params)`   | `themeParams` → tokenlar; AA'dan past juft — xavfsiz palitraga (faqat o'sha juft)                             |
 | Kontrast    | `contrastRatio()`                | matn ≥ 4.5; tugma yozuvi (katta matn), havola, belgi ≥ 3 — testlarda majburiy                                 |
 | CSS         | `toCssVariables(tokens)`         | `--lg-<token>`; Tailwind `theme.extend.colors` shu o'zgaruvchilarga bog'lanadi (T-009)                        |
-| Oraliq      | `SPACE`                          | 4 px qadam: 4, 8, 12, 16, 20, 24, 32, 40, 48                                                                  |
-| Radius      | `RADIUS`                         | sm 6 · md 10 · lg 14 · full                                                                                   |
 | Tipografiya | `TYPOGRAPHY`                     | Mini App — tizim shrifti, asosiy 16 px; web — Inter, asosiy 14 px; tugma 19 px qalin; raqamlar `tabular-nums` |
-| Soya        | `SHADOW`                         | sm (karta), md (popover); dark temada soya o'rniga `surfaceAlt`                                               |
-| Teginish    | `TOUCH_TARGET`                   | ≥ 44×44 px                                                                                                    |
 
 **Holat ranglari (davomat va boshqalar):** keldi — `success`/`successBg` ✅ · kelmadi — `danger`/`dangerBg` ❌ ·
 kech — `warning`/`warningBg` ⏰ · sababli — `textMuted`/`surfaceAlt` 📝. Rang **yagona** belgi emas —

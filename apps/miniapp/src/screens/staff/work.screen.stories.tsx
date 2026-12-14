@@ -6,8 +6,7 @@ import { CashView } from './cash.js';
 import { ExpenseView } from './expense.js';
 import { FinanceView } from './finance.js';
 import { LinkRequestsView, LinkStudentView, RejectLinkView } from './link-requests.js';
-import { StaffTicketsView, StaffTicketView } from './tickets.js';
-import { cashDay, expense, linkReq, pnl, studentRow, ticket } from './work-mock.js';
+import { cashDay, expense, linkReq, pnl, studentRow } from './work-mock.js';
 
 const meta: Meta = { title: 'miniapp/Xodim/Ish ekranlari (T-135…T-156)' };
 export default meta;
@@ -35,26 +34,6 @@ export const MS11_Link: Story = {
 };
 export const MS11_Reject: Story = {
   render: () => <RejectLinkView req={linkReq} saving={false} onSave={noop} />,
-};
-
-export const MS14_List: Story = {
-  render: () => <StaffTicketsView items={[ticket]} filter="active" onFilter={noop} onOpen={noop} />,
-};
-export const MS14_Empty: Story = {
-  render: () => <StaffTicketsView items={[]} filter="done" onFilter={noop} onOpen={noop} />,
-};
-export const MS14_Ticket: Story = {
-  render: () => (
-    <StaffTicketView
-      ticket={ticket}
-      text=""
-      busy={false}
-      onText={noop}
-      onSend={noop}
-      onStatus={noop}
-      onCard={noop}
-    />
-  ),
 };
 
 function CashFlow() {

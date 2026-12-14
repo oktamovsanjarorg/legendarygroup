@@ -218,6 +218,3 @@ export function gradeAttempt(input: GradeInput): GradeOutput {
     ...scaleOf(input, rawMilli, percent),
   };
 }
-
-/** Ball (millipoint) → ko'rsatish uchun son: 93000n → 93, 3100n → 3.1. */
-export const fromMilli = (milli: bigint): number => Number(milli) / 1000;

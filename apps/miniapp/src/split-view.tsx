@@ -26,7 +26,6 @@ export const SPLITS: readonly Split[] = [
   { list: '/staff/leads', List: staff('StaffLeadsPage'), details: ['/staff/leads/'] },
   { list: '/staff/approvals', List: staff('StaffApprovalsPage'), details: ['/staff/approvals/'] },
   { list: '/staff/groups', List: staff('StaffGroupsPage'), details: ['/staff/groups/'] },
-  { list: '/staff/tickets', List: staff('StaffTicketsPage'), details: ['/staff/tickets/'] },
   {
     list: '/staff/chat',
     List: chat('ChatThreadsPage'),

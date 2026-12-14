@@ -120,5 +120,4 @@ export {
   StaffStudentAttendancePage,
   StaffStudentEditPage,
 } from '../pages/staff-student-profile.js';
-export { StaffTicketPage, StaffTicketsPage } from '../pages/staff-tickets.js';
 export { StaffUndeliveredPage } from '../pages/staff-undelivered.js';

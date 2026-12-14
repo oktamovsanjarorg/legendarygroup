@@ -4,7 +4,6 @@ import type {
   GuardianLinkRequest,
   MonthlyPnLSummary,
   StudentListRow,
-  TicketDetail,
 } from '@lg/contracts';
 
 /** Storybook va testlar uchun namunalar (ilova kodi import qilmaydi). */
@@ -34,46 +33,6 @@ export const studentRow: StudentListRow = {
   frozen: false,
   guardian: null,
 } as unknown as StudentListRow;
-
-export const ticket: TicketDetail = {
-  id: 't1',
-  branchId: 'b',
-  authorId: 'u1',
-  authorName: 'Aliyeva Nodira',
-  authorPhone: '+998901234567',
-  studentId: 's1',
-  studentName: 'Aliyev Jasur',
-  subject: 'Dars vaqti haqida',
-  status: 'open',
-  priority: 'normal',
-  assignedTo: null,
-  assignedToName: null,
-  lastMessageAt: AT,
-  createdAt: AT,
-  updatedAt: AT,
-  messages: [
-    {
-      id: 'm1',
-      ticketId: 't1',
-      authorId: 'u1',
-      authorName: 'Aliyeva Nodira',
-      authorRole: 'author',
-      text: 'Ertaga dars boʻladimi?',
-      fileUrl: null,
-      createdAt: AT,
-    },
-    {
-      id: 'm2',
-      ticketId: 't1',
-      authorId: 'a1',
-      authorName: 'Karimova Dilnoza',
-      authorRole: 'staff',
-      text: 'Ha, soat 10:00 da.',
-      fileUrl: null,
-      createdAt: AT,
-    },
-  ],
-};
 
 export const cashDay: CashDay = {
   date: '2026-11-24',

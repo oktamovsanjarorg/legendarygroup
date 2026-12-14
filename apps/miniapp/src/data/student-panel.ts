@@ -1,6 +1,5 @@
 import type {
   LessonDto,
-  StudentDetail,
   StudentListRow,
   StudentProgressResponse,
   TestResultItem,
@@ -26,16 +25,6 @@ export function useCurrentStudent() {
       const res = await api.request<{ items: StudentListRow[] }>('/students?limit=1');
       return res.items[0] ?? null;
     },
-  });
-}
-
-/** Oʻquvchining toʻliq kartochkasi. */
-export function useStudentDetail(id: string | undefined) {
-  const api = useApi();
-  return useQuery({
-    queryKey: ['student', 'detail', id],
-    enabled: Boolean(id),
-    queryFn: () => api.request<StudentDetail>(`/students/${id}`),
   });
 }
 
