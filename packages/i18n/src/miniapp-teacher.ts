@@ -141,6 +141,17 @@ export const teacherMessages = {
       'Natijalar ota-onalarga yuboriladi. Eʼlondan keyin ballarni oʻzgartirib boʻlmaydi.',
     chooseFile: 'Excel fayl tanlash (.xlsx)',
   },
+  /** T-311: ballarni qoʻlda kiritish (Excel'siz). */
+  testScores: {
+    title: 'Ballarni kiritish',
+    hint: 'Har oʻquvchiga 0–{max} ball. Boʻsh qolgani saqlanmaydi. Koʻp boʻlsa — pastdagi Excel orqali.',
+    input: '{name}: ball',
+    empty: 'Test kuni guruhda oʻquvchi yoʻq.',
+    save: 'Ballarni saqlash ({n} ta)',
+    fixFirst: 'Notoʻgʻri ballarni tuzating',
+    saved: 'Ballar saqlandi',
+    excel: 'Yoki Excel orqali',
+  },
   /** T-185: dars ekrani tepasidagi almashtirgich. */
   lesson: {
     hint: 'Hamma «keldi». Kelmaganni bosing; kech qolgan yoki sababli — bosib turing. Baho — ism ostida.',

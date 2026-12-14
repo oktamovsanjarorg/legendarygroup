@@ -52,7 +52,8 @@ function orgResponse(ctx: {
 }): Response | null {
   if (ctx.path === '/groups') return json(200, [ctx.group]);
   if (ctx.path === '/groups/student-counts') return json(200, ctx.counts);
-  if (ctx.path === '/groups/g1/students') return json(200, ctx.roster);
+  // T-311: test sahifasi ?date= bilan so'raydi
+  if (ctx.path.split('?')[0] === '/groups/g1/students') return json(200, ctx.roster);
   if (ctx.path === '/grades/groups/g1/leaderboard') return json(200, ctx.board);
   return null;
 }
@@ -115,10 +116,29 @@ function testImportActionsResponse(
   path: string,
   method: string,
   st: TestsState,
-  preview?: ImportPreviewResponse,
+  x: { preview?: ImportPreviewResponse; body?: Body },
 ): Response | null {
+  const { preview, body } = x;
   if (path.includes('/import-preview') && method === 'POST') {
     return json(200, preview ?? { matched: [], suggested: [], unmatched: [] });
+  }
+  if (path.endsWith('/results') && method === 'POST') {
+    const items = (body as { results: { studentId: string; score: number }[] }).results;
+    st.results = [
+      ...st.results.filter((r) => !items.some((i) => i.studentId === r.studentId)),
+      ...items.map((i) => ({
+        id: `r-${i.studentId}`,
+        testId: 't-new',
+        studentId: i.studentId,
+        score: i.score,
+        percentage: 0,
+        sectionScores: [],
+        version: 1,
+        createdAt: '2026-11-16T10:00:00.000Z',
+        updatedAt: '2026-11-16T10:00:00.000Z',
+      })),
+    ];
+    return json(201, { success: true });
   }
   if (path.includes('/import-confirm') && method === 'POST') {
     st.results = (preview?.matched ?? []).map((m) => ({
@@ -236,7 +256,7 @@ export function setupApi(opts: {
         board: org.board,
       }) ??
       testListOrDetailResponse(path, method, body, st) ??
-      testImportActionsResponse(path, method, st, opts.preview) ??
+      testImportActionsResponse(path, method, st, { preview: opts.preview, body }) ??
       announceResponse(path, method) ??
       json(404, { code: 'NOT_FOUND' })
     );
