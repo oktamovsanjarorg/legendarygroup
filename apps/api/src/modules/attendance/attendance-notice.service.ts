@@ -27,6 +27,18 @@ export class AttendanceNoticeService implements OnModuleInit {
   }
 
   async handleAttendanceMarked(payload: EventPayloads['AttendanceMarked']): Promise<void> {
+    // "Kelmadi" → "kechikdi": ota-onaga "kelmadi" ketgan bo'lsa tuzatish (necha daqiqa kechikkani
+    // bilan). Ketmagan bo'lsa (oyna ichida) navbatdagi xabar processor'da "kechikdi" bo'lib ketadi.
+    if (payload.status === 'late' && payload.previousStatus === 'absent') {
+      const corrected = await this.handlePossibleCorrection(
+        payload.lessonId,
+        payload.studentId,
+        payload.lateMinutes ?? 0,
+      );
+      if (!corrected) await this.scheduleNotice(payload.lessonId, payload.studentId);
+      return;
+    }
+
     // Kech qolish chegarasi (BR-10, sozlamada) oyna o'tgach processor'da tekshiriladi.
     if (payload.status === 'absent' || payload.status === 'late') {
       await this.scheduleNotice(payload.lessonId, payload.studentId);
@@ -63,31 +75,29 @@ export class AttendanceNoticeService implements OnModuleInit {
 
   /**
    * BR-31: Oynadan keyingi tuzatishda xato tuzatilsa tuzatish xabari
-   * ("Uzr, xatolik: farzandingiz darsda").
+   * ("Uzr, xatolik: farzandingiz darsda"). `lateMinutes` berilsa — "kelmadi" xabari "kechikib keldi"ga
+   * tuzatiladi (faqat "kelmadi" ketgan bo'lsa). Tuzatish yuborilgan bo'lsa true.
    */
-  async handlePossibleCorrection(lessonId: string, studentId: string): Promise<void> {
-    const dedupePrefix = `att:${lessonId}:${studentId}:%`;
+  async handlePossibleCorrection(
+    lessonId: string,
+    studentId: string,
+    lateMinutes?: number,
+  ): Promise<boolean> {
+    const late = lateMinutes !== undefined;
     const sentNotifs = await this.db
-      .select({
-        id: notifications.id,
-        recipient: notifications.recipient,
-        userId: notifications.userId,
-      })
+      .select({ userId: notifications.userId })
       .from(notifications)
       .where(
         and(
-          like(notifications.dedupeKey, dedupePrefix),
+          like(notifications.dedupeKey, `att:${lessonId}:${studentId}:%`),
           inArray(notifications.status, ['sent', 'queued']),
+          late ? eq(notifications.type, 'attendance_absent') : undefined,
         ),
       );
 
-    if (sentNotifs.length === 0) {
-      // Demak, oyna ichida tuzatilgan — ota-onaga hali xabar ketmagan.
-      return;
-    }
-
-    const info = await this.getStudentLessonInfo(lessonId, studentId);
-    if (!info) return;
+    // Bo'sh: oyna ichida tuzatilgan — ota-onaga hali xabar ketmagan.
+    const info = sentNotifs.length ? await this.getStudentLessonInfo(lessonId, studentId) : null;
+    if (!info) return false;
 
     for (const notif of sentNotifs) {
       await this.notifications.notify({
@@ -97,11 +107,13 @@ export class AttendanceNoticeService implements OnModuleInit {
           studentName: info.studentName,
           groupName: info.groupName,
           date: info.date,
+          ...(late ? { lateMinutes } : {}),
         },
-        dedupeKey: `att:corr:${lessonId}:${studentId}:${notif.userId}`,
+        dedupeKey: `att:${late ? 'corr-late' : 'corr'}:${lessonId}:${studentId}:${notif.userId}`,
         branchId: info.branchId,
       });
     }
+    return true;
   }
 
   private async resolveNoticeWindowMinutes(): Promise<number> {
