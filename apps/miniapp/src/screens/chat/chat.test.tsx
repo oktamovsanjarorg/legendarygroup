@@ -77,6 +77,45 @@ describe('MS-37 Xabarlar roʻyxati', () => {
   });
 });
 
+describe('MS-37 birlashgan qidiruv: suhbatlar + odamlar', () => {
+  const person = {
+    userId: '01900000-0000-7000-8000-0000000000c1',
+    name: 'Karimova Dilfuza',
+    role: 'guardian' as const,
+    about: 'Sardor Karimov',
+  };
+  const view = (over: Partial<Parameters<typeof ChatThreadsView>[0]> = {}) =>
+    wrap(
+      <ChatThreadsView
+        items={threadRows}
+        filter="all"
+        q="ka"
+        today={TODAY}
+        onFilter={noop}
+        onQ={noop}
+        onOpen={noop}
+        onNew={noop}
+        {...over}
+      />,
+    );
+
+  it('suhbati yoʻq odam suhbatlar tagida «Yangi suhbat» ostida; bosilsa — onOpenPerson', () => {
+    const onOpenPerson = vi.fn();
+    view({ people: [person], onOpenPerson });
+    expect(screen.getByText(c.peopleHeading)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Karimova Dilfuza/ }));
+    expect(onOpenPerson).toHaveBeenCalledWith(person);
+  });
+
+  it('suhbat yoʻq, lekin odam topilsa — «boʻsh» yozuvi chiqmaydi; odam yoʻq boʻlsa chiqadi', () => {
+    view({ items: [], people: [person] });
+    expect(screen.queryByText(c.empty.all)).toBeNull();
+    cleanup();
+    view({ items: [], people: [] });
+    expect(screen.getByText(c.empty.all)).toBeTruthy();
+  });
+});
+
 describe('MS-38 Suhbat', () => {
   const view = (over: Partial<Parameters<typeof ChatThreadView>[0]> = {}) =>
     wrap(

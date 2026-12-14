@@ -1,4 +1,4 @@
-import type { ChatListFilter, ChatThreadRow } from '@lg/contracts';
+import type { ChatListFilter, ChatPerson, ChatThreadRow } from '@lg/contracts';
 import { miniappMessages } from '@lg/i18n';
 import { PenSquare, Search, X } from 'lucide-react';
 import { FULL_HEIGHT, listTime, TgAvatar } from './tg.js';
@@ -75,6 +75,30 @@ function Row({
   );
 }
 
+function PersonRow({ x, onOpen }: { x: ChatPerson; onOpen: () => void }) {
+  const about = aboutLine(x);
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={onOpen}
+        className="flex w-full items-center gap-3 px-3 py-2 text-left active:bg-surface-alt"
+      >
+        <TgAvatar id={x.userId} name={x.name} size={50} />
+        <span className="min-w-0 flex-1 border-b border-border/60 py-1">
+          <span className="flex items-baseline justify-between gap-2">
+            <span className="truncate font-semibold">{x.name}</span>
+            <span className="shrink-0 rounded-full bg-surface-alt px-2 py-0.5 text-[11px] font-semibold text-text-muted">
+              {c.badges[x.role]}
+            </span>
+          </span>
+          {about && <span className="block truncate text-xs text-text-muted">{about}</span>}
+        </span>
+      </button>
+    </li>
+  );
+}
+
 interface Props {
   items: readonly ChatThreadRow[] | undefined;
   filter: ChatListFilter;
@@ -85,6 +109,9 @@ interface Props {
   onFilter: (f: ChatListFilter) => void;
   onQ: (q: string) => void;
   onOpen: (x: ChatThreadRow) => void;
+  /** Qidiruvda topilgan, hali suhbati yoʻq odamlar (suhbatlar bilan bitta roʻyxatda). */
+  people?: readonly ChatPerson[];
+  onOpenPerson?: (x: ChatPerson) => void;
   onNew: () => void;
 }
 
@@ -140,7 +167,7 @@ export function ChatThreadsView(p: Props) {
       </div>
       <ul className="min-h-0 flex-1 overflow-y-auto">
         {!p.items && <li className="p-6 text-center text-sm text-text-muted">{c.loading}</li>}
-        {p.items?.length === 0 && (
+        {p.items?.length === 0 && !p.people?.length && (
           <li className="p-6 text-center text-sm text-text-muted">{c.empty[p.filter]}</li>
         )}
         {p.items?.map((x) => (
@@ -152,6 +179,16 @@ export function ChatThreadsView(p: Props) {
             onOpen={() => p.onOpen(x)}
           />
         ))}
+        {p.people && p.people.length > 0 && (
+          <>
+            <li className="px-3 pt-3 pb-1 text-xs font-semibold text-text-muted uppercase">
+              {c.peopleHeading}
+            </li>
+            {p.people.map((x) => (
+              <PersonRow key={x.userId} x={x} onOpen={() => p.onOpenPerson?.(x)} />
+            ))}
+          </>
+        )}
       </ul>
     </div>
   );
