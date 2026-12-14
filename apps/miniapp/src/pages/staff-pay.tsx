@@ -1,4 +1,3 @@
-import type { PaymentMethod } from '@lg/contracts';
 import { DraftNotice, ErrorNotice, OkNotice } from './notice.js';
 import { miniappMessages as t } from '@lg/i18n';
 import { errorText } from '@lg/ui-core';
@@ -6,10 +5,11 @@ import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useAssistantDraft } from '../data/assistant.js';
 import { useReceiptPdf } from '../data/guardian.js';
+import { usePayMethod } from '../data/pay-method.js';
 import { QueryView } from '../data/query-view.js';
 import { useCreatePayment, usePayPreview } from '../data/staff-pay.js';
 import { useStudentCard } from '../data/staff.js';
-import { PayDoneView, PayView } from '../screens/staff/pay.js';
+import { PAY_METHODS, PayDoneView, PayView } from '../screens/staff/pay.js';
 import type { CoverRange } from '../screens/staff/pay-coverage.js';
 import { StudentListScreen } from './student-list-screen.js';
 
@@ -20,7 +20,7 @@ function PayForm({ id, student }: { id: string; student: { name: string; code: s
   const [amount, setAmount] = useState<bigint | null>(() =>
     draft?.amount ? BigInt(draft.amount) : null,
   );
-  const [method, setMethod] = useState<PaymentMethod>('cash');
+  const [method, setMethod, remember] = usePayMethod(PAY_METHODS, 'cash');
   const [cover, setCover] = useState<CoverRange | null>(null);
   const preview = usePayPreview(id, amount);
   const create = useCreatePayment(key);
@@ -59,13 +59,16 @@ function PayForm({ id, student }: { id: string; student: { name: string; code: s
         onCover={setCover}
         onSave={() =>
           amount &&
-          create.mutate({
-            studentId: id,
-            amount: amount.toString(),
-            method,
-            // BR-40: tuzatilmagan bo'lsa server taklifni o'zi yozadi (qulf ichida — aniqroq).
-            ...(cover ? { coversFrom: cover.from, coversUntil: cover.until } : {}),
-          })
+          create.mutate(
+            {
+              studentId: id,
+              amount: amount.toString(),
+              method,
+              // BR-40: tuzatilmagan bo'lsa server taklifni o'zi yozadi (qulf ichida — aniqroq).
+              ...(cover ? { coversFrom: cover.from, coversUntil: cover.until } : {}),
+            },
+            { onSuccess: () => remember(method) },
+          )
         }
       />
     </>

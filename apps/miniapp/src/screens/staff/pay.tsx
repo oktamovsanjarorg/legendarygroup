@@ -14,7 +14,12 @@ import { CheckCircle2 } from 'lucide-react';
 import { type CoverRange, PayCoverage } from './pay-coverage.js';
 
 const p = t.staffPay;
-const METHODS = ['cash', 'card', 'bank', 'other'] as const satisfies readonly PaymentMethod[];
+export const PAY_METHODS = [
+  'cash',
+  'card',
+  'bank',
+  'other',
+] as const satisfies readonly PaymentMethod[];
 
 export interface PayPreview {
   debt: bigint;
@@ -103,7 +108,7 @@ export function PayView(props: PayViewProps) {
       <Segmented
         label={p.method}
         value={method}
-        options={METHODS.map((m) => ({ value: m, label: p.methods[m] }))}
+        options={PAY_METHODS.map((m) => ({ value: m, label: p.methods[m] }))}
         onChange={props.onMethod}
       />
       {props.onCover && (
