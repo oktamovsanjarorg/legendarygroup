@@ -152,6 +152,14 @@ export const teacherMessages = {
     saved: 'Ballar saqlandi',
     excel: 'Yoki Excel orqali',
   },
+  /** T-312: dars ichidan tezkor test — nom, maks. ball va ballar bitta ekranda. */
+  quickTest: {
+    open: 'Test natijasi',
+    title: 'Tezkor test',
+    defaultName: 'Test {date}',
+    save: 'Saqlash ({n} ta)',
+    fillFirst: 'Nom, maks. ball va kamida bitta ball kiriting',
+  },
   /** T-185: dars ekrani tepasidagi almashtirgich. */
   lesson: {
     hint: 'Hamma «keldi». Kelmaganni bosing; kech qolgan yoki sababli — bosib turing. Baho — ism ostida.',

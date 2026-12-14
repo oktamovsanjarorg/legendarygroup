@@ -70,6 +70,11 @@ const teacherLessonGrades = createRoute({
   path: '/lesson/$id/grades',
   component: teacher('LessonGradesPage'),
 });
+const teacherQuickTest = createRoute({
+  getParentRoute: () => root,
+  path: '/lesson/$id/quick-test',
+  component: teacher('TeacherQuickTestPage'),
+});
 const teacherGroup = createRoute({
   getParentRoute: () => root,
   path: '/group/$id',
@@ -193,6 +198,7 @@ const routeTree = root.addChildren([
   teacherSchedule,
   teacherLesson,
   teacherLessonGrades,
+  teacherQuickTest,
   teacherGroup,
   teacherTests,
   teacherTestCreate,
