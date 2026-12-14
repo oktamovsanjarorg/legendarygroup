@@ -18,5 +18,6 @@ export {
   TeacherOnlineCreatePage,
   TeacherOnlineKeyPage,
   TeacherOnlineTestPage,
+  TeacherPaperAnswersPage,
 } from '../pages/teacher-online.js';
 export { TeacherTestsPage } from '../pages/teacher-tests.js';

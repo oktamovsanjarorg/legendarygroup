@@ -156,6 +156,21 @@ export class AttemptsRepository {
       );
   }
 
+  /** T-279: test boʻyicha har oʻquvchining urinishi (ustoz roʻyxati uchun). */
+  async forTest(
+    testId: string,
+  ): Promise<Pick<TestAttemptRow, 'studentId' | 'status' | 'answers' | 'result'>[]> {
+    return this.db
+      .select({
+        studentId: testAttempts.studentId,
+        status: testAttempts.status,
+        answers: testAttempts.answers,
+        result: testAttempts.result,
+      })
+      .from(testAttempts)
+      .where(eq(testAttempts.testId, testId));
+  }
+
   /** T-277: kalitning eski versiyasi bilan baholangan yopilgan urinishlar. */
   async staleIds(testId: string, keyVersion: number): Promise<string[]> {
     const rows = await this.db

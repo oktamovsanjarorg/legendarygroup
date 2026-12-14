@@ -100,6 +100,11 @@ const teacherOnlineTest = createRoute({
   path: '/group/$id/tests/$testId/online',
   component: teacher('TeacherOnlineTestPage'),
 });
+const teacherPaper = createRoute({
+  getParentRoute: () => root,
+  path: '/group/$id/tests/$testId/paper',
+  component: teacher('TeacherPaperAnswersPage'),
+});
 const teacherTestImport = createRoute({
   getParentRoute: () => root,
   path: '/group/$id/tests/$testId/import',
@@ -195,6 +200,7 @@ const routeTree = root.addChildren([
   teacherOnlineNew,
   teacherOnlineKey,
   teacherOnlineTest,
+  teacherPaper,
   teacherAnnounce,
   teacherCodes,
   teacherStudent,

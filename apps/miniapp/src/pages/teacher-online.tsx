@@ -1,6 +1,7 @@
 import { ApiError, errorText } from '@lg/ui-core';
 import { ForbiddenState } from '@lg/ui-tg';
 import { useNavigate, useParams } from '@tanstack/react-router';
+import { useState } from 'react';
 import { useClock } from '../data/deps.js';
 import { QueryView } from '../data/query-view.js';
 import { useTeacherGroup } from '../data/teacher.js';
@@ -11,10 +12,12 @@ import {
   useSaveKey,
   useSetOpen,
 } from '../data/teacher-online.js';
+import { nextPending, useEnterPaper, usePaperRoster } from '../data/teacher-paper.js';
 import { keyText, type OnlineForm, toCreateRequest } from '../data/teacher-online-map.js';
 import { OnlineCreateView } from '../screens/teacher/online-create.js';
 import { OnlineKeyView } from '../screens/teacher/online-key.js';
 import { OnlinePageView } from '../screens/teacher/online-page.js';
+import { PaperAnswersView } from '../screens/teacher/paper-answers.js';
 import { useMe } from '../session/session.js';
 
 /** Server xatosi: KEY_INVALID — har savol bo'yicha matnlar; boshqasi — umumiy matn. */
@@ -125,7 +128,48 @@ export function TeacherOnlineTestPage() {
           onEditKey={() =>
             void navigate({ to: '/group/$id/tests/$testId/key', params: { id, testId } })
           }
+          onPaper={() =>
+            void navigate({ to: '/group/$id/tests/$testId/paper', params: { id, testId } })
+          }
         />
+      )}
+    </QueryView>
+  );
+}
+
+/** T-279: qogʻoz test javoblari — saqlangach keyingi kiritilmagan oʻquvchi tanlanadi. */
+export function TeacherPaperAnswersPage() {
+  const { testId } = useParams({ from: '/group/$id/tests/$testId/paper' });
+  const testQuery = useAnswerKey(testId);
+  const roster = usePaperRoster(testId);
+  const enter = useEnterPaper(testId);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  return (
+    <QueryView query={testQuery}>
+      {({ test }) => (
+        <QueryView query={roster}>
+          {(rows) => (
+            <PaperAnswersView
+              title={test.title}
+              questionCount={test.questionCount}
+              variants={test.settings.variants ?? 4}
+              roster={rows}
+              selectedId={selectedId ?? rows.find((r) => r.answers === null)?.studentId ?? null}
+              saving={enter.isPending}
+              errors={errorLines(enter.error)}
+              onSelect={(sid) => {
+                enter.reset();
+                setSelectedId(sid);
+              }}
+              onSave={(studentId, answers) =>
+                enter.mutate(
+                  { studentId, answers },
+                  { onSuccess: () => setSelectedId(nextPending(rows, studentId) ?? studentId) },
+                )
+              }
+            />
+          )}
+        </QueryView>
       )}
     </QueryView>
   );
