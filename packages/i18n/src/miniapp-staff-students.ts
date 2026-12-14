@@ -1,5 +1,12 @@
 /** Mini App — xodim: oʻquvchi kartochkasi, aʼzolik, ota-ona, toʻlovlar (MS-17, MS-23, MS-24). */
 export const staffStudentMessages = {
+  /** MS-04a Yangi oʻquvchi formasi: namunalar va «Batafsil maʼlumot» (2026-12-14). */
+  staffNewForm: {
+    fullNamePlaceholder: 'Masalan: Aliyev Vali',
+    phonePlaceholder: '+998 90 123 45 67',
+    more: 'Batafsil maʼlumot',
+    moreHint: 'Tugʻilgan sana va ota-ona — hozir yoki keyin kartochkada',
+  },
   /** MS-23 Oʻquvchi kartochkasi (T-152). */
   staffProfile: {
     edit: 'Maʼlumotlarni tahrirlash',

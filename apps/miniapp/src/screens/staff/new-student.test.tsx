@@ -10,7 +10,7 @@ import {
   newStudentRequest,
   newStudentValid,
 } from '../../data/staff-new.js';
-import { NewStudentView, quoteText } from './new-student.js';
+import { groupInfo, NewStudentView, quoteText } from './new-student.js';
 
 afterEach(cleanup);
 const c = t.staffNew;
@@ -124,5 +124,31 @@ describe('MS-04a Yangi oʻquvchi (Q-97)', () => {
       </TelegramProvider>,
     );
     expect(screen.getByText(c.noGroups)).toBeTruthy();
+  });
+
+  it('batafsil maʼlumot: bosilsa ochiladi, ota-ona telefoni bilan ham saqlanadi', () => {
+    const wa = createFakeWebApp();
+    const onSave = vi.fn();
+    render(
+      <TelegramProvider webApp={wa}>
+        <Harness onSave={onSave} />
+      </TelegramProvider>,
+    );
+    fireEvent.change(screen.getByLabelText(c.fullName), { target: { value: 'Karimov Aziz' } });
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(t.staffNewForm.more) }));
+    fireEvent.change(screen.getByLabelText(c.birthDate), { target: { value: '2014-05-01' } });
+    fireEvent.change(screen.getByLabelText(c.guardianPhone), { target: { value: '90 111 22 33' } });
+    wa.MainButton.click();
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({ birthDate: '2014-05-01', guardianPhone: '90 111 22 33' }),
+    );
+  });
+
+  it('guruh ostida: kurs nomi guruhni takrorlamaydi, ustoz koʻrinadi', () => {
+    const course = { id: 'c', name: '1-guruh' };
+    expect(groupInfo({ id: 'g1', name: '1-guruh', course })).toBeUndefined();
+    expect(
+      groupInfo({ id: 'g2', name: '2-guruh', course, mainTeacher: { id: 't', fullName: 'Ali' } }),
+    ).toBe('1-guruh · Ali');
   });
 });
