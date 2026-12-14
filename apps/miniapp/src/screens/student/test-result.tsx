@@ -1,7 +1,7 @@
-import type { AttemptScoreView } from '@lg/contracts';
+import type { AnswerReveal, AttemptReviewItem, AttemptScoreView } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { Section } from '@lg/ui-tg';
-import { CircleCheck, CircleMinus, CircleX } from 'lucide-react';
+import { Ban, CircleCheck, CircleMinus, CircleX } from 'lucide-react';
 
 const m = t.onlineTest;
 /** Millipoint satr → «12.5». */
@@ -17,8 +17,49 @@ function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; va
   );
 }
 
+const STATE: Record<AttemptReviewItem['state'], { icon: React.ReactNode; label: string }> = {
+  correct: { icon: <CircleCheck className="size-5 text-success" aria-hidden />, label: m.correct },
+  wrong: { icon: <CircleX className="size-5 text-danger" aria-hidden />, label: m.wrong },
+  blank: { icon: <CircleMinus className="size-5 text-text-muted" aria-hidden />, label: m.blank },
+  void: { icon: <Ban className="size-5 text-text-muted" aria-hidden />, label: m.reviewVoid },
+};
+
+/** Bitta savol: raqam, sizning javobingiz, toʻgʻrisi va holat belgisi (320 px da sig'adi: matn oʻraladi). */
+function ReviewRow({ item }: { item: AttemptReviewItem }) {
+  const s = STATE[item.state];
+  return (
+    <li className="flex items-start gap-3 px-4 py-2" aria-label={`${item.q}. ${s.label}`}>
+      <span className="w-7 shrink-0 text-text-muted tabular-nums">{item.q}</span>
+      <span className="min-w-0 flex-1 break-words text-text">
+        <span className="text-text-muted">{m.reviewYours}: </span>
+        {item.answer ?? `(${m.reviewBlank})`}
+        {item.correct !== null && item.state !== 'correct' ? (
+          <>
+            <br />
+            <span className="text-text-muted">{m.reviewCorrect}: </span>
+            {item.correct}
+          </>
+        ) : null}
+      </span>
+      <span className="shrink-0" title={s.label}>
+        {s.icon}
+      </span>
+    </li>
+  );
+}
+
 /** M-STU-08 Test natijasi: ball, foiz, baho va ✅/❌/⬜ soni. */
-export function TestResultView({ title, score }: { title: string; score: AttemptScoreView }) {
+export function TestResultView({
+  title,
+  score,
+  review = null,
+  reveal = 'after_close',
+}: {
+  title: string;
+  score: AttemptScoreView;
+  review?: AttemptReviewItem[] | null;
+  reveal?: AnswerReveal;
+}) {
   return (
     <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
       <h1 className="px-2 text-2xl font-bold text-text">{title}</h1>
@@ -48,6 +89,17 @@ export function TestResultView({ title, score }: { title: string; score: Attempt
           value={score.blank}
         />
       </div>
+      {review ? (
+        <Section title={m.reviewTitle}>
+          <ul className="flex flex-col divide-y divide-border">
+            {review.map((r) => (
+              <ReviewRow key={r.q} item={r} />
+            ))}
+          </ul>
+        </Section>
+      ) : reveal === 'after_close' ? (
+        <p className="px-4 text-center text-sm text-text-muted">{m.reviewAfterClose}</p>
+      ) : null}
     </main>
   );
 }
