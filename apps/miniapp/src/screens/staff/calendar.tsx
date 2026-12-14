@@ -5,22 +5,25 @@ import {
   EmptyState,
   ListItem,
   Section,
-  StatusChip,
   type StripDay,
   useMainButton,
   useSecondaryButton,
 } from '@lg/ui-tg';
 import { useState } from 'react';
 import type { lessonActions } from '../../data/staff-calendar.js';
+import { DayHeading, LessonCard, WeekHeader } from './calendar-week.js';
 import { InfoSection, Screen } from './form-kit.js';
-import { ConfirmSheet, StepBar } from './kit.js';
+import { ConfirmSheet } from './kit.js';
 
 const c = t.staffCalendar;
 
 export interface CalendarViewProps {
+  /** Oy sarlavhasi (`weekTitle`). */
   title: string;
   week: readonly StripDay[];
   selected: string;
+  /** Toshkent bo'yicha bugun — kun qatorida belgi, «Bugun» tugmasi. */
+  today: string;
   lessons: readonly LessonDto[];
   onSelect: (date: string) => void;
   onWeek: (step: -1 | 1) => void;
@@ -33,40 +36,27 @@ export const lessonTags = (l: LessonDto) =>
     .filter(Boolean)
     .join(' · ');
 
-const TONE = { scheduled: 'muted', done: 'success', cancelled: 'danger' } as const;
-
 /** MS-22 Darslar kalendari (T-151): hafta → kun; MainButton — qo'shimcha dars. */
 export function CalendarView(p: CalendarViewProps) {
   useMainButton({ text: c.extra, onClick: p.onExtra });
   return (
     <Screen title={c.title}>
-      <StepBar label={p.title} prevLabel={c.prevWeek} nextLabel={c.nextWeek} onStep={p.onWeek} />
-      <DayStrip days={p.week} selected={p.selected} onSelect={p.onSelect} />
+      <WeekHeader
+        title={p.title}
+        showToday={p.selected !== p.today}
+        onToday={() => p.onSelect(p.today)}
+        onWeek={p.onWeek}
+      />
+      <DayStrip days={p.week} selected={p.selected} today={p.today} onSelect={p.onSelect} />
+      <DayHeading date={p.selected} today={p.today} count={p.lessons.length} />
       {p.lessons.length === 0 ? (
-        <EmptyState title={c.empty} />
+        <EmptyState title={c.empty} hint={c.emptyHint} />
       ) : (
-        <Section>
+        <ul className="flex flex-col gap-2">
           {p.lessons.map((l) => (
-            <ListItem
-              key={l.id}
-              before={
-                <span className="flex w-12 flex-col text-sm tabular-nums">
-                  <span className="font-semibold text-text">{l.startTime}</span>
-                  <span>{l.endTime}</span>
-                </span>
-              }
-              title={l.group.name}
-              subtitle={lessonTags(l)}
-              after={
-                l.status === 'scheduled' ? undefined : (
-                  <StatusChip tone={TONE[l.status]}>{c.statuses[l.status]}</StatusChip>
-                )
-              }
-              chevron
-              onClick={() => p.onOpen(l.id)}
-            />
+            <LessonCard key={l.id} lesson={l} onOpen={() => p.onOpen(l.id)} />
           ))}
-        </Section>
+        </ul>
       )}
     </Screen>
   );

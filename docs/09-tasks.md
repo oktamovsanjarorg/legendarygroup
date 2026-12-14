@@ -508,6 +508,7 @@
 - **Bog'liq:** T-130, T-104 · **Talablar:** FR-ORG-5, Q-86, BR-5
 - **AC:** hafta/kun; bekor qilish (sabab), ko'chirish, qo'shimcha dars, o'rinbosar, bayramlar.
 - **Bajarildi (2026-11-25):** MS-22 (Q-102); API mantiqi qayta tekshirildi (ADR 0008), testlar bilan.
+- **Dizayn yangilandi (2026-12-14, egasi fikri):** oy sarlavhasi + ixcham strelkalar + «Bugun»; kun qatorida bugun belgisi va darslar soni (nuqtalar); kun sarlavhasi + darslar soni; dars kartochkasi — holat rangi chizigʻi, davomiylik, ustoz/xona ikonkalari, belgilar.
 
 ### ✅ T-152 · Mini App: o'quvchining to'liq kartochkasi (MS-23)
 
