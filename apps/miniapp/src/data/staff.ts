@@ -5,7 +5,6 @@ import type {
   PaymentSubmission,
   StudentDetail,
   StudentLedgerSummary,
-  StudentListRow,
 } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -101,22 +100,6 @@ export function useDecideApproval(id: string) {
 
 const debtOf = async (api: ReturnType<typeof useApi>, id: string) =>
   -BigInt((await api.request<StudentLedgerSummary>(`/billing/ledger/${id}/summary`)).balance);
-
-/** MS-04 qidiruv: kamida 2 belgi; qarz — har topilgan o'quvchi uchun (≤ 20). */
-export function useStudentSearch(q: string) {
-  const api = useApi();
-  const query = q.trim();
-  return useQuery({
-    queryKey: ['staff', 'search', query],
-    enabled: query.length >= 2,
-    queryFn: async () => {
-      const { items } = await api.request<{ items: StudentListRow[] }>(
-        `/students?q=${encodeURIComponent(query)}&limit=20`,
-      );
-      return Promise.all(items.map(async (s) => studentHit(s, await debtOf(api, s.id))));
-    },
-  });
-}
 
 export function useStudentCard(id: string) {
   const api = useApi();

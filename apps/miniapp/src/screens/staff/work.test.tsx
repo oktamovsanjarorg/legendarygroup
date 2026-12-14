@@ -12,13 +12,11 @@ import {
   periodRange,
   shiftPeriod,
 } from '../../data/staff-finance.js';
-import { sortTickets } from '../../data/staff-tickets.js';
 import { CashView, type CashViewProps } from './cash.js';
 import { ExpenseView } from './expense.js';
 import { FinanceView, marginText } from './finance.js';
 import { LinkRequestsView, LinkStudentView, RejectLinkView } from './link-requests.js';
-import { StaffTicketView } from './tickets.js';
-import { cashDay, expense, linkReq, pnl, studentRow, ticket } from './work-mock.js';
+import { cashDay, expense, linkReq, pnl, studentRow } from './work-mock.js';
 
 afterEach(cleanup);
 const wrap = (ui: ReactNode): FakeWebApp => {
@@ -69,56 +67,6 @@ describe('MS-11 Bogʻlanish soʻrovlari (T-135)', () => {
     fireEvent.change(screen.getByRole('textbox'), { target: { value: ' Tanimadik ' } });
     act(() => wa.MainButton.click());
     expect(onSave).toHaveBeenCalledWith('Tanimadik');
-  });
-});
-
-describe('MS-14 Murojaatlar (T-138)', () => {
-  const view = (over: object) => (
-    <StaffTicketView
-      ticket={ticket}
-      text=""
-      busy={false}
-      onText={noop}
-      onSend={noop}
-      onStatus={noop}
-      {...over}
-    />
-  );
-
-  it('yangi (javobsiz) birinchi, keyin oxirgi xabar boʻyicha', () => {
-    const at = (id: string, status: 'open' | 'in_progress', lastMessageAt: string) => ({
-      ...ticket,
-      id,
-      status,
-      lastMessageAt,
-    });
-    const order = sortTickets([
-      at('a', 'in_progress', '2026-11-24'),
-      at('b', 'open', '2026-11-20'),
-      at('c', 'open', '2026-11-22'),
-    ]);
-    expect(order.map((x) => x.id)).toEqual(['c', 'b', 'a']);
-  });
-
-  it('boʻsh javob yuborilmaydi; matn bor — MainButton', () => {
-    const onSend = vi.fn();
-    const wa = wrap(view({ text: 'Ha', onSend }));
-    act(() => wa.MainButton.click());
-    expect(onSend).toHaveBeenCalledOnce();
-    cleanup();
-    expect(wrap(view({ text: '  ' })).MainButton.params.is_visible).toBe(false);
-  });
-
-  it('«Hal boʻldi» ↔ «Qayta ochish»; yopilganda javob maydoni yoʻq', () => {
-    const onStatus = vi.fn();
-    const wa = wrap(view({ onStatus }));
-    act(() => wa.SecondaryButton.click());
-    expect(onStatus).toHaveBeenCalledWith('resolved');
-    cleanup();
-    const closed = wrap(view({ onStatus, ticket: { ...ticket, status: 'closed' } }));
-    expect(screen.queryByRole('textbox')).toBeNull();
-    act(() => closed.SecondaryButton.click());
-    expect(onStatus).toHaveBeenLastCalledWith('in_progress');
   });
 });
 

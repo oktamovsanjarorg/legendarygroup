@@ -62,22 +62,6 @@ export const PALETTE: Record<ColorScheme, ColorTokens> = {
   },
 };
 
-/** Oraliq — 4 px qadam. */
-export const SPACE = {
-  0: '0',
-  1: '4px',
-  2: '8px',
-  3: '12px',
-  4: '16px',
-  5: '20px',
-  6: '24px',
-  8: '32px',
-  10: '40px',
-  12: '48px',
-} as const;
-
-export const RADIUS = { sm: '6px', md: '10px', lg: '14px', full: '9999px' } as const;
-
 /** 11-ux §3: Mini App — tizim shrifti, asosiy matn ≥ 16 px; web — Inter, ≥ 14 px. */
 export const TYPOGRAPHY = {
   fontMiniApp:
@@ -94,11 +78,3 @@ export const TYPOGRAPHY = {
   /** Raqam ustunlari (summa, ball) — 11-ux §3. */
   numeric: 'tabular-nums',
 } as const;
-
-export const SHADOW = {
-  sm: '0 1px 2px rgb(0 0 0 / 0.08)',
-  md: '0 4px 12px rgb(0 0 0 / 0.12)',
-} as const;
-
-/** 11-ux §3: minimal teginish maydoni. */
-export const TOUCH_TARGET = '44px';

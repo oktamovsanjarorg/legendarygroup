@@ -114,7 +114,8 @@ export const SCREEN_PATHS: Readonly<Record<string, (id?: string) => string>> = {
   'MS-20': () => '/staff/groups/new',
   'MS-21': () => '/staff/courses',
   'MS-22': () => '/staff/calendar',
-  'MS-14': (id) => (id ? `/staff/tickets/${id}` : '/staff/tickets'),
+  // MS-14 «Murojaatlar» — ADR 0012: o'rniga yozishma (Q-137).
+  'MS-14': () => '/staff/chat',
   'MS-15': () => '/staff/announcements',
   'MS-16': () => '/staff/cash',
   'MS-18': () => '/staff/expenses/new',

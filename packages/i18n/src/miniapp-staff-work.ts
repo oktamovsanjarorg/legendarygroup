@@ -25,26 +25,6 @@ export const staffWorkMessages = {
     save: 'Bogʻlash',
     cancel: 'Bekor qilish',
   },
-  /** MS-14 Murojaatlar (T-138, FR-RPT-7). */
-  staffTickets: {
-    title: 'Murojaatlar',
-    filterLabel: 'Holat',
-    filters: { active: 'Ochiq', done: 'Hal boʻlgan' },
-    status: {
-      open: 'Yangi',
-      in_progress: 'Koʻrilmoqda',
-      resolved: 'Hal boʻlgan',
-      closed: 'Yopilgan',
-    },
-    empty: 'Murojaat yoʻq',
-    emptyHint: 'Ota-ona savol yozsa, shu yerda chiqadi va botda xabar beramiz.',
-    reply: 'Javob',
-    replyPlaceholder: 'Javobingiz ota-onaga botda boradi',
-    send: 'Yuborish',
-    resolve: 'Hal boʻldi',
-    reopen: 'Qayta ochish',
-    card: 'Oʻquvchi kartochkasi',
-  },
   /** MS-16 Kassa (T-140, FR-PAY-10). */
   cash: {
     title: 'Kassa',

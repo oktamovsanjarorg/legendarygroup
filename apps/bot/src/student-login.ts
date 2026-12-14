@@ -9,39 +9,6 @@ export const studentCodeKey = (tgId: number): string => `student:awaiting_code:$
 /** «Men oʻquvchiman» bosilgan — keyingi kontakt ota-ona/xodim sifatida emas, kod uchun. */
 export const studentIntentKey = (tgId: number): string => `student:intent:${tgId}`;
 
-/** Kontakt oʻquvchi kirishi uchun ulashilganmi (intent bor boʻlsa — bir marta). */
-export async function takeStudentIntent(store: BotStore, tgId: number): Promise<boolean> {
-  const intent = await store.get(studentIntentKey(tgId));
-  if (intent) await store.del(studentIntentKey(tgId));
-  return intent !== null;
-}
-
-/**
- * T-221: oʻquvchi kodsiz — kontakt raqami oʻquvchining oʻz raqami boʻlsa, darhol bogʻlanadi.
- * `false` — raqam bitta oʻquvchiga mos kelmadi (keyingi qadam — kod yoki «kimsiz?»).
- */
-export async function tryStudentByPhone(
-  ctx: Context,
-  api: InternalApi,
-  phone: string,
-  openApp: () => InlineKeyboard,
-): Promise<boolean> {
-  if (!ctx.from) return false;
-  const res = await api.linkStudentByPhone({ telegramId: ctx.from.id, phone });
-  if (res.result === 'not_found') return false;
-  if (res.result === 'in_use') {
-    await ctx.reply(t.studentLogin.inUse, { reply_markup: { remove_keyboard: true } });
-    return true;
-  }
-  const text =
-    res.result === 'linked'
-      ? `<b>${t.studentLogin.success.replace('{name}', escapeHtml(res.fullName ?? ''))}</b>`
-      : t.studentLogin.alreadyLinked;
-  await ctx.reply(text, { parse_mode: 'HTML', reply_markup: { remove_keyboard: true } });
-  await ctx.reply(t.openApp, { reply_markup: openApp() });
-  return true;
-}
-
 interface CodeContext {
   ctx: Context;
   api: InternalApi;

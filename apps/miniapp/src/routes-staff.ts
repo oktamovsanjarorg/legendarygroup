@@ -75,8 +75,6 @@ export const staffRoutes = [
   route('/staff/link-requests', staff('StaffLinkRequestsPage')),
   route('/staff/link-requests/$id/link', staff('StaffLinkApprovePage')),
   route('/staff/link-requests/$id/reject', staff('StaffLinkRejectPage')),
-  route('/staff/tickets', staff('StaffTicketsPage')),
-  route('/staff/tickets/$id', staff('StaffTicketPage')),
   route('/staff/announcements', staff('StaffAnnouncementsPage')),
   route('/staff/announcements/new', staff('StaffAnnouncementNewPage')),
   route('/staff/announcements/$id', staff('StaffAnnouncementPage')),
