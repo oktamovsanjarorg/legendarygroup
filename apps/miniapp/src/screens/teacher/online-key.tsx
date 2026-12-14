@@ -72,7 +72,7 @@ export function OnlineKeyView({
   );
 }
 
-function KeyCells({ cells }: { cells: readonly (string | null)[] }) {
+export function KeyCells({ cells }: { cells: readonly (string | null)[] }) {
   return (
     <ol
       aria-label={m.keyTitle}

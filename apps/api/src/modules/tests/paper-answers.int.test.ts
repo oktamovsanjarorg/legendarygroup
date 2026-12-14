@@ -2,6 +2,7 @@ import type {
   PaperAnswersView,
   PaperBatchResult,
   PaperImportPreview,
+  PaperRosterItem,
   RoleCode,
 } from '@lg/contracts';
 import { closeDb, createDb, type Database, seed, students, testResults } from '@lg/db';
@@ -112,6 +113,14 @@ describe('T-279 qogʻoz test: javoblar qatori (FR-TST-7)', () => {
     expect(view.answers).toEqual({ '1': 'a', '2': 'b', '4': 'd' });
     expect(view.score).toMatchObject({ correct: 3, wrong: 0, blank: 2, percent: 60 });
     expect(await storedScore(id, p!.id)).toMatchObject({ score: 3 });
+    const roster = (await call('GET', `tests/${id}/paper`, teacher)).json<PaperRosterItem[]>();
+    expect(roster).toHaveLength(pupils.length);
+    expect(roster.find((r) => r.studentId === p!.id)).toMatchObject({
+      answers: 'ab-d-',
+      status: 'submitted',
+      score: { correct: 3 },
+    });
+    expect(roster.find((r) => r.studentId !== p!.id)).toMatchObject({ answers: null, score: null });
 
     const again = await enter(id, p!.id, '1-a 2-b 3-c 4-d 5-a');
     expect(again.json<PaperAnswersView>().score).toMatchObject({ correct: 5, percent: 100 });

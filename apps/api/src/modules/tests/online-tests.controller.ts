@@ -8,6 +8,7 @@ import {
   PaperBatchRequest,
   type PaperBatchResult,
   type PaperImportPreview,
+  type PaperRosterItem,
   type TestAnalysisView,
   SetAnswerKeyRequest,
   UpdateOnlineTestRequest,
@@ -51,6 +52,16 @@ export class OnlineTestsController {
     @Inject(PaperAnswersService) private readonly paper: PaperAnswersService,
     @Inject(PaperExcelService) private readonly paperExcel: PaperExcelService,
   ) {}
+
+  @Get(':id/paper')
+  @RequirePermission('test.manage')
+  @ApiOperation({ summary: 'T-279 Qogʻoz test: oʻquvchilar va kiritilgan javoblar' })
+  async paperRoster(
+    @CurrentUser() actor: RequestUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<PaperRosterItem[]> {
+    return this.paperExcel.roster(actor, id);
+  }
 
   @Put(':id/paper/batch')
   @RequirePermission('test.manage')

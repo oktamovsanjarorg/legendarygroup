@@ -123,3 +123,14 @@ export interface PaperImportPreview {
   rows: PaperImportRow[];
   unmatched: { rowNumber: number; rawIdentifier: string; reason: string }[];
 }
+
+/** T-279: ustoz roʻyxati — test kuni guruhdagi oʻquvchilar va ularning javoblari (`ab-d` koʻrinishida). */
+export interface PaperRosterItem {
+  studentId: string;
+  fullName: string;
+  code: number;
+  status: AttemptStatus | null;
+  /** Savollar soni uzunligida; javobsiz — «-». Urinish boʻlmasa null. */
+  answers: string | null;
+  score: AttemptScoreView | null;
+}

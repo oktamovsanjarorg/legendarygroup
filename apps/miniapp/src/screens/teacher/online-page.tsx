@@ -25,6 +25,8 @@ interface Props {
   onOpen: () => void;
   onClose: () => void;
   onEditKey: () => void;
+  /** T-279: qogʻoz javoblarini kiritish. */
+  onPaper: () => void;
 }
 
 function Summary({ test, analysis }: Pick<Props, 'test' | 'analysis'>) {
@@ -81,7 +83,15 @@ function Hardest({ analysis }: Pick<Props, 'analysis'>) {
 }
 
 /** MT-14 Onlayn test sahifasi (FR-TST-3…7): holat, topshirganlar, eng qiyin savollar; ochish/yopish, kalit. */
-export function OnlinePageView({ test, analysis, busy, onOpen, onClose, onEditKey }: Props) {
+export function OnlinePageView({
+  test,
+  analysis,
+  busy,
+  onOpen,
+  onClose,
+  onEditKey,
+  onPaper,
+}: Props) {
   const canOpen = test.state === 'draft' || test.state === 'closed';
   useMainButton({
     text: test.state === 'open' ? m.closeTest : m.openTest,
@@ -98,6 +108,9 @@ export function OnlinePageView({ test, analysis, busy, onOpen, onClose, onEditKe
       </header>
       <Summary test={test} analysis={analysis} />
       <Hardest analysis={analysis} />
+      <Section>
+        <ListItem title={m.paperEnter} subtitle={m.paperEnterHint} chevron onClick={onPaper} />
+      </Section>
     </main>
   );
 }
