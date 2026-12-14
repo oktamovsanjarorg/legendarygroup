@@ -6,7 +6,7 @@ import {
   notifications,
   users,
 } from '@lg/db';
-import type { NotificationStatus, NotificationType } from '@lg/contracts';
+import type { NotificationChannel, NotificationStatus, NotificationType } from '@lg/contracts';
 import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 
@@ -108,7 +108,7 @@ export class NotificationsRepository {
   }
 
   /** Qayta yuborish uchun band qiladi: ikki marta bosilsa ikkinchisi `null` oladi. */
-  async claimForRetry(id: string, recipient: string) {
+  async claimForRetry(id: string, recipient: string, channel: NotificationChannel = 'telegram') {
     const [row] = await this.db
       .update(notifications)
       .set({
@@ -116,6 +116,7 @@ export class NotificationsRepository {
         attempts: sql`${notifications.attempts} + 1`,
         failedReason: null,
         recipient,
+        channel,
         updatedAt: sql`now()`,
       })
       .where(and(eq(notifications.id, id), inArray(notifications.status, ['failed', 'blocked'])))

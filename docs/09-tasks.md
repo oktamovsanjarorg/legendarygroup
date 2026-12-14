@@ -247,6 +247,21 @@
 - **Bajarildi (2026-11-13):** `packages/contracts/src/notifications.ts` (`NOTIFICATION_TYPES`, `MANDATORY_NOTIFICATION_TYPES`, preferences, undelivered DTOlar); `packages/domain/src/notifications/` (`isNotificationMandatory`, `validatePreferenceUpdate`, `renderNotificationTemplate`); `packages/db` `0029_notifications.sql` migratsiyasi (`notifications`, `notification_preferences` jadvallari, indekslar); `apps/api/src/modules/notifications/` (`GET/PATCH /api/notifications/preferences`, `GET /api/notifications/undelivered`, `POST /api/notifications/undelivered/:id/retry`, `NotificationsService.notify` API); 5 ta integratsiya testi yashil.
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Qolgan: biznes mantiqini to'liq ko'rib chiqish.
 
+### ✅ T-314 · SMS: yuboruvchi interfeysi, Log adapter, kanal tanlash (oʻchiq holatda)
+
+- **Bogʻliq:** T-109 · **Bajaruvchi:** Claude · **Holat:** quvur tayyor, `SMS_PROVIDER=off` — xatti-harakat oʻzgarmagan
+- **Sabab:** Telegram'i yoʻq ota-onaga xabar umuman bormaydi (W-22 da «Telegram yoʻq»). SMS — qamrov oʻzgarishi
+  (00-vision, Q-130 «SMS yoʻq»): provayder, joʻnatuvchi nomi, byudjet, rozilik — 🔒 Sanjar; shu sababli bu yerda
+  faqat provayderga bogʻliq boʻlmagan qism.
+- **Bajarildi:** `modules/sms` — `SmsSender` interfeysi, `LogSmsSender` (raqam yashirilgan log), `SmsOutbox`
+  (BullMQ `sms` navbati, 5 urinish), `smsText` (oʻzbek `ʻ ʼ « » —` → ASCII, aks holda UCS-2 va segment 70 belgi;
+  bitta segmentda kesish). Kanal tanlash: Telegram bor — Telegram; yoʻq, `SMS_PROVIDER≠off` va tur
+  `SMS_NOTIFICATION_TYPES` da (`attendance_absent`, `test_results_published`, `billing_reminder`) — SMS; aks holda
+  avvalgidek `NO_TELEGRAM`. Worker `SmsSenderWorker`: rad (`SmsRejectedError`) — qayta urinilmaydi; urinishlar
+  tugasa `failed`. W-22 «Qayta yuborish» SMS xabarni yana SMS bilan yuboradi (Telegram ulangan boʻlsa — Telegram).
+- **Keyingi:** T-315 Eskiz adapteri (kalitlar `.env`da), T-316 triggerlar/sozlamalar (tungi vaqt, kunlik limit),
+  T-317 hisobot.
+
 ### 🟨 T-110 · Ota-ona onboarding (bot)
 
 - **Bog'liq:** T-007, T-105, T-109 · **Talablar:** FR-AUTH-1

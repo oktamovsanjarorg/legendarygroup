@@ -2,6 +2,7 @@ import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import {
   DEFAULT_BRANCH_ID,
   NOTIFICATION_TYPES,
+  SMS_NOTIFICATION_TYPES,
   STAFF_NOTIFICATION_TYPES,
   type NotificationPreference,
   type NotificationStatus,
@@ -23,6 +24,7 @@ import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { type ManagerRole, StaffDirectoryService } from '../rbac/index.js';
+import { SmsOutbox, smsText } from '../sms/index.js';
 import { TelegramOutbox } from '../telegram/index.js';
 import { EnvService } from '../../config/env.service.js';
 import { botMessages } from '@lg/i18n';
@@ -64,6 +66,8 @@ function copyOf(p: Record<string, unknown>): { from_chat_id: string; message_id:
     : null;
 }
 
+const SMS_TYPES: ReadonlySet<NotificationType> = new Set(SMS_NOTIFICATION_TYPES);
+
 const isRich = (p: Record<string, unknown>): p is Record<string, unknown> & RichPayload =>
   typeof p.rich === 'object' && p.rich !== null && Array.isArray(p.files);
 
@@ -76,6 +80,7 @@ export class NotificationsService {
     @Inject(StaffDirectoryService) private readonly staff: StaffDirectoryService,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(EnvService) private readonly env: EnvService,
+    @Inject(SmsOutbox) private readonly sms: SmsOutbox,
   ) {}
 
   /**
@@ -94,11 +99,14 @@ export class NotificationsService {
     const recipient = user.telegramId ? user.telegramId.toString() : user.phone;
     const branchId = params.branchId ?? DEFAULT_BRANCH_ID;
     const rendered = renderNotificationTemplate(params.type, params.payload);
+    // T-314: Telegram'i yo'q — SMS (kanal yoqilgan va tur ruxsat etilgan bo'lsa), aks holda avvalgidek.
+    const viaSms = !user.telegramId && this.sms.enabled() && SMS_TYPES.has(params.type);
 
     const notif = await this.repo.createNotification({
       branchId,
       userId: params.userId,
       type: params.type,
+      channel: viaSms ? 'sms' : 'telegram',
       recipient,
       title: rendered.title,
       body: rendered.body,
@@ -111,6 +119,10 @@ export class NotificationsService {
 
     if (user.telegramId) {
       await this.enqueue(notif, recipient, params.dedupeKey);
+      return notif.id;
+    }
+    if (viaSms) {
+      await this.enqueueSms(notif, params.dedupeKey);
       return notif.id;
     }
 
@@ -171,6 +183,17 @@ export class NotificationsService {
           },
           { dedupeKey: dedupeKey && `${dedupeKey}-file` },
         );
+    } catch (err) {
+      await this.repo.updateStatus(notif.id, 'failed', { failedReason: ENQUEUE_FAILED });
+      throw err;
+    }
+  }
+
+  /** T-314: SMS navbatiga; navbat ishlamasa — `failed` (Telegram'dagidek, W-22 dan qayta yuboriladi). */
+  async enqueueSms(notif: NotificationRow, dedupeKey?: string): Promise<void> {
+    const text = smsText({ title: notif.title ?? '', body: notif.body });
+    try {
+      await this.sms.enqueue({ notificationId: notif.id, phone: notif.recipient, text }, dedupeKey);
     } catch (err) {
       await this.repo.updateStatus(notif.id, 'failed', { failedReason: ENQUEUE_FAILED });
       throw err;

@@ -15,6 +15,8 @@ export const QUEUES = {
   telegram: 'telegram',
   /** Davomat bildirishnomalari (T-113, BR-31 3 daqiqalik tuzatish oynasi). */
   attendanceNotice: 'attendance-notice',
+  /** T-314: chiquvchi SMS (Telegram'i yo'q ota-onaga; `SMS_PROVIDER` yoqilgan bo'lsa). */
+  sms: 'sms',
 } as const;
 
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
