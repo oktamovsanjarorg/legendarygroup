@@ -261,6 +261,7 @@
   tugasa `failed`. W-22 «Qayta yuborish» SMS xabarni yana SMS bilan yuboradi (Telegram ulangan boʻlsa — Telegram).
 - **Keyingi:** T-315 Eskiz adapteri (kalitlar `.env`da), T-316 triggerlar/sozlamalar (tungi vaqt, kunlik limit),
   T-317 hisobot.
+
 ### ✅ T-318 · «Ota-ona botda emas» filtri — kimni taklif qilish kerak
 
 - **Bogʻliq:** T-222 (taklif havolasi), T-230 (roʻyxat teglari) · **Bajaruvchi:** Claude
