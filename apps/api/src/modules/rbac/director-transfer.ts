@@ -6,7 +6,9 @@ import { unlinkTelegram } from './telegram-unlink.js';
 import { bumpPermissionsVersion } from './user-version.js';
 
 export class DirectorTransferError extends Error {
-  constructor(readonly code: 'INVALID_INPUT' | 'NO_DIRECTOR' | 'SAME_PERSON' | 'NOT_SEEDED') {
+  constructor(
+    readonly code: 'INVALID_INPUT' | 'NO_DIRECTOR' | 'SAME_PERSON' | 'NOT_SEEDED' | 'OWNER',
+  ) {
     super(code);
   }
 }
@@ -33,7 +35,8 @@ async function userByPhone(tx: Transaction, phone: string, fullName: string): Pr
 }
 
 /**
- * Direktorlikni o'tkazish (02 §2: tizimda bitta Director). Joriy Director Admin bo'lib qoladi
+ * Direktorlikni o'tkazish (02 §2: tizimda bitta Director; tizim egasi — `users.is_owner` — bu hisobga
+ * kirmaydi va unga o'tkazilmaydi). Joriy Director Admin bo'lib qoladi
  * (panelni boshqarishda davom etadi), yangi Director — telefon bo'yicha (yangi yoki mavjud
  * foydalanuvchi). Ikkalasining ruxsat versiyasi oshadi — eski tokenlar yangi rolni oladi.
  * `telegramLinked: false` — yangi Director botda raqamini ulashishi kerak (Q-98). Audit bilan.
@@ -51,10 +54,16 @@ export async function transferDirector(
     const [current] = await tx
       .select({ id: userRoles.userId })
       .from(userRoles)
-      .where(eq(userRoles.roleId, ids.director));
+      .innerJoin(users, eq(users.id, userRoles.userId))
+      .where(and(eq(userRoles.roleId, ids.director), eq(users.isOwner, false)));
     if (!current) throw new DirectorTransferError('NO_DIRECTOR');
     const next = await userByPhone(tx, phone.data, fullName);
     if (next === current.id) throw new DirectorTransferError('SAME_PERSON');
+    const [nextUser] = await tx
+      .select({ isOwner: users.isOwner })
+      .from(users)
+      .where(eq(users.id, next));
+    if (nextUser?.isOwner) throw new DirectorTransferError('OWNER');
 
     const wasStaff = await hasStaffRole(tx, next);
     await tx

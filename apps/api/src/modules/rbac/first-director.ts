@@ -14,6 +14,7 @@ export class FirstDirectorError extends Error {
 
 /**
  * Birinchi Director (02 §2, T-008): o'rnatishda bir marta. Faol Director bo'lsa — rad (`--force` yo'q).
+ * Tizim egasi (`is_owner`) Director hisobiga kirmaydi.
  * Parol yo'q: Director botda shu raqamni ulashib kiradi (Q-98).
  */
 export async function createFirstDirector(
@@ -36,7 +37,13 @@ export async function createFirstDirector(
       .select({ id: users.id })
       .from(userRoles)
       .innerJoin(users, eq(users.id, userRoles.userId))
-      .where(and(eq(userRoles.roleId, directorRole.id), eq(users.status, 'active')))
+      .where(
+        and(
+          eq(userRoles.roleId, directorRole.id),
+          eq(users.status, 'active'),
+          eq(users.isOwner, false),
+        ),
+      )
       .limit(1);
     if (existing.length > 0) throw new FirstDirectorError('DIRECTOR_EXISTS');
 
