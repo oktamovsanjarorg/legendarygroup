@@ -1340,10 +1340,11 @@
 
 ## F9 — Oʻz onlayn test tizimimiz (ADR 0013, `plan-2026-12.md` §C)
 
-### ⬜ T-270 · Domen: kalit parseri va baholash dvigateli
+### ✅ T-270 · Domen: kalit parseri va baholash dvigateli
 
 - **Talablar:** FR-TST-2, BR-41…BR-44
 - **AC:** `parseKey` (ketma-ket / raqamlangan, kirill, raqam, aniq xato matnlari), `normalizeChoice/Text/Numeric`, `gradeAttempt` (millipoint, `choice/any/numeric/text/void`, bloklar, clamp), shkalalar (`percent`, `five_point`, `dtm189`); utest 01 §9 jadvalidagi 24 holat + fast-check.
+- **Bajarildi (2026-12-13):** `packages/domain/src/tests/online/`: `normalize.ts` (variant: lotin/kirill/raqam/①; matn: NFKC, apostrof, tinish, `uz+cyr` translit, `ignoreSpaces`; raqam: mingliklar, vergul, `1/2` — aniq ratsional `bigint`, tolerance inklyuziv, float xatosi yoʻq), `key.ts` (`parseKey` ketma-ket / raqamlangan, aniq xato matnlari, `KEY_LIMITS`), `grade.ts` (`gradeAttempt` millipoint, `choice/any/numeric/text/void`, bloklar, jarima, yigʻindi 0 dan past emas, `validateSections`, shkalalar `percent/five_point/dtm189/none`). Kirill/raqam qoidalari skdmath `quick-key.ts` bilan bir xil (birlashishda farq qilmaydi). Testlar: utest 01 §9 dagi #1–16, #19–20, #22–24 (#17–18 Rasch — T-281, #21 eskirgan kalit — T-277; #8–10 `multi` — LG AC'da yoʻq, T-280 da) + fast-check xossalari; 34 ta test.
 
 ### ⬜ T-271 · Onlayn test: migratsiya va kontrakt
 
