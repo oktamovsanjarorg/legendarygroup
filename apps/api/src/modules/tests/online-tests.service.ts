@@ -19,6 +19,7 @@ import {
 import { type AuditContext, AuditService } from '../../common/audit/audit.service.js';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import type { RequestUser } from '../auth/index.js';
+import { FilesService } from '../files/index.js';
 import { GroupScopeService } from '../org/index.js';
 import { OutboxService } from '../outbox/index.js';
 import {
@@ -48,6 +49,7 @@ export class OnlineTestsService {
     @Inject(OutboxService) private readonly outbox: OutboxService,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
+    @Inject(FilesService) private readonly files: FilesService,
   ) {}
 
   async create(
@@ -88,6 +90,7 @@ export class OnlineTestsService {
     const shape = req.questionCount !== undefined || req.sections !== undefined;
     if (shape && (await this.repo.hasAttempts(id)))
       throw new ConflictException({ code: 'TEST_HAS_ATTEMPTS' });
+    if (req.fileId) await this.assertTestPaper(req.fileId);
     const sections = req.sections ?? this.resized(test.onlineSections, count);
     const errors = sectionErrors(sections, count);
     if (errors.length) throw invalid('SECTIONS_INVALID', errors);
@@ -241,5 +244,11 @@ export class OnlineTestsService {
       keyCount,
       state: stateOf(t.settings, this.clock.now()),
     };
+  }
+
+  /** Testga faqat `test_paper` fayli biriktiriladi (boshqa maqsaddagi fayl oʻquvchiga ochilib qolmasin). */
+  private async assertTestPaper(fileId: string): Promise<void> {
+    const file = await this.files.ownership(fileId);
+    if (file?.purpose !== 'test_paper') throw new BadRequestException({ code: 'FILE_INVALID' });
   }
 }

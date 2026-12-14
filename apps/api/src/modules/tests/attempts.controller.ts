@@ -47,6 +47,16 @@ export class AttemptsController {
     return this.service.get(user, id);
   }
 
+  @Get('file')
+  @RequirePermission('results.view')
+  @ApiOperation({ summary: 'T-275 Test savollari fayli (urinish boshlangach), 5 daqiqalik havola' })
+  async file(
+    @CurrentUser() user: RequestUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<{ url: string; expiresAt: string }> {
+    return this.service.fileUrl(user, id);
+  }
+
   @Put('answers')
   @RequirePermission('results.view')
   @NoAudit('Avtosaqlash — har bir necha soniyada; topshirish auditga yoziladi')

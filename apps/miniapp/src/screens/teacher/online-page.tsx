@@ -1,5 +1,6 @@
 import type { OnlineTestView, TestAnalysisView } from '@lg/contracts';
 import { formatDateTime, miniappMessages as t } from '@lg/i18n';
+import type { ReactNode } from 'react';
 import {
   type ChipTone,
   ListItem,
@@ -27,6 +28,8 @@ interface Props {
   onEditKey: () => void;
   /** T-279: qogʻoz javoblarini kiritish. */
   onPaper: () => void;
+  /** Savollar fayli (`FilePicker` — sahifada). */
+  file: ReactNode;
 }
 
 function Summary({ test, analysis }: Pick<Props, 'test' | 'analysis'>) {
@@ -91,6 +94,7 @@ export function OnlinePageView({
   onClose,
   onEditKey,
   onPaper,
+  file,
 }: Props) {
   const canOpen = test.state === 'draft' || test.state === 'closed';
   useMainButton({
@@ -108,6 +112,7 @@ export function OnlinePageView({
       </header>
       <Summary test={test} analysis={analysis} />
       <Hardest analysis={analysis} />
+      {file}
       <Section>
         <ListItem title={m.paperEnter} subtitle={m.paperEnterHint} chevron onClick={onPaper} />
       </Section>

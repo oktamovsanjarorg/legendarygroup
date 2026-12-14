@@ -1,12 +1,14 @@
+import { miniappMessages as t } from '@lg/i18n';
 import { ApiError, errorText } from '@lg/ui-core';
-import { ForbiddenState } from '@lg/ui-tg';
 import { useNavigate, useParams } from '@tanstack/react-router';
-import { useState } from 'react';
+import { FilePicker, ForbiddenState } from '@lg/ui-tg';
+import { useEffect, useState } from 'react';
 import { useClock } from '../data/deps.js';
 import { QueryView } from '../data/query-view.js';
 import { useTeacherGroup } from '../data/teacher.js';
 import {
   useAnswerKey,
+  useAttachFile,
   useCreateOnline,
   useOnlineTest,
   useSaveKey,
@@ -19,6 +21,9 @@ import { OnlineKeyView } from '../screens/teacher/online-key.js';
 import { OnlinePageView } from '../screens/teacher/online-page.js';
 import { PaperAnswersView } from '../screens/teacher/paper-answers.js';
 import { useMe } from '../session/session.js';
+import { useFilePicker } from './use-file-picker.js';
+
+const m = t.onlineTeacher;
 
 /** Server xatosi: KEY_INVALID — har savol bo'yicha matnlar; boshqasi — umumiy matn. */
 const errorLines = (e: unknown): string[] => {
@@ -106,6 +111,37 @@ export function TeacherOnlineKeyPage() {
   );
 }
 
+/** Savollar fayli: tanlangach `PATCH /tests/:id/online { fileId }`. */
+function TestFile({ testId, attached }: { testId: string; attached: boolean }) {
+  const picker = useFilePicker('test_paper');
+  const attach = useAttachFile(testId);
+  const { mutate } = attach;
+  useEffect(() => {
+    if (picker.fileId) mutate(picker.fileId);
+  }, [picker.fileId, mutate]);
+  return (
+    <div className="flex flex-col gap-1.5">
+      {picker.input}
+      <FilePicker
+        label={m.fileLabel}
+        state={picker.state}
+        pickLabel={m.filePick}
+        replaceLabel={m.fileReplace}
+        uploadingLabel={m.fileUploading}
+        onPick={picker.open}
+      />
+      {(attached || attach.isSuccess) && (
+        <p className="px-4 text-sm text-text-muted">{m.fileAttached}</p>
+      )}
+      {attach.error && (
+        <p role="alert" className="px-4 text-sm text-danger">
+          {errorText(attach.error)}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** MT-14 */
 export function TeacherOnlineTestPage() {
   const { id, testId } = useParams({ from: '/group/$id/tests/$testId/online' });
@@ -128,6 +164,7 @@ export function TeacherOnlineTestPage() {
           onEditKey={() =>
             void navigate({ to: '/group/$id/tests/$testId/key', params: { id, testId } })
           }
+          file={<TestFile testId={testId} attached={test.fileId !== null} />}
           onPaper={() =>
             void navigate({ to: '/group/$id/tests/$testId/paper', params: { id, testId } })
           }

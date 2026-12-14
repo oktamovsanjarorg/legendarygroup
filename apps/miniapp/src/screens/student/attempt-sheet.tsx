@@ -1,6 +1,6 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { type ChipTone, StatusChip } from '@lg/ui-tg';
-import { Clock3, Pencil } from 'lucide-react';
+import { Clock3, FileText, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { type Answers, countdown, parseQuickEntry } from '../../data/attempt-map.js';
 import type { SaveStatus } from '../../data/answer-sheet.js';
@@ -24,6 +24,9 @@ export interface SheetProps {
   /** null — vaqt cheklanmagan. */
   remainingMs: number | null;
   onSet: (patch: Answers) => void;
+  /** Test fayli biriktirilgan boʻlsa — «Savollarni ochish». */
+  onOpenFile?: () => void;
+  openingFile?: boolean;
 }
 
 function Header({ title, questionCount, answers, status, remainingMs }: SheetProps) {
@@ -172,6 +175,17 @@ export function AttemptSheetView(props: SheetProps) {
     <main className="flex flex-col gap-3 pb-24">
       <Header {...props} />
       <div className="flex flex-col gap-3 px-2">
+        {props.onOpenFile && (
+          <button
+            type="button"
+            disabled={props.openingFile}
+            onClick={props.onOpenFile}
+            className="flex min-h-11 items-center gap-2 rounded-xl bg-surface-alt px-4 font-semibold text-link disabled:opacity-60"
+          >
+            <FileText className="size-5 shrink-0" aria-hidden />
+            {m.openFile}
+          </button>
+        )}
         <QuickEntry {...props} />
         <Navigator {...props} />
         <ul className="rounded-xl bg-surface-alt">

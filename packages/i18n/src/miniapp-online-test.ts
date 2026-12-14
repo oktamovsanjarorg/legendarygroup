@@ -45,5 +45,6 @@ export const onlineTestMessages = {
     wrong: 'Xato',
     blank: 'Javobsiz',
     notStarted: 'Siz bu testni boshlamagansiz',
+    openFile: 'Savollarni ochish',
   },
 } as const;

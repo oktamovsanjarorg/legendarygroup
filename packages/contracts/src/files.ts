@@ -91,6 +91,16 @@ export const FILE_PURPOSES = {
     upload: 'any_user',
     view: 'settings.manage',
   },
+  /**
+   * Onlayn/qogʻoz test savollari (PDF yoki rasm, T-275). Ustoz yuklaydi; oʻquvchi — faqat urinishni
+   * boshlagach, scope bilan `GET /tests/:id/attempt/file` orqali (umumiy `/files/:id/url` — xodim).
+   */
+  test_paper: {
+    mimes: [...IMAGE_MIMES, PDF_MIME],
+    maxBytes: MAX_FILE_BYTES,
+    upload: 'test.manage',
+    view: 'test.manage',
+  },
 } as const satisfies Record<string, FilePurposeRule>;
 
 export type FilePurpose = keyof typeof FILE_PURPOSES;

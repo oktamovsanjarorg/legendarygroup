@@ -34,7 +34,7 @@ const attempt: AttemptView = {
   variants: 4,
   scale: 'percent',
   sections: [{ id: 'A', from: 1, to: 3, pointsMilli: '1000' }],
-  fileId: null,
+  fileId: 'f1',
   status: 'started',
   startedAt: NOW,
   deadlineAt: '2026-11-16T05:30:00.000Z',
@@ -87,6 +87,7 @@ function stubApi() {
       started = true;
       return json(201, attempt);
     },
+    'GET /tests/t1/attempt/file': () => json(200, { url: 'https://s3.test/f1.pdf' }),
     'PUT /tests/t1/attempt/answers': (b) =>
       json(200, {
         saved: true,
@@ -131,6 +132,8 @@ describe('T-275 oʻquvchi onlayn testi: roʻyxat → boshlash → avtosaqlash �
     fireEvent.click(await screen.findByRole('button', { name: '1. A' }));
     fireEvent.click(screen.getByRole('button', { name: '2. B' }));
     expect(screen.getByText('30:00')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: m.openFile }));
+    await waitFor(() => expect(wa.links).toEqual(['https://s3.test/f1.pdf']));
     await waitFor(
       () => expect(calls.some((c) => c.path === '/tests/t1/attempt/answers')).toBe(true),
       { timeout: 3000 },

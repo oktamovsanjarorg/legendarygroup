@@ -72,3 +72,14 @@ export function useSetOpen(id: string) {
     onSuccess: () => void qc.invalidateQueries({ queryKey: [...KEY, id] }),
   });
 }
+
+/** Savollar faylini biriktirish (`test_paper`, T-275). */
+export function useAttachFile(id: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (fileId: string) =>
+      api.request<OnlineTestView>(`/tests/${id}/online`, { method: 'PATCH', body: { fileId } }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: [...KEY, id] }),
+  });
+}
