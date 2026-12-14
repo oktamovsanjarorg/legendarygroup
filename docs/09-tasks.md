@@ -929,6 +929,12 @@
 
 ---
 
+### ✅ T-307 · Toʻlov oynasi ochilganda qarz oldindan koʻrinishi 500 qaytarardi
+
+- **Bogʻliq:** T-204 · **Talablar:** BR-12
+- **Sabab (prod, 2026-12-13 09:44 UTC, 8 ta 500):** `GET /billing/payments/preview?amount=0`: Mini App va web summa yozilmaganda 0 yuboradi (faqat qarzni koʻrsatish uchun), kontrakt `0` ni qabul qiladi, lekin `allocateFifo` musbat summa talab qilib `RangeError` tashlardi.
+- **Bajarildi (2026-12-13):** summa 0 boʻlsa taqsimot boʻsh, avans 0, qarz va `coverage` qaytadi; int test (tuzatishsiz 500, tuzatish bilan 200).
+
 ### ✅ T-210 · Eksport poydevori: Unicode PDF va koʻp varaqli Excel
 
 - **Bogʻliq:** T-158 · **Talablar:** FR-DASH-4, FR-RPT-3

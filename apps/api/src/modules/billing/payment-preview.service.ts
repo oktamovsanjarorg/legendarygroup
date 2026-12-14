@@ -53,16 +53,22 @@ export class PaymentPreviewService {
   async preview(user: RequestUser, q: PaymentPreviewQueryInput): Promise<PaymentPreview> {
     await this.studentScope.assertVisible(user, q.studentId);
     const lines = await this.db.transaction((tx) => this.balance.openLines(tx, q.studentId));
-    const res = allocateFifo(
-      BigInt(q.amount),
-      lines.map((l) => ({ id: l.id, dueDate: l.dueDate, outstanding: l.outstanding })),
-    );
+    const amount = BigInt(q.amount);
+    // T-307: summa hali yozilmagan (0) — ekran ochilganda faqat qarz koʻrsatiladi; allocateFifo
+    // musbat summa talab qiladi, aks holda RangeError → 500 (prod, 2026-12-13).
+    const res =
+      amount > 0n
+        ? allocateFifo(
+            amount,
+            lines.map((l) => ({ id: l.id, dueDate: l.dueDate, outstanding: l.outstanding })),
+          )
+        : { parts: [], advance: 0n };
     const debt = lines.reduce((sum, l) => sum + l.outstanding, 0n);
     return {
       debt: debt.toString(),
       parts: groupByPeriod(lines, res.parts),
       advance: res.advance.toString(),
-      coverage: await this.coverage.suggest(q.studentId, BigInt(q.amount)),
+      coverage: await this.coverage.suggest(q.studentId, amount),
     };
   }
 }

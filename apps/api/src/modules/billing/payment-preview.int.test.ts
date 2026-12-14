@@ -81,6 +81,15 @@ describe('GET billing/payments/preview (T-204, BR-12)', () => {
     expect(s.totalDebt).toBe('800000');
   });
 
+  it('T-307: summa 0 (ekran ochilganda) — 500 emas: qarz koʻrinadi, taqsimot va avans yoʻq', async () => {
+    const res = await preview('0');
+    expect(res.statusCode).toBe(200);
+    const body = res.json<PaymentPreview>();
+    expect(BigInt(body.debt)).toBeGreaterThan(0n);
+    expect(body.parts).toEqual([]);
+    expect(body.advance).toBe('0');
+  });
+
   it('forbidden: ustoz va ota-ona — 403; notoʻgʻri summa — 400', async () => {
     expect((await preview('1000', 'teacher')).statusCode).toBe(403);
     expect((await preview('1000', 'guardian')).statusCode).toBe(403);
