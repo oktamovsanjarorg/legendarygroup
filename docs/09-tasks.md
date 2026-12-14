@@ -1370,9 +1370,10 @@
 - **AC:** `parseKey` (ketma-ket / raqamlangan, kirill, raqam, aniq xato matnlari), `normalizeChoice/Text/Numeric`, `gradeAttempt` (millipoint, `choice/any/numeric/text/void`, bloklar, clamp), shkalalar (`percent`, `five_point`, `dtm189`); utest 01 §9 jadvalidagi 24 holat + fast-check.
 - **Bajarildi (2026-12-13):** `packages/domain/src/tests/online/`: `normalize.ts` (variant: lotin/kirill/raqam/①; matn: NFKC, apostrof, tinish, `uz+cyr` translit, `ignoreSpaces`; raqam: mingliklar, vergul, `1/2` — aniq ratsional `bigint`, tolerance inklyuziv, float xatosi yoʻq), `key.ts` (`parseKey` ketma-ket / raqamlangan, aniq xato matnlari, `KEY_LIMITS`), `grade.ts` (`gradeAttempt` millipoint, `choice/any/numeric/text/void`, bloklar, jarima, yigʻindi 0 dan past emas, `validateSections`, shkalalar `percent/five_point/dtm189/none`). Kirill/raqam qoidalari skdmath `quick-key.ts` bilan bir xil (birlashishda farq qilmaydi). Testlar: utest 01 §9 dagi #1–16, #19–20, #22–24 (#17–18 Rasch — T-281, #21 eskirgan kalit — T-277; #8–10 `multi` — LG AC'da yoʻq, T-280 da) + fast-check xossalari; 34 ta test.
 
-### ⬜ T-271 · Onlayn test: migratsiya va kontrakt
+### ✅ T-271 · Onlayn test: migratsiya va kontrakt
 
 - **AC:** `tests.mode/question_count/scale/settings/file_id/key_version`, `test_answer_keys`, `test_attempts`, `test_results.score_milli` (expand); Zod sxemalar.
+- **Bajarildi (2026-12-13):** `0055_online_tests.sql` (faqat expand): `tests.mode` (standart `offline` — eski testlar oʻzgarishsiz), `question_count` (1..200, onlaynda majburiy), `scale`, `settings`, `online_sections` (bloklar, millipoint; offline `sections` shakli oʻzgarmadi), `file_id`, `key_version`; `test_answer_keys` (PK test+savol), `test_attempts` (bir test — bir urinish, `client_seq`, ochiq urinishlar muddati boʻyicha qisman indeks, topshirilganda `submitted_at` majburiy), `test_results.score_milli`. `@lg/contracts` `online-tests.ts`: `TEST_MODES`, `TEST_SCALES`, `ATTEMPT_STATUSES`, `OnlineTestSettingsSchema`, `ExpectedAnswerSchema` (domen `Expected` bilan bir xil), `OnlineSectionSchema`, `AttemptAnswersSchema`. API javoblari oʻzgarmagan (T-272 da). Testlar: kontrakt (5), migratsiya int (2), API tests/results/grades/reports int 86/86.
 
 ### ⬜ T-272 · API: onlayn test yaratish, kalit, fayl, ochish/yopish
 
