@@ -1,4 +1,5 @@
 import { type InputHTMLAttributes, type TextareaHTMLAttributes, useId } from 'react';
+import { FIELD_BOX, FIELD_LABEL } from './field-style.js';
 
 interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label: string;
@@ -11,18 +12,18 @@ export function TextArea({ label, error, id, className = '', ...props }: TextAre
   const inputId = id ?? auto;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={inputId} className="px-4 text-sm uppercase tracking-wide text-text-muted">
+      <label htmlFor={inputId} className={FIELD_LABEL}>
         {label}
       </label>
       <textarea
         id={inputId}
         rows={5}
         aria-invalid={error ? true : undefined}
-        className={`min-h-28 w-full resize-none rounded-xl bg-bg p-4 text-base text-text outline-none placeholder:text-text-muted ${className}`}
+        className={`min-h-28 w-full resize-none p-4 ${FIELD_BOX} ${className}`}
         {...props}
       />
       {error && (
-        <p role="alert" className="px-4 text-sm text-danger">
+        <p role="alert" className="px-1 text-sm text-danger">
           {error}
         </p>
       )}
@@ -74,21 +75,21 @@ export function TextField({ label, hint, error, id, className = '', ...props }: 
   const inputId = id ?? auto;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={inputId} className="px-4 text-sm uppercase tracking-wide text-text-muted">
+      <label htmlFor={inputId} className={FIELD_LABEL}>
         {label}
       </label>
       <input
         id={inputId}
         aria-invalid={error ? true : undefined}
-        className={`min-h-12 w-full rounded-xl bg-bg px-4 text-base text-text outline-none placeholder:text-text-muted ${className}`}
+        className={`min-h-12 w-full px-4 ${FIELD_BOX} ${className}`}
         {...props}
       />
       {error ? (
-        <p role="alert" className="px-4 text-sm text-danger">
+        <p role="alert" className="px-1 text-sm text-danger">
           {error}
         </p>
       ) : (
-        hint && <p className="px-4 text-sm text-text-muted">{hint}</p>
+        hint && <p className="px-1 text-sm text-text-muted">{hint}</p>
       )}
     </div>
   );
