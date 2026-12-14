@@ -1,5 +1,5 @@
 import type { RoleCode } from '@lg/contracts';
-import { auditLogs, closeDb, createDb, type Database, seed } from '@lg/db';
+import { auditLogs, closeDb, createDb, type Database, guardians, seed, users } from '@lg/db';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { tokensForAllRoles } from '../../test/role-tokens.js';
@@ -217,6 +217,40 @@ describe('Qidiruv va pagination (FR-STU-5)', () => {
     expect(none.statusCode).toBe(200);
     expect(none.json<Page>().items).toEqual([]);
     expect((await call('GET', 'students?sort=qarz')).statusCode).toBe(400);
+  });
+});
+
+describe('T-318 «ota-ona botda emas» filtri', () => {
+  const student = async (fullName: string, phone: string | null) =>
+    (
+      await call('POST', 'students', 'admin', {
+        fullName,
+        guardians: phone ? [{ fullName: `${fullName} otasi`, phone, relation: 'father' }] : [],
+      })
+    ).json<Detail>();
+
+  it('missing — hech bir ota-onasi botda emas (ota-onasi yoʻqlar ham); linked — aksi', async () => {
+    const linked = await student('Botli Oila', '+998935550001');
+    const unlinked = await student('Botsiz Oila', '+998935550002');
+    const orphan = await student('Ota-onasiz Bola', null);
+    const [u] = await db
+      .insert(users)
+      .values({ fullName: 'Botli Ota', phone: '+998935550001' })
+      .returning();
+    await db
+      .update(guardians)
+      .set({ userId: u!.id })
+      .where(eq(guardians.id, linked.guardians[0]!.guardianId));
+    const ids = async (q: string) =>
+      (await call('GET', `students?limit=100&${q}`)).json<Page>().items.map((i) => i.id);
+    const missing = await ids('parentBot=missing');
+    expect(missing).toEqual(expect.arrayContaining([unlinked.id, orphan.id]));
+    expect(missing).not.toContain(linked.id);
+    const onBot = await ids('parentBot=linked');
+    expect(onBot).toContain(linked.id);
+    expect(onBot).not.toContain(unlinked.id);
+    expect(onBot).not.toContain(orphan.id);
+    expect((await call('GET', 'students?parentBot=yes')).statusCode).toBe(400);
   });
 });
 

@@ -39,7 +39,10 @@ describe('MS-04 Oʻquvchilar roʻyxati (T-177)', () => {
     expect(studentListUrl(DEFAULT_FILTERS, null)).toBe(
       '/students?limit=20&sort=name&status=active',
     );
-    const url = studentListUrl({ q: 'Ali', courseId: C1, sort: 'code', status: 'archived' }, 'abc');
+    const url = studentListUrl(
+      { q: 'Ali', courseId: C1, sort: 'code', status: 'archived', noParentBot: false },
+      'abc',
+    );
     expect(url).toBe(
       `/students?limit=20&sort=code&status=archived&q=Ali&courseId=${C1}&cursor=abc`,
     );
@@ -58,6 +61,19 @@ describe('MS-04 Oʻquvchilar roʻyxati (T-177)', () => {
     expect(p.onMore).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByText('Ali Valiyev'));
     expect(p.onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: 's1' }));
+  });
+
+  it('T-318 «Ota-ona botda emas»: soʻrovda parentBot=missing, izoh — qanday taklif qilish', () => {
+    expect(studentListUrl({ ...DEFAULT_FILTERS, noParentBot: true }, null)).toBe(
+      '/students?limit=20&sort=name&status=active&parentBot=missing',
+    );
+    const p = view();
+    expect(screen.queryByText(t.parentBot.hint)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: t.parentBot.filter }));
+    expect(p.onFilters).toHaveBeenCalledWith({ ...DEFAULT_FILTERS, noParentBot: true });
+    cleanup();
+    view({ filters: { ...DEFAULT_FILTERS, noParentBot: true } });
+    expect(screen.getByText(t.parentBot.hint)).toBeTruthy();
   });
 
   it('fan tanlangan boʻlsa — «Barcha fanlar» qaytaradi', () => {
