@@ -9,6 +9,9 @@ import { OutboxModule } from '../outbox/index.js';
 import { OrgModule } from '../org/index.js';
 import { StudentsModule } from '../students/index.js';
 import { ExcelTestService } from './excel-test.service.js';
+import { OnlineTestsController } from './online-tests.controller.js';
+import { OnlineTestsRepository } from './online-tests.repository.js';
+import { OnlineTestsService } from './online-tests.service.js';
 import { TestsController } from './tests.controller.js';
 import { TestsRepository } from './tests.repository.js';
 import { TestsService } from './tests.service.js';
@@ -23,13 +26,15 @@ import { TestsService } from './tests.service.js';
     NotificationsModule,
     FilesModule,
   ],
-  controllers: [TestsController],
+  controllers: [TestsController, OnlineTestsController],
   providers: [
     TestsRepository,
     ExcelTestService,
     TestsService,
     TestResultsNotifier,
     TestTemplateDeliveryService,
+    OnlineTestsRepository,
+    OnlineTestsService,
   ],
   exports: [TestsService, TestsRepository, ExcelTestService],
 })

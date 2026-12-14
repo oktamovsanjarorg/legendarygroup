@@ -16,6 +16,8 @@ export const EVENT_TYPES = [
   'TelegramSendFailed',
   // T-302: Test natijalari e'lon qilindi — ota-onaga xabar (T-109/T-302).
   'TestResultsPublished',
+  // T-272: onlayn test ochildi — o'quvchilarga «Test ochildi» (bot xabari T-276).
+  'OnlineTestOpened',
   // T-113: Davomat belgilandi — BR-31 3 daqiqalik tuzatish oynasidan keyin ota-onaga xabar.
   'AttendanceMarked',
   // T-119: Director tasdiqlash so'rovi bo'yicha qaror qildi — so'rovchiga xabar.
@@ -49,6 +51,7 @@ export interface EventPayloads {
   TelegramChatBlocked: { chatId: string; description: string };
   TelegramSendFailed: { notificationId: string; error: string };
   TestResultsPublished: { testId: string; groupId: string; title: string };
+  OnlineTestOpened: { testId: string; groupId: string; title: string; closesAt: string | null };
   EnrollmentCreated: { enrollmentId: string; studentId: string };
   EnrollmentEnded: { enrollmentId: string; studentId: string };
   TicketMessageCreated: { ticketId: string; messageId: string };

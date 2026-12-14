@@ -1375,9 +1375,10 @@
 - **AC:** `tests.mode/question_count/scale/settings/file_id/key_version`, `test_answer_keys`, `test_attempts`, `test_results.score_milli` (expand); Zod sxemalar.
 - **Bajarildi (2026-12-13):** `0055_online_tests.sql` (faqat expand): `tests.mode` (standart `offline` — eski testlar oʻzgarishsiz), `question_count` (1..200, onlaynda majburiy), `scale`, `settings`, `online_sections` (bloklar, millipoint; offline `sections` shakli oʻzgarmadi), `file_id`, `key_version`; `test_answer_keys` (PK test+savol), `test_attempts` (bir test — bir urinish, `client_seq`, ochiq urinishlar muddati boʻyicha qisman indeks, topshirilganda `submitted_at` majburiy), `test_results.score_milli`. `@lg/contracts` `online-tests.ts`: `TEST_MODES`, `TEST_SCALES`, `ATTEMPT_STATUSES`, `OnlineTestSettingsSchema`, `ExpectedAnswerSchema` (domen `Expected` bilan bir xil), `OnlineSectionSchema`, `AttemptAnswersSchema`. API javoblari oʻzgarmagan (T-272 da). Testlar: kontrakt (5), migratsiya int (2), API tests/results/grades/reports int 86/86.
 
-### ⬜ T-272 · API: onlayn test yaratish, kalit, fayl, ochish/yopish
+### ✅ T-272 · API: onlayn test yaratish, kalit, fayl, ochish/yopish
 
 - **AC:** RBAC (`test.manage`, guruh scope), kalit faqat xodimga, audit, forbidden testlari; ochilganda oʻquvchilarga «Test ochildi».
+- **Bajarildi (2026-12-13):** `POST /tests/online`, `GET|PATCH /tests/:id/online` (sozlamalar, boʻlimlar, `fileId`; urinish boshlangach savollar soni va boʻlimlar — 409 `TEST_HAS_ATTEMPTS`), `PUT|GET /tests/:id/key` (matn `1-a 2-b…`/`abcd…` yoki aniq javoblar; BR-44 xatolari `details`da; qayta kiritilsa `key_version + 1`; auditda kalitning oʻzi yoʻq), `POST /tests/:id/open|close` (kalit toʻliq boʻlmasa 409 `KEY_INCOMPLETE`; ochilganda bitta `OnlineTestOpened` outbox eventi — bot xabari T-276). Holat `settings.opensAt/closesAt` dan: draft / scheduled / open / closed. Boshqa guruh ustoziga 404. Testlar: int 5, unit 4; tests moduli int 26/26.
 
 ### ⬜ T-273 · API: urinish — boshlash, avtosaqlash, topshirish, muddat
 
