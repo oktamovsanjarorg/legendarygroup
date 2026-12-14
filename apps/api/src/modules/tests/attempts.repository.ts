@@ -10,7 +10,7 @@ import {
   type Transaction,
 } from '@lg/db';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq, gte, inArray, isNull, lt, lte, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNull, lt, lte, or, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import type { Graded } from './attempts.logic.js';
 
@@ -44,6 +44,29 @@ export class AttemptsRepository {
       )
       .limit(1);
     return !!row;
+  }
+
+  /** T-275: o'quvchi `date` kuni yozilgan guruhlardagi onlayn testlar va uning urinishlari. */
+  async myTests(studentId: string, date: string) {
+    return this.db
+      .select({ test: tests, attempt: testAttempts })
+      .from(tests)
+      .innerJoin(
+        enrollments,
+        and(
+          eq(enrollments.groupId, tests.groupId),
+          eq(enrollments.studentId, studentId),
+          lte(enrollments.startDate, date),
+          or(isNull(enrollments.endDate), gte(enrollments.endDate, date)),
+        ),
+      )
+      .leftJoin(
+        testAttempts,
+        and(eq(testAttempts.testId, tests.id), eq(testAttempts.studentId, studentId)),
+      )
+      .where(eq(tests.mode, 'online'))
+      .orderBy(desc(tests.date))
+      .limit(100);
   }
 
   async find(testId: string, studentId: string): Promise<TestAttemptRow | undefined> {

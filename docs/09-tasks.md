@@ -1391,9 +1391,10 @@
 
 ### ⬜ T-274 · Mini App ustoz: test yaratish (MT-12), kalit (MT-13), test sahifasi (MT-14)
 
-### ⬜ T-275 · Mini App oʻquvchi: testlar (M-STU-06), topshirish (M-STU-07), natija (M-STU-08)
+### ✅ T-275 · Mini App oʻquvchi: testlar (M-STU-06), topshirish (M-STU-07), natija (M-STU-08)
 
 - **AC:** javoblar varagʻi + «Tez kiritish», navigator, avtosaqlash belgisi, offline navbat, boʻsh savollar ogohlantirishi; 320 px da gorizontal siljish yoʻq.
+- **Bajarildi (2026-12-14):** API `GET /tests/online/mine` (`results.view`, faqat oʻquvchi; qoralamalarsiz, ochiqlari tepada). Mini App: «Natijalar» → «Onlayn testlar» → roʻyxat (holat, muddat, ball) → boshlash (tasdiq) → javoblar varagʻi: server vaqtidan taymer, N/M, «Saqlandi/Saqlanmoqda/Internet yoʻq» belgisi, «Tez kiritish» (`abcd…`, `1a 2b`, kirill, «-»), navigator, variant yoki yozma javob; avtosaqlash 0,7 s, `clientSeq`, offline navbat (localStorage, ulanganda yuboriladi); topshirishda javobsizlar soni ogohlantiriladi; vaqt tugasa natijaga oʻtadi → natija (ball, foiz, baho, ✅/❌/⬜). Tekshiruv: int 2, unit 6, oqim testi 1; 320 px — roʻyxat, varaq (6 variant), tasdiq, natija gorizontal siljishsiz. **Qolgani:** test faylini (PDF) oʻquvchiga ochish (fayl ruxsati), savollar boʻyicha javoblarni koʻrsatish (`reveal`), bot xabaridan toʻgʻridan-toʻgʻri testga havola.
 
 ### ✅ T-276 · Bot: test ochildi, muddat eslatmasi, natija
 

@@ -126,6 +126,7 @@ function StudentResultsInner({ studentId }: { studentId: string }) {
           onReport={() =>
             void navigate({ to: '/results/student/$studentId', params: { studentId } })
           }
+          onTests={() => void navigate({ to: '/tests' })}
         />
       )}
     </QueryView>

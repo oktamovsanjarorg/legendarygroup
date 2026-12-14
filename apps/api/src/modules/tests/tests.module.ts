@@ -8,7 +8,7 @@ import { TestTemplateDeliveryService } from './test-template-delivery.service.js
 import { OutboxModule } from '../outbox/index.js';
 import { OrgModule } from '../org/index.js';
 import { StudentsModule } from '../students/index.js';
-import { AttemptsController } from './attempts.controller.js';
+import { AttemptsController, MyTestsController } from './attempts.controller.js';
 import { AttemptsCron } from './attempts.cron.js';
 import { OnlineTestNotifier } from './online-test-notifier.js';
 import { AttemptsRegradeService } from './attempts-regrade.service.js';
@@ -17,6 +17,7 @@ import { AttemptsService } from './attempts.service.js';
 import { ExcelTestService } from './excel-test.service.js';
 import { OnlineTestsController } from './online-tests.controller.js';
 import { OnlineTestsRepository } from './online-tests.repository.js';
+import { MyTestsService } from './my-tests.service.js';
 import { OnlineTestsService } from './online-tests.service.js';
 import { TestAnalysisService } from './test-analysis.service.js';
 import { TestsController } from './tests.controller.js';
@@ -33,7 +34,7 @@ import { TestsService } from './tests.service.js';
     NotificationsModule,
     FilesModule,
   ],
-  controllers: [TestsController, OnlineTestsController, AttemptsController],
+  controllers: [TestsController, OnlineTestsController, AttemptsController, MyTestsController],
   providers: [
     TestsRepository,
     ExcelTestService,
@@ -42,6 +43,7 @@ import { TestsService } from './tests.service.js';
     TestTemplateDeliveryService,
     OnlineTestsRepository,
     OnlineTestsService,
+    MyTestsService,
     TestAnalysisService,
     AttemptsRepository,
     AttemptsService,

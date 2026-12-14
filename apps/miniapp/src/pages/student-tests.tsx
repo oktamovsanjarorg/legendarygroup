@@ -1,0 +1,169 @@
+import type { AttemptView, MyOnlineTestItem } from '@lg/contracts';
+import { miniappMessages as t } from '@lg/i18n';
+import { ApiError } from '@lg/ui-core';
+import { EmptyState, useClosingConfirmation, useMainButton } from '@lg/ui-tg';
+import { useMutation } from '@tanstack/react-query';
+import { useNavigate, useParams } from '@tanstack/react-router';
+import { useEffect, useMemo, useState } from 'react';
+import { useAnswerSheet } from '../data/answer-sheet.js';
+import { actionOf, blanks, clockSkew, remainingMs } from '../data/attempt-map.js';
+import { useApi, useClock } from '../data/deps.js';
+import {
+  attemptPath,
+  useAttempt,
+  useAttemptDone,
+  useMyTests,
+  useStartAttempt,
+} from '../data/online-tests.js';
+import { QueryView } from '../data/query-view.js';
+import { AttemptSheetView } from '../screens/student/attempt-sheet.js';
+import { OnlineTestsView } from '../screens/student/online-tests.js';
+import { TestResultView } from '../screens/student/test-result.js';
+
+const m = t.onlineTest;
+
+/** M-STU-06 */
+export function StudentOnlineTestsPage() {
+  const query = useMyTests();
+  const navigate = useNavigate();
+  const open = (i: MyOnlineTestItem) =>
+    void navigate({
+      to: actionOf(i) === 'result' ? '/tests/$testId/result' : '/tests/$testId',
+      params: { testId: i.testId },
+    });
+  return (
+    <QueryView query={query}>
+      {(items) => <OnlineTestsView items={items} onOpen={open} />}
+    </QueryView>
+  );
+}
+
+/** M-STU-07: boshlanmagan — tasdiq; boshlangan — varaq; yopilgan — natijaga. */
+export function StudentAttemptPage() {
+  const { testId } = useParams({ strict: false }) as { testId: string };
+  const query = useAttempt(testId);
+  return (
+    <QueryView query={query}>
+      {(a) =>
+        !a ? (
+          <StartScreen testId={testId} />
+        ) : a.status === 'started' ? (
+          <Runner key={a.id} attempt={a} />
+        ) : (
+          <ToResult testId={testId} />
+        )
+      }
+    </QueryView>
+  );
+}
+
+function ToResult({ testId }: { testId: string }) {
+  const navigate = useNavigate();
+  useEffect(() => {
+    void navigate({ to: '/tests/$testId/result', params: { testId }, replace: true });
+  }, [navigate, testId]);
+  return null;
+}
+
+function StartScreen({ testId }: { testId: string }) {
+  const start = useStartAttempt(testId);
+  useMainButton({ text: m.start, onClick: () => start.mutate(), loading: start.isPending });
+  return (
+    <EmptyState
+      title={m.start}
+      hint={start.error instanceof ApiError ? start.error.message : m.startConfirm}
+    />
+  );
+}
+
+function useCountdown(a: AttemptView) {
+  const clock = useClock();
+  const skew = useMemo(() => clockSkew(a.serverNow, clock.nowMs()), [a.serverNow, clock]);
+  const [now, setNow] = useState(() => clock.nowMs());
+  useEffect(() => {
+    const id = setInterval(() => setNow(clock.nowMs()), 1000);
+    return () => clearInterval(id);
+  }, [clock]);
+  return remainingMs(a.deadlineAt, now, skew);
+}
+
+function useSubmit(a: AttemptView, body: () => object, forget: () => void) {
+  const api = useApi();
+  const done = useAttemptDone(a.testId);
+  const navigate = useNavigate();
+  return useMutation({
+    mutationFn: () =>
+      api.request<AttemptView>(`${attemptPath(a.testId)}/submit`, { method: 'POST', body: body() }),
+    onSuccess: (r) => {
+      forget();
+      done(r);
+      void navigate({ to: '/tests/$testId/result', params: { testId: a.testId }, replace: true });
+    },
+  });
+}
+
+function Runner({ attempt }: { attempt: AttemptView }) {
+  const done = useAttemptDone(attempt.testId);
+  const sheet = useAnswerSheet(attempt, () => done(null));
+  const left = useCountdown(attempt);
+  const submit = useSubmit(attempt, sheet.submitBody, sheet.forget);
+  const [confirm, setConfirm] = useState(false);
+  const empty = blanks(sheet.answers, attempt.questionCount).length;
+  useClosingConfirmation(true);
+  // Vaqt tugadi: server urinishni yopadi, qayta so'raymiz
+  useEffect(() => {
+    if (left === 0) done(null);
+  }, [left, done]);
+  useMainButton({
+    text: m.submit,
+    onClick: () => (confirm ? submit.mutate() : setConfirm(true)),
+    loading: submit.isPending,
+  });
+  return (
+    <>
+      <AttemptSheetView
+        title={attempt.title}
+        questionCount={attempt.questionCount}
+        variants={attempt.variants}
+        answers={sheet.answers}
+        status={sheet.status}
+        remainingMs={left}
+        onSet={sheet.set}
+      />
+      {confirm && (
+        <div
+          role="alertdialog"
+          className="fixed inset-x-2 bottom-2 z-20 rounded-xl border border-border bg-bg p-4 shadow-lg"
+        >
+          <p className="text-base text-text">
+            {empty ? m.submitBlank.replace('{n}', String(empty)) : m.submitConfirm}
+          </p>
+          <button
+            type="button"
+            className="mt-2 text-sm font-semibold text-link"
+            onClick={() => setConfirm(false)}
+          >
+            {m.cancel}
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** M-STU-08 */
+export function StudentTestResultPage() {
+  const { testId } = useParams({ strict: false }) as { testId: string };
+  const query = useAttempt(testId);
+  return (
+    <QueryView query={query}>
+      {(a) =>
+        a?.score ? (
+          <TestResultView title={a.title} score={a.score} />
+        ) : (
+          <EmptyState title={m.notStarted} />
+        )
+      }
+    </QueryView>
+  );
+}
