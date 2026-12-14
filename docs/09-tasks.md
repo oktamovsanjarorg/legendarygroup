@@ -1413,7 +1413,10 @@
 - **Bogʻliq:** T-277 · **Talablar:** FR-TST-6 · **Bajaruvchi:** Claude
 - **Bajarildi (2026-12-13):** `packages/domain/src/tests/online/analysis.ts` — `analyzeItems` (sof): qiyinlik (toʻgʻri ulushi), boʻsh ulushi, diskriminatsiya (yuqori/quyi 27%, kam topshiruvchida `null`), variantlar taqsimoti (`normalizeChoice`, boshqasi `other`), «Eng qiyin 5 savol» (bekor qilinganlarsiz; teng boʻlsa diskriminatsiya, keyin raqam). API: `GET /tests/:id/analysis` (JSON) va `GET /tests/:id/analysis.xlsx` (Excel: savol, %, variantlar, izoh) — `test.manage` + guruh doirasi; faqat yopilgan urinishlar (`submitted/expired`). Domen testi 4 ta, int test 3 ta. **Qolgani:** PDF eksport va ekran — T-274/T-275 UI bilan.
 
-### ⬜ T-279 · Qogʻoz test: javoblar qatorini kiritish, Excel'da `answers` ustuni
+### 🟡 T-279 · Qogʻoz test: javoblar qatorini kiritish, Excel'da `answers` ustuni
+
+- **Talablar:** FR-TST-7 · **Bajaruvchi:** Claude
+- **Bajarildi (API, 2026-12-14):** domen `parseAnswerRow` — kalit bilan bir xil yozuv (`abcd…`, `1a 2b`, kirill, raqam), boʻsh savol xato emas (`-`/`_`, qisqa qator); xato — ortiqcha javob yoki variant emas. `PUT /tests/:id/paper` `{ studentId, answers }` (`test.manage` + guruh doirasi): kalit toʻliq boʻlmasa 409 `KEY_INCOMPLETE`, oʻquvchi test sanasida guruhda boʻlmasa 404, oʻquvchi onlayn yechayotgan boʻlsa 409 `ATTEMPT_IN_PROGRESS`. Onlayn urinish bilan bir xil baholanadi (`test_attempts` topshirilgan + `test_results`), qayta kiritilsa almashtiriladi (natija versiyasi +1), kalit tuzatilsa T-277 qayta baholaydi. Audit `test.paper.enter` (eski/yangi ball). Domen testi 2, int test 3. **Qolgani:** Excel import'da `answers` ustuni, Mini App'da ustoz uchun qator kiritish ekrani.
 
 ### ⬜ T-280 · Shablonlar, bloklar (DTM), yozma javoblar
 

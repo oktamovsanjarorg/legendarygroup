@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { parseKey, rangeText } from './key.js';
+import { parseAnswerRow, parseKey, rangeText } from './key.js';
 import { normalizeChoice, normalizeText, parseNumber } from './normalize.js';
 
 describe('T-270 parseKey — erkin formatdagi kalit (utest 01 §4.2, BR-44)', () => {
@@ -102,5 +102,20 @@ describe('T-270 normalizatsiya (BR-43)', () => {
       v('-3'),
     ]).toEqual([1000, 1000, 12.5, 1000.5, 1_000_000, 0.5, -3]);
     expect([parseNumber('abc'), parseNumber('1/0'), parseNumber('')]).toEqual([null, null, null]);
+  });
+});
+
+describe('parseAnswerRow (T-279)', () => {
+  it('boʻsh savol xato emas: qisqa qator, «-», raqamlangan', () => {
+    expect(parseAnswerRow('ab-d', 5)).toEqual({ letters: ['a', 'b', null, 'd', null], errors: [] });
+    expect(parseAnswerRow('1-a 3-c 5-b', 5).letters).toEqual(['a', null, 'c', null, 'b']);
+    expect(parseAnswerRow('абвг', 4).letters).toEqual(['a', 'b', 'c', 'd']);
+  });
+
+  it('ortiqcha javob va variant emasligi — xato', () => {
+    expect(parseAnswerRow('abcde', 4).errors).toEqual([
+      'Qatorda 5 ta javob bor, savollar soni 4 ta.',
+    ]);
+    expect(parseAnswerRow('abx', 3).errors).toEqual(['3-savolda «x» — variant emas.']);
   });
 });
