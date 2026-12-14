@@ -1,0 +1,132 @@
+import { ApiError, errorText } from '@lg/ui-core';
+import { ForbiddenState } from '@lg/ui-tg';
+import { useNavigate, useParams } from '@tanstack/react-router';
+import { useClock } from '../data/deps.js';
+import { QueryView } from '../data/query-view.js';
+import { useTeacherGroup } from '../data/teacher.js';
+import {
+  useAnswerKey,
+  useCreateOnline,
+  useOnlineTest,
+  useSaveKey,
+  useSetOpen,
+} from '../data/teacher-online.js';
+import { keyText, type OnlineForm, toCreateRequest } from '../data/teacher-online-map.js';
+import { OnlineCreateView } from '../screens/teacher/online-create.js';
+import { OnlineKeyView } from '../screens/teacher/online-key.js';
+import { OnlinePageView } from '../screens/teacher/online-page.js';
+import { useMe } from '../session/session.js';
+
+/** Server xatosi: KEY_INVALID — har savol bo'yicha matnlar; boshqasi — umumiy matn. */
+const errorLines = (e: unknown): string[] => {
+  if (!e) return [];
+  if (e instanceof ApiError && Array.isArray(e.details)) return e.details.map(String);
+  return [errorText(e)];
+};
+
+/** MT-12: yaratilgach kalitga (MT-13) o'tadi. Faqat asosiy ustoz. */
+export function TeacherOnlineCreatePage() {
+  const { id } = useParams({ from: '/group/$id/tests/online/new' });
+  const me = useMe();
+  const clock = useClock();
+  const navigate = useNavigate();
+  const groupQuery = useTeacherGroup(id, me.id);
+  const create = useCreateOnline();
+  const toReq = (f: OnlineForm) => toCreateRequest(f, id, clock.today());
+  const submit = (f: OnlineForm) => {
+    const req = toReq(f);
+    if (req && !create.isPending)
+      create.mutate(req, {
+        onSuccess: (test) =>
+          void navigate({
+            to: '/group/$id/tests/$testId/key',
+            params: { id, testId: test.id },
+            replace: true,
+          }),
+      });
+  };
+  return (
+    <QueryView query={groupQuery}>
+      {(d) =>
+        d?.group.role !== 'main' ? (
+          <ForbiddenState onHome={() => void navigate({ to: '/' })} />
+        ) : (
+          <OnlineCreateView
+            groupName={d.group.name}
+            creating={create.isPending}
+            error={create.error ? errorText(create.error) : undefined}
+            valid={(f) => toReq(f) !== null}
+            onSubmit={submit}
+          />
+        )
+      }
+    </QueryView>
+  );
+}
+
+/** MT-13: kalit; qoralamada — saqlab ochadi, keyin MT-14. */
+export function TeacherOnlineKeyPage() {
+  const { id, testId } = useParams({ from: '/group/$id/tests/$testId/key' });
+  const navigate = useNavigate();
+  const query = useAnswerKey(testId);
+  const save = useSaveKey(testId);
+  return (
+    <QueryView query={query}>
+      {({ test, key }) => {
+        const isDraft = test.state === 'draft';
+        return (
+          <OnlineKeyView
+            title={test.title}
+            questionCount={test.questionCount}
+            variants={test.settings.variants ?? 4}
+            initial={keyText(key)}
+            isDraft={isDraft}
+            saving={save.isPending}
+            errors={errorLines(save.error)}
+            onSave={(text) =>
+              save.mutate(
+                { text, open: isDraft },
+                {
+                  onSuccess: () =>
+                    void navigate({
+                      to: '/group/$id/tests/$testId/online',
+                      params: { id, testId },
+                      replace: true,
+                    }),
+                },
+              )
+            }
+          />
+        );
+      }}
+    </QueryView>
+  );
+}
+
+/** MT-14 */
+export function TeacherOnlineTestPage() {
+  const { id, testId } = useParams({ from: '/group/$id/tests/$testId/online' });
+  const navigate = useNavigate();
+  const query = useOnlineTest(testId);
+  const setOpen = useSetOpen(testId);
+  return (
+    <QueryView query={query}>
+      {({ test, analysis }) => (
+        <OnlinePageView
+          test={test}
+          analysis={analysis}
+          busy={setOpen.isPending}
+          onOpen={() =>
+            test.keyCount < test.questionCount
+              ? void navigate({ to: '/group/$id/tests/$testId/key', params: { id, testId } })
+              : setOpen.mutate(true)
+          }
+          onClose={() => setOpen.mutate(false)}
+          onEditKey={() =>
+            void navigate({ to: '/group/$id/tests/$testId/key', params: { id, testId } })
+          }
+        />
+      )}
+    </QueryView>
+  );
+}

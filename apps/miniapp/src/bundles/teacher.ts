@@ -14,4 +14,9 @@ export { TeacherAnnouncePage } from '../pages/teacher-announce.js';
 export { TeacherCodesPage } from '../pages/teacher-codes.js';
 export { TeacherTestCreatePage } from '../pages/teacher-test-create.js';
 export { TeacherTestImportPage } from '../pages/teacher-test-import.js';
+export {
+  TeacherOnlineCreatePage,
+  TeacherOnlineKeyPage,
+  TeacherOnlineTestPage,
+} from '../pages/teacher-online.js';
 export { TeacherTestsPage } from '../pages/teacher-tests.js';

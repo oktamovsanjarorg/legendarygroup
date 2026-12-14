@@ -57,6 +57,8 @@ export const TestSchema = z.object({
   maxScore: z.number().int(),
   sections: z.array(TestSectionSchema),
   status: z.enum(TEST_STATUSES),
+  /** T-274: onlayn test (ADR 0013) — ro'yxatdan MT-14 ga; eski klientlar uchun ixtiyoriy. */
+  mode: z.enum(['offline', 'online']).optional(),
   publishedAt: z.string().nullable(),
   createdBy: z.string().uuid(),
   createdAt: z.string(),
