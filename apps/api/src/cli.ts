@@ -104,6 +104,7 @@ const TRANSFER_MESSAGES: Record<DirectorTransferError['code'], string> = {
   NOT_SEEDED: MESSAGES.NOT_SEEDED,
   NO_DIRECTOR: "Direktor yo'q — avval: director:create",
   SAME_PERSON: 'Bu raqam — joriy Direktorniki.',
+  OWNER: "Bu raqam — tizim egasiniki; u Direktor hisobiga kirmaydi, unga o'tkazilmaydi.",
 };
 
 /** `director:transfer`: yangi Director, joriy Director — Admin bo'lib qoladi. */

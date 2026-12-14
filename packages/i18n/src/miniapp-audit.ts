@@ -39,6 +39,7 @@ export const auditActionMessages = {
     'user.role_add': 'Rol berildi',
     'user.first_director_created': 'Birinchi Direktor yaratildi',
     'user.director_transferred': 'Direktorlik oʻtkazildi',
+    'user.owner_granted': 'Tizim egasiga Direktor koʻrinishi berildi',
     'user.director_relinked': 'Direktor Telegrami almashtirildi',
     'staff.create': 'Xodim qoʻshildi',
     'staff.update': 'Xodim maʼlumoti oʻzgardi',

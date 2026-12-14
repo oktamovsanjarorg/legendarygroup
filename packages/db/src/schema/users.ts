@@ -1,6 +1,6 @@
 import { USER_STATUSES } from '@lg/contracts';
 import { sql } from 'drizzle-orm';
-import { bigint, check, integer, pgTable, text } from 'drizzle-orm/pg-core';
+import { bigint, boolean, check, integer, pgTable, text } from 'drizzle-orm/pg-core';
 import { createdAt, oneOf, primaryUuid, tstz, updatedAt } from './common.js';
 
 export const users = pgTable(
@@ -19,6 +19,11 @@ export const users = pgTable(
     status: text('status', { enum: USER_STATUSES }).notNull().default('active'),
     lastLoginAt: tstz('last_login_at'),
     permissionsVersion: integer('permissions_version').notNull().default(1),
+    /**
+     * Tizim egasi (02 §2): Director ko'radigan hamma narsani ko'radi, lekin "bitta Director"
+     * (buyurtmachi) hisobiga kirmaydi — transfer, birinchi Director va oxirgi Director himoyasida.
+     */
+    isOwner: boolean('is_owner').notNull().default(false),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
