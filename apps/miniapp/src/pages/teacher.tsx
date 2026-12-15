@@ -126,6 +126,7 @@ export function TeacherProfilePage() {
           onOpen={(m) => void navigate({ to: '/payroll/$id', params: { id: m.id } })}
           onSettings={() => void navigate({ to: '/settings' })}
           onResults={() => void navigate({ to: '/results/overview' })}
+          onStudentView={() => void navigate({ to: '/staff/view' })}
         />
       )}
     </QueryView>

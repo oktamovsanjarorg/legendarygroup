@@ -17,11 +17,14 @@ import {
   type StudentDetail,
   StudentListQuery,
   type StudentListResult,
+  type StaffViewKind,
+  StaffViewRequest,
   UpdateStudentRequest,
 } from '@lg/contracts';
 import type { FastifyRequest } from 'fastify';
 import type { z } from 'zod';
-import { NoAudit } from '../../common/audit/audit.decorator.js';
+import { Audit, NoAudit } from '../../common/audit/audit.decorator.js';
+import { AppException } from '../../common/errors/app.exception.js';
 import { RequirePermission } from '../../common/decorators/access.decorators.js';
 import { ZodBody, ZodQuery } from '../../common/decorators/zod.decorators.js';
 import { auditContext } from '../../common/audit/request-context.js';
@@ -30,6 +33,9 @@ import { FilesService } from '../files/index.js';
 import { StudentsQueryService } from './students-query.service.js';
 import { StudentIntakeService } from './student-intake.service.js';
 import { StudentsService } from './students.service.js';
+
+/** Ko'rish rejimini ochishi mumkin bo'lgan rollar. */
+const STAFF_VIEW_ROLES: ReadonlySet<string> = new Set(['director', 'admin', 'teacher']);
 
 /**
  * O'quvchilar (T-105, W-07/W-08). O'qish — `student.view` + scope (Ota-ona — o'z farzandi);
@@ -98,6 +104,21 @@ export class StudentsController {
     @Req() req: FastifyRequest,
   ): Promise<StudentDetail> {
     return this.students.update(auditContext(req), id, body);
+  }
+
+  @Post(':id/staff-view')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermission('student.view')
+  @Audit({ action: 'student.staff_view', entity: 'student' })
+  @ApiOperation({ summary: "Xodim o'quvchi/ota-ona panelini ko'radi (faqat o'qish, scope bilan)" })
+  async staffView(
+    @Param('id', ParseUUIDPipe) id: string,
+    @ZodBody(StaffViewRequest) body: z.output<typeof StaffViewRequest>,
+    @CurrentUser() user: RequestUser,
+  ): Promise<{ id: string; view: StaffViewKind }> {
+    if (!STAFF_VIEW_ROLES.has(user.role)) throw new AppException(HttpStatus.FORBIDDEN, 'FORBIDDEN');
+    await this.query.detail(user, id); // scope: ustoz — faqat o'z guruhlari, aks holda 404
+    return { id, view: body.view };
   }
 
   @Post(':id/archive')

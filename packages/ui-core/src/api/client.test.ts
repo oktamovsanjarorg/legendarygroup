@@ -114,4 +114,17 @@ describe('ApiClient (ADR 0006: single-flight refresh)', () => {
     expect(await (await client.blob('/r/pdf')).text()).toBe('PDF');
     await expect(client.blob('/missing')).rejects.toBeInstanceOf(ApiError);
   });
+
+  it("ko'rish rejimi (readOnly): GET o'tadi, yozish so'rovi serverga bormaydi", async () => {
+    const fetchFn = vi.fn(async () => json(200, { ok: true }));
+    const client = new ApiClient(viaRefresh, '/api', fetchFn as typeof fetch);
+    client.setToken('t');
+    client.readOnly = 'Faqat koʻrish';
+    await client.request('/a');
+    await expect(client.request('/b', { method: 'POST', body: {} })).rejects.toMatchObject({
+      status: 403,
+      code: 'VIEW_READ_ONLY',
+    });
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+  });
 });

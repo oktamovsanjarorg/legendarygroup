@@ -11,6 +11,7 @@ export const staffRoutes = [
   route('/staff/approvals', staff('StaffApprovalsPage')),
   route('/staff/approvals/$id', staff('StaffApprovalPage')),
   route('/staff/search', staff('StaffSearchPage')),
+  route('/staff/view', staff('StaffViewPage')),
   route('/staff/student/$id', staff('StaffStudentPage')),
   route('/staff/student/$id/leave/$enrollmentId', staff('StaffLeavePage')),
   route('/staff/student/$id/setup', staff('StaffSetupPage')),

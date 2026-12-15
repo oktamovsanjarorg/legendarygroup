@@ -7,6 +7,7 @@ export const auditActionMessages = {
     'student.update': 'Oʻquvchi tahrirlandi',
     'student.create': 'Oʻquvchi qoʻshildi',
     'student.archive': 'Oʻquvchi arxivlandi',
+    'student.staff_view': 'Oʻquvchi yoki ota-ona paneli koʻrildi',
     'student.restore': 'Oʻquvchi arxivdan chiqarildi',
     'student.telegram_unlinked': 'Oʻquvchi Telegrami uzildi',
     'student.telegram_linked': 'Oʻquvchi Telegrami ulandi',

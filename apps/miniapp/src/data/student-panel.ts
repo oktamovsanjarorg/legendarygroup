@@ -12,16 +12,20 @@ import { addDays, weekDates } from './time.js';
 import type { StripDay } from '@lg/ui-tg';
 import type { ChildToday } from '../screens/guardian/home.js';
 import type { ScheduleLesson } from '../screens/teacher/schedule.js';
+import { useStaffView } from '../session/staff-view.js';
+import { viewedStudent } from './staff-view.js';
 
 /** Oʻquvchida `group.view` yoʻq — kurs nomi dars kartasida koʻrsatilmaydi. */
 const NO_COURSES: ReadonlyMap<string, string> = new Map();
 
-/** Joriy oʻquvchi (server scope — faqat oʻzi). */
+/** Joriy oʻquvchi (server scope — faqat oʻzi); xodim koʻrish rejimida — tanlangan oʻquvchi. */
 export function useCurrentStudent() {
   const api = useApi();
+  const view = useStaffView().current;
   return useQuery({
-    queryKey: ['student', 'me'],
+    queryKey: ['student', 'me', view?.studentId ?? null],
     queryFn: async () => {
+      if (view) return (await viewedStudent(api, view)) ?? null;
       const res = await api.request<{ items: StudentListRow[] }>('/students?limit=1');
       return res.items[0] ?? null;
     },

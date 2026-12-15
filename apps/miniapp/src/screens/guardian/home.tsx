@@ -26,8 +26,8 @@ export interface ChildSummary {
   name: string;
   today: ChildToday;
   next?: LessonInfo;
-  /** BR-20: > 0 — qarz, < 0 — avans (oldindan to'langan). */
-  debt: bigint;
+  /** BR-20: > 0 — qarz, < 0 — avans (oldindan to'langan). `null` — moliyasiz koʻrish (ustoz). */
+  debt: bigint | null;
   dueDate?: Date;
 }
 
@@ -63,7 +63,7 @@ function todayText(s: ChildToday): string {
   }
 }
 
-function BalanceCard({ debt, dueDate }: Pick<ChildSummary, 'debt' | 'dueDate'>) {
+function BalanceCard({ debt, dueDate }: { debt: bigint; dueDate?: Date }) {
   const label =
     debt > 0n ? t.childHome.debt : debt < 0n ? t.childHome.advance : t.childHome.balance;
   return (
@@ -141,8 +141,10 @@ export function GuardianHomeView(p: Props) {
           />
         </Section>
       )}
-      <BalanceCard debt={child.debt} dueDate={child.dueDate} />
-      {child.debt > 0n && <PrimaryButton onClick={onPay}>{t.childHome.pay}</PrimaryButton>}
+      {child.debt !== null && <BalanceCard debt={child.debt} dueDate={child.dueDate} />}
+      {child.debt !== null && child.debt > 0n && (
+        <PrimaryButton onClick={onPay}>{t.childHome.pay}</PrimaryButton>
+      )}
       {last && <LastResultSection r={last} onOpen={onResults} />}
       {onChat && <InlineButton onClick={onChat}>{t.chat.mine.open}</InlineButton>}
     </main>

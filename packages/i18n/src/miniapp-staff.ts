@@ -30,10 +30,6 @@ export const staffMessages = {
     expandManual: 'Oynani kattalashtiring yoki toʻliq ekranga oʻting.',
   },
   /** Keng ekran: roʻyxat + tafsilot (T-164). */
-  split: {
-    list: 'Roʻyxat',
-    pick: 'Chapdagi roʻyxatdan tanlang — tafsilot shu yerda ochiladi.',
-  },
   /** MS-06 Koʻproq (11-ux §2, T-130): ruxsatga qarab boʻlimlar. */
   staffMore: {
     title: 'Menyu',
@@ -76,6 +72,7 @@ export const staffMessages = {
       people: 'Xodimlar',
       settings: 'Sozlamalar',
       assistant: 'AI yordamchi',
+      studentView: 'Oʻquvchi va ota-ona paneli',
       help: 'Qoʻllanma',
       sessions: 'Kompyuterdagi kirishlar',
       audit: 'Audit',

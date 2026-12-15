@@ -22,10 +22,17 @@ const TEACHER_TABS: readonly TabItem[] = [
   { screen: 'MT-08', to: '/profile', label: t.tabs.more, icon: Ellipsis },
 ];
 
-const GUARDIAN_TABS: readonly TabItem[] = [
+const GUARDIAN_TABS: readonly RoleTab[] = [
   { screen: 'MG-01', to: '/', label: t.gtabs.home, icon: House },
   { screen: 'MG-03', to: '/results', label: t.gtabs.results, icon: BarChart3 },
-  { screen: 'MG-04', to: '/payments', label: t.gtabs.payments, icon: Wallet },
+  // Xodim ota-ona panelini koʻrganda moliyasiz (ustoz) — toʻlovlar yoʻq (skd T-373 kabi).
+  {
+    screen: 'MG-04',
+    to: '/payments',
+    label: t.gtabs.payments,
+    icon: Wallet,
+    permission: 'billing.view',
+  },
   { screen: 'MG-08', to: '/more', label: t.gtabs.more, icon: Ellipsis },
 ];
 

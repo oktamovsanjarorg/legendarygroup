@@ -58,20 +58,20 @@ export function childSummary(input: {
   now: Date;
   lessons: readonly LessonDto[];
   attendance: readonly AttendanceRow[];
-  ledger: StudentLedgerSummary;
+  ledger: StudentLedgerSummary | null;
   invoices: readonly Invoice[];
 }): ChildSummary {
   const next = activeLessons(input.lessons)
     .map((l) => lessonInfo(l, NO_COURSES))
     .find((l) => l.startsAt > input.now);
-  const debt = debtOf(input.ledger);
+  const debt = input.ledger ? debtOf(input.ledger) : null;
   return {
     id: input.id,
     name: input.name,
     today: childToday(input.today, input.lessons, input.attendance),
     next,
     debt,
-    dueDate: debt > 0n ? nearestDue(input.invoices) : undefined,
+    dueDate: debt !== null && debt > 0n ? nearestDue(input.invoices) : undefined,
   };
 }
 
