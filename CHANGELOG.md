@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.5.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.4.0...legendarygroup-v0.5.0) (2026-12-15)
+
+
+### ⚠ BREAKING CHANGES
+
+* **db:** eski auth ustun va jadvallari bazadan o'chiriladi.
+
+### Features
+
+* **db:** eski parol/TOTP/taklif jadvallari olib tashlandi — kirish faqat Telegram ([#237](https://github.com/oktamovsanjarorg/legendarygroup/issues/237)) ([5b49171](https://github.com/oktamovsanjarorg/legendarygroup/commit/5b4917143ae4505e22d857a5fc2bb0760c098204))
+* **miniapp:** bo'lim ranglari — har bo'limning o'z rangi va ochiq ☰ panel ([#234](https://github.com/oktamovsanjarorg/legendarygroup/issues/234)) ([28abb42](https://github.com/oktamovsanjarorg/legendarygroup/commit/28abb42e0071a5bb411fb3a2ab60710e2761b32a))
+* **miniapp:** yon panel tartibi — ko'p ishlatiladigani tepada, «Qabul» Bugun'da ([#236](https://github.com/oktamovsanjarorg/legendarygroup/issues/236)) ([004b0e2](https://github.com/oktamovsanjarorg/legendarygroup/commit/004b0e233fcf79f9b080de865300c018d1869e9e))
+
+
+### Bug Fixes
+
+* **infra:** konteyner alerti faqat 2 marta ketma-ket tushganda (deploy paytida yolg'on alert) ([#232](https://github.com/oktamovsanjarorg/legendarygroup/issues/232)) ([c144a8e](https://github.com/oktamovsanjarorg/legendarygroup/commit/c144a8e968018f1dfee5fd4d3018350b101e48a7))
+* **miniapp:** «☰» har sahifada va sarlavha qatorida; Moliya kartalari sig'adi ([#235](https://github.com/oktamovsanjarorg/legendarygroup/issues/235)) ([25caa4f](https://github.com/oktamovsanjarorg/legendarygroup/commit/25caa4f9d91b372facc26a4cb6b1a4bfc0943732))
+
+
+### Reverts
+
+* T-147 migratsiya 0060 vaqtincha qaytarildi (yangi zaxiradan keyin qayta) ([#240](https://github.com/oktamovsanjarorg/legendarygroup/issues/240)) ([9696d9a](https://github.com/oktamovsanjarorg/legendarygroup/commit/9696d9a6ac59fef2d1b903fdf9056ab80628a342))
+
 ## [0.4.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.3.1...legendarygroup-v0.4.0) (2026-12-15)
 
 
