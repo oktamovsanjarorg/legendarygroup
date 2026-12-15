@@ -95,4 +95,13 @@ describe('MT-02 Dars — davomat va baho birga (T-217, FR-ATT-1/2, FR-GRD-1)', (
     expect(saveText({ attendance: true, marks, total: 2, grades: 0 })).toBe('Saqlash · 1/2 keldi');
     expect(saveText({ attendance: false, marks, total: 2, grades: 3 })).toBe('Saqlash · 3 baho');
   });
+
+  it('xodim, oʻtgan kun (BR-30): davomat sababsiz saqlanmaydi', () => {
+    const { wa } = view({ reason: { value: '', onChange: () => undefined } });
+    expect(screen.getByLabelText(t.staffAttendance.reason)).toBeTruthy();
+    expect(wa.MainButton.params.is_active).toBe(false);
+    cleanup();
+    const ok = view({ reason: { value: 'Xato belgilangan', onChange: () => undefined } });
+    expect(ok.wa.MainButton.params.is_active).toBe(true);
+  });
 });

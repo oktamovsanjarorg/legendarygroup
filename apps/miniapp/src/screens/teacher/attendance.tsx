@@ -71,7 +71,7 @@ function SaveNotice({
 }
 
 /** O'tgan kun: sabab maydoni yoki "o'zgartirib bo'lmaydi" izohi. */
-function ReasonBlock(p: { reason: AttendanceViewProps['reason']; lockedText?: string }) {
+export function ReasonBlock(p: { reason: AttendanceViewProps['reason']; lockedText?: string }) {
   if (p.lockedText)
     return <p className="mx-4 rounded-xl bg-surface-alt p-3 text-sm text-text">{p.lockedText}</p>;
   if (!p.reason) return null;
