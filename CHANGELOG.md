@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.9.0...legendarygroup-v0.9.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **miniapp:** telefonda yuqori panel — ☰ va sahifa sarlavhasi bitta qatorda ([#252](https://github.com/oktamovsanjarorg/legendarygroup/issues/252)) ([bd57cf9](https://github.com/oktamovsanjarorg/legendarygroup/commit/bd57cf9fd631876629a52710c8b299d3025ff26a))
+
 ## [0.9.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.8.0...legendarygroup-v0.9.0) (2026-12-15)
 
 
