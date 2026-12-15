@@ -7,7 +7,10 @@ import { useClock } from '../data/deps.js';
 import { QueryView } from '../data/query-view.js';
 import { ChatNewView } from '../screens/chat/new.js';
 import { ChatPick, ChatThreadView } from '../screens/chat/thread.js';
-import { ChatThreadsView } from '../screens/chat/threads.js';
+import { miniappMessages as t } from '@lg/i18n';
+import { chatLinksFor } from '../data/staff-menu.js';
+import { type ChatLink, ChatThreadsView } from '../screens/chat/threads.js';
+import { STAFF_ICONS } from '../screens/staff/menu-icons.js';
 import { useMe } from '../session/session.js';
 import { ErrorNotice } from './notice.js';
 
@@ -24,10 +27,21 @@ export function ChatThreadsPage() {
   const [q, setQ] = useState('');
   const query = useChatThreads(filter, q);
   const today = useToday();
+  const me = useMe();
+  const staff = me.activeRole === 'admin' || me.activeRole === 'director';
+  const links: ChatLink[] = staff
+    ? chatLinksFor(me.permissions).map((i) => ({
+        key: i.key,
+        label: t.staffMore.items[i.key],
+        icon: STAFF_ICONS[i.key],
+        onOpen: () => void navigate({ to: i.to }),
+      }))
+    : [];
   return (
     <QueryView query={query}>
       {(list) => (
         <ChatThreadsView
+          links={links}
           items={list.items}
           filter={filter}
           q={q}
