@@ -48,56 +48,69 @@ export function usePhoneDrawer(path: string) {
   return { open, show: () => setOpen(true), close: () => setOpen(false) };
 }
 
-/** ☰ tugmasi balandligi (`MenuButton` — size-10). */
-const MENU_SIZE = 40;
-
 /**
- * ☰ joyi: birinchi `h1` ning birinchi qatori bilan bir balandlikda. Sarlavhadan oldin xabar/banner
- * chiqsa ham ☰ unga chiqib qolmaydi (Sanjar, 2026-12-15 06:20Z); `h1` yo'q sahifada — tepada
- * alohida joy (`null`).
+ * Sahifa sarlavhasi: kontentdagi birinchi `h1` matni yuqori panelga chiqadi, asl `h1` esa faqat
+ * ekran o'quvchisi uchun qoladi (`data-menu-title` → sr-only) — sarlavha ikki marta ko'rinmaydi.
  */
-function useMenuTop(frame: RefObject<HTMLDivElement | null>, on: boolean): number | null {
-  const [top, setTop] = useState<number | null>(0);
+function usePageTitle(body: RefObject<HTMLDivElement | null>, on: boolean): string {
+  const [title, setTitle] = useState('');
   useLayoutEffect(() => {
-    const el = frame.current;
+    const el = body.current;
     if (!on || !el) return;
-    const place = () => {
-      const h1 = el.querySelector('h1');
-      if (!h1) return setTop(null);
-      const line = parseFloat(getComputedStyle(h1).lineHeight) || h1.offsetHeight;
-      const y = h1.getBoundingClientRect().top - el.getBoundingClientRect().top;
-      setTop(Math.round(y + (Math.min(line, h1.offsetHeight) - MENU_SIZE) / 2));
+    const read = () => {
+      // Ko'rinmas (sr-only) sarlavha — masalan, bosh sahifadagi salomlashish — hisobga olinmaydi.
+      const h1 = [...el.querySelectorAll('h1')].find((h) => !h.closest('.sr-only')) ?? null;
+      if (h1 && !h1.hasAttribute('data-menu-title')) h1.setAttribute('data-menu-title', '');
+      setTitle(h1?.textContent?.trim() ?? '');
     };
-    place();
-    const ro = new ResizeObserver(place);
-    ro.observe(el);
-    const mo = new MutationObserver(place);
-    mo.observe(el, { childList: true, subtree: true });
-    return () => {
-      ro.disconnect();
-      mo.disconnect();
-    };
-  }, [frame, on]);
-  return top;
+    read();
+    const mo = new MutationObserver(read);
+    mo.observe(el, { childList: true, subtree: true, characterData: true });
+    return () => mo.disconnect();
+  }, [body, on]);
+  return title;
 }
 
 /**
- * «☰» — sahifa sarlavhasi qatorida, chapda (egasi, 2026-12-15: alohida qator joy yeydi) va har
- * ekranda, ichki sahifalarda ham (aks holda panel «yo'qolib qoladi»). `onMenu` yo'q — o'zgarishsiz.
+ * Telefonda yuqori panel (Sanjar, 2026-12-15 07:34Z: ☰ «joyini topolmay» qolgan edi): o'z
+ * balandligi bor, yopishqoq qator — [☰] [sahifa sarlavhasi]. Xabar, banner, tablar — hammasi
+ * shu panel ostidan boshlanadi, ☰ hech narsaning ustiga chiqmaydi. `onMenu` yo'q — o'zgarishsiz.
  */
-export function MenuFrame(p: { onMenu?: (() => void) | undefined; children: ReactNode }) {
-  const frame = useRef<HTMLDivElement>(null);
-  const top = useMenuTop(frame, Boolean(p.onMenu));
+export function MenuFrame(p: {
+  onMenu?: (() => void) | undefined;
+  /** Sahifada `h1` bo'lmasa — menyudagi nomi (masalan, «Xabarlar»). */
+  fallbackTitle?: string | undefined;
+  children: ReactNode;
+}) {
+  const body = useRef<HTMLDivElement>(null);
+  const title = usePageTitle(body, Boolean(p.onMenu)) || (p.fallbackTitle ?? '');
   if (!p.onMenu) return <>{p.children}</>;
   return (
-    <div ref={frame} className={`relative [&_h1]:pl-11 ${top === null ? 'pt-11' : ''}`}>
-      <div className="absolute left-1 z-30" style={{ top: top ?? 4 }}>
+    <>
+      <div
+        className="sticky z-30 flex h-12 items-center gap-1 border-b border-border/60 bg-surface/95 pl-1 pr-4 backdrop-blur"
+        style={{ top: 'var(--lg-safe-top, 0px)' }}
+      >
         <MenuButton label={t.stabs.menu} onClick={p.onMenu} />
+        <p aria-hidden className="min-w-0 truncate text-lg font-semibold text-text">
+          {title}
+        </p>
       </div>
-      {p.children}
-    </div>
+      <div ref={body} className="[&_h1[data-menu-title]]:sr-only">
+        {p.children}
+      </div>
+    </>
   );
 }
+
+/** Joriy yo'lning menyudagi nomi (yon panel yoki pastki tab). */
+export const navTitle = (
+  path: string,
+  side: readonly SideNavGroup[],
+  tabs: readonly TabItem[],
+): string | undefined =>
+  side.flatMap((g) => g.items).find((i) => i.to === path)?.label ??
+  tabs.find((x) => x.to === path)?.label;
 
 /** Telefondagi yon panel: band tanlansa — o'sha ekran, panel yopiladi. */
 export function PhoneDrawer(p: {
