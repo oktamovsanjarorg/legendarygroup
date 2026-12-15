@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.15.0...legendarygroup-v0.16.0) (2026-12-15)
+
+
+### Features
+
+* **miniapp:** ota-ona Natijalar — 3 ta bosiladigan grafik (42-band, 2-qism) ([#267](https://github.com/oktamovsanjarorg/legendarygroup/issues/267)) ([7ff7c35](https://github.com/oktamovsanjarorg/legendarygroup/commit/7ff7c350e6f62bf92d4af4eaf76825cafe08457d))
+
 ## [0.15.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.14.0...legendarygroup-v0.15.0) (2026-12-15)
 
 
