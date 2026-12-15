@@ -1203,7 +1203,7 @@
 - **Sabab (egasi, 2026-12-08):** «natijalar boʻlimini ham qayta koʻrib chiq, utest integratsiyasini ham va Excel formatdagi chala maʼlumotlarni ham toʻgʻrila».
 - **2026-12-12:** utest integratsiyasi bekor (egasi: «integratsiya qilib oʻtirmasdan… oʻzimizda»; ADR 0013) — onlayn test F9 (T-270…T-281) da quriladi; T-197…T-199 (PR #134/#135) yopildi. Bu vazifada faqat Excel chala maʼlumotlar qismi qoladi.
 
-### 🟨 T-229 · Botga havolasiz kelgan — oʻquvchi; ustoz kartada tasdiqlaydi (Sherzod modeli)
+### ✅ T-229 · Botga havolasiz kelgan — oʻquvchi; ustoz kartada tasdiqlaydi (Sherzod modeli)
 
 - **Bogʻliq:** T-221, T-222, T-223 · **Qaror:** Q-131
 - **Sabab (egasi, 2026-12-08):** «botga kiradi, ism-familiya va raqamni kiritadi; bazada boʻlmasa raqamni qoʻlda kiriting deydi; mos tushsa qabul qilinadi, oʻquvchi botga qoʻshiladi + ustozga tasdiqlash uchun xabar keladi; keyin oʻquvchi ota-onasini taklif qila oladi»; «linksiz kelganlar oʻzi oʻquvchi hisoblanaveradi … ustozga bazada bor yoki yangi oʻquvchi deb keladi — sherzodabduxalimov loyihasidan ideya ol».
@@ -1211,6 +1211,7 @@
 - **Bajarildi — API (2026-12-08):** `student_join_requests` (0049), `student_accepted` bildirishnomasi (0050), bildirishnomada callback tugmalari (`payload.actions`), `POST /internal/join`, `/internal/join/decide`, `/internal/join/invite`, `GET /students/join-requests`, `POST /students/join-requests/:id/decide`. Int 9, unit 3.
 - **Bajarildi — bot (2026-12-08):** `join.ts`: /start → ism-familiya (2 soʻz) → «Raqamni ulashish» → xodim/ota-ona → `POST /internal/join`; topilmasa «⏳ ustozga yuborildi» + «✍️ Boshqa raqamni yozish» (yozilgan → `phoneVerified:false`); raqam ismdan oldin kelsa — avval ism. Karta tugmalari `jr:*` → toast + karta ostiga natija; «👨‍👩‍👧 Ota-onangizni ulang» (`inv:me`) → havola + «📤 Ota-onamga yuborish»; ulangan oʻquvchi /start'da ham shu tugma. Kod bilan kirish (T-126) — zaxira, menyuda yoʻq. Bot testlari 43.
 - **Bajarildi — Mini App (2026-12-09):** C-03: ism-familiya → «📱 Raqamni ulashish» → `/auth/telegram/contact` (xodim/ota-ona) → aks holda `POST /auth/telegram/join` (initData + imzolangan kontakt yoki yozilgan raqam) → ulanadi yoki «Soʻrov ustozga yuborildi» + «✍️ Boshqa raqamni yozish». «Men oʻquvchiman / kod» va «Men ota-onaman — soʻrov» olib tashlandi; contact endpoint'da T-221 qadami — endi join'da (T-231 oila qoidasi bilan). Qolgan: xodim «Bugun»da «Yangi oʻquvchilar» roʻyxati (kartalar hozir botda).
+- **Bajarildi — Mini App xodim (2026-12-15, egasi: «umuman chala qolmasligi kerak»):** «Bugun» → «Qabul» blokida «Yangi oʻquvchilar» (son) → `/staff/join-requests`: roʻyxat (raqam qoʻlda yozilgani belgilanadi), bosilsa — qoʻngʻiroq, «Bogʻlash: oʻxshash oʻquvchi · guruh», «Guruhga qoʻshish» (joriy guruhlar), «Begona». Botdagi karta bilan bir xil `decide` API.
 
 ## F4 — Oylik va moliya
 
