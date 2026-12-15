@@ -42,13 +42,18 @@ function fakeApi(opts: { enabled: boolean; chat?: (body: unknown) => Response; p
 }
 
 const openAssistant = async () => {
-  // T-246: pastki menyuda emas — «Menyu» ichida.
+  // Telefonda «☰» yon paneli (egasi, 2026-12-14): «Yordam» boʻlimini ochib — AI yordamchi.
   fireEvent.click(await screen.findByRole('button', { name: t.stabs.menu }));
+  fireEvent.click(
+    await screen.findByRole('button', { name: new RegExp(t.staffMore.sections.self) }),
+  );
   fireEvent.click(await screen.findByText(t.staffMore.items.assistant));
 };
 
 afterEach(() => {
   cleanup();
+  // Yon panel ochiq boʻlimlarni eslab qoladi — har test yopiq holatdan boshlansin.
+  localStorage.clear();
   vi.unstubAllGlobals();
 });
 
