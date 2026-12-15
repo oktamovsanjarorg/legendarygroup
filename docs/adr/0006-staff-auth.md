@@ -66,6 +66,7 @@
     - **Expand/contract:** API'dagi `auth/login`, `totp/*`, `invite/accept` va `password_hash`,
       `totp_secret`, `user_backup_codes`, `staff_invites` hozircha turadi — production'da
       Direktor/Admin Telegram'i ulangani tasdiqlangach T-147 bilan o'chiriladi.
+      **Bajarildi:** API — 2026-11-25 (1-bosqich); DB — migratsiya 0060 (2026-12-15).
 
 ## Oqibatlar
 
