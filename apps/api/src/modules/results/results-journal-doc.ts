@@ -1,15 +1,17 @@
 import type { JournalResponse } from '@lg/contracts';
 import { attentionReasons } from '@lg/domain';
 import { formatYmd, resultsMessages as t } from '@lg/i18n';
-import type { Cell, ExportDoc, Kpi, Sheet } from '../../common/export/export-doc.js';
+import type { ExportDoc, Kpi, Sheet } from '../../common/export/export-doc.js';
 import {
   attendanceCell,
   c,
   dayMonth,
   JOURNAL_LEGEND,
   journalCell,
+  orNone,
   pctCell,
   periodText,
+  scoreCell,
   reasonsText,
   SUMMARY_COLUMNS,
   summaryCells,
@@ -81,7 +83,7 @@ function lessonsSheet(j: JournalResponse): Sheet {
     ],
     rows: j.lessons.map((l, i) => [
       formatYmd(l.date),
-      l.topic,
+      orNone(l.topic),
       count(i, (x) => x.att === 'present'),
       count(i, (x) => x.att === 'late'),
       count(i, (x) => x.att === 'absent'),
@@ -103,7 +105,7 @@ function testsSheet(j: JournalResponse): Sheet {
     rows: j.students.map((s, i) => [
       i + 1,
       s.fullName,
-      ...s.scores.map((v): Cell => v),
+      ...j.tests.map((_, k) => scoreCell(s.scores[k])),
       pctCell(s.summary.tests.avgPct, 'tests'),
     ]),
   };
