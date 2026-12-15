@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.16.1...legendarygroup-v0.17.0) (2026-12-15)
+
+
+### Features
+
+* **miniapp:** oʻquvchi — «Jadval» oʻrniga «Testlar», hafta Bugun'da (39+40-band) ([#271](https://github.com/oktamovsanjarorg/legendarygroup/issues/271)) ([0da3303](https://github.com/oktamovsanjarorg/legendarygroup/commit/0da3303ea88ea489a26fe5c0fd50d0421caca1c7))
+
 ## [0.16.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.16.0...legendarygroup-v0.16.1) (2026-12-15)
 
 
