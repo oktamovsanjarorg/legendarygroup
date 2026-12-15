@@ -1,59 +1,108 @@
 import type { StudentProgressResponse } from '@lg/contracts';
-import { formatDate, formatPeriod } from '@lg/i18n';
+import { formatDate } from '@lg/i18n';
 import type { ChartPoint } from '@lg/ui-tg';
-import { atTashkent } from './time.js';
+import type { GuardianGradesHistory } from './results-map.js';
+import { atTashkent, weekDates } from './time.js';
 
-/** 42-band: ota-ona «Natijalar» grafiklari (bosilganda qiymat koʻrinadi). */
+/** Bitta dars: sana, davomat holati va shu darsdagi baho. */
+export interface LessonMark {
+  date: string;
+  status: string;
+  grade: number | null;
+}
+
+/**
+ * 42-band (Sanjar 11:36Z: «hech balo yoʻq»): prod'da maʼlumot hali kam — ~9 dars, 0–1 baho,
+ * test yoʻq. Shuning uchun asosiysi — darsma-dars qator va aniq sonlar; grafik ≥ 3 nuqtada.
+ */
 export interface ChildCharts {
-  /** Oylik davomat, % — oxirgi 4 oy (sababli kelmaganlar hisobga olinmaydi). */
+  /** Oxirgi 12 dars (eskidan yangiga). */
+  lessons: LessonMark[];
+  /** Kelgan (keldi + kech) / hisoblangan (sababli emas) darslar. */
+  came: number;
+  counted: number;
+  /** Oxirida ketma-ket sababsiz kelmagan darslar soni. */
+  missedInRow: number;
+  /** Haftalik davomat, %. */
   attendance: ChartPoint[];
-  /** Test natijalari, % — oxirgi 6 ta, `detail` — test nomi. */
+  /** Har bir baho (eskidan yangiga). */
+  grades: ChartPoint[];
+  /** Testlar, % — oxirgi 6 ta, `detail` — test nomi. */
   tests: ChartPoint[];
 }
 
-const MONTHS = 4;
+const LESSONS = 12;
 const TESTS = 6;
 const CAME = new Set(['present', 'late']);
+const day = (date: string) => formatDate(atTashkent(date, '12:00'), { withYear: false });
 
-export function monthlyAttendance(trend: StudentProgressResponse['attendanceTrend']): ChartPoint[] {
-  const byMonth = new Map<string, { came: number; all: number }>();
+export function weeklyAttendance(trend: StudentProgressResponse['attendanceTrend']): ChartPoint[] {
+  const byWeek = new Map<string, { came: number; all: number }>();
   for (const p of trend) {
     if (p.status === 'excused') continue;
-    const month = p.date.slice(0, 7);
-    const m = byMonth.get(month) ?? { came: 0, all: 0 };
-    byMonth.set(month, { came: m.came + (CAME.has(p.status) ? 1 : 0), all: m.all + 1 });
+    const monday = weekDates(p.date.slice(0, 10))[0] ?? p.date;
+    const w = byWeek.get(monday) ?? { came: 0, all: 0 };
+    byWeek.set(monday, { came: w.came + (CAME.has(p.status) ? 1 : 0), all: w.all + 1 });
   }
-  return [...byMonth.entries()]
+  return [...byWeek.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .slice(-MONTHS)
-    .map(([month, m]) => {
-      const name = formatPeriod(month);
-      return {
-        label: name.split(',')[0] ?? name,
-        detail: name,
-        value: Math.round((m.came / m.all) * 100),
-      };
-    });
+    .slice(-8)
+    .map(([monday, w]) => ({
+      label: day(monday),
+      detail: `${day(monday)} haftasi · ${w.came}/${w.all}`,
+      value: Math.round((w.came / w.all) * 100),
+    }));
 }
 
 export function testPoints(results: StudentProgressResponse['testResults']): ChartPoint[] {
   return [...results]
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(-TESTS)
-    .map((r) => ({
-      label: formatDate(atTashkent(r.date, '12:00')),
-      detail: r.title,
-      value: Math.round(r.percent),
+    .map((r) => ({ label: day(r.date), detail: r.title, value: Math.round(r.percent) }));
+}
+
+function lessonMarks(
+  trend: StudentProgressResponse['attendanceTrend'],
+  grades: GuardianGradesHistory['grades'],
+): LessonMark[] {
+  const byDate = new Map(grades.map((g) => [g.date.slice(0, 10), g.value]));
+  return [...trend]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((p) => ({
+      date: p.date.slice(0, 10),
+      status: p.status,
+      grade: byDate.get(p.date.slice(0, 10)) ?? null,
     }));
 }
 
-export function childCharts(p: StudentProgressResponse | null): ChildCharts {
+export function childCharts(
+  p: StudentProgressResponse | null,
+  grades: GuardianGradesHistory['grades'] = [],
+): ChildCharts {
+  const trend = p?.attendanceTrend ?? [];
+  const all = lessonMarks(trend, grades);
+  const counted = all.filter((l) => l.status !== 'excused');
+  let missedInRow = 0;
+  for (const l of [...counted].reverse()) {
+    if (l.status !== 'absent') break;
+    missedInRow += 1;
+  }
   return {
-    attendance: monthlyAttendance(p?.attendanceTrend ?? []),
+    lessons: all.slice(-LESSONS),
+    came: counted.filter((l) => CAME.has(l.status)).length,
+    counted: counted.length,
+    missedInRow,
+    attendance: weeklyAttendance(trend),
+    grades: [...grades]
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map((g) => ({ label: day(g.date.slice(0, 10)), value: g.value })),
     tests: testPoints(p?.testResults ?? []),
   };
 }
 
 /** Baho shkalasi: 0–100 ball yoki 1–5 baho (eski yozuvlar). */
 export const gradeMax = (points: readonly ChartPoint[]): number =>
-  points.some((p) => p.value > 5) ? 100 : 5;
+  points.some((x) => x.value > 5) ? 100 : 5;
+
+/** Grafik faqat yetarli nuqta boʻlsa maʼnoli (1–2 nuqta — «hech narsa yoʻq»dek koʻrinadi). */
+export const CHART_MIN = 3;

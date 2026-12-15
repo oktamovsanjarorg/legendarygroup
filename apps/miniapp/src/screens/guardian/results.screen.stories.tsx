@@ -32,7 +32,15 @@ export const MG02_NewStudent: Story = {
         comments: [],
         grades: [],
         month: { ...RESULTS.month, marks: {} },
-        charts: { attendance: [], tests: [] },
+        charts: {
+          lessons: [],
+          came: 0,
+          counted: 0,
+          missedInRow: 0,
+          attendance: [],
+          grades: [],
+          tests: [],
+        },
       }}
     />
   ),

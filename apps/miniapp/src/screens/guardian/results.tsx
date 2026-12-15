@@ -1,4 +1,4 @@
-import { gradeMax, type ChildCharts } from '../../data/child-charts.js';
+import type { ChildCharts } from '../../data/child-charts.js';
 import type { ChildStanding } from '../../data/child-standing.js';
 import { formatDateShort, miniappMessages as t } from '@lg/i18n';
 import {
@@ -7,11 +7,11 @@ import {
   type ChartPoint,
   type ChildTab,
   ListItem,
-  ProgressChart,
   Section,
 } from '@lg/ui-tg';
 import { FileText } from 'lucide-react';
 import type { StudentProfile } from '../teacher/student.js';
+import { AttendanceCard, GradesCard, TestsCard } from './results-cards.js';
 
 export interface ResultTest {
   id: string;
@@ -29,7 +29,7 @@ export interface ChildResults {
   progress: readonly ChartPoint[];
   /** 42-band: guruhdagi oʻrni, shu oy davomati, testlar (progress boʻlmasa — `null`). */
   standing?: ChildStanding | null;
-  /** 42-band: oylik davomat va testlar grafiklari. */
+  /** 42-band: darsma-dars davomat, baholar va testlar. */
   charts?: ChildCharts;
 }
 
@@ -43,28 +43,6 @@ interface Props {
   onReport?: () => void;
   /** Kalendar va baho/test roʻyxatlari (42-band: ota-onada yashirin, oʻchirilmagan). */
   details?: boolean;
-}
-
-/** Bitta katta grafik: sarlavha + bosiladigan nuqtalar. */
-function ChartBlock(p: {
-  title: string;
-  points: readonly ChartPoint[];
-  max: number;
-  unit?: string;
-}) {
-  const last = p.points.at(-1)?.value;
-  return (
-    <section className="flex flex-col gap-1.5">
-      <h2 className="px-4 text-sm uppercase tracking-wide text-text-muted">{p.title}</h2>
-      <ProgressChart
-        points={p.points}
-        max={p.max}
-        unit={p.unit}
-        emptyLabel={t.results.chartEmpty}
-        summary={`${p.title}: ${last ?? '—'}${last === undefined ? '' : (p.unit ?? '')}`}
-      />
-    </section>
-  );
 }
 
 /** Eski batafsil koʻrinish: oy kalendari, testlar va baholar roʻyxati. */
@@ -140,7 +118,7 @@ function MarksSections({ data, onTest }: Pick<Props, 'data' | 'onTest'>) {
   );
 }
 
-/** MG-02 Natijalar (42-band): 3 ta katta grafik — davomat, baho, testlar — va ustoz izohlari. */
+/** MG-02 Natijalar (42-band): davomat (darsma-dars), uy vazifasi baholari, testlar, ustoz izohlari. */
 export function ResultsView(p: Props) {
   const { data } = p;
   return (
@@ -152,7 +130,6 @@ export function ResultsView(p: Props) {
         label={t.results.title}
       />
       <h1 className="px-2 text-2xl font-bold text-text">{t.results.title}</h1>
-      <p className="px-2 text-sm text-text-muted">{t.results.tapHint}</p>
       {p.onReport && (
         <Section>
           <ListItem
@@ -164,19 +141,9 @@ export function ResultsView(p: Props) {
           />
         </Section>
       )}
-      <ChartBlock
-        title={t.results.attendanceChart}
-        points={data.charts?.attendance ?? []}
-        max={100}
-        unit="%"
-      />
-      <ChartBlock title={t.results.progress} points={data.progress} max={gradeMax(data.progress)} />
-      <ChartBlock
-        title={t.results.testsChart}
-        points={data.charts?.tests ?? []}
-        max={100}
-        unit="%"
-      />
+      {data.charts && <AttendanceCard c={data.charts} />}
+      {data.charts && <GradesCard c={data.charts} />}
+      {data.charts && <TestsCard c={data.charts} />}
       {p.details && <DetailSections data={data} onTest={p.onTest} />}
       <CommentsSection comments={data.comments} />
     </main>

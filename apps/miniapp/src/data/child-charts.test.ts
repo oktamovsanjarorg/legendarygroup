@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { childCharts, gradeMax, monthlyAttendance, testPoints } from './child-charts.js';
+import { childCharts, gradeMax, testPoints, weeklyAttendance } from './child-charts.js';
 
 const att = (date: string, status: string) => ({
   lessonId: '00000000-0000-4000-8000-000000000000',
@@ -15,35 +15,53 @@ const test = (date: string, title: string, percent: number) => ({
   maxScore: 100,
   percent,
 });
+const progress = (attendanceTrend: ReturnType<typeof att>[]) =>
+  ({ attendanceTrend, testResults: [] }) as never;
 
-describe('42-band: ota-ona grafiklari', () => {
-  it('oylik davomat: sababli hisobga olinmaydi, kech qolgan — keldi; oxirgi 4 oy', () => {
-    const pts = monthlyAttendance([
-      att('2026-07-01', 'absent'),
-      att('2026-08-03', 'present'),
-      att('2026-09-03', 'present'),
-      att('2026-10-03', 'absent'),
-      att('2026-11-03', 'late'),
-      att('2026-11-05', 'absent'),
-      att('2026-11-07', 'excused'),
-      att('2026-11-09', 'present'),
+describe('42-band: ota-ona Natijalar — prod kabi kam maʼlumot', () => {
+  // prod'dagi haqiqiy oʻquvchi koʻrinishi: 9 dars, oxirgi 2 tasiga kelmagan, 1 ta baho
+  const REAL = [
+    '2026-11-26',
+    '2026-11-28',
+    '2026-12-01',
+    '2026-12-03',
+    '2026-12-05',
+    '2026-12-08',
+    '2026-12-10',
+  ].map((d) => att(d, 'present'));
+  REAL.push(att('2026-12-12', 'absent'), att('2026-12-15', 'absent'));
+
+  it('darsma-dars: 7/9, ketma-ket 2 ta kelmagan, baho oʻz darsida', () => {
+    const c = childCharts(progress(REAL), [
+      { id: 'g', date: '2026-12-05', kind: 'homework', value: 100 },
     ]);
-    expect(pts.map((p) => p.value)).toEqual([100, 100, 0, 67]);
-    expect(pts.at(-1)).toMatchObject({ label: 'noyabr', detail: 'noyabr, 2026' });
+    expect([c.came, c.counted, c.missedInRow]).toEqual([7, 9, 2]);
+    expect(c.lessons).toHaveLength(9);
+    expect(c.lessons[4]).toEqual({ date: '2026-12-05', status: 'present', grade: 100 });
+    expect(c.grades).toEqual([{ label: '5-dekabr', value: 100 }]);
   });
 
-  it('testlar: sana boʻyicha, oxirgi 6 ta, nomi — detail', () => {
-    const list = Array.from({ length: 8 }, (_, i) =>
-      test(`2026-11-${String(10 + i)}`, `T${i}`, 50 + i),
-    ).reverse();
-    const pts = testPoints(list);
-    expect(pts).toHaveLength(6);
-    expect(pts[0]).toMatchObject({ detail: 'T2', value: 52 });
-    expect(pts.at(-1)).toMatchObject({ detail: 'T7', value: 57 });
+  it('sababli — hisobga olinmaydi, kech — keldi; haftalik %', () => {
+    const pts = weeklyAttendance([
+      att('2026-12-01', 'late'),
+      att('2026-12-03', 'absent'),
+      att('2026-12-05', 'excused'),
+      att('2026-12-08', 'present'),
+    ]);
+    expect(pts.map((p) => p.value)).toEqual([50, 100]);
   });
 
-  it('progress yoʻq — boʻsh grafiklar; baho shkalasi 100 yoki 5', () => {
-    expect(childCharts(null)).toEqual({ attendance: [], tests: [] });
+  it('testlar: oxirgi 6 ta; progress yoʻq — hammasi boʻsh; baho shkalasi', () => {
+    const list = Array.from({ length: 8 }, (_, i) => test(`2026-11-${10 + i}`, `T${i}`, 50 + i));
+    expect(testPoints(list.reverse()).map((p) => p.detail)).toEqual([
+      'T2',
+      'T3',
+      'T4',
+      'T5',
+      'T6',
+      'T7',
+    ]);
+    expect(childCharts(null)).toMatchObject({ lessons: [], came: 0, counted: 0, tests: [] });
     expect(gradeMax([{ label: 'a', value: 87 }])).toBe(100);
     expect(gradeMax([{ label: 'a', value: 4.5 }])).toBe(5);
   });
