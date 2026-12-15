@@ -18,7 +18,7 @@ import { useGradesQueueFlush } from './data/grades.js';
 import { DeskShell } from './desk/desk-shell.js';
 import { ExpandBanner } from './desk/expand-banner.js';
 import { useNavModel } from './nav-model.js';
-import { PhoneNavBar, phoneNav } from './phone-nav.js';
+import { MenuFrame, PhoneDrawer, phoneNav, usePhoneDrawer } from './phone-nav.js';
 import { SplitView, useSplit } from './split-view.js';
 import { useOnline } from './use-online.js';
 
@@ -39,6 +39,19 @@ function shellFlags(o: {
   };
 }
 
+/** Telegram «Orqaga»: yon panel ochiq bo'lsa — avval panelni yopadi (bosh sahifada ham). */
+function useShellBack(path: string) {
+  const router = useRouter();
+  const navigate = useNavigate();
+  const menu = usePhoneDrawer(path);
+  const back = () =>
+    router.history.canGoBack() ? router.history.back() : void navigate({ to: '/' });
+  // Faqat bosh sahifada orqaga yo'l yo'q; qolgan hamma ekranda, tablarda ham bor.
+  const onBack = menu.open ? menu.close : path === '/' ? null : back;
+  useBackButton(onBack);
+  return { menu, onBack };
+}
+
 /**
  * Mini App qobig'i: offline chiziq, xavfsiz zona, Telegram BackButton (ichki ekranlarda),
  * menyudagi "Sozlamalar" (C-04), rolga qarab pastki tablar (faqat tab ildizlarida).
@@ -48,7 +61,6 @@ export function AppLayout() {
   const online = useOnline();
   useAttendanceQueueFlush();
   useGradesQueueFlush();
-  const router = useRouter();
   const navigate = useNavigate();
   const h = useHaptic();
   const path = useRouterState({ select: (s) => s.location.pathname });
@@ -68,11 +80,7 @@ export function AppLayout() {
     h.selection();
     void navigate({ to, replace: path !== '/' });
   };
-  const back = () =>
-    router.history.canGoBack() ? router.history.back() : void navigate({ to: '/' });
-  // Faqat bosh sahifada orqaga yo'l yo'q; qolgan hamma ekranda, tablarda ham bor.
-  const onBack = path === '/' ? null : back;
-  useBackButton(onBack);
+  const { menu, onBack } = useShellBack(path);
   useSettingsButton(path === '/settings' ? null : () => void navigate({ to: '/settings' }));
 
   return (
@@ -98,8 +106,12 @@ export function AppLayout() {
         </DeskShell>
       ) : (
         <div className={showTabs ? 'pb-20' : ''}>
-          {drawer && showTabs && <PhoneNavBar side={phoneSide} path={path} />}
-          <Outlet />
+          <MenuFrame onMenu={drawer ? menu.show : undefined}>
+            <Outlet />
+          </MenuFrame>
+          {drawer && (
+            <PhoneDrawer side={phoneSide} path={path} open={menu.open} onClose={menu.close} />
+          )}
         </div>
       )}
       {showTabs && <TabBar items={tabs} active={path} onSelect={(item) => go(item.to)} />}

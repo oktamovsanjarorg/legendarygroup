@@ -125,11 +125,34 @@ describe('Keng ekran: roʻyxat + tafsilot (T-164)', () => {
     fireEvent.click(await screen.findByRole('button', { name: t.stabs.students }));
     await screen.findByText('Ali Valiyev');
     expect(wa.BackButton.visible).toBe(true);
-    // «Menyu» endi tab emas — yuqori chapdagi «☰» yon panelni ochadi (egasi, 2026-12-14).
+    // «Menyu» endi tab emas — sarlavha qatoridagi «☰» yon panelni ochadi (egasi, 2026-12-14).
     fireEvent.click(screen.getByRole('button', { name: t.stabs.menu }));
     await screen.findByRole('dialog');
+    // Panel ochiq — «Orqaga» avval panelni yopadi, sahifa o'zgarmaydi (2026-12-15).
+    act(() => wa.BackButton.click());
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(wa.BackButton.visible).toBe(true);
+    screen.getByText('Ali Valiyev');
     act(() => wa.BackButton.click());
     await waitFor(() => expect(wa.BackButton.visible).toBe(false));
-    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('telefonda: bosh sahifada panel ochiq — «Orqaga» yopadi; ichki sahifada ham «☰» bor', async () => {
+    narrow();
+    fakeApi();
+    const wa = appWebApp({ platform: 'android' });
+    render(<App webApp={wa} />);
+    fireEvent.click(await screen.findByRole('button', { name: t.stabs.menu }));
+    await screen.findByRole('dialog');
+    expect(wa.BackButton.visible).toBe(true);
+    act(() => wa.BackButton.click());
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(wa.BackButton.visible).toBe(false);
+    // Ichki sahifa (tab emas): panel yo'qolmaydi — «☰» shu yerda ham.
+    fireEvent.click(screen.getByRole('button', { name: t.stabs.menu }));
+    fireEvent.click(await screen.findByText(t.staffMore.items.assistant));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(wa.BackButton.visible).toBe(true);
+    screen.getByRole('button', { name: t.stabs.menu });
   });
 });
