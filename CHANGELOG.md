@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.9.1...legendarygroup-v0.10.0) (2026-12-15)
+
+
+### Features
+
+* **miniapp:** 0–100 baho maydoni — «Baho» yorlig'i va «/ 100» ([#253](https://github.com/oktamovsanjarorg/legendarygroup/issues/253)) ([d22baa0](https://github.com/oktamovsanjarorg/legendarygroup/commit/d22baa01d9250b6351246c0521da683ab1943489))
+
 ## [0.9.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.9.0...legendarygroup-v0.9.1) (2026-12-15)
 
 
