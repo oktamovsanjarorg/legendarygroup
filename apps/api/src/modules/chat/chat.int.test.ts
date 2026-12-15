@@ -252,6 +252,27 @@ describe('Xabarlar (T-252, ADR 0012)', () => {
     expect(lone.statusCode).toBe(409);
   });
 
+  it('34-band: roʻyxatda faqat oʻzi yozganlar — xodim boshlagan javobsiz suhbat chiqmaydi', async () => {
+    const admin = tokens.get('admin')!;
+    const s = await api('POST', 'students', admin, {
+      fullName: 'Sardor Qodirov',
+      phone: '+998901110003',
+    });
+    const quiet = await guardianOf(s.json<{ id: string }>().id, '+998905550103', TG + 4n);
+    const sent = await api('POST', `chat/threads/${quiet}/messages`, admin, {
+      text: 'Assalomu alaykum',
+    });
+    expect(sent.statusCode).toBe(200);
+    const ids = async () => {
+      const list = await api('GET', 'chat/threads', admin);
+      return list.json<{ items: { userId: string }[] }>().items.map((x) => x.userId);
+    };
+    expect(await ids()).not.toContain(quiet);
+    const quietToken = await tokenFor(t, db, quiet, 'guardian');
+    await api('POST', 'chat/me/messages', quietToken, { text: 'Vaalaykum' });
+    expect(await ids()).toContain(quiet);
+  });
+
   it('forbidden: ota-ona/oʻquvchi — xodim roʻyxati 403; xodim — /chat/me 403; tokensiz 401', async () => {
     for (const role of ['guardian', 'student'] as const)
       expect((await api('GET', 'chat/threads', tokens.get(role)!)).statusCode).toBe(403);

@@ -136,13 +136,20 @@ export class ChatRepository {
     return row ?? null;
   }
 
-  /** Roʻyxat: kutayotganlar tepada, keyin eng yangisi. `owners` — scope (null — hammasi). */
+  /**
+   * Roʻyxat: kutayotganlar tepada, keyin eng yangisi. `owners` — scope (null — hammasi).
+   * 34-band: faqat oʻzi yozgan (murojaat qilgan) odamlar; xodim boshlagan, javobsiz suhbat
+   * roʻyxatda yoʻq — uni qidiruv yoki «Yangi xabar» orqali ochish mumkin.
+   */
   async threads(
     owners: readonly string[] | null,
     waitingOnly: boolean,
   ): Promise<(ThreadHead & { unread: number })[]> {
     if (owners?.length === 0) return [];
-    const where: SQL[] = [];
+    const where: SQL[] = [
+      sql`EXISTS (SELECT 1 FROM ${chatMessages} m
+        WHERE m.thread_user_id = ${chatThreads.userId} AND m.direction = 'in')`,
+    ];
     if (owners) where.push(inArray(chatThreads.userId, [...owners]));
     if (waitingOnly) where.push(isNotNull(chatThreads.waitingSince));
     return this.db
@@ -158,7 +165,7 @@ export class ChatRepository {
         )`,
       })
       .from(chatThreads)
-      .where(where.length ? and(...where) : undefined)
+      .where(and(...where))
       .orderBy(sql`${chatThreads.waitingSince} IS NULL`, desc(chatThreads.lastMessageAt))
       .limit(LIST_LIMIT);
   }
