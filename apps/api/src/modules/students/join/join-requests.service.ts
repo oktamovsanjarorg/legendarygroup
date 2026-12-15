@@ -21,18 +21,11 @@ import { StudentsService } from '../students.service.js';
 import { familyData } from './join-codec.js';
 import { joinCard } from './join-card.js';
 import { FamilyPhoneService } from './family-phone.service.js';
-import { JoinQueryService } from './join-query.service.js';
+import { type JoinActor, JoinQueryService, JoinRefused } from './join-query.service.js';
 
 type JoinRow = typeof studentJoinRequests.$inferSelect;
 
-/** Qaror qiluvchi xodim: Director/Admin — hammasi; ustoz — oʻz guruhlari doirasida. */
-export interface JoinActor {
-  userId: string;
-  role: 'director' | 'admin' | 'teacher';
-}
-
-/** Kutilmagan holat: qaror bajarilmadi (xabar — foydalanuvchiga). */
-export class JoinRefused extends Error {}
+export { type JoinActor, JoinRefused } from './join-query.service.js';
 
 const INVITE_ACTION = [[{ text: '👨‍👩‍👧 Ota-onangizni ulang', data: 'inv:me' }]];
 
@@ -184,6 +177,7 @@ export class JoinRequestsService {
       return { studentId: d.studentId, text: '🔗 Bazadagi oʻquvchiga bogʻlandi', groupName: null };
     }
     if (mine && !mine.includes(d.groupId)) throw new JoinRefused('Bu guruh sizniki emas');
+    if (!d.confirmNew) await this.query.refuseStrongMatch(req.fullName, req.phone, tx);
     const input = CreateStudentRequest.parse({ fullName: req.fullName, phone: req.phone });
     const { enrollment: _e, ...student } = input;
     const created = await this.students.create(ctx, { ...student, allowDuplicate: true }, tx);

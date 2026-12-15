@@ -14,6 +14,9 @@ const subtitleOf = (r: StudentJoinRequestItem) =>
     .filter(Boolean)
     .join(' · ');
 
+/** 47-band: bazada aniq mos oʻquvchi(lar) — «yangi oʻquvchi» faqat ataylab. */
+export const strongOf = (r: StudentJoinRequestItem) => r.suggestions.filter((s) => s.strong);
+
 const linkLabel = (s: JoinSuggestion) =>
   s.groupName
     ? j.linkGroup.replace('{name}', s.fullName).replace('{group}', s.groupName)
@@ -46,7 +49,10 @@ export function JoinRequestsView({
           label: linkLabel(s),
           onSelect: act((r) => on.onLink(r, s)),
         })),
-        { label: j.group, onSelect: act(on.onGroup) },
+        {
+          label: strongOf(open).length > 0 ? j.groupOther : j.group,
+          onSelect: act(on.onGroup),
+        },
         { label: j.reject, tone: 'danger' as const, onSelect: act(on.onReject) },
       ]
     : [];
@@ -101,6 +107,19 @@ export function JoinGroupView({
     <main className="flex flex-col gap-3 p-2 pt-3 pb-6">
       <h1 className="px-2 text-xl font-semibold text-text">{j.pickGroup}</h1>
       <p className="px-2 text-sm text-text-muted">{nameOf(req)}</p>
+      {strongOf(req).length > 0 && (
+        <div role="alert" className="mx-2 flex flex-col gap-1 rounded-xl bg-warning-bg p-3">
+          <p className="text-base font-semibold text-text">
+            {j.strongWarn.replace(
+              '{names}',
+              strongOf(req)
+                .map((s) => s.fullName)
+                .join(', '),
+            )}
+          </p>
+          <p className="text-sm text-text-muted">{j.strongConfirm}</p>
+        </div>
+      )}
       <Section>
         {groups.map((g) => (
           <ListItem

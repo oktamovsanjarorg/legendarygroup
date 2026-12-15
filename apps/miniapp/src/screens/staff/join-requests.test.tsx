@@ -67,4 +67,22 @@ describe('T-229 Yangi oʻquvchilar (Mini App)', () => {
     fireEvent.click(button(/Matematika A1/));
     expect(onPick).toHaveBeenCalledWith(g);
   });
+
+  it('47-band: aniq mos — «Boshqa bola» yorligʻi va guruh sahifasida ogohlantirish', () => {
+    const strong: StudentJoinRequestItem = {
+      ...req,
+      suggestions: [{ ...req.suggestions[0]!, strong: true }],
+    };
+    const on = { onLink: vi.fn(), onGroup: vi.fn(), onReject: vi.fn() };
+    wrap(<JoinRequestsView items={[strong]} {...on} />);
+    fireEvent.click(button(/Karimov Bobur \(@bobur\)/));
+    expect(screen.queryByRole('button', { name: j.group })).toBeNull();
+    fireEvent.click(button(j.groupOther));
+    expect(on.onGroup).toHaveBeenCalledWith(strong);
+    cleanup();
+    wrap(<JoinGroupView req={strong} groups={[]} busy={false} onPick={vi.fn()} />);
+    expect(screen.getByRole('alert').textContent).toContain(
+      j.strongWarn.replace('{names}', 'Karimov Bobur'),
+    );
+  });
 });

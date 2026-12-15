@@ -71,7 +71,13 @@ export function StaffJoinGroupPage() {
                   req={req}
                   groups={gs}
                   busy={decide.isPending}
-                  onPick={(g) => run({ id, decision: { action: 'group', groupId: g.id } })}
+                  onPick={(g) =>
+                    run({
+                      id,
+                      // 47-band: ogohlantirish koʻrsatilgan sahifadan — «boshqa bola» tasdigʻi
+                      decision: { action: 'group', groupId: g.id, confirmNew: true },
+                    })
+                  }
                 />
               )}
             </QueryView>
