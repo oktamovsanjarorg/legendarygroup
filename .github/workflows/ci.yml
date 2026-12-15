@@ -180,6 +180,11 @@ jobs:
       - name: Bogʻliq paketlarni yigʻish
         run: pnpm exec turbo run build --filter='@lg/api^...'
 
+      # `lg_app` roli klaster darajasida (migratsiya 0001): parallel fayllar uni bir vaqtda
+      # yaratib poygaga tushmasin — oldindan bir marta.
+      - name: lg_app roli
+        run: psql postgres://postgres:postgres@localhost:5432/legendary_test -c 'CREATE ROLE lg_app NOLOGIN'
+
       # Qolgan env — testlarning o'zida (apps/api/src/test/env.ts).
       - name: Run Integration Tests (${{ matrix.shard }}/2)
         env:
