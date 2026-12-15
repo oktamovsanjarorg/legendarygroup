@@ -1,6 +1,6 @@
 import { formatDateShort, formatMoney, miniappMessages as t } from '@lg/i18n';
 import { ChildSwitcher, EmptyState } from '@lg/ui-tg';
-import { ArrowDown, ArrowUp, MessageCircle } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChartLine, MessageCircle } from 'lucide-react';
 import { type ChildSummary, TodayCard } from './home.js';
 import type { ChildResults } from './results.js';
 
@@ -15,6 +15,8 @@ interface Props {
   onPay: () => void;
   onChat: () => void;
   onAbsence: () => void;
+  /** 42-band: «Natijalar va grafiklar» ekrani. */
+  onCharts?: () => void;
 }
 
 function Tile({ label, value, extra }: { label: string; value: string; extra?: React.ReactNode }) {
@@ -139,6 +141,16 @@ export function SimpleHomeView(p: Props) {
       {p.results && <Standing r={p.results} />}
       {p.results && <Grades r={p.results} />}
       {p.results && <Comment r={p.results} />}
+      {p.onCharts && (
+        <button
+          type="button"
+          onClick={p.onCharts}
+          className="flex items-center justify-center gap-2 rounded-2xl bg-bg py-3.5 text-lg font-semibold text-link"
+        >
+          <ChartLine className="size-6" aria-hidden />
+          {s.charts}
+        </button>
+      )}
       {child.debt !== null && child.debt > 0n && (
         <div className="flex items-center justify-between gap-3 rounded-2xl bg-danger-bg p-4">
           <span className="text-xl font-bold text-danger">

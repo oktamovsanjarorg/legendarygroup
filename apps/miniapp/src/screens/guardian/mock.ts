@@ -58,6 +58,18 @@ export const RESULTS: ChildResults = {
     { label: '3-noy', value: 4.2 },
     { label: '10-noy', value: 4.4 },
   ],
+  charts: {
+    attendance: [
+      { label: 'avgust', detail: 'avgust, 2026', value: 75 },
+      { label: 'sentabr', detail: 'sentabr, 2026', value: 88 },
+      { label: 'oktabr', detail: 'oktabr, 2026', value: 92 },
+      { label: 'noyabr', detail: 'noyabr, 2026', value: 100 },
+    ],
+    tests: [
+      { label: '3-noy', detail: 'Unit 5 — Grammar', value: 76 },
+      { label: '10-noy', detail: 'Mock IELTS — Reading', value: 83 },
+    ],
+  },
 };
 
 export const TEST_RESULT: TestResult = {

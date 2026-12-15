@@ -27,7 +27,13 @@ const RESULTS: ChildResults = {
 };
 
 const view = (over: Partial<Parameters<typeof SimpleHomeView>[0]> = {}) => {
-  const fns = { onPay: vi.fn(), onChat: vi.fn(), onAbsence: vi.fn(), onSelect: vi.fn() };
+  const fns = {
+    onPay: vi.fn(),
+    onChat: vi.fn(),
+    onAbsence: vi.fn(),
+    onSelect: vi.fn(),
+    onCharts: vi.fn(),
+  };
   render(
     <TelegramProvider webApp={createFakeWebApp()}>
       <SimpleHomeView items={CHILDREN} selected="c1" results={RESULTS} {...fns} {...over} />
@@ -52,7 +58,10 @@ describe('42-band: ota-ona — bitta oddiy ekran', () => {
     fireEvent.click(screen.getByRole('button', { name: t.childHome.pay }));
     fireEvent.click(screen.getByRole('button', { name: s.chat }));
     fireEvent.click(screen.getByRole('button', { name: s.absence }));
-    expect([f.onPay, f.onChat, f.onAbsence].every((x) => x.mock.calls.length === 1)).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: s.charts }));
+    expect(
+      [f.onPay, f.onChat, f.onAbsence, f.onCharts].every((x) => x.mock.calls.length === 1),
+    ).toBe(true);
   });
 
   it('qarz yoʻq (avans) — qizil qator yoʻq; natija hali yuklanmagan — bloklar chiqmaydi', () => {

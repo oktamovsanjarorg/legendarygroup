@@ -50,6 +50,7 @@ export function GuardianHomePage() {
               onPay={() => void navigate({ to: '/pay' })}
               onChat={() => void navigate({ to: '/chat' })}
               onAbsence={() => void navigate({ to: '/absence' })}
+              onCharts={() => void navigate({ to: '/results' })}
             />
           )}
         </QueryView>
@@ -93,10 +94,8 @@ export function GuardianResultsPage() {
   const children = useChildren();
   const [childId, setChildId] = useSelectedChild(children.data?.map((c) => c.id) ?? []);
   const results = useChildResults(childId);
-  const navigate = useNavigate();
-  // T-214: test yoki «To'liq hisobot» — farzandning hisobot ekrani (oʻrin, boʻlimlar, PDF/Excel).
-  const openReport = () =>
-    childId && void navigate({ to: '/results/student/$studentId', params: { studentId: childId } });
+  // 42-band (Sanjar): ota-onaga fayl (PDF/Excel) kerak emas — «Toʻliq hisobot» havolasi yoʻq,
+  // grafiklar shu sahifada. Hisobot ekrani (T-214) xodimlar uchun qoladi.
   return (
     <QueryView
       query={children}
@@ -110,8 +109,6 @@ export function GuardianResultsPage() {
               selected={childId ?? ''}
               onSelect={setChildId}
               data={data}
-              onTest={openReport}
-              onReport={openReport}
             />
           )}
         </QueryView>
