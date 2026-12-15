@@ -39,7 +39,7 @@ export const staffMessages = {
     title: 'Menyu',
     sections: {
       admission: 'Qabul',
-      lessons: 'Oʻqish',
+      lessons: 'Kundalik',
       money: 'Pul',
       comms: 'Aloqa',
       control: 'Nazorat',

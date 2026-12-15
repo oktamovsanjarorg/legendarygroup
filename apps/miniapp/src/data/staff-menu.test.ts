@@ -11,15 +11,9 @@ const keys = (groups: ReturnType<typeof staffMenuFor>) =>
 describe('MS-06 Koʻproq (T-130)', () => {
   it('Admin: toʻlov tabda — takrorlanmaydi; navbat menyuda; soʻrovlar — ruxsat yoʻq (Q-113)', () => {
     expect(keys(staffMenuFor(ROLE_PERMISSIONS.admin, tabPaths('admin')))).toEqual([
-      'newStudent',
-      'leads',
-      'linkRequests',
-      'results',
       'groups',
+      'results',
       'calendar',
-      'holidays',
-      'courses',
-      'rooms',
       'debtors',
       'payments',
       'queue',
@@ -28,23 +22,23 @@ describe('MS-06 Koʻproq (T-130)', () => {
       'chat',
       'reports',
       'forecasts',
+      'courses',
+      'rooms',
+      'holidays',
       'assistant',
       'help',
       'sessions',
+      'newStudent',
+      'leads',
+      'linkRequests',
     ]);
   });
 
   it('Director: navbat va soʻrovlar menyuda; moliya — tabda (Q-113)', () => {
     expect(keys(staffMenuFor(ROLE_PERMISSIONS.director, tabPaths('director')))).toEqual([
-      'newStudent',
-      'leads',
-      'linkRequests',
-      'results',
       'groups',
+      'results',
       'calendar',
-      'holidays',
-      'courses',
-      'rooms',
       'pay',
       'debtors',
       'payments',
@@ -59,11 +53,17 @@ describe('MS-06 Koʻproq (T-130)', () => {
       'forecasts',
       'audit',
       'people',
+      'courses',
+      'rooms',
+      'holidays',
       'settings',
       'debtReset',
       'assistant',
       'help',
       'sessions',
+      'newStudent',
+      'leads',
+      'linkRequests',
     ]);
   });
 

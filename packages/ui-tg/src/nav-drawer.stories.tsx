@@ -2,14 +2,13 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   BookOpen,
   CalendarCheck,
+  BarChart3,
   HandCoins,
-  Megaphone,
   MessageCircle,
   Percent,
   Settings,
   Sparkles,
   UserCheck,
-  UserPlus,
   Users,
   Wallet,
 } from 'lucide-react';
@@ -20,26 +19,25 @@ const meta = { title: 'ui-tg/NavDrawer' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Telefondagi «☰» paneli: har boʻlim oʻz rangida (egasi, 2026-12-15). */
+/** Telefondagi «☰» paneli: koʻp ishlatiladigani tepada, qolgani sarlavhali boʻlimlarda (2026-12-15). */
 const GROUPS: SideNavGroup[] = [
   {
     key: 'main',
     items: [
       { to: '/', label: 'Bugun', icon: CalendarCheck, tone: 'rose', badge: 3 },
       { to: '/s', label: 'Oʻquvchilar', icon: Users, tone: 'violet' },
+      { to: '/ch', label: 'Xabarlar', icon: MessageCircle, tone: 'amber', badge: 2 },
       { to: '/a', label: 'Davomat', icon: UserCheck, tone: 'blue' },
       { to: '/p', label: 'Toʻlov kiritish', icon: Wallet, tone: 'green' },
     ],
   },
   {
-    key: 'admission',
-    title: 'Qabul',
-    items: [{ to: '/n', label: 'Yangi oʻquvchi', icon: UserPlus, tone: 'violet' }],
-  },
-  {
     key: 'lessons',
-    title: 'Darslar',
-    items: [{ to: '/c', label: 'Kurslar', icon: BookOpen, tone: 'blue' }],
+    title: 'Kundalik',
+    items: [
+      { to: '/g', label: 'Guruhlar', icon: Users, tone: 'blue' },
+      { to: '/r', label: 'Natijalar', icon: BarChart3, tone: 'blue' },
+    ],
   },
   {
     key: 'money',
@@ -50,20 +48,17 @@ const GROUPS: SideNavGroup[] = [
     ],
   },
   {
-    key: 'comms',
-    title: 'Aloqa',
+    key: 'setup',
+    title: 'Sozlash',
     items: [
-      { to: '/ch', label: 'Xabarlar', icon: MessageCircle, tone: 'amber', badge: 2 },
-      { to: '/an', label: 'Eʼlonlar', icon: Megaphone, tone: 'amber' },
+      { to: '/c', label: 'Kurslar', icon: BookOpen, tone: 'slate' },
+      { to: '/st', label: 'Sozlamalar', icon: Settings, tone: 'slate' },
     ],
   },
   {
     key: 'self',
     title: 'Yordam',
-    items: [
-      { to: '/ai', label: 'AI yordamchi', icon: Sparkles, tone: 'teal' },
-      { to: '/st', label: 'Sozlamalar', icon: Settings, tone: 'slate' },
-    ],
+    items: [{ to: '/ai', label: 'AI yordamchi', icon: Sparkles, tone: 'teal' }],
   },
 ];
 

@@ -87,21 +87,33 @@ function Badge({ n }: { n: number }) {
   );
 }
 
-function Item({ item, on, onSelect }: { item: SideNavItem; on: boolean; onSelect: () => void }) {
+function Item({
+  item,
+  on,
+  onSelect,
+  large,
+}: {
+  item: SideNavItem;
+  on: boolean;
+  onSelect: () => void;
+  /** Telefondagi «☰» panel: barmoq uchun kattaroq qator (Sanjar, 2026-12-15: «qatorlar mitti»). */
+  large?: boolean | undefined;
+}) {
   const Icon = item.icon;
+  const size = large ? 'h-12 gap-3 text-[15px]' : 'h-10 gap-2.5 text-[13px]';
   return (
     <button
       type="button"
       aria-current={on ? 'page' : undefined}
       onClick={onSelect}
-      className={`group flex h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] transition-colors ${
+      className={`group flex w-full items-center rounded-lg px-2.5 text-left transition-colors ${size} ${
         on
           ? 'bg-primary/10 font-semibold text-primary'
           : 'text-text hover:bg-surface active:bg-surface'
       }`}
     >
       {item.tone ? (
-        <ToneIcon icon={Icon} tone={item.tone} size="sm" />
+        <ToneIcon icon={Icon} tone={item.tone} size={large ? 'md' : 'sm'} />
       ) : (
         <Icon
           className={`size-[18px] shrink-0 ${on ? 'text-primary' : 'text-text-muted group-hover:text-text'}`}
@@ -152,7 +164,13 @@ function Group(p: {
       )}
       {expanded &&
         group.items.map((i) => (
-          <Item key={i.to} item={i} on={i.to === current} onSelect={() => p.onSelect(i)} />
+          <Item
+            key={i.to}
+            item={i}
+            on={i.to === current}
+            large={p.fixed}
+            onSelect={() => p.onSelect(i)}
+          />
         ))}
     </div>
   );
@@ -177,7 +195,7 @@ export function SideNav({
   return (
     <nav
       aria-label="Boʻlimlar"
-      className="sticky top-0 flex h-screen w-64 shrink-0 flex-col border-r border-border bg-bg"
+      className={`sticky top-0 flex h-screen shrink-0 flex-col border-r border-border bg-bg ${allOpen ? 'w-72' : 'w-64'}`}
     >
       {brand && <div className="px-4 pb-2 pt-4">{brand}</div>}
       {search && (
