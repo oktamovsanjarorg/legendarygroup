@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.5.0...legendarygroup-v0.6.0) (2026-12-15)
+
+
+### Features
+
+* **miniapp:** T-229 «Yangi o'quvchilar» — Bugun'dan bog'lash, guruhga qo'shish ([#238](https://github.com/oktamovsanjarorg/legendarygroup/issues/238)) ([ec7c0aa](https://github.com/oktamovsanjarorg/legendarygroup/commit/ec7c0aa6af43c242c1bcf3711e913563d204dec6))
+
 ## [0.5.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.4.0...legendarygroup-v0.5.0) (2026-12-15)
 
 
