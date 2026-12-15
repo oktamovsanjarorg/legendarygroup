@@ -1,4 +1,13 @@
-import { auditLogs, closeDb, createDb, type Database, seed, sessions, users } from '@lg/db';
+import {
+  auditLogs,
+  closeDb,
+  createDb,
+  type Database,
+  seed,
+  sessions,
+  staffInvites,
+  users,
+} from '@lg/db';
 import { createTempDb, type TempDb } from '@lg/db/testing';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -41,8 +50,8 @@ describe('pnpm cli director:create (T-008)', () => {
       now,
     );
     const [u] = await db.select().from(users).where(eq(users.id, userId));
-    expect([u?.phone, u?.telegramId]).toEqual(['+998901112233', null]);
-    expect(u && 'passwordHash' in u).toBe(false);
+    expect([u?.phone, u?.passwordHash, u?.telegramId]).toEqual(['+998901112233', null, null]);
+    expect(await db.select().from(staffInvites)).toHaveLength(0);
   });
 
   it("faol Director bo'lsa — qayta ishlatib bo'lmaydi (--force yo'q)", async () => {
