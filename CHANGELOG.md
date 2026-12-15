@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.14.0...legendarygroup-v0.15.0) (2026-12-15)
+
+
+### Features
+
+* **miniapp:** one simple screen for parents ([#265](https://github.com/oktamovsanjarorg/legendarygroup/issues/265)) ([8b4a6f8](https://github.com/oktamovsanjarorg/legendarygroup/commit/8b4a6f8ff77de119e658b8a279a0898386ed8fa6))
+
 ## [0.14.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.13.0...legendarygroup-v0.14.0) (2026-12-15)
 
 
