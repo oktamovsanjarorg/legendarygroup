@@ -17,7 +17,6 @@ import {
   changedGrades,
   type CommentDrafts,
   draftComments,
-  gradeKey,
   type GradeValues,
   type LessonGrades,
 } from '../../data/grades-map.js';
@@ -29,8 +28,7 @@ import {
   toggled,
 } from './attendance-marks.js';
 import { ReasonBlock } from './attendance.js';
-import { RowComments } from './grade-comment.js';
-import { FivePicker, HundredInput } from './grade-picker.js';
+import { GradeCell, NO_GRADE } from './lesson-grade-cell.js';
 import { LessonHeader, type LessonInfo } from './lesson-header.js';
 import { type LessonSaveResult, type LessonSummary, saveText, summarize } from './lesson-form.js';
 import { MarkSheet } from './mark-sheet.js';
@@ -104,7 +102,10 @@ function pending(o: {
   const { p, base, marks, values, drafts } = o;
   const attendance = !p.attendanceLocked && (isDirty(base, marks) || !p.saved);
   const open = p.grades !== null && !p.gradesLocked;
-  const grades = open && p.grades ? changedGrades(p.grades.saved, values) : [];
+  // Sanjar (36-band): kelmagan oʻquvchiga baho qoʻyilmaydi — faqat izoh (ota-onaga).
+  const came = (id: string) => !NO_GRADE.has(marks[id]?.kind ?? 'present');
+  const grades =
+    open && p.grades ? changedGrades(p.grades.saved, values).filter((g) => came(g.studentId)) : [];
   const comments = open ? draftComments(drafts) : [];
   return { attendance, grades, comments, n: grades.length + comments.length };
 }
@@ -138,8 +139,6 @@ function useLessonForm(p: LessonViewProps) {
   return { marks, setMarks, values, setValues, drafts, setDrafts, summary };
 }
 
-type LessonForm = ReturnType<typeof useLessonForm>;
-
 function KindPicker(p: {
   kinds: readonly GradedKind[];
   value: GradedKind;
@@ -167,41 +166,6 @@ function Notices(p: { props: LessonViewProps; summary: LessonSummary | null }) {
       {p.props.attendanceLocked && <p className={box}>{p.props.attendanceLocked}</p>}
       {p.props.grades && p.props.gradesLocked && <p className={box}>{l.gradesLocked}</p>}
     </>
-  );
-}
-
-interface GradeCellProps {
-  student: RosterStudent;
-  grades: LessonGrades;
-  kind: GradedKind;
-  form: LessonForm;
-  disabled: boolean;
-  onPick: () => void;
-}
-
-/** Qator ostida: baho va izoh; kelmagan — xira, lekin baholash mumkin (uy vazifasi). */
-function GradeCell({ student: s, grades, kind, form: f, disabled, onPick }: GradeCellProps) {
-  const Picker = grades.scale === '0_5' ? FivePicker : HundredInput;
-  const key = gradeKey(s.id, kind);
-  return (
-    <div className={`flex flex-col gap-2 ${f.marks[s.id]?.kind === 'absent' ? 'opacity-70' : ''}`}>
-      <Picker
-        name={s.name}
-        value={f.values[key]}
-        disabled={disabled}
-        onPick={(v) => {
-          onPick();
-          f.setValues((cur) => ({ ...cur, [key]: v }));
-        }}
-      />
-      <RowComments
-        name={s.name}
-        saved={grades.comments?.[s.id] ?? []}
-        draft={f.drafts[s.id]}
-        disabled={disabled}
-        onChange={(d) => f.setDrafts((cur) => ({ ...cur, [s.id]: d }))}
-      />
-    </div>
   );
 }
 

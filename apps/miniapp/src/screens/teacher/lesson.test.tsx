@@ -33,12 +33,16 @@ const view = (over: Partial<LessonViewProps> = {}) => {
   );
   return { wa, onSave };
 };
-const pick = (name: string, v: number) =>
+const pick = (name: string, v: number) => {
+  // 36-band (A): katak yopiq — avval «Baho qoʻyish».
+  const open = screen.queryByRole('button', { name: t.grades.openFor.replace('{name}', name) });
+  if (open) fireEvent.click(open);
   fireEvent.click(
     screen
       .getByRole('radiogroup', { name: t.grades.pick.replace('{name}', name) })
       .querySelectorAll('button')[v]!,
   );
+};
 
 describe('MT-02 Dars — davomat va baho birga (T-217, FR-ATT-1/2, FR-GRD-1)', () => {
   it('bitta MainButton: kelmagan + baho → birga saqlanadi, keyin xulosa', async () => {
@@ -76,9 +80,32 @@ describe('MT-02 Dars — davomat va baho birga (T-217, FR-ATT-1/2, FR-GRD-1)', (
     expect(
       screen.getByRole('button', { name: `${S1.name}: ${t.attendance.present}` }),
     ).toHaveProperty('disabled', true);
-    const r = screen.getByRole('radiogroup', { name: t.grades.pick.replace('{name}', S1.name) });
-    expect(r.querySelector('button')?.hasAttribute('disabled')).toBe(true);
+    // Muddat tugagan, baho yoʻq — katak ham, «Baho qoʻyish» ham chiqmaydi.
+    expect(screen.queryByRole('radiogroup')).toBeNull();
+    expect(screen.queryByText(t.grades.open)).toBeNull();
     expect(wa.MainButton.params.is_visible).toBeFalsy();
+  });
+
+  it('36-band (A): baho katagi yopiq; kelmadi — baho yoʻq, izoh ochiq (ota-onaga)', async () => {
+    const { wa, onSave } = view();
+    expect(screen.queryByRole('radiogroup')).toBeNull();
+    expect(screen.getAllByText(t.grades.open)).toHaveLength(S.length);
+    pick(S2.name, 3);
+    fireEvent.click(screen.getByRole('button', { name: `${S2.name}: ${t.attendance.present}` }));
+    expect(
+      screen.queryByRole('radiogroup', { name: t.grades.pick.replace('{name}', S2.name) }),
+    ).toBeNull();
+    const note = screen.getByRole('textbox', {
+      name: t.grades.commentFor.replace('{name}', S2.name),
+    });
+    fireEvent.change(note, { target: { value: 'Uy vazifasini olib keting' } });
+    await waitFor(() => expect(wa.MainButton.params.text).toBe('Saqlash · 3/4 keldi, 1 baho'));
+    act(() => wa.MainButton.click());
+    const input = onSave.mock.calls[0]![0];
+    expect(input.grades).toEqual([]);
+    expect(input.comments).toEqual([
+      { studentId: S2.id, text: 'Uy vazifasini olib keting', visibility: 'guardian' },
+    ]);
   });
 
   it('baholash yoqilmagan — faqat davomat; oflayn saqlash — xulosada ogohlantirish', async () => {
