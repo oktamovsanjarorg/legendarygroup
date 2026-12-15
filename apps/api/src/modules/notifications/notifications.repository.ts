@@ -58,6 +58,26 @@ export class NotificationsRepository {
     return created;
   }
 
+  /** Bir hodisaning kartasi (dedupe kaliti bo'yicha) — qayta yubormay yangilash uchun. */
+  async findByDedupeKey(dedupeKey: string) {
+    const [row] = await this.db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.dedupeKey, dedupeKey));
+    return row;
+  }
+
+  /** Karta matni va tugmalari yangilandi (Telegram'dagi xabar alohida tahrirlanadi). */
+  async updateContent(
+    id: string,
+    c: { title: string | null; body: string; payload: Record<string, unknown> },
+  ) {
+    await this.db
+      .update(notifications)
+      .set({ ...c, updatedAt: sql`now()` })
+      .where(eq(notifications.id, id));
+  }
+
   /** Foydalanuvchi sozlamalarini oladi */
   async getUserPreferences(userId: string) {
     return this.db

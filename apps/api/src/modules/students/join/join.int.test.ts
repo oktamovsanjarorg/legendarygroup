@@ -12,6 +12,7 @@ import {
   students,
   users,
 } from '@lg/db';
+import { formatPhone } from '@lg/i18n';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createUserWithRole, tokenFor } from '../../../test/role-tokens.js';
@@ -153,6 +154,18 @@ describe('T-229: bot soʻrovi', () => {
       .where(eq(studentJoinRequests.telegramId, TG + 2n));
     expect(rows).toHaveLength(1);
     expect(rows[0]?.phone).toBe('+998934440098');
+  });
+
+  it('Telegram raqami, keyin qoʻlda boshqa raqam → har xodimga bitta karta, yangi raqam bilan', async () => {
+    await submit(TG + 7n, 'Raqami Almashgan', '+998934440155', true);
+    await submit(TG + 7n, 'Raqami Almashgan', '+998934440156', false);
+    const mine = async (userId: string) =>
+      (await cardsFor(userId)).filter((c) => c.title?.includes('Almashgan'));
+    const cards = await mine(adminId);
+    expect(cards).toHaveLength(1);
+    expect((await mine(teacherId)).length).toBeLessThanOrEqual(1);
+    expect(cards[0]?.body).toContain(`${formatPhone('+998934440156')} (qoʻlda yozilgan)`);
+    expect(cards[0]?.body).not.toContain(formatPhone('+998934440155'));
   });
 
   it('ustoz «Bogʻlash» (oʻz guruhidagi) → ulanadi, oʻquvchiga «qabul qilindi» + «Ota-onangizni ulang»', async () => {
