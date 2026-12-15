@@ -1,5 +1,9 @@
 /** Mini App — xodim ish ekranlari (MS-11, MS-14, MS-16, MS-18, MS-27; Q-99). */
 export const staffWorkMessages = {
+  split: {
+    list: 'Roʻyxat',
+    pick: 'Chapdagi roʻyxatdan tanlang — tafsilot shu yerda ochiladi.',
+  },
   staffKit: {
     call: 'Qoʻngʻiroq qilish',
     cancel: 'Bekor qilish',

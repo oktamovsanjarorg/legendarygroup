@@ -36,6 +36,7 @@ export type StaffMenuKey =
   | 'settings'
   | 'audit'
   | 'assistant'
+  | 'studentView'
   | 'help'
   | 'sessions';
 
@@ -129,6 +130,7 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
   { key: 'settings', section: 'setup', permission: 'settings.manage', to: '/staff/settings' },
   { key: 'debtReset', section: 'setup', permission: 'debt.write_off', to: '/staff/debt-reset' },
   { key: 'assistant', section: 'self', permission: 'student.manage', to: '/staff/assistant' },
+  { key: 'studentView', section: 'self', permission: 'student.view', to: '/staff/view' },
   { key: 'help', section: 'self', permission: null, to: '/staff/help' },
   { key: 'sessions', section: 'self', permission: null, to: '/staff/sessions' },
 ];

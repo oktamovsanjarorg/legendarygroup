@@ -20,6 +20,7 @@ import { ExpandBanner } from './desk/expand-banner.js';
 import { useNavModel } from './nav-model.js';
 import { MenuFrame, navTitle, PhoneDrawer, phoneNav, usePhoneDrawer } from './phone-nav.js';
 import { SplitView, useSplit } from './split-view.js';
+import { StaffViewBar } from './staff-view-bar.js';
 import { useOnline } from './use-online.js';
 
 /** Qaysi navigatsiya ko'rinadi: telefonda — tab ildizida pastki menyu; keng ekranda — yon panel. */
@@ -51,6 +52,12 @@ function useShellBack(path: string) {
   useBackButton(onBack);
   return { menu, onBack };
 }
+
+const SAFE = {
+  paddingTop: 'var(--lg-safe-top, 0px)',
+  paddingLeft: 'var(--lg-safe-left, 0px)',
+  paddingRight: 'var(--lg-safe-right, 0px)',
+};
 
 /**
  * Mini App qobig'i: offline chiziq, xavfsiz zona, Telegram BackButton (ichki ekranlarda),
@@ -85,15 +92,9 @@ export function AppLayout() {
   useSettingsButton(path === '/settings' ? null : () => void navigate({ to: '/settings' }));
 
   return (
-    <div
-      className="min-h-screen"
-      style={{
-        paddingTop: 'var(--lg-safe-top, 0px)',
-        paddingLeft: 'var(--lg-safe-left, 0px)',
-        paddingRight: 'var(--lg-safe-right, 0px)',
-      }}
-    >
+    <div className="min-h-screen" style={SAFE}>
       {!online && <OfflineBanner />}
+      <StaffViewBar />
       <ExpandBanner on={!wide && side.length > 1} />
       {showSide ? (
         <DeskShell path={path} side={side} onBack={onBack}>
