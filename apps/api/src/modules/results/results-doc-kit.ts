@@ -32,9 +32,23 @@ export const pctText = (v: number | null): string => (v === null ? '—' : `${de
 export const toneOfPct = (v: number | null, kind: ResultsToneKind = 'score'): Tone | undefined =>
   percentTone(v, RESULTS_TONES[kind].good, RESULTS_TONES[kind].warn);
 
-/** Foiz katagi: rang — yaxshi/o'rta/past. */
+/**
+ * Maʼlumot yoʻq — boʻsh katak emas, «—» (T-228, egasi: Excel'da «chala maʼlumot» koʻrinardi).
+ * PDF ham shu hujjatdan chiziladi.
+ */
+export const NONE: Cell = { v: t.none, tone: 'muted' };
+
+/** Son yoki matn; yoʻq boʻlsa — «—». */
+export const orNone = (v: number | string | null | undefined): Cell =>
+  v === null || v === undefined || v === '' ? NONE : v;
+
+/** Test yozilmagan — «yozmagan». */
+export const scoreCell = (v: number | null | undefined): Cell =>
+  v === null || v === undefined ? { v: t.notWritten, tone: 'muted' } : v;
+
+/** Foiz katagi: rang — yaxshi/o'rta/past; yoʻq — «—». */
 export const pctCell = (v: number | null, kind: ResultsToneKind = 'score'): Cell =>
-  v === null ? null : { v, tone: toneOfPct(v, kind) };
+  v === null ? NONE : { v, tone: toneOfPct(v, kind) };
 
 export const attendanceCell = (v: number | null): Cell => pctCell(v, 'attendance');
 
@@ -95,10 +109,10 @@ export const summaryCells = (s: ResultsSummary): Cell[] => [
   s.absent ? { v: s.absent, tone: 'bad' } : 0,
   s.excused,
   attendanceCell(s.attendancePct),
-  s.homework.avg,
+  orNone(s.homework.avg),
   pctCell(s.homework.pct),
   missingCell(s.homework.missing),
-  s.activity.avg,
+  orNone(s.activity.avg),
   pctCell(s.tests.avgPct, 'tests'),
 ];
 
