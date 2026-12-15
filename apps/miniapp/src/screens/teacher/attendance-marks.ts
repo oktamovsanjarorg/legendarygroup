@@ -5,6 +5,8 @@ export interface RosterStudent {
   name: string;
   /** Ota-ona oldindan "sababli" xabar bergan (FR-ATT-7). */
   preExcused?: boolean;
+  /** `false` — ota-ona botga ulanmagan: izoh unga bormaydi (36-band). */
+  parentOnBot?: boolean;
 }
 
 export type Marks = Readonly<Record<string, AttendanceMark>>;

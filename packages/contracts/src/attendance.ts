@@ -58,6 +58,8 @@ export const LessonAttendanceSchema = z.object({
       fullName: z.string(),
       code: z.string(),
       advanceAbsenceReason: z.string().optional().nullable(),
+      /** Birorta ota-onasi botga ulangan (izoh va xabar boradi). */
+      parentOnBot: z.boolean().optional(),
     }),
   ),
 });

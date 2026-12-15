@@ -108,6 +108,18 @@ describe('MT-02 Dars — davomat va baho birga (T-217, FR-ATT-1/2, FR-GRD-1)', (
     ]);
   });
 
+  it('36-band: ota-ona botda yoʻq — izoh ostida ogohlantirish', () => {
+    view({
+      students: [
+        { ...S1, parentOnBot: false },
+        { ...S2, parentOnBot: true },
+      ],
+    });
+    for (const s of [S1, S2])
+      fireEvent.click(screen.getByRole('button', { name: `${s.name}: ${t.attendance.present}` }));
+    expect(screen.getAllByText(t.grades.parentNotOnBot)).toHaveLength(1);
+  });
+
   it('baholash yoqilmagan — faqat davomat; oflayn saqlash — xulosada ogohlantirish', async () => {
     const { wa, onSave } = view({ grades: null });
     expect(screen.queryByRole('radiogroup')).toBeNull();

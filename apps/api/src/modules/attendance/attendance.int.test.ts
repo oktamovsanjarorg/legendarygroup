@@ -169,6 +169,9 @@ describe('T-111, T-112, T-113 Davomat tizimi (BR-29, BR-30, BR-31, BR-32)', () =
     expect(body.expectedStudents.length).toBe(2);
     expect(body.expectedStudents.map((s) => s.id)).toContain(student1Id);
     expect(body.expectedStudents.map((s) => s.id)).toContain(student2Id);
+    // 36-band: 1-oʻquvchining ota-onasi foydalanuvchiga ulangan (botda), 2-sining — yoʻq.
+    const onBot = (id: string) => body.expectedStudents.find((s) => s.id === id)?.parentOnBot;
+    expect([onBot(student1Id), onBot(student2Id)]).toEqual([true, false]);
   });
 
   it('ustoz bugungi darsga davomat belgilaydi (FR-ATT-2, BR-29)', async () => {
