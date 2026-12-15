@@ -20,6 +20,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { MENU_PATH, MenuFrame } from '../phone-nav.js';
 
 /**
  * Maket (T-017c) yordamchilari: har ekranning 5 holati (11-ux §4.6) bir xil ko'rinishda.
@@ -51,7 +52,7 @@ export const STAFF_TABS: TabItem[] = [
   { screen: 'MS-01', to: '/', label: t.stabs.today, icon: CalendarCheck, badge: 2 },
   { screen: 'MS-04', to: '/search', label: t.stabs.students, icon: Users },
   { screen: 'MS-19', to: '/finance', label: t.stabs.finance, icon: ChartLine },
-  { screen: 'MS-06', to: '/more', label: t.stabs.menu, icon: LayoutGrid },
+  { screen: 'MS-06', to: MENU_PATH, label: t.stabs.menu, icon: LayoutGrid },
 ];
 
 /** Tab ildiz ekrani: pastda rol menyusi (standart — Ustoz). */
@@ -64,10 +65,13 @@ export function TabRoot({
   tabs?: TabItem[];
   children: ReactNode;
 }) {
+  // Xodim telefonda (ilovadagi kabi): «Menyu» tabi o'rniga sarlavha qatorida «☰».
+  const staff = tabs === STAFF_TABS;
+  const items = staff ? tabs.filter((x) => x.to !== MENU_PATH) : tabs;
   return (
     <div className="pb-20">
-      {children}
-      <TabBar items={tabs} active={active} onSelect={() => undefined} />
+      <MenuFrame onMenu={staff ? () => undefined : undefined}>{children}</MenuFrame>
+      <TabBar items={items} active={active} onSelect={() => undefined} />
     </div>
   );
 }

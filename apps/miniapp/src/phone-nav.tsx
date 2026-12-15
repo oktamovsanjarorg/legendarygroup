@@ -1,7 +1,7 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { MenuButton, NavDrawer, type SideNavGroup, type TabItem } from '@lg/ui-tg';
 import { useNavigate } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Brand } from './desk/desk-parts.js';
 
 /** Pastki «Menyu» tabi — telefonda yon panelga almashgan (yoʻli `/staff/more` ochiq qoladi). */
@@ -34,26 +34,55 @@ export function phoneNav(
   return { tabs: phoneTabs(nav.tabs, drawer), side: nav.side, phoneSide, drawer };
 }
 
-/** Tab ildizlarida yuqori chapda «☰»: bosilsa — kompyuterdagi kabi boʻlimlar paneli. */
-export function PhoneNavBar(p: { side: readonly SideNavGroup[]; path: string }) {
-  const navigate = useNavigate();
+/** Yon panel holati: boshqa ekranga o'tilsa (Telegram «Orqaga» ham) — yopiladi. */
+export function usePhoneDrawer(path: string) {
   const [open, setOpen] = useState(false);
-  // Boshqa ekranga o'tilsa (Telegram «Orqaga» ham) — panel yopiladi.
-  useEffect(() => setOpen(false), [p.path]);
+  useEffect(() => setOpen(false), [path]);
+  return { open, show: () => setOpen(true), close: () => setOpen(false) };
+}
+
+/**
+ * «☰» — sahifa sarlavhasi qatorida, chapda (egasi, 2026-12-15: alohida qator joy yeydi) va har
+ * ekranda, ichki sahifalarda ham (aks holda panel «yo'qolib qoladi»). `onMenu` yo'q — o'zgarishsiz.
+ */
+export function MenuFrame(p: { onMenu?: (() => void) | undefined; children: ReactNode }) {
+  if (!p.onMenu) return <>{p.children}</>;
   return (
-    <>
-      <header className="sticky top-0 z-30 flex h-12 items-center bg-surface/95 px-1 backdrop-blur">
-        <MenuButton label={t.stabs.menu} onClick={() => setOpen(true)} />
-      </header>
-      <NavDrawer
-        open={open}
-        onClose={() => setOpen(false)}
-        groups={p.side}
-        active={p.path}
-        brand={<Brand />}
-        closeLabel={t.desk.close}
-        onSelect={(i) => void navigate({ to: i.to })}
-      />
-    </>
+    <div className="relative [&_h1]:pl-11">
+      <div className="absolute top-1.5 left-1 z-30">
+        <MenuButton label={t.stabs.menu} onClick={p.onMenu} />
+      </div>
+      {p.children}
+    </div>
+  );
+}
+
+/** Telefondagi yon panel: band tanlansa — o'sha ekran, panel yopiladi. */
+export function PhoneDrawer(p: {
+  side: readonly SideNavGroup[];
+  path: string;
+  open: boolean;
+  onClose: () => void;
+}) {
+  const navigate = useNavigate();
+  // Panel ochiq — orqadagi sahifa aylanmaydi (aks holda barmoq ostida ikkalasi suriladi).
+  useEffect(() => {
+    if (!p.open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [p.open]);
+  return (
+    <NavDrawer
+      open={p.open}
+      onClose={p.onClose}
+      groups={p.side}
+      active={p.path}
+      brand={<Brand />}
+      closeLabel={t.desk.close}
+      onSelect={(i) => void navigate({ to: i.to })}
+    />
   );
 }
