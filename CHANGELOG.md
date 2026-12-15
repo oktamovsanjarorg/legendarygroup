@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.16.0...legendarygroup-v0.16.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **miniapp:** ota-ona Natijalar — prod'dagi kam maʼlumotda ham mazmunli (42-band) ([#269](https://github.com/oktamovsanjarorg/legendarygroup/issues/269)) ([1b9de5d](https://github.com/oktamovsanjarorg/legendarygroup/commit/1b9de5d23c4cdd73f9550c9304964ee28eb5a68f))
+
 ## [0.16.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.15.0...legendarygroup-v0.16.0) (2026-12-15)
 
 
