@@ -60,7 +60,7 @@ Prod — Contabo `apps1`. `infra/scripts/vps/bootstrap-host.sh`
   yiqilsa — «❌ … deploy yiqildi (bosqich: …)». Skriptlar: `notify-telegram.sh`, `release-notes.sh`.
 - `migrate` — bir martalik servis: `Exited (0)` alert emas, faqat nol bo'lmagan kod.
 - Tekshiruvlar: tashqi `https://<APP_DOMAIN>/api/health/ready` (2 marta ketma-ket yiqilsa), disk > 80%,
-  `lg-prod` konteynerlari `running` emas.
+  `lg-prod` konteynerlari `running` emas (2 marta ketma-ket — deploy paytidagi qayta yaratish alert emas).
 - API: 5xx > 2% va p95 > 1 s — oxirgi 5 daqiqa (kamida 20 so'rov), `infra/scripts/api-stats.py`
   API pino loglaridan (`/api/health/*` hisobga olinmaydi).
 - Bir xil alert ko'pi bilan soatiga bir marta; tiklanganda "✅ tiklandi".
