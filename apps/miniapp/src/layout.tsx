@@ -18,7 +18,7 @@ import { useGradesQueueFlush } from './data/grades.js';
 import { DeskShell } from './desk/desk-shell.js';
 import { ExpandBanner } from './desk/expand-banner.js';
 import { useNavModel } from './nav-model.js';
-import { MenuFrame, PhoneDrawer, phoneNav, usePhoneDrawer } from './phone-nav.js';
+import { MenuFrame, navTitle, PhoneDrawer, phoneNav, usePhoneDrawer } from './phone-nav.js';
 import { SplitView, useSplit } from './split-view.js';
 import { useOnline } from './use-online.js';
 
@@ -81,6 +81,7 @@ export function AppLayout() {
     void navigate({ to, replace: path !== '/' });
   };
   const { menu, onBack } = useShellBack(path);
+  const navName = navTitle(path, phoneSide, tabs);
   useSettingsButton(path === '/settings' ? null : () => void navigate({ to: '/settings' }));
 
   return (
@@ -106,7 +107,7 @@ export function AppLayout() {
         </DeskShell>
       ) : (
         <div className={showTabs ? 'pb-20' : ''}>
-          <MenuFrame onMenu={drawer ? menu.show : undefined}>
+          <MenuFrame onMenu={drawer ? menu.show : undefined} fallbackTitle={navName}>
             <Outlet />
           </MenuFrame>
           {drawer && (
