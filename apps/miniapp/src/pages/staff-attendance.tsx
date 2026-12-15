@@ -36,6 +36,7 @@ export function StaffAttendancePage() {
   const clock = useClock();
   const today = clock.today();
   const [date, setDate] = useState(today);
+  const [group, setGroup] = useState<string | null>(null);
   const old = useOldUnmarked(today);
   const now = new Date(clock.nowMs());
   return (
@@ -51,6 +52,9 @@ export function StaffAttendancePage() {
           absentees={d.absentees}
           oldUnmarked={date === today ? (old.data ?? []) : []}
           onStep={(s) => setDate(addDays(date, s))}
+          onDate={(d) => setDate(d > today ? today : d)}
+          group={group}
+          onGroup={setGroup}
           onLesson={open.lesson}
           onStudent={open.student}
         />

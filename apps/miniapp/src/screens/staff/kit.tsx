@@ -1,6 +1,6 @@
 import { formatPeriod, formatPhone, miniappMessages as t } from '@lg/i18n';
 import { ActionSheet, ListItem, Section } from '@lg/ui-tg';
-import { Check, ChevronLeft, ChevronRight, Phone } from 'lucide-react';
+import { CalendarDays, Check, ChevronLeft, ChevronRight, Phone } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 /** Xodim ekranlarining umumiy bo'laklari (Q-99). */
@@ -83,13 +83,19 @@ export function StepBar(p: {
   nextLabel: string;
   nextDisabled?: boolean;
   onStep: (step: -1 | 1) => void;
+  /** Sanani kalendardan tanlash (yorliq bosilsa tizim kalendari ochiladi). */
+  pick?: { label: string; value: string; max?: string; onPick: (ymd: string) => void };
 }) {
   return (
     <div className="flex items-center justify-between gap-2">
       <button type="button" aria-label={p.prevLabel} className={STEP} onClick={() => p.onStep(-1)}>
         <ChevronLeft className="size-5" aria-hidden />
       </button>
-      <span className="text-base font-semibold text-text">{p.label}</span>
+      {p.pick ? (
+        <DatePick {...p.pick}>{p.label}</DatePick>
+      ) : (
+        <span className="text-base font-semibold text-text">{p.label}</span>
+      )}
       <button
         type="button"
         aria-label={p.nextLabel}
@@ -100,6 +106,31 @@ export function StepBar(p: {
         <ChevronRight className="size-5" aria-hidden />
       </button>
     </div>
+  );
+}
+
+/** Sana yorlig'i + ko'rinmas `input[type=date]` (telefonda tizim kalendari). */
+function DatePick(p: {
+  label: string;
+  value: string;
+  max?: string;
+  onPick: (ymd: string) => void;
+  children: ReactNode;
+}) {
+  return (
+    <label className="relative flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl px-3 text-base font-semibold text-text active:bg-surface">
+      <CalendarDays className="size-4 text-primary" aria-hidden />
+      {p.children}
+      <input
+        type="date"
+        aria-label={p.label}
+        value={p.value}
+        max={p.max}
+        onChange={(e) => e.target.value && p.onPick(e.target.value)}
+        onClick={(e) => e.currentTarget.showPicker?.()}
+        className="absolute inset-0 cursor-pointer opacity-0"
+      />
+    </label>
   );
 }
 
