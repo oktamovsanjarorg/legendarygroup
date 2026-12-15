@@ -1,7 +1,14 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { MenuButton, NavDrawer, type SideNavGroup, type TabItem } from '@lg/ui-tg';
 import { useNavigate } from '@tanstack/react-router';
-import { type ReactNode, useEffect, useState } from 'react';
+import {
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Brand } from './desk/desk-parts.js';
 
 /** Pastki «Menyu» tabi — telefonda yon panelga almashgan (yoʻli `/staff/more` ochiq qoladi). */
@@ -41,15 +48,50 @@ export function usePhoneDrawer(path: string) {
   return { open, show: () => setOpen(true), close: () => setOpen(false) };
 }
 
+/** ☰ tugmasi balandligi (`MenuButton` — size-10). */
+const MENU_SIZE = 40;
+
+/**
+ * ☰ joyi: birinchi `h1` ning birinchi qatori bilan bir balandlikda. Sarlavhadan oldin xabar/banner
+ * chiqsa ham ☰ unga chiqib qolmaydi (Sanjar, 2026-12-15 06:20Z); `h1` yo'q sahifada — tepada
+ * alohida joy (`null`).
+ */
+function useMenuTop(frame: RefObject<HTMLDivElement | null>, on: boolean): number | null {
+  const [top, setTop] = useState<number | null>(0);
+  useLayoutEffect(() => {
+    const el = frame.current;
+    if (!on || !el) return;
+    const place = () => {
+      const h1 = el.querySelector('h1');
+      if (!h1) return setTop(null);
+      const line = parseFloat(getComputedStyle(h1).lineHeight) || h1.offsetHeight;
+      const y = h1.getBoundingClientRect().top - el.getBoundingClientRect().top;
+      setTop(Math.round(y + (Math.min(line, h1.offsetHeight) - MENU_SIZE) / 2));
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(el);
+    const mo = new MutationObserver(place);
+    mo.observe(el, { childList: true, subtree: true });
+    return () => {
+      ro.disconnect();
+      mo.disconnect();
+    };
+  }, [frame, on]);
+  return top;
+}
+
 /**
  * «☰» — sahifa sarlavhasi qatorida, chapda (egasi, 2026-12-15: alohida qator joy yeydi) va har
  * ekranda, ichki sahifalarda ham (aks holda panel «yo'qolib qoladi»). `onMenu` yo'q — o'zgarishsiz.
  */
 export function MenuFrame(p: { onMenu?: (() => void) | undefined; children: ReactNode }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const top = useMenuTop(frame, Boolean(p.onMenu));
   if (!p.onMenu) return <>{p.children}</>;
   return (
-    <div className="relative [&_h1]:pl-11">
-      <div className="absolute top-1.5 left-1 z-30">
+    <div ref={frame} className={`relative [&_h1]:pl-11 ${top === null ? 'pt-11' : ''}`}>
+      <div className="absolute left-1 z-30" style={{ top: top ?? 4 }}>
         <MenuButton label={t.stabs.menu} onClick={p.onMenu} />
       </div>
       {p.children}
