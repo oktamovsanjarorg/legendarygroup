@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.6.0...legendarygroup-v0.6.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **results:** Excel/PDF'da bo'sh kataklar o'rniga «—» va «yozmagan» ([#241](https://github.com/oktamovsanjarorg/legendarygroup/issues/241)) ([f6829e0](https://github.com/oktamovsanjarorg/legendarygroup/commit/f6829e0ea9cc45c932488224698ff8c80b1ad07e))
+
 ## [0.6.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.5.0...legendarygroup-v0.6.0) (2026-12-15)
 
 
