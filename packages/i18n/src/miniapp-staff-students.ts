@@ -30,12 +30,22 @@ export const staffStudentMessages = {
     pastGroups: 'Oldingi guruhlar',
     endReasons: { left: 'ketgan', transferred: 'koʻchirilgan', finished: 'tugatgan' },
     addGroup: 'Guruhga yozish',
+    /** 45-band: oʻquvchi allaqachon guruhda boʻlsa. */
+    addAnotherGroup: 'Yana bir guruhga qoʻshish',
+    multiGroupHint: 'Bir oʻquvchi bir nechta guruhda oʻqiy oladi; toʻlov har guruhga alohida.',
     addGuardian: 'Ota-ona qoʻshish',
     noGuardians: 'Ota-ona kiritilmagan — xabarlar hech kimga bormaydi.',
     primary: 'asosiy',
     muted: 'xabar olmaydi',
   },
   /** Aʼzolik: koʻchirish, muzlatish, chegirma (FR-STU-3, BR-9, BR-18). */
+  /** 45-band: yangi oʻquvchi formasida bazadagi xuddi shu oʻquvchi. */
+  staffExisting: {
+    title: 'Bu oʻquvchi bazada bor — guruhga qoʻshasizmi?',
+    hint: 'Bir oʻquvchi bir nechta guruhda oʻqiy oladi — ismni qayta kiritmang. Toʻlov har guruhga alohida hisoblanadi.',
+    noGroup: 'Hozir guruhsiz',
+    add: 'Guruhga qoʻshish',
+  },
   staffEnroll: {
     title: 'Guruhga yozish',
     group: 'Guruh',

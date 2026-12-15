@@ -22,6 +22,8 @@ export interface NewStudentViewProps {
   groupTitle?: string;
   /** BR-3: tanlangan guruh va sana bo'yicha birinchi oy (T-134). */
   quote?: FirstMonthQuote | null;
+  /** 45-band: bazada xuddi shu oʻquvchi bor — ism/telefon ostida taklif. */
+  notice?: React.ReactNode;
 }
 
 /** Yopiq oy (BR-39) — 0, lekin darslar qolgan. */
@@ -157,6 +159,7 @@ export function NewStudentView(p: NewStudentViewProps) {
           />
         </li>
       </Section>
+      {p.notice}
       <MoreFields form={form} today={today} field={field} />
       <GroupPicker
         title={p.groupTitle ?? c.group}

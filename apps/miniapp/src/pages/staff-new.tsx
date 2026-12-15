@@ -16,6 +16,8 @@ import {
 } from '../data/staff-new.js';
 import { NewStudentView } from '../screens/staff/new-student.js';
 import { DraftNotice } from './notice.js';
+import { useExistingStudents } from '../data/student-match.js';
+import { ExistingStudentNotice } from '../screens/staff/existing-student.js';
 
 const c = t.staffNew;
 /** Yordamchi qoralamasidan faqat yangi o'quvchi maydonlari (T-175). */
@@ -27,6 +29,18 @@ const draftFields = (d: AssistantPrefill | null) => {
   ) as Partial<Record<'fullName' | 'phone' | 'guardianName' | 'guardianPhone', string>>;
 };
 const isDuplicate = (e: unknown) => e instanceof ApiError && e.code === 'POSSIBLE_DUPLICATE';
+
+/** 45-band: bazadagi xuddi shu oʻquvchi — «Guruhga qoʻshish» (ism qayta kiritilmaydi). */
+function Existing({ fullName, phone }: { fullName: string; phone: string }) {
+  const navigate = useNavigate();
+  const existing = useExistingStudents(fullName, phone);
+  return (
+    <ExistingStudentNotice
+      matches={existing.data ?? []}
+      onAddToGroup={(id) => void navigate({ to: '/staff/student/$id/enroll', params: { id } })}
+    />
+  );
+}
 
 /**
  * MS-04a Yangi oʻquvchi (Q-97). Saqlangach: oldingi oydan kelgan bo'lsa — to'lov holati
@@ -71,6 +85,7 @@ export function StaffNewPage() {
             onForm={setForm}
             onSave={() => save(false)}
             quote={quote.data ?? null}
+            notice={<Existing fullName={form.fullName} phone={form.phone} />}
           />
           <ActionSheet
             open={duplicate}

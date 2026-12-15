@@ -29,7 +29,14 @@ export function ManageGroups({
   const add = m.archived ? undefined : onEnroll;
   if (m.groups.length === 0 && !add) return null;
   return (
-    <Section title={c.groups} footer={m.groups.length > 0 ? t.staffProfile.groupsHint : undefined}>
+    <Section
+      title={c.groups}
+      footer={
+        m.groups.length > 0
+          ? `${t.staffProfile.groupsHint} ${t.staffProfile.multiGroupHint}`
+          : undefined
+      }
+    >
       {m.groups.map((g) => (
         <ListItem
           key={g.enrollmentId}
@@ -42,7 +49,11 @@ export function ManageGroups({
       {add && (
         <ListItem
           before={<Plus className="size-5 text-link" aria-hidden />}
-          title={<span className="text-link">{t.staffProfile.addGroup}</span>}
+          title={
+            <span className="font-semibold text-link">
+              {m.groups.length > 0 ? t.staffProfile.addAnotherGroup : t.staffProfile.addGroup}
+            </span>
+          }
           onClick={add}
         />
       )}
