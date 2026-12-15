@@ -18,6 +18,7 @@ import { preloadHome, warmUp } from './role-bundles.js';
 import { createAppRouter } from './router.js';
 import { cloudRoleStore } from './session/role-store.js';
 import { SessionProvider, useRealMe, useSession } from './session/session.js';
+import { ParentGate } from './session/parent-gate.js';
 import { StaffViewProvider } from './session/staff-view.js';
 import { useSplashUntilSettled } from './splash.js';
 
@@ -46,7 +47,9 @@ function Routes() {
 function ViewRoutes() {
   return (
     <StaffViewProvider role={useRealMe().activeRole}>
-      <Routes />
+      <ParentGate>
+        <Routes />
+      </ParentGate>
     </StaffViewProvider>
   );
 }
