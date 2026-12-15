@@ -75,12 +75,14 @@ export class PeopleDirectoryService {
   }
 
   /**
-   * «Yangi xabar»: ism, telefon yoki farzand ismi boʻyicha (Telegram'ga ulanganlar).
+   * «Yangi xabar» va roʻyxat qidiruvi: ism, telefon, farzand ismi yoki hozirgi guruh nomi boʻyicha
+   * (Telegram'ga ulanganlar).
    * `within` — ustoz uchun ruxsat etilgan egalar (boshqalar uchun `null` — hammasi).
    */
   async search(q: string, within: readonly string[] | null): Promise<PersonCard[]> {
     if (within && within.length === 0) return [];
     const term = `%${escapeLike(normalizeUz(q))}%`;
+    const today = this.clock.today();
     const digits = q.replace(/\D/g, '');
     const phone = digits.length >= 4 ? `%${digits}%` : null;
     const only = within
@@ -99,6 +101,20 @@ export class PeopleDirectoryService {
         UNION ALL
         SELECT s.user_id, s.full_name, s.phone FROM students s
           WHERE s.user_id IS NOT NULL AND s.archived_at IS NULL
+        UNION ALL
+        SELECT s.user_id, gr.name, NULL FROM students s
+          JOIN enrollments e ON e.student_id = s.id AND e.start_date <= ${today}
+            AND (e.end_date IS NULL OR e.end_date >= ${today})
+          JOIN groups gr ON gr.id = e.group_id
+          WHERE s.user_id IS NOT NULL AND s.archived_at IS NULL
+        UNION ALL
+        SELECT g.user_id, gr.name, NULL FROM guardians g
+          JOIN student_guardians sg ON sg.guardian_id = g.id
+          JOIN students s ON s.id = sg.student_id AND s.archived_at IS NULL
+          JOIN enrollments e ON e.student_id = s.id AND e.start_date <= ${today}
+            AND (e.end_date IS NULL OR e.end_date >= ${today})
+          JOIN groups gr ON gr.id = e.group_id
+          WHERE g.user_id IS NOT NULL
       ) x
       WHERE (${norm(sql`x.name`)} LIKE ${term} ${phone ? sql`OR x.phone LIKE ${phone}` : sql``}) ${only}
       LIMIT ${SEARCH_LIMIT}`);

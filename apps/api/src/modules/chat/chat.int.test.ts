@@ -142,6 +142,15 @@ describe('Xabarlar (T-252, ADR 0012)', () => {
     );
   });
 
+  it('FR-MSG-3: odam qidiruvi guruh nomi boʻyicha ham; ustoz scope saqlanadi', async () => {
+    const byGroup = await api('GET', 'chat/people?q=ielts', tokens.get('admin')!);
+    expect(byGroup.json<{ userId: string }[]>().map((p) => p.userId)).toEqual([guardianId]);
+    const own = await api('GET', 'chat/people?q=ielts', teacherToken);
+    expect(own.json<{ userId: string }[]>().map((p) => p.userId)).toEqual([guardianId]);
+    const other = await api('GET', 'chat/people?q=ielts', otherTeacherToken);
+    expect(other.json<unknown[]>()).toEqual([]);
+  });
+
   it('FR-MSG-2: admin javobi — kutish tugaydi, ota-onaga chat_reply, audit chat.reply', async () => {
     const res = await api('POST', `chat/threads/${guardianId}/messages`, tokens.get('admin')!, {
       text: 'Va alaykum, eshitaman',

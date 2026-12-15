@@ -2,7 +2,7 @@
 export const chatUiMessages = {
   chat: {
     title: 'Xabarlar',
-    search: 'Qidirish',
+    search: 'Suhbat, ism, telefon yoki guruh',
     clear: 'Tozalash',
     filters: { all: 'Hammasi', waiting: 'Javob kutmoqda', problems: '⚠️ Muammolar' },
     empty: { all: 'Suhbat yoʻq', waiting: 'Hammasiga javob berilgan', problems: 'Muammo yoʻq' },
@@ -18,6 +18,7 @@ export const chatUiMessages = {
     newChat: 'Yangi xabar',
     sections: 'Xabarlar boʻlimlari',
     newSearch: 'Ism, telefon yoki farzand ismi',
+    peopleHeading: 'Yangi suhbat',
     newHint: 'Kamida 2 harf yozing.',
     newEmpty: 'Hech kim topilmadi. Odam botga kirgan boʻlishi kerak.',
     handled: 'Javob shart emas',

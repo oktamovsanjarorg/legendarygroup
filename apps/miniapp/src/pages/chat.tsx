@@ -26,6 +26,9 @@ export function ChatThreadsPage() {
   const [filter, setFilter] = useState<ChatListFilter>('all');
   const [q, setQ] = useState('');
   const query = useChatThreads(filter, q);
+  // Birlashgan qidiruv: suhbatlar + (suhbati yoʻq) odamlar; filtr «Hammasi» boʻlgandagina.
+  const people = useChatPeople(filter === 'all' ? q : '');
+  const open = (userId: string) => void navigate({ to: '/staff/chat/$userId', params: { userId } });
   const today = useToday();
   const me = useMe();
   const staff = me.activeRole === 'admin' || me.activeRole === 'director';
@@ -43,13 +46,15 @@ export function ChatThreadsPage() {
         <ChatThreadsView
           links={links}
           items={list.items}
+          people={people.data?.filter((x) => !list.items.some((i) => i.userId === x.userId))}
+          onOpenPerson={(x) => open(x.userId)}
           filter={filter}
           q={q}
           today={today}
           active={path.startsWith(PREFIX) ? path.slice(PREFIX.length) : undefined}
           onFilter={setFilter}
           onQ={setQ}
-          onOpen={(x) => void navigate({ to: '/staff/chat/$userId', params: { userId: x.userId } })}
+          onOpen={(x) => open(x.userId)}
           onNew={() => void navigate({ to: '/staff/chat/new' })}
         />
       )}
