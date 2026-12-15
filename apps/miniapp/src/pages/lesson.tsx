@@ -9,12 +9,17 @@ import { editDeadline } from '../data/student-map.js';
 import { type LessonSaveInput, LessonView } from '../screens/teacher/lesson.js';
 import type { LessonSaveResult } from '../screens/teacher/lesson-form.js';
 
-/** Davomat, keyin baholar — ketma-ket; biri oflayn navbatga tushsa — xulosada «oflayn». */
-function useSaveLesson(id: string) {
+/**
+ * Davomat, keyin baholar — ketma-ket; biri oflayn navbatga tushsa — xulosada «oflayn».
+ * `reason` — xodim o'tgan kun davomatini o'zgartirsa (BR-30).
+ */
+export function useSaveLesson(id: string, reason?: string) {
   const mark = useMarkAttendance(id);
   const grades = useSaveGrades(id);
   const save = async (input: LessonSaveInput): Promise<LessonSaveResult> => {
-    const att = input.marks ? await mark.mutateAsync({ marks: input.marks }) : null;
+    const att = input.marks
+      ? await mark.mutateAsync({ marks: input.marks, ...(reason ? { reason } : {}) })
+      : null;
     const gr =
       input.grades.length + input.comments.length > 0
         ? await grades.mutateAsync({ grades: input.grades, comments: input.comments })

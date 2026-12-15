@@ -28,6 +28,7 @@ import {
   type RosterStudent,
   toggled,
 } from './attendance-marks.js';
+import { ReasonBlock } from './attendance.js';
 import { RowComments } from './grade-comment.js';
 import { FivePicker, HundredInput } from './grade-picker.js';
 import { LessonHeader, type LessonInfo } from './lesson-header.js';
@@ -58,6 +59,8 @@ export interface LessonViewProps {
   onSave: (input: LessonSaveInput) => Promise<LessonSaveResult>;
   /** T-312: tezkor test (faqat asosiy ustoz; o'rinbosarga berilmaydi). */
   onQuickTest?: () => void;
+  /** Xodim, o'tgan kun (BR-30): davomat o'zgarsa sabab majburiy. */
+  reason?: { value: string; onChange: (v: string) => void };
 }
 
 export function SummaryCard({ s }: { s: LessonSummary }) {
@@ -129,6 +132,7 @@ function useLessonForm(p: LessonViewProps) {
     text: saveText({ attendance: q.attendance, marks, total: p.students.length, grades: q.n }),
     onClick: save,
     loading: p.saving,
+    disabled: q.attendance && p.reason !== undefined && p.reason.value.trim().length < 3,
     visible: p.students.length > 0 && (q.attendance || q.n > 0),
   });
   return { marks, setMarks, values, setValues, drafts, setDrafts, summary };
@@ -228,6 +232,7 @@ export function LessonView(p: LessonViewProps) {
     <main className="flex flex-col gap-3 pb-6">
       <LessonHeader lesson={p.lesson} />
       <Notices props={p} summary={f.summary} />
+      {!p.attendanceLocked && <ReasonBlock reason={p.reason} />}
       {p.onQuickTest && (
         <div className="px-4">
           <InlineButton onClick={p.onQuickTest}>{t.quickTest.open}</InlineButton>

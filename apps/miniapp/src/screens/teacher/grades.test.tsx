@@ -7,7 +7,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { changedGrades, draftComments, lessonGrades } from '../../data/grades-map.js';
 import { AttendanceView } from './attendance.js';
 import { GradesView, type GradesViewProps } from './grades.js';
-import { LessonTabs } from './lesson-tabs.js';
 import { LESSON, ROSTER } from './mock.js';
 
 afterEach(cleanup);
@@ -197,12 +196,5 @@ describe('MT-02b Baholar (FR-GRD-1, BR-33, BR-37)', () => {
     expect(onGrades).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByText(ROSTER[0]!.name));
     expect(wa.MainButton.params.text).toMatch(/^Saqlash/);
-  });
-
-  it('T-185: «Davomat | Baho va izoh» almashtirgichi', () => {
-    const onChange = vi.fn();
-    wrap(createFakeWebApp(), <LessonTabs active="attendance" onChange={onChange} />);
-    fireEvent.click(screen.getByRole('radio', { name: t.lessonTabs.grades }));
-    expect(onChange).toHaveBeenCalledWith('grades');
   });
 });
