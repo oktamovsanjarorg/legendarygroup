@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.11.0...legendarygroup-v0.12.0) (2026-12-15)
+
+
+### Features
+
+* **miniapp:** staff can open the student and parent panels in view mode ([#258](https://github.com/oktamovsanjarorg/legendarygroup/issues/258)) ([935ae9b](https://github.com/oktamovsanjarorg/legendarygroup/commit/935ae9bb06bc238d61f3b68dbd2b9cfc36f4ddd1))
+
 ## [0.11.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.10.0...legendarygroup-v0.11.0) (2026-12-15)
 
 
