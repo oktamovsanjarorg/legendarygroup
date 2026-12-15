@@ -127,8 +127,8 @@ describe('T-275 oʻquvchi onlayn testi: roʻyxat → boshlash → avtosaqlash �
     const wa = appWebApp();
     wa.storage.set('lg_intro_student', '1');
     render(<App webApp={wa} clock={CLOCK} />);
-    fireEvent.click(await screen.findByRole('button', { name: t.gtabs.results }));
-    fireEvent.click(await screen.findByText(m.entry));
+    // 40/41-band: testlar — pastki menyudagi «Testlar» tabida.
+    fireEvent.click(await screen.findByRole('button', { name: t.tabs.tests }));
 
     fireEvent.click(await screen.findByText('Mock test 1'));
     await waitFor(() => expect(wa.MainButton.params.text).toBe(m.start));

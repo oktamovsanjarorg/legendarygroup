@@ -1,147 +1,101 @@
 import type { StudentProgressResponse, TestResultItem } from '@lg/contracts';
-import { formatDateShort, formatYmd, miniappMessages as t } from '@lg/i18n';
-import { type ChartPoint, ListItem, ProgressChart, Section } from '@lg/ui-tg';
-import { Award, FileQuestion, TrendingUp } from 'lucide-react';
+import { formatDate, miniappMessages as t } from '@lg/i18n';
+import { type ChartPoint, ListItem, Section } from '@lg/ui-tg';
+import { childCharts, type ChildCharts } from '../../data/child-charts.js';
+import { AttendanceCard, GradesCard, TestsCard } from '../guardian/results-cards.js';
 
 interface Props {
   tests: readonly TestResultItem[];
   progress: StudentProgressResponse | null;
-  /** T-214: o'z hisoboti — darsma-dars, testdagi o'rin, PDF/Excel. */
+  /** T-214: o'z hisoboti — PDF/Excel (41-band: sahifadan olingan, ekran qoladi). */
   onReport?: () => void;
-  /** T-275: onlayn testlar ro'yxati (M-STU-06). */
+  /** T-275: onlayn testlar (41-band: endi pastki menyuda «Testlar»). */
   onTests?: () => void;
 }
 
-type ProgressTest = NonNullable<StudentProgressResponse['testResults']>[number];
+const sp = t.studentPanel;
 
-function RankCard({ rank, total }: { rank: number | null; total: number | null }) {
-  if (rank === null || total === null) return null;
+/** Progress yoʻq boʻlsa — eski `/tests/student` natijalari (qogʻoz testlar). */
+function fallbackTests(tests: readonly TestResultItem[]): ChartPoint[] {
+  return [...tests]
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    .slice(-6)
+    .map((x) => ({
+      label: formatDate(new Date(x.createdAt), { withYear: false }),
+      detail: sp.testFallback,
+      value: Math.round(x.percentage),
+    }));
+}
+
+/** 41-band: progress → darsma-dars davomat, baholar, testlar (ota-ona sahifasi bilan bir xil). */
+export function studentCharts(
+  progress: StudentProgressResponse | null,
+  tests: readonly TestResultItem[],
+): ChildCharts {
+  const grades = (progress?.gradesTrend ?? []).map((g) => ({
+    id: g.lessonId,
+    date: g.date.slice(0, 10),
+    kind: 'homework' as const,
+    value: g.value,
+  }));
+  const c = childCharts(progress, grades);
+  return c.tests.length > 0 ? c : { ...c, tests: fallbackTests(tests) };
+}
+
+function Tile({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl bg-surface-alt p-4">
-      <Award className="size-7 text-warning" aria-hidden />
-      <div className="flex flex-col">
-        <span className="font-semibold text-text">
-          {t.studentPanel.rankInGroup.replace('{rank}', String(rank))}
-        </span>
-        <span className="text-sm text-text-muted">
-          {t.studentPanel.rankOf.replace('{total}', String(total))}
-        </span>
-      </div>
+    <div className="flex min-w-0 flex-col gap-1 rounded-2xl bg-bg p-3">
+      <span className="text-sm text-text-muted">{label}</span>
+      <span className="text-2xl font-bold tabular-nums text-text">{value}</span>
     </div>
   );
 }
 
-function ProgressTestsList({ items }: { items: readonly ProgressTest[] }) {
+const avg = (xs: readonly ChartPoint[]) =>
+  xs.length > 0 ? Math.round(xs.reduce((a, x) => a + x.value, 0) / xs.length) : null;
+
+/** 3–4 aniq raqam: oʻrni, davomat, uy vazifasi, testlar (maʼlumot boʻlmasa — «—»). */
+function Numbers({ c, progress }: { c: ChildCharts; progress: StudentProgressResponse | null }) {
+  const pct = (n: number | null) => (n === null ? '—' : `${n}%`);
+  const rank = progress?.rank;
+  const total = progress?.totalStudents;
+  const tests = avg(c.tests);
   return (
-    <>
-      {items.map((test) => (
-        <ListItem
-          key={test.testId}
-          title={test.title}
-          subtitle={`${formatYmd(test.date)} · ${t.studentPanel.scoreOf.replace('{score}', String(test.score)).replace('{max}', String(test.maxScore))}`}
-          after={
-            <span className="text-right font-semibold text-text tabular-nums">{test.percent}%</span>
-          }
-        />
-      ))}
-    </>
+    <div className="grid grid-cols-2 gap-2">
+      <Tile
+        label={sp.tileRank}
+        value={
+          rank && total
+            ? sp.rankShort.replace('{rank}', String(rank)).replace('{total}', String(total))
+            : '—'
+        }
+      />
+      <Tile
+        label={sp.tileAttendance}
+        value={pct(c.counted > 0 ? Math.round((c.came / c.counted) * 100) : null)}
+      />
+      <Tile label={sp.tileHomework} value={String(avg(c.grades) ?? '—')} />
+      <Tile label={sp.tileTests} value={pct(tests)} />
+    </div>
   );
 }
 
-function FallbackTestsList({ items }: { items: readonly TestResultItem[] }) {
-  return (
-    <>
-      {items.map((test) => (
-        <ListItem
-          key={test.id}
-          title={t.studentPanel.testFallback}
-          subtitle={formatDateShort(new Date(test.createdAt))}
-          after={
-            <span className="text-right font-semibold text-text tabular-nums">
-              {test.percentage}%
-            </span>
-          }
-        />
-      ))}
-    </>
-  );
-}
-
-function TestsSection({
-  progressTests,
-  tests,
-}: {
-  progressTests: readonly ProgressTest[];
-  tests: readonly TestResultItem[];
-}) {
-  if (progressTests.length === 0 && tests.length === 0) {
-    return (
-      <div className="flex flex-col items-center gap-2 py-8 text-text-muted">
-        <FileQuestion className="size-8" aria-hidden />
-        <p className="text-base font-medium">{t.studentPanel.noResults}</p>
-        <p className="text-sm">{t.studentPanel.noResultsHint}</p>
-      </div>
-    );
-  }
-  return (
-    <Section title={t.results.tests}>
-      {progressTests.length > 0 ? (
-        <ProgressTestsList items={progressTests} />
-      ) : (
-        <FallbackTestsList items={tests} />
-      )}
-    </Section>
-  );
-}
-
-/**
- * M-STU-03 Oʻquvchi natijalari: testlar, ballar, reyting va grafik (T-126, D4).
- */
+/** M-STU-03 Natijalarim (41-band): raqamlar, darsma-dars davomat, baholar, testlar. */
 export function StudentResultsView({ tests, progress, onReport, onTests }: Props) {
-  const chartPoints: ChartPoint[] = (progress?.gradesTrend ?? []).map((g) => ({
-    label: formatYmd(g.date).slice(0, 5),
-    value: g.value,
-  }));
-
+  const c = studentCharts(progress, tests);
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
-      <h1 className="px-2 text-2xl font-bold text-text">{t.studentPanel.resultsTitle}</h1>
-      <RankCard rank={progress?.rank ?? null} total={progress?.totalStudents ?? null} />
-      {onTests && (
+    <main className="flex flex-col gap-3 p-3 pb-8">
+      <h1 className="px-1 text-2xl font-bold text-text">{sp.resultsTitle}</h1>
+      <Numbers c={c} progress={progress} />
+      <AttendanceCard c={c} />
+      <GradesCard c={c} />
+      <TestsCard c={c} />
+      {(onTests || onReport) && (
         <Section>
-          <ListItem
-            title={t.onlineTest.entry}
-            subtitle={t.onlineTest.entryHint}
-            chevron
-            onClick={onTests}
-          />
+          {onTests && <ListItem title={t.onlineTest.entry} chevron onClick={onTests} />}
+          {onReport && <ListItem title={t.results.fullReport} chevron onClick={onReport} />}
         </Section>
       )}
-      {onReport && (
-        <Section>
-          <ListItem
-            title={t.results.fullReport}
-            subtitle={t.results.fullReportHint}
-            chevron
-            onClick={onReport}
-          />
-        </Section>
-      )}
-      {chartPoints.length > 0 && (
-        <section className="flex flex-col gap-2 rounded-xl bg-surface-alt p-4">
-          <div className="flex items-center gap-2">
-            <TrendingUp className="size-5 text-accent" aria-hidden />
-            <span className="font-semibold text-text">{t.studentPanel.averageScore}</span>
-          </div>
-          <ProgressChart
-            points={chartPoints}
-            max={100}
-            emptyLabel={t.results.progressEmpty}
-            summary={t.studentPanel.averageScore}
-          />
-        </section>
-      )}
-      <TestsSection progressTests={progress?.testResults ?? []} tests={tests} />
     </main>
   );
 }
