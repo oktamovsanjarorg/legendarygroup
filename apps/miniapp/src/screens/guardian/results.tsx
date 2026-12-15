@@ -1,3 +1,4 @@
+import type { ChildStanding } from '../../data/child-standing.js';
 import { formatDateShort, miniappMessages as t } from '@lg/i18n';
 import {
   AttendanceCalendar,
@@ -25,6 +26,8 @@ export interface ChildResults {
   comments: readonly { id: string; date: Date; text: string; teacher: string }[];
   tests: readonly ResultTest[];
   progress: readonly ChartPoint[];
+  /** 42-band: guruhdagi oʻrni, shu oy davomati, testlar (progress boʻlmasa — `null`). */
+  standing?: ChildStanding | null;
 }
 
 interface Props {

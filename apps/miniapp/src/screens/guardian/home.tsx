@@ -84,6 +84,25 @@ function BalanceCard({ debt, dueDate }: { debt: bigint; dueDate?: Date }) {
   );
 }
 
+/** Bugungi holat kartasi; dars yoʻq boʻlsa — keyingi dars vaqti (42-band). */
+export function TodayCard({ s, next }: { s: ChildToday; next?: LessonInfo }) {
+  const today = TODAY[s.kind];
+  return (
+    <div className={`flex items-center gap-3 rounded-2xl p-4 ${today.tone}`}>
+      {today.icon}
+      <span className="flex flex-col">
+        <span className="text-xl font-semibold">{todayText(s)}</span>
+        {s.kind === 'none' && next && (
+          <span className="text-base">
+            {t.childHome.nextLesson}: {formatDate(next.startsAt, { withYear: false })},{' '}
+            {formatTime(next.startsAt)}
+          </span>
+        )}
+      </span>
+    </div>
+  );
+}
+
 /** Eng yangi test yoki baho (T-227). */
 export interface LastResult {
   title: string;
@@ -124,15 +143,11 @@ export function GuardianHomeView(p: Props) {
   if (!child)
     return <EmptyState title={t.childHome.noChildren} hint={t.childHome.noChildrenHint} />;
   const tabs: ChildTab[] = items.map((c) => ({ id: c.id, name: c.name.split(' ')[1] ?? c.name }));
-  const today = TODAY[child.today.kind];
   return (
     <main className="flex flex-col gap-3 p-2 pt-3">
       <ChildSwitcher items={tabs} selected={child.id} onSelect={onSelect} label={t.gtabs.home} />
       <h1 className="px-2 text-2xl font-bold text-text">{child.name}</h1>
-      <div className={`flex items-center gap-3 rounded-xl p-4 ${today.tone}`}>
-        {today.icon}
-        <span className="text-lg font-semibold">{todayText(child.today)}</span>
-      </div>
+      <TodayCard s={child.today} />
       {child.next && (
         <Section title={t.childHome.nextLesson}>
           <ListItem
