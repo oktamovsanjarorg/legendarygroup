@@ -44,7 +44,7 @@ describe('director:transfer (02 §2: bitta Director)', () => {
   it('yangi Director (botda ulanadi); avvalgisi Admin, ikkalasining pv oshadi; o‘ziga — xato', async () => {
     const [cur] = await db
       .insert(users)
-      .values({ fullName: 'Sanjar', phone: '+998944758090', passwordHash: 'x' })
+      .values({ fullName: 'Sanjar', phone: '+998944758090' })
       .returning();
     const [dir] = await db.select().from(roles).where(eq(roles.code, 'director'));
     await db.insert(userRoles).values({ userId: cur!.id, roleId: dir!.id });
