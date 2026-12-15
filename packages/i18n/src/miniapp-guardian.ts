@@ -21,6 +21,21 @@ export const guardianMessages = {
     noChildren: 'Farzandingiz hali tizimga ulanmagan',
     noChildrenHint: 'Markaz administratoriga murojaat qiling.',
   },
+  /** 42-band (Sanjar): ota-ona uchun bitta oddiy ekran. */
+  simpleHome: {
+    rank: 'Guruhda oʻrni',
+    rankValue: '{rank}-oʻrin / {total}',
+    attendance: 'Bu oy davomat',
+    tests: 'Testlar oʻrtachasi',
+    up: 'oʻtgan oydan yaxshi',
+    down: 'oʻtgan oydan past',
+    grades: 'Oxirgi baholar',
+    noGrades: 'Hali baho yoʻq',
+    comment: 'Ustoz izohi',
+    debtLine: 'Qarz: {amount}',
+    chat: 'Ustozga yozish',
+    absence: 'Farzandim kela olmaydi',
+  },
   results: {
     title: 'Natijalar',
     fullReport: 'Toʻliq hisobot',

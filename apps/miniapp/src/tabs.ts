@@ -22,7 +22,8 @@ const TEACHER_TABS: readonly TabItem[] = [
   { screen: 'MT-08', to: '/profile', label: t.tabs.more, icon: Ellipsis },
 ];
 
-const GUARDIAN_TABS: readonly RoleTab[] = [
+/** 42-band (Sanjar): ota-onada tab yoʻq — bitta ekran. Roʻyxat saqlanadi (yoʻllar ishlaydi). */
+export const GUARDIAN_TABS: readonly RoleTab[] = [
   { screen: 'MG-01', to: '/', label: t.gtabs.home, icon: House },
   { screen: 'MG-03', to: '/results', label: t.gtabs.results, icon: BarChart3 },
   // Xodim ota-ona panelini koʻrganda moliyasiz (ustoz) — toʻlovlar yoʻq (skd T-373 kabi).
@@ -97,7 +98,7 @@ export const TABS: Readonly<Record<RoleCode, readonly RoleTab[]>> = {
   director: DIRECTOR_TABS,
   admin: ADMIN_TABS,
   teacher: TEACHER_TABS,
-  guardian: GUARDIAN_TABS,
+  guardian: [],
   student: STUDENT_TABS,
 };
 

@@ -3,6 +3,7 @@ import { formatDate, miniappMessages as t } from '@lg/i18n';
 import type { ChartPoint } from '@lg/ui-tg';
 import type { LastResult } from '../screens/guardian/home.js';
 import type { ChildResults } from '../screens/guardian/results.js';
+import { childStanding } from './child-standing.js';
 import { monthCalendar, type AttendanceHistoryRow } from './student-map.js';
 import { atTashkent, weekDates } from './time.js';
 
@@ -57,6 +58,7 @@ export function childResults(input: {
       percent: Math.round(r.percent),
     })),
     progress: weeklyProgress(input.history.grades),
+    standing: input.progress ? childStanding(input.progress, input.today) : null,
   };
 }
 

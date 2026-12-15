@@ -9,10 +9,9 @@ import {
   useChildren,
   useChildSummaries,
 } from '../data/guardian.js';
-import { latestResult } from '../data/results-map.js';
 import { QueryView } from '../data/query-view.js';
 import { useSelectedChild } from '../data/selected-child.js';
-import { GuardianHomeView } from '../screens/guardian/home.js';
+import { SimpleHomeView } from '../screens/guardian/simple-home.js';
 import { type MoreTarget, MoreView } from '../screens/guardian/more.js';
 import { PaymentsView } from '../screens/guardian/payments.js';
 import { ReceiptView } from '../screens/guardian/receipt.js';
@@ -33,7 +32,7 @@ export function GuardianHomePage() {
   const children = useChildren();
   const summaries = useChildSummaries(children.data);
   const [childId, setChildId] = useSelectedChild(children.data?.map((c) => c.id) ?? []);
-  // «Natijalar» tabi bilan bir xil kesh: tab darhol ochiladi. Xato bo'lsa — faqat blok chiqmaydi.
+  // Natijalar xato boʻlsa — faqat oʻsha bloklar chiqmaydi (ekran ishlayveradi).
   const results = useChildResults(childId);
   return (
     <QueryView
@@ -43,14 +42,14 @@ export function GuardianHomePage() {
       {() => (
         <QueryView query={summaries}>
           {(items) => (
-            <GuardianHomeView
+            <SimpleHomeView
               items={items}
               selected={childId ?? ''}
               onSelect={setChildId}
+              results={results.data}
               onPay={() => void navigate({ to: '/pay' })}
-              last={results.data && latestResult(results.data)}
-              onResults={() => void navigate({ to: '/results' })}
               onChat={() => void navigate({ to: '/chat' })}
+              onAbsence={() => void navigate({ to: '/absence' })}
             />
           )}
         </QueryView>

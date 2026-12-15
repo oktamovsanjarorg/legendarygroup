@@ -1,0 +1,169 @@
+import { formatDateShort, formatMoney, miniappMessages as t } from '@lg/i18n';
+import { ChildSwitcher, EmptyState } from '@lg/ui-tg';
+import { ArrowDown, ArrowUp, MessageCircle } from 'lucide-react';
+import { type ChildSummary, TodayCard } from './home.js';
+import type { ChildResults } from './results.js';
+
+const s = t.simpleHome;
+
+interface Props {
+  items: readonly ChildSummary[];
+  selected: string;
+  onSelect: (id: string) => void;
+  /** Tanlangan farzand natijalari (hali yuklanmagan boʻlsa — `undefined`, bloklar chiqmaydi). */
+  results?: ChildResults;
+  onPay: () => void;
+  onChat: () => void;
+  onAbsence: () => void;
+}
+
+function Tile({ label, value, extra }: { label: string; value: string; extra?: React.ReactNode }) {
+  return (
+    <div className="flex min-w-0 flex-1 flex-col gap-1 rounded-2xl bg-bg p-3">
+      <span className="text-sm text-text-muted">{label}</span>
+      <span className="text-2xl font-bold tabular-nums text-text">{value}</span>
+      {extra}
+    </div>
+  );
+}
+
+function Trend({ delta }: { delta: number | null }) {
+  if (!delta) return null;
+  const up = delta > 0;
+  const Icon = up ? ArrowUp : ArrowDown;
+  return (
+    <span className={`flex items-center gap-1 text-sm ${up ? 'text-success' : 'text-danger'}`}>
+      <Icon className="size-4" aria-hidden />
+      {up ? s.up : s.down}
+    </span>
+  );
+}
+
+function Standing({ r }: { r: ChildResults }) {
+  const st = r.standing;
+  if (!st) return null;
+  return (
+    <div className="flex gap-2">
+      {st.rank !== null && st.total !== null && (
+        <Tile
+          label={s.rank}
+          value={s.rankValue
+            .replace('{rank}', String(st.rank))
+            .replace('{total}', String(st.total))}
+        />
+      )}
+      {st.attendance !== null && (
+        <Tile
+          label={s.attendance}
+          value={`${st.attendance}%`}
+          extra={<Trend delta={st.attendanceDelta} />}
+        />
+      )}
+      {st.tests !== null && <Tile label={s.tests} value={`${st.tests}%`} />}
+    </div>
+  );
+}
+
+/** Oxirgi 3 natija: baho yoki test, eng yangisi tepada. */
+function lastThree(r: ChildResults) {
+  return [
+    ...r.grades.map((g) => ({
+      id: g.id,
+      title: t.student.gradeKinds[g.kind],
+      date: g.date,
+      value: g.value,
+    })),
+    ...r.tests.map((x) => ({ id: x.id, title: x.name, date: x.date, value: `${x.percent}%` })),
+  ]
+    .sort((a, b) => b.date.getTime() - a.date.getTime())
+    .slice(0, 3);
+}
+
+function Grades({ r }: { r: ChildResults }) {
+  const rows = lastThree(r);
+  return (
+    <section className="rounded-2xl bg-bg p-4">
+      <h2 className="mb-1 text-sm font-semibold uppercase text-text-muted">{s.grades}</h2>
+      {rows.length === 0 && <p className="py-2 text-lg text-text-muted">{s.noGrades}</p>}
+      {rows.map((g) => (
+        <div
+          key={g.id}
+          className="flex items-center justify-between border-t border-border/60 py-2.5 first-of-type:border-0"
+        >
+          <span className="flex flex-col">
+            <span className="text-lg text-text">{g.title}</span>
+            <span className="text-sm text-text-muted">{formatDateShort(g.date)}</span>
+          </span>
+          <span className="text-2xl font-bold tabular-nums text-text">{g.value}</span>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function Comment({ r }: { r: ChildResults }) {
+  const c = r.comments[0];
+  if (!c) return null;
+  return (
+    <section className="rounded-2xl bg-bg p-4">
+      <h2 className="mb-1 text-sm font-semibold uppercase text-text-muted">{s.comment}</h2>
+      <p className="text-lg leading-snug text-text">{c.text}</p>
+      <p className="mt-1 text-sm text-text-muted">
+        {c.teacher} · {formatDateShort(c.date)}
+      </p>
+    </section>
+  );
+}
+
+/**
+ * MG-01 (42-band, Sanjar 2026-12-15): ota-ona uchun BITTA oddiy ekran — tab va menyu yoʻq,
+ * katta yozuv. Bugun, oʻrni va davomat, oxirgi baholar, ustoz izohi, qarz, «Ustozga yozish».
+ */
+export function SimpleHomeView(p: Props) {
+  const child = p.items.find((c) => c.id === p.selected) ?? p.items[0];
+  if (!child)
+    return <EmptyState title={t.childHome.noChildren} hint={t.childHome.noChildrenHint} />;
+  const tabs = p.items.map((c) => ({ id: c.id, name: c.name.split(' ')[1] ?? c.name }));
+  return (
+    <main className="flex flex-col gap-3 p-3 pb-8">
+      {p.items.length > 1 && (
+        <ChildSwitcher
+          items={tabs}
+          selected={child.id}
+          onSelect={p.onSelect}
+          label={t.gtabs.home}
+        />
+      )}
+      <h1 className="px-1 text-3xl font-bold text-text">{child.name}</h1>
+      <TodayCard s={child.today} next={child.next} />
+      {p.results && <Standing r={p.results} />}
+      {p.results && <Grades r={p.results} />}
+      {p.results && <Comment r={p.results} />}
+      {child.debt !== null && child.debt > 0n && (
+        <div className="flex items-center justify-between gap-3 rounded-2xl bg-danger-bg p-4">
+          <span className="text-xl font-bold text-danger">
+            {s.debtLine.replace('{amount}', formatMoney(child.debt))}
+          </span>
+          <button
+            type="button"
+            onClick={p.onPay}
+            className="shrink-0 rounded-xl bg-danger px-4 py-2.5 text-lg font-semibold text-white"
+          >
+            {t.childHome.pay}
+          </button>
+        </div>
+      )}
+      <button
+        type="button"
+        onClick={p.onChat}
+        className="flex items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-xl font-bold text-primary-text"
+      >
+        <MessageCircle className="size-6" aria-hidden />
+        {s.chat}
+      </button>
+      <button type="button" onClick={p.onAbsence} className="py-2 text-lg text-link">
+        {s.absence}
+      </button>
+    </main>
+  );
+}
