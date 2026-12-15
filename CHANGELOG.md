@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.17.0...legendarygroup-v0.18.0) (2026-12-15)
+
+
+### Features
+
+* **miniapp:** oʻquvchi «Natijalarim» — aniq raqamlar va darsma-dars (41-band) ([#273](https://github.com/oktamovsanjarorg/legendarygroup/issues/273)) ([ae3ef5f](https://github.com/oktamovsanjarorg/legendarygroup/commit/ae3ef5f4594eb35209cd989fdc668faf7b1db652))
+
 ## [0.17.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.16.1...legendarygroup-v0.17.0) (2026-12-15)
 
 
