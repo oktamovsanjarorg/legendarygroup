@@ -1,6 +1,6 @@
 import type { ChatListFilter, ChatThreadRow } from '@lg/contracts';
 import { miniappMessages } from '@lg/i18n';
-import { PenSquare, Search, X } from 'lucide-react';
+import { type LucideIcon, PenSquare, Search, X } from 'lucide-react';
 import { FULL_HEIGHT, listTime, TgAvatar } from './tg.js';
 
 const c = miniappMessages.chat;
@@ -86,6 +86,33 @@ interface Props {
   onQ: (q: string) => void;
   onOpen: (x: ChatThreadRow) => void;
   onNew: () => void;
+  /** Xabarlar ichidagi boʻlimlar (Eʼlonlar, Yetib bormagan) — menyudan shu yerga koʻchgan. */
+  links?: readonly ChatLink[];
+}
+
+export interface ChatLink {
+  key: string;
+  label: string;
+  icon: LucideIcon;
+  onOpen: () => void;
+}
+
+function Links({ links }: { links: readonly ChatLink[] }) {
+  return (
+    <nav aria-label={c.sections} className="flex gap-2 overflow-x-auto px-3 pb-2">
+      {links.map(({ key, label, icon: Icon, onOpen }) => (
+        <button
+          key={key}
+          type="button"
+          onClick={onOpen}
+          className="flex shrink-0 items-center gap-1.5 rounded-full bg-surface-alt px-3 py-1.5 text-sm font-medium text-text active:opacity-70"
+        >
+          <Icon size={16} className="text-text-muted" aria-hidden />
+          {label}
+        </button>
+      ))}
+    </nav>
+  );
 }
 
 function SearchRow(p: Props) {
@@ -124,6 +151,7 @@ export function ChatThreadsView(p: Props) {
   return (
     <div className={`${FULL_HEIGHT} bg-bg text-text`}>
       <SearchRow {...p} />
+      {p.links && p.links.length > 0 && <Links links={p.links} />}
       <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-border px-3">
         {FILTERS.map((k) => (
           <button

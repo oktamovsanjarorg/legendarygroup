@@ -1,7 +1,7 @@
 import { ROLE_PERMISSIONS } from '@lg/contracts';
 import { describe, expect, it } from 'vitest';
 import { tabsFor } from '../tabs.js';
-import { STAFF_MENU, staffMenuFor } from './staff-menu.js';
+import { chatLinksFor, STAFF_MENU, staffMenuFor } from './staff-menu.js';
 
 const tabPaths = (role: 'admin' | 'director') =>
   tabsFor(role, ROLE_PERMISSIONS[role]).map((t) => t.to);
@@ -26,8 +26,6 @@ describe('MS-06 Koʻproq (T-130)', () => {
       'cash',
       'discounts',
       'chat',
-      'announcements',
-      'undelivered',
       'reports',
       'forecasts',
       'assistant',
@@ -53,11 +51,9 @@ describe('MS-06 Koʻproq (T-130)', () => {
       'queue',
       'cash',
       'addExpense',
-      'discounts',
       'payroll',
+      'discounts',
       'chat',
-      'announcements',
-      'undelivered',
       'approvals',
       'reports',
       'forecasts',
@@ -69,6 +65,17 @@ describe('MS-06 Koʻproq (T-130)', () => {
       'help',
       'sessions',
     ]);
+  });
+
+  it('Eʼlonlar va Yetib bormagan — Xabarlar ichida; Xabarlarsiz — menyuda qoladi (egasi, 2026-12-14)', () => {
+    const inChat = (p: readonly string[]) => chatLinksFor(p).map((i) => i.key);
+    expect(inChat(ROLE_PERMISSIONS.admin)).toEqual(['announcements', 'undelivered']);
+    expect(inChat(ROLE_PERMISSIONS.director)).toEqual(['announcements', 'undelivered']);
+    const noChat = ['announcement.send', 'student.manage'];
+    expect(inChat(noChat)).toEqual([]);
+    expect(keys(staffMenuFor(noChat, []))).toEqual(
+      expect.arrayContaining(['announcements', 'undelivered']),
+    );
   });
 
   it('ruxsatsiz — faqat yordam va sessiyalar; boʻsh boʻlim tushib qoladi', () => {

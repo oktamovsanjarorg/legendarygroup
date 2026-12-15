@@ -45,6 +45,11 @@ export interface StaffMenuItem {
   /** `null` — har xodimga. */
   permission: string | null;
   to: string;
+  /**
+   * Xabarlar ichida turadi (egasi, 2026-12-14): `chat.handle` bor xodimga menyuda alohida qator
+   * boʻlib chiqmaydi — Xabarlar ekranining yuqorisidan ochiladi. Ruxsat boʻlmasa — menyuda qoladi.
+   */
+  inChat?: true;
 }
 
 export const STAFF_SECTIONS: readonly StaffSection[] = [
@@ -87,9 +92,10 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
   { key: 'queue', section: 'money', permission: 'payment.review', to: '/staff/queue' },
   { key: 'cash', section: 'money', permission: 'cash.close', to: '/staff/cash' },
   { key: 'addExpense', section: 'money', permission: 'expense.manage', to: '/staff/expenses/new' },
-  { key: 'discounts', section: 'money', permission: 'discount.grant', to: '/staff/discounts' },
   { key: 'finance', section: 'money', permission: 'finance.view', to: '/staff/finance' },
   { key: 'payroll', section: 'money', permission: 'payroll.manage', to: '/staff/payroll' },
+  // Kam ishlatiladi (egasi, 2026-12-14) — boʻlim oxirida
+  { key: 'discounts', section: 'money', permission: 'discount.grant', to: '/staff/discounts' },
   // ADR 0012: «Murojaatlar» oʻrniga — ota-ona va oʻquvchi bilan yozishma
   { key: 'chat', section: 'comms', permission: 'chat.handle', to: '/staff/chat' },
   {
@@ -97,8 +103,15 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
     section: 'comms',
     permission: 'announcement.send',
     to: '/staff/announcements',
+    inChat: true,
   },
-  { key: 'undelivered', section: 'comms', permission: 'student.manage', to: '/staff/undelivered' },
+  {
+    key: 'undelivered',
+    section: 'comms',
+    permission: 'student.manage',
+    to: '/staff/undelivered',
+    inChat: true,
+  },
   { key: 'approvals', section: 'control', permission: 'approval.decide', to: '/staff/approvals' },
   // `stats.operational` ustozda ham bor (scope bilan) — markaz hisobotlari faqat xodim menyusida
   { key: 'reports', section: 'control', permission: 'stats.operational', to: '/staff/reports' },
@@ -121,7 +134,18 @@ export const INNER_PATHS: Partial<Record<StaffMenuKey | 'students', readonly str
   calendar: ['/staff/lessons'],
   results: ['/results'],
   finance: ['/staff/expenses'],
+  chat: ['/staff/announcements', '/staff/undelivered'],
 };
+
+/** Xabarlar ekrani yuqorisidagi havolalar (E'lonlar, Yetib bormagan) — ruxsat boʻyicha. */
+export function chatLinksFor(
+  permissions: Iterable<string>,
+  menu: readonly StaffMenuItem[] = STAFF_MENU,
+): StaffMenuItem[] {
+  const has = new Set(permissions);
+  if (!has.has('chat.handle')) return [];
+  return menu.filter((i) => i.inChat && i.permission !== null && has.has(i.permission));
+}
 
 /** Ruxsat bor va tabda yoʻq bandlar, boʻlimlar tartibida. */
 export function staffMenuFor(
@@ -131,7 +155,10 @@ export function staffMenuFor(
 ): { section: StaffSection; items: StaffMenuItem[] }[] {
   const has = new Set(permissions);
   const shown = menu.filter(
-    (i) => (i.permission === null || has.has(i.permission)) && !tabPaths.includes(i.to),
+    (i) =>
+      (i.permission === null || has.has(i.permission)) &&
+      !tabPaths.includes(i.to) &&
+      !(i.inChat && has.has('chat.handle')),
   );
   return STAFF_SECTIONS.map((section) => ({
     section,

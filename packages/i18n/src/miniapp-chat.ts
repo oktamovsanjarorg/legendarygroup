@@ -16,6 +16,7 @@ export const chatUiMessages = {
     noChild: 'farzand ulanmagan',
     childOf: 'Farzandi: {about}',
     newChat: 'Yangi xabar',
+    sections: 'Xabarlar boʻlimlari',
     newSearch: 'Ism, telefon yoki farzand ismi',
     newHint: 'Kamida 2 harf yozing.',
     newEmpty: 'Hech kim topilmadi. Odam botga kirgan boʻlishi kerak.',
