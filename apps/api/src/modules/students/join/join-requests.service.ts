@@ -14,7 +14,7 @@ import { type AuditContext, AuditService } from '../../../common/audit/audit.ser
 import { CLOCK_TOKEN } from '../../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../../common/db/db.tokens.js';
 import { AppException } from '../../../common/errors/app.exception.js';
-import { NotificationsService } from '../../notifications/index.js';
+import { NotificationCardService, NotificationsService } from '../../notifications/index.js';
 import { StudentLinkService } from '../../rbac/index.js';
 import { EnrollmentsService } from '../enrollments.service.js';
 import { StudentsService } from '../students.service.js';
@@ -40,6 +40,7 @@ export class JoinRequestsService {
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(NotificationsService) private readonly notifications: NotificationsService,
+    @Inject(NotificationCardService) private readonly cards: NotificationCardService,
     @Inject(StudentLinkService) private readonly link: StudentLinkService,
     @Inject(StudentsService) private readonly students: StudentsService,
     @Inject(EnrollmentsService) private readonly enrollments: EnrollmentsService,
@@ -244,17 +245,20 @@ export class JoinRequestsService {
     });
   }
 
-  /** Har oluvchiga oʻz kartasi (ustoz — oʻz guruhlari). Takroriy yuborishda — bir marta. */
+  /**
+   * Har oluvchiga oʻz kartasi (ustoz — oʻz guruhlari). Bitta soʻrov — bitta karta: oʻquvchi
+   * raqamini qayta yozsa, yangi karta emas, avvalgisi yangilanadi (ikki marta kelmasin).
+   */
   private async sendCards(req: JoinRow): Promise<void> {
     const suggestions = await this.query.suggestions(req.fullName, req.phone);
     const ids = suggestions.map((s) => s.studentId);
     const card = { ...req, username: req.telegramUsername };
     for (const to of await this.query.recipients(ids)) {
       const c = joinCard(card, suggestions, to);
-      await this.notifications.notify({
+      await this.cards.upsert({
         userId: to.userId,
         type: 'staff_task',
-        dedupeKey: `join-${req.id}-${req.phone}-${to.userId}`,
+        dedupeKey: `join-${req.id}-${to.userId}`,
         payload: { title: c.title, body: c.body, actions: c.actions },
       });
     }

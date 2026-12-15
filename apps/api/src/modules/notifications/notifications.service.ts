@@ -135,7 +135,7 @@ export class NotificationsService {
    * Har xabar ostida — Mini App (Q-99: hamma ish ilova ichida, tashqi sayt yo'q). `actions` —
    * botdagi qaror tugmalari (T-229: ustoz kartasi), ilova tugmasidan yuqorida.
    */
-  private withAppButton<T extends object>(message: T, payload: Record<string, unknown> = {}) {
+  withAppButton<T extends object>(message: T, payload: Record<string, unknown> = {}) {
     const button = {
       text: botMessages.openApp,
       web_app: { url: appUrl(this.env.get('TELEGRAM_MINIAPP_URL'), payload['appLink']) },
