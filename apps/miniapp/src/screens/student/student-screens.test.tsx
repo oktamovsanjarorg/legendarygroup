@@ -159,16 +159,18 @@ describe('M-STU-03 Oʻquvchi Natijalar ekrani (T-126)', () => {
     );
 
     expect(screen.getByText('Natijalarim')).toBeDefined();
-    expect(screen.getByText(/2-oʻrin/)).toBeDefined();
+    expect(screen.getByText('2 / 15')).toBeDefined(); // guruhdagi oʻrni
     expect(screen.getByText('Mock Exam #1')).toBeDefined();
-    expect(screen.getByText('85%')).toBeDefined();
+    expect(screen.getAllByText('85%').length).toBeGreaterThan(0); // test va oʻrtacha
+    expect(screen.getAllByText('85').length).toBeGreaterThan(0); // uy vazifasi
   });
 
-  it('testlar boʻlmaganda boʻsh holatni koʻrsatadi', () => {
+  it('41-band: maʼlumot yoʻq — raqamlar «—», «Hali dars boʻlmagan», test boʻlimi yoʻq', () => {
     const wa = createFakeWebApp();
     wrap(wa, <StudentResultsView tests={[]} progress={null} />);
-
-    expect(screen.getByText('Natijalar hali mavjud emas')).toBeDefined();
+    expect(screen.getAllByText('—')).toHaveLength(4);
+    expect(screen.getByText('Hali dars boʻlmagan')).toBeDefined();
+    expect(screen.queryByText('Test natijalari')).toBeNull();
   });
 });
 

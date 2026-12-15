@@ -119,18 +119,12 @@ export function StudentResultsPage() {
 
 function StudentResultsInner({ studentId }: { studentId: string }) {
   const query = useStudentResults(studentId);
-  const navigate = useNavigate();
   return (
     <QueryView query={query}>
       {(data) => (
-        <StudentResultsView
-          tests={data.tests}
-          progress={data.progress}
-          onReport={() =>
-            void navigate({ to: '/results/student/$studentId', params: { studentId } })
-          }
-          onTests={() => void navigate({ to: '/tests' })}
-        />
+        // 41-band: PDF hisobot va «Onlayn testlar» havolalari sahifadan olindi
+        // (testlar — pastki menyuda, hisobot ekrani xodimlar uchun qoladi).
+        <StudentResultsView tests={data.tests} progress={data.progress} />
       )}
     </QueryView>
   );

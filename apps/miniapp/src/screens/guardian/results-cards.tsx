@@ -139,19 +139,38 @@ export function GradesCard({ c }: { c: ChildCharts }) {
   );
 }
 
-/** Testlar — faqat test boʻlsa. */
+/** Testlar — faqat test boʻlsa: oxirgi 5 tasi roʻyxatda, ≥ 3 boʻlsa grafik. */
 export function TestsCard({ c }: { c: ChildCharts }) {
   if (c.tests.length === 0) return null;
   return (
     <Card>
       <Title>{r.testsChart}</Title>
-      <ProgressChart
-        points={c.tests}
-        max={100}
-        unit="%"
-        emptyLabel={r.chartEmpty}
-        summary={r.testsChart}
-      />
+      <ul className="flex flex-col">
+        {[...c.tests]
+          .reverse()
+          .slice(0, 5)
+          .map((x, i) => (
+            <li
+              key={`${x.label}-${i}`}
+              className="flex items-baseline justify-between gap-3 border-b border-border py-2 last:border-0"
+            >
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate text-lg text-text">{x.detail ?? x.label}</span>
+                <span className="text-sm text-text-muted">{x.label}</span>
+              </span>
+              <b className="text-lg tabular-nums text-text">{x.value}%</b>
+            </li>
+          ))}
+      </ul>
+      {c.tests.length >= CHART_MIN && (
+        <ProgressChart
+          points={c.tests}
+          max={100}
+          unit="%"
+          emptyLabel={r.chartEmpty}
+          summary={r.testsChart}
+        />
+      )}
     </Card>
   );
 }
