@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.7.0...legendarygroup-v0.8.0) (2026-12-15)
+
+
+### Features
+
+* **miniapp:** Davomat — guruh chiplari va kalendardan sana ([#248](https://github.com/oktamovsanjarorg/legendarygroup/issues/248)) ([ef71292](https://github.com/oktamovsanjarorg/legendarygroup/commit/ef7129250bdbb5c09dd9e8bdd409e1d793b1a54b))
+
 ## [0.7.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.6.1...legendarygroup-v0.7.0) (2026-12-15)
 
 
