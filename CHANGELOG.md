@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.14.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.13.0...legendarygroup-v0.14.0) (2026-12-15)
+
+
+### Features
+
+* **lesson:** warn when a parent is not on the bot ([#262](https://github.com/oktamovsanjarorg/legendarygroup/issues/262)) ([59735b5](https://github.com/oktamovsanjarorg/legendarygroup/commit/59735b5be992bb3018c53bf8f7cbf3093a234678))
+* **miniapp:** students must link a parent before using the app ([#263](https://github.com/oktamovsanjarorg/legendarygroup/issues/263)) ([a499585](https://github.com/oktamovsanjarorg/legendarygroup/commit/a499585c7e19fab7aa7da8793b8d617e179eb8b4))
+
 ## [0.13.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.12.0...legendarygroup-v0.13.0) (2026-12-15)
 
 
