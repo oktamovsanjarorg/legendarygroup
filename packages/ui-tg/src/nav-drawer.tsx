@@ -32,6 +32,7 @@ export function NavDrawer(p: NavDrawerProps) {
           groups={p.groups}
           active={p.active}
           brand={p.brand}
+          allOpen
           onSelect={(i) => {
             onClose();
             p.onSelect(i);

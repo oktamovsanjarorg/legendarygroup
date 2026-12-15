@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
+import { ICON_TONES, type IconTone } from './icon-tone.js';
 
 export interface QuickAction {
   key: string;
@@ -6,6 +7,8 @@ export interface QuickAction {
   icon: LucideIcon;
   /** Son belgisi (kutayotgan ishlar). */
   badge?: number;
+  /** Bo'lim rangi (sukut — asosiy rang). */
+  tone?: IconTone;
   onClick: () => void;
 }
 
@@ -27,7 +30,9 @@ export function QuickActions({ items }: { items: readonly QuickAction[] }) {
             aria-label={a.badge ? `${a.label} (${a.badge})` : undefined}
             className="relative flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl bg-bg p-2 text-center text-xs font-medium text-text transition-colors hover:bg-surface active:bg-surface desk:min-h-10 desk:flex-row desk:gap-2 desk:border desk:border-border desk:py-1.5 desk:pl-1.5 desk:pr-4 desk:text-sm desk:hover:border-primary/40 desk:hover:bg-bg"
           >
-            <span className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary desk:size-7 desk:rounded-lg">
+            <span
+              className={`flex size-10 items-center justify-center rounded-full desk:size-7 desk:rounded-lg ${a.tone ? ICON_TONES[a.tone] : 'bg-primary/10 text-primary'}`}
+            >
               <Icon className="size-5 desk:size-4" aria-hidden />
             </span>
             <span className="leading-tight">{a.label}</span>

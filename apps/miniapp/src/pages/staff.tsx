@@ -15,7 +15,7 @@ import {
 import { ApprovalDecisionView, ApprovalsView } from '../screens/staff/approvals.js';
 import type { StaffMenuKey } from '../data/staff-menu.js';
 import { type KpiTarget, StaffDashboardView } from '../screens/staff/dashboard.js';
-import { STAFF_ICONS } from '../screens/staff/menu-icons.js';
+import { STAFF_ICONS, toneOf } from '../screens/staff/menu-icons.js';
 import { ReviewView } from '../screens/staff/review.js';
 import { staffTodos } from '../data/staff-todo.js';
 import { useChatWaiting } from '../data/chat.js';
@@ -60,6 +60,7 @@ export function StaffDashboardPage() {
       key: q.key,
       label: t.staffMore.items[q.key],
       icon: STAFF_ICONS[q.key],
+      tone: toneOf(q.key),
       badge: badges[q.key] || undefined,
       onClick: () => void navigate({ to: q.to }),
     }),

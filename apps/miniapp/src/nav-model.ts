@@ -9,7 +9,7 @@ import {
   staffMenuFor,
 } from './data/staff-menu.js';
 import { useChatWaiting } from './data/chat.js';
-import { STAFF_ICONS } from './screens/staff/menu-icons.js';
+import { STAFF_ICONS, TAB_TONES, toneOf } from './screens/staff/menu-icons.js';
 import { useMe } from './session/session.js';
 import { tabsFor } from './tabs.js';
 
@@ -63,6 +63,7 @@ function staffSide(
     icon: STAFF_ICONS[i.key],
     badge: counts[i.key] || undefined,
     inner: INNER_PATHS[i.key],
+    tone: toneOf(i.key),
   });
   // AI yordamchi kompyuterda doim yuqori panelda — u yerda takrorlanmaydi (`hidden`).
   const groups = staffMenuFor(permissions, hidden);
@@ -70,7 +71,11 @@ function staffSide(
   const daily = DAILY_KEYS.flatMap((key) => all.filter((i) => i.key === key));
   const first = tabs
     .filter((x) => x.to === '/' || x.to === '/staff/search')
-    .map((x) => (x.to === '/' ? x : { ...x, inner: INNER_PATHS.students }));
+    .map((x) => ({
+      ...x,
+      tone: TAB_TONES[x.to],
+      ...(x.to === '/' ? {} : { inner: INNER_PATHS.students }),
+    }));
   const rest = groups
     .map((g) => ({
       key: g.section,
