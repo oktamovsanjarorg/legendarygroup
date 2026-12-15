@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.4.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.3.1...legendarygroup-v0.4.0) (2026-12-15)
+
+
+### Features
+
+* **miniapp:** «Menyu» tabi o'rniga yuqori chapda ☰ va yon panel ([#231](https://github.com/oktamovsanjarorg/legendarygroup/issues/231)) ([60e6d81](https://github.com/oktamovsanjarorg/legendarygroup/commit/60e6d8189f1402e15891f2839bc5ddc5e669d237))
+* **miniapp:** menyu tartibi — Chegirmalar pastda, E'lonlar Xabarlar ichida ([#230](https://github.com/oktamovsanjarorg/legendarygroup/issues/230)) ([fc4f7fb](https://github.com/oktamovsanjarorg/legendarygroup/commit/fc4f7fb9a159a17c3deec472e7e5f2b3512a1888))
+* **miniapp:** o'quvchilar ro'yxati — ixcham belgilar va formatlangan telefon ([#229](https://github.com/oktamovsanjarorg/legendarygroup/issues/229)) ([1891f12](https://github.com/oktamovsanjarorg/legendarygroup/commit/1891f126107a11e52ece350211d73d591eb261d2))
+* **miniapp:** T-151 Darslar kalendari dizayni yangilandi ([#226](https://github.com/oktamovsanjarorg/legendarygroup/issues/226)) ([63756df](https://github.com/oktamovsanjarorg/legendarygroup/commit/63756df1ffd04c319badf304002d95c7b3b55b84))
+* **miniapp:** yangi o'quvchi formasi — ko'rinadigan maydonlar va «Batafsil ma'lumot» ([#228](https://github.com/oktamovsanjarorg/legendarygroup/issues/228)) ([6a9272d](https://github.com/oktamovsanjarorg/legendarygroup/commit/6a9272d57368b3b0b524434534c4fa489b005de4))
+* **rbac:** tizim egasi Director ko'rinishida, buyurtmachi Director'iga tegmasdan ([#227](https://github.com/oktamovsanjarorg/legendarygroup/issues/227)) ([c25e9bb](https://github.com/oktamovsanjarorg/legendarygroup/commit/c25e9bb8e98bdd1df001ca7c1a760fd256235b73))
+* **tests:** T-275 per-question answer review on result screen, gated by reveal ([#221](https://github.com/oktamovsanjarorg/legendarygroup/issues/221)) ([7577f78](https://github.com/oktamovsanjarorg/legendarygroup/commit/7577f78076a11602408d85dabe45510bc0bbad3b))
+
 ## [0.3.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.3.0...legendarygroup-v0.3.1) (2026-12-14)
 
 
