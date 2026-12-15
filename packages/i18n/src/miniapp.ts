@@ -53,6 +53,8 @@ export const miniappMessages = {
     groups: 'Guruhlarim',
     schedule: 'Jadval',
     profile: 'Profil',
+    /** T-218: ustoz — natijalar, oylik, sozlamalar. */
+    more: 'Yana',
   },
   ...teacherMessages,
   ...chatUiMessages,

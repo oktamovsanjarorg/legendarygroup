@@ -19,7 +19,7 @@ const TEACHER_TABS: readonly TabItem[] = [
   { screen: 'MT-01', to: '/', label: t.tabs.today, icon: CalendarCheck },
   { screen: 'MT-03', to: '/groups', label: t.tabs.groups, icon: Users },
   { screen: 'MT-05', to: '/schedule', label: t.tabs.schedule, icon: CalendarDays },
-  { screen: 'MT-08', to: '/profile', label: t.tabs.profile, icon: UserRound },
+  { screen: 'MT-08', to: '/profile', label: t.tabs.more, icon: Ellipsis },
 ];
 
 const GUARDIAN_TABS: readonly TabItem[] = [

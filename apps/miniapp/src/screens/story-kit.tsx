@@ -30,7 +30,7 @@ export const TEACHER_TABS: TabItem[] = [
   { screen: 'MT-01', to: '/', label: t.tabs.today, icon: CalendarCheck },
   { screen: 'MT-04', to: '/groups', label: t.tabs.groups, icon: Users },
   { screen: 'MT-09', to: '/schedule', label: t.tabs.schedule, icon: CalendarDays },
-  { screen: 'MT-11', to: '/profile', label: t.tabs.profile, icon: UserRound },
+  { screen: 'MT-11', to: '/profile', label: t.tabs.more, icon: Ellipsis },
 ];
 
 export const GUARDIAN_TABS: TabItem[] = [
