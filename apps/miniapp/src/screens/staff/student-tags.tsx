@@ -1,5 +1,6 @@
-import { formatMoney, miniappMessages as t } from '@lg/i18n';
+import { formatMoney, formatPhone, miniappMessages as t } from '@lg/i18n';
 import { type ChipTone, StatusChip } from '@lg/ui-tg';
+import { Check, type LucideIcon, Smartphone, Snowflake, Users } from 'lucide-react';
 import type { StudentHit } from './search.js';
 
 const c = t.studentTags;
@@ -7,49 +8,67 @@ const c = t.studentTags;
 interface Tag {
   tone: ChipTone;
   text: string;
+  /** Kichik ikonka (emoji oʻrniga — telefonlarda bir xil va ixcham). */
+  icon?: LucideIcon;
 }
 
 const n = (tpl: string, v: number) => tpl.replace('{n}', String(v));
+
+/** Botga ulanganlik: o'quvchi va ota-ona (maʼlumot kelgan boʻlsa). */
+function botTags(s: StudentHit): Tag[] {
+  const out: Tag[] = [];
+  if (s.telegram !== undefined)
+    out.push({
+      tone: s.telegram ? 'muted' : 'warning',
+      text: s.telegram ? c.bot : c.noBot,
+      icon: Smartphone,
+    });
+  if (s.guardianTelegram !== undefined)
+    out.push({
+      tone: s.guardianTelegram ? 'muted' : 'warning',
+      text: s.guardianTelegram ? c.parent : c.noParent,
+      icon: Users,
+    });
+  return out;
+}
 
 /** Teglar tartibi: pul → holat → oy davomati → bot (eng muhimi birinchi). */
 export function studentTags(s: StudentHit): Tag[] {
   const tags: Tag[] = [
     s.debt > 0n
       ? { tone: 'danger', text: formatMoney(-s.debt) }
-      : { tone: 'success', text: c.paid },
+      : { tone: 'success', text: c.paid, icon: Check },
   ];
-  if (s.frozen) tags.push({ tone: 'info', text: c.frozen });
+  if (s.frozen) tags.push({ tone: 'info', text: c.frozen, icon: Snowflake });
   const m = s.month;
   if (m && m.absent > 0)
     tags.push({ tone: m.absent >= 3 ? 'danger' : 'warning', text: n(c.absent, m.absent) });
   if (m && m.late > 0) tags.push({ tone: 'warning', text: n(c.late, m.late) });
-  if (s.telegram !== undefined)
-    tags.push(s.telegram ? { tone: 'muted', text: c.bot } : { tone: 'warning', text: c.noBot });
-  if (s.guardianTelegram !== undefined)
-    tags.push(
-      s.guardianTelegram
-        ? { tone: 'muted', text: c.parent }
-        : { tone: 'warning', text: c.noParent },
-    );
+  tags.push(...botTags(s));
   return tags;
 }
 
 /**
  * Roʻyxat qatori teglari: eng kerakli maʼlumot kartani ochmasdan (egasi, 2026-12-09).
- * Rang yagona belgi emas — matn har doim bor (design-system §1).
+ * Ixcham (`sm`), emoji yoʻq — ikonka + matn (egasi, 2026-12-14). Rang yagona belgi emas (design-system §1).
  */
 export function StudentTags({ s }: { s: StudentHit }) {
   return (
     <>
-      {studentTags(s).map((tag) => (
-        <StatusChip key={tag.text} tone={tag.tone}>
-          {tag.text}
+      {studentTags(s).map(({ tone, text, icon: Icon }) => (
+        <StatusChip
+          key={text}
+          tone={tone}
+          size="sm"
+          icon={Icon && <Icon className="size-3 shrink-0" aria-hidden />}
+        >
+          {text}
         </StatusChip>
       ))}
     </>
   );
 }
 
-/** Ikkinchi qator: kod · telefon · guruhlar. */
+/** Ikkinchi qator: kod · telefon (`+998 90 123 45 67`) · guruhlar. */
 export const studentLine = (s: StudentHit): string =>
-  [s.code, s.phone, ...s.groups].filter(Boolean).join(' · ');
+  [s.code, s.phone && formatPhone(s.phone), ...s.groups].filter(Boolean).join(' · ');
