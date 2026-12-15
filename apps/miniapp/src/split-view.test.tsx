@@ -125,9 +125,11 @@ describe('Keng ekran: roʻyxat + tafsilot (T-164)', () => {
     fireEvent.click(await screen.findByRole('button', { name: t.stabs.students }));
     await screen.findByText('Ali Valiyev');
     expect(wa.BackButton.visible).toBe(true);
+    // «Menyu» endi tab emas — yuqori chapdagi «☰» yon panelni ochadi (egasi, 2026-12-14).
     fireEvent.click(screen.getByRole('button', { name: t.stabs.menu }));
-    await screen.findByRole('heading', { name: t.staffMore.title });
+    await screen.findByRole('dialog');
     act(() => wa.BackButton.click());
     await waitFor(() => expect(wa.BackButton.visible).toBe(false));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
