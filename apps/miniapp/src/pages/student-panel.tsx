@@ -38,6 +38,7 @@ export function StudentTodayPage() {
 
 function StudentTodayInner({ student }: { student: { id: string; fullName: string } }) {
   const query = useStudentToday(student.id);
+  const navigate = useNavigate();
 
   return (
     <QueryView query={query}>
@@ -48,6 +49,8 @@ function StudentTodayInner({ student }: { student: { id: string; fullName: strin
             todayStatus={data.todayStatus}
             todayLessons={data.todayLessons}
             nextLesson={data.nextLesson}
+            week={data.week}
+            onSchedule={() => void navigate({ to: '/schedule' })}
           />
           <StudentChatEntry />
         </>

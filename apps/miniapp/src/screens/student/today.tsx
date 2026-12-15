@@ -1,8 +1,17 @@
 import type { LessonDto } from '@lg/contracts';
 import { formatTime, formatYmd, miniappMessages as t } from '@lg/i18n';
 import { ListItem, Section } from '@lg/ui-tg';
-import { CalendarClock, CalendarX, CheckCircle2, Clock4, FileText, XCircle } from 'lucide-react';
+import {
+  CalendarClock,
+  CalendarDays,
+  CalendarX,
+  CheckCircle2,
+  Clock4,
+  FileText,
+  XCircle,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
+import type { StudentWeek } from '../../data/student-panel.js';
 import type { ChildToday } from '../guardian/home.js';
 
 interface Props {
@@ -10,6 +19,42 @@ interface Props {
   todayStatus: ChildToday;
   todayLessons: readonly LessonDto[];
   nextLesson?: LessonDto;
+  /** 39-band: «Jadval» qisqa statistikasi shu yerda. */
+  week?: StudentWeek;
+  onSchedule?: () => void;
+}
+
+const sp = t.studentPanel;
+
+/** 39-band: bu hafta darslari, keyingi darslar va «Toʻliq jadval». */
+function WeekSection({ week, onSchedule }: { week: StudentWeek; onSchedule?: () => void }) {
+  return (
+    <Section title={sp.weekTitle}>
+      <li className="flex items-baseline justify-between gap-3 border-b border-border px-4 py-3">
+        <span className="text-lg font-semibold text-text">
+          {sp.weekLessons.replace('{n}', String(week.total))}
+        </span>
+        <span className="text-base text-text-muted">
+          {sp.weekLeft.replace('{n}', String(week.left))}
+        </span>
+      </li>
+      {week.upcoming.map((l) => (
+        <ListItem
+          key={l.id}
+          title={`${formatYmd(l.date)}, ${l.startTime}`}
+          subtitle={`${l.group.name}${l.room ? ` · ${l.room.name}` : ''}`}
+        />
+      ))}
+      {onSchedule && (
+        <ListItem
+          before={<CalendarDays className="size-5" aria-hidden />}
+          title={sp.fullSchedule}
+          chevron
+          onClick={onSchedule}
+        />
+      )}
+    </Section>
+  );
 }
 
 const TODAY_ICONS: Record<ChildToday['kind'], { icon: ReactNode; tone: string }> = {
@@ -59,7 +104,8 @@ function todayText(s: ChildToday): string {
 /**
  * M-STU-01 Oʻquvchi bosh ekrani: bugungi holat va darslar (T-126, D4).
  */
-export function StudentTodayView({ studentName, todayStatus, todayLessons, nextLesson }: Props) {
+export function StudentTodayView(p: Props) {
+  const { studentName, todayStatus, todayLessons, nextLesson } = p;
   const currentStatus = TODAY_ICONS[todayStatus.kind];
 
   return (
@@ -97,7 +143,7 @@ export function StudentTodayView({ studentName, todayStatus, todayLessons, nextL
         </Section>
       )}
 
-      {nextLesson && todayLessons.length === 0 && (
+      {nextLesson && todayLessons.length === 0 && !p.week && (
         <Section title={t.childHome.nextLesson}>
           <ListItem
             title={nextLesson.group.name}
@@ -105,6 +151,7 @@ export function StudentTodayView({ studentName, todayStatus, todayLessons, nextL
           />
         </Section>
       )}
+      {p.week && <WeekSection week={p.week} onSchedule={p.onSchedule} />}
     </main>
   );
 }

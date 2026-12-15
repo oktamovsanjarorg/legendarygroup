@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { StudentProfileView } from './profile.js';
 import { StudentResultsView } from './results.js';
 import { TestResultView } from './test-result.js';
+import { studentWeek } from '../../data/student-panel.js';
 import { StudentTodayView } from './today.js';
 
 afterEach(cleanup);
@@ -32,6 +33,43 @@ const mockLesson = {
   makeupForLessonId: null,
   topic: null,
 };
+
+describe('39-band: «Jadval» qisqa statistikasi — Bugun ekranida', () => {
+  const at = (id: string, date: string, status = 'scheduled') =>
+    ({ ...mockLesson, id, date, status }) as typeof mockLesson;
+  const LESSONS = [
+    at('a', '2026-11-16', 'done'),
+    at('b', '2026-11-18'),
+    at('c', '2026-11-20'),
+    at('x', '2026-11-21', 'cancelled'),
+    at('d', '2026-11-23'),
+    at('e', '2026-11-25'),
+  ];
+
+  it('studentWeek: bu hafta 3 dars (bekor qilingani yoʻq), 2 tasi qoldi, keyingi 3 ta', () => {
+    const w = studentWeek('2026-11-18', LESSONS);
+    expect([w.total, w.left]).toEqual([3, 2]);
+    expect(w.upcoming.map((l) => l.id)).toEqual(['c', 'd', 'e']);
+  });
+
+  it('«Bu hafta» bloki va «Toʻliq jadval» → jadval', () => {
+    const onSchedule = vi.fn();
+    wrap(
+      createFakeWebApp(),
+      <StudentTodayView
+        studentName="Anvar"
+        todayStatus={{ kind: 'none' }}
+        todayLessons={[]}
+        week={studentWeek('2026-11-18', LESSONS)}
+        onSchedule={onSchedule}
+      />,
+    );
+    expect(screen.getByText('3 ta dars')).toBeDefined();
+    expect(screen.getByText('2 tasi qoldi')).toBeDefined();
+    fireEvent.click(screen.getByText('Toʻliq jadval'));
+    expect(onSchedule).toHaveBeenCalledOnce();
+  });
+});
 
 describe('M-STU-01 Oʻquvchi Bugun ekrani (T-126)', () => {
   it('bugungi darslar va davomat holatini toʻgʻri koʻrsatadi', () => {

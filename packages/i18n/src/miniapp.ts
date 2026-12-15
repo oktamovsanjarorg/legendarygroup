@@ -53,6 +53,8 @@ export const miniappMessages = {
     today: 'Bugun',
     groups: 'Guruhlarim',
     schedule: 'Jadval',
+    /** 40-band: oʻquvchi pastki menyusi. */
+    tests: 'Testlar',
     profile: 'Profil',
     /** T-218: ustoz — natijalar, oylik, sozlamalar. */
     more: 'Yana',

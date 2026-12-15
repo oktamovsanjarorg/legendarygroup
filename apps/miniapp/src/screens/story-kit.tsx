@@ -12,6 +12,7 @@ import {
   CalendarCheck,
   CalendarDays,
   ChartLine,
+  ClipboardCheck,
   Ellipsis,
   House,
   LayoutGrid,
@@ -42,7 +43,7 @@ export const GUARDIAN_TABS: TabItem[] = [
 
 export const STUDENT_TABS: TabItem[] = [
   { screen: 'M-STU-01', to: '/', label: t.tabs.today, icon: CalendarCheck },
-  { screen: 'M-STU-02', to: '/schedule', label: t.tabs.schedule, icon: CalendarDays },
+  { screen: 'M-STU-06', to: '/tests', label: t.tabs.tests, icon: ClipboardCheck },
   { screen: 'M-STU-03', to: '/results', label: t.gtabs.results, icon: BarChart3 },
   { screen: 'M-STU-04', to: '/profile', label: t.tabs.profile, icon: UserRound },
 ];
