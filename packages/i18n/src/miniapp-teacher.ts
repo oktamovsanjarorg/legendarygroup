@@ -184,6 +184,7 @@ export const teacherMessages = {
   },
   grades: {
     open: 'Baho qoʻyish',
+    label: 'Baho',
     openHint: 'Uy vazifasi va darsdagi faollik',
     title: 'Baholar',
     kind: 'Baho turi',
