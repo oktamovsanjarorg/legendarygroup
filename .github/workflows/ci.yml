@@ -12,7 +12,9 @@ concurrency:
 
 jobs:
   lint-and-unit:
-    name: Lint, Typecheck & Unit Tests
+    name: Lint & Typecheck
+    # Release PR (release-please) faqat CHANGELOG va versiyani o'zgartiradi — kod PR'da tekshirilgan.
+    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -29,6 +31,14 @@ jobs:
           node-version: 26
           cache: 'pnpm'
 
+      # Turbo keshi: oʻzgarmagan paketlar qayta tekshirilmaydi/yigʻilmaydi.
+      - name: Turbo kesh
+        uses: actions/cache@v4
+        with:
+          path: .turbo/cache
+          key: turbo-${{ github.job }}-${{ github.sha }}
+          restore-keys: turbo-${{ github.job }}-
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
@@ -40,9 +50,6 @@ jobs:
 
       - name: Typecheck
         run: pnpm typecheck
-
-      - name: Unit Tests
-        run: pnpm test
 
       - name: Build
         run: pnpm build
@@ -57,9 +64,51 @@ jobs:
             exit 1
           fi
 
-  integration:
-    name: Integration Tests
+  # Unit testlar alohida, parallel (lint bilan ketma-ket ~80 s edi).
+  unit:
+    name: Unit Tests
+    # Release PR (release-please) faqat CHANGELOG va versiyani o'zgartiradi — kod PR'da tekshirilgan.
+    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
     runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.17.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: 'pnpm'
+
+      # Turbo keshi: oʻzgarmagan paketlar qayta tekshirilmaydi/yigʻilmaydi.
+      - name: Turbo kesh
+        uses: actions/cache@v4
+        with:
+          path: .turbo/cache
+          key: turbo-${{ github.job }}-${{ github.sha }}
+          restore-keys: turbo-${{ github.job }}-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Unit Tests
+        run: pnpm test
+
+  # Ikki boʻlakka parallel (bitta job ~190 s test edi).
+  integration:
+    name: Integration Tests${{ matrix.shard == 2 && ' (2/2)' || '' }}
+    # Release PR (release-please) faqat CHANGELOG va versiyani o'zgartiradi — kod PR'da tekshirilgan.
+    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     services:
       postgres:
         image: postgres:18-alpine
@@ -100,6 +149,14 @@ jobs:
           node-version: 26
           cache: 'pnpm'
 
+      # Turbo keshi: oʻzgarmagan paketlar qayta tekshirilmaydi/yigʻilmaydi.
+      - name: Turbo kesh
+        uses: actions/cache@v4
+        with:
+          path: .turbo/cache
+          key: turbo-${{ github.job }}-${{ github.sha }}
+          restore-keys: turbo-${{ github.job }}-
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
@@ -119,15 +176,23 @@ jobs:
           for _ in $(seq 1 30); do curl -fs http://localhost:9000/minio/health/ready && break; sleep 2; done
           aws --endpoint-url http://localhost:9000 s3 mb s3://lg-local-files
 
-      - name: Run Integration Tests
+      # API'ning bogʻliq paketlari (db, contracts, domain, i18n…) — testlar ularning dist'ini oʻqiydi.
+      - name: Bogʻliq paketlarni yigʻish
+        run: pnpm exec turbo run build --filter='@lg/api^...'
+
+      # Qolgan env — testlarning o'zida (apps/api/src/test/env.ts).
+      - name: Run Integration Tests (${{ matrix.shard }}/2)
         env:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/legendary_test
           REDIS_URL: redis://localhost:6379
-        # Qolgan env — testlarning o'zida (apps/api/src/test/env.ts); turbo faqat shu ikkisini o'tkazadi.
-        run: pnpm test:int
+        run: |
+          if [ "${{ matrix.shard }}" = 1 ]; then pnpm --filter @lg/db test:int; fi
+          pnpm --filter @lg/api exec vitest run -c vitest.int.config.ts --shard=${{ matrix.shard }}/2
 
   e2e:
     name: E2E (Playwright)
+    # Release PR (release-please) faqat CHANGELOG va versiyani o'zgartiradi — kod PR'da tekshirilgan.
+    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -193,9 +258,12 @@ jobs:
           retention-days: 7
 
   docker-build:
-    name: Docker Build Check (arm64)
-    # Prod server — Graviton: image'lar prod bilan bir xil platformada, native runner'da (QEMU yo'q).
-    runs-on: ubuntu-24.04-arm
+    name: Docker Build Check (amd64)
+    # Release PR (release-please) faqat CHANGELOG va versiyani o'zgartiradi — kod PR'da tekshirilgan.
+    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
+    # Prod — Contabo VPS (amd64). Kesh cd-vps bilan umumiy (prod-amd64): main'ga merge — keshni
+    # isitadi, deploy tezroq; PR faqat oʻqiydi (keshni chalkashtirmaydi).
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -207,13 +275,14 @@ jobs:
       - name: GHA kesh muhiti
         uses: crazy-max/ghaction-github-runtime@v3
 
-      # Bitta Dockerfile, 4 target (infra/docker/Dockerfile). Kesh — prod deploy bilan umumiy.
+      # Bitta Dockerfile, 4 target (infra/docker/Dockerfile).
       - name: Build api, worker, bot, web
+        env:
+          CACHE_TO: ${{ github.event_name == 'push' && '--cache-to type=gha,scope=prod-amd64,mode=max' || '' }}
         run: |
           for t in api worker bot web; do
             echo "::group::$t"
-            docker buildx build --platform linux/arm64 -f infra/docker/Dockerfile --target "$t" \
-              --cache-from type=gha,scope=prod-arm64 --cache-to type=gha,scope=prod-arm64,mode=max \
-              -t "lg-$t:ci" .
+            docker buildx build --platform linux/amd64 -f infra/docker/Dockerfile --target "$t" \
+              --cache-from type=gha,scope=prod-amd64 $CACHE_TO -t "lg-$t:ci" .
             echo "::endgroup::"
           done
