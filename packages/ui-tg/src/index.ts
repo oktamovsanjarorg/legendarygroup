@@ -27,3 +27,4 @@ export * from './telegram.js';
 export * from './theme.js';
 export * from './field-style.js';
 export * from './nav-drawer.js';
+export * from './icon-tone.js';

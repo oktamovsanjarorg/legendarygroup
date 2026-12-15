@@ -1,7 +1,7 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { ListItem, Section } from '@lg/ui-tg';
+import { ListItem, Section, ToneIcon } from '@lg/ui-tg';
 import type { StaffMenuItem, StaffMenuKey, StaffSection } from '../../data/staff-menu.js';
-import { STAFF_ICONS as ICONS } from './menu-icons.js';
+import { STAFF_ICONS as ICONS, SECTION_TONES } from './menu-icons.js';
 
 const m = t.staffMore;
 
@@ -25,7 +25,7 @@ export function StaffMoreView({ groups, counts = {}, onOpen }: StaffMoreViewProp
             return (
               <ListItem
                 key={i.key}
-                before={<Icon className="size-5" aria-hidden />}
+                before={<ToneIcon icon={Icon} tone={SECTION_TONES[g.section]} />}
                 title={m.items[i.key]}
                 after={
                   n ? (
