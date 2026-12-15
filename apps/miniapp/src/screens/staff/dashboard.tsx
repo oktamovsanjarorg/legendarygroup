@@ -58,6 +58,7 @@ export function StaffDashboardView({
   onTodo = () => undefined,
   actions = [],
   results,
+  intake,
   onOpen,
 }: {
   k: StaffKpi;
@@ -67,6 +68,8 @@ export function StaffDashboardView({
   actions?: readonly QuickAction[];
   /** «Oʻquvchilar natijasi» bloki (T-227). */
   results?: ReactNode;
+  /** «Qabul» bloki: lidlar va bogʻlanish soʻrovlari (Sanjar, 2026-12-15). */
+  intake?: ReactNode;
   onOpen: (target: KpiTarget) => void;
 }) {
   return (
@@ -74,6 +77,7 @@ export function StaffDashboardView({
       <h1 className="px-2 text-2xl font-bold text-text desk:px-0">{t.dashboard.title}</h1>
       <TodoList items={todos} onOpen={onTodo} />
       <QuickActions items={actions} />
+      {intake}
       {results}
       <h2 className="px-4 pt-2 text-sm uppercase tracking-wide text-text-muted desk:px-0">
         {t.todo.numbers}

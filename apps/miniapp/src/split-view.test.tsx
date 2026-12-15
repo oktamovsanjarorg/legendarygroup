@@ -155,4 +155,15 @@ describe('Keng ekran: roʻyxat + tafsilot (T-164)', () => {
     expect(wa.BackButton.visible).toBe(true);
     screen.getByRole('button', { name: t.stabs.menu });
   });
+
+  it('Sanjar 2026-12-15: «Qabul» ☰ panelda alohida boʻlim emas', async () => {
+    narrow();
+    fakeApi();
+    render(<App webApp={appWebApp({ platform: 'android' })} />);
+    fireEvent.click(await screen.findByRole('button', { name: t.stabs.menu }));
+    const panel = await screen.findByRole('dialog');
+    // student.manage bor, lekin «Qabul» bandlari panelda yoʻq — ular «Bugun»da.
+    expect(panel.textContent).not.toContain(t.staffMore.sections.admission);
+    expect(panel.textContent).not.toContain(t.staffMore.items.linkRequests);
+  });
 });

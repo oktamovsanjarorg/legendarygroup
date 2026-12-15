@@ -3,6 +3,7 @@ import type { SideNavGroup, SideNavItem, TabItem } from '@lg/ui-tg';
 import { useStaffKpi } from './data/staff.js';
 import {
   DAILY_KEYS,
+  HOME_SECTION,
   INNER_PATHS,
   type StaffMenuItem,
   type StaffMenuKey,
@@ -66,7 +67,8 @@ function staffSide(
     tone: toneOf(i.key),
   });
   // AI yordamchi kompyuterda doim yuqori panelda — u yerda takrorlanmaydi (`hidden`).
-  const groups = staffMenuFor(permissions, hidden);
+  // «Qabul» — «Bugun» sahifasida (HOME_SECTION), yon panelda alohida boʻlim emas.
+  const groups = staffMenuFor(permissions, hidden).filter((g) => g.section !== HOME_SECTION);
   const all = groups.flatMap((g) => g.items);
   const daily = DAILY_KEYS.flatMap((key) => all.filter((i) => i.key === key));
   const first = tabs

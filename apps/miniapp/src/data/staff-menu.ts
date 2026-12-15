@@ -53,14 +53,20 @@ export interface StaffMenuItem {
 }
 
 export const STAFF_SECTIONS: readonly StaffSection[] = [
-  'admission',
   'lessons',
   'money',
   'comms',
   'control',
   'setup',
   'self',
+  'admission',
 ];
+
+/**
+ * «Qabul» yon panelda alohida boʻlim emas — «Bugun» sahifasida blok (Sanjar, 2026-12-15:
+ * «sidebarda kamroq tugma»). Hech narsa olib tashlanmaydi: ekranlar va yoʻllar oʻsha.
+ */
+export const HOME_SECTION: StaffSection = 'admission';
 
 export const STAFF_MENU: readonly StaffMenuItem[] = [
   { key: 'newStudent', section: 'admission', permission: 'student.manage', to: '/staff/new' },
@@ -71,20 +77,18 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
     permission: 'student.manage',
     to: '/staff/link-requests',
   },
-  // T-214: davomat, uyga vazifa, testlar; boʻlim boshida — oson topilsin (T-227)
-  { key: 'results', section: 'lessons', permission: 'group.view', to: '/staff/results' },
-  // `group.view` ustozda ham bor — xodim menyusi faqat Admin/Director tablari bilan ko'rinadi
-  { key: 'groups', section: 'lessons', permission: 'group.view', to: '/staff/groups' },
+  // «Kundalik» (Sanjar, 2026-12-15): har kungi ishlar — eng ko'p ishlatiladigani tepada
   {
     key: 'attendance',
     section: 'lessons',
     permission: 'attendance.edit_past',
     to: '/staff/attendance',
   },
+  // `group.view` ustozda ham bor — xodim menyusi faqat Admin/Director tablari bilan ko'rinadi
+  { key: 'groups', section: 'lessons', permission: 'group.view', to: '/staff/groups' },
+  // T-214: davomat, uyga vazifa, testlar (T-227)
+  { key: 'results', section: 'lessons', permission: 'group.view', to: '/staff/results' },
   { key: 'calendar', section: 'lessons', permission: 'lesson.manage', to: '/staff/calendar' },
-  { key: 'holidays', section: 'lessons', permission: 'lesson.manage', to: '/staff/holidays' },
-  { key: 'courses', section: 'lessons', permission: 'course.manage', to: '/staff/courses' },
-  { key: 'rooms', section: 'lessons', permission: 'course.manage', to: '/staff/rooms' },
   { key: 'pay', section: 'money', permission: 'payment.create', to: '/staff/pay' },
   // `billing.view` ota-onada ham bor — markaz ro'yxati faqat xodimga (web W-15 bilan bir xil)
   { key: 'debtors', section: 'money', permission: 'payment.review', to: '/staff/debtors' },
@@ -118,6 +122,10 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
   { key: 'forecasts', section: 'control', permission: 'stats.operational', to: '/staff/forecasts' },
   { key: 'audit', section: 'control', permission: 'audit.view', to: '/staff/audit' },
   { key: 'people', section: 'setup', permission: 'staff.manage', to: '/staff/people' },
+  // Kam o'zgaradigan sozlamalar (Sanjar, 2026-12-15): «Kundalik»dan — «Sozlash»ga
+  { key: 'courses', section: 'setup', permission: 'course.manage', to: '/staff/courses' },
+  { key: 'rooms', section: 'setup', permission: 'course.manage', to: '/staff/rooms' },
+  { key: 'holidays', section: 'setup', permission: 'lesson.manage', to: '/staff/holidays' },
   { key: 'settings', section: 'setup', permission: 'settings.manage', to: '/staff/settings' },
   { key: 'debtReset', section: 'setup', permission: 'debt.write_off', to: '/staff/debt-reset' },
   { key: 'assistant', section: 'self', permission: 'student.manage', to: '/staff/assistant' },
@@ -125,8 +133,11 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
   { key: 'sessions', section: 'self', permission: null, to: '/staff/sessions' },
 ];
 
-/** Yon panelda «Bugun» va «Oʻquvchilar»dan keyin doim ochiq turadigan kunlik ishlar (T-246). */
-export const DAILY_KEYS: readonly StaffMenuKey[] = ['attendance', 'groups', 'pay', 'debtors'];
+/**
+ * Yon panelda «Bugun» va «Oʻquvchilar»dan keyin doim ochiq turadigan eng koʻp ishlar (T-246;
+ * Sanjar, 2026-12-15: koʻp ishlatiladigani tepada, qolgani sarlavhali boʻlimlarda).
+ */
+export const DAILY_KEYS: readonly StaffMenuKey[] = ['chat', 'attendance', 'pay'];
 
 /** Band ichidagi, yoʻli boshqacha boshlanadigan ekranlar: yon panelda shu band faol koʻrinadi. */
 export const INNER_PATHS: Partial<Record<StaffMenuKey | 'students', readonly string[]>> = {
