@@ -214,5 +214,8 @@ export const staffOrgMessages = {
     perLesson: 'Darslar boʻyicha',
     came: '{p}/{n} dars',
     noMarks: 'Belgilanmagan',
+    pickDate: 'Sanani tanlash',
+    groups: 'Guruhlar',
+    allGroups: 'Hammasi',
   },
 };

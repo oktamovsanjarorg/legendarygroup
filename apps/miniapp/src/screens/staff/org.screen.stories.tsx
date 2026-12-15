@@ -261,6 +261,9 @@ export const MS13_Day: Story = {
       absentees={day.absentees}
       oldUnmarked={[oldUnmarked]}
       onStep={noop}
+      onDate={noop}
+      group={null}
+      onGroup={noop}
       onLesson={noop}
       onStudent={noop}
     />

@@ -182,6 +182,39 @@ describe('MS-13 Davomat nazorati (T-137, BR-30)', () => {
     expect(onLesson).toHaveBeenCalledWith('les2');
   });
 
+  it('item 32: guruh chiplari bitta bosishda, sana kalendardan', () => {
+    const onGroup = vi.fn();
+    const onDate = vi.fn();
+    const lessons = [
+      { lesson: marked, state: 'marked' as const },
+      { lesson: unmarked, state: 'unmarked' as const },
+    ];
+    const props = {
+      date: '2026-11-24',
+      today: '2026-11-24',
+      lessons,
+      absentees: day.absentees,
+      oldUnmarked: [],
+      onStep: noop,
+      onLesson: noop,
+      onStudent: noop,
+      onGroup,
+      onDate,
+    };
+    wrap(<AttendanceDayView {...props} group={null} />);
+    fireEvent.click(button(marked.groupName));
+    expect(onGroup).toHaveBeenCalledWith(marked.groupName);
+    fireEvent.change(screen.getByLabelText(t.staffAttendance.pickDate), {
+      target: { value: '2026-11-20' },
+    });
+    expect(onDate).toHaveBeenCalledWith('2026-11-20');
+    cleanup();
+    wrap(<AttendanceDayView {...props} group={unmarked.groupName} />);
+    expect(screen.queryByText('Kech: 20 daq')).toBeNull();
+    expect(screen.getByText(t.staffAttendance.noAbsent)).toBeTruthy();
+    expect(screen.queryByText('10/12 keldi')).toBeNull();
+  });
+
   it('BR-30: oʻtgan kun — sababsiz saqlanmaydi; yopilgan — tugma yoʻq', () => {
     const onSave = vi.fn();
     const base = { lesson: LESSON, students: ROSTER, onSave };
