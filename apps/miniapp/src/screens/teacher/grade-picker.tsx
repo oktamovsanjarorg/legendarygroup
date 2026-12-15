@@ -30,7 +30,7 @@ export function FivePicker(p: {
   );
 }
 
-/** 0–100: raqam maydoni. */
+/** 0–100: raqam maydoni — yonida «Baho» va «/100», bo'sh katak nima ekani bilinib tursin. */
 export function HundredInput(p: {
   name: string;
   value?: number;
@@ -38,19 +38,24 @@ export function HundredInput(p: {
   onPick: (v: number) => void;
 }) {
   return (
-    <input
-      type="number"
-      inputMode="numeric"
-      min={0}
-      max={100}
-      aria-label={g.pick.replace('{name}', p.name)}
-      disabled={p.disabled}
-      value={p.value ?? ''}
-      onChange={(e) => {
-        const n = Number(e.target.value);
-        if (e.target.value !== '' && Number.isInteger(n) && n >= 0 && n <= 100) p.onPick(n);
-      }}
-      className="h-10 w-20 rounded-xl border border-border bg-bg px-3 text-right text-base tabular-nums text-text outline-none focus:border-primary"
-    />
+    <label className="flex items-center gap-2 text-sm text-text-muted">
+      {g.label}
+      <input
+        type="number"
+        inputMode="numeric"
+        min={0}
+        max={100}
+        placeholder="0–100"
+        aria-label={g.pick.replace('{name}', p.name)}
+        disabled={p.disabled}
+        value={p.value ?? ''}
+        onChange={(e) => {
+          const n = Number(e.target.value);
+          if (e.target.value !== '' && Number.isInteger(n) && n >= 0 && n <= 100) p.onPick(n);
+        }}
+        className="h-10 w-20 rounded-xl border border-border bg-bg px-3 text-right text-base tabular-nums text-text outline-none placeholder:text-text-muted/60 focus:border-primary"
+      />
+      <span aria-hidden>/ 100</span>
+    </label>
   );
 }
