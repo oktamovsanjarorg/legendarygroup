@@ -57,6 +57,16 @@ describe('Notification Domain Policy (FR-RPT-4)', () => {
       expect(rendered.body).toContain('Ingliz tili B2');
     });
 
+    it('kelmadi xabari ostida ustoz izohi (boʻsh izoh — qoʻshilmaydi)', () => {
+      const base = { studentName: 'Ali', groupName: 'B2', date: '2026-12-15' };
+      expect(
+        renderNotificationTemplate('attendance_absent', { ...base, comment: ' Kasal ' }).body,
+      ).toMatch(/\nUstoz izohi: Kasal$/);
+      expect(
+        renderNotificationTemplate('attendance_absent', { ...base, comment: '  ' }).body,
+      ).not.toContain('Ustoz izohi');
+    });
+
     it('toʻlov tasdiqlandi shablonini toʻgʻri formatlaydi', () => {
       const rendered = renderNotificationTemplate('billing_payment_confirmed', {
         studentName: 'Ali Valiyev',
