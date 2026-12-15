@@ -1,6 +1,6 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { EmptyState, ListItem, Section, StatusChip } from '@lg/ui-tg';
-import { BookOpenCheck, FileSpreadsheet, Hash, Megaphone } from 'lucide-react';
+import { BookOpenCheck, FileSpreadsheet, Hash, type LucideIcon, Megaphone } from 'lucide-react';
 import { attendanceTone } from '../../data/results-format.js';
 import type { TeacherGroup } from './groups.js';
 
@@ -31,41 +31,34 @@ const rateTone = (n: number) => {
   return tone === 'default' ? 'muted' : tone;
 };
 
-/** Guruh amallari: jurnal, testlar, kodlar, e'lon. */
+type Action = { key: string; label: string; icon: LucideIcon; onClick: () => void };
+
+/** T-218: guruh amallari ixcham qatorda — jurnal, testlar, kodlar, e'lon. */
 function GroupActions({ group, onJournal, onTests, onCodes, onAnnounce }: Props) {
+  const items: Action[] = [
+    ...(onJournal
+      ? [{ key: 'journal', label: t.groups.journal, icon: BookOpenCheck, onClick: onJournal }]
+      : []),
+    { key: 'tests', label: t.groups.tests, icon: FileSpreadsheet, onClick: onTests },
+    ...(onCodes ? [{ key: 'codes', label: t.groups.codes, icon: Hash, onClick: onCodes }] : []),
+    ...(group.role === 'main' && onAnnounce
+      ? [{ key: 'announce', label: t.groups.announce, icon: Megaphone, onClick: onAnnounce }]
+      : []),
+  ];
   return (
-    <Section>
-      {onJournal && (
-        <ListItem
-          before={<BookOpenCheck className="size-5" aria-hidden />}
-          title={t.groups.journal}
-          chevron
-          onClick={onJournal}
-        />
-      )}
-      <ListItem
-        before={<FileSpreadsheet className="size-5" aria-hidden />}
-        title={t.groups.tests}
-        chevron
-        onClick={onTests}
-      />
-      {onCodes && (
-        <ListItem
-          before={<Hash className="size-5" aria-hidden />}
-          title={t.groups.codes}
-          chevron
-          onClick={onCodes}
-        />
-      )}
-      {group.role === 'main' && onAnnounce && (
-        <ListItem
-          before={<Megaphone className="size-5" aria-hidden />}
-          title={t.groups.announce}
-          chevron
-          onClick={onAnnounce}
-        />
-      )}
-    </Section>
+    <div className="flex flex-wrap gap-2 px-2">
+      {items.map(({ key, label, icon: Icon, onClick }) => (
+        <button
+          key={key}
+          type="button"
+          onClick={onClick}
+          className="flex h-9 items-center gap-1.5 rounded-full border border-border bg-bg px-3 text-sm font-medium text-text transition-colors hover:bg-surface active:bg-surface"
+        >
+          <Icon className="size-4 text-primary" aria-hidden />
+          {label}
+        </button>
+      ))}
+    </div>
   );
 }
 
