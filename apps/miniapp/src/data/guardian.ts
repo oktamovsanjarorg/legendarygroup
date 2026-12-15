@@ -23,6 +23,7 @@ import {
 import { childResults, type GuardianGradesHistory } from './results-map.js';
 import { monthStart } from './student-map.js';
 import { addDays } from './time.js';
+import { useMe } from '../session/session.js';
 import { useStaffView } from '../session/staff-view.js';
 import { viewedStudent } from './staff-view.js';
 
@@ -42,6 +43,8 @@ export function useChildren() {
   });
 }
 
+const NO_BILLING: [StudentLedgerSummary | null, Invoice[]] = [null, []];
+
 const billing = (api: ApiClient, id: string) =>
   Promise.all([
     api.request<StudentLedgerSummary>(`/billing/ledger/${id}/summary`),
@@ -51,10 +54,12 @@ const billing = (api: ApiClient, id: string) =>
 /** MG-01 bosh sahifa: har farzand — bugun, keyingi dars, qarz. */
 export function useChildSummaries(children: readonly StudentListRow[] | undefined) {
   const api = useApi();
+  // Moliyani koʻra olmaydigan xodim (ustoz) ota-ona panelida — qarz soʻralmaydi va koʻrinmaydi.
+  const money = useMe().permissions.includes('billing.view');
   const clock = useClock();
   const today = clock.today();
   return useQuery({
-    queryKey: ['guardian', 'summaries', today, children?.map((c) => c.id)],
+    queryKey: ['guardian', 'summaries', today, money, children?.map((c) => c.id)],
     enabled: children !== undefined,
     queryFn: () =>
       Promise.all(
@@ -66,7 +71,7 @@ export function useChildSummaries(children: readonly StudentListRow[] | undefine
             api.request<AttendanceRow[]>(
               `/attendance/history?studentId=${c.id}&from=${today}&to=${today}`,
             ),
-            billing(api, c.id),
+            money ? billing(api, c.id) : NO_BILLING,
           ]);
           return childSummary({
             id: c.id,

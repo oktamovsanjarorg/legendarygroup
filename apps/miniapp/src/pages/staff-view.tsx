@@ -6,17 +6,15 @@ import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useViewCandidates } from '../data/staff-view.js';
 import { StudentViewPicker } from '../screens/staff/student-view.js';
-import { useSession } from '../session/session.js';
 import { useStaffView } from '../session/staff-view.js';
 
 /**
  * Xodim (ustoz, admin, direktor) o'quvchi yoki ota-ona panelini ochadi (Sanjar, 2026-12-15).
- * Ota-ona paneli to'lovlarni ham ko'rsatadi — faqat moliyani ko'ra oladiganlarga.
+ * Ota-ona panelida toʻlovlar faqat `billing.view` bilan koʻrinadi (ustozga — toʻlovsiz, skd T-373).
  */
 export function StaffViewPage() {
   const navigate = useNavigate();
   const { open } = useStaffView();
-  const canGuardian = useSession().permissions.has('billing.view');
   const [q, setQ] = useState('');
   const [picked, setPicked] = useState<StudentListRow | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -29,10 +27,10 @@ export function StaffViewPage() {
       .then(() => navigate({ to: '/', replace: true }))
       .catch(setError);
   };
-  const actions: { label: string; onSelect: () => void }[] = [
+  const actions = [
     { label: t.staffView.asStudent, onSelect: () => go('student') },
+    { label: t.staffView.asGuardian, onSelect: () => go('guardian') },
   ];
-  if (canGuardian) actions.push({ label: t.staffView.asGuardian, onSelect: () => go('guardian') });
   return (
     <>
       {error !== null && <ErrorState message={errorText(error)} onRetry={() => setError(null)} />}

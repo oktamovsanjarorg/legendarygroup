@@ -43,14 +43,16 @@ function stubApi() {
     if (path === '/auth/me') return json(200, { ...teacher, permissions: ['student.view'] });
     if (path === '/payroll/my') return json(200, []);
     if (path.startsWith('/students?')) return json(200, { items: [row], nextCursor: null });
-    if (key === 'POST /students/st1/staff-view') return json(200, { id: 'st1', view: 'student' });
+    if (key === 'POST /students/st1/staff-view') return json(200, { id: 'st1', view: 'guardian' });
+    if (path.startsWith('/students/st1/lessons') || path.startsWith('/attendance/history'))
+      return json(200, []);
     return json(500, { code: 'INTERNAL' });
   });
   return calls;
 }
 
 describe('Xodim → oʻquvchi paneli (Sanjar, 2026-12-15)', () => {
-  it('ustoz oʻz oʻquvchisini tanlaydi: audit soʻrovi, rejim paneli, faqat oʻquvchi paneli, chiqish', async () => {
+  it('ustoz ota-ona panelini ochadi: audit soʻrovi, rejim paneli, toʻlovlarsiz, chiqish', async () => {
     narrow();
     const calls = stubApi();
     const wa = appWebApp();
@@ -60,11 +62,13 @@ describe('Xodim → oʻquvchi paneli (Sanjar, 2026-12-15)', () => {
     fireEvent.click(await screen.findByRole('button', { name: t.tabs.more }));
     fireEvent.click(await screen.findByText(t.staffView.title));
     fireEvent.click(await screen.findByText('Ali Valiyev'));
-    // Ustozda moliya yoʻq — ota-ona paneli (toʻlovlar) taklif qilinmaydi.
-    expect(screen.queryByText(t.staffView.asGuardian)).toBeNull();
-    fireEvent.click(await screen.findByText(t.staffView.asStudent));
+    fireEvent.click(await screen.findByText(t.staffView.asGuardian));
     const bar = await screen.findByRole('status');
     expect(bar.textContent).toContain('Ali Valiyev');
+    // Ustozda moliya yoʻq — ota-ona panelida toʻlovlar tabi va qarz soʻrovi yoʻq (skd T-373).
+    await screen.findByRole('heading', { name: 'Ali Valiyev' });
+    expect(screen.queryByRole('button', { name: t.gtabs.payments })).toBeNull();
+    expect(calls.some((c) => c.includes('/billing/'))).toBe(false);
     expect(calls).toContain('POST /students/st1/staff-view');
     expect(sessionStorage.getItem('lg_staff_view')).toContain('st1');
 
