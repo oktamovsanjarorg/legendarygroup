@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.12.0...legendarygroup-v0.13.0) (2026-12-15)
+
+
+### Features
+
+* **miniapp:** lesson grade box opens only on demand; absent rows get a comment ([#260](https://github.com/oktamovsanjarorg/legendarygroup/issues/260)) ([ac650a3](https://github.com/oktamovsanjarorg/legendarygroup/commit/ac650a3a9aa0db01d4c1db13ab1330f17b6da48f))
+
 ## [0.12.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.11.0...legendarygroup-v0.12.0) (2026-12-15)
 
 
