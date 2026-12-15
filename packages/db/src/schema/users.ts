@@ -12,6 +12,10 @@ export const users = pgTable(
     phone: text('phone').notNull().unique(),
     telegramId: bigint('telegram_id', { mode: 'bigint' }).unique(),
     telegramUsername: text('telegram_username'),
+    /** Faqat xodimlar uchun (argon2id). */
+    passwordHash: text('password_hash'),
+    /** Ilova darajasida shifrlangan (AES-GCM) — ochiq matn saqlanmaydi. */
+    totpSecret: text('totp_secret'),
     status: text('status', { enum: USER_STATUSES }).notNull().default('active'),
     lastLoginAt: tstz('last_login_at'),
     permissionsVersion: integer('permissions_version').notNull().default(1),

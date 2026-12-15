@@ -114,8 +114,8 @@ describe('Admin qoʻshish — parolsiz (Q-98)', () => {
     expect(botUrl).toBe(BOT_URL);
     const list = (await call('GET', 'staff', director())).json<{ id: string; status: string }[]>();
     expect(list.find((s) => s.id === id)?.status).toBe('invited');
-    const [u] = await db.select({ tg: users.telegramId }).from(users).where(eq(users.id, id));
-    expect(u?.tg).toBeNull();
+    const [u] = await db.select({ ph: users.passwordHash }).from(users).where(eq(users.id, id));
+    expect(u?.ph).toBeNull();
   });
 
   it('shu rol takror — ALREADY_STAFF (409)', async () => {
