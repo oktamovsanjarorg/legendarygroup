@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.10.0...legendarygroup-v0.11.0) (2026-12-15)
+
+
+### Features
+
+* **attendance:** ustoz izohi «kelmadi/kechikdi» xabari bilan ota-onaga ([#256](https://github.com/oktamovsanjarorg/legendarygroup/issues/256)) ([da98612](https://github.com/oktamovsanjarorg/legendarygroup/commit/da98612567eb328ce03aca000303f6bcab1b9fe7))
+
 ## [0.10.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.9.1...legendarygroup-v0.10.0) (2026-12-15)
 
 
