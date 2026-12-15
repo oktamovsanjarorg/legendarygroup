@@ -12,6 +12,7 @@ import {
   CalendarCheck,
   CalendarDays,
   ChartLine,
+  ClipboardCheck,
   Ellipsis,
   House,
   LayoutGrid,
@@ -20,6 +21,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { MENU_PATH, MenuFrame } from '../phone-nav.js';
 
 /**
  * Maket (T-017c) yordamchilari: har ekranning 5 holati (11-ux §4.6) bir xil ko'rinishda.
@@ -29,7 +31,7 @@ export const TEACHER_TABS: TabItem[] = [
   { screen: 'MT-01', to: '/', label: t.tabs.today, icon: CalendarCheck },
   { screen: 'MT-04', to: '/groups', label: t.tabs.groups, icon: Users },
   { screen: 'MT-09', to: '/schedule', label: t.tabs.schedule, icon: CalendarDays },
-  { screen: 'MT-11', to: '/profile', label: t.tabs.profile, icon: UserRound },
+  { screen: 'MT-11', to: '/profile', label: t.tabs.more, icon: Ellipsis },
 ];
 
 export const GUARDIAN_TABS: TabItem[] = [
@@ -41,7 +43,7 @@ export const GUARDIAN_TABS: TabItem[] = [
 
 export const STUDENT_TABS: TabItem[] = [
   { screen: 'M-STU-01', to: '/', label: t.tabs.today, icon: CalendarCheck },
-  { screen: 'M-STU-02', to: '/schedule', label: t.tabs.schedule, icon: CalendarDays },
+  { screen: 'M-STU-06', to: '/tests', label: t.tabs.tests, icon: ClipboardCheck },
   { screen: 'M-STU-03', to: '/results', label: t.gtabs.results, icon: BarChart3 },
   { screen: 'M-STU-04', to: '/profile', label: t.tabs.profile, icon: UserRound },
 ];
@@ -51,7 +53,7 @@ export const STAFF_TABS: TabItem[] = [
   { screen: 'MS-01', to: '/', label: t.stabs.today, icon: CalendarCheck, badge: 2 },
   { screen: 'MS-04', to: '/search', label: t.stabs.students, icon: Users },
   { screen: 'MS-19', to: '/finance', label: t.stabs.finance, icon: ChartLine },
-  { screen: 'MS-06', to: '/more', label: t.stabs.menu, icon: LayoutGrid },
+  { screen: 'MS-06', to: MENU_PATH, label: t.stabs.menu, icon: LayoutGrid },
 ];
 
 /** Tab ildiz ekrani: pastda rol menyusi (standart — Ustoz). */
@@ -64,10 +66,13 @@ export function TabRoot({
   tabs?: TabItem[];
   children: ReactNode;
 }) {
+  // Xodim telefonda (ilovadagi kabi): «Menyu» tabi o'rniga sarlavha qatorida «☰».
+  const staff = tabs === STAFF_TABS;
+  const items = staff ? tabs.filter((x) => x.to !== MENU_PATH) : tabs;
   return (
     <div className="pb-20">
-      {children}
-      <TabBar items={tabs} active={active} onSelect={() => undefined} />
+      <MenuFrame onMenu={staff ? () => undefined : undefined}>{children}</MenuFrame>
+      <TabBar items={items} active={active} onSelect={() => undefined} />
     </div>
   );
 }

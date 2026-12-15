@@ -184,6 +184,9 @@ export const teacherMessages = {
   },
   grades: {
     open: 'Baho qoʻyish',
+    openFor: '{name}: baho qoʻyish',
+    parentNotOnBot: 'Ota-ona botga ulanmagan — izoh unga bormaydi.',
+    label: 'Baho',
     openHint: 'Uy vazifasi va darsdagi faollik',
     title: 'Baholar',
     kind: 'Baho turi',

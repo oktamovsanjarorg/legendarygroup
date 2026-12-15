@@ -17,7 +17,9 @@ import { SessionGate } from './pages/gate.js';
 import { preloadHome, warmUp } from './role-bundles.js';
 import { createAppRouter } from './router.js';
 import { cloudRoleStore } from './session/role-store.js';
-import { SessionProvider, useSession } from './session/session.js';
+import { SessionProvider, useRealMe, useSession } from './session/session.js';
+import { ParentGate } from './session/parent-gate.js';
+import { StaffViewProvider } from './session/staff-view.js';
 import { useSplashUntilSettled } from './splash.js';
 
 /** Deep link → boshlang'ich yo'l; foydalanuvchida link roli yo'q — "Ruxsat yo'q". */
@@ -39,6 +41,17 @@ function Routes() {
   const onDone = useCallback(() => role && warmUp(role), [role]);
   useSplashUntilSettled(router, onDone);
   return <RouterProvider router={router} />;
+}
+
+/** Xodimning o'quvchi/ota-ona panelini ko'rish rejimi — haqiqiy rol bo'yicha. */
+function ViewRoutes() {
+  return (
+    <StaffViewProvider role={useRealMe().activeRole}>
+      <ParentGate>
+        <Routes />
+      </ParentGate>
+    </StaffViewProvider>
+  );
 }
 
 /** `clock` — testda muzlatiladi (CLAUDE.md: biznes mantiqda `new Date()` yo'q). */
@@ -71,7 +84,7 @@ export function App({ webApp, clock }: { webApp: WebApp; clock?: Clock }) {
         >
           <DepsProvider api={deps.api} clock={deps.clock}>
             <SessionGate>
-              <Routes />
+              <ViewRoutes />
             </SessionGate>
           </DepsProvider>
         </SessionProvider>

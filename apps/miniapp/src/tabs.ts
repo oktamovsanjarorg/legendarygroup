@@ -6,6 +6,7 @@ import {
   CalendarCheck,
   CalendarDays,
   ChartLine,
+  ClipboardCheck,
   Ellipsis,
   House,
   LayoutGrid,
@@ -19,13 +20,21 @@ const TEACHER_TABS: readonly TabItem[] = [
   { screen: 'MT-01', to: '/', label: t.tabs.today, icon: CalendarCheck },
   { screen: 'MT-03', to: '/groups', label: t.tabs.groups, icon: Users },
   { screen: 'MT-05', to: '/schedule', label: t.tabs.schedule, icon: CalendarDays },
-  { screen: 'MT-08', to: '/profile', label: t.tabs.profile, icon: UserRound },
+  { screen: 'MT-08', to: '/profile', label: t.tabs.more, icon: Ellipsis },
 ];
 
-const GUARDIAN_TABS: readonly TabItem[] = [
+/** 42-band (Sanjar): ota-onada tab yoʻq — bitta ekran. Roʻyxat saqlanadi (yoʻllar ishlaydi). */
+export const GUARDIAN_TABS: readonly RoleTab[] = [
   { screen: 'MG-01', to: '/', label: t.gtabs.home, icon: House },
   { screen: 'MG-03', to: '/results', label: t.gtabs.results, icon: BarChart3 },
-  { screen: 'MG-04', to: '/payments', label: t.gtabs.payments, icon: Wallet },
+  // Xodim ota-ona panelini koʻrganda moliyasiz (ustoz) — toʻlovlar yoʻq (skd T-373 kabi).
+  {
+    screen: 'MG-04',
+    to: '/payments',
+    label: t.gtabs.payments,
+    icon: Wallet,
+    permission: 'billing.view',
+  },
   { screen: 'MG-08', to: '/more', label: t.gtabs.more, icon: Ellipsis },
 ];
 
@@ -76,7 +85,8 @@ const DIRECTOR_TABS: readonly RoleTab[] = [
 
 const STUDENT_TABS: readonly TabItem[] = [
   { screen: 'M-STU-01', to: '/', label: t.tabs.today, icon: CalendarCheck },
-  { screen: 'M-STU-02', to: '/schedule', label: t.tabs.schedule, icon: CalendarDays },
+  // 40-band (Sanjar): «Jadval» oʻrniga «Testlar»; jadval — «Bugun»dagi «Toʻliq jadval» orqali.
+  { screen: 'M-STU-06', to: '/tests', label: t.tabs.tests, icon: ClipboardCheck },
   { screen: 'M-STU-03', to: '/results', label: t.gtabs.results, icon: BarChart3 },
   { screen: 'M-STU-04', to: '/profile', label: t.tabs.profile, icon: UserRound },
 ];
@@ -84,13 +94,13 @@ const STUDENT_TABS: readonly TabItem[] = [
 /**
  * Pastki menyu rolga qarab (11-ux §2, Q-113): Ustoz — Bugun/Guruhlarim/Jadval/Profil; Ota-ona —
  * Asosiy/Natijalar/To'lovlar/Ko'proq; Admin — Bugun/O'quvchilar/Davomat/To'lov/Menyu;
- * Director — Bugun/O'quvchilar/Davomat/Moliya/Menyu; O'quvchi — Bugun/Jadval/Natijalar/Profil.
+ * Director — Bugun/O'quvchilar/Davomat/Moliya/Menyu; O'quvchi — Bugun/Testlar/Natijalar/Profil.
  */
 export const TABS: Readonly<Record<RoleCode, readonly RoleTab[]>> = {
   director: DIRECTOR_TABS,
   admin: ADMIN_TABS,
   teacher: TEACHER_TABS,
-  guardian: GUARDIAN_TABS,
+  guardian: [],
   student: STUDENT_TABS,
 };
 

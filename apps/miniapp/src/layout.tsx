@@ -18,7 +18,9 @@ import { useGradesQueueFlush } from './data/grades.js';
 import { DeskShell } from './desk/desk-shell.js';
 import { ExpandBanner } from './desk/expand-banner.js';
 import { useNavModel } from './nav-model.js';
+import { MenuFrame, navTitle, PhoneDrawer, phoneNav, usePhoneDrawer } from './phone-nav.js';
 import { SplitView, useSplit } from './split-view.js';
+import { StaffViewBar } from './staff-view-bar.js';
 import { useOnline } from './use-online.js';
 
 /** Qaysi navigatsiya ko'rinadi: telefonda — tab ildizida pastki menyu; keng ekranda — yon panel. */
@@ -38,6 +40,25 @@ function shellFlags(o: {
   };
 }
 
+/** Telegram «Orqaga»: yon panel ochiq bo'lsa — avval panelni yopadi (bosh sahifada ham). */
+function useShellBack(path: string) {
+  const router = useRouter();
+  const navigate = useNavigate();
+  const menu = usePhoneDrawer(path);
+  const back = () =>
+    router.history.canGoBack() ? router.history.back() : void navigate({ to: '/' });
+  // Faqat bosh sahifada orqaga yo'l yo'q; qolgan hamma ekranda, tablarda ham bor.
+  const onBack = menu.open ? menu.close : path === '/' ? null : back;
+  useBackButton(onBack);
+  return { menu, onBack };
+}
+
+const SAFE = {
+  paddingTop: 'var(--lg-safe-top, 0px)',
+  paddingLeft: 'var(--lg-safe-left, 0px)',
+  paddingRight: 'var(--lg-safe-right, 0px)',
+};
+
 /**
  * Mini App qobig'i: offline chiziq, xavfsiz zona, Telegram BackButton (ichki ekranlarda),
  * menyudagi "Sozlamalar" (C-04), rolga qarab pastki tablar (faqat tab ildizlarida).
@@ -47,12 +68,11 @@ export function AppLayout() {
   const online = useOnline();
   useAttendanceQueueFlush();
   useGradesQueueFlush();
-  const router = useRouter();
   const navigate = useNavigate();
   const h = useHaptic();
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const { tabs, side } = useNavModel();
   const wide = useWide();
+  const { tabs, side, phoneSide, drawer } = phoneNav(useNavModel(), wide);
   const { showTabs, showSide } = shellFlags({
     path,
     tabs,
@@ -67,23 +87,14 @@ export function AppLayout() {
     h.selection();
     void navigate({ to, replace: path !== '/' });
   };
-  const back = () =>
-    router.history.canGoBack() ? router.history.back() : void navigate({ to: '/' });
-  // Faqat bosh sahifada orqaga yo'l yo'q; qolgan hamma ekranda, tablarda ham bor.
-  const onBack = path === '/' ? null : back;
-  useBackButton(onBack);
+  const { menu, onBack } = useShellBack(path);
+  const navName = navTitle(path, phoneSide, tabs);
   useSettingsButton(path === '/settings' ? null : () => void navigate({ to: '/settings' }));
 
   return (
-    <div
-      className="min-h-screen"
-      style={{
-        paddingTop: 'var(--lg-safe-top, 0px)',
-        paddingLeft: 'var(--lg-safe-left, 0px)',
-        paddingRight: 'var(--lg-safe-right, 0px)',
-      }}
-    >
+    <div className="min-h-screen" style={SAFE}>
       {!online && <OfflineBanner />}
+      <StaffViewBar />
       <ExpandBanner on={!wide && side.length > 1} />
       {showSide ? (
         <DeskShell path={path} side={side} onBack={onBack}>
@@ -97,7 +108,12 @@ export function AppLayout() {
         </DeskShell>
       ) : (
         <div className={showTabs ? 'pb-20' : ''}>
-          <Outlet />
+          <MenuFrame onMenu={drawer ? menu.show : undefined} fallbackTitle={navName}>
+            <Outlet />
+          </MenuFrame>
+          {drawer && (
+            <PhoneDrawer side={phoneSide} path={path} open={menu.open} onClose={menu.close} />
+          )}
         </div>
       )}
       {showTabs && <TabBar items={tabs} active={path} onSelect={(item) => go(item.to)} />}

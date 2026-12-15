@@ -9,6 +9,7 @@ import {
   outboxEvents,
   seed,
   users,
+  teacherComments,
 } from '@lg/db';
 import { eq, and, like } from 'drizzle-orm';
 import { addDays, formatDateToYmd } from '@lg/domain';
@@ -26,6 +27,7 @@ let t: TestApp;
 let db: Database;
 let tokens: Map<RoleCode, string>;
 let teacherToken: string;
+let teacherUserId: string;
 let adminToken: string;
 let parentUserId: string;
 
@@ -51,7 +53,7 @@ beforeAll(async () => {
   tokens = await tokensForAllRoles(t, db);
 
   adminToken = tokens.get('admin')!;
-  const teacherUserId = await createUserWithRole(db, 'teacher');
+  teacherUserId = await createUserWithRole(db, 'teacher');
   teacherToken = await tokenFor(t, db, teacherUserId, 'teacher');
 
   noticeService = t.app.get(AttendanceNoticeService);
@@ -147,6 +149,25 @@ describe('T-113: "Kelmadi/kech qoldi" xabari ota-onaga (FR-ATT-3, BR-31, BR-10)'
   });
 
   it('2. BR-31 3 daqiqalik oyna oʻtgach, processor ota-onaga "kelmadi" xabarini yuboradi', async () => {
+    // Ustoz izohi davomat bilan birga saqlanadi: ota-onaga ko'rinadigani xabarga qo'shiladi.
+    await db.insert(teacherComments).values([
+      {
+        studentId,
+        groupId,
+        lessonId,
+        text: 'Ichki eslatma',
+        visibility: 'internal',
+        createdBy: teacherUserId,
+      },
+      {
+        studentId,
+        groupId,
+        lessonId,
+        text: 'Kasal, ertaga keladi',
+        visibility: 'guardian',
+        createdBy: teacherUserId,
+      },
+    ]);
     // 3 daqiqalik oyna o'tdi deb faraz qilib, processor ishga tushiriladi
     await noticeProcessor.process({ lessonId, studentId });
 
@@ -160,6 +181,8 @@ describe('T-113: "Kelmadi/kech qoldi" xabari ota-onaga (FR-ATT-3, BR-31, BR-10)'
     expect(notifs.length).toBe(1);
     expect(notifs[0]?.title).toContain('Darsga kelmadi');
     expect(notifs[0]?.body).toContain('Anvar Qodirov');
+    expect(notifs[0]?.body).toContain('Ustoz izohi: Kasal, ertaga keladi');
+    expect(notifs[0]?.body).not.toContain('Ichki eslatma');
     expect(notifs[0]?.status).toBe('queued');
   });
 

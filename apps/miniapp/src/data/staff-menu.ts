@@ -36,6 +36,7 @@ export type StaffMenuKey =
   | 'settings'
   | 'audit'
   | 'assistant'
+  | 'studentView'
   | 'help'
   | 'sessions';
 
@@ -45,17 +46,28 @@ export interface StaffMenuItem {
   /** `null` — har xodimga. */
   permission: string | null;
   to: string;
+  /**
+   * Xabarlar ichida turadi (egasi, 2026-12-14): `chat.handle` bor xodimga menyuda alohida qator
+   * boʻlib chiqmaydi — Xabarlar ekranining yuqorisidan ochiladi. Ruxsat boʻlmasa — menyuda qoladi.
+   */
+  inChat?: true;
 }
 
 export const STAFF_SECTIONS: readonly StaffSection[] = [
-  'admission',
   'lessons',
   'money',
   'comms',
   'control',
   'setup',
   'self',
+  'admission',
 ];
+
+/**
+ * «Qabul» yon panelda alohida boʻlim emas — «Bugun» sahifasida blok (Sanjar, 2026-12-15:
+ * «sidebarda kamroq tugma»). Hech narsa olib tashlanmaydi: ekranlar va yoʻllar oʻsha.
+ */
+export const HOME_SECTION: StaffSection = 'admission';
 
 export const STAFF_MENU: readonly StaffMenuItem[] = [
   { key: 'newStudent', section: 'admission', permission: 'student.manage', to: '/staff/new' },
@@ -66,20 +78,18 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
     permission: 'student.manage',
     to: '/staff/link-requests',
   },
-  // T-214: davomat, uyga vazifa, testlar; boʻlim boshida — oson topilsin (T-227)
-  { key: 'results', section: 'lessons', permission: 'group.view', to: '/staff/results' },
-  // `group.view` ustozda ham bor — xodim menyusi faqat Admin/Director tablari bilan ko'rinadi
-  { key: 'groups', section: 'lessons', permission: 'group.view', to: '/staff/groups' },
+  // «Kundalik» (Sanjar, 2026-12-15): har kungi ishlar — eng ko'p ishlatiladigani tepada
   {
     key: 'attendance',
     section: 'lessons',
     permission: 'attendance.edit_past',
     to: '/staff/attendance',
   },
+  // `group.view` ustozda ham bor — xodim menyusi faqat Admin/Director tablari bilan ko'rinadi
+  { key: 'groups', section: 'lessons', permission: 'group.view', to: '/staff/groups' },
+  // T-214: davomat, uyga vazifa, testlar (T-227)
+  { key: 'results', section: 'lessons', permission: 'group.view', to: '/staff/results' },
   { key: 'calendar', section: 'lessons', permission: 'lesson.manage', to: '/staff/calendar' },
-  { key: 'holidays', section: 'lessons', permission: 'lesson.manage', to: '/staff/holidays' },
-  { key: 'courses', section: 'lessons', permission: 'course.manage', to: '/staff/courses' },
-  { key: 'rooms', section: 'lessons', permission: 'course.manage', to: '/staff/rooms' },
   { key: 'pay', section: 'money', permission: 'payment.create', to: '/staff/pay' },
   // `billing.view` ota-onada ham bor — markaz ro'yxati faqat xodimga (web W-15 bilan bir xil)
   { key: 'debtors', section: 'money', permission: 'payment.review', to: '/staff/debtors' },
@@ -87,9 +97,10 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
   { key: 'queue', section: 'money', permission: 'payment.review', to: '/staff/queue' },
   { key: 'cash', section: 'money', permission: 'cash.close', to: '/staff/cash' },
   { key: 'addExpense', section: 'money', permission: 'expense.manage', to: '/staff/expenses/new' },
-  { key: 'discounts', section: 'money', permission: 'discount.grant', to: '/staff/discounts' },
   { key: 'finance', section: 'money', permission: 'finance.view', to: '/staff/finance' },
   { key: 'payroll', section: 'money', permission: 'payroll.manage', to: '/staff/payroll' },
+  // Kam ishlatiladi (egasi, 2026-12-14) — boʻlim oxirida
+  { key: 'discounts', section: 'money', permission: 'discount.grant', to: '/staff/discounts' },
   // ADR 0012: «Murojaatlar» oʻrniga — ota-ona va oʻquvchi bilan yozishma
   { key: 'chat', section: 'comms', permission: 'chat.handle', to: '/staff/chat' },
   {
@@ -97,23 +108,38 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
     section: 'comms',
     permission: 'announcement.send',
     to: '/staff/announcements',
+    inChat: true,
   },
-  { key: 'undelivered', section: 'comms', permission: 'student.manage', to: '/staff/undelivered' },
+  {
+    key: 'undelivered',
+    section: 'comms',
+    permission: 'student.manage',
+    to: '/staff/undelivered',
+    inChat: true,
+  },
   { key: 'approvals', section: 'control', permission: 'approval.decide', to: '/staff/approvals' },
   // `stats.operational` ustozda ham bor (scope bilan) — markaz hisobotlari faqat xodim menyusida
   { key: 'reports', section: 'control', permission: 'stats.operational', to: '/staff/reports' },
   { key: 'forecasts', section: 'control', permission: 'stats.operational', to: '/staff/forecasts' },
   { key: 'audit', section: 'control', permission: 'audit.view', to: '/staff/audit' },
   { key: 'people', section: 'setup', permission: 'staff.manage', to: '/staff/people' },
+  // Kam o'zgaradigan sozlamalar (Sanjar, 2026-12-15): «Kundalik»dan — «Sozlash»ga
+  { key: 'courses', section: 'setup', permission: 'course.manage', to: '/staff/courses' },
+  { key: 'rooms', section: 'setup', permission: 'course.manage', to: '/staff/rooms' },
+  { key: 'holidays', section: 'setup', permission: 'lesson.manage', to: '/staff/holidays' },
   { key: 'settings', section: 'setup', permission: 'settings.manage', to: '/staff/settings' },
   { key: 'debtReset', section: 'setup', permission: 'debt.write_off', to: '/staff/debt-reset' },
   { key: 'assistant', section: 'self', permission: 'student.manage', to: '/staff/assistant' },
+  { key: 'studentView', section: 'self', permission: 'student.view', to: '/staff/view' },
   { key: 'help', section: 'self', permission: null, to: '/staff/help' },
   { key: 'sessions', section: 'self', permission: null, to: '/staff/sessions' },
 ];
 
-/** Yon panelda «Bugun» va «Oʻquvchilar»dan keyin doim ochiq turadigan kunlik ishlar (T-246). */
-export const DAILY_KEYS: readonly StaffMenuKey[] = ['attendance', 'groups', 'pay', 'debtors'];
+/**
+ * Yon panelda «Bugun» va «Oʻquvchilar»dan keyin doim ochiq turadigan eng koʻp ishlar (T-246;
+ * Sanjar, 2026-12-15: koʻp ishlatiladigani tepada, qolgani sarlavhali boʻlimlarda).
+ */
+export const DAILY_KEYS: readonly StaffMenuKey[] = ['chat', 'attendance', 'pay'];
 
 /** Band ichidagi, yoʻli boshqacha boshlanadigan ekranlar: yon panelda shu band faol koʻrinadi. */
 export const INNER_PATHS: Partial<Record<StaffMenuKey | 'students', readonly string[]>> = {
@@ -121,7 +147,18 @@ export const INNER_PATHS: Partial<Record<StaffMenuKey | 'students', readonly str
   calendar: ['/staff/lessons'],
   results: ['/results'],
   finance: ['/staff/expenses'],
+  chat: ['/staff/announcements', '/staff/undelivered'],
 };
+
+/** Xabarlar ekrani yuqorisidagi havolalar (E'lonlar, Yetib bormagan) — ruxsat boʻyicha. */
+export function chatLinksFor(
+  permissions: Iterable<string>,
+  menu: readonly StaffMenuItem[] = STAFF_MENU,
+): StaffMenuItem[] {
+  const has = new Set(permissions);
+  if (!has.has('chat.handle')) return [];
+  return menu.filter((i) => i.inChat && i.permission !== null && has.has(i.permission));
+}
 
 /** Ruxsat bor va tabda yoʻq bandlar, boʻlimlar tartibida. */
 export function staffMenuFor(
@@ -131,7 +168,10 @@ export function staffMenuFor(
 ): { section: StaffSection; items: StaffMenuItem[] }[] {
   const has = new Set(permissions);
   const shown = menu.filter(
-    (i) => (i.permission === null || has.has(i.permission)) && !tabPaths.includes(i.to),
+    (i) =>
+      (i.permission === null || has.has(i.permission)) &&
+      !tabPaths.includes(i.to) &&
+      !(i.inChat && has.has('chat.handle')),
   );
   return STAFF_SECTIONS.map((section) => ({
     section,

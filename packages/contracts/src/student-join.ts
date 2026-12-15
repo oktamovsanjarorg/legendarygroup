@@ -61,6 +61,11 @@ export const JoinSuggestion = z.object({
   groupName: z.string().nullable(),
   /** Raqam aynan mos (aks holda — ism oʻxshash). */
   byPhone: z.boolean(),
+  /**
+   * 47-band: kuchli moslik — raqam mos yoki ism juda oʻxshash (≥ 0.6). Shunda «yangi oʻquvchi»
+   * faqat `confirmNew` bilan (aka-uka familiyasi ~0.4–0.5 — kuchli emas, bloklanmaydi).
+   */
+  strong: z.boolean().optional(),
 });
 
 export const StudentJoinRequestItem = z.object({
@@ -77,7 +82,12 @@ export type JoinSuggestion = z.infer<typeof JoinSuggestion>;
 
 export const JoinDecision = z.discriminatedUnion('action', [
   z.object({ action: z.literal('link'), studentId: z.string().uuid() }),
-  z.object({ action: z.literal('group'), groupId: z.string().uuid() }),
+  z.object({
+    action: z.literal('group'),
+    groupId: z.string().uuid(),
+    /** 47-band: bazada kuchli moslik boʻlsa ham — «bu boshqa bola» deb tasdiqlandi. */
+    confirmNew: z.boolean().optional(),
+  }),
   z.object({ action: z.literal('reject') }),
 ]);
 export type JoinDecision = z.infer<typeof JoinDecision>;

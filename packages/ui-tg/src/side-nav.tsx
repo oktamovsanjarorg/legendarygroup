@@ -1,5 +1,6 @@
 import { ChevronDown, type LucideIcon, Search } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
+import { type IconTone, ToneIcon } from './icon-tone.js';
 
 export interface SideNavItem {
   to: string;
@@ -8,6 +9,8 @@ export interface SideNavItem {
   badge?: number;
   /** Shu bandga tegishli, yo'li boshqacha boshlanadigan ekranlar (masalan, o'quvchi kartasi). */
   inner?: readonly string[];
+  /** Bo'lim rangi: ikonka rangli kvadratda (bo'limlar bir qarashda ajraladi). */
+  tone?: IconTone;
 }
 
 export interface SideNavGroup {
@@ -34,6 +37,8 @@ interface SideNavProps {
   /** Pastda: foydalanuvchi. */
   footer?: ReactNode;
   search?: SideNavSearch;
+  /** Hamma bo'lim doim ochiq (telefondagi «☰» paneli — eski «Menyu» sahifasi kabi bir qarashda). */
+  allOpen?: boolean;
 }
 
 /** Eng uzun mos yo'l: `/staff/student/1` ichida «O'quvchilar» faol. */
@@ -82,23 +87,39 @@ function Badge({ n }: { n: number }) {
   );
 }
 
-function Item({ item, on, onSelect }: { item: SideNavItem; on: boolean; onSelect: () => void }) {
+function Item({
+  item,
+  on,
+  onSelect,
+  large,
+}: {
+  item: SideNavItem;
+  on: boolean;
+  onSelect: () => void;
+  /** Telefondagi «☰» panel: barmoq uchun kattaroq qator (Sanjar, 2026-12-15: «qatorlar mitti»). */
+  large?: boolean | undefined;
+}) {
   const Icon = item.icon;
+  const size = large ? 'h-12 gap-3 text-[15px]' : 'h-10 gap-2.5 text-[13px]';
   return (
     <button
       type="button"
       aria-current={on ? 'page' : undefined}
       onClick={onSelect}
-      className={`group flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] transition-colors ${
+      className={`group flex w-full items-center rounded-lg px-2.5 text-left transition-colors ${size} ${
         on
           ? 'bg-primary/10 font-semibold text-primary'
           : 'text-text hover:bg-surface active:bg-surface'
       }`}
     >
-      <Icon
-        className={`size-[18px] shrink-0 ${on ? 'text-primary' : 'text-text-muted group-hover:text-text'}`}
-        aria-hidden
-      />
+      {item.tone ? (
+        <ToneIcon icon={Icon} tone={item.tone} size={large ? 'md' : 'sm'} />
+      ) : (
+        <Icon
+          className={`size-[18px] shrink-0 ${on ? 'text-primary' : 'text-text-muted group-hover:text-text'}`}
+          aria-hidden
+        />
+      )}
       <span className="flex-1 truncate">{item.label}</span>
       {item.badge ? <Badge n={item.badge} /> : null}
     </button>
@@ -111,6 +132,8 @@ function Group(p: {
   open: boolean;
   onToggle: () => void;
   onSelect: (i: SideNavItem) => void;
+  /** Yig'ilmaydi: sarlavha — oddiy matn. */
+  fixed?: boolean;
 }) {
   const { group, current } = p;
   const hasActive = group.items.some((i) => i.to === current);
@@ -118,7 +141,12 @@ function Group(p: {
   const waiting = group.items.reduce((n, i) => n + (i.badge ?? 0), 0);
   return (
     <div className="flex flex-col gap-0.5">
-      {group.title && (
+      {group.title && p.fixed && (
+        <p className="px-2.5 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+          {group.title}
+        </p>
+      )}
+      {group.title && !p.fixed && (
         <button
           type="button"
           aria-expanded={expanded}
@@ -136,7 +164,13 @@ function Group(p: {
       )}
       {expanded &&
         group.items.map((i) => (
-          <Item key={i.to} item={i} on={i.to === current} onSelect={() => p.onSelect(i)} />
+          <Item
+            key={i.to}
+            item={i}
+            on={i.to === current}
+            large={p.fixed}
+            onSelect={() => p.onSelect(i)}
+          />
         ))}
     </div>
   );
@@ -147,13 +181,21 @@ function Group(p: {
  * guruhlarda (faol bo'lim ochiq turadi). Tepada logo va qidiruv, pastda foydalanuvchi.
  * Telefon kengligida ko'rsatilmaydi (u yerda pastki menyu).
  */
-export function SideNav({ groups, active, onSelect, brand, footer, search }: SideNavProps) {
+export function SideNav({
+  groups,
+  active,
+  onSelect,
+  brand,
+  footer,
+  search,
+  allOpen,
+}: SideNavProps) {
   const current = activeItem(groups, active);
   const { open, toggle } = useOpenSections();
   return (
     <nav
       aria-label="Boʻlimlar"
-      className="sticky top-0 flex h-screen w-64 shrink-0 flex-col border-r border-border bg-bg"
+      className={`sticky top-0 flex h-screen shrink-0 flex-col border-r border-border bg-bg ${allOpen ? 'w-72' : 'w-64'}`}
     >
       {brand && <div className="px-4 pb-2 pt-4">{brand}</div>}
       {search && (
@@ -177,7 +219,8 @@ export function SideNav({ groups, active, onSelect, brand, footer, search }: Sid
             key={g.key}
             group={g}
             current={current}
-            open={open.has(g.key)}
+            open={allOpen || open.has(g.key)}
+            fixed={allOpen}
             onToggle={() => toggle(g.key)}
             // Aynan shu ekranda — hech narsa; ichki ekranda (guruh, o'quvchi) — ro'yxatga (T-246).
             onSelect={(i) => i.to !== active && onSelect(i)}

@@ -26,10 +26,12 @@ interface ListProps {
   onSettings: () => void;
   /** T-214: o'z guruhlari natijalari (jurnal, e'tibor talab qiladiganlar, fayllar). */
   onResults?: () => void;
+  /** O'z o'quvchisining (yoki ota-onasining) panelini ko'rish (Sanjar, 2026-12-15). */
+  onStudentView?: () => void;
 }
 
 /** MT-11 Profil va oylik (FR-SAL-4): faqat o'z hisobi. */
-export function PayrollView({ months, onOpen, onSettings, onResults }: ListProps) {
+export function PayrollView({ months, onOpen, onSettings, onResults, onStudentView }: ListProps) {
   return (
     <main className="flex flex-col gap-4 p-2 pt-3">
       <h1 className="px-2 text-2xl font-bold text-text">{t.payroll.title}</h1>
@@ -37,6 +39,7 @@ export function PayrollView({ months, onOpen, onSettings, onResults }: ListProps
       {onResults && (
         <Section>
           <ListItem title={t.payroll.results} chevron onClick={onResults} />
+          {onStudentView && <ListItem title={t.staffView.title} chevron onClick={onStudentView} />}
         </Section>
       )}
       {months.length === 0 ? (

@@ -125,9 +125,45 @@ describe('Keng ekran: roʻyxat + tafsilot (T-164)', () => {
     fireEvent.click(await screen.findByRole('button', { name: t.stabs.students }));
     await screen.findByText('Ali Valiyev');
     expect(wa.BackButton.visible).toBe(true);
+    // «Menyu» endi tab emas — sarlavha qatoridagi «☰» yon panelni ochadi (egasi, 2026-12-14).
     fireEvent.click(screen.getByRole('button', { name: t.stabs.menu }));
-    await screen.findByRole('heading', { name: t.staffMore.title });
+    await screen.findByRole('dialog');
+    // Panel ochiq — «Orqaga» avval panelni yopadi, sahifa o'zgarmaydi (2026-12-15).
+    act(() => wa.BackButton.click());
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(wa.BackButton.visible).toBe(true);
+    screen.getByText('Ali Valiyev');
     act(() => wa.BackButton.click());
     await waitFor(() => expect(wa.BackButton.visible).toBe(false));
+  });
+
+  it('telefonda: bosh sahifada panel ochiq — «Orqaga» yopadi; ichki sahifada ham «☰» bor', async () => {
+    narrow();
+    fakeApi();
+    const wa = appWebApp({ platform: 'android' });
+    render(<App webApp={wa} />);
+    fireEvent.click(await screen.findByRole('button', { name: t.stabs.menu }));
+    await screen.findByRole('dialog');
+    expect(wa.BackButton.visible).toBe(true);
+    act(() => wa.BackButton.click());
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(wa.BackButton.visible).toBe(false);
+    // Ichki sahifa (tab emas): panel yo'qolmaydi — «☰» shu yerda ham.
+    fireEvent.click(screen.getByRole('button', { name: t.stabs.menu }));
+    fireEvent.click(await screen.findByText(t.staffMore.items.assistant));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(wa.BackButton.visible).toBe(true);
+    screen.getByRole('button', { name: t.stabs.menu });
+  });
+
+  it('Sanjar 2026-12-15: «Qabul» ☰ panelda alohida boʻlim emas', async () => {
+    narrow();
+    fakeApi();
+    render(<App webApp={appWebApp({ platform: 'android' })} />);
+    fireEvent.click(await screen.findByRole('button', { name: t.stabs.menu }));
+    const panel = await screen.findByRole('dialog');
+    // student.manage bor, lekin «Qabul» bandlari panelda yoʻq — ular «Bugun»da.
+    expect(panel.textContent).not.toContain(t.staffMore.sections.admission);
+    expect(panel.textContent).not.toContain(t.staffMore.items.linkRequests);
   });
 });

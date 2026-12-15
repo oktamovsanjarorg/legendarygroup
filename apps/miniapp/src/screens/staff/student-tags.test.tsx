@@ -1,4 +1,4 @@
-import { formatMoney, miniappMessages as t } from '@lg/i18n';
+import { formatMoney, formatPhone, miniappMessages as t } from '@lg/i18n';
 import { describe, expect, it } from 'vitest';
 import type { StudentHit } from './search.js';
 import { studentLine, studentTags } from './student-tags.js';
@@ -15,8 +15,11 @@ const base: StudentHit = {
 
 describe('Roʻyxat teglari (kartani ochmasdan)', () => {
   it('qarz yoʻq — yashil; maʼlumot kelmagan teglar chiqmaydi', () => {
-    expect(studentTags(base)).toEqual([{ tone: 'success', text: c.paid }]);
-    expect(studentLine(base)).toBe('LG-1042 · +998901234567 · IELTS-A1');
+    expect(studentTags(base).map(({ tone, text }) => ({ tone, text }))).toEqual([
+      { tone: 'success', text: c.paid },
+    ]);
+    expect(studentLine(base)).toBe(`LG-1042 · ${formatPhone('+998901234567')} · IELTS-A1`);
+    expect(formatPhone('+998901234567')).toMatch(/^\+998.90.123.45.67$/);
     expect(studentLine({ ...base, phone: '', groups: [] })).toBe('LG-1042');
   });
 
@@ -29,7 +32,7 @@ describe('Roʻyxat teglari (kartani ochmasdan)', () => {
       telegram: false,
       guardianTelegram: true,
     });
-    expect(tags).toEqual([
+    expect(tags.map(({ tone, text }) => ({ tone, text }))).toEqual([
       { tone: 'danger', text: formatMoney(-400_000n) },
       { tone: 'info', text: c.frozen },
       { tone: 'danger', text: 'Bu oy 3 ta kelmadi' },
@@ -39,5 +42,11 @@ describe('Roʻyxat teglari (kartani ochmasdan)', () => {
     ]);
     const one = studentTags({ ...base, month: { absent: 1, late: 0 }, telegram: true });
     expect(one.map((x) => x.tone)).toEqual(['success', 'warning', 'muted']);
+  });
+
+  it('emoji yoʻq: bot va ota-ona belgilarida ikonka bor', () => {
+    const tags = studentTags({ ...base, telegram: false, guardianTelegram: false });
+    expect(tags.every((x) => !/\p{Extended_Pictographic}/u.test(x.text))).toBe(true);
+    expect(tags.slice(1).every((x) => x.icon !== undefined)).toBe(true);
   });
 });

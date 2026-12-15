@@ -15,6 +15,18 @@ export interface JoinRecipient {
   groups: { id: string; name: string }[];
 }
 
+/** Qaror qiluvchi xodim: Director/Admin — hammasi; ustoz — oʻz guruhlari doirasida. */
+export interface JoinActor {
+  userId: string;
+  role: 'director' | 'admin' | 'teacher';
+}
+
+/** Kutilmagan holat: qaror bajarilmadi (xabar — foydalanuvchiga). */
+export class JoinRefused extends Error {}
+
+/** 47-band: shundan yuqori — «kuchli» moslik (prod: aynan bir xil ism 1.00, aka-uka ~0.4–0.5). */
+export const STRONG_SIMILARITY = 0.6;
+
 /** Ustoz kartasida koʻp guruh tugmasi chat ekranini toʻldirmasin. */
 const MAX_GROUP_BUTTONS = 6;
 
@@ -44,8 +56,10 @@ export class JoinQueryService {
       group_id: string | null;
       group_name: string | null;
       by_phone: boolean;
+      sim: number;
     }>(sql`
       SELECT s.id, s.full_name, (s.phone = ${phone}) AS by_phone,
+        similarity(s.search_name, ${name}) AS sim,
         cur.group_id, cur.group_name
       FROM students s
       LEFT JOIN LATERAL (
@@ -65,7 +79,21 @@ export class JoinQueryService {
       groupId: r.group_id,
       groupName: r.group_name,
       byPhone: r.by_phone,
+      strong: r.by_phone || Number(r.sim) >= STRONG_SIMILARITY,
     }));
+  }
+
+  /**
+   * 47-band («Jasmina»): bazada shu oʻquvchi aniq bor boʻlsa, yangi yozuv faqat ilovada «bu boshqa
+   * bola» tasdigʻi bilan — botdagi eski kartadagi guruh tugmasi dublikat yaratmaydi.
+   */
+  async refuseStrongMatch(fullName: string, phone: string, tx: Transaction): Promise<void> {
+    const strong = (await this.suggestions(fullName, phone, tx)).filter((s) => s.strong);
+    if (strong.length === 0) return;
+    const names = strong.map((s) => s.fullName).join(', ');
+    throw new JoinRefused(
+      `Bazada «${names}» bor — oʻsha boʻlsa «Bogʻlash»ni bosing. Boshqa bola boʻlsa — ilovada «Yangi oʻquvchilar»dan qoʻshing.`,
+    );
   }
 
   /**

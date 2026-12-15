@@ -17,7 +17,8 @@ interface Props {
 export function RowComments(p: Props) {
   const { draft } = p;
   return (
-    <div className="flex w-full flex-col gap-2">
+    // Faqat «Izoh yozish» tugmasi — «Baho qoʻyish» bilan bir qatorda turadi.
+    <div className={`flex flex-col gap-2 ${p.saved.length > 0 || draft ? 'w-full' : ''}`}>
       {p.saved.map((c) => (
         <p key={c.id} className="flex gap-1.5 text-sm text-text-muted">
           {c.visibility === 'internal' ? (

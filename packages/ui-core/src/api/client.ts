@@ -44,6 +44,11 @@ export class ApiClient {
   private accessToken: string | null = null;
   private renewing: Promise<boolean> | null = null;
   onSessionEnd: () => void = () => undefined;
+  /**
+   * Ko'rish rejimi (xodim o'quvchi/ota-ona panelini ko'radi): matn bo'lsa — faqat o'qish, GET'dan
+   * boshqa so'rov serverga yuborilmaydi va shu matn bilan `VIEW_READ_ONLY` xatosi qaytadi.
+   */
+  readOnly: string | null = null;
 
   constructor(
     private readonly renew: Renew,
@@ -60,6 +65,8 @@ export class ApiClient {
   }
 
   async request<T>(path: string, init: RequestInit = {}): Promise<T> {
+    if (this.readOnly !== null && (init.method ?? 'GET') !== 'GET')
+      throw new ApiError(403, 'VIEW_READ_ONLY', this.readOnly);
     const res = await this.send(path, init, true);
     if (res.status === 401 && init.retry !== false) {
       if (await this.refresh()) return this.request<T>(path, { ...init, retry: false });

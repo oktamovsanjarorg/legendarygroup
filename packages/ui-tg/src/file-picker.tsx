@@ -1,4 +1,5 @@
 import { AlertTriangle, FileText, ImagePlus, Loader2 } from 'lucide-react';
+import { FIELD_LABEL } from './field-style.js';
 
 /** FilePicker holatlari (design-system §3; yuklash — T-019 presigned oqimi). */
 export type FilePickState =
@@ -27,7 +28,7 @@ export function FilePicker({
 }: Props) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="px-4 text-sm uppercase tracking-wide text-text-muted">{label}</span>
+      <span className={FIELD_LABEL}>{label}</span>
       <div className="overflow-hidden rounded-xl bg-bg">
         {state.kind === 'ready' && state.previewUrl && (
           <img

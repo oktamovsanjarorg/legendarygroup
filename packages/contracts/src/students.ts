@@ -107,6 +107,11 @@ export const StudentListQuery = z.object({
 
 export const GuardianLookupQuery = z.object({ phone: PhoneInput });
 
+/** Xodim o'quvchi/ota-ona panelini ko'rish rejimida ochadi (Sanjar, 2026-12-15) — audit uchun. */
+export const STAFF_VIEWS = ['student', 'guardian'] as const;
+export const StaffViewRequest = z.object({ view: z.enum(STAFF_VIEWS) });
+export type StaffViewKind = (typeof STAFF_VIEWS)[number];
+
 export const StudentGuardianSchema = z.object({
   guardianId: z.string(),
   fullName: z.string(),

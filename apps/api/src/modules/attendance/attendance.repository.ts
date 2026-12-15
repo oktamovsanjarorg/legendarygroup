@@ -7,9 +7,11 @@ import {
   enrollmentFreezes,
   enrollments,
   groups,
+  guardians,
   lessons,
   type NewAttendanceRow,
   roles,
+  studentGuardians,
   students,
   type Transaction,
   userRoles,
@@ -33,6 +35,8 @@ export interface ExpectedStudentRow {
   code: string;
   /** BR-9: shu kuni muzlatilgan — sababli hisoblanadi. */
   freezeReason: string | null;
+  /** Birorta ota-onasi botga ulangan — izoh/xabar boradi (36-band). */
+  parentOnBot: boolean;
 }
 
 @Injectable()
@@ -80,6 +84,9 @@ export class AttendanceRepository {
         freezeReason: sql<string | null>`(select f.reason from ${enrollmentFreezes} f
           where f.enrollment_id = ${enrollments.id}
           and f.from_date <= ${lessonDate} and f.to_date >= ${lessonDate} limit 1)`,
+        parentOnBot: sql<boolean>`exists(select 1 from ${studentGuardians} sg
+          join ${guardians} g on g.id = sg.guardian_id
+          where sg.student_id = ${students.id} and g.user_id is not null)`,
       })
       .from(enrollments)
       .innerJoin(students, eq(students.id, enrollments.studentId))
@@ -98,6 +105,7 @@ export class AttendanceRepository {
       fullName: r.fullName,
       code: `LG-${r.code}`,
       freezeReason: r.freezeReason,
+      parentOnBot: Boolean(r.parentOnBot),
     }));
   }
 

@@ -43,6 +43,8 @@ const attempt: AttemptView = {
   answers: {},
   clientSeq: 0,
   score: null,
+  review: null,
+  reveal: 'after_close',
 };
 const score = {
   rawMilli: '2000',
@@ -102,6 +104,10 @@ function stubApi() {
         deadlineAt: null,
         answers: { '1': 'a', '2': 'b' },
         score,
+        review: [
+          { q: 1, answer: 'a', correct: 'a', state: 'correct' },
+          { q: 3, answer: null, correct: 'c', state: 'blank' },
+        ],
       }),
   };
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
@@ -121,8 +127,8 @@ describe('T-275 oʻquvchi onlayn testi: roʻyxat → boshlash → avtosaqlash �
     const wa = appWebApp();
     wa.storage.set('lg_intro_student', '1');
     render(<App webApp={wa} clock={CLOCK} />);
-    fireEvent.click(await screen.findByRole('button', { name: t.gtabs.results }));
-    fireEvent.click(await screen.findByText(m.entry));
+    // 40/41-band: testlar — pastki menyudagi «Testlar» tabida.
+    fireEvent.click(await screen.findByRole('button', { name: t.tabs.tests }));
 
     fireEvent.click(await screen.findByText('Mock test 1'));
     await waitFor(() => expect(wa.MainButton.params.text).toBe(m.start));
@@ -147,6 +153,8 @@ describe('T-275 oʻquvchi onlayn testi: roʻyxat → boshlash → avtosaqlash �
     expect(screen.getByText(m.submitBlank.replace('{n}', '1'))).toBeTruthy();
     act(() => wa.MainButton.click());
     expect(await screen.findByText('67%')).toBeTruthy();
+    expect(screen.getByText(m.reviewTitle)).toBeTruthy();
+    expect(screen.getByLabelText('3. Javobsiz')).toBeTruthy();
     const submit = calls.find((c) => c.path === '/tests/t1/attempt/submit');
     expect(submit?.body).toEqual({ clientSeq: 2, answers: {} });
   });

@@ -127,7 +127,7 @@ describe('T-229: bot soʻrovi', () => {
     expect(cards.some((c) => c.title?.includes('botga ulandi'))).toBe(true);
   });
 
-  it('topilmadi → pending; admin va ustozga karta: oʻxshash ism «Bogʻlash», guruh tugmalari', async () => {
+  it('topilmadi → pending; aniq mos ism: «Bogʻlash» bor, guruh tugmalari yoʻq (47-band)', async () => {
     expect((await submit(TG + 2n, 'Dilnura Allayarova', '+998934440099', false)).result).toBe(
       'pending',
     );
@@ -136,11 +136,12 @@ describe('T-229: bot soʻrovi', () => {
     const adminCard = (await cardsFor(adminId)).find((c) => c.title?.includes('Dilnura'));
     const a = actionsOf(adminCard?.payload);
     expect(a.some((b) => b.text.startsWith('🔗 Bogʻlash: Dilnura Allayarova'))).toBe(true);
-    expect(a.some((b) => b.text === '➕ ONA-B')).toBe(true);
+    expect(a.some((b) => b.text.startsWith('➕'))).toBe(false);
+    expect(adminCard?.body).toContain('⚠️');
     const teacherCard = (await cardsFor(teacherId)).find((c) => c.title?.includes('Dilnura'));
     const tb = actionsOf(teacherCard?.payload);
-    expect(tb.some((b) => b.text === '➕ ONA-A')).toBe(true);
-    expect(tb.some((b) => b.text === '➕ ONA-B')).toBe(false);
+    expect(tb.some((b) => b.text.startsWith('🔗'))).toBe(true);
+    expect(tb.some((b) => b.text.startsWith('➕'))).toBe(false);
     expect(a.every((b) => Buffer.byteLength(b.data) <= 64)).toBe(true);
   });
 
@@ -190,6 +191,50 @@ describe('T-229: bot soʻrovi', () => {
     const reject = actionsOf(card?.payload).find((b) => b.text === '🚫 Begona')!;
     expect((await press(TG + 4n, reject.data)).toast).toBe('Bu amal faqat xodim uchun');
     expect((await press(TEACHER_TG, reject.data)).result).toBe('🚫 Rad etildi');
+  });
+});
+
+describe('47-band: bazada bor oʻquvchi — avval «Bogʻlash»', () => {
+  const itemOf = async (fullName: string) =>
+    (await api('GET', 'students/join-requests', admin))
+      .json<StudentJoinRequestItem[]>()
+      .find((x) => x.fullName === fullName)!;
+
+  it('kuchli moslik: guruhga qoʻshish rad (409), confirmNew bilan — yangi oʻquvchi', async () => {
+    await api('POST', 'students', admin, { fullName: 'Jasmina Rahimova', phone: '+998934441001' });
+    await submit(TG + 90n, 'Jasmina Rahimova', '+998934441002', false);
+    const item = await itemOf('Jasmina Rahimova');
+    expect(item.suggestions.some((s) => s.strong)).toBe(true);
+    const url = `students/join-requests/${item.id}/decide`;
+    const refused = await api('POST', url, admin, { action: 'group', groupId: groupB });
+    expect(refused.statusCode).toBe(409);
+    expect(refused.body).toContain('Bogʻlash');
+    expect(
+      (await db.select().from(students).where(eq(students.fullName, 'Jasmina Rahimova'))).length,
+    ).toBe(1);
+    const ok = await api('POST', url, admin, {
+      action: 'group',
+      groupId: groupB,
+      confirmNew: true,
+    });
+    expect(ok.statusCode).toBe(200);
+    expect(
+      (await db.select().from(students).where(eq(students.fullName, 'Jasmina Rahimova'))).length,
+    ).toBe(2);
+  });
+
+  it('kuchsiz moslik (aka-uka) — guruh tugmasi bor, tasdiqsiz qoʻshiladi', async () => {
+    await api('POST', 'students', admin, { fullName: 'Bekzod Tursunov', phone: '+998934441003' });
+    await submit(TG + 91n, 'Mohinur Tursunova', '+998934441004', false);
+    const item = await itemOf('Mohinur Tursunova');
+    expect(item.suggestions.every((s) => !s.strong)).toBe(true);
+    const card = (await cardsFor(adminId)).find((c) => c.title?.includes('Mohinur'));
+    expect(actionsOf(card?.payload).some((b) => b.text === '➕ ONA-B')).toBe(true);
+    const ok = await api('POST', `students/join-requests/${item.id}/decide`, admin, {
+      action: 'group',
+      groupId: groupB,
+    });
+    expect(ok.statusCode).toBe(200);
   });
 });
 

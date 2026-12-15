@@ -2,6 +2,7 @@ import { miniappMessages as t } from '@lg/i18n';
 import { TelegramProvider } from '@lg/ui-tg';
 import { createFakeWebApp } from '@lg/ui-tg/testing';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { Megaphone } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { thread, threadRows } from './chat-mock.js';
@@ -58,6 +59,16 @@ describe('MS-37 Xabarlar roʻyxati', () => {
     expect(screen.getByLabelText(c.problemBadge)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Rustamov Anvar/ }));
     expect(onOpen).toHaveBeenCalledWith(threadRows[0]);
+  });
+
+  it('yuqorida Eʼlonlar va Yetib bormagan (menyudan koʻchgan); havolasiz — yoʻq', () => {
+    const onOpen = vi.fn();
+    view({ links: [{ key: 'announcements', label: 'Eʼlonlar', icon: Megaphone, onOpen }] });
+    fireEvent.click(screen.getByRole('button', { name: 'Eʼlonlar' }));
+    expect(onOpen).toHaveBeenCalled();
+    cleanup();
+    view();
+    expect(screen.queryByRole('navigation', { name: c.sections })).toBeNull();
   });
 
   it('filtr tablari, «Yangi xabar», boʻsh holat filtrga mos; ochiq suhbat belgilanadi', () => {

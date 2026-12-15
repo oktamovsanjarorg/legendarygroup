@@ -508,6 +508,7 @@
 - **Bog'liq:** T-130, T-104 · **Talablar:** FR-ORG-5, Q-86, BR-5
 - **AC:** hafta/kun; bekor qilish (sabab), ko'chirish, qo'shimcha dars, o'rinbosar, bayramlar.
 - **Bajarildi (2026-11-25):** MS-22 (Q-102); API mantiqi qayta tekshirildi (ADR 0008), testlar bilan.
+- **Dizayn yangilandi (2026-12-14, egasi fikri):** oy sarlavhasi + ixcham strelkalar + «Bugun»; kun qatorida bugun belgisi va darslar soni (nuqtalar); kun sarlavhasi + darslar soni; dars kartochkasi — holat rangi chizigʻi, davomiylik, ustoz/xona ikonkalari, belgilar.
 
 ### ✅ T-152 · Mini App: o'quvchining to'liq kartochkasi (MS-23)
 
@@ -1202,7 +1203,7 @@
 - **Sabab (egasi, 2026-12-08):** «natijalar boʻlimini ham qayta koʻrib chiq, utest integratsiyasini ham va Excel formatdagi chala maʼlumotlarni ham toʻgʻrila».
 - **2026-12-12:** utest integratsiyasi bekor (egasi: «integratsiya qilib oʻtirmasdan… oʻzimizda»; ADR 0013) — onlayn test F9 (T-270…T-281) da quriladi; T-197…T-199 (PR #134/#135) yopildi. Bu vazifada faqat Excel chala maʼlumotlar qismi qoladi.
 
-### 🟨 T-229 · Botga havolasiz kelgan — oʻquvchi; ustoz kartada tasdiqlaydi (Sherzod modeli)
+### ✅ T-229 · Botga havolasiz kelgan — oʻquvchi; ustoz kartada tasdiqlaydi (Sherzod modeli)
 
 - **Bogʻliq:** T-221, T-222, T-223 · **Qaror:** Q-131
 - **Sabab (egasi, 2026-12-08):** «botga kiradi, ism-familiya va raqamni kiritadi; bazada boʻlmasa raqamni qoʻlda kiriting deydi; mos tushsa qabul qilinadi, oʻquvchi botga qoʻshiladi + ustozga tasdiqlash uchun xabar keladi; keyin oʻquvchi ota-onasini taklif qila oladi»; «linksiz kelganlar oʻzi oʻquvchi hisoblanaveradi … ustozga bazada bor yoki yangi oʻquvchi deb keladi — sherzodabduxalimov loyihasidan ideya ol».
@@ -1210,6 +1211,7 @@
 - **Bajarildi — API (2026-12-08):** `student_join_requests` (0049), `student_accepted` bildirishnomasi (0050), bildirishnomada callback tugmalari (`payload.actions`), `POST /internal/join`, `/internal/join/decide`, `/internal/join/invite`, `GET /students/join-requests`, `POST /students/join-requests/:id/decide`. Int 9, unit 3.
 - **Bajarildi — bot (2026-12-08):** `join.ts`: /start → ism-familiya (2 soʻz) → «Raqamni ulashish» → xodim/ota-ona → `POST /internal/join`; topilmasa «⏳ ustozga yuborildi» + «✍️ Boshqa raqamni yozish» (yozilgan → `phoneVerified:false`); raqam ismdan oldin kelsa — avval ism. Karta tugmalari `jr:*` → toast + karta ostiga natija; «👨‍👩‍👧 Ota-onangizni ulang» (`inv:me`) → havola + «📤 Ota-onamga yuborish»; ulangan oʻquvchi /start'da ham shu tugma. Kod bilan kirish (T-126) — zaxira, menyuda yoʻq. Bot testlari 43.
 - **Bajarildi — Mini App (2026-12-09):** C-03: ism-familiya → «📱 Raqamni ulashish» → `/auth/telegram/contact` (xodim/ota-ona) → aks holda `POST /auth/telegram/join` (initData + imzolangan kontakt yoki yozilgan raqam) → ulanadi yoki «Soʻrov ustozga yuborildi» + «✍️ Boshqa raqamni yozish». «Men oʻquvchiman / kod» va «Men ota-onaman — soʻrov» olib tashlandi; contact endpoint'da T-221 qadami — endi join'da (T-231 oila qoidasi bilan). Qolgan: xodim «Bugun»da «Yangi oʻquvchilar» roʻyxati (kartalar hozir botda).
+- **Bajarildi — Mini App xodim (2026-12-15, egasi: «umuman chala qolmasligi kerak»):** «Bugun» → «Qabul» blokida «Yangi oʻquvchilar» (son) → `/staff/join-requests`: roʻyxat (raqam qoʻlda yozilgani belgilanadi), bosilsa — qoʻngʻiroq, «Bogʻlash: oʻxshash oʻquvchi · guruh», «Guruhga qoʻshish» (joriy guruhlar), «Begona». Botdagi karta bilan bir xil `decide` API.
 
 ## F4 — Oylik va moliya
 
@@ -1414,6 +1416,7 @@
 
 - **AC:** javoblar varagʻi + «Tez kiritish», navigator, avtosaqlash belgisi, offline navbat, boʻsh savollar ogohlantirishi; 320 px da gorizontal siljish yoʻq.
 - **Bajarildi (2026-12-14):** API `GET /tests/online/mine` (`results.view`, faqat oʻquvchi; qoralamalarsiz, ochiqlari tepada). Mini App: «Natijalar» → «Onlayn testlar» → roʻyxat (holat, muddat, ball) → boshlash (tasdiq) → javoblar varagʻi: server vaqtidan taymer, N/M, «Saqlandi/Saqlanmoqda/Internet yoʻq» belgisi, «Tez kiritish» (`abcd…`, `1a 2b`, kirill, «-»), navigator, variant yoki yozma javob; avtosaqlash 0,7 s, `clientSeq`, offline navbat (localStorage, ulanganda yuboriladi); topshirishda javobsizlar soni ogohlantiriladi; vaqt tugasa natijaga oʻtadi → natija (ball, foiz, baho, ✅/❌/⬜). Tekshiruv: int 2, unit 6, oqim testi 1; 320 px — roʻyxat, varaq (6 variant), tasdiq, natija gorizontal siljishsiz. **Fayl (2026-12-14):** yangi maqsad `test_paper` (PDF/rasm, `test.manage`); `PATCH /tests/:id/online` faqat shu maqsaddagi faylni qabul qiladi (boshqasi 400 `FILE_INVALID`); oʻquvchi — `GET /tests/:id/attempt/file` faqat urinishni boshlagach (vaqt boshlanmasdan savollar koʻrinmaydi), 5 daqiqalik havola. Mini App: MT-14 da «Savollar fayli» (yuklash → biriktirish), varaqda «Savollarni ochish». Int test 1, oqim testi kengaytirildi. **Qolgani:** savollar boʻyicha javoblarni koʻrsatish (`reveal`).
+- **Bajarildi (2026-12-14, qolgan qismi — M-STU-08 «Javoblar»):** `AttemptView.review` (`AttemptReviewItem`: savol, sizning javob, toʻgʻri javob, holat `correct/wrong/blank/void`) va `reveal`. Faqat tugagan urinishda (`submitted/expired`): `after_submit` — doim, `after_close` (standart) — test yopilgach (`stateOf = closed`, `my-tests` bilan bir xil), `never` — hech qachon; aks holda `review: null` va javobda kalit umuman yoʻq. Holatlar urinishning saqlangan natijasidan, toʻgʻri javob hozirgi kalitdan; urinish kalit versiyasi eskirgan boʻlsa (T-277 qayta baholash tugamaguncha) — `null`. Bekor qilingan savolda toʻgʻri javob `null`. Qogʻoz urinishlar (T-279) ham shu jadvaldan. Mini App: natija ekranida «Javoblar» roʻyxati (320 px da oʻraladi), `after_close` da «yopilgach koʻrinadi» maslahati. Unit 6 ta, int 5 ta, Mini App 3 ta test.
 
 ### ✅ T-276 · Bot: test ochildi, muddat eslatmasi, natija
 

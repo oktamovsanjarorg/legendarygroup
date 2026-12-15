@@ -6,13 +6,15 @@ import {
   CircleAlert,
   CircleHelp,
   ClipboardCheck,
-  GraduationCap,
   DoorOpen,
+  Eraser,
+  Eye,
   FileChartColumn,
+  GraduationCap,
   HandCoins,
   IdCard,
-  type LucideIcon,
   Link2,
+  type LucideIcon,
   MailWarning,
   Megaphone,
   MessageCircle,
@@ -21,6 +23,7 @@ import {
   Percent,
   Receipt,
   ReceiptText,
+  School,
   ScrollText,
   Settings,
   ShoppingCart,
@@ -28,12 +31,37 @@ import {
   TrendingUp,
   UserCheck,
   UserPlus,
-  School,
   UserSearch,
   Wallet,
-  Eraser,
 } from 'lucide-react';
-import type { StaffMenuKey } from '../../data/staff-menu.js';
+import type { IconTone } from '@lg/ui-tg';
+import { STAFF_MENU, type StaffMenuKey, type StaffSection } from '../../data/staff-menu.js';
+
+/**
+ * Bo'lim ranglari (egasi, 2026-12-15: Ona tilidagidek har bo'limning o'z xarakteri). Bir bo'lim
+ * bandlari bir rangda — menyu, yon panel va «Bugun» plitkalarida bir xil.
+ */
+export const SECTION_TONES: Record<StaffSection, IconTone> = {
+  admission: 'violet',
+  lessons: 'blue',
+  money: 'green',
+  comms: 'amber',
+  control: 'indigo',
+  setup: 'slate',
+  self: 'teal',
+};
+
+/** Tab yo'llari (menyuda yo'q): «Bugun» va «O'quvchilar». */
+export const TAB_TONES: Readonly<Record<string, IconTone>> = {
+  '/': 'rose',
+  '/staff/search': 'violet',
+};
+
+/** Band rangi — u turgan bo'lim rangi. */
+export const toneOf = (key: StaffMenuKey): IconTone => {
+  const section = STAFF_MENU.find((i) => i.key === key)?.section;
+  return section ? SECTION_TONES[section] : 'slate';
+};
 
 /** Xodim menyusi ikonkalari: «Menyu» ro'yxati va keng ekran yon paneli (Q-113). */
 export const STAFF_ICONS: Record<StaffMenuKey, LucideIcon> = {
@@ -67,6 +95,7 @@ export const STAFF_ICONS: Record<StaffMenuKey, LucideIcon> = {
   people: IdCard,
   settings: Settings,
   assistant: Sparkles,
+  studentView: Eye,
   help: CircleHelp,
   sessions: MonitorSmartphone,
 };

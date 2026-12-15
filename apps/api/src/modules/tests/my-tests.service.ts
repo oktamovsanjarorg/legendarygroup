@@ -21,8 +21,9 @@ export class MyTestsService {
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
   ) {}
 
-  async list(user: RequestUser): Promise<MyOnlineTestItem[]> {
-    const studentId = await this.scope.studentIdOf(user);
+  /** `viewed` — xodim koʻrinishida tanlangan oʻquvchi (faqat oʻz doirasida, aks holda 404). */
+  async list(user: RequestUser, viewed?: string): Promise<MyOnlineTestItem[]> {
+    const studentId = await this.studentOf(user, viewed);
     if (!studentId) throw new ForbiddenException({ code: 'FORBIDDEN' });
     const now = this.clock.now();
     const rows = await this.repo.myTests(studentId, this.clock.today());
@@ -32,6 +33,12 @@ export class MyTestsService {
         return state === 'draft' ? [] : [item(test, attempt, state)];
       })
       .sort((a, b) => ORDER[a.state] - ORDER[b.state] || closing(a) - closing(b));
+  }
+
+  private async studentOf(user: RequestUser, viewed?: string): Promise<string | null> {
+    if (!viewed || user.role === 'student') return this.scope.studentIdOf(user);
+    await this.scope.assertVisible(user, viewed);
+    return viewed;
   }
 }
 

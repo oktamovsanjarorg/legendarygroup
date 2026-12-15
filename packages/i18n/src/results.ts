@@ -2,6 +2,9 @@
 export const resultsMessages = {
   total: 'Jami',
   noTeacher: 'Ustoz biriktirilmagan',
+  /** Fayllarda boʻsh katak oʻrniga (T-228: «chala maʼlumot» koʻrinmasin). */
+  none: '—',
+  notWritten: 'yozmagan',
   titles: {
     journal: 'Guruh jurnali',
     student: 'Oʻquvchi hisoboti',

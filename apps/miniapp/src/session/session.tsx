@@ -14,6 +14,7 @@ import {
 import type { DeepLink } from '../deep-link.js';
 import type { RoleStore } from './role-store.js';
 import { signIn } from './sign-in.js';
+import { useStaffView } from './staff-view.js';
 
 export type SessionState =
   | { status: 'loading' }
@@ -152,9 +153,19 @@ export function useSession(): SessionValue {
   return ctx;
 }
 
-/** Faqat `ready` holatda ishlatiladigan ekranlar uchun. */
-export function useMe(): MeResult {
+/** Haqiqiy foydalanuvchi va rol — ko'rish rejimidan qat'i nazar (rejim paneli, tanlash). */
+export function useRealMe(): MeResult {
   const { state } = useSession();
   if (state.status !== 'ready') throw new Error('useMe: sessiya tayyor emas');
   return state.me;
+}
+
+/**
+ * Faqat `ready` holatda ishlatiladigan ekranlar uchun. Xodim o'quvchi/ota-ona panelini ko'rish
+ * rejimida bo'lsa — `activeRole` o'sha panel roli (ekranlar, tablar, bosh sahifa shunga qarab).
+ */
+export function useMe(): MeResult {
+  const me = useRealMe();
+  const view = useStaffView().current?.view;
+  return useMemo(() => (view ? { ...me, activeRole: view } : me), [me, view]);
 }

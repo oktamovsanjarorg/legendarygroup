@@ -13,5 +13,7 @@ export const todoMessages = {
     absent: 'Bugun {n} kishi sababsiz kelmadi',
     absentHint: 'Ota-onalarga xabar ketgan. Roʻyxatni koʻrish uchun bosing.',
     numbers: 'Koʻrsatkichlar',
+    /** «Qabul» bloki (Sanjar, 2026-12-15): yangi lidlar soni. */
+    intakeNew: '{n} ta yangi',
   },
 } as const;

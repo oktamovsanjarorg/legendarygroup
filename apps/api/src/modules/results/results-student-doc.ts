@@ -5,6 +5,9 @@ import type { ExportDoc, Kpi, Sheet } from '../../common/export/export-doc.js';
 import {
   c,
   journalCell,
+  NONE,
+  orNone,
+  scoreCell,
   JOURNAL_LEGEND,
   pctCell,
   pctText,
@@ -40,10 +43,10 @@ function lessonsSheet(p: Part, many: boolean): Sheet {
     ],
     rows: p.lessons.map((l) => [
       formatYmd(l.date),
-      l.topic,
-      journalCell({ ...l.cell, hw: null, act: null }),
-      l.cell.hw,
-      l.cell.act,
+      orNone(l.topic),
+      journalCell({ ...l.cell, hw: null, act: null }) ?? NONE,
+      orNone(l.cell.hw),
+      orNone(l.cell.act),
     ]),
   };
 }
@@ -54,7 +57,7 @@ function testsSheet(r: StudentResultsResponse): Sheet {
       formatYmd(x.date),
       x.title,
       p.group.name,
-      x.score,
+      scoreCell(x.score),
       x.maxScore,
       pctCell(x.pct, 'tests'),
       x.rank,

@@ -10,6 +10,7 @@ export const roster = (a: LessonAttendance): RosterStudent[] =>
     id: s.id,
     name: s.fullName,
     preExcused: Boolean(s.advanceAbsenceReason),
+    parentOnBot: s.parentOnBot,
   }));
 
 const toMark = (r: AttendanceRecord): AttendanceMark =>

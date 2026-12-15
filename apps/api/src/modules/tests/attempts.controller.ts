@@ -5,7 +5,17 @@ import {
   type SaveAttemptResponse,
   SubmitAttemptRequest,
 } from '@lg/contracts';
-import { Controller, Get, Inject, Param, ParseUUIDPipe, Post, Put, Req } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Inject,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+  Query,
+  Req,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { FastifyRequest } from 'fastify';
 import { Audit, NoAudit } from '../../common/audit/audit.decorator.js';
@@ -93,7 +103,11 @@ export class MyTestsController {
   @Get()
   @RequirePermission('results.view')
   @ApiOperation({ summary: 'FR-TST-3 Mening onlayn testlarim' })
-  async list(@CurrentUser() user: RequestUser): Promise<MyOnlineTestItem[]> {
-    return this.service.list(user);
+  async list(
+    @CurrentUser() user: RequestUser,
+    // 40-band: xodimning «Oʻquvchi koʻrinishi» — doira serverda tekshiriladi.
+    @Query('studentId', new ParseUUIDPipe({ optional: true })) studentId?: string,
+  ): Promise<MyOnlineTestItem[]> {
+    return this.service.list(user, studentId);
   }
 }

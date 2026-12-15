@@ -138,10 +138,43 @@ export const MS21_Room: Story = {
 export const MS22_Week: Story = {
   render: () => (
     <CalendarView
-      title="23–29-noyabr"
-      week={weekDates(today).map((d) => ({ date: d, day: Number(d.slice(8)), busy: d === today }))}
+      title="noyabr, 2026"
+      week={weekDates(today).map((d, i) => ({
+        date: d,
+        day: Number(d.slice(8)),
+        busy: i < 6,
+        count: i < 6 ? (i % 3) + 1 : 0,
+      }))}
+      selected="2026-11-26"
+      today={today}
+      lessons={[
+        lesson,
+        {
+          ...lesson,
+          id: 'les3',
+          startTime: '17:00',
+          endTime: '18:30',
+          kind: 'extra',
+          isSubstitute: true,
+          teacher: { id: 't2', name: 'Sodiqova Lola' },
+        },
+        { ...cancelledLesson, startTime: '19:00', endTime: '20:00' },
+      ]}
+      onSelect={noop}
+      onWeek={noop}
+      onOpen={noop}
+      onExtra={noop}
+    />
+  ),
+};
+export const MS22_Empty: Story = {
+  render: () => (
+    <CalendarView
+      title="noyabr, 2026"
+      week={weekDates(today).map((d) => ({ date: d, day: Number(d.slice(8)) }))}
       selected={today}
-      lessons={[lesson, cancelledLesson]}
+      today={today}
+      lessons={[]}
       onSelect={noop}
       onWeek={noop}
       onOpen={noop}
@@ -228,6 +261,9 @@ export const MS13_Day: Story = {
       absentees={day.absentees}
       oldUnmarked={[oldUnmarked]}
       onStep={noop}
+      onDate={noop}
+      group={null}
+      onGroup={noop}
       onLesson={noop}
       onStudent={noop}
     />

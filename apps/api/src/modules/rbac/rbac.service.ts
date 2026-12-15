@@ -190,14 +190,18 @@ export class RbacService {
     return rows.map((r) => r.code);
   }
 
-  /** Qator qulfi bilan: parallel ikki bloklash oxirgi Director'ni ham olib qo'ymasin. */
+  /**
+   * Qator qulfi bilan: parallel ikki bloklash oxirgi Director'ni ham olib qo'ymasin.
+   * Tizim egasi (`is_owner`) hisobga kirmaydi: buyurtmachi Director'ini "egasi bor" deb olib bo'lmaydi,
+   * egasining Director rolini esa har doim olish mumkin (02 §2).
+   */
   private async assertNotLastDirector(tx: Transaction, userId: string): Promise<void> {
     const directors = await tx
       .select({ userId: userRoles.userId })
       .from(userRoles)
       .innerJoin(roles, eq(roles.id, userRoles.roleId))
       .innerJoin(users, eq(users.id, userRoles.userId))
-      .where(and(eq(roles.code, 'director'), eq(users.status, 'active')))
+      .where(and(eq(roles.code, 'director'), eq(users.status, 'active'), eq(users.isOwner, false)))
       .for('update', { of: users });
     const isDirector = directors.some((d) => d.userId === userId);
     if (isDirector && !canRemoveDirector(directors.filter((d) => d.userId !== userId).length)) {

@@ -1,5 +1,9 @@
 /** Mini App — xodim ish ekranlari (MS-11, MS-14, MS-16, MS-18, MS-27; Q-99). */
 export const staffWorkMessages = {
+  split: {
+    list: 'Roʻyxat',
+    pick: 'Chapdagi roʻyxatdan tanlang — tafsilot shu yerda ochiladi.',
+  },
   staffKit: {
     call: 'Qoʻngʻiroq qilish',
     cancel: 'Bekor qilish',
@@ -23,6 +27,25 @@ export const staffWorkMessages = {
     student: 'Oʻquvchi',
     change: 'Boshqasini tanlash',
     save: 'Bogʻlash',
+    cancel: 'Bekor qilish',
+  },
+  /** T-229: botga havolasiz kelgan oʻquvchilar — «Bugun» → «Qabul». */
+  joinReq: {
+    title: 'Yangi oʻquvchilar',
+    hint: 'Botga havolasiz kelib, ism va raqamini qoldirgan. Bazadagi oʻquvchiga bogʻlang yoki guruhga qoʻshing.',
+    empty: 'Yangi soʻrov yoʻq',
+    emptyHint: 'Kimdir botga havolasiz kirib raqam qoldirsa, shu yerda chiqadi.',
+    typed: 'raqam qoʻlda yozilgan',
+    link: 'Bogʻlash: {name}',
+    linkGroup: 'Bogʻlash: {name} · {group}',
+    group: 'Guruhga qoʻshish (yangi oʻquvchi)',
+    /** 47-band: bazada aniq mos oʻquvchi bor — yangi yozuv faqat ataylab. */
+    groupOther: 'Bu boshqa bola — yangi oʻquvchi qilish',
+    strongWarn: 'Bazada «{names}» bor. Oʻsha boʻlsa — orqaga qayting va «Bogʻlash»ni tanlang.',
+    strongConfirm: 'Bu boshqa bola ekaniga ishonchim komil — yangi oʻquvchi qilib qoʻshish:',
+    reject: 'Begona — rad etish',
+    pickGroup: 'Qaysi guruhga?',
+    done: 'Bajarildi',
     cancel: 'Bekor qilish',
   },
   /** MS-16 Kassa (T-140, FR-PAY-10). */

@@ -6,7 +6,7 @@
 # API 5xx > 2% va p95 > 1 s (api-stats.py, API loglaridan).
 # Alert → Telegram (TELEGRAM_BOT_TOKEN, ALERTS_TELEGRAM_CHAT_ID /etc/lg/production.env dan).
 # Bir xil alert — ko'pi bilan soatiga bir marta; tiklanganda "tiklandi" xabari.
-# Health — 2 marta ketma-ket yiqilsa (06 §6).
+# Health va konteynerlar — 2 marta ketma-ket yiqilsa (06 §6; deploy paytidagi almashinuv alert emas).
 # ==============================================================================
 set -uo pipefail
 
@@ -64,8 +64,16 @@ down="$(docker ps -a --filter label=com.docker.compose.project=lg-prod \
   | awk -F'|' '$3 == "running" { next }
       $2 == "migrate" && $3 == "exited" && $4 ~ /^Exited \(0\)/ { next }
       { print $1 }' | paste -sd, -)"
-if [[ -n "$down" ]]; then alert containers "ishlamayotgan konteyner: ${down}"
-else resolve containers "barcha konteynerlar ishlayapti"; fi
+# Health kabi 2 marta ketma-ket (5 daqiqa oralig'ida): deploy paytida konteynerlar qayta yaratiladi —
+# bitta tekshiruv shu lahzaga tushsa, yolg'on alert chiqardi (v0.4.0, 2026-12-15).
+if [[ -n "$down" ]]; then
+  cfails=$(( $(cat "$STATE/containers.fail" 2>/dev/null || echo 0) + 1 ))
+  echo "$cfails" >"$STATE/containers.fail"
+  (( cfails >= 2 )) && alert containers "ishlamayotgan konteyner: ${down}"
+else
+  rm -f "$STATE/containers.fail"
+  resolve containers "barcha konteynerlar ishlayapti"
+fi
 # 4. API: 5xx > 2% va p95 > 1 s (oxirgi 5 daqiqa; kamida 20 so'rov bo'lsa).
 read -r total errors p95 < <(docker logs --since 5m lg-prod-api-1 2>&1 \
   | python3 "$(dirname "$0")/api-stats.py" || echo "0 0 0")

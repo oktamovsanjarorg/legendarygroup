@@ -1,8 +1,10 @@
 import type {
   AttemptAnswers,
+  AttemptReviewItem,
   AttemptScoreView,
   ExpectedAnswer,
   OnlineTestSettings,
+  OnlineTestState,
   TestSectionScore,
 } from '@lg/contracts';
 import type { TestRow } from '@lg/db';
@@ -110,4 +112,69 @@ export function scoreView(result: unknown): AttemptScoreView | null {
     wrong: Number(r['wrong']),
     blank: Number(r['blank']),
   };
+}
+
+/**
+ * T-275 (M-STU-08): to'g'ri javoblarni ko'rsatish mumkinmi. Faqat tugagan urinish (`submitted`/`expired`) va:
+ * `after_submit` — doim; `after_close` (standart) — test yopilgandan keyin; `never` — hech qachon.
+ */
+export function canReveal(
+  settings: Partial<OnlineTestSettings>,
+  attemptStatus: string,
+  testState: OnlineTestState,
+): boolean {
+  if (attemptStatus !== 'submitted' && attemptStatus !== 'expired') return false;
+  switch (settings.reveal ?? 'after_close') {
+    case 'after_submit':
+      return true;
+    case 'after_close':
+      return testState === 'closed';
+    default:
+      return false;
+  }
+}
+
+/** Kalitdagi javobni o'quvchiga ko'rsatish matni (variantlar «/» bilan). */
+export function expectedText(e: ExpectedAnswer): string | null {
+  switch (e.t) {
+    case 'choice':
+      return 'any' in e ? e.any.join('/') : e.v;
+    case 'numeric':
+      return String(e.v);
+    case 'text':
+      return e.any.join(' / ');
+    default:
+      return null;
+  }
+}
+
+/**
+ * Savollar bo'yicha ko'rib chiqish: holatlar saqlangan `result`dan (urinish baholangan kalit versiyasi), to'g'ri
+ * javob — hozirgi kalitdan. Kalit versiyasi eskirgan bo'lsa (qayta baholash hali tugamagan) — null: holat va
+ * javob bir-biriga zid bo'lmasin.
+ */
+export function buildReview(input: {
+  result: unknown;
+  attemptKeyVersion: number | null;
+  testKeyVersion: number;
+  keys: readonly { q: number; expected: ExpectedAnswer }[];
+  answers: AttemptAnswers;
+}): AttemptReviewItem[] | null {
+  const { result, attemptKeyVersion, testKeyVersion, keys, answers } = input;
+  if ((attemptKeyVersion ?? 0) < testKeyVersion) return null;
+  const per = (result as { perQuestion?: unknown } | null)?.perQuestion;
+  if (!Array.isArray(per)) return null;
+  const expected = new Map(keys.map((k) => [k.q, k.expected]));
+  return per
+    .map((p: { q: number; state: AttemptReviewItem['state'] }) => {
+      const e = expected.get(p.q);
+      const raw = answers[String(p.q)]?.trim();
+      return {
+        q: p.q,
+        answer: raw ? raw : null,
+        correct: p.state === 'void' || !e ? null : expectedText(e),
+        state: p.state,
+      };
+    })
+    .sort((a, b) => a.q - b.q);
 }

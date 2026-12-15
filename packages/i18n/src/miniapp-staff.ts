@@ -30,16 +30,12 @@ export const staffMessages = {
     expandManual: 'Oynani kattalashtiring yoki toʻliq ekranga oʻting.',
   },
   /** Keng ekran: roʻyxat + tafsilot (T-164). */
-  split: {
-    list: 'Roʻyxat',
-    pick: 'Chapdagi roʻyxatdan tanlang — tafsilot shu yerda ochiladi.',
-  },
   /** MS-06 Koʻproq (11-ux §2, T-130): ruxsatga qarab boʻlimlar. */
   staffMore: {
     title: 'Menyu',
     sections: {
       admission: 'Qabul',
-      lessons: 'Oʻqish',
+      lessons: 'Kundalik',
       money: 'Pul',
       comms: 'Aloqa',
       control: 'Nazorat',
@@ -76,6 +72,7 @@ export const staffMessages = {
       people: 'Xodimlar',
       settings: 'Sozlamalar',
       assistant: 'AI yordamchi',
+      studentView: 'Oʻquvchi va ota-ona paneli',
       help: 'Qoʻllanma',
       sessions: 'Kompyuterdagi kirishlar',
       audit: 'Audit',
@@ -191,14 +188,14 @@ export const staffMessages = {
   /** MS-04a Yangi oʻquvchi (Q-97): bitta ekran — oʻquvchi, ota-ona, guruh, kelgan sana. */
   /** Oʻquvchilar roʻyxati teglari (kartani ochmasdan). */
   studentTags: {
-    paid: '✓ Qarz yoʻq',
-    frozen: '❄️ Muzlatilgan',
+    paid: 'Qarz yoʻq',
+    frozen: 'Muzlatilgan',
     absent: 'Bu oy {n} ta kelmadi',
     late: '{n} marta kechikdi',
-    bot: '📱 Botda',
-    noBot: '📵 Botda yoʻq',
-    parent: '👨‍👩‍👧 Ota-ona botda',
-    noParent: '👨‍👩‍👧 Ota-ona yoʻq',
+    bot: 'Botda',
+    noBot: 'Botda yoʻq',
+    parent: 'Ota-ona botda',
+    noParent: 'Ota-ona yoʻq',
   },
   staffNew: {
     title: 'Yangi oʻquvchi',

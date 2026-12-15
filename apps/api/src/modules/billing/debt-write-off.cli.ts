@@ -29,7 +29,7 @@ async function directorId(db: Database): Promise<string> {
     .from(users)
     .innerJoin(userRoles, eq(userRoles.userId, users.id))
     .innerJoin(roles, eq(roles.id, userRoles.roleId))
-    .where(and(eq(roles.code, 'director'), eq(users.status, 'active')))
+    .where(and(eq(roles.code, 'director'), eq(users.status, 'active'), eq(users.isOwner, false)))
     .limit(1);
   if (!row) throw new Error("Faol Direktor yo'q — audit bajaruvchisiz yozilmaydi");
   return row.id;

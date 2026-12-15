@@ -1,5 +1,172 @@
 # Changelog
 
+## [0.19.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.18.0...legendarygroup-v0.19.0) (2026-12-15)
+
+
+### Features
+
+* **miniapp:** bitta oʻquvchi — bir nechta guruh, dublikat oldini olish (45-band) ([#275](https://github.com/oktamovsanjarorg/legendarygroup/issues/275)) ([995e0ca](https://github.com/oktamovsanjarorg/legendarygroup/commit/995e0cae45d424953a3445361aba7b95175e672e))
+
+
+### Bug Fixes
+
+* **join:** bazada aniq mos oʻquvchi boʻlsa — avval «Bogʻlash», yangi faqat tasdiq bilan (47a) ([#277](https://github.com/oktamovsanjarorg/legendarygroup/issues/277)) ([ba370c2](https://github.com/oktamovsanjarorg/legendarygroup/commit/ba370c2113f729ddc6a0015a9e685ab3b76a6b29))
+
+## [0.18.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.17.0...legendarygroup-v0.18.0) (2026-12-15)
+
+
+### Features
+
+* **miniapp:** oʻquvchi «Natijalarim» — aniq raqamlar va darsma-dars (41-band) ([#273](https://github.com/oktamovsanjarorg/legendarygroup/issues/273)) ([ae3ef5f](https://github.com/oktamovsanjarorg/legendarygroup/commit/ae3ef5f4594eb35209cd989fdc668faf7b1db652))
+
+## [0.17.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.16.1...legendarygroup-v0.17.0) (2026-12-15)
+
+
+### Features
+
+* **miniapp:** oʻquvchi — «Jadval» oʻrniga «Testlar», hafta Bugun'da (39+40-band) ([#271](https://github.com/oktamovsanjarorg/legendarygroup/issues/271)) ([0da3303](https://github.com/oktamovsanjarorg/legendarygroup/commit/0da3303ea88ea489a26fe5c0fd50d0421caca1c7))
+
+## [0.16.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.16.0...legendarygroup-v0.16.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **miniapp:** ota-ona Natijalar — prod'dagi kam maʼlumotda ham mazmunli (42-band) ([#269](https://github.com/oktamovsanjarorg/legendarygroup/issues/269)) ([1b9de5d](https://github.com/oktamovsanjarorg/legendarygroup/commit/1b9de5d23c4cdd73f9550c9304964ee28eb5a68f))
+
+## [0.16.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.15.0...legendarygroup-v0.16.0) (2026-12-15)
+
+
+### Features
+
+* **miniapp:** ota-ona Natijalar — 3 ta bosiladigan grafik (42-band, 2-qism) ([#267](https://github.com/oktamovsanjarorg/legendarygroup/issues/267)) ([7ff7c35](https://github.com/oktamovsanjarorg/legendarygroup/commit/7ff7c350e6f62bf92d4af4eaf76825cafe08457d))
+
+## [0.15.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.14.0...legendarygroup-v0.15.0) (2026-12-15)
+
+
+### Features
+
+* **miniapp:** one simple screen for parents ([#265](https://github.com/oktamovsanjarorg/legendarygroup/issues/265)) ([8b4a6f8](https://github.com/oktamovsanjarorg/legendarygroup/commit/8b4a6f8ff77de119e658b8a279a0898386ed8fa6))
+
+## [0.14.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.13.0...legendarygroup-v0.14.0) (2026-12-15)
+
+
+### Features
+
+* **lesson:** warn when a parent is not on the bot ([#262](https://github.com/oktamovsanjarorg/legendarygroup/issues/262)) ([59735b5](https://github.com/oktamovsanjarorg/legendarygroup/commit/59735b5be992bb3018c53bf8f7cbf3093a234678))
+* **miniapp:** students must link a parent before using the app ([#263](https://github.com/oktamovsanjarorg/legendarygroup/issues/263)) ([a499585](https://github.com/oktamovsanjarorg/legendarygroup/commit/a499585c7e19fab7aa7da8793b8d617e179eb8b4))
+
+## [0.13.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.12.0...legendarygroup-v0.13.0) (2026-12-15)
+
+
+### Features
+
+* **miniapp:** lesson grade box opens only on demand; absent rows get a comment ([#260](https://github.com/oktamovsanjarorg/legendarygroup/issues/260)) ([ac650a3](https://github.com/oktamovsanjarorg/legendarygroup/commit/ac650a3a9aa0db01d4c1db13ab1330f17b6da48f))
+
+## [0.12.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.11.0...legendarygroup-v0.12.0) (2026-12-15)
+
+
+### Features
+
+* **miniapp:** staff can open the student and parent panels in view mode ([#258](https://github.com/oktamovsanjarorg/legendarygroup/issues/258)) ([935ae9b](https://github.com/oktamovsanjarorg/legendarygroup/commit/935ae9bb06bc238d61f3b68dbd2b9cfc36f4ddd1))
+
+## [0.11.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.10.0...legendarygroup-v0.11.0) (2026-12-15)
+
+
+### Features
+
+* **attendance:** ustoz izohi «kelmadi/kechikdi» xabari bilan ota-onaga ([#256](https://github.com/oktamovsanjarorg/legendarygroup/issues/256)) ([da98612](https://github.com/oktamovsanjarorg/legendarygroup/commit/da98612567eb328ce03aca000303f6bcab1b9fe7))
+
+## [0.10.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.9.1...legendarygroup-v0.10.0) (2026-12-15)
+
+
+### Features
+
+* **miniapp:** 0–100 baho maydoni — «Baho» yorlig'i va «/ 100» ([#253](https://github.com/oktamovsanjarorg/legendarygroup/issues/253)) ([d22baa0](https://github.com/oktamovsanjarorg/legendarygroup/commit/d22baa01d9250b6351246c0521da683ab1943489))
+
+## [0.9.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.9.0...legendarygroup-v0.9.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **miniapp:** telefonda yuqori panel — ☰ va sahifa sarlavhasi bitta qatorda ([#252](https://github.com/oktamovsanjarorg/legendarygroup/issues/252)) ([bd57cf9](https://github.com/oktamovsanjarorg/legendarygroup/commit/bd57cf9fd631876629a52710c8b299d3025ff26a))
+
+## [0.9.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.8.0...legendarygroup-v0.9.0) (2026-12-15)
+
+
+### Features
+
+* **miniapp:** xodim darsi — davomat va baho bitta ekranda ([#250](https://github.com/oktamovsanjarorg/legendarygroup/issues/250)) ([24bb7b2](https://github.com/oktamovsanjarorg/legendarygroup/commit/24bb7b2c55ae9b032b35e54a4b06e0e501379957))
+
+## [0.8.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.7.0...legendarygroup-v0.8.0) (2026-12-15)
+
+
+### Features
+
+* **miniapp:** Davomat — guruh chiplari va kalendardan sana ([#248](https://github.com/oktamovsanjarorg/legendarygroup/issues/248)) ([ef71292](https://github.com/oktamovsanjarorg/legendarygroup/commit/ef7129250bdbb5c09dd9e8bdd409e1d793b1a54b))
+
+## [0.7.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.6.1...legendarygroup-v0.7.0) (2026-12-15)
+
+
+### Features
+
+* **miniapp:** T-218 ustoz guruh sahifasi ixcham, «Yana» tab ([#245](https://github.com/oktamovsanjarorg/legendarygroup/issues/245)) ([136e8f6](https://github.com/oktamovsanjarorg/legendarygroup/commit/136e8f652b5e12b79e095d0948b46e6e237dde83))
+
+
+### Bug Fixes
+
+* **miniapp:** ☰ sarlavha qatorida — xabar/banner ustiga chiqmaydi ([#247](https://github.com/oktamovsanjarorg/legendarygroup/issues/247)) ([2e64a57](https://github.com/oktamovsanjarorg/legendarygroup/commit/2e64a5768b580ce06bbbeaf0c9777b59546c85ee))
+
+## [0.6.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.6.0...legendarygroup-v0.6.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **results:** Excel/PDF'da bo'sh kataklar o'rniga «—» va «yozmagan» ([#241](https://github.com/oktamovsanjarorg/legendarygroup/issues/241)) ([f6829e0](https://github.com/oktamovsanjarorg/legendarygroup/commit/f6829e0ea9cc45c932488224698ff8c80b1ad07e))
+
+## [0.6.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.5.0...legendarygroup-v0.6.0) (2026-12-15)
+
+
+### Features
+
+* **miniapp:** T-229 «Yangi o'quvchilar» — Bugun'dan bog'lash, guruhga qo'shish ([#238](https://github.com/oktamovsanjarorg/legendarygroup/issues/238)) ([ec7c0aa](https://github.com/oktamovsanjarorg/legendarygroup/commit/ec7c0aa6af43c242c1bcf3711e913563d204dec6))
+
+## [0.5.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.4.0...legendarygroup-v0.5.0) (2026-12-15)
+
+
+### ⚠ BREAKING CHANGES
+
+* **db:** eski auth ustun va jadvallari bazadan o'chiriladi.
+
+### Features
+
+* **db:** eski parol/TOTP/taklif jadvallari olib tashlandi — kirish faqat Telegram ([#237](https://github.com/oktamovsanjarorg/legendarygroup/issues/237)) ([5b49171](https://github.com/oktamovsanjarorg/legendarygroup/commit/5b4917143ae4505e22d857a5fc2bb0760c098204))
+* **miniapp:** bo'lim ranglari — har bo'limning o'z rangi va ochiq ☰ panel ([#234](https://github.com/oktamovsanjarorg/legendarygroup/issues/234)) ([28abb42](https://github.com/oktamovsanjarorg/legendarygroup/commit/28abb42e0071a5bb411fb3a2ab60710e2761b32a))
+* **miniapp:** yon panel tartibi — ko'p ishlatiladigani tepada, «Qabul» Bugun'da ([#236](https://github.com/oktamovsanjarorg/legendarygroup/issues/236)) ([004b0e2](https://github.com/oktamovsanjarorg/legendarygroup/commit/004b0e233fcf79f9b080de865300c018d1869e9e))
+
+
+### Bug Fixes
+
+* **infra:** konteyner alerti faqat 2 marta ketma-ket tushganda (deploy paytida yolg'on alert) ([#232](https://github.com/oktamovsanjarorg/legendarygroup/issues/232)) ([c144a8e](https://github.com/oktamovsanjarorg/legendarygroup/commit/c144a8e968018f1dfee5fd4d3018350b101e48a7))
+* **miniapp:** «☰» har sahifada va sarlavha qatorida; Moliya kartalari sig'adi ([#235](https://github.com/oktamovsanjarorg/legendarygroup/issues/235)) ([25caa4f](https://github.com/oktamovsanjarorg/legendarygroup/commit/25caa4f9d91b372facc26a4cb6b1a4bfc0943732))
+
+
+### Reverts
+
+* T-147 migratsiya 0060 vaqtincha qaytarildi (yangi zaxiradan keyin qayta) ([#240](https://github.com/oktamovsanjarorg/legendarygroup/issues/240)) ([9696d9a](https://github.com/oktamovsanjarorg/legendarygroup/commit/9696d9a6ac59fef2d1b903fdf9056ab80628a342))
+
+## [0.4.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.3.1...legendarygroup-v0.4.0) (2026-12-15)
+
+
+### Features
+
+* **miniapp:** «Menyu» tabi o'rniga yuqori chapda ☰ va yon panel ([#231](https://github.com/oktamovsanjarorg/legendarygroup/issues/231)) ([60e6d81](https://github.com/oktamovsanjarorg/legendarygroup/commit/60e6d8189f1402e15891f2839bc5ddc5e669d237))
+* **miniapp:** menyu tartibi — Chegirmalar pastda, E'lonlar Xabarlar ichida ([#230](https://github.com/oktamovsanjarorg/legendarygroup/issues/230)) ([fc4f7fb](https://github.com/oktamovsanjarorg/legendarygroup/commit/fc4f7fb9a159a17c3deec472e7e5f2b3512a1888))
+* **miniapp:** o'quvchilar ro'yxati — ixcham belgilar va formatlangan telefon ([#229](https://github.com/oktamovsanjarorg/legendarygroup/issues/229)) ([1891f12](https://github.com/oktamovsanjarorg/legendarygroup/commit/1891f126107a11e52ece350211d73d591eb261d2))
+* **miniapp:** T-151 Darslar kalendari dizayni yangilandi ([#226](https://github.com/oktamovsanjarorg/legendarygroup/issues/226)) ([63756df](https://github.com/oktamovsanjarorg/legendarygroup/commit/63756df1ffd04c319badf304002d95c7b3b55b84))
+* **miniapp:** yangi o'quvchi formasi — ko'rinadigan maydonlar va «Batafsil ma'lumot» ([#228](https://github.com/oktamovsanjarorg/legendarygroup/issues/228)) ([6a9272d](https://github.com/oktamovsanjarorg/legendarygroup/commit/6a9272d57368b3b0b524434534c4fa489b005de4))
+* **rbac:** tizim egasi Director ko'rinishida, buyurtmachi Director'iga tegmasdan ([#227](https://github.com/oktamovsanjarorg/legendarygroup/issues/227)) ([c25e9bb](https://github.com/oktamovsanjarorg/legendarygroup/commit/c25e9bb8e98bdd1df001ca7c1a760fd256235b73))
+* **tests:** T-275 per-question answer review on result screen, gated by reveal ([#221](https://github.com/oktamovsanjarorg/legendarygroup/issues/221)) ([7577f78](https://github.com/oktamovsanjarorg/legendarygroup/commit/7577f78076a11602408d85dabe45510bc0bbad3b))
+
 ## [0.3.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.3.0...legendarygroup-v0.3.1) (2026-12-14)
 
 

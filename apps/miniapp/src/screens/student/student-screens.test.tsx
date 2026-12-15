@@ -5,6 +5,8 @@ import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { StudentProfileView } from './profile.js';
 import { StudentResultsView } from './results.js';
+import { TestResultView } from './test-result.js';
+import { studentWeek } from '../../data/student-panel.js';
 import { StudentTodayView } from './today.js';
 
 afterEach(cleanup);
@@ -31,6 +33,43 @@ const mockLesson = {
   makeupForLessonId: null,
   topic: null,
 };
+
+describe('39-band: «Jadval» qisqa statistikasi — Bugun ekranida', () => {
+  const at = (id: string, date: string, status = 'scheduled') =>
+    ({ ...mockLesson, id, date, status }) as typeof mockLesson;
+  const LESSONS = [
+    at('a', '2026-11-16', 'done'),
+    at('b', '2026-11-18'),
+    at('c', '2026-11-20'),
+    at('x', '2026-11-21', 'cancelled'),
+    at('d', '2026-11-23'),
+    at('e', '2026-11-25'),
+  ];
+
+  it('studentWeek: bu hafta 3 dars (bekor qilingani yoʻq), 2 tasi qoldi, keyingi 3 ta', () => {
+    const w = studentWeek('2026-11-18', LESSONS);
+    expect([w.total, w.left]).toEqual([3, 2]);
+    expect(w.upcoming.map((l) => l.id)).toEqual(['c', 'd', 'e']);
+  });
+
+  it('«Bu hafta» bloki va «Toʻliq jadval» → jadval', () => {
+    const onSchedule = vi.fn();
+    wrap(
+      createFakeWebApp(),
+      <StudentTodayView
+        studentName="Anvar"
+        todayStatus={{ kind: 'none' }}
+        todayLessons={[]}
+        week={studentWeek('2026-11-18', LESSONS)}
+        onSchedule={onSchedule}
+      />,
+    );
+    expect(screen.getByText('3 ta dars')).toBeDefined();
+    expect(screen.getByText('2 tasi qoldi')).toBeDefined();
+    fireEvent.click(screen.getByText('Toʻliq jadval'));
+    expect(onSchedule).toHaveBeenCalledOnce();
+  });
+});
 
 describe('M-STU-01 Oʻquvchi Bugun ekrani (T-126)', () => {
   it('bugungi darslar va davomat holatini toʻgʻri koʻrsatadi', () => {
@@ -120,16 +159,18 @@ describe('M-STU-03 Oʻquvchi Natijalar ekrani (T-126)', () => {
     );
 
     expect(screen.getByText('Natijalarim')).toBeDefined();
-    expect(screen.getByText(/2-oʻrin/)).toBeDefined();
+    expect(screen.getByText('2 / 15')).toBeDefined(); // guruhdagi oʻrni
     expect(screen.getByText('Mock Exam #1')).toBeDefined();
-    expect(screen.getByText('85%')).toBeDefined();
+    expect(screen.getAllByText('85%').length).toBeGreaterThan(0); // test va oʻrtacha
+    expect(screen.getAllByText('85').length).toBeGreaterThan(0); // uy vazifasi
   });
 
-  it('testlar boʻlmaganda boʻsh holatni koʻrsatadi', () => {
+  it('41-band: maʼlumot yoʻq — raqamlar «—», «Hali dars boʻlmagan», test boʻlimi yoʻq', () => {
     const wa = createFakeWebApp();
     wrap(wa, <StudentResultsView tests={[]} progress={null} />);
-
-    expect(screen.getByText('Natijalar hali mavjud emas')).toBeDefined();
+    expect(screen.getAllByText('—')).toHaveLength(4);
+    expect(screen.getByText('Hali dars boʻlmagan')).toBeDefined();
+    expect(screen.queryByText('Test natijalari')).toBeNull();
   });
 });
 
@@ -163,5 +204,51 @@ describe('M-STU-04 Oʻquvchi Profil ekrani (T-126)', () => {
 
     fireEvent.click(screen.getByText('Sozlamalar'));
     expect(onSettings).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('M-STU-08 Test natijasi: javoblar (T-275)', () => {
+  const score = {
+    rawMilli: '2000',
+    maxMilli: '4000',
+    percent: 50,
+    scaled: null,
+    grade: null,
+    correct: 1,
+    wrong: 1,
+    blank: 1,
+  };
+  const review = [
+    { q: 1, answer: 'a', correct: 'a', state: 'correct' as const },
+    { q: 2, answer: 'd', correct: 'b', state: 'wrong' as const },
+    { q: 3, answer: null, correct: 'c', state: 'blank' as const },
+    { q: 4, answer: 'a', correct: null, state: 'void' as const },
+  ];
+
+  it('review bor — «Javoblar» bo‘limi, har savol holati bilan', () => {
+    wrap(
+      createFakeWebApp(),
+      <TestResultView title="Mock" score={score} review={review} reveal="after_close" />,
+    );
+    expect(screen.getByText('Javoblar')).toBeDefined();
+    expect(screen.getByLabelText('2. Xato')).toBeDefined();
+    expect(screen.getByLabelText('4. bekor')).toBeDefined();
+    expect(screen.getByLabelText('3. Javobsiz').textContent).toContain('Toʻgʻri: c');
+    expect(screen.queryByText(/yopilgach/)).toBeNull();
+  });
+
+  it('review null: after_close — maslahat, never/after_submit — hech narsa', () => {
+    const { unmount } = wrap(
+      createFakeWebApp(),
+      <TestResultView title="Mock" score={score} review={null} reveal="after_close" />,
+    );
+    expect(screen.getByText('Toʻgʻri javoblar test yopilgach koʻrinadi')).toBeDefined();
+    unmount();
+    wrap(
+      createFakeWebApp(),
+      <TestResultView title="Mock" score={score} review={null} reveal="never" />,
+    );
+    expect(screen.queryByText(/yopilgach/)).toBeNull();
+    expect(screen.queryByText('Javoblar')).toBeNull();
   });
 });

@@ -26,6 +26,8 @@ import {
   gradeTest,
   isLate,
   LATE_GRACE_MS,
+  buildReview,
+  canReveal,
   mergeAnswers,
   scoreView,
 } from './attempts.logic.js';
@@ -66,7 +68,7 @@ export class AttemptsService {
   async start(user: RequestUser, testId: string): Promise<AttemptView> {
     const { test, studentId } = await this.load(user, testId);
     const existing = await this.repo.find(testId, studentId);
-    if (existing) return this.view(test, await this.expireIfLate(test, existing));
+    if (existing) return await this.view(test, await this.expireIfLate(test, existing));
     const now = this.clock.now();
     if (stateOf(test.settings, now) !== 'open')
       throw new ConflictException({ code: 'TEST_NOT_OPEN' });
@@ -76,14 +78,14 @@ export class AttemptsService {
       startedAt: now,
       deadlineAt: deadlineOf(now, test.settings),
     });
-    return this.view(test, row);
+    return await this.view(test, row);
   }
 
   async get(user: RequestUser, testId: string): Promise<AttemptView> {
     const { test, studentId } = await this.load(user, testId);
     const row = await this.repo.find(testId, studentId);
     if (!row) throw new NotFoundException({ code: 'NOT_FOUND' });
-    return this.view(test, await this.expireIfLate(test, row));
+    return await this.view(test, await this.expireIfLate(test, row));
   }
 
   async save(
@@ -150,7 +152,7 @@ export class AttemptsService {
       );
       return closedNow;
     });
-    return this.view(test, done);
+    return await this.view(test, done);
   }
 
   /** Topshirishdagi oxirgi javoblar — faqat `clientSeq` yangiroq bo'lsa (yoki berilmasa). */
@@ -231,7 +233,19 @@ export class AttemptsService {
     return { test, row };
   }
 
-  private view(t: TestRow, a: TestAttemptRow): AttemptView {
+  private async review(t: TestRow, a: TestAttemptRow): Promise<AttemptView['review']> {
+    if (!canReveal(t.settings, a.status, stateOf(t.settings, this.clock.now()))) return null;
+    const keys = await this.keys.findKey(t.id);
+    return buildReview({
+      result: a.result,
+      attemptKeyVersion: a.keyVersion,
+      testKeyVersion: t.keyVersion,
+      keys,
+      answers: a.answers,
+    });
+  }
+
+  private async view(t: TestRow, a: TestAttemptRow): Promise<AttemptView> {
     const deadline = effectiveDeadline(a.deadlineAt, t.settings);
     return {
       id: a.id,
@@ -250,6 +264,8 @@ export class AttemptsService {
       answers: a.answers,
       clientSeq: a.clientSeq,
       score: a.status === 'started' ? null : scoreView(a.result),
+      review: await this.review(t, a),
+      reveal: t.settings.reveal ?? 'after_close',
     };
   }
 }

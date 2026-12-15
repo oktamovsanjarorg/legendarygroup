@@ -1,5 +1,6 @@
 import { CURRENCY, formatMoney, parseMoney } from '@lg/i18n';
 import { useId } from 'react';
+import { FIELD_LABEL, FIELD_WRAP } from './field-style.js';
 
 interface Props {
   label: string;
@@ -21,10 +22,10 @@ export function MoneyInput({ label, value, onChange, hint, error, allowZero = fa
   const shown = value === null ? '' : formatMoney(value, { withCurrency: false });
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="px-4 text-sm uppercase tracking-wide text-text-muted">
+      <label htmlFor={id} className={FIELD_LABEL}>
         {label}
       </label>
-      <div className="flex items-center rounded-xl bg-bg px-4">
+      <div className={`flex items-center px-4 ${FIELD_WRAP}`}>
         <input
           id={id}
           inputMode="numeric"
@@ -43,7 +44,7 @@ export function MoneyInput({ label, value, onChange, hint, error, allowZero = fa
       {(error ?? hint) && (
         <p
           role={error ? 'alert' : undefined}
-          className={`px-4 text-sm ${error ? 'text-danger' : 'text-text-muted'}`}
+          className={`px-1 text-sm ${error ? 'text-danger' : 'text-text-muted'}`}
         >
           {error ?? hint}
         </p>

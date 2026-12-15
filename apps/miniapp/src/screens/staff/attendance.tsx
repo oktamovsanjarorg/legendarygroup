@@ -1,6 +1,6 @@
 import type { DayAbsentee, UnmarkedLessonItem } from '@lg/contracts';
 import { formatYmd, miniappMessages as t } from '@lg/i18n';
-import { EmptyState, ListItem, Section, StatusChip } from '@lg/ui-tg';
+import { EmptyState, FilterBar, FilterToggle, ListItem, Section, StatusChip } from '@lg/ui-tg';
 import type { DayLesson, GroupMonthRow, LessonMarkState } from '../../data/staff-attendance.js';
 import { EmptyRow, Screen } from './form-kit.js';
 import { PeriodBar, StepBar } from './kit.js';
@@ -22,8 +22,35 @@ export interface AttendanceDayViewProps {
   absentees: readonly DayAbsentee[];
   oldUnmarked: readonly UnmarkedLessonItem[];
   onStep: (step: -1 | 1) => void;
+  /** Kalendardan aniq sana. */
+  onDate?: (ymd: string) => void;
+  /** Tanlangan guruh nomi (`null` — hammasi); sana almashsa ham saqlanadi. */
+  group?: string | null;
+  onGroup?: (name: string | null) => void;
   onLesson: (lessonId: string) => void;
   onStudent: (studentId: string) => void;
+}
+
+/** Guruh tanlovi: bitta bosishda almashadi (chip qatori). */
+function GroupChips(p: {
+  names: readonly string[];
+  group: string | null;
+  onGroup: (g: string | null) => void;
+}) {
+  if (p.names.length < 2 && p.group === null) return null;
+  return (
+    <FilterBar label={c.groups}>
+      <FilterToggle label={c.allGroups} on={p.group === null} onChange={() => p.onGroup(null)} />
+      {p.names.map((n) => (
+        <FilterToggle
+          key={n}
+          label={n}
+          on={p.group === n}
+          onChange={(on) => p.onGroup(on ? n : null)}
+        />
+      ))}
+    </FilterBar>
+  );
 }
 
 const stateText = (l: DayLesson, s: LessonMarkState) =>
@@ -36,8 +63,38 @@ const absentText = (a: DayAbsentee) =>
     ? c.statuses.late.replace('{n}', String(a.lateMinutes ?? 0))
     : c.statuses[a.status];
 
+/** Oldingi kunlarda belgilanmagan darslar (faqat bugun ko'rinadi). */
+function OldUnmarked(p: { items: readonly UnmarkedLessonItem[]; onLesson: (id: string) => void }) {
+  if (p.items.length === 0) return null;
+  return (
+    <Section title={c.oldUnmarked}>
+      {p.items.map((l) => (
+        <ListItem
+          key={l.lessonId}
+          title={l.groupName}
+          subtitle={[formatYmd(l.date), l.startTime, l.teacherName].filter(Boolean).join(' · ')}
+          chevron
+          onClick={() => p.onLesson(l.lessonId)}
+        />
+      ))}
+    </Section>
+  );
+}
+
+/** Tanlangan guruh bo'yicha darslar va kelmaganlar; chiplar — kun guruhlari (+ tanlangani). */
+function byGroup(p: AttendanceDayViewProps) {
+  const group = p.group ?? null;
+  const names = [
+    ...new Set([...p.lessons.map((x) => x.lesson.groupName), ...(group ? [group] : [])]),
+  ];
+  const lessons = group ? p.lessons.filter((x) => x.lesson.groupName === group) : p.lessons;
+  const absentees = group ? p.absentees.filter((a) => a.groupName === group) : p.absentees;
+  return { group, names, lessons, absentees };
+}
+
 /** MS-13 Davomat nazorati (T-137, FR-ATT-4/5): kun darslari va kelmaganlar. */
 export function AttendanceDayView(p: AttendanceDayViewProps) {
+  const { group, names, lessons, absentees } = byGroup(p);
   return (
     <Screen title={c.title}>
       <StepBar
@@ -46,12 +103,14 @@ export function AttendanceDayView(p: AttendanceDayViewProps) {
         nextLabel={c.nextDay}
         nextDisabled={p.date >= p.today}
         onStep={p.onStep}
+        pick={p.onDate && { label: c.pickDate, value: p.date, max: p.today, onPick: p.onDate }}
       />
-      {p.lessons.length === 0 ? (
+      {p.onGroup && <GroupChips names={names} group={group} onGroup={p.onGroup} />}
+      {lessons.length === 0 ? (
         <EmptyState title={c.empty} />
       ) : (
         <Section title={c.lessons}>
-          {p.lessons.map(({ lesson: l, state }) => (
+          {lessons.map(({ lesson: l, state }) => (
             <ListItem
               key={l.lessonId}
               title={`${l.startTime} · ${l.groupName}`}
@@ -67,8 +126,8 @@ export function AttendanceDayView(p: AttendanceDayViewProps) {
         </Section>
       )}
       <Section title={c.absentees}>
-        {p.absentees.length === 0 && <EmptyRow text={c.noAbsent} />}
-        {p.absentees.map((a) => (
+        {absentees.length === 0 && <EmptyRow text={c.noAbsent} />}
+        {absentees.map((a) => (
           <ListItem
             key={`${a.lessonId}${a.studentId}`}
             title={a.studentName}
@@ -79,19 +138,7 @@ export function AttendanceDayView(p: AttendanceDayViewProps) {
           />
         ))}
       </Section>
-      {p.oldUnmarked.length > 0 && (
-        <Section title={c.oldUnmarked}>
-          {p.oldUnmarked.map((l) => (
-            <ListItem
-              key={l.lessonId}
-              title={l.groupName}
-              subtitle={[formatYmd(l.date), l.startTime, l.teacherName].filter(Boolean).join(' · ')}
-              chevron
-              onClick={() => p.onLesson(l.lessonId)}
-            />
-          ))}
-        </Section>
-      )}
+      <OldUnmarked items={p.oldUnmarked} onLesson={p.onLesson} />
     </Screen>
   );
 }

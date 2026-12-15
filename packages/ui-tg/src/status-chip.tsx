@@ -14,15 +14,19 @@ const TONES: Record<ChipTone, string> = {
 export function StatusChip({
   tone,
   icon,
+  size = 'md',
   children,
 }: {
   tone: ChipTone;
   icon?: ReactNode;
+  /** `sm` — roʻyxat qatorlarida ixcham (bir nechta belgi bir qatorga sigʻsin). */
+  size?: 'sm' | 'md';
   children: ReactNode;
 }) {
+  const box = size === 'sm' ? 'gap-1 px-1.5 py-px text-xs' : 'gap-1 px-2 py-0.5 text-sm';
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-sm font-medium tabular-nums ${TONES[tone]}`}
+      className={`inline-flex items-center rounded-full font-medium tabular-nums ${box} ${TONES[tone]}`}
     >
       {icon}
       {children}

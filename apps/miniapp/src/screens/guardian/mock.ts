@@ -58,6 +58,36 @@ export const RESULTS: ChildResults = {
     { label: '3-noy', value: 4.2 },
     { label: '10-noy', value: 4.4 },
   ],
+  charts: {
+    lessons: [
+      { date: '2026-11-26', status: 'present', grade: null },
+      { date: '2026-11-28', status: 'present', grade: null },
+      { date: '2026-12-01', status: 'late', grade: null },
+      { date: '2026-12-03', status: 'present', grade: null },
+      { date: '2026-12-05', status: 'present', grade: 100 },
+      { date: '2026-12-08', status: 'present', grade: null },
+      { date: '2026-12-10', status: 'present', grade: 87 },
+      { date: '2026-12-12', status: 'absent', grade: null },
+      { date: '2026-12-15', status: 'absent', grade: null },
+    ],
+    came: 7,
+    counted: 9,
+    missedInRow: 2,
+    attendance: [
+      { label: '23-noy', value: 100 },
+      { label: '30-noy', value: 100 },
+      { label: '7-dek', value: 67 },
+      { label: '14-dek', value: 0 },
+    ],
+    grades: [
+      { label: '5-dek', value: 100 },
+      { label: '10-dek', value: 87 },
+    ],
+    tests: [
+      { label: '3-noy', detail: 'Unit 5 — Grammar', value: 76 },
+      { label: '10-noy', detail: 'Mock IELTS — Reading', value: 83 },
+    ],
+  },
 };
 
 export const TEST_RESULT: TestResult = {
