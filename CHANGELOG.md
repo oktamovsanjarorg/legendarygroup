@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.20.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.19.0...legendarygroup-v0.20.0) (2026-12-15)
+
+
+### Features
+
+* **chat:** birlashgan qidiruv — suhbatlar va odamlar bitta roʻyxatda ([#225](https://github.com/oktamovsanjarorg/legendarygroup/issues/225)) ([e146244](https://github.com/oktamovsanjarorg/legendarygroup/commit/e146244a6d8cc723c04fbfaccc67eacc8c4a4e24))
+* **chat:** Xabarlar roʻyxatida faqat murojaat qilganlar (34-band) ([#278](https://github.com/oktamovsanjarorg/legendarygroup/issues/278)) ([327462c](https://github.com/oktamovsanjarorg/legendarygroup/commit/327462cd0aa790b9716d35413f468dd960203a30))
+
+
+### Bug Fixes
+
+* **join:** bitta soʻrov — bitta karta, raqam qayta yozilsa karta yangilanadi ([#280](https://github.com/oktamovsanjarorg/legendarygroup/issues/280)) ([01e198c](https://github.com/oktamovsanjarorg/legendarygroup/commit/01e198cb3fe1273c088231728cb876f8c98b7825))
+
 ## [0.19.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.18.0...legendarygroup-v0.19.0) (2026-12-15)
 
 
