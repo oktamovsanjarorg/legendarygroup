@@ -91,6 +91,9 @@ export function GradeCell({ student: s, grades, kind, form: f, disabled, onPick 
         disabled={disabled}
         onChange={(d) => f.setDrafts((cur) => ({ ...cur, [s.id]: d }))}
       />
+      {draft?.visibility === 'guardian' && s.parentOnBot === false && (
+        <p className="basis-full text-xs text-warning">{g.parentNotOnBot}</p>
+      )}
     </div>
   );
 }
