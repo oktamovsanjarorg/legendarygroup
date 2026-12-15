@@ -39,6 +39,10 @@ export const staffWorkMessages = {
     link: 'Bogʻlash: {name}',
     linkGroup: 'Bogʻlash: {name} · {group}',
     group: 'Guruhga qoʻshish (yangi oʻquvchi)',
+    /** 47-band: bazada aniq mos oʻquvchi bor — yangi yozuv faqat ataylab. */
+    groupOther: 'Bu boshqa bola — yangi oʻquvchi qilish',
+    strongWarn: 'Bazada «{names}» bor. Oʻsha boʻlsa — orqaga qayting va «Bogʻlash»ni tanlang.',
+    strongConfirm: 'Bu boshqa bola ekaniga ishonchim komil — yangi oʻquvchi qilib qoʻshish:',
     reject: 'Begona — rad etish',
     pickGroup: 'Qaysi guruhga?',
     done: 'Bajarildi',

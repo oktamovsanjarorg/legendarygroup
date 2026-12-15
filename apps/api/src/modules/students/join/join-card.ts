@@ -24,17 +24,21 @@ export function joinCard(
   const mine = (s: JoinSuggestion) => to.groups.some((g) => g.id === s.groupId);
   const phone = `${formatPhone(req.phone)}${req.phoneVerified ? '' : ' (qoʻlda yozilgan)'}`;
   const visible = to.manager ? suggestions : suggestions.filter(mine);
+  // 47-band: aniq mos oʻquvchi bor — guruh tugmalari yoʻq (dublikat yaratilmasin).
+  const strong = suggestions.some((s) => s.strong);
   const body = [
     `Telefon: ${phone}`,
     req.username ? `Telegram: @${req.username}` : null,
     '',
-    visible.length
-      ? 'Bazada oʻxshash oʻquvchi bor. Oʻsha boʻlsa — «Bogʻlash».'
-      : 'Bazada mos oʻquvchi topilmadi. Yangi boʻlsa — guruhini tanlang.',
+    strong
+      ? '⚠️ Bu oʻquvchi bazada bor. Oʻsha boʻlsa — «Bogʻlash» (yangi yozuv ochilmaydi). Boshqa bola boʻlsa — ilovada «Yangi oʻquvchilar»dan qoʻshing.'
+      : visible.length
+        ? 'Bazada oʻxshash oʻquvchi bor. Oʻsha boʻlsa — «Bogʻlash».'
+        : 'Bazada mos oʻquvchi topilmadi. Yangi boʻlsa — guruhini tanlang.',
   ]
     .filter((x): x is string => x !== null)
     .join('\n');
-  const groupButtons = to.groups.map((g) => ({
+  const groupButtons = (strong ? [] : to.groups).map((g) => ({
     text: `➕ ${g.name}`,
     data: joinData.group(req.id, g.id),
   }));
