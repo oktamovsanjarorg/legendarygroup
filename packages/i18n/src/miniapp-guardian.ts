@@ -35,6 +35,7 @@ export const guardianMessages = {
     debtLine: 'Qarz: {amount}',
     chat: 'Ustozga yozish',
     absence: 'Farzandim kela olmaydi',
+    charts: 'Natijalar va grafiklar',
   },
   results: {
     title: 'Natijalar',
@@ -42,6 +43,10 @@ export const guardianMessages = {
     fullReportHint: 'Darsma-dars, testdagi oʻrni — PDF va Excel',
     progress: 'Oʻrtacha baho (haftalar boʻyicha)',
     progressEmpty: 'Grafik uchun hali yetarli baho yoʻq',
+    chartEmpty: 'Hali maʼlumot yoʻq',
+    tapHint: 'Nuqtani bosing — aniq qiymat koʻrinadi.',
+    attendanceChart: 'Davomat (oylar boʻyicha)',
+    testsChart: 'Test natijalari',
     tests: 'Testlar',
     teacherComments: 'Ustoz izohlari',
   },

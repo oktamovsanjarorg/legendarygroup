@@ -1,3 +1,4 @@
+import { gradeMax, type ChildCharts } from '../../data/child-charts.js';
 import type { ChildStanding } from '../../data/child-standing.js';
 import { formatDateShort, miniappMessages as t } from '@lg/i18n';
 import {
@@ -28,6 +29,8 @@ export interface ChildResults {
   progress: readonly ChartPoint[];
   /** 42-band: guruhdagi oʻrni, shu oy davomati, testlar (progress boʻlmasa — `null`). */
   standing?: ChildStanding | null;
+  /** 42-band: oylik davomat va testlar grafiklari. */
+  charts?: ChildCharts;
 }
 
 interface Props {
@@ -35,9 +38,48 @@ interface Props {
   selected: string;
   onSelect: (id: string) => void;
   data: ChildResults;
-  onTest: (test: ResultTest) => void;
-  /** T-214: to'liq hisobot — darsma-dars, testlar, PDF/Excel/bot. */
+  onTest?: (test: ResultTest) => void;
+  /** T-214: to'liq hisobot — darsma-dars, testlar, PDF/Excel/bot (42-band: ota-onaga berilmaydi). */
   onReport?: () => void;
+  /** Kalendar va baho/test roʻyxatlari (42-band: ota-onada yashirin, oʻchirilmagan). */
+  details?: boolean;
+}
+
+/** Bitta katta grafik: sarlavha + bosiladigan nuqtalar. */
+function ChartBlock(p: {
+  title: string;
+  points: readonly ChartPoint[];
+  max: number;
+  unit?: string;
+}) {
+  const last = p.points.at(-1)?.value;
+  return (
+    <section className="flex flex-col gap-1.5">
+      <h2 className="px-4 text-sm uppercase tracking-wide text-text-muted">{p.title}</h2>
+      <ProgressChart
+        points={p.points}
+        max={p.max}
+        unit={p.unit}
+        emptyLabel={t.results.chartEmpty}
+        summary={`${p.title}: ${last ?? '—'}${last === undefined ? '' : (p.unit ?? '')}`}
+      />
+    </section>
+  );
+}
+
+/** Eski batafsil koʻrinish: oy kalendari, testlar va baholar roʻyxati. */
+function DetailSections({ data, onTest }: Pick<Props, 'data' | 'onTest'>) {
+  return (
+    <>
+      <section className="flex flex-col gap-1.5">
+        <h2 className="px-4 text-sm uppercase tracking-wide text-text-muted">
+          {t.student.attendance} · {data.month.title}
+        </h2>
+        <AttendanceCalendar {...data.month} />
+      </section>
+      <MarksSections data={data} onTest={onTest} />
+    </>
+  );
 }
 
 /** Faqat ota-onaga ko'rinadigan ustoz izohlari. */
@@ -74,8 +116,8 @@ function MarksSections({ data, onTest }: Pick<Props, 'data' | 'onTest'>) {
               after={
                 <span className="text-base font-semibold tabular-nums text-text">{x.percent}%</span>
               }
-              chevron
-              onClick={() => onTest(x)}
+              chevron={!!onTest}
+              onClick={onTest && (() => onTest(x))}
             />
           ))}
         </Section>
@@ -98,47 +140,44 @@ function MarksSections({ data, onTest }: Pick<Props, 'data' | 'onTest'>) {
   );
 }
 
-/** MG-02 Natijalar (FR-GRD-5): davomat, baho, izoh, testlar, progress. */
-export function ResultsView({ childTabs, selected, onSelect, data, onTest, onReport }: Props) {
-  const avg = data.progress.at(-1)?.value;
+/** MG-02 Natijalar (42-band): 3 ta katta grafik — davomat, baho, testlar — va ustoz izohlari. */
+export function ResultsView(p: Props) {
+  const { data } = p;
   return (
     <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
       <ChildSwitcher
-        items={childTabs}
-        selected={selected}
-        onSelect={onSelect}
+        items={p.childTabs}
+        selected={p.selected}
+        onSelect={p.onSelect}
         label={t.results.title}
       />
       <h1 className="px-2 text-2xl font-bold text-text">{t.results.title}</h1>
-      {onReport && (
+      <p className="px-2 text-sm text-text-muted">{t.results.tapHint}</p>
+      {p.onReport && (
         <Section>
           <ListItem
             before={<FileText className="size-5" aria-hidden />}
             title={t.results.fullReport}
             subtitle={t.results.fullReportHint}
             chevron
-            onClick={onReport}
+            onClick={p.onReport}
           />
         </Section>
       )}
-      <section className="flex flex-col gap-1.5">
-        <h2 className="px-4 text-sm uppercase tracking-wide text-text-muted">
-          {t.student.attendance} · {data.month.title}
-        </h2>
-        <AttendanceCalendar {...data.month} />
-      </section>
-      <section className="flex flex-col gap-1.5">
-        <h2 className="px-4 text-sm uppercase tracking-wide text-text-muted">
-          {t.results.progress}
-        </h2>
-        <ProgressChart
-          points={data.progress}
-          max={5}
-          emptyLabel={t.results.progressEmpty}
-          summary={`${t.results.progress}: ${avg ?? '—'}`}
-        />
-      </section>
-      <MarksSections data={data} onTest={onTest} />
+      <ChartBlock
+        title={t.results.attendanceChart}
+        points={data.charts?.attendance ?? []}
+        max={100}
+        unit="%"
+      />
+      <ChartBlock title={t.results.progress} points={data.progress} max={gradeMax(data.progress)} />
+      <ChartBlock
+        title={t.results.testsChart}
+        points={data.charts?.tests ?? []}
+        max={100}
+        unit="%"
+      />
+      {p.details && <DetailSections data={data} onTest={p.onTest} />}
       <CommentsSection comments={data.comments} />
     </main>
   );

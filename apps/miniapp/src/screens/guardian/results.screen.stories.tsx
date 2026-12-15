@@ -14,14 +14,7 @@ export const MG02_Results: Story = {
   tags: ['primary'],
   render: () => (
     <TabRoot active="/results" tabs={GUARDIAN_TABS}>
-      <ResultsView
-        childTabs={CHILD_TABS}
-        selected="c1"
-        onSelect={noop}
-        data={RESULTS}
-        onTest={noop}
-        onReport={noop}
-      />
+      <ResultsView childTabs={CHILD_TABS} selected="c1" onSelect={noop} data={RESULTS} />
     </TabRoot>
   ),
 };
@@ -39,9 +32,8 @@ export const MG02_NewStudent: Story = {
         comments: [],
         grades: [],
         month: { ...RESULTS.month, marks: {} },
+        charts: { attendance: [], tests: [] },
       }}
-      onTest={noop}
-      onReport={noop}
     />
   ),
 };
