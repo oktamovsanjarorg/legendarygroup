@@ -14,6 +14,7 @@ let teacher: string;
 let pupil: string;
 let outsider: string;
 let groupId: string;
+const studentIds = new Map<string, string>();
 
 type Method = 'GET' | 'POST' | 'PUT';
 const call = (method: Method, url: string, token: string, payload?: object) =>
@@ -47,6 +48,7 @@ async function studentUser(fullName: string, phone: string, enroll: boolean): Pr
     await call('POST', 'enrollments', admin, { studentId, groupId, startDate: '2026-11-01' });
   const userId = await createUserWithRole(db, 'student');
   await db.update(students).set({ userId }).where(eq(students.id, studentId));
+  studentIds.set(fullName, studentId);
   return tokenFor(t, db, userId, 'student');
 }
 
@@ -124,6 +126,19 @@ describe('T-275 mening onlayn testlarim (M-STU-06)', () => {
 
   it("o'quvchi bo'lmagan foydalanuvchi — 403", async () => {
     expect((await call('GET', 'tests/online/mine', teacher)).statusCode).toBe(403);
+  });
+
+  it('40-band: xodim koʻrinishi — ?studentId, faqat oʻz doirasidagi oʻquvchi', async () => {
+    const inGroup = studentIds.get('Test Oʻquvchi') ?? '';
+    const res = await call('GET', `tests/online/mine?studentId=${inGroup}`, teacher);
+    expect(res.statusCode).toBe(200);
+    expect(res.json<MyOnlineTestItem[]>()).toEqual(await mine(pupil));
+    const other = studentIds.get('Begona Oʻquvchi') ?? '';
+    expect((await call('GET', `tests/online/mine?studentId=${other}`, teacher)).statusCode).toBe(
+      404,
+    );
+    expect((await call('GET', `tests/online/mine?studentId=${other}`, admin)).statusCode).toBe(200);
+    expect((await call('GET', 'tests/online/mine?studentId=x', admin)).statusCode).toBe(400);
   });
 });
 

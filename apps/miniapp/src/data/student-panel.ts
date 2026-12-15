@@ -37,6 +37,26 @@ export interface StudentTodayData {
   todayStatus: ChildToday;
   todayLessons: LessonDto[];
   nextLesson?: LessonDto;
+  /** 39-band: «Jadval»ning qisqa statistikasi — bu hafta darslari va keyingi 3 dars. */
+  week: StudentWeek;
+}
+
+export interface StudentWeek {
+  total: number;
+  left: number;
+  upcoming: LessonDto[];
+}
+
+/** Bu hafta (dushanba–yakshanba) darslari soni, qolgani va bugundan keyingi 3 ta dars. */
+export function studentWeek(today: string, lessons: readonly LessonDto[]): StudentWeek {
+  const days = weekDates(today);
+  const active = activeLessons(lessons);
+  const inWeek = active.filter((l) => days.includes(l.date));
+  return {
+    total: inWeek.length,
+    left: inWeek.filter((l) => l.date >= today).length,
+    upcoming: active.filter((l) => l.date > today).slice(0, 3),
+  };
 }
 
 /** Bugungi darslar va davomat (M-STU-01). */
@@ -50,7 +70,9 @@ export function useStudentToday(id: string | undefined) {
     enabled: Boolean(id),
     queryFn: async (): Promise<StudentTodayData> => {
       const [lessons, attendance] = await Promise.all([
-        api.request<LessonDto[]>(`/students/${id}/lessons?from=${today}&to=${addDays(today, 14)}`),
+        api.request<LessonDto[]>(
+          `/students/${id}/lessons?from=${weekDates(today)[0] ?? today}&to=${addDays(today, 14)}`,
+        ),
         api.request<AttendanceRow[]>(
           `/attendance/history?studentId=${id}&from=${today}&to=${today}`,
         ),
@@ -62,7 +84,7 @@ export function useStudentToday(id: string | undefined) {
       const futureLessons = lessons.filter((l) => l.date > today);
       const nextLesson = todayLessons.length > 0 ? todayLessons[0] : futureLessons[0];
 
-      return { todayStatus, todayLessons, nextLesson };
+      return { todayStatus, todayLessons, nextLesson, week: studentWeek(today, lessons) };
     },
   });
 }

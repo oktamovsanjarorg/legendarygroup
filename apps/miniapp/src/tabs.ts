@@ -6,6 +6,7 @@ import {
   CalendarCheck,
   CalendarDays,
   ChartLine,
+  ClipboardCheck,
   Ellipsis,
   House,
   LayoutGrid,
@@ -84,7 +85,8 @@ const DIRECTOR_TABS: readonly RoleTab[] = [
 
 const STUDENT_TABS: readonly TabItem[] = [
   { screen: 'M-STU-01', to: '/', label: t.tabs.today, icon: CalendarCheck },
-  { screen: 'M-STU-02', to: '/schedule', label: t.tabs.schedule, icon: CalendarDays },
+  // 40-band (Sanjar): «Jadval» oʻrniga «Testlar»; jadval — «Bugun»dagi «Toʻliq jadval» orqali.
+  { screen: 'M-STU-06', to: '/tests', label: t.tabs.tests, icon: ClipboardCheck },
   { screen: 'M-STU-03', to: '/results', label: t.gtabs.results, icon: BarChart3 },
   { screen: 'M-STU-04', to: '/profile', label: t.tabs.profile, icon: UserRound },
 ];
@@ -92,7 +94,7 @@ const STUDENT_TABS: readonly TabItem[] = [
 /**
  * Pastki menyu rolga qarab (11-ux §2, Q-113): Ustoz — Bugun/Guruhlarim/Jadval/Profil; Ota-ona —
  * Asosiy/Natijalar/To'lovlar/Ko'proq; Admin — Bugun/O'quvchilar/Davomat/To'lov/Menyu;
- * Director — Bugun/O'quvchilar/Davomat/Moliya/Menyu; O'quvchi — Bugun/Jadval/Natijalar/Profil.
+ * Director — Bugun/O'quvchilar/Davomat/Moliya/Menyu; O'quvchi — Bugun/Testlar/Natijalar/Profil.
  */
 export const TABS: Readonly<Record<RoleCode, readonly RoleTab[]>> = {
   director: DIRECTOR_TABS,
