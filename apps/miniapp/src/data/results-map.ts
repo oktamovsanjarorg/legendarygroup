@@ -60,7 +60,7 @@ export function childResults(input: {
     })),
     progress: weeklyProgress(input.history.grades),
     standing: input.progress ? childStanding(input.progress, input.today) : null,
-    charts: childCharts(input.progress),
+    charts: childCharts(input.progress, input.history.grades),
   };
 }
 
