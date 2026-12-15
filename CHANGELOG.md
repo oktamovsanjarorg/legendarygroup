@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.19.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.18.0...legendarygroup-v0.19.0) (2026-12-15)
+
+
+### Features
+
+* **miniapp:** bitta oʻquvchi — bir nechta guruh, dublikat oldini olish (45-band) ([#275](https://github.com/oktamovsanjarorg/legendarygroup/issues/275)) ([995e0ca](https://github.com/oktamovsanjarorg/legendarygroup/commit/995e0cae45d424953a3445361aba7b95175e672e))
+
+
+### Bug Fixes
+
+* **join:** bazada aniq mos oʻquvchi boʻlsa — avval «Bogʻlash», yangi faqat tasdiq bilan (47a) ([#277](https://github.com/oktamovsanjarorg/legendarygroup/issues/277)) ([ba370c2](https://github.com/oktamovsanjarorg/legendarygroup/commit/ba370c2113f729ddc6a0015a9e685ab3b76a6b29))
+
 ## [0.18.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.17.0...legendarygroup-v0.18.0) (2026-12-15)
 
 
