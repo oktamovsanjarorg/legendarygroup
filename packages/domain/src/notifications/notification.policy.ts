@@ -51,14 +51,26 @@ export function validatePreferenceUpdate(
 
 type TemplateRenderer = (payload: Record<string, unknown>) => { title: string; body: string };
 
+/** Ustoz izohi (ota-onaga ko'rinadigan) — davomat xabari ostida (Sanjar, 2026-12-15). */
+const withComment = (body: string, p: Record<string, unknown>) =>
+  typeof p.comment === 'string' && p.comment.trim()
+    ? `${body}\nUstoz izohi: ${p.comment.trim()}`
+    : body;
+
 const TEMPLATE_RENDERERS: Record<NotificationType, TemplateRenderer> = {
   attendance_absent: (p) => ({
     title: 'Davomat: Darsga kelmadi',
-    body: `${p.studentName ?? 'Oʻquvchi'} bugun (${p.date ?? ''}) ${p.groupName ?? 'Guruh'} guruh darsiga kelmadi.`,
+    body: withComment(
+      `${p.studentName ?? 'Oʻquvchi'} bugun (${p.date ?? ''}) ${p.groupName ?? 'Guruh'} guruh darsiga kelmadi.`,
+      p,
+    ),
   }),
   attendance_late: (p) => ({
     title: 'Davomat: Darsga kechikish',
-    body: `${p.studentName ?? 'Oʻquvchi'} ${p.groupName ?? 'Guruh'} guruh darsiga ${p.minutes ?? 15} daqiqa kechikib keldi.`,
+    body: withComment(
+      `${p.studentName ?? 'Oʻquvchi'} ${p.groupName ?? 'Guruh'} guruh darsiga ${p.minutes ?? 15} daqiqa kechikib keldi.`,
+      p,
+    ),
   }),
   attendance_correction: (p) =>
     typeof p.lateMinutes === 'number'

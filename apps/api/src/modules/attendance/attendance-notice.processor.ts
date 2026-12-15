@@ -9,8 +9,9 @@ import {
   lessons,
   studentGuardians,
   students,
+  teacherComments,
 } from '@lg/db';
-import { and, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { NotificationsService } from '../notifications/index.js';
 import { SettingsService } from '../settings/index.js';
@@ -97,6 +98,7 @@ export class AttendanceNoticeProcessor {
     }
 
     const notifType = isAbsent ? 'attendance_absent' : 'attendance_late';
+    const comment = await this.guardianComment(lessonId, studentId);
 
     for (const guardianUserId of validParentUserIds) {
       await this.notifications.notify({
@@ -107,10 +109,28 @@ export class AttendanceNoticeProcessor {
           groupName: current.groupName,
           date: current.date,
           minutes: current.lateMinutes ?? 15,
+          ...(comment ? { comment } : {}),
         },
         dedupeKey: `att:${lessonId}:${studentId}:${guardianUserId}`,
         branchId: current.branchId,
       });
     }
+  }
+
+  /** Shu dars uchun ota-onaga ko'rinadigan oxirgi ustoz izohi (davomat bilan birga saqlanadi). */
+  private async guardianComment(lessonId: string, studentId: string): Promise<string | null> {
+    const [row] = await this.db
+      .select({ text: teacherComments.text })
+      .from(teacherComments)
+      .where(
+        and(
+          eq(teacherComments.lessonId, lessonId),
+          eq(teacherComments.studentId, studentId),
+          eq(teacherComments.visibility, 'guardian'),
+        ),
+      )
+      .orderBy(desc(teacherComments.createdAt))
+      .limit(1);
+    return row?.text ?? null;
   }
 }
