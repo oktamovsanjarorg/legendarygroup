@@ -89,6 +89,7 @@ export {
   StaffLinkRejectPage,
   StaffLinkRequestsPage,
 } from '../pages/staff-links.js';
+export { StaffJoinGroupPage, StaffJoinRequestsPage } from '../pages/staff-joins.js';
 export { StaffMorePage } from '../pages/staff-more.js';
 export { StaffNewPage } from '../pages/staff-new.js';
 export { StaffPayPage, StaffPaySearchPage } from '../pages/staff-pay.js';

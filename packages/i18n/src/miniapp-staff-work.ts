@@ -25,6 +25,21 @@ export const staffWorkMessages = {
     save: 'Bogʻlash',
     cancel: 'Bekor qilish',
   },
+  /** T-229: botga havolasiz kelgan oʻquvchilar — «Bugun» → «Qabul». */
+  joinReq: {
+    title: 'Yangi oʻquvchilar',
+    hint: 'Botga havolasiz kelib, ism va raqamini qoldirgan. Bazadagi oʻquvchiga bogʻlang yoki guruhga qoʻshing.',
+    empty: 'Yangi soʻrov yoʻq',
+    emptyHint: 'Kimdir botga havolasiz kirib raqam qoldirsa, shu yerda chiqadi.',
+    typed: 'raqam qoʻlda yozilgan',
+    link: 'Bogʻlash: {name}',
+    linkGroup: 'Bogʻlash: {name} · {group}',
+    group: 'Guruhga qoʻshish (yangi oʻquvchi)',
+    reject: 'Begona — rad etish',
+    pickGroup: 'Qaysi guruhga?',
+    done: 'Bajarildi',
+    cancel: 'Bekor qilish',
+  },
   /** MS-16 Kassa (T-140, FR-PAY-10). */
   cash: {
     title: 'Kassa',

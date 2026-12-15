@@ -16,21 +16,41 @@ const KPI = {
   todayLessons: [],
 };
 
+const JOIN = {
+  id: 'r1',
+  fullName: 'Karimov Bobur',
+  phone: '+998901234567',
+  phoneVerified: true,
+  username: null,
+  createdAt: '2026-11-15T05:00:00Z',
+  suggestions: [
+    { studentId: 's1', fullName: 'Karimov Bobur', groupId: null, groupName: null, byPhone: true },
+  ],
+};
+
 function open(permissions: string[]) {
   const calls: string[] = [];
+  const bodies: unknown[] = [];
   const user = { id: 'u1', fullName: 'Ali Valiyev', roles: ['director'], activeRole: 'director' };
-  vi.stubGlobal('fetch', async (url: string) => {
+  vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
     const path = String(url).replace('/api', '');
     calls.push(path);
+    if (init?.body) bodies.push(JSON.parse(String(init.body)));
     if (path === '/auth/telegram') return json(200, { next: 'done', accessToken: 't', user });
     if (path === '/auth/me') return json(200, { ...user, phone: '+998901112233', permissions });
     if (path === '/dashboard/director') return json(200, KPI);
     if (path === '/leads?status=new') return json(200, [{ id: 'l1' }, { id: 'l2' }]);
     if (path.startsWith('/guardians/link-requests?')) return json(200, { items: [] });
+    if (path === '/students/join-requests') return json(200, decided ? [] : [JOIN]);
+    if (path === '/students/join-requests/r1/decide') {
+      decided = true;
+      return json(200, { result: 'linked' });
+    }
     return json(404, { code: 'NOT_FOUND' });
   });
+  let decided = false;
   render(<App webApp={appWebApp()} clock={CLOCK} />);
-  return calls;
+  return Object.assign(calls, { bodies });
 }
 
 afterEach(() => {
@@ -54,5 +74,17 @@ describe('«Bugun»dagi «Qabul» bloki (Sanjar, 2026-12-15)', () => {
     expect(await screen.findByText(t.todo.numbers)).toBeTruthy();
     expect(screen.queryByRole('heading', { name: t.staffMore.sections.admission })).toBeNull();
     expect(calls.some((c) => c.startsWith('/leads'))).toBe(false);
+  });
+
+  it('T-229: «Yangi oʻquvchilar» — Bugun → roʻyxat → bogʻlash; roʻyxat yangilanadi', async () => {
+    const calls = open(['lead.manage', 'student.manage']);
+    fireEvent.click(await screen.findByRole('button', { name: new RegExp(t.joinReq.title) }));
+    fireEvent.click(await screen.findByRole('button', { name: /Karimov Bobur/ }));
+    fireEvent.click(
+      screen.getByRole('button', { name: t.joinReq.link.replace('{name}', 'Karimov Bobur') }),
+    );
+    expect(await screen.findByText(t.joinReq.empty)).toBeTruthy();
+    expect(calls).toContain('/students/join-requests/r1/decide');
+    expect(calls.bodies).toContainEqual({ action: 'link', studentId: 's1' });
   });
 });
