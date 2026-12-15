@@ -41,4 +41,13 @@ export const studentMessages = {
     copy: 'Nusxa olish',
     copied: 'Nusxa olindi',
   },
+  /** 38-band (Sanjar, majburiy): oʻquvchi — ota-onasi botga ulanmaguncha. */
+  parentGate: {
+    title: 'Ota-onangizni ulang',
+    hint: 'Davomat, baho va ustoz izohlari ota-onangizga Telegram orqali boradi. Ilovadan foydalanish uchun avval ota-onangizni ulang.',
+    steps:
+      '1. «Ota-onani taklif qilish»ni bosing va havolani ota-onangizga yuboring.\n2. Ota-onangiz havolani ochib, telefon raqamini ulashadi.\n3. Shu yerga qaytib «Tekshirish»ni bosing.',
+    check: 'Tekshirish',
+    notYet: 'Hali ulanmagan. Ota-onangiz havolani ochib, raqamini ulashishi kerak.',
+  },
 } as const;

@@ -19,10 +19,11 @@ import { viewedStudent } from './staff-view.js';
 const NO_COURSES: ReadonlyMap<string, string> = new Map();
 
 /** Joriy oʻquvchi (server scope — faqat oʻzi); xodim koʻrish rejimida — tanlangan oʻquvchi. */
-export function useCurrentStudent() {
+export function useCurrentStudent(enabled = true) {
   const api = useApi();
   const view = useStaffView().current;
   return useQuery({
+    enabled,
     queryKey: ['student', 'me', view?.studentId ?? null],
     queryFn: async () => {
       if (view) return (await viewedStudent(api, view)) ?? null;
