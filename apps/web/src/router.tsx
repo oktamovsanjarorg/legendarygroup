@@ -4,6 +4,7 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  lazyRouteComponent,
   Outlet,
   type RouterHistory,
   redirect,
@@ -14,36 +15,71 @@ import { HomePage } from './pages/home.js';
 import { LoginPage } from './pages/login.js';
 import { SessionsPage } from './pages/sessions.js';
 import { VerifyPage } from './pages/verify.js';
-import { DebtorsPage } from './routes/billing/debtors.js';
-import { ApprovalsPage } from './routes/billing/approvals.js';
-import { CashPage } from './routes/billing/cash.js';
-import { DiscountsPage } from './routes/billing/discounts.js';
-import { PayEntryPage } from './routes/billing/pay-entry.js';
-import { PaymentDetailPage } from './routes/billing/payment-detail.js';
-import { QueuePage } from './routes/billing/queue.js';
-import { AttendancePage } from './routes/attendance/index.js';
-import { AnnouncementsPage } from './routes/announcements/index.js';
-import { AuditPage } from './routes/audit/index.js';
-import { CalendarPage } from './routes/calendar/index.js';
-import { CoursesPage } from './routes/courses/index.js';
-import { ExpensesPage } from './routes/finance/expenses.js';
-import { PayrollPage } from './routes/finance/payroll.js';
-import { PnlPage } from './routes/finance/pnl.js';
-import { FailedMessagesPage } from './routes/failed-messages/index.js';
-import { ForecastsPage } from './routes/forecasts/index.js';
-import { ReportsPage } from './routes/reports/index.js';
-import { TestsPage } from './routes/tests/index.js';
-import { TicketsPage } from './routes/tickets/index.js';
-import { GroupsPage } from './routes/groups/index.js';
-import { HelpPage } from './routes/help/index.js';
-import { LandingPage } from './routes/landing/index.js';
-import { LeadsPage } from './routes/leads/index.js';
-import { LinkRequestsPage } from './routes/link-requests/index.js';
-import { SettingsPage } from './routes/settings/index.js';
-import { StaffPage } from './routes/staff/index.js';
-import { StudentCardPage } from './routes/students/card.js';
-import { StudentsPage } from './routes/students/index.js';
-import { WizardPage } from './routes/wizard/index.js';
+
+// T-504: bo'limlar alohida bo'lak, ochilganda (havolaga sichqoncha borganda oldindan) yuklanadi; kirish va bosh sahifa asosiy faylda.
+const DebtorsPage = lazyRouteComponent(() => import('./routes/billing/debtors.js'), 'DebtorsPage');
+const ApprovalsPage = lazyRouteComponent(
+  () => import('./routes/billing/approvals.js'),
+  'ApprovalsPage',
+);
+const CashPage = lazyRouteComponent(() => import('./routes/billing/cash.js'), 'CashPage');
+const DiscountsPage = lazyRouteComponent(
+  () => import('./routes/billing/discounts.js'),
+  'DiscountsPage',
+);
+const PayEntryPage = lazyRouteComponent(
+  () => import('./routes/billing/pay-entry.js'),
+  'PayEntryPage',
+);
+const PaymentDetailPage = lazyRouteComponent(
+  () => import('./routes/billing/payment-detail.js'),
+  'PaymentDetailPage',
+);
+const QueuePage = lazyRouteComponent(() => import('./routes/billing/queue.js'), 'QueuePage');
+const AttendancePage = lazyRouteComponent(
+  () => import('./routes/attendance/index.js'),
+  'AttendancePage',
+);
+const AnnouncementsPage = lazyRouteComponent(
+  () => import('./routes/announcements/index.js'),
+  'AnnouncementsPage',
+);
+const AuditPage = lazyRouteComponent(() => import('./routes/audit/index.js'), 'AuditPage');
+const CalendarPage = lazyRouteComponent(() => import('./routes/calendar/index.js'), 'CalendarPage');
+const CoursesPage = lazyRouteComponent(() => import('./routes/courses/index.js'), 'CoursesPage');
+const ExpensesPage = lazyRouteComponent(
+  () => import('./routes/finance/expenses.js'),
+  'ExpensesPage',
+);
+const PayrollPage = lazyRouteComponent(() => import('./routes/finance/payroll.js'), 'PayrollPage');
+const PnlPage = lazyRouteComponent(() => import('./routes/finance/pnl.js'), 'PnlPage');
+const FailedMessagesPage = lazyRouteComponent(
+  () => import('./routes/failed-messages/index.js'),
+  'FailedMessagesPage',
+);
+const ForecastsPage = lazyRouteComponent(
+  () => import('./routes/forecasts/index.js'),
+  'ForecastsPage',
+);
+const ReportsPage = lazyRouteComponent(() => import('./routes/reports/index.js'), 'ReportsPage');
+const TestsPage = lazyRouteComponent(() => import('./routes/tests/index.js'), 'TestsPage');
+const TicketsPage = lazyRouteComponent(() => import('./routes/tickets/index.js'), 'TicketsPage');
+const GroupsPage = lazyRouteComponent(() => import('./routes/groups/index.js'), 'GroupsPage');
+const HelpPage = lazyRouteComponent(() => import('./routes/help/index.js'), 'HelpPage');
+const LandingPage = lazyRouteComponent(() => import('./routes/landing/index.js'), 'LandingPage');
+const LeadsPage = lazyRouteComponent(() => import('./routes/leads/index.js'), 'LeadsPage');
+const LinkRequestsPage = lazyRouteComponent(
+  () => import('./routes/link-requests/index.js'),
+  'LinkRequestsPage',
+);
+const SettingsPage = lazyRouteComponent(() => import('./routes/settings/index.js'), 'SettingsPage');
+const StaffPage = lazyRouteComponent(() => import('./routes/staff/index.js'), 'StaffPage');
+const StudentCardPage = lazyRouteComponent(
+  () => import('./routes/students/card.js'),
+  'StudentCardPage',
+);
+const StudentsPage = lazyRouteComponent(() => import('./routes/students/index.js'), 'StudentsPage');
+const WizardPage = lazyRouteComponent(() => import('./routes/wizard/index.js'), 'WizardPage');
 
 const root = createRootRoute({
   component: Outlet,
@@ -250,7 +286,8 @@ const routeTree = root.addChildren([
 ]);
 
 /** Testlarda — `createMemoryHistory`. */
-export const createAppRouter = (history?: RouterHistory) => createRouter({ routeTree, history });
+export const createAppRouter = (history?: RouterHistory) =>
+  createRouter({ routeTree, history, defaultPreload: 'intent' });
 
 export const router = createAppRouter();
 
