@@ -10,6 +10,7 @@
 
 - Har muhit uchun **alohida bot token, alohida AWS resurslari, alohida S3 bucket, alohida sirlar**.
 - **Marshrutlash (bitta host, yo'llar bilan — CORS va `SameSite=Strict` cookie oddiy qoladi):** `/api/*` → api · `/bot/webhook` → bot · `/app/*` → miniapp · `/verify/*` va `/` → web. Staging: `staging.<domen>` xuddi shu yo'llar bilan (hozircha lokal, DNS yozuvi yo'q).
+- **Telegram WebApp skripti (T-504):** `telegram-web-app.js` o'z serverimizdan beriladi (`apps/miniapp/public/assets/telegram-web-app-<xesh>.js`, `/app/assets/*` 1 yil keshlanadi), shuning uchun CSP `script-src 'self'`. Telegram yangi imkoniyat chiqarsa va u kerak bo'lsa: `https://telegram.org/js/telegram-web-app.js` ni yangi xesh nomi bilan saqlang va `apps/miniapp/index.html` dagi nomni almashtiring (nom o'zgarmasa eski fayl keshda qoladi).
 - **Domen (2026-11-16):** `legendary-academy.uz` (DNS — eskiz.uz). `app.legendary-academy.uz` — tizim (`APP_DOMAIN`); apex — markazning tashrif sayti (`SITE_DOMAIN`, T-503: Astro `apps/site`, `/srv/site`; `robots.txt`/`sitemap.xml` Caddy'da), `www` → apex 308; panel `noindex`; eski sinov domeni `legendarygroup.uzbek-talim.uz` 2026-12-09 da olib tashlandi (egasi qarori). `mail`/`webmail`/`ftp` va MX/SPF — eskiz hostingida, tegilmaydi (shu sababli apex'da HSTS `includeSubDomains` yo'q). Ikkala qiymat `/etc/lg/production.env`da majburiy; almashtirish tartibi — [runbook](runbooks/deploy-rollback.md#5-domenni-almashtirish).
 - Staging'dan prod'ga hech qachon haqiqiy xabar yuborilmaydi (staging bot faqat test foydalanuvchilari allowlist'iga yozadi).
 
