@@ -1,6 +1,8 @@
 # VPS (Contabo apps1): 443 — umumiy edge (nginx stream, SNI) orqali, PROXY protocol v1 bilan.
 # Faqat Docker tarmoqlaridan (edge konteyneri) kelgan PROXY sarlavhasiga ishoniladi.
-# HTTP/3 (UDP) edge'dan o'tmaydi — faqat h1/h2, brauzer h3'ni sinab vaqt yo'qotmasin.
+# HTTP/3 (T-504): `h3` shu yerda faqat Alt-Svc e'lon qilish uchun. QUIC (UDP 443) nginx'dan o'tmaydi — uni onatili
+# edge-caddy qabul qiladi va TCP + PROXY v2 bilan shu :443 ga uzatadi (sherzodabduxalimov
+# infra/edge/http3-boshqa-loyihalar.caddy). U ishlamasa — brauzer o'zi TCP'ga qaytadi.
 servers :443 {
 	listener_wrappers {
 		proxy_protocol {
@@ -9,5 +11,5 @@ servers :443 {
 		}
 		tls
 	}
-	protocols h1 h2
+	protocols h1 h2 h3
 }
