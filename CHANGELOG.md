@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.3](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.20.2...legendarygroup-v0.20.3) (2026-12-17)
+
+
+### Performance Improvements
+
+* **miniapp:** o'quvchi ochilishi — kirish JS'ni kutmaydi, ma'lumot parallel ([#287](https://github.com/oktamovsanjarorg/legendarygroup/issues/287)) ([7546701](https://github.com/oktamovsanjarorg/legendarygroup/commit/754670184631ee157711e861672f90b0776c4eac))
+
 ## [0.20.2](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.20.1...legendarygroup-v0.20.2) (2026-12-17)
 
 
