@@ -11,6 +11,7 @@ export {
   GuardianPaymentsPage,
   GuardianReceiptPage,
   GuardianResultsPage,
+  GuardianTestResultPage,
 } from '../pages/guardian.js';
 export {
   GuardianAbsencePage,

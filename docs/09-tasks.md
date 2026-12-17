@@ -1365,11 +1365,13 @@
 
 - **AC:** §B1 jadvali: farzand chiplari, «Diqqat» (qarz, bugun kelmadi, yangi natija, markaz javobi), bugun, oxirgi natijalar (oʻrtachaga nisbatan ↑↓), toʻlov holati, tez amallar; bitta API (`GET /guardian/home?studentId=`); 5 holat.
 - **Bajarildi (2026-12-17):** `GET /guardian/home?studentId=` (yangi `guardian` modul, faqat public servislar: billing, attendance, tests `ChildTestsService`, chat `ChatViewService`): `attention[]` — qarz (eng yaqin toʻlanmagan hisob muddati bilan; `billing.view` boʻlmasa — yoʻq), bugun kelmadi, yangi natija (3 kun ichida topshirilgan onlayn test), markaz javobi (oxirgi xabar markazdan, 3 kun ichida; faqat ota-onaning oʻzida) va `lastTest` (foiz + guruh oʻrtachasi, oʻrin yoʻq — Q-42). Oʻquvchi roli — 403, begona farzand — 404. Mini App 42-band oddiy ekraniga: tepada «Diqqat» kartasi (har band oʻz ekraniga: Toʻlash, Natijalar, test natijasi, Xabarlar), «Oxirgi test» ↑↓.
-  **Qarorlar:** bugun/keyingi dars, baholar va toʻlov bloklari mavjud soʻrovlarda qoldi (har farzand chipi uchun kerak; qayta yozish — alohida ish), yangi endpoint faqat yangi maʼlumotni beradi. Tez amallardan «📄 Oylik hisobot» qoʻshilmadi — 42-band (Sanjar 2026-12-15: ota-onaga fayl kerak emas); «💬 Ustozga yozish» va «Farzandim kela olmaydi» avvaldan bor. «Yangi natija» T-261 gacha «Natijalar»ga olib boradi.
+  **Qarorlar:** bugun/keyingi dars, baholar va toʻlov bloklari mavjud soʻrovlarda qoldi (har farzand chipi uchun kerak; qayta yozish — alohida ish), yangi endpoint faqat yangi maʼlumotni beradi. Tez amallardan «📄 Oylik hisobot» qoʻshilmadi — 42-band (Sanjar 2026-12-15: ota-onaga fayl kerak emas); «💬 Ustozga yozish» va «Farzandim kela olmaydi» avvaldan bor. «Yangi natija» → T-261 test natijasi ekrani.
 
-### ⬜ T-261 · Ota-ona test natijasi (MG-03): onlayn test tafsiloti
+### ✅ T-261 · Ota-ona test natijasi (MG-03): onlayn test tafsiloti
 
 - **Bogʻliq:** T-273 · **AC:** ball, toʻgʻri/xato/boʻsh, boʻlimlar, guruh oʻrtachasi, eng koʻp xato qilingan savollar; oʻrin yoʻq (Q-42).
+- **Bajarildi (2026-12-17):** `GET /guardian/tests/:testId?studentId=` (`ChildTestsService.detail`, sof `childTestResult`): foiz, ball, toʻgʻri/xato/boʻsh, boʻlimlar, guruh oʻrtachasi va topshirganlar soni; «eng koʻp xato qilingan savollar» — T-278 tahlilidagi eng qiyin 5 savol (guruhda toʻgʻri ulushi) va farzandning shu savoldagi holati, kalit qaytmaydi. Oʻquvchi — 403, begona farzand yoki topshirilmagan test — 404. Mini App: `/child-test/$testId` (Diqqat «Yangi natija» va «Oxirgi test»dan).
+  **Qaror:** «eng qiyin savollar» faqat test yopilgach (ochiq testda savol raqamlari hali topshirmaganlarga ishora boʻlmasin); boʻlimlar roʻyxati bittadan koʻp boʻlsa chiqadi.
 
 ### ⬜ T-262 · Bildirishnomalarda ish tugmasi (deep link)
 

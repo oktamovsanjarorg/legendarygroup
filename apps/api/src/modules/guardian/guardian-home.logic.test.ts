@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupAverage } from '../tests/child-tests.service.js';
+import { groupAverage } from '../tests/child-tests.logic.js';
 import { type AttentionInput, buildAttention } from './guardian-home.logic.js';
 
 const now = new Date('2026-12-17T10:00:00Z');
