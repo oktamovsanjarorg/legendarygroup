@@ -4,6 +4,7 @@ import { RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AuthProvider } from './auth/auth.js';
+import { reloadOnStaleChunks } from './lib/stale-chunks.js';
 import { router } from './router.js';
 import './styles.css';
 import { miniAppRedirect } from './telegram-redirect.js';
@@ -13,6 +14,7 @@ const toMiniApp = miniAppRedirect(window.location);
 if (toMiniApp) window.location.replace(toMiniApp);
 
 applyTheme();
+reloadOnStaleChunks();
 document.title = t.appTitle;
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },

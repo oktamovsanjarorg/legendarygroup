@@ -93,7 +93,7 @@ function installFakeWebApp({ initData, startParam }: FakeInit): void {
 
 /** Rasmiy `telegram-web-app.js` o'rniga fake (tarmoqqa chiqmaydi, fake'ni ustidan yozmaydi). */
 export async function openMiniApp(page: Page, init: FakeInit): Promise<void> {
-  await page.route('https://telegram.org/**', (r) =>
+  await page.route('**/assets/telegram-web-app-*.js', (r) =>
     r.fulfill({ contentType: 'application/javascript', body: '' }),
   );
   await page.addInitScript(installFakeWebApp, init);

@@ -26,6 +26,8 @@ export default [
       '**/node_modules/**',
       '**/coverage/**',
       '**/*.d.ts',
+      // T-504: Telegram skripti asl holida (telegram.org nusxasi)
+      '**/public/assets/telegram-web-app-*.js',
     ],
   },
   {
