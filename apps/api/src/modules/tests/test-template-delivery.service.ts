@@ -5,6 +5,7 @@ import { AppException } from '../../common/errors/app.exception.js';
 import type { RequestUser } from '../auth/index.js';
 import { FilesService } from '../files/index.js';
 import { NotificationsService } from '../notifications/index.js';
+import { PaperExcelService } from './paper-excel.service.js';
 import { TestsService } from './tests.service.js';
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -19,13 +20,46 @@ export class TestTemplateDeliveryService {
     @Inject(TestsService) private readonly tests: TestsService,
     @Inject(FilesService) private readonly files: FilesService,
     @Inject(NotificationsService) private readonly notifications: NotificationsService,
+    @Inject(PaperExcelService) private readonly paper: PaperExcelService,
   ) {}
 
   async send(actor: RequestUser, testId: string, ctx: AuditContext): Promise<{ status: 'queued' }> {
     const { title } = await this.tests.getTest(actor, testId);
+    await this.assertTelegram(actor);
+    const buffer = await this.tests.getTemplate(actor, testId);
+    return this.deliver(
+      actor,
+      { title, buffer, fileName: `shablon-${testId.slice(0, 8)}.xlsx` },
+      ctx,
+    );
+  }
+
+  /** T-279: qogʻoz test shabloni (kod, F.I.Sh, «Javoblar») — xuddi shunday bot chatiga. */
+  async sendPaper(
+    actor: RequestUser,
+    testId: string,
+    ctx: AuditContext,
+  ): Promise<{ status: 'queued' }> {
+    const { title, buffer } = await this.paper.template(actor, testId);
+    await this.assertTelegram(actor);
+    return this.deliver(
+      actor,
+      { title, buffer, fileName: `javoblar-${testId.slice(0, 8)}.xlsx` },
+      ctx,
+    );
+  }
+
+  private async assertTelegram(actor: RequestUser): Promise<void> {
     if (!(await this.notifications.hasTelegram(actor.id)))
       throw new AppException(HttpStatus.CONFLICT, 'NO_TELEGRAM');
-    const buffer = await this.tests.getTemplate(actor, testId);
+  }
+
+  private async deliver(
+    actor: RequestUser,
+    file: { title: string; buffer: Buffer; fileName: string },
+    ctx: AuditContext,
+  ): Promise<{ status: 'queued' }> {
+    const { title, buffer, fileName } = file;
     const stored = await this.files.ingest(
       buffer,
       { purpose: 'report_export', declaredMime: XLSX, uploadedBy: actor.id },
@@ -39,7 +73,7 @@ export class TestTemplateDeliveryService {
         title,
         body: '',
         fileId: stored.id,
-        fileName: `shablon-${testId.slice(0, 8)}.xlsx`,
+        fileName,
         fileType: 'document',
       },
     });

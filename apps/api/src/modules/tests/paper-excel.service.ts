@@ -81,7 +81,7 @@ export class PaperExcelService {
     });
   }
 
-  async template(actor: RequestUser, testId: string): Promise<Buffer> {
+  async template(actor: RequestUser, testId: string): Promise<{ title: string; buffer: Buffer }> {
     const test = await this.load(actor, testId);
     const book = new ExcelJS.Workbook();
     const sheet = book.addWorksheet('Javoblar');
@@ -89,7 +89,7 @@ export class PaperExcelService {
     sheet.addRow(['Oʻquvchi kodi', 'F.I.Sh', header]).font = { bold: true };
     for (const s of await this.candidates(test)) sheet.addRow([s.code, s.fullName, '']);
     sheet.columns = [{ width: 14 }, { width: 30 }, { width: 60 }];
-    return Buffer.from(await book.xlsx.writeBuffer());
+    return { title: test.title, buffer: Buffer.from(await book.xlsx.writeBuffer()) };
   }
 
   async preview(actor: RequestUser, testId: string, file: Buffer): Promise<PaperImportPreview> {

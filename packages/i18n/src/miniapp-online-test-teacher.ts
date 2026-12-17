@@ -54,5 +54,16 @@ export const onlineTestTeacherMessages = {
     paperInProgress: 'hozir onlayn yechmoqda',
     paperScore: '{correct} / {total} · {percent}%',
     paperEntered: '{done} / {total} oʻquvchi',
+    paperExcel: 'Excel orqali',
+    paperExcelHint:
+      'Shablon bot chatiga keladi: «Javoblar» ustunini toʻldirib (abcd…, boʻsh — «-»), faylni shu yerga yuklang.',
+    paperReviewTitle: 'Excel javoblari',
+    paperReviewRows: '{n} ta qator saqlanadi',
+    paperReviewHint: 'Har qator alohida baholanadi. Oldin kiritilgan javoblar almashtiriladi.',
+    paperSaveAll: 'Saqlash ({n} ta)',
+    paperCancel: 'Bekor qilish',
+    paperSkipped: 'Saqlanmaydi',
+    paperSavedN: '{n} ta oʻquvchi javoblari saqlandi',
+    paperFailed: 'Saqlanmadi',
   },
 } as const;

@@ -1,7 +1,7 @@
 import type { PaperRosterItem } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { EmptyState, ListItem, Section, StatusChip, TextArea, useMainButton } from '@lg/ui-tg';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { keyCells } from '../../data/teacher-online-map.js';
 import { KeyCells } from './online-key.js';
 
@@ -18,6 +18,8 @@ interface Props {
   errors: readonly string[];
   onSelect: (studentId: string) => void;
   onSave: (studentId: string, answers: string) => void;
+  /** Excel bloki (shablon, fayl) va undan keyingi xabarlar — roʻyxatdan oldin. */
+  excel?: ReactNode;
 }
 
 function scoreText(r: PaperRosterItem, total: number): string {
@@ -102,6 +104,7 @@ export function PaperAnswersView(p: Props) {
           onSave={(answers) => p.onSave(selected.studentId, answers)}
         />
       )}
+      {p.excel}
       {p.roster.length === 0 ? (
         <EmptyState title={m.paperEmpty} />
       ) : (
