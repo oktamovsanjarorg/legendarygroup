@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.21.0...legendarygroup-v0.21.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **students:** T-229 ustoz/admin botidagi «Yangi oʻquvchi» xabarlarini qisqartirish ([#293](https://github.com/oktamovsanjarorg/legendarygroup/issues/293)) ([baacf92](https://github.com/oktamovsanjarorg/legendarygroup/commit/baacf92df67de96cb72f470ba8fe4d8766eb3407))
+
 ## [0.21.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.20.3...legendarygroup-v0.21.0) (2026-12-17)
 
 
