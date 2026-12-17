@@ -75,10 +75,12 @@ else
   resolve containers "barcha konteynerlar ishlayapti"
 fi
 # 4. API: 5xx > 2% va p95 > 1 s (oxirgi 5 daqiqa; kamida 20 so'rov bo'lsa).
-read -r total errors p95 < <(docker logs --since 5m lg-prod-api-1 2>&1 \
-  | python3 "$(dirname "$0")/api-stats.py" || echo "0 0 0")
+# api-stats.py: 1-qator — sonlar, keyingi 3 tagacha qator — eng ko'p 5xx bergan endpoint'lar.
+stats="$(docker logs --since 5m lg-prod-api-1 2>&1 | python3 "$(dirname "$0")/api-stats.py")" || true
+read -r total errors p95 <<<"${stats:-0 0 0}"
+top="$(tail -n +2 <<<"$stats")"
 if (( total >= 20 && errors * 100 > total * 2 )); then
-  alert api5xx "API 5xx: ${errors}/${total} (5 daq)"
+  alert api5xx "API 5xx: ${errors}/${total} (5 daq)${top:+$'\n'$top}"
 else resolve api5xx "API 5xx normal (${errors}/${total})"; fi
 if (( total >= 20 && p95 > 1000 )); then alert apip95 "API p95 = ${p95} ms (5 daq)"
 else resolve apip95 "API p95 normal (${p95} ms)"; fi

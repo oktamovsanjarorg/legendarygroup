@@ -63,6 +63,8 @@ Prod — Contabo `apps1`. `infra/scripts/vps/bootstrap-host.sh`
   `lg-prod` konteynerlari `running` emas (2 marta ketma-ket — deploy paytidagi qayta yaratish alert emas).
 - API: 5xx > 2% va p95 > 1 s — oxirgi 5 daqiqa (kamida 20 so'rov), `infra/scripts/api-stats.py`
   API pino loglaridan (`/api/health/*` hisobga olinmaydi).
+- 5xx alertida eng ko'p 5xx bergan 3 tagacha endpoint ham chiqadi (jami ≤ 4 qator): `12× GET /api/groups/:id`
+  — query'siz, path'dagi ID'lar `:id` bilan birlashtiriladi.
 - Bir xil alert ko'pi bilan soatiga bir marta; tiklanganda "✅ tiklandi".
 - Chat: `/etc/lg/production.env` → `ALERTS_TELEGRAM_CHAT_ID` (ixtiyoriy; yo'q bo'lsa faqat jurnal). Bot — asosiy bot tokeni.
 - Jurnal: `journalctl -u lg-monitor --since -1h`; holat: `systemctl list-timers lg-monitor.timer`.
