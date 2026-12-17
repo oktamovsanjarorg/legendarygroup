@@ -5,7 +5,16 @@ import type {
   PaperRosterItem,
   RoleCode,
 } from '@lg/contracts';
-import { closeDb, createDb, type Database, seed, students, testResults } from '@lg/db';
+import {
+  closeDb,
+  createDb,
+  type Database,
+  notifications,
+  seed,
+  students,
+  testResults,
+  users,
+} from '@lg/db';
 import { and, eq } from 'drizzle-orm';
 import ExcelJS from 'exceljs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -16,6 +25,7 @@ let t: TestApp;
 let db: Database;
 let admin: string;
 let teacher: string;
+let teacherId: string;
 let otherTeacher: string;
 let groupId: string;
 const pupils: { id: string; token: string }[] = [];
@@ -49,7 +59,7 @@ beforeAll(async () => {
   db = createDb(t.db.url, { max: 2 });
   const tokens: Map<RoleCode, string> = await tokensForAllRoles(t, db);
   admin = tokens.get('admin') ?? '';
-  const teacherId = await createUserWithRole(db, 'teacher');
+  teacherId = await createUserWithRole(db, 'teacher');
   teacher = await tokenFor(t, db, teacherId, 'teacher');
   otherTeacher = await tokenFor(t, db, await createUserWithRole(db, 'teacher'), 'teacher');
   const courseId = idOf(
@@ -190,5 +200,20 @@ describe('T-279 qogʻoz test Excel: shablon → oldindan koʻrish → saqlash', 
     expect((await call('PUT', `tests/${id}/paper/batch`, otherTeacher, { rows })).statusCode).toBe(
       404,
     );
+  });
+
+  it('shablon bot chatiga yuboriladi; botga ulanmagan — NO_TELEGRAM, begona ustoz — 404', async () => {
+    const id = await paperTest();
+    const send = (token: string) => call('POST', `tests/${id}/paper/template/send`, token);
+    const bare = await send(teacher);
+    expect(bare.statusCode).toBe(409);
+    expect(bare.json<{ code: string }>().code).toBe('NO_TELEGRAM');
+    expect((await send(otherTeacher)).statusCode).toBe(404);
+
+    await db.update(users).set({ telegramId: 990279n }).where(eq(users.id, teacherId));
+    expect((await send(teacher)).statusCode).toBe(201);
+    const sent = await db.select().from(notifications).where(eq(notifications.userId, teacherId));
+    expect(sent.map((n) => n.type)).toEqual(['report_file']);
+    expect(sent[0]?.payload).toMatchObject({ fileName: `javoblar-${id.slice(0, 8)}.xlsx` });
   });
 });

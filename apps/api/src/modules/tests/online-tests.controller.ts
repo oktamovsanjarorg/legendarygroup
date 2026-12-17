@@ -36,6 +36,7 @@ import { ZodBody } from '../../common/decorators/zod.decorators.js';
 import { CurrentUser, type RequestUser } from '../auth/index.js';
 import { OnlineTestsService } from './online-tests.service.js';
 import { PaperExcelService } from './paper-excel.service.js';
+import { TestTemplateDeliveryService } from './test-template-delivery.service.js';
 import { PaperAnswersService } from './paper-answers.service.js';
 import { TestAnalysisService } from './test-analysis.service.js';
 
@@ -51,6 +52,7 @@ export class OnlineTestsController {
     @Inject(TestAnalysisService) private readonly analysis: TestAnalysisService,
     @Inject(PaperAnswersService) private readonly paper: PaperAnswersService,
     @Inject(PaperExcelService) private readonly paperExcel: PaperExcelService,
+    @Inject(TestTemplateDeliveryService) private readonly template: TestTemplateDeliveryService,
   ) {}
 
   @Get(':id/paper')
@@ -85,11 +87,23 @@ export class OnlineTestsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Res() reply: FastifyReply,
   ): Promise<void> {
-    const buffer = await this.paperExcel.template(actor, id);
+    const { buffer } = await this.paperExcel.template(actor, id);
     reply
       .header('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
       .header('Content-Disposition', `attachment; filename="paper-answers-${id}.xlsx"`)
       .send(buffer);
+  }
+
+  @Post(':id/paper/template/send')
+  @RequirePermission('test.manage')
+  @Audit({ action: 'test.template_send', entity: 'test' })
+  @ApiOperation({ summary: 'T-279 Qogʻoz test shablonini bot chatiga yuborish' })
+  async sendPaperTemplate(
+    @CurrentUser() actor: RequestUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: FastifyRequest,
+  ): Promise<{ status: 'queued' }> {
+    return this.template.sendPaper(actor, id, auditContext(req));
   }
 
   @Post(':id/paper/preview')

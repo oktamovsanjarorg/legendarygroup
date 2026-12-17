@@ -2,7 +2,7 @@ import { miniappMessages as t } from '@lg/i18n';
 import { ApiError, errorText } from '@lg/ui-core';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { FilePicker, ForbiddenState } from '@lg/ui-tg';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useClock } from '../data/deps.js';
 import { QueryView } from '../data/query-view.js';
 import { useTeacherGroup } from '../data/teacher.js';
@@ -14,19 +14,17 @@ import {
   useSaveKey,
   useSetOpen,
 } from '../data/teacher-online.js';
-import { nextPending, useEnterPaper, usePaperRoster } from '../data/teacher-paper.js';
 import { keyText, type OnlineForm, toCreateRequest } from '../data/teacher-online-map.js';
 import { OnlineCreateView } from '../screens/teacher/online-create.js';
 import { OnlineKeyView } from '../screens/teacher/online-key.js';
 import { OnlinePageView } from '../screens/teacher/online-page.js';
-import { PaperAnswersView } from '../screens/teacher/paper-answers.js';
 import { useMe } from '../session/session.js';
 import { useFilePicker } from './use-file-picker.js';
 
 const m = t.onlineTeacher;
 
 /** Server xatosi: KEY_INVALID — har savol bo'yicha matnlar; boshqasi — umumiy matn. */
-const errorLines = (e: unknown): string[] => {
+export const errorLines = (e: unknown): string[] => {
   if (!e) return [];
   if (e instanceof ApiError && Array.isArray(e.details)) return e.details.map(String);
   return [errorText(e)];
@@ -169,44 +167,6 @@ export function TeacherOnlineTestPage() {
             void navigate({ to: '/group/$id/tests/$testId/paper', params: { id, testId } })
           }
         />
-      )}
-    </QueryView>
-  );
-}
-
-/** T-279: qogʻoz test javoblari — saqlangach keyingi kiritilmagan oʻquvchi tanlanadi. */
-export function TeacherPaperAnswersPage() {
-  const { testId } = useParams({ from: '/group/$id/tests/$testId/paper' });
-  const testQuery = useAnswerKey(testId);
-  const roster = usePaperRoster(testId);
-  const enter = useEnterPaper(testId);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  return (
-    <QueryView query={testQuery}>
-      {({ test }) => (
-        <QueryView query={roster}>
-          {(rows) => (
-            <PaperAnswersView
-              title={test.title}
-              questionCount={test.questionCount}
-              variants={test.settings.variants ?? 4}
-              roster={rows}
-              selectedId={selectedId ?? rows.find((r) => r.answers === null)?.studentId ?? null}
-              saving={enter.isPending}
-              errors={errorLines(enter.error)}
-              onSelect={(sid) => {
-                enter.reset();
-                setSelectedId(sid);
-              }}
-              onSave={(studentId, answers) =>
-                enter.mutate(
-                  { studentId, answers },
-                  { onSuccess: () => setSelectedId(nextPending(rows, studentId) ?? studentId) },
-                )
-              }
-            />
-          )}
-        </QueryView>
       )}
     </QueryView>
   );
