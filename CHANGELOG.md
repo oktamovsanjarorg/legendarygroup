@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.21.1...legendarygroup-v0.22.0) (2026-12-17)
+
+
+### Features
+
+* **miniapp:** T-279 qogʻoz test Excel'ini Mini App'dan yuklash ([#292](https://github.com/oktamovsanjarorg/legendarygroup/issues/292)) ([7e76747](https://github.com/oktamovsanjarorg/legendarygroup/commit/7e767478afd9d83f93eb9fc576e23fa0ee2f00b0))
+
 ## [0.21.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.21.0...legendarygroup-v0.21.1) (2026-12-17)
 
 
