@@ -22,19 +22,19 @@ export function joinCard(
   to: JoinRecipient,
 ): { title: string; body: string; actions: NotifyActions } {
   const mine = (s: JoinSuggestion) => to.groups.some((g) => g.id === s.groupId);
-  const phone = `${formatPhone(req.phone)}${req.phoneVerified ? '' : ' (qoʻlda yozilgan)'}`;
+  const phone = `📞 ${formatPhone(req.phone)}${req.phoneVerified ? '' : ' (qoʻlda yozilgan)'}`;
   const visible = to.manager ? suggestions : suggestions.filter(mine);
   // 47-band: aniq mos oʻquvchi bor — guruh tugmalari yoʻq (dublikat yaratilmasin).
   const strong = suggestions.some((s) => s.strong);
   const body = [
-    `Telefon: ${phone}`,
-    req.username ? `Telegram: @${req.username}` : null,
+    phone,
+    req.username ? `✈️ @${req.username}` : null,
     '',
     strong
-      ? '⚠️ Bu oʻquvchi bazada bor. Oʻsha boʻlsa — «Bogʻlash» (yangi yozuv ochilmaydi). Boshqa bola boʻlsa — ilovada «Yangi oʻquvchilar»dan qoʻshing.'
+      ? '⚠️ Bazada bor.\nOʻsha bola — «Bogʻlash».\nBoshqa bola — ilovada «Yangi oʻquvchilar»dan qoʻshing.'
       : visible.length
-        ? 'Bazada oʻxshash oʻquvchi bor. Oʻsha boʻlsa — «Bogʻlash».'
-        : 'Bazada mos oʻquvchi topilmadi. Yangi boʻlsa — guruhini tanlang.',
+        ? '🔎 Bazada oʻxshashi bor.\nOʻsha bola — «Bogʻlash».\nBoshqa bola — guruhini tanlang.'
+        : '🔎 Bazada topilmadi.\nYangi boʻlsa — guruhini tanlang.',
   ]
     .filter((x): x is string => x !== null)
     .join('\n');
