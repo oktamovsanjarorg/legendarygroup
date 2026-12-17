@@ -1307,6 +1307,11 @@
 - **Bog'liq:** T-507
 - **AC:** prod'da Director birinchi ishga tushirish ustasi (T-117) orqali markaz, kurs, ustoz, guruh(lar) va o'quvchilarni kiritadi; ustoz va ota-onalar botga ulanadi; real davomat, baho, to'lov va chek oqimlari ishlaydi; fikr-mulohaza tugmasi (T-118) orqali kelgan kamchiliklar backlog'ga vazifa bo'lib tushadi va tuzatiladi; keyingi ustozlarni qo'shishga tayyorlik loyiha egasi tomonidan tasdiqlanadi.
 
+### ✅ T-247 · «Natijalar (PDF)»ni topish oson
+
+- **Talablar:** T-214, T-224 (ADR 0011) · **Sabab (egasi, 2026-12-17):** uyga vazifa natijalarining PDF'ini topa olmadi.
+- **Qilindi:** dars ekranida «📄 Natijalar PDF» havolasi (ustoz va xodim); guruh sahifasidagi tugma — «Natijalar (PDF)»; jurnal tepasida «Botga yuborish» tugmasi va «PDF va Excel botga keladi» izohi (MainButton qoldi). Yuklab olish qaytarilmadi.
+
 ## F7 — Xabarlar (ADR 0012, `plan-2026-12.md` §A)
 
 ### ✅ T-250 · Reja: xabarlar, ota-ona/oʻquvchi rejimlari, oʻz test tizimi

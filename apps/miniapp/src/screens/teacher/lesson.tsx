@@ -57,6 +57,8 @@ export interface LessonViewProps {
   onSave: (input: LessonSaveInput) => Promise<LessonSaveResult>;
   /** T-312: tezkor test (faqat asosiy ustoz; o'rinbosarga berilmaydi). */
   onQuickTest?: () => void;
+  /** Guruh jurnali — natijalar PDF/Excel (ruxsat boʻlmasa berilmaydi). */
+  onResults?: () => void;
   /** Xodim, o'tgan kun (BR-30): davomat o'zgarsa sabab majburiy. */
   reason?: { value: string; onChange: (v: string) => void };
 }
@@ -136,7 +138,34 @@ function useLessonForm(p: LessonViewProps) {
     disabled: q.attendance && p.reason !== undefined && p.reason.value.trim().length < 3,
     visible: p.students.length > 0 && (q.attendance || q.n > 0),
   });
-  return { marks, setMarks, values, setValues, drafts, setDrafts, summary };
+  // Saqlanmagan oʻzgarish: boshqa ekranga oʻtilsa yoʻqoladi.
+  const dirty = q.n > 0 || (!p.attendanceLocked && isDirty(base, marks));
+  return { marks, setMarks, values, setValues, drafts, setDrafts, summary, dirty };
+}
+
+function QuickTestLink({ onClick }: { onClick?: () => void }) {
+  if (!onClick) return null;
+  return (
+    <div className="px-4">
+      <InlineButton onClick={onClick}>{t.quickTest.open}</InlineButton>
+    </div>
+  );
+}
+
+/** «Saqlash» ustidagi havola; saqlanmagan oʻzgarish boʻlsa — avval saqlash soʻraladi. */
+function ResultsLink({ onClick, dirty }: { onClick?: () => void; dirty: boolean }) {
+  if (!onClick) return null;
+  return (
+    <div className="px-4 text-center">
+      {dirty ? (
+        <p className="flex min-h-11 items-center justify-center text-sm text-text-muted">
+          {l.resultsAfterSave}
+        </p>
+      ) : (
+        <InlineButton onClick={onClick}>{l.results}</InlineButton>
+      )}
+    </div>
+  );
 }
 
 function KindPicker(p: {
@@ -197,11 +226,7 @@ export function LessonView(p: LessonViewProps) {
       <LessonHeader lesson={p.lesson} />
       <Notices props={p} summary={f.summary} />
       {!p.attendanceLocked && <ReasonBlock reason={p.reason} />}
-      {p.onQuickTest && (
-        <div className="px-4">
-          <InlineButton onClick={p.onQuickTest}>{t.quickTest.open}</InlineButton>
-        </div>
-      )}
+      <QuickTestLink onClick={p.onQuickTest} />
       {p.grades && kind && <KindPicker kinds={p.grades.kinds} value={kind} onChange={setKind} />}
       <div className="px-2">
         <Section footer={p.attendanceLocked ? undefined : l.hint}>
@@ -229,6 +254,7 @@ export function LessonView(p: LessonViewProps) {
           ))}
         </Section>
       </div>
+      <ResultsLink onClick={p.onResults} dirty={f.dirty} />
       <MarkSheet
         name={sheetFor?.name ?? null}
         onClose={() => setSheetFor(null)}

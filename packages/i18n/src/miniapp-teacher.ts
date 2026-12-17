@@ -49,7 +49,7 @@ export const teacherMessages = {
     attendanceRate: 'Davomat {n}%',
     lastGrade: 'Oxirgi baho: {g}',
     tests: 'Testlar',
-    journal: 'Jurnal va natijalar',
+    journal: 'Natijalar (PDF)',
     codes: 'Oʻquvchi kodlari',
     announce: 'Eʼlon yuborish',
     studentsSection: 'Oʻquvchilar',
@@ -176,6 +176,8 @@ export const teacherMessages = {
     notify:
       'Kelmaganlarning ota-onasiga xabar {time} da ketadi. Shu vaqtgacha «keldi» qilsangiz, xabar ketmaydi.',
     gradesLocked: 'Baho qoʻyish muddati tugagan — faqat davomat.',
+    results: '📄 Natijalar PDF',
+    resultsAfterSave: '📄 Natijalar PDF — avval saqlang',
   },
   lessonTabs: {
     label: 'Dars boʻlimi',

@@ -144,3 +144,20 @@ describe('MT-02 Dars — davomat va baho birga (T-217, FR-ATT-1/2, FR-GRD-1)', (
     expect(ok.wa.MainButton.params.is_active).toBe(true);
   });
 });
+
+describe('MT-02 «Natijalar PDF» havolasi', () => {
+  it('bosilsa — jurnal; saqlanmagan baho boʻlsa — «avval saqlang»', () => {
+    const onResults = vi.fn();
+    view({ onResults });
+    fireEvent.click(screen.getByRole('button', { name: l.results }));
+    expect(onResults).toHaveBeenCalledOnce();
+    pick(S1.name, 5);
+    expect(screen.queryByRole('button', { name: l.results })).toBeNull();
+    expect(screen.getByText(l.resultsAfterSave)).toBeTruthy();
+  });
+
+  it('ruxsat boʻlmasa havola yoʻq', () => {
+    view();
+    expect(screen.queryByRole('button', { name: l.results })).toBeNull();
+  });
+});
