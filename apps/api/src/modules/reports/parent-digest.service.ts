@@ -12,9 +12,10 @@ import { AppException } from '../../common/errors/app.exception.js';
 import { formatMoney } from '@lg/i18n';
 import { EnvService } from '../../config/env.service.js';
 import type { RequestUser } from '../auth/index.js';
-import { NotificationsService } from '../notifications/index.js';
+import { ChildNotificationSettingsService, NotificationsService } from '../notifications/index.js';
 import { ProgressService } from '../grades/index.js';
 import { ParentDigestRepository } from './parent-digest.repository.js';
+import { dueToday, isoWeekday } from './weekly-day.js';
 
 /** Davrda belgilangan dars bo'lmasa — «—» (100% emas). */
 const percentText = (r: ParentDigestReport) =>
@@ -31,6 +32,8 @@ export class ParentDigestService {
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(DB_TOKEN) private readonly db: Database,
     @Inject(EnvService) private readonly env: EnvService,
+    @Inject(ChildNotificationSettingsService)
+    private readonly childSettings: ChildNotificationSettingsService,
   ) {}
 
   /** Haftalik yoki oylik ota-ona hisoboti (FR-RPT-2, 3) */
@@ -185,9 +188,24 @@ export class ParentDigestService {
     }
   }
 
-  /** Yakshanba 19:00: Haftalik hisobotlarni ota-onalarga yuborish (FR-RPT-2) */
-  async dispatchWeeklyDigest(): Promise<number> {
-    const links = await this.repo.findAllGuardianStudents();
+  /** Har kuni 19:00 (cron): hisobot kuni bugun boʻlgan ota-onalarga (T-266, standart — yakshanba). */
+  async dispatchWeeklyDue(): Promise<number> {
+    return this.dispatchWeeklyDigest(isoWeekday(this.clock.today()));
+  }
+
+  /** Haftalik hisobotlarni ota-onalarga yuborish (FR-RPT-2); `onlyDay` — T-266 kun filtri. */
+  async dispatchWeeklyDigest(onlyDay?: number): Promise<number> {
+    const all = await this.repo.findAllGuardianStudents();
+    const links =
+      onlyDay === undefined
+        ? all
+        : dueToday(
+            all,
+            await this.childSettings.weeklyReportDays([
+              ...new Set(all.map((l) => l.guardianUserId)),
+            ]),
+            onlyDay,
+          );
     let dispatched = 0;
 
     for (const link of links) {

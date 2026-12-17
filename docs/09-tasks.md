@@ -1386,9 +1386,10 @@
 
 - **AC:** «👨‍👩‍👧 Ota-onamni ulash» (T-222 havolasi, ulangan ota-onalar roʻyxati), bildirishnoma sozlamalari.
 
-### ⬜ T-266 · Ota-ona sozlamalari: farzand boʻyicha xabarlar
+### ✅ T-266 · Ota-ona sozlamalari: farzand boʻyicha xabarlar
 
 - **AC:** C-04 da farzand boʻyicha bildirishnoma turlari, haftalik hisobot kuni.
+- **Bajarildi (2026-12-17):** migratsiya `0060` (expand): `child_notification_preferences` (ota-ona + farzand + tur), `notification_settings.weekly_report_day` (ISO 1–7, standart 7 — yakshanba). Kontrakt `child-notification-settings.ts` (`CHILD_NOTIFICATION_TYPES` — faqat ixtiyoriy turlar: kechikdi, test natijasi, natija tuzatildi, baho, qarz eslatmasi, haftalik/oylik hisobot). API `GET|PATCH /guardian/notification-settings` (faqat ota-ona — boshqa rol 403, begona farzand 404, majburiy tur 400, audit). `notify` `payload.studentId` boʻyicha filtrlaydi (kechikdi, natija tuzatildi payload'iga `studentId` qoʻshildi). Haftalik hisobot cron'i har kuni 19:00, faqat kuni bugun boʻlgan ota-onalarga. Mini App: «Koʻproq» → «Bildirishnomalar» va C-04 «Sozlamalar»dan `/notifications` — farzand chiplari, turlar (darhol saqlanadi), hafta kuni; Storybook `C04_NotifySettings`. Testlar: int 4, unit 2 + 2.
 
 ## F9 — Oʻz onlayn test tizimimiz (ADR 0013, `plan-2026-12.md` §C)
 
