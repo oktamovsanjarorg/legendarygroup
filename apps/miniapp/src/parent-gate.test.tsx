@@ -7,6 +7,7 @@ import { CLOCK, json } from './teacher-flow-helpers.test-util.js';
 
 afterEach(() => {
   cleanup();
+  document.getElementById('splash')?.remove();
   localStorage.clear();
   vi.unstubAllGlobals();
 });
@@ -57,5 +58,19 @@ describe('38-band: ota-onasi botda yoʻq oʻquvchi — majburiy ulash ekrani', (
     await waitFor(() =>
       expect(screen.queryByRole('heading', { name: t.parentGate.title })).toBeNull(),
     );
+  });
+
+  it('ochilish logotipini yopadi — aks holda ekranni toʻsib «Internet sekin» chiqaradi', async () => {
+    narrow();
+    stubApi(() => false);
+    const splash = document.createElement('div');
+    splash.id = 'splash';
+    splash.setAttribute('role', 'status');
+    document.body.append(splash);
+    const wa = appWebApp();
+    wa.storage.set('lg_intro_student', '1');
+    render(<App webApp={wa} clock={CLOCK} />);
+    await screen.findByRole('heading', { name: t.parentGate.title });
+    await waitFor(() => expect(splash.classList.contains('out')).toBe(true));
   });
 });
