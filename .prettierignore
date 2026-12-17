@@ -10,3 +10,6 @@ packages/db/drizzle/meta
 
 # Release Please yaratadi (T-021) — qoʻlda formatlanmaydi.
 CHANGELOG.md
+
+# T-504: Telegram skripti asl holida (telegram.org nusxasi)
+**/public/assets/telegram-web-app-*.js
