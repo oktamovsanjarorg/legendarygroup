@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.20.3...legendarygroup-v0.21.0) (2026-12-17)
+
+
+### Features
+
+* **miniapp:** T-247 natijalar PDF'ini topishni osonlashtirish ([#289](https://github.com/oktamovsanjarorg/legendarygroup/issues/289)) ([caf0543](https://github.com/oktamovsanjarorg/legendarygroup/commit/caf0543ca0abb9d79e9e4b6c3b930164eb044345))
+
 ## [0.20.3](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.20.2...legendarygroup-v0.20.3) (2026-12-17)
 
 
