@@ -4,7 +4,8 @@ import type {
   StudentProgressResponse,
   TestResultItem,
 } from '@lg/contracts';
-import { useQuery } from '@tanstack/react-query';
+import { type QueryClient, useQuery } from '@tanstack/react-query';
+import type { ApiClient } from '@lg/ui-core';
 import { type AttendanceRow, childToday } from './guardian-map.js';
 import { useApi, useClock } from './deps.js';
 import { activeLessons, lessonInfo } from './teacher-map.js';
@@ -24,13 +25,21 @@ export function useCurrentStudent(enabled = true) {
   const view = useStaffView().current;
   return useQuery({
     enabled,
-    queryKey: ['student', 'me', view?.studentId ?? null],
-    queryFn: async () => {
-      if (view) return (await viewedStudent(api, view)) ?? null;
-      const res = await api.request<{ items: StudentListRow[] }>('/students?limit=1');
-      return res.items[0] ?? null;
-    },
+    queryKey: studentKeys.me(view?.studentId ?? null),
+    queryFn: async () => (view ? ((await viewedStudent(api, view)) ?? null) : fetchOwnStudent(api)),
   });
+}
+
+/** Kesh kalitlari — ekran va ochilishdagi oldindan yuklash (`prefetchStudentHome`) bir xil. */
+export const studentKeys = {
+  me: (viewed: string | null) => ['student', 'me', viewed] as const,
+  today: (id: string | undefined, today: string) => ['student', 'today', id, today] as const,
+};
+
+/** Oʻquvchining oʻzi (server scope — faqat oʻzi). */
+async function fetchOwnStudent(api: ApiClient): Promise<StudentListRow | null> {
+  const res = await api.request<{ items: StudentListRow[] }>('/students?limit=1');
+  return res.items[0] ?? null;
 }
 
 export interface StudentTodayData {
@@ -62,30 +71,54 @@ export function studentWeek(today: string, lessons: readonly LessonDto[]): Stude
 /** Bugungi darslar va davomat (M-STU-01). */
 export function useStudentToday(id: string | undefined) {
   const api = useApi();
-  const clock = useClock();
-  const today = clock.today();
+  const today = useClock().today();
 
   return useQuery({
-    queryKey: ['student', 'today', id, today],
+    queryKey: studentKeys.today(id, today),
     enabled: Boolean(id),
-    queryFn: async (): Promise<StudentTodayData> => {
-      const [lessons, attendance] = await Promise.all([
-        api.request<LessonDto[]>(
-          `/students/${id}/lessons?from=${weekDates(today)[0] ?? today}&to=${addDays(today, 14)}`,
-        ),
-        api.request<AttendanceRow[]>(
-          `/attendance/history?studentId=${id}&from=${today}&to=${today}`,
-        ),
-      ]);
+    queryFn: () => fetchStudentToday(api, id ?? '', today),
+  });
+}
 
-      const todayLessons = lessons.filter((l) => l.date === today);
-      const todayStatus = childToday(today, lessons, attendance);
+async function fetchStudentToday(
+  api: ApiClient,
+  id: string,
+  today: string,
+): Promise<StudentTodayData> {
+  const [lessons, attendance] = await Promise.all([
+    api.request<LessonDto[]>(
+      `/students/${id}/lessons?from=${weekDates(today)[0] ?? today}&to=${addDays(today, 14)}`,
+    ),
+    api.request<AttendanceRow[]>(`/attendance/history?studentId=${id}&from=${today}&to=${today}`),
+  ]);
 
-      const futureLessons = lessons.filter((l) => l.date > today);
-      const nextLesson = todayLessons.length > 0 ? todayLessons[0] : futureLessons[0];
+  const todayLessons = lessons.filter((l) => l.date === today);
+  const todayStatus = childToday(today, lessons, attendance);
 
-      return { todayStatus, todayLessons, nextLesson, week: studentWeek(today, lessons) };
-    },
+  const futureLessons = lessons.filter((l) => l.date > today);
+  const nextLesson = todayLessons.length > 0 ? todayLessons[0] : futureLessons[0];
+
+  return { todayStatus, todayLessons, nextLesson, week: studentWeek(today, lessons) };
+}
+
+/**
+ * Oʻquvchi bosh sahifasi maʼlumoti — token olingan zahoti, `/auth/me` bilan parallel: ekran
+ * chizilganda soʻrovlar allaqachon yoʻlda yoki keshda (ochilishda 2 ta borib-kelish kam).
+ * Xato jim: ekranning oʻz soʻrovi qayta urinadi va xatoni koʻrsatadi.
+ */
+export async function prefetchStudentHome(
+  qc: QueryClient,
+  api: ApiClient,
+  today: string,
+): Promise<void> {
+  const me = await qc.fetchQuery({
+    queryKey: studentKeys.me(null),
+    queryFn: () => fetchOwnStudent(api),
+  });
+  if (!me) return;
+  await qc.prefetchQuery({
+    queryKey: studentKeys.today(me.id, today),
+    queryFn: () => fetchStudentToday(api, me.id, today),
   });
 }
 
