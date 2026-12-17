@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.22.0...legendarygroup-v0.23.0) (2026-12-17)
+
+
+### Features
+
+* **infra:** T-016 5xx alertida eng ko'p xato bergan 3 ta endpoint ([#291](https://github.com/oktamovsanjarorg/legendarygroup/issues/291)) ([ebcd260](https://github.com/oktamovsanjarorg/legendarygroup/commit/ebcd2608d131c40a8d3427936242c0371ae40125))
+
 ## [0.22.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.21.1...legendarygroup-v0.22.0) (2026-12-17)
 
 
