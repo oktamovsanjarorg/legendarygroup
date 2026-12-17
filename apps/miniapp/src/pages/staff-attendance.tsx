@@ -19,7 +19,7 @@ import { useGroup } from '../data/staff-groups.js';
 import { addDays, atTashkent } from '../data/time.js';
 import { AttendanceDayView, GroupMonthView } from '../screens/staff/attendance.js';
 import { LessonView } from '../screens/teacher/lesson.js';
-import { useSaveLesson } from './lesson.js';
+import { useResultsLink, useSaveLesson } from './lesson.js';
 import { ErrorNotice } from './notice.js';
 
 const c = t.staffAttendance;
@@ -100,6 +100,7 @@ export function StaffLessonAttendancePage() {
   const [reason, setReason] = useState('');
   const past = (att.data?.date ?? today) < today;
   const s = useSaveLesson(id, past ? reason.trim() : undefined);
+  const results = useResultsLink();
   return (
     <QueryView query={att} rows={8}>
       {(a) => (
@@ -116,6 +117,7 @@ export function StaffLessonAttendancePage() {
                 gradesLocked={clock.nowMs() > editDeadline(gr.date).getTime()}
                 saving={s.saving}
                 onSave={s.save}
+                onResults={results(a.groupId)}
                 reason={past ? { value: reason, onChange: setReason } : undefined}
               />
             </>

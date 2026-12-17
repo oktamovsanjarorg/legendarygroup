@@ -6,6 +6,7 @@ import { useClock } from '../data/deps.js';
 import { useLessonGrades, useSaveGrades } from '../data/grades.js';
 import { QueryView } from '../data/query-view.js';
 import { editDeadline } from '../data/student-map.js';
+import { useMe } from '../session/session.js';
 import { type LessonSaveInput, LessonView } from '../screens/teacher/lesson.js';
 import type { LessonSaveResult } from '../screens/teacher/lesson-form.js';
 
@@ -33,6 +34,17 @@ export function useSaveLesson(id: string, reason?: string) {
   return { save, saving: mark.isPending || grades.isPending, error };
 }
 
+/** Darsdan guruh jurnaliga (natijalar PDF); ruxsat boʻlmasa — havolasiz. */
+export function useResultsLink() {
+  const navigate = useNavigate();
+  const { permissions } = useMe();
+  const allowed = permissions.includes('results.view') && permissions.includes('group.view');
+  return (groupId: string) =>
+    allowed
+      ? () => void navigate({ to: '/results/journal/$groupId', params: { groupId } })
+      : undefined;
+}
+
 /** MT-02 dars: davomat va baho bitta ekranda (T-217; T-111, T-301, BR-30/31/33/37). */
 export function LessonPage() {
   const { id } = useParams({ from: '/lesson/$id' });
@@ -41,6 +53,7 @@ export function LessonPage() {
   const att = useLessonAttendance(id);
   const gradesQuery = useLessonGrades(id);
   const s = useSaveLesson(id);
+  const results = useResultsLink();
   return (
     <QueryView query={att} rows={8}>
       {(a) => (
@@ -64,6 +77,7 @@ export function LessonPage() {
                 gradesLocked={clock.nowMs() > editDeadline(gr.date).getTime()}
                 saving={s.saving}
                 onSave={s.save}
+                onResults={a.lesson.substitute ? undefined : results(a.groupId)}
                 onQuickTest={
                   a.lesson.substitute
                     ? undefined

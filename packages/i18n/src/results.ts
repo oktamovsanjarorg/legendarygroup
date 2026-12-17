@@ -140,6 +140,7 @@ export const resultsMessages = {
     empty: 'Bu davrda maʼlumot yoʻq',
     emptyHint: 'Boshqa davrni tanlang',
     bot: 'Botga yuborish (PDF + Excel)',
+    botHint: 'PDF va Excel botga keladi',
     sent: 'Botga yuborildi — chatda kartochka boʻlib turadi',
     alreadySent: 'Bu hisobot hozirgina yuborilgan — chatni tekshiring',
     journal: 'Jurnal',

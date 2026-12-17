@@ -87,6 +87,7 @@ export function JournalView(p: JournalViewProps) {
       subtitle={`${j.group.courseName} · ${j.group.teacherName ?? t.noTeacher}`}
     >
       <PeriodControls {...p.period} />
+      <FileMenu {...p.file} inline />
       <KpiGrid
         items={[
           { label: t.kpi.lessons, value: String(j.totals.lessons) },
@@ -134,7 +135,6 @@ export function JournalView(p: JournalViewProps) {
         </Section>
       )}
       <LessonsSection j={j} />
-      <FileMenu {...p.file} />
     </Screen>
   );
 }

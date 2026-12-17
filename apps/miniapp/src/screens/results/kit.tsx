@@ -1,5 +1,5 @@
 import { formatYmd, miniappMessages as m, resultsMessages as t } from '@lg/i18n';
-import { KpiTile, Segmented, StatusChip, useMainButton } from '@lg/ui-tg';
+import { KpiTile, PrimaryButton, Segmented, StatusChip, useMainButton } from '@lg/ui-tg';
 import { CalendarDays } from 'lucide-react';
 import type { Span } from '../../data/results.js';
 import { SPANS } from '../../data/results.js';
@@ -104,10 +104,19 @@ export interface FileProps {
 /**
  * Fayl (ADR 0011, T-224): MainButton → PDF va Excel botga kartochka boʻlib keladi. Yuklab olish
  * olib tashlandi — Telegram ichida koʻp qurilmada ishlamadi (egasi, 2026-12-08).
+ * `inline` — sahifa ichida ham koʻrinadigan tugma va izoh (egasi MainButton'ni topa olmadi).
  */
-export function FileMenu(p: FileProps) {
+export function FileMenu(p: FileProps & { inline?: boolean }) {
   useMainButton({ text: u.bot, loading: p.busy, onClick: p.onSend });
-  return null;
+  if (!p.inline) return null;
+  return (
+    <div className="flex flex-col gap-1 px-2">
+      <PrimaryButton onClick={p.onSend} disabled={p.busy}>
+        {u.bot}
+      </PrimaryButton>
+      <p className="text-center text-sm text-text-muted">{u.botHint}</p>
+    </div>
+  );
 }
 
 /** Foiz belgisi: rang yagona belgi emas — qiymat matn bilan ham (design-system §1). */

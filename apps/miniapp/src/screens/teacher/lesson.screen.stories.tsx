@@ -27,6 +27,7 @@ export const Default: Story = {
       grades={GRADES}
       gradesLocked={false}
       onSave={save}
+      onResults={() => undefined}
     />
   ),
 };

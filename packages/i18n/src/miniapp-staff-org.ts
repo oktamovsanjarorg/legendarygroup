@@ -38,7 +38,7 @@ export const staffOrgMessages = {
     noLessons: 'Yaqin 14 kunda dars yoʻq',
     monthAttendance: 'Oylik davomat',
     tests: 'Testlar va natijalar',
-    journal: 'Jurnal',
+    journal: 'Natijalar (PDF)',
     actions: 'Amallar',
     statusActions: 'Guruh holati',
     changeSchedule: 'Jadvalni almashtirish',
