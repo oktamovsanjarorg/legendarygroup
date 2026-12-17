@@ -1039,10 +1039,11 @@
 - **Bogʻliq:** T-217 · **UX:** 11-ux §2
 - **AC:** Pastki menyu: Bugun, Guruhlarim, Jadval, «Yana». «Yana» ichida: natijalar, testlar, eʼlon, oylik, sozlamalar. Guruh sahifasida birinchi qatorda — oʻquvchilar; harakatlar ixcham.
 
-### ⬜ T-219 · Ustoz: natijalar — faqat oʻz guruhlari va 3 raqam
+### ✅ T-219 · Ustoz: natijalar — faqat oʻz guruhlari va 3 raqam
 
 - **Bogʻliq:** T-214 · **UX:** MR-01
 - **AC:** Ustozda «Natijalar» — oʻz guruhlari roʻyxati: davomat, vazifa, test (3 raqam) va «Eʼtibor kerak» soni; kesim tanlovi (guruh/ustoz/kurs) yoʻq.
+- **Bajarildi (2026-12-17):** `TeacherOverviewView` (`screens/results/teacher-overview.tsx`): ustozda MR-01 — «Guruhlarim natijalari», davr tanlovi, «Eʼtibor kerak» plitkasi (→ MR-05), har guruh qatorida davomat / uyga vazifa / test foizi (rangli, `RESULTS_TONES`) va «Eʼtibor: N»; guruh → jurnal. Kesim tanlovi yoʻq, soʻrov doim `by=group`; guruhlar serverda `groupScope` bilan cheklangan (int test mavjud). Director/Admin ekrani oʻzgarmadi. Testlar: ekran 2, oqim 2 (ustoz/director). Storybook: `MR01_Teacher`.
 
 ### ✅ T-220 · Xodim «Bugun»: kutayotgan ishlar roʻyxati
 
