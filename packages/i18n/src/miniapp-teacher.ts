@@ -247,5 +247,14 @@ export const teacherMessages = {
     byStudent: 'Oʻquvchilar boʻyicha',
     settings: 'Sozlamalar',
     results: 'Guruhlarim natijalari',
+    tests: 'Testlar',
+    announce: 'Eʼlon yuborish',
+  },
+  /** T-218: «Yana» → testlar / eʼlon uchun guruh tanlash. */
+  pickGroup: {
+    tests: 'Qaysi guruh testlari?',
+    announce: 'Qaysi guruhga eʼlon?',
+    announceEmpty: 'Eʼlon yuboradigan guruh yoʻq',
+    announceEmptyHint: 'Eʼlonni faqat guruhning asosiy ustozi yuboradi.',
   },
 } as const;
