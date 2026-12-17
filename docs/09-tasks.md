@@ -1282,6 +1282,7 @@
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Real AWS/GitHub muhitida hali ishga tushirilmagan — prod deploy'da sinaladi.
 - **Ochilish tezligi (2026-12-16):** Contabo'ga ko'chgandan keyin Mini App sekin ochilyapti (Toshkent → Germaniya RTT 130–200 ms). `telegram-web-app.js` sinxron va telegram.org'dan yuklanardi: logotipdan keyin ilova telegram.org bilan alohida DNS+TLS ulanishini kutardi. Endi o'z serverimizdan (`/app/assets/telegram-web-app-<xesh>.js`, 1 yil kesh), CSP'dan `https://telegram.org` olib tashlandi. Server tomonida: TCP BBR (apps1, `/etc/sysctl.d/90-bbr.conf`).
 - **Web panel bo'laklari (2026-12-16):** bo'limlar (`apps/web/src/router.tsx`, 30 ta) `lazyRouteComponent` bilan alohida bo'lak, havolaga sichqoncha borganda oldindan yuklanadi (`defaultPreload: 'intent'`). Birinchi ochilish JS: 990 KB (gzip 291 KB) → asosiy 431 KB, preload bilan gzip 192 KB; zod faqat formalar bilan keladi. Deploy paytida ochiq panelda eski bo'lak topilmasa sahifa bir marta qayta yuklanadi (`lib/stale-chunks.ts`, 10 s cheklov).
+- **HTTP/3 (2026-12-16):** AWS'da bor edi, Contabo'ga ko'chishda umumiy nginx edge faqat TCP o'tkazgani uchun o'chgan — Toshkentdan har yangi ulanish ~150–200 ms uzoqlashdi. QUIC'ni onatili edge-caddy qabul qilib, TCP + PROXY v2 bilan LG Caddy'siga uzatadi (haqiqiy IP saqlanadi); `infra/caddy/vps/global/proxy-protocol.caddy`da `h3` faqat Alt-Svc uchun.
 
 ### 🟨 T-505 · Xavfsizlik auditi
 
