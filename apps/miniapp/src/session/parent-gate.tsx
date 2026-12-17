@@ -4,6 +4,7 @@ import { Users } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { useCurrentStudent } from '../data/student-panel.js';
 import { GuardianInviteBlock } from '../pages/guardian-invite.js';
+import { SplashEnd } from '../splash.js';
 import { useMe } from './session.js';
 import { useStaffView } from './staff-view.js';
 
@@ -12,6 +13,10 @@ const g = t.parentGate;
 /**
  * 38-band (Sanjar, 2026-12-15 — «majburiy»): oʻquvchi kirgan, lekin birorta ota-onasi botga
  * ulanmagan — ilova oʻrniga taklif ekrani. Xodim koʻrish rejimida toʻsilmaydi.
+ *
+ * Bu ekran `Routes` oʻrniga chiziladi, `useSplashUntilSettled` esa `Routes` ichida — shuning
+ * uchun logotipni oʻzi yopadi (`SplashEnd`), aks holda u ekranni toʻsib, 12 s dan keyin
+ * «Internet sekin» chiqarardi.
  */
 export function ParentGate({ children }: { children: ReactNode }) {
   const me = useMe();
@@ -26,6 +31,7 @@ export function ParentGate({ children }: { children: ReactNode }) {
       className="flex min-h-screen flex-col gap-4 p-4"
       style={{ paddingTop: 'calc(var(--lg-safe-top, 0px) + 1.5rem)' }}
     >
+      <SplashEnd />
       <span className="flex size-16 items-center justify-center self-center rounded-full bg-primary text-primary-text">
         <Users className="size-8" aria-hidden />
       </span>
