@@ -1373,13 +1373,15 @@
 
 - **AC:** har ota-ona/oʻquvchi xabari ostida bitta tugma: «Natijani koʻrish», «Toʻlash», «Javob yozish», «Testni boshlash» (`startapp`).
 
-### ⬜ T-263 · Oʻquvchi «Bugun» (M-STU-01): ochiq testlar, darslar, natija, yozish
+### ✅ T-263 · Oʻquvchi «Bugun» (M-STU-01): ochiq testlar, darslar, natija, yozish
 
 - **Bogʻliq:** T-273 · **AC:** §B2: ochiq testlar (muddat, qolgan vaqt, «Boshlash»), bugungi darslar, «Haftani koʻrish», oxirgi natija, «💬 Ustozga yozish».
+- **Bajarildi (2026-12-17):** «Bugun» tepasida «Ochiq testlar» (`GET /tests/online/mine`, «Testlar» tabi bilan bir kesh): boshlanmagan va davom etayotganlar, savollar soni, muddat (boshlangan urinishda — urinish muddati), qolgan vaqt belgisi (kun / soat+daqiqa / daqiqa), «Boshlash» / «Davom etish» → varaq. Darslardan keyin «Oxirgi natija» (eng yangi baholangan onlayn/qogʻoz urinish: foiz, toʻgʻri soni → natija ekrani). «Toʻliq jadval» → «Haftani koʻrish»; «💬 Ustozga yozish» — avvalgidek. Testlar yuklanmasa «Bugun» baribir ochiladi (xato «Testlar» tabida). Yangi API yoʻq. Testlar: Mini App 6 ta; Storybook `WithTests`; 320 px da gorizontal siljish yoʻq. Eslatma: «oxirgi natija» faqat F9 testlaridan (eski offline testlar `/tests/student` da sarlavhasiz) — keyin kerak boʻlsa API kengaytiriladi.
 
-### ⬜ T-264 · Oʻquvchi tablari: «Testlar» (M-STU-06) «Jadval» oʻrniga
+### ✅ T-264 · Oʻquvchi tablari: «Testlar» (M-STU-06) «Jadval» oʻrniga
 
 - **Qaror:** Q-139 · **AC:** Bugun · Testlar · Natijalar · Profil; jadval — «Bugun» ichida.
+- **Bajarildi (2026-12-15, PR #271, 39+40-band):** pastki menyu Bugun / Testlar / Natijalar / Profil; jadval — «Bugun»dagi «Bu hafta» bloki va «Haftani koʻrish» orqali. Holat shu yerda T-263 PR'ida belgilandi.
 
 ### ⬜ T-265 · Oʻquvchi «Profil»: ota-onani ulash va sozlamalar
 

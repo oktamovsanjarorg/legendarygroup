@@ -22,11 +22,15 @@ interface Props {
   /** 39-band: «Jadval» qisqa statistikasi shu yerda. */
   week?: StudentWeek;
   onSchedule?: () => void;
+  /** T-263: tepada — ochiq testlar. */
+  tests?: ReactNode;
+  /** T-263: oxirgi natija (darslardan keyin). */
+  lastResult?: ReactNode;
 }
 
 const sp = t.studentPanel;
 
-/** 39-band: bu hafta darslari, keyingi darslar va «Toʻliq jadval». */
+/** 39-band: bu hafta darslari, keyingi darslar va «Haftani koʻrish» (T-263). */
 function WeekSection({ week, onSchedule }: { week: StudentWeek; onSchedule?: () => void }) {
   return (
     <Section title={sp.weekTitle}>
@@ -102,7 +106,8 @@ function todayText(s: ChildToday): string {
 }
 
 /**
- * M-STU-01 Oʻquvchi bosh ekrani: bugungi holat va darslar (T-126, D4).
+ * M-STU-01 Oʻquvchi bosh ekrani (T-126, T-263 §B2): ochiq testlar, bugungi holat va darslar,
+ * oxirgi natija, hafta; «💬 Ustozga yozish» — sahifada.
  */
 export function StudentTodayView(p: Props) {
   const { studentName, todayStatus, todayLessons, nextLesson } = p;
@@ -113,6 +118,8 @@ export function StudentTodayView(p: Props) {
       <h1 className="px-2 text-2xl font-bold text-text">
         {t.studentPanel.todayTitle}, {studentName}
       </h1>
+
+      {p.tests}
 
       <div className={`flex items-center gap-3 rounded-xl p-4 ${currentStatus.tone}`}>
         {currentStatus.icon}
@@ -151,6 +158,7 @@ export function StudentTodayView(p: Props) {
           />
         </Section>
       )}
+      {p.lastResult}
       {p.week && <WeekSection week={p.week} onSchedule={p.onSchedule} />}
     </main>
   );
