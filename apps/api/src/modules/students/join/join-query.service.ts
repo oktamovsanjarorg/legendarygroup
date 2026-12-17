@@ -92,7 +92,7 @@ export class JoinQueryService {
     if (strong.length === 0) return;
     const names = strong.map((s) => s.fullName).join(', ');
     throw new JoinRefused(
-      `Bazada «${names}» bor — oʻsha boʻlsa «Bogʻlash»ni bosing. Boshqa bola boʻlsa — ilovada «Yangi oʻquvchilar»dan qoʻshing.`,
+      `⚠️ Bazada bor: ${names}. Oʻsha bola — «Bogʻlash». Boshqa bola — ilovada «Yangi oʻquvchilar»dan qoʻshing.`,
     );
   }
 

@@ -69,7 +69,7 @@ export class JoinRequestsService {
       if (guardianId)
         await this.linkedNotice({
           title: `👨‍👩‍👧 ${input.fullName} — ota-ona sifatida botga ulandi`,
-          body: `Farzandlari (raqam bir xil): ${res.children?.join(', ')}. Bu farzandning oʻzi boʻlsa yoki xato boʻlsa — tugmani bosing.`,
+          body: `📞 Raqam mos. Farzandlari: ${res.children?.join(', ')}\n\nBu bolaning oʻzi yoki xato boʻlsa — tugmani bosing.`,
           studentIds: m.children.map((c) => c.id),
           actions: [
             ...m.children.slice(0, 3).map((c) => [
@@ -89,7 +89,7 @@ export class JoinRequestsService {
     if (r.result === 'linked')
       await this.linkedNotice({
         title: `✅ ${r.fullName ?? input.fullName} botga ulandi`,
-        body: 'Raqami bazadagi oʻquvchi bilan mos keldi. Bu ota-onasi boʻlsa yoki xato boʻlsa — tugmani bosing.',
+        body: '📞 Raqami bazadagiga mos.\n\nBu ota-onasi yoki xato boʻlsa — tugmani bosing.',
         studentIds: [m.studentId],
         actions: [
           [{ text: '👨‍👩‍👧 Bu — ota-onasi', data: familyData.studentIsGuardian(m.studentId) }],
