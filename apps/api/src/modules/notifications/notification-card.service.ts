@@ -29,7 +29,11 @@ export class NotificationCardService {
     await this.repo.updateContent(row.id, { ...rendered, payload: params.payload });
     // Hali yuborilmagan karta — navbatdagi eski matn bilan ketadi; tahrir faqat yuborilganga.
     if (row.telegramMessageId === null) return;
-    const message = this.notifications.withAppButton(telegramMessage(rendered), params.payload);
+    const message = this.notifications.withAppButton(
+      telegramMessage(rendered),
+      params.payload,
+      row.type,
+    );
     await this.telegramOutbox.enqueue({
       chatId: row.recipient,
       method: 'editMessageText',

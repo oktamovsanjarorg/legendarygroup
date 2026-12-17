@@ -22,11 +22,16 @@ interface Rule {
 const STAFF: readonly RoleCode[] = ['admin', 'director'];
 /** T-214: natijalar — xodim va ustoz (scope serverda). */
 const RESULTS: readonly RoleCode[] = ['admin', 'director', 'teacher'];
+/** T-262: ota-ona va oʻquvchi (yozishma, oʻz natijalari — `/results` rolga qarab). */
+const FAMILY: readonly RoleCode[] = ['guardian', 'student'];
 
 /** Tartib muhim: aniq kalitlar prefikslardan oldin (`pay_q` ≠ `pay_<id>`). */
 export const DEEP_LINK_RULES: readonly Rule[] = [
   { key: 'pay_q', screen: 'MS-02', roles: STAFF, exact: true },
   { key: 'lnk', screen: 'MS-11', roles: STAFF, exact: true },
+  // T-262: bildirishnoma tugmalari — «Javob yozish» (yozishma) va «Natijani koʻrish» (oʻz natijalari)
+  { key: 'msg', screen: 'MG-12', roles: FAMILY, exact: true },
+  { key: 'myres', screen: 'MG-02', roles: FAMILY, exact: true },
   { key: 'stk', screen: 'MS-14', roles: STAFF },
   { key: 'att', screen: 'MT-02', roles: ['teacher'] },
   { key: 'imp', screen: 'MT-08', roles: ['teacher'] },
@@ -102,6 +107,8 @@ export const SCREEN_PATHS: Readonly<Record<string, (id?: string) => string>> = {
   'MG-07': (id) => (id ? `/submission/${id}` : '/payments'),
   'MG-08': () => '/absence',
   'MG-09': () => '/tickets',
+  // MG-12 / M-STU-05 — yozishma (ADR 0012).
+  'MG-12': () => '/chat',
   'MS-01': () => '/',
   'MS-02': () => '/staff/queue',
   'MS-03': (id) => (id ? `/staff/approvals/${id}` : '/staff/approvals'),

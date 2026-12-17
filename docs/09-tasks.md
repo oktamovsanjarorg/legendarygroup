@@ -1369,9 +1369,10 @@
 
 - **Bogʻliq:** T-273 · **AC:** ball, toʻgʻri/xato/boʻsh, boʻlimlar, guruh oʻrtachasi, eng koʻp xato qilingan savollar; oʻrin yoʻq (Q-42).
 
-### ⬜ T-262 · Bildirishnomalarda ish tugmasi (deep link)
+### ✅ T-262 · Bildirishnomalarda ish tugmasi (deep link)
 
 - **AC:** har ota-ona/oʻquvchi xabari ostida bitta tugma: «Natijani koʻrish», «Toʻlash», «Javob yozish», «Testni boshlash» (`startapp`).
+- **Bajarildi (2026-12-17):** `notify-actions.ts` `primaryButton(type, payload)` — «Ilovani ochish» oʻrniga turga qarab ish tugmasi: natija/baho/hisobot/natija oʻzgardi → «Natijani koʻrish» (`rep_<studentId>`, studentId yoʻq — `myres`), hisob/qarz eslatmasi → «Toʻlash» (`pay_<studentId>`), markaz javobi/murojaat javobi/kelmadi/kechikdi → «Javob yozish» (`msg` → `/chat`), test ochildi/eslatma → «Testni boshlash» (`otst_`); qolganlari — «Ilovani ochish». `payload.appLink` ustun. Notifier'lar payload'ga `studentId` qoʻshadi (test natijasi, haftalik/oylik hisobot, qarz eslatmasi). Mini App: yangi `msg`, `myres` deep link'lari (ota-ona, oʻquvchi). Jadval — `docs/ux/screens.md` §5. Testlar: unit 7 + deep link 2 + int 1.
 
 ### ⬜ T-263 · Oʻquvchi «Bugun» (M-STU-01): ochiq testlar, darslar, natija, yozish
 

@@ -27,9 +27,8 @@ import { type ManagerRole, StaffDirectoryService } from '../rbac/index.js';
 import { SmsOutbox, smsText } from '../sms/index.js';
 import { TelegramOutbox } from '../telegram/index.js';
 import { EnvService } from '../../config/env.service.js';
-import { botMessages } from '@lg/i18n';
 import { NotificationsRepository } from './notifications.repository.js';
-import { appUrl, parseActions } from './notify-actions.js';
+import { parseActions, primaryButton } from './notify-actions.js';
 
 /** `failedReason`: foydalanuvchida Telegram yo'q. */
 export const NO_TELEGRAM = 'NO_TELEGRAM';
@@ -133,13 +132,15 @@ export class NotificationsService {
 
   /**
    * Har xabar ostida — Mini App (Q-99: hamma ish ilova ichida, tashqi sayt yo'q). `actions` —
-   * botdagi qaror tugmalari (T-229: ustoz kartasi), ilova tugmasidan yuqorida.
+   * botdagi qaror tugmalari (T-229: ustoz kartasi), ilova tugmasidan yuqorida. T-262: ilova tugmasi
+   * turga qarab ish tugmasi («Natijani koʻrish», «Toʻlash» …) va kerakli ekranga deep link.
    */
-  withAppButton<T extends object>(message: T, payload: Record<string, unknown> = {}) {
-    const button = {
-      text: botMessages.openApp,
-      web_app: { url: appUrl(this.env.get('TELEGRAM_MINIAPP_URL'), payload['appLink']) },
-    };
+  withAppButton<T extends object>(
+    message: T,
+    payload: Record<string, unknown> = {},
+    type?: NotificationType,
+  ) {
+    const button = primaryButton(this.env.get('TELEGRAM_MINIAPP_URL'), type, payload);
     const rows = parseActions(payload['actions']).map((row) =>
       row.map((b) => ({ text: b.text, callback_data: b.data })),
     );
@@ -156,14 +157,19 @@ export class NotificationsService {
     const base = { chatId, notificationId: notif.id };
     try {
       if (isRich(payload)) {
-        await this.enqueueRich(base, payload, telegramMessage(rendered), dedupeKey);
+        await this.enqueueRich(
+          { base, type: notif.type },
+          payload,
+          telegramMessage(rendered),
+          dedupeKey,
+        );
         return;
       }
       await this.telegramOutbox.enqueue(
         {
           ...base,
           method: 'sendMessage',
-          payload: this.withAppButton(telegramMessage(rendered), payload),
+          payload: this.withAppButton(telegramMessage(rendered), payload, notif.type),
         },
         { dedupeKey },
       );
@@ -205,11 +211,12 @@ export class NotificationsService {
    * `attach://f<i>` bilan; rad etilsa worker oddiy matn + hujjatlarga o'tadi (`fallback`).
    */
   private async enqueueRich(
-    base: { chatId: string; notificationId: string },
+    job: { base: { chatId: string; notificationId: string }; type: NotificationType },
     payload: RichPayload,
     text: object,
     dedupeKey: string | undefined,
   ): Promise<void> {
+    const { base, type } = job;
     const files = payload.files.map((f, i) => ({
       id: f.fileId,
       name: f.fileName,
@@ -219,9 +226,9 @@ export class NotificationsService {
       {
         ...base,
         method: 'sendRichMessage',
-        payload: this.withAppButton({ rich_message: payload.rich }, { ...payload }),
+        payload: this.withAppButton({ rich_message: payload.rich }, { ...payload }, type),
         files,
-        fallback: this.withAppButton(text, { ...payload }),
+        fallback: this.withAppButton(text, { ...payload }, type),
       },
       { dedupeKey },
     );
