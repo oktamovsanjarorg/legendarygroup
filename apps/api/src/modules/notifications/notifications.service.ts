@@ -3,7 +3,6 @@ import {
   DEFAULT_BRANCH_ID,
   NOTIFICATION_TYPES,
   SMS_NOTIFICATION_TYPES,
-  STAFF_NOTIFICATION_TYPES,
   type NotificationPreference,
   type NotificationStatus,
   type NotificationType,
@@ -29,6 +28,7 @@ import { TelegramOutbox } from '../telegram/index.js';
 import { EnvService } from '../../config/env.service.js';
 import { botMessages } from '@lg/i18n';
 import { NotificationsRepository } from './notifications.repository.js';
+import { shownFor } from './preference-audience.js';
 import { appUrl, parseActions } from './notify-actions.js';
 
 /** `failedReason`: foydalanuvchida Telegram yo'q. */
@@ -267,8 +267,7 @@ export class NotificationsService {
     const stored = await this.repo.getUserPreferences(userId);
     const storedMap = new Map(stored.map((s) => [s.type, s.enabled]));
 
-    const staffOnly: readonly NotificationType[] = STAFF_NOTIFICATION_TYPES;
-    const shown = NOTIFICATION_TYPES.filter((x) => role !== 'guardian' || !staffOnly.includes(x));
+    const shown = NOTIFICATION_TYPES.filter((x) => shownFor(x, role));
     return shown.map((type) => {
       const isMandatory = isNotificationMandatory(type);
       const enabled = isMandatory ? true : (storedMap.get(type) ?? true);

@@ -1381,9 +1381,10 @@
 
 - **Qaror:** Q-139 · **AC:** Bugun · Testlar · Natijalar · Profil; jadval — «Bugun» ichida.
 
-### ⬜ T-265 · Oʻquvchi «Profil»: ota-onani ulash va sozlamalar
+### ✅ T-265 · Oʻquvchi «Profil»: ota-onani ulash va sozlamalar
 
 - **AC:** «👨‍👩‍👧 Ota-onamni ulash» (T-222 havolasi, ulangan ota-onalar roʻyxati), bildirishnoma sozlamalari.
+- **Bajarildi (2026-12-17):** M-STU-04 «Ota-onam» boʻlimi: ulangan ota-onalar (`GET /students/:id` — ism, kimi, «Botga ulangan / Ulanmagan»; telefon oʻquvchiga koʻrinmaydi) va «👨‍👩‍👧 Ota-onamni ulash» (T-222 havolasi). «Bildirishnomalar»: `GET|PATCH /notifications/preferences` (T-109) asosida kalitlar, optimistik; majburiylari yoqilgan va oʻchmaydi. API: oʻquvchiga faqat oʻziga boradigan turlar (`STUDENT_NOTIFICATION_TYPES`: onlayn test ochildi/eslatma, test natijasi/tuzatildi, eʼlon, markaz javobi, qabul qilindi). Xodim «Oʻquvchi koʻrinishi»da bildirishnomalar boʻlimi koʻrinmaydi (oʻziniki emas). Testlar: unit 2 (API), int 1, Mini App 3; Storybook `Guardians`.
 
 ### ⬜ T-266 · Ota-ona sozlamalari: farzand boʻyicha xabarlar
 

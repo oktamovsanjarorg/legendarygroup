@@ -60,6 +60,20 @@ export const STAFF_NOTIFICATION_TYPES = [
   'chat_message',
 ] as const satisfies readonly NotificationType[];
 
+/**
+ * T-265: oʻquvchiga boradigan turlar — oʻquvchi sozlamalarida faqat shular koʻrsatiladi
+ * (davomat, toʻlov va hisobotlar ota-onaga boradi).
+ */
+export const STUDENT_NOTIFICATION_TYPES = [
+  'online_test_opened',
+  'online_test_reminder',
+  'test_results_published',
+  'test_result_changed',
+  'announcement',
+  'chat_reply',
+  'student_accepted',
+] as const satisfies readonly NotificationType[];
+
 export const NOTIFICATION_STATUSES = ['queued', 'sent', 'failed', 'blocked'] as const;
 export type NotificationStatus = (typeof NOTIFICATION_STATUSES)[number];
 

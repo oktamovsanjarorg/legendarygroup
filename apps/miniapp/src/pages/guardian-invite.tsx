@@ -1,9 +1,16 @@
 import { errorText } from '@lg/ui-core';
+import type { ReactNode } from 'react';
 import { useGuardianInvite } from '../data/guardian-invite.js';
 import { InviteGuardian } from '../screens/common/invite-guardian.js';
 
 /** T-222: taklif bloki — oʻquvchi profili va xodim kartochkasi uchun bitta. */
-export function GuardianInviteBlock(p: { studentId: string; title?: string; hint: string }) {
+export function GuardianInviteBlock(p: {
+  studentId: string;
+  title?: string;
+  hint: string;
+  action?: string;
+  children?: ReactNode;
+}) {
   const invite = useGuardianInvite(p.studentId);
   return (
     <>
@@ -18,7 +25,10 @@ export function GuardianInviteBlock(p: { studentId: string; title?: string; hint
         busy={invite.isPending}
         url={invite.data?.url ?? null}
         onInvite={() => invite.mutate()}
-      />
+        action={p.action}
+      >
+        {p.children}
+      </InviteGuardian>
     </>
   );
 }

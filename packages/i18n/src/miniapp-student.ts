@@ -35,6 +35,14 @@ export const studentMessages = {
     settingsHint: 'Til va ilova koʻrinishi',
     notLinked: 'Oʻquvchi profili topilmadi',
     notLinkedHint: 'Telegram akkauntingiz oʻquvchiga bogʻlanmagan. Admindan yangi kod soʻrang.',
+    /** T-265: profil — ota-ona va bildirishnomalar. */
+    linkGuardian: '👨‍👩‍👧 Ota-onamni ulash',
+    noGuardians: 'Hali ota-ona ulanmagan',
+    guardianLinked: 'Botga ulangan',
+    guardianNotLinked: 'Ulanmagan',
+    notificationsTitle: 'Bildirishnomalar',
+    notificationsHint: 'Majburiy xabarlarni (masalan, markaz javobi) oʻchirib boʻlmaydi.',
+    mandatory: 'Majburiy',
   },
   /** T-222: ota-onani havola bilan taklif qilish (oʻquvchi profili va xodim kartochkasi). */
   guardianInvite: {

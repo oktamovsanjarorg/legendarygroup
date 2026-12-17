@@ -94,6 +94,24 @@ describe('T-109: Bildirishnomalar moduli (FR-RPT-4, 6)', () => {
     expect(res.statusCode).toBe(400);
   });
 
+  it('T-265: oʻquvchiga faqat oʻziga boradigan turlar koʻrsatiladi, ixtiyoriysi oʻchadi', async () => {
+    const student = tokens.get('student')!;
+    const res = await call('GET', 'notifications/preferences', student);
+    expect(res.statusCode).toBe(200);
+    const types = (res.json() as NotificationPreference[]).map((p) => p.type);
+    expect(types).toContain('online_test_opened');
+    expect(types).toContain('chat_reply');
+    expect(types).not.toContain('attendance_absent');
+    expect(types).not.toContain('staff_task');
+
+    const off = await call('PATCH', 'notifications/preferences', student, {
+      preferences: { online_test_reminder: false },
+    });
+    expect(off.statusCode).toBe(200);
+    const after = off.json() as NotificationPreference[];
+    expect(after.find((p) => p.type === 'online_test_reminder')?.enabled).toBe(false);
+  });
+
   it('AC T-109: notify API orqali xabar yaratiladi va navbatga qoʻyiladi', async () => {
     const service = t.app.get(NotificationsService);
     const result = await service.notify({
