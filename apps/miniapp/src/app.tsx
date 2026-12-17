@@ -6,6 +6,7 @@ import { RouterProvider } from '@tanstack/react-router';
 import { useCallback, useMemo, useState } from 'react';
 import { createApi } from './api.js';
 import { DepsProvider } from './data/deps.js';
+import { prefetchStudentHome } from './data/student-panel.js';
 import {
   type DeepLink,
   deepLinkPath,
@@ -58,7 +59,7 @@ function ViewRoutes() {
 export function App({ webApp, clock }: { webApp: WebApp; clock?: Clock }) {
   const deps = useMemo(() => {
     const roleRef: { current: RoleCode | undefined } = { current: undefined };
-    return {
+    const base = {
       roleRef,
       clock: clock ?? systemClock,
       api: createApi(webApp.initData, () => roleRef.current),
@@ -70,6 +71,13 @@ export function App({ webApp, clock }: { webApp: WebApp; clock?: Clock }) {
         defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
       }),
     };
+    const prefetch = (role: RoleCode) => {
+      if (role === 'student')
+        void prefetchStudentHome(base.queryClient, base.api, base.clock.today()).catch(
+          () => undefined,
+        );
+    };
+    return { ...base, prefetch };
   }, [webApp, clock]);
   return (
     <TelegramProvider webApp={webApp}>
@@ -81,6 +89,7 @@ export function App({ webApp, clock }: { webApp: WebApp; clock?: Clock }) {
           link={deps.link}
           roleRef={deps.roleRef}
           prepare={preloadHome}
+          prefetch={deps.prefetch}
         >
           <DepsProvider api={deps.api} clock={deps.clock}>
             <SessionGate>

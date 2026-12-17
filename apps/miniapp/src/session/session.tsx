@@ -49,6 +49,8 @@ interface ProviderProps {
   roleRef: { current: RoleCode | undefined };
   /** Rol ma'lum bo'lishi bilan bosh sahifa kodi yuklanadi (T-242); `ready` shuni kutadi. */
   prepare?: (role: RoleCode) => Promise<void>;
+  /** Token olingan zahoti — bosh sahifa maʼlumoti `/auth/me` bilan parallel (kutilmaydi). */
+  prefetch?: (role: RoleCode) => void;
   children: ReactNode;
 }
 
@@ -85,7 +87,7 @@ function useExchange(api: ApiClient, initData: string, prepare: (r: RoleCode) =>
 const nothing = async () => undefined;
 
 export function SessionProvider(props: ProviderProps) {
-  const { api, initData, store, link, roleRef, children, prepare = nothing } = props;
+  const { api, initData, store, link, roleRef, children, prepare = nothing, prefetch } = props;
   const [state, setState] = useState<SessionState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const linkRef = useRef(link);
@@ -97,13 +99,14 @@ export function SessionProvider(props: ProviderProps) {
       if (r.next === 'choose_role') return setState({ status: 'choose_role', roles: r.roles });
       roleRef.current = r.user.activeRole;
       api.setToken(r.accessToken);
+      prefetch?.(r.user.activeRole);
       const [me] = await Promise.all([
         api.request<MeResult>('/auth/me'),
         prepare(r.user.activeRole),
       ]);
       setState({ status: 'ready', me });
     },
-    [api, roleRef, prepare],
+    [api, roleRef, prepare, prefetch],
   );
 
   const fail = useCallback((e: unknown) => {
