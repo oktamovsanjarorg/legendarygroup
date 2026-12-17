@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.20.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.20.0...legendarygroup-v0.20.1) (2026-12-17)
+
+
+### Performance Improvements
+
+* **miniapp:** T-504 telegram-web-app.js o'z serverimizdan ([#281](https://github.com/oktamovsanjarorg/legendarygroup/issues/281)) ([7de0ad8](https://github.com/oktamovsanjarorg/legendarygroup/commit/7de0ad8d5ac698d15c1b5645e9224a5f086e6090))
+* **web:** T-504 panel bo'limlari alohida bo'lak (lazy) ([#282](https://github.com/oktamovsanjarorg/legendarygroup/issues/282)) ([62589fd](https://github.com/oktamovsanjarorg/legendarygroup/commit/62589fd25588fbc5aff900523093f5dba0ac5f94))
+
 ## [0.20.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.19.0...legendarygroup-v0.20.0) (2026-12-15)
 
 
