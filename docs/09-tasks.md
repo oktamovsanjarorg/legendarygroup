@@ -1315,6 +1315,12 @@
 - **Talablar:** T-214, T-224 (ADR 0011) · **Sabab (egasi, 2026-12-17):** uyga vazifa natijalarining PDF'ini topa olmadi.
 - **Qilindi:** dars ekranida «📄 Natijalar PDF» havolasi (ustoz va xodim); guruh sahifasidagi tugma — «Natijalar (PDF)»; jurnal tepasida «Botga yuborish» tugmasi va «PDF va Excel botga keladi» izohi (MainButton qoldi). Yuklab olish qaytarilmadi.
 
+### ✅ T-248 · Mini App UI auditi: tugmalar, ikonkalar, belgilar
+
+- **Sabab (egasi, 2026-12-14, UI sifat rejasi 5-band):** «umumiy audit: tugmalar, ikonkalar, belgilar — barcha ekranlar». 2–4-bandlar oldin bajarilgan (#229, #230, #231).
+- **Qilindi:** Yordam (MS-34) yoʻllari hozirgi navigatsiyaga moslandi — «Menyu» tabi oʻrniga ☰, «Yangi oʻquvchi» va «Lidlar» — «Bugun»da, «Murojaatlar» oʻrniga «Xabarlar» (Eʼlonlar va Yetib bormagan — Xabarlar ichida); yoʻl nomlari ☰ bandlari bilan mosligi test bilan qotirildi. Dars ekranidagi «📄 Natijalar PDF» — Lucide `file-text` ikonkasi. Oʻquvchilar roʻyxati teglari: qarz, kelmadi, kech ham ikonkali (rang yagona belgi emas). Qoida — `ux/design-system.md` §2.
+- **Oʻzgarmadi (ataylab):** «Xabarlar» emoji'lari (T-257), MT-10 bot xabari koʻrinishi, MainButton matnlari.
+
 ## F7 — Xabarlar (ADR 0012, `plan-2026-12.md` §A)
 
 ### ✅ T-250 · Reja: xabarlar, ota-ona/oʻquvchi rejimlari, oʻz test tizimi
