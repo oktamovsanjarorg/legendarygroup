@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.2](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.20.1...legendarygroup-v0.20.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* **miniapp:** ota-ona ulash ekranida ochilish logotipi yopilmasdi ([#285](https://github.com/oktamovsanjarorg/legendarygroup/issues/285)) ([264d350](https://github.com/oktamovsanjarorg/legendarygroup/commit/264d3500ccf19a59b6decd7cac193c0c79fdab00))
+
 ## [0.20.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.20.0...legendarygroup-v0.20.1) (2026-12-17)
 
 
