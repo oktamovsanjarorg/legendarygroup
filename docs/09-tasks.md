@@ -1361,9 +1361,11 @@
 
 ## F8 — Ota-ona va oʻquvchi rejimlari (`plan-2026-12.md` §B)
 
-### ⬜ T-260 · Ota-ona «Asosiy» (MG-01): Diqqat kartasi va tez amallar
+### ✅ T-260 · Ota-ona «Asosiy» (MG-01): Diqqat kartasi va tez amallar
 
 - **AC:** §B1 jadvali: farzand chiplari, «Diqqat» (qarz, bugun kelmadi, yangi natija, markaz javobi), bugun, oxirgi natijalar (oʻrtachaga nisbatan ↑↓), toʻlov holati, tez amallar; bitta API (`GET /guardian/home?studentId=`); 5 holat.
+- **Bajarildi (2026-12-17):** `GET /guardian/home?studentId=` (yangi `guardian` modul, faqat public servislar: billing, attendance, tests `ChildTestsService`, chat `ChatViewService`): `attention[]` — qarz (eng yaqin toʻlanmagan hisob muddati bilan; `billing.view` boʻlmasa — yoʻq), bugun kelmadi, yangi natija (3 kun ichida topshirilgan onlayn test), markaz javobi (oxirgi xabar markazdan, 3 kun ichida; faqat ota-onaning oʻzida) va `lastTest` (foiz + guruh oʻrtachasi, oʻrin yoʻq — Q-42). Oʻquvchi roli — 403, begona farzand — 404. Mini App 42-band oddiy ekraniga: tepada «Diqqat» kartasi (har band oʻz ekraniga: Toʻlash, Natijalar, test natijasi, Xabarlar), «Oxirgi test» ↑↓.
+  **Qarorlar:** bugun/keyingi dars, baholar va toʻlov bloklari mavjud soʻrovlarda qoldi (har farzand chipi uchun kerak; qayta yozish — alohida ish), yangi endpoint faqat yangi maʼlumotni beradi. Tez amallardan «📄 Oylik hisobot» qoʻshilmadi — 42-band (Sanjar 2026-12-15: ota-onaga fayl kerak emas); «💬 Ustozga yozish» va «Farzandim kela olmaydi» avvaldan bor. «Yangi natija» T-261 gacha «Natijalar»ga olib boradi.
 
 ### ⬜ T-261 · Ota-ona test natijasi (MG-03): onlayn test tafsiloti
 

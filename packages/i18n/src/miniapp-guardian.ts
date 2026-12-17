@@ -36,6 +36,19 @@ export const guardianMessages = {
     chat: 'Ustozga yozish',
     absence: 'Farzandim kela olmaydi',
     charts: 'Natijalar va grafiklar',
+    lastTest: 'Oxirgi test',
+    groupAverage: 'Guruh oʻrtachasi: {n}%',
+    aboveAverage: 'oʻrtachadan yuqori',
+    belowAverage: 'oʻrtachadan past',
+  },
+  /** T-260 (§B1): «Diqqat» kartasi — faqat boʻlsa chiqadi, har band oʻz ekraniga. */
+  attention: {
+    title: 'Diqqat',
+    debt: 'Qarz: {amount}',
+    dueBy: '{date} gacha toʻlang',
+    absentToday: 'Bugun darsga kelmadi',
+    newResult: 'Yangi natija: {title}',
+    centerReply: 'Markaz javob berdi',
   },
   results: {
     title: 'Natijalar',
