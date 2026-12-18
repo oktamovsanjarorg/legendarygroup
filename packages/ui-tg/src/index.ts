@@ -2,6 +2,7 @@
 export * from './action-sheet.js';
 export * from './action-tile.js';
 export * from './attendance-row.js';
+export * from './bars.js';
 export * from './calendar.js';
 export * from './child-switcher.js';
 export * from './controls.js';
