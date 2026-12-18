@@ -276,12 +276,13 @@ describe('T-211 natijalar: maʼlumot', () => {
     ).json<StudentResultsResponse>();
     expect(p.groups).toHaveLength(1);
     expect(p.groups[0]!.comments.map((c) => c.text)).toEqual(['Juda faol']);
-    expect(p.groups[0]!.tests[0]).toMatchObject({ score: 45, rank: 1 });
+    expect(p.groups[0]!.tests[0]).toMatchObject({ score: 45, rank: null }); // mijoz talabi: ota-onaga reyting yoʻq
     expect(p.overall.attendancePct).toBe(100);
     const s = (
       await get(`student?studentId=${s1}&${q}`, teacherToken)
     ).json<StudentResultsResponse>();
     expect(s.groups[0]!.comments).toHaveLength(2);
+    expect(s.groups[0]!.tests[0]).toMatchObject({ score: 45, rank: 1 }); // ustoz reytingni koʻradi
   });
 });
 
