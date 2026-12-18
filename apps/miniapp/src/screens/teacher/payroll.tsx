@@ -28,20 +28,41 @@ interface ListProps {
   onResults?: () => void;
   /** O'z o'quvchisining (yoki ota-onasining) panelini ko'rish (Sanjar, 2026-12-15). */
   onStudentView?: () => void;
+  /** T-218: «Yana» — guruh testlari (guruh tanlanadi). */
+  onTests?: () => void;
+  /** T-218: «Yana» — guruhga eʼlon (faqat asosiy ustoz guruhlari). */
+  onAnnounce?: () => void;
 }
 
-/** MT-11 Profil va oylik (FR-SAL-4): faqat o'z hisobi. */
-export function PayrollView({ months, onOpen, onSettings, onResults, onStudentView }: ListProps) {
+type Link = { key: string; title: string; onClick?: () => void };
+
+/** T-218: «Yana» bandlari — natijalar, testlar, eʼlon (bosh sahifada faqat kundalik ish). */
+function MoreLinks(p: ListProps) {
+  const links: Link[] = [
+    { key: 'results', title: t.payroll.results, onClick: p.onResults },
+    { key: 'tests', title: t.payroll.tests, onClick: p.onTests },
+    { key: 'announce', title: t.payroll.announce, onClick: p.onAnnounce },
+    { key: 'view', title: t.staffView.title, onClick: p.onStudentView },
+  ];
+  const shown = links.filter((l) => l.onClick);
+  if (shown.length === 0) return null;
+  return (
+    <Section>
+      {shown.map((l) => (
+        <ListItem key={l.key} title={l.title} chevron onClick={l.onClick} />
+      ))}
+    </Section>
+  );
+}
+
+/** MT-11 «Yana» — profil va oylik (FR-SAL-4): faqat o'z hisobi. */
+export function PayrollView(p: ListProps) {
+  const { months, onOpen, onSettings } = p;
   return (
     <main className="flex flex-col gap-4 p-2 pt-3">
       <h1 className="px-2 text-2xl font-bold text-text">{t.payroll.title}</h1>
       {/* Oylar ko'paygach pastga tushib ketmasin (T-227). */}
-      {onResults && (
-        <Section>
-          <ListItem title={t.payroll.results} chevron onClick={onResults} />
-          {onStudentView && <ListItem title={t.staffView.title} chevron onClick={onStudentView} />}
-        </Section>
-      )}
+      <MoreLinks {...p} />
       {months.length === 0 ? (
         <EmptyState title={t.payroll.empty} hint={t.payroll.emptyHint} />
       ) : (

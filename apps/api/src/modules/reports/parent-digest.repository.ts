@@ -2,7 +2,6 @@ import { Inject, Injectable } from '@nestjs/common';
 import {
   attendance,
   type Database,
-  enrollments,
   grades,
   guardians,
   invoiceOutstandingSql,
@@ -182,16 +181,5 @@ export class ParentDigestRepository {
       maxScore: r.maxScore,
       percent: Number(r.percent),
     }));
-  }
-
-  /** O'quvchining hozirgi guruhi (bo'lmasa — oxirgisi), eski guruh emas. */
-  async findStudentGroupId(studentId: string): Promise<string | null> {
-    const [row] = await this.db
-      .select({ groupId: enrollments.groupId })
-      .from(enrollments)
-      .where(eq(enrollments.studentId, studentId))
-      .orderBy(sql`${enrollments.endDate} desc nulls first`, desc(enrollments.startDate))
-      .limit(1);
-    return row?.groupId ?? null;
   }
 }

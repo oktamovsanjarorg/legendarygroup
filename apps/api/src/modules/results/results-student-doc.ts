@@ -52,6 +52,8 @@ function lessonsSheet(p: Part, many: boolean): Sheet {
 }
 
 function testsSheet(r: StudentResultsResponse): Sheet {
+  // Ota-ona uchun reyting yoʻq (rank hammasi null) — «Oʻrin» ustuni ham chiqmaydi.
+  const hasRank = r.groups.some((p) => p.tests.some((x) => x.rank !== null));
   const rows = r.groups.flatMap((p) =>
     p.tests.map((x) => [
       formatYmd(x.date),
@@ -60,7 +62,7 @@ function testsSheet(r: StudentResultsResponse): Sheet {
       scoreCell(x.score),
       x.maxScore,
       pctCell(x.pct, 'tests'),
-      x.rank,
+      ...(hasRank ? [x.rank] : []),
     ]),
   );
   return {
@@ -72,7 +74,7 @@ function testsSheet(r: StudentResultsResponse): Sheet {
       { label: c.score, kind: 'int' },
       { label: c.max, kind: 'int' },
       { label: c.pct, kind: 'percent' },
-      { label: c.rank, kind: 'int' },
+      ...(hasRank ? [{ label: c.rank, kind: 'int' as const }] : []),
     ],
     rows,
   };

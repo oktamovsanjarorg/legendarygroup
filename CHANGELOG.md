@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.24.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.23.0...legendarygroup-v0.24.0) (2026-12-18)
+
+
+### Features
+
+* **grades:** ota-onaga oʻquvchi reytingini koʻrsatmaslik (mijoz talabi) ([#308](https://github.com/oktamovsanjarorg/legendarygroup/issues/308)) ([78b99a9](https://github.com/oktamovsanjarorg/legendarygroup/commit/78b99a97c696959f75f9c259befd71d60658b38e))
+
 ## [0.23.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.22.0...legendarygroup-v0.23.0) (2026-12-17)
 
 

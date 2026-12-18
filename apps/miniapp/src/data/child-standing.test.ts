@@ -33,7 +33,8 @@ describe('42-band: farzand raqamlari', () => {
       },
       '2026-12-15',
     );
-    expect(s).toEqual({ rank: 5, total: 20, attendance: 67, attendanceDelta: 17, tests: null });
+    expect(s).toEqual({ attendance: 67, attendanceDelta: 17, tests: null });
+    expect(s).not.toHaveProperty('rank'); // ota-onaga reyting yoʻq
   });
 
   it('yanvar — oʻtgan oy dekabr; test boʻlsa — oʻrtacha', () => {
