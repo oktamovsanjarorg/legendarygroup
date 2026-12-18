@@ -250,6 +250,27 @@ export class DashboardRepository {
     }));
   }
 
+  /** R-02b: hafta (dushanbadan) boʻyicha belgilangan davomat; keldi + kechikdi / jami. */
+  async getWeeklyAttendance(
+    branchId: string,
+    from: string,
+    to: string,
+  ): Promise<{ weekStart: string; attended: number; total: number }[]> {
+    const week = sql<string>`date_trunc('week', ${lessons.date})::date::text`;
+    const rows = await this.db
+      .select({
+        weekStart: week,
+        total: sql<number>`count(*)::int`,
+        attended: sql<number>`(count(*) filter (where ${attendance.status} IN ('present', 'late')))::int`,
+      })
+      .from(attendance)
+      .innerJoin(lessons, eq(attendance.lessonId, lessons.id))
+      .innerJoin(groups, eq(lessons.groupId, groups.id))
+      .where(and(eq(groups.branchId, branchId), gte(lessons.date, from), lte(lessons.date, to)))
+      .groupBy(week);
+    return rows.map((r) => ({ ...r, total: Number(r.total), attended: Number(r.attended) }));
+  }
+
   private getMonthRange(year: number, month: number): { start: Date; end: Date } {
     return tashkentMonthRange(`${year}-${String(month).padStart(2, '0')}`);
   }
