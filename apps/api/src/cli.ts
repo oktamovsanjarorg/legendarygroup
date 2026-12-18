@@ -2,6 +2,7 @@ import { parseArgs } from 'node:util';
 import { closeDb, createDb, loadRootEnv, requireDatabaseUrl, runMigrations, seed } from '@lg/db';
 import { SystemClock } from '@lg/domain';
 import { ensureAppLogin } from './db-login.js';
+import { DEMO_SEED_HELP } from './demo/demo-seed.cli.js';
 import { debtWriteOffCli, WRITE_OFF_HELP } from './modules/billing/debt-write-off.cli.js';
 import { DirectorTransferError, transferDirector } from './modules/rbac/director-transfer.js';
 import {
@@ -20,7 +21,8 @@ const HELP = `Foydalanish:
   pnpm cli director:relink --current +998901234567 --phone +998907654321  (Telegram/raqam yo'qolgan)
   pnpm cli director:transfer --phone +998901234567 --name "Ism Familiya"  (joriy Director → Admin)
   node dist/cli.js db:migrate     (konteynerda: migratsiya + rollar seed'i + APP_DB_LOGIN login'i va lg_app)
-${WRITE_OFF_HELP}`;
+${WRITE_OFF_HELP}
+${DEMO_SEED_HELP}`;
 
 /**
  * Deploy bosqichi (T-011, compose `migrate` servisi): migratsiyalar → rollar/ruxsatlar seed'i
@@ -137,6 +139,7 @@ async function main(): Promise<void> {
   if (command === 'director:transfer') return directorTransfer(rest);
   if (command === 'db:migrate') return dbMigrate();
   if (command === 'billing:write-off') return debtWriteOffCli(rest);
+  if (command === 'demo:seed') return (await import('./demo/demo-seed.cli.js')).demoSeedCli();
   throw new Error(HELP);
 }
 
