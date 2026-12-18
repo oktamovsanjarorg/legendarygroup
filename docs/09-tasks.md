@@ -1321,6 +1321,17 @@
 - **Bog'liq:** T-507
 - **AC:** prod'da Director birinchi ishga tushirish ustasi (T-117) orqali markaz, kurs, ustoz, guruh(lar) va o'quvchilarni kiritadi; ustoz va ota-onalar botga ulanadi; real davomat, baho, to'lov va chek oqimlari ishlaydi; fikr-mulohaza tugmasi (T-118) orqali kelgan kamchiliklar backlog'ga vazifa bo'lib tushadi va tuzatiladi; keyingi ustozlarni qo'shishga tayyorlik loyiha egasi tomonidan tasdiqlanadi.
 
+## Redesign (2026-12) — `docs/redesign/PLAN.md`
+
+Bo'laklar `redesign` branch'iga yig'iladi (PLAN «Chiqarish»); `main` ga faqat R-17. PLAN'dagi 6 qaror: har birida birinchi variant (egasi javob bermadi, 2026-12-18).
+
+### 🟨 T-509 · R-01 Dizayn tizimi
+
+- **Manba:** `docs/redesign/DESIGN.md`, `mockups/ds.css`, `mockups/ilova-10-holatlar.html` · **Bajaruvchi:** Claude
+- ✅ **a) `ui-core` (2026-12-18):** `PALETTE.light` yangi qiymatlarda (tun `#131a2e`, nur `#f4b740`, oq sahifa); token nomlari saqlangan. Yangi tokenlar: `night`, `nightAlt`, `nightText`, `nightMuted`, `nightDanger`, `light`, `lightEdge`, `borderStrong`, `linkBg` (DESIGN'da 3 tasi nomlangan; qolganlari `ds.css` dagi `--tun-2`, `--tun-matn`, `--qizil-tun`, `--kok-fon` va maydon cheti). Shriftlar repoda: `packages/ui-core/fonts` + `@lg/ui-core/fonts.css` (Onest, Source Serif 4; OFL), Mini App'da oldindan yuklanadi. Kontrast testlari: hujjatdagi qiymatlar, tun/nur juftlari, `text-light` taqiqi (nur — matn rangi emas). Mini App sahifasi, sarlavha va ochilish ekrani oq. CI `redesign` ga ochilgan PR'larda ham ishlaydi. `apps/web` (yopilmoqda, ADR 0008) yorug' rejimda shu palitrani oladi — alohida ish qilinmadi.
+- ⬜ **b)** `ui-tg` mavjud komponentlar yangi ko'rinishda.
+- ⬜ **c)** yangi `Hero`, `NurStrip`, `Bars`, `Meter`, `Segment`, `Chips`, `Sheet` + Storybook.
+
 ### ✅ T-247 · «Natijalar (PDF)»ni topish oson
 
 - **Talablar:** T-214, T-224 (ADR 0011) · **Sabab (egasi, 2026-12-17):** uyga vazifa natijalarining PDF'ini topa olmadi.

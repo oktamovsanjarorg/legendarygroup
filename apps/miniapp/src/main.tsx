@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './app.js';
 import { OpenInTelegramPage } from './pages/open-in-telegram.js';
 import { hideSplash } from './splash.js';
+import '@lg/ui-core/fonts.css';
 import './styles.css';
 
 document.title = t.appTitle;

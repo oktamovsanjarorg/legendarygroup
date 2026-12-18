@@ -20,7 +20,7 @@ const EVENTS: TelegramEvent[] = ['safeAreaChanged', 'contentSafeAreaChanged'];
 /**
  * Tema (11-ux §3, Q-123, T-216): Mini App doim yorug' — o'z palitramiz, Telegram tungi rejimda
  * ham. Sabab (egasi, 2026-12-07): tungi palitra «juda to'q», ustozlarga og'ir. Sarlavha, fon va
- * pastki panel rangi sahifa foniga moslanadi; xavfsiz zona o'zgarsa — qayta qo'llanadi.
+ * pastki panel rangi sahifa foniga (oq, redesign R-01) moslanadi; xavfsiz zona o'zgarsa — qayta qo'llanadi.
  * Qaytaradi: obunani bekor qilish funksiyasi.
  */
 export function applyTelegramTheme(wa: WebApp, doc: Document = document): () => void {
@@ -31,10 +31,10 @@ export function applyTelegramTheme(wa: WebApp, doc: Document = document): () => 
     const tokens = PALETTE.light;
     style.textContent = `:root{${toCssVariables(tokens)}\n${safeAreaCss(wa)}\ncolor-scheme:light;}`;
     if (supports(wa, 'headerColor')) {
-      wa.setHeaderColor(tokens.surface);
-      wa.setBackgroundColor(tokens.surface);
+      wa.setHeaderColor(tokens.bg);
+      wa.setBackgroundColor(tokens.bg);
     }
-    if (supports(wa, 'bottomBarColor')) wa.setBottomBarColor?.(tokens.surface);
+    if (supports(wa, 'bottomBarColor')) wa.setBottomBarColor?.(tokens.bg);
   };
   apply();
   for (const e of EVENTS) wa.onEvent(e, apply);

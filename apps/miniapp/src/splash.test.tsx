@@ -72,9 +72,9 @@ describe('C-01: ochilish ekrani (T-242)', () => {
 
   it('index.html matn va ranglari lugʻat va palitra bilan bir xil', () => {
     for (const text of [t.splashSlow, t.states.loading]) expect(html).toContain(text);
-    expect(html).toContain(`background: ${PALETTE.light.surface}`);
+    expect(html).toContain(`background: ${PALETTE.light.bg}`);
     expect(html).toContain(`color: ${PALETTE.light.text}`);
-    expect(boot).toContain(`'${PALETTE.light.surface}'`);
+    expect(boot).toContain(`'${PALETTE.light.bg}'`);
   });
 
   it('T-244: ochilishdagi logotip — markaz logotipi (yon panel bilan bir manba)', () => {

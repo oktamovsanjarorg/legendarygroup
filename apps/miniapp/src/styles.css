@@ -5,13 +5,14 @@
 /* Kompyuter (Telegram Desktop to'liq ekran, keng oyna) — T-174. `useWide()` bilan bir xil chegara. */
 @custom-variant desk (@media (min-width: 900px));
 
-/* Mini App — tizim shrifti (native his, 11-ux §3). */
+/* Mini App — Onest (matn) va Source Serif 4 (sarlavha, `font-serif`): redesign R-01, DESIGN.md. */
 @theme {
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
+/* Sahifa oq (`bg`); `surface` — qidiruv maydoni va kompyuterda atrof. */
 body {
-  @apply bg-surface text-base text-text antialiased;
+  @apply bg-bg text-base text-text antialiased;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
 }

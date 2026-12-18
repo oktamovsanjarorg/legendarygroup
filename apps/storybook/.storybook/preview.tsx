@@ -1,6 +1,7 @@
 import { PALETTE, toCssVariables } from '@lg/ui-core';
 import type { Decorator, Preview } from '@storybook/react-vite';
 import { useEffect } from 'react';
+import '@lg/ui-core/fonts.css';
 import './preview.css';
 import { TelegramFrame } from './telegram-frame.js';
 

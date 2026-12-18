@@ -1,0 +1,17 @@
+/*
+ * Mini App shriftlari (redesign, DESIGN.md «Shrift»): repoda, tashqi so'rov yo'q. Litsenziya: OFL
+ * (fonts/OFL-*.txt). Ikkalasida `ʻ` (U+02BB) va `ʼ` (U+02BC) bor. JS'dan import qilinadi
+ * (`import '@lg/ui-core/fonts.css'`) — url() fayl yoniga nisbatan yechiladi.
+ */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-weight: 600;
+  font-display: swap;
+  src: url('./fonts/source-serif-4-600-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Onest';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/onest-latin.woff2') format('woff2');
+}

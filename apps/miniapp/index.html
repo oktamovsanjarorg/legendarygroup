@@ -8,6 +8,21 @@
     />
     <meta name="format-detection" content="telephone=no" />
     <title>Legendary Group</title>
+    <!-- Redesign R-01: shriftlar repoda (`@lg/ui-core/fonts.css`); oldindan yuklash — matn sakramasin. -->
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="../../packages/ui-core/fonts/onest-latin.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="../../packages/ui-core/fonts/source-serif-4-600-latin.woff2"
+      crossorigin
+    />
     <!-- C-01 (T-242): ochilish ekrani. Uslub va logotip (`src/brand-logo.ts` bilan bir xil) shu yerda — hech qanday fayl kutilmaydi. -->
     <style id="splash-css">
       #splash {
@@ -18,9 +33,15 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        background: #f4f5f7;
-        color: #111827;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: #ffffff;
+        color: #131a2e;
+        font-family:
+          Onest,
+          -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
         transition: opacity 0.2s ease-out;
       }
       #splash.out {
@@ -32,9 +53,9 @@
         height: auto;
       }
       #splash .mono {
-        fill: #111827;
+        fill: #131a2e;
         fill-opacity: 0;
-        stroke: #111827;
+        stroke: #131a2e;
         stroke-width: 1.2;
         stroke-dasharray: 1;
         stroke-dashoffset: 1;
@@ -44,7 +65,7 @@
           lg-breathe 1.6s 2.2s ease-in-out infinite;
       }
       #splash .tag {
-        fill: #111827;
+        fill: #131a2e;
         clip-path: inset(0 100% 0 0);
         animation: lg-wipe 0.8s 1.2s ease-out forwards;
       }
@@ -52,7 +73,7 @@
         margin: 24px 32px 0;
         font-size: 16px;
         text-align: center;
-        color: #4b5563;
+        color: #5a6274;
         animation: lg-rise 0.4s 12s ease-out both;
       }
       @keyframes lg-draw {
