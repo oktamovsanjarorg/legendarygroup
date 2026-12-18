@@ -18,6 +18,7 @@ const GuardianResultsPage = family('GuardianResultsPage');
 const StudentProfilePage = family('StudentProfilePage');
 const TeacherProfilePage = teacher('TeacherProfilePage');
 const GuardianReceiptPage = family('GuardianReceiptPage');
+const GuardianTestResultPage = family('GuardianTestResultPage');
 
 const home = createRoute({ getParentRoute: () => root, path: '/', component: HomePage });
 const settings = createRoute({
@@ -172,6 +173,14 @@ const guardianReceipt = createRoute({
     return <GuardianReceiptPage number={number} />;
   },
 });
+const guardianTestResult = createRoute({
+  getParentRoute: () => root,
+  path: '/child-test/$testId',
+  component: function ChildTestRoute() {
+    const { testId } = guardianTestResult.useParams();
+    return <GuardianTestResultPage testId={testId} />;
+  },
+});
 const guardianMore = createRoute({
   getParentRoute: () => root,
   path: '/more',
@@ -228,6 +237,7 @@ const routeTree = root.addChildren([
   guardianResults,
   guardianPayments,
   guardianReceipt,
+  guardianTestResult,
   guardianMore,
   guardianPay,
   guardianSubmission,

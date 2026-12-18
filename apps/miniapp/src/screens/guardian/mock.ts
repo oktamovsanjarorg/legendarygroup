@@ -4,7 +4,7 @@ import type { ChildSummary } from './home.js';
 import type { Invoice, PaymentRow } from './payments.js';
 import type { ChildReport } from './report.js';
 import type { ChildResults } from './results.js';
-import type { TestResult } from './test-result.js';
+import type { GuardianTestResult } from '@lg/contracts';
 
 /** T-017c 3-qism maket ma'lumotlari (MG-*). Narx: 650 000 soʻm/oy. */
 const d = (iso: string) => new Date(`${iso}+05:00`);
@@ -90,17 +90,31 @@ export const RESULTS: ChildResults = {
   },
 };
 
-export const TEST_RESULT: TestResult = {
-  name: 'Mock IELTS — Reading',
-  date: d('2026-11-10T15:00:00'),
-  score: 33,
-  max: 40,
+export const TEST_RESULT: GuardianTestResult = {
+  testId: 't1',
+  title: 'Mock IELTS — Reading',
+  date: '2026-11-10',
+  percent: 82.5,
+  rawMilli: '33000',
+  maxMilli: '40000',
+  scaled: null,
+  grade: null,
+  correct: 33,
+  wrong: 5,
+  blank: 2,
   sections: [
-    { name: 'Passage 1', score: 12, max: 13 },
-    { name: 'Passage 2', score: 11, max: 13 },
-    { name: 'Passage 3', score: 10, max: 14 },
+    { id: 'Passage 1', correct: 12, wrong: 1, blank: 0, percent: 92.3 },
+    { id: 'Passage 2', correct: 11, wrong: 2, blank: 0, percent: 84.6 },
+    { id: 'Passage 3', correct: 10, wrong: 2, blank: 2, percent: 71.4 },
   ],
-  groupAveragePercent: 71,
+  groupAverage: 71,
+  participants: 14,
+  hardest: [
+    { q: 37, correctPct: 14, state: 'wrong' },
+    { q: 22, correctPct: 21, state: 'correct' },
+    { q: 39, correctPct: 29, state: 'blank' },
+  ],
+  closed: true,
 };
 
 export const WEEKLY: ChildReport = {

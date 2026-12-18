@@ -1,22 +1,15 @@
-import type { GuardianLastTest } from '@lg/contracts';
-import { Inject, Injectable } from '@nestjs/common';
+import type { GuardianLastTest, GuardianTestResult } from '@lg/contracts';
+import type { Clock } from '@lg/domain';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import type { RequestUser } from '../auth/index.js';
 import { StudentScopeService } from '../students/index.js';
 import { scoreView } from './attempts.logic.js';
 import { AttemptsRepository } from './attempts.repository.js';
-
-/**
- * Guruh oʻrtachasi (butun foiz) — yopilgan urinishlar foizlarining oʻrtachasi; ikkitadan kam boʻlsa `null`
- * (yolgʻiz natija bilan solishtirish maʼnosiz). Faqat koʻrsatish uchun, pul emas.
- */
-export function groupAverage(results: readonly unknown[]): number | null {
-  const percents = results.flatMap((r) => {
-    const p = scoreView(r)?.percent;
-    return p === undefined || Number.isNaN(p) ? [] : [p];
-  });
-  if (percents.length < 2) return null;
-  return Math.round(percents.reduce((a, b) => a + b, 0) / percents.length);
-}
+import { childTestResult, groupAverage } from './child-tests.logic.js';
+import { stateOf } from './online-tests.logic.js';
+import { OnlineTestsRepository } from './online-tests.repository.js';
+import { TestsRepository } from './tests.repository.js';
 
 /** T-260/T-261: ota-ona uchun farzandning onlayn test natijalari (doira — `StudentScopeService`). */
 @Injectable()
@@ -24,7 +17,29 @@ export class ChildTestsService {
   constructor(
     @Inject(AttemptsRepository) private readonly repo: AttemptsRepository,
     @Inject(StudentScopeService) private readonly scope: StudentScopeService,
+    @Inject(TestsRepository) private readonly tests: TestsRepository,
+    @Inject(OnlineTestsRepository) private readonly keys: OnlineTestsRepository,
+    @Inject(CLOCK_TOKEN) private readonly clock: Clock,
   ) {}
+
+  /** T-261 MG-03: faqat farzand topshirgan (yopilgan) urinish; boshqasi — 404 (mavjudligi oshkor emas). */
+  async detail(user: RequestUser, studentId: string, testId: string): Promise<GuardianTestResult> {
+    await this.scope.assertVisible(user, studentId);
+    const test = await this.tests.findTestById(testId);
+    const own = test?.mode === 'online' ? await this.repo.find(testId, studentId) : undefined;
+    if (!test || !own || own.status === 'started')
+      throw new NotFoundException({ code: 'TEST_NOT_FOUND' });
+    const [key, all] = await Promise.all([this.keys.findKey(testId), this.repo.finished(testId)]);
+    const out = childTestResult({
+      test,
+      own,
+      all,
+      voided: new Set(key.filter((k) => k.expected.t === 'void').map((k) => k.q)),
+      closed: stateOf(test.settings, this.clock.now()) === 'closed',
+    });
+    if (!out) throw new NotFoundException({ code: 'TEST_NOT_FOUND' });
+    return out;
+  }
 
   /** Oxirgi topshirilgan test va `submittedAt` (Diqqat kartasidagi «yangi natija» uchun). */
   async latest(

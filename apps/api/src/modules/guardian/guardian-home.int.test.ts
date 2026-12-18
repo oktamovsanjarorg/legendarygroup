@@ -1,4 +1,4 @@
-import type { GuardianHome, RoleCode } from '@lg/contracts';
+import type { GuardianHome, GuardianTestResult, RoleCode } from '@lg/contracts';
 import {
   closeDb,
   createDb,
@@ -24,6 +24,7 @@ let parentId: string;
 let groupId: string;
 let childId: string;
 let otherId: string;
+let mockId: string;
 const pupils: string[] = [];
 
 type Method = 'GET' | 'POST' | 'PUT';
@@ -104,7 +105,7 @@ afterAll(async () => {
 
 describe('T-260 GET /guardian/home (MG-01)', () => {
   it('oxirgi onlayn test — foiz va guruh oʻrtachasi; Diqqat kartasida «yangi natija» va qarz', async () => {
-    const testId = idOf(
+    const testId = (mockId = idOf(
       await call('POST', 'tests/online', teacher, {
         groupId,
         title: 'Kimyo mock',
@@ -112,7 +113,7 @@ describe('T-260 GET /guardian/home (MG-01)', () => {
         questionCount: 5,
         settings: { timeLimitMin: 30 },
       }),
-    );
+    ));
     await call('PUT', `tests/${testId}/key`, teacher, { text: 'abcda' });
     await call('POST', `tests/${testId}/open`, teacher);
     const gen = await call('POST', 'billing/invoices/generate', admin, { period: '2026-12' });
@@ -157,5 +158,48 @@ describe('T-260 GET /guardian/home (MG-01)', () => {
     expect((await home(otherId)).statusCode).toBe(404);
     expect((await home(childId, pupils[0]!)).statusCode).toBe(403);
     expect((await call('GET', 'guardian/home', parent)).statusCode).toBe(400);
+  });
+});
+
+describe('T-261 GET /guardian/tests/:testId (MG-03)', () => {
+  const detail = (token = parent, studentId = childId, testId = mockId) =>
+    call('GET', `guardian/tests/${testId}?studentId=${studentId}`, token);
+
+  it('ball, toʻgʻri/xato/boʻsh, boʻlimlar, guruh oʻrtachasi; ochiq testda «eng qiyin» yoʻq; oʻrin yoʻq (Q-42)', async () => {
+    const res = await detail();
+    expect(res.statusCode).toBe(200);
+    const r = res.json<GuardianTestResult>();
+    expect(r).toMatchObject({
+      title: 'Kimyo mock',
+      percent: 100,
+      correct: 5,
+      wrong: 0,
+      blank: 0,
+      groupAverage: 70,
+      participants: 2,
+      closed: false,
+      hardest: [],
+    });
+    expect(r.sections.length).toBeGreaterThanOrEqual(1);
+    expect(JSON.stringify(r)).not.toMatch(/rank|place|oʻrin/u);
+  });
+
+  it('test yopilgach — eng koʻp xato qilingan savollar va farzandning holati (kalitsiz)', async () => {
+    expect((await call('POST', `tests/${mockId}/close`, teacher)).statusCode).toBe(201);
+    const r = (await detail()).json<GuardianTestResult>();
+    expect(r.closed).toBe(true);
+    expect(r.hardest.slice(0, 3)).toEqual([
+      { q: 3, correctPct: 50, state: 'correct' },
+      { q: 4, correctPct: 50, state: 'correct' },
+      { q: 5, correctPct: 50, state: 'correct' },
+    ]);
+    expect(JSON.stringify(r)).not.toContain('expected');
+  });
+
+  it('forbidden: begona farzand — 404, oʻquvchi — 403, topshirilmagan test — 404', async () => {
+    expect((await detail(parent, otherId)).statusCode).toBe(404);
+    expect((await detail(pupils[0]!)).statusCode).toBe(403);
+    const fake = '00000000-0000-4000-8000-000000000000';
+    expect((await detail(parent, childId, fake)).statusCode).toBe(404);
   });
 });

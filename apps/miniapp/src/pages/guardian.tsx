@@ -9,7 +9,7 @@ import {
   useChildren,
   useChildSummaries,
 } from '../data/guardian.js';
-import { useGuardianHome } from '../data/guardian-home.js';
+import { useChildTestResult, useGuardianHome } from '../data/guardian-home.js';
 import { QueryView } from '../data/query-view.js';
 import { useSelectedChild } from '../data/selected-child.js';
 import { SimpleHomeView } from '../screens/guardian/simple-home.js';
@@ -17,6 +17,7 @@ import { type MoreTarget, MoreView } from '../screens/guardian/more.js';
 import { PaymentsView } from '../screens/guardian/payments.js';
 import { ReceiptView } from '../screens/guardian/receipt.js';
 import { ResultsView } from '../screens/guardian/results.js';
+import { TestResultView } from '../screens/guardian/test-result.js';
 
 /** "Ko'proq" menyusi → ekran (jadval va bildirishnomalar — sozlamalarda). */
 const MORE_ROUTES: Partial<
@@ -58,6 +59,9 @@ export function GuardianHomePage() {
               onChat={() => void navigate({ to: '/chat' })}
               onAbsence={() => void navigate({ to: '/absence' })}
               onCharts={() => void navigate({ to: '/results' })}
+              onResult={(testId) =>
+                void navigate({ to: '/child-test/$testId', params: { testId } })
+              }
             />
           )}
         </QueryView>
@@ -149,6 +153,18 @@ export function GuardianReceiptPage({ number }: { number: string }) {
           <ReceiptView r={r} onPdf={() => pdf.mutate(number)} pdfLoading={pdf.isPending} />
         </>
       )}
+    </QueryView>
+  );
+}
+
+/** T-261 MG-03: tanlangan farzandning onlayn test natijasi (Diqqat → «Yangi natija», «Oxirgi test»). */
+export function GuardianTestResultPage({ testId }: { testId: string }) {
+  const children = useChildren();
+  const [childId] = useSelectedChild(children.data?.map((c) => c.id) ?? []);
+  const result = useChildTestResult(childId, testId);
+  return (
+    <QueryView query={children}>
+      {() => <QueryView query={result}>{(r) => <TestResultView r={r} />}</QueryView>}
     </QueryView>
   );
 }

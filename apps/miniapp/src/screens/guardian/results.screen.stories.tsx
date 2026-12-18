@@ -50,6 +50,10 @@ export const MG03_TestResult: Story = {
   tags: ['primary'],
   render: () => <TestResultView r={TEST_RESULT} />,
 };
+/** T-261: test hali ochiq — «eng koʻp xato qilingan savollar» yopilgach. */
+export const MG03_TestOpen: Story = {
+  render: () => <TestResultView r={{ ...TEST_RESULT, closed: false, hardest: [] }} />,
+};
 export const MG04_Weekly: Story = {
   tags: ['primary'],
   render: () => <ReportView r={WEEKLY} onPdf={noop} />,
