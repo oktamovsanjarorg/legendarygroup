@@ -1333,6 +1333,12 @@
 - **Sabab (egasi, 2026-12-18):** Chelak va shaharda dars bor; tushum joy va fan bo'yicha ajralsin.
 - **Bajarildi (2026-12-18):** migratsiya `0063_group_place_subject` (faqat expand: ikkita `null` ustun). Guruh formasi va kartochkasida «Joy (filial)» va «Fan», avval kiritilganlari bir bosishda; qidiruv joy/fan bo'yicha ham. Server yozuvni mavjudiga moslaydi, o'zgarish auditda.
 
+### ✅ T-521 · Tushum joy, fan, ustoz va guruh kesimida
+
+- **Bog'liq:** T-520, T-501 · **Talablar:** FR-DASH-2, BR-49 · **Bajaruvchi:** Claude
+- **Sabab (egasi, 2026-12-18):** umumiy tushum bor, lekin «Chelak kimyo» va «shahar kimyo» ajralmaydi; o'qituvchiga faqat o'ziniki ko'rinsin, egasining o'zi dars bergani aralashmasin.
+- **Bajarildi (2026-12-18):** `GET /reports/revenue` — `groupBy=place|subject` va `place`, `subject`, `teacherId` filtrlari (fayllarda ham); avans endi guruhga yoziladi. `GET /reports/revenue/my` — ustozga o'zi. Mini App: «Bugun»da tushum kesimi (shu oy va bugun), hisobotda filtrlar, «Oʻzim» qatori alohida; ustozning «Yana» ekranida o'z guruhlari tushumi. Migratsiya yo'q.
+
 ### ✅ T-247 · «Natijalar (PDF)»ni topish oson
 
 - **Talablar:** T-214, T-224 (ADR 0011) · **Sabab (egasi, 2026-12-17):** uyga vazifa natijalarining PDF'ini topa olmadi.

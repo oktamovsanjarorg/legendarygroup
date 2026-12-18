@@ -3,7 +3,7 @@ export const staffReportMessages = {
   staffReports: {
     title: 'Hisobotlar',
     hints: {
-      revenue: 'Oy, kurs, guruh va ustoz kesimida',
+      revenue: 'Oy, joy, fan, ustoz va guruh kesimida',
       'debt-aging': 'Kim qancha va necha kun qarz',
       attendance: 'Guruh va ustoz kesimida',
       cohort: 'Necha foizi oʻqishda qolmoqda',
@@ -11,7 +11,22 @@ export const staffReportMessages = {
       'teacher-performance': 'Davomat, saqlanish, baho',
     },
     groupBy: 'Kesim',
-    by: { month: 'Oy', course: 'Kurs', group: 'Guruh', teacher: 'Ustoz' },
+    by: {
+      month: 'Oy',
+      place: 'Joy',
+      subject: 'Fan',
+      teacher: 'Ustoz',
+      group: 'Guruh',
+      course: 'Kurs',
+    },
+    filters: 'Filtrlar',
+    allPlaces: 'Hamma joy',
+    allSubjects: 'Hamma fan',
+    allTeachers: 'Hamma ustoz',
+    today: 'Bugun',
+    own: 'Oʻzim ({name})',
+    ownGroups: 'Oʻzim dars bergan',
+    otherTeachers: 'Boshqa ustozlar',
     yearHint: 'Oxirgi 12 oy',
     asOfNow: 'Bugungi holat',
     payments: '{n} toʻlov · {m} oʻquvchi',
@@ -24,6 +39,14 @@ export const staffReportMessages = {
     teacher: '{g} guruh · {s} oʻquvchi · saqlanish {r}',
     grade: 'oʻrtacha baho {n}',
     overall: 'Umumiy',
+  },
+  /** «Bugun»dagi tushum kesimi (T-521). */
+  revenueSplit: {
+    title: 'Tushum: shu oy',
+    today: 'bugun {sum}',
+    noneToday: 'bugun tushum yoʻq',
+    empty: 'Shu oyda tushum yoʻq',
+    more: 'Batafsil hisobot',
   },
   /** Direktorga kunlik xulosa (bot, T-405). */
   dailySummary: {

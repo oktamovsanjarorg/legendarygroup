@@ -230,6 +230,7 @@ export const teacherMessages = {
     sent: 'Eʼlon yuborildi',
   },
   payroll: {
+    revenue: 'Guruhlarim tushumi, {m}',
     title: 'Profil va oylik',
     months: 'Oylik hisob',
     draft: 'Hisoblanmoqda',

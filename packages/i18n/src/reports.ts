@@ -5,6 +5,8 @@ export const reportMessages = {
   asOf: 'Holat: {date}',
   total: 'Jami',
   unassigned: 'Guruhga bogʻlanmagan',
+  /** Guruhda joy, fan yoki ustoz koʻrsatilmagan (BR-49). */
+  unset: 'Belgilanmagan',
   empty: 'Maʼlumot yoʻq',
   /** PDF/Excel umumiy yozuvlari (T-210). */
   export: {
