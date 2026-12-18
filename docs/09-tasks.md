@@ -1330,7 +1330,7 @@ Bo'laklar `redesign` branch'iga yig'iladi (PLAN «Chiqarish»); `main` ga faqat 
 - **Manba:** `docs/redesign/DESIGN.md`, `mockups/ds.css`, `mockups/ilova-10-holatlar.html` · **Bajaruvchi:** Claude
 - ✅ **a) `ui-core` (2026-12-18):** `PALETTE.light` yangi qiymatlarda (tun `#131a2e`, nur `#f4b740`, oq sahifa); token nomlari saqlangan. Yangi tokenlar: `night`, `nightAlt`, `nightText`, `nightMuted`, `nightDanger`, `light`, `lightEdge`, `borderStrong`, `linkBg` (DESIGN'da 3 tasi nomlangan; qolganlari `ds.css` dagi `--tun-2`, `--tun-matn`, `--qizil-tun`, `--kok-fon` va maydon cheti). Shriftlar repoda: `packages/ui-core/fonts` + `@lg/ui-core/fonts.css` (Onest, Source Serif 4; OFL), Mini App'da oldindan yuklanadi. Kontrast testlari: hujjatdagi qiymatlar, tun/nur juftlari, `text-light` taqiqi (nur — matn rangi emas). Mini App sahifasi, sarlavha va ochilish ekrani oq. CI `redesign` ga ochilgan PR'larda ham ishlaydi. `apps/web` (yopilmoqda, ADR 0008) yorug' rejimda shu palitrani oladi — alohida ish qilinmadi.
 - ⬜ **b)** `ui-tg` mavjud komponentlar yangi ko'rinishda.
-- 🟨 **c)** yangi komponentlar + Storybook. ✅ `Hero` (tun bloki: yorliq, sarlavha, izoh, amal, juft sonlar, `alert`), `NurStrip` + `NurDot` + `NurLegend` (tun va oq fonda, oddiy va kichik; holat shakl bilan ham farqlanadi). ⬜ `Bars`, `Meter`, `Segment`, `Chips`, `Sheet`.
+- 🟨 **c)** yangi komponentlar + Storybook. ✅ `Hero` (tun bloki: yorliq, sarlavha, izoh, amal, juft sonlar, `alert`), `NurStrip` + `NurDot` + `NurLegend` (tun va oq fonda, oddiy va kichik; holat shakl bilan ham farqlanadi). ✅ `Bars`, `Meter` (CSS, kutubxonasiz; `sharePercent` — soʻm `bigint` da, float'siz). ⬜ `Segment`, `Chips`, `Sheet`.
 
 ### 🟨 T-510 · R-02 API: faqat oʻqish
 
