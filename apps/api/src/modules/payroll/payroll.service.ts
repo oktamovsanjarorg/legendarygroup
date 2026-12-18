@@ -12,6 +12,7 @@ import { uuidv7 } from 'uuidv7';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import type { RequestUser } from '../auth/index.js';
 import { PermissionsService } from '../rbac/index.js';
+import { PayrollPayoutsRepository } from './payroll-payouts.repository.js';
 import { PayrollTermsRepository } from './payroll-terms.repository.js';
 import { buildPayrollRunDetail } from './payroll.mappers.js';
 import { PayrollRepository } from './payroll.repository.js';
@@ -23,6 +24,7 @@ export class PayrollService {
     @Inject(PayrollRepository) private readonly repo: PayrollRepository,
     @Inject(PayrollTermsRepository) private readonly terms: PayrollTermsRepository,
     @Inject(PayrollGenerator) private readonly generator: PayrollGenerator,
+    @Inject(PayrollPayoutsRepository) private readonly payouts: PayrollPayoutsRepository,
     @Inject(PermissionsService) private readonly permissions: PermissionsService,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
   ) {}
@@ -38,7 +40,19 @@ export class PayrollService {
     if (existing && existing.status !== 'draft') {
       throw new BadRequestException({ code: 'PAYROLL_ALREADY_APPROVED' });
     }
-    const runId = existing?.id ?? uuidv7();
+    return this.getPayrollRun(actor, await this.generate(branchId, period, existing?.id));
+  }
+
+  /** Kechki yangilash (BR-50): shartnomasi bor, hali tasdiqlanmagan davr qoralamasi. */
+  async refreshDraft(branchId: string, period: string): Promise<void> {
+    const existing = await this.repo.findPayrollRunByPeriod(branchId, period);
+    if (existing && existing.status !== 'draft') return;
+    if ((await this.terms.contractsForPeriod(branchId, period)).length === 0) return;
+    await this.generate(branchId, period, existing?.id);
+  }
+
+  private async generate(branchId: string, period: string, existingId?: string): Promise<string> {
+    const runId = existingId ?? uuidv7();
     const byTeacher = new Map<string, TeacherContractRow[]>();
     for (const c of await this.terms.contractsForPeriod(branchId, period)) {
       byTeacher.set(c.teacherId, [...(byTeacher.get(c.teacherId) ?? []), c]);
@@ -61,7 +75,7 @@ export class PayrollService {
 
     const saved = await this.repo.saveGeneratedRun({ runId, branchId, period, items, advanceIds });
     if (!saved) throw new BadRequestException({ code: 'PAYROLL_ALREADY_APPROVED' });
-    return this.getPayrollRun(actor, saved.id);
+    return saved.id;
   }
 
   /** BR-26: bonus/jarima — faqat DRAFT hisobga, sabab bilan; jami DB'dan qayta hisoblanadi. */
@@ -111,14 +125,6 @@ export class PayrollService {
     if (!approved) await this.throwStatusError(runId, 'PAYROLL_NOT_DRAFT');
   }
 
-  /** BR-27: APPROVED → PAID; qayta chaqirish xavfsiz (allaqachon PAID — muvaffaqiyat). */
-  async markPayrollPaid(actor: RequestUser, runId: string): Promise<void> {
-    if (await this.repo.markPaid(runId, actor.id)) return;
-    const run = await this.repo.findPayrollRunById(runId);
-    if (run?.status === 'paid') return;
-    await this.throwStatusError(runId, 'PAYROLL_NOT_APPROVED');
-  }
-
   private async throwStatusError(runId: string, code: string): Promise<never> {
     const run = await this.repo.findPayrollRunById(runId);
     if (!run) throw new NotFoundException({ code: 'PAYROLL_RUN_NOT_FOUND' });
@@ -133,12 +139,10 @@ export class PayrollService {
     if (!run) throw new NotFoundException({ code: 'PAYROLL_RUN_NOT_FOUND' });
 
     const rawItems = await this.repo.findPayrollItems(runId);
-    let items = rawItems;
-    if (!manages) {
-      items = rawItems.filter((i) => i.teacherId === actor.id);
-    }
-
-    const detail = buildPayrollRunDetail(run, items);
+    const mine = <T extends { teacherId: string }>(rows: T[]): T[] =>
+      manages ? rows : rows.filter((i) => i.teacherId === actor.id);
+    const payouts = await this.payouts.list(runId);
+    const detail = buildPayrollRunDetail(run, mine(rawItems), mine(payouts));
     // Xodimga jami — faqat o'ziniki (boshqalar oyligi yig'indisi oshkor bo'lmaydi).
     if (!manages) return { ...detail, totalAmount: detail.teachers[0]?.totalNet ?? '0' };
     return detail;

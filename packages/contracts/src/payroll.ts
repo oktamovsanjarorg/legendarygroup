@@ -115,6 +115,27 @@ export const PayrollItemSchema = z.object({
 });
 export type PayrollItem = z.infer<typeof PayrollItemSchema>;
 
+/** BR-50: ustozga berilgan oylik (to'liq yoki bir qismi). */
+export const PayrollPayoutSchema = z.object({
+  id: z.string().uuid(),
+  amount: z.string(),
+  paidOn: z.iso.date(),
+});
+export type PayrollPayout = z.infer<typeof PayrollPayoutSchema>;
+
+export const CreatePayrollPayoutRequest = z.object({
+  teacherId: z.string().uuid(),
+  amount: z.string().regex(/^[1-9]\d{0,11}$/),
+});
+export type CreatePayrollPayoutRequest = z.infer<typeof CreatePayrollPayoutRequest>;
+
+/** BR-50: hisoblandi = berildi + qoldi. */
+const PayrollBalanceSchema = z.object({
+  accrued: z.string(),
+  given: z.string(),
+  left: z.string(),
+});
+
 export const TeacherPayrollSummarySchema = z.object({
   teacherId: z.string().uuid(),
   teacherName: z.string(),
@@ -125,6 +146,8 @@ export const TeacherPayrollSummarySchema = z.object({
   extras: z.string(),
   /** ushlab qolingan avanslar (musbat) */
   advances: z.string(),
+  balance: PayrollBalanceSchema,
+  payouts: z.array(PayrollPayoutSchema),
   items: z.array(PayrollItemSchema),
 });
 export type TeacherPayrollSummary = z.infer<typeof TeacherPayrollSummarySchema>;
@@ -135,6 +158,8 @@ export const PayrollRunDetailSchema = z.object({
   period: z.string(),
   status: z.enum(PAYROLL_RUN_STATUSES),
   totalAmount: z.string(),
+  /** Koʻrinadigan xodimlar yigʻindisi (ustozga — faqat oʻziniki). */
+  balance: PayrollBalanceSchema,
   /** Oxirgi hisoblash vaqti; `null` — shart o'zgargan, qayta hisoblash kerak (Q-104). */
   generatedAt: z.string().nullable(),
   approvedBy: z.string().nullable(),

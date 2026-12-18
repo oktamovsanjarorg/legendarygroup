@@ -113,6 +113,7 @@ expenses, files, notifications, outbox_events, audit_logs, settings, holidays, l
 | `payroll_runs`      | id, period, status (draft/approved/paid), approved_by, approved_at                                                                                                                               |
 | `payroll_items`     | id, run_id, teacher_id, kind (fixed/percent/per_lesson/bonus/penalty/advance), amount, details (jsonb), note                                                                                     |
 | `teacher_advances`  | id, teacher_id, amount, given_at, deducted_in_run_id                                                                                                                                             |
+| `payroll_payouts`   | id, run_id, teacher_id, amount (> 0), paid_on, created_by — ustozga berilgan oylik, to'liq yoki bo'lib (BR-50, T-522)                                                                            |
 | `expenses`          | id, category, amount, date, note, file_id, created_by                                                                                                                                            |
 
 ### Tizim

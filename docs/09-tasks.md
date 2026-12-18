@@ -1339,6 +1339,12 @@
 - **Sabab (egasi, 2026-12-18):** umumiy tushum bor, lekin «Chelak kimyo» va «shahar kimyo» ajralmaydi; o'qituvchiga faqat o'ziniki ko'rinsin, egasining o'zi dars bergani aralashmasin.
 - **Bajarildi (2026-12-18):** `GET /reports/revenue` — `groupBy=place|subject` va `place`, `subject`, `teacherId` filtrlari (fayllarda ham); avans endi guruhga yoziladi. `GET /reports/revenue/my` — ustozga o'zi. Mini App: «Bugun»da tushum kesimi (shu oy va bugun), hisobotda filtrlar, «Oʻzim» qatori alohida; ustozning «Yana» ekranida o'z guruhlari tushumi. Migratsiya yo'q.
 
+### ✅ T-522 · Ustoz oyligi: hisoblandi, berildi, qoldi
+
+- **Bog'liq:** T-402, T-521 · **Talablar:** FR-SAL-2…5, BR-50 · **Bajaruvchi:** Claude
+- **Sabab (egasi, 2026-12-18):** «o'qituvchi qancha bo'ldi» ko'rinib tursin, oylikni o'zim beraman.
+- **Bajarildi (2026-12-18):** migratsiya `0064_payroll_payouts` (faqat expand). `POST /payroll/runs/:id/payouts`, `DELETE …/payouts/:payoutId`, `pay` — qolganini hammaga; kechki `payroll.refresh-drafts`. Mini App MS-28/28a: uchta raqam, bir ustozga oylik berish (to'liq yoki bo'lib); ustozda ham «Berildi / Qoldi».
+
 ### ✅ T-247 · «Natijalar (PDF)»ni topish oson
 
 - **Talablar:** T-214, T-224 (ADR 0011) · **Sabab (egasi, 2026-12-17):** uyga vazifa natijalarining PDF'ini topa olmadi.

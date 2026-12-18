@@ -136,6 +136,35 @@ export const teacherAdvances = pgTable(
   ],
 );
 
+/**
+ * BR-50: ustozga berilgan oylik (to'liq yoki bo'lib). Avans alohida (`teacher_advances`). Kiritish
+ * va o'chirish (xato belgilangani) — hisob qulfi ostida, auditda.
+ */
+export const payrollPayouts = pgTable(
+  'payroll_payouts',
+  {
+    id: primaryUuid(),
+    runId: uuid('run_id')
+      .notNull()
+      .references(() => payrollRuns.id, { onDelete: 'restrict' }),
+    teacherId: uuid('teacher_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'restrict' }),
+    amount: bigint('amount', { mode: 'bigint' }).notNull(),
+    paidOn: date('paid_on', { mode: 'string' }).notNull(),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id, { onDelete: 'restrict' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('payroll_payouts_run_idx').on(t.runId),
+    index('payroll_payouts_teacher_idx').on(t.teacherId),
+    check('payroll_payouts_amount_check', sql`${t.amount} > 0`),
+  ],
+);
+
+export type PayrollPayoutRow = typeof payrollPayouts.$inferSelect;
 export type TeacherContractRow = typeof teacherContracts.$inferSelect;
 export type NewTeacherContractRow = typeof teacherContracts.$inferInsert;
 export type PayrollRunRow = typeof payrollRuns.$inferSelect;

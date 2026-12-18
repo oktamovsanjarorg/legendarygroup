@@ -7,6 +7,9 @@ import { PayrollMetricsRepository } from './payroll-metrics.repository.js';
 import { PayrollTermsController } from './payroll-terms.controller.js';
 import { PayrollTermsRepository } from './payroll-terms.repository.js';
 import { PayrollTermsService } from './payroll-terms.service.js';
+import { PayrollPayoutsRepository } from './payroll-payouts.repository.js';
+import { PayrollPayoutsService } from './payroll-payouts.service.js';
+import { PayrollCron } from './payroll.cron.js';
 import { PayrollRepository } from './payroll.repository.js';
 import { PayrollService } from './payroll.service.js';
 
@@ -20,6 +23,9 @@ import { PayrollService } from './payroll.service.js';
     PayrollGenerator,
     PayrollService,
     PayrollTermsService,
+    PayrollPayoutsRepository,
+    PayrollPayoutsService,
+    PayrollCron,
   ],
   exports: [PayrollService, PayrollRepository],
 })
