@@ -5,6 +5,7 @@ import { FilePicker, ForbiddenState } from '@lg/ui-tg';
 import { useEffect } from 'react';
 import { useClock } from '../data/deps.js';
 import { QueryView } from '../data/query-view.js';
+import { useTestDetail } from '../data/tests.js';
 import { useTeacherGroup } from '../data/teacher.js';
 import {
   useAnswerKey,
@@ -146,12 +147,14 @@ export function TeacherOnlineTestPage() {
   const navigate = useNavigate();
   const query = useOnlineTest(testId);
   const setOpen = useSetOpen(testId);
+  const detail = useTestDetail(testId);
   return (
     <QueryView query={query}>
       {({ test, analysis }) => (
         <OnlinePageView
           test={test}
           analysis={analysis}
+          results={detail.data?.results}
           busy={setOpen.isPending}
           onOpen={() =>
             test.keyCount < test.questionCount

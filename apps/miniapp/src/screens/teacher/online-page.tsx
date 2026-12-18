@@ -1,4 +1,4 @@
-import type { OnlineTestView, TestAnalysisView } from '@lg/contracts';
+import type { OnlineTestView, TestAnalysisView, TestResultItem } from '@lg/contracts';
 import { formatDateTime, miniappMessages as t } from '@lg/i18n';
 import type { ReactNode } from 'react';
 import {
@@ -9,6 +9,7 @@ import {
   useMainButton,
   useSecondaryButton,
 } from '@lg/ui-tg';
+import { OnlineResults } from './online-results.js';
 
 const m = t.onlineTeacher;
 
@@ -22,6 +23,8 @@ const STATE: Record<OnlineTestView['state'], { tone: ChipTone; text: string }> =
 interface Props {
   test: OnlineTestView;
   analysis: TestAnalysisView;
+  /** F-07: o'quvchilar natijalari (yuklanmagan bo'lsa yo'q). */
+  results?: readonly TestResultItem[];
   busy?: boolean;
   onOpen: () => void;
   onClose: () => void;
@@ -89,6 +92,7 @@ function Hardest({ analysis }: Pick<Props, 'analysis'>) {
 export function OnlinePageView({
   test,
   analysis,
+  results,
   busy,
   onOpen,
   onClose,
@@ -111,6 +115,7 @@ export function OnlinePageView({
         <p className="text-sm text-text-muted">{m.pageTitle}</p>
       </header>
       <Summary test={test} analysis={analysis} />
+      {results && <OnlineResults results={results} />}
       <Hardest analysis={analysis} />
       {file}
       <Section>
