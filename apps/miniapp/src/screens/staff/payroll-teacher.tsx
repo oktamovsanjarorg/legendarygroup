@@ -17,7 +17,7 @@ const c = t.staffPayroll;
 export function BalanceTiles({ balance: b }: { balance: PayrollRunDetail['balance'] }) {
   return (
     <div className="grid grid-cols-2 gap-2">
-      <div className="col-span-2">
+      <div className="col-span-2 grid">
         <KpiTile label={c.left} value={<MoneyText amount={BigInt(b.left)} />} />
       </div>
       <KpiTile label={c.accrued} value={<MoneyText amount={BigInt(b.accrued)} />} />
