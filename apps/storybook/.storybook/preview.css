@@ -8,6 +8,17 @@
 @source '../../miniapp/src';
 @source '../../web/src';
 
+/* Mini App ramkasi — ilovadagi kabi Onest va oq sahifa (redesign R-01). */
+.lg-tg-frame {
+  font-family:
+    'Onest',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+
 body {
   @apply bg-surface text-text antialiased;
 }

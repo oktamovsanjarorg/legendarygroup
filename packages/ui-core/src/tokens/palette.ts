@@ -20,27 +20,51 @@ export interface ColorTokens {
   successBg: string;
   warningBg: string;
   dangerBg: string;
+  /** Maydon cheti (`border` — faqat qator chizig'i, bezak). */
+  borderStrong: string;
+  /** Tanlangan/havola foni. */
+  linkBg: string;
+  /** «Tun» bloki (Hero), yon panel: fon, ko'tarilgan qatlam, matn, ikkinchi matn, xavf belgisi. */
+  night: string;
+  nightAlt: string;
+  nightText: string;
+  nightMuted: string;
+  nightDanger: string;
+  /** «Nur» — faqat shakl va tugma foni (ustidagi yozuv `night`); matn rangi EMAS. */
+  light: string;
+  /** Oq fonda nur belgisining cheti. */
+  lightEdge: string;
 }
 
 export type ColorScheme = 'light' | 'dark';
 
 export const PALETTE: Record<ColorScheme, ColorTokens> = {
+  // Redesign (docs/redesign/DESIGN.md): tun `#131a2e`, nur `#f4b740`, oq sahifa.
   light: {
     bg: '#ffffff',
-    surface: '#f4f5f7',
-    surfaceAlt: '#e9ebef',
-    text: '#111827',
-    textMuted: '#4b5563',
-    border: '#d1d5db',
-    primary: '#2563eb',
+    surface: '#f1f2f5',
+    surfaceAlt: '#e3e6ec',
+    text: '#131a2e',
+    textMuted: '#5a6274',
+    border: '#e3e6ec',
+    primary: '#131a2e',
     primaryText: '#ffffff',
-    link: '#2563eb',
-    success: '#166534',
-    warning: '#92400e',
-    danger: '#b91c1c',
-    successBg: '#dcfce7',
-    warningBg: '#fef3c7',
-    dangerBg: '#fee2e2',
+    link: '#2446c4',
+    success: '#1b7a4b',
+    warning: '#7a4f00',
+    danger: '#bf3327',
+    successBg: '#e4f4ea',
+    warningBg: '#fdf3d7',
+    dangerBg: '#fbeae7',
+    borderStrong: '#c9ced9',
+    linkBg: '#e9edfb',
+    night: '#131a2e',
+    nightAlt: '#232c49',
+    nightText: '#ffffff',
+    nightMuted: '#b9c0d4',
+    nightDanger: '#ff9c8f',
+    light: '#f4b740',
+    lightEdge: '#b97c06',
   },
   dark: {
     // Neytral grafit (to'q ko'k emas, Q-123): kartochka — fondan ochroq.
@@ -59,14 +83,31 @@ export const PALETTE: Record<ColorScheme, ColorTokens> = {
     successBg: '#14361f',
     warningBg: '#3d2e0a',
     dangerBg: '#3f1515',
+    borderStrong: '#52555c',
+    linkBg: '#1c2a44',
+    night: '#131a2e',
+    nightAlt: '#232c49',
+    nightText: '#ffffff',
+    nightMuted: '#b9c0d4',
+    nightDanger: '#ff9c8f',
+    light: '#f4b740',
+    lightEdge: '#f4b740',
   },
 };
 
-/** 11-ux §3: Mini App — tizim shrifti, asosiy matn ≥ 16 px; web — Inter, ≥ 14 px. */
+/** Zaxira shriftlar: Onest/Source Serif yuklanguncha (`font-display: swap`) va web uchun. */
+const SYSTEM_SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+
+/**
+ * Mini App: matn — Onest, sarlavha va yirik sonlar — Source Serif 4 (600); ikkalasi repoda
+ * (`@lg/ui-core/fonts.css`, OFL). Asosiy matn ≥ 16 px (11-ux §3). Web — Inter, ≥ 14 px.
+ */
 export const TYPOGRAPHY = {
-  fontMiniApp:
-    "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
-  fontWeb: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+  fontMiniApp: `'Onest', ${SYSTEM_SANS}`,
+  fontSerif: "'Source Serif 4', Georgia, serif",
+  fontWeb: `Inter, ${SYSTEM_SANS}`,
+  /** Redesign o'lchamlari (DESIGN.md «Shrift»): serif 600. */
+  display: { number: '42px', hero: '30px', page: '28px', section: '19px' },
   size: { xs: '12px', sm: '14px', md: '16px', lg: '18px', xl: '22px', '2xl': '28px' },
   weight: { regular: 400, medium: 500, semibold: 600, bold: 700 },
   lineHeight: { tight: 1.25, normal: 1.5 },

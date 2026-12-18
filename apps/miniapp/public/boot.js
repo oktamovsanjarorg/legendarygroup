@@ -36,7 +36,7 @@
   wa.ready();
   wa.expand();
   if (wa.isVersionAtLeast('6.9')) {
-    wa.setHeaderColor('#f4f5f7');
-    wa.setBackgroundColor('#f4f5f7');
+    wa.setHeaderColor('#ffffff');
+    wa.setBackgroundColor('#ffffff');
   }
 })();

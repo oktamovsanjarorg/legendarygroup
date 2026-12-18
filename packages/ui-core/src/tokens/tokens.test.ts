@@ -1,8 +1,17 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { AA_TEXT, AA_UI, contrastRatio, parseHex } from './contrast.js';
 import { toCssVariables } from './css.js';
 import { PALETTE } from './palette.js';
 import { resolveTelegramTheme } from './telegram-theme.js';
+
+const ROOT = join(import.meta.dirname, '../../../..');
+const SOURCE_DIRS = ['packages/ui-tg/src', 'apps/miniapp/src'].map((d) => join(ROOT, d));
+const sourceFiles = (dir: string): string[] =>
+  readdirSync(dir, { withFileTypes: true, recursive: true })
+    .filter((e) => e.isFile() && /\.(tsx?|css)$/.test(e.name))
+    .map((e) => join(e.parentPath, e.name));
 
 describe('contrastRatio (WCAG)', () => {
   it("ma'lum qiymatlar", () => {
@@ -28,6 +37,13 @@ describe('Palitra — WCAG AA (light va dark)', () => {
     ['link', 'bg'],
     ['danger', 'bg'],
     ['success', 'bg'],
+    ['link', 'linkBg'],
+    ['nightText', 'night'],
+    ['nightMuted', 'night'],
+    ['nightMuted', 'nightAlt'],
+    ['nightDanger', 'night'],
+    // Nur ustidagi yozuv — doim `night` (tun ustidagi tugma, belgi).
+    ['night', 'light'],
   ] as const;
 
   it.each(['light', 'dark'] as const)('%s: matn juftlari ≥ 4.5', (scheme) => {
@@ -37,13 +53,42 @@ describe('Palitra — WCAG AA (light va dark)', () => {
   });
 
   it.each(['light', 'dark'] as const)(
-    "%s: chegara/fon ≥ 1.3 (ko'rinadi), tugma/fon ≥ 3",
+    "%s: qator chizig'i ≥ 1.2, maydon cheti ≥ 1.5, tugma/fon ≥ 3",
     (scheme) => {
       const p = PALETTE[scheme];
       expect(contrastRatio(p.primary, p.bg)).toBeGreaterThanOrEqual(AA_UI);
-      expect(contrastRatio(p.border, p.bg)).toBeGreaterThanOrEqual(1.3);
+      expect(contrastRatio(p.border, p.bg)).toBeGreaterThanOrEqual(1.2);
+      expect(contrastRatio(p.borderStrong, p.bg)).toBeGreaterThanOrEqual(1.5);
     },
   );
+});
+
+describe('Redesign: tun va nur (docs/redesign/DESIGN.md «Rang»)', () => {
+  const p = PALETTE.light;
+
+  it("hujjatdagi kontrast qiymatlari: tun oqda 17,3; nur tunda 9,6; kulrang 6,1; ko'k 7,6", () => {
+    expect(contrastRatio(p.night, p.bg)).toBeCloseTo(17.3, 0);
+    expect(contrastRatio(p.light, p.night)).toBeCloseTo(9.6, 0);
+    expect(contrastRatio(p.textMuted, p.bg)).toBeCloseTo(6.1, 0);
+    expect(contrastRatio(p.link, p.bg)).toBeCloseTo(7.6, 0);
+    expect(contrastRatio(p.danger, p.bg)).toBeCloseTo(5.6, 0);
+    expect(contrastRatio(p.success, p.bg)).toBeCloseTo(5.3, 0);
+  });
+
+  it('nur — shakl: tun ustida ≥ 3, oq fonda cheti (`lightEdge`) ≥ 3', () => {
+    expect(contrastRatio(p.light, p.night)).toBeGreaterThanOrEqual(AA_UI);
+    expect(contrastRatio(p.lightEdge, p.bg)).toBeGreaterThanOrEqual(AA_UI);
+    expect(contrastRatio(p.danger, p.bg)).toBeGreaterThanOrEqual(AA_UI);
+    expect(contrastRatio(p.nightDanger, p.night)).toBeGreaterThanOrEqual(AA_UI);
+  });
+
+  it("nur oq fonda matn bo'la olmaydi (kontrast past) — `text-light` hech qayerda yo'q", () => {
+    expect(contrastRatio(p.light, p.bg)).toBeLessThan(AA_UI);
+    const offenders = SOURCE_DIRS.flatMap(sourceFiles).filter((f) =>
+      /\btext-light\b(?!-)/.test(readFileSync(f, 'utf8')),
+    );
+    expect(offenders).toEqual([]);
+  });
 });
 
 describe('resolveTelegramTheme (11-ux §3)', () => {
@@ -87,7 +132,9 @@ describe('resolveTelegramTheme (11-ux §3)', () => {
 describe('toCssVariables', () => {
   it('semantik nomlar kebab-case', () => {
     const css = toCssVariables(PALETTE.light);
-    expect(css).toContain('--lg-text-muted: #4b5563;');
+    expect(css).toContain('--lg-text-muted: #5a6274;');
     expect(css).toContain('--lg-primary-text: #ffffff;');
+    expect(css).toContain('--lg-night-muted: #b9c0d4;');
+    expect(css).toContain('--lg-light-edge: #b97c06;');
   });
 });

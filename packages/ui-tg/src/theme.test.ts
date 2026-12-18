@@ -16,7 +16,7 @@ describe('applyTelegramTheme (11-ux §3, Q-123, T-216)', () => {
     expect(css()).not.toContain('#17212b');
     expect(css()).not.toContain(PALETTE.dark.surface);
     expect(css()).toContain('color-scheme:light');
-    const s = PALETTE.light.surface;
+    const s = PALETTE.light.bg;
     expect(wa.colors).toEqual({ header: s, background: s, bottomBar: s });
     off();
     expect(document.getElementById('lg-theme')).toBeNull();

@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    # `redesign` — integratsiya branch'i (docs/redesign/PLAN.md «Chiqarish»).
+    branches: [main, redesign]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

@@ -20,7 +20,8 @@
       "development": "./src/index.ts",
       "default": "./dist/index.js"
     },
-    "./theme.css": "./theme.css"
+    "./theme.css": "./theme.css",
+    "./fonts.css": "./fonts.css"
   },
   "dependencies": {
     "@lg/i18n": "workspace:*"

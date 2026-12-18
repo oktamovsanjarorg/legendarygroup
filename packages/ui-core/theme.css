@@ -19,4 +19,15 @@
   --color-success-bg: var(--lg-success-bg);
   --color-warning-bg: var(--lg-warning-bg);
   --color-danger-bg: var(--lg-danger-bg);
+  --color-border-strong: var(--lg-border-strong);
+  --color-link-bg: var(--lg-link-bg);
+  /* Redesign: «tun» bloki va «nur» belgisi (docs/redesign/DESIGN.md). */
+  --color-night: var(--lg-night);
+  --color-night-alt: var(--lg-night-alt);
+  --color-night-text: var(--lg-night-text);
+  --color-night-muted: var(--lg-night-muted);
+  --color-night-danger: var(--lg-night-danger);
+  --color-light: var(--lg-light);
+  --color-light-edge: var(--lg-light-edge);
+  --font-serif: 'Source Serif 4', Georgia, serif;
 }
