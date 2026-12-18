@@ -8,7 +8,9 @@ import {
   type LeadsConversionReportResponse,
   REPORT_TYPES,
   type ReportType,
+  REVENUE_UNSET,
   type RevenueForecastResponse,
+  type RevenueGroupBy,
   type RevenueReportResponse,
   type ReportFileFilter,
   type TeacherPerformanceReportResponse,
@@ -22,7 +24,7 @@ import { periodRange, shiftPeriod } from './staff-finance.js';
 const KEY = ['staff', 'reports'] as const;
 const c = t.staffReports;
 
-export type ReportGroupBy = 'month' | 'course' | 'group' | 'teacher';
+export type ReportGroupBy = RevenueGroupBy;
 
 /** Moliyaviy hisobotlar — `finance.view` (FR-FIN-3). */
 const FINANCE: readonly ReportType[] = ['revenue', 'debt-aging'];
@@ -31,7 +33,7 @@ export const reportTypesFor = (permissions: readonly string[]): ReportType[] =>
 
 /** Kesimlar: birinchisi — standart. */
 export const REPORT_GROUPS: Partial<Record<ReportType, readonly ReportGroupBy[]>> = {
-  revenue: ['month', 'course', 'group', 'teacher'],
+  revenue: ['month', 'place', 'subject', 'teacher', 'group'],
   attendance: ['group', 'teacher'],
 };
 
@@ -43,6 +45,39 @@ export interface ReportFilter {
   from?: string;
   to?: string;
   groupBy?: ReportGroupBy;
+  place?: string;
+  subject?: string;
+  teacherId?: string;
+}
+
+/** Tushum ekrani toraytirishi (T-521): bo'sh — hammasi. */
+export interface RevenueScopeState {
+  place: string;
+  subject: string;
+  teacherId: string;
+  /** Faqat bugungi tushum. */
+  today: boolean;
+}
+
+export const ALL_REVENUE: RevenueScopeState = {
+  place: '',
+  subject: '',
+  teacherId: '',
+  today: false,
+};
+
+export function withRevenueScope(
+  f: ReportFilter,
+  s: RevenueScopeState,
+  today: string,
+): ReportFilter {
+  return {
+    ...f,
+    ...(s.today ? { from: today, to: today } : {}),
+    ...(s.place ? { place: s.place } : {}),
+    ...(s.subject ? { subject: s.subject } : {}),
+    ...(s.teacherId ? { teacherId: s.teacherId } : {}),
+  };
 }
 
 export function reportFilter(
@@ -79,19 +114,40 @@ export const pct = (bp: number): string => `${String(Math.round(bp / 10) / 10).r
 const fill = (text: string, v: Record<string, string | number>): string =>
   Object.entries(v).reduce((s, [k, x]) => s.replace(`{${k}}`, String(x)), text);
 
-const monthOr = (name: string): string =>
-  /^\d{4}-\d{2}$/.test(name) ? formatPeriod(name) : name || r.unassigned;
+type RevenueItem = RevenueReportResponse['items'][number];
+
+/** Kesim qatori nomi; egasining oʻz guruhlari — «Oʻzim (…)». */
+export function revenueName({ id, name, own }: RevenueItem): string {
+  if (own) return c.own.replace('{name}', name);
+  if (/^\d{4}-\d{2}$/.test(name)) return formatPeriod(name);
+  return name || (id === REVENUE_UNSET ? r.unset : r.unassigned);
+}
+
+/** Egasining oʻzi va boshqa ustozlar alohida — aralashmasin (Sanjar, 2026-12-18). */
+function ownKpi(items: readonly RevenueItem[]): ReportView['kpi'] {
+  const own = items.find((i) => i.own);
+  if (!own) return [];
+  const others = items
+    .filter((i) => !i.own && i.name)
+    .reduce((s, i) => s + BigInt(i.totalRevenue), 0n);
+  return [
+    { label: c.ownGroups, value: BigInt(own.totalRevenue) },
+    { label: c.otherTeachers, value: others },
+  ];
+}
 
 function revenueView(d: RevenueReportResponse): ReportView {
   return {
     kpi: [
       { label: r.cols.revenue, value: BigInt(d.totalRevenue) },
       { label: r.cols.payments, value: String(d.totalPayments) },
+      ...ownKpi(d.items),
     ],
-    rows: d.items.map((i) => ({
+    rows: [...d.items.filter((i) => i.own), ...d.items.filter((i) => !i.own)].map((i) => ({
       id: i.id,
-      title: monthOr(i.name),
-      subtitle: i.name ? fill(c.payments, { n: i.paymentCount, m: i.studentCount }) : '',
+      title: revenueName(i),
+      subtitle:
+        i.paymentCount > 0 ? fill(c.payments, { n: i.paymentCount, m: i.studentCount }) : '',
       value: BigInt(i.totalRevenue),
     })),
   };

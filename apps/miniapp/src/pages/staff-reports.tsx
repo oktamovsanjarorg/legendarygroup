@@ -5,7 +5,10 @@ import { useState } from 'react';
 import { useClock } from '../data/deps.js';
 import { QueryView } from '../data/query-view.js';
 import { shiftPeriod } from '../data/staff-finance.js';
+import { knownLabels } from '../data/staff-groups.js';
+import { useGroups } from '../data/staff-org.js';
 import {
+  ALL_REVENUE,
   hasPeriod,
   REPORT_GROUPS,
   reportFilter,
@@ -14,6 +17,7 @@ import {
   useForecasts,
   useReport,
   useReportFile,
+  withRevenueScope,
 } from '../data/staff-reports.js';
 import { ForecastsView } from '../screens/staff/forecasts.js';
 import { ReportDetailView, ReportsMenuView } from '../screens/staff/reports.js';
@@ -38,13 +42,31 @@ export function StaffReportsPage() {
   );
 }
 
+/** Tushum filtrlari variantlari — guruhlardagi joy, fan va asosiy ustozlar. */
+function useScopeOptions(enabled: boolean) {
+  const groups = useGroups('all', enabled).data ?? [];
+  const teachers = new Map(
+    groups.flatMap((g) => (g.mainTeacher ? [[g.mainTeacher.id, g.mainTeacher.fullName]] : [])),
+  );
+  return {
+    places: knownLabels(groups, 'place'),
+    subjects: knownLabels(groups, 'subject'),
+    teachers: [...teachers].map(([id, name]) => ({ id, name })),
+  };
+}
+
 function Report({ type }: { type: ReportType }) {
   const toStudent = useOpenStudent();
-  const current = useClock().today().slice(0, 7);
+  const today = useClock().today();
+  const current = today.slice(0, 7);
+  const isRevenue = type === 'revenue';
+  const [scope, setScope] = useState(ALL_REVENUE);
+  const options = useScopeOptions(isRevenue);
   const groups = REPORT_GROUPS[type] ?? [];
   const [period, setPeriod] = useState(current);
   const [groupBy, setGroupBy] = useState<ReportGroupBy | null>(groups[0] ?? null);
-  const filter = reportFilter(type, groupBy, { period, current });
+  const base = reportFilter(type, groupBy, { period, current });
+  const filter = isRevenue ? withRevenueScope(base, scope, today) : base;
   const file = useFileActions(useReportFile(type, filter));
   return (
     <>
@@ -64,6 +86,7 @@ function Report({ type }: { type: ReportType }) {
             }
             file={file.props}
             onStudent={toStudent}
+            scope={isRevenue ? { ...options, value: scope, onChange: setScope } : undefined}
           />
         )}
       </QueryView>

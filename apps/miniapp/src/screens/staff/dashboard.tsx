@@ -59,6 +59,7 @@ export function StaffDashboardView({
   actions = [],
   results,
   intake,
+  revenue,
   onOpen,
 }: {
   k: StaffKpi;
@@ -70,6 +71,8 @@ export function StaffDashboardView({
   results?: ReactNode;
   /** «Qabul» bloki: lidlar va bogʻlanish soʻrovlari (Sanjar, 2026-12-15). */
   intake?: ReactNode;
+  /** Tushum kesimi (T-521) — `finance.view`. */
+  revenue?: ReactNode;
   onOpen: (target: KpiTarget) => void;
 }) {
   return (
@@ -83,6 +86,7 @@ export function StaffDashboardView({
         {t.todo.numbers}
       </h2>
       <KpiGrid k={k} onOpen={onOpen} />
+      {revenue}
     </main>
   );
 }

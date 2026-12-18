@@ -30,6 +30,8 @@ interface ListProps {
   onTests?: () => void;
   /** T-218: «Yana» — guruhga eʼlon (faqat asosiy ustoz guruhlari). */
   onAnnounce?: () => void;
+  /** T-521: shu oy oʻz guruhlari tushumi (BR-49). */
+  revenue?: { title: string; rows: readonly { id: string; title: string; amount: bigint }[] };
 }
 
 type Link = { key: string; title: string; onClick?: () => void };
@@ -73,6 +75,13 @@ export function PayrollView(p: ListProps) {
               chevron
               onClick={() => onOpen(m)}
             />
+          ))}
+        </Section>
+      )}
+      {p.revenue && p.revenue.rows.length > 0 && (
+        <Section title={p.revenue.title}>
+          {p.revenue.rows.map((x) => (
+            <ListItem key={x.id} title={x.title} after={<MoneyText amount={x.amount} />} />
           ))}
         </Section>
       )}

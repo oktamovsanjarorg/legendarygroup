@@ -22,6 +22,7 @@ import { useChatWaiting } from '../data/chat.js';
 import { useMe } from '../session/session.js';
 import { HomeIntake } from './home-intake.js';
 import { HomeResults } from './home-results.js';
+import { HomeRevenue } from './home-revenue.js';
 import { StudentListScreen } from './student-list-screen.js';
 
 const Alert = ({ error }: { error: unknown }) => (
@@ -76,6 +77,7 @@ export function StaffDashboardPage() {
           actions={actions}
           results={<HomeResults />}
           intake={<HomeIntake />}
+          revenue={<HomeRevenue />}
           onOpen={(target) => void navigate({ to: KPI_ROUTES[target] })}
         />
       )}
