@@ -6,13 +6,12 @@ import { useCurrentStudent } from '../data/student-panel.js';
 import { GuardianInviteBlock } from '../pages/guardian-invite.js';
 import { SplashEnd } from '../splash.js';
 import { useMe } from './session.js';
-import { useStaffView } from './staff-view.js';
 
 const g = t.parentGate;
 
 /**
  * 38-band (Sanjar, 2026-12-15 — «majburiy»): oʻquvchi kirgan, lekin birorta ota-onasi botga
- * ulanmagan — ilova oʻrniga taklif ekrani. Xodim koʻrish rejimida toʻsilmaydi.
+ * ulanmagan — ilova oʻrniga taklif ekrani.
  *
  * Bu ekran `Routes` oʻrniga chiziladi, `useSplashUntilSettled` esa `Routes` ichida — shuning
  * uchun logotipni oʻzi yopadi (`SplashEnd`), aks holda u ekranni toʻsib, 12 s dan keyin
@@ -20,8 +19,7 @@ const g = t.parentGate;
  */
 export function ParentGate({ children }: { children: ReactNode }) {
   const me = useMe();
-  const staffView = useStaffView().current;
-  const own = me.activeRole === 'student' && !staffView;
+  const own = me.activeRole === 'student';
   const student = useCurrentStudent(own);
   const [checked, setChecked] = useState(false);
   const id = own && student.data?.guardianTelegram === false ? student.data.id : null;

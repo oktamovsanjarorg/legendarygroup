@@ -26,8 +26,6 @@ interface ListProps {
   onSettings: () => void;
   /** T-214: o'z guruhlari natijalari (jurnal, e'tibor talab qiladiganlar, fayllar). */
   onResults?: () => void;
-  /** O'z o'quvchisining (yoki ota-onasining) panelini ko'rish (Sanjar, 2026-12-15). */
-  onStudentView?: () => void;
   /** T-218: «Yana» — guruh testlari (guruh tanlanadi). */
   onTests?: () => void;
   /** T-218: «Yana» — guruhga eʼlon (faqat asosiy ustoz guruhlari). */
@@ -42,7 +40,6 @@ function MoreLinks(p: ListProps) {
     { key: 'results', title: t.payroll.results, onClick: p.onResults },
     { key: 'tests', title: t.payroll.tests, onClick: p.onTests },
     { key: 'announce', title: t.payroll.announce, onClick: p.onAnnounce },
-    { key: 'view', title: t.staffView.title, onClick: p.onStudentView },
   ];
   const shown = links.filter((l) => l.onClick);
   if (shown.length === 0) return null;
