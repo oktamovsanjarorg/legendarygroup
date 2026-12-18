@@ -23,6 +23,7 @@
 | —   | [ux/design-system.md](ux/design-system.md)         | Tokenlar (kod: ui-core), komponentlar katalogi, ikonlar, bot shablonlari          |
 | —   | [ux/screens.md](ux/screens.md)                     | Ekranlar xaritasi (ID), FR qamrovi, oqimlar, deep link'lar                        |
 | 12  | [12-ai-playbook.md](12-ai-playbook.md)             | AI agent ish tartibi: prompt shablonlari, kod tuzilishi, qaror qoidalari          |
+| —   | [redesign/](redesign/README.md)                    | Redesign taklifi (2026-12): hozirgi holat, oqimlar, dizayn tizimi, reja, maketlar |
 | —   | [../CLAUDE.md](../CLAUDE.md)                       | Kod yozuvchi AI agentlar uchun qat'iy qoidalar                                    |
 | —   | [adr/](adr/)                                       | Arxitektura qarorlari jurnali (ADR)                                               |
 | —   | [plan-2026-12.md](plan-2026-12.md)                 | Reja: Xabarlar, ota-ona/oʻquvchi rejimlari, oʻz onlayn test tizimi (UI/UX bilan)  |
