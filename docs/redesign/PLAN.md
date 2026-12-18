@@ -1,5 +1,6 @@
 # Bajarish rejasi
 
+> Bu redesign qismi. Hamma ish (xatolar, yanvar hisobi, xavfsizlik, tezlik) bitta tartibda: [PLAN-FULL.md](PLAN-FULL.md); savollar: [QUESTIONS.md](QUESTIONS.md).
 > Boshlanishi: Sanjar "bajartir" desa. Har bo'lak alohida PR (yoki a, b, c PR'lar), o'z testi va skrinshoti bilan. Hajm: S, M, L (nisbiy).
 > PR chegarasi 400 qator (CLAUDE.md): L bo'laklar ichida bo'lingan. Har bo'lak boshida `docs/09-tasks.md` ga T-qator ochiladi (keyingi bo'sh ID: T-509).
 > Model: **sonnet** odatiy; **opus** umumiy karkas, davomat va pulga tegadigan joylarda.
@@ -45,7 +46,7 @@ flowchart LR
 | R-11 | **Guruhlar.** Ro'yxat; guruh sahifasi 4 bo'lim (xodim va ustozda bitta karkas)                                                                                                                                                                           | `panel-07`                   | sonnet | M    | R-07       |
 | R-12 | **Statistika.** Telefon va kompyuter; "Moliya" shu sahifa ichiga (3-qaror)                                                                                                                                                                               | `panel-08`                   | opus   | M    | R-02, R-07 |
 | R-13 | **Testlar (ustoz).** Bitta ro'yxat, yaratish, tahlil; T-279 (qog'oz test UI) shu yerda tugatiladi                                                                                                                                                        | `panel-10`                   | sonnet | M    | R-11       |
-| R-14 | **Qolgan xodim ekranlari.** Maketsiz, [DESIGN.md](DESIGN.md) qoidalari bo'yicha: a) sozlamalar, xodimlar; b) oylik, xarajat, kassa, hisobot; c) lidlar, kalendar, audit, e'lonlar                                                                        | —                            | sonnet | L    | R-09…R-11  |
+| R-14 | **Qolgan xodim ekranlari.** Asosiylari maketda (`panel-11`…`15`), qolgani [DESIGN.md](DESIGN.md) qoidalari bo'yicha: a) sozlamalar, xodimlar; b) oylik, xarajat, kassa, hisobot; c) lidlar, kalendar, audit, e'lonlar                                    | —                            | sonnet | L    | R-09…R-11  |
 | R-15 | **Bot matnlari.** Birinchi qator, tugmalar, bitta nom. Yangi xabar turi yo'q (5-qaror)                                                                                                                                                                   | `bot-01`                     | sonnet | M    | R-01       |
 | R-16 | **Sayt.** Bosh sahifa                                                                                                                                                                                                                                    | `sayt-01`                    | sonnet | S    | R-01       |
 | R-17 | **Yakun.** Eski komponentlarni o'chirish (`ActionTile`, `KpiTile`, `IconTone`), `11-ux.md`, `ux/design-system.md`, `ux/screens.md` va `docs/ux/screens/` rasmlarini yangilash, birinchi yuklanish hajmini solishtirish, `redesign` → `main` PR           | —                            | sonnet | S    | hammasi    |
