@@ -144,6 +144,13 @@ export const botMessages = {
     body: 'Barcha maʼlumotlar (davomat, dars jadvali, baholar va toʻlovlar) ilova ichida joylashgan.\n\nIlovani ochish uchun pastdagi tugmani bosing yoki /help buyrugʻidan foydalaning.',
   },
   openApp: 'Ilovani ochish',
+  /** T-262: ota-ona/oʻquvchi xabari ostidagi ish tugmasi (Mini App kerakli ekrani). */
+  notifyAction: {
+    result: 'Natijani koʻrish',
+    pay: 'Toʻlash',
+    reply: 'Javob yozish',
+    startTest: 'Testni boshlash',
+  },
   menuButton: 'Ilova',
   error: 'Kutilmagan xato yuz berdi. Birozdan keyin qayta urinib koʻring.',
 } as const;

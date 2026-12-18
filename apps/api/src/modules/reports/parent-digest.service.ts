@@ -175,6 +175,7 @@ export class ParentDigestService {
           userId: link.guardianUserId,
           type: 'weekly_parent_report',
           payload: {
+            studentId: link.studentId,
             studentName: report.studentName,
             attendedLessons: report.attendedLessons,
             totalLessons: report.totalLessons,
@@ -220,6 +221,7 @@ export class ParentDigestService {
           userId: link.guardianUserId,
           type: 'monthly_parent_report',
           payload: {
+            studentId: link.studentId,
             studentName: report.studentName,
             attendance: percentText(report),
             averageGrade: report.averageGrade,
