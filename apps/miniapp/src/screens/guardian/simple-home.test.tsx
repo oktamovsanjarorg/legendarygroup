@@ -2,6 +2,7 @@ import { miniappMessages as t } from '@lg/i18n';
 import { TelegramProvider } from '@lg/ui-tg';
 import { createFakeWebApp } from '@lg/ui-tg/testing';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { GuardianHome } from '@lg/contracts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CHILDREN } from './mock.js';
 import type { ChildResults } from './results.js';
@@ -33,6 +34,7 @@ const view = (over: Partial<Parameters<typeof SimpleHomeView>[0]> = {}) => {
     onAbsence: vi.fn(),
     onSelect: vi.fn(),
     onCharts: vi.fn(),
+    onResult: vi.fn(),
   };
   render(
     <TelegramProvider webApp={createFakeWebApp()}>
@@ -67,5 +69,48 @@ describe('42-band: ota-ona — bitta oddiy ekran', () => {
     expect(screen.queryByRole('button', { name: t.childHome.pay })).toBeNull();
     expect(screen.queryByText(s.grades)).toBeNull();
     expect(screen.getByRole('button', { name: s.chat })).toBeTruthy();
+  });
+});
+
+const HOME: GuardianHome = {
+  studentId: 'c1',
+  attention: [
+    { kind: 'debt', amount: '150000', dueDate: '2026-12-20' },
+    { kind: 'absent_today', groupName: 'IELTS-1' },
+    { kind: 'new_result', testId: 'tt', title: 'Mock', percent: 64 },
+    { kind: 'center_reply', at: '2026-12-17T09:00:00Z', text: 'Ertaga kelinglar' },
+  ],
+  lastTest: { testId: 'tt', title: 'Mock', date: '2026-12-16', percent: 64, groupAverage: 70 },
+};
+const at_ = t.attention;
+
+describe('T-260 Diqqat kartasi va oxirgi test (MG-01, §B1)', () => {
+  it('har band oʻz ekraniga: qarz → Toʻlash, kelmadi → natijalar, yangi natija → test, javob → chat', () => {
+    const f = view({ home: HOME });
+    const card = screen.getByRole('region', { name: at_.title });
+    expect(card).toBeTruthy();
+    fireEvent.click(screen.getByText(/^Qarz: 150.000/));
+    fireEvent.click(screen.getByText(at_.absentToday));
+    fireEvent.click(screen.getByText(at_.newResult.replace('{title}', 'Mock')));
+    fireEvent.click(screen.getByText(at_.centerReply));
+    expect(f.onPay).toHaveBeenCalledTimes(1);
+    expect(f.onCharts).toHaveBeenCalledTimes(1);
+    expect(f.onResult).toHaveBeenCalledWith('tt');
+    expect(f.onChat).toHaveBeenCalledTimes(1);
+  });
+
+  it('oxirgi test — foiz va oʻrtachadan past (↓); Q-42: oʻrin yoʻq', () => {
+    const f = view({ home: { ...HOME, attention: [] }, results: undefined });
+    expect(screen.queryByRole('region', { name: at_.title })).toBeNull();
+    expect(screen.getByText('64%')).toBeTruthy();
+    expect(screen.getByText(s.belowAverage, { exact: false })).toBeTruthy();
+    fireEvent.click(screen.getByText(s.lastTest));
+    expect(f.onResult).toHaveBeenCalledWith('tt');
+  });
+
+  it('boshqa farzand tanlangan, uniki hali yuklanmagan — eski bloklar chiqmaydi', () => {
+    view({ home: HOME, selected: 'c2' });
+    expect(screen.queryByRole('region', { name: at_.title })).toBeNull();
+    expect(screen.queryByText(s.lastTest)).toBeNull();
   });
 });

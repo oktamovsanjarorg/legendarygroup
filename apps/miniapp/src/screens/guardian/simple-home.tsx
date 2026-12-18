@@ -1,6 +1,8 @@
 import { formatDateShort, formatMoney, miniappMessages as t } from '@lg/i18n';
 import { ChildSwitcher, EmptyState } from '@lg/ui-tg';
 import { ArrowDown, ArrowUp, ChartLine, MessageCircle } from 'lucide-react';
+import type { GuardianHome, GuardianLastTest } from '@lg/contracts';
+import { AttentionCard, LastTestCard } from './attention.js';
 import { type ChildSummary, TodayCard } from './home.js';
 import type { ChildResults } from './results.js';
 
@@ -17,6 +19,10 @@ interface Props {
   onAbsence: () => void;
   /** 42-band: «Natijalar va grafiklar» ekrani. */
   onCharts?: () => void;
+  /** T-260: Diqqat kartasi va oxirgi test (`GET /guardian/home`); yuklanmagan/xato — bloklar chiqmaydi. */
+  home?: GuardianHome;
+  /** T-260: «Yangi natija» / oxirgi test → MG-03. */
+  onResult?: (testId: string) => void;
 }
 
 function Tile({ label, value, extra }: { label: string; value: string; extra?: React.ReactNode }) {
@@ -109,6 +115,40 @@ function Comment({ r }: { r: ChildResults }) {
   );
 }
 
+function DebtRow({ debt, onPay }: { debt: bigint; onPay: () => void }) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-2xl bg-danger-bg p-4">
+      <span className="text-xl font-bold text-danger">
+        {s.debtLine.replace('{amount}', formatMoney(debt))}
+      </span>
+      <button
+        type="button"
+        onClick={onPay}
+        className="shrink-0 rounded-xl bg-danger px-4 py-2.5 text-lg font-semibold text-white"
+      >
+        {t.childHome.pay}
+      </button>
+    </div>
+  );
+}
+
+/** Oʻrni/davomat, oxirgi onlayn test (T-260), baholar va ustoz izohi. */
+function ResultBlocks(p: {
+  r?: ChildResults;
+  last?: GuardianLastTest | null;
+  onResult: (testId: string) => void;
+}) {
+  const { r, last } = p;
+  return (
+    <>
+      {r && <Standing r={r} />}
+      {last && <LastTestCard test={last} onOpen={() => p.onResult(last.testId)} />}
+      {r && <Grades r={r} />}
+      {r && <Comment r={r} />}
+    </>
+  );
+}
+
 /**
  * MG-01 (42-band, Sanjar 2026-12-15): ota-ona uchun BITTA oddiy ekran — tab va menyu yoʻq,
  * katta yozuv. Bugun, oʻrni va davomat, oxirgi baholar, ustoz izohi, qarz, «Ustozga yozish».
@@ -118,6 +158,9 @@ export function SimpleHomeView(p: Props) {
   if (!child)
     return <EmptyState title={t.childHome.noChildren} hint={t.childHome.noChildrenHint} />;
   const tabs = p.items.map((c) => ({ id: c.id, name: c.name.split(' ')[1] ?? c.name }));
+  // Boshqa farzand tanlanib, yangisi hali yuklanmagan boʻlsa — eski farzand bloklari chiqmaydi.
+  const home = p.home?.studentId === child.id ? p.home : undefined;
+  const onResult = (id: string) => (p.onResult ? p.onResult(id) : p.onCharts?.());
   return (
     <main className="flex flex-col gap-3 p-3 pb-8">
       {p.items.length > 1 && (
@@ -129,10 +172,17 @@ export function SimpleHomeView(p: Props) {
         />
       )}
       <h1 className="px-1 text-3xl font-bold text-text">{child.name}</h1>
+      {home && (
+        <AttentionCard
+          items={home.attention}
+          onPay={p.onPay}
+          onAbsence={p.onCharts ?? p.onAbsence}
+          onResult={onResult}
+          onChat={p.onChat}
+        />
+      )}
       <TodayCard s={child.today} next={child.next} />
-      {p.results && <Standing r={p.results} />}
-      {p.results && <Grades r={p.results} />}
-      {p.results && <Comment r={p.results} />}
+      <ResultBlocks r={p.results} last={home?.lastTest} onResult={onResult} />
       {p.onCharts && (
         <button
           type="button"
@@ -143,20 +193,7 @@ export function SimpleHomeView(p: Props) {
           {s.charts}
         </button>
       )}
-      {child.debt !== null && child.debt > 0n && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl bg-danger-bg p-4">
-          <span className="text-xl font-bold text-danger">
-            {s.debtLine.replace('{amount}', formatMoney(child.debt))}
-          </span>
-          <button
-            type="button"
-            onClick={p.onPay}
-            className="shrink-0 rounded-xl bg-danger px-4 py-2.5 text-lg font-semibold text-white"
-          >
-            {t.childHome.pay}
-          </button>
-        </div>
-      )}
+      {child.debt !== null && child.debt > 0n && <DebtRow debt={child.debt} onPay={p.onPay} />}
       <button
         type="button"
         onClick={p.onChat}
