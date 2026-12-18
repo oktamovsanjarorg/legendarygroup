@@ -93,9 +93,7 @@ export class AttendanceNoticeProcessor {
       .map((r) => r.guardianUserId)
       .filter((id): id is string => Boolean(id));
 
-    if (validParentUserIds.length === 0) {
-      return;
-    }
+    if (validParentUserIds.length === 0) return;
 
     const notifType = isAbsent ? 'attendance_absent' : 'attendance_late';
     const comment = await this.guardianComment(lessonId, studentId);
@@ -105,6 +103,7 @@ export class AttendanceNoticeProcessor {
         userId: guardianUserId,
         type: notifType,
         payload: {
+          studentId,
           studentName: current.studentName,
           groupName: current.groupName,
           date: current.date,

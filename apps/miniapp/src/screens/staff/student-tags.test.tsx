@@ -49,4 +49,17 @@ describe('Roʻyxat teglari (kartani ochmasdan)', () => {
     expect(tags.every((x) => !/\p{Extended_Pictographic}/u.test(x.text))).toBe(true);
     expect(tags.slice(1).every((x) => x.icon !== undefined)).toBe(true);
   });
+
+  it('T-248: har tegda ikonka — rang yagona belgi emas (qarz, kelmadi, kech ham)', () => {
+    const tags = studentTags({
+      ...base,
+      debt: 1n,
+      frozen: true,
+      month: { absent: 2, late: 2 },
+      telegram: true,
+      guardianTelegram: false,
+    });
+    expect(tags).toHaveLength(6);
+    expect(tags.every((x) => x.icon !== undefined)).toBe(true);
+  });
 });

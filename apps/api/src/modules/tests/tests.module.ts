@@ -17,6 +17,7 @@ import { AttemptsService } from './attempts.service.js';
 import { ExcelTestService } from './excel-test.service.js';
 import { OnlineTestsController } from './online-tests.controller.js';
 import { OnlineTestsRepository } from './online-tests.repository.js';
+import { ChildTestsService } from './child-tests.service.js';
 import { MyTestsService } from './my-tests.service.js';
 import { OnlineTestsService } from './online-tests.service.js';
 import { PaperExcelService } from './paper-excel.service.js';
@@ -46,6 +47,7 @@ import { TestsService } from './tests.service.js';
     OnlineTestsRepository,
     OnlineTestsService,
     MyTestsService,
+    ChildTestsService,
     TestAnalysisService,
     PaperAnswersService,
     PaperExcelService,
@@ -55,6 +57,6 @@ import { TestsService } from './tests.service.js';
     OnlineTestNotifier,
     AttemptsRegradeService,
   ],
-  exports: [TestsService, TestsRepository, ExcelTestService],
+  exports: [TestsService, TestsRepository, ExcelTestService, ChildTestsService],
 })
 export class TestsModule {}

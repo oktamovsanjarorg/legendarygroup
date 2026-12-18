@@ -421,6 +421,13 @@
       "when": 1797287609044,
       "tag": "0059_system_owner",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1797542085158,
+      "tag": "0060_child_notification_settings",
+      "breakpoints": true
     }
   ]
 }

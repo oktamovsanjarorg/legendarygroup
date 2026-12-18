@@ -11,7 +11,7 @@ import {
   useHaptic,
   useMainButton,
 } from '@lg/ui-tg';
-import { CheckCircle2, WifiOff } from 'lucide-react';
+import { CheckCircle2, FileText, WifiOff } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
   changedGrades,
@@ -162,7 +162,13 @@ function ResultsLink({ onClick, dirty }: { onClick?: () => void; dirty: boolean 
           {l.resultsAfterSave}
         </p>
       ) : (
-        <InlineButton onClick={onClick}>{l.results}</InlineButton>
+        <InlineButton onClick={onClick}>
+          {/* T-248: emoji oʻrniga lucide ikonka (design-system §2) — hamma telefonda bir xil */}
+          <span className="inline-flex items-center gap-1.5">
+            <FileText className="size-5" aria-hidden />
+            {l.results}
+          </span>
+        </InlineButton>
       )}
     </div>
   );

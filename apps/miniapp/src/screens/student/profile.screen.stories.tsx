@@ -2,7 +2,8 @@ import { miniappMessages as t } from '@lg/i18n';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { InviteGuardian } from '../common/invite-guardian.js';
 import { OfflineFrame, STUDENT_TABS, stateStories, TabRoot } from '../story-kit.js';
-import { STUDENT } from './mock.js';
+import { GUARDIANS, PREFS, STUDENT } from './mock.js';
+import { GuardianRows, NotificationPrefsSection } from './profile-parts.js';
 import { StudentProfileView } from './profile.js';
 
 const noop = () => undefined;
@@ -38,6 +39,28 @@ export const InviteSent: Story = {
           onInvite={noop}
         />
       }
+    />
+  ),
+};
+/** T-265: ulangan ota-onalar, «Ota-onamni ulash» va bildirishnoma sozlamalari. */
+export const Guardians: Story = {
+  render: () => (
+    <StudentProfileView
+      student={STUDENT}
+      onSettings={noop}
+      invite={
+        <InviteGuardian
+          title={t.guardianInvite.studentSection}
+          hint={t.guardianInvite.studentHint}
+          action={t.studentPanel.linkGuardian}
+          busy={false}
+          url={null}
+          onInvite={noop}
+        >
+          <GuardianRows guardians={GUARDIANS} />
+        </InviteGuardian>
+      }
+      notifications={<NotificationPrefsSection prefs={PREFS} onToggle={noop} />}
     />
   ),
 };

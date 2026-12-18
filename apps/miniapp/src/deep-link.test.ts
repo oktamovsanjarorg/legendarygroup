@@ -38,9 +38,9 @@ describe('parseStartParam (screens.md §5)', () => {
     expect(parseStartParam(param)).toBeNull();
   });
 
-  it('jadvaldagi har prefiks screens.md §5 dagi 20 qatorni qamraydi', () => {
-    expect(DEEP_LINK_RULES).toHaveLength(20);
-    expect(new Set(DEEP_LINK_RULES.map((r) => r.key)).size).toBe(20);
+  it('jadvaldagi har prefiks screens.md §5 dagi 22 qatorni qamraydi', () => {
+    expect(DEEP_LINK_RULES).toHaveLength(22);
+    expect(new Set(DEEP_LINK_RULES.map((r) => r.key)).size).toBe(22);
   });
 });
 
@@ -72,5 +72,18 @@ describe('startParamOf (T-276: bot tugmasi URL dagi ?startapp=)', () => {
     expect(startParamOf('tst_1', '?startapp=otst_2')).toBe('tst_1');
     expect(startParamOf(undefined, '?startapp=otst_2')).toBe('otst_2');
     expect(startParamOf(undefined, '')).toBeUndefined();
+  });
+});
+
+describe('T-262: bildirishnoma tugmalari havolalari', () => {
+  it('msg — yozishma, ota-ona va oʻquvchi', () => {
+    const l = parseStartParam('msg');
+    expect(l).toEqual({ screen: 'MG-12', roles: ['guardian', 'student'] });
+    expect(l && deepLinkPath(l)).toBe('/chat');
+  });
+  it('myres — oʻz natijalari (rolga qarab)', () => {
+    const l = parseStartParam('myres');
+    expect(l?.roles).toEqual(['guardian', 'student']);
+    expect(l && deepLinkPath(l)).toBe('/results');
   });
 });

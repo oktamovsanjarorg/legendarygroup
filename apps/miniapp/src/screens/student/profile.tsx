@@ -9,12 +9,14 @@ interface Props {
   onSettings: () => void;
   /** T-222: ota-onani taklif qilish. */
   invite?: ReactNode;
+  /** T-265: bildirishnoma sozlamalari. */
+  notifications?: ReactNode;
 }
 
 /**
  * M-STU-04 Oʻquvchi profili va guruhlari (T-126).
  */
-export function StudentProfileView({ student, onSettings, invite }: Props) {
+export function StudentProfileView({ student, onSettings, invite, notifications }: Props) {
   return (
     <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
       <h1 className="px-2 text-2xl font-bold text-text">{t.studentPanel.profileTitle}</h1>
@@ -45,6 +47,8 @@ export function StudentProfileView({ student, onSettings, invite }: Props) {
       </Section>
 
       {invite}
+
+      {notifications}
 
       <Section title={t.studentPanel.centerName}>
         <ListItem

@@ -18,6 +18,7 @@ const GuardianResultsPage = family('GuardianResultsPage');
 const StudentProfilePage = family('StudentProfilePage');
 const TeacherProfilePage = teacher('TeacherProfilePage');
 const GuardianReceiptPage = family('GuardianReceiptPage');
+const GuardianTestResultPage = family('GuardianTestResultPage');
 
 const home = createRoute({ getParentRoute: () => root, path: '/', component: HomePage });
 const settings = createRoute({
@@ -141,6 +142,12 @@ const teacherProfile = createRoute({
   component: ProfileRoute,
 });
 
+const teacherPick = createRoute({
+  getParentRoute: () => root,
+  path: '/pick/$action',
+  component: teacher('TeacherPickGroupPage'),
+});
+
 const teacherPayroll = createRoute({
   getParentRoute: () => root,
   path: '/payroll/$id',
@@ -166,6 +173,14 @@ const guardianReceipt = createRoute({
     return <GuardianReceiptPage number={number} />;
   },
 });
+const guardianTestResult = createRoute({
+  getParentRoute: () => root,
+  path: '/child-test/$testId',
+  component: function ChildTestRoute() {
+    const { testId } = guardianTestResult.useParams();
+    return <GuardianTestResultPage testId={testId} />;
+  },
+});
 const guardianMore = createRoute({
   getParentRoute: () => root,
   path: '/more',
@@ -188,6 +203,11 @@ const guardianAbsence = createRoute({
   getParentRoute: () => root,
   path: '/absence',
   component: family('GuardianAbsencePage'),
+});
+const guardianNotifySettings = createRoute({
+  getParentRoute: () => root,
+  path: '/notifications',
+  component: family('GuardianNotifySettingsPage'),
 });
 
 const routeTree = root.addChildren([
@@ -213,13 +233,16 @@ const routeTree = root.addChildren([
   teacherComment,
   teacherProfile,
   teacherPayroll,
+  teacherPick,
   guardianResults,
   guardianPayments,
   guardianReceipt,
+  guardianTestResult,
   guardianMore,
   guardianPay,
   guardianSubmission,
   guardianAbsence,
+  guardianNotifySettings,
   ...staffRoutes,
   ...chatRoutes,
   ...resultsRoutes,

@@ -1,6 +1,8 @@
 import type {
   LessonDto,
   MyOnlineTestItem,
+  NotificationPreference,
+  StudentGuardian,
   StudentListRow,
   StudentProgressResponse,
   TestResultItem,
@@ -122,3 +124,38 @@ export const SCORED_TEST: MyOnlineTestItem = {
   },
   questionCount: 20,
 };
+
+/** T-265: ulangan ota-onalar (telefon oʻquvchiga koʻrinmaydi). */
+export const GUARDIANS: StudentGuardian[] = [
+  {
+    guardianId: 'gd1',
+    fullName: 'Dilnoza Aliyeva',
+    phone: null,
+    relation: 'mother',
+    isPrimary: true,
+    notify: true,
+    linked: true,
+  },
+  {
+    guardianId: 'gd2',
+    fullName: 'Rustam Aliyev',
+    phone: null,
+    relation: 'father',
+    isPrimary: false,
+    notify: true,
+    linked: false,
+  },
+];
+
+/** T-265: oʻquvchi bildirishnoma sozlamalari. */
+export const PREFS: NotificationPreference[] = [
+  { type: 'online_test_opened', enabled: true, isMandatory: false, titleUz: 'Onlayn test ochildi' },
+  {
+    type: 'online_test_reminder',
+    enabled: true,
+    isMandatory: false,
+    titleUz: 'Onlayn test eslatmasi',
+  },
+  { type: 'announcement', enabled: false, isMandatory: false, titleUz: 'Markaz eʼloni' },
+  { type: 'chat_reply', enabled: true, isMandatory: true, titleUz: 'Markaz javobi' },
+];
