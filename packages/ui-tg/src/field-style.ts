@@ -1,12 +1,15 @@
 /**
- * Kiritish maydonlari uslubi: maydon kartochka (`bg-bg`) ichida ham ko'rinsin —
- * kulrang fon, chegara, fokusda primary ramka (egasi fikri, 2026-12-14).
+ * Kiritish maydonlari uslubi (docs/redesign/DESIGN.md): oq fon, 1,5 px chet (`border-strong`),
+ * burchak 10 px; fokusda chet `primary` (tun) va qalinroq. Xato — `danger` chet.
  */
-export const FIELD_LABEL = 'px-1 text-sm font-medium text-text-muted';
+export const FIELD_LABEL = 'text-sm font-medium text-text';
 
-export const FIELD_BOX =
-  'rounded-xl border border-border bg-surface text-base text-text outline-none transition-colors placeholder:text-text-muted focus:border-primary focus:bg-bg focus:ring-2 focus:ring-primary/20 aria-invalid:border-danger';
+const EDGE = 'rounded-[10px] border-[1.5px] border-border-strong bg-bg transition-colors';
+
+export const FIELD_BOX = `${EDGE} text-base text-text outline-none placeholder:text-text-muted focus:border-primary focus:ring-1 focus:ring-primary aria-invalid:border-danger`;
 
 /** Ichida `input` bo'lgan konteyner (summa maydoni). */
-export const FIELD_WRAP =
-  'rounded-xl border border-border bg-surface transition-colors focus-within:border-primary focus-within:bg-bg focus-within:ring-2 focus-within:ring-primary/20';
+export const FIELD_WRAP = `${EDGE} focus-within:border-primary focus-within:ring-1 focus-within:ring-primary`;
+
+/** Maydon ostidagi izoh va xato. */
+export const FIELD_NOTE = 'text-[13px]';

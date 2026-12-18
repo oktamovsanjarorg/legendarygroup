@@ -60,6 +60,27 @@ describe('SideNav (T-164, Q-113)', () => {
   });
 });
 
+describe('SideNav (redesign: tun paneli)', () => {
+  it('panel tun rangida; ichida semantik ranglar tun qiymatlarida (brand/footer oʻqiladi)', () => {
+    render(
+      <SideNav
+        groups={[{ key: 'm', items: [{ to: '/', label: 'Bugun', icon: House, tone: 'blue' }] }]}
+        active="/"
+        onSelect={vi.fn()}
+        brand={<span className="text-text">Legendary Academy</span>}
+      />,
+    );
+    const nav = screen.getByRole('navigation');
+    expect(nav.className).toContain('bg-night');
+    expect(nav.style.getPropertyValue('--color-text')).toBe('var(--lg-night-text)');
+    const on = screen.getByRole('button', { name: 'Bugun' });
+    expect(on.getAttribute('aria-current')).toBe('page');
+    expect(on.className).toContain('var(--color-light)');
+    // Rangli ikonka katagi yoʻq: `tone` berilsa ham oddiy ikonka.
+    expect(on.querySelector('span > svg')).toBeNull();
+  });
+});
+
 describe('QuickActions (Q-113)', () => {
   it('boʻsh roʻyxat — hech narsa; bosilsa amal', () => {
     const { container } = render(<QuickActions items={[]} />);
