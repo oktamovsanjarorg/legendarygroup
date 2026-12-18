@@ -13,6 +13,7 @@ import { X } from 'lucide-react';
 import { useState } from 'react';
 import { type GroupForm, groupReady, scheduleText } from '../../data/staff-groups.js';
 import { EmptyRow, Fields, Screen } from './form-kit.js';
+import { type GroupLabels, LabelFields } from './group-label-fields.js';
 import { ChoiceSection } from './kit.js';
 
 const c = t.staffGroups;
@@ -127,6 +128,8 @@ export interface GroupFormViewProps {
   rooms: readonly (Option & { capacity: number })[];
   teachers: readonly Option[];
   saving: boolean;
+  /** Avval kiritilgan joy va fanlar. */
+  labels?: GroupLabels;
   onForm: (f: GroupForm) => void;
   onSave: () => void;
 }
@@ -202,6 +205,7 @@ export function GroupFormView(p: GroupFormViewProps) {
         />
       )}
       <MainFields {...p} />
+      <LabelFields {...p} />
       <ChoiceSection
         title={c.room}
         value={form.roomId ?? NONE}

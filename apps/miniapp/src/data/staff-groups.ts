@@ -21,6 +21,9 @@ const c = t.staffGroups;
 /** MS-20 forma: sonlar matn ko'rinishida, pul — bigint. */
 export interface GroupForm {
   name: string;
+  /** Joy (filial) va fan — tushum kesimi uchun (ADR 0015); bo'sh — belgilanmagan. */
+  place: string;
+  subject: string;
   courseId: string | null;
   roomId: string | null;
   price: bigint | null;
@@ -33,6 +36,8 @@ export interface GroupForm {
 
 export const emptyGroup = (today: string): GroupForm => ({
   name: '',
+  place: '',
+  subject: '',
   courseId: null,
   roomId: null,
   price: null,
@@ -45,6 +50,8 @@ export const emptyGroup = (today: string): GroupForm => ({
 
 export const groupForm = (g: GroupDetail): GroupForm => ({
   name: g.name,
+  place: g.place ?? '',
+  subject: g.subject ?? '',
   courseId: g.course.id,
   roomId: g.room?.id ?? null,
   price: BigInt(g.monthlyPrice),
@@ -55,10 +62,20 @@ export const groupForm = (g: GroupDetail): GroupForm => ({
   slots: [],
 });
 
+/** Bo'sh — `null`; 1 harf — tayyor emas. */
+const label = (s: string): string | null => s.trim() || null;
+const labelOk = (s: string) => s.trim().length !== 1;
+
+/** Mavjud guruhlardagi joy/fan nomlari — formada bir bosishda tanlash uchun. */
+export const knownLabels = (groups: readonly GroupListItem[], key: 'place' | 'subject'): string[] =>
+  [...new Set(groups.map((g) => g[key]).filter((x) => !!x))].map(String).sort();
+
 const max = (f: GroupForm) => Number(f.maxStudents);
 
 export const groupReady = (f: GroupForm): boolean =>
   f.name.trim().length >= 2 &&
+  labelOk(f.place) &&
+  labelOk(f.subject) &&
   f.courseId !== null &&
   f.price !== null &&
   Number.isInteger(max(f)) &&
@@ -69,6 +86,8 @@ export const groupReady = (f: GroupForm): boolean =>
 
 export const createGroupBody = (f: GroupForm): CreateGroupRequest => ({
   name: f.name.trim(),
+  place: label(f.place),
+  subject: label(f.subject),
   courseId: f.courseId ?? '',
   roomId: f.roomId,
   monthlyPrice: String(f.price),
@@ -83,13 +102,20 @@ export const createGroupBody = (f: GroupForm): CreateGroupRequest => ({
 export function updateGroupBody(f: GroupForm, g: GroupDetail): Record<string, unknown> | null {
   const next = {
     name: f.name.trim(),
+    place: label(f.place),
+    subject: label(f.subject),
     roomId: f.roomId,
     monthlyPrice: String(f.price),
     maxStudents: max(f),
     startDate: f.startDate,
     endDate: f.endDate || null,
   } satisfies Record<keyof UpdateGroupRequest, unknown>;
-  const prev: typeof next = { ...g, roomId: g.room?.id ?? null };
+  const prev: typeof next = {
+    ...g,
+    place: g.place ?? null,
+    subject: g.subject ?? null,
+    roomId: g.room?.id ?? null,
+  };
   const keys = Object.keys(next) as (keyof typeof next)[];
   const patch = Object.fromEntries(
     keys.filter((k) => next[k] !== prev[k]).map((k) => [k, next[k]]),
@@ -135,7 +161,11 @@ export function conflictText(e: unknown): string | null {
 
 export const matches = (g: GroupListItem, q: string): boolean => {
   const norm = (s: string) => s.toLowerCase().replace(/[ʻʼ'’‘`]/g, '');
-  return norm([g.name, g.course.name, g.mainTeacher?.fullName ?? ''].join(' ')).includes(norm(q));
+  return norm(
+    [g.name, g.course.name, g.place ?? '', g.subject ?? '', g.mainTeacher?.fullName ?? ''].join(
+      ' ',
+    ),
+  ).includes(norm(q));
 };
 
 export function useGroup(id: string) {

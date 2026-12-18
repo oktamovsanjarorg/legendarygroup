@@ -1,6 +1,7 @@
 import type { RoleCode } from '@lg/contracts';
-import { closeDb, createDb, type Database, seed } from '@lg/db';
+import { auditLogs, closeDb, createDb, type Database, seed } from '@lg/db';
 import { addDays, formatDateToYmd } from '@lg/domain';
+import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createUserWithRole, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
@@ -272,5 +273,33 @@ describe('Jadval va ustoz almashtirish (FR-ORG-6)', () => {
       to: addDays(today, 10),
     });
     expect(res.json<Detail>().teachers.find((x) => x.id === main.id)?.to).toBe(addDays(today, 10));
+  });
+});
+
+describe('ADR 0015: guruhda joy (filial) va fan', () => {
+  it('saqlanadi, yozuvi mavjudiga moslanadi, tahrir va tozalash — auditda', async () => {
+    const make = async (name: string, over: object) =>
+      (
+        await call(
+          'POST',
+          'groups',
+          group(name, { roomId: null, slots: [], teachers: [], ...over }),
+        )
+      ).json<Detail & { place: string | null; subject: string | null }>();
+    const first = await make('Kesim-1', { place: 'Chelak', subject: 'Oʻzbek tili' });
+    expect(first).toMatchObject({ place: 'Chelak', subject: 'Oʻzbek tili' });
+    const same = await make('Kesim-2', { place: ' chelak ', subject: "o'zbek tili" });
+    expect(same).toMatchObject({ place: 'Chelak', subject: 'Oʻzbek tili' });
+    expect(await make('Kesim-3', {})).toMatchObject({ place: null, subject: null });
+
+    const patched = await call('PATCH', `groups/${same.id}`, { place: 'Shahar', subject: null });
+    expect(patched.json()).toMatchObject({ place: 'Shahar', subject: null });
+    const bad = await call('PATCH', `groups/${same.id}`, { place: 'x' });
+    expect(bad.statusCode).toBe(400);
+    const [log] = await db
+      .select()
+      .from(auditLogs)
+      .where(and(eq(auditLogs.entityId, same.id), eq(auditLogs.action, 'group.update')));
+    expect(log).toMatchObject({ before: { place: 'Chelak' }, after: { place: 'Shahar' } });
   });
 });

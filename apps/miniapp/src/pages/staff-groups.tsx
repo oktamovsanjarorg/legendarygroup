@@ -10,6 +10,7 @@ import {
   createGroupBody,
   emptyGroup,
   groupForm,
+  knownLabels,
   matches,
   updateGroupBody,
   useGroup,
@@ -41,6 +42,11 @@ const GroupError = ({ error }: { error: unknown }) => {
     <ErrorNotice error={error} />
   );
 };
+
+function useLabels() {
+  const all = useGroups('all').data ?? [];
+  return { place: knownLabels(all, 'place'), subject: knownLabels(all, 'subject') };
+}
 
 function useToGroup() {
   const navigate = useNavigate();
@@ -131,6 +137,7 @@ export function StaffGroupNewPage() {
   const courses = useCourses();
   const rooms = useRooms();
   const teachers = useTeachers();
+  const labels = useLabels();
   const call = useStaffCall<GroupDetail>();
   const [form, setForm] = useState(() => emptyGroup(today));
   return (
@@ -143,6 +150,7 @@ export function StaffGroupNewPage() {
             mode="create"
             startLocked={false}
             form={form}
+            labels={labels}
             courses={list}
             rooms={rooms.data ?? []}
             teachers={(teachers.data ?? []).map((x) => ({ id: x.id, name: x.fullName }))}
@@ -164,6 +172,7 @@ export function StaffGroupNewPage() {
 function GroupEditor({ group }: { group: GroupDetail }) {
   const toGroup = useToGroup();
   const rooms = useRooms();
+  const labels = useLabels();
   const call = useStaffCall<GroupDetail>();
   const [form, setForm] = useState(() => groupForm(group));
   const save = () => {
@@ -182,6 +191,7 @@ function GroupEditor({ group }: { group: GroupDetail }) {
         mode="edit"
         startLocked={group.status !== 'forming'}
         form={form}
+        labels={labels}
         courses={[]}
         rooms={rooms.data ?? []}
         teachers={[]}

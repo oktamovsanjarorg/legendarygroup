@@ -45,8 +45,14 @@ export const GradingConfig = z.object({
   kinds: z.array(z.enum(GRADED_KINDS)).max(GRADED_KINDS.length),
 });
 
+/** Joy yoki fan nomi (ADR 0015): erkin matn, server mavjud yozuvga moslaydi. */
+const GroupLabel = z.string().trim().min(2).max(60).nullable();
+
 const GroupFields = z.object({
   name: z.string().trim().min(2).max(100),
+  /** Dars joyi (filial): «Chelak», «Shahar». */
+  place: GroupLabel.optional(),
+  subject: GroupLabel.optional(),
   roomId: z.uuid().nullable(),
   /** Kursdan meros (FR-ORG-3); yuborilmasa — `courses.default_monthly_price`. */
   monthlyPrice: Price,
@@ -133,6 +139,8 @@ export const GroupListItem = z.object({
   name: z.string(),
   status: z.enum(GROUP_STATUSES),
   course: Ref,
+  place: z.string().nullable().optional(),
+  subject: z.string().nullable().optional(),
   room: Ref.nullable(),
   monthlyPrice: z.string(),
   maxStudents: z.number().int(),

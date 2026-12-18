@@ -29,6 +29,7 @@ import {
   assertRoomFits,
   assertSlotsDisjoint,
   assertTeachers,
+  canonicalLabels,
 } from './group-validation.js';
 import { GroupsQueryService } from './groups-query.service.js';
 import { GROUP_AUDIT_FIELDS } from './groups.serializer.js';
@@ -65,7 +66,7 @@ export class GroupsService {
         const [g] = await tx
           .insert(groups)
           .values({
-            ...fields,
+            ...(await canonicalLabels(tx, fields)),
             monthlyPrice: fields.monthlyPrice ?? course.defaultMonthlyPrice,
             gradingConfig: fields.gradingConfig ?? {
               scale: course.gradeScale,
@@ -119,7 +120,11 @@ export class GroupsService {
             patch.roomId === undefined ? current.roomId : patch.roomId,
             patch.maxStudents ?? current.maxStudents,
           );
-        const [row] = await tx.update(groups).set(patch).where(eq(groups.id, id)).returning();
+        const [row] = await tx
+          .update(groups)
+          .set(await canonicalLabels(tx, patch))
+          .where(eq(groups.id, id))
+          .returning();
         await rebuildOccupancy(tx, id, trace);
         await this.lessons.sync(tx, id);
         return this.recordChange(tx, { ctx, action: 'group.update', before: current, after: row });
