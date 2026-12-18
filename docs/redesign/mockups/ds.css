@@ -79,7 +79,7 @@ svg.i {
 
 /* ---------- Maket sahifasi ---------- */
 .doc {
-  max-width: 1380px;
+  max-width: 1488px;
   margin: 0 auto;
   padding: 28px 24px 64px;
 }
@@ -105,7 +105,7 @@ svg.i {
   max-width: 100%;
 }
 .frame.wide {
-  width: 1180px;
+  width: 1440px;
 }
 .cap {
   margin: 12px 4px 0;
@@ -1154,4 +1154,14 @@ table.t th.r {
   .phone {
     border-radius: 0;
   }
+}
+
+/* ---------- Kompyuter: tanlangan qator ---------- */
+.list .row.sel {
+  background: var(--zamin);
+  box-shadow: inset 3px 0 0 var(--nur);
+  margin: 0 -12px;
+  padding-left: 12px;
+  padding-right: 12px;
+  border-radius: 10px;
 }

@@ -62,7 +62,7 @@ Bosh harflar bilan yozilgan sarlavha ("QABUL") ishlatilmaydi.
 - Bitta konteyner turi: tun bloki (burchagi 22 px). Tugma 14 px, maydon 10 px.
 - Asosiy amal Telegram MainButton'da (`tun` rangida). Tun bloki ichidagi amal `nur` rangida. Qisqa amal va kam ishlatiladigan menyu pastdan chiqadigan oynada.
 - Bosiladigan joy kamida 44 px, qator 58–60 px.
-- Kompyuterda: tun rangli yon panel (232 px), kontent 2–3 ustun. Telegram Desktop tor oynasida (384–600 px) telefon ko'rinishi.
+- Kompyuterda (maketlar 1440 px): tun rangli yon panel (232 px), kontent 2–3 ustun. Ro'yxat va tafsilot yonma-yon (`komp-01`, `komp-03`); telefonda ikki ekran bo'lgan narsa bitta. Dars jadvalida klaviatura bilan ishlash (`komp-02`). Telegram Desktop tor oynasida (384–600 px) telefon ko'rinishi.
 
 ## Komponentlar (`packages/ui-tg`)
 
@@ -90,4 +90,5 @@ Ikonkalar Lucide qoladi, faqat pastki menyu, yon panel va amal tugmalarida. Har 
 - Foiz o'rniga sanoq: "9 darsdan 7 tasi". Sana so'z bilan: "20-dekabrgacha", "12 kun o'tdi".
 - Bo'sh ekranda nima qachon chiqishi va hozir nima qilish mumkinligi yoziladi.
 - Nom bitta: "Legendary Academy" (1-qaror tasdiqlansa).
+- Ota-onaga guruhdagi o'rin ko'rsatilmaydi (Q-42, Sanjar 2026-12-18): faqat o'z natijasi va guruh o'rtachasiga nisbatan farq. O'quvchi o'z o'rnini ko'radi.
 - Rasmiy imlo: `oʻ`, `gʻ` (U+02BB), tutuq `ʼ` (U+02BC); matnlar `packages/i18n` da.
