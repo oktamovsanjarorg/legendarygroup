@@ -4,3 +4,4 @@ export * from './notifications.repository.js';
 export * from './notify-actions.js';
 export * from './notification-history.service.js';
 export * from './notification-card.service.js';
+export * from './child-settings.service.js';

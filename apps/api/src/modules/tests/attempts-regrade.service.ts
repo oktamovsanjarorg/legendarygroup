@@ -82,6 +82,9 @@ export class AttemptsRegradeService implements OnModuleInit {
           branchId: test.branchId,
           dedupeKey: `test-regrade-${test.id}-${test.keyVersion}-${c.studentId}-${userId.userId}`,
           payload: {
+            // T-266: farzand boʻyicha filtr; havola — `myres` (oʻquvchiga ham boradi, T-262).
+            studentId: c.studentId,
+            appLink: 'myres',
             testTitle: test.title,
             studentName: userId.name,
             before: c.before ?? 0,

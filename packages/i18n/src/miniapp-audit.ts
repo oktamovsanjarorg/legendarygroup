@@ -107,6 +107,7 @@ export const auditActionMessages = {
     'expense.delete': 'Xarajat oʻchirildi',
     'notification.retry': 'Xabar qayta yuborildi',
     'notification_preferences.update': 'Bildirishnoma sozlamasi',
+    'child_notification_settings.update': 'Farzand boʻyicha xabar sozlamasi',
     'lesson.update': 'Dars oʻzgardi',
     'lesson.restore': 'Dars tiklandi',
     'lesson.move': 'Dars koʻchirildi',

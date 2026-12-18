@@ -9,6 +9,7 @@ import {
   useChildren,
   useChildSummaries,
 } from '../data/guardian.js';
+import { useGuardianHome } from '../data/guardian-home.js';
 import { QueryView } from '../data/query-view.js';
 import { useSelectedChild } from '../data/selected-child.js';
 import { SimpleHomeView } from '../screens/guardian/simple-home.js';
@@ -18,11 +19,14 @@ import { ReceiptView } from '../screens/guardian/receipt.js';
 import { ResultsView } from '../screens/guardian/results.js';
 
 /** "Ko'proq" menyusi → ekran (jadval va bildirishnomalar — sozlamalarda). */
-const MORE_ROUTES: Partial<Record<MoreTarget, '/absence' | '/chat' | '/settings'>> = {
+const MORE_ROUTES: Partial<
+  Record<MoreTarget, '/absence' | '/chat' | '/settings' | '/notifications'>
+> = {
   absence: '/absence',
   // ADR 0012: «Murojaatlar» oʻrniga markaz bilan yozishma (MG-12)
   tickets: '/chat',
-  notifications: '/settings',
+  // T-266: farzand boʻyicha xabarlar (C-04)
+  notifications: '/notifications',
   settings: '/settings',
 };
 
@@ -34,6 +38,8 @@ export function GuardianHomePage() {
   const [childId, setChildId] = useSelectedChild(children.data?.map((c) => c.id) ?? []);
   // Natijalar xato boʻlsa — faqat oʻsha bloklar chiqmaydi (ekran ishlayveradi).
   const results = useChildResults(childId);
+  // T-260: Diqqat va oxirgi test; xato boʻlsa — faqat shu bloklar chiqmaydi.
+  const home = useGuardianHome(childId);
   return (
     <QueryView
       query={children}
@@ -47,6 +53,7 @@ export function GuardianHomePage() {
               selected={childId ?? ''}
               onSelect={setChildId}
               results={results.data}
+              home={home.data}
               onPay={() => void navigate({ to: '/pay' })}
               onChat={() => void navigate({ to: '/chat' })}
               onAbsence={() => void navigate({ to: '/absence' })}

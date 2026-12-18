@@ -49,7 +49,7 @@ export class DebtRemindersService {
     const sent = await this.notifications.notify({
       userId: guardian.userId,
       type: 'billing_reminder',
-      payload: { studentName: student.fullName, amount: formatMoney(student.debt) },
+      payload: { studentId, studentName: student.fullName, amount: formatMoney(student.debt) },
       dedupeKey: `remind:manual:${studentId}:${this.clock.today()}`,
       branchId: student.branchId,
     });
@@ -117,6 +117,7 @@ export class DebtRemindersService {
       userId: guardian.userId,
       type: 'billing_reminder',
       payload: {
+        studentId: oldest.studentId,
         studentName: oldest.studentName,
         amount: formatMoney(total),
         dueDate: formatDateShort(new Date(`${oldest.dueDate}T00:00:00+05:00`)),

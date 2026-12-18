@@ -17,6 +17,7 @@ export {
   GuardianPayPage,
   GuardianSubmissionPage,
 } from '../pages/guardian-actions.js';
+export { GuardianNotifySettingsPage } from '../pages/guardian-notify-settings.js';
 export {
   StudentAttemptPage,
   StudentOnlineTestsPage,

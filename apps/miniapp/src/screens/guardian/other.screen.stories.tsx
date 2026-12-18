@@ -5,6 +5,8 @@ import { ScheduleView } from '../teacher/schedule.js';
 import { AbsenceView } from './absence.js';
 import { CHILD_TABS } from './mock.js';
 import { MoreView } from './more.js';
+import { NOTIFY_SETTINGS } from './notify-settings.mock.js';
+import { NotifySettingsView } from './notify-settings.js';
 
 const noop = () => undefined;
 const meta: Meta = { title: 'miniapp/Ota-ona/MG-08–11 Koʻproq' };
@@ -41,3 +43,8 @@ export const MG10_Schedule: Story = {
 export const Loading: Story = stateStories.Loading;
 export const Error: Story = stateStories.Error;
 export const Forbidden: Story = stateStories.Forbidden;
+/** C-04 ota-ona (T-266): farzand boʻyicha xabarlar, haftalik hisobot kuni. */
+export const C04_NotifySettings: Story = {
+  tags: ['primary'],
+  render: () => <NotifySettingsView data={NOTIFY_SETTINGS} onChange={noop} />,
+};
