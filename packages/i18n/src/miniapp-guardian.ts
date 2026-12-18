@@ -155,4 +155,18 @@ export const guardianMessages = {
     settings: 'Sozlamalar',
     feedback: 'Ilova haqida fikr',
   },
+  /** T-266 (C-04): farzand boʻyicha xabarlar. */
+  notifySettings: {
+    title: 'Bildirishnomalar',
+    child: 'Farzand',
+    types: 'Qaysi xabarlar kelsin',
+    typesHint: 'Darsga kelmagani, toʻlov hisobi va markaz javobi har doim keladi.',
+    on: 'Yoqilgan',
+    off: 'Oʻchirilgan',
+    weekly: 'Haftalik hisobot kuni',
+    weeklyHint: 'Hisobot shu kuni soat 19:00 da keladi.',
+    days: ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'],
+    empty: 'Farzandingiz hali bogʻlanmagan',
+    saved: 'Saqlandi',
+  },
 } as const;

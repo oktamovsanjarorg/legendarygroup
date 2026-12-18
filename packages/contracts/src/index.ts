@@ -37,6 +37,7 @@ export * from './downloads.js';
 export * from './reports.js';
 export * from './forecasts.js';
 export * from './notifications.js';
+export * from './child-notification-settings.js';
 export * from './progress.js';
 export * from './announcements.js';
 export * from './tickets.js';

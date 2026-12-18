@@ -28,6 +28,7 @@ import { SmsOutbox, smsText } from '../sms/index.js';
 import { TelegramOutbox } from '../telegram/index.js';
 import { EnvService } from '../../config/env.service.js';
 import { NotificationsRepository } from './notifications.repository.js';
+import { ChildNotificationSettingsService } from './child-settings.service.js';
 import { parseActions, primaryButton } from './notify-actions.js';
 
 /** `failedReason`: foydalanuvchida Telegram yo'q. */
@@ -65,6 +66,8 @@ function copyOf(p: Record<string, unknown>): { from_chat_id: string; message_id:
     : null;
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const SMS_TYPES: ReadonlySet<NotificationType> = new Set(SMS_NOTIFICATION_TYPES);
 
 const isRich = (p: Record<string, unknown>): p is Record<string, unknown> & RichPayload =>
@@ -80,6 +83,8 @@ export class NotificationsService {
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(EnvService) private readonly env: EnvService,
     @Inject(SmsOutbox) private readonly sms: SmsOutbox,
+    @Inject(ChildNotificationSettingsService)
+    private readonly childSettings: ChildNotificationSettingsService,
   ) {}
 
   /**
@@ -88,7 +93,7 @@ export class NotificationsService {
    */
   async notify(params: NotifyParams): Promise<string | null> {
     const enabled = await this.isTypeEnabled(params.userId, params.type);
-    if (!enabled) return null;
+    if (!enabled || !(await this.isChildEnabled(params))) return null;
 
     const [user] = await this.db.select().from(users).where(eq(users.id, params.userId));
     if (!user) {
@@ -260,6 +265,13 @@ export class NotificationsService {
         dedupeKey: `${task.dedupeKey}-${userId}`,
         payload: { title: task.title, body: task.body },
       });
+  }
+
+  /** T-266: ota-ona shu farzand uchun bu turni oʻchirgan boʻlsa — yuborilmaydi (`payload.studentId`). */
+  private async isChildEnabled(params: NotifyParams): Promise<boolean> {
+    const sid = params.payload['studentId'];
+    if (typeof sid !== 'string' || !UUID.test(sid)) return true;
+    return this.childSettings.isEnabled(params.userId, sid, params.type);
   }
 
   private async isTypeEnabled(userId: string, type: NotificationType): Promise<boolean> {

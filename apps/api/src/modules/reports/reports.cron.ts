@@ -30,10 +30,11 @@ export class ReportsCron implements OnModuleInit {
 
     this.cron.register({
       id: 'reports.parent-digest-weekly',
-      pattern: '0 19 * * 0', // FR-RPT-2: Har yakshanba 19:00 da ota-onaga haftalik hisobot
+      // FR-RPT-2, T-266: har kuni 19:00 — hisobot kuni bugun boʻlgan ota-onalarga (standart — yakshanba).
+      pattern: '0 19 * * *',
       run: async () => {
         this.logger.log('Ota-onalarga haftalik hisobot yuborilmoqda...');
-        const count = await this.parentDigest.dispatchWeeklyDigest();
+        const count = await this.parentDigest.dispatchWeeklyDue();
         this.logger.log(`Haftalik hisobot: ${count} ta ota-onaga yuborildi.`);
       },
     });
