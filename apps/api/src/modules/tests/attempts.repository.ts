@@ -143,6 +143,23 @@ export class AttemptsRepository {
     return row;
   }
 
+  /** T-260: oʻquvchining eng soʻnggi topshirgan onlayn testi (ota-ona «Asosiy»). */
+  async lastFinished(studentId: string) {
+    const [row] = await this.db
+      .select({ test: tests, attempt: testAttempts })
+      .from(testAttempts)
+      .innerJoin(tests, eq(tests.id, testAttempts.testId))
+      .where(
+        and(
+          eq(testAttempts.studentId, studentId),
+          inArray(testAttempts.status, ['submitted', 'expired']),
+        ),
+      )
+      .orderBy(desc(testAttempts.submittedAt))
+      .limit(1);
+    return row;
+  }
+
   /** T-278: tahlil uchun yopilgan urinishlar (natija va javoblar). */
   async finished(testId: string): Promise<Pick<TestAttemptRow, 'result' | 'answers'>[]> {
     return this.db

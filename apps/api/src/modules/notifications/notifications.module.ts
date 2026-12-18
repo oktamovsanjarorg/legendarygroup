@@ -1,3 +1,4 @@
+import { ChildNotificationSettingsService } from './child-settings.service.js';
 import { NotificationCardService } from './notification-card.service.js';
 import { NotificationDeliveryService } from './notification-delivery.service.js';
 import { Module } from '@nestjs/common';
@@ -17,12 +18,14 @@ import { NotificationHistoryService } from './notification-history.service.js';
     NotificationDeliveryService,
     NotificationHistoryService,
     NotificationCardService,
+    ChildNotificationSettingsService,
   ],
   exports: [
     NotificationsService,
     NotificationsRepository,
     NotificationHistoryService,
     NotificationCardService,
+    ChildNotificationSettingsService,
   ],
 })
 export class NotificationsModule {}

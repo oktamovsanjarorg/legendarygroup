@@ -21,6 +21,7 @@ export * from './tests.js';
 export * from './payroll.js';
 export * from './expenses.js';
 export * from './notifications.js';
+export * from './notification-settings.js';
 export * from './announcements.js';
 export * from './tickets.js';
 export * from './chat.js';

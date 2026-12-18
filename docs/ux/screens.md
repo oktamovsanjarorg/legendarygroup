@@ -31,14 +31,14 @@ service'da (o'z guruhi/farzandi). `auth` — faqat tizimga kirgan bo'lish (`@Aut
 
 ### 1.1 Umumiy (C)
 
-| ID   | Ekran                 | Maqsad                                             | Ma'lumotlar                                                              | Amallar                                                                                                                    | Ruxsat |
-| ---- | --------------------- | -------------------------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- | ------ |
-| C-01 | Kirish (splash)       | `initData` → token (T-007)                         | —                                                                        | avtomatik; logotip animatsiyasi birinchi ekran tayyor bo'lguncha (T-242); xato bo'lsa "Botda /start bosing"                | —      |
-| C-02 | Rol tanlash           | Bir nechta rol (FR-AUTH-5)                         | rollar ro'yxati                                                          | rolni tanlash (eslab qolinadi)                                                                                             | —      |
-| C-03 | Xush kelibsiz (Q-111) | `TELEGRAM_NOT_LINKED`                              | raqam ulashish, «Men oʻquvchiman» (kod), nomaʼlum raqam → soʻrov, kutish | **MainButton «📱 Raqamni ulashish»** → `requestContact` → server bogʻlaydi → ilova ochiladi; eski klient — «Botga qaytish» | —      |
-| C-04 | Sozlamalar            | Rol almashtirish, bildirishnomalar, til (uz)       | joriy rol, bildirishnoma turlari                                         | rol almashtirish, turlarni yoqish/o'chirish                                                                                | auth   |
-| C-05 | Fikr-mulohaza         | Xato/taklif (T-118)                                | avtomatik kontekst                                                       | **Yuborish** (matn + skrinshot)                                                                                            | auth   |
-| C-06 | Tanishtiruv           | Birinchi ochilish: rolga qarab 3 kartochka (T-125) | Ustoz / Ota-ona / Direktor-Admin toʻplami                                | **Keyingi** → **Boshlash**; BackButton — oldingisi; koʻrilgani CloudStorage'da; deep link bilan — oʻtkaziladi              | auth   |
+| ID   | Ekran                 | Maqsad                                             | Ma'lumotlar                                                                                                              | Amallar                                                                                                                    | Ruxsat |
+| ---- | --------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- | ------ |
+| C-01 | Kirish (splash)       | `initData` → token (T-007)                         | —                                                                                                                        | avtomatik; logotip animatsiyasi birinchi ekran tayyor bo'lguncha (T-242); xato bo'lsa "Botda /start bosing"                | —      |
+| C-02 | Rol tanlash           | Bir nechta rol (FR-AUTH-5)                         | rollar ro'yxati                                                                                                          | rolni tanlash (eslab qolinadi)                                                                                             | —      |
+| C-03 | Xush kelibsiz (Q-111) | `TELEGRAM_NOT_LINKED`                              | raqam ulashish, «Men oʻquvchiman» (kod), nomaʼlum raqam → soʻrov, kutish                                                 | **MainButton «📱 Raqamni ulashish»** → `requestContact` → server bogʻlaydi → ilova ochiladi; eski klient — «Botga qaytish» | —      |
+| C-04 | Sozlamalar            | Rol almashtirish, bildirishnomalar, til (uz)       | joriy rol, bildirishnoma turlari; ota-onada — farzand boʻyicha turlar va haftalik hisobot kuni (T-266, `/notifications`) | rol almashtirish, turlarni yoqish/o'chirish                                                                                | auth   |
+| C-05 | Fikr-mulohaza         | Xato/taklif (T-118)                                | avtomatik kontekst                                                                                                       | **Yuborish** (matn + skrinshot)                                                                                            | auth   |
+| C-06 | Tanishtiruv           | Birinchi ochilish: rolga qarab 3 kartochka (T-125) | Ustoz / Ota-ona / Direktor-Admin toʻplami                                                                                | **Keyingi** → **Boshlash**; BackButton — oldingisi; koʻrilgani CloudStorage'da; deep link bilan — oʻtkaziladi              | auth   |
 
 ### 1.2 Ustoz (MT) — pastki menyu: Bugun · Guruhlarim · Jadval · Profil
 
@@ -226,13 +226,13 @@ service'da (o'z guruhi/farzandi). `auth` — faqat tizimga kirgan bo'lish (`@Aut
 Davr — kun (T-238: qadam yoki taqvim) / oy / 3 oy / yil (tanlangan oy bilan tugaydi). Har ekranda MainButton
 «Botga yuborish» (T-224; Rich Message kartochkasi: raqamlar jadvali + PDF va Excel).
 
-| Kod   | Ekran                      | Kimga                           | Maʼlumot                                                            | Kirish                                              |
-| ----- | -------------------------- | ------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------- |
-| MR-01 | Natijalar (umumiy)         | Admin, Director, Ustoz          | KPI, guruh/ustoz/kurs kesimi, eʼtibor kerak soni                    | MS-01/MT-01 bloki (T-227), MS-06 «Natijalar», MT-11 |
-| MR-02 | Guruh jurnali              | Admin, Director, Ustoz          | oʻquvchilar xulosasi, testlar, darslar kesimi                       | MS-12 «Jurnal», MT-05 «Jurnal va natijalar»         |
-| MR-03 | Oʻquvchi hisoboti          | Xodim, Ustoz, Ota-ona, Oʻquvchi | darsma-dars belgi, testdagi oʻrin, izohlar (ota-onaga ichkisi yoʻq) | MS-05, MT-06, MG-02, M-STU-03 «Toʻliq hisobot»      |
-| MR-04 | Test natijalari            | Admin, Director, Ustoz          | oʻrin, foiz, yozmaganlar                                            | MT-07/MS-25 «Natijalar va reyting», MR-02           |
-| MR-05 | Eʼtibor talab qiladiganlar | Admin, Director, Ustoz          | sabab (davomat / uyga vazifa / test) va raqamlar                    | MR-01 KPI plitkasi                                  |
+| Kod   | Ekran                      | Kimga                           | Maʼlumot                                                                                             | Kirish                                              |
+| ----- | -------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| MR-01 | Natijalar (umumiy)         | Admin, Director, Ustoz          | KPI, guruh/ustoz/kurs kesimi, eʼtibor kerak soni; ustozda (T-219) — oʻz guruhlari, 3 raqam, kesimsiz | MS-01/MT-01 bloki (T-227), MS-06 «Natijalar», MT-11 |
+| MR-02 | Guruh jurnali              | Admin, Director, Ustoz          | oʻquvchilar xulosasi, testlar, darslar kesimi                                                        | MS-12 «Jurnal», MT-05 «Jurnal va natijalar»         |
+| MR-03 | Oʻquvchi hisoboti          | Xodim, Ustoz, Ota-ona, Oʻquvchi | darsma-dars belgi, testdagi oʻrin, izohlar (ota-onaga ichkisi yoʻq)                                  | MS-05, MT-06, MG-02, M-STU-03 «Toʻliq hisobot»      |
+| MR-04 | Test natijalari            | Admin, Director, Ustoz          | oʻrin, foiz, yozmaganlar                                                                             | MT-07/MS-25 «Natijalar va reyting», MR-02           |
+| MR-05 | Eʼtibor talab qiladiganlar | Admin, Director, Ustoz          | sabab (davomat / uyga vazifa / test) va raqamlar                                                     | MR-01 KPI plitkasi                                  |
 
 ## 5. Deep link'lar (`startapp`)
 
@@ -244,28 +244,41 @@ o'sha rol bor — avtomatik shu rolga o'tiladi (tanlov ekranisiz) va rol eslab q
 Bot xabaridagi `web_app` tugmasi `start_param` bermaydi — havola tugma URL'ida `?startapp=` boʻlib keladi
 (`payload.appLink`, T-276); Mini App avval `start_param`, boʻlmasa URL'ni oʻqiydi.
 
-| Prefiks | Ekran    | Kimga                           | Manba                            |
-| ------- | -------- | ------------------------------- | -------------------------------- |
-| `att_`  | MT-02    | Ustoz                           | eslatma "davomat belgilanmagan"  |
-| `les_`  | MG-01    | Ota-ona                         | kelmadi/kech xabari              |
-| `res_`  | MG-02    | Ota-ona                         | baho/izoh xabari                 |
-| `tst_`  | MG-03    | Ota-ona                         | test natijasi e'loni             |
-| `rep_`  | MG-04    | Ota-ona                         | haftalik/oylik hisobot → MR-03   |
-| `bil_`  | MG-05    | Ota-ona                         | qarz eslatmasi                   |
-| `pay_`  | MG-06    | Ota-ona                         | chek rasmi botga yuborilganda    |
-| `sub_`  | MG-07    | Ota-ona                         | chek tasdiqlandi/rad etildi      |
-| `tik_`  | MG-09    | Ota-ona                         | murojaatga javob                 |
-| `imp_`  | MT-08    | Ustoz                           | Excel botga yuborilganda         |
-| `pay_q` | MS-02    | Admin/Director                  | yangi chek navbatda              |
-| `apr_`  | MS-03    | Director                        | tasdiqlash so'rovi               |
-| `stu_`  | MS-05    | Admin/Director                  | o'quvchi bo'yicha xabar          |
-| `lnk`   | MS-11    | Admin/Director                  | yangi bog'lanish so'rovi         |
-| `stk_`  | MS-14    | Admin/Director                  | ota-ona murojaati                |
-| `nat`   | MR-01    | Admin/Director/Ustoz            | «Natijalar» bosh ekrani          |
-| `jrn_`  | MR-02    | Admin/Director/Ustoz            | guruh jurnali (havola)           |
-| `rst_`  | MR-03    | Xodim, Ustoz, Ota-ona, Oʻquvchi | oʻquvchi hisoboti                |
-| `rts_`  | MR-04    | Admin/Director/Ustoz            | test natijalari                  |
-| `otst_` | M-STU-07 | Oʻquvchi                        | «Test ochildi», muddat eslatmasi |
+| Prefiks | Ekran    | Kimga                           | Manba                             |
+| ------- | -------- | ------------------------------- | --------------------------------- |
+| `att_`  | MT-02    | Ustoz                           | eslatma "davomat belgilanmagan"   |
+| `les_`  | MG-01    | Ota-ona                         | kelmadi/kech xabari               |
+| `res_`  | MG-02    | Ota-ona                         | baho/izoh xabari                  |
+| `tst_`  | MG-03    | Ota-ona                         | test natijasi e'loni              |
+| `rep_`  | MG-04    | Ota-ona                         | haftalik/oylik hisobot → MR-03    |
+| `bil_`  | MG-05    | Ota-ona                         | qarz eslatmasi                    |
+| `pay_`  | MG-06    | Ota-ona                         | chek rasmi botga yuborilganda     |
+| `sub_`  | MG-07    | Ota-ona                         | chek tasdiqlandi/rad etildi       |
+| `tik_`  | MG-09    | Ota-ona                         | murojaatga javob                  |
+| `imp_`  | MT-08    | Ustoz                           | Excel botga yuborilganda          |
+| `pay_q` | MS-02    | Admin/Director                  | yangi chek navbatda               |
+| `apr_`  | MS-03    | Director                        | tasdiqlash so'rovi                |
+| `stu_`  | MS-05    | Admin/Director                  | o'quvchi bo'yicha xabar           |
+| `lnk`   | MS-11    | Admin/Director                  | yangi bog'lanish so'rovi          |
+| `stk_`  | MS-14    | Admin/Director                  | ota-ona murojaati                 |
+| `nat`   | MR-01    | Admin/Director/Ustoz            | «Natijalar» bosh ekrani           |
+| `jrn_`  | MR-02    | Admin/Director/Ustoz            | guruh jurnali (havola)            |
+| `rst_`  | MR-03    | Xodim, Ustoz, Ota-ona, Oʻquvchi | oʻquvchi hisoboti                 |
+| `rts_`  | MR-04    | Admin/Director/Ustoz            | test natijalari                   |
+| `otst_` | M-STU-07 | Oʻquvchi                        | «Test ochildi», muddat eslatmasi  |
+| `msg`   | MG-12    | Ota-ona, Oʻquvchi               | markaz javobi, kelmadi/kechikdi   |
+| `myres` | MG-02    | Ota-ona, Oʻquvchi               | natija oʻzgardi (kalit tuzatildi) |
+
+**Ish tugmasi (T-262).** Ota-ona/oʻquvchi xabari ostida bitta tugma, matni turga qarab
+(`apps/api/src/modules/notifications/notify-actions.ts`):
+
+| Tur                                                                           | Tugma              | Havola                             |
+| ----------------------------------------------------------------------------- | ------------------ | ---------------------------------- |
+| test natijasi, baho, haftalik/oylik hisobot, natija oʻzgardi                  | «Natijani koʻrish» | `rep_<studentId>` (yoʻq — `myres`) |
+| hisob yaratildi, qarz eslatmasi                                               | «Toʻlash»          | `pay_<studentId>`                  |
+| markaz javobi, murojaatga javob, kelmadi, kechikdi                            | «Javob yozish»     | `msg`                              |
+| test ochildi, muddat eslatmasi                                                | «Testni boshlash»  | `otst_<testId>`                    |
+| qolganlari (eʼlon, bogʻlanish tasdiqlandi, chek tasdiqlandi, xodim xabarlari) | «Ilovani ochish»   | — (`payload.appLink` boʻlsa — shu) |
 
 ## 6. Asosiy oqimlar
 

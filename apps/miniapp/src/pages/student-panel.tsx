@@ -9,15 +9,14 @@ import {
   useStudentSchedule,
   useStudentToday,
 } from '../data/student-panel.js';
-import { StudentProfileView } from '../screens/student/profile.js';
 import { StudentResultsView } from '../screens/student/results.js';
 import { StudentTodayView } from '../screens/student/today.js';
+import { StudentTodayTests, useTodayTests } from './student-today-tests.js';
 import { ScheduleView } from '../screens/teacher/schedule.js';
-import { GuardianInviteBlock } from './guardian-invite.js';
 import { StudentChatEntry } from './student-chat-entry.js';
 
 /** `/students` boʻsh — Telegram oʻquvchiga bogʻlanmagan (uzilgan) holat. */
-const NOT_LINKED = {
+export const NOT_LINKED = {
   when: (s: unknown) => s === null,
   title: t.studentPanel.notLinked,
   hint: t.studentPanel.notLinkedHint,
@@ -39,6 +38,7 @@ export function StudentTodayPage() {
 function StudentTodayInner({ student }: { student: { id: string; fullName: string } }) {
   const query = useStudentToday(student.id);
   const navigate = useNavigate();
+  const tests = useTodayTests();
 
   return (
     <QueryView query={query}>
@@ -51,6 +51,8 @@ function StudentTodayInner({ student }: { student: { id: string; fullName: strin
             nextLesson={data.nextLesson}
             week={data.week}
             onSchedule={() => void navigate({ to: '/schedule' })}
+            tests={<StudentTodayTests part="open" data={tests} />}
+            lastResult={<StudentTodayTests part="last" data={tests} />}
           />
           <StudentChatEntry />
         </>
@@ -126,34 +128,6 @@ function StudentResultsInner({ studentId }: { studentId: string }) {
         // (testlar — pastki menyuda, hisobot ekrani xodimlar uchun qoladi).
         <StudentResultsView tests={data.tests} progress={data.progress} />
       )}
-    </QueryView>
-  );
-}
-
-/**
- * M-STU-04 Oʻquvchi profili sahifasi.
- */
-export function StudentProfilePage() {
-  const navigate = useNavigate();
-  const studentQuery = useCurrentStudent();
-
-  return (
-    <QueryView query={studentQuery} empty={NOT_LINKED}>
-      {(student) =>
-        student && (
-          <StudentProfileView
-            student={student}
-            onSettings={() => void navigate({ to: '/settings' })}
-            invite={
-              <GuardianInviteBlock
-                studentId={student.id}
-                title={t.guardianInvite.studentSection}
-                hint={t.guardianInvite.studentHint}
-              />
-            }
-          />
-        )
-      }
     </QueryView>
   );
 }

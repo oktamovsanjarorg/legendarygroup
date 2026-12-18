@@ -23,8 +23,6 @@ export const guardianMessages = {
   },
   /** 42-band (Sanjar): ota-ona uchun bitta oddiy ekran. */
   simpleHome: {
-    rank: 'Guruhda oʻrni',
-    rankValue: '{rank}-oʻrin / {total}',
     attendance: 'Bu oy davomat',
     tests: 'Testlar oʻrtachasi',
     up: 'oʻtgan oydan yaxshi',
@@ -36,6 +34,19 @@ export const guardianMessages = {
     chat: 'Ustozga yozish',
     absence: 'Farzandim kela olmaydi',
     charts: 'Natijalar va grafiklar',
+    lastTest: 'Oxirgi test',
+    groupAverage: 'Guruh oʻrtachasi: {n}%',
+    aboveAverage: 'oʻrtachadan yuqori',
+    belowAverage: 'oʻrtachadan past',
+  },
+  /** T-260 (§B1): «Diqqat» kartasi — faqat boʻlsa chiqadi, har band oʻz ekraniga. */
+  attention: {
+    title: 'Diqqat',
+    debt: 'Qarz: {amount}',
+    dueBy: '{date} gacha toʻlang',
+    absentToday: 'Bugun darsga kelmadi',
+    newResult: 'Yangi natija: {title}',
+    centerReply: 'Markaz javob berdi',
   },
   results: {
     title: 'Natijalar',
@@ -63,6 +74,17 @@ export const guardianMessages = {
     score: '{score} / {max} ball',
     sections: 'Boʻlimlar',
     groupAverage: 'Guruh oʻrtachasi: {n}%',
+    participants: '{n} kishi topshirdi',
+    correct: 'Toʻgʻri',
+    wrong: 'Xato',
+    blank: 'Boʻsh',
+    sectionLine: '{c} toʻgʻri · {w} xato · {b} boʻsh',
+    hardest: 'Eng koʻp xato qilingan savollar',
+    hardestHint: 'Guruhda eng kam toʻgʻri javob berilgan savollar',
+    hardestAfterClose: 'Eng koʻp xato qilingan savollar test yopilgach koʻrinadi.',
+    question: '{q}-savol',
+    groupCorrect: 'guruhda {n}% toʻgʻri',
+    states: { correct: 'toʻgʻri', wrong: 'xato', blank: 'boʻsh', void: 'bekor qilingan' },
   },
   report: {
     weekly: 'Haftalik hisobot',
@@ -143,5 +165,19 @@ export const guardianMessages = {
     notifications: 'Bildirishnomalar',
     settings: 'Sozlamalar',
     feedback: 'Ilova haqida fikr',
+  },
+  /** T-266 (C-04): farzand boʻyicha xabarlar. */
+  notifySettings: {
+    title: 'Bildirishnomalar',
+    child: 'Farzand',
+    types: 'Qaysi xabarlar kelsin',
+    typesHint: 'Darsga kelmagani, toʻlov hisobi va markaz javobi har doim keladi.',
+    on: 'Yoqilgan',
+    off: 'Oʻchirilgan',
+    weekly: 'Haftalik hisobot kuni',
+    weeklyHint: 'Hisobot shu kuni soat 19:00 da keladi.',
+    days: ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'],
+    empty: 'Farzandingiz hali bogʻlanmagan',
+    saved: 'Saqlandi',
   },
 } as const;

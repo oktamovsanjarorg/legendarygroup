@@ -1,5 +1,5 @@
 {
-  "id": "94090df8-ab73-4250-8702-4e07bf25fbd9",
+  "id": "2a8abd74-a12b-4a18-af88-09228ca84cb7",
   "prevId": "0a724613-f196-420e-bc53-bbde7eded619",
   "version": "7",
   "dialect": "postgresql",
@@ -8972,6 +8972,144 @@
       },
       "isRLSEnabled": false
     },
+    "public.child_notification_preferences": {
+      "name": "child_notification_preferences",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "student_id": {
+          "name": "student_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "enabled": {
+          "name": "enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "child_notification_preferences_user_id_users_id_fk": {
+          "name": "child_notification_preferences_user_id_users_id_fk",
+          "tableFrom": "child_notification_preferences",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "child_notification_preferences_student_id_students_id_fk": {
+          "name": "child_notification_preferences_student_id_students_id_fk",
+          "tableFrom": "child_notification_preferences",
+          "tableTo": "students",
+          "columnsFrom": [
+            "student_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "child_notification_preferences_user_id_student_id_type_pk": {
+          "name": "child_notification_preferences_user_id_student_id_type_pk",
+          "columns": [
+            "user_id",
+            "student_id",
+            "type"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "child_notification_preferences_type_check": {
+          "name": "child_notification_preferences_type_check",
+          "value": "\"child_notification_preferences\".\"type\" IN ('attendance_absent', 'attendance_late', 'attendance_correction', 'billing_invoice_created', 'billing_payment_confirmed', 'billing_reminder', 'grade_recorded', 'test_results_published', 'weekly_parent_report', 'monthly_parent_report', 'announcement', 'approval_decided', 'link_approved', 'ticket_reply', 'staff_task', 'report_file', 'student_accepted', 'chat_message', 'chat_reply', 'online_test_opened', 'online_test_reminder', 'test_result_changed')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.notification_settings": {
+      "name": "notification_settings",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "weekly_report_day": {
+          "name": "weekly_report_day",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 7
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "notification_settings_user_id_users_id_fk": {
+          "name": "notification_settings_user_id_users_id_fk",
+          "tableFrom": "notification_settings",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "notification_settings_weekly_report_day_check": {
+          "name": "notification_settings_weekly_report_day_check",
+          "value": "\"notification_settings\".\"weekly_report_day\" BETWEEN 1 AND 7"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "public.announcement_recipients": {
       "name": "announcement_recipients",
       "schema": "",
@@ -10352,243 +10490,6 @@
         "teacher_student_codes_code_check": {
           "name": "teacher_student_codes_code_check",
           "value": "\"teacher_student_codes\".\"code\" BETWEEN 1 AND 999"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.oral_check_marks": {
-      "name": "oral_check_marks",
-      "schema": "",
-      "columns": {
-        "check_id": {
-          "name": "check_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "student_id": {
-          "name": "student_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "passed": {
-          "name": "passed",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "note": {
-          "name": "note",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "oral_check_marks_student_idx": {
-          "name": "oral_check_marks_student_idx",
-          "columns": [
-            {
-              "expression": "student_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "oral_check_marks_check_id_oral_checks_id_fk": {
-          "name": "oral_check_marks_check_id_oral_checks_id_fk",
-          "tableFrom": "oral_check_marks",
-          "tableTo": "oral_checks",
-          "columnsFrom": [
-            "check_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "oral_check_marks_student_id_students_id_fk": {
-          "name": "oral_check_marks_student_id_students_id_fk",
-          "tableFrom": "oral_check_marks",
-          "tableTo": "students",
-          "columnsFrom": [
-            "student_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "oral_check_marks_check_id_student_id_pk": {
-          "name": "oral_check_marks_check_id_student_id_pk",
-          "columns": [
-            "check_id",
-            "student_id"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "oral_check_marks_note_check": {
-          "name": "oral_check_marks_note_check",
-          "value": "\"oral_check_marks\".\"note\" IS NULL OR char_length(\"oral_check_marks\".\"note\") <= 300"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.oral_checks": {
-      "name": "oral_checks",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "branch_id": {
-          "name": "branch_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "group_id": {
-          "name": "group_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "topic": {
-          "name": "topic",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "date": {
-          "name": "date",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_by": {
-          "name": "created_by",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "oral_checks_group_date_idx": {
-          "name": "oral_checks_group_date_idx",
-          "columns": [
-            {
-              "expression": "group_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "date",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "oral_checks_branch_id_branches_id_fk": {
-          "name": "oral_checks_branch_id_branches_id_fk",
-          "tableFrom": "oral_checks",
-          "tableTo": "branches",
-          "columnsFrom": [
-            "branch_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "oral_checks_group_id_groups_id_fk": {
-          "name": "oral_checks_group_id_groups_id_fk",
-          "tableFrom": "oral_checks",
-          "tableTo": "groups",
-          "columnsFrom": [
-            "group_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "oral_checks_created_by_users_id_fk": {
-          "name": "oral_checks_created_by_users_id_fk",
-          "tableFrom": "oral_checks",
-          "tableTo": "users",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "oral_checks_topic_check": {
-          "name": "oral_checks_topic_check",
-          "value": "char_length(\"oral_checks\".\"topic\") BETWEEN 1 AND 200"
         }
       },
       "isRLSEnabled": false

@@ -18,14 +18,21 @@ import { GroupScopeService } from '../org/index.js';
 import { StudentScopeService } from '../students/index.js';
 import { ProgressRepository } from './progress.repository.js';
 
-/** O'quvchining reytingdagi o'rni va ko'rsatkichlari (reytingda yo'q bo'lsa — nol). */
-function rankFields(mine: StudentRankingItem | undefined, total: number) {
+/** O'quvchining ko'rsatkichlari (reytingda yo'q bo'lsa — nol). */
+function statFields(mine: StudentRankingItem | undefined) {
   return {
-    rank: mine?.rank ?? null,
-    totalStudents: total > 0 ? total : null,
     averageGrade: mine?.averageGrade ?? 0,
     attendanceRatePercent: mine?.attendanceRatePercent ?? 0,
     averageTestScorePercent: mine?.averageTestScorePercent ?? 0,
+  };
+}
+
+/** Reyting: o'rin, jami va umumiy ball. Yashirilsa (ota-ona) — bo'sh/nol. */
+function rankFields(mine: StudentRankingItem | undefined, total: number, hideRank: boolean) {
+  if (hideRank) return { rank: null, totalStudents: null, compositeScore: 0 };
+  return {
+    rank: mine?.rank ?? null,
+    totalStudents: total > 0 ? total : null,
     compositeScore: mine?.compositeScore ?? 0,
   };
 }
@@ -88,6 +95,8 @@ export class ProgressService {
       config?.gradingConfig.scale ?? '0_5',
     );
     const myRankItem = leaderboard.find((s) => s.studentId === studentId);
+    // Mijoz talabi: ota-ona oʻquvchining reytingini (oʻrin, jami, umumiy ball) koʻrmaydi.
+    const hideRank = user.role === 'guardian';
 
     const [attendanceTrend, gradesTrend, testResults, oralResults] = await Promise.all([
       this.repo.getStudentAttendanceTrend(studentId, groupId),
@@ -101,7 +110,8 @@ export class ProgressService {
       studentName: student.fullName,
       groupId,
       groupName,
-      ...rankFields(myRankItem, leaderboard.length),
+      ...statFields(myRankItem),
+      ...rankFields(myRankItem, leaderboard.length, hideRank),
       attendanceTrend,
       gradesTrend,
       testResults,

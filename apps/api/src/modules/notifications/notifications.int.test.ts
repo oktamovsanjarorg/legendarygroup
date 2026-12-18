@@ -94,6 +94,24 @@ describe('T-109: Bildirishnomalar moduli (FR-RPT-4, 6)', () => {
     expect(res.statusCode).toBe(400);
   });
 
+  it('T-265: oʻquvchiga faqat oʻziga boradigan turlar koʻrsatiladi, ixtiyoriysi oʻchadi', async () => {
+    const student = tokens.get('student')!;
+    const res = await call('GET', 'notifications/preferences', student);
+    expect(res.statusCode).toBe(200);
+    const types = (res.json() as NotificationPreference[]).map((p) => p.type);
+    expect(types).toContain('online_test_opened');
+    expect(types).toContain('chat_reply');
+    expect(types).not.toContain('attendance_absent');
+    expect(types).not.toContain('staff_task');
+
+    const off = await call('PATCH', 'notifications/preferences', student, {
+      preferences: { online_test_reminder: false },
+    });
+    expect(off.statusCode).toBe(200);
+    const after = off.json() as NotificationPreference[];
+    expect(after.find((p) => p.type === 'online_test_reminder')?.enabled).toBe(false);
+  });
+
   it('AC T-109: notify API orqali xabar yaratiladi va navbatga qoʻyiladi', async () => {
     const service = t.app.get(NotificationsService);
     const result = await service.notify({
@@ -215,6 +233,23 @@ describe('T-109, W-22: yetkazish holati — haqiqiy holatlar', () => {
           [{ text: 'Ilovani ochish', web_app: { url: 'https://app.test.lg/app/' } }],
         ],
       },
+    });
+    add.mockRestore();
+  });
+
+  it('T-262: ota-ona xabari ostida ish tugmasi — «Toʻlash» va kerakli ekranga deep link', async () => {
+    const add = vi.spyOn(t.app.get(TelegramOutbox), 'enqueue').mockResolvedValue('job');
+    const sid = '01a2b3c4-0000-7000-8000-000000000001';
+    await t.app.get(NotificationsService).notify({
+      userId: parentUserId,
+      type: 'billing_reminder',
+      payload: { studentId: sid, studentName: 'Ali', amount: '100 000' },
+    });
+    const markup = (add.mock.calls[0]?.[0].payload as { reply_markup: unknown }).reply_markup;
+    expect(markup).toEqual({
+      inline_keyboard: [
+        [{ text: 'Toʻlash', web_app: { url: `https://app.test.lg/app/?startapp=pay_${sid}` } }],
+      ],
     });
     add.mockRestore();
   });

@@ -1,6 +1,7 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { CopyField, ListItem, Section } from '@lg/ui-tg';
 import { Send } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 const c = t.guardianInvite;
 
@@ -14,13 +15,18 @@ export function InviteGuardian(p: {
   busy: boolean;
   url: string | null;
   onInvite: () => void;
+  /** Tugma matni (oʻquvchi profilida — «Ota-onamni ulash», T-265). */
+  action?: string;
+  /** Tugmadan oldingi qatorlar (T-265: ulangan ota-onalar). */
+  children?: ReactNode;
 }) {
   return (
     <>
       <Section title={p.title} footer={p.hint}>
+        {p.children}
         <ListItem
           before={<Send className="size-5 text-link" aria-hidden />}
-          title={<span className="text-link">{c.title}</span>}
+          title={<span className="text-link">{p.action ?? c.title}</span>}
           onClick={p.busy ? undefined : p.onInvite}
         />
       </Section>

@@ -152,6 +152,12 @@ export const resultsMessages = {
     report: 'Hisobot',
     testResults: 'Natijalar fayli',
     overall: 'Jami',
+    /** T-219: ustoz — faqat oʻz guruhlari, 3 raqam. */
+    teacherTitle: 'Guruhlarim natijalari',
+    teacherGroups: 'Guruhlarim',
+    teacherHomework: 'Uyga vazifa',
+    teacherTest: 'Test',
+    teacherAttention: 'Eʼtibor: {n}',
   },
   files: {
     journal: 'jurnal',

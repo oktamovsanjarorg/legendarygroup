@@ -127,6 +127,8 @@ export function TeacherProfilePage() {
           onOpen={(m) => void navigate({ to: '/payroll/$id', params: { id: m.id } })}
           onSettings={() => void navigate({ to: '/settings' })}
           onResults={() => void navigate({ to: '/results/overview' })}
+          onTests={() => void navigate({ to: '/pick/$action', params: { action: 'tests' } })}
+          onAnnounce={() => void navigate({ to: '/pick/$action', params: { action: 'announce' } })}
           onStudentView={() => void navigate({ to: '/staff/view' })}
         />
       )}

@@ -12,14 +12,28 @@ export const Default: Story = {
   tags: ['primary'],
   render: () => (
     <TabRoot active="/profile">
-      <PayrollView months={MONTHS} onOpen={noop} onSettings={noop} onResults={noop} />
+      <PayrollView
+        months={MONTHS}
+        onOpen={noop}
+        onSettings={noop}
+        onResults={noop}
+        onTests={noop}
+        onAnnounce={noop}
+      />
     </TabRoot>
   ),
 };
 export const Empty: Story = {
   render: () => (
     <TabRoot active="/profile">
-      <PayrollView months={[]} onOpen={noop} onSettings={noop} onResults={noop} />
+      <PayrollView
+        months={[]}
+        onOpen={noop}
+        onSettings={noop}
+        onResults={noop}
+        onTests={noop}
+        onAnnounce={noop}
+      />
     </TabRoot>
   ),
 };
@@ -31,7 +45,14 @@ export const MonthDetail: Story = {
 export const Offline: Story = {
   render: () => (
     <OfflineFrame>
-      <PayrollView months={MONTHS} onOpen={noop} onSettings={noop} onResults={noop} />
+      <PayrollView
+        months={MONTHS}
+        onOpen={noop}
+        onSettings={noop}
+        onResults={noop}
+        onTests={noop}
+        onAnnounce={noop}
+      />
     </OfflineFrame>
   ),
 };
