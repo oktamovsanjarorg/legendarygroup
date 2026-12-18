@@ -239,8 +239,6 @@ export const ParentDigestReportSchema = z.object({
       percent: z.number(),
     }),
   ),
-  rank: z.number().int().positive().nullable(),
-  totalStudents: z.number().int().positive().nullable(),
   miniAppUrl: z.string().optional(),
 });
 export type ParentDigestReport = z.infer<typeof ParentDigestReportSchema>;

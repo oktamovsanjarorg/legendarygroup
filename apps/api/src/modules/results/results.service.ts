@@ -112,7 +112,13 @@ export class ResultsService {
         .filter((c) => c.groupId === r.group.id)
         .map((c) => ({ date: formatDateToYmd(c.at), text: c.text, author: c.author }));
       const part = studentPart(buildJournal(r, q), q.studentId, own);
-      return part ? [part] : [];
+      if (!part) return [];
+      // Mijoz talabi: ota-ona test boʻyicha oʻrinni (reytingni) koʻrmaydi.
+      return [
+        user.role === 'guardian'
+          ? { ...part, tests: part.tests.map((x) => ({ ...x, rank: null })) }
+          : part,
+      ];
     });
     return {
       student,
