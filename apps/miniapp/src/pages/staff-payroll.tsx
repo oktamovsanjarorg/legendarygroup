@@ -1,10 +1,8 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { useHaptic } from '@lg/ui-tg';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useClock } from '../data/deps.js';
 import { QueryView } from '../data/query-view.js';
-import { type StaffCall, useStaffCall } from '../data/staff-call.js';
 import { shiftPeriod } from '../data/staff-finance.js';
 import { useGroups } from '../data/staff-org.js';
 import {
@@ -20,27 +18,11 @@ import {
   usePayrollStaff,
 } from '../data/staff-payroll.js';
 import { AdvanceNewView, AdvancesView } from '../screens/staff/advances.js';
-import { PayrollAdjustView, PayrollTeacherView, PayrollView } from '../screens/staff/payroll.js';
+import { PayrollAdjustView, PayrollView } from '../screens/staff/payroll.js';
 import { ContractNewView, ContractsView, ContractView } from '../screens/staff/payroll-terms.js';
 import { useMe } from '../session/session.js';
 import { ErrorNotice } from './notice.js';
-
-/** Amal + muvaffaqiyatda qaytish. */
-function useCallThen(to: () => void) {
-  const call = useStaffCall();
-  const haptic = useHaptic();
-  return {
-    call,
-    run: (x: StaffCall) =>
-      call.mutate(x, {
-        onSuccess: () => {
-          haptic.success();
-          to();
-        },
-        onError: () => haptic.error(),
-      }),
-  };
-}
+import { useCallThen } from './use-call-then.js';
 
 function Run({ period }: { period: string }) {
   const navigate = useNavigate();
@@ -100,40 +82,6 @@ export function StaffPayrollPage() {
 export function StaffPayrollRunPage() {
   const { period } = useParams({ from: '/staff/payroll/run/$period' });
   return <Run key={period} period={period} />;
-}
-
-export function StaffPayrollTeacherPage() {
-  const { period, teacherId } = useParams({ from: '/staff/payroll/run/$period/$teacherId' });
-  const navigate = useNavigate();
-  const { call, run: send } = useCallThen(() => undefined);
-  return (
-    <QueryView query={usePayrollRun(period)}>
-      {(run) => {
-        const summary = run?.teachers.find((s) => s.teacherId === teacherId);
-        if (!run || !summary) return <p className="p-4 text-text-muted">{t.staffPayroll.notYet}</p>;
-        return (
-          <>
-            <ErrorNotice error={call.error} />
-            <PayrollTeacherView
-              period={period}
-              summary={summary}
-              draft={run.status === 'draft'}
-              busy={call.isPending}
-              onAdjust={() =>
-                void navigate({
-                  to: '/staff/payroll/run/$period/$teacherId/bonus',
-                  params: { period, teacherId },
-                })
-              }
-              onRemove={(i) =>
-                send({ path: `/payroll/runs/${run.id}/adjustments/${i.id}`, method: 'DELETE' })
-              }
-            />
-          </>
-        );
-      }}
-    </QueryView>
-  );
 }
 
 function Adjust({ period, teacherId }: { period: string; teacherId: string | null }) {

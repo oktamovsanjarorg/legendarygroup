@@ -31,11 +31,13 @@ describe('ustoz oyligi (T-402, BR-26/28)', () => {
       id: 'r',
       period: '2026-10',
       status: 'approved',
+      balance: { accrued: '7230000', given: '1500000', left: '5730000' },
       teachers: [{ teacherId: 't', teacherName: 'T', totalNet: total.toString(), items }],
     } as unknown as PayrollRunDetail);
     expect(d.percent).toEqual({ rate: 30, amount: 3_915_000n });
     expect(d.substituteLessons).toEqual({ count: 3, amount: 450_000n });
     expect([d.bonus, d.penalty, d.advance]).toEqual([170_000n, 305_000n, 500_000n]);
+    expect([d.given, d.left]).toEqual([1_500_000n, 5_730_000n]);
     const parts =
       d.fixed + d.percent.amount + d.substituteLessons.amount + d.bonus - d.penalty - d.advance;
     expect(parts).toBe(d.month.total);

@@ -1,8 +1,7 @@
-import type { PayrollItem, PayrollRunDetail, TeacherPayrollSummary } from '@lg/contracts';
+import type { PayrollRunDetail, TeacherPayrollSummary } from '@lg/contracts';
 import { formatDateTime, formatMoney, formatPeriod, miniappMessages as t } from '@lg/i18n';
 import {
   InlineButton,
-  KpiTile,
   ListItem,
   MoneyInput,
   MoneyText,
@@ -12,8 +11,9 @@ import {
   useMainButton,
 } from '@lg/ui-tg';
 import { useState } from 'react';
-import { isManual, itemHint, type RunPhase } from '../../data/staff-payroll.js';
+import type { RunPhase } from '../../data/staff-payroll.js';
 import { EmptyRow, Fields, Screen } from './form-kit.js';
+import { BalanceTiles } from './payroll-teacher.js';
 import { ChoiceSection, ConfirmSheet, PeriodBar } from './kit.js';
 
 const c = t.staffPayroll;
@@ -35,14 +35,13 @@ const label = (a: RunAction, hasRun: boolean): string => {
   return hasRun ? c.regenerate : c.generate;
 };
 
-const summary = (s: TeacherPayrollSummary): string =>
-  [
-    c.earned.replace('{sum}', formatMoney(BigInt(s.earned))),
-    BigInt(s.extras) !== 0n && c.extras.replace('{sum}', formatMoney(BigInt(s.extras))),
-    BigInt(s.advances) !== 0n && c.advances.replace('{sum}', formatMoney(-BigInt(s.advances))),
-  ]
-    .filter(Boolean)
-    .join(' · ');
+const summary = ({ balance: b }: TeacherPayrollSummary): string =>
+  c.line
+    .replace('{a}', formatMoney(BigInt(b.accrued)))
+    .replace('{g}', formatMoney(BigInt(b.given)));
+
+const payTitle = (run: PayrollRunDetail | null): string =>
+  c.payTitle.replace('{sum}', formatMoney(BigInt(run?.balance.left ?? '0')));
 
 const phaseHint = (phase: RunPhase): string | null => {
   if (phase === 'open') return c.openMonth;
@@ -62,7 +61,7 @@ function RunSummary({ run, phase }: { run: PayrollRunDetail | null; phase: RunPh
           </span>
         )}
       </div>
-      {run && <KpiTile label={c.total} value={<MoneyText amount={BigInt(run.totalAmount)} />} />}
+      {run && <BalanceTiles balance={run.balance} />}
       {hint && <p className="px-2 text-sm text-text-muted">{hint}</p>}
     </>
   );
@@ -107,7 +106,7 @@ export function PayrollView(p: PayrollViewProps) {
             key={s.teacherId}
             title={s.teacherName}
             subtitle={summary(s)}
-            after={<MoneyText amount={BigInt(s.totalNet)} />}
+            after={<MoneyText amount={BigInt(s.balance.left)} />}
             chevron
             onClick={() => p.onTeacher(s.teacherId)}
           />
@@ -123,48 +122,10 @@ export function PayrollView(p: PayrollViewProps) {
       </Section>
       <ConfirmSheet
         open={ask !== null}
-        title={ask === 'pay' ? c.payTitle : c.approveTitle}
+        title={ask === 'pay' ? payTitle(p.run) : c.approveTitle}
         action={ask === 'pay' ? c.pay : c.approve}
         onClose={() => setAsk(null)}
         onConfirm={() => ask && p.onAction(ask)}
-      />
-    </Screen>
-  );
-}
-
-/** MS-28a Bitta xodim: qatorlar va qanday hisoblangani. */
-export function PayrollTeacherView(p: {
-  period: string;
-  summary: TeacherPayrollSummary;
-  draft: boolean;
-  busy: boolean;
-  onAdjust: () => void;
-  onRemove: (item: PayrollItem) => void;
-}) {
-  const [remove, setRemove] = useState<PayrollItem | null>(null);
-  const { summary: s } = p;
-  useMainButton({ text: c.adjustTitle, visible: p.draft, loading: p.busy, onClick: p.onAdjust });
-  return (
-    <Screen title={s.teacherName} subtitle={formatPeriod(p.period)}>
-      <KpiTile label={c.net} value={<MoneyText amount={BigInt(s.totalNet)} />} />
-      <Section>
-        {s.items.map((i) => (
-          <ListItem
-            key={i.id}
-            title={c.kinds[i.kind]}
-            subtitle={itemHint(i)}
-            after={<MoneyText amount={BigInt(i.amount)} />}
-            onClick={p.draft && isManual(i) ? () => setRemove(i) : undefined}
-          />
-        ))}
-      </Section>
-      <ConfirmSheet
-        open={remove !== null}
-        title={c.removeTitle}
-        action={c.removeItem}
-        danger
-        onClose={() => setRemove(null)}
-        onConfirm={() => remove && p.onRemove(remove)}
       />
     </Screen>
   );

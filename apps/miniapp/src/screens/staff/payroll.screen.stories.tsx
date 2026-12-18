@@ -4,7 +4,8 @@ import { emptyContract, type RunPhase } from '../../data/staff-payroll.js';
 import { AdvanceNewView, AdvancesView } from './advances.js';
 import { advances, contracts, payrollRun, payrollStaff } from './payroll-mock.js';
 import { ContractNewView, ContractsView, ContractView } from './payroll-terms.js';
-import { PayrollAdjustView, PayrollTeacherView, PayrollView } from './payroll.js';
+import { PayrollTeacherView } from './payroll-teacher.js';
+import { PayrollAdjustView, PayrollView } from './payroll.js';
 
 const noop = () => undefined;
 const TODAY = '2026-11-03';
@@ -37,10 +38,32 @@ export const MS28_Teacher: Story = {
     <PayrollTeacherView
       period="2026-10"
       summary={payrollRun.teachers[0]!}
-      draft
+      status="draft"
       busy={false}
       onAdjust={noop}
       onRemove={noop}
+      onGive={noop}
+      onRemoveGiven={noop}
+    />
+  ),
+};
+
+/** BR-50: tasdiqlangan hisob — oylik berish. */
+export const MS28_Teacher_Give: Story = {
+  render: () => (
+    <PayrollTeacherView
+      period="2026-10"
+      summary={{
+        ...payrollRun.teachers[0]!,
+        balance: { accrued: '5250000', given: '2500000', left: '2750000' },
+        payouts: [{ id: 'p1', amount: '1500000', paidOn: '2026-11-05' }],
+      }}
+      status="approved"
+      busy={false}
+      onAdjust={noop}
+      onRemove={noop}
+      onGive={noop}
+      onRemoveGiven={noop}
     />
   ),
 };
