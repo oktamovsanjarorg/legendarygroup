@@ -1042,10 +1042,11 @@
 - **Bajarildi (2026-12-15, #245):** pastki menyu Bugun / Guruhlarim / Jadval / «Yana» (`tabs.ts`); guruh sahifasida amallar ixcham tugmalar qatorida (jurnal, testlar, kodlar, eʼlon), birinchi boʻlim — oʻquvchilar.
 - **Bajarildi (2026-12-17):** «Yana» (MT-11) ga «Testlar» va «Eʼlon yuborish» qoʻshildi → `/pick/$action`: guruh tanlash (bitta guruh boʻlsa — toʻgʻridan-toʻgʻri; eʼlon — faqat asosiy ustoz guruhlari, Q-62; yoʻq boʻlsa tushuntirish). Bosh sahifadagi «Oʻquvchilar natijasi» kartasi T-227 (egasi, 2026-12-10) qarori bilan qoldirildi. Testlar: oqim 4 (`teacher-more-flow.test.tsx`).
 
-### ⬜ T-219 · Ustoz: natijalar — faqat oʻz guruhlari va 3 raqam
+### ✅ T-219 · Ustoz: natijalar — faqat oʻz guruhlari va 3 raqam
 
 - **Bogʻliq:** T-214 · **UX:** MR-01
 - **AC:** Ustozda «Natijalar» — oʻz guruhlari roʻyxati: davomat, vazifa, test (3 raqam) va «Eʼtibor kerak» soni; kesim tanlovi (guruh/ustoz/kurs) yoʻq.
+- **Bajarildi (2026-12-17):** `TeacherOverviewView` (`screens/results/teacher-overview.tsx`): ustozda MR-01 — «Guruhlarim natijalari», davr tanlovi, «Eʼtibor kerak» plitkasi (→ MR-05), har guruh qatorida davomat / uyga vazifa / test foizi (rangli, `RESULTS_TONES`) va «Eʼtibor: N»; guruh → jurnal. Kesim tanlovi yoʻq, soʻrov doim `by=group`; guruhlar serverda `groupScope` bilan cheklangan (int test mavjud). Director/Admin ekrani oʻzgarmadi. Testlar: ekran 2, oqim 2 (ustoz/director). Storybook: `MR01_Teacher`.
 
 ### ✅ T-220 · Xodim «Bugun»: kutayotgan ishlar roʻyxati
 
