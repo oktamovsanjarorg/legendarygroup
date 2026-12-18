@@ -284,17 +284,33 @@ describe('T-301 Baholar va ustoz izohlari (FR-GRD-1, 2, BR-33)', () => {
       const data = res.json<{
         studentId: string;
         studentName: string;
-        rank: number;
-        totalStudents: number;
+        rank: number | null;
+        totalStudents: number | null;
+        compositeScore: number;
         averageGrade: number;
         gradesTrend: Array<{ kind: string; value: number }>;
       }>();
 
       expect(data.studentId).toBe(student1Id);
       expect(data.studentName).toBe('Olimjon Toirov');
+      // Mijoz talabi: ota-ona reytingni (oʻrin, jami, umumiy ball) koʻrmaydi.
+      expect(data.rank).toBeNull();
+      expect(data.totalStudents).toBeNull();
+      expect(data.compositeScore).toBe(0);
+      expect(data.gradesTrend.length).toBe(2);
+    });
+
+    it('ustoz oʻquvchi progressida reytingni (oʻrin, jami) koʻradi', async () => {
+      const res = await call('GET', `grades/students/${student1Id}/progress`, teacherToken);
+      expect(res.statusCode).toBe(200);
+      const data = res.json<{ rank: number | null; totalStudents: number | null }>();
       expect(data.rank).toBe(1);
       expect(data.totalStudents).toBe(2);
-      expect(data.gradesTrend.length).toBe(2);
+    });
+
+    it('ota-ona guruh reytingini (leaderboard) ololmaydi — 403', async () => {
+      const res = await call('GET', `grades/groups/${groupId}/leaderboard`, parentToken);
+      expect(res.statusCode).toBe(403);
     });
 
     it('T-241: ketgan va arxivdagi oʻquvchi reytingda oʻrin egallamaydi', async () => {

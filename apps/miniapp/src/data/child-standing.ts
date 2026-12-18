@@ -1,9 +1,7 @@
 import type { StudentProgressResponse } from '@lg/contracts';
 
-/** 42-band: oʻz farzandining guruhdagi oʻrni va qisqa raqamlar (boshqa bolalar koʻrinmaydi). */
+/** 42-band: farzandning qisqa raqamlari. Reyting/oʻrin ota-onaga koʻrsatilmaydi (mijoz talabi). */
 export interface ChildStanding {
-  rank: number | null;
-  total: number | null;
   /** Shu oy davomati, % (`null` — shu oy dars boʻlmagan). */
   attendance: number | null;
   /** Oʻtgan oyga nisbatan: > 0 yaxshi, < 0 past, 0/`null` — koʻrsatilmaydi. */
@@ -31,8 +29,6 @@ export function childStanding(p: StudentProgressResponse, today: string): ChildS
   const now = rate(trend.filter((x) => x.date.startsWith(month)));
   const before = rate(trend.filter((x) => x.date.startsWith(prevMonth(month))));
   return {
-    rank: p.rank ?? null,
-    total: p.totalStudents ?? null,
     attendance: now,
     attendanceDelta: now !== null && before !== null ? now - before : null,
     tests: (p.testResults ?? []).length > 0 ? Math.round(p.averageTestScorePercent) : null,
