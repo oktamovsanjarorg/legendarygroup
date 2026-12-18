@@ -44,6 +44,8 @@ export interface E2eAttendance {
   lessonId: string;
   groupName: string;
   students: string[];
+  pupilTelegramId: string;
+  pupilFirstName: string;
 }
 
 let cache: E2eFixtures | undefined;
