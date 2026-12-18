@@ -1,5 +1,5 @@
 import { type InputHTMLAttributes, type TextareaHTMLAttributes, useId } from 'react';
-import { FIELD_BOX, FIELD_LABEL } from './field-style.js';
+import { FIELD_BOX, FIELD_LABEL, FIELD_NOTE } from './field-style.js';
 
 interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label: string;
@@ -19,11 +19,11 @@ export function TextArea({ label, error, id, className = '', ...props }: TextAre
         id={inputId}
         rows={5}
         aria-invalid={error ? true : undefined}
-        className={`min-h-28 w-full resize-none p-4 ${FIELD_BOX} ${className}`}
+        className={`min-h-28 w-full resize-none px-3.5 py-3 ${FIELD_BOX} ${className}`}
         {...props}
       />
       {error && (
-        <p role="alert" className="px-1 text-sm text-danger">
+        <p role="alert" className={`${FIELD_NOTE} text-danger`}>
           {error}
         </p>
       )}
@@ -81,15 +81,15 @@ export function TextField({ label, hint, error, id, className = '', ...props }: 
       <input
         id={inputId}
         aria-invalid={error ? true : undefined}
-        className={`min-h-12 w-full px-4 ${FIELD_BOX} ${className}`}
+        className={`min-h-[50px] w-full px-3.5 ${FIELD_BOX} ${className}`}
         {...props}
       />
       {error ? (
-        <p role="alert" className="px-1 text-sm text-danger">
+        <p role="alert" className={`${FIELD_NOTE} text-danger`}>
           {error}
         </p>
       ) : (
-        hint && <p className="px-1 text-sm text-text-muted">{hint}</p>
+        hint && <p className={`${FIELD_NOTE} text-text-muted`}>{hint}</p>
       )}
     </div>
   );

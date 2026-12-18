@@ -1,7 +1,7 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { CheckCircle2, Clock4, FileText, XCircle } from 'lucide-react';
-import { type ReactElement, type ReactNode, useRef } from 'react';
-import { type ChipTone, StatusChip } from './status-chip.js';
+import { type ReactNode, useRef } from 'react';
+import { NurDot, type NurMark } from './nur-strip.js';
+import { ROW_INSET } from './section.js';
 
 /** Davomat holati (FR-ATT-1). Standart — keldi (FR-ATT-2). */
 export type AttendanceMark =
@@ -12,37 +12,21 @@ export type AttendanceMark =
 
 const LONG_PRESS_MS = 450;
 
-export function markChip(mark: AttendanceMark): {
-  tone: ChipTone;
-  label: string;
-  icon: ReactElement;
-} {
-  const icon = 'size-4';
+/** Holat belgisi: nur shakli + soʻz (rang yagona belgi emas). `keldi` — toʻla nur. */
+export function markLook(mark: AttendanceMark): { label: string; dot: NurMark; pill: string } {
   switch (mark.kind) {
     case 'present':
-      return {
-        tone: 'success',
-        label: t.attendance.present,
-        icon: <CheckCircle2 className={icon} aria-hidden />,
-      };
+      return { label: t.attendance.present, dot: 'on', pill: 'bg-warning-bg text-warning' };
     case 'absent':
-      return {
-        tone: 'danger',
-        label: t.attendance.absent,
-        icon: <XCircle className={icon} aria-hidden />,
-      };
+      return { label: t.attendance.absent, dot: 'off', pill: 'bg-danger-bg text-danger' };
     case 'late':
       return {
-        tone: 'warning',
         label: t.attendance.lateMinutes.replace('{n}', String(mark.minutes)),
-        icon: <Clock4 className={icon} aria-hidden />,
+        dot: 'half',
+        pill: 'bg-surface text-text',
       };
     case 'excused':
-      return {
-        tone: 'muted',
-        label: t.attendance.excused,
-        icon: <FileText className={icon} aria-hidden />,
-      };
+      return { label: t.attendance.excused, dot: 'none', pill: 'bg-surface text-text-muted' };
   }
 }
 
@@ -60,12 +44,15 @@ interface Props {
   children?: ReactNode;
 }
 
-/** MT-02 qatori: butun qator — bitta katta teginish maydoni (20 kishi ≤ 20 s, 11-ux §5). */
+/**
+ * MT-02 qatori (58 px): butun qator — bitta katta teginish maydoni (20 kishi ≤ 20 s, 11-ux §5).
+ * Faqat koʻrinish oʻzgargan (redesign): teginish, uzoq bosish va nomlar avvalgidek.
+ */
 export function AttendanceRow(p: Props) {
   const { name, mark, preExcused, onToggle, onMore, disabled } = p;
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const long = useRef(false);
-  const chip = markChip(mark);
+  const look = markLook(mark);
   const start = () => {
     long.current = false;
     timer.current = setTimeout(() => {
@@ -82,7 +69,7 @@ export function AttendanceRow(p: Props) {
       <button
         type="button"
         disabled={disabled}
-        aria-label={`${name}: ${chip.label}`}
+        aria-label={`${name}: ${look.label}`}
         onPointerDown={start}
         onPointerUp={stop}
         onPointerLeave={stop}
@@ -92,22 +79,23 @@ export function AttendanceRow(p: Props) {
           long.current = true;
         }}
         onClick={() => (long.current ? (long.current = false) : onToggle())}
-        className="flex min-h-14 w-full select-none items-center gap-3 px-4 py-2 text-left active:bg-surface disabled:opacity-60"
+        className={`flex min-h-[58px] w-full select-none items-center gap-2.5 py-2 text-left active:bg-surface disabled:opacity-60 ${ROW_INSET}`}
       >
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-base text-text">{name}</span>
+          <span className="truncate text-base font-medium text-text">{name}</span>
           {preExcused && (
-            <span className="flex items-center gap-1 text-sm text-text-muted">
-              <FileText className="size-3.5" aria-hidden />
-              {t.attendance.preExcused}
-            </span>
+            <span className="text-[13px] text-text-muted">{t.attendance.preExcused}</span>
           )}
         </span>
-        <StatusChip tone={chip.tone} icon={chip.icon}>
-          {chip.label}
-        </StatusChip>
+        <span
+          data-mark={mark.kind}
+          className={`flex h-10 min-w-[92px] shrink-0 items-center justify-center gap-[7px] rounded-full px-3 text-sm font-semibold ${look.pill}`}
+        >
+          <NurDot mark={look.dot} size="sm" />
+          {look.label}
+        </span>
       </button>
-      {p.children && <div className="px-4 pb-3">{p.children}</div>}
+      {p.children && <div className={`pb-3 ${ROW_INSET}`}>{p.children}</div>}
     </li>
   );
 }

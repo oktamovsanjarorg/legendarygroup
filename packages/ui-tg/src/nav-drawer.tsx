@@ -42,7 +42,7 @@ export function NavDrawer(p: NavDrawerProps) {
           type="button"
           onClick={onClose}
           aria-label={p.closeLabel}
-          className="absolute top-3 right-2 grid size-9 place-items-center rounded-full text-text-muted active:bg-surface-alt"
+          className="absolute top-3 right-2 grid size-11 place-items-center rounded-full text-night-muted active:bg-night-alt"
         >
           <X size={20} aria-hidden />
         </button>
@@ -52,7 +52,7 @@ export function NavDrawer(p: NavDrawerProps) {
         aria-label={p.closeLabel}
         tabIndex={-1}
         onClick={onClose}
-        className="flex-1 bg-black/40"
+        className="flex-1 bg-night/45"
       />
     </div>
   );
@@ -65,7 +65,7 @@ export function MenuButton({ label, onClick }: { label: string; onClick: () => v
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="grid size-10 place-items-center rounded-full text-text active:bg-surface-alt"
+      className="grid size-11 place-items-center rounded-full text-text active:bg-surface"
     >
       <Menu size={22} aria-hidden />
     </button>
