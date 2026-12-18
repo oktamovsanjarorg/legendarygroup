@@ -21,6 +21,8 @@ import { AttendanceCron } from './attendance.cron.js';
 import { AttendanceRepository } from './attendance.repository.js';
 import { DayAttendanceController } from './day-attendance.controller.js';
 import { DayAttendanceService } from './day-attendance.service.js';
+import { StudentMonthController } from './student-month.controller.js';
+import { StudentMonthService } from './student-month.service.js';
 import { UnmarkedLessonsService } from './unmarked-lessons.service.js';
 import { AttendanceMonthService } from './attendance-month.service.js';
 import { AttendanceService } from './attendance.service.js';
@@ -43,12 +45,14 @@ import { AttendanceService } from './attendance.service.js';
     DayAttendanceController,
     AttendanceController,
     AbsenceNoticesController,
+    StudentMonthController,
   ],
   providers: [
     AttendanceRepository,
     AttendanceService,
     UnmarkedLessonsService,
     AttendanceMonthService,
+    StudentMonthService,
     AttendanceGridService,
     DayAttendanceService,
     AttendanceNoticeService,

@@ -1332,6 +1332,13 @@ Bo'laklar `redesign` branch'iga yig'iladi (PLAN «Chiqarish»); `main` ga faqat 
 - ⬜ **b)** `ui-tg` mavjud komponentlar yangi ko'rinishda.
 - ⬜ **c)** yangi `Hero`, `NurStrip`, `Bars`, `Meter`, `Segment`, `Chips`, `Sheet` + Storybook.
 
+### 🟨 T-510 · R-02 API: faqat oʻqish
+
+- **Manba:** `docs/redesign/PLAN-FULL.md` R-02 · **Bajaruvchi:** Claude · Migratsiyasiz; pul mantigʻi va davomat belgilash API oʻzgarmaydi.
+- ✅ **a) Oy davomati va hozirgi dars (2026-12-18):** `GET /attendance/students/:id/month?month=YYYY-MM` (`student.view`; doira `StudentScopeService` — begona 404). Javob `StudentMonth`: `lessons[]` (nur tasmasi: `present/late/absent/excused/pending`, bekor qilingan darssiz), `held` va `attended` («9 darsdan 7 tasiga keldi»), `current` (tun bloki: bugun ketayotgan → keyingi → oxirgi tugagan dars; bugun dars yoʻq — 14 kun ichidagi eng yaqin dars; xona, ustoz, davomat holati va belgilangan vaqt). Oʻquvchi, ota-ona va xodim kartasi uchun bitta soʻrov. Sof mantiq `student-month.logic.ts` (unit 4), int 4 (rollar, forbidden).
+- ⬜ **b)** statistika yigʻmalari (tushum oylar, davomat haftalar, oʻquvchilar soni, qarz).
+- ⬜ **c)** staging uchun namunaviy maʼlumot buyrugʻi.
+
 ### ✅ T-247 · «Natijalar (PDF)»ni topish oson
 
 - **Talablar:** T-214, T-224 (ADR 0011) · **Sabab (egasi, 2026-12-17):** uyga vazifa natijalarining PDF'ini topa olmadi.

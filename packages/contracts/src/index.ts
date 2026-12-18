@@ -23,6 +23,7 @@ export * from './payment-view.js';
 export * from './submissions.js';
 export * from './attendance.js';
 export * from './attendance-grid.js';
+export * from './student-month.js';
 export * from './grades.js';
 export * from './tests.js';
 export * from './online-tests.js';
