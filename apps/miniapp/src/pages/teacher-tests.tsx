@@ -44,6 +44,9 @@ export function TeacherTestsPage() {
       canManage={canManage && online}
       onCreate={handleCreate}
       onCreateOnline={handleCreateOnline}
+      onImportQuestions={() =>
+        void navigate({ to: '/group/$id/tests/import-questions', params: { id } })
+      }
       onOpen={handleOpen}
     />
   );
@@ -56,6 +59,7 @@ export function TestsScreen(p: {
   canManage: boolean;
   onCreate: () => void;
   onCreateOnline?: () => void;
+  onImportQuestions?: () => void;
   onOpen: (test: GroupTest) => void;
 }) {
   const navigate = useNavigate();
@@ -68,6 +72,7 @@ export function TestsScreen(p: {
           canManage={p.canManage}
           onCreate={p.onCreate}
           onCreateOnline={p.onCreateOnline}
+          onImportQuestions={p.onImportQuestions}
           onOpen={p.onOpen}
           onResults={(x) =>
             void navigate({ to: '/results/test/$testId', params: { testId: x.id } })

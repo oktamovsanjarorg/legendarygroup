@@ -7,7 +7,7 @@ import {
   useMainButton,
   useSecondaryButton,
 } from '@lg/ui-tg';
-import { FileSpreadsheet, Trophy } from 'lucide-react';
+import { FileSpreadsheet, FileUp, Trophy } from 'lucide-react';
 
 export interface GroupTest {
   id: string;
@@ -33,6 +33,8 @@ interface Props {
   onCreate: () => void;
   /** T-274: onlayn test yaratish (MT-12). */
   onCreateOnline?: () => void;
+  /** F-07: tayyor testni Excel/Word'dan yuklash. */
+  onImportQuestions?: () => void;
   onOpen: (test: GroupTest) => void;
   /** T-214: e'lon qilingan test natijalari — o'rin, bo'limlar, PDF/Excel. */
   onResults?: (test: GroupTest) => void;
@@ -57,6 +59,40 @@ function useCreateButtons(canManage: boolean, onCreate: () => void, onCreateOnli
   });
 }
 
+function ImportButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="mx-2 flex min-h-11 items-center gap-2 rounded-xl bg-surface-alt px-4 font-semibold text-link"
+    >
+      <FileUp className="size-5 shrink-0" aria-hidden />
+      {t.questionTest.importButton}
+    </button>
+  );
+}
+
+function PublishedResults(p: {
+  tests: readonly GroupTest[];
+  onResults: (test: GroupTest) => void;
+}) {
+  if (p.tests.length === 0) return null;
+  return (
+    <Section title={t.tests.resultsSection}>
+      {p.tests.map((x) => (
+        <ListItem
+          key={x.id}
+          before={<Trophy className="size-5" aria-hidden />}
+          title={x.name}
+          subtitle={t.tests.resultsHint}
+          chevron
+          onClick={() => p.onResults(x)}
+        />
+      ))}
+    </Section>
+  );
+}
+
 /** MT-07 Testlar (FR-GRD-3). */
 export function TestsView({
   groupName,
@@ -64,17 +100,24 @@ export function TestsView({
   canManage,
   onCreate,
   onCreateOnline,
+  onImportQuestions,
   onOpen,
   onResults,
 }: Props) {
   const published = tests.filter((x) => x.state === 'published');
   useCreateButtons(canManage, onCreate, onCreateOnline);
+  const importButton = canManage && onImportQuestions && (
+    <ImportButton onClick={onImportQuestions} />
+  );
   if (tests.length === 0)
     return (
-      <EmptyState
-        title={t.tests.empty}
-        hint={canManage ? t.tests.emptyHint : t.tests.emptyHintAssistant}
-      />
+      <>
+        <EmptyState
+          title={t.tests.empty}
+          hint={canManage ? t.tests.emptyHint : t.tests.emptyHintAssistant}
+        />
+        <div className="flex flex-col pb-24">{importButton}</div>
+      </>
     );
   return (
     <main className="flex flex-col gap-3 p-2 pt-3">
@@ -82,6 +125,7 @@ export function TestsView({
         <h1 className="text-xl font-semibold text-text">{t.tests.title}</h1>
         <p className="text-sm text-text-muted">{groupName}</p>
       </header>
+      {importButton}
       <Section>
         {tests.map((x) => (
           <ListItem
@@ -99,20 +143,7 @@ export function TestsView({
           />
         ))}
       </Section>
-      {onResults && published.length > 0 && (
-        <Section title={t.tests.resultsSection}>
-          {published.map((x) => (
-            <ListItem
-              key={x.id}
-              before={<Trophy className="size-5" aria-hidden />}
-              title={x.name}
-              subtitle={t.tests.resultsHint}
-              chevron
-              onClick={() => onResults(x)}
-            />
-          ))}
-        </Section>
-      )}
+      {onResults && <PublishedResults tests={published} onResults={onResults} />}
     </main>
   );
 }

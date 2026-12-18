@@ -13,6 +13,7 @@ export {
 export { TeacherAnnouncePage } from '../pages/teacher-announce.js';
 export { TeacherCodesPage } from '../pages/teacher-codes.js';
 export { TeacherPickGroupPage } from '../pages/teacher-pick.js';
+export { TeacherQuestionImportPage } from '../pages/teacher-question-import.js';
 export { TeacherQuickTestPage } from '../pages/teacher-quick-test.js';
 export { TeacherTestCreatePage } from '../pages/teacher-test-create.js';
 export { TeacherTestImportPage } from '../pages/teacher-test-import.js';

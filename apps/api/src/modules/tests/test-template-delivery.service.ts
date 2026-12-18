@@ -5,6 +5,7 @@ import { AppException } from '../../common/errors/app.exception.js';
 import type { RequestUser } from '../auth/index.js';
 import { FilesService } from '../files/index.js';
 import { NotificationsService } from '../notifications/index.js';
+import { questionTemplate } from './question-file.js';
 import { PaperExcelService } from './paper-excel.service.js';
 import { TestsService } from './tests.service.js';
 
@@ -45,6 +46,17 @@ export class TestTemplateDeliveryService {
     return this.deliver(
       actor,
       { title, buffer, fileName: `javoblar-${testId.slice(0, 8)}.xlsx` },
+      ctx,
+    );
+  }
+
+  /** F-07: savollar Excel shabloni (Savol | A | B | C | D | Toʻgʻri | Ball) — bot chatiga. */
+  async sendQuestionTemplate(actor: RequestUser, ctx: AuditContext): Promise<{ status: 'queued' }> {
+    await this.assertTelegram(actor);
+    const buffer = await questionTemplate();
+    return this.deliver(
+      actor,
+      { title: 'Test shabloni', buffer, fileName: 'test-shablon.xlsx' },
       ctx,
     );
   }

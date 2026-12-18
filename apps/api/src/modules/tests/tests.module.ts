@@ -19,6 +19,8 @@ import { OnlineTestsController } from './online-tests.controller.js';
 import { OnlineTestsRepository } from './online-tests.repository.js';
 import { ChildTestsService } from './child-tests.service.js';
 import { MyTestsService } from './my-tests.service.js';
+import { QuestionTestsController } from './question-tests.controller.js';
+import { QuestionTestsService } from './question-tests.service.js';
 import { OnlineTestsService } from './online-tests.service.js';
 import { PaperExcelService } from './paper-excel.service.js';
 import { PaperAnswersService } from './paper-answers.service.js';
@@ -37,7 +39,13 @@ import { TestsService } from './tests.service.js';
     NotificationsModule,
     FilesModule,
   ],
-  controllers: [TestsController, OnlineTestsController, AttemptsController, MyTestsController],
+  controllers: [
+    QuestionTestsController,
+    TestsController,
+    OnlineTestsController,
+    AttemptsController,
+    MyTestsController,
+  ],
   providers: [
     TestsRepository,
     ExcelTestService,
@@ -46,6 +54,7 @@ import { TestsService } from './tests.service.js';
     TestTemplateDeliveryService,
     OnlineTestsRepository,
     OnlineTestsService,
+    QuestionTestsService,
     MyTestsService,
     ChildTestsService,
     TestAnalysisService,
