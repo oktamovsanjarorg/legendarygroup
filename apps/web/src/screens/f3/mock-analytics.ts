@@ -5,11 +5,8 @@ import type {
   LandingCourseItem,
   OccupancyItem,
   ReportAgingRow,
-  ReportAttendanceRow,
-  ReportConversionRow,
   ReportKpi,
   ReportRevenueRow,
-  ReportTeacherRow,
   StaffActivityItem,
   SuspiciousActivityItem,
 } from './types.js';
@@ -26,28 +23,6 @@ export const MOCK_REPORT_AGING: readonly ReportAgingRow[] = [
   { bucket: 'fresh', count: 24, debt: 18_200_000n },
   { bucket: 'overdue', count: 18, debt: 18_200_000n },
   { bucket: 'critical', count: 4, debt: 4_100_000n },
-];
-
-export const MOCK_REPORT_ATTENDANCE: readonly ReportAttendanceRow[] = [
-  { id: 'g1', name: 'MAT-1', lessons: 12, present: 130, absent: 14, percent: 90.3 },
-  { id: 'g2', name: 'IELTS-2', lessons: 12, present: 104, absent: 4, percent: 96.3 },
-];
-
-export const MOCK_REPORT_CONVERSION: readonly ReportConversionRow[] = [
-  { source: 'instagram', total: 120, contacted: 104, trial: 76, won: 58, percent: 48.3 },
-  { source: 'telegram', total: 60, contacted: 50, trial: 36, won: 28, percent: 46.7 },
-];
-
-export const MOCK_REPORT_TEACHERS: readonly ReportTeacherRow[] = [
-  {
-    id: 't1',
-    teacher: 'Aziz Rahimov',
-    groups: 4,
-    students: 52,
-    attendancePercent: 92.4,
-    retentionPercent: 95,
-    avgGrade: 82.5,
-  },
 ];
 
 export const MOCK_REPORT_KPI: ReportKpi = {
