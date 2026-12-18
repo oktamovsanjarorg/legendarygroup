@@ -137,6 +137,11 @@ export const resultsMessages = {
     rowTest: '{d} · maks. {m}',
     rank: '{n}-oʻrin',
     missingHomework: 'Topshirmagan: {n}',
+    /** T-319 savol-javob. */
+    oral: 'Savol-javob',
+    rowOral: 'Savol-javob {p}/{n}',
+    oralPassed: 'Oʻtdi',
+    oralFailed: 'Oʻtmadi',
     empty: 'Bu davrda maʼlumot yoʻq',
     emptyHint: 'Boshqa davrni tanlang',
     bot: 'Botga yuborish (PDF + Excel)',

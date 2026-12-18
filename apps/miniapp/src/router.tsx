@@ -116,6 +116,22 @@ const teacherTestImport = createRoute({
   path: '/group/$id/tests/$testId/import',
   component: teacher('TeacherTestImportPage'),
 });
+// T-319 Savol-javob (MT-15, MT-16).
+const teacherOral = createRoute({
+  getParentRoute: () => root,
+  path: '/group/$id/oral',
+  component: teacher('TeacherOralListPage'),
+});
+const teacherOralNew = createRoute({
+  getParentRoute: () => root,
+  path: '/group/$id/oral/new',
+  component: teacher('TeacherOralNewPage'),
+});
+const teacherOralEdit = createRoute({
+  getParentRoute: () => root,
+  path: '/group/$id/oral/$oralId',
+  component: teacher('TeacherOralEditPage'),
+});
 const teacherCodes = createRoute({
   getParentRoute: () => root,
   path: '/group/$id/codes',
@@ -228,6 +244,9 @@ const routeTree = root.addChildren([
   teacherOnlineTest,
   teacherPaper,
   teacherAnnounce,
+  teacherOral,
+  teacherOralNew,
+  teacherOralEdit,
   teacherCodes,
   teacherStudent,
   teacherComment,

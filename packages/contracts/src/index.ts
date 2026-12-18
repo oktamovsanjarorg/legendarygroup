@@ -47,4 +47,5 @@ export * from './guardian-link-requests.js';
 export * from './feedback.js';
 export * from './assistant.js';
 export * from './results.js';
+export * from './oral.js';
 export * from './guardian-home.js';

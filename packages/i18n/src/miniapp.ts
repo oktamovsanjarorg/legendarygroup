@@ -23,6 +23,7 @@ import { teacherMessages } from './miniapp-teacher.js';
 import { todoMessages } from './miniapp-todo.js';
 import { webMessages } from './web.js';
 import { chatUiMessages } from './miniapp-chat.js';
+import { oralMessages } from './miniapp-oral.js';
 
 /** Telegram Mini App matnlari (C-*, MT-*, MG-*, MS-* — docs/ux/screens.md). */
 export const miniappMessages = {
@@ -83,6 +84,7 @@ export const miniappMessages = {
   ...onlineTestMessages,
   ...onlineTestTeacherMessages,
   ...introMessages,
+  ...oralMessages,
   feedback: {
     title: 'Taklif yoki xato haqida',
     hint: 'Nima yaxshi ishlamayapti yoki nimani yaxshilash kerak? Biz har bir xabarni oʻqiymiz.',

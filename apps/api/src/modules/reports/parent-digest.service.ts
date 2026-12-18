@@ -15,6 +15,10 @@ import { ChildNotificationSettingsService, NotificationsService } from '../notif
 import { ParentDigestRepository } from './parent-digest.repository.js';
 import { dueToday, isoWeekday } from './weekly-day.js';
 
+/** T-319: savol-javob bo'lmasa — qator chiqmaydi (bo'sh satr). */
+const oralText = (r: ParentDigestReport) =>
+  r.oral && r.oral.total > 0 ? `${r.oral.passed}/${r.oral.total} oʻtdi` : '';
+
 /** Davrda belgilangan dars bo'lmasa — «—» (100% emas). */
 const percentText = (r: ParentDigestReport) =>
   r.attendanceRatePercent === null ? '—' : `${r.attendanceRatePercent}%`;
@@ -46,12 +50,13 @@ export class ParentDigestService {
 
     const { from, to } = this.resolveDateRange(period);
 
-    const [att, avgGrade, comments, billing, testRes] = await Promise.all([
+    const [att, avgGrade, comments, billing, testRes, oral] = await Promise.all([
       this.repo.getStudentAttendance(studentId, from, to),
       this.repo.getStudentAverageGrade(studentId, from, to),
       this.repo.getStudentComments(studentId, from, to),
       this.repo.getStudentBillingStatus(studentId, to),
       this.repo.getStudentTestResults(studentId, from, to),
+      this.repo.getStudentOral(studentId, from, to),
     ]);
 
     const attendanceRatePercent =
@@ -75,6 +80,7 @@ export class ParentDigestService {
         debtAmount: billing.debtAmount.toString(),
       },
       testResults: testRes,
+      oral,
       // screens.md §5: `<bot>/app?startapp=rep_<id>` → MG-04 (`progress_` prefiksi Mini App'da yo'q edi).
       miniAppUrl: `https://t.me/${this.env.get('TELEGRAM_BOT_USERNAME')}/app?startapp=rep_${student.id}`,
     };
@@ -198,6 +204,7 @@ export class ParentDigestService {
             attendedLessons: report.attendedLessons,
             totalLessons: report.totalLessons,
             averageGrade: report.averageGrade,
+            oral: oralText(report),
             paymentStatus: payText,
             comments: report.comments[0] ?? '',
             miniAppUrl: report.miniAppUrl,
@@ -243,6 +250,7 @@ export class ParentDigestService {
             studentName: report.studentName,
             attendance: percentText(report),
             averageGrade: report.averageGrade,
+            oral: oralText(report),
             testScore: testText,
             miniAppUrl: report.miniAppUrl,
           },

@@ -86,6 +86,7 @@
 - **BR-44** Kalit savollar sonidan farq qilsa yoki variant chegarasidan tashqari harf boʻlsa — saqlanmaydi, aniq xato (qaysi savol).
 - **BR-45** Bir oʻquvchi — bir urinish. Vaqt — serverda (`deadline_at`); muddatdan keyin kelgan javob qabul qilinmaydi, urinish avtomatik topshiriladi.
 - **BR-46** Kalit oʻzgarsa `key_version + 1`, hamma topshirilgan urinish qayta baholanadi (idempotent); eski natija auditda; oʻquvchi va ota-onaga — faqat natijasi oʻzgarganlarga xabar.
+- **BR-48** Savol-javob (T-319, FR-GRD-7): belgi — faqat sanada guruhda boʻlgan oʻquvchiga; qatnashmagan — belgisiz (natija va foizga kirmaydi). Sana kelajakda boʻlmaydi. Ustoz — sanadan 3 kun ichida kiritadi/tahrirlaydi/oʻchiradi (BR-37 bilan bir xil), keyin — Admin/Director. Belgilar har saqlashda toʻliq almashtiriladi (qayta yuborish xavfsiz), har yozish — audit (`oral.write`, `oral.delete`). Reyting (FR-GRD-5) ballariga qoʻshilmaydi; ota-onaga alohida xabar yoʻq — haftalik/oylik xulosada «Savol-javob: 2/3 oʻtdi».
 - **BR-47** Xabarlar (ADR 0012): `chat_messages` oʻzgarmaydi; «javob kutilmoqda» — suhbat egasidan kelgan xabardan keyin xodim javobi yoki «Javob shart emas»gacha; bir soatda 30 dan ortiq kiruvchi xabar saqlanadi, lekin xodimga karta yuborilmaydi.
 
 ## H. Churn risk (v1 qoidaviy model)

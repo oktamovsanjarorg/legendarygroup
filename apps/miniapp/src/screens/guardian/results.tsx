@@ -11,6 +11,7 @@ import {
 } from '@lg/ui-tg';
 import { FileText } from 'lucide-react';
 import type { StudentProfile } from '../teacher/student.js';
+import { OralCard } from './oral-card.js';
 import { AttendanceCard, GradesCard, TestsCard } from './results-cards.js';
 
 export interface ResultTest {
@@ -144,6 +145,7 @@ export function ResultsView(p: Props) {
       {data.charts && <AttendanceCard c={data.charts} />}
       {data.charts && <GradesCard c={data.charts} />}
       {data.charts && <TestsCard c={data.charts} />}
+      {data.charts && <OralCard items={data.charts.oral} />}
       {p.details && <DetailSections data={data} onTest={p.onTest} />}
       <CommentsSection comments={data.comments} />
     </main>

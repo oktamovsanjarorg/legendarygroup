@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { OralResultItem } from './oral.js';
 
 export const StudentRankingItemSchema = z.object({
   studentId: z.string().uuid(),
@@ -63,5 +64,7 @@ export const StudentProgressResponseSchema = z.object({
   attendanceTrend: z.array(AttendanceProgressPointSchema),
   gradesTrend: z.array(GradeProgressPointSchema),
   testResults: z.array(TestProgressPointSchema),
+  /** T-319: savol-javob natijalari (yangi → eski); eski mijoz/mock uchun ixtiyoriy. */
+  oralResults: z.array(OralResultItem).optional(),
 });
 export type StudentProgressResponse = z.infer<typeof StudentProgressResponseSchema>;

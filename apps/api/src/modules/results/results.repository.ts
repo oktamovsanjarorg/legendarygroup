@@ -9,6 +9,8 @@ import {
   groups,
   groupTeachers,
   lessons,
+  oralCheckMarks,
+  oralChecks,
   students,
   tests,
   testResults,
@@ -70,13 +72,14 @@ export class ResultsRepository {
   async load(groupIds: readonly string[], p: Period, studentId?: string): Promise<RawGroupData[]> {
     if (groupIds.length === 0) return [];
     const ids = [...groupIds];
-    const [meta, ls, enr, att, gr, ts] = await Promise.all([
+    const [meta, ls, enr, att, gr, ts, os] = await Promise.all([
       this.meta(ids, p),
       this.lessons(ids, p),
       this.enrollments(ids, p, studentId),
       this.attendance(ids, p),
       this.grades(ids, p),
       this.tests(ids, p),
+      this.orals(ids, p),
     ]);
     return meta.map((m) => {
       const id = m.group.id;
@@ -87,6 +90,7 @@ export class ResultsRepository {
         attendance: att.filter((a) => a.groupId === id),
         grades: gr.filter((g) => g.groupId === id),
         tests: ts.filter((t) => t.groupId === id),
+        orals: os.filter((o) => o.groupId === id),
       };
     });
   }
@@ -241,5 +245,42 @@ export class ResultsRepository {
           )
       : [];
     return ts.map((t) => ({ ...t, results: results.filter((r) => r.testId === t.id) }));
+  }
+
+  /** T-319 savol-javoblar va belgilari (BR-48). */
+  private async orals(ids: string[], p: Period) {
+    const os = await this.db
+      .select({
+        id: oralChecks.id,
+        groupId: oralChecks.groupId,
+        topic: oralChecks.topic,
+        date: oralChecks.date,
+      })
+      .from(oralChecks)
+      .where(
+        and(
+          inArray(oralChecks.groupId, ids),
+          gte(oralChecks.date, p.from),
+          lte(oralChecks.date, p.to),
+        ),
+      )
+      .orderBy(asc(oralChecks.date), asc(oralChecks.createdAt));
+    const marks = os.length
+      ? await this.db
+          .select({
+            checkId: oralCheckMarks.checkId,
+            studentId: oralCheckMarks.studentId,
+            passed: oralCheckMarks.passed,
+            note: oralCheckMarks.note,
+          })
+          .from(oralCheckMarks)
+          .where(
+            inArray(
+              oralCheckMarks.checkId,
+              os.map((o) => o.id),
+            ),
+          )
+      : [];
+    return os.map((o) => ({ ...o, marks: marks.filter((m) => m.checkId === o.id) }));
   }
 }

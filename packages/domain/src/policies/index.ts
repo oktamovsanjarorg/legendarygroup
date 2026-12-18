@@ -41,6 +41,17 @@ export function canWriteGrade(
     : deny('GRADE_WINDOW_CLOSED');
 }
 
+/**
+ * BR-48 (T-319 savol-javob): sana kelajakda bo'lmaydi (hech kimga); Ustoz — sanadan 3 kun ichida
+ * (baho bilan bir xil, BR-37), keyin — Admin/Director.
+ */
+export function canWriteOral(input: { role: StaffRole; date: string }, now: Date): PolicyResult {
+  const today = formatDateToYmd(now);
+  if (input.date > today) return deny('ORAL_DATE_IN_FUTURE');
+  if (input.role !== 'teacher') return allow;
+  return today <= addDays(input.date, 3) ? allow : deny('ORAL_WINDOW_CLOSED');
+}
+
 /** BR-16: Admin — faqat shu kuni kiritilgan to'lovni; keyin — Director (yoki T-119 so'rovi). */
 export function canReversePayment(
   input: { role: 'director' | 'admin'; paymentCreatedAt: Date },

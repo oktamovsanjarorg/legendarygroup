@@ -29,6 +29,8 @@ export interface SummaryInput {
   activity: readonly number[];
   /** Davrdagi testlar: natija foizi yoki `null` (yozmagan). */
   tests: readonly (number | null)[];
+  /** T-319: savol-javob belgilari (qatnashmagan — kirmaydi). */
+  oral?: readonly boolean[];
 }
 
 const count = (xs: readonly AttendanceStatus[], s: AttendanceStatus) =>
@@ -62,6 +64,7 @@ export function summarize(i: SummaryInput): ResultsSummary {
       count: i.activity.length,
     },
     tests: { avgPct: mean(done), count: done.length, missed: i.tests.length - done.length },
+    oral: { passed: (i.oral ?? []).filter(Boolean).length, total: (i.oral ?? []).length },
   };
 }
 
@@ -112,6 +115,7 @@ export function mergeSummaries(list: readonly ResultsSummary[]): ResultsSummary 
       count: sum((s) => s.tests.count),
       missed: sum((s) => s.tests.missed),
     },
+    oral: { passed: sum((s) => s.oral.passed), total: sum((s) => s.oral.total) },
   };
 }
 

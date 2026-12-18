@@ -7,6 +7,7 @@ import {
   canReversePayment,
   canReviewSubmission,
   canWriteGrade,
+  canWriteOral,
 } from './index.js';
 
 // Toshkent = UTC+5. 2026-11-10 19:30Z = 11-noyabr 00:30 Toshkent.
@@ -142,5 +143,29 @@ describe('BR-13: canReviewSubmission', () => {
       allowed: false,
       reason: 'ALREADY_REVIEWED',
     });
+  });
+});
+
+describe('BR-48: canWriteOral', () => {
+  it('BR-48: ustoz — sana + 3 kun ichida; kelajak sana — hech kimga', () => {
+    const o = { role: 'teacher' as const, date: '2026-11-11' };
+    expect(canWriteOral(o, at('2026-11-14T18:59:00Z')).allowed).toBe(true);
+    expect(canWriteOral(o, at('2026-11-14T19:00:00Z'))).toEqual({
+      allowed: false,
+      reason: 'ORAL_WINDOW_CLOSED',
+    });
+    expect(canWriteOral(o, at('2026-11-10T10:00:00Z'))).toEqual({
+      allowed: false,
+      reason: 'ORAL_DATE_IN_FUTURE',
+    });
+  });
+
+  it('BR-48: Admin — eski sana ham, lekin kelajak emas', () => {
+    expect(
+      canWriteOral({ role: 'admin', date: '2026-01-01' }, at('2026-11-20T10:00:00Z')).allowed,
+    ).toBe(true);
+    expect(
+      canWriteOral({ role: 'admin', date: '2026-11-21' }, at('2026-11-20T10:00:00Z')).allowed,
+    ).toBe(false);
   });
 });

@@ -1,5 +1,13 @@
 import { DEFAULT_BRANCH_ID } from '@lg/contracts';
-import { type Database, enrollments, groups, lessons, students, users } from '@lg/db';
+import {
+  type Database,
+  enrollments,
+  groups,
+  groupTeachers,
+  lessons,
+  students,
+  users,
+} from '@lg/db';
 import { normalizeUz } from '@lg/i18n';
 import type { Clock } from '@lg/domain';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
@@ -11,6 +19,8 @@ export interface E2eAttendance {
   teacherTelegramId: string;
   teacherFirstName: string;
   lessonId: string;
+  /** T-319: ustoz shu guruhning asosiy ustozi (savol-javob e2e — guruh sahifasidan). */
+  groupName: string;
   students: string[];
 }
 
@@ -40,6 +50,9 @@ export async function createAttendanceFixtures(
     })
     .returning();
   if (!g) throw new Error('e2e davomat guruhi yaratilmadi');
+  await db
+    .insert(groupTeachers)
+    .values({ groupId: g.id, teacherId: input.teacherId, role: 'main', fromDate: today });
   const names = ['E2E Davomat Ali', 'E2E Davomat Vali', 'E2E Davomat Gulnora'];
   for (const fullName of names) {
     const [s] = await db
@@ -64,6 +77,7 @@ export async function createAttendanceFixtures(
     teacherTelegramId: TEACHER_TELEGRAM_ID.toString(),
     teacherFirstName: 'Ustoz',
     lessonId: lesson.id,
+    groupName: g.name,
     students: names,
   };
 }

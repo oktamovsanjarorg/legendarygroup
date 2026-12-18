@@ -36,6 +36,7 @@ function studentSubtitle(s: Row): string {
     }),
   );
   if (m.homework.missing > 0) parts.push(fill(u.missingHomework, { n: m.homework.missing }));
+  if (m.oral.total > 0) parts.push(fill(u.rowOral, { p: m.oral.passed, n: m.oral.total }));
   return parts.join(' · ');
 }
 
@@ -77,6 +78,47 @@ function LessonsSection({ j }: { j: JournalResponse }) {
   );
 }
 
+function journalKpis(j: JournalResponse) {
+  return [
+    { label: t.kpi.lessons, value: String(j.totals.lessons) },
+    {
+      label: t.kpi.attendance,
+      value: pctText(j.totals.attendancePct),
+      tone: attendanceTone(j.totals.attendancePct),
+    },
+    {
+      label: t.kpi.homework,
+      value: pctText(j.totals.homeworkPct),
+      tone: pctTone(j.totals.homeworkPct),
+    },
+    { label: t.kpi.tests, value: pctText(j.totals.testPct), tone: testTone(j.totals.testPct) },
+  ];
+}
+
+/** T-319 savol-javoblar: mavzu, sana va «o'tdi / belgilangan». */
+function OralSection({ j }: { j: JournalResponse }) {
+  if (j.orals.length === 0) return null;
+  return (
+    <Section title={u.oral}>
+      {j.orals.map((o, i) => {
+        const marks = j.students.flatMap((s) => (s.orals[i] ? [s.orals[i]] : []));
+        return (
+          <ListItem
+            key={o.id}
+            title={o.topic}
+            subtitle={formatYmd(o.date)}
+            after={
+              <span className="font-medium tabular-nums text-text">
+                {fill(u.rowOral, { p: marks.filter((m) => m.passed).length, n: marks.length })}
+              </span>
+            }
+          />
+        );
+      })}
+    </Section>
+  );
+}
+
 /** Guruh jurnali (T-214): o'quvchilar xulosasi, darslar kesimi, testlar. */
 export function JournalView(p: JournalViewProps) {
   const j = p.data;
@@ -88,26 +130,7 @@ export function JournalView(p: JournalViewProps) {
     >
       <PeriodControls {...p.period} />
       <FileMenu {...p.file} inline />
-      <KpiGrid
-        items={[
-          { label: t.kpi.lessons, value: String(j.totals.lessons) },
-          {
-            label: t.kpi.attendance,
-            value: pctText(j.totals.attendancePct),
-            tone: tone(j.totals.attendancePct),
-          },
-          {
-            label: t.kpi.homework,
-            value: pctText(j.totals.homeworkPct),
-            tone: pctTone(j.totals.homeworkPct),
-          },
-          {
-            label: t.kpi.tests,
-            value: pctText(j.totals.testPct),
-            tone: testTone(j.totals.testPct),
-          },
-        ]}
-      />
+      <KpiGrid items={journalKpis(j)} />
       <Section title={u.students} footer={u.chipHint}>
         {j.students.length === 0 && <EmptyRow text={u.empty} />}
         {j.students.map((s) => (
@@ -134,6 +157,7 @@ export function JournalView(p: JournalViewProps) {
           ))}
         </Section>
       )}
+      <OralSection j={j} />
       <LessonsSection j={j} />
     </Screen>
   );

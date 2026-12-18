@@ -25,6 +25,7 @@ export const summary = (o: Partial<ResultsSummary> = {}): ResultsSummary => ({
   homework: { avg: 4.5, pct: 90, count: 10, missing: 0 },
   activity: { avg: 4.8, pct: 96, count: 8 },
   tests: { avgPct: 86, count: 2, missed: 0 },
+  oral: { passed: 3, total: 4 },
   ...o,
 });
 
@@ -34,6 +35,7 @@ const weak = summary({
   attendancePct: 50,
   homework: { avg: 3, pct: 60, count: 5, missing: 3 },
   tests: { avgPct: 40, count: 1, missed: 1 },
+  oral: { passed: 0, total: 1 },
 });
 
 const group = {
@@ -121,6 +123,7 @@ export const journalMock: JournalResponse = {
     { id: 'l2', date: '2026-12-04', topic: null },
   ],
   tests: [{ id: T1, title: 'Unit 1', date: '2026-12-05', maxScore: 50 }],
+  orals: [{ id: 'o1', date: '2026-12-04', topic: 'Present Perfect' }],
   students: [
     {
       id: S1,
@@ -131,6 +134,7 @@ export const journalMock: JournalResponse = {
         { att: 'late', lateMin: 10, hw: 4, act: null },
       ],
       scores: [45],
+      orals: [{ passed: true, note: null }],
       summary: summary(),
     },
     {
@@ -139,10 +143,19 @@ export const journalMock: JournalResponse = {
       fullName: 'Bekzod Oʻrinov',
       cells: [null, { att: 'absent', lateMin: null, hw: null, act: null }],
       scores: [null],
+      orals: [{ passed: false, note: 'Takrorlasin' }],
       summary: weak,
     },
   ],
-  totals: { lessons: 2, attendancePct: 66.7, homeworkPct: 75, activityPct: 80, testPct: 90 },
+  totals: {
+    lessons: 2,
+    attendancePct: 66.7,
+    homeworkPct: 75,
+    activityPct: 80,
+    testPct: 90,
+    oralPassed: 1,
+    oralTotal: 2,
+  },
 };
 
 export const studentMock: StudentResultsResponse = {
@@ -164,6 +177,7 @@ export const studentMock: StudentResultsResponse = {
         { id: T1, title: 'Unit 1', date: '2026-12-05', maxScore: 50, score: 45, pct: 90, rank: 1 },
       ],
       comments: [{ date: '2026-12-04', text: 'Juda faol', author: 'Dilnoza Rahimova' }],
+      orals: [{ date: '2026-12-04', topic: 'Present Perfect', passed: true, note: null }],
       summary: summary(),
     },
   ],

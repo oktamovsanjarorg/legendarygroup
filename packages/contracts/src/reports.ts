@@ -239,6 +239,8 @@ export const ParentDigestReportSchema = z.object({
       percent: z.number(),
     }),
   ),
+  /** T-319 savol-javob: davrda o'tdi / belgilangan. */
+  oral: z.object({ passed: z.number().int(), total: z.number().int() }).optional(),
   miniAppUrl: z.string().optional(),
 });
 export type ParentDigestReport = z.infer<typeof ParentDigestReportSchema>;

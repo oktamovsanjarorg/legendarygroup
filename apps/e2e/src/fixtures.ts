@@ -33,6 +33,7 @@ export interface E2eAttendance {
   teacherTelegramId: string;
   teacherFirstName: string;
   lessonId: string;
+  groupName: string;
   students: string[];
 }
 

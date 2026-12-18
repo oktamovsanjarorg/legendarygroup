@@ -52,6 +52,7 @@ Har bir talab ID'ga ega (`FR-<modul>-<raqam>`). Vazifalar ([09-tasks.md](09-task
 - **FR-GRD-4a** **Ustoz kodi** (titul varaq uchun): har ustozning o'z kod bazasi — o'quvchiga 3 xonali kod (1–999) ustozning o'zi beradi, tizim bo'sh kodni taklif qiladi; bir ustozda kod takrorlanmaydi, turli ustozlarda bir xil kod bo'lishi mumkin. Excel shabloni va importi testni yaratgan ustozning kodlari bilan ishlaydi (titul skaneri qo'shgan nollar — `007` — mos keladi); kod berilmagan o'quvchi — umumiy raqam (`LG-10001`) bilan (T-128, Q-92).
 - **FR-GRD-5** Guruh reytingi, o'quvchi progress grafigi.
 - **FR-GRD-6** Test natijasi e'lon qilinganda ota-onaga xabar.
+- **FR-GRD-7** **Savol-javob** (ogʻzaki soʻrov, T-319): ustoz guruh uchun mavzuni oʻzi yozadi (sana — odatda dars kuni) va har oʻquvchiga «Oʻtdi» / «Oʻtmadi» belgisini qoʻyadi (qatnashmagan — belgisiz), ixtiyoriy qisqa izoh. Natija oʻquvchi va ota-ona «Natijalar»ida, guruh jurnali va oʻquvchi hisobotida («savol-javob 7/9»), haftalik/oylik ota-ona xulosasida koʻrinadi (BR-48).
 
 ## PAY — To'lovlar
 

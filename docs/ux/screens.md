@@ -58,6 +58,8 @@ service'da (o'z guruhi/farzandi). `auth` — faqat tizimga kirgan bo'lish (`@Aut
 | MT-11  | Profil va oylik          | Oylik hisob (FR-SAL-4, Q-33)                                   | oylar, tafsilot (o'quvchi + summa)                                                                                        | oyni ochish                                                                                             | payroll.view_own             |
 | MT-12  | Onlayn test yaratish     | «3 daqiqada test» (FR-TST-1, ADR 0013)                         | nomi, guruh, savollar soni (sanoq qatori), fayl; «Qoʻshimcha» yopiq: vaqt, oyna, bloklar, yozma, shkala; shablon chiplari | **Davom etish** → MT-13                                                                                 | test.manage                  |
 | MT-13  | Kalit                    | Erkin formatdagi kalit (FR-TST-2, BR-44)                       | bitta matn maydoni, jonli katakcha-preview, aniq xato                                                                     | MainButton «Saqlash va ochish»; kalitni tuzatish → qayta baholash (BR-46)                               | test.manage                  |
+| MT-15  | Savol-javoblar           | Guruh ogʻzaki soʻrovlari (FR-GRD-7, T-319)                     | mavzu, sana, «7/9 oʻtdi» chipi                                                                                            | MainButton «Yangi savol-javob» → MT-16; bosilsa → MT-16 (tahrir)                                        | grade.write                  |
+| MT-16  | Savol-javob kiritish     | Mavzu va «Oʻtdi / Oʻtmadi» (BR-48)                             | mavzu, sana, roʻyxat: har oʻquvchiga ✅/❌ bir bosishda (qayta bosish — belgisiz), izoh; 3 kundan keyin — faqat koʻrish   | MainButton «Saqlash · 1/2 oʻtdi»; «Oʻchirish» (tasdiq bilan)                                            | grade.write                  |
 | MT-14  | Onlayn test sahifasi     | Topshirish jarayoni va tahlil (FR-TST-3…7)                     | topshirganlar N/M, roʻyxat, oʻrtacha, «Eng qiyin 5 savol», qayta baholash xulosasi                                        | guruhga yuborish, yopish, kalitni tuzatish, Excel/PDF                                                   | test.manage                  |
 
 ### 1.3 Ota-ona (MG) — pastki menyu: Asosiy · Natijalar · To'lovlar · Ko'proq
@@ -205,6 +207,7 @@ service'da (o'z guruhi/farzandi). `auth` — faqat tizimga kirgan bo'lish (`@Aut
 | FR-MSG-2  | MS-38, B-01      | FR-MSG-5  | MS-37, MT-01       | FR-TST-4  | MT-14, MG-03, B-02     |
 | FR-MSG-3  | MS-37, MS-38     | FR-TST-1  | MT-12              | FR-TST-5  | MT-13, MT-14           |
 | FR-TST-2  | MT-13            | FR-TST-6  | MT-14              | FR-TST-7  | MT-08, MT-14           |
+| FR-GRD-7  | MT-15, MT-16     |           |                    |           |                        |
 
 ## 4. Bot (B)
 

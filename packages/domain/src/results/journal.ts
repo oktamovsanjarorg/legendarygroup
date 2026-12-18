@@ -37,6 +37,13 @@ export interface RawGroupData {
     maxScore: number;
     results: readonly { studentId: string; score: number }[];
   }[];
+  /** T-319: savol-javoblar, sana bo'yicha; belgisi yo'q o'quvchi — qatnashmagan. */
+  orals?: readonly {
+    id: string;
+    topic: string;
+    date: string;
+    marks: readonly { studentId: string; passed: boolean; note: string | null }[];
+  }[];
 }
 
 type Student = { id: string; code: number; fullName: string; windows: [string, string | null][] };
@@ -95,6 +102,11 @@ function studentRow(raw: RawGroupData, m: Marks, s: Student) {
   const tests = raw.tests.filter((t) => inWindow(s, t.date));
   const scoreOf = (t: RawGroupData['tests'][number]) =>
     t.results.find((r) => r.studentId === s.id)?.score ?? null;
+  const orals = (raw.orals ?? []).map((o) => {
+    if (!inWindow(s, o.date)) return null;
+    const m = o.marks.find((x) => x.studentId === s.id);
+    return m ? { passed: m.passed, note: m.note } : null;
+  });
   const summary = summarize({
     scale: raw.group.scale,
     lessons: own.length,
@@ -106,6 +118,7 @@ function studentRow(raw: RawGroupData, m: Marks, s: Student) {
       const sc = scoreOf(t);
       return sc === null ? null : pct(sc, t.maxScore);
     }),
+    oral: orals.flatMap((o) => (o ? [o.passed] : [])),
   });
   return {
     id: s.id,
@@ -113,6 +126,7 @@ function studentRow(raw: RawGroupData, m: Marks, s: Student) {
     fullName: s.fullName,
     cells,
     scores: raw.tests.map(scoreOf),
+    orals,
     summary,
   };
 }
@@ -131,6 +145,7 @@ export function buildJournal(
     ...period,
     lessons: raw.lessons.map((l) => ({ id: l.id, date: l.date, topic: l.topic })),
     tests: raw.tests.map((t) => ({ id: t.id, title: t.title, date: t.date, maxScore: t.maxScore })),
+    orals: (raw.orals ?? []).map((o) => ({ id: o.id, date: o.date, topic: o.topic })),
     students,
     totals: {
       lessons: raw.lessons.length,
@@ -141,6 +156,8 @@ export function buildJournal(
       homeworkPct: weighted(sums.map((x) => [x.homework.pct, x.homework.count])),
       activityPct: weighted(sums.map((x) => [x.activity.pct, x.activity.count])),
       testPct: weighted(sums.map((x) => [x.tests.avgPct, x.tests.count])),
+      oralPassed: sum((x) => x.oral.passed),
+      oralTotal: sum((x) => x.oral.total),
     },
   };
 }
