@@ -218,4 +218,21 @@ describe('T-109, W-22: yetkazish holati — haqiqiy holatlar', () => {
     });
     add.mockRestore();
   });
+
+  it('T-262: ota-ona xabari ostida ish tugmasi — «Toʻlash» va kerakli ekranga deep link', async () => {
+    const add = vi.spyOn(t.app.get(TelegramOutbox), 'enqueue').mockResolvedValue('job');
+    const sid = '01a2b3c4-0000-7000-8000-000000000001';
+    await t.app.get(NotificationsService).notify({
+      userId: parentUserId,
+      type: 'billing_reminder',
+      payload: { studentId: sid, studentName: 'Ali', amount: '100 000' },
+    });
+    const markup = (add.mock.calls[0]?.[0].payload as { reply_markup: unknown }).reply_markup;
+    expect(markup).toEqual({
+      inline_keyboard: [
+        [{ text: 'Toʻlash', web_app: { url: `https://app.test.lg/app/?startapp=pay_${sid}` } }],
+      ],
+    });
+    add.mockRestore();
+  });
 });

@@ -14,6 +14,8 @@ import { useResultsPeriod } from '../data/results-period.js';
 import { JournalView } from '../screens/results/journal.js';
 import { AttentionView, OverviewView } from '../screens/results/overview.js';
 import { StudentResultsView, TestResultsView } from '../screens/results/student.js';
+import { TeacherOverviewView } from '../screens/results/teacher-overview.js';
+import { useMe } from '../session/session.js';
 import { useFileActions } from './file-actions.js';
 
 /** Yuklab olish / botga (ADR 0011) va natija xabari. */
@@ -31,8 +33,32 @@ function useGo() {
   };
 }
 
-/** «Natijalar» bosh ekrani (T-214): Director/Admin — markaz, Ustoz — o'z guruhlari. */
-export function ResultsOverviewPage() {
+/** T-219: ustoz — oʻz guruhlari, 3 raqam va «Eʼtibor kerak»; kesim tanlovi yoʻq. */
+function TeacherResultsOverview() {
+  const go = useGo();
+  const { range, props } = useResultsPeriod();
+  const attention = useAttention(range);
+  const file = useFile({ report: 'overview', query: { ...range, by: 'group' } });
+  return (
+    <>
+      {file.notice}
+      <QueryView query={useOverview('group', range)}>
+        {(data) => (
+          <TeacherOverviewView
+            data={data}
+            attention={attention.data}
+            period={props}
+            file={file.props}
+            onGroup={go.journal}
+            onAttention={go.attention}
+          />
+        )}
+      </QueryView>
+    </>
+  );
+}
+
+function StaffResultsOverview() {
   const go = useGo();
   const { range, props } = useResultsPeriod();
   const [by, setBy] = useState<OverviewBy>('group');
@@ -57,6 +83,12 @@ export function ResultsOverviewPage() {
       </QueryView>
     </>
   );
+}
+
+/** «Natijalar» bosh ekrani (T-214): Director/Admin — markaz, Ustoz — o'z guruhlari (T-219). */
+export function ResultsOverviewPage() {
+  const me = useMe();
+  return me.activeRole === 'teacher' ? <TeacherResultsOverview /> : <StaffResultsOverview />;
 }
 
 export function ResultsAttentionPage() {

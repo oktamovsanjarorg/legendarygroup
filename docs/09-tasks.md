@@ -165,6 +165,7 @@
 - **5a-qism bajarildi (2026-11-12), egasi qabulini kutmoqda:** web F1 — W-04, W-05/06, W-07…W-12, W-28, W-29, W-33. `ui-web`: `DataTable` (TanStack Table: saralash `aria-sort`, skeleton, bo'sh/xato, cursor "Yana yuklash"; raqamli ustunlar o'ngga), `Badge`, `KpiCard`, `PageHeader`, `Tabs`, `SelectField`, `Drawer`. `AppLayout` → presentatsion `AppShell` (ilova va maket bir xil). Pul saralash — bigint taqqoslash. Web 5b (to'lovlar) va 6 qoldi. Jami 162 story, 333 skrinshot.
 - **5b-qism bajarildi (2026-11-12), egasi qabulini kutmoqda:** W-13 (sichqonchasiz: Enter/Esc/1–4, FIFO preview — serverdan), W-14, W-15 (aging, BR-22 kritik), W-16 (farq — izoh majburiy), W-17 (storno — teskari yozuv, refund — faqat Direktor), W-18 (BR-18 limit), W-31, W-34 (PII'siz). `ui-web`: `MoneyField` (bigint). `packages/domain`: `allocateFifo` (BR-12) + property-based testlar — T-202/T-204 serverda ishlatadi (UI domenni import qilmaydi, 03 §2). Jami 185 story, 372 skrinshot.
 - **6-qism bajarildi (2026-11-12), egasi qabulini kutmoqda:** web F3–F5 — W-19 (testlar, import tarixi), W-20 (e'lonlar, Telegram ko'rinishi), W-21 (murojaatlar), W-22 (yetib bormagan xabarlar), W-23 (xarajatlar), W-24 (P&L), W-25 (oylik), W-26 (hisobotlar, aging), W-27 (prognozlar), W-30 (audit), W-35 (landing). Antigravity (A-1) yozdi, Claude review qildi: matnlar i18n'da, sanalar `formatDateShort`/`formatDateTime`/`formatMonth` (yangi), pul faqat `formatMoney`, mock raqamlari mosligi testlangan (`mocks.test.ts`). `ui-tg`/`ui-web` har komponent story'lari (A-2/A-3) va komponent testlari (A-4). **Barcha maketlar tayyor** — egasi qabuli qoldi.
+- **Tozalash (2026-12-17, MVP audit A7):** W-26 dagi hech qayerda ishlatilmagan 3 ta mock (`MOCK_REPORT_ATTENDANCE/CONVERSION/TEACHERS`) olib tashlandi. `docs/ux/screens/**/*.png` avvalroq (#222) olib tashlangan; skrinshotlar story'lardan qayta yaratiladi.
 
 ### 🟨 T-018 · Staging uchun anonimlashtirish
 
@@ -1034,15 +1035,18 @@
 - **AC:** Bitta roʻyxat: davomat belgisi va baho (ism ostida), izoh. Bitta MainButton «Saqlash · 18/20 keldi, 6 baho» — davomat va baholar birga (oflayn navbat ham). Saqlangach xulosa: kim kelmadi, nechta baho, ota-onaga xabar vaqti. Baho muddati tugagan yoki davomat qulflangan boʻlsa — faqat ochiq qismi tahrirlanadi. Alohida «Baholar» sahifasi va tablari olib tashlanadi (eski havola — shu ekranga). 5 holat, Storybook.
 - **Bajarildi (2026-12-07):** `LessonView` (`screens/teacher/lesson.tsx`), sahifa `/lesson/$id` davomatni, keyin baholarni yuboradi; ustozda `/lesson/$id/grades` → `/lesson/$id` (xodim MS-13 oqimi oʻzgarmadi). Testlar: unit 5 (birga saqlash + xulosa; faqat baho — davomat qayta yuborilmaydi, BR-31; BR-30/37 qulf; baholashsiz + oflayn; tugma matni), e2e MT-02 yangi oqimga. Skrinshotlar: `docs/ux/screens/miniapp/ustoz-mt-02-dars-davomat-baho/`.
 
-### ⬜ T-218 · Ustoz: bosh sahifada faqat kundalik ish
+### ✅ T-218 · Ustoz: bosh sahifada faqat kundalik ish
 
 - **Bogʻliq:** T-217 · **UX:** 11-ux §2
 - **AC:** Pastki menyu: Bugun, Guruhlarim, Jadval, «Yana». «Yana» ichida: natijalar, testlar, eʼlon, oylik, sozlamalar. Guruh sahifasida birinchi qatorda — oʻquvchilar; harakatlar ixcham.
+- **Bajarildi (2026-12-15, #245):** pastki menyu Bugun / Guruhlarim / Jadval / «Yana» (`tabs.ts`); guruh sahifasida amallar ixcham tugmalar qatorida (jurnal, testlar, kodlar, eʼlon), birinchi boʻlim — oʻquvchilar.
+- **Bajarildi (2026-12-17):** «Yana» (MT-11) ga «Testlar» va «Eʼlon yuborish» qoʻshildi → `/pick/$action`: guruh tanlash (bitta guruh boʻlsa — toʻgʻridan-toʻgʻri; eʼlon — faqat asosiy ustoz guruhlari, Q-62; yoʻq boʻlsa tushuntirish). Bosh sahifadagi «Oʻquvchilar natijasi» kartasi T-227 (egasi, 2026-12-10) qarori bilan qoldirildi. Testlar: oqim 4 (`teacher-more-flow.test.tsx`).
 
-### ⬜ T-219 · Ustoz: natijalar — faqat oʻz guruhlari va 3 raqam
+### ✅ T-219 · Ustoz: natijalar — faqat oʻz guruhlari va 3 raqam
 
 - **Bogʻliq:** T-214 · **UX:** MR-01
 - **AC:** Ustozda «Natijalar» — oʻz guruhlari roʻyxati: davomat, vazifa, test (3 raqam) va «Eʼtibor kerak» soni; kesim tanlovi (guruh/ustoz/kurs) yoʻq.
+- **Bajarildi (2026-12-17):** `TeacherOverviewView` (`screens/results/teacher-overview.tsx`): ustozda MR-01 — «Guruhlarim natijalari», davr tanlovi, «Eʼtibor kerak» plitkasi (→ MR-05), har guruh qatorida davomat / uyga vazifa / test foizi (rangli, `RESULTS_TONES`) va «Eʼtibor: N»; guruh → jurnal. Kesim tanlovi yoʻq, soʻrov doim `by=group`; guruhlar serverda `groupScope` bilan cheklangan (int test mavjud). Director/Admin ekrani oʻzgarmadi. Testlar: ekran 2, oqim 2 (ustoz/director). Storybook: `MR01_Teacher`.
 
 ### ✅ T-220 · Xodim «Bugun»: kutayotgan ishlar roʻyxati
 
@@ -1315,6 +1319,12 @@
 - **Talablar:** T-214, T-224 (ADR 0011) · **Sabab (egasi, 2026-12-17):** uyga vazifa natijalarining PDF'ini topa olmadi.
 - **Qilindi:** dars ekranida «📄 Natijalar PDF» havolasi (ustoz va xodim); guruh sahifasidagi tugma — «Natijalar (PDF)»; jurnal tepasida «Botga yuborish» tugmasi va «PDF va Excel botga keladi» izohi (MainButton qoldi). Yuklab olish qaytarilmadi.
 
+### ✅ T-248 · Mini App UI auditi: tugmalar, ikonkalar, belgilar
+
+- **Sabab (egasi, 2026-12-14, UI sifat rejasi 5-band):** «umumiy audit: tugmalar, ikonkalar, belgilar — barcha ekranlar». 2–4-bandlar oldin bajarilgan (#229, #230, #231).
+- **Qilindi:** Yordam (MS-34) yoʻllari hozirgi navigatsiyaga moslandi — «Menyu» tabi oʻrniga ☰, «Yangi oʻquvchi» va «Lidlar» — «Bugun»da, «Murojaatlar» oʻrniga «Xabarlar» (Eʼlonlar va Yetib bormagan — Xabarlar ichida); yoʻl nomlari ☰ bandlari bilan mosligi test bilan qotirildi. Dars ekranidagi «📄 Natijalar PDF» — Lucide `file-text` ikonkasi. Oʻquvchilar roʻyxati teglari: qarz, kelmadi, kech ham ikonkali (rang yagona belgi emas). Qoida — `ux/design-system.md` §2.
+- **Oʻzgarmadi (ataylab):** «Xabarlar» emoji'lari (T-257), MT-10 bot xabari koʻrinishi, MainButton matnlari.
+
 ## F7 — Xabarlar (ADR 0012, `plan-2026-12.md` §A)
 
 ### ✅ T-250 · Reja: xabarlar, ota-ona/oʻquvchi rejimlari, oʻz test tizimi
@@ -1371,9 +1381,10 @@
 
 - **Bogʻliq:** T-273 · **AC:** ball, toʻgʻri/xato/boʻsh, boʻlimlar, guruh oʻrtachasi, eng koʻp xato qilingan savollar; oʻrin yoʻq (Q-42).
 
-### ⬜ T-262 · Bildirishnomalarda ish tugmasi (deep link)
+### ✅ T-262 · Bildirishnomalarda ish tugmasi (deep link)
 
 - **AC:** har ota-ona/oʻquvchi xabari ostida bitta tugma: «Natijani koʻrish», «Toʻlash», «Javob yozish», «Testni boshlash» (`startapp`).
+- **Bajarildi (2026-12-17):** `notify-actions.ts` `primaryButton(type, payload)` — «Ilovani ochish» oʻrniga turga qarab ish tugmasi: natija/baho/hisobot/natija oʻzgardi → «Natijani koʻrish» (`rep_<studentId>`, studentId yoʻq — `myres`), hisob/qarz eslatmasi → «Toʻlash» (`pay_<studentId>`), markaz javobi/murojaat javobi/kelmadi/kechikdi → «Javob yozish» (`msg` → `/chat`), test ochildi/eslatma → «Testni boshlash» (`otst_`); qolganlari — «Ilovani ochish». `payload.appLink` ustun. Notifier'lar payload'ga `studentId` qoʻshadi (test natijasi, haftalik/oylik hisobot, qarz eslatmasi). Mini App: yangi `msg`, `myres` deep link'lari (ota-ona, oʻquvchi). Jadval — `docs/ux/screens.md` §5. Testlar: unit 7 + deep link 2 + int 1.
 
 ### ⬜ T-263 · Oʻquvchi «Bugun» (M-STU-01): ochiq testlar, darslar, natija, yozish
 

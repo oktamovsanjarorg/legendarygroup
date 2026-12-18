@@ -52,14 +52,6 @@ function Standing({ r }: { r: ChildResults }) {
   if (!st) return null;
   return (
     <div className="flex gap-2">
-      {st.rank !== null && st.total !== null && (
-        <Tile
-          label={s.rank}
-          value={s.rankValue
-            .replace('{rank}', String(st.rank))
-            .replace('{total}', String(st.total))}
-        />
-      )}
       {st.attendance !== null && (
         <Tile
           label={s.attendance}

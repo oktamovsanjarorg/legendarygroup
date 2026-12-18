@@ -55,6 +55,6 @@ export const staffReportMessages = {
     occupancyRisk: '{n} tasi ketishi mumkin',
     weeklyTitle: 'Haftalik xulosa: ketish xavfi bor — {n} oʻquvchi',
     weeklyRest: 'va yana {n} ta',
-    weeklyWhere: 'Sabablari: Menyu → Prognozlar.',
+    weeklyWhere: 'Sabablari: ☰ → Prognozlar.',
   },
 } as const;

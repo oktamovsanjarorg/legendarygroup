@@ -24,7 +24,7 @@ const RESULTS: ChildResults = {
   ],
   tests: [{ id: 't', name: 'Oraliq test', date: at('2026-11-08T07:00:00Z'), percent: 72 }],
   progress: [],
-  standing: { rank: 5, total: 20, attendance: 92, attendanceDelta: 4, tests: 72 },
+  standing: { attendance: 92, attendanceDelta: 4, tests: 72 },
 };
 
 const view = (over: Partial<Parameters<typeof SimpleHomeView>[0]> = {}) => {
@@ -45,12 +45,10 @@ const view = (over: Partial<Parameters<typeof SimpleHomeView>[0]> = {}) => {
 };
 
 describe('42-band: ota-ona — bitta oddiy ekran', () => {
-  it('oʻrni, davomat ↑, oxirgi 3 natija, ustoz izohi, qarz, «Ustozga yozish»', () => {
+  it('reytingsiz: davomat ↑, oxirgi 3 natija, ustoz izohi, qarz, «Ustozga yozish»', () => {
     const f = view();
     expect(screen.getByRole('heading', { name: 'Aliyeva Madina' })).toBeTruthy();
-    expect(
-      screen.getByText(s.rankValue.replace('{rank}', '5').replace('{total}', '20')),
-    ).toBeTruthy();
+    expect(screen.queryByText(/oʻrin/)).toBeNull(); // reyting ota-onaga koʻrinmaydi
     expect(screen.getByText('92%')).toBeTruthy();
     expect(screen.getByText(s.up)).toBeTruthy();
     expect(screen.getByText('87')).toBeTruthy();
