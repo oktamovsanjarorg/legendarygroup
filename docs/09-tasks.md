@@ -1035,10 +1035,12 @@
 - **AC:** Bitta roʻyxat: davomat belgisi va baho (ism ostida), izoh. Bitta MainButton «Saqlash · 18/20 keldi, 6 baho» — davomat va baholar birga (oflayn navbat ham). Saqlangach xulosa: kim kelmadi, nechta baho, ota-onaga xabar vaqti. Baho muddati tugagan yoki davomat qulflangan boʻlsa — faqat ochiq qismi tahrirlanadi. Alohida «Baholar» sahifasi va tablari olib tashlanadi (eski havola — shu ekranga). 5 holat, Storybook.
 - **Bajarildi (2026-12-07):** `LessonView` (`screens/teacher/lesson.tsx`), sahifa `/lesson/$id` davomatni, keyin baholarni yuboradi; ustozda `/lesson/$id/grades` → `/lesson/$id` (xodim MS-13 oqimi oʻzgarmadi). Testlar: unit 5 (birga saqlash + xulosa; faqat baho — davomat qayta yuborilmaydi, BR-31; BR-30/37 qulf; baholashsiz + oflayn; tugma matni), e2e MT-02 yangi oqimga. Skrinshotlar: `docs/ux/screens/miniapp/ustoz-mt-02-dars-davomat-baho/`.
 
-### ⬜ T-218 · Ustoz: bosh sahifada faqat kundalik ish
+### ✅ T-218 · Ustoz: bosh sahifada faqat kundalik ish
 
 - **Bogʻliq:** T-217 · **UX:** 11-ux §2
 - **AC:** Pastki menyu: Bugun, Guruhlarim, Jadval, «Yana». «Yana» ichida: natijalar, testlar, eʼlon, oylik, sozlamalar. Guruh sahifasida birinchi qatorda — oʻquvchilar; harakatlar ixcham.
+- **Bajarildi (2026-12-15, #245):** pastki menyu Bugun / Guruhlarim / Jadval / «Yana» (`tabs.ts`); guruh sahifasida amallar ixcham tugmalar qatorida (jurnal, testlar, kodlar, eʼlon), birinchi boʻlim — oʻquvchilar.
+- **Bajarildi (2026-12-17):** «Yana» (MT-11) ga «Testlar» va «Eʼlon yuborish» qoʻshildi → `/pick/$action`: guruh tanlash (bitta guruh boʻlsa — toʻgʻridan-toʻgʻri; eʼlon — faqat asosiy ustoz guruhlari, Q-62; yoʻq boʻlsa tushuntirish). Bosh sahifadagi «Oʻquvchilar natijasi» kartasi T-227 (egasi, 2026-12-10) qarori bilan qoldirildi. Testlar: oqim 4 (`teacher-more-flow.test.tsx`).
 
 ### ⬜ T-219 · Ustoz: natijalar — faqat oʻz guruhlari va 3 raqam
 
