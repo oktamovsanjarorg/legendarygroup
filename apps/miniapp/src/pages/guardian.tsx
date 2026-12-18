@@ -9,6 +9,7 @@ import {
   useChildren,
   useChildSummaries,
 } from '../data/guardian.js';
+import { useGuardianHome } from '../data/guardian-home.js';
 import { QueryView } from '../data/query-view.js';
 import { useSelectedChild } from '../data/selected-child.js';
 import { SimpleHomeView } from '../screens/guardian/simple-home.js';
@@ -37,6 +38,8 @@ export function GuardianHomePage() {
   const [childId, setChildId] = useSelectedChild(children.data?.map((c) => c.id) ?? []);
   // Natijalar xato boʻlsa — faqat oʻsha bloklar chiqmaydi (ekran ishlayveradi).
   const results = useChildResults(childId);
+  // T-260: Diqqat va oxirgi test; xato boʻlsa — faqat shu bloklar chiqmaydi.
+  const home = useGuardianHome(childId);
   return (
     <QueryView
       query={children}
@@ -50,6 +53,7 @@ export function GuardianHomePage() {
               selected={childId ?? ''}
               onSelect={setChildId}
               results={results.data}
+              home={home.data}
               onPay={() => void navigate({ to: '/pay' })}
               onChat={() => void navigate({ to: '/chat' })}
               onAbsence={() => void navigate({ to: '/absence' })}

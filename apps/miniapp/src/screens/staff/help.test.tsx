@@ -27,6 +27,16 @@ describe('MS-34 Yordam (T-163)', () => {
     expect(text).not.toMatch(/https?:|web panel|boshqaruv panel/i);
   });
 
+  it('T-248: yoʻllar hozirgi menyuga mos — «Menyu» tabi va «Murojaatlar» yoʻq, ☰ bandlari bor', () => {
+    const steps = t.staffHelp.sections.flatMap((s) => s.items.flatMap((i) => i.steps));
+    const text = steps.join(' ');
+    expect(text).not.toMatch(/«Menyu»|Murojaat/);
+    const labels: readonly string[] = Object.values(t.staffMore.items);
+    const targets = [...text.matchAll(/☰ → «([^»]+)»/g)].map((m) => m[1]);
+    expect(targets.length).toBeGreaterThan(5);
+    for (const x of targets) expect(labels).toContain(x);
+  });
+
   it('savol bosilsa qadamlar ochiladi, yana bosilsa yopiladi', () => {
     render(<HelpView permissions={ROLE_PERMISSIONS.admin} />);
     const q = screen.getByRole('button', { name: /Kassani qanday/ });

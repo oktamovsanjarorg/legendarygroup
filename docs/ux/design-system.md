@@ -37,6 +37,12 @@ har holatda ikon va matn ham bor (rang ko'rmaydiganlar uchun).
 
 Bot xabarlarida emoji faqat holat belgisi (11-ux §6): ✅ ❌ ⏰ 📝 💳 📄 📊 ⏳ 👋 ℹ️.
 
+**Mini App'da emoji ikonka oʻrnida ishlatilmaydi** (T-248 audit, egasi 2026-12-14: «belgilar katta va
+shovqinli») — tugma, teg va qatorlarda faqat Lucide (hamma telefonda bir xil oʻlcham). Holat tegi
+(`StatusChip`) — har doim ikonka + matn. Istisnolar: «Xabarlar» (T-257 — Sherzod loyihasiga aynan
+moslik), bot xabarining koʻrinishi (MT-10 preview), Telegram MainButton matni (ikonka qoʻyib boʻlmaydi).
+Yordam (MS-34) yoʻllari yon panel (☰) bandlari nomi bilan yoziladi — test tekshiradi.
+
 ## 3. Komponentlar — `packages/ui-tg` (Mini App)
 
 Har komponent Storybook'da: light, dark, custom (past kontrast → fallback), uzun matn, RTL yo'q (uz-Latn).

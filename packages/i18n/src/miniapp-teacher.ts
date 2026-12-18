@@ -176,8 +176,8 @@ export const teacherMessages = {
     notify:
       'Kelmaganlarning ota-onasiga xabar {time} da ketadi. Shu vaqtgacha «keldi» qilsangiz, xabar ketmaydi.',
     gradesLocked: 'Baho qoʻyish muddati tugagan — faqat davomat.',
-    results: '📄 Natijalar PDF',
-    resultsAfterSave: '📄 Natijalar PDF — avval saqlang',
+    results: 'Natijalar PDF',
+    resultsAfterSave: 'Natijalar PDF — avval saqlang',
   },
   lessonTabs: {
     label: 'Dars boʻlimi',
@@ -247,5 +247,14 @@ export const teacherMessages = {
     byStudent: 'Oʻquvchilar boʻyicha',
     settings: 'Sozlamalar',
     results: 'Guruhlarim natijalari',
+    tests: 'Testlar',
+    announce: 'Eʼlon yuborish',
+  },
+  /** T-218: «Yana» → testlar / eʼlon uchun guruh tanlash. */
+  pickGroup: {
+    tests: 'Qaysi guruh testlari?',
+    announce: 'Qaysi guruhga eʼlon?',
+    announceEmpty: 'Eʼlon yuboradigan guruh yoʻq',
+    announceEmptyHint: 'Eʼlonni faqat guruhning asosiy ustozi yuboradi.',
   },
 } as const;

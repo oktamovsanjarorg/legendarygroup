@@ -1,6 +1,10 @@
 import type { HelpSection } from './web-help-sections-org.js';
 
-/** Mini App — xodim: yordam (MS-34, T-163). Yo'llar — «Menyu» menyusi nomlari bilan bir xil. */
+/**
+ * Mini App — xodim: yordam (MS-34, T-163). Yo'llar — yon panel (☰) bandlari nomlari bilan bir xil.
+ * T-248: «Menyu» tabi yoʻq (☰ panel); «Yangi oʻquvchi» va «Qabul» — «Bugun»da; Eʼlonlar va
+ * Yetib bormagan — Xabarlar ichida.
+ */
 const helpSections: readonly HelpSection[] = [
   {
     id: 'kirish',
@@ -38,7 +42,7 @@ const helpSections: readonly HelpSection[] = [
         id: 'oquvchi-qoshish',
         q: 'Yangi oʻquvchini qanday qoʻshaman?',
         steps: [
-          '«Menyu» → «Yangi oʻquvchi»: ism, ota-ona raqami, guruh va boshlash kuni.',
+          '«Bugun» → «Yangi oʻquvchi»: ism, ota-ona raqami, guruh va boshlash kuni.',
           'Oy oʻrtasida boshlasa, birinchi oy summasi qolgan darslarga qarab hisoblanadi — saqlashdan oldin koʻrinadi.',
         ],
       },
@@ -63,7 +67,9 @@ const helpSections: readonly HelpSection[] = [
         id: 'lid',
         permission: 'lead.manage',
         q: 'Lidlar bilan qanday ishlayman?',
-        steps: ['«Menyu» → «Lidlar»: qoʻshish, holatini almashtirish, yozilsa — guruhga yozish.'],
+        steps: [
+          '«Bugun» → «Qabul» → «Lidlar»: qoʻshish, holatini almashtirish, yozilsa — guruhga yozish.',
+        ],
       },
     ],
   },
@@ -76,7 +82,7 @@ const helpSections: readonly HelpSection[] = [
         permission: 'payment.create',
         q: 'Naqd yoki terminal toʻlovini qanday kiritaman?',
         steps: [
-          '«Menyu» → «Toʻlov kiritish» → oʻquvchi, summa, usul.',
+          '☰ → «Toʻlov kiritish» → oʻquvchi, summa, usul.',
           'Chek ota-onaga botdan boradi (botga ulangan boʻlsa).',
         ],
       },
@@ -85,7 +91,7 @@ const helpSections: readonly HelpSection[] = [
         permission: 'payment.review',
         q: 'Ota-ona yuborgan chekni qanday tekshiraman?',
         steps: [
-          '«Menyu» → «Chek navbati»: rasm va summani bank ilovasi bilan solishtiring.',
+          '☰ → «Chek navbati»: rasm va summani bank ilovasi bilan solishtiring.',
           '«Tasdiqlash» yoki sabab bilan rad etish — ota-onaga natija boradi.',
         ],
       },
@@ -94,7 +100,7 @@ const helpSections: readonly HelpSection[] = [
         permission: 'payment.review',
         q: 'Qarzdorlarga qanday eslataman?',
         steps: [
-          '«Menyu» → «Qarzdorlar» → oʻquvchi → «Eslatma yuborish».',
+          '☰ → «Qarzdorlar» → oʻquvchi → «Eslatma yuborish».',
           'Muddatdan 3 kun oldin, oʻsha kuni, 3 va 7 kundan keyin eslatma oʻzi ketadi.',
         ],
       },
@@ -102,21 +108,21 @@ const helpSections: readonly HelpSection[] = [
         id: 'chegirma',
         permission: 'discount.grant',
         q: 'Chegirma qanday beriladi?',
-        steps: ['«Menyu» → «Chegirmalar» yoki oʻquvchi kartasi.'],
+        steps: ['☰ → «Chegirmalar» yoki oʻquvchi kartasi.'],
         note: 'Admin limitidan katta chegirma Direktor tasdigʻiga ketadi.',
       },
       {
         id: 'storno',
         permission: 'payment.reverse',
         q: 'Xato toʻlovni qanday bekor qilaman?',
-        steps: ['«Menyu» → «Toʻlovlar tarixi» → toʻlov → bekor qilish yoki qaytarish.'],
+        steps: ['☰ → «Toʻlovlar tarixi» → toʻlov → bekor qilish yoki qaytarish.'],
         note: 'Admin oʻsha kuni oʻzi bekor qiladi; keyin va pul qaytarishda Direktor tasdigʻi kerak.',
       },
       {
         id: 'kassa',
         permission: 'cash.close',
         q: 'Kassani qanday yopaman?',
-        steps: ['«Menyu» → «Kassa» → sanalgan naqdni kiriting; farq boʻlsa — sababini yozing.'],
+        steps: ['☰ → «Kassa» → sanalgan naqdni kiriting; farq boʻlsa — sababini yozing.'],
       },
     ],
   },
@@ -130,14 +136,14 @@ const helpSections: readonly HelpSection[] = [
         q: 'Guruh qanday ochiladi?',
         steps: [
           'Avval «Kurslar» va «Xonalar»ni kiriting.',
-          '«Menyu» → «Guruhlar» → yangi guruh: kurs, xona, jadval, ustoz.',
+          '☰ → «Guruhlar» → yangi guruh: kurs, xona, jadval, ustoz.',
         ],
         note: 'Xona yoki ustoz band boʻlsa, ilova ogohlantiradi.',
       },
       {
         id: 'dars',
         q: 'Darsni koʻchirish yoki bekor qilish qanday?',
-        steps: ['«Menyu» → «Darslar kalendari» → dars → koʻchirish, bekor qilish, oʻrinbosar.'],
+        steps: ['☰ → «Darslar kalendari» → dars → koʻchirish, bekor qilish, oʻrinbosar.'],
         note: 'Bekor qilingan dars puli keyingi oy hisobidan ayriladi; oʻrniga dars qoʻyilsa — ayrilmaydi.',
       },
       {
@@ -166,10 +172,10 @@ const helpSections: readonly HelpSection[] = [
     items: [
       {
         id: 'elon',
-        q: 'Eʼlon va murojaatlar qayerda?',
+        q: 'Eʼlon va ota-ona xabarlari qayerda?',
         steps: [
-          '«Eʼlonlar» — yangi eʼlon; «Murojaatlar» — ota-onaga javob.',
-          '«Yetib bormagan xabarlar» — kimga xabar bormagani va sababi.',
+          '☰ → «Xabarlar» — ota-ona va oʻquvchilarga javob.',
+          '«Xabarlar» yuqorisida: «Eʼlonlar» — yangi eʼlon; «Yetib bormagan xabarlar» — kimga xabar bormagani va sababi.',
         ],
       },
     ],
@@ -183,7 +189,7 @@ const helpSections: readonly HelpSection[] = [
         permission: 'staff.manage',
         q: 'Xodim qanday qoʻshiladi yoki bloklanadi?',
         steps: [
-          '«Menyu» → «Xodimlar» → «Xodim qoʻshish»: ism, Telegram raqami, rol.',
+          '☰ → «Xodimlar» → «Xodim qoʻshish»: ism, Telegram raqami, rol.',
           'Ketsa — kartasida «Bloklash»: darhol chiqariladi.',
         ],
       },
@@ -191,7 +197,7 @@ const helpSections: readonly HelpSection[] = [
         id: 'sorov',
         permission: 'approval.decide',
         q: 'Admin soʻrovlarini qanday tasdiqlayman?',
-        steps: ['Botdagi xabardan yoki «Menyu» → «Tasdiqlash soʻrovlari»dan.'],
+        steps: ['Botdagi xabardan yoki ☰ → «Tasdiqlash soʻrovlari»dan.'],
         note: '48 soat javobsiz qolsa, soʻrov oʻzi bekor boʻladi.',
       },
       {
@@ -199,7 +205,7 @@ const helpSections: readonly HelpSection[] = [
         permission: 'payroll.manage',
         q: 'Ustozlar oyligi qanday hisoblanadi?',
         steps: [
-          '«Menyu» → «Oyliklar»: avval har ustozga shartnoma kiriting.',
+          '☰ → «Oyliklar»: avval har ustozga shartnoma kiriting.',
           'Oy tugagach «Hisoblash» → tekshirish, bonus yoki jarima → tasdiqlash → toʻlandi.',
         ],
         note: 'Avans keyingi oylikdan oʻzi ushlanadi.',
@@ -218,7 +224,7 @@ const helpSections: readonly HelpSection[] = [
         id: 'sozlama',
         permission: 'settings.manage',
         q: 'Markaz sozlamalarini qanday oʻzgartiraman?',
-        steps: ['«Menyu» → «Sozlamalar»: markaz, kartalar, toʻlov muddati, jarima, vaqtlar.'],
+        steps: ['☰ → «Sozlamalar»: markaz, kartalar, toʻlov muddati, jarima, vaqtlar.'],
       },
     ],
   },

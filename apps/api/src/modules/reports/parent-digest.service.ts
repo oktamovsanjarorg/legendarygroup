@@ -11,9 +11,7 @@ import type { Database } from '@lg/db';
 import { AppException } from '../../common/errors/app.exception.js';
 import { formatMoney } from '@lg/i18n';
 import { EnvService } from '../../config/env.service.js';
-import type { RequestUser } from '../auth/index.js';
 import { ChildNotificationSettingsService, NotificationsService } from '../notifications/index.js';
-import { ProgressService } from '../grades/index.js';
 import { ParentDigestRepository } from './parent-digest.repository.js';
 import { dueToday, isoWeekday } from './weekly-day.js';
 
@@ -28,7 +26,6 @@ export class ParentDigestService {
   constructor(
     @Inject(ParentDigestRepository) private readonly repo: ParentDigestRepository,
     @Inject(NotificationsService) private readonly notifications: NotificationsService,
-    @Inject(ProgressService) private readonly progressService: ProgressService,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(DB_TOKEN) private readonly db: Database,
     @Inject(EnvService) private readonly env: EnvService,
@@ -49,16 +46,13 @@ export class ParentDigestService {
 
     const { from, to } = this.resolveDateRange(period);
 
-    const [att, avgGrade, comments, billing, testRes, groupId] = await Promise.all([
+    const [att, avgGrade, comments, billing, testRes] = await Promise.all([
       this.repo.getStudentAttendance(studentId, from, to),
       this.repo.getStudentAverageGrade(studentId, from, to),
       this.repo.getStudentComments(studentId, from, to),
       this.repo.getStudentBillingStatus(studentId, to),
       this.repo.getStudentTestResults(studentId, from, to),
-      this.repo.findStudentGroupId(studentId),
     ]);
-
-    const { rank, totalStudents } = await this.resolveRankInfo(studentId, groupId);
 
     const attendanceRatePercent =
       att.totalLessons > 0
@@ -81,29 +75,9 @@ export class ParentDigestService {
         debtAmount: billing.debtAmount.toString(),
       },
       testResults: testRes,
-      rank,
-      totalStudents,
       // screens.md §5: `<bot>/app?startapp=rep_<id>` → MG-04 (`progress_` prefiksi Mini App'da yo'q edi).
       miniAppUrl: `https://t.me/${this.env.get('TELEGRAM_BOT_USERNAME')}/app?startapp=rep_${student.id}`,
     };
-  }
-
-  private async resolveRankInfo(
-    studentId: string,
-    groupId: string | null,
-  ): Promise<{ rank: number | null; totalStudents: number | null }> {
-    if (!groupId) return { rank: null, totalStudents: null };
-    try {
-      const actor: RequestUser = { id: studentId, role: 'director', pv: 1, sessionId: 'system' };
-      const board = await this.progressService.getGroupLeaderboard(actor, groupId);
-      const myItem = board.students.find((s) => s.studentId === studentId);
-      return {
-        rank: myItem ? myItem.rank : null,
-        totalStudents: board.students.length > 0 ? board.students.length : null,
-      };
-    } catch {
-      return { rank: null, totalStudents: null };
-    }
   }
 
   /** Oylik hisobot uchun PDF generatsiyasi (FR-RPT-3) */
@@ -167,7 +141,6 @@ export class ParentDigestService {
       `${report.attendedLessons} / ${report.totalLessons} dars (${percentText(report)})`,
     );
     drawRow("O'rtacha baho:", report.averageGrade === null ? '—' : `${report.averageGrade} ball`);
-    drawRow("Guruhdagi o'rni:", report.rank ? `${report.rank} / ${report.totalStudents}` : '—');
     drawRow(
       "To'lov holati:",
       report.paymentStatus.status === 'paid'
@@ -271,8 +244,6 @@ export class ParentDigestService {
             attendance: percentText(report),
             averageGrade: report.averageGrade,
             testScore: testText,
-            rank: report.rank,
-            totalStudents: report.totalStudents,
             miniAppUrl: report.miniAppUrl,
           },
           dedupeKey: `monthly:${report.periodFrom}:${link.studentId}:${link.guardianUserId}`,

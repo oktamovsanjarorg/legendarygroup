@@ -141,6 +141,12 @@ const teacherProfile = createRoute({
   component: ProfileRoute,
 });
 
+const teacherPick = createRoute({
+  getParentRoute: () => root,
+  path: '/pick/$action',
+  component: teacher('TeacherPickGroupPage'),
+});
+
 const teacherPayroll = createRoute({
   getParentRoute: () => root,
   path: '/payroll/$id',
@@ -218,6 +224,7 @@ const routeTree = root.addChildren([
   teacherComment,
   teacherProfile,
   teacherPayroll,
+  teacherPick,
   guardianResults,
   guardianPayments,
   guardianReceipt,

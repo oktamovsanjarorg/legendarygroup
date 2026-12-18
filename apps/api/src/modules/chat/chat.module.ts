@@ -23,6 +23,6 @@ import { MyChatController } from './my-chat.controller.js';
     ChatInboxService,
     ChatMediaService,
   ],
-  exports: [ChatService],
+  exports: [ChatService, ChatViewService],
 })
 export class ChatModule {}
