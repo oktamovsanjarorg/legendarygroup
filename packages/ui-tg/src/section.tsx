@@ -1,7 +1,14 @@
 import { ChevronRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-/** Guruhlangan blok (Telegram "section" uslubi): sarlavha, ichki ro'yxat, izoh. */
+/** Bo'lim ichidagi qatorlarning yon chekkasi (`AttendanceRow` ham shuni ishlatadi). */
+export const ROW_INSET = 'px-[var(--lg-inset,1rem)]';
+
+/**
+ * Bo'lim (docs/redesign/DESIGN.md «Joylashuv»): serif nom, kartasiz qatorlar, ingichka chiziq.
+ * Ichki chekka `--lg-inset` (standart 16 px — mavjud ekranlar); yangi sahifa o'zi 20 px chekka berib,
+ * `[--lg-inset:0px]` qo'yadi: qatorlar va chiziqlar kontent kengligida (maketdagidek).
+ */
 export function Section({
   title,
   footer,
@@ -13,11 +20,13 @@ export function Section({
 }) {
   return (
     <section className="flex flex-col gap-1.5">
-      {title && <h2 className="px-4 text-sm uppercase tracking-wide text-text-muted">{title}</h2>}
-      <ul className="overflow-hidden rounded-xl bg-bg desk:border desk:border-border">
-        {children}
-      </ul>
-      {footer && <div className="px-4 text-sm text-text-muted">{footer}</div>}
+      {title && (
+        <h2 className={`font-serif text-[19px] font-semibold leading-snug text-text ${ROW_INSET}`}>
+          {title}
+        </h2>
+      )}
+      <ul>{children}</ul>
+      {footer && <div className={`text-sm text-text-muted ${ROW_INSET}`}>{footer}</div>}
     </section>
   );
 }
@@ -36,7 +45,7 @@ export interface ListItemProps {
   disabled?: boolean;
 }
 
-/** Ro'yxat qatori ≥ 44 px; bosiladigan bo'lsa — tugma (klaviatura va ekran o'quvchi uchun). */
+/** Ro'yxat qatori 60 px (kompyuterda 44); bosiladigan bo'lsa — tugma (klaviatura va ekran o'quvchi uchun). */
 export function ListItem({
   title,
   subtitle,
@@ -51,17 +60,19 @@ export function ListItem({
     <>
       {before && <span className="shrink-0 text-text-muted">{before}</span>}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="line-clamp-2 break-words text-base text-text">{title}</span>
+        <span className="line-clamp-2 break-words text-base font-medium text-text">{title}</span>
         {subtitle && <span className="line-clamp-2 text-sm text-text-muted">{subtitle}</span>}
         {meta && <span className="mt-1 flex flex-wrap gap-1">{meta}</span>}
       </span>
-      {after && <span className="shrink-0 text-sm text-text-muted">{after}</span>}
+      {after && (
+        <span className="shrink-0 text-right text-[15px] font-semibold text-text">{after}</span>
+      )}
       {chevron && (
-        <ChevronRight className="size-5 shrink-0 text-text-muted desk:hidden" aria-hidden />
+        <ChevronRight className="size-[18px] shrink-0 text-border-strong desk:hidden" aria-hidden />
       )}
     </>
   );
-  const cls = 'flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left desk:min-h-11';
+  const cls = `flex min-h-[60px] w-full items-center gap-3.5 py-2.5 text-left desk:min-h-11 ${ROW_INSET}`;
   return (
     <li className="border-b border-border last:border-0">
       {onClick ? (
