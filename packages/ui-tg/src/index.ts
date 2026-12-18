@@ -28,6 +28,7 @@ export * from './side-nav.js';
 export * from './states.js';
 export * from './status-chip.js';
 export * from './tab-bar.js';
+export * from './tag.js';
 export * from './telegram.js';
 export * from './theme.js';
 export * from './field-style.js';
