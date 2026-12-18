@@ -25,6 +25,28 @@ import {
 const u = t.ui;
 type Part = StudentResultsResponse['groups'][number];
 
+/** T-319 savol-javob: mavzu, sana, izoh va natija. */
+function OralList({ part }: { part: Part }) {
+  if (part.orals.length === 0) return null;
+  const s = part.summary;
+  return (
+    <Section title={fill(u.rowOral, { p: s.oral.passed, n: s.oral.total })}>
+      {part.orals.map((o, i) => (
+        <ListItem
+          key={i}
+          title={o.topic}
+          subtitle={[formatYmd(o.date), o.note].filter(Boolean).join(' · ')}
+          after={
+            <span className={`font-medium ${o.passed ? 'text-success' : 'text-danger'}`}>
+              {o.passed ? u.oralPassed : u.oralFailed}
+            </span>
+          }
+        />
+      ))}
+    </Section>
+  );
+}
+
 function GroupPart({ part }: { part: Part }) {
   const s = part.summary;
   return (
@@ -65,6 +87,7 @@ function GroupPart({ part }: { part: Part }) {
           ))}
         </Section>
       )}
+      <OralList part={part} />
       {part.comments.length > 0 && (
         <Section title={u.comments}>
           {part.comments.map((c, i) => (

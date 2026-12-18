@@ -8,6 +8,8 @@ import {
   invoiceOutstandingSql,
   invoices,
   lessons,
+  oralCheckMarks,
+  oralChecks,
   studentGuardians,
   students,
   teacherComments,
@@ -97,6 +99,29 @@ export class ParentDigestRepository {
       .where(and(eq(grades.studentId, studentId), gte(lessons.date, from), lte(lessons.date, to)));
 
     return row?.avgGrade == null ? null : Number(row.avgGrade);
+  }
+
+  /** T-319 savol-javob: davrda o'tdi / belgilangan (qatnashmagan — kirmaydi). */
+  async getStudentOral(
+    studentId: string,
+    from: string,
+    to: string,
+  ): Promise<{ passed: number; total: number }> {
+    const [row] = await this.db
+      .select({
+        passed: sql<number>`count(*) filter (where ${oralCheckMarks.passed})::int`,
+        total: sql<number>`count(*)::int`,
+      })
+      .from(oralCheckMarks)
+      .innerJoin(oralChecks, eq(oralChecks.id, oralCheckMarks.checkId))
+      .where(
+        and(
+          eq(oralCheckMarks.studentId, studentId),
+          gte(oralChecks.date, from),
+          lte(oralChecks.date, to),
+        ),
+      );
+    return { passed: Number(row?.passed ?? 0), total: Number(row?.total ?? 0) };
   }
 
   /** O'quvchining davr ichidagi ustoz izohlari (faqat guardian ko'rinishidagilari) */

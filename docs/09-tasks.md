@@ -940,6 +940,13 @@
 - **AC:** test sahifasida (ustoz MT-08 va xodim MS-25b) test kuni guruhda boʻlgan oʻquvchilar roʻyxati, har biriga ball maydoni (0..maks.). Faqat oʻzgarganlar saqlanadi, notoʻgʻri ball qizil va tugma nofaol. Excel import oʻsha sahifada qoladi («Yoki Excel orqali»). Excel koʻrib chiqilayotganda MainButton importniki. Yordamchi ustoz va eʼlon qilingan test — faqat koʻrish.
 - **Bajarildi (2026-12-13):** `screens/teacher/test-scores.tsx`, `data/tests.ts` (`useTestRoster` `?date=` bilan — API `assertResults` roʻyxati bilan bir xil, `useRecordResults`), `teacher-test-scores.test.tsx` (3 ta test).
 
+### ✅ T-319 · Savol-javob (ogʻzaki soʻrov): mavzu va «Oʻtdi / Oʻtmadi»
+
+- **Bogʻliq:** T-301, T-211 · **Talablar:** FR-GRD-7, BR-48 · **Bajaruvchi:** Claude
+- **Sabab (egasi, 2026-12-17):** ustozlar soʻradi — savol-javob mavzusini oʻzlari yozib, oʻquvchini «oʻtdi / oʻtmadi» qilish va buni natijalarga qoʻshish.
+- **AC:** guruh sahifasida «Savol-javob» → roʻyxat (MT-15) → yangi: mavzu, sana (bugun), roʻyxatda ✅/❌ bir bosishda, izoh, MainButton «Saqlash · 1/2 oʻtdi» (MT-16); tahrir/oʻchirish 3 kun ichida. Oʻquvchi va ota-ona «Natijalar»ida «Savol-javob» kartasi; guruh jurnali va oʻquvchi hisobotida «Savol-javob 7/9»; haftalik/oylik ota-ona xulosasida qator.
+- **Bajarildi (2026-12-18):** migratsiya `0060_oral_checks` (faqat expand: `oral_checks`, `oral_check_marks`). `@lg/contracts` `oral.ts`; `ResultsSummary.oral`, jurnal `orals`, oʻquvchi hisobotida `orals`, `StudentProgressResponse.oralResults`. Domen `canWriteOral` (BR-48), `summarize/mergeSummaries/buildJournal/studentPart`. API `modules/oral`: `GET /oral-checks?groupId`, `GET /oral-checks/roster`, `GET/PUT/DELETE /oral-checks/:id`, `POST /oral-checks` (`grade.write` + guruh scope, begona — 404). Mini App: MT-15/16 (`screens/teacher/oral.tsx`), `OralCard` (oʻquvchi va ota-ona natijalari), «Natijalar» jurnali va oʻquvchi hisoboti. Testlar: domen 5, int 7, Mini App oqim 1 + karta 2, e2e `miniapp/oral.spec.ts`. Storybook «MT-15 Savol-javob».
+
 ### ✅ T-312 · Dars ichidan tezkor test
 
 - **Bogʻliq:** T-311 · **Talablar:** FR-GRD-3, BR-34, Q-62 · **Bajaruvchi:** Claude

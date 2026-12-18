@@ -1,4 +1,4 @@
-import type { StudentProgressResponse } from '@lg/contracts';
+import type { OralResultItem, StudentProgressResponse } from '@lg/contracts';
 import { formatDate } from '@lg/i18n';
 import type { ChartPoint } from '@lg/ui-tg';
 import type { GuardianGradesHistory } from './results-map.js';
@@ -29,6 +29,8 @@ export interface ChildCharts {
   grades: ChartPoint[];
   /** Testlar, % — oxirgi 6 ta, `detail` — test nomi. */
   tests: ChartPoint[];
+  /** T-319 savol-javob natijalari (yangi → eski). */
+  oral?: readonly OralResultItem[];
 }
 
 const LESSONS = 12;
@@ -97,6 +99,7 @@ export function childCharts(
       .sort((a, b) => a.date.localeCompare(b.date))
       .map((g) => ({ label: day(g.date.slice(0, 10)), value: g.value })),
     tests: testPoints(p?.testResults ?? []),
+    oral: p?.oralResults ?? [],
   };
 }
 

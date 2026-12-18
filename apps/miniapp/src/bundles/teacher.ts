@@ -22,3 +22,8 @@ export {
 } from '../pages/teacher-online.js';
 export { TeacherPaperAnswersPage } from '../pages/teacher-paper.js';
 export { TeacherTestsPage } from '../pages/teacher-tests.js';
+export {
+  TeacherOralEditPage,
+  TeacherOralListPage,
+  TeacherOralNewPage,
+} from '../pages/teacher-oral.js';

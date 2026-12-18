@@ -92,3 +92,17 @@ describe('Telegram matni: foydalanuvchi matni formatlashni buzmaydi (T-109)', ()
     expect(telegramMessage({ title: '', body: 'x' }).text).toBe('x');
   });
 });
+
+describe('T-319 savol-javob haftalik/oylik xulosada (alohida xabar yoʻq)', () => {
+  it("bor bo'lsa — «🗣 Savol-javob» qatori; yo'q bo'lsa — qator chiqmaydi", () => {
+    const withOral = renderNotificationTemplate('weekly_parent_report', {
+      studentName: 'Aziza',
+      oral: '2/3 oʻtdi',
+    });
+    expect(withOral.body).toContain('🗣 Savol-javob: 2/3 oʻtdi');
+    const monthly = renderNotificationTemplate('monthly_parent_report', { oral: '1/1 oʻtdi' });
+    expect(monthly.body).toContain('🗣 Savol-javob: 1/1 oʻtdi');
+    const none = renderNotificationTemplate('weekly_parent_report', { oral: '' });
+    expect(none.body).not.toContain('Savol-javob');
+  });
+});

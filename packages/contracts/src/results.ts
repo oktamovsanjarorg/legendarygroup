@@ -87,6 +87,8 @@ export const ResultsSummary = z.object({
   }),
   activity: z.object({ avg: z.number().nullable(), pct: Pct, count: z.number().int() }),
   tests: z.object({ avgPct: Pct, count: z.number().int(), missed: z.number().int() }),
+  /** T-319 savol-javob: o'tdi / belgi qo'yilgan (qatnashmagan — hisobga olinmaydi). */
+  oral: z.object({ passed: z.number().int(), total: z.number().int() }),
 });
 
 export const JournalMark = z.object({
@@ -114,12 +116,16 @@ export const ResultsTestInfo = z.object({
   maxScore: z.number().int(),
 });
 
+/** T-319: o'quvchining bitta savol-javob belgisi; qatnashmagan — `null`. */
+export const OralMark = z.object({ passed: z.boolean(), note: z.string().nullable() });
+
 export const JournalResponse = z.object({
   group: ResultsGroupInfo,
   from: z.string(),
   to: z.string(),
   lessons: z.array(z.object({ id: z.uuid(), date: z.string(), topic: z.string().nullable() })),
   tests: z.array(ResultsTestInfo),
+  orals: z.array(z.object({ id: z.uuid(), date: z.string(), topic: z.string() })),
   students: z.array(
     z.object({
       id: z.uuid(),
@@ -129,6 +135,8 @@ export const JournalResponse = z.object({
       cells: z.array(JournalCell),
       /** Testlar tartibida; natija yo'q — `null`. */
       scores: z.array(z.number().int().nullable()),
+      /** Savol-javoblar tartibida; qatnashmagan yoki guruhda bo'lmagan — `null`. */
+      orals: z.array(OralMark.nullable()),
       summary: ResultsSummary,
     }),
   ),
@@ -138,6 +146,8 @@ export const JournalResponse = z.object({
     homeworkPct: Pct,
     activityPct: Pct,
     testPct: Pct,
+    oralPassed: z.number().int(),
+    oralTotal: z.number().int(),
   }),
 });
 
@@ -159,6 +169,7 @@ export const StudentResultsResponse = z.object({
         }),
       ),
       comments: z.array(z.object({ date: z.string(), text: z.string(), author: z.string() })),
+      orals: z.array(OralMark.extend({ date: z.string(), topic: z.string() })),
       summary: ResultsSummary,
     }),
   ),

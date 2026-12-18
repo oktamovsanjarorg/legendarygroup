@@ -13,6 +13,7 @@ import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import type { Database } from '@lg/db';
 import { AppException } from '../../common/errors/app.exception.js';
 import type { RequestUser } from '../auth/index.js';
+import { OralService } from '../oral/index.js';
 import { GroupScopeService } from '../org/index.js';
 import { StudentScopeService } from '../students/index.js';
 import { ProgressRepository } from './progress.repository.js';
@@ -37,6 +38,7 @@ export class ProgressService {
     @Inject(StudentScopeService) private readonly studentScope: StudentScopeService,
     @Inject(DB_TOKEN) private readonly db: Database,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
+    @Inject(OralService) private readonly oral: OralService,
   ) {}
 
   /** Guruh reytingi (FR-GRD-5) */
@@ -87,10 +89,11 @@ export class ProgressService {
     );
     const myRankItem = leaderboard.find((s) => s.studentId === studentId);
 
-    const [attendanceTrend, gradesTrend, testResults] = await Promise.all([
+    const [attendanceTrend, gradesTrend, testResults, oralResults] = await Promise.all([
       this.repo.getStudentAttendanceTrend(studentId, groupId),
       this.repo.getStudentGradesTrend(studentId, groupId),
       this.repo.getStudentTestResults(studentId, groupId),
+      this.oral.resultsOf(studentId, groupId),
     ]);
 
     return {
@@ -102,6 +105,7 @@ export class ProgressService {
       attendanceTrend,
       gradesTrend,
       testResults,
+      oralResults,
     };
   }
 
@@ -174,6 +178,7 @@ export class ProgressService {
       attendanceTrend: [],
       gradesTrend: [],
       testResults: [],
+      oralResults: [],
     };
   }
 }

@@ -138,6 +138,10 @@ export const errorMessages = {
   GRADE_KIND_NOT_ALLOWED: 'Ushbu guruhda bu baho turi yoqilmagan.',
   GRADE_WINDOW_CLOSED:
     'Baho va izohni dars kunidan keyin 3 kun ichida qoʻyish mumkin. Endi — faqat administrator, sabab bilan.',
+  ORAL_WINDOW_CLOSED:
+    'Savol-javob natijasini 3 kun ichida kiritish yoki oʻzgartirish mumkin. Endi — faqat administrator.',
+  ORAL_DATE_IN_FUTURE: 'Savol-javob sanasi kelajakda boʻlmaydi.',
+  DUPLICATE_STUDENT: 'Bitta oʻquvchi roʻyxatda ikki marta kelgan.',
   GRADE_REASON_REQUIRED: 'Muddat oʻtgan darsdagi bahoni oʻzgartirish sababini yozing.',
   TEST_NOT_FOUND: 'Test topilmadi.',
   TEST_ALREADY_PUBLISHED: 'Eʼlon qilingan testni tahrirlab boʻlmaydi.',

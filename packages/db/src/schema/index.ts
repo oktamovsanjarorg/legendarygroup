@@ -26,4 +26,5 @@ export * from './tickets.js';
 export * from './chat.js';
 export * from './absence-notices.js';
 export * from './teacher-codes.js';
+export * from './oral.js';
 export * from './relations.js';

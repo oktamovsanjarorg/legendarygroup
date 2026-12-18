@@ -20,6 +20,7 @@ import { BillingModule } from './modules/billing/billing.module.js';
 import { ApprovalsModule } from './modules/approvals/approvals.module.js';
 import { AttendanceModule } from './modules/attendance/attendance.module.js';
 import { GradesModule } from './modules/grades/grades.module.js';
+import { OralModule } from './modules/oral/index.js';
 import { TestsModule } from './modules/tests/index.js';
 import { PayrollModule } from './modules/payroll/index.js';
 import { FinanceModule } from './modules/finance/index.js';
@@ -75,6 +76,7 @@ export class AppModule {
         ApprovalsModule,
         AttendanceModule,
         GradesModule,
+        OralModule,
         TestsModule,
         PayrollModule,
         FinanceModule,

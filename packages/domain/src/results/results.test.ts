@@ -181,3 +181,45 @@ describe('natijalar: jamlash va test', () => {
     expect(r.stats).toEqual({ count: 2, avgPct: 80, medianPct: 80, maxPct: 90, minPct: 70 });
   });
 });
+
+describe('natijalar: savol-javob (T-319, BR-48)', () => {
+  const r: RawGroupData = {
+    ...raw(),
+    orals: [
+      {
+        id: 'o1',
+        topic: 'Past Simple',
+        date: '2026-12-01',
+        // Bobur hali guruhda emas — belgisi bo'lsa ham hisobga olinmaydi.
+        marks: [
+          { studentId: 's1', passed: true, note: null },
+          { studentId: 's2', passed: true, note: null },
+        ],
+      },
+      {
+        id: 'o2',
+        topic: 'Irregular verbs',
+        date: '2026-12-04',
+        marks: [{ studentId: 's1', passed: false, note: 'takrorlasin' }],
+      },
+    ],
+  };
+  const j = buildJournal(r, period);
+  const [ali, bobur] = j.students;
+
+  it("BR-48: o'tdi / belgilangan; qatnashmagan va guruhda bo'lmagan — hisobga olinmaydi", () => {
+    expect(ali!.summary.oral).toEqual({ passed: 1, total: 2 });
+    expect(bobur!.summary.oral).toEqual({ passed: 0, total: 0 });
+    expect(bobur!.orals).toEqual([null, null]);
+    expect(j.totals).toMatchObject({ oralPassed: 1, oralTotal: 2 });
+  });
+
+  it("BR-48: o'quvchi hisobotida mavzu, natija va izoh; jami xulosaga qo'shiladi", () => {
+    const part = studentPart(j, 's1', []);
+    expect(part!.orals).toEqual([
+      { date: '2026-12-01', topic: 'Past Simple', passed: true, note: null },
+      { date: '2026-12-04', topic: 'Irregular verbs', passed: false, note: 'takrorlasin' },
+    ]);
+    expect(mergeSummaries([ali!.summary, ali!.summary]).oral).toEqual({ passed: 2, total: 4 });
+  });
+});

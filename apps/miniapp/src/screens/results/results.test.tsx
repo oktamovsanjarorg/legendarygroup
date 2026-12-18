@@ -137,7 +137,7 @@ describe('T-214 natijalar ekranlari', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: /Bekzod/ }));
     expect(onStudent).toHaveBeenCalledWith(journalMock.students[1]!.id);
-    expect(screen.getByText(/^⚠ Davomat past.*Topshirmagan: 3$/)).toBeDefined();
+    expect(screen.getByText(/^⚠ Davomat past.*Topshirmagan: 3 · Savol-javob 0\/1$/)).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: /Unit 1/ }));
     expect(onTest).toHaveBeenCalledWith(journalMock.tests[0]!.id);
     expect(screen.getByText(/Present Simple/)).toBeDefined();

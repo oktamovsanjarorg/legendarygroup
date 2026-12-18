@@ -2,6 +2,7 @@ import type { StudentProgressResponse, TestResultItem } from '@lg/contracts';
 import { formatDate, miniappMessages as t } from '@lg/i18n';
 import { type ChartPoint, ListItem, Section } from '@lg/ui-tg';
 import { childCharts, type ChildCharts } from '../../data/child-charts.js';
+import { OralCard } from '../guardian/oral-card.js';
 import { AttendanceCard, GradesCard, TestsCard } from '../guardian/results-cards.js';
 
 interface Props {
@@ -90,6 +91,7 @@ export function StudentResultsView({ tests, progress, onReport, onTests }: Props
       <AttendanceCard c={c} />
       <GradesCard c={c} />
       <TestsCard c={c} />
+      <OralCard items={c.oral} />
       {(onTests || onReport) && (
         <Section>
           {onTests && <ListItem title={t.onlineTest.entry} chevron onClick={onTests} />}

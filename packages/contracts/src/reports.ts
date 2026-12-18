@@ -239,6 +239,8 @@ export const ParentDigestReportSchema = z.object({
       percent: z.number(),
     }),
   ),
+  /** T-319 savol-javob: davrda o'tdi / belgilangan. */
+  oral: z.object({ passed: z.number().int(), total: z.number().int() }).optional(),
   rank: z.number().int().positive().nullable(),
   totalStudents: z.number().int().positive().nullable(),
   miniAppUrl: z.string().optional(),
