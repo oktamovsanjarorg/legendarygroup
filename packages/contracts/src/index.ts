@@ -34,6 +34,7 @@ export * from './approvals.js';
 export * from './expenses.js';
 export * from './audit.js';
 export * from './dashboard.js';
+export * from './stats-overview.js';
 export * from './downloads.js';
 export * from './reports.js';
 export * from './forecasts.js';
