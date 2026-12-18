@@ -223,13 +223,13 @@ service'da (o'z guruhi/farzandi). `auth` — faqat tizimga kirgan bo'lish (`@Aut
 Davr — kun (T-238: qadam yoki taqvim) / oy / 3 oy / yil (tanlangan oy bilan tugaydi). Har ekranda MainButton
 «Botga yuborish» (T-224; Rich Message kartochkasi: raqamlar jadvali + PDF va Excel).
 
-| Kod   | Ekran                      | Kimga                           | Maʼlumot                                                            | Kirish                                              |
-| ----- | -------------------------- | ------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------- |
-| MR-01 | Natijalar (umumiy)         | Admin, Director, Ustoz          | KPI, guruh/ustoz/kurs kesimi, eʼtibor kerak soni                    | MS-01/MT-01 bloki (T-227), MS-06 «Natijalar», MT-11 |
-| MR-02 | Guruh jurnali              | Admin, Director, Ustoz          | oʻquvchilar xulosasi, testlar, darslar kesimi                       | MS-12 «Jurnal», MT-05 «Jurnal va natijalar»         |
-| MR-03 | Oʻquvchi hisoboti          | Xodim, Ustoz, Ota-ona, Oʻquvchi | darsma-dars belgi, testdagi oʻrin, izohlar (ota-onaga ichkisi yoʻq) | MS-05, MT-06, MG-02, M-STU-03 «Toʻliq hisobot»      |
-| MR-04 | Test natijalari            | Admin, Director, Ustoz          | oʻrin, foiz, yozmaganlar                                            | MT-07/MS-25 «Natijalar va reyting», MR-02           |
-| MR-05 | Eʼtibor talab qiladiganlar | Admin, Director, Ustoz          | sabab (davomat / uyga vazifa / test) va raqamlar                    | MR-01 KPI plitkasi                                  |
+| Kod   | Ekran                      | Kimga                           | Maʼlumot                                                                                             | Kirish                                              |
+| ----- | -------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| MR-01 | Natijalar (umumiy)         | Admin, Director, Ustoz          | KPI, guruh/ustoz/kurs kesimi, eʼtibor kerak soni; ustozda (T-219) — oʻz guruhlari, 3 raqam, kesimsiz | MS-01/MT-01 bloki (T-227), MS-06 «Natijalar», MT-11 |
+| MR-02 | Guruh jurnali              | Admin, Director, Ustoz          | oʻquvchilar xulosasi, testlar, darslar kesimi                                                        | MS-12 «Jurnal», MT-05 «Jurnal va natijalar»         |
+| MR-03 | Oʻquvchi hisoboti          | Xodim, Ustoz, Ota-ona, Oʻquvchi | darsma-dars belgi, testdagi oʻrin, izohlar (ota-onaga ichkisi yoʻq)                                  | MS-05, MT-06, MG-02, M-STU-03 «Toʻliq hisobot»      |
+| MR-04 | Test natijalari            | Admin, Director, Ustoz          | oʻrin, foiz, yozmaganlar                                                                             | MT-07/MS-25 «Natijalar va reyting», MR-02           |
+| MR-05 | Eʼtibor talab qiladiganlar | Admin, Director, Ustoz          | sabab (davomat / uyga vazifa / test) va raqamlar                                                     | MR-01 KPI plitkasi                                  |
 
 ## 5. Deep link'lar (`startapp`)
 

@@ -1,6 +1,15 @@
 import { formatMoney, formatPhone, miniappMessages as t } from '@lg/i18n';
 import { type ChipTone, StatusChip } from '@lg/ui-tg';
-import { Check, type LucideIcon, Smartphone, Snowflake, Users } from 'lucide-react';
+import {
+  AlertTriangle,
+  Check,
+  Clock4,
+  type LucideIcon,
+  Smartphone,
+  Snowflake,
+  Users,
+  XCircle,
+} from 'lucide-react';
 import type { StudentHit } from './search.js';
 
 const c = t.studentTags;
@@ -32,18 +41,25 @@ function botTags(s: StudentHit): Tag[] {
   return out;
 }
 
-/** Teglar tartibi: pul → holat → oy davomati → bot (eng muhimi birinchi). */
+/**
+ * Teglar tartibi: pul → holat → oy davomati → bot (eng muhimi birinchi). Har tegning ikonkasi bor
+ * (T-248 audit): qarz — `alert-triangle`, kelmadi — `x-circle`, kech — `clock-4` (design-system §2).
+ */
 export function studentTags(s: StudentHit): Tag[] {
   const tags: Tag[] = [
     s.debt > 0n
-      ? { tone: 'danger', text: formatMoney(-s.debt) }
+      ? { tone: 'danger', text: formatMoney(-s.debt), icon: AlertTriangle }
       : { tone: 'success', text: c.paid, icon: Check },
   ];
   if (s.frozen) tags.push({ tone: 'info', text: c.frozen, icon: Snowflake });
   const m = s.month;
   if (m && m.absent > 0)
-    tags.push({ tone: m.absent >= 3 ? 'danger' : 'warning', text: n(c.absent, m.absent) });
-  if (m && m.late > 0) tags.push({ tone: 'warning', text: n(c.late, m.late) });
+    tags.push({
+      tone: m.absent >= 3 ? 'danger' : 'warning',
+      text: n(c.absent, m.absent),
+      icon: XCircle,
+    });
+  if (m && m.late > 0) tags.push({ tone: 'warning', text: n(c.late, m.late), icon: Clock4 });
   tags.push(...botTags(s));
   return tags;
 }
