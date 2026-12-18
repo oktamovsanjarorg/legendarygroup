@@ -11,12 +11,31 @@ export const REPORT_TYPES = [
 ] as const;
 export type ReportType = (typeof REPORT_TYPES)[number];
 
+/** Tushum kesimlari (BR-49): `place` — joy (filial), `subject` — fan va joy («Kimyo · Chelak»). */
+export const REVENUE_GROUP_BY = [
+  'month',
+  'place',
+  'subject',
+  'teacher',
+  'group',
+  'course',
+] as const;
+export type RevenueGroupBy = (typeof REVENUE_GROUP_BY)[number];
+
+/** Tushumni toraytirish: bitta joy, fan yoki ustoz. */
+const RevenueScope = z.object({
+  place: z.string().trim().min(1).max(60).optional(),
+  subject: z.string().trim().min(1).max(60).optional(),
+  teacherId: z.uuid().optional(),
+});
+export type RevenueScope = z.infer<typeof RevenueScope>;
+
 /** Fayl bot chatiga (T-158): ekrandagi filtr bilan bir xil. */
 /** MS-29 hisobot filtri (fayl uchun): davr va kesim. */
-export const ReportFileFilter = z.object({
+export const ReportFileFilter = RevenueScope.extend({
   from: z.iso.date().optional(),
   to: z.iso.date().optional(),
-  groupBy: z.enum(['month', 'course', 'group', 'teacher']).optional(),
+  groupBy: z.enum(REVENUE_GROUP_BY).optional(),
 });
 export type ReportFileFilter = z.infer<typeof ReportFileFilter>;
 
@@ -37,7 +56,7 @@ export const SendReportResult = FileSendResult;
 export type SendReportResult = FileSendResult;
 
 // 1. Revenue Report
-export const RevenueReportQuerySchema = z.object({
+export const RevenueReportQuerySchema = RevenueScope.extend({
   branchId: z.string().uuid().optional(),
   from: z
     .string()
@@ -47,9 +66,20 @@ export const RevenueReportQuerySchema = z.object({
     .string()
     .regex(/^\d{4}-\d{2}(-\d{2})?$/)
     .optional(),
-  groupBy: z.enum(['month', 'course', 'group', 'teacher']).default('month'),
+  groupBy: z.enum(REVENUE_GROUP_BY).default('month'),
 });
 export type RevenueReportQuery = z.infer<typeof RevenueReportQuerySchema>;
+
+/** Ustozning oʻz guruhlari tushumi — faqat davr, ustoz tokendan olinadi. */
+export const OwnRevenueQuery = z.object({
+  from: z.iso.date().optional(),
+  to: z.iso.date().optional(),
+});
+export type OwnRevenueQuery = z.infer<typeof OwnRevenueQuery>;
+
+/** Qator kaliti: guruhi aniqlanmagan pul va belgisi (joy/fan/ustoz) qoʻyilmagan guruh. */
+export const REVENUE_UNASSIGNED = 'unassigned';
+export const REVENUE_UNSET = 'unset';
 
 export const RevenueReportItemSchema = z.object({
   id: z.string(),
@@ -57,6 +87,8 @@ export const RevenueReportItemSchema = z.object({
   totalRevenue: z.string(),
   paymentCount: z.number().int().nonnegative(),
   studentCount: z.number().int().nonnegative(),
+  /** Ustoz kesimida: soʻrayotgan odamning oʻzi dars bergan guruhlar. */
+  own: z.boolean().optional(),
 });
 export type RevenueReportItem = z.infer<typeof RevenueReportItemSchema>;
 

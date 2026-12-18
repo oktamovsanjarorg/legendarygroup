@@ -2,8 +2,10 @@ import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import {
   DEFAULT_BRANCH_ID,
   type DebtAgingResponse,
+  type OwnRevenueQuery,
   PDF_MIME,
   type ReportType,
+  type RevenueGroupBy,
   type RevenueReportResponse,
   XLSX_MIME,
 } from '@lg/contracts';
@@ -19,9 +21,12 @@ import { type ReportDataMap, reportTable } from './reports-table.js';
 import { ReportsRepository } from './reports.repository.js';
 
 export interface ReportFilter {
-  groupBy?: 'month' | 'course' | 'group' | 'teacher';
+  groupBy?: RevenueGroupBy;
   from?: string;
   to?: string;
+  place?: string;
+  subject?: string;
+  teacherId?: string;
   branchId?: string;
 }
 
@@ -97,11 +102,14 @@ export class ReportsService {
     params: ReportFilter = {},
   ): Promise<RevenueReportResponse> {
     const targetBranch = this.resolveBranchId(actor, params.branchId);
-    const report = await this.repo.getRevenueReport(
-      targetBranch,
-      params.groupBy ?? 'month',
-      monthBounds(params),
-    );
+    const groupBy = params.groupBy ?? 'month';
+    const { place, subject, teacherId } = params;
+    const report = await this.repo.getRevenueReport(targetBranch, groupBy, {
+      ...monthBounds(params),
+      place,
+      subject,
+      teacherId,
+    });
     return {
       items: report.items.map((r) => ({
         id: r.id,
@@ -109,10 +117,16 @@ export class ReportsService {
         totalRevenue: r.totalRevenue.toString(),
         paymentCount: r.paymentCount,
         studentCount: r.studentCount,
+        ...(groupBy === 'teacher' && r.id === actor.id ? { own: true } : {}),
       })),
       totalRevenue: report.totalRevenue.toString(),
       totalPayments: report.totalPayments,
     };
+  }
+
+  /** BR-49: ustozga — faqat oʻzi asosiy ustoz boʻlgan guruhlar (ustoz soʻrovdan emas, tokendan). */
+  getOwnRevenue(actor: RequestUser, { from, to }: OwnRevenueQuery): Promise<RevenueReportResponse> {
+    return this.getRevenueReport(actor, { groupBy: 'group', from, to, teacherId: actor.id });
   }
 
   /** 2. Qarzdorlik yoshi (aging) hisoboti */
