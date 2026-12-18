@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.25.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.24.0...legendarygroup-v0.25.0) (2026-12-18)
+
+
+### Features
+
+* **grades:** T-319 savol-javob — mavzu va «Oʻtdi / Oʻtmadi» natijalarda ([#307](https://github.com/oktamovsanjarorg/legendarygroup/issues/307)) ([811fa0a](https://github.com/oktamovsanjarorg/legendarygroup/commit/811fa0a03ee83bb4d169ff9c4baab74c5fc77083))
+* **miniapp:** T-218 ustoz «Yana»da testlar va eʼlon (guruh tanlash) ([#298](https://github.com/oktamovsanjarorg/legendarygroup/issues/298)) ([2139f96](https://github.com/oktamovsanjarorg/legendarygroup/commit/2139f968d9cd6c21e8984bb9aa24f7d83cf925bb))
+* **miniapp:** T-219 ustoz natijalari — oʻz guruhlari va 3 raqam ([#299](https://github.com/oktamovsanjarorg/legendarygroup/issues/299)) ([59a2083](https://github.com/oktamovsanjarorg/legendarygroup/commit/59a2083335d30c8ec991d8eefe0d8a8d02ecf463))
+* **miniapp:** T-248 UI auditi — yordam yoʻllari, PDF tugmasi ikonkasi, teglar ikonkali ([#300](https://github.com/oktamovsanjarorg/legendarygroup/issues/300)) ([e8ea778](https://github.com/oktamovsanjarorg/legendarygroup/commit/e8ea778ce91529cee553f282ad8b7921b2c31d01))
+* **miniapp:** T-260 ota-ona «Asosiy» — Diqqat kartasi va oxirgi test (GET /guardian/home) ([#302](https://github.com/oktamovsanjarorg/legendarygroup/issues/302)) ([051ca92](https://github.com/oktamovsanjarorg/legendarygroup/commit/051ca928c45a77ccc52f946d1d82866afe90c168))
+* **miniapp:** T-261 ota-ona onlayn test natijasi (MG-03) ([#311](https://github.com/oktamovsanjarorg/legendarygroup/issues/311)) ([70d035c](https://github.com/oktamovsanjarorg/legendarygroup/commit/70d035c5eee13119491b9c0c78dbca93048b54c6))
+* **miniapp:** T-263 oʻquvchi «Bugun» — ochiq testlar, qolgan vaqt, oxirgi natija ([#306](https://github.com/oktamovsanjarorg/legendarygroup/issues/306)) ([ed21b79](https://github.com/oktamovsanjarorg/legendarygroup/commit/ed21b79ce5df55c54515ea026ac99a8207e62c55))
+* **miniapp:** T-265 oʻquvchi profili — ota-onalar roʻyxati va bildirishnoma sozlamalari ([#304](https://github.com/oktamovsanjarorg/legendarygroup/issues/304)) ([385d7eb](https://github.com/oktamovsanjarorg/legendarygroup/commit/385d7eb36da67d5b0de4b1fddf657d8a11a412b5))
+* **notifications:** T-262 bildirishnomalarda ish tugmasi (deep link) ([#301](https://github.com/oktamovsanjarorg/legendarygroup/issues/301)) ([73fd951](https://github.com/oktamovsanjarorg/legendarygroup/commit/73fd951f5d98575068c13b9978e96f338352bf2c))
+* **notifications:** T-266 ota-ona sozlamalari — farzand boʻyicha xabarlar ([#303](https://github.com/oktamovsanjarorg/legendarygroup/issues/303)) ([f9d5cc7](https://github.com/oktamovsanjarorg/legendarygroup/commit/f9d5cc7ca315fdb81d16783aa8cdd8a56481c9f3))
+
 ## [0.24.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.23.0...legendarygroup-v0.24.0) (2026-12-18)
 
 
