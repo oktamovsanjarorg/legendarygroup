@@ -1,8 +1,8 @@
 /** Mini App — savollar bilan test: import (Excel/CSV/Word), tekshirish, saqlash (F-07). */
 export const questionTestMessages = {
   questionTest: {
-    importButton: 'Fayldan test yuklash',
-    importTitle: 'Tayyor testni yuklash',
+    importButton: 'Savolli test: yozish yoki fayldan yuklash',
+    importTitle: 'Savolli test',
     importHint:
       'Excel (.xlsx), CSV yoki Word (.docx) fayl. Excel: Savol | A | B | C | D | Toʻgʻri | Ball. Word: «1. savol», «A) variant», oxirida «Javoblar: 1-A 2-C».',
     name: 'Test nomi',
@@ -22,5 +22,26 @@ export const questionTestMessages = {
     correct: 'Toʻgʻri javob',
     points: '{p} ball',
     previewTitle: 'Savollar',
+    questionN: '{n}-savol',
+    questionText: 'Savol matni',
+    option: '{l} varianti',
+    addOption: 'Variant qoʻshish',
+    addQuestion: 'Savol qoʻshish',
+    removeQuestion: 'Savolni oʻchirish',
+    markCorrect: 'Toʻgʻri',
+    pointsLabel: 'Ball',
+    attachImage: 'Rasm qoʻshish',
+    removeImage: 'Rasmni olib tashlash',
+    uploadingImage: 'Rasm yuklanmoqda…',
+    settings: 'Sozlamalar',
+    timeLimit: 'Vaqt, daqiqa (ixtiyoriy)',
+    closesAt: 'Tugash vaqti (ixtiyoriy)',
+    groups: 'Qaysi guruhlarga',
+    openNow: 'Darhol ochish va oʻquvchilarga botda xabar yuborish',
+    fromFile: 'Tayyor faylni yuklash',
+    manual: 'Savollar',
+    saveAndOpen: 'Saqlash va ochish ({n} savol)',
+    problems: 'Tuzating:',
+    created: 'Test yaratildi',
   },
 } as const;

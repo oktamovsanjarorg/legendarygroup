@@ -51,3 +51,15 @@ export function useSendQuestionTemplate() {
       }),
   });
 }
+
+/** Yaratilgan testlarni ochish (o'quvchilarga bot xabari server tomonida ketadi). */
+export function useOpenTests() {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (ids: readonly string[]) => {
+      for (const id of ids) await api.request(`/tests/${id}/open`, { method: 'POST' });
+    },
+    onSettled: () => void qc.invalidateQueries({ queryKey: ['tests'] }),
+  });
+}
