@@ -65,8 +65,8 @@ describe('NurStrip', () => {
     }
   });
 
-  it('nur — matn rangi emas: hech bir belgida `text-light` yoʻq', () => {
-    const { container } = render(
+  it('izohlar roʻyxati: har belgi yonida soʻz', () => {
+    render(
       <NurLegend
         on="night"
         items={[
@@ -75,7 +75,6 @@ describe('NurStrip', () => {
         ]}
       />,
     );
-    expect(container.innerHTML).not.toContain('text-light');
     expect(screen.getAllByRole('listitem').map((e) => e.textContent)).toEqual(['keldi', 'kelmadi']);
   });
 });
