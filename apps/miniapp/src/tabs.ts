@@ -85,7 +85,7 @@ const DIRECTOR_TABS: readonly RoleTab[] = [
 
 const STUDENT_TABS: readonly TabItem[] = [
   { screen: 'M-STU-01', to: '/', label: t.tabs.today, icon: CalendarCheck },
-  // 40-band (Sanjar): «Jadval» oʻrniga «Testlar»; jadval — «Bugun»dagi «Toʻliq jadval» orqali.
+  // 40-band (Sanjar): «Jadval» oʻrniga «Testlar»; jadval — «Bugun»dagi «Haftani koʻrish» orqali.
   { screen: 'M-STU-06', to: '/tests', label: t.tabs.tests, icon: ClipboardCheck },
   { screen: 'M-STU-03', to: '/results', label: t.gtabs.results, icon: BarChart3 },
   { screen: 'M-STU-04', to: '/profile', label: t.tabs.profile, icon: UserRound },

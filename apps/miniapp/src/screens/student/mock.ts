@@ -1,5 +1,6 @@
 import type {
   LessonDto,
+  MyOnlineTestItem,
   NotificationPreference,
   StudentGuardian,
   StudentListRow,
@@ -72,6 +73,57 @@ export const PROGRESS: StudentProgressResponse = {
 };
 
 export const NO_TESTS: readonly TestResultItem[] = [];
+
+/** T-263: «Bugun» tepasidagi ochiq testlar. */
+const OPEN_TEST: MyOnlineTestItem = {
+  testId: 't1',
+  title: 'IELTS Reading mock #3',
+  date: '2026-11-18',
+  state: 'open',
+  opensAt: '2026-11-18T04:00:00Z',
+  closesAt: '2026-11-18T10:30:00Z',
+  timeLimitMin: 60,
+  questionCount: 40,
+  attempt: null,
+};
+export const OPEN_TESTS: MyOnlineTestItem[] = [
+  OPEN_TEST,
+  {
+    testId: 't2',
+    title: 'Grammar quiz',
+    date: '2026-11-18',
+    state: 'open',
+    opensAt: '2026-11-18T04:00:00Z',
+    closesAt: null,
+    timeLimitMin: 20,
+    questionCount: 15,
+    attempt: { status: 'started', deadlineAt: '2026-11-18T08:12:00Z', score: null },
+  },
+];
+
+/** T-263: oxirgi natija. */
+export const SCORED_TEST: MyOnlineTestItem = {
+  ...OPEN_TEST,
+  testId: 't0',
+  title: 'Vocabulary test',
+  date: '2026-11-15',
+  state: 'closed',
+  attempt: {
+    status: 'submitted',
+    deadlineAt: null,
+    score: {
+      rawMilli: '17000',
+      maxMilli: '20000',
+      percent: 85,
+      scaled: null,
+      grade: null,
+      correct: 17,
+      wrong: 2,
+      blank: 1,
+    },
+  },
+  questionCount: 20,
+};
 
 /** T-265: ulangan ota-onalar (telefon oʻquvchiga koʻrinmaydi). */
 export const GUARDIANS: StudentGuardian[] = [

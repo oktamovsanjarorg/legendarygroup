@@ -11,6 +11,7 @@ import {
 } from '../data/student-panel.js';
 import { StudentResultsView } from '../screens/student/results.js';
 import { StudentTodayView } from '../screens/student/today.js';
+import { StudentTodayTests, useTodayTests } from './student-today-tests.js';
 import { ScheduleView } from '../screens/teacher/schedule.js';
 import { StudentChatEntry } from './student-chat-entry.js';
 
@@ -37,6 +38,7 @@ export function StudentTodayPage() {
 function StudentTodayInner({ student }: { student: { id: string; fullName: string } }) {
   const query = useStudentToday(student.id);
   const navigate = useNavigate();
+  const tests = useTodayTests();
 
   return (
     <QueryView query={query}>
@@ -49,6 +51,8 @@ function StudentTodayInner({ student }: { student: { id: string; fullName: strin
             nextLesson={data.nextLesson}
             week={data.week}
             onSchedule={() => void navigate({ to: '/schedule' })}
+            tests={<StudentTodayTests part="open" data={tests} />}
+            lastResult={<StudentTodayTests part="last" data={tests} />}
           />
           <StudentChatEntry />
         </>

@@ -52,7 +52,7 @@ describe('39-band: «Jadval» qisqa statistikasi — Bugun ekranida', () => {
     expect(w.upcoming.map((l) => l.id)).toEqual(['c', 'd', 'e']);
   });
 
-  it('«Bu hafta» bloki va «Toʻliq jadval» → jadval', () => {
+  it('«Bu hafta» bloki va «Haftani koʻrish» → jadval', () => {
     const onSchedule = vi.fn();
     wrap(
       createFakeWebApp(),
@@ -66,7 +66,7 @@ describe('39-band: «Jadval» qisqa statistikasi — Bugun ekranida', () => {
     );
     expect(screen.getByText('3 ta dars')).toBeDefined();
     expect(screen.getByText('2 tasi qoldi')).toBeDefined();
-    fireEvent.click(screen.getByText('Toʻliq jadval'));
+    fireEvent.click(screen.getByText('Haftani koʻrish'));
     expect(onSchedule).toHaveBeenCalledOnce();
   });
 });
