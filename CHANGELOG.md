@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.25.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.25.0...legendarygroup-v0.25.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **notifications:** B-02 «message is not modified» muvaffaqiyat; B-03 qotgan xabarlar tozalovchisi ([#333](https://github.com/oktamovsanjarorg/legendarygroup/issues/333)) ([3eebe39](https://github.com/oktamovsanjarorg/legendarygroup/commit/3eebe3935d31dac864667ec8fc6e68a10cd3dc13))
+
 ## [0.25.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.24.0...legendarygroup-v0.25.0) (2026-12-18)
 
 
