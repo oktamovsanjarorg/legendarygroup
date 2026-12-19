@@ -37,6 +37,7 @@ import { StornoCashRepository } from './storno-cash.repository.js';
 import { StornoCashService } from './storno-cash.service.js';
 import { SubmissionsController } from './submissions.controller.js';
 import { SubmissionStaffNotifier } from './submission-staff-notifier.js';
+import { SubmissionChecksRepository } from './submission-checks.repository.js';
 import { SubmissionsRepository } from './submissions.repository.js';
 import { SubmissionsService } from './submissions.service.js';
 import { StudentBillingSetupController } from './student-setup.controller.js';
@@ -105,6 +106,7 @@ import { GroupPaymentsService } from './group-payments.service.js';
     DebtorsService,
     DebtRemindersService,
     ReceiptPdfService,
+    SubmissionChecksRepository,
     SubmissionsRepository,
     SubmissionStaffNotifier,
     SubmissionsService,

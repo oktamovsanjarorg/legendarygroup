@@ -14,12 +14,13 @@ import {
   seed,
   users,
 } from '@lg/db';
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { dispatchEvents } from '../../test/dispatch-event.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
 import { expectMoneyInvariants } from '../../test/money-invariants.js';
+import { SubmissionStaffNotifier } from './submission-staff-notifier.js';
 
 let t: TestApp;
 let db: Database;
@@ -261,6 +262,62 @@ describe('T-206 & T-207 Toʻlov cheki yuborish va Admin tasdiqlash oqimi (BR-13,
       .where(eq(paymentSubmissions.id, secondSubmissionId));
     expect(sub?.status).toBe('rejected');
     expect(sub?.rejectReason).toContain('koʻrinmayapti');
+  });
+
+  it('BR-15: tasdiqlangan chek rasmi qayta yuklansa (yangi fayl, bir xil hash) — ogohlantirish', async () => {
+    const [used] = await db.select().from(files).where(eq(files.id, fileId));
+    const [again] = await db
+      .insert(files)
+      .values({
+        s3Key: 'receipts/qayta.jpg',
+        mime: used!.mime,
+        size: used!.size,
+        sha256: used!.sha256,
+        purpose: 'payment_receipt',
+        uploadedBy: parentUserId,
+      })
+      .returning();
+    const body = { studentId: ownStudentId, amountClaimed: '123000', fileId: again!.id };
+    const res = await call('POST', 'billing/submissions', parentToken, body);
+    expect(res.statusCode).toBe(201);
+    const sub = res.json<PaymentSubmission>();
+    expect(sub.duplicateWarning).toContain('chek');
+
+    // BR-13: ikki xodim bir vaqtda tasdiqlasa — bitta toʻlov, ikkinchisiga 409 (500 emas).
+    const confirm = () =>
+      call('POST', `billing/submissions/${sub.id}/confirm`, tokens.get('admin')!, {});
+    const codes = (await Promise.all([confirm(), confirm()])).map((r) => r.statusCode);
+    expect(codes.sort()).toEqual([201, 409]);
+  });
+
+  it('BR-13: chek 24 soatdan koʻp kutsa — faqat Director’ga bitta eslatma', async () => {
+    const [directorId, adminId] = [
+      await createUserWithRole(db, 'director', '+998907770078'),
+      await createUserWithRole(db, 'admin', '+998907770079'),
+    ];
+    await db.update(users).set({ telegramId: 990004n }).where(eq(users.id, directorId));
+    await db.update(users).set({ telegramId: 990005n }).where(eq(users.id, adminId));
+    const body = { studentId: ownStudentId, amountClaimed: '77000', fileId: fileId2 };
+    const res = await call('POST', 'billing/submissions', parentToken, body);
+    const { id } = res.json<PaymentSubmission>();
+    const reminder = t.app.get(SubmissionStaffNotifier);
+    await reminder.remindOverdue();
+    const sent = () =>
+      db
+        .select()
+        .from(notifications)
+        .where(inArray(notifications.userId, [directorId, adminId]));
+    expect(await sent()).toEqual([]);
+    const old = new Date(Date.now() - 25 * 3_600_000);
+    await db
+      .update(paymentSubmissions)
+      .set({ createdAt: old })
+      .where(eq(paymentSubmissions.id, id));
+    await reminder.remindOverdue();
+    await reminder.remindOverdue();
+    expect((await sent()).map((n) => n.dedupeKey)).toEqual([
+      `submission-overdue-${id}-${directorId}`,
+    ]);
   });
 
   it('RBAC: ota-ona navbatga kira olmaydi, oʻqituvchi tasdiqlay olmaydi (403 Forbidden)', async () => {

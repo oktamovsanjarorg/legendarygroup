@@ -27,6 +27,9 @@ export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 export const PAYMENT_SUBMISSION_STATUSES = ['pending_review', 'confirmed', 'rejected'] as const;
 export type PaymentSubmissionStatus = (typeof PAYMENT_SUBMISSION_STATUSES)[number];
 
+/** Musbat summa, soʻm (BR-11): 0 soʻmlik toʻlov/qaytarish yoʻq. */
+export const PositiveAmountSchema = z.string().regex(/^0*[1-9]\d*$/, 'AMOUNT_POSITIVE_DIGITS');
+
 export const PeriodSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'PERIOD_FORMAT_YYYY_MM');
 
 export const InvoiceLineSchema = z.object({
@@ -106,7 +109,7 @@ export type GenerateInvoicesInput = z.infer<typeof GenerateInvoicesRequest>;
 export const CreatePaymentRequest = z
   .object({
     studentId: z.string().uuid(),
-    amount: z.string().regex(/^\d+$/, 'AMOUNT_POSITIVE_DIGITS'),
+    amount: PositiveAmountSchema,
     method: z.enum(PAYMENT_METHODS),
     paidAt: z.iso.datetime({ offset: true }).optional(),
     notes: z.string().max(500).optional(),
@@ -188,7 +191,7 @@ export type ReversePaymentInput = z.infer<typeof ReversePaymentRequest>;
 
 export const RefundPaymentRequest = z.object({
   studentId: z.string().uuid(),
-  amount: z.string().regex(/^\d+$/, 'AMOUNT_MUST_BE_DIGITS'),
+  amount: PositiveAmountSchema,
   method: z.enum(PAYMENT_METHODS),
   reason: z.string().trim().min(3).max(500),
 });

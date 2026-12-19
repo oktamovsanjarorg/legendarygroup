@@ -27,18 +27,18 @@
 
 ## C. To'lovlar
 
-- **BR-11** To'lov usullari: `cash` (naqd), `card_terminal` (markazdagi terminal), `transfer` (ota-ona kartaga o'tkazdi — chek bilan), `other`.
+- **BR-11** To'lov usullari: `cash` (naqd), `card` (markazdagi terminal), `bank` (ota-ona kartaga o'tkazdi — chek bilan), `other`. Summa > 0.
 - **BR-12** To'lov **avval eng eski ochiq qarzga** taqsimlanadi (FIFO), Admin qo'lda boshqa taqsimlashni tanlashi mumkin. Ortiqcha summa — o'quvchi balansiga (avans).
 - **BR-40** To'lov **qaysi muddat uchun** (T-195, Q-127): har to'lovda `covers_from`–`covers_until` saqlanadi. Taklif — `coverageUntil()` (domen): boshlanish — oxirgi to'langan kundan keyingi kun, lekin hisob holatidan oldin emas (ochiq qarz — eng eski qarz oyi boshi yoki shu oyda guruhga kelgan kun; qarz yo'q — oxirgi yozilgan hisob oyidan keyingi oy; hisob yo'q — bugun; yopiq oydan (BR-39) keyin); ochiq oy o'z qoldig'i to'langanda oxirigacha yopiladi (proporsional birinchi oy ham), yetmasa — qolgan kunlarga `prorate`; ortgan summa oylik narx (faol a'zoliklar, chegirma bilan) bo'yicha `from` kunidan oyma-oy, qoldiq — keyingi oy oralig'i kunlariga `prorate` (pastga). Kiritayotgan xodim muddatni tuzata oladi; berilmasa taklif yoziladi, bir kunga ham yetmasa — bo'sh. Muddat **faqat yozuv**: pul taqsimoti (BR-12, FIFO) va ledger o'zgarmaydi.
 - **BR-13** **O'tkazma chekini tasdiqlash oqimi:**
   ```
   ota-ona yubordi → pending_review ──(Admin tasdiqladi)──► confirmed → ledger'ga kredit → PDF chek → ota-onaga
                                    └─(Admin rad etdi + sabab)──► rejected → ota-onaga sabab
-  pending_review 24 soat ichida ko'rilmasa → Director'ga eslatma
+  pending_review 24 soat ichida ko'rilmasa → Director'ga eslatma (har chek uchun bir marta, 09–20)
   ```
   Admin tasdiqlashda summani o'zgartirishi mumkin (chekdagi haqiqiy summa bo'yicha); o'zgarish audit'ga yoziladi.
 - **BR-14** Tasdiqlashdan oldin Admin bank ilovasida tushumni tekshirishi kerak (UI'da eslatma). Tasdiqlagan Admin ismi chekda va audit'da.
-- **BR-15** Dublikat: bir xil rasm hash'i yoki (bir xil summa + 10 daqiqa ichida + bir o'quvchi) — ogohlantirish, bloklamaydi.
+- **BR-15** Dublikat: bir xil rasm hash'i (tasdiqlangan chek ham) yoki (bir xil summa + 10 daqiqa ichida + bir o'quvchi) — ogohlantirish, bloklamaydi.
 - **BR-16** Storno: to'lov o'chirilmaydi, teskari ledger yozuvi yaratiladi. Admin — faqat shu kuni kiritilgan to'lovni; undan keyin — faqat Director.
 - **BR-17** Refund (pulni qaytarish) — faqat Director, sabab majburiy, ledger'da debet.
 - **BR-18** Chegirma turlari: foiz (doimiy, enrollment'ga bog'liq), summa (bir martalik). Bir nechta chegirma qo'shilmaydi — invoice qatori uchun **so'mdagi qiymati eng katta** bo'lgani qo'llanadi ⚠️. Admin limiti — 10% (sozlanadi), undan katta — Director (T-119 so'rovi). Summa chegirmasi uchun limit: `summa ≤ prorate(qator narxi, limit%, 100)`. Foiz — butun son 0–100.
@@ -48,7 +48,7 @@
 
 - **BR-20** Qarz = ledger yig'indisi musbat bo'lsa (ishora qoidasi — [05-data-model.md](05-data-model.md) `ledger_entries`). "Muddati o'tgan qarz" — to'lov muddati o'tgan invoice qatorlarining to'lanmagan qismi.
 - **BR-21** Eslatmalar: muddatdan 3 kun oldin, muddat kuni, +3 kun, +7 kun. Keyin — haftada 1 marta. Bir o'quvchiga kuniga bitta xabar (jami to'lanmagan summa), faqat Telegram ulangan va «Xabar oladi» (`student_guardians.notify`) yoqilgan ota-onaga — asosiysi birinchi (Q-100, T-191). Ota-ona bildirishnomani o'chira olmaydi.
-- **BR-22** Qarz `≥ 1 oylik narx` va muddatdan `≥ 14 kun` o'tsa ⚠️ — Admin dashboard'ida "kritik" belgisi (avtomatik guruhdan chiqarilmaydi — qaror inson tomonidan).
+- **BR-22** Qarz `≥ 1 oylik narx` (chegirma bilan — o'quvchi to'laydigani) va muddatdan `≥ 14 kun` o'tsa ⚠️ — Admin dashboard'ida "kritik" belgisi (avtomatik guruhdan chiqarilmaydi — qaror inson tomonidan).
 - **BR-39** Qarzni hisobdan chiqarish ("hisobni noldan boshlash", Q-126): faqat Director (`debt.write_off`), sabab majburiy. Director oxirgi oyni tanlaydi (joriy yoki o'tgan; kelajak — yo'q); shu oygacha (shu oy ham) barcha o'quvchilarning to'lanmagan qoldig'i kechiriladi. Qarz **o'chirilmaydi**: har qator summasi to'langan qismigacha tushiriladi va ledger'ga teskari `write_off` yozuvi qo'shiladi (BR-8 bilan bir xil yo'l); bo'sh va to'lovsiz qolgan hisob — `void`. To'lov emas: kassa, daromad va ustoz foizi (BR-24) o'zgarmaydi. Avans va tanlangan oydan keyingi hisoblar tegilmaydi. Avval ko'rib chiqish (oylar va o'quvchilar bo'yicha summa), tasdiqda ko'rilgan jami yuboriladi — o'rtada to'lov/hisob o'zgarsa 409 `WRITE_OFF_CHANGED`. Har o'quvchiga audit `billing.debt.write_off` (shubhali amal — yuqori xavf). Qayta ishga tushirish xavfsiz (qoldiq qolmaydi). Kechirilgan to'lovni keyin storno qilinsa — o'sha qism qarz bo'lib qaytadi (to'lov bekor bo'ldi). ⚠️ Chiqarilgan oy yopiq: keyin qo'shilgan a'zolikka shu oy uchun qator yozilmaydi (Q-134, T-233): birinchi hisob — keyingi oydan, oldin to'lagani avans bo'lib qoladi. Yopiq oy hisobdan chiqarish auditidan olinadi (`ClosedMonthRepository`). Qo'lda kiritilgan "tizimdan oldingi qarz" (T-145) bundan mustasno — xodim ataylab yozadi.
 
 ## E. Ustoz oyligi
