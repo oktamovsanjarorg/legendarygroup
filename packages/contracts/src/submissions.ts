@@ -1,16 +1,16 @@
 import { z } from 'zod';
-import { PAYMENT_SUBMISSION_STATUSES } from './billing.js';
+import { PAYMENT_SUBMISSION_STATUSES, PositiveAmountSchema } from './billing.js';
 
 export const CreatePaymentSubmissionRequest = z.object({
   studentId: z.string().uuid(),
-  amountClaimed: z.string().regex(/^\d+$/, 'AMOUNT_POSITIVE_DIGITS'),
+  amountClaimed: PositiveAmountSchema,
   comment: z.string().trim().max(500).optional(),
   fileId: z.string().uuid(),
 });
 export type CreatePaymentSubmissionInput = z.infer<typeof CreatePaymentSubmissionRequest>;
 
 export const ConfirmPaymentSubmissionRequest = z.object({
-  amount: z.string().regex(/^\d+$/, 'AMOUNT_POSITIVE_DIGITS').optional(),
+  amount: PositiveAmountSchema.optional(),
   notes: z.string().trim().max(500).optional(),
 });
 export type ConfirmPaymentSubmissionInput = z.infer<typeof ConfirmPaymentSubmissionRequest>;
