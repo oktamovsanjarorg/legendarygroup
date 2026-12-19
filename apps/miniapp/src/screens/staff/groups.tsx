@@ -79,9 +79,12 @@ export function GroupsView(p: GroupsViewProps) {
               key={g.id}
               title={g.status === 'active' ? g.name : `${g.name} · ${c.statuses[g.status]}`}
               subtitle={[
+                [g.place, g.subject].filter(Boolean).join(', '),
                 g.mainTeacher?.fullName ?? c.noTeacher,
                 scheduleText(g.slots) || c.noSchedule,
-              ].join(' · ')}
+              ]
+                .filter(Boolean)
+                .join(' · ')}
               after={c.filled
                 .replace('{n}', String(p.counts[g.id] ?? 0))
                 .replace('{max}', String(g.maxStudents))}
@@ -252,6 +255,8 @@ export function GroupView(p: GroupViewProps) {
       <InfoSection
         items={[
           { label: c.course, value: g.course.name },
+          { label: c.place, value: g.place ?? c.notSet },
+          { label: c.subject, value: g.subject ?? c.notSet },
           { label: c.schedule, value: scheduleText(g.slots) || c.noSchedule },
           { label: c.room, value: g.room?.name ?? c.noRoom },
           { label: c.grading, value: gradingText(g.gradingConfig) },

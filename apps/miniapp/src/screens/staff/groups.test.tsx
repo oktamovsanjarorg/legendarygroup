@@ -10,6 +10,7 @@ import {
   emptyGroup,
   groupForm,
   groupReady,
+  knownLabels,
   matches,
   scheduleText,
   updateGroupBody,
@@ -44,6 +45,18 @@ describe('MS-12/MS-20 Guruhlar (T-136, T-149)', () => {
     expect(groupReady({ ...f, endDate: '2026-08-01' })).toBe(false);
     expect(updateGroupBody(f, group)).toBeNull();
     expect(updateGroupBody({ ...f, price: 700_000n }, group)).toEqual({ monthlyPrice: '700000' });
+  });
+
+  it('ADR 0015: joy va fan — oʻzgargani yuboriladi, boʻshatilsa null; bir harf tayyor emas', () => {
+    const f = groupForm({ ...group, place: 'Chelak', subject: 'Kimyo' });
+    const g = { ...group, place: 'Chelak', subject: 'Kimyo' };
+    expect(updateGroupBody({ ...f, place: 'Shahar' }, g)).toEqual({ place: 'Shahar' });
+    expect(updateGroupBody({ ...f, subject: ' ' }, g)).toEqual({ subject: null });
+    expect(groupReady({ ...f, place: 'C' })).toBe(false);
+    expect(knownLabels([groupItem, g, { ...g, place: 'Anhor' }], 'place')).toEqual([
+      'Anhor',
+      'Chelak',
+    ]);
   });
 
   it('jadval toʻqnashuvi — qaysi guruh bilan', () => {

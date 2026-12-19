@@ -2,10 +2,16 @@ import { HttpStatus } from '@nestjs/common';
 import type { SlotInput } from '@lg/contracts';
 import { courses, type CourseRow, groups, lessons, rooms, type Transaction } from '@lg/db';
 import { findSlotOverlap } from '@lg/domain';
+import { normalizeUz } from '@lg/i18n';
 import { and, eq, gt, gte, ne } from 'drizzle-orm';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import { AppException } from '../../common/errors/app.exception.js';
 import type { StaffDirectoryService } from '../rbac/index.js';
+
+interface GroupLabels {
+  place?: string | null | undefined;
+  subject?: string | null | undefined;
+}
 
 /** Kurs mavjud va arxivda emas (yangi guruh arxivdagi kursga ochilmaydi). */
 export async function activeCourse(tx: Transaction, id: string): Promise<CourseRow> {
@@ -13,6 +19,22 @@ export async function activeCourse(tx: Transaction, id: string): Promise<CourseR
   if (!c) throw new AppException(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', { field: 'courseId' });
   if (c.archivedAt) throw new AppException(HttpStatus.CONFLICT, 'COURSE_ARCHIVED');
   return c;
+}
+
+/**
+ * ADR 0015: joy/fan nomi mavjud guruhlardagi yozuvga moslanadi («chelak» → «Chelak»), aks holda
+ * bitta filial hisobotda ikkiga bo'linib ketardi.
+ */
+export async function canonicalLabels<T extends GroupLabels>(tx: Transaction, v: T): Promise<T> {
+  const out = { ...v };
+  for (const key of ['place', 'subject'] as const) {
+    const value = v[key];
+    if (!value) continue;
+    const known = await tx.selectDistinct({ name: groups[key] }).from(groups);
+    const same = known.find((k) => k.name !== null && normalizeUz(k.name) === normalizeUz(value));
+    if (same?.name) out[key] = same.name;
+  }
+  return out;
 }
 
 /** Xona faol va sig'imi guruh maksimumidan kam emas (Q-69). */

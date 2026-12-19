@@ -31,6 +31,10 @@ export const groups = pgTable(
       .notNull()
       .references(() => courses.id, { onDelete: 'restrict' }),
     name: text('name').notNull(),
+    /** Dars joyi — «Chelak», «Shahar» (ADR 0015). Faqat hisobot kesimi: to'lov va hisob-fakturaga ta'sir qilmaydi. */
+    place: text('place'),
+    /** Fan — «Kimyo» (ADR 0015); kursdan alohida: bitta fan bir nechta kursda bo'lishi mumkin. */
+    subject: text('subject'),
     roomId: uuid('room_id').references(() => rooms.id, { onDelete: 'restrict' }),
     monthlyPrice: bigint('monthly_price', { mode: 'bigint' }).notNull(),
     maxStudents: integer('max_students').notNull(),
@@ -52,6 +56,8 @@ export const groups = pgTable(
       .on(t.branchId, sql`lower(${t.name})`)
       .where(sql`${t.status} <> 'finished'`),
     check('groups_status_check', oneOf(t.status, GROUP_STATUSES)),
+    check('groups_place_check', sql`char_length(${t.place}) BETWEEN 2 AND 60`),
+    check('groups_subject_check', sql`char_length(${t.subject}) BETWEEN 2 AND 60`),
     check('groups_price_check', sql`${t.monthlyPrice} >= 0`),
     check('groups_max_students_check', sql`${t.maxStudents} BETWEEN 1 AND 500`),
     check('groups_dates_check', sql`${t.endDate} IS NULL OR ${t.endDate} >= ${t.startDate}`),

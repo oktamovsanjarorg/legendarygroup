@@ -48,6 +48,8 @@ export function toListItem(b: GroupBundle, today: string): GroupListItem {
     name: g.name,
     status: g.status,
     course: b.course,
+    place: g.place,
+    subject: g.subject,
     room: b.room,
     monthlyPrice: g.monthlyPrice.toString(),
     maxStudents: g.maxStudents,
@@ -71,6 +73,8 @@ export function toDetail(b: GroupBundle, today: string): GroupDetail {
 
 export const GROUP_AUDIT_FIELDS = [
   'name',
+  'place',
+  'subject',
   'roomId',
   'monthlyPrice',
   'maxStudents',
