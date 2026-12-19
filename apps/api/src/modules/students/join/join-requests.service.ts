@@ -7,7 +7,7 @@ import {
   normalizePhone,
   type StudentJoinRequestItem,
 } from '@lg/contracts';
-import { type Database, studentJoinRequests, type Transaction, users } from '@lg/db';
+import { type Database, studentJoinRequests, students, type Transaction, users } from '@lg/db';
 import type { Clock } from '@lg/domain';
 import { and, desc, eq } from 'drizzle-orm';
 import { type AuditContext, AuditService } from '../../../common/audit/audit.service.js';
@@ -21,7 +21,13 @@ import { StudentsService } from '../students.service.js';
 import { familyData } from './join-codec.js';
 import { joinCard } from './join-card.js';
 import { FamilyPhoneService } from './family-phone.service.js';
-import { type JoinActor, JoinQueryService, JoinRefused } from './join-query.service.js';
+import {
+  type JoinActor,
+  JoinAlreadyDone,
+  JoinQueryService,
+  JoinRefused,
+} from './join-query.service.js';
+import { withWho } from './join-result.js';
 
 type JoinRow = typeof studentJoinRequests.$inferSelect;
 
@@ -123,7 +129,13 @@ export class JoinRequestsService {
    * Qaror: bogʻlash / guruhga yangi oʻquvchi / rad. Natija matni — kartaga yoziladi.
    * Allaqachon hal qilingan — `JoinRefused`.
    */
-  async decide(actor: JoinActor, requestId: string, d: JoinDecision): Promise<string> {
+  async decide(
+    actor: JoinActor,
+    requestId: string,
+    d: JoinDecision,
+    /** Qarorni bosgan botdagi Telegram — uning kartasini bot oʻzi tahrirlaydi. */
+    fromTelegramId?: bigint,
+  ): Promise<string> {
     const ctx: AuditContext = {
       actorId: actor.userId,
       actorRole: actor.role,
@@ -152,7 +164,9 @@ export class JoinRequestsService {
       return { req, text, groupName };
     });
     if (d.action !== 'reject') await this.welcome(done.req.telegramId, done.groupName);
-    return done.text;
+    const line = withWho(done.text, await this.query.userName(actor.userId), this.clock.now());
+    await this.cards.settle(`join-${done.req.id}-`, line, fromTelegramId?.toString());
+    return line;
   }
 
   private async apply({
@@ -168,14 +182,19 @@ export class JoinRequestsService {
     req: JoinRow;
     d: JoinDecision;
   }): Promise<{ studentId: string | null; text: string; groupName: string | null }> {
-    if (d.action === 'reject') return { studentId: null, text: '🚫 Rad etildi', groupName: null };
+    if (d.action === 'reject')
+      return { studentId: null, text: '🚫 Begona deb belgilandi', groupName: null };
     const mine =
       actor.role === 'teacher' ? await this.query.teacherGroupIds(actor.userId, tx) : null;
     if (d.action === 'link') {
       if (mine && !(await this.query.enrolledIn(tx, d.studentId, mine)))
         throw new JoinRefused('Bu oʻquvchi sizning guruhingizda emas');
       await this.attach(tx, d.studentId, req);
-      return { studentId: d.studentId, text: '🔗 Bazadagi oʻquvchiga bogʻlandi', groupName: null };
+      const [s] = await tx
+        .select({ n: students.fullName })
+        .from(students)
+        .where(eq(students.id, d.studentId));
+      return { studentId: d.studentId, text: `🔗 Bogʻlandi: ${s?.n ?? ''}`, groupName: null };
     }
     if (mine && !mine.includes(d.groupId)) throw new JoinRefused('Bu guruh sizniki emas');
     if (!d.confirmNew) await this.query.refuseStrongMatch(req.fullName, req.phone, tx);
@@ -208,8 +227,18 @@ export class JoinRequestsService {
       .from(studentJoinRequests)
       .where(and(eq(studentJoinRequests.id, id), eq(studentJoinRequests.status, 'pending')))
       .for('update');
-    if (!req) throw new JoinRefused('Allaqachon koʻrib chiqilgan');
+    if (!req) throw await this.alreadyDone(tx, id);
     return req;
+  }
+
+  /** «Allaqachon bajarilgan: <kim>» — hal qilgan xodim ismi bilan. */
+  private async alreadyDone(tx: Transaction, id: string): Promise<JoinRefused> {
+    const [r] = await tx
+      .select({ by: studentJoinRequests.resolvedBy })
+      .from(studentJoinRequests)
+      .where(eq(studentJoinRequests.id, id));
+    const who = r?.by ? await this.query.userName(r.by) : null;
+    return new JoinAlreadyDone(who ? `Allaqachon bajarilgan: ${who}` : 'Allaqachon bajarilgan');
   }
 
   private async upsertPending(input: BotJoinRequest & { phone: string }): Promise<JoinRow> {
