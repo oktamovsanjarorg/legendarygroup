@@ -46,6 +46,8 @@ export function payrollDetail(run: PayrollRunDetail): PayrollDetail {
     bonus: sum(items, 'bonus') + plus,
     penalty: -sum(items, 'penalty') + minus,
     advance: -sum(items, 'advance'),
+    given: BigInt(run.balance.given),
+    left: BigInt(run.balance.left),
     byStudent: [],
   };
 }

@@ -101,6 +101,9 @@ export interface PayrollDetail {
   penalty: bigint;
   /** Oldin berilgan avans — oylikdan ushlab qolinadi (BR-28). */
   advance: bigint;
+  /** BR-50: berilgani (avans bilan) va qolgani. */
+  given: bigint;
+  left: bigint;
   /** Q-33: ism + summa (to'lov usulisiz). */
   byStudent: readonly { name: string; amount: bigint }[];
 }
@@ -135,6 +138,12 @@ export function PayrollDetailView({ d }: { d: PayrollDetail }) {
           after={<MoneyText amount={d.month.total} className="text-base font-bold" />}
         />
       </Section>
+      {d.month.state !== 'draft' && (
+        <Section>
+          <ListItem title={t.payroll.given} after={money(d.given)} />
+          <ListItem title={t.payroll.left} after={money(d.left)} />
+        </Section>
+      )}
       {d.byStudent.length > 0 && (
         <Section title={t.payroll.byStudent}>
           {d.byStudent.map((s) => (

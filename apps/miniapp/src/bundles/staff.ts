@@ -45,8 +45,8 @@ export {
   StaffPayrollPage,
   StaffPayrollRunPage,
   StaffPayrollTeacherBonusPage,
-  StaffPayrollTeacherPage,
 } from '../pages/staff-payroll.js';
+export { StaffPayrollTeacherPage } from '../pages/staff-payroll-teacher.js';
 export {
   StaffPeoplePage,
   StaffPersonEditPage,

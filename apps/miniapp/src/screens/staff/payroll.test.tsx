@@ -19,7 +19,8 @@ import {
 import { AdvancesView } from './advances.js';
 import { advances, contracts, payrollRun, payrollStaff } from './payroll-mock.js';
 import { ContractNewView, ContractView } from './payroll-terms.js';
-import { PayrollAdjustView, PayrollTeacherView, PayrollView } from './payroll.js';
+import { PayrollTeacherView } from './payroll-teacher.js';
+import { PayrollAdjustView, PayrollView } from './payroll.js';
 
 afterEach(cleanup);
 const wrap = (ui: ReactNode): FakeWebApp => {
@@ -150,16 +151,51 @@ describe('MS-28 ekranlari (T-157)', () => {
       <PayrollTeacherView
         period="2026-10"
         summary={payrollRun.teachers[0]!}
-        draft
+        status="draft"
         busy={false}
         onAdjust={noop}
         onRemove={onRemove}
+        onGive={noop}
+        onRemoveGiven={noop}
       />,
     );
     expect(screen.queryByRole('button', { name: new RegExp(c.kinds.fixed) })).toBeNull();
     fireEvent.click(button(new RegExp(c.kinds.bonus)));
     fireEvent.click(button(c.removeItem));
     expect(onRemove).toHaveBeenCalledWith(expect.objectContaining({ id: 'i4' }));
+  });
+
+  it('BR-50: oylik berish — qoldiqdan koʻp emas, tasdiqdan keyin; xato belgi olib tashlanadi', () => {
+    const onGive = vi.fn();
+    const onRemoveGiven = vi.fn();
+    const paid = { id: 'p1', amount: '250000', paidOn: '2026-11-05' };
+    const wa = wrap(
+      <PayrollTeacherView
+        period="2026-10"
+        summary={{
+          ...payrollRun.teachers[0]!,
+          balance: { accrued: '5250000', given: '1250000', left: '4000000' },
+          payouts: [paid],
+        }}
+        status="approved"
+        busy={false}
+        onAdjust={noop}
+        onRemove={noop}
+        onGive={onGive}
+        onRemoveGiven={onRemoveGiven}
+      />,
+    );
+    type(c.amount, '4000001');
+    act(() => wa.MainButton.click());
+    expect(screen.queryByRole('button', { name: c.give })).toBeNull();
+    type(c.amount, '1500000');
+    act(() => wa.MainButton.click());
+    expect(onGive).not.toHaveBeenCalled();
+    fireEvent.click(button(c.give));
+    expect(onGive).toHaveBeenCalledWith(1_500_000n);
+    fireEvent.click(button(/05\.11\.2026/));
+    fireEvent.click(button(c.removeItem));
+    expect(onRemoveGiven).toHaveBeenCalledWith(paid);
   });
 
   it('BR-26: jarima — sabab va summa shart', () => {
