@@ -75,7 +75,7 @@ describe('Telegram orqali kirish tasdigʻi (ADR 0006 §6)', () => {
   it('begona akkaunt yoki eskirgan soʻrov — rad javobi', async () => {
     const { bot, calls } = setup();
     await bot.handleUpdate(press(`tgl:${CHALLENGE}`, 77));
-    expect(calls[0]!.payload['text']).toBe(t.staffLogin.expired);
+    expect(calls[1]!.payload['text']).toBe(t.staffLogin.expired);
   });
 
   it('notoʻgʻri formatdagi callback — API chaqirilmaydi', async () => {

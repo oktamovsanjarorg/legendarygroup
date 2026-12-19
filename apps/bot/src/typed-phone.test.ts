@@ -59,8 +59,13 @@ function fakeApi() {
     },
     decideJoin: async (_tg, data) =>
       data === 'jr:ok' || data === 'jf:ok'
-        ? { toast: 'Bajarildi', result: '✅ ONA-A guruhiga qoʻshildi' }
-        : { toast: 'Allaqachon koʻrib chiqilgan' },
+        ? { toast: 'Bajarildi', result: '✅ ONA-A guruhiga qoʻshildi — Sherzod, 10:15' }
+        : data === 'jr:deny'
+          ? { toast: 'Bu guruh sizniki emas' }
+          : {
+              toast: 'Allaqachon bajarilgan: Sherzod',
+              result: 'ℹ️ Allaqachon bajarilgan: Sherzod',
+            },
     selfInvite: async (tg) =>
       tg === 42
         ? { result: 'ok', url: 'https://t.me/lg_test_bot?start=gi_X' }
@@ -232,29 +237,39 @@ describe('T-229: havolasiz — oʻquvchi: ism → raqam → ustoz', () => {
     expect(lastText(calls)).toBe(botMessages.studentLogin.inUse);
   });
 
-  it('ustoz kartasi: «➕ guruh» → toast, karta ostiga natija; hal qilingan — alert', async () => {
+  it('ustoz kartasi: darhol javob, karta tahrirlanadi (tugmalar yoʻq, «Ilovani ochish» bor); ikkinchi bosish — «Allaqachon bajarilgan»', async () => {
     const { bot, calls } = setup();
     await bot.handleUpdate(callback('jr:ok', 77));
-    expect(calls.find((c) => c['_method'] === 'answerCallbackQuery')).toMatchObject({
-      text: 'Bajarildi',
-      show_alert: false,
-    });
+    // answerCallbackQuery API javobini kutmasdan — tahrirdan oldin
+    const methods = calls.map((c) => c['_method']);
+    expect(methods.indexOf('answerCallbackQuery')).toBeLessThan(methods.indexOf('editMessageText'));
     const edit = calls.find((c) => c['_method'] === 'editMessageText');
-    expect(edit?.['text']).toBe('🆕 Yangi oʻquvchi: Ali\n\n✅ ONA-A guruhiga qoʻshildi');
+    expect(edit?.['text']).toBe(
+      '🆕 Yangi oʻquvchi: Ali\n\n✅ ONA-A guruhiga qoʻshildi — Sherzod, 10:15',
+    );
+    const rows = (edit?.['reply_markup'] as { inline_keyboard: { text: string }[][] })
+      .inline_keyboard;
+    expect(rows.flat().map((b) => b.text)).toEqual([botMessages.openApp]);
     calls.length = 0;
     await bot.handleUpdate(callback('jr:old', 77));
-    expect(calls.find((c) => c['_method'] === 'answerCallbackQuery')).toMatchObject({
-      show_alert: true,
-    });
+    expect(calls.find((c) => c['_method'] === 'editMessageText')?.['text']).toBe(
+      '🆕 Yangi oʻquvchi: Ali\n\nℹ️ Allaqachon bajarilgan: Sherzod',
+    );
+  });
+
+  it('rad etilgan (ruxsat yoʻq) — karta oʻzgarmaydi, sabab yoziladi', async () => {
+    const { bot, calls } = setup();
+    await bot.handleUpdate(callback('jr:deny', 77));
     expect(calls.some((c) => c['_method'] === 'editMessageText')).toBe(false);
+    expect(calls.find((c) => c['_method'] === 'sendMessage')?.['text']).toBe(
+      'Bu guruh sizniki emas',
+    );
   });
 
   it('T-232: «Bekor qilish» (jf:) ham shu yoʻl bilan — toast va natija', async () => {
     const { bot, calls } = setup();
     await bot.handleUpdate(callback('jf:ok', 77));
-    expect(calls.find((c) => c['_method'] === 'answerCallbackQuery')).toMatchObject({
-      text: 'Bajarildi',
-    });
+    expect(calls.find((c) => c['_method'] === 'answerCallbackQuery')).toBeDefined();
     expect(calls.some((c) => c['_method'] === 'editMessageText')).toBe(true);
   });
 
