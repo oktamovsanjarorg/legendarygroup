@@ -106,3 +106,17 @@ describe('T-319 savol-javob haftalik/oylik xulosada (alohida xabar yoʻq)', () =
     expect(none.body).not.toContain('Savol-javob');
   });
 });
+
+describe('O-01 yanvar hisobi: qarz eslatmasi matni (BR-BILL, FR-RPT-4)', () => {
+  it("«soʻm» ikki marta chiqmaydi (summa formatMoney'dan «600 000 soʻm» bilan keladi)", () => {
+    const r = renderNotificationTemplate('billing_reminder', {
+      studentName: 'Aziza',
+      amount: '600\u00a0000\u00a0soʻm',
+      dueDate: '15.01.2027',
+    });
+    expect(r.body).toBe(
+      'Hurmatli ota-ona! Aziza boʻyicha toʻlanmagan summa: 600\u00a0000\u00a0soʻm, muddat: 15.01.2027.',
+    );
+    expect(r.body).not.toMatch(/soʻm\s+soʻm/);
+  });
+});
