@@ -13,6 +13,19 @@ export const staffWorkMessages = {
     uploading: 'Yuklanmoqda…',
   },
   /** MS-11 Bogʻlanish soʻrovlari (T-135, FR-AUTH-1). */
+  /** F-01 (Q-9 a): ota-onasi botda yoʻq oʻquvchilar va guruh QR varaqi. */
+  parentless: {
+    title: 'Ota-onasiz oʻquvchilar',
+    summary:
+      '{n} / {total} oʻquvchining ota-onasi botda yoʻq — ularga "kelmadi" va toʻlov xabari bormaydi.',
+    hint: 'Guruhdagi har oʻquvchi uchun QR varaq oling: botga yuboriladi, chop etib ota-onaga bering. Havola 7 kun amal qiladi, bir martalik.',
+    group: '{n} ta ota-onasiz',
+    sendSheet: 'QR varaqni botga yuborish',
+    sent: 'QR varaq ({n} ta) botga yuborildi',
+    list: 'Roʻyxatni koʻrish',
+    empty: 'Hamma oʻquvchining ota-onasi ulangan',
+    emptyHint: 'Yangi oʻquvchi qoʻshilganda, ota-onasi ulanmagan boʻlsa, shu yerda chiqadi.',
+  },
   linkReq: {
     title: 'Bogʻlanish soʻrovlari',
     hint: 'Raqami bazada yoʻq odam ilovada soʻrov qoldirgan. Qoʻngʻiroq qilib aniqlang, keyin farzandiga bogʻlang.',

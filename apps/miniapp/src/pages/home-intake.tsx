@@ -4,16 +4,17 @@ import { useNavigate } from '@tanstack/react-router';
 import { useJoinRequests } from '../data/staff-joins.js';
 import { useLeads } from '../data/staff-leads.js';
 import { useLinkRequests } from '../data/staff-links.js';
+import { useGuardianCoverage } from '../data/staff-parentless.js';
 import { STAFF_ICONS, toneOf } from '../screens/staff/menu-icons.js';
 import { useMe } from '../session/session.js';
 
 const s = t.staffMore.items;
 
-function Count({ n }: { n: number | undefined }) {
+function Count({ n, fmt }: { n: number | undefined; fmt: string }) {
   if (!n) return null;
   return (
     <span className="rounded-full bg-danger-bg px-2 py-0.5 text-sm font-semibold text-danger tabular-nums">
-      {t.todo.intakeNew.replace('{n}', String(n))}
+      {fmt.replace('{n}', String(n))}
     </span>
   );
 }
@@ -21,6 +22,7 @@ function Count({ n }: { n: number | undefined }) {
 function Row(p: {
   k: 'leads' | 'linkRequests' | 'newStudent';
   label?: string;
+  fmt?: string;
   n: number | undefined;
   to: string;
 }) {
@@ -29,7 +31,7 @@ function Row(p: {
     <ListItem
       before={<ToneIcon icon={STAFF_ICONS[p.k]} tone={toneOf(p.k)} />}
       title={p.label ?? s[p.k]}
-      after={<Count n={p.n} />}
+      after={<Count n={p.n} fmt={p.fmt ?? t.todo.intakeNew} />}
       chevron
       onClick={() => void navigate({ to: p.to })}
     />
@@ -50,6 +52,17 @@ const Links = () => (
   <Row k="linkRequests" n={useLinkRequests().data?.length} to="/staff/link-requests" />
 );
 
+// F-01 (Q-9 a): ota-onasi botda yoʻq oʻquvchilar soni — QR varaq va taklif shu yerdan.
+const Parentless = () => (
+  <Row
+    k="linkRequests"
+    label={t.parentless.title}
+    fmt={t.parentless.group}
+    n={useGuardianCoverage().data?.withoutParent}
+    to="/staff/parentless"
+  />
+);
+
 /**
  * «Bugun»dagi «Qabul» bloki (Sanjar, 2026-12-15): yon panelda alohida boʻlim oʻrniga — yangi
  * lidlar va kutilayotgan bogʻlanish soʻrovlari soni; bosilsa — toʻliq roʻyxat.
@@ -64,6 +77,7 @@ export function HomeIntake() {
       {links && <Joins />}
       {leads && <Leads />}
       {links && <Links />}
+      {links && <Parentless />}
     </Section>
   );
 }

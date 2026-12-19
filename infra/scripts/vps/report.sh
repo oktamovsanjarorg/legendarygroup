@@ -39,6 +39,12 @@ SELECT i.period, count(DISTINCT i.student_id) AS oquvchi,
 SELECT method, count(*) AS soni, sum(amount) AS summa FROM payments GROUP BY 1 ORDER BY 1;
 \echo '== O''quvchilar'
 SELECT count(*) FILTER (WHERE archived_at IS NULL) AS faol, count(*) AS jami FROM students;
+\echo '== Ota-onasi botda boʻlgan oʻquvchilar (F-01: haftalik son)'
+SELECT count(*) FILTER (WHERE EXISTS (SELECT 1 FROM student_guardians sg
+         JOIN guardians g ON g.id = sg.guardian_id
+        WHERE sg.student_id = s.id AND g.user_id IS NOT NULL)) AS ota_ona_ulangan,
+       count(*) AS faol_oquvchi
+  FROM students s WHERE s.archived_at IS NULL;
 \echo '== Foydalanish (30 kun, audit): rol × amal — UX menyu tartibi uchun'
 SELECT coalesce(actor_role, 'tizim') AS rol, action AS amal, count(*) AS soni,
        count(DISTINCT actor_id) AS kishi
