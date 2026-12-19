@@ -1,11 +1,12 @@
-import type {
-  AttendanceReportResponse,
-  CohortReportResponse,
-  DebtAgingResponse,
-  LeadsConversionReportResponse,
-  ReportType,
-  RevenueReportResponse,
-  TeacherPerformanceReportResponse,
+import {
+  REVENUE_UNSET,
+  type AttendanceReportResponse,
+  type CohortReportResponse,
+  type DebtAgingResponse,
+  type LeadsConversionReportResponse,
+  type ReportType,
+  type RevenueReportResponse,
+  type TeacherPerformanceReportResponse,
 } from '@lg/contracts';
 import { formatPeriod, formatYmd, miniappMessages, reportMessages as t } from '@lg/i18n';
 
@@ -35,8 +36,10 @@ const c = t.cols;
 const pct = (bp: number): string => `${String(Math.round(bp / 10) / 10).replace('.', ',')}%`;
 const sources: Record<string, string> = miniappMessages.leads.sources;
 export const sourceLabel = (s: string): string => sources[s] ?? s;
-const monthOr = (name: string): string =>
-  /^\d{4}-\d{2}$/.test(name) ? formatPeriod(name) : name || t.unassigned;
+const revenueName = ({ id, name }: { id: string; name: string }): string => {
+  if (/^\d{4}-\d{2}$/.test(name)) return formatPeriod(name);
+  return name || (id === REVENUE_UNSET ? t.unset : t.unassigned);
+};
 
 type Body = Pick<ReportTable, 'columns' | 'rows' | 'total'>;
 
@@ -46,7 +49,7 @@ const BUILDERS: { [K in ReportType]: (d: ReportDataMap[K]) => Body } = {
   revenue: (d) => ({
     columns: [c.name, c.revenue, c.payments, c.students],
     rows: d.items.map((i) => [
-      monthOr(i.name),
+      revenueName(i),
       BigInt(i.totalRevenue),
       i.paymentCount,
       i.studentCount,

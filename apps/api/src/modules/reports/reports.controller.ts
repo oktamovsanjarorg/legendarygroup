@@ -26,6 +26,7 @@ import {
   type LeadsConversionReportQuery,
   LeadsConversionReportQuerySchema,
   type LeadsConversionReportResponse,
+  OwnRevenueQuery,
   type ParentDigestQuery,
   ParentDigestQuerySchema,
   type ParentDigestReport,
@@ -73,17 +74,28 @@ export class ReportsController {
   @Get('revenue')
   @RequirePermission('finance.view')
   @NoAudit('Daromad hisoboti')
-  @ApiOperation({ summary: "FR-DASH-2: Daromad hisoboti (oy, kurs, guruh, ustoz bo'yicha)" })
+  @ApiOperation({
+    summary: "FR-DASH-2: Daromad hisoboti (oy, joy, fan, ustoz, guruh, kurs bo'yicha)",
+  })
   async getRevenueReport(
     @CurrentUser() actor: RequestUser,
     @ZodQuery(RevenueReportQuerySchema) query: RevenueReportQuery,
   ): Promise<RevenueReportResponse> {
     return this.service.getRevenueReport(actor, {
+      ...query,
       groupBy: query.groupBy ?? 'month',
-      from: query.from,
-      to: query.to,
-      branchId: query.branchId,
     });
+  }
+
+  @Get('revenue/my')
+  @RequirePermission('payroll.view_own')
+  @NoAudit('Ustozning oʻz guruhlari tushumi')
+  @ApiOperation({ summary: 'BR-49: ustoz — faqat oʻz guruhlari tushumi' })
+  async getOwnRevenue(
+    @CurrentUser() actor: RequestUser,
+    @ZodQuery(OwnRevenueQuery) query: OwnRevenueQuery,
+  ): Promise<RevenueReportResponse> {
+    return this.service.getOwnRevenue(actor, query);
   }
 
   @Get('debt-aging')

@@ -162,11 +162,11 @@ describe('FR-DASH-2: tushum hisoboti', () => {
       { id: '2026-06', name: '2026-06', totalRevenue: '350000', paymentCount: 1, studentCount: 1 },
     ]);
     const course = await june('course');
+    // BR-49: avans va undan qaytarilgani ham o'quvchining yagona guruhiga.
     expect(course.items.map((i) => [i.name, i.totalRevenue])).toEqual([
-      ['Robototexnika', '300000'],
-      ['', '50000'],
+      ['Robototexnika', '350000'],
     ]);
-    expect((await june('group')).items[0]).toMatchObject({ id: groupId, totalRevenue: '300000' });
+    expect((await june('group')).items[0]).toMatchObject({ id: groupId, totalRevenue: '350000' });
     expect((await june('teacher')).items[0]).toMatchObject({ id: teacherId });
     for (const g of ['course', 'group', 'teacher'])
       expect([(await june(g)).totalRevenue, (await june(g)).totalPayments]).toEqual(['350000', 1]);

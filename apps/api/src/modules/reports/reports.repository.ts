@@ -1,3 +1,4 @@
+import type { RevenueGroupBy } from '@lg/contracts';
 import { Inject, Injectable } from '@nestjs/common';
 import {
   type Database,
@@ -15,6 +16,7 @@ import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { ReportsPerformanceRepository } from './reports-performance.repository.js';
 import {
   type DateFilter,
+  type RevenueFilter,
   type RevenueReport,
   ReportsRevenueRepository,
 } from './reports-revenue.repository.js';
@@ -46,11 +48,10 @@ export class ReportsRepository {
   /** 1. Daromad hisoboti (sof, davr va kesim bo'yicha). */
   getRevenueReport(
     branchId: string,
-    groupBy: 'month' | 'course' | 'group' | 'teacher',
-    filter: DateFilter,
+    groupBy: RevenueGroupBy,
+    filter: RevenueFilter,
   ): Promise<RevenueReport> {
-    if (groupBy === 'month') return this.revenueRepo.byMonth(branchId, filter);
-    return this.revenueRepo.byDimension(branchId, groupBy, filter);
+    return this.revenueRepo.report(branchId, groupBy, filter);
   }
 
   /** 2. Qarzdorlik yoshi (aging) hisoboti */
