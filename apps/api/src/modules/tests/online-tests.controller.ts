@@ -10,6 +10,7 @@ import {
   type PaperImportPreview,
   type PaperRosterItem,
   type TestAnalysisView,
+  type TestRaschView,
   SetAnswerKeyRequest,
   UpdateOnlineTestRequest,
 } from '@lg/contracts';
@@ -39,6 +40,7 @@ import { PaperExcelService } from './paper-excel.service.js';
 import { TestTemplateDeliveryService } from './test-template-delivery.service.js';
 import { PaperAnswersService } from './paper-answers.service.js';
 import { TestAnalysisService } from './test-analysis.service.js';
+import { TestRaschService } from './test-rasch.service.js';
 
 const PaperFileBody = z.object({ fileBase64: z.string().min(1) });
 
@@ -50,6 +52,7 @@ export class OnlineTestsController {
   constructor(
     @Inject(OnlineTestsService) private readonly service: OnlineTestsService,
     @Inject(TestAnalysisService) private readonly analysis: TestAnalysisService,
+    @Inject(TestRaschService) private readonly rasch: TestRaschService,
     @Inject(PaperAnswersService) private readonly paper: PaperAnswersService,
     @Inject(PaperExcelService) private readonly paperExcel: PaperExcelService,
     @Inject(TestTemplateDeliveryService) private readonly template: TestTemplateDeliveryService,
@@ -139,6 +142,16 @@ export class OnlineTestsController {
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<TestAnalysisView> {
     return this.analysis.analyze(actor, id);
+  }
+
+  @Get(':id/rasch')
+  @RequirePermission('test.manage')
+  @ApiOperation({ summary: 'T-281 Rasch standart ball va daraja (≥ 15 topshiruvchi)' })
+  async raschScores(
+    @CurrentUser() actor: RequestUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<TestRaschView> {
+    return this.rasch.compute(actor, id);
   }
 
   @Get(':id/analysis.xlsx')

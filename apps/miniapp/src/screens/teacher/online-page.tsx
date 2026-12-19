@@ -1,4 +1,9 @@
-import type { OnlineTestView, TestAnalysisView, TestResultItem } from '@lg/contracts';
+import type {
+  OnlineTestView,
+  TestAnalysisView,
+  TestRaschView,
+  TestResultItem,
+} from '@lg/contracts';
 import { formatDateTime, miniappMessages as t } from '@lg/i18n';
 import type { ReactNode } from 'react';
 import {
@@ -10,6 +15,7 @@ import {
   useSecondaryButton,
 } from '@lg/ui-tg';
 import { OnlineResults } from './online-results.js';
+import { OnlineRasch } from './online-rasch.js';
 
 const m = t.onlineTeacher;
 
@@ -25,6 +31,8 @@ interface Props {
   analysis: TestAnalysisView;
   /** F-07: o'quvchilar natijalari (yuklanmagan bo'lsa yo'q). */
   results?: readonly TestResultItem[];
+  /** T-281: Rasch daraja (yuklanmagan bo'lsa yo'q). */
+  rasch?: TestRaschView;
   busy?: boolean;
   onOpen: () => void;
   onClose: () => void;
@@ -93,6 +101,7 @@ export function OnlinePageView({
   test,
   analysis,
   results,
+  rasch,
   busy,
   onOpen,
   onClose,
@@ -116,6 +125,7 @@ export function OnlinePageView({
       </header>
       <Summary test={test} analysis={analysis} />
       {results && <OnlineResults results={results} />}
+      {rasch && <OnlineRasch rasch={rasch} />}
       <Hardest analysis={analysis} />
       {file}
       <Section>

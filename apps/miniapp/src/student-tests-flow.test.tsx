@@ -32,6 +32,7 @@ const attempt: AttemptView = {
   title: 'Mock test 1',
   questionCount: 3,
   variants: 4,
+  writtenFrom: null,
   scale: 'percent',
   sections: [{ id: 'A', from: 1, to: 3, pointsMilli: '1000' }],
   fileId: 'f1',

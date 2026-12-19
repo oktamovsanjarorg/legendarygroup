@@ -21,6 +21,8 @@ export interface SheetProps {
   title: string;
   questionCount: number;
   variants: number;
+  /** T-280: shu raqamdan boshlab savollar yozma javobli. */
+  writtenFrom?: number | null;
   answers: Answers;
   status: SaveStatus;
   /** null — vaqt cheklanmagan. */
@@ -111,8 +113,7 @@ function Navigator({ questionCount, answers }: SheetProps) {
   );
 }
 
-/** Bitta savol: variant tugmalari; tanlanganini qayta bosish — o'chirish. Boshqa javobni yozish ham mumkin. */
-export function QuestionRow({
+function LetterButtons({
   q,
   variants,
   value,
@@ -123,8 +124,40 @@ export function QuestionRow({
   value: string | null;
   onSet: (patch: Answers) => void;
 }) {
+  return (
+    <span className="flex min-w-0 flex-1 flex-wrap gap-1.5">
+      {LETTERS.slice(0, variants).map((l) => (
+        <button
+          key={l}
+          type="button"
+          aria-pressed={value === l}
+          aria-label={`${q}. ${l.toUpperCase()}`}
+          onClick={() => onSet({ [String(q)]: value === l ? null : l })}
+          className={`size-9 rounded-full border text-base font-semibold uppercase ${value === l ? 'border-link bg-link text-bg' : 'border-border text-text'}`}
+        >
+          {l}
+        </button>
+      ))}
+    </span>
+  );
+}
+
+/** Bitta savol: variant tugmalari; tanlanganini qayta bosish — o'chirish. Boshqa javobni yozish ham mumkin. */
+export function QuestionRow({
+  q,
+  variants,
+  value,
+  onSet,
+  written = false,
+}: {
+  q: number;
+  variants: number;
+  written?: boolean;
+  value: string | null;
+  onSet: (patch: Answers) => void;
+}) {
   const isLetter = value !== null && LETTERS.slice(0, variants).includes(value);
-  const [typing, setTyping] = useState(value !== null && value !== '' && !isLetter);
+  const [typing, setTyping] = useState(written || (value !== null && value !== '' && !isLetter));
   const key = String(q);
   return (
     <li
@@ -143,23 +176,11 @@ export function QuestionRow({
           onChange={(e) => onSet({ [key]: e.target.value || null })}
         />
       ) : (
-        <span className="flex min-w-0 flex-1 flex-wrap gap-1.5">
-          {LETTERS.slice(0, variants).map((l) => (
-            <button
-              key={l}
-              type="button"
-              aria-pressed={value === l}
-              aria-label={`${q}. ${l.toUpperCase()}`}
-              onClick={() => onSet({ [key]: value === l ? null : l })}
-              className={`size-9 rounded-full border text-base font-semibold uppercase ${value === l ? 'border-link bg-link text-bg' : 'border-border text-text'}`}
-            >
-              {l}
-            </button>
-          ))}
-        </span>
+        <LetterButtons q={q} variants={variants} value={value} onSet={onSet} />
       )}
       <button
         type="button"
+        hidden={written}
         aria-label={typing ? m.clear : m.typeAnswer}
         onClick={() => {
           if (typing) onSet({ [key]: null });
@@ -202,6 +223,7 @@ export function AttemptSheetView(props: SheetProps) {
                   key={q}
                   q={q}
                   variants={props.variants}
+                  written={props.writtenFrom != null && q >= props.writtenFrom}
                   value={props.answers[String(q)] ?? null}
                   onSet={props.onSet}
                 />

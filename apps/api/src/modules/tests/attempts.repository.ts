@@ -173,6 +173,27 @@ export class AttemptsRepository {
       );
   }
 
+  /** T-281: yopilgan urinishlar natijasi va o'quvchi ismi (Rasch uchun). */
+  async finishedWithNames(
+    testId: string,
+  ): Promise<{ studentId: string; studentName: string | null; result: unknown }[]> {
+    return this.db
+      .select({
+        studentId: testAttempts.studentId,
+        studentName: students.fullName,
+        result: testAttempts.result,
+      })
+      .from(testAttempts)
+      .innerJoin(students, eq(students.id, testAttempts.studentId))
+      .where(
+        and(
+          eq(testAttempts.testId, testId),
+          inArray(testAttempts.status, ['submitted', 'expired']),
+        ),
+      )
+      .orderBy(asc(students.fullName));
+  }
+
   /** T-279: test boʻyicha har oʻquvchining urinishi (ustoz roʻyxati uchun). */
   async forTest(
     testId: string,

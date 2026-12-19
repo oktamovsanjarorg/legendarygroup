@@ -3,6 +3,7 @@ import type {
   CreateOnlineTestRequest,
   OnlineTestView,
   TestAnalysisView,
+  TestRaschView,
 } from '@lg/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi } from './deps.js';
@@ -54,8 +55,19 @@ export function useSaveKey(id: string) {
   const api = useApi();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ text, open }: { text: string; open: boolean }) => {
-      await api.request(`/tests/${id}/key`, { method: 'PUT', body: { text } });
+    mutationFn: async ({
+      text,
+      written,
+      open,
+    }: {
+      text: string;
+      written?: string;
+      open: boolean;
+    }) => {
+      await api.request(`/tests/${id}/key`, {
+        method: 'PUT',
+        body: { text, ...(written?.trim() ? { written } : {}) },
+      });
       if (open) await api.request(`/tests/${id}/open`, { method: 'POST' });
     },
     onSuccess: () => void qc.invalidateQueries({ queryKey: [...KEY, id] }),
@@ -81,5 +93,14 @@ export function useAttachFile(id: string) {
     mutationFn: (fileId: string) =>
       api.request<OnlineTestView>(`/tests/${id}/online`, { method: 'PATCH', body: { fileId } }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: [...KEY, id] }),
+  });
+}
+
+/** T-281: Rasch standart ball va daraja (≥ 15 topshiruvchi bo'lmasa `ready: false`). */
+export function useRasch(id: string) {
+  const api = useApi();
+  return useQuery({
+    queryKey: [...KEY, id, 'rasch'],
+    queryFn: () => api.request<TestRaschView>(`/tests/${id}/rasch`),
   });
 }

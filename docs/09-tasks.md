@@ -1501,6 +1501,14 @@
 - **Sabab (egasi, 2026-12-18):** «test yaratish, o'quvchilarga ishlatish, tayyor testni import qilish». Audit: `docs/test-audit-2026-12-18.md`. Talablar: FR-TST-1, FR-GRD-4 · **Bajaruvchi:** Claude
 - **PR a (import):** migratsiya `0062` (`tests.questions` jsonb, expand). Domen `questions-import.ts` (jadval va Word matni → savollar, qator raqamli xatolar). API: `GET online/questions/template.xlsx`, `POST online/questions/template/send`, `POST online/questions/preview` (xlsx/csv/docx, saqlanmaydi), `POST online/questions` (bir yoki bir necha guruhga), `GET|PUT :id/questions`. Mini App: Testlar → «Fayldan test yuklash» (nom, fayl, ko'rib chiqish, xatolar, saqlash). `AttemptView.questions` (kalitsiz).
 
-### ⬜ T-280 · Shablonlar, bloklar (DTM), yozma javoblar
+### ✅ T-280 · Shablonlar, bloklar (DTM), yozma javoblar
+
+- **Talablar:** FR-TST-1, FR-TST-2, BR-41…BR-44 · **Bajaruvchi:** Claude
+- **Bajarildi (2026-12-19):** `ONLINE_TEMPLATES` (`@lg/contracts`): «Oddiy» (30, foiz), «Maktab» (20, 5 ballik), «DTM 90» (3 × 30 savol: 3.1 / 2.1 / 1.1 ball, `dtm189` — jami 189). MT-12: shablon chiplari (qurilmadagi «Oxirgi» chip — boshida), «Qoʻshimcha»da yozma savollar soni (oxirgi N ta, `settings.writtenCount`). Domen `parseWrittenKey` (qator: `31: 12,5` yoki `32: Navoiy | Navoi`; bitta son — `numeric`, qolgani — `text` `uz+cyr`). `PUT /tests/:id/key` `{ text, written }`: yozma qism yetishmasa 400 (qaysi savol). MT-13: yozma javoblar maydoni. `AttemptView.writtenFrom` — oʻquvchi varagʻida yozma savol faqat yozish maydoni. Baholash dvigateli oʻzgarmadi (`gradeAttempt` avval ham `numeric/text` bilan ishlagan). Testlar: domen 8, API unit 2, int 4 (yozma kalit, baholash 12.5 ≡ 12,5, RBAC), Mini App 4. **Qaror:** Maktab shablonida 5 ballik chegaralar standart 86/71/56. **Qolgani:** blok chegaralarini qoʻlda tahrirlash ekrani (hozir faqat shablondagi bloklar).
+
+### ✅ T-281 · Rasch (≥ 15 topshiruvchi) va daraja
+
+- **Talablar:** FR-TST-6, F9 · **Bajaruvchi:** Claude
+- **Bajarildi (2026-12-19):** domen `raschScores` — sof, deterministik JMLE (60 qadam; chekka ballarga 0.5 tuzatish; hamma toʻgʻri/hamma xato savollar chiqariladi); standart ball = 50 + 10·z (0..100). `levelOf`: A+ ≥ 70, A ≥ 65, B+ ≥ 60, B ≥ 55, C+ ≥ 50, C ≥ 46, pastda daraja yoʻq. API `GET /tests/:id/rasch` (`test.manage` + guruh doirasi; faqat yopilgan urinishlar; < 15 ta — `ready: false`, `needed: 15`). Mini App MT-14: «Daraja (Rasch)» boʻlimi. Hisob saqlanmaydi, `test_results` va ota-ona xabariga tegilmaydi. Testlar: domen 5, int (RBAC, 3 va 15 topshiruvchi). **Qaror (Q yoʻq, standart):** daraja chegaralari milliy sertifikat tizimiga moslab olindi; egasi boshqa chegara aytsa — `RASCH_LEVEL_CUTS` bitta joyda.
 
 ### ⬜ T-281 · Rasch (≥ 15 topshiruvchi) va daraja

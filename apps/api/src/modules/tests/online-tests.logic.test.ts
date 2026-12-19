@@ -51,3 +51,26 @@ describe('T-272 onlayn test mantiqi', () => {
     });
   });
 });
+
+describe('T-280 yozma savollar kaliti', () => {
+  it('oxirgi N savol yozma: variantli qism + yozma qatorlar', () => {
+    expect(keyFromRequest({ text: 'abc', written: '4: 12,5\n5: Navoiy | Navoi' }, 5, 4, 2)).toEqual(
+      {
+        answers: [
+          { t: 'choice', v: 'a' },
+          { t: 'choice', v: 'b' },
+          { t: 'choice', v: 'c' },
+          { t: 'numeric', v: '12,5' },
+          { t: 'text', any: ['Navoiy', 'Navoi'], norm: 'uz+cyr' },
+        ],
+      },
+    );
+  });
+
+  it('yozma kaliti yetishmasa yoki variant qismi qisqa — aniq xato', () => {
+    expect(keyFromRequest({ text: 'abc', written: '4: 1' }, 5, 4, 2)).toEqual({
+      errors: ['Yozma savollar kaliti yoʻq: 5-savol.'],
+    });
+    expect(keyFromRequest({ text: 'a', written: '3: 1' }, 3, 4, 1)).toHaveProperty('errors');
+  });
+});

@@ -25,6 +25,7 @@ import { OnlineTestsService } from './online-tests.service.js';
 import { PaperExcelService } from './paper-excel.service.js';
 import { PaperAnswersService } from './paper-answers.service.js';
 import { TestAnalysisService } from './test-analysis.service.js';
+import { TestRaschService } from './test-rasch.service.js';
 import { TestsController } from './tests.controller.js';
 import { TestsRepository } from './tests.repository.js';
 import { TestsService } from './tests.service.js';
@@ -58,6 +59,7 @@ import { TestsService } from './tests.service.js';
     MyTestsService,
     ChildTestsService,
     TestAnalysisService,
+    TestRaschService,
     PaperAnswersService,
     PaperExcelService,
     AttemptsRepository,

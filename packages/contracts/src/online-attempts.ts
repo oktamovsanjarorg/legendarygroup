@@ -53,6 +53,8 @@ export interface AttemptView {
   title: string;
   questionCount: number;
   variants: number;
+  /** T-280: shu raqamdan boshlab savollar yozma javobli; null — hammasi variantli. */
+  writtenFrom: number | null;
   scale: TestScale;
   sections: OnlineSection[];
   fileId: string | null;

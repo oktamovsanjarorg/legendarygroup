@@ -20,7 +20,7 @@ Manba: kod, int/oqim testlari, `docs/09-tasks.md` (T-270…T-279, T-302, T-311).
 | 13  | Import: **tayyor testni** (savollar) Excel/CSV'dan   | ❌ yo'q               | → bu ish                                                                                                 |
 | 14  | Import: Word (.docx)                                 | ❌ yo'q               | → bu ish                                                                                                 |
 | 15  | Shablon yuklab olish                                 | 🟨                    | natija/javob shablonlari bor, savollar shabloni yo'q                                                     |
-| 16  | Bo'limli test UI, DTM bloklar, yozma javob           | ❌                    | T-280/T-302 qolgani — bu ishga kirmaydi                                                                  |
+| 16  | Bo'limli test UI, DTM bloklar, yozma javob           | ✅ (2026-12-19)       | T-280: shablonlar (DTM 90), yozma savollar; T-281: Rasch daraja. Bloklarni qo'lda tahrirlash — qolgani   |
 
 ## Namunadan olingan g'oyalar
 

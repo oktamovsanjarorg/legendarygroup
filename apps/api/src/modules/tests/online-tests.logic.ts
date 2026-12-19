@@ -5,7 +5,7 @@ import type {
   OnlineTestState,
   SetAnswerKeyRequest,
 } from '@lg/contracts';
-import { LETTERS, parseKey, type Section, validateSections } from '@lg/domain';
+import { LETTERS, parseKey, parseWrittenKey, type Section, validateSections } from '@lg/domain';
 
 /** T-272: ustoz API'ning sof qismi (DB'siz): bo'limlar, eng ko'p ball, holat, kalit. */
 
@@ -67,11 +67,21 @@ export function keyFromRequest(
   req: SetAnswerKeyRequest,
   questionCount: number,
   variants: number,
+  writtenCount = 0,
 ): KeyResult {
+  const written = Math.min(Math.max(writtenCount, 0), Math.max(questionCount - 1, 0));
+  const choiceCount = questionCount - written;
   if ('text' in req) {
-    const parsed = parseKey(req.text, questionCount, variants);
+    const parsed = parseKey(req.text, choiceCount, variants);
     if (parsed.errors.length) return { errors: parsed.errors };
-    return { answers: parsed.letters.map((v) => (v ? { t: 'choice', v } : null)) };
+    const choices = parsed.letters.map((v) => (v ? { t: 'choice' as const, v } : null));
+    if (written === 0) return { answers: choices };
+    const w = parseWrittenKey(req.written ?? '', choiceCount + 1, questionCount);
+    if (w.errors.length) return { errors: w.errors };
+    const missing = w.answers.flatMap((a, i) => (a ? [] : [choiceCount + 1 + i]));
+    if (missing.length)
+      return { errors: [`Yozma savollar kaliti yoʻq: ${missing.join(', ')}-savol.`] };
+    return { answers: [...choices, ...(w.answers as ExpectedAnswer[])] };
   }
   if (req.answers.length !== questionCount)
     return {
