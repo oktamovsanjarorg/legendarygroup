@@ -7,7 +7,7 @@ import {
   users,
 } from '@lg/db';
 import type { NotificationChannel, NotificationStatus, NotificationType } from '@lg/contracts';
-import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 
 /** Tranzaksiya ichida ham (event handler) ishlashi uchun. */
@@ -26,6 +26,9 @@ export interface CreateNotificationParams {
   jobId?: string;
   dedupeKey?: string;
 }
+
+/** B-03: navbatda qotgan xabar `failed` qilinganda sabab. */
+export const STALE_QUEUED = 'STALE_QUEUED';
 
 /** Ro'yxat chegarasi: bloklangan chatlar yig'ilib qolsa ham ekran ochiladi. */
 const UNDELIVERED_LIMIT = 500;
@@ -155,7 +158,31 @@ export class NotificationsRepository {
     await this.db
       .update(notifications)
       .set({ status: 'sent', sentAt: at, updatedAt: at })
-      .where(and(eq(notifications.id, id), eq(notifications.status, 'queued')));
+      .where(
+        and(
+          eq(notifications.id, id),
+          or(
+            eq(notifications.status, 'queued'),
+            // B-03: tozalovchi belgilagan, lekin xabar baribir yetib bordi — `sent` ga qaytadi.
+            and(eq(notifications.status, 'failed'), eq(notifications.failedReason, STALE_QUEUED)),
+          ),
+        ),
+      )
+      .returning({ id: notifications.id });
+  }
+
+  /**
+   * B-03: `cutoff` dan eski, hali yuborilmagan (`queued`) xabarlarni `failed` qiladi — eskirgan
+   * e'lon kech yuborilmasin; xodim W-22 «Yetib bormaganlar»da koʻrib, qoʻlda qayta yuboradi.
+   * Qayta ishga tushirish xavfsiz (faqat `queued` qatorlar).
+   */
+  async failStaleQueued(cutoff: Date): Promise<number> {
+    const rows = await this.db
+      .update(notifications)
+      .set({ status: 'failed', failedReason: STALE_QUEUED, updatedAt: sql`now()` })
+      .where(and(eq(notifications.status, 'queued'), lt(notifications.createdAt, cutoff)))
+      .returning({ id: notifications.id });
+    return rows.length;
   }
 
   /** ID bo'yicha bildirishnomani topadi */

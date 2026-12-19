@@ -27,6 +27,7 @@ interface TelegramResponse {
  * Telegram yuboruvchi (T-010). Javoblar:
  * - 429 → `retry_after` davomida butun navbat to'xtatiladi (urinish sanalmaydi);
  * - 403 (bloklangan/o'chirilgan) → `TelegramChatBlocked` event, qayta urinilmaydi;
+ * - 400 "message is not modified" → muvaffaqiyat (B-02);
  * - boshqa 4xx → qayta urinilmaydi (dead-letter);
  * - 5xx/tarmoq → backoff bilan qayta urinish.
  */
@@ -77,7 +78,7 @@ export class TelegramSender implements OnApplicationBootstrap {
     }
 
     const { res, body } = await this.call(method, await this.requestBody(job.data));
-    if (body.ok) {
+    if (body.ok || isNotModified(res.status, body)) {
       // Karta (matn) ID'si — Reply shu xabarga; nusxa/fayl ID'si yozilmaydi.
       const cardId = method === 'sendMessage' ? messageIdOf(body) : undefined;
       await this.markSent(job.data.notificationId, cardId);
@@ -115,7 +116,8 @@ export class TelegramSender implements OnApplicationBootstrap {
     ];
     for (const step of steps) {
       const { res, body } = await this.call(step.method, await this.requestBody(step));
-      if (!body.ok) return this.handleError(res.status, body, m.chatId);
+      if (!body.ok && !isNotModified(res.status, body))
+        return this.handleError(res.status, body, m.chatId);
     }
     await this.markSent(m.notificationId);
     return { status: 'sent', fallback: true };
@@ -173,6 +175,14 @@ export class TelegramSender implements OnApplicationBootstrap {
       throw new UnrecoverableError(`Telegram ${status}: ${description}`);
     throw new Error(`Telegram ${status}: ${description}`);
   }
+}
+
+/**
+ * B-02: `editMessage*` matn bir xil bo'lsa Telegram 400 "message is not modified" beradi —
+ * xabar allaqachon kerakli holatda, ya'ni muvaffaqiyat (dead-letter va `alert: true` yo'q).
+ */
+export function isNotModified(status: number, body: TelegramResponse): boolean {
+  return status === 400 && /message is not modified/i.test(body.description ?? '');
 }
 
 /** Telegram javobidagi `message_id` (bildirishnomaning birinchi xabari saqlanadi). */
