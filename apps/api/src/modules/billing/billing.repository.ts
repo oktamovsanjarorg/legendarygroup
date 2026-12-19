@@ -166,6 +166,22 @@ export class BillingRepository {
     return row ?? null;
   }
 
+  /**
+   * Shu oy hisobi bor o'quvchilar: hisobda qatori bor a'zoliklar va (BR-4, Q-103) oyi eski guruhda
+   * hisoblangan ko'chirilganlar — generator qolganlarini qo'shadi (BR-6).
+   */
+  async billedEnrollments(period: string): Promise<Map<string, Set<string>>> {
+    const rows = await this.db.execute<{ student_id: string; ids: string[] }>(sql`
+      SELECT i.student_id, array_remove(array_agg(il.enrollment_id) || array_agg(nx.id), NULL) AS ids
+      FROM invoices i
+      LEFT JOIN invoice_lines il ON il.invoice_id = i.id
+      LEFT JOIN enrollments prev ON prev.id = il.enrollment_id AND prev.end_reason = 'transferred'
+      LEFT JOIN enrollments nx
+        ON nx.student_id = prev.student_id AND nx.start_date = prev.end_date + 1
+      WHERE i.period = ${period} GROUP BY i.student_id`);
+    return new Map(rows.map((r) => [r.student_id, new Set(r.ids)]));
+  }
+
   async setLineAmount(tx: Transaction, id: string, amount: bigint, description: string) {
     await tx.update(invoiceLines).set({ amount, description }).where(eq(invoiceLines.id, id));
   }

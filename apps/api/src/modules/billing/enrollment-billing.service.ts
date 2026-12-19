@@ -106,7 +106,7 @@ export class EnrollmentBillingService implements OnModuleInit {
     m: { from: string; monthEnd: string; period: string },
   ): Promise<PreparedLine> {
     const line = m.from > e.startDate ? prorateFrom(base, e, m.from, m.monthEnd) : base;
-    const [adjusted] = await this.generator.adjusted(e.studentId, m.period, [line]);
+    const [adjusted] = await this.generator.adjusted(e.studentId, m.period, [line], 'own');
     return adjusted ?? line;
   }
 

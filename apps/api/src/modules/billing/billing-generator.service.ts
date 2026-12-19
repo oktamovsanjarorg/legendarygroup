@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import type { Database, NewInvoiceLineRow, NewLedgerEntryRow } from '@lg/db';
-import { applyDiscounts, calculateMidMonthEnrollmentPrice } from '@lg/domain';
+import type { Database, NewLedgerEntryRow, Transaction } from '@lg/db';
+import { applyDiscounts, calculateMidMonthEnrollmentPrice, type Clock } from '@lg/domain';
+import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { SettingsService } from '../settings/index.js';
 import { BillingBalanceRepository } from './billing-balance.repository.js';
@@ -44,6 +45,7 @@ export class BillingGeneratorService {
     @Inject(MonthCloseService) private readonly monthClose: MonthCloseService,
     @Inject(SettingsService) private readonly settings: SettingsService,
     @Inject(ClosedMonthRepository) private readonly closed: ClosedMonthRepository,
+    @Inject(CLOCK_TOKEN) private readonly clock: Clock,
   ) {}
 
   async generateMonthlyInvoices(period: string, customDueDate?: string): Promise<GenerateResult> {
@@ -61,31 +63,32 @@ export class BillingGeneratorService {
       period,
     );
     // BR-2 1-qadam: o'tgan oy yopiladi (kredit, jarima). Xato bo'lsa — 2-qadam (invoice) yo'q.
-    for (const [studentId, lines] of studentLinesMap)
-      studentLinesMap.set(studentId, await this.adjusted(studentId, period, lines));
+    const billed = await this.repo.billedEnrollments(period);
+    for (const [studentId, lines] of studentLinesMap) {
+      const done = billed.get(studentId);
+      const missing = done ? lines.filter((l) => !done.has(l.enrollmentId)) : lines;
+      const scope = done ? 'own' : 'student';
+      if (missing.length === 0) studentLinesMap.delete(studentId);
+      else studentLinesMap.set(studentId, await this.adjusted(studentId, period, missing, scope));
+    }
 
     return this.persistInvoices(period, dueDate, studentLinesMap);
   }
 
   /**
-   * T-145: bitta o'quvchiga oy hisobi (boshlang'ich sozlashdan keyin, haqiqiy kelgan sana bilan —
-   * BR-3). Bor bo'lsa — o'tkaziladi. Muddat o'tib ketgan bo'lsa — bugun.
+   * BR-2: o'tgan oy (yoki to'xtatishdan oldingi oxirgi oy, Q-102) tuzatishlari bilan. `own` — oy
+   * hisobi allaqachon bor: boshqa a'zoliklar krediti/jarimasi unda qo'llangan, ikkinchi marta yo'q.
    */
-  async generateForStudent(studentId: string, period: string, today: string): Promise<void> {
-    const { monthStart, monthEnd } = this.calculateMonthDates(period);
-    const list = (await this.repo.findActiveEnrollmentsForMonth(monthStart, monthEnd)).filter(
-      (e) => e.studentId === studentId,
-    );
-    const map = await this.prepareLinesByStudent(list, monthStart, monthEnd, period);
-    for (const [id, lines] of map) map.set(id, await this.adjusted(id, period, lines));
-    const due = await this.settings.dueDateOf(period);
-    await this.persistInvoices(period, due < today ? today : due, map);
-  }
-
-  /** BR-2: o'tgan oy (yoki to'xtatishdan oldingi oxirgi oy, Q-102) tuzatishlari bilan. */
-  async adjusted(studentId: string, period: string, lines: PreparedLine[]) {
+  async adjusted(
+    studentId: string,
+    period: string,
+    lines: PreparedLine[],
+    scope: 'student' | 'own' = 'student',
+  ) {
     const ids = lines.map((l) => l.enrollmentId);
-    return applyAdjustments(lines, await this.monthClose.adjustments(studentId, period, ids));
+    const all = await this.monthClose.adjustments(studentId, period, ids);
+    const adj = scope === 'own' ? all.filter((a) => ids.includes(a.enrollmentId)) : all;
+    return applyAdjustments(lines, adj);
   }
 
   private calculateMonthDates(period: string) {
@@ -170,39 +173,11 @@ export class BillingGeneratorService {
 
     await this.db.transaction(async (tx) => {
       for (const [studentId, lines] of studentLinesMap) {
-        await this.balance.lockStudent(tx, studentId);
-        const existing = await this.repo.findInvoiceByStudentAndPeriod(tx, studentId, period);
-        if (existing) continue;
-
-        const invoiceTotal = lines.reduce((acc, l) => acc + l.amount, 0n);
-        const invoice = await this.repo.insertInvoice(tx, {
-          studentId,
-          period,
-          dueDate,
-          total: invoiceTotal,
-          status: 'open',
-        });
-
-        const linesToInsert: NewInvoiceLineRow[] = lines.map((l) => ({
-          invoiceId: invoice.id,
-          enrollmentId: l.enrollmentId,
-          kind: l.kind,
-          amount: l.amount,
-          description: l.description,
-        }));
-
-        const inserted = await this.repo.insertInvoiceLines(tx, linesToInsert);
-
-        const ledgerToInsert = ledgerFor(studentId, lines, inserted, invoice.createdAt);
-
-        await this.repo.insertLedgerEntries(tx, ledgerToInsert);
-        // BR-12: oldindan to'langan avans yangi invoice'ga darhol qo'llanadi.
-        await this.balance.applyAdvance(tx, studentId);
-        await this.balance.refreshInvoiceStatuses(tx, studentId);
-
-        invoicesCreated++;
-        linesCreated += inserted.length;
-        totalAmount += invoiceTotal;
+        const saved = await this.persistStudent(tx, { studentId, period, dueDate }, lines);
+        if (!saved) continue;
+        if (saved.created) invoicesCreated++;
+        linesCreated += saved.lines;
+        totalAmount += saved.total;
       }
     });
 
@@ -216,5 +191,42 @@ export class BillingGeneratorService {
       linesCreated,
       totalAmount: totalAmount.toString(),
     };
+  }
+
+  /** Yangi hisob; hisob bor bo'lsa (BR-6) — faqat unda yo'q a'zoliklar qatori. Takror — `null`. */
+  private async persistStudent(
+    tx: Transaction,
+    at: { studentId: string; period: string; dueDate: string },
+    planned: readonly PreparedLine[],
+  ): Promise<{ created: boolean; lines: number; total: bigint } | null> {
+    const { studentId } = at;
+    await this.balance.lockStudent(tx, studentId);
+    const existing = await this.repo.findInvoiceByStudentAndPeriod(tx, studentId, at.period);
+    const lines: PreparedLine[] = [];
+    for (const l of planned)
+      if (!existing || !(await this.repo.findEnrollmentLine(tx, existing.id, l.enrollmentId)))
+        lines.push(l);
+    if (lines.length === 0) return null;
+
+    const total = lines.reduce((acc, l) => acc + l.amount, 0n);
+    if (existing) await this.repo.addToInvoiceTotal(tx, existing.id, total);
+    const invoice =
+      existing ?? (await this.repo.insertInvoice(tx, { ...at, total, status: 'open' }));
+    const inserted = await this.repo.insertInvoiceLines(
+      tx,
+      lines.map((l) => ({
+        invoiceId: invoice.id,
+        enrollmentId: l.enrollmentId,
+        kind: l.kind,
+        amount: l.amount,
+        description: l.description,
+      })),
+    );
+    const occurredAt = existing ? this.clock.now() : invoice.createdAt;
+    await this.repo.insertLedgerEntries(tx, ledgerFor(studentId, lines, inserted, occurredAt));
+    // BR-12: oldindan to'langan avans yangi qatorlarga darhol qo'llanadi.
+    await this.balance.applyAdvance(tx, studentId);
+    await this.balance.refreshInvoiceStatuses(tx, studentId);
+    return { created: !existing, lines: inserted.length, total };
   }
 }

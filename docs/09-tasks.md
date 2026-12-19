@@ -1172,6 +1172,12 @@
 - **Muammo:** hisob yozilmagan oyda (dekabr nollangan, BR-39) toʻlagan oʻquvchi ham «Hisob yoʻq» boʻlib turardi — kim toʻlagani koʻrinmasdi, roʻyxatdan toʻlov kiritib ham boʻlmasdi. Bitta toʻlovdagi tarmoq xatosidan keyin umumiy idempotentlik kaliti keyingi oʻquvchilarning toʻlovini 409 bilan toʻsishi mumkin edi.
 - **Bajarildi (2026-12-11):** joriy oyda qatorda «Oldindan toʻlangan: … (keyingi hisobga oʻtadi)» va hisobsiz oʻquvchida «Toʻlov» (toʻliq forma, MS-07); API `advance`. Kalit — oʻquvchi + summa + usul boʻyicha, muvaffaqiyatgacha (BR-11). «Yigʻildi» summasi va oʻquvchi ismi endi kesilmaydi.
 
+### ✅ D-01a · Billing mantigʻini BR bilan solishtirish (yanvar hisobidan oldin)
+
+- **Reja:** `docs/redesign/PLAN-FULL.md` · **Qoidalar:** BR-1…BR-25, BR-38…BR-40 · **Bajaruvchi:** Claude
+- **Bajarildi (2026-12-19):** 8 farq tuzatildi, har biri avval qizil test bilan (`billing-audit.int.test.ts`, `submissions`, `debtors`, `contracts/billing`): BR-5 kredit takrorlanishi (2 holat), BR-6 hisobi bor oʻquvchining ikkinchi guruhi, BR-22 chegirmali oʻquvchi, BR-13 24 soatlik eslatma va parallel tasdiqlash, BR-15 rasm hash'i, BR-11/17 0 soʻm.
+- **Qolgan farqlar (yanvarga taʼsirsiz, alohida vazifa):** (1) BR-12 toʻlovni qoʻlda taqsimlash API/UI'da yoʻq; (2) BR-18 bir martalik summa chegirmasi faqat domenda; (3) BR-5 oʻqish summasidan ortgan yoki ketgan oʻquvchining krediti yoʻqoladi; (4) BR-8 jarima oʻrniga ogohlantirish yoʻq, davom ettirilgan guruhda oʻtgan oy jarimasi yozilmaydi (prodda jarima oʻchiq); (5) `StudentLedgerSummary.isCritical` doim `false` (UI ishlatmaydi); (6) BR-3 jadvalsiz oyda toʻliq narx olinadi (T-134), BR-38 boʻyicha 0.
+
 ### ✅ T-241 · Mantiqiy tekshiruv: chiqish, ota-ona hisoboti, reyting, bosh sahifa
 
 - **Sabab (egasi, 2026-12-11):** «men xato gap aytib qoʻyishim yoki tushuntira olmay qolishim mumkin — hamma qismni oʻzing mantiqiy tekshirib chiq».
