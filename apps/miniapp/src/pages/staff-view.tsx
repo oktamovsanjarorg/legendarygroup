@@ -2,30 +2,26 @@ import type { StaffViewKind, StudentListRow } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { errorText } from '@lg/ui-core';
 import { ActionSheet, ErrorState } from '@lg/ui-tg';
-import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
-import { useViewCandidates } from '../data/staff-view.js';
+import { useOpenView, useViewCandidates } from '../data/staff-view.js';
 import { StudentViewPicker } from '../screens/staff/student-view.js';
-import { useStaffView } from '../session/staff-view.js';
+import { enterViewSession } from '../session/staff-view.js';
 
 /**
- * Xodim (ustoz, admin, direktor) o'quvchi yoki ota-ona panelini ochadi (Sanjar, 2026-12-15).
- * Ota-ona panelida toʻlovlar faqat `billing.view` bilan koʻrinadi (ustozga — toʻlovsiz, skd T-373).
+ * Ega/admin o'quvchi yoki ota-ona ilovasini AYNAN ular ko'radigandek ochadi (Sanjar, 2026-12-18):
+ * server o'sha foydalanuvchi nomidan qisqa muddatli faqat-o'qish tokeni beradi, ilova shu token
+ * bilan qayta ochiladi.
  */
 export function StaffViewPage() {
-  const navigate = useNavigate();
-  const { open } = useStaffView();
   const [q, setQ] = useState('');
   const [picked, setPicked] = useState<StudentListRow | null>(null);
-  const [error, setError] = useState<unknown>(null);
   const list = useViewCandidates(q);
+  const open = useOpenView();
   const go = (view: StaffViewKind) => {
     if (!picked) return;
-    const s = picked;
+    const studentId = picked.id;
     setPicked(null);
-    open({ view, studentId: s.id, name: s.fullName, code: String(s.code) })
-      .then(() => navigate({ to: '/', replace: true }))
-      .catch(setError);
+    open.mutate({ studentId, view }, { onSuccess: enterViewSession });
   };
   const actions = [
     { label: t.staffView.asStudent, onSelect: () => go('student') },
@@ -33,7 +29,7 @@ export function StaffViewPage() {
   ];
   return (
     <>
-      {error !== null && <ErrorState message={errorText(error)} onRetry={() => setError(null)} />}
+      {open.isError && <ErrorState message={errorText(open.error)} onRetry={() => open.reset()} />}
       <StudentViewPicker q={q} onQuery={setQ} rows={list.data} onPick={setPicked} />
       <ActionSheet
         open={picked !== null}

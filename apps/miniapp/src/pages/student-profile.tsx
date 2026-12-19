@@ -9,7 +9,6 @@ import {
 } from '../data/student-profile.js';
 import { GuardianRows, NotificationPrefsSection } from '../screens/student/profile-parts.js';
 import { StudentProfileView } from '../screens/student/profile.js';
-import { useStaffView } from '../session/staff-view.js';
 import { GuardianInviteBlock } from './guardian-invite.js';
 import { NOT_LINKED } from './student-panel.js';
 
@@ -47,7 +46,6 @@ function StudentNotifications() {
 export function StudentProfilePage() {
   const navigate = useNavigate();
   const studentQuery = useCurrentStudent();
-  const viewing = useStaffView().current !== null;
 
   return (
     <QueryView query={studentQuery} empty={NOT_LINKED}>
@@ -57,7 +55,7 @@ export function StudentProfilePage() {
             student={student}
             onSettings={() => void navigate({ to: '/settings' })}
             invite={<StudentGuardians studentId={student.id} />}
-            notifications={viewing ? undefined : <StudentNotifications />}
+            notifications={<StudentNotifications />}
           />
         )
       }

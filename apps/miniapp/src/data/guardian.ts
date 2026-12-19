@@ -24,18 +24,13 @@ import { childResults, type GuardianGradesHistory } from './results-map.js';
 import { monthStart } from './student-map.js';
 import { addDays } from './time.js';
 import { useMe } from '../session/session.js';
-import { useStaffView } from '../session/staff-view.js';
-import { viewedStudent } from './staff-view.js';
 
 /** Ota-ona ekranlari (T-116). Scope serverda: faqat o'z farzandlari (02 §3, 404). */
 export function useChildren() {
   const api = useApi();
-  const view = useStaffView().current;
   return useQuery({
-    queryKey: ['guardian', 'children', view?.studentId ?? null],
+    queryKey: ['guardian', 'children'],
     queryFn: async () => {
-      // Xodim ko'rish rejimida — faqat tanlangan o'quvchi (xodimning scope'i bilan).
-      if (view) return [await viewedStudent(api, view)].filter((x) => x !== undefined);
       return (await api.request<{ items: StudentListRow[] }>('/students?limit=100')).items.filter(
         (s) => s.archivedAt === null,
       );

@@ -14,7 +14,7 @@ import {
 import type { DeepLink } from '../deep-link.js';
 import type { RoleStore } from './role-store.js';
 import { signIn } from './sign-in.js';
-import { useStaffView } from './staff-view.js';
+import { exitViewSession, type ViewSession } from './staff-view.js';
 
 export type SessionState =
   | { status: 'loading' }
@@ -51,6 +51,8 @@ interface ProviderProps {
   prepare?: (role: RoleCode) => Promise<void>;
   /** Token olingan zahoti — bosh sahifa maʼlumoti `/auth/me` bilan parallel (kutilmaydi). */
   prefetch?: (role: RoleCode) => void;
+  /** Ko'rish rejimi: kirish shu tayyor token bilan (initData almashtirilmaydi, rol tanlanmaydi). */
+  view?: ViewSession | null;
   children: ReactNode;
 }
 
@@ -86,8 +88,14 @@ function useExchange(api: ApiClient, initData: string, prepare: (r: RoleCode) =>
 
 const nothing = async () => undefined;
 
+const SESSION_ENDED: SessionState = {
+  status: 'error',
+  error: new ApiError(401, 'INVALID_INIT_DATA', errorMessages.INVALID_INIT_DATA),
+};
+
 export function SessionProvider(props: ProviderProps) {
   const { api, initData, store, link, roleRef, children, prepare = nothing, prefetch } = props;
+  const view = props.view ?? null;
   const [state, setState] = useState<SessionState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const linkRef = useRef(link);
@@ -104,9 +112,10 @@ export function SessionProvider(props: ProviderProps) {
         api.request<MeResult>('/auth/me'),
         prepare(r.user.activeRole),
       ]);
-      setState({ status: 'ready', me });
+      // Ko'rish rejimida rol almashtirish yo'q: faqat ko'rilayotgan rol.
+      setState({ status: 'ready', me: view ? { ...me, roles: [me.activeRole] } : me });
     },
-    [api, roleRef, prepare, prefetch],
+    [api, roleRef, prepare, prefetch, view],
   );
 
   const fail = useCallback((e: unknown) => {
@@ -116,21 +125,18 @@ export function SessionProvider(props: ProviderProps) {
   }, []);
 
   useEffect(() => {
-    api.onSessionEnd = () =>
-      setState({
-        status: 'error',
-        error: new ApiError(401, 'INVALID_INIT_DATA', errorMessages.INVALID_INIT_DATA),
-      });
+    api.onSessionEnd = view ? exitViewSession : () => setState(SESSION_ENDED);
     setState({ status: 'loading' });
     // Eskirgan urinish natijasi (StrictMode, "Qayta urinish") holatni bosib ketmasin.
     let live = true;
-    signIn(exchange, store, linkRef.current)
-      .then((r) => (live ? apply(r) : undefined))
-      .catch((e: unknown) => live && fail(e));
+    const first = view
+      ? apply({ next: 'done', accessToken: view.accessToken, user: view.user }).then(() => null)
+      : signIn(exchange, store, linkRef.current);
+    first.then((r) => (live && r ? apply(r) : undefined)).catch((e: unknown) => live && fail(e));
     return () => {
       live = false;
     };
-  }, [api, exchange, store, apply, fail, attempt]);
+  }, [api, exchange, store, apply, fail, attempt, view]);
 
   const value = useMemo<SessionValue>(
     () => ({
@@ -156,19 +162,9 @@ export function useSession(): SessionValue {
   return ctx;
 }
 
-/** Haqiqiy foydalanuvchi va rol — ko'rish rejimidan qat'i nazar (rejim paneli, tanlash). */
-export function useRealMe(): MeResult {
+/** Faqat `ready` holatda ishlatiladigan ekranlar uchun (ko'rish rejimida — ko'rilayotgan foydalanuvchi). */
+export function useMe(): MeResult {
   const { state } = useSession();
   if (state.status !== 'ready') throw new Error('useMe: sessiya tayyor emas');
   return state.me;
-}
-
-/**
- * Faqat `ready` holatda ishlatiladigan ekranlar uchun. Xodim o'quvchi/ota-ona panelini ko'rish
- * rejimida bo'lsa — `activeRole` o'sha panel roli (ekranlar, tablar, bosh sahifa shunga qarab).
- */
-export function useMe(): MeResult {
-  const me = useRealMe();
-  const view = useStaffView().current?.view;
-  return useMemo(() => (view ? { ...me, activeRole: view } : me), [me, view]);
 }

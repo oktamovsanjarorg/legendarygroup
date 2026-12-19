@@ -34,6 +34,6 @@ import { TokensService } from './tokens.service.js';
     InternalTokenGuard,
     { provide: APP_GUARD, useClass: AccessTokenGuard },
   ],
-  exports: [SessionsService, TokensService],
+  exports: [SessionsService, TokensService, StaffUsers],
 })
 export class AuthModule {}
