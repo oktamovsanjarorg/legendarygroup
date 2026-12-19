@@ -4,8 +4,12 @@ import {
   enrollments,
   groups,
   groupTeachers,
+  guardians,
+  roles,
+  studentGuardians,
   lessons,
   students,
+  userRoles,
   users,
 } from '@lg/db';
 import { normalizeUz } from '@lg/i18n';
@@ -22,9 +26,13 @@ export interface E2eAttendance {
   /** T-319: ustoz shu guruhning asosiy ustozi (savol-javob e2e — guruh sahifasidan). */
   groupName: string;
   students: string[];
+  /** F-07: birinchi o'quvchi Telegram'ga bog'langan (test yechish e2e). */
+  pupilTelegramId: string;
+  pupilFirstName: string;
 }
 
 const TEACHER_TELEGRAM_ID = 700000001n;
+const PUPIL_TELEGRAM_ID = 700000002n;
 
 /** Ustozni Telegram'ga bog'laydi va bugungi darsli alohida guruh yaratadi (BR-30: dars kuni). */
 export async function createAttendanceFixtures(
@@ -61,6 +69,7 @@ export async function createAttendanceFixtures(
       .returning();
     if (!s) throw new Error("e2e o'quvchisi yaratilmadi");
     await db.insert(enrollments).values({ groupId: g.id, studentId: s.id, startDate: today });
+    if (fullName === names[0]) await linkPupil(db, s.id, fullName);
   }
   const [lesson] = await db
     .insert(lessons)
@@ -79,5 +88,38 @@ export async function createAttendanceFixtures(
     lessonId: lesson.id,
     groupName: g.name,
     students: names,
+    pupilTelegramId: PUPIL_TELEGRAM_ID.toString(),
+    pupilFirstName: 'Oquvchi',
   };
+}
+
+/** O'quvchi hisobi (rol `student`) — Telegram orqali kiradi, shu `students` yozuviga bog'langan. */
+async function linkPupil(db: Database, studentId: string, fullName: string): Promise<void> {
+  const [u] = await db
+    .insert(users)
+    .values({ fullName, phone: '+998971110002', telegramId: PUPIL_TELEGRAM_ID })
+    .returning();
+  const [r] = await db.select().from(roles).where(eq(roles.code, 'student'));
+  if (!u || !r) throw new Error('e2e oquvchi hisobi yaratilmadi');
+  await db.insert(userRoles).values({ userId: u.id, roleId: r.id });
+  await db.update(students).set({ userId: u.id }).where(eq(students.id, studentId));
+  // 38-band: ota-onasi botga ulanmagan o'quvchi ilovaga kira olmaydi — bog'langan ota-ona.
+  const [gu] = await db
+    .insert(users)
+    .values({ fullName: 'E2E Ota-ona', phone: '+998971110003' })
+    .returning();
+  if (!gu) throw new Error('e2e ota-ona hisobi yaratilmadi');
+  const [g] = await db
+    .insert(guardians)
+    .values({
+      branchId: DEFAULT_BRANCH_ID,
+      userId: gu.id,
+      fullName: 'E2E Ota-ona',
+      phone: '+998971110003',
+    })
+    .returning();
+  if (!g) throw new Error('e2e ota-ona yaratilmadi');
+  await db
+    .insert(studentGuardians)
+    .values({ studentId, guardianId: g.id, relation: 'mother', isPrimary: true });
 }

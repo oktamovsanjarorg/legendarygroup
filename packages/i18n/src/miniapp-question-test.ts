@@ -43,5 +43,9 @@ export const questionTestMessages = {
     saveAndOpen: 'Saqlash va ochish ({n} savol)',
     problems: 'Tuzating:',
     created: 'Test yaratildi',
+    resultsTitle: 'Natijalar',
+    resultsAverage: 'Oʻrtacha: {n}% · {k} ta oʻquvchi',
+    resultsEmpty: 'Hali natija yoʻq',
+    resultRow: '{score} ball',
   },
 } as const;
