@@ -1,6 +1,7 @@
 import {
   type OwnPayrollMonth,
   AddPayrollAdjustmentRequest,
+  CreatePayrollPayoutRequest,
   DEFAULT_BRANCH_ID,
   GeneratePayrollRunRequest,
   PayrollRunByPeriodQuery,
@@ -15,19 +16,26 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Req,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { FastifyRequest } from 'fastify';
 import { Audit, NoAudit } from '../../common/audit/audit.decorator.js';
+import { auditContext } from '../../common/audit/request-context.js';
 import { Authenticated, RequirePermission } from '../../common/decorators/access.decorators.js';
 import { ZodBody, ZodQuery } from '../../common/decorators/zod.decorators.js';
 import { CurrentUser, type RequestUser } from '../auth/index.js';
+import { PayrollPayoutsService } from './payroll-payouts.service.js';
 import { PayrollService } from './payroll.service.js';
 
 @ApiTags('Payroll')
 @ApiBearerAuth()
 @Controller('payroll')
 export class PayrollController {
-  constructor(@Inject(PayrollService) private readonly service: PayrollService) {}
+  constructor(
+    @Inject(PayrollService) private readonly service: PayrollService,
+    @Inject(PayrollPayoutsService) private readonly payouts: PayrollPayoutsService,
+  ) {}
 
   @Post('runs/generate')
   @RequirePermission('payroll.manage')
@@ -110,12 +118,38 @@ export class PayrollController {
   @Post('runs/:id/pay')
   @RequirePermission('payroll.manage')
   @Audit({ action: 'payroll.pay', entity: 'payroll_run' })
-  @ApiOperation({ summary: 'BR-27 Oylik toʻlangan deb belgilash' })
+  @ApiOperation({ summary: 'BR-27/50 Qolgan oylik hammaga berildi' })
   async markPayrollPaid(
     @CurrentUser() actor: RequestUser,
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<{ success: true }> {
-    await this.service.markPayrollPaid(actor, id);
+    await this.payouts.payAll(actor, id);
     return { success: true };
+  }
+
+  @Post('runs/:id/payouts')
+  @RequirePermission('payroll.manage')
+  @Audit({ action: 'payroll.payout', entity: 'payroll_run' })
+  @ApiOperation({ summary: 'BR-50 Bitta ustozga oylik berildi (toʻliq yoki bir qismi)' })
+  async payout(
+    @CurrentUser() actor: RequestUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @ZodBody(CreatePayrollPayoutRequest) req: CreatePayrollPayoutRequest,
+  ): Promise<{ success: true }> {
+    await this.payouts.pay(actor, id, req);
+    return { success: true };
+  }
+
+  @Delete('runs/:id/payouts/:payoutId')
+  @HttpCode(204)
+  @RequirePermission('payroll.manage')
+  @NoAudit('PayrollPayoutsService.remove ichida (oʻchirilgan summa bilan)')
+  @ApiOperation({ summary: 'BR-50 Xato belgilangan toʻlovni olib tashlash' })
+  async removePayout(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('payoutId', ParseUUIDPipe) payoutId: string,
+    @Req() req: FastifyRequest,
+  ): Promise<void> {
+    await this.payouts.remove(auditContext(req), id, payoutId);
   }
 }

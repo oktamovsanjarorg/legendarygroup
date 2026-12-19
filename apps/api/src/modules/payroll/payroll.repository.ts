@@ -146,16 +146,6 @@ export class PayrollRepository {
     });
   }
 
-  /** APPROVED → PAID (shartli UPDATE — atomar); o'tmasa `null`. */
-  async markPaid(runId: string, actorId: string): Promise<PayrollRunRow | null> {
-    const [row] = await this.db
-      .update(payrollRuns)
-      .set({ status: 'paid', paidBy: actorId, paidAt: this.clock.now() })
-      .where(and(eq(payrollRuns.id, runId), eq(payrollRuns.status, 'approved')))
-      .returning();
-    return row ?? null;
-  }
-
   /**
    * Qoralamani yaratadi/yangilaydi: avtomatik qatorlar almashtiriladi, qo'lda kiritilganlari
    * qoladi; avans bog'lanishi sinxronlanadi; jami — DB'dagi qatorlardan. DRAFT emas — `null`.

@@ -176,6 +176,7 @@ export const errorMessages = {
   JOIN_REFUSED: 'Bu soʻrov boʻyicha qaror qabul qilib boʻlmadi.',
   STUDENT_NOT_FOUND: 'Oʻquvchi topilmadi.',
   PAYROLL_NOT_APPROVED: 'Oylik avval tasdiqlanishi kerak, keyin toʻlangan deb belgilanadi.',
+  PAYOUT_EXCEEDS_LEFT: 'Kiritilgan summa qolgan oylikdan koʻp.',
   PAYROLL_NEGATIVE_NET:
     'Baʼzi xodimlarda jarima oylikdan koʻp. Qayta hisoblang yoki jarimani kamaytiring.',
   PAYROLL_PERIOD_OPEN: 'Oy hali tugamagan — oylik keyingi oyning 1-kunidan tasdiqlanadi.',

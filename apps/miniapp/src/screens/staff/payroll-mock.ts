@@ -32,6 +32,7 @@ export const payrollRun: PayrollRunDetail = {
   period: '2026-10',
   status: 'draft',
   totalAmount: '4250000',
+  balance: { accrued: '5250000', given: '1000000', left: '4250000' },
   generatedAt: at,
   approvedBy: null,
   approvedAt: null,
@@ -47,6 +48,8 @@ export const payrollRun: PayrollRunDetail = {
       earned: '5050000',
       extras: '200000',
       advances: '1000000',
+      balance: { accrued: '5250000', given: '1000000', left: '4250000' },
+      payouts: [],
       items: [
         item('i1', 'fixed', '1000000', {
           scheduledLessons: 12,

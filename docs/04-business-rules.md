@@ -65,6 +65,7 @@
 - **BR-26** Jarima/bonus — Director qo'lda, sabab bilan.
 - **BR-27** Oylik hisob holatlari: `DRAFT → APPROVED → PAID`. `APPROVED`dan keyin o'zgartirish — faqat tuzatish yozuvi (keyingi oyga).
 - **BR-28** Avans — keyingi hisobdan avtomatik ushlanadi.
+- **BR-50** Hisoblandi / berildi / qoldi (T-522): **hisoblandi** = ishlangan + bonus − jarima; **berildi** = ushlangan avans + berilgan oylik; **qoldi** = hisoblandi − berildi. Oylik har ustozga alohida, to'liq yoki bo'lib beriladi (`payroll_payouts`): faqat tasdiqlangan hisobga, qoldiqdan ko'p emas. Hammaga berilib bo'lsa hisob o'zi `PAID` bo'ladi; «Hammaga berildi» — qolganini birdan yozadi. Xato belgi olib tashlanadi (summa auditda) va hisob `APPROVED` ga qaytadi; hisoblangan summa bunda o'zgarmaydi (BR-27). Oy ichida pul kerak bo'lsa — avans (BR-28). Joriy oy va tasdiqlanmagan o'tgan oy qoralamasi har kecha 03:30 da yangilanadi. P&L oyligi o'zgarmaydi: u hisoblangan summadan olinadi, berilganidan emas. Egasi shartnomasiz — uning guruhlari tushumi oylikka aralashmaydi.
 
 ## F. Davomat
 
