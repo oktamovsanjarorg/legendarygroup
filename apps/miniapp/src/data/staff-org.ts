@@ -23,11 +23,12 @@ export function useRooms(status: 'active' | 'archived' = 'active', enabled = tru
   });
 }
 
-export function useGroups(status: 'current' | 'finished' | 'all' = 'current') {
+export function useGroups(status: 'current' | 'finished' | 'all' = 'current', enabled = true) {
   const api = useApi();
   return useQuery({
     queryKey: [...ORG_KEY, 'groups', status],
     queryFn: () => api.request<GroupListItem[]>(`/groups?status=${status}`),
+    enabled,
     placeholderData: keepPreviousData,
   });
 }

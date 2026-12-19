@@ -5,6 +5,7 @@ import type { ReportGroupBy, ReportView } from '../../data/staff-reports.js';
 import { type FileProps, FileMenu } from '../results/kit.js';
 import { EmptyRow, Screen } from './form-kit.js';
 import { PeriodBar } from './kit.js';
+import { RevenueScopeBar, type RevenueScopeProps } from './revenue-scope.js';
 
 const c = t.staffReports;
 
@@ -44,6 +45,8 @@ export interface ReportDetailProps {
   /** T-215: PDF / Excel yuklab olish va botga kartochka («Natijalar» bilan bir xil). */
   file: FileProps;
   onStudent: (id: string) => void;
+  /** T-521: joy, fan, ustoz, «Bugun» — faqat tushumda. */
+  scope?: RevenueScopeProps;
 }
 
 function Filters(p: ReportDetailProps) {
@@ -58,7 +61,8 @@ function Filters(p: ReportDetailProps) {
           onChange={p.onGroupBy}
         />
       )}
-      {p.period ? (
+      {p.scope && <RevenueScopeBar {...p.scope} />}
+      {p.scope?.value.today ? null : p.period ? (
         <PeriodBar period={p.period.value} current={p.period.current} onStep={p.period.onStep} />
       ) : (
         <p className="px-2 text-sm text-text-muted">{label}</p>

@@ -1,4 +1,4 @@
-import { miniappMessages as t } from '@lg/i18n';
+import { formatPeriod, miniappMessages as t } from '@lg/i18n';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useClock } from '../data/deps.js';
@@ -10,6 +10,7 @@ import {
   useTeacherWeek,
 } from '../data/teacher.js';
 import { useOwnPayroll, useOwnPayrollDetail } from '../data/payroll.js';
+import { useOwnRevenue } from '../data/revenue-split.js';
 import { GroupView } from '../screens/teacher/group.js';
 import { PayrollDetailView, PayrollView } from '../screens/teacher/payroll.js';
 import { GroupsView } from '../screens/teacher/groups.js';
@@ -119,11 +120,18 @@ export function TeacherGroupPage() {
 export function TeacherProfilePage() {
   const navigate = useNavigate();
   const query = useOwnPayroll();
+  const revenue = useOwnRevenue().data;
   return (
     <QueryView query={query}>
       {(months) => (
         <PayrollView
           months={months}
+          revenue={
+            revenue && {
+              title: t.payroll.revenue.replace('{m}', formatPeriod(revenue.period)),
+              rows: revenue.rows,
+            }
+          }
           onOpen={(m) => void navigate({ to: '/payroll/$id', params: { id: m.id } })}
           onSettings={() => void navigate({ to: '/settings' })}
           onResults={() => void navigate({ to: '/results/overview' })}
