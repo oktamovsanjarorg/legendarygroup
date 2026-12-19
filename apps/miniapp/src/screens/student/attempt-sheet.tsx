@@ -3,6 +3,8 @@ import { type ChipTone, StatusChip } from '@lg/ui-tg';
 import { Clock3, FileText, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { type Answers, countdown, parseQuickEntry } from '../../data/attempt-map.js';
+import type { AttemptQuestion } from '@lg/contracts';
+import { QuestionCards } from './question-cards.js';
 import type { SaveStatus } from '../../data/answer-sheet.js';
 
 const m = t.onlineTest;
@@ -24,6 +26,8 @@ export interface SheetProps {
   /** null — vaqt cheklanmagan. */
   remainingMs: number | null;
   onSet: (patch: Answers) => void;
+  /** F-07: savollar ilovada bo'lsa — matn va variantlar; bo'sh — faqat javoblar varag'i. */
+  questions?: readonly AttemptQuestion[];
   /** Test fayli biriktirilgan boʻlsa — «Savollarni ochish». */
   onOpenFile?: () => void;
   openingFile?: boolean;
@@ -186,19 +190,25 @@ export function AttemptSheetView(props: SheetProps) {
             {m.openFile}
           </button>
         )}
-        <QuickEntry {...props} />
-        <Navigator {...props} />
-        <ul className="rounded-xl bg-surface-alt">
-          {Array.from({ length: props.questionCount }, (_, i) => i + 1).map((q) => (
-            <QuestionRow
-              key={q}
-              q={q}
-              variants={props.variants}
-              value={props.answers[String(q)] ?? null}
-              onSet={props.onSet}
-            />
-          ))}
-        </ul>
+        {props.questions?.length ? (
+          <QuestionCards questions={props.questions} answers={props.answers} onSet={props.onSet} />
+        ) : (
+          <>
+            <QuickEntry {...props} />
+            <Navigator {...props} />
+            <ul className="rounded-xl bg-surface-alt">
+              {Array.from({ length: props.questionCount }, (_, i) => i + 1).map((q) => (
+                <QuestionRow
+                  key={q}
+                  q={q}
+                  variants={props.variants}
+                  value={props.answers[String(q)] ?? null}
+                  onSet={props.onSet}
+                />
+              ))}
+            </ul>
+          </>
+        )}
       </div>
     </main>
   );

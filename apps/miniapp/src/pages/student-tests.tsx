@@ -131,6 +131,7 @@ function Runner({ attempt }: { attempt: AttemptView }) {
         status={sheet.status}
         remainingMs={left}
         onSet={sheet.set}
+        questions={attempt.questions}
         onOpenFile={attempt.fileId ? () => file.mutate() : undefined}
         openingFile={file.isPending}
       />
