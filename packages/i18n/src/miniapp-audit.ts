@@ -57,6 +57,7 @@ export const auditActionMessages = {
     'ticket.create': 'Murojaat yuborildi',
     'test.update': 'Test tahrirlandi',
     'test.create': 'Test yaratildi',
+    'test.questions.replace': 'Test savollari yangilandi',
     'test.record_results': 'Test ballari kiritildi',
     'test.publish': 'Test natijasi eʼlon qilindi',
     'test.import_confirm': 'Test Exceldan kiritildi',
