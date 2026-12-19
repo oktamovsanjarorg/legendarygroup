@@ -30,9 +30,12 @@ export class GuardianHomeService {
   async home(user: RequestUser, studentId: string): Promise<GuardianHome> {
     // Oʻquvchi oʻz «Bugun» ekraniga ega (M-STU-01); bu — ota-ona (yoki xodim koʻrinishi) ekrani.
     if (user.role === 'student') throw new ForbiddenException({ code: 'FORBIDDEN' });
-    await this.scope.assertVisible(user, studentId);
     const today = this.clock.today();
-    const [money, todayRows, last, chat] = await Promise.all([
+    // Doira tekshiruvi (begona — 404) maʼlumot soʻrovlari bilan bir vaqtda ketadi: har bir servis
+    // oʻzi ham tekshiradi (bir xil tekshiruvlar bitta DB soʻrovga birlashadi), shuning uchun
+    // begona oʻquvchida hech narsa qaytmaydi.
+    const [, money, todayRows, last, chat] = await Promise.all([
+      this.scope.assertVisible(user, studentId),
       this.money(user, studentId),
       this.attendance.getStudentHistory(user, { studentId, from: today, to: today }),
       this.tests.latest(user, studentId),
