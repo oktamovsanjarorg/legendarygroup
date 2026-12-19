@@ -2,7 +2,7 @@
 export const staffViewMessages = {
   staffView: {
     title: 'Oʻquvchi va ota-ona paneli',
-    hint: 'Oʻquvchi yoki ota-ona ilovada nimani koʻrishini oching. Faqat koʻrish — hech narsa oʻzgarmaydi.',
+    hint: 'Oʻquvchi yoki ota-ona ilovada nimani koʻrayotgan boʻlsa, aynan shuni oching. Faqat koʻrish — hech narsa oʻzgarmaydi, ularga hech narsa bormaydi.',
     search: 'Oʻquvchi ismi yoki kodi',
     searchHint: 'Kamida 2 ta harf yozing',
     empty: 'Topilmadi',
@@ -10,8 +10,8 @@ export const staffViewMessages = {
     guardian: 'Ota-ona',
     asStudent: 'Oʻquvchi panelini ochish',
     asGuardian: 'Ota-ona panelini ochish',
-    bar: '{view} koʻrinishi',
-    change: 'Boshqa oʻquvchi',
+    bar: 'Koʻrish rejimi: {name}',
+    readOnlyShort: 'faqat koʻrish',
     exit: 'Chiqish',
     readOnly: 'Koʻrish rejimi — bu yerda hech narsa oʻzgartirilmaydi.',
   },

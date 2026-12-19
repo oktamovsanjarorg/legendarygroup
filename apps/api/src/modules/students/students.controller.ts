@@ -17,25 +17,22 @@ import {
   type StudentDetail,
   StudentListQuery,
   type StudentListResult,
-  type StaffViewKind,
   StaffViewRequest,
+  type StaffViewResult,
   UpdateStudentRequest,
 } from '@lg/contracts';
 import type { FastifyRequest } from 'fastify';
 import type { z } from 'zod';
-import { Audit, NoAudit } from '../../common/audit/audit.decorator.js';
-import { AppException } from '../../common/errors/app.exception.js';
+import { NoAudit } from '../../common/audit/audit.decorator.js';
 import { RequirePermission } from '../../common/decorators/access.decorators.js';
 import { ZodBody, ZodQuery } from '../../common/decorators/zod.decorators.js';
 import { auditContext } from '../../common/audit/request-context.js';
 import { CurrentUser, type RequestUser } from '../auth/index.js';
 import { FilesService } from '../files/index.js';
+import { StaffViewService } from './staff-view.service.js';
 import { StudentsQueryService } from './students-query.service.js';
 import { StudentIntakeService } from './student-intake.service.js';
 import { StudentsService } from './students.service.js';
-
-/** Ko'rish rejimini ochishi mumkin bo'lgan rollar. */
-const STAFF_VIEW_ROLES: ReadonlySet<string> = new Set(['director', 'admin', 'teacher']);
 
 /**
  * O'quvchilar (T-105, W-07/W-08). O'qish — `student.view` + scope (Ota-ona — o'z farzandi);
@@ -50,6 +47,7 @@ export class StudentsController {
     @Inject(StudentIntakeService) private readonly intake: StudentIntakeService,
     @Inject(StudentsQueryService) private readonly query: StudentsQueryService,
     @Inject(FilesService) private readonly files: FilesService,
+    @Inject(StaffViewService) private readonly staffViews: StaffViewService,
   ) {}
 
   @Get()
@@ -109,16 +107,18 @@ export class StudentsController {
   @Post(':id/staff-view')
   @HttpCode(HttpStatus.OK)
   @RequirePermission('student.view')
-  @Audit({ action: 'student.staff_view', entity: 'student' })
-  @ApiOperation({ summary: "Xodim o'quvchi/ota-ona panelini ko'radi (faqat o'qish, scope bilan)" })
-  async staffView(
+  @NoAudit('StaffViewService ichida (kim, kimni, qachon)')
+  @ApiOperation({
+    summary:
+      "Ko'rish rejimi: o'quvchi/ota-ona nomidan 30 daqiqalik faqat-o'qish tokeni (ega/admin)",
+  })
+  staffView(
     @Param('id', ParseUUIDPipe) id: string,
     @ZodBody(StaffViewRequest) body: z.output<typeof StaffViewRequest>,
     @CurrentUser() user: RequestUser,
-  ): Promise<{ id: string; view: StaffViewKind }> {
-    if (!STAFF_VIEW_ROLES.has(user.role)) throw new AppException(HttpStatus.FORBIDDEN, 'FORBIDDEN');
-    await this.query.detail(user, id); // scope: ustoz — faqat o'z guruhlari, aks holda 404
-    return { id, view: body.view };
+    @Req() req: FastifyRequest,
+  ): Promise<StaffViewResult> {
+    return this.staffViews.open(auditContext(req), user, { studentId: id, ...body });
   }
 
   @Post(':id/archive')

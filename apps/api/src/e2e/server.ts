@@ -12,11 +12,14 @@ import { writeFile } from 'node:fs/promises';
 import { Logger } from '@nestjs/common';
 import { closeDb, createDb, loadRootEnv, seed } from '@lg/db';
 import { createTempDb, dropStaleTempDbs } from '@lg/db/testing';
+import type { Clock } from '@lg/domain';
 import { createApp } from '../app.factory.js';
+import { CLOCK_TOKEN } from '../common/clock/clock.tokens.js';
 import { testEnv } from '../test/env.js';
 import { createAttendanceFixtures } from './fixtures-attendance.js';
 import { createBillingFixtures } from './fixtures-billing.js';
 import { createE2eFixtures } from './fixtures.js';
+import { createViewFixtures } from './fixtures-view.js';
 
 const logger = new Logger('E2E');
 const DB_PREFIX = 'lg_e2e';
@@ -49,6 +52,10 @@ async function main(): Promise<void> {
     attendance: await createAttendanceFixtures(app, db, {
       teacherId: staff.teacher.id,
       courseId: billing.courseId,
+    }),
+    view: await createViewFixtures(db, {
+      groupName: 'E2E-1',
+      startDate: `${app.get<Clock>(CLOCK_TOKEN).today().slice(0, 7)}-01`,
     }),
     // Faqat test tokeni (apps/api/src/test/env.ts) — e2e `initData` imzosi uchun.
     telegramBotToken: env.get('TELEGRAM_BOT_TOKEN'),

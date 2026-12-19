@@ -9,7 +9,7 @@ import {
   invoices,
   lessons,
 } from '@lg/db';
-import { and, eq, gte, inArray, lt, lte, ne, type SQL, sql } from 'drizzle-orm';
+import { and, eq, gte, inArray, lte, ne, type SQL, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 
 export interface PrevTuition {
@@ -37,10 +37,13 @@ export class MonthCloseRepository {
 
   /** O'tgan oy invoice'idagi o'qish qatorlari (kredit asosi — haqiqatan undirilgan summa). */
   prevTuition(studentId: string, period: string): Promise<PrevTuition[]> {
-    return this.tuition(studentId, eq(invoices.period, period));
+    return this.tuition(studentId, and(eq(invoices.period, period), ne(invoices.status, 'void')));
   }
 
-  /** Har a'zolikning `before` dan oldingi oxirgi o'qish qatori. */
+  /**
+   * Har a'zolikning `before` gacha (shu oy ham) oxirgi o'qish qatori. Oxirgisi bekor qilingan (hisobdan
+   * chiqarilgan, BR-39) bo'lsa — yo'q: undan oldingi oy krediti o'sha hisobda berilgan (BR-5).
+   */
   async lastTuition(
     studentId: string,
     before: string,
@@ -49,23 +52,24 @@ export class MonthCloseRepository {
     if (enrollmentIds.length === 0) return [];
     const rows = await this.tuition(
       studentId,
-      and(lt(invoices.period, before), inArray(invoiceLines.enrollmentId, [...enrollmentIds])),
+      and(lte(invoices.period, before), inArray(invoiceLines.enrollmentId, [...enrollmentIds])),
     );
-    const last = new Map<string, PrevTuition>();
+    const last = new Map<string, (typeof rows)[number]>();
     for (const r of rows) {
       const seen = last.get(r.enrollmentId);
       if (!seen || seen.period < r.period) last.set(r.enrollmentId, r);
     }
-    return [...last.values()];
+    return [...last.values()].filter((r) => r.status !== 'void');
   }
 
-  private async tuition(studentId: string, when: SQL | undefined): Promise<PrevTuition[]> {
+  private async tuition(studentId: string, when: SQL | undefined) {
     const rows = await this.db
       .select({
         enrollmentId: invoiceLines.enrollmentId,
         groupId: enrollments.groupId,
         amount: GROSS_TUITION,
         period: invoices.period,
+        status: invoices.status,
         startDate: enrollments.startDate,
         endDate: enrollments.endDate,
         penaltyConfig: groups.penaltyConfig,
@@ -74,14 +78,7 @@ export class MonthCloseRepository {
       .innerJoin(invoices, eq(invoices.id, invoiceLines.invoiceId))
       .innerJoin(enrollments, eq(enrollments.id, invoiceLines.enrollmentId))
       .innerJoin(groups, eq(groups.id, enrollments.groupId))
-      .where(
-        and(
-          eq(invoices.studentId, studentId),
-          when,
-          ne(invoices.status, 'void'),
-          eq(invoiceLines.kind, 'tuition'),
-        ),
-      );
+      .where(and(eq(invoices.studentId, studentId), when, eq(invoiceLines.kind, 'tuition')));
     return rows.flatMap((r) =>
       r.enrollmentId ? [{ ...r, enrollmentId: r.enrollmentId, amount: BigInt(r.amount) }] : [],
     );

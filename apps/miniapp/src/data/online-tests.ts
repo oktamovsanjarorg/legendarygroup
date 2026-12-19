@@ -2,7 +2,6 @@ import type { AttemptView, MyOnlineTestItem } from '@lg/contracts';
 import { ApiError } from '@lg/ui-core';
 import { useWebApp } from '@lg/ui-tg';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useStaffView } from '../session/staff-view.js';
 import { useApi } from './deps.js';
 
 const MINE = ['online-tests', 'mine'] as const;
@@ -12,14 +11,9 @@ export const attemptPath = (testId: string) => `/tests/${testId}/attempt`;
 /** M-STU-06: o'quvchining onlayn testlari. */
 export function useMyTests() {
   const api = useApi();
-  // 40-band: «Testlar» tab — xodim koʻrinishida tanlangan oʻquvchining testlari.
-  const viewed = useStaffView().current?.studentId;
   return useQuery({
-    queryKey: viewed ? [...MINE, viewed] : MINE,
-    queryFn: () =>
-      api.request<MyOnlineTestItem[]>(
-        viewed ? `/tests/online/mine?studentId=${viewed}` : '/tests/online/mine',
-      ),
+    queryKey: MINE,
+    queryFn: () => api.request<MyOnlineTestItem[]>('/tests/online/mine'),
   });
 }
 

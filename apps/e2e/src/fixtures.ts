@@ -19,7 +19,16 @@ export interface E2eStudent {
   debt: string;
 }
 
+/** `apps/api/src/e2e/fixtures-view.ts` — Telegramga ulangan o'quvchi va ota-ona. */
+export interface E2eView {
+  studentId: string;
+  studentName: string;
+  studentUserId: string;
+  guardianName: string;
+}
+
 interface E2eFixtures {
+  view: E2eView;
   users: Record<E2eUser['role'], E2eUser[]>;
   students: E2eStudent[];
   teacher: { id: string; fullName: string };

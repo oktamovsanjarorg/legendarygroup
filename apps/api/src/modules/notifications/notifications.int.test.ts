@@ -12,6 +12,8 @@ import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
 import { EventHandlers, OutboxService } from '../outbox/index.js';
 import { TelegramOutbox } from '../telegram/index.js';
+import { NotificationsCron } from './notifications.cron.js';
+import { NotificationsRepository } from './notifications.repository.js';
 import { NotificationsService } from './notifications.service.js';
 
 let t: TestApp;
@@ -215,6 +217,31 @@ describe('T-109, W-22: yetkazish holati — haqiqiy holatlar', () => {
       .returning();
     const res = await call('POST', `notifications/undelivered/${q!.id}/retry`, directorToken);
     expect(res.json<{ code: string }>().code).toBe('NOT_RETRYABLE');
+  });
+
+  it('B-03: 1 soatdan eski `queued` — `failed` (STALE_QUEUED); yangisi tegilmaydi; kech yetsa `sent`', async () => {
+    const mk = (recipient: string, createdAt: Date) =>
+      db
+        .insert(notifications)
+        .values({
+          branchId: DEFAULT_BRANCH_ID,
+          userId: parentUserId,
+          type: 'announcement',
+          recipient,
+          body: 'e`lon',
+          status: 'queued',
+          createdAt,
+        })
+        .returning();
+    const [old] = await mk('b03-old', new Date(Date.now() - 2 * 3_600_000));
+    const [fresh] = await mk('b03-new', new Date());
+    expect(await t.app.get(NotificationsCron).sweep()).toBeGreaterThanOrEqual(1);
+    expect(await t.app.get(NotificationsCron).sweep()).toBe(0);
+    const o = await statusOf(old!.id);
+    expect([o?.status, o?.failedReason]).toEqual(['failed', 'STALE_QUEUED']);
+    expect((await statusOf(fresh!.id))?.status).toBe('queued');
+    await t.app.get(NotificationsRepository).markSent(old!.id, new Date());
+    expect((await statusOf(old!.id))?.status).toBe('sent');
   });
 
   it('matnda `_`, `*`, `<` boʻlsa ham xabar Telegram rad etmaydigan koʻrinishda navbatga tushadi', async () => {

@@ -1,96 +1,68 @@
-import type { RoleCode, StaffViewKind } from '@lg/contracts';
-import { miniappMessages as t } from '@lg/i18n';
-import { useQueryClient } from '@tanstack/react-query';
-import { createContext, type ReactNode, useCallback, useContext, useMemo, useState } from 'react';
-import { useApi } from '../data/deps.js';
+import type { AuthUser, StaffViewKind, StaffViewResult } from '@lg/contracts';
+import { createContext, type ReactNode, useContext } from 'react';
 
 /**
- * Xodim o'quvchi yoki ota-ona panelini ko'rish rejimida ochadi (Sanjar, 2026-12-15 — skd va Ona
- * tilidagidek). Server tokeni o'zgarmaydi: ma'lumot xodimning o'z huquqi va scope'i bilan
- * olinadi (ustoz — faqat o'z guruhlari), har ochilish auditga yoziladi, yozish so'rovlari
- * klientda to'xtatiladi (`ApiClient.readOnly`). Telegram yopilguncha eslab qolinadi.
+ * Ko'rish rejimi (Sanjar, 2026-12-18): ega/admin o'quvchi yoki ota-ona ilovasini AYNAN ular
+ * ko'radigandek ochadi. Server ko'rilayotgan foydalanuvchi nomidan 30 daqiqalik faqat-o'qish
+ * tokenini beradi; ilova shu token bilan qayta yuklanadi — barcha ekranlar va API javoblari
+ * haqiqiy o'quvchi/ota-ona bilan bir xil. Yozuvchi so'rovlar serverda 403 (`VIEW_READ_ONLY`).
  */
-export interface StaffView {
+export interface ViewSession {
+  accessToken: string;
+  /** ISO — token tugash vaqti (undan keyin rejimdan chiqiladi). */
+  expiresAt: string;
   view: StaffViewKind;
-  studentId: string;
+  /** Kim sifatida ko'rilyapti (tasmada). */
   name: string;
-  /** O'quvchi kodi — ro'yxatdan topish uchun (`/students?q=`). */
-  code: string;
+  user: AuthUser;
 }
 
-interface StaffViewValue {
-  current: StaffView | null;
-  open: (v: StaffView) => Promise<void>;
-  close: () => void;
-}
+const KEY = 'lg_view_session';
 
-const KEY = 'lg_staff_view';
-export const VIEW_ROLES: ReadonlySet<RoleCode> = new Set(['director', 'admin', 'teacher']);
-
-const StaffViewContext = createContext<StaffViewValue | null>(null);
-
-function stored(): StaffView | null {
+/** Saqlangan sessiya; muddati o'tgan bo'lsa — o'chiriladi va `null`. */
+export function loadViewSession(nowMs: number): ViewSession | null {
   try {
     const raw = globalThis.sessionStorage?.getItem(KEY);
-    return raw ? (JSON.parse(raw) as StaffView) : null;
+    if (!raw) return null;
+    const s = JSON.parse(raw) as ViewSession;
+    if (Date.parse(s.expiresAt) > nowMs) return s;
+    globalThis.sessionStorage?.removeItem(KEY);
   } catch {
-    return null;
+    // Buzilgan yozuv — rejim yo'q.
   }
+  return null;
 }
 
-function persist(v: StaffView | null) {
+/** Sessiyani saqlab, ilovani qayta yuklaydi — endi o'quvchi/ota-ona sifatida ochiladi. */
+export function enterViewSession(r: StaffViewResult): void {
+  const s: ViewSession = {
+    accessToken: r.accessToken,
+    expiresAt: r.expiresAt,
+    view: r.view,
+    name: r.name,
+    user: { ...r.user, roles: [r.view] },
+  };
+  globalThis.sessionStorage?.setItem(KEY, JSON.stringify(s));
+  globalThis.location?.reload();
+}
+
+/** Rejimdan chiqish: token o'chadi, ilova xodimning o'z hisobi bilan qayta ochiladi. */
+export function exitViewSession(): void {
   try {
-    if (v) globalThis.sessionStorage?.setItem(KEY, JSON.stringify(v));
-    else globalThis.sessionStorage?.removeItem(KEY);
+    globalThis.sessionStorage?.removeItem(KEY);
   } catch {
-    // Saqlab bo'lmasa — faqat shu ochilishda ishlaydi.
+    // Saqlash yo'q — baribir qayta yuklanadi.
   }
+  globalThis.location?.reload();
 }
 
-/** `role` — haqiqiy (xodim) rol; xodim bo'lmasa rejim yo'q. */
-export function StaffViewProvider({ role, children }: { role: RoleCode; children: ReactNode }) {
-  const api = useApi();
-  const qc = useQueryClient();
-  const allowed = VIEW_ROLES.has(role);
-  const [current, setCurrent] = useState<StaffView | null>(() => {
-    const v = allowed ? stored() : null;
-    api.readOnly = v ? t.staffView.readOnly : null;
-    return v;
-  });
-  const open = useCallback(
-    async (v: StaffView) => {
-      api.readOnly = null;
-      await api.request(`/students/${v.studentId}/staff-view`, {
-        method: 'POST',
-        body: { view: v.view },
-      });
-      api.readOnly = t.staffView.readOnly;
-      persist(v);
-      qc.clear();
-      setCurrent(v);
-    },
-    [api, qc],
-  );
-  const close = useCallback(() => {
-    api.readOnly = null;
-    persist(null);
-    qc.clear();
-    setCurrent(null);
-  }, [api, qc]);
-  const value = useMemo(
-    () => ({ current: allowed ? current : null, open, close }),
-    [allowed, current, open, close],
-  );
-  return <StaffViewContext.Provider value={value}>{children}</StaffViewContext.Provider>;
+const ViewSessionContext = createContext<ViewSession | null>(null);
+
+export function ViewSessionProvider(p: { value: ViewSession | null; children: ReactNode }) {
+  return <ViewSessionContext.Provider value={p.value}>{p.children}</ViewSessionContext.Provider>;
 }
 
-/** Provayder yo'q (testlar, Storybook) — rejim yo'q. */
-export function useStaffView(): StaffViewValue {
-  return useContext(StaffViewContext) ?? NONE;
+/** Joriy ko'rish sessiyasi (`null` — oddiy rejim; provayder yo'q — testlar, Storybook). */
+export function useViewSession(): ViewSession | null {
+  return useContext(ViewSessionContext);
 }
-
-const NONE: StaffViewValue = {
-  current: null,
-  open: () => Promise.resolve(),
-  close: () => undefined,
-};
