@@ -31,6 +31,8 @@ export class StudentScopeService {
     @Inject(GroupScopeService) private readonly groups: GroupScopeService,
   ) {}
 
+  private readonly inflight = new Map<string, Promise<void>>();
+
   scopeFor(user: RequestUser): StudentScope {
     if (user.role === 'director' || user.role === 'admin') return { kind: 'all' };
     if (user.role === 'guardian') {
@@ -77,8 +79,21 @@ export class StudentScopeService {
       throw new AppException(HttpStatus.FORBIDDEN, 'FORBIDDEN');
   }
 
-  /** Scope'dan tashqari — 404 (mavjudligi oshkor qilinmaydi). */
-  async assertVisible(user: RequestUser, studentId: string): Promise<void> {
+  /**
+   * Scope'dan tashqari — 404 (mavjudligi oshkor qilinmaydi).
+   * Bir vaqtda kelgan bir xil tekshiruvlar (bir so'rov ichidagi bir nechta servis) bitta DB
+   * so'roviga birlashadi; natija saqlanmaydi — bog'lanish uzilsa keyingi so'rovda darhol yopiladi.
+   */
+  assertVisible(user: RequestUser, studentId: string): Promise<void> {
+    const key = `${user.id}:${user.role}:${studentId}`;
+    const running = this.inflight.get(key);
+    if (running) return running;
+    const p = this.checkVisible(user, studentId).finally(() => this.inflight.delete(key));
+    this.inflight.set(key, p);
+    return p;
+  }
+
+  private async checkVisible(user: RequestUser, studentId: string): Promise<void> {
     const scope = this.scopeFor(user);
     const where =
       scope.kind === 'all'
