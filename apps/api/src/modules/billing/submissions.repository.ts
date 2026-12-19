@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import {
   type Database,
   enrollments,
@@ -14,10 +14,12 @@ import {
 import { allocateFifo, type Clock } from '@lg/domain';
 import { and, desc, eq, gte, inArray, isNull } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
+import { AppException } from '../../common/errors/app.exception.js';
 import { PaymentCoverageService } from './payment-coverage.service.js';
 import { BillingBalanceRepository } from './billing-balance.repository.js';
 import { BillingRepository } from './billing.repository.js';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
+import { SubmissionChecksRepository } from './submission-checks.repository.js';
 import { receiptYear } from './receipt-year.js';
 
 export interface EnrichedSubmissionRow extends PaymentSubmissionRow {
@@ -36,6 +38,7 @@ export class SubmissionsRepository {
     @Inject(BillingBalanceRepository) private readonly balance: BillingBalanceRepository,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(PaymentCoverageService) private readonly coverage: PaymentCoverageService,
+    @Inject(SubmissionChecksRepository) private readonly checks: SubmissionChecksRepository,
   ) {}
 
   async createSubmission(
@@ -176,7 +179,7 @@ export class SubmissionsRepository {
     return row ?? null;
   }
 
-  /** BR-15 Dublikat tekshiruvi: bir xil fayl yoki 10 daqiqa ichida bir xil summa. */
+  /** BR-15 Dublikat tekshiruvi: bir xil rasm yoki 10 daqiqa ichida bir xil summa. */
   async checkDuplicate(params: {
     studentId: string;
     amount: bigint;
@@ -186,15 +189,7 @@ export class SubmissionsRepository {
     const { studentId, amount, fileId, thresholdMinutes = 10 } = params;
 
     if (fileId) {
-      const [byFile] = await this.db
-        .select({ id: paymentSubmissions.id })
-        .from(paymentSubmissions)
-        .where(
-          and(
-            eq(paymentSubmissions.fileId, fileId),
-            eq(paymentSubmissions.status, 'pending_review'),
-          ),
-        );
+      const byFile = await this.checks.receiptUsed(fileId);
       if (byFile)
         return { isDuplicate: true, reason: 'Aynan shu chek fayli allaqachon yuborilgan.' };
     }
@@ -241,7 +236,7 @@ export class SubmissionsRepository {
           ),
         )
         .for('update');
-      if (!sub) throw new Error('ALREADY_REVIEWED');
+      if (!sub) throw new AppException(HttpStatus.CONFLICT, 'ALREADY_REVIEWED');
       await this.balance.lockStudent(tx, sub.studentId);
 
       const { paymentId, receiptNumber } = await this.recordPaymentAndReceipt(tx, {

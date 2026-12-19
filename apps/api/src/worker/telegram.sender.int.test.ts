@@ -49,6 +49,13 @@ async function startFakeTelegram(): Promise<string> {
       return reply
         .code(400)
         .send({ ok: false, error_code: 400, description: 'Bad Request: chat not found' });
+    if (chatId === 'same')
+      return reply.code(400).send({
+        ok: false,
+        error_code: 400,
+        description:
+          'Bad Request: message is not modified: specified new message content is exactly the same',
+      });
     if (chatId === 'flood' && !rateLimitedOnce.has(chatId)) {
       rateLimitedOnce.add(chatId);
       return reply.code(429).send({
@@ -144,6 +151,30 @@ describe('Telegram yuboruvchi (T-010, FR-RPT-6)', () => {
     const dead = t.ctx.get(QueueService).queue(QUEUES.deadLetter);
     await waitFor(async () => (await dead.getJob(`telegram__${id}`)) !== undefined);
     expect(hitsOf('bad')).toHaveLength(1);
+  });
+
+  it('B-02: "message is not modified" — muvaffaqiyat: `sent`, dead-letter va alert yoʻq', async () => {
+    const [u] = await db
+      .insert(users)
+      .values({ fullName: 'Admin B02', phone: '+998907771299' })
+      .returning();
+    const [n] = await db
+      .insert(notifications)
+      .values({ userId: u!.id, type: 'chat_message', recipient: 'same', body: 'bir xil' })
+      .returning();
+    const jobId = await t.ctx.get(TelegramOutbox).enqueue({
+      method: 'sendMessage',
+      chatId: 'same',
+      payload: { text: 'bir xil' },
+      notificationId: n!.id,
+    });
+    await waitFor(() => hitsOf('same').length >= 1);
+    await new Promise((r) => setTimeout(r, 500));
+    const dead = t.ctx.get(QueueService).queue(QUEUES.deadLetter);
+    expect(await dead.getJob(`telegram__${jobId}`)).toBeUndefined();
+    expect(hitsOf('same')).toHaveLength(1);
+    const [row] = await db.select().from(notifications).where(eq(notifications.id, n!.id));
+    expect(row?.status).toBe('sent');
   });
 
   it('T-213: Rich Message — bitta multipart, fayllar attach nomi bilan', async () => {

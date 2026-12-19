@@ -16,7 +16,19 @@ export interface AccessClaims {
   sid: string | null;
   /** `users.permissions_version` — o'zgarsa token darhol yaroqsiz (02 §1). */
   pv: number;
+  /** «Ko'rish rejimi» tokeni: `sub` — ko'rilayotgan foydalanuvchi, `view` — uni ochgan xodim. */
+  view?: ViewActor;
 }
+
+/** Ko'rish rejimini ochgan xodim (token ichida; har so'rovda holati qayta tekshiriladi). */
+export interface ViewActor {
+  id: string;
+  role: RoleCode;
+  pv: number;
+}
+
+/** Ko'rish rejimi tokeni muddati: qisqa, yangilanmaydi (Sanjar, 2026-12-18 — ≤ 30 daq). */
+export const VIEW_TTL_S = 30 * 60;
 
 /** HS256 JWT (`jose`). Vaqt — `Clock`dan (testda muzlatiladi). */
 @Injectable()
@@ -43,12 +55,45 @@ export class TokensService {
     return this.sign({ role: claims.role, pv: claims.pv, typ: 'tg' }, claims.sub, ACCESS_TTL_S);
   }
 
+  /** Ko'rish rejimi: ko'rilayotgan foydalanuvchi nomidan, faqat o'qish (guard majburlaydi). */
+  signView(claims: { sub: string; role: RoleCode; pv: number; actor: ViewActor }): Promise<string> {
+    const { actor } = claims;
+    return this.sign(
+      {
+        role: claims.role,
+        pv: claims.pv,
+        act: actor.id,
+        arole: actor.role,
+        apv: actor.pv,
+        typ: 'view',
+      },
+      claims.sub,
+      VIEW_TTL_S,
+    );
+  }
+
   async verifyAccess(token: string): Promise<AccessClaims | null> {
+    const viewed = await this.verify(token, 'view');
+    if (viewed) return this.viewClaims(viewed);
     const p = (await this.verify(token, 'access')) ?? (await this.verify(token, 'tg'));
     if (!p || typeof p['pv'] !== 'number' || typeof p['role'] !== 'string') return null;
     const sid = p['typ'] === 'access' && typeof p['sid'] === 'string' ? p['sid'] : null;
     if (p['typ'] === 'access' && !sid) return null;
     return { sub: String(p.sub), role: p['role'] as RoleCode, sid, pv: p['pv'] };
+  }
+
+  private viewClaims(p: Record<string, unknown>): AccessClaims | null {
+    const { pv, role, act, arole, apv } = p;
+    if (typeof pv !== 'number' || typeof role !== 'string') return null;
+    if (typeof act !== 'string' || typeof arole !== 'string' || typeof apv !== 'number')
+      return null;
+    return {
+      sub: String(p.sub),
+      role: role as RoleCode,
+      sid: null,
+      pv,
+      view: { id: act, role: arole as RoleCode, pv: apv },
+    };
   }
 
   private sign(payload: Record<string, unknown>, sub: string, ttl: number): Promise<string> {

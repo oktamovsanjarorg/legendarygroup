@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AuthUser } from './auth.js';
 import { ORG_LIST_FILTERS } from './org.js';
 import { normalizePhone } from './phone.js';
 
@@ -109,8 +110,24 @@ export const GuardianLookupQuery = z.object({ phone: PhoneInput });
 
 /** Xodim o'quvchi/ota-ona panelini ko'rish rejimida ochadi (Sanjar, 2026-12-15) — audit uchun. */
 export const STAFF_VIEWS = ['student', 'guardian'] as const;
-export const StaffViewRequest = z.object({ view: z.enum(STAFF_VIEWS) });
+export const StaffViewRequest = z.object({
+  view: z.enum(STAFF_VIEWS),
+  /** Ota-ona panelida: aynan qaysi ota-ona (bo'sh — Telegramga ulangan birinchisi). */
+  guardianId: z.string().uuid().optional(),
+});
+export type StaffViewRequest = z.infer<typeof StaffViewRequest>;
 export type StaffViewKind = (typeof STAFF_VIEWS)[number];
+
+/** Ko'rish rejimi sessiyasi: ko'rilayotgan foydalanuvchi nomidan qisqa muddatli token (faqat o'qish). */
+export const StaffViewResult = z.object({
+  accessToken: z.string(),
+  expiresAt: z.string(),
+  view: z.enum(STAFF_VIEWS),
+  /** Kim sifatida ko'rilyapti (ekrandagi tasma uchun). */
+  name: z.string(),
+  user: AuthUser,
+});
+export type StaffViewResult = z.infer<typeof StaffViewResult>;
 
 export const StudentGuardianSchema = z.object({
   guardianId: z.string(),

@@ -13,26 +13,23 @@ import { addDays, weekDates } from './time.js';
 import type { StripDay } from '@lg/ui-tg';
 import type { ChildToday } from '../screens/guardian/home.js';
 import type { ScheduleLesson } from '../screens/teacher/schedule.js';
-import { useStaffView } from '../session/staff-view.js';
-import { viewedStudent } from './staff-view.js';
 
 /** Oʻquvchida `group.view` yoʻq — kurs nomi dars kartasida koʻrsatilmaydi. */
 const NO_COURSES: ReadonlyMap<string, string> = new Map();
 
-/** Joriy oʻquvchi (server scope — faqat oʻzi); xodim koʻrish rejimida — tanlangan oʻquvchi. */
+/** Joriy oʻquvchi (server scope — faqat oʻzi; koʻrish rejimida ham — oʻquvchi tokeni bilan). */
 export function useCurrentStudent(enabled = true) {
   const api = useApi();
-  const view = useStaffView().current;
   return useQuery({
     enabled,
-    queryKey: studentKeys.me(view?.studentId ?? null),
-    queryFn: async () => (view ? ((await viewedStudent(api, view)) ?? null) : fetchOwnStudent(api)),
+    queryKey: studentKeys.me(),
+    queryFn: () => fetchOwnStudent(api),
   });
 }
 
 /** Kesh kalitlari — ekran va ochilishdagi oldindan yuklash (`prefetchStudentHome`) bir xil. */
 export const studentKeys = {
-  me: (viewed: string | null) => ['student', 'me', viewed] as const,
+  me: () => ['student', 'me'] as const,
   today: (id: string | undefined, today: string) => ['student', 'today', id, today] as const,
 };
 
@@ -112,7 +109,7 @@ export async function prefetchStudentHome(
   today: string,
 ): Promise<void> {
   const me = await qc.fetchQuery({
-    queryKey: studentKeys.me(null),
+    queryKey: studentKeys.me(),
     queryFn: () => fetchOwnStudent(api),
   });
   if (!me) return;

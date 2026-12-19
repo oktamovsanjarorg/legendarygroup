@@ -129,7 +129,6 @@ export function TeacherProfilePage() {
           onResults={() => void navigate({ to: '/results/overview' })}
           onTests={() => void navigate({ to: '/pick/$action', params: { action: 'tests' } })}
           onAnnounce={() => void navigate({ to: '/pick/$action', params: { action: 'announce' } })}
-          onStudentView={() => void navigate({ to: '/staff/view' })}
         />
       )}
     </QueryView>

@@ -15,6 +15,7 @@ import {
   users,
 } from '@lg/db';
 import { and, desc, eq, gte, inArray, isNull, lte, or, sql } from 'drizzle-orm';
+import { applyDiscounts } from '@lg/domain';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 
 export interface RawDebtorStudent {
@@ -105,6 +106,7 @@ export class DebtorsRepository {
         groupId: groups.id,
         groupName: groups.name,
         monthlyPrice: groups.monthlyPrice,
+        discountPercent: enrollments.discountPercent,
       })
       .from(enrollments)
       .innerJoin(groups, eq(groups.id, enrollments.groupId))
@@ -120,7 +122,10 @@ export class DebtorsRepository {
       studentId: r.studentId,
       groupId: r.groupId,
       groupName: r.groupName,
-      monthlyPrice: BigInt(r.monthlyPrice),
+      // BR-22: oylik narx — o'quvchi to'laydigani (BR-18 chegirmasi bilan, BR-40 kabi).
+      monthlyPrice: applyDiscounts(BigInt(r.monthlyPrice), [
+        { type: 'percent', percent: r.discountPercent ?? 0 },
+      ]).netPrice,
     }));
   }
 
