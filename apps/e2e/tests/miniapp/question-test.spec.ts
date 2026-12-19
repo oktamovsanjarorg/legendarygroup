@@ -81,6 +81,8 @@ async function pupilSolves(page: Page) {
   await page.getByRole('button', { name: /^a\s*Samarqand$/iu }).click();
   await expect.poll(() => mainButtonText(page)).toBe(t.onlineTest.submit);
   await clickMainButton(page);
+  // Tasdiq oynasi chiqmasdan ikkinchi bosish ham birinchi bosish bo'lib hisoblanadi (poyga).
+  await expect(page.getByRole('alertdialog')).toBeVisible();
   await clickMainButton(page);
   await expect(page.getByText(t.onlineTest.resultTitle).first()).toBeVisible();
   await shot(page, '5-oquvchi-natija');
