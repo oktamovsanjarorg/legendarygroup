@@ -59,22 +59,27 @@ Ushbu skript quyidagilarni avtomatik bajaradi:
 
 `.github/workflows/backup-restore-drill.yml` har oyning 1-sanasida avtomatik ishga tushadi yoki GitHub UI orqali qo'lda `Run workflow` tugmasi bilan ishga tushiriladi.
 
-## 5. Prod RDS snapshot drill (haqiqiy zaxira)
+## 5. Contabo tiklash sinovi (S-05) — haqiqiy zaxira
 
-`backup-restore-drill.yml` faqat CI'dagi seed bazani sinaydi. Prod zaxirasi esa RDS avtomatik
-snapshot'lari (14 kun saqlanadi) — ular quyidagicha sinaladi:
+RDS (eski joy) 2026-12-09 da o'chirilgan; endi sinov S3 dagi age-shifrlangan dump bilan, Contabo'da. Prod bazasiga **yozilmaydi**.
 
-1. Eng oxirgi snapshot: `aws rds describe-db-snapshots --db-instance-identifier lg-prod --snapshot-type automated`.
-2. Vaqtinchalik instansiya (ommaga yopiq, prod SG/subnet/parametr guruhi):
-   `aws rds restore-db-instance-from-db-snapshot --db-instance-identifier lg-drill-<sana> --db-snapshot-identifier <snapshot> --db-instance-class db.t4g.micro --db-subnet-group-name lg-prod --vpc-security-group-ids <db-sg> --db-parameter-group-name lg-prod-pg18 --no-publicly-accessible --no-multi-az --tags Key=Purpose,Value=restore-drill`
-3. Solishtirish (SSM orqali, api konteynerida): `infra/scripts/drill/compare.mjs` —
-   `DRILL_HOST=<endpoint> SNAPSHOT_TIME=<snapshot vaqti, UTC>`. Natija `ok: true` bo'lishi shart.
-4. O'chirish: `aws rds delete-db-instance --db-instance-identifier lg-drill-<sana> --skip-final-snapshot --delete-automated-backups`.
+**Kim:** maxfiy kalit faqat egasida (§1), shuning uchun sinovni egasi o'tkazadi (ishchi/server ocha olmaydi). **Qachon:** har oy 1-kuni (oylik dump chiqqach) va har yirik migratsiyadan keyin.
+
+1. Dump'ni S3'dan oling (AWS admin): `aws s3 cp s3://<lg-prod-backups-…>/db/daily/<oxirgi>.dump.age .` va `.sha256` ni ham.
+2. Kalitni vaqtincha serverga bermang: dump'ni `scp` qiling yoki skriptni kalit turgan kompyuterda (docker + age bilan) ishga tushiring. Serverda: `scp lg-….dump.age* apps1:/tmp/drill/`.
+3. Ishga tushiring: `infra/scripts/vps/restore-drill.sh /tmp/drill/lg-….dump.age ~/.config/lg/backup-age.key`.
+   Skript: sha256 tekshiradi → ochadi → tarmoqsiz vaqtinchalik `postgres:18.6-alpine` konteynerida tiklaydi → prod bilan (read-only) solishtiradi: jadvallar soni, `forbid_mutation` trigger'lari, 10 ta asosiy jadval, `audit_logs`, `payments`/`ledger_entries` yig'indilari (faqat dump vaqtigacha yaratilganlar).
+4. Oxirgi qator `"ok":true` bo'lishi shart (farq bo'lsa `FARQ` bloki chiqadi, exit 1). Konteyner va ochiq dump chiqishda o'zi o'chadi.
+5. `/tmp/drill/` ni o'chiring va natijani quyidagi jadvalga yozing.
+
+**Cheklov:** oylik _avtomatik_ sinov (kalitsiz) mumkin emas — kalit serverda bo'lmasligi §1 qoidasi. `backup-restore-drill.yml` faqat CI'dagi seed bazani sinaydi (skript/migratsiya buzilmaganini ko'rsatadi), prod zaxirasini emas.
 
 ### Natijalar
 
-| Sana       | Snapshot                     | Tiklash vaqti | Natija                                                                                                   |
-| ---------- | ---------------------------- | ------------- | -------------------------------------------------------------------------------------------------------- |
-| 2026-11-15 | rds:lg-prod-2026-11-14-21-07 | ~9 daqiqa     | ✅ `ok: true` — 64 jadval, users/audit_logs soni va pul yig'indilari teng, 11 ta forbid_mutation trigger |
+| Sana         | Zaxira                         | Tiklash vaqti | Natija                                                                               |
+| ------------ | ------------------------------ | ------------- | ------------------------------------------------------------------------------------ |
+| 2026-12-09   | Contabo birinchi kunlik backup | —             | ✅ qatorlar soni mos (qo'lda)                                                        |
+| 2026-12-19   | skript sinovi (sun'iy baza)    | <1 s          | ✅ `ok:true`; farq sun'iy ravishda kiritilganda `ok:false` — skript to'g'ri ishlaydi |
+| _kutilmoqda_ | S3 `db/daily` oxirgi (egasi)   | —             | haqiqiy dump bilan birinchi sinov egasi kalitni berganda o'tkaziladi                 |
 
-RTO (tiklash): ~10 daqiqa + DNS/konfiguratsiya almashtirish; RPO: PITR — 5 daqiqagacha, snapshot — 24 soat.
+RTO ≈ dump yuklash + tiklash (788 KB dump uchun soniyalar) + `cutover-restore.sh`; RPO ≤ 24 soat.
