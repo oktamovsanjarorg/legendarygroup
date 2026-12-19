@@ -13,6 +13,9 @@ import {
   GuardianInvitesController,
   InternalGuardianInvitesController,
 } from './guardian-invites.controller.js';
+import { GuardianCoverageController } from './guardian-coverage.controller.js';
+import { GuardianCoverageService } from './guardian-coverage.service.js';
+import { GuardianSheetService } from './guardian-sheet.service.js';
 import { GuardianInvitesService } from './guardian-invites.service.js';
 import { MiniAppJoinController } from './join/miniapp-join.controller.js';
 import { FamilyFixService } from './join/family-fix.service.js';
@@ -52,6 +55,8 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
 @Module({
   imports: [AuthModule, FilesModule, OrgModule, NotificationsModule],
   controllers: [
+    // `students/guardian-coverage` — `students/:id`dan oldin
+    GuardianCoverageController,
     StudentsController,
     StudentGuardiansController,
     GuardianLinkRequestsController,
@@ -79,6 +84,8 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     StudentsQueryService,
     StudentGuardiansService,
     GuardianLinkRequestsService,
+    GuardianCoverageService,
+    GuardianSheetService,
     GuardianInvitesService,
     JoinQueryService,
     JoinRequestsService,

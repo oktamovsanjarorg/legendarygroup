@@ -54,3 +54,20 @@ export type BotGuardianInvitePeekRequest = z.infer<typeof BotGuardianInvitePeekR
 export type BotGuardianInvitePeekResult = z.infer<typeof BotGuardianInvitePeekResult>;
 export type BotGuardianInviteAcceptRequest = z.output<typeof BotGuardianInviteAcceptRequest>;
 export type BotGuardianInviteAcceptResult = z.infer<typeof BotGuardianInviteAcceptResult>;
+
+/**
+ * F-01 (Q-9 a): ota-onasi botda yoʻq oʻquvchilar — umumiy son va guruhlar boʻyicha.
+ * `withoutParent` — har oʻquvchi bir marta (bir necha guruhda boʻlsa ham).
+ */
+export const GuardianCoverageGroup = z.object({
+  groupId: z.string(),
+  name: z.string(),
+  total: z.number().int(),
+  withoutParent: z.number().int(),
+});
+export const GuardianCoverage = z.object({
+  total: z.number().int(),
+  withoutParent: z.number().int(),
+  groups: z.array(GuardianCoverageGroup),
+});
+export type GuardianCoverage = z.infer<typeof GuardianCoverage>;

@@ -51,7 +51,7 @@ export function parentBotFilter(
 }
 
 /** Birorta ota-onasi botga ulangan oʻquvchilar (roʻyxat tegi). */
-async function guardiansOnBot(db: Database, ids: string[]): Promise<string[]> {
+export async function guardiansOnBot(db: Database, ids: string[]): Promise<string[]> {
   const rows = await db
     .selectDistinct({ studentId: studentGuardians.studentId })
     .from(studentGuardians)
