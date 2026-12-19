@@ -15,6 +15,7 @@ export const auditActionMessages = {
     'student.guardian_update': 'Ota-ona tahrirlandi',
     'student.guardian_unlink': 'Ota-ona uzildi',
     'student.guardian_link': 'Ota-ona bogʻlandi',
+    'guardian_sheet.send': 'Ota-ona taklif varagʻi (QR) botga yuborildi',
     'student.access_code_reset': 'Kirish kodi yangilandi',
     'grade.write': 'Baho qoʻyildi',
     'oral.write': 'Savol-javob natijasi kiritildi',
