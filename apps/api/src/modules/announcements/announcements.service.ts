@@ -6,8 +6,8 @@ import {
   type AnnouncementPreviewResponse,
   type AnnouncementRecipientItem,
   type AnnouncementStats,
-  type AnnouncementTargetType,
   type CreateAnnouncementRequest,
+  BOT_BLOCKED_REASON,
   DEFAULT_BRANCH_ID,
   PDF_MIME,
 } from '@lg/contracts';
@@ -15,13 +15,12 @@ import type { AnnouncementRecipientRow, AnnouncementRow, Database } from '@lg/db
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import type { RequestUser } from '../auth/index.js';
-import { DebtorsService } from '../billing/index.js';
 import { FilesService } from '../files/index.js';
 import { NotificationsService } from '../notifications/index.js';
 import { OutboxService } from '../outbox/index.js';
+import { AnnouncementAudienceService } from './announcement-audience.service.js';
 import {
   type AnnouncementsRepository,
-  type AudienceRecipient,
   AnnouncementsRepository as RepoToken,
 } from './announcements.repository.js';
 import type { Clock } from '@lg/domain';
@@ -54,6 +53,7 @@ const toItem = (
   failedCount: countOf(recipients, 'failed'),
   blockedCount: countOf(recipients, 'blocked'),
   sentAt: a.sentAt ? a.sentAt.toISOString() : null,
+  scheduledAt: a.scheduledAt ? a.scheduledAt.toISOString() : null,
   createdAt: a.createdAt.toISOString(),
 });
 
@@ -65,65 +65,30 @@ export class AnnouncementsService {
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(DB_TOKEN) private readonly db: Database,
     @Inject(OutboxService) private readonly outbox: OutboxService,
-    @Inject(DebtorsService) private readonly debtors: DebtorsService,
+    @Inject(AnnouncementAudienceService) private readonly audience: AnnouncementAudienceService,
     @Inject(FilesService) private readonly files: FilesService,
   ) {}
-
-  /** O'qituvchi doirasini tekshirish */
-  private async assertActorScope(
-    actor: RequestUser,
-    targetType: string,
-    targetId?: string | null,
-  ): Promise<void> {
-    if (actor.role === 'guardian') {
-      throw new AppException(HttpStatus.FORBIDDEN, 'FORBIDDEN');
-    }
-    if (actor.role === 'teacher') {
-      if (targetType !== 'group' || !targetId) {
-        throw new AppException(HttpStatus.FORBIDDEN, 'FORBIDDEN');
-      }
-      const allowed = await this.repo.isMainTeacher(actor.id, targetId, this.clock.today());
-      if (!allowed) {
-        throw new AppException(HttpStatus.FORBIDDEN, 'FORBIDDEN');
-      }
-    }
-  }
 
   /** E'lon oldidan auditoriya qamrovini ko'rish (Preview) */
   async preview(
     actor: RequestUser,
     query: AnnouncementPreviewQuery,
   ): Promise<AnnouncementPreviewResponse> {
-    await this.assertActorScope(actor, query.targetType, query.targetId);
-    const audience = await this.audience(query.targetType, query.targetId);
-
+    const spec = { ...query, groupIds: query.groupIds ?? [] };
+    await this.audience.assertScope(actor, spec);
+    const { recipients, blocked } = await this.audience.resolve(spec);
     return {
       targetType: query.targetType,
       targetId: query.targetId ?? null,
-      recipientCount: audience.length,
-      sampleRecipients: audience.slice(0, 5).map((r) => ({
+      recipientCount: recipients.length,
+      blockedCount: blocked.size,
+      sampleRecipients: recipients.slice(0, 5).map((r) => ({
         userId: r.userId,
         guardianName: r.guardianName,
         phone: r.phone,
         studentNames: r.studentNames,
       })),
     };
-  }
-
-  private async audience(
-    type: AnnouncementTargetType,
-    id?: string | null,
-  ): Promise<AudienceRecipient[]> {
-    return this.repo.guardiansOf(await this.studentIds(type, id ?? null));
-  }
-
-  private async studentIds(type: AnnouncementTargetType, id: string | null): Promise<string[]> {
-    if (type === 'all') return this.repo.activeStudentIds(DEFAULT_BRANCH_ID);
-    if (type === 'debtors') return this.debtors.debtorStudentIds(DEFAULT_BRANCH_ID);
-    if (!id)
-      throw new AppException(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', { field: 'targetId' });
-    const by = type === 'group' ? { groupId: id } : { courseId: id };
-    return this.repo.enrolledStudentIds(by, this.clock.today());
   }
 
   /** Faqat muallif yuklagan `announcement` fayli biriktiriladi. */
@@ -143,13 +108,21 @@ export class AnnouncementsService {
     actor: RequestUser,
     dto: CreateAnnouncementRequest,
   ): Promise<AnnouncementItem> {
-    await this.assertActorScope(actor, dto.targetType, dto.targetId);
+    const spec = { ...dto, groupIds: dto.groupIds ?? [] };
+    await this.audience.assertScope(actor, spec);
     const fileType = await this.fileTypeOf(actor, dto.fileId);
-    const audience = await this.audience(dto.targetType, dto.targetId);
-    const since = new Date(this.clock.now().getTime() - DUPLICATE_WINDOW_MS);
+    const { recipients, blocked } = await this.audience.resolve(spec);
+    const now = this.clock.now();
+    const at = dto.scheduledAt ? new Date(dto.scheduledAt) : null;
+    if (at && at.getTime() <= now.getTime()) throw this.invalid('scheduledAt');
+    const reachable = recipients.filter((r) => !blocked.has(r.userId));
     const key = { ...dto, authorId: actor.id };
     const id = await this.db.transaction(async (tx) => {
-      const sameId = await this.repo.findDuplicate(tx, key, since);
+      const sameId = await this.repo.findDuplicate(
+        tx,
+        key,
+        new Date(now.getTime() - DUPLICATE_WINDOW_MS),
+      );
       if (sameId) return sameId;
       const ann = await this.repo.createAnnouncement(tx, {
         branchId: DEFAULT_BRANCH_ID,
@@ -160,24 +133,54 @@ export class AnnouncementsService {
         targetId: dto.targetId,
         fileId: dto.fileId,
         fileType,
-        status: audience.length > 0 ? 'processing' : 'completed',
-        totalRecipients: audience.length,
-        sentAt: audience.length > 0 ? null : this.clock.now(),
+        status: at ? 'scheduled' : reachable.length > 0 ? 'processing' : 'completed',
+        totalRecipients: recipients.length,
+        sentAt: at || reachable.length > 0 ? null : now,
+        scheduledAt: at,
+        filters: {
+          recipients: dto.recipients,
+          groupIds: dto.groupIds ?? [],
+          place: dto.place ?? null,
+          subject: dto.subject ?? null,
+        },
       });
       await this.repo.insertRecipients(
         tx,
-        audience.map((a) => ({
+        recipients.map((a) => ({
           announcementId: ann.id,
           userId: a.userId,
           recipientName: a.guardianName,
           recipientPhone: a.phone,
-          status: 'queued' as const,
+          status: blocked.has(a.userId) ? ('blocked' as const) : ('queued' as const),
+          failedReason: blocked.has(a.userId) ? BOT_BLOCKED_REASON : null,
         })),
       );
-      if (audience.length > 0)
+      if (!at && reachable.length > 0)
         await this.outbox.publish('AnnouncementCreated', { announcementId: ann.id }, tx);
       return ann.id;
     });
+    return this.getById(actor, id);
+  }
+
+  /** Cron (har daqiqa): vaqti kelgan rejalashtirilgan e'lonlar yuboriladi (bir marta, atomik). */
+  async dispatchDue(): Promise<number> {
+    return this.db.transaction(async (tx) => {
+      const ids = await this.repo.claimDue(tx, this.clock.now());
+      for (const id of ids)
+        await this.outbox.publish('AnnouncementCreated', { announcementId: id }, tx);
+      return ids.length;
+    });
+  }
+
+  private invalid(field: string): AppException {
+    return new AppException(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', { field });
+  }
+
+  /** Rejalashtirilgan e'lonni (hali ketmagan bo'lsa) bekor qilish; muallif yoki direktor/admin. */
+  async cancelScheduled(actor: RequestUser, id: string): Promise<AnnouncementItem> {
+    await this.getById(actor, id);
+    if (!(await this.repo.cancelScheduled(id, this.clock.now())))
+      throw new AppException(HttpStatus.CONFLICT, 'NOT_RETRYABLE');
     return this.getById(actor, id);
   }
 
@@ -257,6 +260,7 @@ export class AnnouncementsService {
       sentCount: ann.sentCount,
       failedCount: ann.failedCount,
       blockedCount: ann.blockedCount,
+      scheduledAt: ann.scheduledAt,
       recipients: recipientItems,
     };
   }

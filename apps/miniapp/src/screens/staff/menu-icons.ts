@@ -1,4 +1,5 @@
 import {
+  Ban,
   Banknote,
   BookOpen,
   CalendarDays,
@@ -83,6 +84,7 @@ export const STAFF_ICONS: Record<StaffMenuKey, LucideIcon> = {
   chat: MessageCircle,
   announcements: Megaphone,
   undelivered: MailWarning,
+  botBlocked: Ban,
   audit: ScrollText,
   cash: Banknote,
   addExpense: ShoppingCart,

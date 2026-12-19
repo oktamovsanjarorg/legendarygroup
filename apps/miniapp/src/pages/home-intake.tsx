@@ -4,6 +4,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useJoinRequests } from '../data/staff-joins.js';
 import { useLeads } from '../data/staff-leads.js';
 import { useLinkRequests } from '../data/staff-links.js';
+import { useBotBlocked } from '../data/staff-bot-blocked.js';
 import { useGuardianCoverage } from '../data/staff-parentless.js';
 import { STAFF_ICONS, toneOf } from '../screens/staff/menu-icons.js';
 import { useMe } from '../session/session.js';
@@ -20,7 +21,7 @@ function Count({ n, fmt }: { n: number | undefined; fmt: string }) {
 }
 
 function Row(p: {
-  k: 'leads' | 'linkRequests' | 'newStudent';
+  k: 'leads' | 'linkRequests' | 'newStudent' | 'botBlocked';
   label?: string;
   fmt?: string;
   n: number | undefined;
@@ -63,6 +64,20 @@ const Parentless = () => (
   />
 );
 
+// T-523: botni bloklagan ota-onalar — faqat bo'lsa ko'rinadi.
+function Blocked() {
+  const n = (useBotBlocked().data?.items ?? []).filter((x) => x.kind === 'guardian').length;
+  if (n === 0) return null;
+  return (
+    <Row
+      k="botBlocked"
+      label={t.botBlocked.card.replace('{n}', String(n))}
+      n={undefined}
+      to="/staff/bot-blocked"
+    />
+  );
+}
+
 /**
  * «Bugun»dagi «Qabul» bloki (Sanjar, 2026-12-15): yon panelda alohida boʻlim oʻrniga — yangi
  * lidlar va kutilayotgan bogʻlanish soʻrovlari soni; bosilsa — toʻliq roʻyxat.
@@ -78,6 +93,7 @@ export function HomeIntake() {
       {leads && <Leads />}
       {links && <Links />}
       {links && <Parentless />}
+      {links && <Blocked />}
     </Section>
   );
 }

@@ -2,11 +2,15 @@ import { miniappMessages as t } from '@lg/i18n';
 import { useHaptic } from '@lg/ui-tg';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
+import { useClock } from '../data/deps.js';
 import { useAssistantDraft } from '../data/assistant.js';
 import { QueryView } from '../data/query-view.js';
 import {
+  distinct,
   emptyAnn,
+  nextSaturdayAt9,
   useAnnouncements,
+  useCancelScheduled,
   useAnnouncementStats,
   useAudience,
   useSendStaffAnnouncement,
@@ -39,9 +43,15 @@ export function StaffAnnouncementsPage() {
 
 export function StaffAnnouncementPage() {
   const { id } = useParams({ from: '/staff/announcements/$id' });
+  const cancel = useCancelScheduled();
   return (
     <QueryView query={useAnnouncementStats(id)}>
-      {(stats) => <AnnouncementView stats={stats} />}
+      {(stats) => (
+        <>
+          <ErrorNotice error={cancel.error} />
+          <AnnouncementView stats={stats} onCancel={() => cancel.mutate(id)} />
+        </>
+      )}
     </QueryView>
   );
 }
@@ -60,6 +70,7 @@ export function StaffAnnouncementNewPage() {
   const audience = useAudience(form);
   const picker = useFilePicker('announcement');
   const send = useSendStaffAnnouncement();
+  const today = useClock().today();
   return (
     <QueryView query={groups}>
       {(list) => (
@@ -72,6 +83,10 @@ export function StaffAnnouncementNewPage() {
             groups={list}
             courses={courses.data ?? []}
             count={audience.data?.recipientCount ?? null}
+            blocked={audience.data?.blockedCount}
+            places={distinct(list.map((g) => g.place))}
+            subjects={distinct(list.map((g) => g.subject))}
+            saturday={nextSaturdayAt9(today)}
             file={picker.state}
             sending={send.isPending}
             onForm={setForm}

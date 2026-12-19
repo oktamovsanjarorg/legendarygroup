@@ -121,20 +121,24 @@ export interface ChatLink {
   key: string;
   label: string;
   icon: LucideIcon;
+  /** Asosiy amal (bo'yalgan tugma), masalan «Hammaga yuborish». */
+  primary?: boolean;
   onOpen: () => void;
 }
 
 function Links({ links }: { links: readonly ChatLink[] }) {
   return (
     <nav aria-label={c.sections} className="flex gap-2 overflow-x-auto px-3 pb-2">
-      {links.map(({ key, label, icon: Icon, onOpen }) => (
+      {links.map(({ key, label, icon: Icon, primary, onOpen }) => (
         <button
           key={key}
           type="button"
           onClick={onOpen}
-          className="flex shrink-0 items-center gap-1.5 rounded-full bg-surface-alt px-3 py-1.5 text-sm font-medium text-text active:opacity-70"
+          className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium active:opacity-70 ${
+            primary ? 'bg-primary text-primary-text' : 'bg-surface-alt text-text'
+          }`}
         >
-          <Icon size={16} className="text-text-muted" aria-hidden />
+          <Icon size={16} className={primary ? undefined : 'text-text-muted'} aria-hidden />
           {label}
         </button>
       ))}

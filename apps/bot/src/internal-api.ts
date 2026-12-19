@@ -16,11 +16,13 @@ import {
   TelegramContactResult,
   type TelegramContactResult as ContactResult,
 } from '@lg/contracts';
-import type { z } from 'zod';
+import { z } from 'zod';
 import type { BotEnv } from './env.js';
 
 /** Bot → API ichki chaqiruvlari (bot DB'ga tegmaydi — 03 §2). Testda — fake. */
 export interface InternalApi {
+  /** T-523: foydalanuvchi botga yozdi (/start) yoki blokdan chiqardi — «bloklagan» belgisi olinadi. */
+  markReachable?(telegramId: number): Promise<void>;
   shareContact(input: {
     telegramId: number;
     phone: string;
@@ -160,6 +162,7 @@ export function createInternalApi(
         BotGuardianContactResult,
       ),
     ...joinApi(post),
+    ...reachableApi(post),
     chatInbox: (input) =>
       post('chat/inbox', { ...input, telegramId: String(input.telegramId) }, BotChatInboxResult),
     confirmTelegramLogin: async (challengeId, telegramId) =>
@@ -182,5 +185,14 @@ function joinApi(post: Post): Pick<InternalApi, 'join' | 'decideJoin' | 'selfInv
       post('join/decide', { telegramId: String(telegramId), data }, BotJoinDecideResult),
     selfInvite: (telegramId) =>
       post('join/invite', { telegramId: String(telegramId) }, BotSelfInviteResult),
+  };
+}
+
+/** T-523: foydalanuvchi botga yozdi — «botni bloklagan» belgisi olinadi. */
+function reachableApi(post: Post): Pick<InternalApi, 'markReachable'> {
+  return {
+    markReachable: async (telegramId) => {
+      await post('bot-blocks/reachable', { telegramId: String(telegramId) }, z.object({}).loose());
+    },
   };
 }

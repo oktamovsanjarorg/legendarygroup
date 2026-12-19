@@ -128,6 +128,7 @@ export function useStudentCard(id: string) {
           relation: t.studentCard.relations[g.relation],
           phone: g.phone ?? '',
           telegramLinked: g.linked,
+          botBlocked: g.botBlocked,
         })),
       };
     },

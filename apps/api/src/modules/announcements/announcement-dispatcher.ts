@@ -1,7 +1,9 @@
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+import { BOT_BLOCKED_REASON } from '@lg/contracts';
 import type { AnnouncementRecipientRow, AnnouncementRow } from '@lg/db';
 import type { Clock } from '@lg/domain';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
+import { BotBlocksService } from '../bot-blocks/index.js';
 import { NotificationsService } from '../notifications/index.js';
 import { EventHandlers } from '../outbox/index.js';
 import { AnnouncementsRepository } from './announcements.repository.js';
@@ -20,6 +22,7 @@ export class AnnouncementDispatcher implements OnModuleInit {
     @Inject(AnnouncementsRepository) private readonly repo: AnnouncementsRepository,
     @Inject(NotificationsService) private readonly notifications: NotificationsService,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
+    @Inject(BotBlocksService) private readonly botBlocks: BotBlocksService,
   ) {}
 
   onModuleInit(): void {
@@ -31,9 +34,19 @@ export class AnnouncementDispatcher implements OnModuleInit {
   private async dispatch(id: string): Promise<void> {
     const row = await this.repo.findById(id);
     if (!row) return;
-    for (const r of await this.repo.findRecipients(id))
-      if (r.notificationId === null && r.status === 'queued')
-        await this.sendOne(row.announcement, r);
+    const queued = (await this.repo.findRecipients(id)).filter(
+      (r) => r.notificationId === null && r.status === 'queued',
+    );
+    // T-523: rejalashtirilgan vaqtgacha botni bloklaganlar — yuborilmaydi, «bloklagan» deb hisoblanadi.
+    const blocked = await this.botBlocks.blockedAmong(queued.map((r) => r.userId));
+    for (const r of queued) {
+      if (blocked.has(r.userId))
+        await this.repo.updateRecipientDelivery(id, r.userId, {
+          status: 'blocked',
+          failedReason: BOT_BLOCKED_REASON,
+        });
+      else await this.sendOne(row.announcement, r);
+    }
     await this.repo.markCompleted(id, this.clock.now());
   }
 

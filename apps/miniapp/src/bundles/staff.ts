@@ -90,6 +90,7 @@ export {
   StaffLinkRequestsPage,
 } from '../pages/staff-links.js';
 export { StaffJoinGroupPage, StaffJoinRequestsPage } from '../pages/staff-joins.js';
+export { StaffBotBlockedPage } from '../pages/staff-bot-blocked.js';
 export { StaffParentlessPage } from '../pages/staff-parentless.js';
 export { StaffMorePage } from '../pages/staff-more.js';
 export { StaffNewPage } from '../pages/staff-new.js';

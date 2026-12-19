@@ -34,7 +34,13 @@ export const MS15_Empty: Story = {
 export const MS15_New: Story = {
   render: () => (
     <AnnFormView
-      form={{ ...emptyAnn, targetId: 'g1', title: 'Ochiq dars', body: 'Ertaga 15:00 da.' }}
+      form={{
+        ...emptyAnn,
+        targetType: 'group',
+        groupIds: ['g1'],
+        title: 'Ochiq dars',
+        body: 'Ertaga 15:00 da.',
+      }}
       groups={[{ id: 'g1', name: 'IELTS A1' }]}
       courses={[]}
       count={12}
