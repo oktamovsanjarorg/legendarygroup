@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.26.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.25.1...legendarygroup-v0.26.0) (2026-12-19)
+
+
+### Features
+
+* **auth:** ko'rish rejimi — o'quvchi/ota-ona ilovasi haqiqiy sessiyada, faqat o'qish ([#324](https://github.com/oktamovsanjarorg/legendarygroup/issues/324)) ([9c6e84d](https://github.com/oktamovsanjarorg/legendarygroup/commit/9c6e84dd8a965b80eb2b277fadcbaa5f791d195a))
+* **infra:** B-05 sertifikat muddati monitoringi va TLS runbook ([#335](https://github.com/oktamovsanjarorg/legendarygroup/issues/335)) ([88aa240](https://github.com/oktamovsanjarorg/legendarygroup/commit/88aa240ad29f184eac41bd3607872272622f3f55))
+* **infra:** S-04 xato monitoringi — log xatolari texnik Telegram chatga ([#336](https://github.com/oktamovsanjarorg/legendarygroup/issues/336)) ([56ba064](https://github.com/oktamovsanjarorg/legendarygroup/commit/56ba064e6aa30574d6ccc0aa8087fc4358ed7848))
+* **infra:** S-05 Contabo'da tiklash sinovi skripti va runbook ([#337](https://github.com/oktamovsanjarorg/legendarygroup/issues/337)) ([0b6d5bf](https://github.com/oktamovsanjarorg/legendarygroup/commit/0b6d5bfbe8ff7f79c6efcb4cd56f608abaf55943))
+* **miniapp:** T-521 tushum kesimi ekranlarda (3/5) ([#330](https://github.com/oktamovsanjarorg/legendarygroup/issues/330)) ([8ed32a5](https://github.com/oktamovsanjarorg/legendarygroup/commit/8ed32a5bfb2863f5633bfbdc18e87c17ea8c2014))
+* **miniapp:** T-522 oylik ekranlari: hisoblandi, berildi, qoldi (5/5) ([#332](https://github.com/oktamovsanjarorg/legendarygroup/issues/332)) ([d9d8bd7](https://github.com/oktamovsanjarorg/legendarygroup/commit/d9d8bd75bfbb9e50bdb93097b9d084c40a1d8bcb))
+* **org:** T-520 guruhda joy (filial) va fan (1/5) ([#328](https://github.com/oktamovsanjarorg/legendarygroup/issues/328)) ([adb3b90](https://github.com/oktamovsanjarorg/legendarygroup/commit/adb3b90a5154064f02ab82f826e014e0efea437b))
+* **payroll:** T-522 oylik berildi/qoldi har ustozga, qoralama har kuni yangilanadi (API) ([#331](https://github.com/oktamovsanjarorg/legendarygroup/issues/331)) ([e9d72bd](https://github.com/oktamovsanjarorg/legendarygroup/commit/e9d72bd5d19e691f9d031b83965b95a9ea6c3bfe))
+* **reports:** T-521 tushum joy, fan, ustoz va guruh kesimida (API) ([#329](https://github.com/oktamovsanjarorg/legendarygroup/issues/329)) ([040bc3f](https://github.com/oktamovsanjarorg/legendarygroup/commit/040bc3f79c5a5b2843909d3736c96a86ccc82983))
+* **students:** F-01 ota-onani ulash — ota-onasiz o'quvchilar va QR varaq ([#338](https://github.com/oktamovsanjarorg/legendarygroup/issues/338)) ([a7321a4](https://github.com/oktamovsanjarorg/legendarygroup/commit/a7321a4379608e64525a95636ce6c2de31ceb99d))
+* **tests:** T-320 a/3 audit + tayyor testni Excel/CSV/Word'dan import ([#325](https://github.com/oktamovsanjarorg/legendarygroup/issues/325)) ([a23daa8](https://github.com/oktamovsanjarorg/legendarygroup/commit/a23daa87c55cdb294ba49bddbdfeb37e5b0cd8c6))
+* **tests:** T-320 c/3 ustoz natijasi + e2e ([#327](https://github.com/oktamovsanjarorg/legendarygroup/issues/327)) ([3f38f7c](https://github.com/oktamovsanjarorg/legendarygroup/commit/3f38f7c535c223e0cc62e5f6c30fa75c5d4271f5))
+* **tests:** T-320 savolni qo'lda yozish, rasm, bir necha guruhga biriktirish, o'quvchi yechishi ([#326](https://github.com/oktamovsanjarorg/legendarygroup/issues/326)) ([21916db](https://github.com/oktamovsanjarorg/legendarygroup/commit/21916db9d41533fa251f1c404b9633be0357b1e0))
+
+
+### Bug Fixes
+
+* **billing:** D-01a chek takrori, 24 soatlik eslatma, kritik qarz (BR-11/13/15/22) ([#341](https://github.com/oktamovsanjarorg/legendarygroup/issues/341)) ([9f4854d](https://github.com/oktamovsanjarorg/legendarygroup/commit/9f4854d9649e83f5a2da1786d0eee48475a803cd))
+* **billing:** D-01a yanvar hisobi — kredit va ikkinchi guruh (BR-2, BR-5, BR-6) ([#340](https://github.com/oktamovsanjarorg/legendarygroup/issues/340)) ([cec2111](https://github.com/oktamovsanjarorg/legendarygroup/commit/cec211139282dc428e540312ebbc922f9ede3345))
+* **billing:** O-01 qarz eslatmasida «soʻm» ikki marta chiqishi + yanvar sinovi hisoboti ([#339](https://github.com/oktamovsanjarorg/legendarygroup/issues/339)) ([16b3bec](https://github.com/oktamovsanjarorg/legendarygroup/commit/16b3bec7b7a542ced5429c43e8c426916c8eb43c))
+
+
+### Performance Improvements
+
+* **guardian:** ota-ona bosh sahifasi — doira tekshiruvi birlashtirildi, bitta bosqichda ([#342](https://github.com/oktamovsanjarorg/legendarygroup/issues/342)) ([b1274ee](https://github.com/oktamovsanjarorg/legendarygroup/commit/b1274eea353f33c409ba2823cd001ddae3b09ac2))
+
 ## [0.25.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.25.0...legendarygroup-v0.25.1) (2026-12-19)
 
 
