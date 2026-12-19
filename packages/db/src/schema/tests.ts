@@ -4,6 +4,7 @@ import {
   type ExpectedAnswer,
   type OnlineSection,
   type OnlineTestSettings,
+  type StoredQuestion,
   TEST_MODES,
   TEST_SCALES,
   TEST_STATUSES,
@@ -55,6 +56,8 @@ export const tests = pgTable(
     /** Onlayn bloklar (savol oralig'i + ball); offline `sections` dan alohida. */
     onlineSections: jsonb('online_sections').$type<OnlineSection[]>().notNull().default([]),
     fileId: uuid('file_id').references(() => files.id, { onDelete: 'set null' }),
+    /** F-07: savol matni va variantlari (kalitsiz); to'g'ri javob `test_answer_keys`da. */
+    questions: jsonb('questions').$type<StoredQuestion[]>().notNull().default([]),
     keyVersion: integer('key_version').notNull().default(1),
     publishedAt: timestamp('published_at', { withTimezone: true }),
     createdBy: uuid('created_by')

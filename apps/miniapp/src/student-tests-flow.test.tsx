@@ -35,6 +35,7 @@ const attempt: AttemptView = {
   scale: 'percent',
   sections: [{ id: 'A', from: 1, to: 3, pointsMilli: '1000' }],
   fileId: 'f1',
+  questions: [],
   status: 'started',
   startedAt: NOW,
   deadlineAt: '2026-11-16T05:30:00.000Z',

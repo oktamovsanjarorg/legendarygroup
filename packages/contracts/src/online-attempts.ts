@@ -6,6 +6,7 @@ import {
   type OnlineSection,
   type TestScale,
 } from './online-tests.js';
+import type { AttemptQuestion } from './online-questions.js';
 
 // ---------------- T-273: o'quvchi urinishi (BR-45) ----------------
 
@@ -55,6 +56,8 @@ export interface AttemptView {
   scale: TestScale;
   sections: OnlineSection[];
   fileId: string | null;
+  /** F-07: savollar ilovada (matn + variantlar); bo'sh — faqat fayl va javoblar varag'i. */
+  questions: AttemptQuestion[];
   status: AttemptStatus;
   startedAt: string;
   /** null — vaqt cheklanmagan va test yopilish vaqti yo'q. */

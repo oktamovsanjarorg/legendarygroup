@@ -245,6 +245,18 @@ export class AttemptsService {
     });
   }
 
+  /** F-07: savol matni va variantlari (kalitsiz); rasm — qisqa muddatli havola. */
+  private async questionsOf(t: TestRow): Promise<AttemptView['questions']> {
+    return Promise.all(
+      t.questions.map(async (s, i) => ({
+        q: i + 1,
+        text: s.text,
+        options: s.options,
+        imageUrl: s.imageFileId ? (await this.files.scopedViewUrl(s.imageFileId)).url : null,
+      })),
+    );
+  }
+
   private async view(t: TestRow, a: TestAttemptRow): Promise<AttemptView> {
     const deadline = effectiveDeadline(a.deadlineAt, t.settings);
     return {
@@ -256,6 +268,7 @@ export class AttemptsService {
       scale: t.scale,
       sections: t.onlineSections,
       fileId: t.fileId,
+      questions: await this.questionsOf(t),
       status: a.status,
       startedAt: a.startedAt.toISOString(),
       deadlineAt: a.status === 'started' ? (deadline?.toISOString() ?? null) : null,
