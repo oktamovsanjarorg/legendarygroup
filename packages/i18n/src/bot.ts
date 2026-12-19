@@ -119,6 +119,8 @@ export const botMessages = {
   staffTask: {
     submissionTitle: 'Yangi toʻlov cheki',
     submissionBody: 'Chek navbatga tushdi. Ilovada «Chek navbati»ni oching.',
+    submissionOverdueTitle: 'Chek 24 soatdan beri kutmoqda',
+    submissionOverdueBody: 'Toʻlov cheki hali koʻrib chiqilmadi. Ilovada «Chek navbati»ni oching.',
     ticketTitle: 'Murojaat: {name}',
     leadTitle: 'Saytdan yangi ariza',
     leadBody: '{name} ariza qoldirdi. Ilovada «Lidlar»ni oching.',

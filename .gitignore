@@ -60,3 +60,6 @@ temp/
 apps/e2e/.fixtures.json
 apps/e2e/test-results/
 apps/e2e/playwright-report/
+
+# Python
+__pycache__/

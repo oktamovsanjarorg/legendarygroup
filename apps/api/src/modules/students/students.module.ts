@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/index.js';
 import { FilesModule } from '../files/index.js';
 import { NotificationsModule } from '../notifications/index.js';
 import { OrgModule } from '../org/index.js';
@@ -34,6 +35,7 @@ import { StudentGuardiansService } from './student-guardians.service.js';
 import { StudentScopeService } from './student-scope.service.js';
 import { PeopleDirectoryService } from './people-directory.service.js';
 import { StudentsQueryService } from './students-query.service.js';
+import { StaffViewService } from './staff-view.service.js';
 import { StudentsController } from './students.controller.js';
 import { StudentIntakeService } from './student-intake.service.js';
 import { StudentsService } from './students.service.js';
@@ -48,7 +50,7 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
  * davomat/billing modullari uchun ochiq.
  */
 @Module({
-  imports: [FilesModule, OrgModule, NotificationsModule],
+  imports: [AuthModule, FilesModule, OrgModule, NotificationsModule],
   controllers: [
     StudentsController,
     StudentGuardiansController,
@@ -71,6 +73,7 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     EnrollmentsQueryService,
     FreezesService,
     StudentsService,
+    StaffViewService,
     StudentPurgeService,
     StudentIntakeService,
     StudentsQueryService,

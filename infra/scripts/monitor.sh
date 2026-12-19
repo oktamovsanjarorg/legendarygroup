@@ -3,7 +3,7 @@
 # Legendary Group — prod monitoring (T-016, 06 §6). systemd timer har 5 daqiqada (lg-monitor).
 #
 # Tekshiruvlar: tashqi HTTPS health (Caddy + API + DB/Redis), disk > 80%, konteynerlar ishlayaptimi,
-# API 5xx > 2% va p95 > 1 s (api-stats.py, API loglaridan).
+# API 5xx > 2% va p95 > 1 s (api-stats.py, API loglaridan), TLS sertifikati muddati < 14 kun (B-05).
 # Alert → Telegram (TELEGRAM_BOT_TOKEN, ALERTS_TELEGRAM_CHAT_ID /etc/lg/production.env dan).
 # Bir xil alert — ko'pi bilan soatiga bir marta; tiklanganda "tiklandi" xabari.
 # Health va konteynerlar — 2 marta ketma-ket yiqilsa (06 §6; deploy paytidagi almashinuv alert emas).
@@ -94,4 +94,20 @@ if [[ "${LOG_ALERTS_ENABLED:-0}" == "1" ]]; then
   done | python3 "$(dirname "$0")/log-errors.py" --state "$STATE/log-errors.json" \
     | while IFS= read -r -d '' msg; do send "$msg"; done
 fi
+
+# 6. TLS sertifikat muddati (B-05): Caddy 30 kun qolganda yangilaydi; 14 kunga tushsa — yangilanish o'tmagan.
+CERT_WARN_DAYS="${CERT_WARN_DAYS:-14}"
+for host in "${APP_DOMAIN:-}" "${SITE_DOMAIN:-}"; do
+  [[ -n "$host" ]] || continue
+  key="cert-${host//[^a-zA-Z0-9]/_}"
+  days="$("$(dirname "$0")/cert-days.sh" "$host")" || days=-1
+  if (( days < 0 )); then
+    # Ulanish xatosi — health tekshiruvi ushlaydi; bu yerda sertifikat alerti emas.
+    continue
+  elif (( days < CERT_WARN_DAYS )); then
+    alert "$key" "sertifikat ${host}: ${days} kun qoldi — avtomatik yangilanish o'tmagan (runbook: tls-certificates.md)"
+  else
+    resolve "$key" "sertifikat ${host}: ${days} kun (yangilandi)"
+  fi
+done
 exit 0

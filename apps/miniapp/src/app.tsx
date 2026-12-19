@@ -4,7 +4,7 @@ import { TelegramProvider, type WebApp } from '@lg/ui-tg';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
 import { useCallback, useMemo, useState } from 'react';
-import { createApi } from './api.js';
+import { createApi, createViewApi } from './api.js';
 import { DepsProvider } from './data/deps.js';
 import { prefetchStudentHome } from './data/student-panel.js';
 import {
@@ -18,9 +18,10 @@ import { SessionGate } from './pages/gate.js';
 import { preloadHome, warmUp } from './role-bundles.js';
 import { createAppRouter } from './router.js';
 import { cloudRoleStore } from './session/role-store.js';
-import { SessionProvider, useRealMe, useSession } from './session/session.js';
+import { SessionProvider, useSession } from './session/session.js';
 import { ParentGate } from './session/parent-gate.js';
-import { StaffViewProvider } from './session/staff-view.js';
+import { loadViewSession, ViewSessionProvider } from './session/staff-view.js';
+import { miniappMessages as t } from '@lg/i18n';
 import { useSplashUntilSettled } from './splash.js';
 
 /** Deep link → boshlang'ich yo'l; foydalanuvchida link roli yo'q — "Ruxsat yo'q". */
@@ -44,14 +45,11 @@ function Routes() {
   return <RouterProvider router={router} />;
 }
 
-/** Xodimning o'quvchi/ota-ona panelini ko'rish rejimi — haqiqiy rol bo'yicha. */
 function ViewRoutes() {
   return (
-    <StaffViewProvider role={useRealMe().activeRole}>
-      <ParentGate>
-        <Routes />
-      </ParentGate>
-    </StaffViewProvider>
+    <ParentGate>
+      <Routes />
+    </ParentGate>
   );
 }
 
@@ -59,10 +57,16 @@ function ViewRoutes() {
 export function App({ webApp, clock }: { webApp: WebApp; clock?: Clock }) {
   const deps = useMemo(() => {
     const roleRef: { current: RoleCode | undefined } = { current: undefined };
+    const appClock = clock ?? systemClock;
+    // Ko'rish rejimi (ega/admin): saqlangan token bilan — o'quvchi/ota-ona sifatida, faqat o'qish.
+    const view = loadViewSession(appClock.nowMs());
     const base = {
       roleRef,
-      clock: clock ?? systemClock,
-      api: createApi(webApp.initData, () => roleRef.current),
+      view,
+      clock: appClock,
+      api: view
+        ? createViewApi(view.accessToken, t.staffView.readOnly)
+        : createApi(webApp.initData, () => roleRef.current),
       store: cloudRoleStore(webApp),
       link: parseStartParam(
         startParamOf(webApp.initDataUnsafe.start_param, globalThis.location?.search ?? ''),
@@ -90,11 +94,14 @@ export function App({ webApp, clock }: { webApp: WebApp; clock?: Clock }) {
           roleRef={deps.roleRef}
           prepare={preloadHome}
           prefetch={deps.prefetch}
+          view={deps.view}
         >
           <DepsProvider api={deps.api} clock={deps.clock}>
-            <SessionGate>
-              <ViewRoutes />
-            </SessionGate>
+            <ViewSessionProvider value={deps.view}>
+              <SessionGate>
+                <ViewRoutes />
+              </SessionGate>
+            </ViewSessionProvider>
           </DepsProvider>
         </SessionProvider>
       </QueryClientProvider>

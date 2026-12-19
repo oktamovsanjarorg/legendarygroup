@@ -40,3 +40,15 @@ export function createApi(initData: string, activeRole: () => RoleCode | undefin
     (input, init) => bootAuth(String(input), init) ?? fetch(input, init),
   );
 }
+
+/**
+ * Ko'rish rejimi klienti: token serverdan tayyor, `initData` bilan yangilanmaydi (xodim
+ * hisobiga qaytib qolmasin) — muddati tugasa 401 → rejimdan chiqiladi. Klientda ham faqat
+ * o'qish (server baribir 403 qaytaradi).
+ */
+export function createViewApi(accessToken: string, readOnly: string): ApiClient {
+  const api = new ApiClient(() => Promise.resolve(null));
+  api.setToken(accessToken);
+  api.readOnly = readOnly;
+  return api;
+}

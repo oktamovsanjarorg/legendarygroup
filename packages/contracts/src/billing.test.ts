@@ -13,6 +13,7 @@ import {
   StudentLedgerSummarySchema,
   WaivePenaltyRequest,
 } from './billing.js';
+import { ConfirmPaymentSubmissionRequest, CreatePaymentSubmissionRequest } from './submissions.js';
 
 describe('Billing contracts', () => {
   it("PeriodSchema to'g'ri formatni qabul qiladi va noto'g'risini rad etadi", () => {
@@ -98,6 +99,17 @@ describe('Billing contracts', () => {
     const waive = { reason: 'Kasal boʻlganligi tasdiqlandi' };
     expect(WaivePenaltyRequest.safeParse(waive).success).toBe(true);
     expect(WaivePenaltyRequest.safeParse({ reason: 'a' }).success).toBe(false);
+  });
+
+  it('BR-11, BR-17: 0 soʻmlik toʻlov, chek va qaytarish rad etiladi (baza xatosi 500 emas)', () => {
+    const id = '01900000-0000-7000-8000-000000000001';
+    const pay = { studentId: id, method: 'cash', amount: '0' };
+    expect(CreatePaymentRequest.safeParse(pay).success).toBe(false);
+    expect(CreatePaymentRequest.safeParse({ ...pay, amount: '1000' }).success).toBe(true);
+    expect(RefundPaymentRequest.safeParse({ ...pay, reason: 'Sabab bor' }).success).toBe(false);
+    const sub = { studentId: id, fileId: id, amountClaimed: '00' };
+    expect(CreatePaymentSubmissionRequest.safeParse(sub).success).toBe(false);
+    expect(ConfirmPaymentSubmissionRequest.safeParse({ amount: '0' }).success).toBe(false);
   });
 
   it('ReversePaymentRequest, RefundPaymentRequest va CloseCashRequest validatsiyasi', () => {

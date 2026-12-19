@@ -32,6 +32,9 @@ export const errorMessages = {
   PANEL_HANDOFF_INVALID:
     'Kirish havolasi yaroqsiz yoki muddati oʻtgan. Mini Appʼda tugmani qayta bosing.',
   ROLE_NOT_ASSIGNED: 'Sizda bu rol yoʻq.',
+  VIEW_READ_ONLY: 'Koʻrish rejimi — bu yerda hech narsa oʻzgartirilmaydi.',
+  VIEW_NOT_LINKED:
+    'Bu oʻquvchi (yoki ota-ona) hali Telegramga ulanmagan — ilovasi yoʻq, koʻrsatadigan narsa yoʻq.',
   FILE_NOT_ALLOWED: 'Bu faylni biriktirib boʻlmaydi. Rasmni qaytadan yuklang.',
   ENROLLMENT_HAS_PAYMENTS:
     'Bu guruh hisobiga toʻlov qilingan. Avval toʻlovni bekor qiling, keyin guruhdan olib tashlang.',

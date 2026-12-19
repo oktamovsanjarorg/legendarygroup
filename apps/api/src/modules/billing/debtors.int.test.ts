@@ -4,6 +4,7 @@ import {
   createDb,
   type Database,
   enrollments,
+  groups,
   invoices,
   ledgerEntries,
   paymentReminders,
@@ -15,6 +16,7 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
+import { DebtorsService } from './debtors.service.js';
 import { DebtRemindersService } from './debt-reminders.service.js';
 
 // Aging bucket haqiqiy bugungi kunga nisbatan hisoblanadi — qattiq sana (2026-11-08) 16-noyabrdan
@@ -305,5 +307,33 @@ describe('Qarzdorlik va Eslatmalar (T-208, FR-PAY-7, BR-20, 21, 22)', () => {
     expect(after.items).toHaveLength(before.items.length);
     expect(await kpi()).toBe(totalBefore);
     await db.update(students).set({ archivedAt: null }).where(eq(students.id, student2Id));
+  });
+
+  it('BR-22: chegirmali oʻquvchining bir oylik qarzi ham kritik (oylik narx — chegirma bilan)', async () => {
+    const [s] = await db
+      .insert(students)
+      .values({ fullName: 'Chegirmali Qarzdor', searchName: 'chegirmali qarzdor' })
+      .returning();
+    const studentId = s!.id;
+    await db
+      .insert(enrollments)
+      .values({ studentId, groupId, startDate: '2026-09-01', discountPercent: 10 });
+    const [g] = await db.select().from(groups).where(eq(groups.id, groupId));
+    const debt = (g!.monthlyPrice * 90n) / 100n;
+    const due = addDays(TODAY, -20);
+    const period = due.slice(0, 7);
+    const [inv] = await db
+      .insert(invoices)
+      .values({ studentId, period, dueDate: due, total: debt, status: 'open' })
+      .returning();
+    const ref = { refTable: 'invoices', refId: inv!.id };
+    await db
+      .insert(ledgerEntries)
+      .values({ studentId, entryType: 'invoice', amount: debt, ...ref });
+    const query = { bucket: 'all', criticalOnly: true, limit: 100 } as const;
+    const { items } = await t.app
+      .get(DebtorsService)
+      .getDebtors({ id: 'x', role: 'director' } as never, query as never);
+    expect(items.map((i) => i.id)).toContain(studentId);
   });
 });
