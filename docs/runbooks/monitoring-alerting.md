@@ -65,6 +65,12 @@ Prod — Contabo `apps1`. `infra/scripts/vps/bootstrap-host.sh`
   API pino loglaridan (`/api/health/*` hisobga olinmaydi).
 - 5xx alertida eng ko'p 5xx bergan 3 tagacha endpoint ham chiqadi (jami ≤ 4 qator): `12× GET /api/groups/:id`
   — query'siz, path'dagi ID'lar `:id` bilan birlashtiriladi.
+- **Xato monitoringi (S-04, Q-11 a):** `api`/`worker`/`bot` loglarida `level >= error` yoki `alert: true`
+  yozuvlari `infra/scripts/log-errors.py` orqali yig'iladi. Yangi turdagi xato (7 kunda ko'rinmagan) —
+  darhol «🆕 yangi xato»; takrorlari faqat sanaladi va kuniga bir marta (Toshkent 09:00 dan keyin)
+  «📋 kunlik takroriy xatolar» bo'lib keladi — bir xil xato soatiga bir martadan ko'p kelmaydi.
+  Shovqin bo'lmasligi uchun `/etc/lg/production.env`da `LOG_ALERTS_ENABLED=1` qo'yilganda yoqiladi
+  (B-02 tuzatilgandan keyin). Telefon raqamlari (7+ raqam) yashiriladi. Sinov: `python3 infra/scripts/log-errors_test.py`.
 - Bir xil alert ko'pi bilan soatiga bir marta; tiklanganda "✅ tiklandi".
 - Chat: `/etc/lg/production.env` → `ALERTS_TELEGRAM_CHAT_ID` (ixtiyoriy; yo'q bo'lsa faqat jurnal). Bot — asosiy bot tokeni.
 - Jurnal: `journalctl -u lg-monitor --since -1h`; holat: `systemctl list-timers lg-monitor.timer`.

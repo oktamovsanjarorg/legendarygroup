@@ -84,7 +84,18 @@ if (( total >= 20 && errors * 100 > total * 2 )); then
 else resolve api5xx "API 5xx normal (${errors}/${total})"; fi
 if (( total >= 20 && p95 > 1000 )); then alert apip95 "API p95 = ${p95} ms (5 daq)"
 else resolve apip95 "API p95 normal (${p95} ms)"; fi
-# 5. TLS sertifikat muddati (B-05): Caddy 30 kun qolganda yangilaydi; 14 kunga tushsa — yangilanish o'tmagan.
+
+# 5. Xato monitoringi (S-04, Q-11 a): level >= error yoki `alert: true` log yozuvlari.
+# Yangi turdagi xato — darhol, takrorlari — kuniga bir marta yig'ma (log-errors.py). Shovqin
+# bo'lmasligi uchun faqat LOG_ALERTS_ENABLED=1 bo'lganda (B-02 tuzatilgandan keyin yoqiladi).
+if [[ "${LOG_ALERTS_ENABLED:-0}" == "1" ]]; then
+  for svc in api worker bot; do
+    docker logs --since 6m "lg-prod-${svc}-1" 2>&1 | sed "s/^/${svc}\t/"
+  done | python3 "$(dirname "$0")/log-errors.py" --state "$STATE/log-errors.json" \
+    | while IFS= read -r -d '' msg; do send "$msg"; done
+fi
+
+# 6. TLS sertifikat muddati (B-05): Caddy 30 kun qolganda yangilaydi; 14 kunga tushsa — yangilanish o'tmagan.
 CERT_WARN_DAYS="${CERT_WARN_DAYS:-14}"
 for host in "${APP_DOMAIN:-}" "${SITE_DOMAIN:-}"; do
   [[ -n "$host" ]] || continue
