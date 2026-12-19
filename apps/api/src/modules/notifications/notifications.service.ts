@@ -26,6 +26,7 @@ import { type ManagerRole, StaffDirectoryService } from '../rbac/index.js';
 import { SmsOutbox, smsText } from '../sms/index.js';
 import { TelegramOutbox } from '../telegram/index.js';
 import { EnvService } from '../../config/env.service.js';
+import { BotBlocksService } from '../bot-blocks/index.js';
 import { NotificationsRepository } from './notifications.repository.js';
 import { shownFor } from './preference-audience.js';
 import { ChildNotificationSettingsService } from './child-settings.service.js';
@@ -85,6 +86,7 @@ export class NotificationsService {
     @Inject(SmsOutbox) private readonly sms: SmsOutbox,
     @Inject(ChildNotificationSettingsService)
     private readonly childSettings: ChildNotificationSettingsService,
+    @Inject(BotBlocksService) private readonly botBlocks: BotBlocksService,
   ) {}
 
   /**
@@ -242,6 +244,8 @@ export class NotificationsService {
   /** Telegram qabul qildi (worker). */
   async markSent(id: string, telegramMessageId?: bigint): Promise<void> {
     await this.repo.markSent(id, this.clock.now(), telegramMessageId);
+    // T-523: xabar yetdi — «botni bloklagan» belgisi (agar bor edi) olinadi.
+    await this.botBlocks.delivered(id);
   }
 
   /**

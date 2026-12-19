@@ -8,6 +8,7 @@ import { annReady, emptyAnn } from '../../data/staff-announcements.js';
 import { diffText } from '../../data/staff-audit.js';
 import { retryable, undeliveredReason } from '../../data/staff-undelivered.js';
 import { AnnFormView, AnnouncementView } from './announcements.js';
+import { BotBlockedView } from './bot-blocked.js';
 import { AuditItemView, AuditLogList } from './audit.js';
 import { annStats, auditItem, undeliveredItem } from './lists-mock.js';
 import { UndeliveredView } from './undelivered.js';
@@ -22,7 +23,13 @@ const button = (name: string | RegExp) => screen.getByRole('button', { name });
 const noop = () => undefined;
 
 describe('MS-15 Eʼlon (T-139)', () => {
-  const form = { ...emptyAnn, targetId: 'g1', title: 'Dars', body: 'Ertaga 15:00' };
+  const form = {
+    ...emptyAnn,
+    targetType: 'group' as const,
+    targetId: 'g1',
+    title: 'Dars',
+    body: 'Ertaga 15:00',
+  };
   const view = (over: object) => (
     <AnnFormView
       form={form}
@@ -43,6 +50,7 @@ describe('MS-15 Eʼlon (T-139)', () => {
     expect(annReady(form, 0)).toBe(false);
     expect(annReady({ ...form, targetId: null }, 12)).toBe(false);
     expect(annReady({ ...form, targetType: 'all', targetId: null }, 12)).toBe(true);
+    expect(annReady({ ...form, targetId: null, groupIds: ['g1', 'g2'] }, 12)).toBe(true);
     expect(annReady({ ...form, body: ' abc ' }, 12)).toBe(false);
   });
 
@@ -73,6 +81,82 @@ describe('MS-15 Eʼlon (T-139)', () => {
     expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
       'tel:+998901230001',
     ]);
+  });
+});
+
+describe('T-523 Ommaviy xabar va botni bloklaganlar', () => {
+  const form = { ...emptyAnn, title: 'Dars', body: 'Shanba 09:00' };
+  const view = (over: object) => (
+    <AnnFormView
+      form={form}
+      groups={[{ id: 'g1', name: 'A1' }]}
+      courses={[]}
+      places={['Chelak']}
+      count={12}
+      blocked={2}
+      file={{ kind: 'empty' }}
+      sending={false}
+      onForm={noop}
+      onPickFile={noop}
+      onSend={noop}
+      {...over}
+    />
+  );
+
+  it('«N kishiga ketadi (M tasi botni bloklagan)» va tasdiqda faqat yetadiganlar soni', () => {
+    const wa = wrap(view({}));
+    expect(
+      screen.getByText(t.staffAnn.countBlocked.replace('{n}', '10').replace('{m}', '2')),
+    ).toBeTruthy();
+    act(() => wa.MainButton.click());
+    expect(screen.getByText(t.staffAnn.confirm.replace('{n}', '10'))).toBeTruthy();
+  });
+
+  it('rejalashtirilgan — «Rejalashtirish» va vaqt bilan tasdiq', () => {
+    const wa = wrap(view({ form: { ...form, scheduleAt: '2026-12-26T09:00' } }));
+    expect(wa.MainButton.params.text).toBe(t.staffAnn.scheduleAction);
+    act(() => wa.MainButton.click());
+    expect(
+      screen.getByText(
+        t.staffAnn.confirmLater.replace('{at}', '2026-12-26 09:00').replace('{n}', '10'),
+      ),
+    ).toBeTruthy();
+  });
+
+  it('bir nechta guruh belgilanadi, filial filtri tanlanadi', () => {
+    const onForm = vi.fn();
+    wrap(view({ form: { ...form, targetType: 'group' }, onForm }));
+    fireEvent.click(screen.getByText('A1'));
+    expect(onForm).toHaveBeenCalledWith(expect.objectContaining({ groupIds: ['g1'] }));
+    cleanup();
+    wrap(view({ onForm }));
+    fireEvent.click(screen.getByText('Chelak'));
+    expect(onForm).toHaveBeenLastCalledWith(expect.objectContaining({ place: 'Chelak' }));
+  });
+
+  it('botni bloklaganlar: kim, kimning ota-onasi, guruh, qachondan', () => {
+    const onOpen = vi.fn();
+    wrap(
+      <BotBlockedView
+        onOpen={onOpen}
+        items={[
+          {
+            userId: 'u1',
+            kind: 'guardian',
+            name: 'Aliyeva Nodira',
+            phone: '+998901234567',
+            studentNames: ['Aliyev Vali'],
+            studentIds: ['s1'],
+            groups: ['IELTS A1'],
+            blockedAt: '2026-12-18T06:00:00.000Z',
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByText(/Ota-onasi: Aliyev Vali/u)).toBeTruthy();
+    expect(screen.getByText(/IELTS A1/u)).toBeTruthy();
+    fireEvent.click(screen.getByText('Aliyeva Nodira'));
+    expect(onOpen).toHaveBeenCalledWith('s1');
   });
 });
 

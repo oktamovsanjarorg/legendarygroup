@@ -71,12 +71,16 @@ describe('MS-06 Koʻproq (T-130)', () => {
 
   it('Eʼlonlar va Yetib bormagan — Xabarlar ichida; Xabarlarsiz — menyuda qoladi (egasi, 2026-12-14)', () => {
     const inChat = (p: readonly string[]) => chatLinksFor(p).map((i) => i.key);
-    expect(inChat(ROLE_PERMISSIONS.admin)).toEqual(['announcements', 'undelivered']);
-    expect(inChat(ROLE_PERMISSIONS.director)).toEqual(['announcements', 'undelivered']);
+    expect(inChat(ROLE_PERMISSIONS.admin)).toEqual(['announcements', 'undelivered', 'botBlocked']);
+    expect(inChat(ROLE_PERMISSIONS.director)).toEqual([
+      'announcements',
+      'undelivered',
+      'botBlocked',
+    ]);
     const noChat = ['announcement.send', 'student.manage'];
     expect(inChat(noChat)).toEqual([]);
     expect(keys(staffMenuFor(noChat, []))).toEqual(
-      expect.arrayContaining(['announcements', 'undelivered']),
+      expect.arrayContaining(['announcements', 'undelivered', 'botBlocked']),
     );
   });
 

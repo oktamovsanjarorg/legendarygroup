@@ -19,6 +19,8 @@ export interface Guardian {
   relation: string;
   phone: string;
   telegramLinked: boolean;
+  /** T-523: botni bloklagan (faqat direktor/admin ko'radi). */
+  botBlocked?: boolean;
 }
 
 const guardianText = (g: Guardian) =>
@@ -27,6 +29,7 @@ const guardianText = (g: Guardian) =>
     g.phone && formatPhone(g.phone),
     g.isPrimary && t.staffProfile.primary,
     g.notify === false && t.staffProfile.muted,
+    g.botBlocked && `🚫 ${t.botBlocked.guardianBadge}`,
     !g.telegramLinked && t.studentCard.noTelegram,
   ]
     .filter(Boolean)
@@ -172,6 +175,11 @@ export function StudentCardView({
       <header className="px-2">
         <h1 className="text-xl font-semibold text-text">{s.name}</h1>
         <p className="text-sm text-text-muted">{s.code}</p>
+        {guardians.some((g) => g.botBlocked) && (
+          <p role="status" className="mt-1 text-sm text-warning">
+            🚫 {t.botBlocked.badge}
+          </p>
+        )}
       </header>
       <DebtBox debt={s.debt} />
       <CardActions onSetup={onSetup} onPay={onPay} onResults={onResults} />

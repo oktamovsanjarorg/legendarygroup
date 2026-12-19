@@ -31,6 +31,7 @@ import { ResultsModule } from './modules/results/index.js';
 import { ForecastsModule } from './modules/forecasts/index.js';
 import { NotificationsModule } from './modules/notifications/index.js';
 import { AnnouncementsModule } from './modules/announcements/index.js';
+import { BotBlocksModule } from './modules/bot-blocks/index.js';
 import { TicketsModule } from './modules/tickets/index.js';
 import { ChatModule } from './modules/chat/index.js';
 import { GuardianModule } from './modules/guardian/index.js';
@@ -88,6 +89,7 @@ export class AppModule {
         ForecastsModule,
         NotificationsModule,
         AnnouncementsModule,
+        BotBlocksModule,
         TicketsModule,
         ChatModule,
         GuardianModule,

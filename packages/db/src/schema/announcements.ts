@@ -4,7 +4,16 @@ import {
   ANNOUNCEMENT_TARGET_TYPES,
   NOTIFICATION_STATUSES,
 } from '@lg/contracts';
-import { check, index, integer, pgTable, text, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import {
+  check,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import { createdAt, oneOf, primaryUuid, tstz, updatedAt } from './common.js';
 import { notifications } from './notifications.js';
 import { branchId } from './org.js';
@@ -24,6 +33,8 @@ export const announcements = pgTable(
     targetType: text('target_type', { enum: ANNOUNCEMENT_TARGET_TYPES }).notNull(),
     targetId: uuid('target_id'),
     /** Eskirgan (T-139): tashqi havola hech qachon yuborilmasdi — `fileId` ishlatiladi. */
+    /** Qo'shimcha filtr: `{ recipients, groupIds, place, subject }` (T-523). */
+    filters: jsonb('filters').$type<Record<string, unknown>>(),
     fileUrl: text('file_url'),
     fileId: uuid('file_id').references(() => files.id, { onDelete: 'set null' }),
     fileType: text('file_type', { enum: ANNOUNCEMENT_FILE_TYPES }),

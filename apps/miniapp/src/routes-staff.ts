@@ -75,6 +75,7 @@ export const staffRoutes = [
   route('/staff/leads/$id/convert', staff('StaffLeadConvertPage')),
   route('/staff/link-requests', staff('StaffLinkRequestsPage')),
   route('/staff/parentless', staff('StaffParentlessPage')),
+  route('/staff/bot-blocked', staff('StaffBotBlockedPage')),
   route('/staff/join-requests', staff('StaffJoinRequestsPage')),
   route('/staff/join-requests/$id/group', staff('StaffJoinGroupPage')),
   route('/staff/link-requests/$id/link', staff('StaffLinkApprovePage')),
