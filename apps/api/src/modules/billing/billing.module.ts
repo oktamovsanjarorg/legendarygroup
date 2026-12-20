@@ -29,6 +29,7 @@ import { PaymentPreviewController } from './payment-preview.controller.js';
 import { CashDayService } from './cash-day.service.js';
 import { DiscountListService } from './discount-list.service.js';
 import { PaymentPreviewService } from './payment-preview.service.js';
+import { UnpaidListService } from './unpaid-list.service.js';
 import { PaymentHistoryService } from './payment-history.service.js';
 import { PaymentViewService } from './payment-view.service.js';
 import { PaymentsService } from './payments.service.js';
@@ -97,6 +98,7 @@ import { GroupPaymentsService } from './group-payments.service.js';
     DiscountListService,
     CashDayService,
     PaymentHistoryService,
+    UnpaidListService,
     PaymentViewService,
     DiscountsRepository,
     DiscountsService,

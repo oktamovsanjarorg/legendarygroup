@@ -2,6 +2,7 @@ import type {
   EnrollmentDto,
   InvoiceWithLines,
   PaymentHistoryItem,
+  UnpaidItem,
   PaymentView,
   StudentDetail,
 } from '@lg/contracts';
@@ -101,14 +102,39 @@ const row = (over: Partial<PaymentHistoryItem>): PaymentHistoryItem => ({
   paidAt: '2026-11-20T10:00:00Z',
   receiptNumber: 'LG-2026-000123',
   cancelled: false,
+  cancelReason: null,
+  cancelledAt: null,
   coversFrom: '2026-11-01',
   coversUntil: '2026-11-30',
   ...over,
 });
-export const historyItems = [
-  row({}),
-  row({ id: 'p2', student: 'Valiyeva Lola', cancelled: true }),
-  row({ id: 'p3', student: 'Valiyeva Lola', kind: 'reversal', amount: '-600000' }),
+export const paidItems = [row({}), row({ id: 'p4', student: 'Toshmatov Bobur', amount: '400000' })];
+export const cancelledItems = [
+  row({
+    id: 'p2',
+    student: 'Valiyeva Lola',
+    cancelled: true,
+    cancelReason: 'Adashib kiritilgan',
+    cancelledAt: '2026-11-21T10:00:00Z',
+  }),
+];
+export const unpaidItems: UnpaidItem[] = [
+  {
+    studentId: 's2',
+    student: 'Gʻaniyev Sardor',
+    group: 'IELTS-1',
+    due: '600000',
+    paid: '200000',
+    remaining: '400000',
+  },
+  {
+    studentId: 's3',
+    student: 'Karimova Madina',
+    group: 'Matematika-2',
+    due: '500000',
+    paid: '0',
+    remaining: '500000',
+  },
 ];
 
 const base = {

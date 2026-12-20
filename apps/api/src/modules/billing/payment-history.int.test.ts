@@ -70,6 +70,16 @@ describe('GET /billing/payments/history (T-153, MS-24)', () => {
     expect(all.items[0]?.student).toBe('Tarix Testov');
     expect((await history('&method=card')).items).toHaveLength(1);
 
+    // Almashtirgich: «toʻlaganlar» — bekor qilingan, storno va qaytarishsiz; «bekor qilinganlar» — sabab bilan.
+    const paid = await history('&view=paid');
+    expect(paid.items.map((i) => i.amount)).toEqual(['300000']);
+    expect(paid.counts).toEqual({ paid: 1, cancelled: 1 });
+    const gone = await history('&view=cancelled');
+    expect(gone.items).toHaveLength(1);
+    expect(gone.items[0]).toMatchObject({ amount: '100000', cancelReason: 'Xato kiritilgan' });
+    expect(gone.items[0]?.cancelledAt).not.toBeNull();
+    expect(gone.total).toBe('250000');
+
     const first = await history('&limit=3');
     const second = await history(`&limit=3&cursor=${first.nextCursor ?? ''}`);
     expect([...first.items, ...second.items].map((i) => i.id)).toEqual(all.items.map((i) => i.id));

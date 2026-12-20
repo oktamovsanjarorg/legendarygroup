@@ -14,7 +14,14 @@ import {
 import { DiscountFormView, DiscountsView } from './discounts.js';
 import { PaymentDetailView, PaymentsView, ReverseView } from './payments.js';
 import { InvoiceView, RefundView, StudentFinanceView } from './student-finance.js';
-import { finance, historyItems, invoice, paymentView } from './student-mock.js';
+import {
+  cancelledItems,
+  finance,
+  invoice,
+  paidItems,
+  paymentView,
+  unpaidItems,
+} from './student-mock.js';
 
 afterEach(cleanup);
 const wrap = (ui: ReactNode): FakeWebApp => {
@@ -27,6 +34,24 @@ const type = (label: string, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const noop = () => undefined;
 const c = t.staffPayments;
+const base = {
+  period: '2026-11',
+  current: '2026-11',
+  method: null,
+  tab: 'paid' as const,
+  counts: { paid: 2, unpaid: 2, cancelled: 1 },
+  total: 1_000_000n,
+  items: [],
+  unpaid: [],
+  unpaidTotal: 900_000n,
+  hasMore: false,
+  loadingMore: false,
+  onStep: noop,
+  onMethod: noop,
+  onTab: noop,
+  onOpen: noop,
+  onMore: noop,
+};
 
 describe('MS-24 Toʻlovlar (T-153)', () => {
   it('soʻrov: huquq bor — bevosita, yoʻq — Directorga; qaytarish kaliti bilan', () => {
@@ -47,29 +72,46 @@ describe('MS-24 Toʻlovlar (T-153)', () => {
     expect(monthEnd('2026-02')).toBe('2026-02-28');
   });
 
-  it('roʻyxat: bekor qilingani belgilangan; usul filtri; davomi', () => {
-    const fns = { onMethod: vi.fn(), onOpen: vi.fn(), onMore: vi.fn() };
-    wrap(
-      <PaymentsView
-        period="2026-11"
-        current="2026-11"
-        method={null}
-        total={600_000n}
-        items={historyItems}
-        hasMore
-        loadingMore={false}
-        onStep={noop}
-        {...fns}
-      />,
-    );
-    expect(screen.getByText(new RegExp(c.cancelled))).toBeTruthy();
-    expect(screen.getByText(new RegExp(c.kinds.reversal))).toBeTruthy();
+  it('roʻyxat: toʻlaganlar; usul filtri; davomi; almashtirgichda sonlar', () => {
+    const fns = { onMethod: vi.fn(), onOpen: vi.fn(), onMore: vi.fn(), onTab: vi.fn() };
+    wrap(<PaymentsView {...base} items={paidItems} hasMore {...fns} />);
+    expect(screen.queryByText(/Valiyeva Lola/)).toBeNull();
+    expect(screen.getByRole('radio', { name: `${c.tabs.unpaid} 2` })).toBeTruthy();
+    fireEvent.click(screen.getByRole('radio', { name: `${c.tabs.cancelled} 1` }));
+    expect(fns.onTab).toHaveBeenCalledWith('cancelled');
     fireEvent.click(screen.getByRole('radio', { name: t.staffPay.methods.card }));
     expect(fns.onMethod).toHaveBeenCalledWith('card');
     fireEvent.click(button(/Karimov Aziz/));
     expect(fns.onOpen).toHaveBeenCalledWith('p1');
     fireEvent.click(button(c.more));
     expect(fns.onMore).toHaveBeenCalledOnce();
+  });
+
+  it('toʻlamaganlar: ism, guruh, qolgan summa; qatordan toʻlov oynasiga', () => {
+    const onPay = vi.fn();
+    wrap(<PaymentsView {...base} tab="unpaid" unpaid={unpaidItems} onPay={onPay} />);
+    expect(screen.getByText(/IELTS-1/)).toBeTruthy();
+    expect(screen.queryByRole('radio', { name: t.staffPay.methods.card })).toBeNull();
+    fireEvent.click(button(/Gʻaniyev Sardor/));
+    expect(onPay).toHaveBeenCalledWith('s2');
+  });
+
+  it('toʻlamaganlar: ruxsat yoʻq — qator bosilmaydi; boʻsh holat bir gap', () => {
+    wrap(<PaymentsView {...base} tab="unpaid" unpaid={unpaidItems} />);
+    expect(screen.queryByRole('button', { name: /Gʻaniyev Sardor/ })).toBeNull();
+    cleanup();
+    wrap(<PaymentsView {...base} tab="unpaid" unpaid={[]} />);
+    expect(screen.getByText(c.emptyUnpaid)).toBeTruthy();
+  });
+
+  it('bekor qilinganlar: kim, qachon, summa, sabab; boʻsh holat', () => {
+    wrap(<PaymentsView {...base} tab="cancelled" items={cancelledItems} />);
+    expect(screen.getByText(/Valiyeva Lola/)).toBeTruthy();
+    expect(screen.getByText(/Adashib kiritilgan/)).toBeTruthy();
+    expect(screen.getByText(/Bekor qilindi: /)).toBeTruthy();
+    cleanup();
+    wrap(<PaymentsView {...base} tab="cancelled" items={[]} />);
+    expect(screen.getByText(c.emptyCancelled)).toBeTruthy();
   });
 
   it('tafsilot: ruxsat boʻlsa bekor qilish; bekor qilingani — sababi', () => {

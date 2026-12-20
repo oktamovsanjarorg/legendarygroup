@@ -7,6 +7,7 @@ import type {
   PaymentMethod,
   PaymentView,
   StudentLedgerSummary,
+  UnpaidList,
 } from '@lg/contracts';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useApi } from './deps.js';
@@ -21,13 +22,18 @@ export const monthEnd = (period: string): string =>
     .slice(0, 10);
 
 /** MS-24 markaz to'lovlari — oy bo'yicha. */
-export function usePaymentHistory(period: string, method: PaymentMethod | null) {
+export function usePaymentHistory(
+  period: string,
+  method: PaymentMethod | null,
+  view: 'paid' | 'cancelled',
+) {
   const api = useApi();
   return useInfiniteQuery({
-    queryKey: [...KEY, 'history', period, method],
+    queryKey: [...KEY, 'history', period, method, view],
     initialPageParam: '',
     queryFn: ({ pageParam }) => {
       const q = new URLSearchParams({ from: `${period}-01`, to: monthEnd(period) });
+      q.set('view', view);
       if (method) q.set('method', method);
       if (pageParam) q.set('cursor', pageParam);
       return api.request<PaymentHistory>(`/billing/payments/history?${q.toString()}`);
@@ -36,7 +42,19 @@ export function usePaymentHistory(period: string, method: PaymentMethod | null) 
     select: (d) => ({
       items: d.pages.flatMap((p) => p.items),
       total: BigInt(d.pages[0]?.total ?? '0'),
+      counts: d.pages[0]?.counts ?? { paid: 0, cancelled: 0 },
     }),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** MS-24: shu oy toʻlamagan/qisman toʻlagan oʻquvchilar. */
+export function useUnpaid(period: string) {
+  const api = useApi();
+  return useQuery({
+    queryKey: [...KEY, 'unpaid', period],
+    queryFn: () => api.request<UnpaidList>(`/billing/payments/unpaid?period=${period}`),
+    select: (d) => ({ items: d.items, total: BigInt(d.total) }),
     placeholderData: keepPreviousData,
   });
 }
