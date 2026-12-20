@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PAYMENT_METHODS } from './billing.js';
+import { PAYMENT_METHODS, PeriodSchema } from './billing.js';
 
 /** To'lov, storno (teskari yozuv) yoki avansni qaytarish. */
 export const PAYMENT_KINDS = ['payment', 'reversal', 'refund'] as const;
@@ -82,6 +82,8 @@ export const PaymentHistoryQuery = z
     from: z.iso.date(),
     to: z.iso.date(),
     method: z.enum(PAYMENT_METHODS).optional(),
+    /** `paid` — faqat qabul qilingan toʻlovlar; `cancelled` — faqat bekor qilinganlar; yoʻq — hammasi. */
+    view: z.enum(['paid', 'cancelled']).optional(),
     limit: z.coerce.number().int().min(1).max(100).default(50),
     /** Oldingi sahifaning oxirgi to'lovi. */
     cursor: z.uuid().optional(),
@@ -100,6 +102,9 @@ export const PaymentHistoryItemSchema = z.object({
   receiptNumber: z.string().nullable(),
   /** Chek bekor qilingan (BR-16). */
   cancelled: z.boolean(),
+  /** Bekor qilingan boʻlsa — sabab va vaqt. */
+  cancelReason: z.string().nullable(),
+  cancelledAt: z.string().nullable(),
   /** BR-40: qaysi muddat uchun. */
   coversFrom: z.string().nullable(),
   coversUntil: z.string().nullable(),
@@ -110,6 +115,30 @@ export const PaymentHistorySchema = z.object({
   items: z.array(PaymentHistoryItemSchema),
   /** Davrdagi sof tushum (storno va qaytarishlar ayirilgan), filtr bilan. */
   total: z.string(),
+  /** Davrdagi (usul filtri bilan) qabul qilingan va bekor qilingan toʻlovlar soni. */
+  counts: z.object({ paid: z.number().int(), cancelled: z.number().int() }),
   nextCursor: z.string().nullable(),
 });
 export type PaymentHistory = z.infer<typeof PaymentHistorySchema>;
+
+/** MS-24: shu oy uchun toʻlamagan yoki qisman toʻlagan oʻquvchilar (guruh boʻyicha). */
+export const UnpaidListQuery = z.object({ period: PeriodSchema });
+export type UnpaidListQueryInput = z.infer<typeof UnpaidListQuery>;
+
+export const UnpaidItemSchema = z.object({
+  studentId: z.string().uuid(),
+  student: z.string(),
+  group: z.string(),
+  /** Shu oy shu guruh uchun hisoblangan va toʻlangan. */
+  due: z.string(),
+  paid: z.string(),
+  /** Qolgan summa (`due - paid`). */
+  remaining: z.string(),
+});
+export type UnpaidItem = z.infer<typeof UnpaidItemSchema>;
+
+export const UnpaidListSchema = z.object({
+  items: z.array(UnpaidItemSchema),
+  total: z.string(),
+});
+export type UnpaidList = z.infer<typeof UnpaidListSchema>;

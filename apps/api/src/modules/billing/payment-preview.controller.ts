@@ -11,6 +11,9 @@ import {
   PaymentPreviewQuery,
   type PaymentPreviewQueryInput,
   type PaymentView,
+  type UnpaidList,
+  UnpaidListQuery,
+  type UnpaidListQueryInput,
   FirstMonthQuery,
   type FirstMonthQueryInput,
   type FirstMonthQuote,
@@ -24,6 +27,7 @@ import { CashDayService } from './cash-day.service.js';
 import { DiscountListService } from './discount-list.service.js';
 import { PaymentHistoryService } from './payment-history.service.js';
 import { PaymentPreviewService } from './payment-preview.service.js';
+import { UnpaidListService } from './unpaid-list.service.js';
 import { PaymentViewService } from './payment-view.service.js';
 
 @ApiTags('Billing')
@@ -36,6 +40,7 @@ export class PaymentPreviewController {
     @Inject(DiscountListService) private readonly discounts: DiscountListService,
     @Inject(CashDayService) private readonly cash: CashDayService,
     @Inject(PaymentHistoryService) private readonly history: PaymentHistoryService,
+    @Inject(UnpaidListService) private readonly unpaid: UnpaidListService,
     @Inject(FirstMonthQuoteService) private readonly firstMonth: FirstMonthQuoteService,
   ) {}
 
@@ -76,6 +81,17 @@ export class PaymentPreviewController {
     @ZodQuery(PaymentHistoryQuery) query: PaymentHistoryQueryInput,
   ): Promise<PaymentHistory> {
     return this.history.list(user, query);
+  }
+
+  @Get('payments/unpaid')
+  @RequirePermission('billing.view')
+  @NoAudit('GET — yozuv yoʻq')
+  @ApiOperation({ summary: 'MS-24: shu oy toʻlamagan/qisman toʻlagan oʻquvchilar' })
+  async unpaidList(
+    @CurrentUser() user: RequestUser,
+    @ZodQuery(UnpaidListQuery) query: UnpaidListQueryInput,
+  ): Promise<UnpaidList> {
+    return this.unpaid.list(user, query);
   }
 
   @Get('payments/preview')

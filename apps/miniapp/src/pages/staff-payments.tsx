@@ -16,11 +16,17 @@ import {
   usePaymentHistory,
   usePaymentView,
   useStudentFinance,
+  useUnpaid,
 } from '../data/staff-payments.js';
 import { useStudentCard } from '../data/staff.js';
 import { DiscountFormView, DiscountsView } from '../screens/staff/discounts.js';
 import { ReasonView } from '../screens/staff/lead-forms.js';
-import { PaymentDetailView, PaymentsView, ReverseView } from '../screens/staff/payments.js';
+import {
+  PaymentDetailView,
+  PaymentsView,
+  type PaymentTab,
+  ReverseView,
+} from '../screens/staff/payments.js';
 import { InvoiceView, RefundView, StudentFinanceView } from '../screens/staff/student-finance.js';
 import { useMe } from '../session/session.js';
 import { ErrorNotice, OkNotice } from './notice.js';
@@ -30,10 +36,13 @@ const f = t.staffFinance;
 /** MS-24 Toʻlovlar tarixi (T-153). */
 export function StaffPaymentsPage() {
   const navigate = useNavigate();
+  const canPay = useMe().permissions.includes('payment.create');
   const current = useClock().today().slice(0, 7);
   const [period, setPeriod] = useState(current);
   const [method, setMethod] = useState<PaymentMethod | null>(null);
-  const query = usePaymentHistory(period, method);
+  const [tab, setTab] = useState<PaymentTab>('paid');
+  const query = usePaymentHistory(period, method, tab === 'cancelled' ? 'cancelled' : 'paid');
+  const unpaid = useUnpaid(period);
   return (
     <QueryView query={query}>
       {(d) => (
@@ -41,13 +50,23 @@ export function StaffPaymentsPage() {
           period={period}
           current={current}
           method={method}
+          tab={tab}
+          counts={{ ...d.counts, unpaid: unpaid.data?.items.length ?? 0 }}
           total={d.total}
           items={d.items}
+          unpaid={unpaid.data?.items ?? []}
+          unpaidTotal={unpaid.data?.total ?? 0n}
           hasMore={query.hasNextPage}
           loadingMore={query.isFetchingNextPage}
           onStep={(s) => setPeriod((x) => shiftPeriod(x, s))}
           onMethod={setMethod}
+          onTab={setTab}
           onOpen={(id) => void navigate({ to: '/staff/payments/$id', params: { id } })}
+          onPay={
+            canPay
+              ? (id) => void navigate({ to: '/staff/student/$id/pay', params: { id } })
+              : undefined
+          }
           onMore={() => void query.fetchNextPage()}
         />
       )}

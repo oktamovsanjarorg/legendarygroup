@@ -13,7 +13,9 @@ import {
   enrollment,
   finance,
   groupOptions,
-  historyItems,
+  cancelledItems,
+  paidItems,
+  unpaidItems,
   invoice,
   paymentView,
   studentDetail,
@@ -112,15 +114,26 @@ const list = {
   period: '2026-11',
   current: '2026-11',
   method: null,
+  tab: 'paid' as const,
+  counts: { paid: 2, unpaid: 2, cancelled: 1 },
+  unpaid: unpaidItems,
+  unpaidTotal: 900_000n,
   hasMore: false,
   loadingMore: false,
   onStep: noop,
   onMethod: noop,
+  onTab: noop,
   onOpen: noop,
   onMore: noop,
 };
 export const MS24_Payments: Story = {
-  render: () => <PaymentsView {...list} total={600_000n} items={historyItems} />,
+  render: () => <PaymentsView {...list} total={600_000n} items={paidItems} />,
+};
+export const MS24_Unpaid: Story = {
+  render: () => <PaymentsView {...list} tab="unpaid" total={0n} items={[]} onPay={noop} />,
+};
+export const MS24_Cancelled: Story = {
+  render: () => <PaymentsView {...list} tab="cancelled" total={0n} items={cancelledItems} />,
 };
 export const MS24_Empty: Story = {
   render: () => <PaymentsView {...list} total={0n} items={[]} />,

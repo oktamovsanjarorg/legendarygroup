@@ -1,4 +1,4 @@
-import type { PaymentHistoryItem, PaymentMethod, PaymentView } from '@lg/contracts';
+import type { PaymentHistoryItem, PaymentMethod, PaymentView, UnpaidItem } from '@lg/contracts';
 import { formatDateTime, formatMoney, formatPeriod, miniappMessages as t } from '@lg/i18n';
 import {
   InlineButton,
@@ -34,51 +34,110 @@ const rowText = (i: PaymentHistoryItem) =>
     .filter(Boolean)
     .join(' · ');
 
+export type PaymentTab = 'paid' | 'unpaid' | 'cancelled';
+const TABS = ['paid', 'unpaid', 'cancelled'] as const satisfies readonly PaymentTab[];
+
 export interface PaymentsViewProps {
   period: string;
   current: string;
   method: PaymentMethod | null;
+  tab: PaymentTab;
+  counts: Record<PaymentTab, number>;
   total: bigint;
   items: readonly PaymentHistoryItem[];
+  unpaid: readonly UnpaidItem[];
+  unpaidTotal: bigint;
   hasMore: boolean;
   loadingMore: boolean;
   onStep: (step: -1 | 1) => void;
   onMethod: (m: PaymentMethod | null) => void;
+  onTab: (tab: PaymentTab) => void;
   onOpen: (id: string) => void;
+  /** Toʻlov qabul qilish oynasi (ruxsat boʻlsa). */
+  onPay?: (studentId: string) => void;
   onMore: () => void;
 }
 
-/** MS-24 Toʻlovlar tarixi (T-153): oy, usul, sof tushum. */
+const cancelledRow = (i: PaymentHistoryItem) =>
+  [
+    i.cancelledAt && c.cancelledOn.replace('{time}', formatDateTime(new Date(i.cancelledAt))),
+    i.cancelReason,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+function UnpaidRows(p: Pick<PaymentsViewProps, 'unpaid' | 'unpaidTotal' | 'onPay'>) {
+  if (p.unpaid.length === 0) return <EmptyRow text={c.emptyUnpaid} />;
+  return (
+    <>
+      <div className="flex items-center justify-between rounded-xl bg-bg p-4">
+        <span className="text-sm text-text-muted">{c.remaining}</span>
+        <MoneyText amount={p.unpaidTotal} className="text-xl font-bold" />
+      </div>
+      <Section>
+        {p.unpaid.map((i) => (
+          <ListItem
+            key={`${i.studentId}-${i.group}`}
+            title={<span className="text-lg font-semibold leading-snug">{i.student}</span>}
+            subtitle={i.group}
+            after={<MoneyText amount={BigInt(i.remaining)} className="font-semibold" />}
+            chevron={p.onPay !== undefined}
+            onClick={p.onPay ? () => p.onPay?.(i.studentId) : undefined}
+          />
+        ))}
+      </Section>
+    </>
+  );
+}
+
+function HistoryRows(p: PaymentsViewProps) {
+  const cancelledTab = p.tab === 'cancelled';
+  if (p.items.length === 0) return <EmptyRow text={cancelledTab ? c.emptyCancelled : c.empty} />;
+  return (
+    <Section>
+      {p.items.map((i) => (
+        <ListItem
+          key={i.id}
+          title={i.student}
+          subtitle={cancelledTab ? `${cancelledRow(i)} · ${rowText(i)}` : rowText(i)}
+          after={<MoneyText amount={BigInt(i.amount)} />}
+          onClick={() => p.onOpen(i.id)}
+        />
+      ))}
+    </Section>
+  );
+}
+
+/** MS-24 Toʻlovlar tarixi: toʻlaganlar · toʻlamaganlar · bekor qilinganlar (oy boʻyicha). */
 export function PaymentsView(p: PaymentsViewProps) {
   return (
     <Screen title={c.title}>
       <PeriodBar period={p.period} current={p.current} onStep={p.onStep} />
-      <Segmented
-        label={c.method}
-        value={p.method ?? ALL}
-        options={[
-          { value: ALL, label: c.allMethods },
-          ...METHODS.map((m) => ({ value: m, label: t.staffPay.methods[m] })),
-        ]}
-        onChange={(v) => p.onMethod(v === ALL ? null : (v as PaymentMethod))}
+      <Segmented<PaymentTab>
+        label={c.tabsLabel}
+        value={p.tab}
+        options={TABS.map((v) => ({ value: v, label: `${c.tabs[v]} ${p.counts[v]}` }))}
+        onChange={p.onTab}
       />
-      <div className="flex items-center justify-between rounded-xl bg-bg p-4">
-        <span className="text-sm text-text-muted">{c.net}</span>
-        <MoneyText amount={p.total} className="text-xl font-bold" />
-      </div>
-      <Section>
-        {p.items.length === 0 && <EmptyRow text={c.empty} />}
-        {p.items.map((i) => (
-          <ListItem
-            key={i.id}
-            title={<span className={i.cancelled ? 'line-through' : ''}>{i.student}</span>}
-            subtitle={i.cancelled ? `${rowText(i)} · ${c.cancelled}` : rowText(i)}
-            after={<MoneyText amount={BigInt(i.amount)} />}
-            onClick={() => p.onOpen(i.id)}
+      {p.tab === 'paid' && (
+        <>
+          <Segmented
+            label={c.method}
+            value={p.method ?? ALL}
+            options={[
+              { value: ALL, label: c.allMethods },
+              ...METHODS.map((m) => ({ value: m, label: t.staffPay.methods[m] })),
+            ]}
+            onChange={(v) => p.onMethod(v === ALL ? null : (v as PaymentMethod))}
           />
-        ))}
-      </Section>
-      {p.hasMore && (
+          <div className="flex items-center justify-between rounded-xl bg-bg p-4">
+            <span className="text-sm text-text-muted">{c.net}</span>
+            <MoneyText amount={p.total} className="text-xl font-bold" />
+          </div>
+        </>
+      )}
+      {p.tab === 'unpaid' ? <UnpaidRows {...p} /> : <HistoryRows {...p} />}
+      {p.tab !== 'unpaid' && p.hasMore && (
         <InlineButton onClick={() => !p.loadingMore && p.onMore()}>{c.more}</InlineButton>
       )}
     </Screen>
