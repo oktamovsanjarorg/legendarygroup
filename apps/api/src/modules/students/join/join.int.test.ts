@@ -14,9 +14,10 @@ import {
 } from '@lg/db';
 import { formatPhone } from '@lg/i18n';
 import { and, eq } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createUserWithRole, tokenFor } from '../../../test/role-tokens.js';
 import { TEST_ENV } from '../../../test/env.js';
+import { TelegramOutbox } from '../../telegram/index.js';
 import { createRealTestApp, type TestApp } from '../../../test/test-app.js';
 
 /** T-229 (Q-131): havolasiz oʻquvchi → ism + raqam → ustoz kartasi → qaror. */
@@ -172,7 +173,8 @@ describe('T-229: bot soʻrovi', () => {
     const card = (await cardsFor(teacherId)).find((c) => c.title?.includes('Dilnura'));
     const link = actionsOf(card?.payload).find((b) => b.text.startsWith('🔗'))!;
     const r = await press(TEACHER_TG, link.data);
-    expect(r).toEqual({ toast: 'Bajarildi', result: '🔗 Bazadagi oʻquvchiga bogʻlandi' });
+    expect(r.toast).toBe('Bajarildi');
+    expect(r.result).toMatch(/^🔗 Bogʻlandi: .+ — .+, \d\d:\d\d$/);
     const [s] = await db.select().from(students).where(eq(students.id, knownId));
     const [u] = await db.select().from(users).where(eq(users.id, s!.userId!));
     expect(u?.telegramId).toBe(TG + 2n);
@@ -183,7 +185,9 @@ describe('T-229: bot soʻrovi', () => {
     expect(actionsOf(welcome?.payload)).toEqual([
       { text: '👨‍👩‍👧 Ota-onangizni ulang', data: 'inv:me' },
     ]);
-    expect((await press(ADMIN_TG, link.data)).toast).toBe('Allaqachon koʻrib chiqilgan');
+    const again = await press(ADMIN_TG, link.data);
+    expect(again.toast).toMatch(/^Allaqachon bajarilgan: .+/);
+    expect(again.result).toBe(`ℹ️ ${again.toast}`);
   });
 
   it('ustoz boshqa guruhga qoʻsha olmaydi; admin «➕ ONA-B» → yangi oʻquvchi, guruhga yozildi', async () => {
@@ -191,7 +195,9 @@ describe('T-229: bot soʻrovi', () => {
     const card = (await cardsFor(adminId)).find((c) => c.title?.includes('Yangi Keldi'));
     const toB = actionsOf(card?.payload).find((b) => b.text === '➕ ONA-B')!;
     expect((await press(TEACHER_TG, toB.data)).toast).toBe('Bu guruh sizniki emas');
-    expect((await press(ADMIN_TG, toB.data)).result).toBe('✅ ONA-B guruhiga qoʻshildi');
+    expect((await press(ADMIN_TG, toB.data)).result).toMatch(
+      /^✅ ONA-B guruhiga qoʻshildi — .+, \d\d:\d\d$/,
+    );
     const [s] = await db.select().from(students).where(eq(students.fullName, 'Yangi Keldi'));
     expect(s?.phone).toBe('+998934440077');
     const [e] = await db.select().from(enrollments).where(eq(enrollments.studentId, s!.id));
@@ -203,7 +209,33 @@ describe('T-229: bot soʻrovi', () => {
     const card = (await cardsFor(adminId)).find((c) => c.title?.includes('Begona Odam'));
     const reject = actionsOf(card?.payload).find((b) => b.text === '🚫 Begona')!;
     expect((await press(TG + 4n, reject.data)).toast).toBe('Bu amal faqat xodim uchun');
-    expect((await press(TEACHER_TG, reject.data)).result).toBe('🚫 Rad etildi');
+    expect((await press(TEACHER_TG, reject.data)).result).toMatch(
+      /^🚫 Begona deb belgilandi — .+, \d\d:\d\d$/,
+    );
+  });
+});
+
+describe('karta hal qilinsa — boshqa xodimlardagi nusxa ham yopiladi', () => {
+  it('bir xodim bosdi → ikkinchisining xabari tahrirlanadi (tugmasiz, natija bilan); bosgan xodimniki — yoʻq', async () => {
+    await submit(TG + 90n, 'Ikki Xodim', '+998934440190', false);
+    const card = (await cardsFor(adminId)).find((c) => c.title?.includes('Ikki Xodim'))!;
+    await db
+      .update(notifications)
+      .set({ telegramMessageId: 4242n })
+      .where(eq(notifications.id, card.id));
+    const add = vi.spyOn(t.app.get(TelegramOutbox), 'enqueue').mockResolvedValue('job');
+    const reject = actionsOf(card.payload).find((b) => b.text === '🚫 Begona')!;
+    await press(TEACHER_TG, reject.data);
+    const edit = add.mock.calls.map((c) => c[0]).find((m) => m.method === 'editMessageText')!;
+    expect(edit.chatId).toBe(String(ADMIN_TG));
+    const p = edit.payload as { text: string; message_id: number; reply_markup: unknown };
+    expect(p.message_id).toBe(4242);
+    expect(p.text).toMatch(/Ikki Xodim<\/b>[\s\S]*🚫 Begona deb belgilandi — .+, \d\d:\d\d$/);
+    expect(JSON.stringify(p.reply_markup)).not.toContain('callback_data');
+    expect(JSON.stringify(p.reply_markup)).toContain('web_app');
+    // bosgan xodimning chatiga server tahrir yubormaydi (uni bot oʻzi tahrirlaydi)
+    expect(add.mock.calls.some((c) => c[0].chatId === String(TEACHER_TG))).toBe(false);
+    add.mockRestore();
   });
 });
 
@@ -264,7 +296,7 @@ describe('T-229: Mini App va «Ota-onangizni ulang»', () => {
     const res = await api('POST', `students/join-requests/${item.id}/decide`, admin, {
       action: 'reject',
     });
-    expect(res.json<{ result: string }>().result).toBe('🚫 Rad etildi');
+    expect(res.json<{ result: string }>().result).toMatch(/^🚫 Begona deb belgilandi — /);
     const again = await api('POST', `students/join-requests/${item.id}/decide`, admin, {
       action: 'reject',
     });

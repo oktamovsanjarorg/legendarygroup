@@ -16,8 +16,12 @@ import { dropRole, releaseOrphanGuardian, StudentLinkService } from '../../rbac/
 import { ensurePrimary } from '../guardian-links.js';
 import type { FamilyFix } from './join-codec.js';
 import { FamilyPhoneService } from './family-phone.service.js';
-import { JoinQueryService } from './join-query.service.js';
-import { type JoinActor, JoinRefused } from './join-requests.service.js';
+import {
+  type JoinActor,
+  JoinAlreadyDone,
+  JoinQueryService,
+  JoinRefused,
+} from './join-query.service.js';
 
 const ctxOf = (a: JoinActor): AuditContext => ({
   actorId: a.userId,
@@ -63,13 +67,13 @@ export class FamilyFixService {
   /** Ota-ona → farzandlari (shu raqamdagi) bilan bogʻlanish uziladi; boshqa farzandi yoʻq boʻlsa — Telegram ham. */
   private async undoGuardian(tx: Transaction, actor: JoinActor, guardianId: string) {
     const [g] = await tx.select().from(guardians).where(eq(guardians.id, guardianId)).for('update');
-    if (!g) throw new JoinRefused('Allaqachon bekor qilingan');
+    if (!g) throw new JoinAlreadyDone('Allaqachon bekor qilingan');
     const kids = await tx
       .select({ id: students.id })
       .from(studentGuardians)
       .innerJoin(students, eq(students.id, studentGuardians.studentId))
       .where(and(eq(studentGuardians.guardianId, g.id), eq(students.phone, g.phone)));
-    if (kids.length === 0) throw new JoinRefused('Allaqachon bekor qilingan');
+    if (kids.length === 0) throw new JoinAlreadyDone('Allaqachon bekor qilingan');
     const ids = kids.map((k) => k.id);
     await this.assertMine(tx, actor, ids);
     await tx
@@ -92,7 +96,7 @@ export class FamilyFixService {
 
   private async unlinkStudent(tx: Transaction, actor: JoinActor, studentId: string) {
     const [s] = await tx.select().from(students).where(eq(students.id, studentId)).for('update');
-    if (!s?.userId) throw new JoinRefused('Allaqachon bekor qilingan');
+    if (!s?.userId) throw new JoinAlreadyDone('Allaqachon bekor qilingan');
     await tx.update(students).set({ userId: null }).where(eq(students.id, studentId));
     await dropRole(tx, s.userId, 'student', this.clock.now());
     await this.audit.record(

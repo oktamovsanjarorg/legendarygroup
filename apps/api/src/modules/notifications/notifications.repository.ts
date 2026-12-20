@@ -7,7 +7,7 @@ import {
   users,
 } from '@lg/db';
 import type { NotificationChannel, NotificationStatus, NotificationType } from '@lg/contracts';
-import { and, desc, eq, inArray, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNotNull, isNull, lt, or, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 
 /** Tranzaksiya ichida ham (event handler) ishlashi uchun. */
@@ -68,6 +68,20 @@ export class NotificationsRepository {
       .from(notifications)
       .where(eq(notifications.dedupeKey, dedupeKey));
     return row;
+  }
+
+  /** Kalit prefiksi bo'yicha yuborilgan Telegram kartalar (bir hodisa — bir necha xodimga). */
+  async findSentCardsByPrefix(prefix: string) {
+    return this.db
+      .select()
+      .from(notifications)
+      .where(
+        and(
+          sql`starts_with(${notifications.dedupeKey}, ${prefix})`,
+          eq(notifications.channel, 'telegram'),
+          isNotNull(notifications.telegramMessageId),
+        ),
+      );
   }
 
   /** Karta matni va tugmalari yangilandi (Telegram'dagi xabar alohida tahrirlanadi). */
