@@ -193,7 +193,7 @@ export class DebtorsService {
     const nextIndex = startIndex + limit;
     const nextCursor = nextIndex < all.length ? String(nextIndex) : null;
 
-    return { items, totalDebt, nextCursor };
+    return { items, totalDebt, count: all.length, nextCursor };
   }
 
   /** W-15 Qarzdorlar ro'yxatini CSV ko'rinishida eksport qilish. */

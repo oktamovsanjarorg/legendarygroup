@@ -1,5 +1,6 @@
 import {
   type AcquisitionSource,
+  type LeadCounts,
   type LeadDto,
   LeadExistsDetails,
   type LeadStatsDto,
@@ -74,6 +75,18 @@ export function useLeads(status: LeadStatus, q: string) {
       api.request<LeadDto[]>(
         `/leads?status=${status}${term ? `&q=${encodeURIComponent(term)}` : ''}`,
       ),
+    placeholderData: (prev) => prev,
+  });
+}
+
+/** Bosqichlar soni (tab yonida) — qidiruv bilan. */
+export function useLeadCounts(q: string) {
+  const api = useApi();
+  const term = q.trim();
+  return useQuery({
+    queryKey: [...KEY, 'counts', term],
+    queryFn: () =>
+      api.request<LeadCounts>(`/leads/counts${term ? `?q=${encodeURIComponent(term)}` : ''}`),
     placeholderData: (prev) => prev,
   });
 }

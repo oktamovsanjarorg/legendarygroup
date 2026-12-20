@@ -28,7 +28,15 @@ function show(d: Partial<DebtorItem> = {}, over: Partial<DebtorsViewProps> = {})
   const filter = { bucket: 'all' as const, search: '' };
   const items = [{ ...item, ...d }];
   render(
-    <DebtorsView items={items} total={1_300_000n} filter={filter} canPay {...fns} {...over} />,
+    <DebtorsView
+      items={items}
+      total={1_300_000n}
+      count={1}
+      filter={filter}
+      canPay
+      {...fns}
+      {...over}
+    />,
   );
   return fns;
 }
@@ -46,6 +54,11 @@ describe('MS-08 Qarzdorlar (T-132)', () => {
     fireEvent.click(screen.getByRole('button', { name: c.remind }));
     expect(fns.onRemind).toHaveBeenCalledWith(item);
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('jami qarz yonida qarzdorlar soni (barcha sahifalar)', () => {
+    show({}, { count: 12 });
+    expect(screen.getByText(new RegExp(`${c.total} · 12 nafar`))).toBeTruthy();
   });
 
   it('Q-100: Telegram ulanmagan — eslatma tugmasi yoʻq, sababi yozilgan', () => {

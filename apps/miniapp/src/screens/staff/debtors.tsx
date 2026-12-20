@@ -24,7 +24,7 @@ const overdueText = (d: DebtorItem) =>
 function DebtorRow({ d, onOpen }: { d: DebtorItem; onOpen: () => void }) {
   return (
     <ListItem
-      title={d.name}
+      title={<span className="text-lg font-semibold leading-snug">{d.name}</span>}
       subtitle={`${d.group} · ${overdueText(d)}`}
       after={
         <span className="flex flex-col items-end gap-1">
@@ -61,9 +61,23 @@ function SheetInfo({ d }: { d: DebtorItem }) {
   );
 }
 
+/** Jami qarz va necha kishi (barcha sahifalar). */
+function Total(p: { total: bigint; count: number }) {
+  return (
+    <p className="flex justify-between px-4 text-text-muted">
+      <span>
+        {c.total} · {c.people.replace('{n}', String(p.count))}
+      </span>
+      <MoneyText amount={-p.total} className="font-semibold" />
+    </p>
+  );
+}
+
 export interface DebtorsViewProps {
   items: readonly DebtorItem[];
   total: bigint;
+  /** Filtrdagi qarzdorlar soni (barcha sahifalar). */
+  count: number;
   filter: DebtorFilter;
   canPay: boolean;
   onFilter: (f: DebtorFilter) => void;
@@ -110,10 +124,7 @@ export function DebtorsView(p: DebtorsViewProps) {
         <EmptyState title={c.empty} hint={c.emptyHint} />
       ) : (
         <>
-          <p className="flex justify-between px-4 text-text-muted">
-            <span>{c.total}</span>
-            <MoneyText amount={-p.total} className="font-semibold" />
-          </p>
+          <Total total={p.total} count={p.count} />
           <Section>
             {p.items.map((d) => (
               <DebtorRow key={d.id} d={d} onOpen={() => setOpenId(d.id)} />

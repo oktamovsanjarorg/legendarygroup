@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { convertRequest, existingLeadId, leadForm, leadReady } from '../../data/staff-leads.js';
 import { emptyNewStudent } from '../../data/staff-new.js';
 import { LeadTrialView, ReasonView } from './lead-forms.js';
-import { LeadView } from './leads.js';
+import { LeadsView, LeadView } from './leads.js';
 import { lead, lesson } from './lists-mock.js';
 
 afterEach(cleanup);
@@ -34,6 +34,24 @@ describe('MS-09 Lidlar (T-133, Q-87)', () => {
       {...over}
     />
   );
+
+  it('T-524: bosqich tablarida son', () => {
+    wrap(
+      <LeadsView
+        items={[lead]}
+        status="new"
+        counts={{ new: 3, contacted: 1, trial: 0, won: 7, lost: 2 }}
+        query=""
+        summary={null}
+        onStatus={noop}
+        onQuery={noop}
+        onOpen={noop}
+        onAdd={noop}
+      />,
+    );
+    expect(screen.getByRole('radio', { name: `${t.leads.tabs.new} 3` })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: `${t.leads.tabs.won} 7` })).toBeTruthy();
+  });
 
   it('keyingi qadamlar — Q-87 oqimidan; rad etish alohida (sabab bilan)', () => {
     const onStatus = vi.fn();

@@ -33,6 +33,7 @@ export function StaffDebtorsPage() {
           <DebtorsView
             items={d.items}
             total={d.total}
+            count={d.count}
             filter={filter}
             canPay={me.permissions.includes('payment.create')}
             onFilter={setFilter}

@@ -285,6 +285,7 @@ export const staffMessages = {
   debtors: {
     title: 'Qarzdorlar',
     total: 'Jami qarz',
+    people: '{n} nafar',
     buckets: { all: 'Hammasi', d0_7: '0–7 kun', d8_30: '8–30', d30: '30+' },
     bucketLabel: 'Kechikish muddati',
     search: 'Ism, ID yoki ota-ona raqami',

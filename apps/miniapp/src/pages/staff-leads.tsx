@@ -3,7 +3,13 @@ import { miniappMessages as t } from '@lg/i18n';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { QueryView } from '../data/query-view.js';
-import { useLead, useLeadSave, useLeads, useLeadStats } from '../data/staff-leads.js';
+import {
+  useLead,
+  useLeadCounts,
+  useLeadSave,
+  useLeads,
+  useLeadStats,
+} from '../data/staff-leads.js';
 import { LeadsView, LeadView } from '../screens/staff/leads.js';
 import { ErrorNotice } from './notice.js';
 
@@ -14,12 +20,14 @@ export function StaffLeadsPage() {
   const [q, setQ] = useState('');
   const query = useLeads(status, q);
   const total = useLeadStats().data?.total;
+  const counts = useLeadCounts(q).data;
   return (
     <QueryView query={query}>
       {(items) => (
         <LeadsView
           items={items}
           status={status}
+          counts={counts}
           query={q}
           summary={
             total

@@ -14,6 +14,7 @@ const list = (items: (typeof lead)[]) => (
   <LeadsView
     items={items}
     status="new"
+    counts={{ new: items.length, contacted: 4, trial: 2, won: 18, lost: 6 }}
     query=""
     summary="Shu oy: 12 ta lid, oʻquvchi boʻldi — 25%"
     onStatus={noop}

@@ -133,6 +133,11 @@ export const LeadStats = z.object({
   bySource: z.array(Funnel.extend({ source: z.enum(ACQUISITION_SOURCES).nullable() })),
 });
 
+/** Bosqichlar soni (tab yonida): `q` — ism yoki telefon. */
+export const LeadCountsQuery = z.object({ q: z.string().trim().max(100).optional() });
+export const LeadCounts = z.record(z.enum(LEAD_STATUSES), z.number().int());
+export type LeadCounts = z.infer<typeof LeadCounts>;
+
 export type CreateLeadRequest = z.output<typeof CreateLeadRequest>;
 export type UpdateLeadRequest = z.output<typeof UpdateLeadRequest>;
 export type ConvertLeadRequest = z.output<typeof ConvertLeadRequest>;

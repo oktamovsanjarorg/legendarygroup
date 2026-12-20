@@ -265,6 +265,8 @@ export type DebtorListQueryInput = z.infer<typeof DebtorListQuery>;
 export const DebtorListResponseSchema = z.object({
   items: z.array(DebtorItemSchema),
   totalDebt: z.string(),
+  /** Filtrdagi qarzdorlar soni (barcha sahifalar). */
+  count: z.number().int(),
   nextCursor: z.string().nullable(),
 });
 export type DebtorListResponse = z.infer<typeof DebtorListResponseSchema>;
