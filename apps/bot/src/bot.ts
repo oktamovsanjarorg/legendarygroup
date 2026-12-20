@@ -39,6 +39,18 @@ export function createBot(deps: BotDeps): Bot {
   const url = deps.env.TELEGRAM_MINIAPP_URL;
 
   bot.use(dedupeUpdates(deps.store));
+  // T-523: /start yoki botni blokdan chiqarish — «botni bloklagan» belgisi olinadi (javobni kutmaydi).
+  bot.use(async (ctx, next) => {
+    const chat = ctx.myChatMember;
+    const back = chat
+      ? chat.new_chat_member.status === 'member'
+      : ctx.message?.text?.startsWith('/start');
+    if (back && ctx.chat?.type === 'private' && ctx.from)
+      void deps.api
+        .markReachable?.(ctx.from.id)
+        .catch((err: unknown) => deps.log.error({ err }, 'markReachable xatosi'));
+    await next();
+  });
   // T-229: havolasiz — oʻquvchi (ism → raqam → ustoz kartasi); kartadagi tugmalar
   registerJoin(bot, deps.api, deps.store, () => openAppKeyboard(url));
   // T-223: raqamni qoʻlda yozish — boshqa matn ishlovchilaridan oldin

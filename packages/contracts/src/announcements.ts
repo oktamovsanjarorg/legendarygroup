@@ -17,6 +17,15 @@ export type AnnouncementStatus = (typeof ANNOUNCEMENT_STATUSES)[number];
 export const ANNOUNCEMENT_FILE_TYPES = ['image', 'document'] as const;
 export type AnnouncementFileType = (typeof ANNOUNCEMENT_FILE_TYPES)[number];
 
+/** Kimga: ota-onalarga (standart), faqat o'quvchilarga yoki ikkalasiga. */
+export const ANNOUNCEMENT_RECIPIENTS = ['guardians', 'students', 'everyone'] as const;
+export type AnnouncementRecipients = (typeof ANNOUNCEMENT_RECIPIENTS)[number];
+
+/** Telegram'ga yetmaydigan qabul qiluvchi: botni bloklagan (403). */
+export const BOT_BLOCKED_REASON = 'BOT_BLOCKED';
+
+const placeOrSubject = z.string().trim().min(2).max(60);
+
 export const CreateAnnouncementSchema = z
   .object({
     title: z.string().trim().min(3).max(200),
@@ -26,12 +35,19 @@ export const CreateAnnouncementSchema = z
     targetId: z.string().uuid().optional().nullable(),
     /** `announcement` maqsadli yuklangan fayl (rasm/PDF). */
     fileId: z.uuid().optional().nullable(),
+    recipients: z.enum(ANNOUNCEMENT_RECIPIENTS).default('guardians'),
+    /** Bir nechta guruh (`targetType: 'group'`, `targetId` o'rniga). */
+    groupIds: z.array(z.uuid()).max(100).optional(),
+    /** Filial (joy) va fan — `targetType: 'all'` ni toraytiradi. */
+    place: placeOrSubject.optional().nullable(),
+    subject: placeOrSubject.optional().nullable(),
+    /** Rejalashtirilgan yuborish vaqti (ISO); yo'q — hozir. */
+    scheduledAt: z.iso.datetime({ offset: true }).optional().nullable(),
   })
   .refine(
     (data) => {
-      if ((data.targetType === 'course' || data.targetType === 'group') && !data.targetId) {
-        return false;
-      }
+      if (data.targetType === 'course' && !data.targetId) return false;
+      if (data.targetType === 'group' && !data.targetId && !data.groupIds?.length) return false;
       return true;
     },
     {
@@ -41,9 +57,19 @@ export const CreateAnnouncementSchema = z
   );
 export type CreateAnnouncementRequest = z.infer<typeof CreateAnnouncementSchema>;
 
+const csvUuids = z
+  .string()
+  .transform((v) => v.split(',').filter(Boolean))
+  .pipe(z.array(z.uuid()).max(100));
+
 export const AnnouncementPreviewQuerySchema = z.object({
   targetType: z.enum(ANNOUNCEMENT_TARGET_TYPES),
   targetId: z.string().uuid().optional(),
+  recipients: z.enum(ANNOUNCEMENT_RECIPIENTS).default('guardians'),
+  /** Vergul bilan ajratilgan guruh ID'lari. */
+  groupIds: csvUuids.optional(),
+  place: placeOrSubject.optional(),
+  subject: placeOrSubject.optional(),
 });
 export type AnnouncementPreviewQuery = z.infer<typeof AnnouncementPreviewQuerySchema>;
 
@@ -51,6 +77,8 @@ export const AnnouncementPreviewResponseSchema = z.object({
   targetType: z.enum(ANNOUNCEMENT_TARGET_TYPES),
   targetId: z.string().uuid().nullable(),
   recipientCount: z.number().int().nonnegative(),
+  /** Shulardan nechtasi botni bloklagan — ularga xabar bormaydi. */
+  blockedCount: z.number().int().nonnegative(),
   sampleRecipients: z.array(
     z.object({
       userId: z.string().uuid(),
@@ -83,6 +111,7 @@ export const AnnouncementStatsSchema = z.object({
   sentCount: z.number().int().nonnegative(),
   failedCount: z.number().int().nonnegative(),
   blockedCount: z.number().int().nonnegative(),
+  scheduledAt: z.string().nullable(),
   recipients: z.array(AnnouncementRecipientItemSchema),
 });
 export type AnnouncementStats = z.infer<typeof AnnouncementStatsSchema>;
@@ -104,6 +133,7 @@ export const AnnouncementItemSchema = z.object({
   failedCount: z.number().int().nonnegative(),
   blockedCount: z.number().int().nonnegative(),
   sentAt: z.string().nullable(),
+  scheduledAt: z.string().nullable(),
   createdAt: z.string(),
 });
 export type AnnouncementItem = z.infer<typeof AnnouncementItemSchema>;
@@ -115,3 +145,24 @@ export const AnnouncementListQuerySchema = z.object({
   status: z.enum(ANNOUNCEMENT_STATUSES).optional(),
 });
 export type AnnouncementListQuery = z.infer<typeof AnnouncementListQuerySchema>;
+
+/** «Botni bloklaganlar» (T-523): kim, kimning ota-onasi, guruh, qachondan. */
+export const BotBlockedItemSchema = z.object({
+  userId: z.string().uuid(),
+  kind: z.enum(['guardian', 'student']),
+  name: z.string(),
+  phone: z.string(),
+  /** Ota-ona uchun — farzandlari; o'quvchi uchun — bo'sh. */
+  studentNames: z.array(z.string()),
+  /** Bog'liq o'quvchi ID'lari (kartaga o'tish uchun). */
+  studentIds: z.array(z.string().uuid()),
+  groups: z.array(z.string()),
+  blockedAt: z.string(),
+});
+export type BotBlockedItem = z.infer<typeof BotBlockedItemSchema>;
+
+export const BotBlockedListSchema = z.object({
+  total: z.number().int().nonnegative(),
+  items: z.array(BotBlockedItemSchema),
+});
+export type BotBlockedList = z.infer<typeof BotBlockedListSchema>;

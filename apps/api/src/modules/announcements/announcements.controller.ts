@@ -67,6 +67,17 @@ export class AnnouncementsController {
     return this.service.getById(actor, id);
   }
 
+  @Post(':id/cancel')
+  @RequirePermission('announcement.send')
+  @Audit({ action: 'announcement.cancel', entity: 'announcement' })
+  @ApiOperation({ summary: 'T-523: rejalashtirilgan eʼlonni bekor qilish' })
+  async cancel(
+    @CurrentUser() actor: RequestUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<AnnouncementItem> {
+    return this.service.cancelScheduled(actor, id);
+  }
+
   @Get(':id/stats')
   @RequirePermission('announcement.send')
   @NoAudit('Eʼlon statistikasi')

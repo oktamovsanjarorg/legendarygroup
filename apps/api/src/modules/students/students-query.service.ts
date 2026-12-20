@@ -1,3 +1,4 @@
+import { BotBlocksService } from '../bot-blocks/index.js';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import {
   type GuardianLookupResult,
@@ -90,6 +91,7 @@ export class StudentsQueryService {
     @Inject(StudentScopeService) private readonly scope: StudentScopeService,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(GroupsQueryService) private readonly groups: GroupsQueryService,
+    @Inject(BotBlocksService) private readonly botBlocks: BotBlocksService,
   ) {}
 
   /** Saralash `created_at desc, id desc`, cursor pagination (12-ai-playbook.md §5). */
@@ -145,7 +147,23 @@ export class StudentsQueryService {
     const [row] = await this.db.select().from(students).where(eq(students.id, id));
     if (!row) throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
     const viewer = { role: user.role, guardianId: await this.scope.guardianIdOf(user) };
-    return toDetail(row, await this.links(id), viewer);
+    const links = await this.links(id);
+    const out = toDetail(row, links, viewer);
+    if (user.role !== 'admin' && user.role !== 'director') return out;
+    // T-523: «botni bloklagan» belgisi — faqat direktor/admin ko'radi.
+    const own = row.userId ? [row.userId] : [];
+    const blocked = await this.botBlocks.blockedAmong([
+      ...links.flatMap((l) => l.guardian.userId ?? []),
+      ...own,
+    ]);
+    return {
+      ...out,
+      botBlocked: blocked.size > 0,
+      guardians: out.guardians.map((g, i) => ({
+        ...g,
+        botBlocked: blocked.has(links[i]?.guardian.userId ?? ''),
+      })),
+    };
   }
 
   async links(studentId: string, tx: Database | Transaction = this.db): Promise<GuardianLink[]> {

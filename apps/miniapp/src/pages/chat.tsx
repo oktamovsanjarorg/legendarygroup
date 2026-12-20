@@ -1,6 +1,7 @@
 import type { ChatListFilter } from '@lg/contracts';
 import { useHaptic, useWide } from '@lg/ui-tg';
 import { useNavigate, useParams, useRouterState } from '@tanstack/react-router';
+import { Megaphone } from 'lucide-react';
 import { useState } from 'react';
 import { useChatActions, useChatPeople, useChatThread, useChatThreads } from '../data/chat.js';
 import { useClock } from '../data/deps.js';
@@ -32,13 +33,28 @@ export function ChatThreadsPage() {
   const today = useToday();
   const me = useMe();
   const staff = me.activeRole === 'admin' || me.activeRole === 'director';
+  const broadcast: ChatLink[] =
+    staff && me.permissions.includes('announcement.send')
+      ? [
+          {
+            key: 'broadcast',
+            label: t.staffAnn.addAll,
+            icon: Megaphone,
+            primary: true,
+            onOpen: () => void navigate({ to: '/staff/announcements/new' }),
+          },
+        ]
+      : [];
   const links: ChatLink[] = staff
-    ? chatLinksFor(me.permissions).map((i) => ({
-        key: i.key,
-        label: t.staffMore.items[i.key],
-        icon: STAFF_ICONS[i.key],
-        onOpen: () => void navigate({ to: i.to }),
-      }))
+    ? [
+        ...broadcast,
+        ...chatLinksFor(me.permissions).map((i) => ({
+          key: i.key,
+          label: t.staffMore.items[i.key],
+          icon: STAFF_ICONS[i.key],
+          onOpen: () => void navigate({ to: i.to }),
+        })),
+      ]
     : [];
   return (
     <QueryView query={query}>

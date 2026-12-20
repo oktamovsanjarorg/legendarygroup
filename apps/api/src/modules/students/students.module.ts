@@ -1,3 +1,4 @@
+import { BotBlocksModule } from '../bot-blocks/index.js';
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/index.js';
 import { FilesModule } from '../files/index.js';
@@ -53,7 +54,7 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
  * davomat/billing modullari uchun ochiq.
  */
 @Module({
-  imports: [AuthModule, FilesModule, OrgModule, NotificationsModule],
+  imports: [AuthModule, FilesModule, OrgModule, NotificationsModule, BotBlocksModule],
   controllers: [
     // `students/guardian-coverage` — `students/:id`dan oldin
     GuardianCoverageController,
