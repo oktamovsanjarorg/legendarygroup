@@ -121,6 +121,29 @@ const command = (text: string, userId = 42): Update => ({
 });
 
 describe('Bot (T-010, T-110)', () => {
+  it('T-523: /start va blokdan chiqarish — «botni bloklagan» belgisi olinadi', async () => {
+    const reached: number[] = [];
+    const api = { ...fakeApi(), markReachable: async (id: number) => void reached.push(id) };
+    const { bot } = setup('https://app.example.uz/app', api);
+    await bot.handleUpdate(command('/start', 42));
+    await bot.handleUpdate(command('/help', 43));
+    await bot.handleUpdate({
+      update_id: ++updateId,
+      my_chat_member: {
+        chat: { id: 44, type: 'private', first_name: 'Ali' },
+        from: { id: 44, is_bot: false, first_name: 'Ali' },
+        date: 1_794_000_000,
+        old_chat_member: {
+          status: 'kicked',
+          user: { id: 1, is_bot: true, first_name: 'LG' },
+          until_date: 0,
+        },
+        new_chat_member: { status: 'member', user: { id: 1, is_bot: true, first_name: 'LG' } },
+      },
+    } as Update);
+    expect(reached).toEqual([42, 44]);
+  });
+
   it('/start bogʻlangan foydalanuvchi — salomlashuv va Mini App tugmasi', async () => {
     const { bot, calls } = setup();
     await bot.handleUpdate(command('/start', 42));

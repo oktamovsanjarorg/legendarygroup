@@ -55,6 +55,7 @@ export const staffMessages = {
       chat: 'Xabarlar',
       announcements: 'Eʼlonlar',
       undelivered: 'Yetib bormagan xabarlar',
+      botBlocked: 'Botni bloklaganlar',
       groups: 'Guruhlar',
       calendar: 'Darslar kalendari',
       attendance: 'Davomat',

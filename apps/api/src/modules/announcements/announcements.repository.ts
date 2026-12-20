@@ -8,28 +8,15 @@ import {
   announcementRecipients,
   announcements,
   type Database,
-  enrollments,
-  groupTeachers,
-  groups,
-  guardians,
-  studentGuardians,
-  students,
   type Transaction,
   users,
 } from '@lg/db';
-import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lte, or, sql } from 'drizzle-orm';
-import { studentNotArchived } from '../../common/db/archive.js';
+import { and, asc, desc, eq, gte, inArray, isNull, lte, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import type { Clock } from '@lg/domain';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 
-export interface AudienceRecipient {
-  userId: string;
-  guardianName: string;
-  phone: string | null;
-  studentNames: string[];
-  branchId: string;
-}
+export type { AudienceRecipient } from './announcement-audience.repository.js';
 
 export interface CreateAnnouncementInput {
   branchId: string;
@@ -43,6 +30,8 @@ export interface CreateAnnouncementInput {
   status: AnnouncementStatus;
   totalRecipients: number;
   sentAt: Date | null;
+  scheduledAt?: Date | null;
+  filters?: Record<string, unknown> | null;
 }
 
 @Injectable()
@@ -51,105 +40,6 @@ export class AnnouncementsRepository {
     @Inject(DB_TOKEN) private readonly db: Database,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
   ) {}
-
-  /** Q-62: e'lonni faqat guruhning bugungi asosiy (`main`) ustozi yuboradi. */
-  async isMainTeacher(teacherUserId: string, groupId: string, today: string): Promise<boolean> {
-    const [row] = await this.db
-      .select({ id: groupTeachers.groupId })
-      .from(groupTeachers)
-      .where(
-        and(
-          eq(groupTeachers.teacherId, teacherUserId),
-          eq(groupTeachers.groupId, groupId),
-          eq(groupTeachers.role, 'main'),
-          lte(groupTeachers.fromDate, today),
-          or(isNull(groupTeachers.toDate), gte(groupTeachers.toDate, today)),
-        ),
-      );
-    return Boolean(row);
-  }
-
-  /** O'quvchilarning botga ulangan (foydalanuvchisi bor) ota-onalari. */
-  async guardiansOf(studentIds: string[]): Promise<AudienceRecipient[]> {
-    if (studentIds.length === 0) return [];
-    const rows = await this.db
-      .select({
-        userId: guardians.userId,
-        guardianName: guardians.fullName,
-        phone: guardians.phone,
-        studentName: students.fullName,
-        branchId: guardians.branchId,
-      })
-      .from(studentGuardians)
-      .innerJoin(guardians, eq(guardians.id, studentGuardians.guardianId))
-      .innerJoin(students, eq(students.id, studentGuardians.studentId))
-      .where(
-        and(
-          inArray(studentGuardians.studentId, studentIds),
-          eq(studentGuardians.notify, true),
-          isNotNull(guardians.userId),
-          isNull(students.archivedAt),
-        ),
-      );
-    return this.groupAudienceRows(rows);
-  }
-
-  /** Hali chiqmagan (chiqish kuni bugundan oldin emas) a'zolar. */
-  async enrolledStudentIds(
-    by: { groupId: string } | { courseId: string },
-    today: string,
-  ): Promise<string[]> {
-    const rows = await this.db
-      .selectDistinct({ studentId: enrollments.studentId })
-      .from(enrollments)
-      .innerJoin(groups, eq(groups.id, enrollments.groupId))
-      .where(
-        and(
-          'groupId' in by ? eq(groups.id, by.groupId) : eq(groups.courseId, by.courseId),
-          or(isNull(enrollments.endDate), gte(enrollments.endDate, today)),
-          studentNotArchived(enrollments.studentId),
-        ),
-      );
-    return rows.map((r) => r.studentId);
-  }
-
-  async activeStudentIds(branchId: string): Promise<string[]> {
-    const rows = await this.db
-      .select({ id: students.id })
-      .from(students)
-      .where(and(eq(students.branchId, branchId), isNull(students.archivedAt)));
-    return rows.map((r) => r.id);
-  }
-
-  private groupAudienceRows(
-    rows: Array<{
-      userId: string | null;
-      guardianName: string;
-      phone: string;
-      studentName: string;
-      branchId: string;
-    }>,
-  ): AudienceRecipient[] {
-    const map = new Map<string, AudienceRecipient>();
-    for (const r of rows) {
-      if (!r.userId) continue;
-      const existing = map.get(r.userId);
-      if (existing) {
-        if (!existing.studentNames.includes(r.studentName)) {
-          existing.studentNames.push(r.studentName);
-        }
-      } else {
-        map.set(r.userId, {
-          userId: r.userId,
-          guardianName: r.guardianName,
-          phone: r.phone,
-          studentNames: [r.studentName],
-          branchId: r.branchId,
-        });
-      }
-    }
-    return Array.from(map.values());
-  }
 
   /** Yangi e'lon yaratish */
   async createAnnouncement(tx: Transaction, data: CreateAnnouncementInput) {
@@ -167,6 +57,8 @@ export class AnnouncementsRepository {
         status: data.status,
         totalRecipients: data.totalRecipients,
         sentAt: data.sentAt,
+        scheduledAt: data.scheduledAt ?? null,
+        filters: data.filters ?? null,
         createdAt: this.clock.now(),
       })
       .returning();
@@ -225,6 +117,7 @@ export class AnnouncementsRepository {
       recipientName: string;
       recipientPhone: string | null;
       status: 'queued' | 'sent' | 'failed' | 'blocked';
+      failedReason?: string | null;
     }>,
   ) {
     if (items.length === 0) return [];
@@ -297,5 +190,25 @@ export class AnnouncementsRepository {
       .from(announcementRecipients)
       .where(inArray(announcementRecipients.announcementId, announcementIds))
       .orderBy(asc(announcementRecipients.recipientName));
+  }
+
+  /** Vaqti kelgan rejalashtirilgan e'lonlar: `processing` ga o'tkaziladi (bir marta — atomik). */
+  async claimDue(tx: Transaction, now: Date): Promise<string[]> {
+    const rows = await tx
+      .update(announcements)
+      .set({ status: 'processing', updatedAt: now })
+      .where(and(eq(announcements.status, 'scheduled'), lte(announcements.scheduledAt, now)))
+      .returning({ id: announcements.id });
+    return rows.map((r) => r.id);
+  }
+
+  /** Rejalashtirilgan e'lonni bekor qilish (faqat hali ketmaganini). */
+  async cancelScheduled(id: string, now: Date): Promise<boolean> {
+    const rows = await this.db
+      .update(announcements)
+      .set({ status: 'cancelled', updatedAt: now })
+      .where(and(eq(announcements.id, id), eq(announcements.status, 'scheduled')))
+      .returning({ id: announcements.id });
+    return rows.length > 0;
   }
 }

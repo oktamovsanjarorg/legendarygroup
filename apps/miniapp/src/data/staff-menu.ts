@@ -25,6 +25,7 @@ export type StaffMenuKey =
   | 'chat'
   | 'announcements'
   | 'undelivered'
+  | 'botBlocked'
   | 'approvals'
   | 'finance'
   | 'payroll'
@@ -117,6 +118,13 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
     to: '/staff/undelivered',
     inChat: true,
   },
+  {
+    key: 'botBlocked',
+    section: 'comms',
+    permission: 'student.manage',
+    to: '/staff/bot-blocked',
+    inChat: true,
+  },
   { key: 'approvals', section: 'control', permission: 'approval.decide', to: '/staff/approvals' },
   // `stats.operational` ustozda ham bor (scope bilan) — markaz hisobotlari faqat xodim menyusida
   { key: 'reports', section: 'control', permission: 'stats.operational', to: '/staff/reports' },
@@ -147,7 +155,7 @@ export const INNER_PATHS: Partial<Record<StaffMenuKey | 'students', readonly str
   calendar: ['/staff/lessons'],
   results: ['/results'],
   finance: ['/staff/expenses'],
-  chat: ['/staff/announcements', '/staff/undelivered'],
+  chat: ['/staff/announcements', '/staff/undelivered', '/staff/bot-blocked'],
 };
 
 /** Xabarlar ekrani yuqorisidagi havolalar (E'lonlar, Yetib bormagan) — ruxsat boʻyicha. */

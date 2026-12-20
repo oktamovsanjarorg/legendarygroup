@@ -1,9 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { JoinSuggestion } from '@lg/contracts';
-import { type Database, type Transaction } from '@lg/db';
+import { type Database, type Transaction, users } from '@lg/db';
 import type { Clock } from '@lg/domain';
 import { normalizeUz } from '@lg/i18n';
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { CLOCK_TOKEN } from '../../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../../common/db/db.tokens.js';
 import { StaffDirectoryService } from '../../rbac/index.js';
@@ -24,6 +24,9 @@ export interface JoinActor {
 /** Kutilmagan holat: qaror bajarilmadi (xabar — foydalanuvchiga). */
 export class JoinRefused extends Error {}
 
+/** Karta allaqachon hal qilingan: xabar tugmalari ham yopiladi (bot kartani tahrirlaydi). */
+export class JoinAlreadyDone extends JoinRefused {}
+
 /** 47-band: shundan yuqori — «kuchli» moslik (prod: aynan bir xil ism 1.00, aka-uka ~0.4–0.5). */
 export const STRONG_SIMILARITY = 0.6;
 
@@ -41,6 +44,12 @@ export class JoinQueryService {
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(StaffDirectoryService) private readonly staff: StaffDirectoryService,
   ) {}
+
+  /** Xodimning ismi — karta ostidagi «kim bajardi» qatori uchun. */
+  async userName(userId: string): Promise<string> {
+    const [u] = await this.db.select({ n: users.fullName }).from(users).where(eq(users.id, userId));
+    return u?.n ?? '—';
+  }
 
   /** Telegram'ga hali ulanmagan faol oʻquvchilardan 3 ta eng oʻxshashi. */
   async suggestions(

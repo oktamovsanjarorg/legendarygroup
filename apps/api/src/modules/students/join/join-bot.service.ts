@@ -2,11 +2,16 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { BotJoinDecideResult, BotSelfInviteResult, JoinDecision } from '@lg/contracts';
 import { type Database, roles, students, userRoles, users } from '@lg/db';
 import { and, eq, inArray } from 'drizzle-orm';
+import type { Clock } from '@lg/domain';
+import { CLOCK_TOKEN } from '../../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../../common/db/db.tokens.js';
+import { NotificationCardService } from '../../notifications/index.js';
 import { GuardianInvitesService } from '../guardian-invites.service.js';
 import { FamilyFixService } from './family-fix.service.js';
-import { parseFamilyData, parseJoinData } from './join-codec.js';
+import { type FamilyFix, familyData, parseFamilyData, parseJoinData } from './join-codec.js';
+import { JoinAlreadyDone, JoinQueryService } from './join-query.service.js';
 import { type JoinActor, JoinRefused, JoinRequestsService } from './join-requests.service.js';
+import { withWho } from './join-result.js';
 
 const STAFF = ['director', 'admin', 'teacher'] as const;
 
@@ -18,6 +23,9 @@ export class JoinBotService {
     @Inject(JoinRequestsService) private readonly joins: JoinRequestsService,
     @Inject(GuardianInvitesService) private readonly invites: GuardianInvitesService,
     @Inject(FamilyFixService) private readonly fixes: FamilyFixService,
+    @Inject(JoinQueryService) private readonly query: JoinQueryService,
+    @Inject(NotificationCardService) private readonly cards: NotificationCardService,
+    @Inject(CLOCK_TOKEN) private readonly clock: Clock,
   ) {}
 
   async decide(telegramId: bigint, data: string): Promise<BotJoinDecideResult> {
@@ -26,7 +34,7 @@ export class JoinBotService {
     if (!a && !fix) return { toast: 'Tugma eskirgan' };
     const actor = await this.actor(telegramId);
     if (!actor) return { toast: 'Bu amal faqat xodim uchun' };
-    if (fix) return this.refusable(() => this.fixes.apply(actor, fix));
+    if (fix) return this.refusable(() => this.applyFix(actor, telegramId, fix));
     if (!a) return { toast: 'Tugma eskirgan' };
     // `op` qiymatlari — qaror turlari bilan bir xil
     const d: JoinDecision =
@@ -35,16 +43,31 @@ export class JoinBotService {
         : a.op === 'group'
           ? { action: a.op, groupId: a.groupId }
           : { action: a.op };
-    return this.refusable(() => this.joins.decide(actor, a.requestId, d));
+    return this.refusable(() => this.joins.decide(actor, a.requestId, d, telegramId));
   }
 
   private async refusable(run: () => Promise<string>): Promise<BotJoinDecideResult> {
     try {
       return { toast: 'Bajarildi', result: await run() };
     } catch (err) {
+      // Allaqachon bajarilgan — bosgan xodimning kartasi ham yopiladi (tugmalar qolmasin)
+      if (err instanceof JoinAlreadyDone)
+        return { toast: err.message, result: `ℹ️ ${err.message}` };
       if (err instanceof JoinRefused) return { toast: err.message };
       throw err;
     }
+  }
+
+  /** T-232 tuzatish + kartani hamma xodimda yopish (karta kaliti — `join-linked-<bekor tugmasi>-`). */
+  private async applyFix(actor: JoinActor, telegramId: bigint, fix: FamilyFix): Promise<string> {
+    const text = await this.fixes.apply(actor, fix);
+    const line = withWho(text, await this.query.userName(actor.userId), this.clock.now());
+    const undo =
+      'guardianId' in fix
+        ? familyData.undoGuardian(fix.guardianId)
+        : familyData.undoStudent(fix.studentId);
+    await this.cards.settle(`join-linked-${undo}-`, line, telegramId.toString());
+    return line;
   }
 
   /** Oʻquvchi oʻzi uchun ota-ona taklif havolasini oladi (T-222). */

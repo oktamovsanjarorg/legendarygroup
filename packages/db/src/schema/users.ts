@@ -18,6 +18,8 @@ export const users = pgTable(
     totpSecret: text('totp_secret'),
     status: text('status', { enum: USER_STATUSES }).notNull().default('active'),
     lastLoginAt: tstz('last_login_at'),
+    /** Telegram 403 (bot bloklangan / hisob o'chirilgan) kelgan vaqt; keyingi muvaffaqiyatli xabar yoki /start — null. */
+    botBlockedAt: tstz('bot_blocked_at'),
     permissionsVersion: integer('permissions_version').notNull().default(1),
     /**
      * Tizim egasi (02 §2): Director ko'radigan hamma narsani ko'radi, lekin "bitta Director"

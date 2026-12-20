@@ -157,6 +157,7 @@ export const auditActionMessages = {
     'approval.decide': 'Soʻrov boʻyicha qaror',
     'approval.create': 'Tasdiq soʻrovi yuborildi',
     'announcement.create': 'Eʼlon yuborildi',
+    'announcement.cancel': 'Rejalashtirilgan eʼlon bekor qilindi',
     'absence_notice.status_update': 'Kelolmaydi xabari koʻrildi',
     'absence_notice.create': 'Kelolmaydi xabari',
   },

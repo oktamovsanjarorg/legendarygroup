@@ -163,6 +163,7 @@ function announceResponse(path: string, method: string): Response | null {
     return json(200, {
       targetType: 'group',
       targetId: 'g1',
+      blockedCount: 0,
       recipientCount: 12,
       sampleRecipients: [],
     } satisfies AnnouncementPreviewResponse);

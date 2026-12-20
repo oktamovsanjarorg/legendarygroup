@@ -17,6 +17,7 @@ import {
   suspicious,
   undeliveredItem,
 } from './lists-mock.js';
+import { BotBlockedView } from './bot-blocked.js';
 import { UndeliveredView } from './undelivered.js';
 
 const meta: Meta = { title: 'miniapp/Xodim/Aloqa va audit (MS-15, 26, 33)' };
@@ -31,18 +32,62 @@ export const MS15_List: Story = {
 export const MS15_Empty: Story = {
   render: () => <AnnouncementsView items={[]} onOpen={noop} onAdd={noop} />,
 };
-export const MS15_New: Story = {
+const annForm = (over: object = {}) => (
+  <AnnFormView
+    form={{
+      ...emptyAnn,
+      title: 'Umumiy yigʻilish',
+      body: 'Shanba kuni soat 10:00 da yigʻilish boʻladi.',
+      ...over,
+    }}
+    groups={[
+      { id: 'g1', name: 'IELTS A1' },
+      { id: 'g2', name: 'Kimyo 9-sinf' },
+    ]}
+    courses={[]}
+    places={['Chelak', 'Shahar']}
+    subjects={['Kimyo', 'Ingliz tili']}
+    saturday="2026-12-26T09:00"
+    count={148}
+    blocked={7}
+    file={{ kind: 'empty' }}
+    sending={false}
+    onForm={noop}
+    onPickFile={noop}
+    onSend={noop}
+  />
+);
+export const MS15_New: Story = { render: () => annForm({ scheduleAt: '2026-12-26T09:00' }) };
+export const MS15_NewGroups: Story = {
+  render: () => annForm({ targetType: 'group', groupIds: ['g1', 'g2'], recipients: 'guardians' }),
+};
+export const MS15_BotBlocked: Story = {
+  tags: ['primary'],
   render: () => (
-    <AnnFormView
-      form={{ ...emptyAnn, targetId: 'g1', title: 'Ochiq dars', body: 'Ertaga 15:00 da.' }}
-      groups={[{ id: 'g1', name: 'IELTS A1' }]}
-      courses={[]}
-      count={12}
-      file={{ kind: 'empty' }}
-      sending={false}
-      onForm={noop}
-      onPickFile={noop}
-      onSend={noop}
+    <BotBlockedView
+      onOpen={noop}
+      items={[
+        {
+          userId: 'u1',
+          kind: 'guardian',
+          name: 'Aliyeva Nodira',
+          phone: '+998901234567',
+          studentNames: ['Aliyev Vali'],
+          studentIds: ['s1'],
+          groups: ['IELTS A1'],
+          blockedAt: '2026-12-18T06:00:00.000Z',
+        },
+        {
+          userId: 'u2',
+          kind: 'student',
+          name: 'Karimov Jasur',
+          phone: '+998907654321',
+          studentNames: [],
+          studentIds: ['s2'],
+          groups: ['Kimyo 9-sinf'],
+          blockedAt: '2026-12-15T11:30:00.000Z',
+        },
+      ]}
     />
   ),
 };

@@ -23,6 +23,7 @@ const ann: AnnouncementItem = {
   failedCount: 1,
   blockedCount: 1,
   sentAt: '2026-11-14T13:00:00.000Z',
+  scheduledAt: null,
   createdAt: '2026-11-14T13:00:00.000Z',
 };
 

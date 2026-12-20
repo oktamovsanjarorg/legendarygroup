@@ -13,9 +13,10 @@ const CALLBACK = /^tgl:([0-9a-f-]{36})$/;
 export function registerStaffLogin(bot: Bot, api: InternalApi): void {
   bot.callbackQuery(CALLBACK, async (ctx) => {
     const challengeId = ctx.match[1] ?? '';
+    await ctx.answerCallbackQuery().catch(() => undefined);
     const ok = await api.confirmTelegramLogin(challengeId, ctx.from.id);
     const text = ok ? t.staffLogin.confirmed : t.staffLogin.expired;
-    await ctx.answerCallbackQuery({ text });
+    // «message is not modified» ham, boshqa tahrir xatosi ham — kirishga toʻsqinlik qilmaydi
     await ctx.editMessageText(text).catch(() => undefined);
   });
 }

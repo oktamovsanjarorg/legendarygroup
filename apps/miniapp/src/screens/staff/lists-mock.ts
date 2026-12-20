@@ -78,6 +78,7 @@ export const announcement: AnnouncementItem = {
   failedCount: 1,
   blockedCount: 1,
   sentAt: '2026-11-24T06:00:00.000Z',
+  scheduledAt: null,
   createdAt: '2026-11-24T06:00:00.000Z',
 };
 
@@ -90,6 +91,7 @@ export const annStats: AnnouncementStats = {
   sentCount: 1,
   failedCount: 0,
   blockedCount: 1,
+  scheduledAt: null,
   recipients: [
     {
       id: 'r1',

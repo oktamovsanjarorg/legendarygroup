@@ -51,6 +51,7 @@ export const botMessages = {
   },
   /** T-229 (Q-131): havolasiz kelgan — oʻquvchi; ism → raqam → ustoz tasdigʻi. */
   join: {
+    working: '⏳',
     askName:
       '✍️ Ustoz sizni tanishi uchun <b>ism va familiyangizni</b> yozing, hujjatdagidek.\n\nMasalan: <i>Dilnura Allayarova</i>\n\n<i>Ota-onalar farzandi yoki ustoz yuborgan havola orqali ulanadi.</i>',
     badName: 'Ism va familiyani toʻliq yozing (ikki soʻz). Masalan: Dilnura Allayarova',
