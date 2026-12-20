@@ -133,7 +133,16 @@ const listProps = {
   onOpen: noop,
 };
 export const MS04_List: Story = {
-  render: () => root('/search', <StudentListView {...listProps} items={STUDENTS} hasMore />),
+  render: () =>
+    root(
+      '/search',
+      <StudentListView
+        {...listProps}
+        counts={{ active: 128, noGroup: 7, archived: 23 }}
+        items={STUDENTS}
+        hasMore
+      />,
+    ),
 };
 export const MS04_ListEmpty: Story = {
   render: () =>

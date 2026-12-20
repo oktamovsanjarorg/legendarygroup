@@ -69,6 +69,20 @@ export class StudentScopeService {
       );
   }
 
+  /** Bugun istalgan guruhga yozilgan o'quvchilar (subquery) — «guruhsiz» filtri uchun. */
+  enrolledAnywhere() {
+    const today = this.clock.today();
+    return this.db
+      .select({ id: enrollments.studentId })
+      .from(enrollments)
+      .where(
+        and(
+          lte(enrollments.startDate, today),
+          or(isNull(enrollments.endDate), gte(enrollments.endDate, today)),
+        ),
+      );
+  }
+
   /**
    * Ko'p o'quvchini qamraydigan ro'yxat/amal (barcha invoice, qarzdorlar, eslatma) — faqat
    * cheklovsiz scope (Director/Admin). Ota-ona `billing.view`ga ega, lekin faqat o'z farzandi

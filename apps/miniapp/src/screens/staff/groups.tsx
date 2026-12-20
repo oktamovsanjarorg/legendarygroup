@@ -31,9 +31,9 @@ import { useState } from 'react';
 import { scheduleText } from '../../data/staff-groups.js';
 import { EmptyRow, InfoSection, Screen } from './form-kit.js';
 import { gradingText } from './group-grading.js';
+import { Roster } from './group-roster.js';
 import { ConfirmSheet } from './kit.js';
 import type { StudentHit } from './search.js';
-import { StudentTags } from './student-tags.js';
 
 const c = t.staffGroups;
 export type GroupsFilter = keyof typeof c.filters;
@@ -41,6 +41,8 @@ export type GroupsFilter = keyof typeof c.filters;
 export interface GroupsViewProps {
   items: readonly GroupListItem[];
   counts: Readonly<Record<string, number>>;
+  /** Tablar yonidagi son (qidiruv bilan); boʻlmasa — sonsiz. */
+  tabCounts?: Record<GroupsFilter, number>;
   filter: GroupsFilter;
   query: string;
   canManage: boolean;
@@ -60,7 +62,7 @@ export function GroupsView(p: GroupsViewProps) {
         value={p.filter}
         options={(['current', 'finished'] as const).map((value) => ({
           value,
-          label: c.filters[value],
+          label: p.tabCounts ? `${c.filters[value]} ${p.tabCounts[value]}` : c.filters[value],
         }))}
         onChange={p.onFilter}
       />
@@ -165,32 +167,6 @@ function Teachers({ p }: { p: GroupViewProps }) {
   );
 }
 
-const rosterLine = (s: RosterItem, hit?: StudentHit) =>
-  [c.states[s.state], hit?.phone].filter(Boolean).join(' · ') || undefined;
-const tagsOf = (hit?: StudentHit) => (hit ? <StudentTags s={hit} /> : undefined);
-
-function Roster({ p }: { p: GroupViewProps }) {
-  const list = p.roster.filter((s) => s.state !== 'ended');
-  const filled = c.filled
-    .replace('{n}', String(list.length))
-    .replace('{max}', String(p.group.maxStudents));
-  return (
-    <Section title={`${c.students} · ${filled}`}>
-      {list.length === 0 && <EmptyRow text={c.noStudents} />}
-      {list.map((s) => (
-        <ListItem
-          key={s.enrollmentId}
-          title={s.fullName}
-          subtitle={rosterLine(s, p.tags?.get(s.studentId))}
-          meta={tagsOf(p.tags?.get(s.studentId))}
-          chevron
-          onClick={() => p.onStudent(s.studentId)}
-        />
-      ))}
-    </Section>
-  );
-}
-
 function Actions({ p }: { p: GroupViewProps }) {
   const [next, setNext] = useState<GroupStatus | null>(null);
   const flow: readonly GroupStatus[] = GROUP_STATUS_FLOW[p.group.status];
@@ -282,7 +258,7 @@ export function GroupView(p: GroupViewProps) {
         ))}
       </Section>
       <Teachers p={p} />
-      <Roster p={p} />
+      <Roster roster={p.roster} tags={p.tags} maxStudents={g.maxStudents} onStudent={p.onStudent} />
       {p.canManage && <Actions p={p} />}
     </Screen>
   );

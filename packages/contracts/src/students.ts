@@ -101,10 +101,25 @@ export const StudentListQuery = z.object({
    * `linked` — kamida bittasi ulangan.
    */
   parentBot: z.enum(['linked', 'missing']).optional(),
+  /** `none` — bugun hech bir guruhga yozilmagan (guruhsiz) faol o'quvchilar. */
+  group: z.enum(['none']).optional(),
   sort: z.enum(STUDENT_SORTS).default('newest'),
   cursor: z.string().max(200).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
 });
+
+/** Roʻyxat boʻlimlari soni (qidiruv/fan/ota-ona filtri bilan): faol, guruhsiz, arxiv. */
+export const StudentCountsQuery = StudentListQuery.pick({
+  q: true,
+  courseId: true,
+  parentBot: true,
+});
+export const StudentCounts = z.object({
+  active: z.number().int(),
+  noGroup: z.number().int(),
+  archived: z.number().int(),
+});
+export type StudentCounts = z.infer<typeof StudentCounts>;
 
 export const GuardianLookupQuery = z.object({ phone: PhoneInput });
 

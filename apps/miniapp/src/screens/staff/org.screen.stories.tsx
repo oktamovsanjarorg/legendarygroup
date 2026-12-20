@@ -29,10 +29,46 @@ const rooms = [{ id: 'r1', name: '2-xona', capacity: 16 }];
 const teachers = [{ id: 't1', name: 'Karimov Anvar' }];
 const when = { date: today, startTime: '15:00', endTime: '16:30' };
 
+const hit = (id: string, name: string, debt: bigint, absent: number) => ({
+  id,
+  name,
+  code: `LG-${id}`,
+  phone: '+998901234567',
+  groups: [],
+  debt,
+  month: { absent, late: 0 },
+  telegram: true,
+  guardianTelegram: true,
+});
+const rosterMore = [
+  ...roster,
+  {
+    enrollmentId: 'e3',
+    studentId: 's3',
+    code: 1003,
+    fullName: 'Karimov Bekzod',
+    state: 'active' as const,
+  },
+  {
+    enrollmentId: 'e4',
+    studentId: 's4',
+    code: 1004,
+    fullName: 'Toʻrayeva Nilufar',
+    state: 'active' as const,
+  },
+];
+const rosterTags = new Map([
+  ['s1', hit('s1', 'Aliyev Jasur', 650_000n, 0)],
+  ['s2', hit('s2', 'Rahimova Malika', 0n, 3)],
+  ['s3', hit('s3', 'Karimov Bekzod', 1_300_000n, 4)],
+  ['s4', hit('s4', 'Toʻrayeva Nilufar', 0n, 1)],
+]);
+
 const groups = (items: (typeof groupItem)[]) => (
   <GroupsView
     items={items}
     counts={{ g1: 9 }}
+    tabCounts={{ current: items.length, finished: 3 }}
     filter="current"
     query=""
     canManage
@@ -49,7 +85,8 @@ export const MS12_Card: Story = {
     <GroupView
       group={group}
       today={today}
-      roster={roster}
+      roster={rosterMore}
+      tags={rosterTags}
       lessons={[lesson]}
       canManage
       canEditPast

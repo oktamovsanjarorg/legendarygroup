@@ -21,6 +21,9 @@ interface Tag {
   icon?: LucideIcon;
 }
 
+/** Oyda shuncha va undan koʻp qoldirsa — qizil teg va guruhda «Koʻp qoldirgan» boʻlimi. */
+export const MANY_ABSENT = 3;
+
 const n = (tpl: string, v: number) => tpl.replace('{n}', String(v));
 
 /** Botga ulanganlik: o'quvchi va ota-ona (maʼlumot kelgan boʻlsa). */
@@ -55,7 +58,7 @@ export function studentTags(s: StudentHit): Tag[] {
   const m = s.month;
   if (m && m.absent > 0)
     tags.push({
-      tone: m.absent >= 3 ? 'danger' : 'warning',
+      tone: m.absent >= MANY_ABSENT ? 'danger' : 'warning',
       text: n(c.absent, m.absent),
       icon: XCircle,
     });

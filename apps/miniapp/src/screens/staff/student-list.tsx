@@ -8,19 +8,23 @@ import {
   ListItem,
   SearchField,
   Section,
+  Segmented,
 } from '@lg/ui-tg';
 import { ArrowDownAZ, BookOpen, Users } from 'lucide-react';
-import type { StudentFilters } from '../../data/staff-students.js';
+import { STUDENT_TABS, type StudentFilters, type StudentTab } from '../../data/staff-students.js';
 import type { StudentHit } from './search.js';
 import { StudentTags, studentLine } from './student-tags.js';
 
 const c = t.students;
+const st = t.studentTabs;
 const SORTS: readonly StudentSort[] = ['name', 'course', 'code', 'newest'];
 
 export interface StudentListViewProps {
   /** Sarlavha (sukut — «O'quvchilar»; to'lov uchun — «Kimdan to'lov?»). */
   title?: string;
   filters: StudentFilters;
+  /** Boʻlimlar soni (yuklanmagan boʻlsa — sonsiz). */
+  counts?: Record<StudentTab, number> | undefined;
   courses: readonly { id: string; name: string }[];
   items: readonly StudentHit[];
   loading: boolean;
@@ -35,7 +39,20 @@ export interface StudentListViewProps {
 
 const ALL = 'all';
 
-/** Fan, tartib, ota-ona botda emas (T-318), arxiv — bitta ixcham qator (T-178). */
+/** Boʻlimlar: faol · guruhsiz · arxiv, har biri soni bilan (toʻlovlar ekrani uslubida). */
+function Tabs(p: Pick<StudentListViewProps, 'filters' | 'counts' | 'onFilters'>) {
+  const label = (v: StudentTab) => (p.counts ? `${st.tabs[v]} ${p.counts[v]}` : st.tabs[v]);
+  return (
+    <Segmented<StudentTab>
+      label={st.label}
+      value={p.filters.status}
+      options={STUDENT_TABS.map((v) => ({ value: v, label: label(v) }))}
+      onChange={(status) => p.onFilters({ ...p.filters, status })}
+    />
+  );
+}
+
+/** Fan, tartib, ota-ona botda emas (T-318) — bitta ixcham qator (T-178). */
 function Filters(p: Pick<StudentListViewProps, 'filters' | 'courses' | 'onFilters'>) {
   const f = p.filters;
   return (
@@ -66,11 +83,6 @@ function Filters(p: Pick<StudentListViewProps, 'filters' | 'courses' | 'onFilter
         on={f.noParentBot}
         onChange={(on) => p.onFilters({ ...f, noParentBot: on })}
       />
-      <FilterToggle
-        label={c.archived}
-        on={f.status === 'archived'}
-        onChange={(on) => p.onFilters({ ...f, status: on ? 'archived' : 'active' })}
-      />
     </FilterBar>
   );
 }
@@ -78,7 +90,7 @@ function Filters(p: Pick<StudentListViewProps, 'filters' | 'courses' | 'onFilter
 function Row({ s, onOpen }: { s: StudentHit; onOpen: (s: StudentHit) => void }) {
   return (
     <ListItem
-      title={s.name}
+      title={<span className="font-semibold">{s.name}</span>}
       subtitle={studentLine(s)}
       meta={<StudentTags s={s} />}
       chevron
@@ -137,8 +149,10 @@ export function StudentListView(p: StudentListViewProps) {
         clearLabel={t.attendance.cancel}
         onChange={(q) => p.onFilters({ ...f, q })}
       />
+      <Tabs filters={f} counts={p.counts} onFilters={p.onFilters} />
       <Filters filters={f} courses={p.courses} onFilters={p.onFilters} />
       {f.noParentBot && <p className="px-4 text-sm text-text-muted">{t.parentBot.hint}</p>}
+      {f.status === 'noGroup' && <p className="px-4 text-sm text-text-muted">{st.noGroupHint}</p>}
       {p.refreshing && (
         <p role="status" className="px-4 text-sm text-text-muted">
           {c.refreshing}
