@@ -106,16 +106,32 @@ async function onName(
   });
 }
 
-/** Ustoz kartasi: qaror → toast; hal boʻlsa — karta ostiga natija, tugmalar olib tashlanadi. */
-async function onDecide(ctx: Context, api: InternalApi) {
+/** Telegram «message is not modified» — xato emas (B-02): xabar allaqachon shu holatda. */
+export const isNotModified = (err: unknown): boolean =>
+  err instanceof Error && err.message.includes('message is not modified');
+
+/**
+ * Ustoz kartasi: callback'ga DARHOL javob (⏳ aylanib qolmasin) → qaror → hal boʻlsa karta
+ * tahrirlanadi: tugmalar olib tashlanadi, ostiga natija (kim, qachon); «Ilovani ochish» qoladi.
+ * Rad etilsa (ruxsat yoʻq va h.k.) — sababi alohida xabarda.
+ */
+async function onDecide(ctx: Context, api: InternalApi, openApp: () => InlineKeyboard) {
   if (!ctx.from || !ctx.callbackQuery?.data) return;
+  await ctx.answerCallbackQuery({ text: t.join.working }).catch(() => undefined);
   const r = await api.decideJoin(ctx.from.id, ctx.callbackQuery.data);
-  await ctx.answerCallbackQuery({ text: r.toast, show_alert: !r.result });
   const msg = ctx.callbackQuery.message;
-  if (!r.result || !msg || !('text' in msg) || !msg.text) return;
+  if (!r.result || !msg || !('text' in msg) || !msg.text) {
+    await ctx.reply(r.result ?? r.toast);
+    return;
+  }
   await ctx
-    .editMessageText(`${msg.text}\n\n${r.result}`, { entities: msg.entities })
-    .catch(() => ctx.reply(r.result ?? ''));
+    .editMessageText(`${msg.text}\n\n${r.result}`, {
+      entities: msg.entities,
+      reply_markup: openApp(),
+    })
+    .catch(async (err: unknown) => {
+      if (!isNotModified(err)) await ctx.reply(r.result ?? '');
+    });
 }
 
 /** Oʻquvchi: «Ota-onangizni ulang» → T-222 havolasi + Telegram ulashish oynasi. */
@@ -149,6 +165,6 @@ export function registerJoin(
     if ((await store.get(awaitKey(ctx.from.id))) === null) return next();
     await onName(ctx, api, store, openApp);
   });
-  bot.callbackQuery(/^j[rf]:/, (ctx) => onDecide(ctx, api));
+  bot.callbackQuery(/^j[rf]:/, (ctx) => onDecide(ctx, api, openApp));
   bot.callbackQuery(INVITE_CB, (ctx) => onInvite(ctx, api));
 }
