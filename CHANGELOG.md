@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.27.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.26.0...legendarygroup-v0.27.0) (2026-12-20)
+
+
+### Features
+
+* **announcements:** T-523 hammaga yuborish va botni bloklaganlar ([#345](https://github.com/oktamovsanjarorg/legendarygroup/issues/345)) ([d2081d7](https://github.com/oktamovsanjarorg/legendarygroup/commit/d2081d74852cf4d0e0a39e04b38cbc1251b7caae))
+* **tests:** T-280 shablonlar, DTM bloklar, yozma javoblar; T-281 Rasch daraja ([#346](https://github.com/oktamovsanjarorg/legendarygroup/issues/346)) ([bc8627d](https://github.com/oktamovsanjarorg/legendarygroup/commit/bc8627d57f9fd98d80a3f990aef6b7280c2ddec4))
+
+
+### Bug Fixes
+
+* **bot:** xodim kartalari — bosilgach tahrirlanadi, natija qatori, hamma xodimda yopiladi ([#344](https://github.com/oktamovsanjarorg/legendarygroup/issues/344)) ([129e117](https://github.com/oktamovsanjarorg/legendarygroup/commit/129e1174f77c0b202f74017459622945b8696d86))
+
 ## [0.26.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.25.1...legendarygroup-v0.26.0) (2026-12-19)
 
 
