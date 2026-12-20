@@ -113,7 +113,12 @@ export class OnlineTestsService {
   async setKey(actor: RequestUser, id: string, req: SetAnswerKeyRequest, ctx: AuditContext) {
     const test = await this.load(actor, id);
     const count = test.questionCount ?? 0;
-    const parsed = keyFromRequest(req, count, test.settings.variants ?? 4);
+    const parsed = keyFromRequest(
+      req,
+      count,
+      test.settings.variants ?? 4,
+      test.settings.writtenCount ?? 0,
+    );
     if ('errors' in parsed) throw invalid('KEY_INVALID', parsed.errors);
     const keyVersion = await this.repo.replaceKey(id, parsed.answers);
     const filled = parsed.answers.filter(Boolean).length;

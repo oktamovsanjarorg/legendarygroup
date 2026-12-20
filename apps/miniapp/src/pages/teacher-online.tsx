@@ -12,10 +12,18 @@ import {
   useAttachFile,
   useCreateOnline,
   useOnlineTest,
+  useRasch,
   useSaveKey,
   useSetOpen,
 } from '../data/teacher-online.js';
-import { keyText, type OnlineForm, toCreateRequest } from '../data/teacher-online-map.js';
+import {
+  keyText,
+  loadLastForm,
+  type OnlineForm,
+  saveLastForm,
+  toCreateRequest,
+  writtenText,
+} from '../data/teacher-online-map.js';
 import { OnlineCreateView } from '../screens/teacher/online-create.js';
 import { OnlineKeyView } from '../screens/teacher/online-key.js';
 import { OnlinePageView } from '../screens/teacher/online-page.js';
@@ -44,12 +52,14 @@ export function TeacherOnlineCreatePage() {
     const req = toReq(f);
     if (req && !create.isPending)
       create.mutate(req, {
-        onSuccess: (test) =>
+        onSuccess: (test) => {
+          saveLastForm(f);
           void navigate({
             to: '/group/$id/tests/$testId/key',
             params: { id, testId: test.id },
             replace: true,
-          }),
+          });
+        },
       });
   };
   return (
@@ -63,6 +73,7 @@ export function TeacherOnlineCreatePage() {
             creating={create.isPending}
             error={create.error ? errorText(create.error) : undefined}
             valid={(f) => toReq(f) !== null}
+            last={loadLastForm()}
             onSubmit={submit}
           />
         )
@@ -87,12 +98,17 @@ export function TeacherOnlineKeyPage() {
             questionCount={test.questionCount}
             variants={test.settings.variants ?? 4}
             initial={keyText(key)}
+            writtenCount={test.settings.writtenCount ?? 0}
+            initialWritten={writtenText(
+              key,
+              test.questionCount - (test.settings.writtenCount ?? 0) + 1,
+            )}
             isDraft={isDraft}
             saving={save.isPending}
             errors={errorLines(save.error)}
-            onSave={(text) =>
+            onSave={(text, written) =>
               save.mutate(
-                { text, open: isDraft },
+                { text, written, open: isDraft },
                 {
                   onSuccess: () =>
                     void navigate({
@@ -148,6 +164,7 @@ export function TeacherOnlineTestPage() {
   const query = useOnlineTest(testId);
   const setOpen = useSetOpen(testId);
   const detail = useTestDetail(testId);
+  const rasch = useRasch(testId);
   return (
     <QueryView query={query}>
       {({ test, analysis }) => (
@@ -155,6 +172,7 @@ export function TeacherOnlineTestPage() {
           test={test}
           analysis={analysis}
           results={detail.data?.results}
+          rasch={rasch.data}
           busy={setOpen.isPending}
           onOpen={() =>
             test.keyCount < test.questionCount

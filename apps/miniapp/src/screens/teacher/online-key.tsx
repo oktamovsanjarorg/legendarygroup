@@ -15,7 +15,10 @@ interface Props {
   saving?: boolean;
   /** Server xatolari (qaysi savol). */
   errors: readonly string[];
-  onSave: (text: string) => void;
+  onSave: (text: string, written: string) => void;
+  /** T-280: oxirgi N savol yozma (0 — yo'q) va ularning saqlangan kaliti. */
+  writtenCount?: number;
+  initialWritten?: string;
 }
 
 /** MT-13 Kalit (FR-TST-2, BR-44): bitta matn maydoni, jonli katakchalar, aniq xato. */
@@ -28,14 +31,18 @@ export function OnlineKeyView({
   saving,
   errors,
   onSave,
+  writtenCount = 0,
+  initialWritten = '',
 }: Props) {
   const [text, setText] = useState(initial);
-  const cells = keyCells(text, questionCount, variants);
+  const [written, setWritten] = useState(initialWritten);
+  const choiceCount = questionCount - writtenCount;
+  const cells = keyCells(text, choiceCount, variants);
   const done = cells.filter(Boolean).length;
   useMainButton({
     text: isDraft ? m.saveAndOpen : m.saveKey,
-    onClick: () => onSave(text),
-    disabled: !text.trim(),
+    onClick: () => onSave(text, written),
+    disabled: !text.trim() || (writtenCount > 0 && !written.trim()),
     loading: saving,
   });
   return (
@@ -54,9 +61,12 @@ export function OnlineKeyView({
       />
       <p className="-mt-2 px-4 text-sm text-text-muted">{m.keyHint}</p>
       <p className="px-2 text-sm text-text-muted tabular-nums">
-        {m.keyPreview.replace('{done}', String(done)).replace('{total}', String(questionCount))}
+        {m.keyPreview.replace('{done}', String(done)).replace('{total}', String(choiceCount))}
       </p>
       <KeyCells cells={cells} />
+      {writtenCount > 0 && (
+        <WrittenKey from={choiceCount + 1} value={written} onChange={setWritten} />
+      )}
       {errors.length > 0 && (
         <ul
           role="alert"
@@ -69,6 +79,30 @@ export function OnlineKeyView({
       )}
       {!isDraft && <p className="px-2 text-sm text-text-muted">{m.keyRegradeHint}</p>}
     </main>
+  );
+}
+
+function WrittenKey({
+  from,
+  value,
+  onChange,
+}: {
+  from: number;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <>
+      <TextArea
+        label={m.writtenKeyLabel.replace('{from}', String(from))}
+        rows={4}
+        value={value}
+        autoCapitalize="none"
+        autoCorrect="off"
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <p className="-mt-2 px-4 text-sm text-text-muted">{m.writtenKeyHint}</p>
+    </>
   );
 }
 

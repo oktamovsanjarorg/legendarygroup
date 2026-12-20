@@ -44,6 +44,13 @@ const closed = () => new ConflictException({ code: 'ATTEMPT_CLOSED' });
  * javob rad etiladi va urinish o'sha paytdagi javoblar bilan yopiladi (shu so'rovda yoki sweeper'da).
  * Natija `test_results`ga tushadi; ota-onaga xabar — test e'lon qilinganda, o'zgarishsiz (FR-GRD-6).
  */
+/** T-280: yozma savollar boshlanadigan raqam (oxirgi N ta); yo'q — hammasi variantli. */
+function writtenFromOf(t: TestRow): number | null {
+  const n = t.settings.writtenCount ?? 0;
+  const count = t.questionCount ?? 0;
+  return n > 0 && n < count ? count - n + 1 : null;
+}
+
 @Injectable()
 export class AttemptsService {
   private readonly logger = new Logger(AttemptsService.name);
@@ -265,6 +272,7 @@ export class AttemptsService {
       title: t.title,
       questionCount: t.questionCount ?? 0,
       variants: t.settings.variants ?? 4,
+      writtenFrom: writtenFromOf(t),
       scale: t.scale,
       sections: t.onlineSections,
       fileId: t.fileId,

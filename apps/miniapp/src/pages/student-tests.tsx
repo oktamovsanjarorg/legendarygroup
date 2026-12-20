@@ -127,6 +127,7 @@ function Runner({ attempt }: { attempt: AttemptView }) {
         title={attempt.title}
         questionCount={attempt.questionCount}
         variants={attempt.variants}
+        writtenFrom={attempt.writtenFrom}
         answers={sheet.answers}
         status={sheet.status}
         remainingMs={left}

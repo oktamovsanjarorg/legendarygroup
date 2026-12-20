@@ -40,6 +40,8 @@ export const OnlineTestSettingsSchema = z
     reveal: z.enum(ANSWER_REVEAL).default('after_close'),
     /** Variantlar soni (4 → a..d), kalit parseri uchun. */
     variants: z.number().int().min(2).max(L.maxVariants).default(4),
+    /** T-280: oxirgi N savol yozma javobli (raqam yoki matn); 0/yo'q — hammasi variantli. */
+    writtenCount: z.number().int().min(0).max(L.maxQuestions).optional(),
   })
   .refine((s) => !s.opensAt || !s.closesAt || Date.parse(s.opensAt) < Date.parse(s.closesAt), {
     message: 'opensAt closesAt dan oldin boʻlsin',
@@ -124,7 +126,13 @@ export type UpdateOnlineTestRequest = z.infer<typeof UpdateOnlineTestRequest>;
 
 /** Kalit: matn (`1-a 2-b …` yoki `abcd…`, variantli) yoki har savol uchun aniq javob (null — hali yo'q). */
 export const SetAnswerKeyRequest = z.union([
-  z.object({ text: z.string().trim().min(1).max(4000) }).strict(),
+  z
+    .object({
+      text: z.string().trim().min(1).max(4000),
+      /** T-280: yozma savollar kaliti — har qatorda bitta savol: `31: 12,5` yoki `32: Navoiy | Navoi`. */
+      written: z.string().trim().max(4000).optional(),
+    })
+    .strict(),
   z
     .object({ answers: z.array(ExpectedAnswerSchema.nullable()).min(1).max(L.maxQuestions) })
     .strict(),
@@ -178,4 +186,87 @@ export interface TestAnalysisView {
   questions: QuestionAnalysisView[];
   /** «Eng qiyin 5 savol» — savol raqamlari. */
   hardest: number[];
+}
+
+// ---------------- T-280: shablonlar ----------------
+
+/** MT-12 shablon chiplari: bo'limlar savollar soniga qarab quriladi (millipoint satr). */
+export interface OnlineTemplate {
+  id: 'simple' | 'dtm' | 'school';
+  questionCount: number;
+  scale: TestScale;
+  variants: number;
+  writtenCount: number;
+  /** Bo'limlar: savollar ulushi (yig'indi = questionCount) va bir savol bali (millipoint). */
+  blocks: { count: number; pointsMilli: string }[];
+}
+
+/** DTM 189: 3 × 30 savol — 3.1 / 2.1 / 1.1 ball (30·3.1 + 30·2.1 + 30·1.1 = 189). */
+export const ONLINE_TEMPLATES: readonly OnlineTemplate[] = [
+  {
+    id: 'simple',
+    questionCount: 30,
+    scale: 'percent',
+    variants: 4,
+    writtenCount: 0,
+    blocks: [{ count: 30, pointsMilli: '1000' }],
+  },
+  {
+    id: 'school',
+    questionCount: 20,
+    scale: 'five_point',
+    variants: 4,
+    writtenCount: 0,
+    blocks: [{ count: 20, pointsMilli: '1000' }],
+  },
+  {
+    id: 'dtm',
+    questionCount: 90,
+    scale: 'dtm189',
+    variants: 4,
+    writtenCount: 0,
+    blocks: [
+      { count: 30, pointsMilli: '3100' },
+      { count: 30, pointsMilli: '2100' },
+      { count: 30, pointsMilli: '1100' },
+    ],
+  },
+];
+
+/** Shablon bloklari → `OnlineSection[]` (savollar soni o'zgarsa, oxirgi blok qolganini oladi). */
+export function templateSections(tpl: OnlineTemplate, questionCount: number): OnlineSection[] {
+  const out: OnlineSection[] = [];
+  let from = 1;
+  tpl.blocks.forEach((b, i) => {
+    const last = i === tpl.blocks.length - 1;
+    const to = last ? questionCount : Math.min(questionCount, from + b.count - 1);
+    if (from <= to) out.push({ id: `b${i + 1}`, from, to, pointsMilli: b.pointsMilli });
+    from = to + 1;
+  });
+  return out;
+}
+
+// ---------------- T-281: Rasch va daraja ----------------
+
+/** Rasch hisobi uchun eng kam topshiruvchi (utest `01`). */
+export const RASCH_MIN_ATTEMPTS = 15;
+export const RASCH_LEVELS = ['A+', 'A', 'B+', 'B', 'C+', 'C'] as const;
+export type RaschLevel = (typeof RASCH_LEVELS)[number];
+
+export interface RaschStudentView {
+  studentId: string;
+  studentName: string | null;
+  /** Standart ball 0..100 (o'rtacha 50, σ = 10, bir xona). */
+  standardScore: number;
+  /** null — daraja chegarasidan past. */
+  level: RaschLevel | null;
+}
+
+export interface TestRaschView {
+  testId: string;
+  attempts: number;
+  /** false — topshiruvchi yetarli emas (`needed` ta kerak), `students` bo'sh. */
+  ready: boolean;
+  needed: number;
+  students: RaschStudentView[];
 }

@@ -4,7 +4,13 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
-import { keyCells, keyText, toCreateRequest } from './data/teacher-online-map.js';
+import {
+  applyTemplate,
+  keyCells,
+  keyText,
+  toCreateRequest,
+  writtenText,
+} from './data/teacher-online-map.js';
 import { appWebApp } from './test-webapp.js';
 import { CLOCK, json, setupApi } from './teacher-flow-helpers.test-util.js';
 
@@ -132,6 +138,8 @@ describe('T-274 yordamchilar', () => {
     variants: '5' as const,
     timeLimit: '',
     closesAt: '',
+    template: 'simple' as const,
+    written: '',
   };
   it('forma → soʻrov', () => {
     expect(toCreateRequest(form, 'g1', '2026-11-16')).toMatchObject({
@@ -158,5 +166,66 @@ describe('T-274 yordamchilar', () => {
         answers: [{ t: 'choice', v: 'a' }, null, { t: 'choice', v: 'c' }],
       }),
     ).toBe('1a 3c');
+  });
+});
+
+describe('T-280 shablon va yozma savollar (F-07)', () => {
+  const base = {
+    title: 'DTM sinov',
+    questions: '90',
+    variants: '4' as const,
+    timeLimit: '',
+    closesAt: '',
+    template: 'dtm' as const,
+    written: '',
+  };
+
+  it('DTM shabloni: 3.1 / 2.1 / 1.1 ball bloklar va dtm189 shkala', () => {
+    const req = toCreateRequest(base, 'g1', '2026-12-19');
+    expect(req?.scale).toBe('dtm189');
+    expect(req?.sections?.map((s) => [s.from, s.to, s.pointsMilli])).toEqual([
+      [1, 30, '3100'],
+      [31, 60, '2100'],
+      [61, 90, '1100'],
+    ]);
+  });
+
+  it('shablon tanlansa savollar soni va yozma almashadi; oddiyda bloklar yoʻq', () => {
+    const f = applyTemplate({ ...base, template: 'simple', title: 'x' }, 'dtm');
+    expect(f).toMatchObject({ template: 'dtm', questions: '90', title: 'x' });
+    expect(
+      toCreateRequest({ ...base, template: 'simple', questions: '25' }, 'g1', 'd'),
+    ).toMatchObject({
+      scale: 'percent',
+    });
+    expect(
+      toCreateRequest({ ...base, template: 'simple', questions: '25' }, 'g1', 'd')?.sections,
+    ).toBeUndefined();
+  });
+
+  it('yozma savollar soni sozlamaga tushadi; savollardan kam boʻlishi shart', () => {
+    const ok = toCreateRequest(
+      { ...base, template: 'simple', questions: '30', written: '5' },
+      'g1',
+      'd',
+    );
+    expect(ok?.settings?.writtenCount).toBe(5);
+    expect(toCreateRequest({ ...base, questions: '30', written: '30' }, 'g1', 'd')).toBeNull();
+  });
+
+  it('yozma kalit matni: faqat yozma savollar, raqam va matn', () => {
+    const text = writtenText(
+      {
+        testId: 't',
+        keyVersion: 1,
+        answers: [
+          { t: 'choice', v: 'a' },
+          { t: 'numeric', v: '12,5' },
+          { t: 'text', any: ['Navoiy', 'Navoi'] },
+        ],
+      },
+      2,
+    );
+    expect(text).toBe('2: 12,5\n3: Navoiy | Navoi');
   });
 });
