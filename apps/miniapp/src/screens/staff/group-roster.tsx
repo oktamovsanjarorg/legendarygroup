@@ -1,5 +1,5 @@
 import type { RosterItem } from '@lg/contracts';
-import { miniappMessages as t } from '@lg/i18n';
+import { compareUz, miniappMessages as t } from '@lg/i18n';
 import { ListItem, Section, Segmented } from '@lg/ui-tg';
 import { useState } from 'react';
 import { EmptyRow } from './form-kit.js';
@@ -49,7 +49,7 @@ export function Roster(p: RosterProps) {
   const [filter, setFilter] = useState<RosterFilter>('all');
   const list = p.roster
     .filter((s) => s.state !== 'ended')
-    .sort((a, b) => a.fullName.localeCompare(b.fullName, 'uz'));
+    .sort((a, b) => compareUz(a.fullName, b.fullName));
   const hit = (s: RosterItem) => p.tags?.get(s.studentId);
   const count = (f: RosterFilter) => list.filter((s) => PICK[f](hit(s))).length;
   const shown = list.filter((s) => PICK[filter](hit(s)));

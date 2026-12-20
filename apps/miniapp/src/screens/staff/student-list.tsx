@@ -1,28 +1,21 @@
-import type { StudentSort } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
-import {
-  EmptyState,
-  FilterBar,
-  FilterSelect,
-  FilterToggle,
-  ListItem,
-  SearchField,
-  Section,
-  Segmented,
-} from '@lg/ui-tg';
-import { ArrowDownAZ, BookOpen, Users } from 'lucide-react';
+import { EmptyState, ListItem, SearchField, Section, Segmented } from '@lg/ui-tg';
+import { Users } from 'lucide-react';
 import { STUDENT_TABS, type StudentFilters, type StudentTab } from '../../data/staff-students.js';
 import type { StudentHit } from './search.js';
+import { type ListOption, StudentListFilters } from './student-list-filters.js';
 import { StudentTags, studentLine } from './student-tags.js';
 
 const c = t.students;
 const st = t.studentTabs;
-const SORTS: readonly StudentSort[] = ['name', 'course', 'code', 'newest'];
 
 export interface StudentListViewProps {
   /** Sarlavha (sukut — «O'quvchilar»; to'lov uchun — «Kimdan to'lov?»). */
   title?: string;
   filters: StudentFilters;
+  /** T-524: guruhlardagi fan yorliqlari va amaldagi guruhlar (filtr uchun). */
+  subjects?: readonly string[] | undefined;
+  groups?: readonly ListOption[] | undefined;
   /** Boʻlimlar soni (yuklanmagan boʻlsa — sonsiz). */
   counts?: Record<StudentTab, number> | undefined;
   courses: readonly { id: string; name: string }[];
@@ -37,8 +30,6 @@ export interface StudentListViewProps {
   onOpen: (s: StudentHit) => void;
 }
 
-const ALL = 'all';
-
 /** Boʻlimlar: faol · guruhsiz · arxiv, har biri soni bilan (toʻlovlar ekrani uslubida). */
 function Tabs(p: Pick<StudentListViewProps, 'filters' | 'counts' | 'onFilters'>) {
   const label = (v: StudentTab) => (p.counts ? `${st.tabs[v]} ${p.counts[v]}` : st.tabs[v]);
@@ -49,41 +40,6 @@ function Tabs(p: Pick<StudentListViewProps, 'filters' | 'counts' | 'onFilters'>)
       options={STUDENT_TABS.map((v) => ({ value: v, label: label(v) }))}
       onChange={(status) => p.onFilters({ ...p.filters, status })}
     />
-  );
-}
-
-/** Fan, tartib, ota-ona botda emas (T-318) — bitta ixcham qator (T-178). */
-function Filters(p: Pick<StudentListViewProps, 'filters' | 'courses' | 'onFilters'>) {
-  const f = p.filters;
-  return (
-    <FilterBar label={c.filters}>
-      {p.courses.length > 0 && (
-        <FilterSelect
-          label={c.course}
-          icon={BookOpen}
-          value={f.courseId ?? ALL}
-          defaultValue={ALL}
-          options={[
-            { value: ALL, label: c.allCourses },
-            ...p.courses.map((x) => ({ value: x.id, label: x.name })),
-          ]}
-          onChange={(v) => p.onFilters({ ...f, courseId: v === ALL ? null : v })}
-        />
-      )}
-      <FilterSelect
-        label={c.sort}
-        icon={ArrowDownAZ}
-        value={f.sort}
-        defaultValue="name"
-        options={SORTS.map((v) => ({ value: v, label: c.sorts[v] }))}
-        onChange={(sort) => p.onFilters({ ...f, sort })}
-      />
-      <FilterToggle
-        label={t.parentBot.filter}
-        on={f.noParentBot}
-        onChange={(on) => p.onFilters({ ...f, noParentBot: on })}
-      />
-    </FilterBar>
   );
 }
 
@@ -150,7 +106,13 @@ export function StudentListView(p: StudentListViewProps) {
         onChange={(q) => p.onFilters({ ...f, q })}
       />
       <Tabs filters={f} counts={p.counts} onFilters={p.onFilters} />
-      <Filters filters={f} courses={p.courses} onFilters={p.onFilters} />
+      <StudentListFilters
+        filters={f}
+        courses={p.courses}
+        subjects={p.subjects}
+        groups={p.groups}
+        onFilters={p.onFilters}
+      />
       {f.noParentBot && <p className="px-4 text-sm text-text-muted">{t.parentBot.hint}</p>}
       {f.status === 'noGroup' && <p className="px-4 text-sm text-text-muted">{st.noGroupHint}</p>}
       {p.refreshing && (

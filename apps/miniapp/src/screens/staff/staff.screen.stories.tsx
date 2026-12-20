@@ -13,6 +13,7 @@ import { ReviewView } from './review.js';
 import { matchStudents, SearchView } from './search.js';
 import { StudentListView } from './student-list.js';
 import { DEFAULT_FILTERS } from '../../data/staff-students.js';
+import { groupOptions, subjectOptions } from '../../data/student-filter-options.js';
 import { StudentCardView } from './student-card.js';
 
 const noop = () => undefined;
@@ -139,6 +140,45 @@ export const MS04_List: Story = {
       <StudentListView
         {...listProps}
         counts={{ active: 128, noGroup: 7, archived: 23 }}
+        items={STUDENTS}
+        hasMore
+      />,
+    ),
+};
+/** T-524: prod'dagidek — bitta kurs «1-guruh», fan yorligʻi yoʻq, nomlar har xil yozilgan. */
+const prodGroups = [
+  { id: 'g2', name: 'Kimyo(2-guruh)', subject: null, course: { id: 'c1' } },
+  { id: 'g1', name: 'Kimyo (1-guruh )', subject: null, course: { id: 'c1' } },
+  { id: 'g3', name: 'Ingiliz tili', subject: null, course: { id: 'c1' } },
+];
+export const MS04_GroupFilter: Story = {
+  render: () =>
+    root(
+      '/search',
+      <StudentListView
+        {...listProps}
+        courses={[{ id: 'c1', name: '1-guruh' }]}
+        subjects={subjectOptions(prodGroups)}
+        groups={groupOptions(prodGroups, DEFAULT_FILTERS)}
+        counts={{ active: 118, noGroup: 0, archived: 5 }}
+        items={STUDENTS}
+        hasMore
+      />,
+    ),
+};
+const labelled = prodGroups.map((g) => ({
+  ...g,
+  subject: g.id === 'g3' ? 'Ingliz tili' : 'Kimyo',
+}));
+export const MS04_SubjectFilter: Story = {
+  render: () =>
+    root(
+      '/search',
+      <StudentListView
+        {...listProps}
+        courses={[{ id: 'c1', name: '1-guruh' }]}
+        subjects={subjectOptions(labelled)}
+        groups={groupOptions(labelled, DEFAULT_FILTERS)}
         items={STUDENTS}
         hasMore
       />,

@@ -5,6 +5,8 @@ export const staffStudentMessages = {
     label: 'Holat',
     tabs: { active: 'Faol', noGroup: 'Guruhsiz', archived: 'Arxiv' },
     noGroupHint: 'Hozir hech bir guruhda oʻqimayapti — guruhga yozing yoki arxivlang.',
+    group: 'Guruh',
+    allGroups: 'Barcha guruhlar',
   },
   /** MS-04a Yangi oʻquvchi formasi: namunalar va «Batafsil maʼlumot» (2026-12-14). */
   staffNewForm: {

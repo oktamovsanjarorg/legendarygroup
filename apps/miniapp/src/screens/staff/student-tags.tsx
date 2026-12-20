@@ -1,4 +1,4 @@
-import { formatMoney, formatPhone, miniappMessages as t } from '@lg/i18n';
+import { formatMoney, formatPhone, miniappMessages as t, tidyLabel } from '@lg/i18n';
 import { type ChipTone, StatusChip } from '@lg/ui-tg';
 import {
   AlertTriangle,
@@ -90,4 +90,4 @@ export function StudentTags({ s }: { s: StudentHit }) {
 
 /** Ikkinchi qator: kod · telefon (`+998 90 123 45 67`) · guruhlar. */
 export const studentLine = (s: StudentHit): string =>
-  [s.code, s.phone && formatPhone(s.phone), ...s.groups].filter(Boolean).join(' · ');
+  [s.code, s.phone && formatPhone(s.phone), ...s.groups.map(tidyLabel)].filter(Boolean).join(' · ');

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useCourses } from '../data/staff-org.js';
+import { useCourses, useGroups } from '../data/staff-org.js';
+import { groupOptions, subjectOptions } from '../data/student-filter-options.js';
 import { DEFAULT_FILTERS, useStudentCounts, useStudentList } from '../data/staff-students.js';
 import type { StudentHit } from '../screens/staff/search.js';
 import { StudentListView } from '../screens/staff/student-list.js';
@@ -15,6 +16,7 @@ export function StudentListScreen(p: { title?: string; onOpen: (s: StudentHit) =
   const list = useStudentList(filters);
   const counts = useStudentCounts(filters).data;
   const courses = useCourses();
+  const groups = useGroups('current').data ?? [];
   return (
     <>
       <ErrorNotice error={list.error ?? courses.error} />
@@ -23,6 +25,8 @@ export function StudentListScreen(p: { title?: string; onOpen: (s: StudentHit) =
         filters={filters}
         counts={counts}
         courses={courses.data ?? []}
+        subjects={subjectOptions(groups)}
+        groups={groupOptions(groups, filters)}
         items={list.data ?? []}
         loading={list.isPending}
         refreshing={list.isPlaceholderData}

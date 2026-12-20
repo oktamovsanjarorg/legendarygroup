@@ -11,7 +11,7 @@ import {
 } from '@lg/contracts';
 import { type Database, guardians, studentGuardians, students, type Transaction } from '@lg/db';
 import type { Clock } from '@lg/domain';
-import { normalizeUz } from '@lg/i18n';
+import { normalizeUz, tidyLabel } from '@lg/i18n';
 import {
   and,
   asc,
@@ -78,6 +78,8 @@ export interface StudentFilterParams {
   q?: string | undefined;
   groupId?: string | undefined;
   courseId?: string | undefined;
+  /** T-524: guruh «Fan» yorligʻi. */
+  subject?: string | undefined;
   /** T-318: ota-onasi botda emas/ulangan. */
   parentBot?: 'linked' | 'missing' | undefined;
   /** `none` — bugun hech bir guruhda emas. */
@@ -105,9 +107,7 @@ export class StudentsQueryService {
   /** Roʻyxat filtrlari (holat va cursor'siz) — roʻyxat va bo'limlar soni uchun bir xil. */
   private async filters(user: RequestUser, p: StudentFilterParams): Promise<SQL[]> {
     const scope = this.scope.scopeFor(user);
-    const courseGroups = p.courseId
-      ? (await this.groups.list(user, { status: 'current', courseId: p.courseId })).map((g) => g.id)
-      : null;
+    const courseGroups = await this.courseGroups(user, p);
     return [
       scope.kind === 'all' ? undefined : scope.where,
       searchCondition(this.db, p.q),
@@ -116,6 +116,19 @@ export class StudentsQueryService {
       parentBotFilter(this.db, p.parentBot),
       p.group === 'none' ? notInArray(students.id, this.scope.enrolledAnywhere()) : undefined,
     ].filter((x): x is SQL => x !== undefined);
+  }
+
+  /** Fan (kurs yoki guruh «Fan» yorligʻi) boʻyicha amaldagi guruhlar; filtr yoʻq — `null`. */
+  private async courseGroups(user: RequestUser, p: StudentFilterParams): Promise<string[] | null> {
+    if (!p.courseId && !p.subject) return null;
+    const list = await this.groups.list(user, {
+      status: 'current',
+      ...(p.courseId ? { courseId: p.courseId } : {}),
+    });
+    const subject = p.subject && normalizeUz(tidyLabel(p.subject));
+    return list
+      .filter((g) => !subject || normalizeUz(tidyLabel(g.subject ?? '')) === subject)
+      .map((g) => g.id);
   }
 
   /** Bo'limlar soni (T-524): faol · guruhsiz · arxiv — joriy qidiruv/filtr bilan. */

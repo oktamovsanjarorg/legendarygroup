@@ -21,6 +21,10 @@ export interface StudentFilters {
   q: string;
   /** `null` — barcha kurslar. */
   courseId: string | null;
+  /** T-524: fan — guruh «Fan» yorligʻi (`null` — hammasi). */
+  subject: string | null;
+  /** T-524: bitta guruh (`null` — hammasi). */
+  groupId: string | null;
   sort: StudentSort;
   /** Boʻlim: faol, guruhsiz (faol, lekin hech bir guruhda emas), arxiv. */
   status: StudentTab;
@@ -31,17 +35,22 @@ export interface StudentFilters {
 export const DEFAULT_FILTERS: StudentFilters = {
   q: '',
   courseId: null,
+  subject: null,
+  groupId: null,
   sort: 'name',
   status: 'active',
   noParentBot: false,
 };
 
 /** Qidiruv, fan, ota-ona boti — roʻyxat va boʻlimlar soni uchun umumiy. */
-function filterParams(f: Pick<StudentFilters, 'q' | 'courseId' | 'noParentBot'>) {
+type FilterKeys = 'q' | 'courseId' | 'subject' | 'groupId' | 'noParentBot';
+function filterParams(f: Pick<StudentFilters, FilterKeys>) {
   const p = new URLSearchParams();
   const q = f.q.trim();
   if (q.length >= 2) p.set('q', q);
   if (f.courseId) p.set('courseId', f.courseId);
+  if (f.subject) p.set('subject', f.subject);
+  if (f.groupId) p.set('groupId', f.groupId);
   if (f.noParentBot) p.set('parentBot', 'missing');
   return p;
 }
