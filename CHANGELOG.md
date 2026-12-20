@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.28.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.27.0...legendarygroup-v0.28.0) (2026-12-20)
+
+
+### Features
+
+* **billing:** toʻlov tarixi — toʻlaganlar, toʻlamaganlar, bekor qilinganlar ([#348](https://github.com/oktamovsanjarorg/legendarygroup/issues/348)) ([5fe7f3a](https://github.com/oktamovsanjarorg/legendarygroup/commit/5fe7f3a30cad8d12e16e2fdb1d9ad1bcba93df2b))
+
 ## [0.27.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.26.0...legendarygroup-v0.27.0) (2026-12-20)
 
 
