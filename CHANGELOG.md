@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.29.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.28.0...legendarygroup-v0.29.0) (2026-12-21)
+
+
+### Features
+
+* **leads:** T-524 lidlar bosqichlarida son, qarzdorlar soni ([#351](https://github.com/oktamovsanjarorg/legendarygroup/issues/351)) ([b97a8d5](https://github.com/oktamovsanjarorg/legendarygroup/commit/b97a8d5488e363f7e94654e743d09bf72a8f5e70))
+* **students:** T-524 oʻquvchilar va guruhlarda boʻlimlar soni bilan ([#350](https://github.com/oktamovsanjarorg/legendarygroup/issues/350)) ([4aa8417](https://github.com/oktamovsanjarorg/legendarygroup/commit/4aa8417b4d6971473ddee16a04a5d190388d56e6))
+
 ## [0.28.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.27.0...legendarygroup-v0.28.0) (2026-12-20)
 
 
