@@ -15,6 +15,8 @@ import {
   ChangeLeadStatusRequest,
   ConvertLeadRequest,
   CreateLeadRequest,
+  type LeadCounts,
+  LeadCountsQuery,
   type LeadDto,
   LeadListQuery,
   LeadStatsQuery,
@@ -57,6 +59,13 @@ export class LeadsController {
   @ApiOperation({ summary: 'Manba statistikasi va konversiya voronkasi' })
   stats(@ZodQuery(LeadStatsQuery) q: z.output<typeof LeadStatsQuery>): Promise<LeadStatsDto> {
     return this.query.stats(q);
+  }
+
+  @Get('counts')
+  @RequirePermission('lead.manage')
+  @ApiOperation({ summary: 'Bosqichlar soni (tab yonida), qidiruv bilan' })
+  counts(@ZodQuery(LeadCountsQuery) q: z.output<typeof LeadCountsQuery>): Promise<LeadCounts> {
+    return this.query.counts(q.q);
   }
 
   @Get(':id')

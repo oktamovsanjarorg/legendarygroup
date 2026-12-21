@@ -44,6 +44,7 @@ function Flow({ items }: { items: DebtorItem[] }) {
     <DebtorsView
       items={items}
       total={2_500_000n}
+      count={items.length}
       filter={filter}
       canPay
       onFilter={(f) => setFilter({ bucket: 'all', search: f.search })}

@@ -19,6 +19,8 @@ export function debtorsPath(f: DebtorFilter, cursor: string): string {
 export interface DebtorsData {
   items: DebtorItem[];
   total: bigint;
+  /** Filtrdagi qarzdorlar soni (barcha sahifalar). */
+  count: number;
 }
 
 /** MS-08: eng ko'p kechikkan birinchi (saralash — serverda). */
@@ -32,6 +34,7 @@ export function useDebtors(filter: DebtorFilter) {
     select: (d): DebtorsData => ({
       items: d.pages.flatMap((p) => p.items),
       total: BigInt(d.pages[0]?.totalDebt ?? '0'),
+      count: d.pages[0]?.count ?? 0,
     }),
     placeholderData: (prev) => prev,
   });

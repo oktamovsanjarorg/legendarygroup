@@ -1,5 +1,11 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import type { LeadDto, LeadListQuery, LeadStatsDto } from '@lg/contracts';
+import {
+  LEAD_STATUSES,
+  type LeadCounts,
+  type LeadDto,
+  type LeadListQuery,
+  type LeadStatsDto,
+} from '@lg/contracts';
 import { type Database, leadEvents, type LeadRow, leads, type Transaction } from '@lg/db';
 import { conversionPercent, type FunnelCounts } from '@lg/domain';
 import { normalizeUz } from '@lg/i18n';
@@ -18,6 +24,15 @@ const reached = (status: string) =>
   sql<number>`count(*) filter (where exists (
     select 1 from ${leadEvents} e where e.lead_id = "leads"."id" and e.status = ${status}
   ))::int`;
+
+/** Ism (normalizatsiya) yoki telefon bo'yicha qidiruv. */
+const searchLeads = (term: string | undefined) =>
+  term
+    ? or(
+        ilike(leads.searchName, `%${escapeLike(normalizeUz(term))}%`),
+        ilike(leads.phone, `%${escapeLike(term.replace(/\D/g, '') || term)}%`),
+      )
+    : undefined;
 
 /** Lidlarni o'qish (T-107, W-08): kanban ro'yxati, kartochka, manba statistikasi. */
 @Injectable()
@@ -41,17 +56,24 @@ export class LeadsQueryService {
           q.courseId ? eq(leads.courseId, q.courseId) : undefined,
           q.source ? eq(leads.source, q.source) : undefined,
           q.assignedTo ? eq(leads.assignedTo, q.assignedTo) : undefined,
-          term
-            ? or(
-                ilike(leads.searchName, `%${escapeLike(normalizeUz(term))}%`),
-                ilike(leads.phone, `%${escapeLike(term.replace(/\D/g, '') || term)}%`),
-              )
-            : undefined,
+          searchLeads(term),
         ),
       )
       .orderBy(desc(leads.statusChangedAt), desc(leads.id))
       .limit(LIST_LIMIT);
     return this.toDtos(rows);
+  }
+
+  /** Bosqichlar soni (T-524): har tab yonida — qidiruv bilan. */
+  async counts(q: string | undefined): Promise<LeadCounts> {
+    const rows = await this.db
+      .select({ status: leads.status, n: sql<number>`count(*)::int` })
+      .from(leads)
+      .where(searchLeads(q?.trim()))
+      .groupBy(leads.status);
+    const out = Object.fromEntries(LEAD_STATUSES.map((s) => [s, 0])) as LeadCounts;
+    for (const r of rows) out[r.status] = r.n;
+    return out;
   }
 
   async detail(id: string, tx: Database | Transaction = this.db): Promise<LeadDto> {

@@ -17,6 +17,8 @@ const c = t.leads;
 export interface LeadsViewProps {
   items: readonly LeadDto[];
   status: LeadStatus;
+  /** Bosqichlar soni (qidiruv bilan); yuklanmagan boʻlsa — sonsiz. */
+  counts?: Readonly<Partial<Record<LeadStatus, number>>> | undefined;
   query: string;
   summary: string | null;
   onStatus: (s: LeadStatus) => void;
@@ -44,7 +46,10 @@ export function LeadsView(p: LeadsViewProps) {
       <Segmented<LeadStatus>
         label={c.filterLabel}
         value={p.status}
-        options={LEAD_STATUSES.map((value) => ({ value, label: c.tabs[value] }))}
+        options={LEAD_STATUSES.map((value) => ({
+          value,
+          label: p.counts ? `${c.tabs[value]} ${p.counts[value] ?? 0}` : c.tabs[value],
+        }))}
         onChange={p.onStatus}
       />
       <SearchField
