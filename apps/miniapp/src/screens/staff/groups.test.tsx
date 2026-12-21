@@ -138,6 +138,56 @@ describe('MS-12/MS-20 Guruhlar (T-136, T-149)', () => {
     expect(screen.getByText(c.states.frozen)).toBeTruthy();
   });
 
+  it('T-524: roster — A–Z; «Qarzdor» va «Koʻp qoldirgan» boʻlimlari soni bilan', () => {
+    const base = { code: 'LG-1', phone: '', groups: [], debt: 0n };
+    const tags = new Map([
+      ['s1', { ...base, id: 's1', name: 'Aliyev Jasur', debt: 300_000n, month: null }],
+      ['s2', { ...base, id: 's2', name: 'Rahimova Malika', month: { absent: 3, late: 0 } }],
+    ]);
+    const extra = {
+      enrollmentId: 'e0',
+      studentId: 's0',
+      code: 1000,
+      fullName: 'Zokirov Bek',
+      state: 'active' as const,
+    };
+    wrap(groupView({ roster: [extra, ...roster], tags }));
+    const names = () =>
+      ['Aliyev Jasur', 'Rahimova Malika', 'Zokirov Bek'].filter((n) => screen.queryByText(n));
+    expect(names()).toEqual(['Aliyev Jasur', 'Rahimova Malika', 'Zokirov Bek']);
+    const order = screen.getAllByText(/Aliyev Jasur|Zokirov Bek/).map((e) => e.textContent);
+    expect(order).toEqual(['Aliyev Jasur', 'Zokirov Bek']);
+    expect(screen.getByRole('radio', { name: `${c.roster.all} 3` })).toBeTruthy();
+    fireEvent.click(screen.getByRole('radio', { name: `${c.roster.debt} 1` }));
+    expect(names()).toEqual(['Aliyev Jasur']);
+    fireEvent.click(screen.getByRole('radio', { name: `${c.roster.absent} 1` }));
+    expect(names()).toEqual(['Rahimova Malika']);
+  });
+
+  it('T-524: roster teglari yuklanmagan — boʻlimlar yoʻq', () => {
+    wrap(groupView({}));
+    expect(screen.queryByRole('radio', { name: new RegExp(c.roster.debt) })).toBeNull();
+  });
+
+  it('T-524: guruhlar tablarida son (qidiruv bilan)', () => {
+    wrap(
+      <GroupsView
+        items={[groupItem]}
+        counts={{}}
+        tabCounts={{ current: 4, finished: 2 }}
+        filter="current"
+        query=""
+        canManage={false}
+        onFilter={noop}
+        onQuery={noop}
+        onOpen={noop}
+        onAdd={noop}
+      />,
+    );
+    expect(screen.getByRole('radio', { name: `${c.filters.current} 4` })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: `${c.filters.finished} 2` })).toBeTruthy();
+  });
+
   it('yakunlash — oqibati bilan tasdiqlanadi (Q-102)', () => {
     const onStatus = vi.fn();
     wrap(groupView({ onStatus }));

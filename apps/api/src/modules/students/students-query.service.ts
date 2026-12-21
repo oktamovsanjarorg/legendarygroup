@@ -5,12 +5,13 @@ import {
   normalizePhone,
   type OrgListFilter,
   type StudentDetail,
+  type StudentCounts,
   type StudentListResult,
   type StudentSort,
 } from '@lg/contracts';
 import { type Database, guardians, studentGuardians, students, type Transaction } from '@lg/db';
 import type { Clock } from '@lg/domain';
-import { normalizeUz } from '@lg/i18n';
+import { normalizeUz, tidyLabel } from '@lg/i18n';
 import {
   and,
   asc,
@@ -20,6 +21,8 @@ import {
   getTableColumns,
   ilike,
   inArray,
+  isNull,
+  notInArray,
   or,
   type SQL,
   sql,
@@ -71,12 +74,19 @@ function decodeCursor(raw: string): string {
   return id;
 }
 
-export interface StudentListParams {
+export interface StudentFilterParams {
   q?: string | undefined;
   groupId?: string | undefined;
   courseId?: string | undefined;
+  /** T-524: guruh «Fan» yorligʻi. */
+  subject?: string | undefined;
   /** T-318: ota-onasi botda emas/ulangan. */
   parentBot?: 'linked' | 'missing' | undefined;
+  /** `none` — bugun hech bir guruhda emas. */
+  group?: 'none' | undefined;
+}
+
+export interface StudentListParams extends StudentFilterParams {
   sort?: StudentSort | undefined;
   status: OrgListFilter;
   cursor?: string | undefined;
@@ -94,15 +104,55 @@ export class StudentsQueryService {
     @Inject(BotBlocksService) private readonly botBlocks: BotBlocksService,
   ) {}
 
+  /** Roʻyxat filtrlari (holat va cursor'siz) — roʻyxat va bo'limlar soni uchun bir xil. */
+  private async filters(user: RequestUser, p: StudentFilterParams): Promise<SQL[]> {
+    const scope = this.scope.scopeFor(user);
+    const courseGroups = await this.courseGroups(user, p);
+    return [
+      scope.kind === 'all' ? undefined : scope.where,
+      searchCondition(this.db, p.q),
+      p.groupId ? inArray(students.id, this.scope.enrolledOn([p.groupId])) : undefined,
+      courseGroups ? inArray(students.id, this.scope.enrolledOn(courseGroups)) : undefined,
+      parentBotFilter(this.db, p.parentBot),
+      p.group === 'none' ? notInArray(students.id, this.scope.enrolledAnywhere()) : undefined,
+    ].filter((x): x is SQL => x !== undefined);
+  }
+
+  /** Fan (kurs yoki guruh «Fan» yorligʻi) boʻyicha amaldagi guruhlar; filtr yoʻq — `null`. */
+  private async courseGroups(user: RequestUser, p: StudentFilterParams): Promise<string[] | null> {
+    if (!p.courseId && !p.subject) return null;
+    const list = await this.groups.list(user, {
+      status: 'current',
+      ...(p.courseId ? { courseId: p.courseId } : {}),
+    });
+    const subject = p.subject && normalizeUz(tidyLabel(p.subject));
+    return list
+      .filter((g) => !subject || normalizeUz(tidyLabel(g.subject ?? '')) === subject)
+      .map((g) => g.id);
+  }
+
+  /** Bo'limlar soni (T-524): faol · guruhsiz · arxiv — joriy qidiruv/filtr bilan. */
+  async counts(user: RequestUser, p: StudentFilterParams): Promise<StudentCounts> {
+    const where = await this.filters(user, { ...p, group: undefined });
+    const noGroup = notInArray(students.id, this.scope.enrolledAnywhere());
+    const active = isNull(students.archivedAt);
+    const [row] = await this.db
+      .select({
+        active: sql<number>`count(*) filter (where ${active})::int`,
+        noGroup: sql<number>`count(*) filter (where ${and(active, noGroup)})::int`,
+        archived: sql<number>`count(*) filter (where ${students.archivedAt} is not null)::int`,
+      })
+      .from(students)
+      .where(and(...where));
+    return row ?? { active: 0, noGroup: 0, archived: 0 };
+  }
+
   /** Saralash `created_at desc, id desc`, cursor pagination (12-ai-playbook.md §5). */
   async list(user: RequestUser, p: StudentListParams): Promise<StudentListResult> {
-    const scope = this.scope.scopeFor(user);
     const after = p.cursor ? decodeCursor(p.cursor) : null;
     const today = this.clock.today();
     const order = studentOrder(p.sort ?? 'newest', today);
-    const courseGroups = p.courseId
-      ? (await this.groups.list(user, { status: 'current', courseId: p.courseId })).map((g) => g.id)
-      : null;
+    const where = await this.filters(user, p);
     const rows = await this.db
       .select({
         ...getTableColumns(students),
@@ -111,12 +161,8 @@ export class StudentsQueryService {
       .from(students)
       .where(
         and(
-          scope.kind === 'all' ? undefined : scope.where,
+          ...where,
           archivedFilter(students.archivedAt, p.status),
-          searchCondition(this.db, p.q),
-          p.groupId ? inArray(students.id, this.scope.enrolledOn([p.groupId])) : undefined,
-          courseGroups ? inArray(students.id, this.scope.enrolledOn(courseGroups)) : undefined,
-          parentBotFilter(this.db, p.parentBot),
           after ? order.after(after) : undefined,
         ),
       )

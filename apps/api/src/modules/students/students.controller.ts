@@ -14,6 +14,8 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   CreateStudentRequest,
   type StudentAccessCodeResult,
+  type StudentCounts,
+  StudentCountsQuery,
   type StudentDetail,
   StudentListQuery,
   type StudentListResult,
@@ -58,6 +60,16 @@ export class StudentsController {
     @CurrentUser() user: RequestUser,
   ): Promise<StudentListResult> {
     return this.query.list(user, q);
+  }
+
+  @Get('counts')
+  @RequirePermission('student.view')
+  @ApiOperation({ summary: "Bo'limlar soni: faol, guruhsiz, arxiv (qidiruv/filtr bilan)" })
+  counts(
+    @ZodQuery(StudentCountsQuery) q: z.output<typeof StudentCountsQuery>,
+    @CurrentUser() user: RequestUser,
+  ): Promise<StudentCounts> {
+    return this.query.counts(user, q);
   }
 
   @Get(':id')

@@ -96,15 +96,34 @@ export const StudentListQuery = z.object({
   groupId: z.uuid().optional(),
   /** Kurs (fan) bo'yicha: shu kursning amaldagi guruhlariga bugun yozilganlar (T-177). */
   courseId: z.uuid().optional(),
+  /** T-524: fan (guruh «Fan» yorligʻi) — shu fandagi amaldagi guruhlarga bugun yozilganlar. */
+  subject: z.string().trim().min(1).max(60).optional(),
   /**
    * T-318: `missing` — birorta ota-onasi botga ulanmagan (unga hech qanday xabar bormaydi), taklif qilish uchun;
    * `linked` — kamida bittasi ulangan.
    */
   parentBot: z.enum(['linked', 'missing']).optional(),
+  /** `none` — bugun hech bir guruhga yozilmagan (guruhsiz) faol o'quvchilar. */
+  group: z.enum(['none']).optional(),
   sort: z.enum(STUDENT_SORTS).default('newest'),
   cursor: z.string().max(200).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
 });
+
+/** Roʻyxat boʻlimlari soni (qidiruv/fan/ota-ona filtri bilan): faol, guruhsiz, arxiv. */
+export const StudentCountsQuery = StudentListQuery.pick({
+  q: true,
+  groupId: true,
+  courseId: true,
+  subject: true,
+  parentBot: true,
+});
+export const StudentCounts = z.object({
+  active: z.number().int(),
+  noGroup: z.number().int(),
+  archived: z.number().int(),
+});
+export type StudentCounts = z.infer<typeof StudentCounts>;
 
 export const GuardianLookupQuery = z.object({ phone: PhoneInput });
 

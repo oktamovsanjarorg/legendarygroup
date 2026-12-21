@@ -1,7 +1,7 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_FILTERS, studentListUrl } from '../../data/staff-students.js';
+import { DEFAULT_FILTERS, studentCountsUrl, studentListUrl } from '../../data/staff-students.js';
 import { type StudentListViewProps, StudentListView } from './student-list.js';
 
 afterEach(cleanup);
@@ -11,7 +11,10 @@ const C1 = '11111111-1111-4111-8111-111111111111';
 const view = (over: Partial<StudentListViewProps> = {}) => {
   const p: StudentListViewProps = {
     filters: DEFAULT_FILTERS,
-    courses: [{ id: C1, name: 'Robototexnika' }],
+    courses: [
+      { id: C1, name: 'Robototexnika' },
+      { id: 'c2', name: 'Kimyo' },
+    ],
     items: [
       {
         id: 's1',
@@ -40,7 +43,7 @@ describe('MS-04 Oʻquvchilar roʻyxati (T-177)', () => {
       '/students?limit=20&sort=name&status=active',
     );
     const url = studentListUrl(
-      { q: 'Ali', courseId: C1, sort: 'code', status: 'archived', noParentBot: false },
+      { ...DEFAULT_FILTERS, q: 'Ali', courseId: C1, sort: 'code', status: 'archived' },
       'abc',
     );
     expect(url).toBe(
@@ -55,12 +58,47 @@ describe('MS-04 Oʻquvchilar roʻyxati (T-177)', () => {
     expect(p.onFilters).toHaveBeenCalledWith({ ...DEFAULT_FILTERS, courseId: C1 });
     fireEvent.change(screen.getByLabelText(c.sort), { target: { value: 'newest' } });
     expect(p.onFilters).toHaveBeenCalledWith({ ...DEFAULT_FILTERS, sort: 'newest' });
-    fireEvent.click(screen.getByRole('button', { name: c.archived }));
+    fireEvent.click(screen.getByRole('radio', { name: t.studentTabs.tabs.archived }));
     expect(p.onFilters).toHaveBeenCalledWith({ ...DEFAULT_FILTERS, status: 'archived' });
     fireEvent.click(screen.getByRole('button', { name: c.more }));
     expect(p.onMore).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByText('Ali Valiyev'));
     expect(p.onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: 's1' }));
+  });
+
+  it('T-524: faol · guruhsiz · arxiv — soni bilan; guruhsiz soʻrovi group=none', () => {
+    const p = view({ counts: { active: 40, noGroup: 5, archived: 12 } });
+    expect(screen.getByRole('radio', { name: `${t.studentTabs.tabs.active} 40` })).toBeTruthy();
+    fireEvent.click(screen.getByRole('radio', { name: `${t.studentTabs.tabs.noGroup} 5` }));
+    expect(p.onFilters).toHaveBeenCalledWith({ ...DEFAULT_FILTERS, status: 'noGroup' });
+    expect(studentListUrl({ ...DEFAULT_FILTERS, status: 'noGroup' }, null)).toBe(
+      '/students?limit=20&sort=name&status=active&group=none',
+    );
+    expect(studentCountsUrl({ ...DEFAULT_FILTERS, q: 'Ali', courseId: C1 })).toBe(
+      `/students/counts?q=Ali&courseId=${C1}`,
+    );
+  });
+
+  it('T-524: fan — guruh yorligʻidan; guruh filtri — toza nom; bitta kurs boʻlsa fan filtri yoʻq', () => {
+    const p = view({
+      courses: [{ id: C1, name: '1-guruh' }],
+      subjects: ['Kimyo'],
+      groups: [
+        { id: 'g1', name: 'Kimyo (1-guruh)' },
+        { id: 'g2', name: 'Kimyo (2-guruh)' },
+      ],
+    });
+    expect(screen.queryByRole('option', { name: '1-guruh' })).toBeNull();
+    fireEvent.change(screen.getByLabelText(c.course), { target: { value: 'Kimyo' } });
+    expect(p.onFilters).toHaveBeenCalledWith({ ...DEFAULT_FILTERS, subject: 'Kimyo' });
+    fireEvent.change(screen.getByLabelText(t.studentTabs.group), { target: { value: 'g2' } });
+    expect(p.onFilters).toHaveBeenCalledWith({ ...DEFAULT_FILTERS, groupId: 'g2' });
+    cleanup();
+    view({ courses: [{ id: C1, name: '1-guruh' }] });
+    expect(screen.queryByLabelText(c.course)).toBeNull();
+    expect(studentListUrl({ ...DEFAULT_FILTERS, subject: 'Kimyo', groupId: 'g2' }, null)).toBe(
+      '/students?limit=20&sort=name&status=active&subject=Kimyo&groupId=g2',
+    );
   });
 
   it('T-318 «Ota-ona botda emas»: soʻrovda parentBot=missing, izoh — qanday taklif qilish', () => {

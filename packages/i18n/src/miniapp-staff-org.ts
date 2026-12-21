@@ -18,6 +18,13 @@ export const staffOrgMessages = {
       finished: 'Yakunlangan',
     },
     filled: '{n}/{max}',
+    rosterLabel: 'Oʻquvchilar boʻlimi',
+    roster: { all: 'Hammasi', debt: 'Qarzdor', absent: 'Koʻp qoldirgan' },
+    rosterEmpty: {
+      all: 'Hali oʻquvchi yozilmagan',
+      debt: 'Qarzdor yoʻq',
+      absent: 'Bu oy 3 va undan koʻp dars qoldirgan yoʻq',
+    },
     noTeacher: 'Ustoz yoʻq',
     noSchedule: 'Jadval yoʻq',
     course: 'Kurs',

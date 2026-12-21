@@ -1,5 +1,6 @@
 import type {
   AttendanceMonthItem,
+  StudentCounts,
   StudentLedgerSummary,
   StudentListRow,
   StudentSort,
@@ -13,12 +14,20 @@ import { studentHit } from './staff-map.js';
 /** Sahifa — 20 ta (har biriga qarz so'rovi bor). */
 const PAGE = 20;
 
+export type StudentTab = 'active' | 'noGroup' | 'archived';
+export const STUDENT_TABS = ['active', 'noGroup', 'archived'] as const satisfies StudentTab[];
+
 export interface StudentFilters {
   q: string;
   /** `null` — barcha kurslar. */
   courseId: string | null;
+  /** T-524: fan — guruh «Fan» yorligʻi (`null` — hammasi). */
+  subject: string | null;
+  /** T-524: bitta guruh (`null` — hammasi). */
+  groupId: string | null;
   sort: StudentSort;
-  status: 'active' | 'archived';
+  /** Boʻlim: faol, guruhsiz (faol, lekin hech bir guruhda emas), arxiv. */
+  status: StudentTab;
   /** T-318: faqat ota-onasi botda boʻlmaganlar (xabar bormaydi — taklif qilish uchun). */
   noParentBot: boolean;
 }
@@ -26,19 +35,53 @@ export interface StudentFilters {
 export const DEFAULT_FILTERS: StudentFilters = {
   q: '',
   courseId: null,
+  subject: null,
+  groupId: null,
   sort: 'name',
   status: 'active',
   noParentBot: false,
 };
 
-export function studentListUrl(f: StudentFilters, cursor: string | null): string {
-  const p = new URLSearchParams({ limit: String(PAGE), sort: f.sort, status: f.status });
+/** Qidiruv, fan, ota-ona boti — roʻyxat va boʻlimlar soni uchun umumiy. */
+type FilterKeys = 'q' | 'courseId' | 'subject' | 'groupId' | 'noParentBot';
+function filterParams(f: Pick<StudentFilters, FilterKeys>) {
+  const p = new URLSearchParams();
   const q = f.q.trim();
   if (q.length >= 2) p.set('q', q);
   if (f.courseId) p.set('courseId', f.courseId);
+  if (f.subject) p.set('subject', f.subject);
+  if (f.groupId) p.set('groupId', f.groupId);
   if (f.noParentBot) p.set('parentBot', 'missing');
+  return p;
+}
+
+export function studentListUrl(f: StudentFilters, cursor: string | null): string {
+  const p = new URLSearchParams({
+    limit: String(PAGE),
+    sort: f.sort,
+    status: f.status === 'archived' ? 'archived' : 'active',
+  });
+  if (f.status === 'noGroup') p.set('group', 'none');
+  for (const [k, v] of filterParams(f)) p.set(k, v);
   if (cursor) p.set('cursor', cursor);
   return `/students?${p.toString()}`;
+}
+
+export const studentCountsUrl = (f: StudentFilters): string => {
+  const p = filterParams(f).toString();
+  return p ? `/students/counts?${p}` : '/students/counts';
+};
+
+/** Boʻlimlar soni (faol · guruhsiz · arxiv) — qidiruv va filtr bilan. */
+export function useStudentCounts(f: StudentFilters) {
+  const api = useApi();
+  const q = useDebounced(f.q.trim());
+  const url = studentCountsUrl({ ...f, q });
+  return useQuery({
+    queryKey: ['staff', 'students', 'counts', url],
+    queryFn: () => api.request<StudentCounts>(url),
+    placeholderData: keepPreviousData,
+  });
 }
 
 type Api = ReturnType<typeof useApi>;

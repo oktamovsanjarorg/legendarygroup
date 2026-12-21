@@ -62,11 +62,14 @@ export function StaffGroupsPage() {
   const [filter, setFilter] = useState<GroupsFilter>('current');
   const [q, setQ] = useState('');
   const counts = useGroupCounts();
+  const lists = { current: useGroups('current'), finished: useGroups('finished') };
+  const found = (f: GroupsFilter) => (lists[f].data ?? []).filter((g) => matches(g, q)).length;
   return (
-    <QueryView query={useGroups(filter)}>
+    <QueryView query={lists[filter]}>
       {(items) => (
         <GroupsView
           items={items.filter((g) => matches(g, q))}
+          tabCounts={{ current: found('current'), finished: found('finished') }}
           counts={counts.data?.counts ?? {}}
           filter={filter}
           query={q}

@@ -1,3 +1,4 @@
+import { sortKeyUz } from '@lg/i18n';
 import type { RoleCode } from '@lg/contracts';
 import { auditLogs, closeDb, createDb, type Database, guardians, seed, users } from '@lg/db';
 import { and, eq } from 'drizzle-orm';
@@ -193,7 +194,8 @@ describe('Qidiruv va pagination (FR-STU-5)', () => {
     'T-177 tartib %s: toʻgʻri tartib, cursor sahifalari ham shu tartibda',
     async (sort) => {
       const all = (await call('GET', `students?limit=100&sort=${sort}`)).json<Page>().items;
-      const key = (i: Page['items'][number]) => (sort === 'name' ? i.fullName : i.code);
+      // T-524: ism — `sortKeyUz` (apostrof va harf kattaligi farqsiz), `C` tartibi.
+      const key = (i: Page['items'][number]) => (sort === 'name' ? sortKeyUz(i.fullName) : i.code);
       const sorted = [...all].sort((a, b) => {
         const [x, y] = [key(a), key(b)];
         return x < y ? -1 : x > y ? 1 : a.id < b.id ? -1 : 1;
