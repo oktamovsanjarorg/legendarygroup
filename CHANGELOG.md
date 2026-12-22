@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.29.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.29.0...legendarygroup-v0.29.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **billing:** T-525 yopilgan joriy oyni qayta ochish (dekabr 2026) ([#353](https://github.com/oktamovsanjarorg/legendarygroup/issues/353)) ([a7ff689](https://github.com/oktamovsanjarorg/legendarygroup/commit/a7ff689aa4e56366fdf56c585a985c1bcfe443ff))
+
 ## [0.29.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.28.0...legendarygroup-v0.29.0) (2026-12-21)
 
 
