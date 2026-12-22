@@ -13,6 +13,8 @@ export interface ReopenInput {
   dueDate: string;
   /** Kelgan sanasidan qat'i nazar butun oy yoziladigan o'quvchi kodlari (qayta ro'yxatdan o'tgan). */
   fullMonthCodes: readonly number[];
+  /** Hisob yozilmaydiganlar — egasi alohida hal qiladi (keyin «Eski qarz» orqali kiritiladi). */
+  skipCodes: readonly number[];
 }
 export interface ReopenItem {
   studentId: string;
@@ -55,14 +57,16 @@ export class MonthReopenService {
       (e) => e.endDate === null || e.endDate > today,
     );
     const codes = await this.studentCodes(active.map((e) => e.studentId));
-    const unknown = input.fullMonthCodes.filter((c) => ![...codes.values()].includes(c));
+    const listed = [...input.fullMonthCodes, ...input.skipCodes];
+    const unknown = listed.filter((c) => ![...codes.values()].includes(c));
     if (unknown.length > 0) throw new Error(`Faol o'quvchi emas: ${unknown.join(', ')}`);
 
     const billed = await this.billedLines(this.d.db, input.period);
     const items: ReopenItem[] = [];
     for (const e of active) {
       const code = codes.get(e.studentId);
-      if (code === undefined || billed.has(e.enrollmentId)) continue;
+      if (code === undefined || input.skipCodes.includes(code)) continue;
+      if (billed.has(e.enrollmentId)) continue;
       const full = input.fullMonthCodes.includes(code);
       const line = await enrollmentLine(this.d.repo, full ? { ...e, startDate: start } : e, month);
       if (line.amount > 0n) items.push({ studentId: e.studentId, code, line });
@@ -103,6 +107,7 @@ export class MonthReopenService {
             closedThrough: addMonthsClamped(`${input.period}-01`, -1).slice(0, 7),
             studentCount: ids.length,
             total: total.toString(),
+            skippedCodes: input.skipCodes,
             reason: confirm.reason,
           },
         },

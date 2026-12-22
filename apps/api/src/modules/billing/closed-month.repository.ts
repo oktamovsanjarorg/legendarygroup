@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { type Database, type Transaction } from '@lg/db';
+import type { Database, Transaction } from '@lg/db';
 import { sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 
@@ -7,7 +7,8 @@ import { DB_TOKEN } from '../../common/db/db.tokens.js';
  * T-233 (BR-39, Q-134): hisobdan chiqarilgan oxirgi oy — «yopiq». Manba — hisobdan chiqarish
  * auditi (o'zgarmas, shu tranzaksiyada yoziladi), alohida sozlama bilan ajralib qolmaydi.
  * Oy qayta ochilsa (T-525, `billing.month.reopen`) — undan oldingi oy yopiq qoladi, keyingi
- * hisobdan chiqarishlar yana hisobga olinadi. Yopiq oyga yangi hisob qatori yozilmaydi: boshqalarniki 0, keyin qo'shilgan qarzdor bo'lmasin.
+ * hisobdan chiqarishlar yana hisobga olinadi. Yopiq oyga yangi hisob qatori yozilmaydi:
+ * boshqalarniki 0, keyin qo'shilgan qarzdor bo'lmasin.
  */
 @Injectable()
 export class ClosedMonthRepository {

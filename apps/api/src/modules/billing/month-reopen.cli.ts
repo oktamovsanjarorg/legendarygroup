@@ -10,10 +10,16 @@ import { ClosedMonthRepository } from './closed-month.repository.js';
 import { directorId } from './debt-write-off.cli.js';
 import { MonthReopenService, reopenTotal } from './month-reopen.service.js';
 
-export const REOPEN_HELP = `  node dist/cli.js billing:reopen-month --period 2026-12 --due 2026-12-28 [--full 10116,10117]   (koʻrib chiqish)
+export const REOPEN_HELP = `  node dist/cli.js billing:reopen-month --period 2026-12 --due 2026-12-28 [--full 10117,10118] [--skip 10003]   (koʻrib chiqish)
   node dist/cli.js billing:reopen-month … --expected 43028000 --reason "…"                      (T-525, yozadi)`;
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function codeList(value: string | undefined): number[] {
+  const codes = (value ?? '').split(',').filter(Boolean).map(Number);
+  if (codes.some((c) => !Number.isInteger(c))) throw new Error('Kodlar: 10116,10117');
+  return codes;
+}
 
 function parse(args: string[]) {
   const { values } = parseArgs({
@@ -22,6 +28,7 @@ function parse(args: string[]) {
       period: { type: 'string' },
       due: { type: 'string' },
       full: { type: 'string' },
+      skip: { type: 'string' },
       expected: { type: 'string' },
       reason: { type: 'string' },
     },
@@ -29,13 +36,13 @@ function parse(args: string[]) {
   const period = PeriodSchema.safeParse(values.period);
   if (!period.success || !values.due || !DATE.test(values.due))
     throw new Error(`--period YYYY-MM va --due YYYY-MM-DD majburiy\n${REOPEN_HELP}`);
-  const fullMonthCodes = (values.full ?? '').split(',').filter(Boolean).map(Number);
-  if (fullMonthCodes.some((c) => !Number.isInteger(c))) throw new Error('--full: 10116,10117');
+  const fullMonthCodes = codeList(values.full);
+  const skipCodes = codeList(values.skip);
   const reason = values.reason?.trim() ?? '';
   if (values.expected !== undefined && reason.length < 3)
     throw new Error('--reason kamida 3 belgi');
   return {
-    input: { period: period.data, dueDate: values.due, fullMonthCodes },
+    input: { period: period.data, dueDate: values.due, fullMonthCodes, skipCodes },
     expected: values.expected,
     reason,
   };

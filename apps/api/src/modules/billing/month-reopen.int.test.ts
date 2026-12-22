@@ -50,7 +50,12 @@ let reopen: MonthReopenService;
 let closed: ClosedMonthRepository;
 const clock = new FixedClock();
 const s: Record<string, { id: string; code: number }> = {};
-const input = { period: '2026-12', dueDate: '2026-12-28', fullMonthCodes: [] as number[] };
+const input = {
+  period: '2026-12',
+  dueDate: '2026-12-28',
+  fullMonthCodes: [] as number[],
+  skipCodes: [] as number[],
+};
 const confirm = (total: string) => ({ expectedTotal: total, reason: 'Sinov' });
 
 const student = async (name: string, startDate: string, endDate?: string) => {
@@ -149,6 +154,7 @@ beforeAll(async () => {
   for (const n of ['qarzdor', 'tolagan', 'ochiq']) await student(n, '2026-11-01');
   await student('ketgan', '2026-11-01', '2026-12-15');
   await student('arxiv', '2026-11-01');
+  await student('istisno', '2026-12-01');
   await bill('qarzdor', '2026-11');
   for (const n of ['qarzdor', 'tolagan', 'ketgan', 'arxiv']) await bill(n, '2026-12');
 
@@ -171,6 +177,7 @@ beforeAll(async () => {
   await student('yangi', '2026-12-15');
   await student('qayta', '2026-12-15');
   input.fullMonthCodes = [s['qayta']!.code];
+  input.skipCodes = [s['istisno']!.code];
 
   clock.at = '2026-12-22T05:00:00.000Z';
   closed = new ClosedMonthRepository(db);
@@ -225,6 +232,7 @@ describe('T-525: yopilgan joriy oyni qayta ochish (BR-39, BR-12)', () => {
     expect(await state('yangi')).toEqual(['open', 300_000n, '2026-12-28']);
     expect(await state('qayta')).toEqual(['open', 600_000n, '2026-12-28']);
     expect(await state('ochiq')).toEqual(['open', 600_000n, '2026-12-15']);
+    expect(await state('istisno')).toBeNull();
     expect(await state('ketgan')).toEqual(['void', 0n, '2026-12-15']);
     expect(await state('arxiv')).toEqual(['void', 0n, '2026-12-15']);
     expect([await balance('qarzdor'), await balance('tolagan')]).toEqual([600_000n, 0n]);
