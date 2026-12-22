@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { Database, NewLedgerEntryRow, Transaction } from '@lg/db';
-import { applyDiscounts, calculateMidMonthEnrollmentPrice, type Clock } from '@lg/domain';
+import type { Clock } from '@lg/domain';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { SettingsService } from '../settings/index.js';
@@ -8,6 +8,7 @@ import { BillingBalanceRepository } from './billing-balance.repository.js';
 import { BillingRepository } from './billing.repository.js';
 import { ClosedMonthRepository } from './closed-month.repository.js';
 import type { ActiveEnrollmentInfo } from './billing.types.js';
+import { enrollmentLine } from './enrollment-line.js';
 import { applyAdjustments, type PreparedLine } from './month-adjustments.js';
 import { MonthCloseService } from './month-close.service.js';
 
@@ -126,40 +127,7 @@ export class BillingGeneratorService {
     monthEnd: string,
     period: string,
   ): Promise<PreparedLine> {
-    let amount = enrollment.monthlyPrice;
-
-    if (enrollment.startDate > monthStart) {
-      const totalLessons = await this.repo.countPlannedLessons(
-        enrollment.groupId,
-        monthStart,
-        monthEnd,
-      );
-      const remainingLessons = await this.repo.countPlannedLessons(
-        enrollment.groupId,
-        enrollment.startDate,
-        monthEnd,
-      );
-      if (totalLessons > 0) {
-        amount = calculateMidMonthEnrollmentPrice(
-          enrollment.monthlyPrice,
-          remainingLessons,
-          totalLessons,
-        );
-      }
-    }
-
-    if (enrollment.discountPercent && enrollment.discountPercent > 0) {
-      amount = applyDiscounts(amount, [
-        { type: 'percent', percent: enrollment.discountPercent },
-      ]).netPrice;
-    }
-
-    return {
-      enrollmentId: enrollment.enrollmentId,
-      amount,
-      description: `${enrollment.groupName} oylik toʻlovi (${period})`,
-      kind: 'tuition',
-    };
+    return enrollmentLine(this.repo, enrollment, { start: monthStart, end: monthEnd, period });
   }
 
   private async persistInvoices(
