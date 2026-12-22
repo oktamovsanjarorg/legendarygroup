@@ -3,6 +3,7 @@ import { closeDb, createDb, loadRootEnv, requireDatabaseUrl, runMigrations, seed
 import { SystemClock } from '@lg/domain';
 import { ensureAppLogin } from './db-login.js';
 import { debtWriteOffCli, WRITE_OFF_HELP } from './modules/billing/debt-write-off.cli.js';
+import { monthReopenCli, REOPEN_HELP } from './modules/billing/month-reopen.cli.js';
 import { DirectorTransferError, transferDirector } from './modules/rbac/director-transfer.js';
 import {
   createFirstDirector,
@@ -20,7 +21,8 @@ const HELP = `Foydalanish:
   pnpm cli director:relink --current +998901234567 --phone +998907654321  (Telegram/raqam yo'qolgan)
   pnpm cli director:transfer --phone +998901234567 --name "Ism Familiya"  (joriy Director → Admin)
   node dist/cli.js db:migrate     (konteynerda: migratsiya + rollar seed'i + APP_DB_LOGIN login'i va lg_app)
-${WRITE_OFF_HELP}`;
+${WRITE_OFF_HELP}
+${REOPEN_HELP}`;
 
 /**
  * Deploy bosqichi (T-011, compose `migrate` servisi): migratsiyalar → rollar/ruxsatlar seed'i
@@ -137,6 +139,7 @@ async function main(): Promise<void> {
   if (command === 'director:transfer') return directorTransfer(rest);
   if (command === 'db:migrate') return dbMigrate();
   if (command === 'billing:write-off') return debtWriteOffCli(rest);
+  if (command === 'billing:reopen-month') return monthReopenCli(rest);
   throw new Error(HELP);
 }
 

@@ -23,7 +23,7 @@ export const WRITE_OFF_HELP = `  node dist/cli.js billing:write-off --through 20
   node dist/cli.js billing:write-off --through 2026-12 --expected 74100000 --reason "…"  (BR-39)`;
 
 /** Audit bajaruvchisi — faol Director (amal uning qarori bilan, CLI — faqat vosita). */
-async function directorId(db: Database): Promise<string> {
+export async function directorId(db: Database): Promise<string> {
   const [row] = await db
     .select({ id: users.id })
     .from(users)
