@@ -63,7 +63,7 @@ function todayText(s: ChildToday): string {
   }
 }
 
-function BalanceCard({ debt, dueDate }: { debt: bigint; dueDate?: Date }) {
+export function BalanceCard({ debt, dueDate }: { debt: bigint; dueDate?: Date }) {
   const label =
     debt > 0n ? t.childHome.debt : debt < 0n ? t.childHome.advance : t.childHome.balance;
   return (
@@ -72,8 +72,12 @@ function BalanceCard({ debt, dueDate }: { debt: bigint; dueDate?: Date }) {
       {debt === 0n ? (
         <span className="text-xl font-semibold text-success">{t.childHome.settled}</span>
       ) : (
-        // Qarz manfiy (qizil), avans musbat ko'rinadi.
-        <MoneyText amount={-debt} className="text-2xl font-bold" />
+        // Yorliq («Qarz» / «Oldindan toʻlangan») yonida — minussiz; qarz qizil.
+        <MoneyText
+          amount={debt > 0n ? debt : -debt}
+          owed={debt > 0n}
+          className="text-2xl font-bold"
+        />
       )}
       {debt > 0n && dueDate && (
         <span className="text-sm text-danger">

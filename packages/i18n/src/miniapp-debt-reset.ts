@@ -6,7 +6,7 @@ export const debtResetMessages = {
     menuHint: 'Eski qarzlarni hisobdan chiqarish. Faqat Direktor.',
     through: 'Qaysi oygacha (shu oy ham)',
     explain:
-      'Qarzlar oʻchirilmaydi — kechirilgani tarixda qoladi. Toʻlovlar, avans va keyingi oylar oʻzgarmaydi. Kassa, daromad va ustoz oyligiga taʼsir qilmaydi.',
+      'Qarzlar oʻchirilmaydi — kechirilgani tarixda qoladi. Toʻlovlar, oldindan toʻlangan pul va keyingi oylar oʻzgarmaydi. Kassa, daromad va ustoz oyligiga taʼsir qilmaydi.',
     total: 'Jami hisobdan chiqariladi',
     students: 'Oʻquvchilar',
     studentCount: '{n} ta oʻquvchi',
@@ -14,7 +14,7 @@ export const debtResetMessages = {
     byStudent: 'Oʻquvchilar boʻyicha',
     reason: 'Sabab',
     reasonPlaceholder: 'Masalan: tizimga oʻtish — hisobni noldan boshlaymiz',
-    reasonHint: 'Kamida 3 ta belgi. Auditda saqlanadi.',
+    reasonHint: 'Kamida 3 ta belgi. «Kim nima qildi»da saqlanadi.',
     submit: 'Qarzlarni hisobdan chiqarish',
     confirmTitle: 'Qarzlar hisobdan chiqarilsinmi?',
     confirmText:

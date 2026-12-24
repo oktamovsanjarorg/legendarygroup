@@ -5,7 +5,7 @@ import { LeadFormView, LeadTrialView, ReasonView } from './lead-forms.js';
 import { LeadsView, LeadView } from './leads.js';
 import { lead, lesson } from './lists-mock.js';
 
-const meta: Meta = { title: 'miniapp/Xodim/MS-09 Lidlar' };
+const meta: Meta = { title: 'miniapp/Xodim/MS-09 Qiziqqanlar' };
 export default meta;
 type Story = StoryObj<typeof meta>;
 const noop = () => undefined;

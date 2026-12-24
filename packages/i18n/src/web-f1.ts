@@ -8,7 +8,7 @@ export const webF1Messages = {
     home: 'Bosh sahifa',
     students: 'Oʻquvchilar',
     linkRequests: 'Bogʻlanish soʻrovlari',
-    leads: 'Lidlar',
+    leads: 'Qiziqqanlar',
     courses: 'Kurslar va xonalar',
     groups: 'Guruhlar',
     calendar: 'Jadval',
@@ -18,7 +18,7 @@ export const webF1Messages = {
     reports: 'Hisobotlar',
     staff: 'Xodimlar',
     settings: 'Sozlamalar',
-    audit: 'Audit',
+    audit: 'Kim nima qildi',
     help: 'Yordam',
   },
   common: {
