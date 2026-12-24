@@ -16,10 +16,19 @@ export interface QuickAction {
  * Tezkor amallar (Q-113): tab ildiz ekranlarida asosiy amal — kontent ichidagi plitka.
  * MainButton tab ildizida ishlatilmaydi: u pastki menyu ostida chiqib, menyuni siljitadi.
  */
-export function QuickActions({ items }: { items: readonly QuickAction[] }) {
+export function QuickActions({
+  items,
+  oneRow,
+}: {
+  items: readonly QuickAction[];
+  /** 4 tagacha qisqa yorliq — bitta qatorda (tor telefonda 2 × 2). */
+  oneRow?: boolean;
+}) {
   if (items.length === 0) return null;
   return (
-    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 desk:flex desk:flex-wrap">
+    <div
+      className={`grid gap-2 desk:flex desk:flex-wrap ${oneRow ? 'grid-cols-2 min-[360px]:grid-cols-4' : 'grid-cols-3 sm:grid-cols-4'}`}
+    >
       {items.map((a) => {
         const Icon = a.icon;
         return (
@@ -28,7 +37,7 @@ export function QuickActions({ items }: { items: readonly QuickAction[] }) {
             type="button"
             onClick={a.onClick}
             aria-label={a.badge ? `${a.label} (${a.badge})` : undefined}
-            className="relative flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl bg-bg p-2 text-center text-xs font-medium text-text transition-colors hover:bg-surface active:bg-surface desk:min-h-10 desk:flex-row desk:gap-2 desk:border desk:border-border desk:py-1.5 desk:pl-1.5 desk:pr-4 desk:text-sm desk:hover:border-primary/40 desk:hover:bg-bg"
+            className="relative flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl bg-bg px-1 py-2 text-center text-xs font-medium text-text transition-colors hover:bg-surface active:bg-surface desk:min-h-10 desk:flex-row desk:gap-2 desk:border desk:border-border desk:py-1.5 desk:pl-1.5 desk:pr-4 desk:text-sm desk:hover:border-primary/40 desk:hover:bg-bg"
           >
             <span
               className={`flex size-10 items-center justify-center rounded-full desk:size-7 desk:rounded-lg ${a.tone ? ICON_TONES[a.tone] : 'bg-primary/10 text-primary'}`}
