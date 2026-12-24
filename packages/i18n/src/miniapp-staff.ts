@@ -222,7 +222,7 @@ export const staffMessages = {
   /** MS-05b Boshlangʻich holat (T-145, Q-94): kelgan sana va tizimdan oldingi qarz. */
   staffSetup: {
     open: 'Toʻlov holatini sozlash',
-    openHint: 'Kelgan sanasi va oldingi oylar — bir marta, toʻlov qabul qilishdan oldin.',
+    openHint: 'Kelgan sanasi va oldingi oylar — toʻlov qabul qilishdan oldin.',
     title: 'Toʻlov holati',
     hint: 'Oʻquvchi qachon kelgan va qaysi oylar uchun toʻlamagan? Kiritilmagan oʻtgan oylar toʻlangan hisoblanadi.',
     startDate: 'Kelgan sana',
