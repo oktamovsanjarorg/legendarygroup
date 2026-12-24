@@ -12,6 +12,16 @@ import { REDIS_TOKEN } from '../../common/redis/redis.tokens.js';
 import type { RequestUser } from '../auth/index.js';
 import { DashboardRepository } from './dashboard.repository.js';
 
+/** Keshlanadigan qism; `revenuePrevMonth` faqat foiz uchun, javobga chiqmaydi. */
+type SlowPart = Pick<DirectorDashboardKpi, 'activeStudents' | 'joined' | 'left' | 'cachedAt'> & {
+  revenuePrevMonth: string;
+};
+
+const yearMonth = (ymd: string) => ({
+  year: Number(ymd.slice(0, 4)),
+  month: Number(ymd.slice(5, 7)),
+});
+
 @Injectable()
 export class DashboardService {
   private readonly logger = new Logger(DashboardService.name);
@@ -31,91 +41,87 @@ export class DashboardService {
     if (_actor.role !== 'director' && _actor.role !== 'admin') {
       throw new ForbiddenException({ code: 'FORBIDDEN' });
     }
-    const cacheKey = `dashboard:director:${branchId}`;
+    const todayYmd = this.clock.today();
+    const [slow, live] = await Promise.all([
+      this.slowPart(branchId, todayYmd, forcedRefresh),
+      this.livePart(branchId, todayYmd),
+    ]);
+    const { revenuePrevMonth, ...shown } = slow;
+    return {
+      ...live,
+      ...shown,
+      revenueDelta: calculatePercentageChange(BigInt(live.revenueMonth), BigInt(revenuePrevMonth)),
+    };
+  }
 
-    if (!forcedRefresh) {
+  /** Kun ichida deyarli oʻzgarmaydigan sonlar — Redis'da 5 daqiqa. */
+  private async slowPart(branchId: string, todayYmd: string, refresh: boolean): Promise<SlowPart> {
+    // Kun kalitda: yarim tundan (oy almashganda ham) keyin kechagi son qaytmaydi.
+    const cacheKey = `dashboard:director:slow:${branchId}:${todayYmd}`;
+    if (!refresh) {
       try {
         const cached = await this.redis.get(cacheKey);
-        if (cached) {
-          // T-165: navbat va so'rovlar — amal qilinadigan sonlar, keshdan emas (chek tasdiqlangach
-          // 5 daqiqa eski son ko'rinardi). Og'ir pul yig'indilari keshda qoladi.
-          const counts = await this.repo.getPendingCounts(branchId);
-          const kpi = JSON.parse(cached) as DirectorDashboardKpi;
-          return { ...kpi, queue: counts.queue, approvals: counts.approvals };
-        }
+        if (cached) return JSON.parse(cached) as SlowPart;
       } catch (err) {
         this.logger.warn(`Redis cache get failed: ${err}`);
       }
     }
-
-    const kpi = await this.computeDashboardKpi(branchId);
-
+    const slow = await this.computeSlow(branchId, todayYmd);
     try {
-      await this.redis.set(cacheKey, JSON.stringify(kpi), 'EX', this.CACHE_TTL_SECONDS);
+      await this.redis.set(cacheKey, JSON.stringify(slow), 'EX', this.CACHE_TTL_SECONDS);
     } catch (err) {
       this.logger.warn(`Redis cache set failed: ${err}`);
     }
-
-    return kpi;
+    return slow;
   }
 
-  private async computeDashboardKpi(branchId: string): Promise<DirectorDashboardKpi> {
-    // Toshkent kuni (UTC emas: 00:00–05:00 oralig'ida UTC sanasi kechagi kun bo'ladi).
-    const todayYmd = this.clock.today();
-    const year = Number(todayYmd.slice(0, 4));
-    const month = Number(todayYmd.slice(5, 7));
-
-    const prevYear = month === 1 ? year - 1 : year;
-    const prevMonth = month === 1 ? 12 : month - 1;
-
-    const yesterdayYmd = addDays(todayYmd, -1);
-
-    const [
-      revenueMonth,
-      revenuePrevMonth,
-      dailyRevenues,
-      revenueToday,
-      revenueYesterday,
-      debtTotal,
-      activeStudents,
-      attStats,
-      flow,
-      counts,
-      todayLessons,
-    ] = await Promise.all([
-      this.repo.getMonthlyRevenue(branchId, year, month),
-      this.repo.getMonthlyRevenue(branchId, prevYear, prevMonth),
-      this.repo.getDailyRevenues(branchId, year, month),
-      this.repo.getDayRevenue(branchId, todayYmd),
-      this.repo.getDayRevenue(branchId, yesterdayYmd),
-      this.repo.getTotalDebt(branchId),
+  private async computeSlow(branchId: string, todayYmd: string): Promise<SlowPart> {
+    const { year, month } = yearMonth(todayYmd);
+    const prev = month === 1 ? { year: year - 1, month: 12 } : { year, month: month - 1 };
+    const [revenuePrevMonth, activeStudents, flow] = await Promise.all([
+      this.repo.getMonthlyRevenue(branchId, prev.year, prev.month),
       this.repo.getActiveStudentsCount(branchId, todayYmd),
-      this.repo.getTodayAttendanceStats(todayYmd, this.clock.now()),
       this.repo.getStudentFlow(branchId, year, month),
-      this.repo.getPendingCounts(branchId),
-      this.repo.getTodayLessons(branchId, todayYmd, this.clock.now()),
     ]);
-
-    const revenueDelta = calculatePercentageChange(revenueMonth, revenuePrevMonth);
-    const attendancePercent = calculateAttendancePercent(attStats.attended, attStats.total);
-
     return {
-      revenueMonth: revenueMonth.toString(),
-      revenueDelta,
-      revenueToday: revenueToday.toString(),
-      revenueYesterday: revenueYesterday.toString(),
-      debtTotal: debtTotal.toString(),
+      revenuePrevMonth: revenuePrevMonth.toString(),
       activeStudents,
-      attendance: attendancePercent,
-      queue: counts.queue,
-      unmarked: attStats.unmarked,
-      absentToday: attStats.absent,
       joined: flow.joined,
       left: flow.left,
-      approvals: counts.approvals,
-      daily: dailyRevenues.map((d) => ({ day: d.day, amount: d.amount.toString() })),
-      todayLessons,
       cachedAt: this.clock.now().toISOString(),
+    };
+  }
+
+  /**
+   * T-527 (T-165 davomi): pul, davomat va navbat — har safar bazadan. Keshda turganda toʻlovdan
+   * keyin yuqoridagi tushum pastdagi «Tushum kesimi»dan 5 daqiqagacha farq qilardi.
+   */
+  private async livePart(branchId: string, todayYmd: string) {
+    const { year, month } = yearMonth(todayYmd);
+    const now = this.clock.now();
+    const [revenueMonth, daily, today, yesterday, debt, att, counts, todayLessons] =
+      await Promise.all([
+        this.repo.getMonthlyRevenue(branchId, year, month),
+        this.repo.getDailyRevenues(branchId, year, month),
+        this.repo.getDayRevenue(branchId, todayYmd),
+        this.repo.getDayRevenue(branchId, addDays(todayYmd, -1)),
+        this.repo.getTotalDebt(branchId),
+        this.repo.getTodayAttendanceStats(todayYmd, now),
+        this.repo.getPendingCounts(branchId),
+        this.repo.getTodayLessons(branchId, todayYmd, now),
+      ]);
+    return {
+      revenueMonth: revenueMonth.toString(),
+      revenueToday: today.toString(),
+      revenueYesterday: yesterday.toString(),
+      debtTotal: debt.toString(),
+      attendance: calculateAttendancePercent(att.attended, att.total),
+      queue: counts.queue,
+      unmarked: att.unmarked,
+      absentToday: att.absent,
+      approvals: counts.approvals,
+      daily: daily.map((d) => ({ day: d.day, amount: d.amount.toString() })),
+      todayLessons,
     };
   }
 }
