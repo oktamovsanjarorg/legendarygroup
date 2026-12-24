@@ -149,6 +149,36 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
  */
 export const DAILY_KEYS: readonly StaffMenuKey[] = ['chat', 'attendance', 'pay'];
 
+/**
+ * Menyuda doim koʻrinadigan bandlar (T-530): «Bugun» va «Oʻquvchilar» bilan 14 ta. Qolgan hammasi
+ * oʻchirilmagan — «Boshqa boʻlimlar» ichida (qulaylik auditi, 2026-12-25: 30 kunda deyarli
+ * ishlatilmagan). Yangi band shu yerga yozilmasa — oʻzi «Boshqa boʻlimlar»ga tushadi.
+ */
+const MENU_GROUPS: readonly { key: 'lessons' | 'money' | 'center'; keys: StaffMenuKey[] }[] = [
+  { key: 'lessons', keys: ['groups', 'results', 'calendar'] },
+  { key: 'money', keys: ['debtors', 'payments', 'finance'] },
+  { key: 'center', keys: ['reports', 'settings', 'help'] },
+];
+
+export interface SideMenu {
+  daily: StaffMenuItem[];
+  groups: { key: 'lessons' | 'money' | 'center'; items: StaffMenuItem[] }[];
+  other: StaffMenuItem[];
+}
+
+/** Yon panel bandlari: kunlik, asosiy boʻlimlar va «Boshqa boʻlimlar». Hech bir band tushib qolmaydi. */
+export function sideMenuFor(permissions: Iterable<string>, hidden: readonly string[]): SideMenu {
+  const all = staffMenuFor(permissions, hidden).flatMap((g) => g.items);
+  const pick = (keys: readonly StaffMenuKey[]) =>
+    keys.flatMap((key) => all.filter((i) => i.key === key));
+  const daily = pick(DAILY_KEYS);
+  const groups = MENU_GROUPS.map((g) => ({ key: g.key, items: pick(g.keys) })).filter(
+    (g) => g.items.length > 0,
+  );
+  const shown = new Set([...daily, ...groups.flatMap((g) => g.items)]);
+  return { daily, groups, other: all.filter((i) => !shown.has(i)) };
+}
+
 /** Band ichidagi, yoʻli boshqacha boshlanadigan ekranlar: yon panelda shu band faol koʻrinadi. */
 export const INNER_PATHS: Partial<Record<StaffMenuKey | 'students', readonly string[]>> = {
   students: ['/staff/student'],

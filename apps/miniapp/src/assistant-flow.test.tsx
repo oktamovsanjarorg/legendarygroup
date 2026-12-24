@@ -42,8 +42,9 @@ function fakeApi(opts: { enabled: boolean; chat?: (body: unknown) => Response; p
 }
 
 const openAssistant = async () => {
-  // Telefonda «☰» yon paneli (egasi, 2026-12-14): bo'limlar doim ochiq — AI yordamchi.
+  // Telefonda «☰» yon paneli → «Boshqa boʻlimlar» (T-530) → AI yordamchi.
   fireEvent.click(await screen.findByRole('button', { name: t.stabs.menu }));
+  fireEvent.click(await screen.findByRole('button', { name: t.sideMenu.other }));
   fireEvent.click(await screen.findByText(t.staffMore.items.assistant));
 };
 
