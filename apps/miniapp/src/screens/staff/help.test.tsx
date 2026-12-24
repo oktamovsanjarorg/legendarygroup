@@ -1,6 +1,7 @@
 import { ROLE_PERMISSIONS } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { sideMenuFor } from '../../data/staff-menu.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { helpFor } from '../../data/staff-help.js';
 import { HelpView, SessionsView } from './help.js';
@@ -31,10 +32,17 @@ describe('MS-34 Yordam (T-163)', () => {
     const steps = t.staffHelp.sections.flatMap((s) => s.items.flatMap((i) => i.steps));
     const text = steps.join(' ');
     expect(text).not.toMatch(/«Menyu»|Murojaat/);
+    // T-530: yigʻiq band yoʻlida «Boshqa boʻlimlar» ham aytiladi, ochiq turganida — aytilmaydi
+    const { other } = sideMenuFor(ROLE_PERMISSIONS.director, []);
+    const folded = new Set<string>(other.map((i) => t.staffMore.items[i.key]));
     const labels: readonly string[] = Object.values(t.staffMore.items);
-    const targets = [...text.matchAll(/☰ → «([^»]+)»/g)].map((m) => m[1]);
+    const via = t.sideMenu.other;
+    const targets = [...text.matchAll(/☰ → (?:«Boshqa boʻlimlar»(?: → |: |da ))?«([^»]+)»/g)];
     expect(targets.length).toBeGreaterThan(5);
-    for (const x of targets) expect(labels).toContain(x);
+    for (const [path, name] of targets) {
+      expect(labels).toContain(name);
+      expect([name, path.includes(via)]).toEqual([name, folded.has(name ?? '')]);
+    }
   });
 
   it('savol bosilsa qadamlar ochiladi, yana bosilsa yopiladi', () => {
