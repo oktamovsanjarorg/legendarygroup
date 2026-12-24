@@ -99,8 +99,13 @@ export class StudentsService {
   }
 
   /** FR-STU-6: o'chirilmaydi — arxivlanadi; ota-ona tarixi ochiq qoladi (02 §3). */
-  async setArchived(ctx: AuditContext, id: string, verb: ArchiveVerb): Promise<StudentDetail> {
-    return this.db.transaction(async (tx) => {
+  async setArchived(
+    ctx: AuditContext,
+    id: string,
+    verb: ArchiveVerb,
+    outer?: Transaction,
+  ): Promise<StudentDetail> {
+    return (outer ?? this.db).transaction(async (tx) => {
       const current = await this.lock(tx, id);
       assertArchiveTransition(current.archivedAt, verb);
       if (verb === 'archive') await this.assertNoActiveGroups(tx, id);

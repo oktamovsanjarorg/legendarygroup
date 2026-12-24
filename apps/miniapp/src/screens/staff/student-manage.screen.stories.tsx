@@ -23,6 +23,8 @@ const card = (m: StudentManage, onDelete?: () => void) => (
       busy: false,
       onOpen: noop,
       onEnroll: noop,
+      onLeave: noop,
+      today: '2026-11-24',
       onArchive: noop,
       onRestore: noop,
       ...(onDelete && { onDelete }),
@@ -36,19 +38,21 @@ export const MS05_InGroup: Story = {
     card({
       groups: s.groups.map((name, i) => ({ enrollmentId: `e${i}`, name, text: '01.09.2026 dan' })),
       past: [{ enrollmentId: 'p1', name: 'Ingliz A1', text: '01.02.2026 dan · koʻchirilgan' }],
+      leaveFrom: '2026-09-01',
       canArchive: false,
       archived: false,
     }),
 };
 export const MS05_CanArchive: Story = {
-  render: () => card({ groups: [], past: [], canArchive: true, archived: false }),
+  render: () => card({ groups: [], past: [], leaveFrom: null, canArchive: true, archived: false }),
 };
 export const MS05_Archived: Story = {
-  render: () => card({ groups: [], past: [], canArchive: true, archived: true }),
+  render: () => card({ groups: [], past: [], leaveFrom: null, canArchive: true, archived: true }),
 };
 /** Q-124: Director — arxivdagi o'quvchini butunlay o'chirish (ogohlantirish oynasi bilan). */
 export const MS05_ArchivedDirector: Story = {
-  render: () => card({ groups: [], past: [], canArchive: true, archived: true }, noop),
+  render: () =>
+    card({ groups: [], past: [], leaveFrom: null, canArchive: true, archived: true }, noop),
 };
 
 function Leave() {
