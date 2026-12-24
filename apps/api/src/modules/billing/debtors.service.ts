@@ -51,6 +51,10 @@ function matchesFilters(
   return !query.search || matchesSearch(item, query.search);
 }
 
+/** «Xabar bormaydi» tanlovi (T-530): eslatma yetib bormaydiganlar — ularga qo'ng'iroq qilinadi. */
+const chosen = (items: DebtorItem[], query: DebtorListQueryInput): DebtorItem[] =>
+  query.unreachable ? items.filter((d) => !d.canRemind) : items;
+
 @Injectable()
 export class DebtorsService {
   constructor(
@@ -175,7 +179,7 @@ export class DebtorsService {
       reminders,
       critical,
       guardian: primary ? { name: primary.fullName, phone: primary.phone } : null,
-      canRemind: guardians.some((g) => g.linked && g.notify),
+      canRemind: guardians.some((g) => g.linked && g.notify && !g.blocked),
       remindedToday: params.remindedToday,
     };
   }
@@ -184,7 +188,9 @@ export class DebtorsService {
   async getDebtors(user: RequestUser, query: DebtorListQueryInput): Promise<DebtorListResponse> {
     this.studentScope.assertUnrestricted(user);
     const branchId = '01900000-0000-7000-8000-000000000001';
-    const all = await this.buildDebtorItems(branchId, query);
+    const matched = await this.buildDebtorItems(branchId, query);
+    const all = chosen(matched, query);
+    const unreachableCount = matched.filter((d) => !d.canRemind).length;
 
     const totalDebt = all.reduce((sum, d) => sum + BigInt(d.debt), 0n).toString();
     const limit = query.limit ?? 50;
@@ -193,14 +199,14 @@ export class DebtorsService {
     const nextIndex = startIndex + limit;
     const nextCursor = nextIndex < all.length ? String(nextIndex) : null;
 
-    return { items, totalDebt, count: all.length, nextCursor };
+    return { items, totalDebt, count: all.length, unreachableCount, nextCursor };
   }
 
   /** W-15 Qarzdorlar ro'yxatini CSV ko'rinishida eksport qilish. */
   async exportDebtorsCsv(user: RequestUser, query: DebtorListQueryInput): Promise<string> {
     this.studentScope.assertUnrestricted(user);
     const branchId = '01900000-0000-7000-8000-000000000001';
-    const all = await this.buildDebtorItems(branchId, query);
+    const all = chosen(await this.buildDebtorItems(branchId, query), query);
 
     const headers = [
       'Oʻquvchi',

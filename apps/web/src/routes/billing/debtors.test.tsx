@@ -23,7 +23,13 @@ const item: DebtorItem = {
 };
 const handler = (c: Call) => {
   if (c.path.startsWith('/billing/debtors?'))
-    return json(200, { items: [item], totalDebt: '1300000', nextCursor: null });
+    return json(200, {
+      items: [item],
+      totalDebt: '1300000',
+      count: 1,
+      unreachableCount: 0,
+      nextCursor: null,
+    });
   if (c.method === 'POST') return json(201, { success: true, reminderCount: 3, sentAt: 'x' });
   return undefined;
 };
