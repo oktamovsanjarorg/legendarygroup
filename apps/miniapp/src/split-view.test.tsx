@@ -55,6 +55,7 @@ function fakeApi() {
         totalAdvance: '0',
         isCritical: false,
         billingPending: false,
+        paidMonths: null,
       });
     return json(404, { code: 'NOT_FOUND' });
   });

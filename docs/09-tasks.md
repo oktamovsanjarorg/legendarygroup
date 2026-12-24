@@ -1537,3 +1537,10 @@
 - **Pulga yaqin:** (1) toʻlov holatida oy nomi koʻrinadi; (3) `coverageFit` — muddat summaga mosligi: qisqa/uzun — ogohlantirish, > 62 kun ortiq **va** > 2 barobar uzun — 400 `COVERAGE_TOO_LONG`; faol guruh narxi nomaʼlum boʻlsa tekshirilmaydi; (7) hamma toʻlov bekor qilinsa sozlash qaytadi (joriy oydan oldingi hisob boʻlmasa); (9) «eski qarz bilan (+…)» — `GroupPaymentRow.olderDebt`. Hisoblash qoidalari va eski yozuvlar oʻzgarmadi, migratsiya yoʻq.
 - **Koʻrinish:** (2) «Qoʻshish» doim koʻrinadi, sababi maydon ostida; (4) `billingPending` — «Hisoblanmoqda…»; (5) dashboard puli keshsiz; (6) «Hammasi joyida» faqat rostdan ish yoʻqda; (8) «Toʻlovni bekor qilish»; (10) karta yoʻq — nima qilish aytiladi; (11) tanishtiruv matni; (12) `GET /billing/balances?ids=` — roʻyxat qarzi bitta soʻrovda.
 - **MS-36** menyudan Sozlamalar ichiga koʻchdi; joriy oy tanlansa — alohida ogohlantirish va tasdiq (BR-39 qoidasi oʻzgarmadi).
+
+### ✅ T-529 · Toʻlovda oy tanlash va «Dekabr toʻlangan»
+
+- **Sabab (egasi, 2026-12-25):** qulaylik auditi 1- va 3-taklif. Prod: 4 toʻlovda muddat «yanvar», puli esa dekabrni yopgan; bekor qilingan 9 toʻlovdan 5 tasi «Sana xato». **Talablar:** FR-PAY-1, FR-PAY-2, FR-PAY-7, FR-PAY-8, BR-12, BR-16, BR-39, BR-40 · **Bogʻliq:** T-195, T-196, T-527 · **Bajaruvchi:** Claude
+- **Pul/hisob:** muddat endi hisobning oʻzidan (`coverageRange`, `CoverageAccountRepository`), oldingi toʻlov yozuvidan emas; `coverageFit` va `COVERAGE_TOO_LONG` (T-527) olib tashlandi — sana yozilmagani uchun kerak emas, eski ilova yuborgan sana olinmaydi. Taqsimot, ledger va eski yozuvlar oʻzgarmadi, migratsiya yoʻq.
+- **MS-07:** oy tugmalari (`preview.coverage.months`), «Avval dekabr yopiladi…», qisman oy, «Yana oylar» (12 oy oldindan), chekka yoziladigan muddat. Qoʻlda yozilgan summa oy bosilganda almashmaydi — tugma bilan soʻraladi.
+- **MG-01, MS-05:** «Dekabr toʻlangan» / «qisman toʻlangan» (`ledger/:id/summary` → `paidMonths`), bosilsa chek / toʻlov; MG-05a chekida «Qaysi oy uchun» (`periods`).

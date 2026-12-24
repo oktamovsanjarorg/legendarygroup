@@ -109,6 +109,7 @@ export const guardianMessages = {
     receiptAmount: 'Summa',
     receiptDate: 'Sana',
     receiptMethod: 'Usul',
+    receiptMonths: 'Qaysi oy uchun',
     receiptValid: 'Haqiqiy chek',
     receiptCancelled: 'Bekor qilingan',
     receiptPdf: 'PDF — bot chatiga',

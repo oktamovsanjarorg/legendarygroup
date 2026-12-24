@@ -139,31 +139,10 @@ export class PaymentsService {
     };
   }
 
-  /**
-   * T-195 (BR-40): xodim tuzatgan muddat yoki taklif (qulf ichida — oxirgi to'langan kun aniq).
-   * Taklif bir kunga ham yetmasa — muddat yozilmaydi. T-527: summaga aniq mos kelmagan muddat
-   * (bir oylik pulga bir yil) — 400, to'lov ham saqlanmaydi.
-   */
-  private async coverOf(tx: Transaction, p: PaymentTxParams) {
-    if (p.input.coversFrom && p.input.coversUntil) {
-      const written = { from: p.input.coversFrom, until: p.input.coversUntil };
-      const { verdict, enoughUntil } = await this.coverage.fit(
-        p.input.studentId,
-        p.amount,
-        written,
-        tx,
-      );
-      if (verdict === 'impossible')
-        throw new AppException(HttpStatus.BAD_REQUEST, 'COVERAGE_TOO_LONG', { enoughUntil });
-      return written;
-    }
-    const s = await this.coverage.suggest(p.input.studentId, p.amount, tx);
-    return s.until ? { from: s.from, until: s.until } : { from: null, until: null };
-  }
-
   private async executePaymentTx(tx: Transaction, p: PaymentTxParams): Promise<PaymentTxResult> {
     await this.balance.lockStudent(tx, p.input.studentId);
-    const cover = await this.coverOf(tx, p);
+    // BR-40: chekdagi muddat — pul haqiqatda yopadigan oylar (qulf ichida, yozuvdan oldin)
+    const cover = await this.coverage.suggest(p.input.studentId, p.amount, tx);
     const openLines = await this.balance.openLines(tx, p.input.studentId);
     const allocation = allocateFifo(
       p.amount,
@@ -178,7 +157,7 @@ export class PaymentsService {
       receivedBy: p.userId,
       submissionId: p.input.submissionId,
       idempotencyKey: p.input.idempotencyKey,
-      coversFrom: cover.from,
+      coversFrom: cover.until ? cover.from : null,
       coversUntil: cover.until,
     });
 
@@ -269,6 +248,7 @@ export class PaymentsService {
       method: payment.method,
       isCancelled: status.isCancelled,
       cancelReason: status.reason,
+      periods: status.isCancelled ? [] : await this.coverage.paymentPeriods(payment.id),
     };
   }
 }

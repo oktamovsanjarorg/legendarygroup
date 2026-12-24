@@ -51,6 +51,7 @@ import { StudentDeleteController } from './student-delete.controller.js';
 import { DebtWriteOffController } from './debt-write-off.controller.js';
 import { DebtWriteOffRepository } from './debt-write-off.repository.js';
 import { DebtWriteOffService } from './debt-write-off.service.js';
+import { CoverageAccountRepository } from './coverage-account.repository.js';
 import { PaymentCoverageService } from './payment-coverage.service.js';
 import { StudentDeleteService } from './student-delete.service.js';
 
@@ -88,6 +89,7 @@ import { StudentBalancesService } from './student-balances.service.js';
     StudentBalancesService,
     DebtWriteOffRepository,
     DebtWriteOffService,
+    CoverageAccountRepository,
     PaymentCoverageService,
     MonthCloseRepository,
     MonthCloseService,

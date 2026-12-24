@@ -74,6 +74,24 @@ export const LedgerEntrySchema = z.object({
 });
 export type LedgerEntry = z.infer<typeof LedgerEntrySchema>;
 
+/**
+ * T-529: «Dekabr to'langan» — hisob va taqsimotlardan (to'lov yozuvidagi muddatdan emas).
+ * `partial` — shu oyga bir qismi to'langan.
+ */
+export const PaidMonthsSchema = z.object({
+  status: z.enum(['paid', 'partial']),
+  from: PeriodSchema,
+  /** Oldindan to'langan oxirgi oy; bir oy bo'lsa — `from` bilan teng. */
+  to: PeriodSchema,
+  until: z.string().nullable(),
+  billed: z.string(),
+  paid: z.string(),
+  /** Bosilganda ochiladigan chek (shu oyni yopgan oxirgi to'lov). */
+  paymentId: z.string().nullable(),
+  receiptNumber: z.string().nullable(),
+});
+export type PaidMonthsDto = z.infer<typeof PaidMonthsSchema>;
+
 export const StudentLedgerSummarySchema = z.object({
   studentId: z.string().uuid(),
   balance: z.string(),
@@ -82,6 +100,8 @@ export const StudentLedgerSummarySchema = z.object({
   isCritical: z.boolean(),
   /** T-527: guruhga hozirgina yozilgan — birinchi oy hisobi hali yozilmoqda (balans to'liq emas). */
   billingPending: z.boolean(),
+  /** T-529: joriy (yoki oldingi) oy holati; to'lov tegmagan bo'lsa — `null`. */
+  paidMonths: PaidMonthsSchema.nullable(),
 });
 export type StudentLedgerSummary = z.infer<typeof StudentLedgerSummarySchema>;
 
@@ -123,28 +143,18 @@ export const GenerateInvoicesRequest = z.object({
 });
 export type GenerateInvoicesInput = z.infer<typeof GenerateInvoicesRequest>;
 
-/** BR-40: muddat ikkalasi birga va tugashi boshlanishidan oldin emas. */
-export const coverageRangeOk = (v: { coversFrom?: string; coversUntil?: string }): boolean =>
-  (v.coversFrom === undefined) === (v.coversUntil === undefined) &&
-  (v.coversFrom === undefined || v.coversUntil === undefined || v.coversUntil >= v.coversFrom);
-export const COVERAGE_RANGE_ISSUE = { message: 'COVERAGE_RANGE', path: ['coversUntil'] };
-
-export const CreatePaymentRequest = z
-  .object({
-    studentId: z.string().uuid(),
-    amount: PositiveAmountSchema,
-    method: z.enum(PAYMENT_METHODS),
-    paidAt: z.iso.datetime({ offset: true }).optional(),
-    notes: z.string().max(500).optional(),
-    submissionId: z.string().uuid().optional(),
-    /**
-     * T-195 (BR-40): qaysi muddat uchun — xodim tuzatgan bo'lsa. Ikkalasi birga; berilmasa server
-     * o'zi hisoblaydi (`coverageUntil`).
-     */
-    coversFrom: z.iso.date().optional(),
-    coversUntil: z.iso.date().optional(),
-  })
-  .refine(coverageRangeOk, COVERAGE_RANGE_ISSUE);
+/**
+ * BR-40 (T-529): qaysi muddat uchun ekani so'ralmaydi — server hisobdan oladi (pul qaysi oyni
+ * yopsa, chekda shu). Eski ilova yuborgan `coversFrom`/`coversUntil` e'tiborga olinmaydi.
+ */
+export const CreatePaymentRequest = z.object({
+  studentId: z.string().uuid(),
+  amount: PositiveAmountSchema,
+  method: z.enum(PAYMENT_METHODS),
+  paidAt: z.iso.datetime({ offset: true }).optional(),
+  notes: z.string().max(500).optional(),
+  submissionId: z.string().uuid().optional(),
+});
 export type CreatePaymentInput = z.infer<typeof CreatePaymentRequest>;
 
 export const PaymentAllocationSchema = z.object({
@@ -180,6 +190,8 @@ export const PublicReceiptSchema = z.object({
   method: z.enum(PAYMENT_METHODS),
   isCancelled: z.boolean(),
   cancelReason: z.string().nullable(),
+  /** T-529: pul haqiqatda yopgan oylar (`YYYY-MM`); bo'sh — avans yoki bekor qilingan. */
+  periods: z.array(PeriodSchema),
 });
 export type PublicReceipt = z.infer<typeof PublicReceiptSchema>;
 

@@ -23,7 +23,7 @@ const coverage = {
   until: null,
   paidUntil: null,
   monthlyPrice: '650000',
-  fit: null,
+  months: [],
 };
 const preview = (amount: string): PaymentPreview =>
   amount === '0'

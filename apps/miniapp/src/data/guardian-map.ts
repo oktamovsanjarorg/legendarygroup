@@ -11,6 +11,7 @@ import type { ChildSummary, ChildToday } from '../screens/guardian/home.js';
 import type { Invoice as InvoiceRow } from '../screens/guardian/payments.js';
 import type { AttendanceHistoryRow } from './student-map.js';
 import { activeLessons, lessonInfo } from './teacher-map.js';
+import { paidRow } from './paid-months.js';
 import { atTashkent } from './time.js';
 
 /** `GET /attendance/history` qatori — kech qolish daqiqasi bilan. */
@@ -72,6 +73,7 @@ export function childSummary(input: {
     next,
     debt,
     dueDate: debt !== null && debt > 0n ? nearestDue(input.invoices) : undefined,
+    paid: paidRow(input.ledger?.paidMonths),
   };
 }
 

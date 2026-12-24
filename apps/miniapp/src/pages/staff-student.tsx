@@ -4,6 +4,7 @@ import { errorText } from '@lg/ui-core';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useClock } from '../data/deps.js';
+import type { PaidRow } from '../data/paid-months.js';
 import { QueryView } from '../data/query-view.js';
 import {
   type LeaveInput,
@@ -15,6 +16,7 @@ import {
 } from '../data/staff-student.js';
 import { useBillingSetupState } from '../data/staff-setup.js';
 import { useStudentCard } from '../data/staff.js';
+import { PaidMonthsRow } from '../screens/common/paid-months.js';
 import { LeaveView } from '../screens/staff/leave.js';
 import { StudentCardView } from '../screens/staff/student-card.js';
 import { GuardianInviteBlock } from './guardian-invite.js';
@@ -83,6 +85,15 @@ function cardLinks(
   };
 }
 
+/** T-529: «Dekabr toʻlangan» — bosilsa toʻlov va cheki (MS-24). */
+function PaidLine({ row }: { row: PaidRow | null }) {
+  const navigate = useNavigate();
+  if (!row) return null;
+  const { paymentId: id } = row;
+  const open = () => void navigate({ to: '/staff/payments/$id', params: { id: id ?? '' } });
+  return <PaidMonthsRow row={row} onOpen={id ? open : undefined} />;
+}
+
 /** MS-05 O'quvchi kartochkasi; `student.manage` — guruhdan chiqarish va arxiv (T-144). */
 export function StaffStudentPage() {
   const { id } = useParams({ from: '/staff/student/$id' });
@@ -109,6 +120,7 @@ export function StaffStudentPage() {
             <StudentCardView
               s={d.hit}
               billingPending={d.billingPending}
+              paid={<PaidLine row={d.paid} />}
               guardians={d.guardians}
               details={<StudentDetails s={d.student} />}
               invite={

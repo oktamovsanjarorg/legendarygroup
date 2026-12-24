@@ -2,6 +2,7 @@ import { formatDateShort, formatMoney, miniappMessages as t } from '@lg/i18n';
 import { ChildSwitcher, EmptyState } from '@lg/ui-tg';
 import { ArrowDown, ArrowUp, ChartLine, MessageCircle } from 'lucide-react';
 import type { GuardianHome, GuardianLastTest } from '@lg/contracts';
+import { PaidMonthsRow } from '../common/paid-months.js';
 import { AttentionCard, LastTestCard } from './attention.js';
 import { type ChildSummary, TodayCard } from './home.js';
 import type { ChildResults } from './results.js';
@@ -15,6 +16,8 @@ interface Props {
   /** Tanlangan farzand natijalari (hali yuklanmagan boʻlsa — `undefined`, bloklar chiqmaydi). */
   results?: ChildResults;
   onPay: () => void;
+  /** T-529: «Dekabr toʻlangan» bosildi — chek (MG-05a). */
+  onReceipt?: (receiptNumber: string) => void;
   onChat: () => void;
   onAbsence: () => void;
   /** 42-band: «Natijalar va grafiklar» ekrani. */
@@ -132,6 +135,14 @@ function DebtRow({ debt, onPay }: { debt: bigint; onPay: () => void }) {
   );
 }
 
+/** T-529: toʻlangan oy; cheki boʻlsa bosiladi. */
+function PaidLine({ child, onReceipt }: { child: ChildSummary } & Pick<Props, 'onReceipt'>) {
+  const { paid } = child;
+  if (!paid) return null;
+  const { receiptNumber: no } = paid;
+  return <PaidMonthsRow row={paid} onOpen={no && onReceipt ? () => onReceipt(no) : undefined} />;
+}
+
 /** Oʻrni/davomat, oxirgi onlayn test (T-260), baholar va ustoz izohi. */
 function ResultBlocks(p: {
   r?: ChildResults;
@@ -193,6 +204,7 @@ export function SimpleHomeView(p: Props) {
           {s.charts}
         </button>
       )}
+      <PaidLine child={child} onReceipt={p.onReceipt} />
       {child.debt !== null && child.debt > 0n && <DebtRow debt={child.debt} onPay={p.onPay} />}
       <button
         type="button"

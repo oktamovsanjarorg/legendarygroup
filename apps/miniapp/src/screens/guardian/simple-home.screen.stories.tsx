@@ -33,6 +33,14 @@ const base = {
   onResult: noop,
 };
 
+const PAID = {
+  tone: 'success',
+  title: 'Dekabr toʻlangan',
+  hint: '31.12.2026 gacha · chekni koʻrish',
+  paymentId: 'p1',
+  receiptNumber: 'LG-2026-000123',
+} as const;
+
 const meta: Meta = { title: 'miniapp/Ota-ona/MG-01 Asosiy (T-260 Diqqat)' };
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -45,6 +53,16 @@ export const Attention: Story = {
 /** Diqqat yoʻq — karta chiqmaydi. */
 export const Calm: Story = {
   render: () => <SimpleHomeView {...base} home={{ ...HOME, attention: [] }} />,
+};
+/** T-529: «Dekabr toʻlangan» (bosilsa chek). */
+export const Paid: Story = {
+  render: () => (
+    <SimpleHomeView
+      {...base}
+      items={CHILDREN.map((c) => ({ ...c, debt: 0n, paid: PAID }))}
+      onReceipt={noop}
+    />
+  ),
 };
 export const Empty: Story = { render: () => <SimpleHomeView {...base} items={[]} home={HOME} /> };
 export const Offline: Story = {

@@ -144,6 +144,20 @@ function DebtBox({ debt, pending }: { debt: bigint; pending?: boolean }) {
   );
 }
 
+function CardHeader({ s, blocked }: { s: StudentHit; blocked: boolean }) {
+  return (
+    <header className="px-2">
+      <h1 className="text-xl font-semibold text-text">{s.name}</h1>
+      <p className="text-sm text-text-muted">{s.code}</p>
+      {blocked && (
+        <p role="status" className="mt-1 text-sm text-warning">
+          🚫 {t.botBlocked.badge}
+        </p>
+      )}
+    </header>
+  );
+}
+
 /** MS-05 O'quvchi kartochkasi: guruhlar, qarz, ota-ona telefoni (qo'ng'iroq — `tel:`). */
 export function StudentCardView({
   s,
@@ -156,6 +170,7 @@ export function StudentCardView({
   invite,
   onGuardian,
   billingPending,
+  paid,
 }: {
   s: StudentHit;
   guardians: readonly Guardian[];
@@ -173,22 +188,15 @@ export function StudentCardView({
   invite?: ReactNode;
   /** T-234: `student.manage`siz xodim (ustoz) — ota-onani ochib uzadi. */
   onGuardian?: (guardianId: string) => void;
-  /** T-527: birinchi oy hisobi hali yozilmoqda. */
-  billingPending?: boolean;
+  billingPending?: boolean; // T-527: birinchi oy hisobi hali yozilmoqda
+  paid?: ReactNode; // T-529: «Dekabr toʻlangan» qatori
 }) {
   const active = manage && !manage.m.archived ? manage : undefined;
   return (
     <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
-      <header className="px-2">
-        <h1 className="text-xl font-semibold text-text">{s.name}</h1>
-        <p className="text-sm text-text-muted">{s.code}</p>
-        {guardians.some((g) => g.botBlocked) && (
-          <p role="status" className="mt-1 text-sm text-warning">
-            🚫 {t.botBlocked.badge}
-          </p>
-        )}
-      </header>
+      <CardHeader s={s} blocked={guardians.some((g) => g.botBlocked)} />
       <DebtBox debt={s.debt} pending={billingPending} />
+      {paid}
       <CardActions onSetup={onSetup} onPay={onPay} onResults={onResults} />
       {manage?.m.archived && <ArchivedBanner />}
       {manage ? (

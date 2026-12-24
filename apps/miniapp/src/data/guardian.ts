@@ -9,6 +9,7 @@ import type {
   StudentProgressResponse,
 } from '@lg/contracts';
 import type { ApiClient } from '@lg/ui-core';
+import { formatPeriod } from '@lg/i18n';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type { Receipt } from '../screens/guardian/receipt.js';
 import { useApi, useClock } from './deps.js';
@@ -150,6 +151,7 @@ export function useReceipt(number: string) {
         method: METHOD[r.method],
         cancelled: r.isCancelled,
         cancelReason: r.cancelReason,
+        months: r.periods.map(formatPeriod).join('; '),
       };
     },
   });

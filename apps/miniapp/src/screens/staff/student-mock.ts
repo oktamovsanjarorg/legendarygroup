@@ -174,6 +174,7 @@ export const finance: StudentFinance = {
     totalAdvance: '120000',
     isCritical: false,
     billingPending: false,
+    paidMonths: null,
   },
   invoices: [invoice],
   payments: [
