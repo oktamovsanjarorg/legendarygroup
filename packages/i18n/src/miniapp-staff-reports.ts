@@ -35,7 +35,7 @@ export const staffReportMessages = {
     attendance: '{n} dars · keldi {p}, kechikdi {l}, kelmadi {a}, sababli {e}',
     cohortStart: '{n} oʻquvchi boshlagan',
     cohortPoint: '{n}-oy: {p}',
-    leads: '{n} lid · bogʻlanildi {c}, sinov {t}, yozildi {w}',
+    leads: '{n} qiziqqan · bogʻlanildi {c}, sinov {t}, yozildi {w}',
     teacher: '{g} guruh · {s} oʻquvchi · saqlanish {r}',
     grade: 'oʻrtacha baho {n}',
     overall: 'Umumiy',

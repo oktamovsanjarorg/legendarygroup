@@ -56,7 +56,7 @@ export const webHelpMessages = {
       {
         to: '/approvals',
         title: 'Tasdiqlash soʻrovlari',
-        body: 'Admin chegirma, storno yoki pul qaytarishni soʻrasa — shu yerda (va botda) tasdiqlaysiz.',
+        body: 'Admin chegirma, toʻlovni bekor qilish yoki pul qaytarishni soʻrasa — shu yerda (va botda) tasdiqlaysiz.',
       },
       {
         to: '/staff',

@@ -64,6 +64,6 @@ it('T-527: yangi oʻquvchi hisobi yozilguncha «Qarz yoʻq» emas; yozilgach qar
   fireEvent.click(await screen.findByText('Ali Valiyev'));
   expect(await screen.findByText(t.staffProfile.billing)).toBeTruthy();
   expect(screen.queryByText(t.childHome.settled)).toBeNull();
-  expect(await screen.findByText(/−103\s000/, {}, { timeout: 4000 })).toBeTruthy();
+  expect(await screen.findByText(/^103\s000/, {}, { timeout: 4000 })).toBeTruthy();
   expect(screen.queryByText(t.staffProfile.billing)).toBeNull();
 });

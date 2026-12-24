@@ -101,7 +101,7 @@ describe('W-17 Toʻlov tafsiloti (T-205, BR-16, BR-17)', () => {
       handler(view({ reversed: { reason: 'Xato', at: '2026-11-12T06:00:00Z' } })),
     );
     renderApp(`/payments/${PID}`);
-    expect(await screen.findByText(/Bekor qilingan \(storno\): Xato/)).toBeTruthy();
+    expect(await screen.findByText(/Bekor qilingan toʻlov: Xato/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: d.reverse })).toBeNull();
   });
 });

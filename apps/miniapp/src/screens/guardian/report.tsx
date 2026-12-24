@@ -42,7 +42,7 @@ export function ReportView({ r, onPdf }: { r: ChildReport; onPdf: () => void }) 
           title={t.report.payment}
           after={
             r.debt > 0n ? (
-              <MoneyText amount={-r.debt} />
+              <MoneyText amount={r.debt} owed />
             ) : (
               <span className="text-success">{t.childHome.settled}</span>
             )

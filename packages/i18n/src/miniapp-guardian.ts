@@ -113,7 +113,7 @@ export const guardianMessages = {
     receiptCancelled: 'Bekor qilingan',
     receiptPdf: 'PDF — bot chatiga',
     makePayment: 'Toʻlov qilish',
-    methods: { cash: 'Naqd', card_terminal: 'Terminal', transfer: 'Oʻtkazma', other: 'Boshqa' },
+    methods: { cash: 'Naqd', card_terminal: 'Karta', transfer: 'Oʻtkazma', other: 'Boshqa' },
     empty: 'Hali hisob yoʻq',
   },
   pay: {

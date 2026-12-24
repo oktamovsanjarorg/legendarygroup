@@ -24,7 +24,7 @@ interface Tag {
 /** Oyda shuncha va undan koʻp qoldirsa — qizil teg va guruhda «Koʻp qoldirgan» boʻlimi. */
 export const MANY_ABSENT = 3;
 
-const n = (tpl: string, v: number) => tpl.replace('{n}', String(v));
+const n = (tpl: string, v: number | string) => tpl.replace('{n}', String(v));
 
 /** Botga ulanganlik: o'quvchi va ota-ona (maʼlumot kelgan boʻlsa). */
 function botTags(s: StudentHit): Tag[] {
@@ -51,7 +51,7 @@ function botTags(s: StudentHit): Tag[] {
 export function studentTags(s: StudentHit): Tag[] {
   const tags: Tag[] = [
     s.debt > 0n
-      ? { tone: 'danger', text: formatMoney(-s.debt), icon: AlertTriangle }
+      ? { tone: 'danger', text: n(c.debt, formatMoney(s.debt)), icon: AlertTriangle }
       : { tone: 'success', text: c.paid, icon: Check },
   ];
   if (s.frozen) tags.push({ tone: 'info', text: c.frozen, icon: Snowflake });

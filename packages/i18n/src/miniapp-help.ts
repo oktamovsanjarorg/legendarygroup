@@ -66,9 +66,9 @@ const helpSections: readonly HelpSection[] = [
       {
         id: 'lid',
         permission: 'lead.manage',
-        q: 'Lidlar bilan qanday ishlayman?',
+        q: 'Qiziqqanlar bilan qanday ishlayman?',
         steps: [
-          '☰ → «Boshqa boʻlimlar» → «Lidlar»: qoʻshish, holatini almashtirish, yozilsa — guruhga yozish.',
+          '☰ → «Boshqa boʻlimlar» → «Qiziqqanlar»: qoʻshish, holatini almashtirish, yozilsa — guruhga yozish.',
         ],
       },
     ],
@@ -80,7 +80,7 @@ const helpSections: readonly HelpSection[] = [
       {
         id: 'tolov',
         permission: 'payment.create',
-        q: 'Naqd yoki terminal toʻlovini qanday kiritaman?',
+        q: 'Naqd yoki karta toʻlovini qanday kiritaman?',
         steps: [
           '☰ → «Toʻlov kiritish» → oʻquvchi, summa, usul.',
           'Chek ota-onaga botdan boradi (botga ulangan boʻlsa).',
@@ -234,7 +234,7 @@ const helpSections: readonly HelpSection[] = [
 
 export const staffHelpMessages = {
   staffHelp: {
-    title: 'Yordam',
+    title: 'Qoʻllanma',
     search: 'Savol yoki soʻz boʻyicha qidirish',
     clear: 'Tozalash',
     empty: 'Hech narsa topilmadi.',

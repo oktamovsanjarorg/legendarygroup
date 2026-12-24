@@ -14,7 +14,7 @@ export const todoMessages = {
     oldUnmarkedHint: 'Oxirgi 31 kun. Roʻyxat «Davomat» sahifasining pastida.',
     joins: 'Botga {n} kishi yozildi, qaror kutmoqda',
     joinsHint: 'Kim ekanini aniqlab, bogʻlang yoki guruhga qoʻshing.',
-    leads: '{n} ta yangi lid javob kutmoqda',
+    leads: '{n} ta yangi qiziqqan javob kutmoqda',
     leadsHint: 'Qoʻngʻiroq qilib, bosqichini belgilang.',
     links: '{n} ta ota-ona farzandiga bogʻlanishni kutmoqda',
     linksHint: 'Farzandini tanlab tasdiqlang.',

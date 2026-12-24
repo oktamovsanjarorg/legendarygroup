@@ -1,6 +1,7 @@
 import { formatDateShort, formatMoney, miniappMessages as t } from '@lg/i18n';
 import { ListItem, MoneyText, PrimaryButton, Section, StatusChip } from '@lg/ui-tg';
 import { FileText } from 'lucide-react';
+import { BalanceCard } from './home.js';
 
 export interface Invoice {
   id: string;
@@ -49,16 +50,7 @@ export function PaymentsView({ childName, debt, invoices, payments, onPay, onRec
         <h1 className="text-2xl font-bold text-text">{t.payments.title}</h1>
         <p className="text-sm text-text-muted">{childName}</p>
       </header>
-      <div className={`flex flex-col gap-1 rounded-xl p-4 ${debt > 0n ? 'bg-danger-bg' : 'bg-bg'}`}>
-        <span className="text-sm text-text-muted">
-          {debt > 0n ? t.childHome.debt : t.childHome.balance}
-        </span>
-        {debt === 0n ? (
-          <span className="text-xl font-semibold text-success">{t.childHome.settled}</span>
-        ) : (
-          <MoneyText amount={-debt} className="text-2xl font-bold" />
-        )}
-      </div>
+      <BalanceCard debt={debt} />
       <PrimaryButton onClick={onPay}>{t.payments.makePayment}</PrimaryButton>
       <Section title={t.payments.invoices}>
         {invoices.length === 0 ? (

@@ -174,10 +174,10 @@ export const helpSectionsOrg: readonly HelpSection[] = [
       },
       {
         id: 'lidlar',
-        q: 'Qiziqqanlar (lidlar) bilan qanday ishlanadi?',
+        q: 'Qiziqqanlar bilan qanday ishlanadi?',
         steps: [
-          'Menyu → «Lidlar» → «Lid qoʻshish».',
-          'Kelib yozilsa — lid kartasidan «Guruhga yozish».',
+          'Menyu → «Qiziqqanlar» → «Qiziqqan qoʻshish».',
+          'Kelib yozilsa — uning kartasidan «Guruhga yozish».',
         ],
       },
     ],
@@ -224,8 +224,8 @@ export const helpSectionsOrg: readonly HelpSection[] = [
       {
         id: 'storno-qaytarish',
         permission: 'payment.reverse',
-        q: 'Toʻlovni qanday bekor qilaman (storno) yoki pulni qaytaraman?',
-        steps: ['Toʻlov sahifasi → «Storno» yoki qaytarish.'],
+        q: 'Toʻlovni qanday bekor qilaman yoki pulni qaytaraman?',
+        steps: ['Toʻlov sahifasi → «Bekor qilish» yoki qaytarish.'],
         note: 'Admin buni qilsa, Direktorga tasdiqlash soʻrovi ketadi.',
       },
       {
