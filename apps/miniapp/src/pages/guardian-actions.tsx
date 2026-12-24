@@ -1,5 +1,6 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { errorText } from '@lg/ui-core';
+import { InlineButton } from '@lg/ui-tg';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useClock } from '../data/deps.js';
 import { useChildPayments, useChildren } from '../data/guardian.js';
@@ -34,7 +35,19 @@ export function GuardianPayPage() {
   const picker = useFilePicker('payment_receipt');
 
   return (
-    <QueryView query={card} empty={{ when: (c) => c === null, title: t.pay.card }}>
+    <QueryView
+      query={card}
+      empty={{
+        when: (c) => c === null,
+        title: t.pay.noCard,
+        hint: t.pay.noCardHint,
+        action: (
+          <InlineButton onClick={() => void navigate({ to: '/chat' })}>
+            {t.pay.askCenter}
+          </InlineButton>
+        ),
+      }}
+    >
       {(c) =>
         c && (
           <>
