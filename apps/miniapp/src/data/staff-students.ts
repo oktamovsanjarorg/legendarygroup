@@ -1,7 +1,7 @@
 import type {
   AttendanceMonthItem,
+  StudentBalanceItem,
   StudentCounts,
-  StudentLedgerSummary,
   StudentListRow,
   StudentSort,
 } from '@lg/contracts';
@@ -11,7 +11,7 @@ import { useApi } from './deps.js';
 import type { StudentHit } from '../screens/staff/search.js';
 import { studentHit } from './staff-map.js';
 
-/** Sahifa — 20 ta (har biriga qarz so'rovi bor). */
+/** Sahifa — 20 ta. */
 const PAGE = 20;
 
 export type StudentTab = 'active' | 'noGroup' | 'archived';
@@ -95,18 +95,23 @@ async function monthOf(api: Api, ids: string): Promise<Map<string, AttendanceMon
     .catch(() => new Map());
 }
 
+/** Sahifadagi hammaning qarzi — bitta soʻrov (T-527; ilgari har oʻquvchiga alohida edi). */
+async function balancesOf(api: Api, ids: string): Promise<Map<string, bigint>> {
+  if (!ids) return new Map();
+  const r = await api.request<{ items: StudentBalanceItem[] }>(`/billing/balances?ids=${ids}`);
+  return new Map(r.items.map((i) => [i.studentId, BigInt(i.balance)]));
+}
+
 /** T-230: roʻyxat qatorlari + teglar (qarz, oy davomati). */
 async function tagged(api: Api, rows: readonly StudentListRow[]): Promise<StudentHit[]> {
-  const [month, items] = await Promise.all([
-    monthOf(api, rows.map((s) => s.id).join(',')),
-    Promise.all(
-      rows.map(async (s) => {
-        const sum = await api.request<StudentLedgerSummary>(`/billing/ledger/${s.id}/summary`);
-        return studentHit(s, -BigInt(sum.balance));
-      }),
-    ),
-  ]);
-  return items.map((h) => ({ ...h, month: month.get(h.id) ?? null }));
+  const ids = rows.map((s) => s.id).join(',');
+  const [month, balances] = await Promise.all([monthOf(api, ids), balancesOf(api, ids)]);
+  return rows.map((s) => {
+    const balance = balances.get(s.id);
+    // «Toʻlangan» deb notoʻgʻri koʻrsatishdan koʻra — xato va qayta yuklash
+    if (balance === undefined) throw new Error(`Balans kelmadi: ${s.id}`);
+    return { ...studentHit(s, -balance), month: month.get(s.id) ?? null };
+  });
 }
 
 /** T-230: guruh ichidagi roʻyxat teglari — `studentId` → qator. */

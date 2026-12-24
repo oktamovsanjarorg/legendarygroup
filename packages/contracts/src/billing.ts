@@ -85,6 +85,21 @@ export const StudentLedgerSummarySchema = z.object({
 });
 export type StudentLedgerSummary = z.infer<typeof StudentLedgerSummarySchema>;
 
+/** T-527: ro'yxat sahifasidagi o'quvchilar balansi — bitta so'rov (har biriga alohida emas). */
+export const StudentBalancesQuery = z.object({
+  ids: z
+    .string()
+    .transform((s) => s.split(',').filter(Boolean))
+    .pipe(z.array(z.uuid()).min(1).max(100)),
+});
+export type StudentBalancesQueryInput = z.output<typeof StudentBalancesQuery>;
+export const StudentBalanceItemSchema = z.object({
+  studentId: z.string(),
+  /** `−Σ ledger`: manfiy — qarz, musbat — avans. */
+  balance: z.string(),
+});
+export type StudentBalanceItem = z.infer<typeof StudentBalanceItemSchema>;
+
 export const InvoiceListQuery = z.object({
   period: PeriodSchema.optional(),
   studentId: z.string().uuid().optional(),

@@ -40,6 +40,8 @@ it('T-527: yangi oʻquvchi hisobi yozilguncha «Qarz yoʻq» emas; yozilgach qar
       return json(200, { next: 'done', accessToken: 't', user: admin });
     if (path === '/auth/me') return json(200, { ...admin, permissions: ['student.view'] });
     if (path === '/students') return json(200, { items: [student], nextCursor: null });
+    if (path === '/billing/balances')
+      return json(200, { items: [{ studentId: SID, balance: '0' }] });
     if (path === `/students/${SID}`) return json(200, student);
     if (path === `/students/${SID}/enrollments`) return json(200, []);
     if (path === `/billing/ledger/${SID}/summary`) {
