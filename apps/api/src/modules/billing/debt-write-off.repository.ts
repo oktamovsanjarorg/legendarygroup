@@ -83,7 +83,7 @@ export class DebtWriteOffRepository {
    * Qator summasi to'langan qismigacha tushiriladi (BR-8 bilan bir xil yo'l: qator o'chirilmaydi,
    * manfiy qator qo'shilmaydi) va ledger'ga teskari `write_off` yozuvi qo'shiladi.
    */
-  async writeOffLine(tx: Transaction, l: WriteOffLine): Promise<void> {
+  private async writeOffLine(tx: Transaction, l: WriteOffLine): Promise<void> {
     await this.lines.setInvoiceLineAmount(l.lineId, l.amount - l.outstanding, tx);
     await this.lines.insertLedgerEntry(
       {
@@ -98,8 +98,13 @@ export class DebtWriteOffRepository {
     );
   }
 
+  async writeOffLines(tx: Transaction, lines: readonly WriteOffLine[]): Promise<void> {
+    for (const l of lines) await this.writeOffLine(tx, l);
+    for (const id of new Set(lines.map((l) => l.invoiceId))) await this.refreshInvoice(tx, id);
+  }
+
   /** Hisob summasi qatorlardan qayta hisoblanadi; bo'sh va to'lovsiz qolsa — bekor (void). */
-  async refreshInvoice(tx: Transaction, invoiceId: string): Promise<void> {
+  private async refreshInvoice(tx: Transaction, invoiceId: string): Promise<void> {
     const total = computeInvoiceTotal(await this.lines.findInvoiceLines(invoiceId, tx));
     await this.lines.updateInvoiceTotal(invoiceId, total, tx);
     if (total !== 0n) return;

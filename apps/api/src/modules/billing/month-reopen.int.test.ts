@@ -166,6 +166,7 @@ beforeAll(async () => {
     new DebtWriteOffRepository(db, new DiscountsRepository(db)),
     balanceRepo,
     audit,
+    new ClosedMonthRepository(db),
   );
   await writeOff.writeOff(
     { throughPeriod: '2026-12', reason: 'Noldan', expectedTotal: '3000000' },

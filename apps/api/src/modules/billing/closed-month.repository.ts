@@ -32,4 +32,33 @@ export class ClosedMonthRepository {
     const through = await this.through(client);
     return through !== null && period <= through;
   }
+
+  /**
+   * To'lov yopgan qatorlardan oy yopilishidan oldin yozilganlari. Keyin ataylab kiritilgan eski
+   * qarz (T-145) kirmaydi — u yopilishda kechirilmagan.
+   */
+  async settledLineIds(tx: Transaction, paymentId: string): Promise<Set<string>> {
+    const rows = await tx.execute<{ id: string }>(sql`
+      SELECT il.id FROM payment_allocations pa
+      JOIN invoice_lines il ON il.id = pa.invoice_line_id
+      JOIN invoices i ON i.id = il.invoice_id
+      WHERE pa.payment_id = ${paymentId} AND EXISTS (
+        SELECT 1 FROM audit_logs a
+        WHERE a.action = 'billing.debt.write_off'
+          AND a.after->>'throughPeriod' >= i.period AND a.at > il.created_at)`);
+    return new Set(rows.map((r) => r.id));
+  }
+
+  /**
+   * Oy yopish va storno bir-birini kutadi: aks holda yopilish paytidagi storno yopiq oyni
+   * ko'rmaydi, yopilish esa qaytgan qarzni. O'quvchi qulfidan oldin olinadi (deadlock yo'q).
+   */
+  async lock(tx: Transaction, mode: 'closing' | 'storno'): Promise<void> {
+    const key = sql`hashtext('billing.closed_month')`;
+    await tx.execute(
+      mode === 'closing'
+        ? sql`SELECT pg_advisory_xact_lock(${key})`
+        : sql`SELECT pg_advisory_xact_lock_shared(${key})`,
+    );
+  }
 }

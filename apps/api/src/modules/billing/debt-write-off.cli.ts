@@ -15,6 +15,7 @@ import { and, eq } from 'drizzle-orm';
 import { AuditService } from '../../common/audit/audit.service.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { BillingBalanceRepository } from './billing-balance.repository.js';
+import { ClosedMonthRepository } from './closed-month.repository.js';
 import { DebtWriteOffRepository } from './debt-write-off.repository.js';
 import { DebtWriteOffService } from './debt-write-off.service.js';
 import { DiscountsRepository } from './discounts.repository.js';
@@ -44,6 +45,7 @@ function serviceFor(db: Database): DebtWriteOffService {
     repo,
     new BillingBalanceRepository(),
     new AuditService(db, clock),
+    new ClosedMonthRepository(db),
   );
 }
 
