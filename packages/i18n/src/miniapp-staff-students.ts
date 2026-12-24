@@ -33,6 +33,7 @@ export const staffStudentMessages = {
   },
   /** MS-23 Oʻquvchi kartochkasi (T-152). */
   staffProfile: {
+    billing: 'Hisoblanmoqda…',
     edit: 'Maʼlumotlarni tahrirlash',
     info: 'Maʼlumotlar',
     saved: 'Saqlandi.',

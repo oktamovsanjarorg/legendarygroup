@@ -101,6 +101,23 @@ describe('Q-95: guruhga yozilganda joriy oy hisobi (BR-3, BR-6)', () => {
     expect(await invoiceOf(s)).toEqual({ period, total: 600000n, lines: [600000n] });
   });
 
+  it('T-527: hisob yozilguncha `billingPending` — qarzsiz deb koʻrinmaydi; yozilgach — qarz', async () => {
+    const summary = async () =>
+      (await call(`billing/ledger/${id}/summary`, undefined, 'admin', 'GET')).json<{
+        totalDebt: string;
+        billingPending: boolean;
+      }>();
+    const id = await idOf('students', { fullName: 'Hisobi Kutilayotgan' });
+    // Guruhsiz oʻquvchida kutiladigan hisob yoʻq
+    expect(await summary()).toMatchObject({ totalDebt: '0', billingPending: false });
+    const e = await idOf('enrollments', { studentId: id, groupId: g.a, startDate: today });
+    expect(await summary()).toMatchObject({ totalDebt: '0', billingPending: true });
+    await deliver(e);
+    const after = await summary();
+    expect(after.billingPending).toBe(false);
+    expect(BigInt(after.totalDebt)).toBeGreaterThan(0n);
+  });
+
   it('ikkinchi guruh — oʻsha oy hisobiga yangi qator, jami oshadi', async () => {
     const s = await idOf('students', { fullName: 'Ikki Guruh' });
     const start = `${period}-01`;

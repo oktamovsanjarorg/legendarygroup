@@ -64,9 +64,9 @@ export function serializeLedgerEntry(row: LedgerEntryRow): LedgerEntry {
 export function serializeStudentLedgerSummary(
   studentId: string,
   totalLedger: bigint,
-  monthlyPrice = 0n,
-  daysOverdue = 0,
+  opts: { billingPending: boolean; monthlyPrice?: bigint; daysOverdue?: number },
 ): StudentLedgerSummary {
+  const { billingPending, monthlyPrice = 0n, daysOverdue = 0 } = opts;
   const debt = totalLedger > 0n ? totalLedger : 0n;
   const advance = totalLedger < 0n ? -totalLedger : 0n;
   const balance = -totalLedger;
@@ -79,6 +79,7 @@ export function serializeStudentLedgerSummary(
     totalDebt: debt.toString(),
     totalAdvance: advance.toString(),
     isCritical: critical,
+    billingPending,
   };
 }
 

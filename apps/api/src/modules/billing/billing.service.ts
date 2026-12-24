@@ -13,14 +13,19 @@ import { type AuditContext, AuditService } from '../../common/audit/audit.servic
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import type { RequestUser } from '../auth/index.js';
+import { OutboxService } from '../outbox/index.js';
 import { StudentScopeService } from '../students/index.js';
 import { BillingGeneratorService, type GenerateResult } from './billing-generator.service.js';
+import { FIRST_MONTH_CONSUMER } from './enrollment-billing.service.js';
 import { BillingRepository } from './billing.repository.js';
 import {
   serializeInvoice,
   serializeLedgerEntry,
   serializeStudentLedgerSummary,
 } from './billing.serializer.js';
+
+/** Hisob odatda 1–2 soniyada yoziladi; undan uzoq kutilsa — ekran «hisoblanmoqda»da qolib ketmasin. */
+const PENDING_WINDOW_MS = 10 * 60_000;
 
 @Injectable()
 export class BillingService {
@@ -30,6 +35,7 @@ export class BillingService {
     @Inject(StudentScopeService) private readonly studentScope: StudentScopeService,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
+    @Inject(OutboxService) private readonly outbox: OutboxService,
   ) {}
 
   async getInvoices(user: RequestUser, query: InvoiceListQueryInput): Promise<Invoice[]> {
@@ -66,7 +72,14 @@ export class BillingService {
   ): Promise<StudentLedgerSummary> {
     await this.studentScope.assertVisible(user, studentId);
     const total = await this.repo.calculateStudentLedgerTotal(studentId);
-    return serializeStudentLedgerSummary(studentId, total);
+    const billingPending = await this.outbox.isPending({
+      type: 'EnrollmentCreated',
+      consumer: FIRST_MONTH_CONSUMER,
+      key: 'studentId',
+      value: studentId,
+      since: new Date(this.clock.now().getTime() - PENDING_WINDOW_MS),
+    });
+    return serializeStudentLedgerSummary(studentId, total, { billingPending });
   }
 
   async generateInvoices(ctx: AuditContext, input: GenerateInvoicesInput): Promise<GenerateResult> {

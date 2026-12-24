@@ -20,6 +20,11 @@ export function useStaffCall<T = unknown>() {
         ...(c.body ? { body: c.body } : {}),
         ...(c.idempotencyKey ? { headers: { 'idempotency-key': c.idempotencyKey } } : {}),
       }),
-    onSettled: () => qc.invalidateQueries({ queryKey: ['staff'] }),
+    // Toʻlov bekor qilinsa — guruh toʻlovlari va toʻlov formasi (`billing`) ham eskirmasin (T-527)
+    onSettled: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: ['staff'] }),
+        qc.invalidateQueries({ queryKey: ['billing'] }),
+      ]),
   });
 }

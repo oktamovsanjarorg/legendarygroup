@@ -52,6 +52,7 @@ function fakeApi() {
         totalDebt: '0',
         totalAdvance: '0',
         isCritical: false,
+        billingPending: false,
       });
     return json(404, { code: 'NOT_FOUND' });
   });

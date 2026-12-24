@@ -80,6 +80,8 @@ export const StudentLedgerSummarySchema = z.object({
   totalDebt: z.string(),
   totalAdvance: z.string(),
   isCritical: z.boolean(),
+  /** T-527: guruhga hozirgina yozilgan — birinchi oy hisobi hali yozilmoqda (balans to'liq emas). */
+  billingPending: z.boolean(),
 });
 export type StudentLedgerSummary = z.infer<typeof StudentLedgerSummarySchema>;
 
