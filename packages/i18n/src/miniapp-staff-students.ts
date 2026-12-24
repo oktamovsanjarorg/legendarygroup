@@ -33,6 +33,18 @@ export const staffStudentMessages = {
     confirmUnchecked: 'Shu muddat bilan saqlansinmi?',
     saveAnyway: 'Ha, shu muddat bilan saqlash',
   },
+  /** T-530 «Ketdi»: guruhdan chiqarish va arxiv — bitta tugma. */
+  staffGone: {
+    open: 'Ketdi',
+    hint: 'Guruhdan chiqadi va arxivga oʻtadi',
+    title: '{name} ketdimi?',
+    text: 'Guruhdan chiqadi ({groups}) va arxivga oʻtadi. Toʻlov va davomat tarixi saqlanadi.',
+    debt: 'Qarzi bor: {amount}. Ketgandan keyin ham oʻchmaydi, «Qarzdorlar»da turadi.',
+    advance: 'Oldindan toʻlagan puli bor: {amount}. Qaytarish — «Hisob va toʻlovlar» sahifasida.',
+    pending: 'Qarzi hali hisoblanmoqda. Chiqsa, «Qarzdorlar»da koʻrinadi.',
+    badDate: 'Sana {from} dan bugungacha boʻlsin.',
+    confirm: 'Ha, ketdi',
+  },
   /** MS-23 Oʻquvchi kartochkasi (T-152). */
   staffProfile: {
     billing: 'Hisoblanmoqda…',

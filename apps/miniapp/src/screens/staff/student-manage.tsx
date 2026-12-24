@@ -14,6 +14,9 @@ export interface StudentManageProps {
   onEnroll?: () => void;
   onGuardian?: (guardianId: string) => void;
   onAddGuardian?: () => void;
+  /** T-530 «Ketdi» (`m.leaveFrom` boʻlsa): oxirgi kun → chiqarish va arxiv. */
+  onLeave?: (endDate: string) => void;
+  today?: string;
   onArchive: () => void;
   onRestore: () => void;
   /** Q-124: faqat `student.delete` (Director) — arxivdagi o'quvchini butunlay o'chirish. */
@@ -112,7 +115,8 @@ function DeleteAction({ busy, onDelete }: { busy: boolean; onDelete: () => void 
 }
 
 /** FR-STU-6: arxivlash (tasdiq — ActionSheet) yoki arxivdan chiqarish / butunlay o'chirish (Q-124). */
-export function ArchiveSection({ m, busy, onArchive, onRestore, onDelete }: StudentManageProps) {
+export function ArchiveSection(p: StudentManageProps) {
+  const { m, busy, onArchive, onRestore, onDelete } = p;
   const [confirm, setConfirm] = useState(false);
   if (m.archived)
     return (
@@ -125,6 +129,8 @@ export function ArchiveSection({ m, busy, onArchive, onRestore, onDelete }: Stud
         {onDelete && <DeleteAction busy={busy} onDelete={onDelete} />}
       </Section>
     );
+  // T-530: guruhda oʻqiyapti — «Ketdi» chiqarib arxivlaydi, bloklangan qator kerak emas.
+  if (m.leaveFrom !== null && p.onLeave) return null;
   return (
     <>
       <Section footer={m.canArchive ? undefined : c.archiveBlocked}>
