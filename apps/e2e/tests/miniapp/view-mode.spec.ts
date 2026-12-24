@@ -19,6 +19,13 @@ async function login(page: Page, tgId: string, name: string) {
   return { initData, body: (await res.json()) as { accessToken?: string } };
 }
 
+/** ☰ → «Boshqa boʻlimlar» (T-530: kam ishlatiladigan bandlar yig'ilgan) → panel. */
+async function openPanel(page: Page): Promise<void> {
+  await page.getByRole('button', { name: m.stabs.menu }).first().click();
+  await page.getByRole('button', { name: m.sideMenu.other }).click();
+  await page.getByText(m.staffView.title).first().click();
+}
+
 test.describe("Mini App: ko'rish rejimi", () => {
   test('API: admin ochadi, ustoz — 403, yozish — 403, audit yozuvi bor', async ({ page }) => {
     const { users, view, attendance } = fixtures();
@@ -71,8 +78,7 @@ test.describe("Mini App: ko'rish rejimi", () => {
       await page.waitForTimeout(400);
       await clickMainButton(page);
     }
-    await page.getByRole('button', { name: m.stabs.menu }).first().click();
-    await page.getByText(m.staffView.title).first().click();
+    await openPanel(page);
     await page.getByPlaceholder(m.staffView.search).fill(view.studentName.slice(0, 6));
     await page.getByText(view.studentName).first().click();
     await page.getByText(m.staffView.asStudent).click();
