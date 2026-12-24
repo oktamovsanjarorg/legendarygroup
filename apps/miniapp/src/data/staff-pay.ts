@@ -12,16 +12,22 @@ export const payPreview = (p: PaymentPreview): PayPreview => ({
 });
 
 /** BR-12 FIFO taqsimot — server hisoblaydi; summa yo'q bo'lsa 0 (faqat qarz). */
-export function usePayPreview(studentId: string, amount: bigint | null) {
+export function usePayPreview(
+  studentId: string,
+  amount: bigint | null,
+  cover: { from: string; until: string } | null = null,
+) {
   const api = useApi();
   return useQuery({
-    queryKey: ['billing', 'preview', studentId, String(amount ?? 0n)],
+    queryKey: ['billing', 'preview', studentId, String(amount ?? 0n), cover?.from, cover?.until],
     queryFn: async () =>
       payPreview(
         await api.request<PaymentPreview>(
           `/billing/payments/preview?${new URLSearchParams({
             studentId,
             amount: String(amount ?? 0n),
+            // T-527: qo'lda yozilgan muddat summaga mosligini server tekshiradi
+            ...(cover ? { coversFrom: cover.from, coversUntil: cover.until } : {}),
           }).toString()}`,
         ),
       ),

@@ -106,6 +106,12 @@ export const GenerateInvoicesRequest = z.object({
 });
 export type GenerateInvoicesInput = z.infer<typeof GenerateInvoicesRequest>;
 
+/** BR-40: muddat ikkalasi birga va tugashi boshlanishidan oldin emas. */
+export const coverageRangeOk = (v: { coversFrom?: string; coversUntil?: string }): boolean =>
+  (v.coversFrom === undefined) === (v.coversUntil === undefined) &&
+  (v.coversFrom === undefined || v.coversUntil === undefined || v.coversUntil >= v.coversFrom);
+export const COVERAGE_RANGE_ISSUE = { message: 'COVERAGE_RANGE', path: ['coversUntil'] };
+
 export const CreatePaymentRequest = z
   .object({
     studentId: z.string().uuid(),
@@ -121,12 +127,7 @@ export const CreatePaymentRequest = z
     coversFrom: z.iso.date().optional(),
     coversUntil: z.iso.date().optional(),
   })
-  .refine(
-    (v) =>
-      (v.coversFrom === undefined) === (v.coversUntil === undefined) &&
-      (v.coversFrom === undefined || v.coversUntil === undefined || v.coversUntil >= v.coversFrom),
-    { message: 'COVERAGE_RANGE', path: ['coversUntil'] },
-  );
+  .refine(coverageRangeOk, COVERAGE_RANGE_ISSUE);
 export type CreatePaymentInput = z.infer<typeof CreatePaymentRequest>;
 
 export const PaymentAllocationSchema = z.object({

@@ -13,6 +13,9 @@ import { PAY_METHODS, PayDoneView, PayView } from '../screens/staff/pay.js';
 import type { CoverRange } from '../screens/staff/pay-coverage.js';
 import { StudentListScreen } from './student-list-screen.js';
 
+// BR-40: tuzatilmagan bo'lsa server taklifni o'zi yozadi (qulf ichida — aniqroq).
+const coverBody = (c: CoverRange | null) => (c ? { coversFrom: c.from, coversUntil: c.until } : {});
+
 function PayForm({ id, student }: { id: string; student: { name: string; code: string } }) {
   const navigate = useNavigate();
   const [key] = useState(() => crypto.randomUUID());
@@ -22,7 +25,7 @@ function PayForm({ id, student }: { id: string; student: { name: string; code: s
   );
   const [method, setMethod, remember] = usePayMethod(PAY_METHODS, 'cash');
   const [cover, setCover] = useState<CoverRange | null>(null);
-  const preview = usePayPreview(id, amount);
+  const preview = usePayPreview(id, amount, cover);
   const create = useCreatePayment(key);
   const pdf = useReceiptPdf();
   const receipt = create.data?.receiptNumber;
@@ -56,17 +59,12 @@ function PayForm({ id, student }: { id: string; student: { name: string; code: s
         onAmount={setAmount}
         onMethod={setMethod}
         cover={cover}
+        checking={preview.isPlaceholderData}
         onCover={setCover}
         onSave={() =>
           amount &&
           create.mutate(
-            {
-              studentId: id,
-              amount: amount.toString(),
-              method,
-              // BR-40: tuzatilmagan bo'lsa server taklifni o'zi yozadi (qulf ichida — aniqroq).
-              ...(cover ? { coversFrom: cover.from, coversUntil: cover.until } : {}),
-            },
+            { studentId: id, amount: amount.toString(), method, ...coverBody(cover) },
             { onSuccess: () => remember(method) },
           )
         }

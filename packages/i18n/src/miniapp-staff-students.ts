@@ -22,6 +22,15 @@ export const staffStudentMessages = {
     badBirthDate: 'Tugʻilgan sana bugundan oldin boʻlsin.',
     badStartDate: 'Kelgan sanani tanlang (bugun yoki undan oldin).',
   },
+  /** MS-07: qoʻlda yozilgan muddat summaga mos emas (T-527, BR-40). */
+  payCover: {
+    long: 'Muddat summadan uzun: bu pul {date} gacha yetadi.',
+    short: 'Muddat summadan qisqa: bu pul {date} gacha yetadi.',
+    wrong: 'Muddat xato: bu pul {date} gacha yetadi. Sanalarni tekshiring (yil ham).',
+    tiny: 'Muddat xato: bu summa bir kunga ham yetmaydi.',
+    confirm: 'Muddat summaga mos emas. Baribir saqlansinmi?',
+    saveAnyway: 'Ha, shu muddat bilan saqlash',
+  },
   /** MS-23 Oʻquvchi kartochkasi (T-152). */
   staffProfile: {
     edit: 'Maʼlumotlarni tahrirlash',

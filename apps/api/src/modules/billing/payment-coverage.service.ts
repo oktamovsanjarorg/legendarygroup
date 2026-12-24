@@ -6,6 +6,8 @@ import {
   addMonthsClamped,
   calculateDiscountAmount,
   type Clock,
+  type CoverageFit,
+  coverageFit,
   coverageWithDebt,
   monthEndYmd,
   type OpenPeriod,
@@ -15,10 +17,16 @@ import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { ClosedMonthRepository } from './closed-month.repository.js';
 
-export type Coverage = PaymentPreview['coverage'];
+export type Coverage = Omit<PaymentPreview['coverage'], 'fit'>;
+/** Xodim qo'lda yozgan muddat. */
+export interface WrittenCoverage {
+  from: string;
+  until: string;
+}
 type Client = Database | Transaction;
 
 const EFFECTIVE = sql.raw('NOT EXISTS (SELECT 1 FROM payments r WHERE r.reversal_of = p.id)');
+const total = (xs: readonly bigint[]) => xs.reduce((a, b) => a + b, 0n);
 const nextMonthStart = (period: string) => addMonthsClamped(`${period}-01`, 1);
 
 /**
@@ -44,13 +52,31 @@ export class PaymentCoverageService {
     const billing = open[0]?.start ?? next;
     const afterPaid = paidUntil ? addDaysYmd(paidUntil, 1) : null;
     const from = afterPaid && afterPaid > billing ? afterPaid : billing;
-    const monthlyPrice = await this.monthlyPrice(client, studentId, from);
+    const monthlyPrice = total(await this.prices(client, studentId, from));
     return {
       from,
       until: coverageWithDebt({ from, amount, monthlyPrice, open, next }),
       paidUntil,
       monthlyPrice: monthlyPrice.toString(),
     };
+  }
+
+  /** T-527: qo'lda yozilgan muddat summaga mosmi — narx shu muddat boshidagi guruhlar bo'yicha. */
+  async fit(
+    studentId: string,
+    amount: bigint,
+    written: WrittenCoverage,
+    client: Client = this.db,
+  ): Promise<CoverageFit> {
+    const s = await this.suggest(studentId, amount, client);
+    const prices = (await this.prices(client, studentId, written.from)).filter((x) => x > 0n);
+    return coverageFit({
+      ...written,
+      amount,
+      monthlyPrice: total(prices),
+      lowestPrice: prices.reduce((a, b) => (b < a ? b : a), total(prices)),
+      suggestedUntil: s.until,
+    });
   }
 
   private async paidUntil(client: Client, studentId: string): Promise<string | null> {
@@ -94,17 +120,16 @@ export class PaymentCoverageService {
     return afterClosed > start ? afterClosed : start;
   }
 
-  /** `from` kuni faol a'zoliklar narxi (chegirma bilan); to'xtatilgan/yakunlangan guruh — yo'q. */
-  private async monthlyPrice(client: Client, studentId: string, from: string): Promise<bigint> {
+  /** `from` kuni faol har a'zolik narxi (chegirma bilan); to'xtatilgan/yakunlangan guruh — yo'q. */
+  private async prices(client: Client, studentId: string, from: string): Promise<bigint[]> {
     const rows = await client.execute<{ price: string; pct: number | null }>(sql`
       SELECT g.monthly_price::text AS price, e.discount_percent AS pct
       FROM enrollments e JOIN groups g ON g.id = e.group_id
       WHERE e.student_id = ${studentId} AND g.status IN ('forming', 'active')
         AND (e.end_date IS NULL OR e.end_date >= ${from}::date)`);
-    return rows.reduce((sum, r) => {
+    return rows.map((r) => {
       const base = BigInt(r.price);
-      const off = calculateDiscountAmount(base, { type: 'percent', percent: r.pct ?? 0 });
-      return sum + base - off;
-    }, 0n);
+      return base - calculateDiscountAmount(base, { type: 'percent', percent: r.pct ?? 0 });
+    });
   }
 }

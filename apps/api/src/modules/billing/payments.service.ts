@@ -141,11 +141,22 @@ export class PaymentsService {
 
   /**
    * T-195 (BR-40): xodim tuzatgan muddat yoki taklif (qulf ichida — oxirgi to'langan kun aniq).
-   * Taklif bir kunga ham yetmasa — muddat yozilmaydi.
+   * Taklif bir kunga ham yetmasa — muddat yozilmaydi. T-527: summaga aniq mos kelmagan muddat
+   * (bir oylik pulga bir yil) — 400, to'lov ham saqlanmaydi.
    */
   private async coverOf(tx: Transaction, p: PaymentTxParams) {
-    if (p.input.coversFrom && p.input.coversUntil)
-      return { from: p.input.coversFrom, until: p.input.coversUntil };
+    if (p.input.coversFrom && p.input.coversUntil) {
+      const written = { from: p.input.coversFrom, until: p.input.coversUntil };
+      const { verdict, enoughUntil } = await this.coverage.fit(
+        p.input.studentId,
+        p.amount,
+        written,
+        tx,
+      );
+      if (verdict === 'impossible')
+        throw new AppException(HttpStatus.BAD_REQUEST, 'COVERAGE_TOO_LONG', { enoughUntil });
+      return written;
+    }
     const s = await this.coverage.suggest(p.input.studentId, p.amount, tx);
     return s.until ? { from: s.from, until: s.until } : { from: null, until: null };
   }
