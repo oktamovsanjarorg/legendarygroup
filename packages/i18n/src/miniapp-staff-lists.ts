@@ -2,7 +2,7 @@
 export const staffListMessages = {
   /** MS-09 Lidlar (T-133, FR-STU-4). */
   leads: {
-    title: 'Lidlar',
+    title: 'Qiziqqanlar',
     filterLabel: 'Bosqich',
     tabs: { new: 'Yangi', contacted: 'Aloqa', trial: 'Sinov', won: 'Yozildi', lost: 'Rad' },
     stages: {
@@ -12,12 +12,12 @@ export const staffListMessages = {
       won: 'Oʻquvchi boʻldi',
       lost: 'Rad etdi',
     },
-    month: 'Shu oy: {n} ta lid, oʻquvchi boʻldi — {p}%',
+    month: 'Shu oy: {n} ta qiziqqan, oʻquvchi boʻldi — {p}%',
     search: 'Ism yoki telefon',
     clear: 'Tozalash',
-    empty: 'Bu bosqichda lid yoʻq',
+    empty: 'Bu bosqichda qiziqqan yoʻq',
     emptyHint: 'Saytdan ariza kelsa, shu yerda chiqadi va botda xabar beramiz.',
-    add: 'Yangi lid',
+    add: 'Yangi qiziqqan',
     edit: 'Tahrirlash',
     fullName: 'Familiya va ism',
     phone: 'Telefon',
@@ -34,7 +34,7 @@ export const staffListMessages = {
     },
     notes: 'Izoh',
     save: 'Saqlash',
-    openExisting: 'Oʻsha lidni ochish',
+    openExisting: 'Oʻsha yozuvni ochish',
     assigned: 'Masʼul',
     created: 'Qoʻshilgan',
     lostReason: 'Rad etish sababi',
@@ -166,7 +166,7 @@ export const staffListMessages = {
   },
   /** MS-33 Audit (T-162, FR-AUD-1/2/3). */
   audit: {
-    title: 'Audit',
+    title: 'Kim nima qildi',
     tabLabel: 'Boʻlim',
     tabs: { log: 'Jurnal', suspicious: 'Shubhali', staff: 'Xodimlar' },
     filter: 'Nima boʻyicha',

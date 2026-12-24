@@ -10,7 +10,7 @@ export const helpSectionsOps: readonly HelpSection[] = [
         id: 'tasdiqlash-sorovlari',
         q: 'Admin soʻrovlarini qanday tasdiqlayman?',
         steps: [
-          'Adminʼning chegirma, storno, qaytarish yoki davomat soʻrovlari botda va «Tasdiqlash soʻrovlari» boʻlimida koʻrinadi.',
+          'Adminʼning chegirma, toʻlovni bekor qilish, qaytarish yoki davomat soʻrovlari botda va «Tasdiqlash soʻrovlari» boʻlimida koʻrinadi.',
           '«Tasdiqlash» yoki «Rad etish»ni bosing.',
         ],
         note: '48 soat javobsiz qolsa soʻrov oʻzi bekor boʻladi.',
@@ -50,7 +50,7 @@ export const helpSectionsOps: readonly HelpSection[] = [
           'Xarajat kiritish: «Xarajatlar» → «Xarajat qoʻshish».',
           'Davomat va ustozlar tahlili: «Tahlil va hisobotlar».',
           'Xavf ostidagi oʻquvchilar: «Prognozlar».',
-          'Amallar tarixi: «Audit».',
+          'Amallar tarixi: «Kim nima qildi».',
         ],
       },
     ],

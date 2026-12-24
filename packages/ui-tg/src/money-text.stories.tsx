@@ -24,6 +24,15 @@ export const Negative: Story = {
   ),
 };
 
+/** Qarz (T-530): qizil, minussiz. */
+export const Owed: Story = {
+  render: () => (
+    <div className="p-4 text-xl font-bold">
+      <MoneyText amount={650_000n} owed />
+    </div>
+  ),
+};
+
 export const Zero: Story = {
   render: () => (
     <div className="p-4 text-xl font-bold">

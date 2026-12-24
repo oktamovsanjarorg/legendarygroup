@@ -42,7 +42,11 @@ function Balance({ f }: { f: StudentFinance }) {
       className={`flex items-center justify-between rounded-xl p-4 ${debt > 0n ? 'bg-danger-bg' : 'bg-bg'}`}
     >
       <span className="text-sm text-text-muted">{debt > 0n ? c.debt : c.advance}</span>
-      <MoneyText amount={debt > 0n ? -debt : advance} className="text-2xl font-bold" />
+      <MoneyText
+        amount={debt > 0n ? debt : advance}
+        owed={debt > 0n}
+        className="text-2xl font-bold"
+      />
     </div>
   );
 }

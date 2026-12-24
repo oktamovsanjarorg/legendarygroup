@@ -1,7 +1,7 @@
 /** Web panel — audit va landing (W-30, W-35). */
 export const webF3AdminMessages = {
   audit: {
-    title: 'Audit jurnali',
+    title: 'Kim nima qildi',
     subtitle: 'Tizimdagi barcha oʻzgarishlar, xavfsizlik va xodimlar faolligi',
     tabs: {
       log: 'Amallar jurnali',
@@ -67,7 +67,7 @@ export const webF3AdminMessages = {
       approvalsCount: 'Tasdiqlangan amallar',
       avgResponseTime: 'Oʻrtacha javob vaqti',
     },
-    empty: 'Audit yozuvlari topilmadi',
+    empty: 'Yozuvlar topilmadi',
     emptyHint: 'Tanlangan filtrlar boʻyicha hech qanday amal yozuvi qayd etilmagan.',
   },
   landing: {

@@ -59,7 +59,7 @@ describe('MS-07 toʻlov kiritish (T-131, BR-12)', () => {
     const wa = createFakeWebApp();
     const p = props();
     wrap(wa, <PayView {...p} />);
-    fireEvent.click(screen.getByRole('radio', { name: 'Terminal' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Karta' }));
     expect(p.onMethod).toHaveBeenCalledWith('card');
   });
 
@@ -69,12 +69,12 @@ describe('MS-07 toʻlov kiritish (T-131, BR-12)', () => {
     expect(wa.MainButton.params.is_active).toBe(false);
   });
 
-  it('qarz yoʻq — avans izohi', () => {
+  it('qarz yoʻq — «Oldindan toʻlangan» izohi', () => {
     wrap(
       createFakeWebApp(),
       <PayView {...props({ preview: { ...PREVIEW, debt: 0n, parts: [] } })} />,
     );
-    expect(screen.getByText(/avans sifatida/)).toBeTruthy();
+    expect(screen.getByText(/«Oldindan toʻlangan»/)).toBeTruthy();
   });
 
   it('saqlandi — chek raqami, PDF, MainButton «Tayyor»', () => {
