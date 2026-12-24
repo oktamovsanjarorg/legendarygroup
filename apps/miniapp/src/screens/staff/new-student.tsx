@@ -1,9 +1,13 @@
 import type { FirstMonthQuote, GroupListItem } from '@lg/contracts';
 import { formatMoney, formatPeriod, miniappMessages as t } from '@lg/i18n';
-import { ListItem, Section, TextField, useMainButton } from '@lg/ui-tg';
+import { ListItem, Section, TextField, useHaptic, useMainButton } from '@lg/ui-tg';
 import { Check, ChevronDown } from 'lucide-react';
-import { useState } from 'react';
-import { type NewStudentForm, newStudentValid } from '../../data/staff-new.js';
+import { useEffect, useRef, useState } from 'react';
+import {
+  type NewStudentForm,
+  type NewStudentProblems,
+  newStudentProblems,
+} from '../../data/staff-new.js';
 
 const c = t.staffNew;
 const m = t.staffNewForm;
@@ -47,14 +51,17 @@ export const groupInfo = (g: NewStudentViewProps['groups'][number]) =>
 
 type Field = (key: keyof NewStudentForm) => {
   value: string;
+  error: string | null;
   onChange: (e: { target: { value: string } }) => void;
 };
 
 /** «Batafsil maʼlumot»: ixtiyoriy maydonlar — bosilsa ochiladi (toʻldirilgan boʻlsa — ochiq). */
-function MoreFields(p: { form: NewStudentForm; today: string; field: Field }) {
+function MoreFields(p: { form: NewStudentForm; today: string; field: Field; broken: boolean }) {
   const filled =
     p.form.birthDate !== '' || p.form.guardianName !== '' || p.form.guardianPhone !== '';
-  const [open, setOpen] = useState(filled);
+  const [opened, setOpen] = useState(filled);
+  // Ichidagi maydonda xato boʻlsa — yopiq qolmaydi (sababi koʻrinsin).
+  const open = opened || p.broken;
   return (
     <Section>
       <li>
@@ -123,24 +130,51 @@ function GroupPicker(p: {
   );
 }
 
+/** Birinchi xato maydonga olib boradi (klaviatura shu maydonda ochiladi). */
+function useFocusProblem(tried: number) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (tried > 0) ref.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [tried]);
+  return ref;
+}
+
+/**
+ * «Qoʻshish» doim koʻrinadi (T-527): toʻliq boʻlmasa saqlamaydi, nima yetishmasligini maydon
+ * ostida aytadi. Ilgari tugma sababsiz yoʻq boʻlib turardi.
+ */
+function useSubmit(p: NewStudentViewProps) {
+  const [tried, setTried] = useState(0);
+  const haptic = useHaptic();
+  const problems = newStudentProblems(p.form, p.today);
+  const ready = Object.keys(problems).length === 0;
+  useMainButton({
+    text: p.saveText ?? c.save,
+    onClick: () => {
+      if (ready) return p.onSave();
+      haptic.error();
+      setTried((n) => n + 1);
+    },
+    loading: p.saving,
+  });
+  const shown: NewStudentProblems = tried > 0 ? problems : {};
+  return { shown, ref: useFocusProblem(tried) };
+}
+
 /**
  * MS-04a Yangi oʻquvchi (T-226, Q-132): ism-familiya + telefon; guruh ixtiyoriy (bosilsa —
  * tanlanadi, qayta bosilsa — olib tashlanadi). Ota-ona — kartadagi havola orqali.
  */
 export function NewStudentView(p: NewStudentViewProps) {
-  const { today, groups, form, saving, onForm, onSave } = p;
-  useMainButton({
-    text: p.saveText ?? c.save,
-    onClick: onSave,
-    loading: saving,
-    visible: newStudentValid(form, today),
-  });
+  const { today, groups, form, onForm } = p;
+  const { shown, ref } = useSubmit(p);
   const field: Field = (key) => ({
     value: form[key],
+    error: (key in shown && shown[key as keyof NewStudentProblems]) || null,
     onChange: (e: { target: { value: string } }) => onForm({ ...form, [key]: e.target.value }),
   });
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
+    <main ref={ref} className="flex flex-col gap-4 p-2 pt-3 pb-6">
       <h1 className="px-2 text-xl font-semibold text-text">{p.title ?? c.title}</h1>
       <Section>
         <li className="flex flex-col gap-4 px-4 pt-3 pb-4">
@@ -155,12 +189,18 @@ export function NewStudentView(p: NewStudentViewProps) {
             type="tel"
             inputMode="tel"
             placeholder={m.phonePlaceholder}
+            hint={m.phoneHint}
             {...field('phone')}
           />
         </li>
       </Section>
       {p.notice}
-      <MoreFields form={form} today={today} field={field} />
+      <MoreFields
+        form={form}
+        today={today}
+        field={field}
+        broken={!!(shown.birthDate ?? shown.guardianPhone)}
+      />
       <GroupPicker
         title={p.groupTitle ?? c.group}
         groups={groups}

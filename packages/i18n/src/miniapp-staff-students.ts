@@ -14,6 +14,13 @@ export const staffStudentMessages = {
     phonePlaceholder: '+998 90 123 45 67',
     more: 'Batafsil maʼlumot',
     moreHint: 'Tugʻilgan sana va ota-ona — hozir yoki keyin kartochkada',
+    /** T-527: «Qoʻshish» bosilganda nima yetishmasa — oʻsha maydon ostida. */
+    phoneHint: 'Oʻquvchining yoki ota-onasining raqami — bittasi shart.',
+    needName: 'Familiya va ismni yozing (kamida 3 harf).',
+    needPhone: 'Telefon raqamini toʻliq yozing. Oʻzida boʻlmasa — ota-onasinikini.',
+    needGuardianPhone: 'Ota-ona telefonini ham yozing yoki ismini oʻchiring.',
+    badBirthDate: 'Tugʻilgan sana bugundan oldin boʻlsin.',
+    badStartDate: 'Kelgan sanani tanlang (bugun yoki undan oldin).',
   },
   /** MS-23 Oʻquvchi kartochkasi (T-152). */
   staffProfile: {

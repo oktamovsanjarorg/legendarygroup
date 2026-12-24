@@ -4,8 +4,11 @@ import type {
   GroupListItem,
   StudentDetail,
 } from '@lg/contracts';
+import { miniappMessages as t } from '@lg/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi } from './deps.js';
+
+const m = t.staffNewForm;
 
 export interface NewStudentForm {
   fullName: string;
@@ -30,21 +33,29 @@ export const emptyNewStudent = (today: string): NewStudentForm => ({
 
 const phoneOk = (v: string) => v.replace(/\D/g, '').length >= 9;
 
+export type NewStudentProblems = Partial<
+  Record<'fullName' | 'phone' | 'birthDate' | 'guardianPhone' | 'startDate', string>
+>;
+
 /**
  * T-226 (Q-132): ism-familiya + telefon — zarur va yetarli. Guruh ixtiyoriy (tanlansa — kelgan
  * sana). Ota-ona — kartadagi havola orqali; lid/yordamchi toʻldirgan ota-ona raqami ham oʻtadi.
+ * T-527: natija — maydon → nima yetishmaydi; boʻsh obyekt — saqlash mumkin.
  */
-export function newStudentValid(f: NewStudentForm, today: string): boolean {
-  const guardianOk = f.guardianName.trim() === '' || f.guardianPhone.trim() !== '';
-  return (
-    f.fullName.trim().length >= 3 &&
-    (phoneOk(f.phone) || phoneOk(f.guardianPhone)) &&
-    (f.groupId === '' || f.startDate !== '') &&
-    f.startDate <= today &&
-    (f.birthDate === '' || f.birthDate < today) &&
-    guardianOk
-  );
+export function newStudentProblems(f: NewStudentForm, today: string): NewStudentProblems {
+  const out: NewStudentProblems = {};
+  if (f.fullName.trim().length < 3) out.fullName = m.needName;
+  if (!phoneOk(f.phone) && !phoneOk(f.guardianPhone)) out.phone = m.needPhone;
+  if (f.birthDate !== '' && f.birthDate >= today) out.birthDate = m.badBirthDate;
+  if (f.guardianName.trim() !== '' && f.guardianPhone.trim() === '')
+    out.guardianPhone = m.needGuardianPhone;
+  if ((f.groupId !== '' && f.startDate === '') || f.startDate > today)
+    out.startDate = m.badStartDate;
+  return out;
 }
+
+export const newStudentValid = (f: NewStudentForm, today: string): boolean =>
+  Object.keys(newStudentProblems(f, today)).length === 0;
 
 /** Ekran → API (Q-97): bitta so'rov — o'quvchi, ota-ona, guruh. */
 export function newStudentRequest(
