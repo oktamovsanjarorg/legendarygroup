@@ -140,7 +140,7 @@ function DebtBox({ debt, pending }: { debt: bigint; pending?: boolean }) {
   return (
     <div className={`flex flex-col gap-1 rounded-xl p-4 ${debt > 0n ? 'bg-danger-bg' : 'bg-bg'}`}>
       <span className="text-sm text-text-muted">{t.studentCard.debt}</span>
-      {debt > 0n ? <MoneyText amount={-debt} className="text-2xl font-bold" /> : settled}
+      {debt > 0n ? <MoneyText amount={debt} owed className="text-2xl font-bold" /> : settled}
     </div>
   );
 }

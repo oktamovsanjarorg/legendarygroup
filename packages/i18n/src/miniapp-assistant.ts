@@ -30,7 +30,7 @@ export const assistantMessages = {
       queue: 'Chek navbati',
       approvals: 'Tasdiqlash soʻrovlari',
       attendance: 'Davomat',
-      leads: 'Lidlar',
+      leads: 'Qiziqqanlar',
       groups: 'Guruhlar',
       calendar: 'Darslar kalendari',
       payments: 'Toʻlovlar tarixi',
@@ -53,7 +53,7 @@ export const assistantMessages = {
       forecasts: 'Prognozlar',
       people: 'Xodimlar',
       settings: 'Sozlamalar',
-      audit: 'Audit',
+      audit: 'Kim nima qildi',
     },
   },
 } as const;

@@ -36,7 +36,7 @@ function DebtorRow({ d, onOpen }: { d: DebtorItem; onOpen: () => void }) {
       }
       after={
         <span className="flex flex-col items-end gap-1">
-          <MoneyText amount={-BigInt(d.debt)} />
+          <MoneyText amount={BigInt(d.debt)} owed />
           {d.critical && <StatusChip tone="danger">{c.critical}</StatusChip>}
           {d.archived && <StatusChip tone="muted">{c.archived}</StatusChip>}
           {d.remindedToday && <StatusChip tone="muted">{c.reminded}</StatusChip>}
@@ -91,7 +91,7 @@ function Total(p: { total: bigint; count: number }) {
       <span>
         {c.total} · {c.people.replace('{n}', String(p.count))}
       </span>
-      <MoneyText amount={-p.total} className="font-semibold" />
+      <MoneyText amount={p.total} owed className="font-semibold" />
     </p>
   );
 }

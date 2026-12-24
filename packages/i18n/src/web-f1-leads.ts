@@ -1,7 +1,7 @@
 /** Web F1 — W-08 Lidlar matnlari (FR-STU-4). */
 export const webF1LeadsMessages = {
   leads: {
-    title: 'Lidlar',
+    title: 'Qiziqqanlar',
     stages: {
       new: 'Yangi',
       contacted: 'Bogʻlanildi',
@@ -18,17 +18,17 @@ export const webF1LeadsMessages = {
     stats: {
       total: 'Jami: {n} ta',
       conversion: 'Konversiya: {p}%',
-      empty: 'Bu oyda lid yoʻq',
+      empty: 'Bu oyda qiziqqan yoʻq',
     },
     form: {
-      title: 'Yangi lid',
+      title: 'Yangi qiziqqan',
       fullName: 'F.I.Sh',
       phone: 'Telefon raqam',
       course: 'Qiziqqan kursi',
       source: 'Manba',
       notes: 'Izoh',
-      create: 'Lid qoʻshish',
-      openExisting: 'Oʻsha lidni ochish',
+      create: 'Qiziqqan qoʻshish',
+      openExisting: 'Oʻsha yozuvni ochish',
       errors: {
         fullName: 'F.I.Sh 2–120 belgidan iborat boʻlsin.',
         phone: 'Telefon raqam notoʻgʻri. Namuna: +998 90 123 45 67',
@@ -61,7 +61,7 @@ export const webF1LeadsMessages = {
       student: 'Oʻquvchi kartochkasini ochish',
     },
     convertForm: {
-      hint: 'Telefon va manba liddan koʻchadi. Ota-ona va guruhni hozir yoki keyin kartochkadan kiritish mumkin.',
+      hint: 'Telefon va manba shu yozuvdan koʻchadi. Ota-ona va guruhni hozir yoki keyin kartochkadan kiritish mumkin.',
       fullName: 'Oʻquvchi F.I.Sh',
       enroll: 'Guruhga yozish',
       enrollNone: 'Hozircha yozilmasin',

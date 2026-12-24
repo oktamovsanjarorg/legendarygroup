@@ -69,8 +69,8 @@ describe('W-13 Toʻlov kiritish (T-204, BR-11, BR-12)', () => {
     await user.keyboard('{Enter}');
     await user.type(screen.getByLabelText(t.payEntry.amount), '1500000');
     expect(await screen.findByText('oktabr, 2026')).toBeTruthy();
-    expect(screen.getByText(/Avans \(balansga\)/)).toBeTruthy();
-    await user.click(screen.getByRole('radio', { name: /Terminal/ }));
+    expect(screen.getByText(/Oldindan toʻlangan/)).toBeTruthy();
+    await user.click(screen.getByRole('radio', { name: /Karta/ }));
     await user.click(screen.getByRole('button', { name: t.payEntry.submit }));
     expect(await screen.findByText(/LG-2026-000513/)).toBeTruthy();
     const post = calls.find((c) => c.method === 'POST');

@@ -40,7 +40,7 @@ describe('W-13 toʻlov kiritish — sichqonchasiz (11-ux §5: ≤ 30 s)', () => 
   it('saqlangach Esc — keyingi toʻlov; FIFO preview va avans koʻrinadi', () => {
     const p = props(PAY_SAVED);
     render(<PayEntryView {...p} />);
-    expect(screen.getByText(/Avans \(balansga\)/)).toBeTruthy();
+    expect(screen.getByText(/Oldindan toʻlangan/)).toBeTruthy();
     fireEvent.keyDown(screen.getByRole('radio', { name: /Naqd/ }), { key: 'Escape' });
     expect(p.onNext).toHaveBeenCalledOnce();
   });
