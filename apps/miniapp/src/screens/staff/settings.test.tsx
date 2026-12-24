@@ -14,7 +14,7 @@ import {
   withoutCard,
   withPrimary,
 } from '../../data/staff-settings.js';
-import { CardView, SettingsSectionView, StartView } from './settings.js';
+import { CardView, SettingsMenuView, SettingsSectionView, StartView } from './settings.js';
 import { cards, settings, start } from './settings-mock.js';
 
 afterEach(cleanup);
@@ -26,6 +26,16 @@ const wrap = (ui: ReactNode): FakeWebApp => {
 const noop = () => undefined;
 const f = toForm(settings);
 const card = { cardNumber: '8600 5555 6666 7777', holderName: 'LG', bankName: 'Bank' };
+
+it('T-527 BR-39: «Hisobni noldan boshlash» Sozlamalar ichida, faqat ruxsat bilan', () => {
+  const onOpen = vi.fn();
+  wrap(<SettingsMenuView onOpen={onOpen} />);
+  expect(screen.queryByText(t.debtReset.title)).toBeNull();
+  cleanup();
+  wrap(<SettingsMenuView onOpen={onOpen} debtReset />);
+  fireEvent.click(screen.getByText(t.debtReset.title));
+  expect(onOpen).toHaveBeenCalledWith('debtReset');
+});
 
 describe('MS-32 boʻlim PATCH (T-161)', () => {
   it('har boʻlim faqat oʻz maydonlarini yuboradi', () => {

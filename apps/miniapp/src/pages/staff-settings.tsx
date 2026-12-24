@@ -28,6 +28,7 @@ import {
   SettingsSectionView,
   StartView,
 } from '../screens/staff/settings.js';
+import { useMe } from '../session/session.js';
 import { ErrorNotice } from './notice.js';
 import { useFilePicker } from './use-file-picker.js';
 
@@ -51,9 +52,11 @@ export function StaffSettingsPage() {
   const navigate = useNavigate();
   return (
     <SettingsMenuView
+      debtReset={useMe().permissions.includes('debt.write_off')}
       onOpen={(x) => {
         if (x === 'holidays') void navigate({ to: '/staff/holidays' });
         else if (x === 'cards') void navigate({ to: '/staff/settings/cards' });
+        else if (x === 'debtReset') void navigate({ to: '/staff/debt-reset' });
         else if (x === 'start') void navigate({ to: '/staff/settings/start' });
         else void navigate({ to: '/staff/settings/$section', params: { section: x } });
       }}

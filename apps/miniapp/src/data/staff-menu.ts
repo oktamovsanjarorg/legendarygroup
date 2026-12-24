@@ -32,7 +32,6 @@ export type StaffMenuKey =
   | 'results'
   | 'reports'
   | 'forecasts'
-  | 'debtReset'
   | 'people'
   | 'settings'
   | 'audit'
@@ -136,7 +135,6 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
   { key: 'rooms', section: 'setup', permission: 'course.manage', to: '/staff/rooms' },
   { key: 'holidays', section: 'setup', permission: 'lesson.manage', to: '/staff/holidays' },
   { key: 'settings', section: 'setup', permission: 'settings.manage', to: '/staff/settings' },
-  { key: 'debtReset', section: 'setup', permission: 'debt.write_off', to: '/staff/debt-reset' },
   { key: 'assistant', section: 'self', permission: 'student.manage', to: '/staff/assistant' },
   { key: 'studentView', section: 'self', permission: 'student.view', to: '/staff/view' },
   { key: 'help', section: 'self', permission: null, to: '/staff/help' },
@@ -155,6 +153,8 @@ export const INNER_PATHS: Partial<Record<StaffMenuKey | 'students', readonly str
   calendar: ['/staff/lessons'],
   results: ['/results'],
   finance: ['/staff/expenses'],
+  // «Hisobni noldan boshlash» — Sozlamalar ichida (T-527): menyuda adashib bosilmasin
+  settings: ['/staff/debt-reset'],
   chat: ['/staff/announcements', '/staff/undelivered', '/staff/bot-blocked'],
 };
 

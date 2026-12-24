@@ -58,7 +58,6 @@ describe('MS-06 Koʻproq (T-130)', () => {
       'rooms',
       'holidays',
       'settings',
-      'debtReset',
       'assistant',
       'studentView',
       'help',

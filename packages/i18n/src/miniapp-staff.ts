@@ -69,7 +69,6 @@ export const staffMessages = {
       results: 'Natijalar',
       reports: 'Hisobotlar',
       forecasts: 'Prognozlar',
-      debtReset: 'Hisobni noldan boshlash',
       people: 'Xodimlar',
       settings: 'Sozlamalar',
       assistant: 'AI yordamchi',

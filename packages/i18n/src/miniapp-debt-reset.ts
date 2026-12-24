@@ -3,6 +3,7 @@ export const debtResetMessages = {
   debtReset: {
     title: 'Hisobni noldan boshlash',
     subtitle: 'Tanlangan oygacha barcha qarzlar hisobdan chiqariladi',
+    menuHint: 'Eski qarzlarni hisobdan chiqarish. Faqat Direktor.',
     through: 'Qaysi oygacha (shu oy ham)',
     explain:
       'Qarzlar oʻchirilmaydi — kechirilgani tarixda qoladi. Toʻlovlar, avans va keyingi oylar oʻzgarmaydi. Kassa, daromad va ustoz oyligiga taʼsir qilmaydi.',
@@ -18,6 +19,13 @@ export const debtResetMessages = {
     confirmTitle: 'Qarzlar hisobdan chiqarilsinmi?',
     confirmText:
       '{n} ta oʻquvchining jami {amount} qarzi kechiriladi. Bu amalni qaytarib boʻlmaydi.',
+    /** Joriy oy tanlangan (T-527): 2026-dekabrda shu oy adashib kechirilgan edi. */
+    currentTitle: '«{month}» hali tugamagan',
+    currentText:
+      'Shu oy ham tanlangan: «{month}» uchun toʻlamaganlarning {amount} qarzi kechiriladi va ulardan bu oy uchun pul soʻralmaydi. Faqat eski qarzlarni chiqarmoqchi boʻlsangiz — oldingi oyni tanlang.',
+    usePrevious: 'Faqat «{month}»gacha',
+    confirmCurrentTitle: '«{month}» qarzi ham kechirilsinmi?',
+    confirmCurrent: 'Ha, «{month}» ham kechirilsin',
     confirm: 'Ha, hisobdan chiqarish',
     cancel: 'Bekor qilish',
     done: '{n} ta oʻquvchining {amount} qarzi hisobdan chiqarildi.',

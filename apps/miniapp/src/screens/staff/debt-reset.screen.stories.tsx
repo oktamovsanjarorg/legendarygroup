@@ -42,6 +42,11 @@ export const MS36_Preview: Story = {
   render: () => <DebtResetView {...base} preview={PREVIEW} done={null} />,
 };
 
+/** T-527: joriy oy ham tanlangan — alohida ogohlantirish. */
+export const MS36_CurrentMonth: Story = {
+  render: () => <DebtResetView {...base} current="2026-11" preview={PREVIEW} done={null} />,
+};
+
 export const MS36_Done: Story = {
   render: () => (
     <DebtResetView {...base} preview={EMPTY} done={{ studentCount: 2, total: '1300000' }} />
