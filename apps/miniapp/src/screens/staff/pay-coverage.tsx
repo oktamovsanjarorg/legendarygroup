@@ -73,7 +73,7 @@ function FitNotice({ fit }: { fit: CoverFit | null | undefined }) {
   const tone =
     fit?.verdict === 'impossible' ? 'bg-danger-bg text-danger' : 'bg-warning-bg text-warning';
   return (
-    <li className="px-4 pb-3">
+    <li className="px-4 py-3">
       <p role="alert" className={`rounded-xl p-3 text-sm ${tone}`}>
         {text}
       </p>

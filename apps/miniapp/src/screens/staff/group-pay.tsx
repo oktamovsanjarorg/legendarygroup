@@ -58,7 +58,7 @@ function Row(p: RowProps) {
       ? null
       : g.dueLine.replace('{due}', formatMoney(r.due)).replace('{paid}', formatMoney(r.paid));
   return (
-    <li className="flex items-center gap-3 border-b border-border px-4 py-2 last:border-0">
+    <li className="flex flex-wrap items-center gap-x-3 border-b border-border px-4 py-2 last:border-0">
       <button
         type="button"
         className="flex min-h-11 min-w-0 flex-1 flex-col text-left"
@@ -69,7 +69,6 @@ function Row(p: RowProps) {
           <StatusChip tone={TONE[r.status]}>{g.status[r.status]}</StatusChip>
         </span>
         {sub && <span className="text-sm text-text-muted">{sub}</span>}
-        {r.toClose > 0n && whyMore(r) && <span className="text-sm text-warning">{whyMore(r)}</span>}
         {p.now && r.advance > 0n && (
           <span className="text-sm text-success">
             {g.advance.replace('{amount}', formatMoney(r.advance))}
@@ -90,6 +89,10 @@ function Row(p: RowProps) {
         <button type="button" onClick={p.onOther} className={`${PAY_BTN} text-link`}>
           {g.payAny}
         </button>
+      )}
+      {/* To'liq qatorda: tor telefonda tugma yonida siqilib qolmasin */}
+      {r.toClose > 0n && whyMore(r) && (
+        <p className="basis-full pb-1 text-right text-sm text-warning">{whyMore(r)}</p>
       )}
     </li>
   );
@@ -179,7 +182,9 @@ function ConfirmPay(p: {
           : []
       }
     >
-      {ask && whyMore(ask) && <p className="px-4 pb-2 text-sm text-text-muted">{whyMore(ask)}</p>}
+      {ask && whyMore(ask) && (
+        <p className="px-4 pb-3 text-center text-sm text-text">{whyMore(ask)}</p>
+      )}
     </ActionSheet>
   );
 }
