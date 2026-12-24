@@ -1525,3 +1525,8 @@
 - **Sabab (egasi, 2026-12-20):** toʻlov dekabrdan boshlanishi kerak. 2026-12-03 da «Hisobni noldan boshlash»da dekabr ham tanlangan: 106 ta dekabr hisobi bekor boʻlgan, dekabr uchun olingan toʻlovlar avans boʻlib turibdi va 1-yanvarda yanvarga oʻtib ketardi. **Talablar:** BR-3, BR-12, BR-39 · **Bajaruvchi:** Claude
 - **Yechim:** `billing:reopen-month` (avval koʻrish, keyin koʻrilgan jami bilan yozish; bitta tranzaksiya; takror ishga tushsa yozmaydi), `ops-reopen-month.yml` (`production` tasdigʻi, yozishdan oldin backup).
 - **Qolgani:** prod'da koʻrish va yozish — **2026-12-31 gacha**. Buyruq qiymatlari: `period=2026-12`, `due=2026-12-28`, `full=10117,10118,10120,10121,10122,10123,10124`, `skip=10003,10020,10116` (10003/10020 — 2–3-dekabrda toʻlagan, pul oktabrga ketgan; 10116 — dekabrda darsga kelmagan: egasi hal qiladi).
+
+### ✅ T-526 · Yopiq oy qarzi to'lov bekor qilinganda qaytmasin
+
+- **Sabab (egasi, 2026-12-24):** «dekabrdan boshlab hisob kitobni boshlaymiz undan oldingi hisob kitob qolmasin». Prod: noyabrni yopgan to'lov 21-dekabrda storno qilingach, noldan boshlangan noyabrning 600 000 qarzi qaytib chiqdi. **Talablar:** BR-39, BR-16, BR-12 · **Bajaruvchi:** Claude
+- **Bajarildi (2026-12-24):** `ClosedMonthStornoService` — storno tranzaksiyasida yopiq oyning bo'shagan qoldig'i `write_off` bilan kechiriladi (audit `billing.closed_month.forgive`); ochiq oylar, qayta ochilgan oy (T-525) va keyin kiritilgan eski qarz (T-145) qarzi qaytadi. Oy yopish bilan parallel storno — advisory lock. Migratsiya yo'q, ekran o'zgarmagan. Testlar: int 10 (pul invariantlari, parallel storno, yopish bilan poyga).

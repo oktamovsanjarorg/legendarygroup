@@ -25,6 +25,8 @@ import type { RequestUser } from '../auth/index.js';
 import { PermissionsService } from '../rbac/index.js';
 import { StudentScopeService } from '../students/index.js';
 import { BillingBalanceRepository } from './billing-balance.repository.js';
+import { ClosedMonthRepository } from './closed-month.repository.js';
+import { ClosedMonthStornoService } from './closed-month-storno.service.js';
 import { StornoCashRepository } from './storno-cash.repository.js';
 import { serializeCashClosing } from './storno-cash.serializer.js';
 
@@ -46,6 +48,8 @@ export class StornoCashService {
     @Inject(BillingBalanceRepository) private readonly balance: BillingBalanceRepository,
     @Inject(PermissionsService) private readonly permissions: PermissionsService,
     @Inject(StudentScopeService) private readonly studentScope: StudentScopeService,
+    @Inject(ClosedMonthRepository) private readonly closed: ClosedMonthRepository,
+    @Inject(ClosedMonthStornoService) private readonly closedStorno: ClosedMonthStornoService,
   ) {}
 
   async reversePayment(
@@ -81,6 +85,7 @@ export class StornoCashService {
     tx: Transaction,
     p: ReversalTxParams,
   ): Promise<{ paymentId: string; reversalId: string }> {
+    await this.closed.lock(tx, 'storno');
     await this.balance.lockStudent(tx, p.payment.studentId);
     if (await this.repo.findReversalOf(p.payment.id, tx)) {
       throw new AppException(HttpStatus.CONFLICT, 'ALREADY_REVERSED');
@@ -88,6 +93,34 @@ export class StornoCashService {
     if (await this.balance.refundsExceedWithout(tx, p.payment.studentId, p.payment.id)) {
       throw new AppException(HttpStatus.CONFLICT, 'REVERSAL_REFUNDED');
     }
+    const reversal = await this.insertReversal(tx, p);
+    await this.closedStorno.forgive(
+      tx,
+      {
+        studentId: p.payment.studentId,
+        paymentId: p.payment.id,
+        reversalPaymentId: reversal.id,
+      },
+      p.ctx,
+    );
+    // Bo'shagan qatorlarga boshqa to'lovlarning avansi qo'llanadi, keyin holatlar.
+    await this.balance.applyAdvance(tx, p.payment.studentId);
+    await this.balance.refreshInvoiceStatuses(tx, p.payment.studentId);
+    await this.audit.record(
+      p.ctx,
+      {
+        action: 'billing.payment.reverse',
+        entity: 'payment',
+        entityId: p.payment.id,
+        after: { reversalPaymentId: reversal.id, reason: p.input.reason },
+      },
+      tx,
+    );
+    return { paymentId: p.payment.id, reversalId: reversal.id };
+  }
+
+  /** BR-16: teskari to'lov, chek bekori va ledger yozuvi — asl yozuvlar o'zgarmaydi. */
+  private async insertReversal(tx: Transaction, p: ReversalTxParams): Promise<PaymentRow> {
     const reversal = await this.repo.insertPayment(
       {
         branchId: p.payment.branchId,
@@ -120,20 +153,7 @@ export class StornoCashService {
       },
       tx,
     );
-    // Bo'shagan qatorlarga boshqa to'lovlarning avansi qo'llanadi, keyin holatlar.
-    await this.balance.applyAdvance(tx, p.payment.studentId);
-    await this.balance.refreshInvoiceStatuses(tx, p.payment.studentId);
-    await this.audit.record(
-      p.ctx,
-      {
-        action: 'billing.payment.reverse',
-        entity: 'payment',
-        entityId: p.payment.id,
-        after: { reversalPaymentId: reversal.id, reason: p.input.reason },
-      },
-      tx,
-    );
-    return { paymentId: p.payment.id, reversalId: reversal.id };
+    return reversal;
   }
 
   /** FR-PAY-6: refund — faqat mavjud avans doirasida (qarz turgan pulni qaytarib bo'lmaydi). */

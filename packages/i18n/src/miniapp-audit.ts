@@ -102,6 +102,7 @@ export const auditActionMessages = {
     'billing.payment.refund': 'Pul qaytarildi',
     'billing.penalty.waive': 'Jarima kechirildi',
     'billing.debt.write_off': 'Qarz hisobdan chiqarildi',
+    'billing.closed_month.forgive': 'Yopilgan oy qarzi kechirildi (toʻlov bekor qilingach)',
     'billing.month.reopen': 'Yopilgan oy qayta ochildi',
     'billing.month.rebill': 'Oy hisobi qayta yozildi',
     'billing.cancelled_after_leave': 'Ketgan oʻquvchining keyingi oy hisobi bekor qilindi',

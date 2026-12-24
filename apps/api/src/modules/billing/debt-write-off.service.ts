@@ -7,6 +7,7 @@ import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { BillingBalanceRepository } from './billing-balance.repository.js';
+import { ClosedMonthRepository } from './closed-month.repository.js';
 import { DebtWriteOffRepository, type WriteOffLine } from './debt-write-off.repository.js';
 
 interface StudentWriteOff {
@@ -39,6 +40,7 @@ export class DebtWriteOffService {
     @Inject(DebtWriteOffRepository) private readonly repo: DebtWriteOffRepository,
     @Inject(BillingBalanceRepository) private readonly balance: BillingBalanceRepository,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(ClosedMonthRepository) private readonly closed: ClosedMonthRepository,
   ) {}
 
   async preview(throughPeriod: string): Promise<DebtWriteOffPreview> {
@@ -68,6 +70,7 @@ export class DebtWriteOffService {
   async writeOff(input: DebtWriteOffInput, ctx: AuditContext): Promise<DebtWriteOffResult> {
     this.assertNotFuture(input.throughPeriod);
     return this.db.transaction(async (tx) => {
+      await this.closed.lock(tx, 'closing');
       const candidates = await this.repo.outstandingLines(input.throughPeriod, tx);
       const studentIds = [...new Set(candidates.map((l) => l.studentId))].sort();
       // Har pul amali kabi — o'quvchi qulfi (bir xil tartibda: parallel amal bilan deadlock yo'q).
@@ -89,9 +92,7 @@ export class DebtWriteOffService {
     tx: Transaction,
     { studentId, lines, input, ctx }: StudentWriteOff,
   ): Promise<void> {
-    for (const l of lines) await this.repo.writeOffLine(tx, l);
-    for (const invoiceId of new Set(lines.map((l) => l.invoiceId)))
-      await this.repo.refreshInvoice(tx, invoiceId);
+    await this.repo.writeOffLines(tx, lines);
     await this.balance.refreshInvoiceStatuses(tx, studentId);
     await this.audit.record(
       ctx,
