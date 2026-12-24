@@ -31,6 +31,7 @@ import {
   TrendingUp,
   UserCheck,
   UserPlus,
+  UserRoundPlus,
   UserSearch,
   Wallet,
 } from 'lucide-react';
@@ -72,6 +73,7 @@ export const STAFF_ICONS: Record<StaffMenuKey, LucideIcon> = {
   discounts: Percent,
   queue: Receipt,
   approvals: ClipboardCheck,
+  joinRequests: UserRoundPlus,
   leads: UserSearch,
   linkRequests: Link2,
   groups: School,

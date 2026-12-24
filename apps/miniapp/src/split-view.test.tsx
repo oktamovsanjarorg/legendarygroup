@@ -160,14 +160,14 @@ describe('Keng ekran: roʻyxat + tafsilot (T-164)', () => {
     screen.getByRole('button', { name: t.stabs.menu });
   });
 
-  it('Sanjar 2026-12-15: «Qabul» ☰ panelda alohida boʻlim emas', async () => {
+  it('T-530: «Qabul» bandlari ☰ panelda — «Bugun»da faqat ish kelganda chiqadi', async () => {
     narrow();
     fakeApi();
     render(<App webApp={appWebApp({ platform: 'android' })} />);
     fireEvent.click(await screen.findByRole('button', { name: t.stabs.menu }));
     const panel = await screen.findByRole('dialog');
-    // student.manage bor, lekin «Qabul» bandlari panelda yoʻq — ular «Bugun»da.
-    expect(panel.textContent).not.toContain(t.staffMore.sections.admission);
-    expect(panel.textContent).not.toContain(t.staffMore.items.linkRequests);
+    expect(panel.textContent).toContain(t.staffMore.sections.admission);
+    for (const key of ['joinRequests', 'linkRequests'] as const)
+      expect(panel.textContent).toContain(t.staffMore.items[key]);
   });
 });
