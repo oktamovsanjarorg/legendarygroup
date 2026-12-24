@@ -10,10 +10,11 @@ const KEY = ['staff', 'link-requests'] as const;
 export type Relation = NonNullable<Approve['relation']>;
 
 /** MS-11: kutilayotgan so'rovlar, eng eskisi birinchi (navbat). */
-export function useLinkRequests() {
+export function useLinkRequests(enabled = true) {
   const api = useApi();
   return useQuery({
     queryKey: KEY,
+    enabled,
     queryFn: async () => {
       const r = await api.request<{ items: GuardianLinkRequest[] }>(
         '/guardians/link-requests?status=pending&limit=100',

@@ -21,4 +21,18 @@ describe('staffTodos — «Kutayotgan ishlar» (T-220)', () => {
     );
     expect(items).toEqual([]);
   });
+
+  it('T-527: yangi lid, qoʻshilish soʻrovi va eski dars bor — «Hammasi joyida» chiqmaydi', () => {
+    const zero = { ...KPI, queue: 0, approvals: 0, absentToday: 0, unmarkedList: [] };
+    const counts = { joins: 1, leads: 2, links: 3, oldUnmarked: 4, chatWaiting: 0 };
+    const items = staffTodos(zero, () => true, counts);
+    expect(items.map((i) => [i.key, i.to])).toEqual([
+      ['oldUnmarked', '/staff/attendance'],
+      ['joins', '/staff/join-requests'],
+      ['leads', '/staff/leads'],
+      ['links', '/staff/link-requests'],
+    ]);
+    expect(items[2]?.title).toBe(t.todo.leads.replace('{n}', '2'));
+    expect(staffTodos(zero, () => false, counts)).toEqual([]);
+  });
 });

@@ -66,11 +66,12 @@ export function existingLeadId(e: unknown): string | null {
   return d.success ? d.data.leadId : null;
 }
 
-export function useLeads(status: LeadStatus, q: string) {
+export function useLeads(status: LeadStatus, q: string, enabled = true) {
   const api = useApi();
   const term = q.trim();
   return useQuery({
     queryKey: [...KEY, 'list', status, term],
+    enabled,
     queryFn: () =>
       api.request<LeadDto[]>(
         `/leads?status=${status}${term ? `&q=${encodeURIComponent(term)}` : ''}`,

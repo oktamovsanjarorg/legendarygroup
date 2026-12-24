@@ -1,5 +1,5 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
 import { CLOCK, json } from './teacher-flow-helpers.test-util.js';
@@ -28,6 +28,16 @@ const JOIN = {
   ],
 };
 
+const LEAD = (id: string) => ({
+  id,
+  fullName: `Lid ${id}`,
+  phone: '+998901234567',
+  source: null,
+  status: 'new',
+  statusChangedAt: '2026-11-15T05:00:00Z',
+  createdAt: '2026-11-15T05:00:00Z',
+});
+
 function open(permissions: string[]) {
   const calls: string[] = [];
   const bodies: unknown[] = [];
@@ -39,7 +49,7 @@ function open(permissions: string[]) {
     if (path === '/auth/telegram') return json(200, { next: 'done', accessToken: 't', user });
     if (path === '/auth/me') return json(200, { ...user, phone: '+998901112233', permissions });
     if (path === '/dashboard/director') return json(200, KPI);
-    if (path === '/leads?status=new') return json(200, [{ id: 'l1' }, { id: 'l2' }]);
+    if (path === '/leads?status=new') return json(200, [LEAD('l1'), LEAD('l2')]);
     if (path.startsWith('/guardians/link-requests?')) return json(200, { items: [] });
     if (path === '/students/join-requests') return json(200, decided ? [] : [JOIN]);
     if (path === '/students/join-requests/r1/decide') {
@@ -74,6 +84,24 @@ describe('«Bugun»dagi «Qabul» bloki (Sanjar, 2026-12-15)', () => {
     expect(await screen.findByText(t.todo.numbers)).toBeTruthy();
     expect(screen.queryByRole('heading', { name: t.staffMore.sections.admission })).toBeNull();
     expect(calls.some((c) => c.startsWith('/leads'))).toBe(false);
+  });
+
+  it('T-527: yangi lid bor — «Hammasi joyida» chiqmaydi, ish roʻyxatda; bosilsa — lidlar', async () => {
+    const calls = open(['lead.manage', 'student.manage']);
+    const row = await screen.findByText(t.todo.leads.replace('{n}', '2'));
+    expect(screen.queryByText(t.todo.allDone)).toBeNull();
+    expect(screen.getByText(t.todo.joins.replace('{n}', '1'))).toBeTruthy();
+    fireEvent.click(row);
+    await waitFor(() => expect(calls.some((c) => c.startsWith('/leads/'))).toBe(true));
+  });
+
+  it('T-527: hech ish yoʻq — «Hammasi joyida»; son kelmasa (xato) — deyilmaydi', async () => {
+    open([]);
+    expect(await screen.findByText(t.todo.allDone)).toBeTruthy();
+    cleanup();
+    open(['attendance.edit_past']); // `/attendance/unmarked` — 404
+    expect(await screen.findByText(t.todo.numbers)).toBeTruthy();
+    expect(screen.queryByText(t.todo.allDone)).toBeNull();
   });
 
   it('T-229: «Yangi oʻquvchilar» — Bugun → roʻyxat → bogʻlash; roʻyxat yangilanadi', async () => {

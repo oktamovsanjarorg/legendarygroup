@@ -53,10 +53,11 @@ export function useDayAttendance(date: string) {
 }
 
 /** Oldingi 31 kunda belgilanmay qolganlar (bugundan oldingi). */
-export function useOldUnmarked(today: string) {
+export function useOldUnmarked(today: string, enabled = true) {
   const api = useApi();
   return useQuery({
     queryKey: [...KEY, 'unmarked', today],
+    enabled,
     queryFn: async () => {
       const r = await api.request<UnmarkedLessonsResponse>('/attendance/unmarked');
       return r.items.filter((i) => i.date < today);
