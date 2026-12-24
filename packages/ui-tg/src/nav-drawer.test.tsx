@@ -26,6 +26,38 @@ describe('NavDrawer (telefonda yon panel)', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('T-530: yigʻiq boʻlim — son belgisi bilan yopiq; bosilsa ochiladi, qayta ochilganda yana yopiq', () => {
+    localStorage.clear();
+    const fold = {
+      key: 'other',
+      title: 'Boshqa boʻlimlar',
+      fold: true,
+      items: [{ to: '/k', label: 'Kassa', icon: Users, badge: 2 }],
+    };
+    const drawer = (active: string) => (
+      <NavDrawer
+        open
+        onClose={vi.fn()}
+        groups={[...groups, fold]}
+        active={active}
+        onSelect={vi.fn()}
+        closeLabel="Yopish"
+      />
+    );
+    render(drawer('/a'));
+    const head = screen.getByRole('button', { name: /Boshqa boʻlimlar/ });
+    expect(head.textContent).toContain('2');
+    expect(screen.queryByText('Kassa')).toBeNull();
+    fireEvent.click(head);
+    expect(screen.getByText('Kassa')).toBeTruthy();
+    cleanup();
+    render(drawer('/a'));
+    expect(screen.queryByText('Kassa')).toBeNull();
+    cleanup();
+    render(drawer('/k')); // shu boʻlimda turibdi — ochiq koʻrinadi
+    expect(screen.getByText('Kassa')).toBeTruthy();
+  });
+
   it('band tanlansa — yopiladi va oʻtadi; Escape va ✕ — yopadi', () => {
     const onClose = vi.fn();
     const onSelect = vi.fn();

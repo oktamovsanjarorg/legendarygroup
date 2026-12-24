@@ -1,4 +1,4 @@
-import { ChevronDown, type LucideIcon, Search } from 'lucide-react';
+import { ChevronDown, LayoutGrid, type LucideIcon, Search } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { type IconTone, ToneIcon } from './icon-tone.js';
 
@@ -18,6 +18,8 @@ export interface SideNavGroup {
   /** Sarlavhasiz guruh — doim ochiq (asosiy bo'limlar). */
   title?: string;
   items: readonly SideNavItem[];
+  /** Kam ishlatiladigan bandlar: telefondagi «☰» panelda ham yigʻiq turadi, bosilsa ochiladi (T-530). */
+  fold?: boolean;
 }
 
 export interface SideNavSearch {
@@ -55,9 +57,13 @@ export function activeItem(groups: readonly SideNavGroup[], path: string): strin
 
 const STORE = 'lg_side_open';
 
-/** Ochiq bo'limlar — shu qurilmada eslab qolinadi (xatoda — hammasi yopiq, faol bo'lim ochiq). */
-function useOpenSections() {
+/**
+ * Ochiq bo'limlar — shu qurilmada eslab qolinadi (xatoda — hammasi yopiq, faol bo'lim ochiq).
+ * Telefon panelida (`remember: false`) — har ochilishda yigʻiq: menyu qisqa boshlanadi (T-530).
+ */
+function useOpenSections(remember: boolean) {
   const [open, setOpen] = useState<ReadonlySet<string>>(() => {
+    if (!remember) return new Set();
     try {
       return new Set(JSON.parse(localStorage.getItem(STORE) ?? '[]') as string[]);
     } catch {
@@ -69,6 +75,7 @@ function useOpenSections() {
       const next = new Set(prev);
       if (next.has(key)) next.delete(key);
       else next.add(key);
+      if (!remember) return next;
       try {
         localStorage.setItem(STORE, JSON.stringify([...next]));
       } catch {
@@ -126,41 +133,80 @@ function Item({
   );
 }
 
-function Group(p: {
+/** Yig'iladigan bo'lim sarlavhasi (telefon paneli): band kabi yirik qator — barmoq uchun. */
+function FoldRow(p: {
+  title: string;
+  waiting: number;
+  expanded: boolean;
+  locked: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-expanded={p.expanded}
+      onClick={p.onToggle}
+      disabled={p.locked}
+      className="flex h-12 w-full items-center gap-3 rounded-lg px-2.5 text-left text-[15px] text-text transition-colors hover:bg-surface active:bg-surface"
+    >
+      <ToneIcon icon={LayoutGrid} tone="slate" size="md" />
+      <span className="flex-1 truncate">{p.title}</span>
+      {!p.expanded && p.waiting > 0 && <Badge n={p.waiting} />}
+      <ChevronDown
+        className={`size-5 shrink-0 text-text-muted transition-transform ${p.expanded ? '' : '-rotate-90'}`}
+        aria-hidden
+      />
+    </button>
+  );
+}
+
+interface GroupProps {
   group: SideNavGroup;
   current: string | null;
   open: boolean;
   onToggle: () => void;
   onSelect: (i: SideNavItem) => void;
-  /** Yig'ilmaydi: sarlavha — oddiy matn. */
+  /** Yig'ilmaydi: sarlavha — oddiy matn (telefon paneli). */
   fixed?: boolean;
-}) {
+}
+
+/** Bo'lim sarlavhasi: telefonda — matn yoki yig'iladigan qator, kompyuterda — yig'iladigan. */
+function GroupHead(p: GroupProps & { title: string; expanded: boolean; locked: boolean }) {
+  const { group, title, expanded, locked } = p;
+  const waiting = group.items.reduce((n, i) => n + (i.badge ?? 0), 0);
+  if (p.fixed && group.fold) return <FoldRow {...p} waiting={waiting} />;
+  if (p.fixed)
+    return (
+      <p className="px-2.5 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+        {title}
+      </p>
+    );
+  return (
+    <button
+      type="button"
+      aria-expanded={expanded}
+      onClick={p.onToggle}
+      disabled={locked}
+      className="flex h-8 items-center gap-1 rounded-md px-2.5 text-[11px] font-semibold uppercase tracking-wider text-text-muted hover:text-text disabled:hover:text-text-muted"
+    >
+      <span className="flex-1 text-left">{title}</span>
+      {!expanded && waiting > 0 && <Badge n={waiting} />}
+      <ChevronDown
+        className={`size-3.5 transition-transform ${expanded ? '' : '-rotate-90'}`}
+        aria-hidden
+      />
+    </button>
+  );
+}
+
+function Group(p: GroupProps) {
   const { group, current } = p;
   const hasActive = group.items.some((i) => i.to === current);
   const expanded = !group.title || p.open || hasActive;
-  const waiting = group.items.reduce((n, i) => n + (i.badge ?? 0), 0);
   return (
     <div className="flex flex-col gap-0.5">
-      {group.title && p.fixed && (
-        <p className="px-2.5 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
-          {group.title}
-        </p>
-      )}
-      {group.title && !p.fixed && (
-        <button
-          type="button"
-          aria-expanded={expanded}
-          onClick={p.onToggle}
-          disabled={hasActive}
-          className="flex h-8 items-center gap-1 rounded-md px-2.5 text-[11px] font-semibold uppercase tracking-wider text-text-muted hover:text-text disabled:hover:text-text-muted"
-        >
-          <span className="flex-1 text-left">{group.title}</span>
-          {!expanded && waiting > 0 && <Badge n={waiting} />}
-          <ChevronDown
-            className={`size-3.5 transition-transform ${expanded ? '' : '-rotate-90'}`}
-            aria-hidden
-          />
-        </button>
+      {group.title && (
+        <GroupHead {...p} title={group.title} expanded={expanded} locked={hasActive} />
       )}
       {expanded &&
         group.items.map((i) => (
@@ -191,7 +237,7 @@ export function SideNav({
   allOpen,
 }: SideNavProps) {
   const current = activeItem(groups, active);
-  const { open, toggle } = useOpenSections();
+  const { open, toggle } = useOpenSections(!allOpen);
   return (
     <nav
       aria-label="Boʻlimlar"
@@ -219,7 +265,7 @@ export function SideNav({
             key={g.key}
             group={g}
             current={current}
-            open={allOpen || open.has(g.key)}
+            open={(allOpen && !g.fold) || open.has(g.key)}
             fixed={allOpen}
             onToggle={() => toggle(g.key)}
             // Aynan shu ekranda — hech narsa; ichki ekranda (guruh, o'quvchi) — ro'yxatga (T-246).

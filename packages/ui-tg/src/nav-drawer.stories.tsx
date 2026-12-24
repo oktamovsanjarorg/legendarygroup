@@ -56,8 +56,9 @@ const GROUPS: SideNavGroup[] = [
     ],
   },
   {
-    key: 'self',
-    title: 'Yordam',
+    key: 'other',
+    title: 'Boshqa boʻlimlar',
+    fold: true,
     items: [{ to: '/ai', label: 'AI yordamchi', icon: Sparkles, tone: 'teal' }],
   },
 ];
