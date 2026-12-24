@@ -3,6 +3,7 @@ import { formatMoney, miniappMessages as t } from '@lg/i18n';
 import {
   ActionSheet,
   EmptyState,
+  FilterToggle,
   InlineButton,
   ListItem,
   MoneyText,
@@ -12,7 +13,7 @@ import {
   type SheetAction,
   StatusChip,
 } from '@lg/ui-tg';
-import { Phone } from 'lucide-react';
+import { BellOff, Phone } from 'lucide-react';
 import { useState } from 'react';
 import type { DebtorFilter } from '../../data/staff-debtors.js';
 
@@ -26,6 +27,13 @@ function DebtorRow({ d, onOpen }: { d: DebtorItem; onOpen: () => void }) {
     <ListItem
       title={<span className="text-lg font-semibold leading-snug">{d.name}</span>}
       subtitle={`${d.group} · ${overdueText(d)}`}
+      meta={
+        !d.canRemind && (
+          <StatusChip tone="warning" size="sm" icon={<BellOff className="size-3" aria-hidden />}>
+            {c.unreachable}
+          </StatusChip>
+        )
+      }
       after={
         <span className="flex flex-col items-end gap-1">
           <MoneyText amount={-BigInt(d.debt)} />
@@ -61,6 +69,21 @@ function SheetInfo({ d }: { d: DebtorItem }) {
   );
 }
 
+/** «Xabar bormaydi: 25» — bosilsa, faqat qo'ng'iroq qilinadiganlar qoladi (T-530). */
+function UnreachableFilter({ p }: { p: DebtorsViewProps }) {
+  const on = p.filter.unreachable === true;
+  if (!on && p.unreachable === 0) return null;
+  return (
+    <div className="px-2">
+      <FilterToggle
+        label={c.unreachableCount.replace('{n}', String(p.unreachable))}
+        on={on}
+        onChange={(unreachable) => p.onFilter({ ...p.filter, unreachable })}
+      />
+    </div>
+  );
+}
+
 /** Jami qarz va necha kishi (barcha sahifalar). */
 function Total(p: { total: bigint; count: number }) {
   return (
@@ -78,6 +101,8 @@ export interface DebtorsViewProps {
   total: bigint;
   /** Filtrdagi qarzdorlar soni (barcha sahifalar). */
   count: number;
+  /** Shu filtrda eslatma yetib bormaydiganlar (T-530) — ularga qo'ng'iroq qilinadi. */
+  unreachable: number;
   filter: DebtorFilter;
   canPay: boolean;
   onFilter: (f: DebtorFilter) => void;
@@ -120,6 +145,7 @@ export function DebtorsView(p: DebtorsViewProps) {
         clearLabel={c.clear}
         onChange={(search) => p.onFilter({ ...p.filter, search })}
       />
+      <UnreachableFilter p={p} />
       {p.items.length === 0 ? (
         <EmptyState title={c.empty} hint={c.emptyHint} />
       ) : (

@@ -1,0 +1,30 @@
+/** MS-08 Qarzdorlar roʻyxati (T-132, T-530). */
+export const debtorMessages = {
+  debtors: {
+    title: 'Qarzdorlar',
+    total: 'Jami qarz',
+    people: '{n} nafar',
+    buckets: { all: 'Hammasi', d0_7: '0–7 kun', d8_30: '8–30', d30: '30+' },
+    bucketLabel: 'Kechikish muddati',
+    search: 'Ism, ID yoki ota-ona raqami',
+    clear: 'Tozalash',
+    overdue: '{n} kun kechikdi',
+    notDue: 'Muddati oʻtmagan',
+    critical: 'Kritik',
+    archived: 'Arxivda',
+    reminded: 'Bugun eslatildi',
+    call: 'Qoʻngʻiroq qilish',
+    pay: 'Toʻlov qabul qilish',
+    remind: 'Eslatma yuborish',
+    card: 'Oʻquvchi kartochkasi',
+    noTelegram:
+      'Eslatma yetib bormaydi (ota-ona botga ulanmagan, botni bloklagan yoki «Xabar oladi» oʻchirilgan) — qoʻngʻiroq qiling.',
+    unreachable: 'Xabar bormaydi',
+    unreachableCount: 'Xabar bormaydi: {n}',
+    remindSent: '{name}: eslatma yuborildi.',
+    cancel: 'Yopish',
+    more: 'Yana koʻrsatish',
+    empty: 'Qarzdor yoʻq',
+    emptyHint: 'Bu shart boʻyicha qarzdor oʻquvchi topilmadi.',
+  },
+} as const;

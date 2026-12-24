@@ -272,7 +272,7 @@ export const DebtorItemSchema = z.object({
   critical: z.boolean(),
   /** Qo'ng'iroq uchun asosiy ota-ona. */
   guardian: z.object({ name: z.string(), phone: z.string() }).nullable(),
-  /** Telegram'ga ulangan ota-ona bor (Q-100). */
+  /** Eslatma yetib boradigan ota-ona bor: ulangan, «Xabar oladi», botni bloklamagan (Q-100). */
   canRemind: z.boolean(),
   /** Bugun qo'lda eslatma yuborilgan (kuniga bitta). */
   remindedToday: z.boolean(),
@@ -286,6 +286,8 @@ export const DebtorListQuery = z.object({
   groupId: z.string().uuid().optional(),
   // `z.coerce.boolean()` emas: u "false" satrini ham rost deb o'qiydi
   criticalOnly: z.stringbool().optional(),
+  /** Faqat eslatma yetib bormaydiganlar — ularga qo'ng'iroq qilinadi (T-530). */
+  unreachable: z.stringbool().optional(),
   search: z.string().trim().max(100).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
   cursor: z.string().optional(),
@@ -297,6 +299,8 @@ export const DebtorListResponseSchema = z.object({
   totalDebt: z.string(),
   /** Filtrdagi qarzdorlar soni (barcha sahifalar). */
   count: z.number().int(),
+  /** Shu filtrda eslatma yetib bormaydiganlar soni (`unreachable` tanlovidan qat'i nazar). */
+  unreachableCount: z.number().int(),
   nextCursor: z.string().nullable(),
 });
 export type DebtorListResponse = z.infer<typeof DebtorListResponseSchema>;

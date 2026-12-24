@@ -34,6 +34,7 @@ export function StaffDebtorsPage() {
             items={d.items}
             total={d.total}
             count={d.count}
+            unreachable={d.unreachable}
             filter={filter}
             canPay={me.permissions.includes('payment.create')}
             onFilter={setFilter}
