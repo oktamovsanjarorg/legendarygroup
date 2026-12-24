@@ -184,7 +184,7 @@ export const staffStudentMessages = {
     reverseRequestHint:
       'Bu toʻlov bugun kiritilmagan — Directorga soʻrov yuboriladi, tasdiqlansa bekor boʻladi.',
     reason: 'Sabab',
-    doReverse: 'Bekor qilish',
+    doReverse: 'Toʻlovni bekor qilish',
     sendRequest: 'Soʻrov yuborish',
     requestSent: 'Soʻrov Directorga yuborildi.',
     reversed: 'Toʻlov bekor qilindi.',
