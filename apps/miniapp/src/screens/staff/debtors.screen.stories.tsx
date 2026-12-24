@@ -2,6 +2,7 @@ import type { DebtorItem } from '@lg/contracts';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { stateStories } from '../story-kit.js';
+import type { DebtorFilter } from '../../data/staff-debtors.js';
 import { DebtorsView } from './debtors.js';
 
 const meta: Meta = { title: 'miniapp/Xodim/MS-08 Qarzdorlar (T-132)' };
@@ -39,15 +40,16 @@ const ITEMS: DebtorItem[] = [
 ];
 
 function Flow({ items }: { items: DebtorItem[] }) {
-  const [filter, setFilter] = useState({ bucket: 'all' as const, search: '' });
+  const [filter, setFilter] = useState<DebtorFilter>({ bucket: 'all', search: '' });
   return (
     <DebtorsView
       items={items}
       total={2_500_000n}
       count={items.length}
+      unreachable={items.filter((d) => !d.canRemind).length}
       filter={filter}
       canPay
-      onFilter={(f) => setFilter({ bucket: 'all', search: f.search })}
+      onFilter={(f) => setFilter({ ...f, bucket: 'all' })}
       onCard={noop}
       onPay={noop}
       onRemind={noop}
