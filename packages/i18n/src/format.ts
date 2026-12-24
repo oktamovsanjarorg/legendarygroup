@@ -118,3 +118,10 @@ export function formatPhone(e164: string): string {
   const m = /^\+998(\d{2})(\d{3})(\d{2})(\d{2})$/.exec(e164);
   return m ? `+998${NBSP}${m[1]}${NBSP}${m[2]}${NBSP}${m[3]}${NBSP}${m[4]}` : e164;
 }
+
+/** Hisob davri nomi, gap ichida: `2026-12` → `dekabr` (yil kerak bo'lsa — `formatPeriod`). */
+export function monthName(period: string): string {
+  return MONTHS[Number(period.slice(5, 7)) - 1] ?? period;
+}
+
+export const capitalize = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);

@@ -11,6 +11,8 @@ export interface Receipt {
   method: PaymentRow['method'];
   cancelled: boolean;
   cancelReason: string | null;
+  /** T-529: pul yopgan oylar; boʻsh — avans yoki bekor qilingan. */
+  months: string;
 }
 
 /** MG-05a Chek (FR-PAY-8): rekvizitlar + PDF (MainButton). */
@@ -35,6 +37,7 @@ export function ReceiptView({
       <Section>
         <ListItem title={p.receiptNumber} subtitle={r.number} />
         <ListItem title={p.receiptAmount} subtitle={formatMoney(r.amount)} />
+        {r.months && <ListItem title={p.receiptMonths} subtitle={r.months} />}
         <ListItem title={p.receiptDate} subtitle={formatDateShort(r.date)} />
         <ListItem title={p.receiptMethod} subtitle={p.methods[r.method]} />
         {r.cancelled && r.cancelReason && (

@@ -23,6 +23,7 @@ describe('MG-05a Chek (FR-PAY-8)', () => {
             method: METHOD.bank,
             cancelled: true,
             cancelReason: 'Kassa xatosi',
+            months: '',
           }}
           onPdf={onPdf}
         />

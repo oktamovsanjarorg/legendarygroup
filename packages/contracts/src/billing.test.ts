@@ -65,6 +65,7 @@ describe('Billing contracts', () => {
       totalAdvance: '0',
       isCritical: false,
       billingPending: false,
+      paidMonths: null,
     };
     expect(StudentLedgerSummarySchema.safeParse(summary).success).toBe(true);
   });

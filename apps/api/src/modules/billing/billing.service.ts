@@ -18,6 +18,7 @@ import { StudentScopeService } from '../students/index.js';
 import { BillingGeneratorService, type GenerateResult } from './billing-generator.service.js';
 import { FIRST_MONTH_CONSUMER } from './enrollment-billing.service.js';
 import { BillingRepository } from './billing.repository.js';
+import { PaymentCoverageService } from './payment-coverage.service.js';
 import {
   serializeInvoice,
   serializeLedgerEntry,
@@ -36,6 +37,7 @@ export class BillingService {
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(OutboxService) private readonly outbox: OutboxService,
+    @Inject(PaymentCoverageService) private readonly coverage: PaymentCoverageService,
   ) {}
 
   async getInvoices(user: RequestUser, query: InvoiceListQueryInput): Promise<Invoice[]> {
@@ -79,7 +81,8 @@ export class BillingService {
       value: studentId,
       since: new Date(this.clock.now().getTime() - PENDING_WINDOW_MS),
     });
-    return serializeStudentLedgerSummary(studentId, total, { billingPending });
+    const paidMonths = await this.coverage.paidMonths(studentId);
+    return serializeStudentLedgerSummary(studentId, total, { billingPending, paidMonths });
   }
 
   async generateInvoices(ctx: AuditContext, input: GenerateInvoicesInput): Promise<GenerateResult> {

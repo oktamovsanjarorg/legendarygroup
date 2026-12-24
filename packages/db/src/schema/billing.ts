@@ -88,7 +88,7 @@ export const payments = pgTable(
     submissionId: uuid('submission_id'),
     reversalOf: uuid('reversal_of'),
     idempotencyKey: text('idempotency_key').unique(),
-    /** T-195 (BR-40): qaysi muddat uchun (taklif — `coverageUntil`, xodim tuzatadi). */
+    /** T-195 (BR-40): qaysi muddat uchun — hisobdan (`coverageRange`, T-529). */
     coversFrom: date('covers_from', { mode: 'string' }),
     coversUntil: date('covers_until', { mode: 'string' }),
     createdAt: createdAt(),
