@@ -16,6 +16,8 @@ export interface StudentManage {
   past: readonly ManageGroup[];
   /** Q-93: chiqish sanasi yo'q yoki bugundan keyin — arxivlab bo'lmaydi (server ham 409). */
   canArchive: boolean;
+  /** T-530 «Ketdi»: eng erta mumkin boʻlgan sana; `null` — guruhsiz, boshlanmagan yoki rejali chiqish. */
+  leaveFrom: string | null;
   archived: boolean;
 }
 
@@ -41,6 +43,16 @@ const manageGroup = (e: EnrollmentDto): ManageGroup => {
   };
 };
 
+/** «Ketdi» mumkinmi: hozirgi hamma aʼzolik ochiq va boshlangan. */
+function leaveFrom(enrollments: readonly EnrollmentDto[], today: string): string | null {
+  const current = enrollments.filter((e) => e.endDate === null || e.endDate > today);
+  if (current.some((e) => e.endReason !== null || e.startDate > today)) return null;
+  return current.reduce<string | null>(
+    (max, e) => (max === null || e.startDate > max ? e.startDate : max),
+    null,
+  );
+}
+
 export function studentManage(
   enrollments: readonly EnrollmentDto[],
   archivedAt: string | null,
@@ -50,6 +62,7 @@ export function studentManage(
     groups: enrollments.filter((e) => e.state !== 'ended').map(manageGroup),
     past: enrollments.filter((e) => e.state === 'ended').map(manageGroup),
     canArchive: !enrollments.some((e) => e.endDate === null || e.endDate > today),
+    leaveFrom: archivedAt === null ? leaveFrom(enrollments, today) : null,
     archived: archivedAt !== null,
   };
 }
@@ -97,6 +110,20 @@ export function useArchiveStudent(studentId: string) {
   return useMutation({
     mutationFn: (verb: 'archive' | 'restore') =>
       api.request<StudentDetail>(`/students/${studentId}/${verb}`, { method: 'POST' }),
+    onSuccess: invalidate,
+  });
+}
+
+/** T-530 «Ketdi»: hamma guruhdan chiqarish va arxiv — serverda bitta tranzaksiya. */
+export function useLeaveStudent(studentId: string) {
+  const api = useApi();
+  const invalidate = useInvalidateStudent();
+  return useMutation({
+    mutationFn: (endDate: string) =>
+      api.request<StudentDetail>(`/students/${studentId}/leave`, {
+        method: 'POST',
+        body: { endDate },
+      }),
     onSuccess: invalidate,
   });
 }

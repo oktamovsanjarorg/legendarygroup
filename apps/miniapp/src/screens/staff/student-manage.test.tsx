@@ -32,6 +32,7 @@ describe('MS-05 boshqaruv: guruhdan chiqarish va arxiv (T-144, FR-STU-6, Q-93)',
     const fns = card({
       groups: [{ enrollmentId: 'e1', name: 'IELTS-1', text: '01.09.2026 dan' }],
       past: [],
+      leaveFrom: null,
       canArchive: false,
       archived: false,
     });
@@ -43,7 +44,7 @@ describe('MS-05 boshqaruv: guruhdan chiqarish va arxiv (T-144, FR-STU-6, Q-93)',
   });
 
   it('guruhsiz — «Arxivlash» → tasdiq oynasi → bir marta arxivlaydi', () => {
-    const fns = card({ groups: [], past: [], canArchive: true, archived: false });
+    const fns = card({ groups: [], past: [], leaveFrom: null, canArchive: true, archived: false });
     fireEvent.click(screen.getByText(c.archive));
     const dialog = screen.getByRole('dialog', { name: c.archiveTitle });
     expect(dialog.textContent).toContain(c.archiveText);
@@ -53,20 +54,20 @@ describe('MS-05 boshqaruv: guruhdan chiqarish va arxiv (T-144, FR-STU-6, Q-93)',
   });
 
   it('arxivda — belgisi va «Arxivdan chiqarish»', () => {
-    const fns = card({ groups: [], past: [], canArchive: true, archived: true });
+    const fns = card({ groups: [], past: [], leaveFrom: null, canArchive: true, archived: true });
     expect(screen.getByText(c.archived)).toBeTruthy();
     fireEvent.click(screen.getByText(c.restore));
     expect(fns.onRestore).toHaveBeenCalledOnce();
   });
 
   it('arxivda, «student.delete» yoʻq — «Butunlay oʻchirish» koʻrinmaydi (Q-124)', () => {
-    card({ groups: [], past: [], canArchive: true, archived: true });
+    card({ groups: [], past: [], leaveFrom: null, canArchive: true, archived: true });
     expect(screen.queryByText(c.delete)).toBeNull();
   });
 
   it('arxivda, Director — «Butunlay oʻchirish» → ogohlantirish → bir marta oʻchiradi (Q-124)', () => {
     const onDelete = vi.fn();
-    card({ groups: [], past: [], canArchive: true, archived: true }, { onDelete });
+    card({ groups: [], past: [], leaveFrom: null, canArchive: true, archived: true }, { onDelete });
     fireEvent.click(screen.getByText(c.delete));
     const dialog = screen.getByRole('dialog', { name: c.deleteTitle });
     expect(dialog.textContent).toContain(c.deleteText);
@@ -76,7 +77,10 @@ describe('MS-05 boshqaruv: guruhdan chiqarish va arxiv (T-144, FR-STU-6, Q-93)',
   });
 
   it('faol oʻquvchida «Butunlay oʻchirish» yoʻq — avval arxivlanadi', () => {
-    card({ groups: [], past: [], canArchive: true, archived: false }, { onDelete: vi.fn() });
+    card(
+      { groups: [], past: [], leaveFrom: null, canArchive: true, archived: false },
+      { onDelete: vi.fn() },
+    );
     expect(screen.queryByText(c.delete)).toBeNull();
   });
 
