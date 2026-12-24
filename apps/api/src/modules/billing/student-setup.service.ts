@@ -43,8 +43,10 @@ export class StudentBillingSetupService {
    * "sozlangan" = sozlash bajarilgan (audit belgisi) yoki to'lov qilingan (tarix boshlangan).
    *
    * T-527: hamma to'lovi bekor qilingan (storno) bo'lsa — to'lov yo'qdek: kelgan sanani tuzatish
-   * uchun yana ochiladi, storno'dan keyingi yangi sozlashgacha. Faqat hisob shu oyda boshlangan
-   * bo'lsa: oldingi oy hisobi (yoki kiritilgan eski qarz) borda qayta sozlash uni takrorlardi.
+   * uchun yana ochiladi, storno'dan keyingi yangi sozlashgacha. Faqat tarixi toza bo'lsa — aks
+   * holda qayta sozlash (`rebill`) qarzni takrorlardi yoki kechirilganini qaytarardi:
+   * oldingi oy hisobi (kechirilgan — `void` ham), tugagan a'zolik (ko'chgan oy eski guruhda
+   * hisoblangan, ketganniki 0 qilingan) yoki oylikdan boshqa qator (jarima) borda yopiq qoladi.
    */
   private async isDone(db: Database | Transaction, studentId: string): Promise<boolean> {
     const period = this.clock.today().slice(0, 7);
@@ -62,7 +64,11 @@ export class StudentBillingSetupService {
         WHEN pays.effective THEN true
         WHEN mark.at IS NOT NULL AND mark.at >= pays.last_at THEN true
         ELSE EXISTS (SELECT 1 FROM invoices i
-          WHERE i.student_id = ${studentId} AND i.period < ${period} AND i.status <> 'void')
+          WHERE i.student_id = ${studentId} AND i.period < ${period})
+          OR EXISTS (SELECT 1 FROM enrollments e
+            WHERE e.student_id = ${studentId} AND e.end_date IS NOT NULL)
+          OR EXISTS (SELECT 1 FROM invoice_lines l JOIN invoices i ON i.id = l.invoice_id
+            WHERE i.student_id = ${studentId} AND l.kind <> 'tuition')
       END AS done FROM pays, mark`);
     return row?.done ?? false;
   }

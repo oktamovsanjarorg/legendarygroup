@@ -1,6 +1,6 @@
 import type { EventPayloads, RoleCode } from '@lg/contracts';
 import { closeDb, createDb, type Database, invoices, outboxEvents, seed } from '@lg/db';
-import { formatDateToYmd } from '@lg/domain';
+import { addDays, formatDateToYmd } from '@lg/domain';
 import { asc, eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { expectMoneyInvariants } from '../../test/money-invariants.js';
@@ -12,6 +12,7 @@ let t: TestApp;
 let db: Database;
 let tokens: Map<RoleCode, string>;
 let groupId = '';
+let otherGroupId = '';
 const today = formatDateToYmd(new Date());
 const period = today.slice(0, 7);
 const prev = (() => {
@@ -68,6 +69,12 @@ beforeAll(async () => {
   groupId = await idOf('groups', {
     courseId: course,
     name: 'S-1',
+    maxStudents: 20,
+    startDate: today,
+  });
+  otherGroupId = await idOf('groups', {
+    courseId: course,
+    name: 'S-2',
     maxStudents: 20,
     startDate: today,
   });
@@ -197,6 +204,32 @@ describe('T-145 boshlangʻich holat (BR-3, BR-12)', () => {
       await reverse(await pay(s.id, '1200000'));
       expect(await state(s.id)).toBe(true);
       expect(await debt(s.id)).toBe('1200000');
+    });
+
+    it('BR-4: guruhi almashgan — ochilmaydi (koʻchgan oy ikki guruhda hisoblanmasin)', async () => {
+      const s = await student('Koʻchgan Testov');
+      await deliver(s.enrollmentId);
+      const paid = await pay(s.id, '1000');
+      const moved = await call('POST', `enrollments/${s.enrollmentId}/transfer`, {
+        toGroupId: otherGroupId,
+        date: addDays(today, 1),
+      });
+      expect(moved.statusCode).toBeLessThan(300);
+      const before = await debt(s.id);
+      expect((await reverse(paid)).statusCode).toBe(201);
+      expect(await state(s.id)).toBe(true);
+      expect((await setup(s, today)).statusCode).toBe(409);
+      expect(BigInt(await debt(s.id))).toBe(BigInt(before) + 1000n);
+    });
+
+    it('BR-39: oldingi oyi kechirilgan (void) — ochilmaydi', async () => {
+      const s = await student('Kechirilgan Testov');
+      await deliver(s.enrollmentId);
+      await db
+        .insert(invoices)
+        .values({ studentId: s.id, period: prev, dueDate: `${prev}-05`, status: 'void' });
+      await reverse(await pay(s.id, '1000'));
+      expect(await state(s.id)).toBe(true);
     });
   });
 
