@@ -63,7 +63,7 @@ describe('MS-23 maʼlumotlar (T-152, FR-STU-1/2)', () => {
           },
         ]}
         manage={{
-          m: { groups: [], past: [], canArchive: true, archived: false },
+          m: { groups: [], past: [], leaveFrom: null, canArchive: true, archived: false },
           busy: false,
           onOpen: noop,
           onArchive: noop,

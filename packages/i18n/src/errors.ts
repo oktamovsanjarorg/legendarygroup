@@ -108,6 +108,7 @@ export const errorMessages = {
   GROUP_NAME_TAKEN: 'Bu nomdagi joriy guruh allaqachon bor. Boshqa nom tanlang.',
   MULTIPLE_MAIN_TEACHERS: 'Guruhda bir vaqtda faqat bitta asosiy ustoz boʻladi.',
   DUPLICATE_TEACHER: 'Bu ustoz guruhga shu davrda allaqachon biriktirilgan.',
+  LEAVE_IN_FUTURE: 'Ketgan sana bugundan keyin boʻlmaydi.',
   INVALID_DATE_RANGE: 'Sanalar notoʻgʻri: tugash sanasi boshlanishdan oldin boʻlmasin.',
   GROUP_FULL: 'Guruhda boʻsh oʻrin yoʻq. Sigʻimni oshiring yoki boshqa guruh tanlang.',
   ALREADY_ENROLLED: 'Oʻquvchi shu davrda bu guruhga allaqachon yozilgan.',
