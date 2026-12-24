@@ -21,6 +21,7 @@ import { onlineTestTeacherMessages } from './miniapp-online-test-teacher.js';
 import { questionTestMessages } from './miniapp-question-test.js';
 import { studentMessages } from './miniapp-student.js';
 import { teacherMessages } from './miniapp-teacher.js';
+import { debtorMessages } from './miniapp-debtors.js';
 import { sideMenuMessages } from './miniapp-side-menu.js';
 import { todoMessages } from './miniapp-todo.js';
 import { webMessages } from './web.js';
@@ -64,6 +65,7 @@ export const miniappMessages = {
   },
   ...teacherMessages,
   ...chatUiMessages,
+  ...debtorMessages,
   ...sideMenuMessages,
   ...todoMessages,
   ...guardianMessages,

@@ -120,6 +120,24 @@ describe('Qarz eslatmalari (T-132, BR-21, Q-100)', () => {
     expect(await db.select().from(notifications)).toHaveLength(2);
   });
 
+  it('T-530: botni bloklagan ota-onaga xabar bormaydi — belgi, soni va filtri', async () => {
+    const list = async (q: string) =>
+      (await call('GET', `billing/debtors?${q}`)).json<DebtorListResponse>();
+    const blockAt = (at: Date | null) =>
+      db.update(users).set({ botBlockedAt: at }).where(eq(users.id, parentUserId));
+    expect(await list('unreachable=true')).toMatchObject({ items: [], unreachableCount: 0 });
+    await blockAt(new Date());
+    expect(await row()).toMatchObject({ canRemind: false });
+    const all = await list('unreachable=false');
+    expect(all).toMatchObject({ count: 1, unreachableCount: 1 });
+    const only = await list('unreachable=true');
+    expect(only.items.map((i) => i.id)).toEqual([studentId]);
+    expect(only.totalDebt).toBe(all.totalDebt);
+    // Boshqa muddat tanlansa — soni ham shu tanlov bo'yicha
+    expect(await list('bucket=d0_7&unreachable=true')).toMatchObject({ unreachableCount: 0 });
+    await blockAt(null);
+  });
+
   it('ustoz va ota-ona eslatma yubora olmaydi', async () => {
     for (const role of ['teacher', 'guardian'] as const)
       expect((await call('POST', `billing/debtors/${studentId}/remind`, role)).statusCode).toBe(

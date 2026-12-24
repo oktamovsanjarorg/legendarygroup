@@ -42,6 +42,8 @@ export interface DebtorGuardian {
   linked: boolean;
   /** «Xabar oladi» (`student_guardians.notify`) — eslatma faqat shularga (T-191). */
   notify: boolean;
+  /** Ota-ona botni bloklagan — xabar yetib bormaydi (T-530). */
+  blocked: boolean;
 }
 
 export interface DebtorInvoiceInfo {
@@ -212,6 +214,7 @@ export class DebtorsRepository {
         fullName: guardians.fullName,
         linked: sql<boolean>`${users.telegramId} is not null`,
         notify: studentGuardians.notify,
+        blocked: sql<boolean>`${users.botBlockedAt} is not null`,
       })
       .from(studentGuardians)
       .innerJoin(guardians, eq(guardians.id, studentGuardians.guardianId))
