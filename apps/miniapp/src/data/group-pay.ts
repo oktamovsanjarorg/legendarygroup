@@ -13,6 +13,8 @@ export interface GroupPayRow {
   toClose: bigint;
   /** `toClose` ichidagi oldingi oylar qarzi. */
   olderDebt: bigint;
+  /** `toClose` qaysi oylarniki, eskisidan boshlab (T-530). */
+  debtPeriods: readonly string[];
   /** `toClose` ichida shu oyning boshqa guruhdagi qarzi. */
   otherDebt: bigint;
   /** Hali hisobga oʻtmagan toʻlov (T-240). */
@@ -35,18 +37,27 @@ function debtParts(x: GroupPaymentRow) {
   return { toClose, olderDebt, otherDebt: other > 0n ? other : 0n };
 }
 
-/** API (pul — string) → ekran (bigint). */
+/** Tartib (T-530): qarzdorlar, toʻlaganlar, hisobi yoʻqlar. */
+function rank(r: GroupPayRow): number {
+  if (r.toClose > 0n || r.status === 'unpaid' || r.status === 'partial') return 0;
+  return r.status === 'paid' ? 1 : 2;
+}
+
+/** API (pul — string) → ekran (bigint). Bir xil holatdagilar — server tartibida (ism, A–Z). */
 export const groupPay = (r: GroupPaymentsResponse): GroupPay => ({
-  rows: r.rows.map((x) => ({
-    ...debtParts(x),
-    studentId: x.studentId,
-    name: x.fullName,
-    code: x.code,
-    due: BigInt(x.due),
-    paid: BigInt(x.paid),
-    status: x.status,
-    advance: BigInt(x.advance),
-  })),
+  rows: r.rows
+    .map((x) => ({
+      ...debtParts(x),
+      debtPeriods: x.debtPeriods,
+      studentId: x.studentId,
+      name: x.fullName,
+      code: x.code,
+      due: BigInt(x.due),
+      paid: BigInt(x.paid),
+      status: x.status,
+      advance: BigInt(x.advance),
+    }))
+    .sort((a, b) => rank(a) - rank(b)),
   paidCount: r.totals.paidCount,
   billedCount: r.totals.billedCount,
   debtorCount: r.totals.debtorCount,

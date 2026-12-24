@@ -20,7 +20,8 @@ export const groupPayMessages = {
     dueLine: 'Oylik {due} · toʻlangan {paid}',
     advance: 'Oldindan toʻlangan: {amount} (keyingi hisobga oʻtadi)',
     payAny: 'Toʻlov',
-    olderDebt: 'eski qarz bilan (+{amount})',
+    /** T-530: summa bir necha oyniki — qaysi oylar ekani. */
+    debtMonths: '{months} uchun',
     otherDebt: 'boshqa guruhdagi qarzi bilan (+{amount})',
     confirmTitle: '{name}: {amount} — {method}',
     confirm: 'Tasdiqlash',
