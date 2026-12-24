@@ -1,4 +1,4 @@
-import type { GroupPaymentsResponse, GroupPayStatus } from '@lg/contracts';
+import type { GroupPaymentRow, GroupPaymentsResponse, GroupPayStatus } from '@lg/contracts';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useApi } from './deps.js';
 
@@ -11,6 +11,10 @@ export interface GroupPayRow {
   status: GroupPayStatus;
   /** «Toʻladi» summasi (BR-12 — shu oygacha qoldiq); `0n` — tugma yoʻq. */
   toClose: bigint;
+  /** `toClose` ichidagi oldingi oylar qarzi. */
+  olderDebt: bigint;
+  /** `toClose` ichida shu oyning boshqa guruhdagi qarzi. */
+  otherDebt: bigint;
   /** Hali hisobga oʻtmagan toʻlov (T-240). */
   advance: bigint;
 }
@@ -23,16 +27,24 @@ export interface GroupPay {
   collected: bigint;
 }
 
+/** «Toʻladi» summasi nimadan iborat (T-527): shu oy + eski oylar + shu oy boshqa guruhda. */
+function debtParts(x: GroupPaymentRow) {
+  const toClose = BigInt(x.toClose);
+  const olderDebt = BigInt(x.olderDebt);
+  const other = toClose - olderDebt - (BigInt(x.due) - BigInt(x.paid));
+  return { toClose, olderDebt, otherDebt: other > 0n ? other : 0n };
+}
+
 /** API (pul — string) → ekran (bigint). */
 export const groupPay = (r: GroupPaymentsResponse): GroupPay => ({
   rows: r.rows.map((x) => ({
+    ...debtParts(x),
     studentId: x.studentId,
     name: x.fullName,
     code: x.code,
     due: BigInt(x.due),
     paid: BigInt(x.paid),
     status: x.status,
-    toClose: BigInt(x.toClose),
     advance: BigInt(x.advance),
   })),
   paidCount: r.totals.paidCount,

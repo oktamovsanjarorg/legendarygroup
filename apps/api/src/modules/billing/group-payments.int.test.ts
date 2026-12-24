@@ -83,7 +83,12 @@ describe('GET billing/group-payments (T-225)', () => {
       toClose: '200000',
     });
     // Oktyabr ham toʻlanmagan: noyabrni yopish uchun 800 000 (BR-12 — avval eski oy)
-    expect(row(r, 'Vali Qarzdor')).toMatchObject({ status: 'unpaid', toClose: '800000' });
+    expect(row(r, 'Vali Qarzdor')).toMatchObject({
+      status: 'unpaid',
+      toClose: '800000',
+      olderDebt: '400000',
+    });
+    expect(row(r, 'Bek Qisman').olderDebt).toBe('0');
     expect(r.totals).toEqual({
       paidCount: 1,
       billedCount: 3,

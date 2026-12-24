@@ -31,6 +31,8 @@ export const GroupPaymentRow = z.object({
    * qarzni yopadi). `0` — toʻlash kerak emas.
    */
   toClose: Money,
+  /** `toClose` ichida oldingi oylardan qolgan qismi (T-527): summa nega katta — koʻrinib tursin. */
+  olderDebt: Money,
   /** Hozirgi avans: toʻlangan, lekin hali hech bir hisobga oʻtmagan pul (keyingi oyga oʻtadi). */
   advance: Money,
 });

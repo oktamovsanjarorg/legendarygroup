@@ -32,6 +32,15 @@ export interface GroupPayViewProps {
 const PAY_BTN =
   'min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold active:opacity-70 disabled:opacity-50';
 
+/** Summa shu oylikdan katta boʻlsa — nega (T-527): eski oylar va/yoki boshqa guruh qarzi. */
+const whyMore = (r: GroupPayRow): string =>
+  [
+    r.olderDebt > 0n && g.olderDebt.replace('{amount}', formatMoney(r.olderDebt)),
+    r.otherDebt > 0n && g.otherDebt.replace('{amount}', formatMoney(r.otherDebt)),
+  ]
+    .filter(Boolean)
+    .join(', ');
+
 interface RowProps {
   r: GroupPayRow;
   busy: boolean;
@@ -60,6 +69,7 @@ function Row(p: RowProps) {
           <StatusChip tone={TONE[r.status]}>{g.status[r.status]}</StatusChip>
         </span>
         {sub && <span className="text-sm text-text-muted">{sub}</span>}
+        {r.toClose > 0n && whyMore(r) && <span className="text-sm text-warning">{whyMore(r)}</span>}
         {p.now && r.advance > 0n && (
           <span className="text-sm text-success">
             {g.advance.replace('{amount}', formatMoney(r.advance))}
@@ -168,7 +178,9 @@ function ConfirmPay(p: {
             ]
           : []
       }
-    />
+    >
+      {ask && whyMore(ask) && <p className="px-4 pb-2 text-sm text-text-muted">{whyMore(ask)}</p>}
+    </ActionSheet>
   );
 }
 

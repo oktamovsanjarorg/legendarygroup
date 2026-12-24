@@ -34,6 +34,7 @@ const LIST = {
       paid: '400000',
       status: 'paid',
       toClose: '0',
+      olderDebt: '0',
       advance: '0',
     },
     {
@@ -45,6 +46,7 @@ const LIST = {
       paid: '0',
       status: 'unpaid',
       toClose: '800000',
+      olderDebt: '400000',
       advance: '0',
     },
     {
@@ -56,6 +58,7 @@ const LIST = {
       paid: '0',
       status: 'none',
       toClose: '0',
+      olderDebt: '0',
       advance: '600000',
     },
   ],
@@ -116,6 +119,16 @@ describe('T-225 Toʻlovlar: guruh → roʻyxat → «Toʻladi»', () => {
     expect(posts).toHaveLength(1);
     expect(posts[0]?.body).toEqual({ studentId: 's2', amount: '800000', method: 'cash' });
     expect(posts[0]?.key).toBeTruthy();
+  });
+
+  it('T-527: summa oylikdan katta — sababi qatorda ham, tasdiqda ham aytiladi', async () => {
+    stub();
+    render(<App webApp={appWebApp()} clock={CLOCK} />);
+    fireEvent.click((await screen.findAllByText(t.staffMore.items.pay))[0]!);
+    expect(await screen.findAllByText(/eski qarz bilan \(\+400/)).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: /Toʻladi ·/ }));
+    await screen.findByRole('button', { name: t.groupPay.confirm });
+    expect(screen.getAllByText(/eski qarz bilan \(\+400/)).toHaveLength(2);
   });
 
   it('«Boshqa summa» — toʻliq formaga (MS-07)', async () => {
