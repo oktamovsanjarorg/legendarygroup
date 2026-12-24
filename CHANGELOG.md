@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.29.2](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.29.1...legendarygroup-v0.29.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **billing:** T-526 yopiq oy qarzi storno bilan qaytmasin (BR-39) ([#355](https://github.com/oktamovsanjarorg/legendarygroup/issues/355)) ([fb3dfd6](https://github.com/oktamovsanjarorg/legendarygroup/commit/fb3dfd6122405994655b62421ab43d54fc816d66))
+
 ## [0.29.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.29.0...legendarygroup-v0.29.1) (2026-12-22)
 
 
