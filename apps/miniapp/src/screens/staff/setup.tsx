@@ -31,6 +31,10 @@ function MonthRow(p: {
   };
   return (
     <li className="flex flex-col gap-2 border-b border-border px-4 py-3 last:border-0">
+      {/* `Segmented` yorlig'i ko'rinmaydi — oy nomi bo'lmasa qarz boshqa oyga yozilishi mumkin */}
+      <span className="text-base font-medium text-text" aria-hidden>
+        {formatPeriod(period)}
+      </span>
       <Segmented
         label={formatPeriod(period)}
         value={unpaid ? 'unpaid' : 'paid'}
