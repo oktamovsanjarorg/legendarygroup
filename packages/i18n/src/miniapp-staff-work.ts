@@ -19,7 +19,7 @@ export const staffWorkMessages = {
     summary:
       '{n} / {total} oʻquvchining ota-onasi botda yoʻq — ularga "kelmadi" va toʻlov xabari bormaydi.',
     hint: 'Guruhdagi har oʻquvchi uchun QR varaq oling: botga yuboriladi, chop etib ota-onaga bering. Havola 7 kun amal qiladi, bir martalik.',
-    group: '{n} ta ota-onasiz',
+    group: '{n} ta',
     sendSheet: 'QR varaqni botga yuborish',
     sent: 'QR varaq ({n} ta) botga yuborildi',
     list: 'Roʻyxatni koʻrish',

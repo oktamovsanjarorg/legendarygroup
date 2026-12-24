@@ -38,14 +38,15 @@ const KPI_ROUTES: Record<KpiTarget, string> = {
   attendance: '/staff/attendance',
 };
 
-/** Bosh sahifadagi tezkor amallar: eng ko'p ishlar, ruxsatga qarab (Q-113). */
+/**
+ * Bosh sahifadagi tezkor amallar: har kuni ishlatiladigani, ruxsatga qarab (Q-113, T-530). Chek
+ * navbati va so'rovlar — ish kelganda «Kutayotgan ishlar»da, doim — menyuda.
+ */
 const QUICK: readonly { key: StaffMenuKey; permission: string; to: string }[] = [
   { key: 'pay', permission: 'payment.create', to: '/staff/pay' },
-  { key: 'newStudent', permission: 'student.manage', to: '/staff/new' },
-  { key: 'queue', permission: 'payment.review', to: '/staff/queue' },
-  { key: 'approvals', permission: 'approval.decide', to: '/staff/approvals' },
   { key: 'attendance', permission: 'attendance.edit_past', to: '/staff/attendance' },
   { key: 'debtors', permission: 'payment.review', to: '/staff/debtors' },
+  { key: 'newStudent', permission: 'student.manage', to: '/staff/new' },
 ];
 
 /** MS-01 xodim bosh sahifasi (T-120): KPI va tezkor amallar; MainButton yo'q (Q-113). */
@@ -55,17 +56,12 @@ export function StaffDashboardPage() {
   const query = useStaffKpi(me.activeRole === 'director');
   const can = (p: string) => me.permissions.includes(p);
   const extra = useHomeCounts(useClock().today(), can);
-  const badges: Partial<Record<StaffMenuKey, number>> = {
-    queue: query.data?.queue,
-    approvals: query.data?.approvals,
-  };
   const actions: QuickAction[] = QUICK.filter((q) => me.permissions.includes(q.permission)).map(
     (q) => ({
       key: q.key,
       label: t.staffMore.items[q.key],
       icon: STAFF_ICONS[q.key],
       tone: toneOf(q.key),
-      badge: badges[q.key] || undefined,
       onClick: () => void navigate({ to: q.to }),
     }),
   );

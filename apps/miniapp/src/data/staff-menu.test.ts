@@ -30,6 +30,7 @@ describe('MS-06 Koʻproq (T-130)', () => {
       'help',
       'sessions',
       'newStudent',
+      'joinRequests',
       'leads',
       'linkRequests',
     ]);
@@ -63,6 +64,7 @@ describe('MS-06 Koʻproq (T-130)', () => {
       'help',
       'sessions',
       'newStudent',
+      'joinRequests',
       'leads',
       'linkRequests',
     ]);

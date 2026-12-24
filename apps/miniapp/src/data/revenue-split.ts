@@ -4,8 +4,8 @@ import { useApi, useClock } from './deps.js';
 import { periodRange } from './staff-finance.js';
 import { revenueName } from './staff-reports.js';
 
-/** «Bugun» kesimlari (T-521); kalitlar hisobotdagi bilan bir xil. */
-export const SPLITS = ['place', 'subject', 'teacher', 'group'] as const;
+/** «Bugun» kesimlari (T-521): «Guruh» — birinchi va ochiq (T-530); kalitlar hisobotdagi bilan bir xil. */
+export const SPLITS = ['group', 'teacher', 'subject', 'place'] as const;
 export type Split = (typeof SPLITS)[number] & RevenueGroupBy;
 
 export interface SplitRow {

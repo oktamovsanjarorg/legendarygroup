@@ -5,11 +5,12 @@ import { useApi } from './deps.js';
 const KEY = ['staff', 'guardian-coverage'] as const;
 
 /** F-01: ota-onasi botda yoʻq oʻquvchilar — umumiy son va guruhlar boʻyicha. */
-export function useGuardianCoverage() {
+export function useGuardianCoverage(enabled = true) {
   const api = useApi();
   return useQuery({
     queryKey: KEY,
     queryFn: () => api.request<GuardianCoverage>('/students/guardian-coverage'),
+    enabled,
   });
 }
 
