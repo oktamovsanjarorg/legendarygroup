@@ -228,6 +228,7 @@ export const staffMessages = {
     months: 'Oldingi oylar',
     paid: 'Toʻlangan',
     unpaid: 'Toʻlanmagan',
+    needAmount: 'Summani kiriting, aks holda bu oy toʻlangan hisoblanadi.',
     noMonths: 'Shu oyda kelgan — oldingi oy yoʻq.',
     current: 'Joriy oy hisobi kelgan sanaga qarab avtomatik yoziladi.',
     save: 'Saqlash',

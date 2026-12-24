@@ -73,6 +73,31 @@ describe('MS-05b boshlangʻich holat (T-145, Q-94)', () => {
     ]);
   });
 
+  it('T-527: «Toʻlanmagan» oy summasiz saqlanmaydi (jimgina toʻlangan boʻlib qolmasin)', () => {
+    const wa = createFakeWebApp();
+    const onSave = vi.fn();
+    const view = (unpaid: SetupRow['unpaid']) => (
+      <TelegramProvider webApp={wa}>
+        <SetupView
+          student="A"
+          today="2026-12-25"
+          groups={G}
+          rows={{ e1: { startDate: '2026-11-15', unpaid } }}
+          saving={false}
+          onRow={vi.fn()}
+          onSave={onSave}
+        />
+      </TelegramProvider>
+    );
+    const { rerender } = render(view({ '2026-11': null }));
+    expect(screen.getByRole('alert').textContent).toBe(t.staffSetup.needAmount);
+    expect(wa.MainButton.params.is_active).toBe(false);
+    // Kelgan sanadan oldingi (ekranda yoʻq) oy saqlashga toʻsiq boʻlmaydi
+    rerender(view({ '2026-10': null, '2026-11': 600000n }));
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(wa.MainButton.params.is_active).toBe(true);
+  });
+
   it('shu oyda kelgan — oldingi oy yoʻq', () => {
     render(
       <TelegramProvider webApp={createFakeWebApp()}>

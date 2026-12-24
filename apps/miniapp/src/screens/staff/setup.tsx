@@ -1,6 +1,11 @@
 import { formatPeriod, miniappMessages as t } from '@lg/i18n';
 import { MoneyInput, Section, Segmented, TextField, useMainButton } from '@lg/ui-tg';
-import { monthsBefore, type SetupGroup, type SetupRow } from '../../data/staff-setup.js';
+import {
+  amountMissing,
+  monthsBefore,
+  type SetupGroup,
+  type SetupRow,
+} from '../../data/staff-setup.js';
 
 const c = t.staffSetup;
 
@@ -45,7 +50,12 @@ function MonthRow(p: {
         onChange={(v) => set(v === 'unpaid' ? p.price : undefined)}
       />
       {unpaid && (
-        <MoneyInput label={c.unpaid} value={row.unpaid[period] ?? null} onChange={(v) => set(v)} />
+        <MoneyInput
+          label={`${formatPeriod(period)} — ${c.unpaid}`}
+          value={row.unpaid[period] ?? null}
+          error={row.unpaid[period] ? null : c.needAmount}
+          onChange={(v) => set(v)}
+        />
       )}
     </li>
   );
@@ -57,7 +67,14 @@ export function SetupView({ student, today, groups, rows, saving, onRow, onSave 
     const r = rows[g.enrollmentId];
     return r && r.startDate !== '' && r.startDate <= today;
   });
-  useMainButton({ text: c.save, onClick: onSave, loading: saving, visible: valid });
+  const missing = valid && groups.some((g) => amountMissing(rows[g.enrollmentId], today));
+  useMainButton({
+    text: c.save,
+    onClick: onSave,
+    loading: saving,
+    visible: valid,
+    disabled: missing,
+  });
   return (
     <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
       <header className="px-2">
