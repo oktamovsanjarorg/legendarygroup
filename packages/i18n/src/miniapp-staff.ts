@@ -50,6 +50,7 @@ export const staffMessages = {
       discounts: 'Chegirmalar',
       queue: 'Chek navbati',
       approvals: 'Tasdiqlash soʻrovlari',
+      joinRequests: 'Yangi oʻquvchilar',
       leads: 'Lidlar',
       linkRequests: 'Bogʻlanish soʻrovlari',
       chat: 'Xabarlar',

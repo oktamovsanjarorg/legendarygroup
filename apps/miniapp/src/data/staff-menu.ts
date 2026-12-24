@@ -7,6 +7,7 @@ export type StaffSection =
   'admission' | 'lessons' | 'money' | 'comms' | 'control' | 'setup' | 'self';
 export type StaffMenuKey =
   | 'newStudent'
+  | 'joinRequests'
   | 'leads'
   | 'linkRequests'
   | 'pay'
@@ -63,14 +64,15 @@ export const STAFF_SECTIONS: readonly StaffSection[] = [
   'admission',
 ];
 
-/**
- * «Qabul» yon panelda alohida boʻlim emas — «Bugun» sahifasida blok (Sanjar, 2026-12-15:
- * «sidebarda kamroq tugma»). Hech narsa olib tashlanmaydi: ekranlar va yoʻllar oʻsha.
- */
-export const HOME_SECTION: StaffSection = 'admission';
-
 export const STAFF_MENU: readonly StaffMenuItem[] = [
   { key: 'newStudent', section: 'admission', permission: 'student.manage', to: '/staff/new' },
+  // «Qabul» bandlari «Bugun»da faqat ish kelganda chiqadi (T-530) — doimiy joyi menyuda
+  {
+    key: 'joinRequests',
+    section: 'admission',
+    permission: 'student.manage',
+    to: '/staff/join-requests',
+  },
   { key: 'leads', section: 'admission', permission: 'lead.manage', to: '/staff/leads' },
   {
     key: 'linkRequests',
