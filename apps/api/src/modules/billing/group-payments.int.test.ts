@@ -87,8 +87,10 @@ describe('GET billing/group-payments (T-225)', () => {
       status: 'unpaid',
       toClose: '800000',
       olderDebt: '400000',
+      debtPeriods: ['2026-10', '2026-11'],
     });
-    expect(row(r, 'Bek Qisman').olderDebt).toBe('0');
+    expect(row(r, 'Bek Qisman')).toMatchObject({ olderDebt: '0', debtPeriods: ['2026-11'] });
+    expect(row(r, 'Aziz Toʻlagan').debtPeriods).toEqual([]);
     expect(r.totals).toEqual({
       paidCount: 1,
       billedCount: 3,
@@ -101,6 +103,7 @@ describe('GET billing/group-payments (T-225)', () => {
     const r = (await list('2026-10')).json<GroupPaymentsResponse>();
     expect(row(r, 'Bek Qisman').status).toBe('paid');
     expect(row(r, 'Vali Qarzdor')).toMatchObject({ status: 'unpaid', toClose: '400000' });
+    expect(row(r, 'Vali Qarzdor').debtPeriods).toEqual(['2026-10']); // keyingi oy aralashmaydi
   });
 
   it('T-240: hisobsiz oyda oldindan toʻlagan — avansi koʻrinadi, boshqalarda 0', async () => {
