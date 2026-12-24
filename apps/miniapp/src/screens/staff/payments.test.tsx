@@ -125,6 +125,12 @@ describe('MS-24 Toʻlovlar (T-153)', () => {
     expect(screen.getByText(/Adashib kiritilgan/)).toBeTruthy();
   });
 
+  it('T-527: storno tugmasi — «Toʻlovni bekor qilish», «orqaga»ga oʻxshamaydi', () => {
+    const v = { ...paymentView, canReverseNow: true };
+    const wa = wrap(<ReverseView v={v} saving={false} onSave={vi.fn()} />);
+    expect(wa.MainButton.params.text).toBe('Toʻlovni bekor qilish');
+  });
+
   it('BR-16: kechagi toʻlov — «Soʻrov yuborish», sabab shart', () => {
     const onSave = vi.fn();
     const wa = wrap(<ReverseView v={paymentView} saving={false} onSave={onSave} />);
