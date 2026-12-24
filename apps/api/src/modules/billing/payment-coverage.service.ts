@@ -76,6 +76,7 @@ export class PaymentCoverageService {
       monthlyPrice: total(prices),
       lowestPrice: prices.reduce((a, b) => (b < a ? b : a), total(prices)),
       suggestedUntil: s.until,
+      suggestedFrom: s.from,
     });
   }
 

@@ -195,6 +195,15 @@ describe('MS-07 qaysi muddat uchun (T-196, BR-40)', () => {
       expect(p.onSave).toHaveBeenCalledOnce();
     });
 
+    it('BR-40: tekshirib boʻlmadi (tarmoq xatosi) — jimgina emas, soʻrab saqlanadi', () => {
+      const { wa, p } = view(null);
+      act(() => wa.MainButton.click());
+      expect(p.onSave).not.toHaveBeenCalled();
+      expect(screen.getByText(t.payCover.confirmUnchecked)).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: t.payCover.saveAnyway }));
+      expect(p.onSave).toHaveBeenCalledOnce();
+    });
+
     it('BR-40: summa oʻzgardi, javob kutilmoqda — eski xulosa bilan saqlanmaydi', () => {
       const { wa } = view({ verdict: 'ok', enoughUntil: null }, { checking: true });
       expect(wa.MainButton.params.is_active).toBe(false);

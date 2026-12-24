@@ -50,6 +50,7 @@ function PayForm({ id, student }: { id: string; student: { name: string; code: s
           {errorText(create.error)}
         </p>
       )}
+      <ErrorNotice error={preview.error} />
       <PayView
         student={student}
         preview={preview.data ?? null}

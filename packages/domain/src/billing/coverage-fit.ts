@@ -18,6 +18,8 @@ export interface CoverageFitInput {
   lowestPrice: bigint;
   /** Server taklifi (`coverageWithDebt`): proporsional birinchi oy, kredit va qarz hisobga olingan. */
   suggestedUntil: string | null;
+  /** Taklif boshlanishi: undan oldingi oydan yozilgan muddatga taklif oxiri asos bo'lolmaydi. */
+  suggestedFrom: string;
 }
 
 export interface CoverageFit {
@@ -28,8 +30,8 @@ export interface CoverageFit {
 
 /** Oylar 28–31 kun: shu farq xato emas. */
 const SLACK_DAYS = 3;
-/** Shundan ko'p oshsa va muddat pul yetadiganidan 2 baravardan uzun bo'lsa — aniq xato. */
-const MAX_OVER_DAYS = 31;
+/** Ikki oydan ko'p oshsa (ikki oyga qisman to'lov rad etilmaydi) va muddat pul yetadiganidan 2 baravardan uzun bo'lsa — aniq xato. */
+const MAX_OVER_DAYS = 62;
 const DAY_MS = 86_400_000;
 
 /** `a`dan `b`gacha kunlar (`b` keyin — musbat). */
@@ -51,13 +53,15 @@ function isImpossible(p: CoverageFitInput, enough: string | null): boolean {
 /** Qo'lda yozilgan `from`–`until` muddatini summa bilan solishtiradi (pul taqsimotiga tegmaydi). */
 export function coverageFit(p: CoverageFitInput): CoverageFit {
   const own = coverageUntil({ from: p.from, amount: p.amount, monthlyPrice: p.monthlyPrice });
-  const enough = latest(own, p.suggestedUntil);
+  // Narx noma'lum (guruh to'xtatilgan): qarzdan ortgan pulni o'lchab bo'lmaydi
+  if (p.monthlyPrice <= 0n) return { verdict: 'ok', enoughUntil: null };
+  const suggested = p.from.slice(0, 7) >= p.suggestedFrom.slice(0, 7) ? p.suggestedUntil : null;
+  const enough = latest(own, suggested);
   const enoughUntil = enough !== null && enough >= p.from ? enough : null;
-  if (p.monthlyPrice <= 0n && enough === null) return { verdict: 'ok', enoughUntil: null };
   if (isImpossible(p, enough)) return { verdict: 'impossible', enoughUntil };
   const over = daysFrom(enoughUntil ?? addDaysYmd(p.from, -1), p.until);
   if (over > SLACK_DAYS) return { verdict: 'long', enoughUntil };
-  const least = [own, p.suggestedUntil].filter((x) => x !== null).sort()[0];
+  const least = [own, suggested].filter((x) => x !== null).sort()[0];
   const isShort = least !== undefined && daysFrom(p.until, least) > SLACK_DAYS;
   return { verdict: isShort ? 'short' : 'ok', enoughUntil };
 }

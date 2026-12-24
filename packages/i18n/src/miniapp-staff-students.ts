@@ -29,6 +29,8 @@ export const staffStudentMessages = {
     wrong: 'Muddat xato: bu pul {date} gacha yetadi. Sanalarni tekshiring (yil ham).',
     tiny: 'Muddat xato: bu summa bir kunga ham yetmaydi.',
     confirm: 'Muddat summaga mos emas. Baribir saqlansinmi?',
+    unchecked: 'Muddat summaga mosligini tekshirib boʻlmadi. Sanalarni oʻzingiz qayta koʻring.',
+    confirmUnchecked: 'Shu muddat bilan saqlansinmi?',
     saveAnyway: 'Ha, shu muddat bilan saqlash',
   },
   /** MS-23 Oʻquvchi kartochkasi (T-152). */

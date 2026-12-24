@@ -97,26 +97,33 @@ function DebtBox(props: { debt: bigint; amount: bigint | null; onAmount: (v: big
   );
 }
 
+/** Qo'lda yozilgan muddat holati; `unchecked` — server javobi kelmagan (tarmoq xatosi). */
+function coverCheck({ cover, preview, checking }: PayViewProps) {
+  if (!cover) return { fit: null, unchecked: false, waiting: false };
+  const fit = preview?.coverage?.fit;
+  return { fit, unchecked: !fit, waiting: checking === true };
+}
+
 /**
  * T-527: muddat summaga mos bo'lmasa. Aniq xato — saqlanmaydi (sababi muddat ostida); pulidan
  * uzun — avval so'raladi; qolgani — odatdagidek.
  */
 function useSaveGuard(props: PayViewProps) {
   const [ask, setAsk] = useState(false);
-  const fit = props.cover ? props.preview?.coverage?.fit : null;
+  const { fit, unchecked, waiting } = coverCheck(props);
   const { amount } = props;
   const has = amount !== null && amount > 0n;
   useMainButton({
     text: p.save.replace('{amount}', has ? formatMoney(amount) : ''),
-    onClick: () => (fit?.verdict === 'long' ? setAsk(true) : props.onSave()),
+    onClick: () => (fit?.verdict === 'long' || unchecked ? setAsk(true) : props.onSave()),
     disabled: fit?.verdict === 'impossible',
-    loading: props.saving || (!!props.cover && props.checking === true),
+    loading: props.saving || waiting,
     visible: has,
   });
   const sheet = (
     <ActionSheet
       open={ask}
-      title={fitT.confirm}
+      title={unchecked ? fitT.confirmUnchecked : fitT.confirm}
       cancelLabel={t.staffKit.cancel}
       onClose={() => setAsk(false)}
       actions={[
@@ -132,7 +139,7 @@ function useSaveGuard(props: PayViewProps) {
       <p className="px-4 pb-3 text-center text-sm text-text">
         {props.cover && rangeText(props.cover)}
         <br />
-        {fitText(fit)}
+        {unchecked ? fitT.unchecked : fitText(fit)}
       </p>
     </ActionSheet>
   );

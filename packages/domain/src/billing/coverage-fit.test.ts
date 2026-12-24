@@ -12,6 +12,7 @@ const fit = (from: string, until: string, amount: bigint, over: Partial<Coverage
     monthlyPrice: PRICE,
     lowestPrice: PRICE,
     suggestedUntil: null,
+    suggestedFrom: from,
     ...over,
   });
 
@@ -33,9 +34,10 @@ describe('BR-40: qoʻlda yozilgan muddat summaga mosmi (T-527)', () => {
     expect(fit('2026-12-01', '2027-02-28', 1_755_000n).verdict).toBe('long');
   });
 
-  it('BR-40: pulidan uzun — ogohlantirish, uch oy va undan uzun — xato', () => {
+  it('BR-40: pulidan uzun — ogohlantirish, toʻrt oy va undan uzun — xato', () => {
     expect(fit('2026-12-01', '2027-01-31', PRICE).verdict).toBe('long');
-    expect(fit('2026-12-01', '2027-02-28', PRICE).verdict).toBe('impossible');
+    expect(fit('2026-12-01', '2027-02-28', PRICE).verdict).toBe('long');
+    expect(fit('2026-12-01', '2027-03-31', PRICE).verdict).toBe('impossible');
   });
 
   it('BR-40: pul koʻproqqa yetadi — ogohlantirish', () => {
@@ -71,16 +73,55 @@ describe('BR-40: qoʻlda yozilgan muddat summaga mosmi (T-527)', () => {
     });
   });
 
+  it('BR-40: muddat taklifdan oldin boshlansa ham bir oylik pulga bir yil — aniq xato', () => {
+    const debt = { suggestedFrom: '2026-12-01', suggestedUntil: '2026-12-31' };
+    expect(fit('2026-01-01', '2026-12-31', PRICE, debt).verdict).toBe('impossible');
+    expect(fit('2025-12-01', '2026-12-31', PRICE, debt).verdict).toBe('impossible');
+    // Bazadagi eski xato yozuv (2027-12-31 gacha) keyingi toʻlovda tekshiruvni oʻchirmaydi
+    const old = { suggestedFrom: '2028-01-01', suggestedUntil: '2028-01-31' };
+    expect(fit('2027-01-01', '2027-12-31', PRICE, old)).toEqual({
+      verdict: 'impossible',
+      enoughUntil: '2027-01-31',
+    });
+  });
+
+  it('BR-40: guruh toʻxtatilgan (narx nomaʼlum) — qarz bilan oldindan toʻlov rad etilmaydi', () => {
+    const o = {
+      monthlyPrice: 0n,
+      lowestPrice: 0n,
+      suggestedFrom: '2026-11-01',
+      suggestedUntil: '2026-11-30',
+    };
+    expect(fit('2026-11-01', '2027-01-31', 3n * PRICE, o).verdict).toBe('ok');
+  });
+
   const ymd = fc
     .date({ min: new Date('2024-01-01'), max: new Date('2030-12-31'), noInvalidDate: true })
     .map((d) => d.toISOString().slice(0, 10));
   const price = fc.bigInt({ min: 100_000n, max: 5_000_000n });
 
+  it('BR-40 xossa: ikki oygacha muddat hech qachon rad etilmaydi (qisman toʻlov)', () => {
+    fc.assert(
+      fc.property(ymd, price, fc.bigInt({ min: 1n, max: 5_000_000n }), (from, p, amount) => {
+        const until = addDaysYmd(addMonthsClamped(from, 2), -1);
+        expect(fit(from, until, amount, { monthlyPrice: p, lowestPrice: p }).verdict).not.toBe(
+          'impossible',
+        );
+      }),
+    );
+  });
+
   it('BR-40 xossa: n oylik pul — n oy muddat har doim mos; taklifning oʻzi ham mos', () => {
     fc.assert(
       fc.property(ymd, price, fc.integer({ min: 1, max: 24 }), (from, p, n) => {
         const until = addDaysYmd(addMonthsClamped(from, n), -1);
-        const base = { from, amount: p * BigInt(n), monthlyPrice: p, lowestPrice: p };
+        const base = {
+          from,
+          suggestedFrom: from,
+          amount: p * BigInt(n),
+          monthlyPrice: p,
+          lowestPrice: p,
+        };
         expect(coverageFit({ ...base, until, suggestedUntil: null }).verdict).toBe('ok');
         const auto = coverageUntil(base);
         expect(coverageFit({ ...base, until: auto!, suggestedUntil: auto }).verdict).toBe('ok');
@@ -107,6 +148,7 @@ describe('BR-40: qoʻlda yozilgan muddat summaga mosmi (T-527)', () => {
               monthlyPrice: p,
               lowestPrice: p,
               suggestedUntil: null,
+              suggestedFrom: from,
             }).verdict;
           if (at(amount) !== 'impossible') expect(at(amount + more)).not.toBe('impossible');
         },
