@@ -13,6 +13,7 @@ import { BillingBalanceRepository } from './billing-balance.repository.js';
 import { ledgerFor } from './billing-generator.service.js';
 import { EnrollmentBillingService } from './enrollment-billing.service.js';
 import { BillingRepository } from './billing.repository.js';
+import { priorEnrollments } from './group-billing.repository.js';
 
 type Debt = StudentBillingSetupInput['openingDebts'][number];
 
@@ -96,8 +97,7 @@ export class StudentBillingSetupService {
       if (ids.some((id) => !own.has(id))) throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
       if (input.openingDebts.some((d) => d.period >= period))
         throw new AppException(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', { field: 'period' });
-      for (const e of input.enrollments)
-        await this.enrollments.correctStartDate(ctx, e.enrollmentId, e.startDate, tx);
+      for (const e of input.enrollments) await this.correctStart(ctx, tx, e);
       for (const id of own) await this.billing.rebill(tx, id);
       await this.openingInvoices(ctx, tx, studentId, input.openingDebts);
       const after = { period, openingDebts: input.openingDebts.length };
@@ -108,6 +108,21 @@ export class StudentBillingSetupService {
       );
     });
     return this.state(studentId);
+  }
+
+  /**
+   * T-531: ko'chgan o'quvchining «kelgan sanasi» — birinchi guruhga kelgani. Yangi guruhdagi sana
+   * ko'chish kuni bo'lib qoladi: u surilsa, ko'chgan oy ikkala guruhda hisoblanardi (Q-103).
+   */
+  private async correctStart(
+    ctx: AuditContext,
+    tx: Transaction,
+    e: StudentBillingSetupInput['enrollments'][number],
+  ): Promise<void> {
+    const current = await this.enrollments.lock(tx, e.enrollmentId);
+    if (current.startDate === e.startDate) return;
+    const first = (await priorEnrollments(tx, e.enrollmentId)).at(-1);
+    await this.enrollments.correctStartDate(ctx, first?.id ?? e.enrollmentId, e.startDate, tx);
   }
 
   /** Oy bo'yicha bitta invoice (student+period noyob); ledger — `invoice` yozuvlari. */

@@ -1544,3 +1544,8 @@
 - **Pul/hisob:** muddat endi hisobning oʻzidan (`coverageRange`, `CoverageAccountRepository`), oldingi toʻlov yozuvidan emas; `coverageFit` va `COVERAGE_TOO_LONG` (T-527) olib tashlandi — sana yozilmagani uchun kerak emas, eski ilova yuborgan sana olinmaydi. Keyingi oylar narxi — generator shartlari bilan (`FutureMonthsRepository`; test uni generator yozgan hisob bilan solishtiradi). Taqsimot, ledger va eski yozuvlar oʻzgarmadi, migratsiya yoʻq.
 - **MS-07:** oy tugmalari (`preview.coverage.months`), «Avval dekabr yopiladi…», qisman oy, «Yana oylar» (12 oy oldindan), chekka yoziladigan muddat. Qoʻlda yozilgan summa oy bosilganda almashmaydi — tugma bilan soʻraladi.
 - **MG-01, MS-05:** «Dekabr toʻlangan» / «qisman toʻlangan» (`ledger/:id/summary` → `paidMonths`), bosilsa chek / toʻlov; MG-05a chekida «Qaysi oy uchun» — yopilgan va oldindan toʻlangan oylar (`periods`).
+
+### ✅ T-531 · Oy oʻrtasida guruh almashgan oʻquvchida oy ikki marta hisoblanmasin
+
+- **Sabab (egasi, 2026-12-25):** T-527 koʻrigida topilgan xavf int testda tasdiqlandi: toʻlamagan oʻquvchi koʻchirilib, keyin «Toʻlov holati» saqlansa, oy ikkala guruhda yozilardi (600 000 + 160 000); koʻchgan guruhi toʻxtab davom etganda ham shunday (toʻlaganda ham). Prod'da koʻchirish hali boʻlmagan — taʼsirlangan oʻquvchi yoʻq. **Talablar:** BR-3, BR-4, BR-6, BR-12, BR-16, Q-102, Q-103 · **Bogʻliq:** T-145, T-527, T-529 · **Bajaruvchi:** Claude
+- **Bajarildi (2026-12-25):** `billFirstMonth` koʻchirib ochilgan aʼzolikka eski guruhda hisoblangan oyni yozmaydi (bogʻlanish — `enrollment.transfer` auditi, `priorEnrollments`); sozlashda tuzatilgan kelgan sana birinchi guruhga yoziladi. Migratsiya yoʻq, eski yozuvlar oʻzgarmaydi. Testlar: `transfer-month.int.test.ts`.
