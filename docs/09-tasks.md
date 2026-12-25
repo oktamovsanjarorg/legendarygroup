@@ -1550,4 +1550,4 @@
 - **(6) Toʻlovlar:** qarzdorlar tepada; bir necha oy qarz boʻlsa oy nomlari (`GroupPaymentRow.debtPeriods`).
 - **(7) Menyu:** 12–14 band, qolgani «Boshqa boʻlimlar»da; hech bir band oʻchirilmagan.
 - **(9) Qarzdorlar:** «Xabar bormaydi» belgisi, soni va filtri (`?unreachable=true`); botni bloklagan ota-ona ham yetib bormaydi deb sanaladi. Avtomatik eslatmalar qoidasi (BR-21) oʻzgarmadi.
-- **(10) Nomlar:** 11-ux §2 «Bitta narsa — bitta nom». MS-07 ekrani kodiga tegilmagan (unda qarz hali minus bilan).
+- **(10) Nomlar:** 11-ux §2 «Bitta narsa — bitta nom».
