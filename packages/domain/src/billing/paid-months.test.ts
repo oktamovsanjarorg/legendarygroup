@@ -4,13 +4,13 @@ import { paidMonths, type PaidMonthsInput } from './paid-months.js';
 
 const PRICE = 650_000n;
 const full = { billed: PRICE, paid: PRICE };
+const months = (...periods: string[]) =>
+  periods.map((period) => ({ period, start: `${period}-01`, price: PRICE }));
 const input = (over: Partial<PaidMonthsInput> = {}): PaidMonthsInput => ({
   current: '2026-12',
   currentBill: full,
   previousBill: null,
-  next: '2027-01-01',
-  advance: 0n,
-  monthlyPrice: PRICE,
+  prepaid: [],
   ...over,
 });
 
@@ -26,8 +26,8 @@ describe('paidMonths — «Dekabr toʻlangan» (T-529, BR-12, BR-40)', () => {
     });
   });
 
-  it('oldindan: avans yetgan toʻliq oylar qoʻshiladi, yarimtasi yoʻq', () => {
-    const r = paidMonths(input({ advance: PRICE * 2n + 100_000n }));
+  it('oldindan: avans yopgan ketma-ket oylar qoʻshiladi, oraliqdan keyingisi yoʻq', () => {
+    const r = paidMonths(input({ prepaid: months('2027-01', '2027-02', '2027-04') }));
     expect([r?.from, r?.to, r?.until, r?.prepaid]).toEqual(['2026-12', '2027-02', '2027-02-28', 2]);
   });
 
@@ -56,9 +56,10 @@ describe('paidMonths — «Dekabr toʻlangan» (T-529, BR-12, BR-40)', () => {
   });
 
   it('1-sana: hisob hali yozilmagan, avans yetadi — shu oy toʻlangan', () => {
-    const p = input({ current: '2027-01', currentBill: null, previousBill: full, advance: PRICE });
+    const prepaid = months('2027-01');
+    const p = input({ current: '2027-01', currentBill: null, previousBill: full, prepaid });
     expect(paidMonths(p)).toMatchObject({ status: 'paid', from: '2027-01', to: '2027-01' });
-    expect(paidMonths({ ...p, advance: PRICE - 1n })).toMatchObject({ from: '2026-12' });
+    expect(paidMonths({ ...p, prepaid: [] })).toMatchObject({ from: '2026-12' });
   });
 
   it('xossa: qoldiq bor oy hech qachon «paid» emas', () => {

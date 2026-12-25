@@ -115,6 +115,11 @@ function useAmountSource({ amount, onAmount }: PayViewProps) {
       setTyped(false);
       onAmount(v);
     },
+    fillDebt: (v: bigint) => {
+      setTyped(false);
+      setTarget(null);
+      onAmount(v);
+    },
   };
 }
 
@@ -140,7 +145,7 @@ export function PayView(props: PayViewProps) {
       <DebtBox
         debt={debt}
         showAll={amount !== debt && months.filter((x) => x.billed).length !== 1}
-        onAll={() => src.fill(debt)}
+        onAll={() => src.fillDebt(debt)}
       />
       <PayMonths
         months={months}

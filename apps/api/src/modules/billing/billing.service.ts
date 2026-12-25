@@ -68,6 +68,12 @@ export class BillingService {
     return rows.map(serializeLedgerEntry);
   }
 
+  /** Faqat balans (qarz — manfiy): ota-ona «Asosiy» ekraniga oylar holati kerak emas. */
+  async getStudentBalance(user: RequestUser, studentId: string): Promise<bigint> {
+    await this.studentScope.assertVisible(user, studentId);
+    return -(await this.repo.calculateStudentLedgerTotal(studentId));
+  }
+
   async getStudentLedgerSummary(
     user: RequestUser,
     studentId: string,

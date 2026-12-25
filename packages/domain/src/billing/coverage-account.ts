@@ -1,4 +1,4 @@
-import { addDaysYmd, addMonthsClamped, coverageUntil, monthEndYmd } from './coverage.js';
+import { addDaysYmd, monthEndYmd } from './coverage.js';
 import { prorate } from './prorate.js';
 
 /** Hisob yozilgan, lekin to'liq to'lanmagan oy (`billed > paid`). */
@@ -11,16 +11,24 @@ export interface OpenMonth {
   paid: bigint;
 }
 
+/** Hisob hali yozilmagan oy; narx — generator yozadigan summa (BR-3, Q-102, Q-103). */
+export interface FutureMonth {
+  period: string;
+  /** Oy boshi yoki shu oyda guruhga keladigan kun. */
+  start: string;
+  price: bigint;
+}
+
 /** O'quvchi hisobining holati — to'lov yozuvidagi muddat emas, hisob va taqsimotlar (T-529). */
 export interface CoverageAccount {
   /** Eskisidan yangisiga. */
   open: readonly OpenMonth[];
-  /** Hisob yozilmagan birinchi kun. */
+  /** Hisob yozilmagan birinchi oy boshi (oldindan to'lanadigan oy bo'lmasa — muddat shundan). */
   next: string;
+  /** `next`dan boshlab narxi bor oylar; guruhdan chiqqan yoki narxi yo'q — bo'sh. */
+  future: readonly FutureMonth[];
   /** Hisobga hali o'tmagan pul (avans). */
   advance: bigint;
-  /** Barcha faol guruhlar narxi (chegirma bilan); `0n` — noma'lum. */
-  monthlyPrice: bigint;
 }
 
 export interface CoverageRange {
@@ -52,71 +60,73 @@ function afterPaidDays(m: OpenMonth, paid: bigint): string {
   return addDaysYmd(m.start, Number(prorate(span, paid, m.billed)));
 }
 
-/** Avans yetgan kundan keyingi kun: hisob yozilganda avans shu oylarga o'tadi. */
-function afterAdvance(a: CoverageAccount): string {
-  const until = coverageUntil({ from: a.next, amount: a.advance, monthlyPrice: a.monthlyPrice });
-  return until ? addDaysYmd(until, 1) : a.next;
+interface Slot extends OpenMonth {
+  invoiced: boolean;
 }
 
-/** Bu to'lov qaysi kundan boshlab yopadi: eng eski ochiq oy, qarz yo'q — avansdan keyin. */
+/** Avans hisob yozilganda oylarga shu tartibda o'tadi: har oyga qancha yetadi. */
+function withAdvance(a: CoverageAccount): Slot[] {
+  let rest = a.advance;
+  return a.future.map(({ period, start, price }) => {
+    const paid = rest < price ? rest : price;
+    rest -= paid;
+    return { period, start, billed: price, paid, invoiced: false };
+  });
+}
+
+/** Avans to'liq yopgan oylar (hisobi hali yozilmagan), eskisidan. */
+export const prepaidMonths = (a: CoverageAccount): FutureMonth[] => {
+  const slots = withAdvance(a);
+  return a.future.filter((_, i) => slots[i]?.paid === slots[i]?.billed);
+};
+
+/** To'lanmagan oylar pul boradigan tartibda (BR-12): qarz oylar, keyin oldindan. */
+function unpaidMonths(a: CoverageAccount): Slot[] {
+  const open = a.open.map((m) => ({ ...m, invoiced: true }));
+  return [...open, ...withAdvance(a).filter((m) => m.paid < m.billed)];
+}
+
+/** Bu to'lov qaysi kundan boshlab yopadi: eng eski to'lanmagan oyning to'lanmagan kuni. */
 export function coverageStart(a: CoverageAccount): string {
-  const first = a.open[0];
-  return first ? afterPaidDays(first, first.paid) : afterAdvance(a);
+  const first = unpaidMonths(a)[0];
+  return first ? afterPaidDays(first, first.paid) : a.next;
 }
 
 /**
- * BR-40: `amount` haqiqatda qaysi muddatni yopadi. Pul BR-12 tartibida: ochiq oylar eskisidan
- * (o'z qoldig'i to'lansa — oy oxirigacha, yetmasa — kunlarga mutanosib), ortgani — `next`dan oylik
- * narx bo'yicha (avans ustiga). Pul taqsimotiga tegmaydi — faqat chekdagi yozuv.
+ * BR-40: `amount` haqiqatda qaysi muddatni yopadi. Pul BR-12 tartibida eskisidan: oy qoldig'i
+ * to'lansa — oy oxirigacha, yetmasa — kunlarga mutanosib. Pul taqsimotiga tegmaydi — faqat
+ * chekdagi yozuv.
  */
 export function coverageRange(a: CoverageAccount, amount: bigint): CoverageRange {
   const from = coverageStart(a);
   let rest = amount > 0n ? amount : 0n;
   let until: string | null = null;
-  const reach = (day: string | null): void => {
-    if (day && day >= from && (until === null || day > until)) until = day;
-  };
-  for (const m of a.open) {
+  for (const m of unpaidMonths(a)) {
     if (rest === 0n) break;
     const left = m.billed - m.paid;
     const paid = m.paid + (rest < left ? rest : left);
-    reach(paid === m.billed ? monthEndYmd(m.period) : addDaysYmd(afterPaidDays(m, paid), -1));
+    const day = paid === m.billed ? monthEndYmd(m.period) : addDaysYmd(afterPaidDays(m, paid), -1);
+    if (day >= from && (until === null || day > until)) until = day;
     rest -= paid - m.paid;
   }
-  if (rest > 0n) reach(addDaysYmd(afterAdvance({ ...a, advance: a.advance + rest }), -1));
   return { from, until };
 }
 
 /** Tanlash uchun oylar: hamma ochiq oy, keyin `ahead` ta oldindan to'lanadigan oy. */
 export function coverageMonths(a: CoverageAccount, ahead: number): CoverageMonth[] {
   let toClose = 0n;
-  const months: CoverageMonth[] = a.open.map((m) => {
-    const left = m.billed - m.paid;
-    toClose += left;
-    return {
-      period: m.period,
-      from: m.start,
-      until: monthEndYmd(m.period),
-      billed: true,
-      left,
-      toClose,
-    };
-  });
-  if (a.monthlyPrice <= 0n) return months;
-  // Avans to'liq yopgan oylar tanlovda yo'q; qisman yopgan oyga — qolgani
-  const prepaid = Number(a.advance / a.monthlyPrice);
-  for (let i = prepaid; i < prepaid + ahead; i++) {
-    const from = addMonthsClamped(a.next, i);
-    const left = i === prepaid ? a.monthlyPrice - (a.advance % a.monthlyPrice) : a.monthlyPrice;
-    toClose += left;
-    months.push({
-      period: from.slice(0, 7),
-      from,
-      until: addDaysYmd(addMonthsClamped(a.next, i + 1), -1),
-      billed: false,
-      left,
-      toClose,
+  return unpaidMonths(a)
+    .slice(0, a.open.length + ahead)
+    .map((m) => {
+      const left = m.billed - m.paid;
+      toClose += left;
+      return {
+        period: m.period,
+        from: m.start,
+        until: monthEndYmd(m.period),
+        billed: m.invoiced,
+        left,
+        toClose,
+      };
     });
-  }
-  return months;
 }

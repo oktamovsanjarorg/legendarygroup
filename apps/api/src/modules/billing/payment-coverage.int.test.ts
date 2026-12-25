@@ -22,7 +22,7 @@ let t: TestApp;
 let db: Database;
 let tokens: Map<RoleCode, string>;
 let groupId = '';
-const today = formatDateToYmd(new Date());
+const thisMonth = `${formatDateToYmd(new Date()).slice(0, 7)}-01`;
 
 let key = 0;
 const call = (method: 'GET' | 'POST', url: string, payload?: object) =>
@@ -80,11 +80,11 @@ afterAll(async () => {
 });
 
 describe('Toʻlov qaysi muddat uchun (T-195, BR-40)', () => {
-  it('BR-40: hisob yoʻq — bugundan; oylik narx — bir oy; chegirma hisobga olinadi', async () => {
+  it('BR-40: hisob yoʻq — shu oy boshidan; oylik narx — bir oy; chegirma hisobga olinadi', async () => {
     const id = await newStudent('Hisobsiz Oʻquvchi');
     expect(await preview(id, '400000')).toEqual({
-      from: today,
-      until: addDaysYmd(addMonthsClamped(today, 1), -1),
+      from: thisMonth,
+      until: addDaysYmd(addMonthsClamped(thisMonth, 1), -1),
       paidUntil: null,
       monthlyPrice: '400000',
       months: expect.any(Array),
@@ -152,25 +152,25 @@ describe('Toʻlov qaysi muddat uchun (T-195, BR-40)', () => {
     const first = await pay(id, '400000');
     expect(first.statusCode).toBe(201);
     const p1 = first.json<PaymentDetail>();
-    expect(p1.coversFrom).toBe(today);
-    expect(p1.coversUntil).toBe(addDaysYmd(addMonthsClamped(today, 1), -1));
+    expect(p1.coversFrom).toBe(thisMonth);
+    expect(p1.coversUntil).toBe(addDaysYmd(addMonthsClamped(thisMonth, 1), -1));
     const next = await preview(id, '400000');
     expect(next.paidUntil).toBe(p1.coversUntil);
-    expect(next.from).toBe(addMonthsClamped(today, 1));
+    expect(next.from).toBe(addMonthsClamped(thisMonth, 1));
   });
 
   it('BR-40/T-529: eski ilova yuborgan sana olinmaydi — chekda pul yopgan muddat', async () => {
     const id = await newStudent('Eski Ilova');
     const res = await pay(id, '400000', { coversFrom: '2027-01-01', coversUntil: '2027-12-31' });
     expect(res.statusCode).toBe(201);
-    const until = addDaysYmd(addMonthsClamped(today, 1), -1);
+    const until = addDaysYmd(addMonthsClamped(thisMonth, 1), -1);
     const [row] = await db.select().from(payments).where(eq(payments.studentId, id));
-    expect([row?.coversFrom, row?.coversUntil]).toEqual([today, until]);
+    expect([row?.coversFrom, row?.coversUntil]).toEqual([thisMonth, until]);
   });
 
   it('BR-40: bir necha oyga oldindan toʻlash — hammasi chekda', async () => {
     const id = await newStudent('Oldindan Toʻlovchi');
     const p = (await pay(id, '1200000')).json<PaymentDetail>();
-    expect(p.coversUntil).toBe(addDaysYmd(addMonthsClamped(today, 3), -1));
+    expect(p.coversUntil).toBe(addDaysYmd(addMonthsClamped(thisMonth, 3), -1));
   });
 });

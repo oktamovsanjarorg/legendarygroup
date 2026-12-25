@@ -14,7 +14,6 @@ import {
   invoices,
   ledgerEntries,
   type LedgerEntryRow,
-  lessons,
   type NewInvoiceLineRow,
   type NewInvoiceRow,
   type NewLedgerEntryRow,
@@ -30,7 +29,11 @@ import {
 } from '@lg/db';
 import { and, desc, eq, gte, inArray, isNull, lte, or, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
-import { billableGroup, notTransferredIn } from './group-billing.repository.js';
+import {
+  billableGroup,
+  countPlannedLessons,
+  notTransferredIn,
+} from './group-billing.repository.js';
 import type { ActiveEnrollmentInfo } from './billing.types.js';
 
 @Injectable()
@@ -203,19 +206,8 @@ export class BillingRepository {
    * BR-5 krediti bilan bir xil. Bekor qilingan dars kredit bilan qoplanadi; maxrajdan chiqarilsa
    * oy o'rtasida kelgan o'quvchi bir darsga ko'proq to'lardi va kreditni ham olardi.
    */
-  async countPlannedLessons(groupId: string, fromDate: string, toDate: string): Promise<number> {
-    const [row] = await this.db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(lessons)
-      .where(
-        and(
-          eq(lessons.groupId, groupId),
-          eq(lessons.kind, 'regular'),
-          gte(lessons.date, fromDate),
-          lte(lessons.date, toDate),
-        ),
-      );
-    return row?.count ?? 0;
+  countPlannedLessons(groupId: string, fromDate: string, toDate: string): Promise<number> {
+    return countPlannedLessons(this.db, groupId, fromDate, toDate);
   }
 
   async insertInvoice(tx: Transaction, row: NewInvoiceRow): Promise<InvoiceRow> {
