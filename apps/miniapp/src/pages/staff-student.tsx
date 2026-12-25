@@ -96,6 +96,20 @@ function PaidLine({ row }: { row: PaidRow | null }) {
   return <PaidMonthsRow row={row} onOpen={id ? open : undefined} />;
 }
 
+/** Arxivlash, oʻchirish va «Ketdi» (T-530): bitta xato joyi, biri ishlayotganda hammasi band. */
+function useStudentExits(id: string) {
+  const archive = useArchiveStudent(id);
+  const remove = useDeleteStudent(id);
+  const leave = useLeaveStudent(id);
+  return {
+    archive,
+    remove,
+    leave,
+    error: archive.error ?? remove.error ?? leave.error,
+    busy: archive.isPending || remove.isPending || leave.isPending,
+  };
+}
+
 /** MS-05 O'quvchi kartochkasi; `student.manage` — guruhdan chiqarish va arxiv (T-144). */
 export function StaffStudentPage() {
   const { id } = useParams({ from: '/staff/student/$id' });
@@ -103,9 +117,7 @@ export function StaffStudentPage() {
   const navigate = useNavigate();
   const today = useClock().today();
   const query = useStudentCard(id);
-  const archive = useArchiveStudent(id);
-  const remove = useDeleteStudent(id);
-  const leave = useLeaveStudent(id);
+  const { archive, remove, leave, error, busy } = useStudentExits(id);
   const canDelete = me.permissions.includes('student.delete');
   const canManage = me.permissions.includes('student.manage');
   const canPay = me.permissions.includes('payment.create');
@@ -118,7 +130,7 @@ export function StaffStudentPage() {
         const m = studentManage(d.enrollments, d.archivedAt, today);
         return (
           <>
-            <ErrorNotice error={archive.error ?? remove.error ?? leave.error} />
+            <ErrorNotice error={error} />
             <StudentCardView
               s={d.hit}
               billingPending={d.billingPending}
@@ -136,7 +148,7 @@ export function StaffStudentPage() {
                 canManage
                   ? {
                       m,
-                      busy: archive.isPending || remove.isPending || leave.isPending,
+                      busy,
                       ...open,
                       today,
                       onLeave: (endDate) => leave.mutate(endDate),
