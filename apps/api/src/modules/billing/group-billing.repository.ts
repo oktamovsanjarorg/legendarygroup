@@ -69,7 +69,7 @@ const TRANSFER_LINKS = sql`link AS (
   FROM audit_logs a WHERE a.entity = 'enrollment' AND a.action = 'enrollment.transfer')`;
 
 /**
- * T-531 (BR-4, Q-103): shu oy hisobida qatori bor a'zoliklar va ko'chirish zanjiri bo'yicha
+ * T-531 (BR-4, Q-103): shu oy hisobida o'qish qatori bor a'zoliklar va ko'chirish zanjiri bo'yicha
  * ularga bog'langanlari (ikki tomonga). Ko'chgan oy bitta: zanjirda bittasi yozilgan — qolgani yo'q.
  */
 export async function billedChains(
@@ -82,7 +82,7 @@ export async function billedChains(
     WITH RECURSIVE ${TRANSFER_LINKS}, billed AS (
       SELECT i.student_id, il.enrollment_id AS id
       FROM invoices i JOIN invoice_lines il ON il.invoice_id = i.id
-      WHERE i.period = ${period} AND il.enrollment_id IS NOT NULL ${own}
+      WHERE i.period = ${period} AND il.kind = 'tuition' AND il.enrollment_id IS NOT NULL ${own}
       UNION
       SELECT b.student_id, CASE WHEN link.from_id = b.id THEN link.to_id ELSE link.from_id END
       FROM billed b JOIN link ON b.id IN (link.from_id, link.to_id))
