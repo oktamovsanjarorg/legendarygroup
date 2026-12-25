@@ -12,6 +12,7 @@ import {
   useArchiveStudent,
   useDeleteStudent,
   useEndEnrollment,
+  useLeaveStudent,
   useRemoveEnrollment,
 } from '../data/staff-student.js';
 import { useBillingSetupState } from '../data/staff-setup.js';
@@ -22,6 +23,7 @@ import { StudentCardView } from '../screens/staff/student-card.js';
 import { GuardianInviteBlock } from './guardian-invite.js';
 import { StudentInfo, StudentLinks } from '../screens/staff/student-edit.js';
 import { useMe } from '../session/session.js';
+import { ErrorNotice } from './notice.js';
 
 const Alert = ({ error }: { error: unknown }) => (
   <p role="alert" className="mx-4 mt-3 rounded-xl bg-danger-bg p-3 text-sm text-danger">
@@ -94,6 +96,20 @@ function PaidLine({ row }: { row: PaidRow | null }) {
   return <PaidMonthsRow row={row} onOpen={id ? open : undefined} />;
 }
 
+/** Arxivlash, oʻchirish va «Ketdi» (T-530): bitta xato joyi, biri ishlayotganda hammasi band. */
+function useStudentExits(id: string) {
+  const archive = useArchiveStudent(id);
+  const remove = useDeleteStudent(id);
+  const leave = useLeaveStudent(id);
+  return {
+    archive,
+    remove,
+    leave,
+    error: archive.error ?? remove.error ?? leave.error,
+    busy: archive.isPending || remove.isPending || leave.isPending,
+  };
+}
+
 /** MS-05 O'quvchi kartochkasi; `student.manage` — guruhdan chiqarish va arxiv (T-144). */
 export function StaffStudentPage() {
   const { id } = useParams({ from: '/staff/student/$id' });
@@ -101,8 +117,7 @@ export function StaffStudentPage() {
   const navigate = useNavigate();
   const today = useClock().today();
   const query = useStudentCard(id);
-  const archive = useArchiveStudent(id);
-  const remove = useDeleteStudent(id);
+  const { archive, remove, leave, error, busy } = useStudentExits(id);
   const canDelete = me.permissions.includes('student.delete');
   const canManage = me.permissions.includes('student.manage');
   const canPay = me.permissions.includes('payment.create');
@@ -115,8 +130,7 @@ export function StaffStudentPage() {
         const m = studentManage(d.enrollments, d.archivedAt, today);
         return (
           <>
-            {archive.isError && <Alert error={archive.error} />}
-            {remove.isError && <Alert error={remove.error} />}
+            <ErrorNotice error={error} />
             <StudentCardView
               s={d.hit}
               billingPending={d.billingPending}
@@ -134,8 +148,10 @@ export function StaffStudentPage() {
                 canManage
                   ? {
                       m,
-                      busy: archive.isPending || remove.isPending,
+                      busy,
                       ...open,
+                      today,
+                      onLeave: (endDate) => leave.mutate(endDate),
                       onArchive: () => archive.mutate('archive'),
                       onRestore: () => archive.mutate('restore'),
                       ...(canDelete && {

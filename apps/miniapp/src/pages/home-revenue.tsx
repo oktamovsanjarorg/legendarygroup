@@ -7,7 +7,7 @@ import { ErrorNotice } from './notice.js';
 
 function Card() {
   const navigate = useNavigate();
-  const [split, setSplit] = useState<Split>('place');
+  const [split, setSplit] = useState<Split>('group');
   const query = useRevenueSplit(split);
   return (
     <>

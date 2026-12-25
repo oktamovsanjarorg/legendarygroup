@@ -1,6 +1,6 @@
 import { appWebApp, narrow } from './test-webapp.js';
 import { miniappMessages as t } from '@lg/i18n';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
 import { resolveSplit, SPLITS } from './split-view.js';
@@ -154,20 +154,22 @@ describe('Keng ekran: roʻyxat + tafsilot (T-164)', () => {
     expect(wa.BackButton.visible).toBe(false);
     // Ichki sahifa (tab emas): panel yo'qolmaydi — «☰» shu yerda ham.
     fireEvent.click(screen.getByRole('button', { name: t.stabs.menu }));
+    fireEvent.click(await screen.findByText(t.sideMenu.other));
     fireEvent.click(await screen.findByText(t.staffMore.items.assistant));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(wa.BackButton.visible).toBe(true);
     screen.getByRole('button', { name: t.stabs.menu });
   });
 
-  it('Sanjar 2026-12-15: «Qabul» ☰ panelda alohida boʻlim emas', async () => {
+  it('T-530: «Boshqa boʻlimlar» ☰ panelda yigʻiq; bosilsa — hamma band joyida', async () => {
     narrow();
     fakeApi();
     render(<App webApp={appWebApp({ platform: 'android' })} />);
     fireEvent.click(await screen.findByRole('button', { name: t.stabs.menu }));
     const panel = await screen.findByRole('dialog');
-    // student.manage bor, lekin «Qabul» bandlari panelda yoʻq — ular «Bugun»da.
-    expect(panel.textContent).not.toContain(t.staffMore.sections.admission);
-    expect(panel.textContent).not.toContain(t.staffMore.items.linkRequests);
+    const hidden = ['joinRequests', 'linkRequests', 'sessions'] as const;
+    for (const key of hidden) expect(panel.textContent).not.toContain(t.staffMore.items[key]);
+    fireEvent.click(within(panel).getByRole('button', { name: t.sideMenu.other }));
+    for (const key of hidden) expect(panel.textContent).toContain(t.staffMore.items[key]);
   });
 });

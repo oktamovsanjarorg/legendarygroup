@@ -106,13 +106,14 @@ export class EnrollmentsService {
     );
   }
 
-  /** Chiqarish (ketdi/tugatdi); kelajakdagi sana — rejalashtirilgan chiqish. */
+  /** Chiqarish (ketdi/tugatdi); kelajakdagi sana — rejalashtirilgan chiqish. `outer` — «Ketdi» (T-530). */
   async end(
     ctx: AuditContext,
     id: string,
     input: { endDate: string; reason: 'left' | 'finished'; note: string | null },
+    outer?: Transaction,
   ): Promise<EnrollmentDto> {
-    return this.db.transaction(async (tx) => {
+    return (outer ?? this.db).transaction(async (tx) => {
       const current = await this.lockOpen(tx, id);
       const row = await this.close(tx, current, { ...input, endReason: input.reason });
       await this.audit.record(

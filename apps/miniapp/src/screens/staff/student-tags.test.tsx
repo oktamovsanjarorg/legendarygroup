@@ -33,7 +33,7 @@ describe('Roʻyxat teglari (kartani ochmasdan)', () => {
       guardianTelegram: true,
     });
     expect(tags.map(({ tone, text }) => ({ tone, text }))).toEqual([
-      { tone: 'danger', text: formatMoney(-400_000n) },
+      { tone: 'danger', text: `Qarz ${formatMoney(400_000n)}` },
       { tone: 'info', text: c.frozen },
       { tone: 'danger', text: 'Bu oy 3 ta kelmadi' },
       { tone: 'warning', text: '1 marta kechikdi' },

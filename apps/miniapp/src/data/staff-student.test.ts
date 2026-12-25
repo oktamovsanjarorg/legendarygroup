@@ -32,4 +32,14 @@ describe('studentManage (T-144, Q-93)', () => {
     );
     expect(studentManage([], '2026-11-01T10:00:00Z', today).archived).toBe(true);
   });
+
+  it('T-530 «Ketdi»: eng kech boshlangan aʼzolik kunidan; rejali chiqish, boshlanmagan, guruhsiz — yoʻq', () => {
+    const from = (...list: EnrollmentDto[]) => studentManage(list, null, today).leaveFrom;
+    const late = { ...enr('b', null), startDate: '2026-11-10' };
+    expect(from(enr('a', null), late, enr('c', '2026-10-01'))).toBe('2026-11-10');
+    expect(from(enr('a', null), enr('b', '2026-11-30'))).toBeNull();
+    expect(from({ ...enr('a', null), startDate: '2026-12-01' })).toBeNull();
+    expect(from()).toBeNull();
+    expect(studentManage([enr('a', null)], '2026-11-01T10:00:00Z', today).leaveFrom).toBeNull();
+  });
 });

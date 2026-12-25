@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { miniappMessages as m } from '@lg/i18n';
 import { fixtures } from '../../src/fixtures.js';
-import { clickMainButton, openMiniApp, signInitData } from '../../src/telegram.js';
+import { clickMainButton, mainButtonText, openMiniApp, signInitData } from '../../src/telegram.js';
 
 /**
  * Ko'rish rejimi (ADR 0014, Sanjar 2026-12-18): ega/admin o'quvchi ilovasini AYNAN o'quvchi
@@ -17,6 +17,22 @@ async function login(page: Page, tgId: string, name: string) {
     failOnStatusCode: false,
   });
   return { initData, body: (await res.json()) as { accessToken?: string } };
+}
+
+/** C-06 tanishtiruv: tugma yozuvi chiqishi kutiladi — sekin serverda bosish boʻshga ketmasin. */
+async function skipIntro(page: Page): Promise<void> {
+  for (const [i] of m.intro.staff.entries()) {
+    const next = i === m.intro.staff.length - 1 ? m.intro.start : m.intro.next;
+    await expect.poll(() => mainButtonText(page), { timeout: 20_000 }).toBe(next);
+    await clickMainButton(page);
+  }
+}
+
+/** ☰ → «Boshqa boʻlimlar» (T-530: kam ishlatiladigan bandlar yig'ilgan) → panel. */
+async function openPanel(page: Page): Promise<void> {
+  await page.getByRole('button', { name: m.stabs.menu }).first().click();
+  await page.getByRole('button', { name: m.sideMenu.other }).click();
+  await page.getByText(m.staffView.title).first().click();
 }
 
 test.describe("Mini App: ko'rish rejimi", () => {
@@ -66,13 +82,8 @@ test.describe("Mini App: ko'rish rejimi", () => {
       firstName: admin.fullName,
     });
     await openMiniApp(page, { initData, startParam: 'staff_view' });
-    // C-06 tanishtiruv kartochkalari (3 ta) — MainButton bilan o'tkaziladi.
-    for (let i = 0; i < 3; i += 1) {
-      await page.waitForTimeout(400);
-      await clickMainButton(page);
-    }
-    await page.getByRole('button', { name: m.stabs.menu }).first().click();
-    await page.getByText(m.staffView.title).first().click();
+    await skipIntro(page);
+    await openPanel(page);
     await page.getByPlaceholder(m.staffView.search).fill(view.studentName.slice(0, 6));
     await page.getByText(view.studentName).first().click();
     await page.getByText(m.staffView.asStudent).click();

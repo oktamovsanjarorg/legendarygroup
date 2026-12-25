@@ -48,6 +48,18 @@ export const staffStudentMessages = {
     left: '{paid} / {billed}',
     receipt: 'chekni koʻrish',
   },
+  /** T-530 «Ketdi»: guruhdan chiqarish va arxiv — bitta tugma. */
+  staffGone: {
+    open: 'Ketdi',
+    hint: 'Guruhdan chiqadi va arxivga oʻtadi',
+    title: '{name} ketdimi?',
+    text: 'Guruhdan chiqadi ({groups}) va arxivga oʻtadi. Toʻlov va davomat tarixi saqlanadi.',
+    debt: 'Qarzi bor: {amount}. Ketgandan keyin ham oʻchmaydi, «Qarzdorlar»da turadi.',
+    advance: 'Oldindan toʻlagan puli bor: {amount}. Qaytarish — «Hisob va toʻlovlar» sahifasida.',
+    pending: 'Qarzi hali hisoblanmoqda. Chiqsa, «Qarzdorlar»da koʻrinadi.',
+    badDate: 'Sana {from} dan bugungacha boʻlsin.',
+    confirm: 'Ha, ketdi',
+  },
   /** MS-23 Oʻquvchi kartochkasi (T-152). */
   staffProfile: {
     billing: 'Hisoblanmoqda…',
@@ -180,7 +192,7 @@ export const staffStudentMessages = {
     remaining: 'Qolgan summa',
     cancelledOn: 'Bekor qilindi: {time}',
     allMethods: 'Hammasi',
-    kinds: { payment: 'Toʻlov', reversal: 'Storno', refund: 'Qaytarish' },
+    kinds: { payment: 'Toʻlov', reversal: 'Bekor qilingan toʻlov', refund: 'Qaytarish' },
     cancelled: 'Bekor qilingan',
     coverage: 'Qaysi muddat uchun',
     more: 'Yana yuklash',
@@ -210,7 +222,7 @@ export const staffStudentMessages = {
   staffFinance: {
     title: 'Hisob va toʻlovlar',
     debt: 'Qarz',
-    advance: 'Avans',
+    advance: 'Oldindan toʻlangan',
     settled: 'Qarz yoʻq',
     invoices: 'Oylik hisoblar',
     noInvoices: 'Hisob yozilmagan.',
@@ -223,9 +235,9 @@ export const staffStudentMessages = {
     waive: 'Jarimani bekor qilish',
     waiveHint: 'Jarima summasi qarzdan ayriladi. Toʻlangan jarima bekor qilinmaydi.',
     waived: 'Jarima bekor qilindi.',
-    refund: 'Avansni qaytarish',
+    refund: 'Oldindan toʻlanganni qaytarish',
     refundAmount: 'Qaytariladigan summa',
-    refundMax: 'Avans: {amount}. Undan ortiq qaytarib boʻlmaydi.',
+    refundMax: 'Oldindan toʻlangan: {amount}. Undan ortiq qaytarib boʻlmaydi.',
     refundAll: 'Hammasi: {amount}',
     refundMethod: 'Qanday qaytariladi',
     refundSave: 'Qaytarish · {amount}',

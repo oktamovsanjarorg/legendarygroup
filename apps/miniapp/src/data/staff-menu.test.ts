@@ -1,12 +1,50 @@
 import { ROLE_PERMISSIONS } from '@lg/contracts';
 import { describe, expect, it } from 'vitest';
 import { tabsFor } from '../tabs.js';
-import { chatLinksFor, STAFF_MENU, staffMenuFor } from './staff-menu.js';
+import { chatLinksFor, sideMenuFor, STAFF_MENU, staffMenuFor } from './staff-menu.js';
 
 const tabPaths = (role: 'admin' | 'director') =>
   tabsFor(role, ROLE_PERMISSIONS[role]).map((t) => t.to);
 const keys = (groups: ReturnType<typeof staffMenuFor>) =>
   groups.flatMap((g) => g.items.map((i) => i.key));
+
+describe('Yon panel (T-530): qisqa menyu, qolgani «Boshqa boʻlimlar»da', () => {
+  /** «Bugun» va «Oʻquvchilar» — tablardan, menyuda doim birinchi. */
+  const TABS = 2;
+  const flat = (m: ReturnType<typeof sideMenuFor>) => [
+    ...m.daily,
+    ...m.groups.flatMap((g) => g.items),
+  ];
+
+  it('Director — 14 band, Admin — 12; tartib: kunlik, Kundalik, Pul, Markaz', () => {
+    const shown = flat(sideMenuFor(ROLE_PERMISSIONS.director, [])).map((i) => i.key);
+    expect(shown).toEqual([
+      'chat',
+      'attendance',
+      'pay',
+      'groups',
+      'results',
+      'calendar',
+      'debtors',
+      'payments',
+      'finance',
+      'reports',
+      'settings',
+      'help',
+    ]);
+    expect(shown.length + TABS).toBe(14);
+    expect(flat(sideMenuFor(ROLE_PERMISSIONS.admin, [])).length + TABS).toBe(12);
+  });
+
+  it('hech narsa oʻchmaydi: menyu + «Boshqa boʻlimlar» = ruxsatdagi hamma band, takrorsiz', () => {
+    for (const permissions of [ROLE_PERMISSIONS.director, ROLE_PERMISSIONS.admin, []]) {
+      const m = sideMenuFor(permissions, []);
+      const side = [...flat(m), ...m.other].map((i) => i.key);
+      expect(new Set(side).size).toBe(side.length);
+      expect([...side].sort()).toEqual(keys(staffMenuFor(permissions, [])).sort());
+    }
+  });
+});
 
 describe('MS-06 Koʻproq (T-130)', () => {
   it('Admin: toʻlov tabda — takrorlanmaydi; navbat menyuda; soʻrovlar — ruxsat yoʻq (Q-113)', () => {
@@ -30,6 +68,7 @@ describe('MS-06 Koʻproq (T-130)', () => {
       'help',
       'sessions',
       'newStudent',
+      'joinRequests',
       'leads',
       'linkRequests',
     ]);
@@ -63,6 +102,7 @@ describe('MS-06 Koʻproq (T-130)', () => {
       'help',
       'sessions',
       'newStudent',
+      'joinRequests',
       'leads',
       'linkRequests',
     ]);

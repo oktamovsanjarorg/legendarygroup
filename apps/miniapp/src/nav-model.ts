@@ -2,12 +2,10 @@ import { miniappMessages as t } from '@lg/i18n';
 import type { SideNavGroup, SideNavItem, TabItem } from '@lg/ui-tg';
 import { useStaffKpi } from './data/staff.js';
 import {
-  DAILY_KEYS,
-  HOME_SECTION,
   INNER_PATHS,
   type StaffMenuItem,
   type StaffMenuKey,
-  staffMenuFor,
+  sideMenuFor,
 } from './data/staff-menu.js';
 import { useChatWaiting } from './data/chat.js';
 import { STAFF_ICONS, TAB_TONES, toneOf } from './screens/staff/menu-icons.js';
@@ -51,7 +49,7 @@ export function useNavModel(): {
   };
 }
 
-/** Yon panel (T-246): kunlik ishlar doim ochiq, qolgani — ma'no bo'yicha yig'iladigan bo'limlarda. */
+/** Yon panel (T-246, T-530): kunlik ishlar, asosiy bo'limlar va yig'iq «Boshqa bo'limlar». */
 function staffSide(
   tabs: readonly TabItem[],
   permissions: readonly string[],
@@ -67,10 +65,7 @@ function staffSide(
     tone: toneOf(i.key),
   });
   // AI yordamchi kompyuterda doim yuqori panelda — u yerda takrorlanmaydi (`hidden`).
-  // «Qabul» — «Bugun» sahifasida (HOME_SECTION), yon panelda alohida boʻlim emas.
-  const groups = staffMenuFor(permissions, hidden).filter((g) => g.section !== HOME_SECTION);
-  const all = groups.flatMap((g) => g.items);
-  const daily = DAILY_KEYS.flatMap((key) => all.filter((i) => i.key === key));
+  const menu = sideMenuFor(permissions, hidden);
   const first = tabs
     .filter((x) => x.to === '/' || x.to === '/staff/search')
     .map((x) => ({
@@ -78,12 +73,20 @@ function staffSide(
       tone: TAB_TONES[x.to],
       ...(x.to === '/' ? {} : { inner: INNER_PATHS.students }),
     }));
-  const rest = groups
-    .map((g) => ({
-      key: g.section,
-      title: t.staffMore.sections[g.section],
-      items: g.items.filter((i) => !daily.includes(i)).map(item),
-    }))
-    .filter((g) => g.items.length > 0);
-  return [{ key: 'main', items: [...first, ...daily.map(item)] }, ...rest];
+  const rest = menu.groups.map((g) => ({
+    key: g.key,
+    title: t.sideMenu[g.key],
+    items: g.items.map(item),
+  }));
+  const other = {
+    key: 'other',
+    title: t.sideMenu.other,
+    items: menu.other.map(item),
+    fold: true,
+  };
+  return [
+    { key: 'main', items: [...first, ...menu.daily.map(item)] },
+    ...rest,
+    ...(other.items.length > 0 ? [other] : []),
+  ];
 }

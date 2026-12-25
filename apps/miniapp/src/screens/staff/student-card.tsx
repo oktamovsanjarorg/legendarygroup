@@ -4,6 +4,7 @@ import { CalendarCog, GraduationCap, Phone, UserPlus, Wallet } from 'lucide-reac
 import type { ReactNode } from 'react';
 import { EmptyRow } from './form-kit.js';
 import type { StudentHit } from './search.js';
+import { StudentGone } from './student-gone.js';
 import {
   ArchiveSection,
   ManageGroups,
@@ -139,7 +140,7 @@ function DebtBox({ debt, pending }: { debt: bigint; pending?: boolean }) {
   return (
     <div className={`flex flex-col gap-1 rounded-xl p-4 ${debt > 0n ? 'bg-danger-bg' : 'bg-bg'}`}>
       <span className="text-sm text-text-muted">{t.studentCard.debt}</span>
-      {debt > 0n ? <MoneyText amount={-debt} className="text-2xl font-bold" /> : settled}
+      {debt > 0n ? <MoneyText amount={debt} owed className="text-2xl font-bold" /> : settled}
     </div>
   );
 }
@@ -155,6 +156,32 @@ function CardHeader({ s, blocked }: { s: StudentHit; blocked: boolean }) {
         </p>
       )}
     </header>
+  );
+}
+
+/** Guruhlar va T-530 «Ketdi» (guruhda oʻqiyotgan oʻquvchida pastdagi «Arxivlash» oʻrniga). */
+function GroupsAndLeave(p: {
+  manage: StudentManageProps;
+  s: StudentHit;
+  billingPending?: boolean;
+}) {
+  const { m, today, busy, onLeave, onOpen, onEnroll } = p.manage;
+  return (
+    <>
+      <ManageGroups m={m} onOpen={onOpen} onEnroll={onEnroll} />
+      {m.leaveFrom !== null && onLeave && today && (
+        <StudentGone
+          name={p.s.name}
+          groups={m.groups.map((g) => g.name)}
+          from={m.leaveFrom}
+          today={today}
+          debt={p.s.debt}
+          billingPending={p.billingPending}
+          busy={busy}
+          onLeave={onLeave}
+        />
+      )}
+    </>
   );
 }
 
@@ -200,7 +227,7 @@ export function StudentCardView({
       <CardActions onSetup={onSetup} onPay={onPay} onResults={onResults} />
       {manage?.m.archived && <ArchivedBanner />}
       {manage ? (
-        <ManageGroups m={manage.m} onOpen={manage.onOpen} onEnroll={manage.onEnroll} />
+        <GroupsAndLeave manage={manage} s={s} billingPending={billingPending} />
       ) : (
         <Section title={t.studentCard.groups}>
           {s.groups.map((g) => (

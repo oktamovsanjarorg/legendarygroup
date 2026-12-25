@@ -43,6 +43,8 @@ import { StaffViewService } from './staff-view.service.js';
 import { StudentsController } from './students.controller.js';
 import { StudentIntakeService } from './student-intake.service.js';
 import { StudentsService } from './students.service.js';
+import { StudentLeaveController } from './student-leave.controller.js';
+import { StudentLeaveService } from './student-leave.service.js';
 import { StudentPurgeService } from './student-purge.service.js';
 import { GuardianNotificationSettingsController } from './notification-settings/child-notification-settings.controller.js';
 import { GuardianNotificationSettingsService } from './notification-settings/child-notification-settings.service.js';
@@ -59,6 +61,7 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     // `students/guardian-coverage` — `students/:id`dan oldin
     GuardianCoverageController,
     StudentsController,
+    StudentLeaveController,
     StudentGuardiansController,
     GuardianLinkRequestsController,
     GuardianInvitesController,
@@ -80,6 +83,7 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     FreezesService,
     StudentsService,
     StaffViewService,
+    StudentLeaveService,
     StudentPurgeService,
     StudentIntakeService,
     StudentsQueryService,

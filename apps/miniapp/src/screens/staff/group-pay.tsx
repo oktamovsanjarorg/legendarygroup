@@ -1,4 +1,4 @@
-import { formatMoney, miniappMessages as t } from '@lg/i18n';
+import { formatMoney, formatMonthList, miniappMessages as t } from '@lg/i18n';
 import { ActionSheet, KpiTile, ListItem, Section, Segmented, StatusChip } from '@lg/ui-tg';
 import { ChevronDown, Search } from 'lucide-react';
 import { useState } from 'react';
@@ -32,10 +32,10 @@ export interface GroupPayViewProps {
 const PAY_BTN =
   'min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold active:opacity-70 disabled:opacity-50';
 
-/** Summa shu oylikdan katta boʻlsa — nega (T-527): eski oylar va/yoki boshqa guruh qarzi. */
-const whyMore = (r: GroupPayRow): string =>
+/** Summa shu oylikdan boshqacha boʻlsa — nega: qaysi oylar (T-530) va/yoki boshqa guruh qarzi. */
+const whyMore = (r: GroupPayRow, period: string): string =>
   [
-    r.olderDebt > 0n && g.olderDebt.replace('{amount}', formatMoney(r.olderDebt)),
+    r.olderDebt > 0n && g.debtMonths.replace('{months}', formatMonthList(r.debtPeriods, period)),
     r.otherDebt > 0n && g.otherDebt.replace('{amount}', formatMoney(r.otherDebt)),
   ]
     .filter(Boolean)
@@ -44,6 +44,7 @@ const whyMore = (r: GroupPayRow): string =>
 interface RowProps {
   r: GroupPayRow;
   busy: boolean;
+  period: string;
   /** Joriy oy: avans koʻrinadi va hisobsiz oʻquvchidan ham toʻlov olinadi (T-240). */
   now: boolean;
   onPay: () => void;
@@ -53,6 +54,7 @@ interface RowProps {
 
 function Row(p: RowProps) {
   const { r } = p;
+  const why = whyMore(r, p.period);
   const sub =
     r.status === 'none'
       ? null
@@ -91,8 +93,8 @@ function Row(p: RowProps) {
         </button>
       )}
       {/* To'liq qatorda: tor telefonda tugma yonida siqilib qolmasin */}
-      {r.toClose > 0n && whyMore(r) && (
-        <p className="basis-full pb-1 text-right text-sm text-warning">{whyMore(r)}</p>
+      {r.toClose > 0n && why && (
+        <p className="basis-full pb-1 text-right text-sm text-warning">{why}</p>
       )}
     </li>
   );
@@ -150,6 +152,7 @@ function Toolbar(p: GroupPayViewProps & { onPickGroup: () => void }) {
 }
 
 function ConfirmPay(p: {
+  period: string;
   ask: GroupPayRow | null;
   method: QuickMethod;
   onClose: () => void;
@@ -157,6 +160,7 @@ function ConfirmPay(p: {
   onOther: (studentId: string) => void;
 }) {
   const { ask } = p;
+  const why = ask && whyMore(ask, p.period);
   const title = ask
     ? g.confirmTitle
         .replace('{name}', ask.name)
@@ -182,9 +186,7 @@ function ConfirmPay(p: {
           : []
       }
     >
-      {ask && whyMore(ask) && (
-        <p className="px-4 pb-3 text-center text-sm text-text">{whyMore(ask)}</p>
-      )}
+      {why && <p className="px-4 pb-3 text-center text-sm text-text">{why}</p>}
     </ActionSheet>
   );
 }
@@ -208,6 +210,7 @@ export function GroupPayView(p: GroupPayViewProps) {
               key={r.studentId}
               r={r}
               busy={p.busyId === r.studentId}
+              period={p.period}
               now={p.period === p.current}
               onPay={() => setAsk(r)}
               onOther={() => p.onOther(r.studentId)}
@@ -231,6 +234,7 @@ export function GroupPayView(p: GroupPayViewProps) {
       />
       <ConfirmPay
         ask={ask}
+        period={p.period}
         method={p.method}
         onClose={() => setAsk(null)}
         onPay={p.onPay}

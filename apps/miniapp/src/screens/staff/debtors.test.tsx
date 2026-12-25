@@ -32,6 +32,7 @@ function show(d: Partial<DebtorItem> = {}, over: Partial<DebtorsViewProps> = {})
       items={items}
       total={1_300_000n}
       count={1}
+      unreachable={0}
       filter={filter}
       canPay
       {...fns}
@@ -68,6 +69,29 @@ describe('MS-08 Qarzdorlar (T-132)', () => {
     expect(screen.getByText(c.noTelegram)).toBeTruthy();
   });
 
+  it('T-530: xabar bormaydigan qatorda belgi bor, boradiganida yoʻq', () => {
+    show({ canRemind: false });
+    expect(screen.getByText(c.unreachable)).toBeTruthy();
+    cleanup();
+    show();
+    expect(screen.queryByText(c.unreachable)).toBeNull();
+  });
+
+  it('T-530: «Xabar bormaydi: 25» — yoqiladi va oʻchiriladi; hech kim boʻlmasa koʻrinmaydi', () => {
+    const name = 'Xabar bormaydi: 25';
+    const fns = show({}, { unreachable: 25 });
+    fireEvent.click(screen.getByRole('button', { name }));
+    expect(fns.onFilter).toHaveBeenCalledWith({ bucket: 'all', search: '', unreachable: true });
+    cleanup();
+    const filter = { bucket: 'all' as const, search: '', unreachable: true };
+    const off = show({}, { unreachable: 0, filter, items: [] });
+    fireEvent.click(screen.getByRole('button', { name: 'Xabar bormaydi: 0' }));
+    expect(off.onFilter).toHaveBeenCalledWith({ ...filter, unreachable: false });
+    cleanup();
+    show();
+    expect(screen.queryByRole('button', { name: /Xabar bormaydi/ })).toBeNull();
+  });
+
   it('Q-100: bugun eslatilgan — ikkinchi marta yuborib boʻlmaydi', () => {
     show({ remindedToday: true });
     expect(screen.getByText(c.reminded)).toBeTruthy();
@@ -91,6 +115,9 @@ describe('MS-08 Qarzdorlar (T-132)', () => {
   it('soʻrov yoʻli: bir harf — qidiruvsiz; sahifa kursori', () => {
     expect(debtorsPath({ bucket: 'all', search: 'a' }, '')).toBe(
       '/billing/debtors?bucket=all&limit=30',
+    );
+    expect(debtorsPath({ bucket: 'all', search: '', unreachable: true }, '')).toBe(
+      '/billing/debtors?bucket=all&limit=30&unreachable=true',
     );
     expect(debtorsPath({ bucket: 'd30', search: ' ali ' }, '30')).toBe(
       '/billing/debtors?bucket=d30&limit=30&search=ali&cursor=30',

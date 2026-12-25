@@ -1545,6 +1545,16 @@
 - **MS-07:** oy tugmalari (`preview.coverage.months`), «Avval dekabr yopiladi…», qisman oy, «Yana oylar» (12 oy oldindan), chekka yoziladigan muddat. Qoʻlda yozilgan summa oy bosilganda almashmaydi — tugma bilan soʻraladi.
 - **MG-01, MS-05:** «Dekabr toʻlangan» / «qisman toʻlangan» (`ledger/:id/summary` → `paidMonths`), bosilsa chek / toʻlov; MG-05a chekida «Qaysi oy uchun» — yopilgan va oldindan toʻlangan oylar (`periods`).
 
+### ✅ T-530 · Direktorning kundalik ishini qisqartirish (audit: 4-, 5-, 6-, 7-, 9-, 10-taklif)
+
+- **Sabab (egasi, 2026-12-25):** qulaylik auditi takliflari; har biri alohida commit — istalgani qaytarilsa boʻladi. **Talablar:** FR-STU-5, FR-DASH-5, FR-PAY-7, FR-STU-4, BR-20, BR-21, Q-93, Q-100 · **Bogʻliq:** T-527 · **Bajaruvchi:** Claude
+- **(4) «Ketdi»:** `POST /students/:id/leave` (`student.manage`) — hamma ochiq aʼzolikni `left` bilan tugatadi va arxivlaydi, bitta tranzaksiya, audit; kelajak sana — 400, rejali chiqish — 409. Qarz oʻchmaydi, tasdiqda aytiladi.
+- **(5) Bosh sahifa:** 4 tezkor amal; «Qabul» — faqat ishi bor qatorlar; tushum «Guruh» kesimida ochiladi.
+- **(6) Toʻlovlar:** qarzdorlar tepada; bir necha oy qarz boʻlsa oy nomlari (`GroupPaymentRow.debtPeriods`).
+- **(7) Menyu:** 12–14 band, qolgani «Boshqa boʻlimlar»da; hech bir band oʻchirilmagan.
+- **(9) Qarzdorlar:** «Xabar bormaydi» belgisi, soni va filtri (`?unreachable=true`); botni bloklagan ota-ona ham yetib bormaydi deb sanaladi. Avtomatik eslatmalar qoidasi (BR-21) oʻzgarmadi.
+- **(10) Nomlar:** 11-ux §2 «Bitta narsa — bitta nom». MS-07 dagi qarz ham minussiz (T-529 ustiga qoʻyilganda).
+
 ### ✅ T-531 · Oy oʻrtasida guruh almashgan oʻquvchida oy ikki marta hisoblanmasin
 
 - **Sabab (egasi, 2026-12-25):** T-527 koʻrigida topilgan xavf int testda tasdiqlandi: toʻlamagan oʻquvchi koʻchirilib, keyin «Toʻlov holati» saqlansa, oy ikkala guruhda yozilardi (600 000 + 160 000); koʻchgan guruhi toʻxtab davom etganda ham shunday (toʻlaganda ham). Prod'da koʻchirish hali boʻlmagan — taʼsirlangan oʻquvchi yoʻq. **Talablar:** BR-3, BR-4, BR-6, BR-12, BR-16, Q-102, Q-103 · **Bogʻliq:** T-145, T-527, T-529 · **Bajaruvchi:** Claude

@@ -35,6 +35,7 @@ const LIST = {
       status: 'paid',
       toClose: '0',
       olderDebt: '0',
+      debtPeriods: [],
       advance: '0',
     },
     {
@@ -47,6 +48,7 @@ const LIST = {
       status: 'unpaid',
       toClose: '800000',
       olderDebt: '400000',
+      debtPeriods: ['2026-10', '2026-11'],
       advance: '0',
     },
     {
@@ -59,6 +61,7 @@ const LIST = {
       status: 'none',
       toClose: '0',
       olderDebt: '0',
+      debtPeriods: [],
       advance: '600000',
     },
   ],
@@ -121,14 +124,25 @@ describe('T-225 Toʻlovlar: guruh → roʻyxat → «Toʻladi»', () => {
     expect(posts[0]?.key).toBeTruthy();
   });
 
-  it('T-527: summa oylikdan katta — sababi qatorda ham, tasdiqda ham aytiladi', async () => {
+  it('T-530: ikki oylik qarz — oylar nomi qatorda ham, tasdiqda ham aytiladi', async () => {
     stub();
     render(<App webApp={appWebApp()} clock={CLOCK} />);
     fireEvent.click((await screen.findAllByText(t.staffMore.items.pay))[0]!);
-    expect(await screen.findAllByText(/eski qarz bilan \(\+400/)).toHaveLength(1);
+    expect(await screen.findAllByText('oktabr va noyabr uchun')).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: /Toʻladi ·/ }));
     await screen.findByRole('button', { name: t.groupPay.confirm });
-    expect(screen.getAllByText(/eski qarz bilan \(\+400/)).toHaveLength(2);
+    expect(screen.getAllByText('oktabr va noyabr uchun')).toHaveLength(2);
+  });
+
+  it('T-530: qarzdor birinchi, keyin toʻlagan, oxirida hisobi yoʻq', async () => {
+    stub();
+    render(<App webApp={appWebApp()} clock={CLOCK} />);
+    fireEvent.click((await screen.findAllByText(t.staffMore.items.pay))[0]!);
+    await screen.findByText('Vali Qarzdor');
+    const names = screen
+      .getAllByText(/^(Aziz Toʻlagan|Vali Qarzdor|Erta Toʻlagan)$/)
+      .map((e) => e.textContent);
+    expect(names).toEqual(['Vali Qarzdor', 'Aziz Toʻlagan', 'Erta Toʻlagan']);
   });
 
   it('«Boshqa summa» — toʻliq formaga (MS-07)', async () => {

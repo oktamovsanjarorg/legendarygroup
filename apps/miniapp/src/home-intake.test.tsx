@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
 import { CLOCK, json } from './teacher-flow-helpers.test-util.js';
-import { appWebApp } from './test-webapp.js';
+import { appWebApp, narrow } from './test-webapp.js';
 
 const KPI = {
   revenueToday: '0',
@@ -74,7 +74,8 @@ describe('«Bugun»dagi «Qabul» bloki (Sanjar, 2026-12-15)', () => {
     const title = await screen.findByRole('heading', { name: t.staffMore.sections.admission });
     const block = title.closest('section');
     expect(await screen.findByText(t.todo.intakeNew.replace('{n}', '2'))).toBeTruthy();
-    expect(block?.textContent).toContain(t.staffMore.items.linkRequests);
+    // T-530: soʻrov yoʻq qator chiqmaydi (bandning oʻzi menyuda turadi)
+    expect(block?.textContent).not.toContain(t.staffMore.items.linkRequests);
     fireEvent.click(screen.getByRole('button', { name: new RegExp(t.staffMore.items.leads) }));
     expect(calls).toContain('/leads?status=new');
   });
@@ -84,6 +85,17 @@ describe('«Bugun»dagi «Qabul» bloki (Sanjar, 2026-12-15)', () => {
     expect(await screen.findByText(t.todo.numbers)).toBeTruthy();
     expect(screen.queryByRole('heading', { name: t.staffMore.sections.admission })).toBeNull();
     expect(calls.some((c) => c.startsWith('/leads'))).toBe(false);
+  });
+
+  it('T-530: tezkor amallar — har kungi ishlar; chek navbati va soʻrovlar plitkasi yoʻq', async () => {
+    narrow();
+    open(['payment.create', 'payment.review', 'student.manage', 'approval.decide']);
+    expect(await screen.findByText(t.todo.numbers)).toBeTruthy();
+    const m = t.staffMore.items;
+    for (const name of [m.pay, m.debtors, m.newStudent])
+      expect(screen.getByRole('button', { name })).toBeTruthy();
+    for (const name of [m.queue, m.approvals])
+      expect(screen.queryByRole('button', { name })).toBeNull();
   });
 
   it('T-527: yangi lid bor — «Hammasi joyida» chiqmaydi, ish roʻyxatda; bosilsa — lidlar', async () => {

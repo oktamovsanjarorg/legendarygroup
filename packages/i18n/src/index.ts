@@ -9,6 +9,7 @@ export * from './bot.js';
 export * from './chat.js';
 export * from './errors.js';
 export * from './format.js';
+export * from './month-list.js';
 export * from './miniapp.js';
 export * from './normalize.js';
 export * from './reports.js';

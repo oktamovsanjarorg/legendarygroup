@@ -5,6 +5,8 @@ import { useApi } from './deps.js';
 export interface DebtorFilter {
   bucket: DebtorBucket;
   search: string;
+  /** Faqat eslatma yetib bormaydiganlar (T-530). */
+  unreachable?: boolean;
 }
 
 /** Bitta belgi bilan qidirilmaydi — har harfda butun ro'yxat qayta so'ralmasin. */
@@ -12,6 +14,7 @@ export function debtorsPath(f: DebtorFilter, cursor: string): string {
   const q = new URLSearchParams({ bucket: f.bucket, limit: '30' });
   const search = f.search.trim();
   if (search.length >= 2) q.set('search', search);
+  if (f.unreachable) q.set('unreachable', 'true');
   if (cursor) q.set('cursor', cursor);
   return `/billing/debtors?${q.toString()}`;
 }
@@ -21,6 +24,8 @@ export interface DebtorsData {
   total: bigint;
   /** Filtrdagi qarzdorlar soni (barcha sahifalar). */
   count: number;
+  /** Shu filtrda eslatma yetib bormaydiganlar. */
+  unreachable: number;
 }
 
 /** MS-08: eng ko'p kechikkan birinchi (saralash — serverda). */
@@ -35,6 +40,7 @@ export function useDebtors(filter: DebtorFilter) {
       items: d.pages.flatMap((p) => p.items),
       total: BigInt(d.pages[0]?.totalDebt ?? '0'),
       count: d.pages[0]?.count ?? 0,
+      unreachable: d.pages[0]?.unreachableCount ?? 0,
     }),
     placeholderData: (prev) => prev,
   });
