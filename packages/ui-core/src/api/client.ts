@@ -88,12 +88,18 @@ export class ApiClient {
 
   /** Strategiya orqali yangi token (parallel chaqiruvlar — bitta so'rov). */
   refresh(): Promise<boolean> {
-    this.renewing ??= this.renew((p, i) => this.send(p, i, false))
+    this.renewing ??= this.renew(async (p, i) => {
+      const res = await this.send(p, i, false);
+      // Limit (429) — sessiya tugagani emas: chaqiruvchiga o'z matni bilan xato bo'lib boradi.
+      if (res.status === 429) await this.parse(res);
+      return res;
+    })
       .then((token) => {
         this.accessToken = token;
         return token !== null;
       })
-      .catch(() => {
+      .catch((e: unknown) => {
+        if (e instanceof ApiError && e.status === 429) throw e;
         this.accessToken = null;
         return false;
       })

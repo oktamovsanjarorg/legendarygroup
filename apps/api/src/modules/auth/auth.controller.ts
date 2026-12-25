@@ -11,8 +11,10 @@ import { NoAudit } from '../../common/audit/audit.decorator.js';
 import { Public } from '../../common/decorators/public.decorator.js';
 import { ZodBody } from '../../common/decorators/zod.decorators.js';
 import { AppException } from '../../common/errors/app.exception.js';
+import { type RateLimit, RateLimiter } from '../../common/rate-limit/rate-limiter.js';
 import { auditContext, clientMeta } from './access-token.guard.js';
 import { AuthService, type Issued } from './auth.service.js';
+import { LOGIN_LIMITS } from './login-limits.js';
 import { REFRESH_TTL_MS, SessionsService } from './sessions.service.js';
 import { StaffUsers, toAuthUser } from './staff-users.js';
 import { TelegramAuthService } from './telegram-auth.service.js';
@@ -49,16 +51,22 @@ export class AuthController {
     @Inject(StaffUsers) private readonly staff: StaffUsers,
     @Inject(TelegramLoginService) private readonly telegram: TelegramLoginService,
     @Inject(TelegramAuthService) private readonly miniApp: TelegramAuthService,
+    @Inject(RateLimiter) private readonly limiter: RateLimiter,
   ) {}
+
+  private limit(rule: RateLimit, req: FastifyRequest): Promise<void> {
+    return this.limiter.hitOpen(rule, req.ip ?? 'unknown');
+  }
 
   /** Mini App (T-007): initData → access token (sessiyasiz, 15 daq). */
   @Post('telegram')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Mini App: Telegram initData → access token' })
-  telegramMiniApp(
+  async telegramMiniApp(
     @ZodBody(TelegramAuthRequest) body: z.output<typeof TelegramAuthRequest>,
     @Req() req: FastifyRequest,
   ) {
+    await this.limit(LOGIN_LIMITS.miniApp, req);
     return this.miniApp.exchange(body.initData, body.role, auditContext(req));
   }
 
@@ -66,6 +74,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Refresh rotatsiyasi (cookie)' })
   async refresh(@Req() req: FastifyRequest, @Res({ passthrough: true }) reply: FastifyReply) {
+    await this.limit(LOGIN_LIMITS.refresh, req);
     const token = req.cookies[REFRESH_COOKIE];
     const result = token
       ? await this.sessions.rotate(token, clientMeta(req))
@@ -120,6 +129,7 @@ export class AuthController {
     @Req() req: FastifyRequest,
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
+    await this.limit(LOGIN_LIMITS.poll, req);
     return done(
       reply,
       await this.telegram.poll(body.challengeId, clientMeta(req), auditContext(req)),

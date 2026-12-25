@@ -1,4 +1,4 @@
-import { webMessages as t } from '@lg/i18n';
+import { errorMessages, webMessages as t } from '@lg/i18n';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
@@ -121,6 +121,33 @@ describe('W-01 kirish: faqat Telegram (Q-98)', () => {
     fakeApi();
     const router = renderApp('/invite/abc');
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
+  });
+
+  it('429: sahifa ochilishida ham, kirishda ham oddiy matn koʻrinadi (T-534)', async () => {
+    const limited = () =>
+      json(429, { code: 'LOGIN_RATE_LIMITED', message: errorMessages.LOGIN_RATE_LIMITED });
+    vi.stubGlobal('fetch', async () => limited());
+    renderApp('/sessions');
+    expect((await screen.findByRole('alert')).textContent).toBe(errorMessages.LOGIN_RATE_LIMITED);
+  });
+
+  it('poll 429 — kutish toʻxtamaydi, keyin kirib ketadi (T-534)', async () => {
+    fakeApi();
+    const real = globalThis.fetch;
+    let limited = true;
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+      if (!url.endsWith('/auth/telegram/poll') || !limited) return real(url, init);
+      limited = false;
+      return json(429, {
+        code: 'LOGIN_RATE_LIMITED',
+        message: errorMessages.LOGIN_RATE_LIMITED,
+        details: { retryAfter: 1 },
+      });
+    });
+    const router = renderApp();
+    await submit('+998901112233');
+    expect(await screen.findByText(errorMessages.LOGIN_RATE_LIMITED)).toBeTruthy();
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'), { timeout: 3000 });
   });
 
   it("kirmagan foydalanuvchi himoyalangan sahifadan /login'ga", async () => {

@@ -50,6 +50,22 @@ describe('ApiClient (ADR 0006: single-flight refresh)', () => {
     expect(ended).toHaveBeenCalledOnce();
   });
 
+  it('refresh 429 — sessiya tugamaydi, limit matni chaqiruvchiga boradi (T-534)', async () => {
+    const fetchFn = vi.fn(async (url: string | URL | Request) =>
+      String(url).endsWith('/auth/refresh')
+        ? json(429, { code: 'LOGIN_RATE_LIMITED', message: 'Juda koʻp urinish.' })
+        : json(401, { code: 'UNAUTHORIZED' }),
+    );
+    const client = new ApiClient(viaRefresh, '/api', fetchFn as typeof fetch);
+    const ended = vi.fn();
+    client.onSessionEnd = ended;
+    await expect(client.request('/x')).rejects.toMatchObject({
+      status: 429,
+      message: 'Juda koʻp urinish.',
+    });
+    expect(ended).not.toHaveBeenCalled();
+  });
+
   it('server xatosi ApiError: kod, matn, tafsilot', async () => {
     const client = new ApiClient(viaRefresh, '/api', (async () =>
       json(422, {

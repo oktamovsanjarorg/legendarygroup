@@ -24,7 +24,9 @@ export function createFastifyOptions(env: EnvService): FastifyServerOptions {
     genReqId: genRequestId,
     // Javobda ham shu ID — mijoz xatoni xabar qilganda ishlatadi.
     requestIdLogLabel: 'requestId',
-    trustProxy: true,
+    // Faqat ichki tarmoqdagi proksiga (Caddy) ishonamiz: to'g'ridan-to'g'ri kelgan mijozning
+    // X-Forwarded-For'i e'tiborsiz — IP bo'yicha limitni soxta sarlavha bilan aylanib bo'lmaydi.
+    trustProxy: 'loopback, linklocal, uniquelocal',
     bodyLimit: 1024 * 1024,
     logger: {
       level,

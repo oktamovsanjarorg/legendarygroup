@@ -2,18 +2,15 @@ import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type { Redis } from 'ioredis';
 import type { AuditContext } from '../../common/audit/audit.service.js';
 import { AppException } from '../../common/errors/app.exception.js';
-import { type RateLimit, RateLimiter } from '../../common/rate-limit/rate-limiter.js';
+import { RateLimiter } from '../../common/rate-limit/rate-limiter.js';
 import { REDIS_TOKEN } from '../../common/redis/redis.tokens.js';
 import { AuthService, type Issued } from './auth.service.js';
+import { LOGIN_LIMITS } from './login-limits.js';
 import type { ClientMeta } from './sessions.service.js';
 import { defaultWebRole, StaffUsers } from './staff-users.js';
 import { confirmedKey, pendingKey, TelegramChallenges } from './telegram-challenges.js';
 
 export { CHALLENGE_TTL_S } from './telegram-challenges.js';
-/** Telefon bo'yicha — begona odam xodimga xabar yog'dirmasin; IP — keng (markazda bitta NAT). */
-const PHONE_LIMIT: RateLimit = { scope: 'login:tg:phone', limit: 5, windowS: 60 };
-const IP_LIMIT: RateLimit = { scope: 'login:tg', limit: 30, windowS: 60 };
-
 /**
  * "Telegram orqali kirish" (FR-AUTH-3 muqobili): web → challenge → bot xodimga tasdiq tugmasini
  * yuboradi (`StaffTelegramLoginRequested` event, T-010/T-109) → bot `/internal/auth/telegram/confirm`
@@ -34,8 +31,8 @@ export class TelegramLoginService {
     phone: string,
     ip: string | null,
   ): Promise<{ challengeId: string; expiresAt: string }> {
-    await this.limiter.hit(IP_LIMIT, ip ?? 'unknown');
-    await this.limiter.hit(PHONE_LIMIT, phone);
+    await this.limiter.hit(LOGIN_LIMITS.start, ip ?? 'unknown');
+    await this.limiter.hit(LOGIN_LIMITS.startPhone, phone);
     const user = await this.staff.byPhone(phone);
     const eligible =
       user && user.status === 'active' && user.telegramId && defaultWebRole(user.roles);

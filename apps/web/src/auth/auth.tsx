@@ -9,12 +9,15 @@ import {
   useState,
 } from 'react';
 import { api } from '../api/client.js';
+import { errorText } from '../api/errors.js';
 
 type Status = 'loading' | 'anonymous' | 'authenticated';
 
 interface AuthValue {
   status: Status;
   me: MeResult | null;
+  /** Sessiyani tiklab bo'lmagani sababi (429) — kirish sahifasida ko'rsatiladi. */
+  notice: string | null;
   permissions: ReadonlySet<string>;
   signIn: (accessToken: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -26,6 +29,7 @@ const AuthContext = createContext<AuthValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>('loading');
   const [me, setMe] = useState<MeResult | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const loadMe = useCallback(async () => {
     setMe(await api.request<MeResult>('/auth/me'));
@@ -37,16 +41,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setMe(null);
       setStatus('anonymous');
     };
-    void api.refresh().then((ok) => (ok ? loadMe() : setStatus('anonymous')));
+    void api.refresh().then(
+      (ok) => (ok ? loadMe() : setStatus('anonymous')),
+      (e: unknown) => {
+        setNotice(errorText(e));
+        setStatus('anonymous');
+      },
+    );
   }, [loadMe]);
 
   const value = useMemo<AuthValue>(
     () => ({
       status,
       me,
+      notice,
       permissions: new Set(me?.permissions ?? []),
       signIn: async (token) => {
         api.setToken(token);
+        setNotice(null);
         await loadMe();
       },
       signOut: async () => {
@@ -56,7 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setStatus('anonymous');
       },
     }),
-    [status, me, loadMe],
+    [status, me, notice, loadMe],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

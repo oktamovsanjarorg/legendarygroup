@@ -39,7 +39,7 @@ interface WaitProps {
 /** Bot tasdig'ini kutish (ADR 0006 §6). Xabar kelmasa — sababi va yo'li shu yerda (Q-98). */
 function TelegramWait({ challengeId, onDone, onCancel }: WaitProps) {
   const [error, setError] = useState<string | null>(null);
-  useTelegramPoll(challengeId, onDone, (e) => setError(message(e)));
+  useTelegramPoll(challengeId, onDone, (e) => setError(e === null ? null : message(e)));
   return (
     <Card className="flex flex-col gap-4">
       <CardTitle>{m.waitingTitle}</CardTitle>
@@ -94,7 +94,7 @@ function PhoneForm({ busy, error, onSubmit }: FormProps) {
 
 /** W-01: telefon → botda «Tasdiqlash» → panel. Parol va 2FA yo'q (Q-98). */
 export function LoginPage() {
-  const { signIn } = useAuth();
+  const { signIn, notice } = useAuth();
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -129,7 +129,7 @@ export function LoginPage() {
           onCancel={() => setChallengeId(null)}
         />
       ) : (
-        <PhoneForm busy={busy} error={error} onSubmit={(p) => void start(p)} />
+        <PhoneForm busy={busy} error={error ?? notice} onSubmit={(p) => void start(p)} />
       )}
     </main>
   );
