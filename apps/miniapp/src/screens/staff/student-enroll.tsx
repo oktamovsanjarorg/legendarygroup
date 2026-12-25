@@ -11,8 +11,10 @@ import {
 } from '@lg/ui-tg';
 import { ArrowRightLeft, LogOut, Percent, Snowflake } from 'lucide-react';
 import { useState } from 'react';
+import type { FirstMonth } from '../../data/first-month.js';
 import { freezeAction } from '../../data/staff-profile.js';
 import { enrollmentDates } from '../../data/staff-student.js';
+import { FirstMonthChoice } from './first-month-choice.js';
 import { EmptyRow, Fields, Screen } from './form-kit.js';
 import { ChoiceSection, ConfirmSheet } from './kit.js';
 
@@ -153,33 +155,47 @@ function GroupChoice(p: {
   );
 }
 
+export interface EnrollForm {
+  /** Bo'sh — tanlanmagan. */
+  groupId: string;
+  startDate: string;
+}
+
 /** Guruhga yozish (FR-STU-3) — yana bitta guruh yoki qaytgan o'quvchi. */
 export function EnrollView(p: {
   student: string;
-  today: string;
   groups: readonly GroupOption[];
   saving: boolean;
-  onSave: (v: { groupId: string; startDate: string }) => void;
+  form: EnrollForm;
+  onForm: (f: EnrollForm) => void;
+  firstMonth?: FirstMonth;
+  onSave: () => void;
 }) {
-  const [groupId, setGroup] = useState<string | null>(null);
-  const [startDate, setDate] = useState(p.today);
+  const { groupId, startDate } = p.form;
+  const quote = p.firstMonth?.quote;
+  const ask = quote?.askFullMonth === true;
   useMainButton({
     text: c.save,
-    disabled: groupId === null || startDate === '',
+    disabled: groupId === '' || startDate === '',
     loading: p.saving,
-    onClick: () => groupId && p.onSave({ groupId, startDate }),
+    onClick: p.onSave,
   });
   return (
     <Screen title={c.title} subtitle={p.student}>
-      <GroupChoice groups={p.groups} value={groupId} onChange={setGroup} />
-      <Fields footer={c.startHint}>
+      <GroupChoice
+        groups={p.groups}
+        value={groupId || null}
+        onChange={(id) => p.onForm({ ...p.form, groupId: id })}
+      />
+      <Fields footer={ask ? undefined : c.startHint}>
         <TextField
           label={c.startDate}
           type="date"
           value={startDate}
-          onChange={(e) => setDate(e.target.value)}
+          onChange={(e) => p.onForm({ ...p.form, startDate: e.target.value })}
         />
       </Fields>
+      {ask && p.firstMonth && <FirstMonthChoice {...p.firstMonth} quote={quote} />}
     </Screen>
   );
 }

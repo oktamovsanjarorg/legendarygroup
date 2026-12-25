@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { FirstMonthFull } from './enrollments.js';
 import { ACQUISITION_SOURCES, CreateStudentRequest, PhoneInput } from './students.js';
 
 /** Lidlar (T-107, FR-STU-4, W-08, W-35). */
@@ -68,7 +69,10 @@ export const ConvertLeadRequest = z.object({
     guardians: [],
     allowDuplicate: false,
   }),
-  enroll: z.object({ groupId: z.uuid(), startDate: IsoDate }).nullable().default(null),
+  enroll: z
+    .object({ groupId: z.uuid(), startDate: IsoDate, firstMonthFull: FirstMonthFull })
+    .nullable()
+    .default(null),
 });
 
 export const LeadListQuery = z.object({

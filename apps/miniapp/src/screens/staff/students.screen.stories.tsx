@@ -89,11 +89,16 @@ export const MS23a_Enrollment: Story = {
     />
   ),
 };
+const ENROLL = {
+  ...A,
+  form: { groupId: '', startDate: TODAY },
+  onForm: noop,
+};
 export const MS23a_Enroll: Story = {
-  render: () => <EnrollView {...A} today={TODAY} groups={groupOptions} />,
+  render: () => <EnrollView {...ENROLL} groups={groupOptions} />,
 };
 export const MS23a_NoGroups: Story = {
-  render: () => <EnrollView {...A} today={TODAY} groups={[]} />,
+  render: () => <EnrollView {...ENROLL} groups={[]} />,
 };
 export const MS23a_Transfer: Story = {
   render: () => (

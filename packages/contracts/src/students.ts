@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { AuthUser } from './auth.js';
+import { FirstMonthFull } from './enrollments.js';
 import { ORG_LIST_FILTERS } from './org.js';
 import { normalizePhone } from './phone.js';
 
@@ -65,7 +66,9 @@ export const CreateStudentRequest = StudentFields.partial()
     guardians: z.array(GuardianInput).max(4).default([]),
     allowDuplicate: z.boolean().default(false),
     /** Q-97: bitta qadamda guruhga ham yozish (Mini App «Yangi oʻquvchi»). */
-    enrollment: z.object({ groupId: z.uuid(), startDate: IsoDate }).optional(),
+    enrollment: z
+      .object({ groupId: z.uuid(), startDate: IsoDate, firstMonthFull: FirstMonthFull })
+      .optional(),
   });
 
 export const UpdateStudentRequest = StudentFields.partial().refine(

@@ -7,6 +7,8 @@ export interface ActiveEnrollmentInfo {
   startDate: string;
   endDate: string | null;
   discountPercent: number | null;
+  /** T-532: kelgan oyi to'liq hisoblanadi (BR-3). */
+  firstMonthFull: boolean;
   monthlyPrice: bigint;
   groupName: string;
   groupStatus: GroupStatus;

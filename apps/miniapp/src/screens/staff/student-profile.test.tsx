@@ -2,7 +2,7 @@ import { miniappMessages as t } from '@lg/i18n';
 import { TelegramProvider } from '@lg/ui-tg';
 import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   emptyGuardian,
@@ -248,15 +248,20 @@ describe('MS-23a aʼzolik (FR-STU-3, BR-9)', () => {
 
   it('guruhga yozish va koʻchirish: guruh va sana shart', () => {
     const onEnroll = vi.fn();
-    let wa = wrap(
-      <EnrollView
-        student="A"
-        today={TODAY}
-        groups={groupOptions}
-        saving={false}
-        onSave={onEnroll}
-      />,
-    );
+    const Enroll = () => {
+      const [form, setForm] = useState({ groupId: '', startDate: TODAY });
+      return (
+        <EnrollView
+          student="A"
+          groups={groupOptions}
+          form={form}
+          onForm={setForm}
+          saving={false}
+          onSave={() => onEnroll(form)}
+        />
+      );
+    };
+    let wa = wrap(<Enroll />);
     expect(wa.MainButton.params.is_active).toBe(false);
     fireEvent.click(button(/IELTS-2/));
     act(() => wa.MainButton.click());

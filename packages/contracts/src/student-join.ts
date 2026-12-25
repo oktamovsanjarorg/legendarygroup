@@ -87,6 +87,8 @@ export const JoinDecision = z.discriminatedUnion('action', [
     groupId: z.string().uuid(),
     /** 47-band: bazada kuchli moslik boʻlsa ham — «bu boshqa bola» deb tasdiqlandi. */
     confirmNew: z.boolean().optional(),
+    /** T-532 (BR-3): shu oy to'liq — faqat Direktor/Admin; bot kartasi yubormaydi. */
+    firstMonthFull: z.boolean().optional(),
   }),
   z.object({ action: z.literal('reject') }),
 ]);

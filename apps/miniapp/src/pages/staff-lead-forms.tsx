@@ -5,6 +5,7 @@ import { ActionSheet } from '@lg/ui-tg';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useClock } from '../data/deps.js';
+import { useFirstMonth } from '../data/first-month.js';
 import { QueryView } from '../data/query-view.js';
 import {
   convertRequest,
@@ -130,10 +131,11 @@ function ConvertForm({ lead }: { lead: LeadDto }) {
     fullName: lead.fullName,
     guardianPhone: lead.phone,
   }));
+  const month = useFirstMonth(form.groupId, form.startDate);
   const duplicate = save.error instanceof ApiError && save.error.code === 'POSSIBLE_DUPLICATE';
   const submit = (allowDuplicate: boolean) =>
     save.mutate(
-      { path: 'convert', body: convertRequest(form, allowDuplicate) },
+      { path: 'convert', body: convertRequest(form, allowDuplicate, month.firstMonthFull) },
       {
         onSuccess: (l) =>
           l.studentId &&
@@ -144,7 +146,7 @@ function ConvertForm({ lead }: { lead: LeadDto }) {
     <QueryView query={groups}>
       {(list) => (
         <>
-          {!duplicate && <ErrorNotice error={save.error} />}
+          {!duplicate && <ErrorNotice error={save.error ?? month.error} />}
           <NewStudentView
             title={c.convert}
             saveText={c.convertSave}
@@ -152,7 +154,8 @@ function ConvertForm({ lead }: { lead: LeadDto }) {
             today={today}
             groups={list}
             form={form}
-            saving={save.isPending}
+            firstMonth={month.view}
+            saving={save.isPending || month.loading}
             onForm={setForm}
             onSave={() => submit(false)}
           />

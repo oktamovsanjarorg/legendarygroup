@@ -1,9 +1,4 @@
-import type {
-  CreateStudentRequest,
-  FirstMonthQuote,
-  GroupListItem,
-  StudentDetail,
-} from '@lg/contracts';
+import type { CreateStudentRequest, GroupListItem, StudentDetail } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi } from './deps.js';
@@ -57,10 +52,21 @@ export function newStudentProblems(f: NewStudentForm, today: string): NewStudent
 export const newStudentValid = (f: NewStudentForm, today: string): boolean =>
   Object.keys(newStudentProblems(f, today)).length === 0;
 
+/** Guruh va kelgan sana; `firstMonthFull` — faqat «Toʻliq oy» tanlansa (T-532). */
+export const enrollmentOf = (
+  f: Pick<NewStudentForm, 'groupId' | 'startDate'>,
+  firstMonthFull: boolean,
+) => ({
+  groupId: f.groupId,
+  startDate: f.startDate,
+  ...(firstMonthFull ? { firstMonthFull } : {}),
+});
+
 /** Ekran → API (Q-97): bitta so'rov — o'quvchi, ota-ona, guruh. */
 export function newStudentRequest(
   f: NewStudentForm,
   allowDuplicate: boolean,
+  firstMonthFull = false,
 ): CreateStudentRequest {
   const gPhone = f.guardianPhone.trim();
   const gName = f.guardianName.trim() || `${f.fullName.trim()} ota-onasi`;
@@ -71,7 +77,7 @@ export function newStudentRequest(
     guardians: gPhone
       ? [{ fullName: gName, phone: gPhone, relation: 'guardian', isPrimary: true }]
       : [],
-    ...(f.groupId ? { enrollment: { groupId: f.groupId, startDate: f.startDate } } : {}),
+    ...(f.groupId ? { enrollment: enrollmentOf(f, firstMonthFull) } : {}),
     allowDuplicate,
   };
 }
@@ -82,19 +88,6 @@ export function useOpenGroups() {
   return useQuery({
     queryKey: ['staff', 'groups'],
     queryFn: () => api.request<GroupListItem[]>('/groups'),
-  });
-}
-
-/** BR-3 birinchi oy narxi — guruh va kelgan sana tanlangach (T-134). */
-export function useFirstMonth(groupId: string, startDate: string) {
-  const api = useApi();
-  return useQuery({
-    queryKey: ['staff', 'first-month', groupId, startDate],
-    queryFn: () =>
-      api.request<FirstMonthQuote>(
-        `/billing/first-month?groupId=${groupId}&startDate=${startDate}`,
-      ),
-    enabled: groupId !== '' && /^\d{4}-\d{2}-\d{2}$/.test(startDate),
   });
 }
 

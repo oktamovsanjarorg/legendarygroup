@@ -1,8 +1,9 @@
 import type { FirstMonthQueryInput, FirstMonthQuote } from '@lg/contracts';
 import { type Database, groups } from '@lg/db';
-import { calculateMidMonthEnrollmentPrice } from '@lg/domain';
+import { calculateMidMonthEnrollmentPrice, type Clock } from '@lg/domain';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
+import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { BillingRepository } from './billing.repository.js';
@@ -16,19 +17,21 @@ const monthEndOf = (period: string): string => {
 /**
  * T-134: BR-3 — generator (`calculateEnrollmentLine`) bilan bir xil hisob: kelgan kundan oy
  * oxirigacha rejalashtirilgan darslar / oydagi jami; dars yo'q bo'lsa — to'liq narx. Yopiq oy
- * (BR-39) — 0.
+ * (BR-39) — 0. T-532: `askFullMonth` — ikki summa farq qilsa va shu oy hisobi hozir yoziladigan
+ * bo'lsa (joriy, yopilmagan oy, guruh to'xtatilmagan) xodimdan so'raladi.
  */
 @Injectable()
 export class FirstMonthQuoteService {
   constructor(
     @Inject(DB_TOKEN) private readonly db: Database,
+    @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(BillingRepository) private readonly repo: BillingRepository,
     @Inject(ClosedMonthRepository) private readonly closed: ClosedMonthRepository,
   ) {}
 
   async quote(q: FirstMonthQueryInput): Promise<FirstMonthQuote> {
     const [group] = await this.db
-      .select({ price: groups.monthlyPrice })
+      .select({ price: groups.monthlyPrice, status: groups.status })
       .from(groups)
       .where(eq(groups.id, q.groupId));
     if (!group) throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
@@ -51,6 +54,12 @@ export class FirstMonthQuoteService {
       amount: closed ? '0' : price.toString(),
       lessonsLeft: left,
       lessonsTotal: total,
+      askFullMonth:
+        period === this.clock.today().slice(0, 7) &&
+        !closed &&
+        group.status !== 'paused' &&
+        left < total &&
+        price < group.price,
     };
   }
 }

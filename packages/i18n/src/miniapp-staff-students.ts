@@ -259,6 +259,16 @@ export const staffStudentMessages = {
     sendRequest: 'Directorga soʻrov',
     requestSent: 'Soʻrov Directorga yuborildi.',
   },
+  /** T-532 (BR-3): joriy oy oʻrtasida kelgan — shu oy uchun qancha toʻlaydi. */
+  firstMonth: {
+    title: '{month} uchun qancha toʻlaydi?',
+    full: 'Toʻliq oy',
+    fullHint: 'Oy boshidan hisoblanadi',
+    rest: 'Qolgan darslar',
+    restHint: 'Oy oxirigacha {n} ta dars',
+    restNone: 'Oy oxirigacha dars qolmagan',
+    next: '{month}dan har oy {sum}.',
+  },
   /** T-318: MS-04 filtri — ota-onasi botga ulanmagan oʻquvchilar (xabar bormaydi). */
   parentBot: {
     filter: 'Ota-ona botda emas',

@@ -116,6 +116,7 @@ describe('MS-04a Yangi oʻquvchi (Q-97)', () => {
       amount: '200000',
       lessonsLeft: 4,
       lessonsTotal: 8,
+      askFullMonth: false,
     };
     expect(quoteText(q)).toContain('4/8');
     expect(quoteText({ ...q, amount: '0' })).toContain(t.staffNew.firstMonthClosed.slice(-10));
@@ -128,6 +129,45 @@ describe('MS-04a Yangi oʻquvchi (Q-97)', () => {
     };
     expect(newStudentRequest(f, false).birthDate).toBe('2015-03-01');
     expect(newStudentValid({ ...f, birthDate: TODAY, phone: '901234567' }, TODAY)).toBe(false);
+  });
+
+  it('T-532: oy oʻrtasi — «qancha toʻlaydi?» kulrang izoh oʻrniga; soʻralmasa — izoh', () => {
+    const quote = {
+      period: '2026-12',
+      monthlyPrice: '450000',
+      amount: '103000',
+      lessonsLeft: 3,
+      lessonsTotal: 13,
+      askFullMonth: true,
+    };
+    const onFull = vi.fn();
+    const view = (askFullMonth: boolean, full = false) => (
+      <TelegramProvider webApp={createFakeWebApp()}>
+        <NewStudentView
+          today="2026-12-25"
+          groups={G}
+          form={{ ...emptyNewStudent('2026-12-25'), groupId: 'g1' }}
+          saving={false}
+          onForm={vi.fn()}
+          onSave={vi.fn()}
+          firstMonth={{ quote: { ...quote, askFullMonth }, full, onFull }}
+        />
+      </TelegramProvider>
+    );
+    const { rerender } = render(view(true));
+    expect(screen.getByRole('radiogroup', { name: 'Dekabr uchun qancha toʻlaydi?' })).toBeTruthy();
+    const radio = (name: RegExp) => screen.getByRole('radio', { name });
+    expect(radio(/Qolgan darslar.*3 ta dars.*103.000/).getAttribute('aria-checked')).toBe('true');
+    expect(radio(/Toʻliq oy.*450.000/).getAttribute('aria-checked')).toBe('false');
+    expect(screen.getByText(/^Yanvardan har oy 450.000.soʻm\.$/)).toBeTruthy();
+    expect(screen.queryByText(/3\/13/)).toBeNull();
+    fireEvent.click(radio(/Toʻliq oy/));
+    expect(onFull).toHaveBeenCalledWith(true);
+    rerender(view(true, true));
+    expect(radio(/Toʻliq oy/).getAttribute('aria-checked')).toBe('true');
+    rerender(view(false));
+    expect(screen.queryByRole('radiogroup')).toBeNull();
+    expect(screen.getByText(/3\/13/)).toBeTruthy();
   });
 
   it('soʻrov: guruh + kelgan sana; ota-ona ismi boʻsh — nomi avtomatik; kelajak sana — yaroqsiz', () => {
@@ -150,6 +190,12 @@ describe('MS-04a Yangi oʻquvchi (Q-97)', () => {
       ],
       enrollment: { groupId: 'g1', startDate: TODAY },
       allowDuplicate: false,
+    });
+    // T-532: faqat «Toʻliq oy» yuboriladi; standart — maydonsiz (qolgan darslar)
+    expect(newStudentRequest(f, false, true).enrollment).toEqual({
+      groupId: 'g1',
+      startDate: TODAY,
+      firstMonthFull: true,
     });
     expect(newStudentValid({ ...f, startDate: '2026-12-01' }, TODAY)).toBe(false);
     expect(newStudentValid({ ...f, guardianName: 'Onasi', guardianPhone: '' }, TODAY)).toBe(false);

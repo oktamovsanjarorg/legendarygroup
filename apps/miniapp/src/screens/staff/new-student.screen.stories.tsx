@@ -13,7 +13,16 @@ const G = [
   { id: 'g2', name: '2-guruh', course: { id: 'c', name: 'Matematika' } },
 ];
 
-function Flow(p: { groups: typeof G }) {
+const QUOTE = {
+  period: '2026-11',
+  monthlyPrice: '600000',
+  amount: '300000',
+  lessonsLeft: 6,
+  lessonsTotal: 12,
+};
+
+function Flow(p: { groups: typeof G; ask?: boolean }) {
+  const [full, setFull] = useState(false);
   const [form, setForm] = useState(() => ({
     ...emptyNewStudent(TODAY),
     fullName: 'Karimov Aziz',
@@ -27,16 +36,12 @@ function Flow(p: { groups: typeof G }) {
       saving={false}
       onForm={setForm}
       onSave={() => undefined}
-      quote={{
-        period: '2026-11',
-        monthlyPrice: '600000',
-        amount: '300000',
-        lessonsLeft: 6,
-        lessonsTotal: 12,
-      }}
+      firstMonth={{ quote: { ...QUOTE, askFullMonth: p.ask ?? true }, full, onFull: setFull }}
     />
   );
 }
 
 export const MS04a_New: Story = { tags: ['primary'], render: () => <Flow groups={G} /> };
+/** T-532: savol kerak emas — kulrang izoh. */
+export const MS04a_NoQuestion: Story = { render: () => <Flow groups={G} ask={false} /> };
 export const MS04a_NoGroups: Story = { render: () => <Flow groups={[]} /> };

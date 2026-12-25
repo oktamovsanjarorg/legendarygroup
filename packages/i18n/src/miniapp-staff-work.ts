@@ -58,6 +58,7 @@ export const staffWorkMessages = {
     strongConfirm: 'Bu boshqa bola ekaniga ishonchim komil — yangi oʻquvchi qilib qoʻshish:',
     reject: 'Begona — rad etish',
     pickGroup: 'Qaysi guruhga?',
+    add: 'Guruhga qoʻshish',
     done: 'Bajarildi',
     cancel: 'Bekor qilish',
   },

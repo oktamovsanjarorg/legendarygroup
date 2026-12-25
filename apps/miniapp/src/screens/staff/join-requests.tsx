@@ -1,7 +1,14 @@
-import type { GroupListItem, JoinSuggestion, StudentJoinRequestItem } from '@lg/contracts';
+import type {
+  FirstMonthQuote,
+  GroupListItem,
+  JoinSuggestion,
+  StudentJoinRequestItem,
+} from '@lg/contracts';
 import { formatDateTime, formatPhone, miniappMessages as t } from '@lg/i18n';
-import { ActionSheet, EmptyState, ListItem, Section } from '@lg/ui-tg';
+import { ActionSheet, EmptyState, ListItem, Section, useMainButton } from '@lg/ui-tg';
+import { Check } from 'lucide-react';
 import { useState } from 'react';
+import { FirstMonthChoice } from './first-month-choice.js';
 import { CallLink } from './kit.js';
 
 const j = t.joinReq;
@@ -91,6 +98,9 @@ export function JoinRequestsView({
   );
 }
 
+const groupLine = (g: GroupListItem) =>
+  [g.course.name, g.mainTeacher?.fullName].filter(Boolean).join(' · ');
+
 /** Guruhga yangi oʻquvchi qilib qoʻshish: joriy guruhlar (ustozga — server oʻz guruhlari bilan cheklaydi). */
 export function JoinGroupView({
   req,
@@ -125,13 +135,42 @@ export function JoinGroupView({
           <ListItem
             key={g.id}
             title={g.name}
-            subtitle={[g.course.name, g.mainTeacher?.fullName].filter(Boolean).join(' · ')}
+            subtitle={groupLine(g)}
             chevron
             disabled={busy}
             onClick={() => onPick(g)}
           />
         ))}
       </Section>
+    </main>
+  );
+}
+
+/** T-532: guruh tanlandi, oy oʻrtasi — shu oy uchun qancha toʻlashi (kelgan kun — bugun). */
+export function JoinMonthView(p: {
+  req: StudentJoinRequestItem;
+  group: GroupListItem;
+  quote: FirstMonthQuote;
+  saving: boolean;
+  /** Guruhga bosilsa — roʻyxatga qaytadi. */
+  onBack: () => void;
+  onSave: (firstMonthFull: boolean) => void;
+}) {
+  const [full, setFull] = useState(false);
+  useMainButton({ text: j.add, loading: p.saving, onClick: () => p.onSave(full) });
+  return (
+    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
+      <h1 className="px-2 text-xl font-semibold text-text">{nameOf(p.req)}</h1>
+      <Section>
+        <ListItem
+          title={<span className="font-semibold text-link">{p.group.name}</span>}
+          subtitle={groupLine(p.group)}
+          after={<Check className="size-5 text-primary" aria-label={t.staffNew.selected} />}
+          disabled={p.saving}
+          onClick={p.onBack}
+        />
+      </Section>
+      <FirstMonthChoice quote={p.quote} full={full} onFull={setFull} />
     </main>
   );
 }

@@ -24,6 +24,7 @@ interface EnrollInput {
   groupId: string;
   startDate: string;
   discountPercent?: number | null;
+  firstMonthFull?: boolean;
 }
 
 /**
@@ -44,7 +45,10 @@ export class EnrollmentsService {
   async enroll(ctx: AuditContext, input: EnrollInput, outer?: Transaction): Promise<EnrollmentDto> {
     return this.mapOverlap(() =>
       (outer ?? this.db).transaction(async (tx) => {
-        const { row, groupName } = await this.insert(tx, input);
+        // T-532: tanlov faqat joriy oyda kelganga; boshqa oyga keyin tuzatilsa kutilmagan summa chiqmasin
+        const current = input.startDate.slice(0, 7) === this.clock.today().slice(0, 7);
+        const firstMonthFull = current && (input.firstMonthFull ?? false);
+        const { row, groupName } = await this.insert(tx, { ...input, firstMonthFull });
         await this.audit.record(
           ctx,
           {

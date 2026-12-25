@@ -5,7 +5,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import type { ActiveEnrollmentInfo } from './billing.types.js';
-import { enrollmentLine } from './enrollment-line.js';
+import { billedFrom, enrollmentLine } from './enrollment-line.js';
 import {
   billableGroup,
   countPlannedLessons,
@@ -41,14 +41,14 @@ export class FutureMonthsRepository {
     const planned = lessonHorizon(this.clock.today());
     for (const { period, ...enrollment } of await this.enrollments(studentId, from, client)) {
       const month = { period, start: `${period}-01`, end: monthEndYmd(period) };
-      if (enrollment.startDate > month.start && month.end > planned) {
+      const start = billedFrom(enrollment, month.start);
+      if (start > month.start && month.end > planned) {
         // Oy o'rtasida keladi, darslari hali rejalanmagan: ulushi (BR-3) noma'lum — taxmin yozilmaydi
         months.delete(period);
         break;
       }
       const { amount } = await enrollmentLine(repo, enrollment, month);
       if (amount <= 0n) continue;
-      const start = enrollment.startDate > month.start ? enrollment.startDate : month.start;
       const seen = months.get(period);
       months.set(period, {
         period,
@@ -77,6 +77,7 @@ export class FutureMonthsRepository {
         startDate: enrollments.startDate,
         endDate: enrollments.endDate,
         discountPercent: enrollments.discountPercent,
+        firstMonthFull: enrollments.firstMonthFull,
         monthlyPrice: groups.monthlyPrice,
         groupName: groups.name,
         groupStatus: groups.status,

@@ -143,6 +143,9 @@ export class JoinRequestsService {
       userAgent: null,
       requestId: null,
     };
+    // T-532: to'lov tanlovi — `student.manage` ishi, ustozga yo'q
+    if (actor.role === 'teacher' && d.action === 'group' && d.firstMonthFull)
+      throw new AppException(HttpStatus.FORBIDDEN, 'FORBIDDEN');
     const done = await this.db.transaction(async (tx) => {
       const req = await this.lockPending(tx, requestId);
       const { studentId, text, groupName } = await this.apply({ tx, ctx, actor, req, d });
@@ -204,7 +207,12 @@ export class JoinRequestsService {
     const today = this.clock.today();
     const e = await this.enrollments.enroll(
       ctx,
-      { studentId: created.id, groupId: d.groupId, startDate: today },
+      {
+        studentId: created.id,
+        groupId: d.groupId,
+        startDate: today,
+        firstMonthFull: d.firstMonthFull,
+      },
       tx,
     );
     await this.attach(tx, created.id, req);

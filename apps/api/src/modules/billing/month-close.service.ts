@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { PenaltyConfigSchema } from '@lg/contracts';
 import { calculateFreezeCredit, calculateLessonCredit, calculatePenalty } from '@lg/domain';
 import { SettingsService } from '../settings/index.js';
+import { billedFrom } from './enrollment-line.js';
 import { MonthCloseRepository, type PrevTuition } from './month-close.repository.js';
 
 /** Yangi oy invoice'iga o'tgan oy yopilishidan tushadigan tuzatishlar (BR-2). */
@@ -66,8 +67,8 @@ export class MonthCloseService {
     base: unknown,
   ): Promise<MonthAdjustment> {
     // T-190: undirilgan summa a'zolik boshlangan kundan oy oxirigacha bo'lgan darslar uchun (BR-3);
-    // kredit — shu oynada va a'zolik tugaguncha bekor qilinganlar (BR-4 — oy to'liq undirilgan).
-    const from = r.startDate > range.from ? r.startDate : range.from;
+    // «To'liq oy» (T-532) — oy boshidan, 1-sanadan o'qiganlardek. Kredit — shu oynada va a'zolik tugaguncha bekor qilinganlar (BR-4 — oy to'liq undirilgan).
+    const from = billedFrom(r, range.from);
     const until = r.endDate !== null && r.endDate < range.to ? r.endDate : range.to;
     const { total, cancelled } = await this.repo.lessonCounts(r.groupId, from, range.to, until);
     const frozen = await this.repo.frozenLessons(r.enrollmentId, r.groupId, from, range.to);

@@ -13,10 +13,17 @@ export type EnrollmentStateCode = (typeof ENROLLMENT_STATES)[number];
 const IsoDate = z.iso.date();
 const Note = z.string().trim().max(500);
 
+/**
+ * T-532 (BR-3): joriy oy o'rtasida kelgan — shu oy to'liq (`true`) yoki qolgan darslar bo'yicha.
+ * Yuborilmasa (eski ilova) — qolgan darslar.
+ */
+export const FirstMonthFull = z.boolean().default(false);
+
 export const EnrollRequest = z.object({
   studentId: z.uuid(),
   groupId: z.uuid(),
   startDate: IsoDate,
+  firstMonthFull: FirstMonthFull,
 });
 
 /** `transferred` — faqat ko'chirish endpoint'i orqali. */

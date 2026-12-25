@@ -20,6 +20,7 @@ export interface PrevTuition {
   period: string;
   /** A'zolik oynasi (T-190): kredit faqat shu kunlardagi darslar uchun. */
   startDate: string;
+  firstMonthFull: boolean;
   endDate: string | null;
   penaltyConfig: Record<string, unknown> | null;
 }
@@ -71,6 +72,7 @@ export class MonthCloseRepository {
         period: invoices.period,
         status: invoices.status,
         startDate: enrollments.startDate,
+        firstMonthFull: enrollments.firstMonthFull,
         endDate: enrollments.endDate,
         penaltyConfig: groups.penaltyConfig,
       })
