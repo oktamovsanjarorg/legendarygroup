@@ -1,6 +1,7 @@
 import type { FirstMonthQuote } from '@lg/contracts';
 import { capitalize, formatMoney, miniappMessages as t, monthName } from '@lg/i18n';
 import { Section } from '@lg/ui-tg';
+import { useEffect, useRef } from 'react';
 import type { FirstMonth } from '../../data/first-month.js';
 
 const c = t.firstMonth;
@@ -49,30 +50,37 @@ function Option(p: {
  */
 export function FirstMonthChoice(p: Omit<FirstMonth, 'quote'> & { quote: FirstMonthQuote }) {
   const { quote: q, full, onFull } = p;
+  const ref = useRef<HTMLDivElement>(null);
+  // Guruhlar roʻyxati uzun boʻlsa savol ekrandan pastda qoladi — koʻrinmay soʻralmasin
+  useEffect(() => ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), []);
   const title = c.title.replace('{month}', capitalize(monthName(q.period)));
   const next = c.next
     .replace('{month}', capitalize(monthName(nextMonth(q.period))))
     .replace('{sum}', formatMoney(BigInt(q.monthlyPrice)));
   return (
-    <Section title={title} footer={next}>
-      <li>
-        <div role="radiogroup" aria-label={title}>
-          <Option
-            label={c.full}
-            hint={c.fullHint}
-            amount={q.monthlyPrice}
-            checked={full}
-            onPick={() => onFull(true)}
-          />
-          <Option
-            label={c.rest}
-            hint={q.lessonsLeft > 0 ? c.restHint.replace('{n}', String(q.lessonsLeft)) : c.restNone}
-            amount={q.amount}
-            checked={!full}
-            onPick={() => onFull(false)}
-          />
-        </div>
-      </li>
-    </Section>
+    <div ref={ref} className="scroll-mb-4">
+      <Section title={title} footer={next}>
+        <li>
+          <div role="radiogroup" aria-label={title}>
+            <Option
+              label={c.full}
+              hint={c.fullHint}
+              amount={q.monthlyPrice}
+              checked={full}
+              onPick={() => onFull(true)}
+            />
+            <Option
+              label={c.rest}
+              hint={
+                q.lessonsLeft > 0 ? c.restHint.replace('{n}', String(q.lessonsLeft)) : c.restNone
+              }
+              amount={q.amount}
+              checked={!full}
+              onPick={() => onFull(false)}
+            />
+          </div>
+        </li>
+      </Section>
+    </div>
   );
 }
