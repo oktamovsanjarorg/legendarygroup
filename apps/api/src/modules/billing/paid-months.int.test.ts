@@ -175,8 +175,16 @@ describe('Oy tugmalari va chekdagi muddat (T-529)', () => {
     const want = { from: cur, to: after, until: monthEndYmd(after), paymentId: p.id };
     expect(await paidMonths(id)).toMatchObject(want);
     expect((await coverage(id)).months[0]?.period).toBe(shift(3));
+    // Chekda oldindan toʻlangan oylar ham; hisob yozilgach roʻyxat oʻzgarmaydi
+    const later = await pay(id, PRICE);
+    const periods = async (x: PaymentDetail) =>
+      (await call('GET', `receipts/${x.receiptNumber}`)).json<PublicReceipt>().periods;
+    expect(await periods(p)).toEqual([cur, next, after]);
+    expect(await periods(later)).toEqual([shift(3)]);
     await t.app.get(BillingGeneratorService).generateMonthlyInvoices(next);
-    expect((await coverage(id)).months[0]?.period).toBe(shift(3));
+    expect(await periods(p)).toEqual([cur, next, after]);
+    expect(await periods(later)).toEqual([shift(3)]);
+    expect((await coverage(id)).months[0]?.period).toBe(shift(4));
   });
 
   it('BR-16: bekor qilingan toʻlov — «toʻlangan» yoʻqoladi, oy yana tanlanadi, chekda oy yoʻq', async () => {

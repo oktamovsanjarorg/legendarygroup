@@ -21,6 +21,12 @@ export interface PaymentRef {
   receiptNumber: string | null;
 }
 
+export interface AdvanceShare {
+  studentId: string;
+  before: bigint;
+  amount: bigint;
+}
+
 /** Bekor qilinmagan (storno yo'q) to'lov. */
 const EFFECTIVE = sql.raw('NOT EXISTS (SELECT 1 FROM payments r WHERE r.reversal_of = p.id)');
 const nextMonthStart = (period: string) => addMonthsClamped(`${period}-01`, 1);
@@ -87,6 +93,22 @@ export class CoverageAccountRepository {
       JOIN invoices i ON i.id = il.invoice_id
       WHERE pa.payment_id = ${paymentId} AND pa.amount > 0 ORDER BY i.period`);
     return rows.map((r) => r.period);
+  }
+
+  /** To'lovning hisobga hali o'tmagan qismi va undan oldingi to'lovlarniki (samaralilar). */
+  async advanceShare(paymentId: string): Promise<AdvanceShare | null> {
+    const [row] = await this.db.execute<{ student_id: string; before: string; amount: string }>(sql`
+      WITH rest AS (
+        SELECT p.id, p.student_id, p.paid_at, p.amount - (SELECT coalesce(sum(pa.amount), 0)
+          FROM payment_allocations pa WHERE pa.payment_id = p.id) AS amount
+        FROM payments p WHERE p.amount > 0 AND ${EFFECTIVE}
+          AND p.student_id = (SELECT student_id FROM payments WHERE id = ${paymentId}))
+      SELECT me.student_id, me.amount::text AS amount, coalesce((SELECT sum(o.amount) FROM rest o
+        WHERE (o.paid_at, o.id) < (me.paid_at, me.id)), 0)::text AS before
+      FROM rest me WHERE me.id = ${paymentId} AND me.amount > 0`);
+    return row
+      ? { studentId: row.student_id, before: BigInt(row.before), amount: BigInt(row.amount) }
+      : null;
   }
 
   private async lastPayment(where: ReturnType<typeof sql>): Promise<PaymentRef | null> {

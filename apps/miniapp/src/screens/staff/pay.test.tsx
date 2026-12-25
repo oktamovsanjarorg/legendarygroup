@@ -190,9 +190,9 @@ describe('MS-07 qaysi oy uchun (T-529, BR-40, BR-12)', () => {
     expect(screen.getByText(m.coverWait)).toBeTruthy();
   });
 
-  it('bir nomli ikki oy — yili bilan; «Qarzni toʻliq» faqat bir necha oylik qarzda', () => {
+  it('bir nomli ikki oy — keyingisi yili bilan; «Qarzni toʻliq» faqat bir necha oylik qarzda', () => {
     open(debtPreview([DEC, JAN, month('2027-12', '31', 8_450_000n, false)]));
-    expect(btn('Dekabr 2026')).toBeTruthy();
+    expect(screen.getByText('Dekabr')).toBeTruthy();
     expect(btn('Dekabr 2027')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Qarzni/ })).toBeNull();
   });
