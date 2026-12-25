@@ -130,7 +130,7 @@ export class CoverageAccountRepository {
       paid: string;
       joined: string | null;
     }>(sql`
-      SELECT i.period, sum(il.amount)::text AS billed, 
+      SELECT i.period, sum(il.amount)::text AS billed,
         min(CASE WHEN e.first_month_full THEN date_trunc('month', e.start_date)::date
           ELSE e.start_date END)::text AS joined,
         sum((SELECT coalesce(sum(pa.amount), 0) FROM payment_allocations pa

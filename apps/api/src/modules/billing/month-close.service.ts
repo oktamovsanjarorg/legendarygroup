@@ -67,7 +67,8 @@ export class MonthCloseService {
     base: unknown,
   ): Promise<MonthAdjustment> {
     // T-190: undirilgan summa a'zolik boshlangan kundan oy oxirigacha bo'lgan darslar uchun (BR-3);
-    // «To'liq oy» (T-532) — oy boshidan, 1-sanadan o'qiganlardek. Kredit — shu oynada va a'zolik tugaguncha bekor qilinganlar (BR-4 — oy to'liq undirilgan).
+    // «To'liq oy» (T-532) — oy boshidan, 1-sanadan o'qiganlardek.
+    // Kredit — shu oynada va a'zolik tugaguncha bekor qilinganlar (BR-4 — oy to'liq undirilgan).
     const from = billedFrom(r, range.from);
     const until = r.endDate !== null && r.endDate < range.to ? r.endDate : range.to;
     const { total, cancelled } = await this.repo.lessonCounts(r.groupId, from, range.to, until);
