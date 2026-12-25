@@ -1,8 +1,9 @@
 import type { EventPayloads, RoleCode } from '@lg/contracts';
 import { closeDb, createDb, type Database, invoices, outboxEvents, seed } from '@lg/db';
-import { formatDateToYmd } from '@lg/domain';
+import { addDays, formatDateToYmd } from '@lg/domain';
 import { asc, eq } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { expectMoneyInvariants } from '../../test/money-invariants.js';
 import { tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
 import { EventHandlers } from '../outbox/index.js';
@@ -11,6 +12,7 @@ let t: TestApp;
 let db: Database;
 let tokens: Map<RoleCode, string>;
 let groupId = '';
+let otherGroupId = '';
 const today = formatDateToYmd(new Date());
 const period = today.slice(0, 7);
 const prev = (() => {
@@ -67,6 +69,12 @@ beforeAll(async () => {
   groupId = await idOf('groups', {
     courseId: course,
     name: 'S-1',
+    maxStudents: 20,
+    startDate: today,
+  });
+  otherGroupId = await idOf('groups', {
+    courseId: course,
+    name: 'S-2',
     maxStudents: 20,
     startDate: today,
   });
@@ -134,6 +142,94 @@ describe('T-145 boshlangʻich holat (BR-3, BR-12)', () => {
     expect((await call('GET', `billing/students/${late.id}/setup`)).json()).toEqual({
       done: true,
       period,
+    });
+  });
+
+  describe('T-527: toʻlov bekor qilingach sozlash qaytadi (BR-3, BR-16)', () => {
+    afterEach(() => expectMoneyInvariants(db));
+    const state = async (id: string) =>
+      (await call('GET', `billing/students/${id}/setup`)).json<{ done: boolean }>().done;
+    const setup = (s: { id: string; enrollmentId: string }, startDate: string) =>
+      call('POST', `billing/students/${s.id}/setup`, {
+        enrollments: [{ enrollmentId: s.enrollmentId, startDate }],
+      });
+    const pay = async (studentId: string, amount: string) =>
+      (await call('POST', 'billing/payments', { studentId, amount, method: 'cash' })).json<{
+        id: string;
+      }>().id;
+    const reverse = (id: string) =>
+      call('POST', `billing/payments/${id}/reverse`, { reason: 'Sana xato' });
+    const debt = async (id: string) =>
+      (await call('GET', `billing/ledger/${id}/summary`)).json<{ totalDebt: string }>().totalDebt;
+
+    it('BR-16: hamma toʻlov bekor qilinsa ochiladi, hisob qayta yoziladi; keyin yopiladi', async () => {
+      const s = await student('Bekor Testov');
+      await deliver(s.enrollmentId);
+      const first = await pay(s.id, '1000');
+      const second = await pay(s.id, '2000');
+      expect(await state(s.id)).toBe(true);
+      expect((await reverse(first)).statusCode).toBe(201);
+      // Bittasi hali amalda — hisob tarixi bor
+      expect(await state(s.id)).toBe(true);
+      expect((await setup(s, `${period}-01`)).statusCode).toBe(409);
+      expect((await reverse(second)).statusCode).toBe(201);
+      expect(await state(s.id)).toBe(false);
+
+      const res = await setup(s, `${prev}-20`);
+      expect([res.statusCode, res.json()]).toEqual([200, { done: true, period }]);
+      expect(await debt(s.id)).toBe('600000');
+      expect((await setup(s, today)).statusCode).toBe(409);
+      // Yangi toʻlov eski (bekor qilingan) taqsimotga aralashmaydi
+      await pay(s.id, '600000');
+      expect(await debt(s.id)).toBe('0');
+    });
+
+    it('BR-16: bir marta sozlangan, keyin toʻlov bekor qilingan — sana yana tuzatiladi', async () => {
+      const s = await student('Qayta Sozlash');
+      await deliver(s.enrollmentId);
+      await setup(s, `${prev}-20`);
+      await reverse(await pay(s.id, '600000'));
+      expect(await state(s.id)).toBe(false);
+      expect((await setup(s, `${prev}-25`)).statusCode).toBe(200);
+      expect(await debt(s.id)).toBe('600000');
+      expect(await state(s.id)).toBe(true);
+    });
+
+    it('BR-12: oldingi oy qarzi kiritilgan boʻlsa — ochilmaydi (qarz takrorlanmasin)', async () => {
+      const s = await student('Eski Qarzli');
+      await call('POST', `billing/students/${s.id}/setup`, {
+        enrollments: [{ enrollmentId: s.enrollmentId, startDate: `${prev}-05` }],
+        openingDebts: [{ enrollmentId: s.enrollmentId, period: prev, amount: '600000' }],
+      });
+      await reverse(await pay(s.id, '1200000'));
+      expect(await state(s.id)).toBe(true);
+      expect(await debt(s.id)).toBe('1200000');
+    });
+
+    it('BR-4: guruhi almashgan — ochilmaydi (koʻchgan oy ikki guruhda hisoblanmasin)', async () => {
+      const s = await student('Koʻchgan Testov');
+      await deliver(s.enrollmentId);
+      const paid = await pay(s.id, '1000');
+      const moved = await call('POST', `enrollments/${s.enrollmentId}/transfer`, {
+        toGroupId: otherGroupId,
+        date: addDays(today, 1),
+      });
+      expect(moved.statusCode).toBeLessThan(300);
+      const before = await debt(s.id);
+      expect((await reverse(paid)).statusCode).toBe(201);
+      expect(await state(s.id)).toBe(true);
+      expect((await setup(s, today)).statusCode).toBe(409);
+      expect(BigInt(await debt(s.id))).toBe(BigInt(before) + 1000n);
+    });
+
+    it('BR-39: oldingi oyi kechirilgan (void) — ochilmaydi', async () => {
+      const s = await student('Kechirilgan Testov');
+      await deliver(s.enrollmentId);
+      await db
+        .insert(invoices)
+        .values({ studentId: s.id, period: prev, dueDate: `${prev}-05`, status: 'void' });
+      await reverse(await pay(s.id, '1000'));
+      expect(await state(s.id)).toBe(true);
     });
   });
 

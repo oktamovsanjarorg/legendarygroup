@@ -127,15 +127,19 @@ function CardActions(p: { onSetup?: () => void; onPay?: () => void; onResults?: 
   );
 }
 
-function DebtBox({ debt }: { debt: bigint }) {
+/** Hisob yozilayotganda «Qarz yoʻq» deyilmaydi (T-527): qarzi bir necha soniyada chiqadi. */
+function DebtBox({ debt, pending }: { debt: bigint; pending?: boolean }) {
+  const settled = pending ? (
+    <span role="status" className="text-xl font-semibold text-text-muted">
+      {t.staffProfile.billing}
+    </span>
+  ) : (
+    <span className="text-xl font-semibold text-success">{t.childHome.settled}</span>
+  );
   return (
     <div className={`flex flex-col gap-1 rounded-xl p-4 ${debt > 0n ? 'bg-danger-bg' : 'bg-bg'}`}>
       <span className="text-sm text-text-muted">{t.studentCard.debt}</span>
-      {debt > 0n ? (
-        <MoneyText amount={-debt} className="text-2xl font-bold" />
-      ) : (
-        <span className="text-xl font-semibold text-success">{t.childHome.settled}</span>
-      )}
+      {debt > 0n ? <MoneyText amount={-debt} className="text-2xl font-bold" /> : settled}
     </div>
   );
 }
@@ -151,6 +155,7 @@ export function StudentCardView({
   details,
   invite,
   onGuardian,
+  billingPending,
 }: {
   s: StudentHit;
   guardians: readonly Guardian[];
@@ -168,6 +173,8 @@ export function StudentCardView({
   invite?: ReactNode;
   /** T-234: `student.manage`siz xodim (ustoz) — ota-onani ochib uzadi. */
   onGuardian?: (guardianId: string) => void;
+  /** T-527: birinchi oy hisobi hali yozilmoqda. */
+  billingPending?: boolean;
 }) {
   const active = manage && !manage.m.archived ? manage : undefined;
   return (
@@ -181,7 +188,7 @@ export function StudentCardView({
           </p>
         )}
       </header>
-      <DebtBox debt={s.debt} />
+      <DebtBox debt={s.debt} pending={billingPending} />
       <CardActions onSetup={onSetup} onPay={onPay} onResults={onResults} />
       {manage?.m.archived && <ArchivedBanner />}
       {manage ? (

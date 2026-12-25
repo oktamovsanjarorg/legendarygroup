@@ -69,7 +69,6 @@ export const staffMessages = {
       results: 'Natijalar',
       reports: 'Hisobotlar',
       forecasts: 'Prognozlar',
-      debtReset: 'Hisobni noldan boshlash',
       people: 'Xodimlar',
       settings: 'Sozlamalar',
       assistant: 'AI yordamchi',
@@ -222,13 +221,14 @@ export const staffMessages = {
   /** MS-05b Boshlangʻich holat (T-145, Q-94): kelgan sana va tizimdan oldingi qarz. */
   staffSetup: {
     open: 'Toʻlov holatini sozlash',
-    openHint: 'Kelgan sanasi va oldingi oylar — bir marta, toʻlov qabul qilishdan oldin.',
+    openHint: 'Kelgan sanasi va oldingi oylar — toʻlov qabul qilishdan oldin.',
     title: 'Toʻlov holati',
     hint: 'Oʻquvchi qachon kelgan va qaysi oylar uchun toʻlamagan? Kiritilmagan oʻtgan oylar toʻlangan hisoblanadi.',
     startDate: 'Kelgan sana',
     months: 'Oldingi oylar',
     paid: 'Toʻlangan',
     unpaid: 'Toʻlanmagan',
+    needAmount: 'Summani kiriting, aks holda bu oy toʻlangan hisoblanadi.',
     noMonths: 'Shu oyda kelgan — oldingi oy yoʻq.',
     current: 'Joriy oy hisobi kelgan sanaga qarab avtomatik yoziladi.',
     save: 'Saqlash',

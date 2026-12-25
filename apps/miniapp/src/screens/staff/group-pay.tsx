@@ -32,6 +32,15 @@ export interface GroupPayViewProps {
 const PAY_BTN =
   'min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold active:opacity-70 disabled:opacity-50';
 
+/** Summa shu oylikdan katta boʻlsa — nega (T-527): eski oylar va/yoki boshqa guruh qarzi. */
+const whyMore = (r: GroupPayRow): string =>
+  [
+    r.olderDebt > 0n && g.olderDebt.replace('{amount}', formatMoney(r.olderDebt)),
+    r.otherDebt > 0n && g.otherDebt.replace('{amount}', formatMoney(r.otherDebt)),
+  ]
+    .filter(Boolean)
+    .join(', ');
+
 interface RowProps {
   r: GroupPayRow;
   busy: boolean;
@@ -49,7 +58,7 @@ function Row(p: RowProps) {
       ? null
       : g.dueLine.replace('{due}', formatMoney(r.due)).replace('{paid}', formatMoney(r.paid));
   return (
-    <li className="flex items-center gap-3 border-b border-border px-4 py-2 last:border-0">
+    <li className="flex flex-wrap items-center gap-x-3 border-b border-border px-4 py-2 last:border-0">
       <button
         type="button"
         className="flex min-h-11 min-w-0 flex-1 flex-col text-left"
@@ -80,6 +89,10 @@ function Row(p: RowProps) {
         <button type="button" onClick={p.onOther} className={`${PAY_BTN} text-link`}>
           {g.payAny}
         </button>
+      )}
+      {/* To'liq qatorda: tor telefonda tugma yonida siqilib qolmasin */}
+      {r.toClose > 0n && whyMore(r) && (
+        <p className="basis-full pb-1 text-right text-sm text-warning">{whyMore(r)}</p>
       )}
     </li>
   );
@@ -168,7 +181,11 @@ function ConfirmPay(p: {
             ]
           : []
       }
-    />
+    >
+      {ask && whyMore(ask) && (
+        <p className="px-4 pb-3 text-center text-sm text-text">{whyMore(ask)}</p>
+      )}
+    </ActionSheet>
   );
 }
 

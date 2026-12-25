@@ -1,5 +1,5 @@
 import type { DebtWriteOffPreview } from '@lg/contracts';
-import { miniappMessages as t } from '@lg/i18n';
+import { formatPeriod, miniappMessages as t } from '@lg/i18n';
 import { TelegramProvider } from '@lg/ui-tg';
 import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -26,13 +26,15 @@ const PREVIEW: DebtWriteOffPreview = {
   ],
 };
 
-const view = (preview = PREVIEW, onSubmit = vi.fn(), onStep = vi.fn()) => {
+const view = (preview = PREVIEW, current = '2026-12') => {
+  const onSubmit = vi.fn();
+  const onStep = vi.fn();
   const wa: FakeWebApp = createFakeWebApp();
   render(
     <TelegramProvider webApp={wa}>
       <DebtResetView
         period="2026-11"
-        current="2026-12"
+        current={current}
         onStep={onStep}
         preview={preview}
         busy={false}
@@ -71,5 +73,30 @@ describe('MS-36 Hisobni noldan boshlash (T-194, BR-39)', () => {
     expect(wa.MainButton.params.is_visible).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: t.staffKit.prevMonth }));
     expect(onStep).toHaveBeenCalledWith(-1);
+  });
+
+  it('T-527 BR-39: joriy oy tanlansa — alohida ogohlantirish, tasdiqda ham oy aytiladi', () => {
+    const { wa, onStep, onSubmit } = view(PREVIEW, '2026-11');
+    const month = formatPeriod('2026-11');
+    expect(screen.getByRole('alert').textContent).toContain('300');
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: c.usePrevious.replace('{month}', formatPeriod('2026-10')),
+      }),
+    );
+    expect(onStep).toHaveBeenCalledWith(-1);
+    fireEvent.change(screen.getByLabelText(c.reason), { target: { value: 'Noldan' } });
+    act(() => wa.MainButton.click());
+    expect(screen.getByText(c.confirmCurrentTitle.replace('{month}', month))).toBeTruthy();
+    expect(screen.queryByRole('button', { name: c.confirm })).toBeNull();
+    fireEvent.click(
+      screen.getByRole('button', { name: c.confirmCurrent.replace('{month}', month) }),
+    );
+    expect(onSubmit).toHaveBeenCalledWith('Noldan');
+  });
+
+  it('T-527: oʻtgan oy tanlansa — alohida ogohlantirish yoʻq', () => {
+    view();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });

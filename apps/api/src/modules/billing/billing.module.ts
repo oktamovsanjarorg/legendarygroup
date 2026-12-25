@@ -56,6 +56,7 @@ import { StudentDeleteService } from './student-delete.service.js';
 
 import { GroupPaymentsController } from './group-payments.controller.js';
 import { GroupPaymentsService } from './group-payments.service.js';
+import { StudentBalancesService } from './student-balances.service.js';
 @Module({
   imports: [
     DbModule,
@@ -84,6 +85,7 @@ import { GroupPaymentsService } from './group-payments.service.js';
     ClosedMonthRepository,
     ClosedMonthStornoService,
     GroupPaymentsService,
+    StudentBalancesService,
     DebtWriteOffRepository,
     DebtWriteOffService,
     PaymentCoverageService,

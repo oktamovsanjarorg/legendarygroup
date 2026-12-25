@@ -1530,3 +1530,10 @@
 
 - **Sabab (egasi, 2026-12-24):** «dekabrdan boshlab hisob kitobni boshlaymiz undan oldingi hisob kitob qolmasin». Prod: noyabrni yopgan to'lov 21-dekabrda storno qilingach, noldan boshlangan noyabrning 600 000 qarzi qaytib chiqdi. **Talablar:** BR-39, BR-16, BR-12 · **Bajaruvchi:** Claude
 - **Bajarildi (2026-12-24):** `ClosedMonthStornoService` — storno tranzaksiyasida yopiq oyning bo'shagan qoldig'i `write_off` bilan kechiriladi (audit `billing.closed_month.forgive`); ochiq oylar, qayta ochilgan oy (T-525) va keyin kiritilgan eski qarz (T-145) qarzi qaytadi. Oy yopish bilan parallel storno — advisory lock. Migratsiya yo'q, ekran o'zgarmagan. Testlar: int 10 (pul invariantlari, parallel storno, yopish bilan poyga).
+
+### ✅ T-527 · Mini App qulaylik auditi: 12 ta aniq xato va «Noldan boshlash»ning joyi
+
+- **Sabab (egasi, 2026-12-25):** qulaylik auditida 12 ta aniq xato topildi; ustiga dekabrdagi asosiy xato (joriy oyni adashib kechirish, T-525) takrorlanmasin. **Talablar:** FR-PAY-2, FR-PAY-3, FR-DASH-1, FR-DASH-5, FR-STU-5, FR-ATT-5, BR-12, BR-16, BR-39, BR-40 · **Bajaruvchi:** Claude
+- **Pulga yaqin:** (1) toʻlov holatida oy nomi koʻrinadi; (3) `coverageFit` — muddat summaga mosligi: qisqa/uzun — ogohlantirish, > 62 kun ortiq **va** > 2 barobar uzun — 400 `COVERAGE_TOO_LONG`; faol guruh narxi nomaʼlum boʻlsa tekshirilmaydi; (7) hamma toʻlov bekor qilinsa sozlash qaytadi (joriy oydan oldingi hisob boʻlmasa); (9) «eski qarz bilan (+…)» — `GroupPaymentRow.olderDebt`. Hisoblash qoidalari va eski yozuvlar oʻzgarmadi, migratsiya yoʻq.
+- **Koʻrinish:** (2) «Qoʻshish» doim koʻrinadi, sababi maydon ostida; (4) `billingPending` — «Hisoblanmoqda…»; (5) dashboard puli keshsiz; (6) «Hammasi joyida» faqat rostdan ish yoʻqda; (8) «Toʻlovni bekor qilish»; (10) karta yoʻq — nima qilish aytiladi; (11) tanishtiruv matni; (12) `GET /billing/balances?ids=` — roʻyxat qarzi bitta soʻrovda.
+- **MS-36** menyudan Sozlamalar ichiga koʻchdi; joriy oy tanlansa — alohida ogohlantirish va tasdiq (BR-39 qoidasi oʻzgarmadi).

@@ -25,6 +25,7 @@ let directorToken: string;
 let adminToken: string;
 let adminUser: string;
 let parentToken: string;
+let payer: string;
 
 const call = (url: string, token: string) =>
   t.app.inject({
@@ -56,6 +57,7 @@ beforeAll(async () => {
     payload: { fullName: 'Ergashev Bobur', birthDate: '2012-08-20', gender: 'male' },
   });
   const studentId = studentRes.json<{ id: string }>().id;
+  payer = studentId;
 
   const now = new Date();
   // Server «bugun»i — Asia/Tashkent (UTC 19:00–24:00 da UTC sanasi bir kun orqada).
@@ -248,6 +250,26 @@ describe('T-405: Director Dashboard (FR-DASH-1, 5)', () => {
     const after = (await call('dashboard/director', directorToken)).json<DirectorDashboardKpi>();
     expect(after.cachedAt).toBe(before.cachedAt);
     expect(after.approvals).toBe(before.approvals + 1);
+  });
+
+  it('T-527: yangi toʻlov tushum va oy yigʻindisida darhol koʻrinadi (kesh 5 daqiqa kutdirmaydi)', async () => {
+    const read = async () =>
+      (await call('dashboard/director', directorToken)).json<DirectorDashboardKpi>();
+    const before = await read();
+    await db.insert(payments).values({
+      studentId: payer,
+      amount: 250_000n,
+      method: 'cash',
+      paidAt: new Date(),
+      receivedBy: adminUser,
+      idempotencyKey: 'dash-test-pay-2',
+    });
+    const after = await read();
+    const sum = (k: DirectorDashboardKpi) => k.daily.reduce((s, d) => s + BigInt(d.amount), 0n);
+    expect(after.cachedAt).toBe(before.cachedAt);
+    expect(BigInt(after.revenueToday)).toBe(BigInt(before.revenueToday) + 250_000n);
+    expect(BigInt(after.revenueMonth)).toBe(BigInt(before.revenueMonth) + 250_000n);
+    expect(sum(after)).toBe(BigInt(after.revenueMonth));
   });
 
   it('21:00 kunlik xulosa cron vazifasi roʻyxatdan oʻtgan va xatoliksiz bajariladi', async () => {

@@ -1,7 +1,7 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { TelegramProvider } from '@lg/ui-tg';
 import { createFakeWebApp } from '@lg/ui-tg/testing';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -43,11 +43,9 @@ describe('MS-04a Yangi oʻquvchi (Q-97)', () => {
         <Harness onSave={onSave} />
       </TelegramProvider>,
     );
-    expect(wa.MainButton.params).not.toMatchObject({ is_visible: true });
     fireEvent.change(screen.getByLabelText(c.fullName), { target: { value: 'Karimov Aziz' } });
     expect(screen.queryByLabelText(c.birthDate)).toBeNull();
     expect(screen.queryByLabelText(c.guardianPhone)).toBeNull();
-    expect(wa.MainButton.params).not.toMatchObject({ is_visible: true });
     fireEvent.change(screen.getByLabelText(c.phone), { target: { value: '90 123 45 67' } });
     expect(wa.MainButton.params).toMatchObject({ is_visible: true, text: c.save });
     expect(screen.queryByLabelText(c.startDate)).toBeNull();
@@ -58,6 +56,57 @@ describe('MS-04a Yangi oʻquvchi (Q-97)', () => {
     expect(onSave).toHaveBeenCalledWith(
       expect.objectContaining({ fullName: 'Karimov Aziz', groupId: 'g2', startDate: TODAY }),
     );
+  });
+
+  it('T-527: telefonsiz «Qoʻshish» koʻrinadi, bosilsa saqlamaydi va sababini aytadi', () => {
+    const m = t.staffNewForm;
+    const wa = createFakeWebApp();
+    const onSave = vi.fn();
+    render(
+      <TelegramProvider webApp={wa}>
+        <Harness onSave={onSave} />
+      </TelegramProvider>,
+    );
+    expect(wa.MainButton.params).toMatchObject({ is_visible: true, is_active: true });
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByText(m.phoneHint)).toBeTruthy();
+    act(() => wa.MainButton.click());
+    expect(screen.getAllByRole('alert').map((x) => x.textContent)).toEqual([
+      m.needName,
+      m.needPhone,
+    ]);
+    expect(document.activeElement).toBe(screen.getByLabelText(c.fullName));
+    fireEvent.change(screen.getByLabelText(c.fullName), { target: { value: 'Karimov Aziz' } });
+    act(() => wa.MainButton.click());
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    expect(document.activeElement).toBe(screen.getByLabelText(c.phone));
+    expect(onSave).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText(c.phone), { target: { value: '90 123 45 67' } });
+    expect(screen.queryByRole('alert')).toBeNull();
+    act(() => wa.MainButton.click());
+    expect(onSave).toHaveBeenCalledOnce();
+  });
+
+  it('T-527: yopiq «Batafsil»dagi xato — oʻzi ochiladi', () => {
+    const wa = createFakeWebApp();
+    const form = { ...emptyNewStudent(TODAY), fullName: 'Ali Valiyev', phone: '901234567' };
+    const view = (guardianName: string) => (
+      <TelegramProvider webApp={wa}>
+        <NewStudentView
+          today={TODAY}
+          groups={G}
+          form={{ ...form, guardianName }}
+          saving={false}
+          onForm={vi.fn()}
+          onSave={vi.fn()}
+        />
+      </TelegramProvider>
+    );
+    const { rerender } = render(view(''));
+    rerender(view('Onasi'));
+    expect(screen.queryByLabelText(c.guardianPhone)).toBeNull();
+    act(() => wa.MainButton.click());
+    expect(screen.getByText(t.staffNewForm.needGuardianPhone)).toBeTruthy();
   });
 
   it('BR-3: birinchi oy narxi koʻrinadi; tugʻilgan sana soʻrovga qoʻshiladi', () => {

@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 interface Props<T> {
   query: UseQueryResult<T>;
   /** Bo'sh holat: shart va matn (bo'lmasa — ma'lumot har doim ko'rsatiladi). */
-  empty?: { when: (data: T) => boolean; title: string; hint?: string };
+  empty?: { when: (data: T) => boolean; title: string; hint?: string; action?: ReactNode };
   rows?: number;
   children: (data: T) => ReactNode;
 }
@@ -31,6 +31,7 @@ export function QueryView<T>({ query, empty, rows, children }: Props<T>) {
       />
     );
   }
-  if (empty?.when(query.data)) return <EmptyState title={empty.title} hint={empty.hint} />;
+  if (empty?.when(query.data))
+    return <EmptyState title={empty.title} hint={empty.hint} action={empty.action} />;
   return <>{children(query.data)}</>;
 }

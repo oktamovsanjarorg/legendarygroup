@@ -13,8 +13,6 @@ export interface StaffKpi {
   queue: number;
   /** Faqat Director (approval.decide). */
   approvals?: number;
-  /** ADR 0012: javob kutayotgan suhbatlar (`/chat/waiting-count`). */
-  chatWaiting?: number;
   /** T-220: tugagan, davomati yo'q darslar — «Kutayotgan ishlar»da birma-bir. */
   unmarkedList?: readonly UnmarkedLesson[];
 }
@@ -55,6 +53,7 @@ function KpiGrid({ k, onOpen }: { k: StaffKpi; onOpen: (target: KpiTarget) => vo
 export function StaffDashboardView({
   k,
   todos = [],
+  todosReady = true,
   onTodo = () => undefined,
   actions = [],
   results,
@@ -64,6 +63,8 @@ export function StaffDashboardView({
 }: {
   k: StaffKpi;
   todos?: readonly TodoItem[];
+  /** `false` — sonlar hali toʻliq kelmagan: «Hammasi joyida» deyilmaydi (T-527). */
+  todosReady?: boolean;
   onTodo?: (item: TodoItem) => void;
   /** Tezkor amallar (Q-113): MainButton o'rniga — pastki menyuni siljitmaydi. */
   actions?: readonly QuickAction[];
@@ -78,7 +79,7 @@ export function StaffDashboardView({
   return (
     <main className="flex flex-col gap-3 p-2 pt-3 desk:gap-5">
       <h1 className="px-2 text-2xl font-bold text-text desk:px-0">{t.dashboard.title}</h1>
-      <TodoList items={todos} onOpen={onTodo} />
+      {(todosReady || todos.length > 0) && <TodoList items={todos} onOpen={onTodo} />}
       <QuickActions items={actions} />
       {intake}
       {results}

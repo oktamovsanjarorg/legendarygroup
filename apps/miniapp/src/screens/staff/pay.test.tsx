@@ -1,9 +1,10 @@
 import { formatMoney, miniappMessages as t } from '@lg/i18n';
 import { TelegramProvider } from '@lg/ui-tg';
 import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { CoverFit } from './pay-coverage.js';
 import { PayDoneView, type PayPreview, PayView, type PayViewProps } from './pay.js';
 
 afterEach(cleanup);
@@ -151,5 +152,61 @@ describe('MS-07 qaysi muddat uchun (T-196, BR-40)', () => {
     expect(screen.getByText(c.coverageEdited)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: c.coverageReset }));
     expect(onCover).toHaveBeenCalledWith(null);
+  });
+
+  describe('T-527: muddat summaga mos emas', () => {
+    const cover = { from: '2027-01-01', until: '2027-12-31' };
+    const view = (fit: CoverFit | null, over: Partial<PayViewProps> = {}) => {
+      const wa = createFakeWebApp();
+      const p = props({
+        amount: 650000n,
+        preview: { ...PREVIEW, coverage: { ...cov, fit } },
+        cover,
+        onCover: vi.fn(),
+        ...over,
+      });
+      wrap(wa, <PayView {...p} />);
+      return { wa, p };
+    };
+
+    it('BR-40: bir oylik pulga bir yil — sababi koʻrinadi, saqlanmaydi', () => {
+      const { wa, p } = view({ verdict: 'impossible', enoughUntil: '2027-01-31' });
+      expect(screen.getByRole('alert').textContent).toBe(
+        t.payCover.wrong.replace('{date}', '31.01.2027'),
+      );
+      expect(wa.MainButton.params).toMatchObject({ is_visible: true, is_active: false });
+      wa.MainButton.click();
+      expect(p.onSave).not.toHaveBeenCalled();
+    });
+
+    it('BR-40: pulidan uzun — avval soʻraladi, tasdiqlansa saqlanadi', () => {
+      const { wa, p } = view({ verdict: 'long', enoughUntil: '2027-01-31' });
+      act(() => wa.MainButton.click());
+      expect(p.onSave).not.toHaveBeenCalled();
+      expect(screen.getByRole('dialog', { name: t.payCover.confirm })).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: t.payCover.saveAnyway }));
+      expect(p.onSave).toHaveBeenCalledOnce();
+    });
+
+    it('BR-40: bir necha oyga oldindan (mos) — ogohlantirishsiz darhol saqlanadi', () => {
+      const { wa, p } = view({ verdict: 'ok', enoughUntil: '2027-12-31' });
+      expect(screen.queryByRole('alert')).toBeNull();
+      wa.MainButton.click();
+      expect(p.onSave).toHaveBeenCalledOnce();
+    });
+
+    it('BR-40: tekshirib boʻlmadi (tarmoq xatosi) — jimgina emas, soʻrab saqlanadi', () => {
+      const { wa, p } = view(null);
+      act(() => wa.MainButton.click());
+      expect(p.onSave).not.toHaveBeenCalled();
+      expect(screen.getByText(t.payCover.confirmUnchecked)).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: t.payCover.saveAnyway }));
+      expect(p.onSave).toHaveBeenCalledOnce();
+    });
+
+    it('BR-40: summa oʻzgardi, javob kutilmoqda — eski xulosa bilan saqlanmaydi', () => {
+      const { wa } = view({ verdict: 'ok', enoughUntil: null }, { checking: true });
+      expect(wa.MainButton.params.is_active).toBe(false);
+    });
   });
 });

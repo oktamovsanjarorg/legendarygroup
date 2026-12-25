@@ -14,6 +14,8 @@ const DATA: GroupPay = {
       paid: 400_000n,
       status: 'paid',
       toClose: 0n,
+      olderDebt: 0n,
+      otherDebt: 0n,
       advance: 0n,
     },
     {
@@ -24,6 +26,8 @@ const DATA: GroupPay = {
       paid: 150_000n,
       status: 'partial',
       toClose: 250_000n,
+      olderDebt: 0n,
+      otherDebt: 0n,
       advance: 0n,
     },
     {
@@ -34,6 +38,8 @@ const DATA: GroupPay = {
       paid: 0n,
       status: 'unpaid',
       toClose: 800_000n,
+      olderDebt: 400_000n,
+      otherDebt: 0n,
       advance: 0n,
     },
     {
@@ -44,6 +50,8 @@ const DATA: GroupPay = {
       paid: 0n,
       status: 'none',
       toClose: 0n,
+      olderDebt: 0n,
+      otherDebt: 0n,
       advance: 400_000n,
     },
   ],

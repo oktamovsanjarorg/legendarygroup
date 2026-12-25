@@ -18,7 +18,13 @@ const row: StudentListRow = {
   guardian: null,
   course: null,
 };
-const coverage = { from: '2026-10-01', until: null, paidUntil: null, monthlyPrice: '650000' };
+const coverage = {
+  from: '2026-10-01',
+  until: null,
+  paidUntil: null,
+  monthlyPrice: '650000',
+  fit: null,
+};
 const preview = (amount: string): PaymentPreview =>
   amount === '0'
     ? { debt: '1300000', parts: [], advance: '0', coverage }

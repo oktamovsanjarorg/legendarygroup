@@ -1,16 +1,22 @@
+import type { PaymentPreview } from '@lg/contracts';
 import { formatYmd, miniappMessages as t } from '@lg/i18n';
 import { InlineButton, ListItem, Section, TextField } from '@lg/ui-tg';
 import { CalendarRange } from 'lucide-react';
 import { useState } from 'react';
 
 const p = t.staffPay;
+const fitT = t.payCover;
 
 export interface CoverRange {
   from: string;
   until: string;
 }
 
+/** T-527: qo'lda yozilgan muddat summaga mosmi (server hisobi). */
+export type CoverFit = NonNullable<PaymentPreview['coverage']['fit']>;
+
 export interface PayCoverageProps {
+  fit?: CoverFit | null;
   /** Server taklifi (BR-40); `until: null` — narx yo'q yoki summa bir kunga yetmaydi. */
   suggested: { from: string; until: string | null; paidUntil: string | null } | null;
   /** Xodim tuzatgani (bo'lmasa — taklif saqlanadi). */
@@ -48,6 +54,33 @@ function Editor(props: { initial: CoverRange; onDone: (v: CoverRange) => void })
   );
 }
 
+const FIT_TEXT = {
+  short: fitT.short,
+  long: fitT.long,
+  impossible: fitT.wrong,
+} as const;
+
+/** Muddat summaga mos emas: nega va pul qachongacha yetishi. */
+export function fitText(fit: CoverFit | null | undefined): string | null {
+  if (!fit || fit.verdict === 'ok') return null;
+  if (!fit.enoughUntil) return fitT.tiny;
+  return FIT_TEXT[fit.verdict].replace('{date}', formatYmd(fit.enoughUntil));
+}
+
+function FitNotice({ fit }: { fit: CoverFit | null | undefined }) {
+  const text = fitText(fit);
+  if (!text) return null;
+  const tone =
+    fit?.verdict === 'impossible' ? 'bg-danger-bg text-danger' : 'bg-warning-bg text-warning';
+  return (
+    <li className="px-4 py-3">
+      <p role="alert" className={`rounded-xl p-3 text-sm ${tone}`}>
+        {text}
+      </p>
+    </li>
+  );
+}
+
 /** Ko'rsatiladigan muddat va izoh (tuzatilgan / hozir to'langan). */
 function describe(props: PayCoverageProps) {
   const s = props.suggested;
@@ -78,6 +111,7 @@ export function PayCoverage(props: PayCoverageProps) {
           ) : undefined
         }
       />
+      {props.override && !editing && <FitNotice fit={props.fit} />}
       {editing && (
         <Editor
           initial={shown ?? { from, until: from }}

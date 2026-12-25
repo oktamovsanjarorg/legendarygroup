@@ -45,6 +45,8 @@ function fakeApi() {
     if (path === '/auth/me')
       return json(200, { ...admin, permissions: ['student.view', 'student.manage'] });
     if (path === '/students') return json(200, { items: [row], nextCursor: null });
+    if (path === '/billing/balances')
+      return json(200, { items: [{ studentId: SID, balance: '0' }] });
     if (path === `/billing/ledger/${SID}/summary`)
       return json(200, {
         studentId: SID,
@@ -52,6 +54,7 @@ function fakeApi() {
         totalDebt: '0',
         totalAdvance: '0',
         isCritical: false,
+        billingPending: false,
       });
     return json(404, { code: 'NOT_FOUND' });
   });

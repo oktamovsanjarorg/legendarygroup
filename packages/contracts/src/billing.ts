@@ -80,8 +80,25 @@ export const StudentLedgerSummarySchema = z.object({
   totalDebt: z.string(),
   totalAdvance: z.string(),
   isCritical: z.boolean(),
+  /** T-527: guruhga hozirgina yozilgan — birinchi oy hisobi hali yozilmoqda (balans to'liq emas). */
+  billingPending: z.boolean(),
 });
 export type StudentLedgerSummary = z.infer<typeof StudentLedgerSummarySchema>;
+
+/** T-527: ro'yxat sahifasidagi o'quvchilar balansi — bitta so'rov (har biriga alohida emas). */
+export const StudentBalancesQuery = z.object({
+  ids: z
+    .string()
+    .transform((s) => s.split(',').filter(Boolean))
+    .pipe(z.array(z.uuid()).min(1).max(100)),
+});
+export type StudentBalancesQueryInput = z.output<typeof StudentBalancesQuery>;
+export const StudentBalanceItemSchema = z.object({
+  studentId: z.string(),
+  /** `−Σ ledger`: manfiy — qarz, musbat — avans. */
+  balance: z.string(),
+});
+export type StudentBalanceItem = z.infer<typeof StudentBalanceItemSchema>;
 
 export const InvoiceListQuery = z.object({
   period: PeriodSchema.optional(),
@@ -106,6 +123,12 @@ export const GenerateInvoicesRequest = z.object({
 });
 export type GenerateInvoicesInput = z.infer<typeof GenerateInvoicesRequest>;
 
+/** BR-40: muddat ikkalasi birga va tugashi boshlanishidan oldin emas. */
+export const coverageRangeOk = (v: { coversFrom?: string; coversUntil?: string }): boolean =>
+  (v.coversFrom === undefined) === (v.coversUntil === undefined) &&
+  (v.coversFrom === undefined || v.coversUntil === undefined || v.coversUntil >= v.coversFrom);
+export const COVERAGE_RANGE_ISSUE = { message: 'COVERAGE_RANGE', path: ['coversUntil'] };
+
 export const CreatePaymentRequest = z
   .object({
     studentId: z.string().uuid(),
@@ -121,12 +144,7 @@ export const CreatePaymentRequest = z
     coversFrom: z.iso.date().optional(),
     coversUntil: z.iso.date().optional(),
   })
-  .refine(
-    (v) =>
-      (v.coversFrom === undefined) === (v.coversUntil === undefined) &&
-      (v.coversFrom === undefined || v.coversUntil === undefined || v.coversUntil >= v.coversFrom),
-    { message: 'COVERAGE_RANGE', path: ['coversUntil'] },
-  );
+  .refine(coverageRangeOk, COVERAGE_RANGE_ISSUE);
 export type CreatePaymentInput = z.infer<typeof CreatePaymentRequest>;
 
 export const PaymentAllocationSchema = z.object({

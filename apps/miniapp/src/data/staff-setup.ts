@@ -33,6 +33,10 @@ export function monthsBefore(startDate: string, today: string): string[] {
   return out;
 }
 
+/** «Toʻlanmagan» deyilgan, lekin summasi yoʻq oy bor: saqlansa, u jimgina «toʻlangan» boʻlardi. */
+export const amountMissing = (r: SetupRow | undefined, today: string): boolean =>
+  r !== undefined && monthsBefore(r.startDate, today).some((p) => p in r.unpaid && !r.unpaid[p]);
+
 /** Ekran holati → API so'rovi; summasiz yoki diapazondan tashqari oylar tashlanadi. */
 export function setupRequest(
   groups: readonly SetupGroup[],

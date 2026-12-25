@@ -14,9 +14,28 @@ export const staffStudentMessages = {
     phonePlaceholder: '+998 90 123 45 67',
     more: 'Batafsil maʼlumot',
     moreHint: 'Tugʻilgan sana va ota-ona — hozir yoki keyin kartochkada',
+    /** T-527: «Qoʻshish» bosilganda nima yetishmasa — oʻsha maydon ostida. */
+    phoneHint: 'Oʻquvchining yoki ota-onasining raqami — bittasi shart.',
+    needName: 'Familiya va ismni yozing (kamida 3 harf).',
+    needPhone: 'Telefon raqamini toʻliq yozing. Oʻzida boʻlmasa — ota-onasinikini.',
+    needGuardianPhone: 'Ota-ona telefonini ham yozing yoki ismini oʻchiring.',
+    badBirthDate: 'Tugʻilgan sana bugundan oldin boʻlsin.',
+    badStartDate: 'Kelgan sanani tanlang (bugun yoki undan oldin).',
+  },
+  /** MS-07: qoʻlda yozilgan muddat summaga mos emas (T-527, BR-40). */
+  payCover: {
+    long: 'Muddat summadan uzun: bu pul {date} gacha yetadi.',
+    short: 'Muddat summadan qisqa: bu pul {date} gacha yetadi.',
+    wrong: 'Muddat xato: bu pul {date} gacha yetadi. Sanalarni tekshiring (yil ham).',
+    tiny: 'Muddat xato: bu summa bir kunga ham yetmaydi.',
+    confirm: 'Muddat summaga mos emas. Baribir saqlansinmi?',
+    unchecked: 'Muddat summaga mosligini tekshirib boʻlmadi. Sanalarni oʻzingiz qayta koʻring.',
+    confirmUnchecked: 'Shu muddat bilan saqlansinmi?',
+    saveAnyway: 'Ha, shu muddat bilan saqlash',
   },
   /** MS-23 Oʻquvchi kartochkasi (T-152). */
   staffProfile: {
+    billing: 'Hisoblanmoqda…',
     edit: 'Maʼlumotlarni tahrirlash',
     info: 'Maʼlumotlar',
     saved: 'Saqlandi.',
@@ -167,7 +186,7 @@ export const staffStudentMessages = {
     reverseRequestHint:
       'Bu toʻlov bugun kiritilmagan — Directorga soʻrov yuboriladi, tasdiqlansa bekor boʻladi.',
     reason: 'Sabab',
-    doReverse: 'Bekor qilish',
+    doReverse: 'Toʻlovni bekor qilish',
     sendRequest: 'Soʻrov yuborish',
     requestSent: 'Soʻrov Directorga yuborildi.',
     reversed: 'Toʻlov bekor qilindi.',

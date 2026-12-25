@@ -10,6 +10,7 @@ import {
   useMainButton,
 } from '@lg/ui-tg';
 import { useState } from 'react';
+import { shiftPeriod } from '../../data/staff-finance.js';
 import { Screen } from './form-kit.js';
 import { PeriodBar } from './kit.js';
 
@@ -62,20 +63,57 @@ function Breakdown({ p }: { p: DebtWriteOffPreview }) {
   );
 }
 
+/** Joriy oydan kechiriladigan summa (T-527) — bo'lmasa `null` (oddiy ogohlantirish yetadi). */
+function currentDebt(p: Pick<DebtResetViewProps, 'period' | 'current' | 'preview'>) {
+  if (p.period !== p.current) return null;
+  const row = p.preview.periods.find((x) => x.period === p.current);
+  return row && row.amount !== '0' ? row.amount : null;
+}
+
+/** T-527: hali tugamagan oy ham tanlangan — alohida qizil ogohlantirish va orqaga yo'l. */
+function CurrentWarning(p: { current: string; amount: string | null; onBack: () => void }) {
+  if (p.amount === null) return null;
+  const month = formatPeriod(p.current);
+  return (
+    <div role="alert" className="mx-2 flex flex-col gap-1 rounded-xl bg-danger-bg p-3 text-danger">
+      <p className="font-semibold">{c.currentTitle.replace('{month}', month)}</p>
+      <p className="text-sm">
+        {c.currentText.replace('{month}', month).replace('{amount}', formatMoney(BigInt(p.amount)))}
+      </p>
+      <button
+        type="button"
+        className="min-h-11 self-start text-left text-base font-semibold text-link active:opacity-60"
+        onClick={p.onBack}
+      >
+        {c.usePrevious.replace('{month}', formatPeriod(shiftPeriod(p.current, -1)))}
+      </button>
+    </div>
+  );
+}
+
 /** Qaytarib bo'lmaydigan amal — oxirgi ogohlantirish (nechta o'quvchi, qancha summa). */
 function ConfirmSheet(p: {
   open: boolean;
   preview: DebtWriteOffPreview;
+  /** Joriy oy ham kechirilsa — uning nomi: savol va tugmada oy aytiladi. */
+  currentMonth: string | null;
   onClose: () => void;
   onConfirm: () => void;
 }) {
+  const m = p.currentMonth;
   return (
     <ActionSheet
       open={p.open}
-      title={c.confirmTitle}
+      title={m ? c.confirmCurrentTitle.replace('{month}', m) : c.confirmTitle}
       cancelLabel={c.cancel}
       onClose={p.onClose}
-      actions={[{ label: c.confirm, tone: 'danger', onSelect: p.onConfirm }]}
+      actions={[
+        {
+          label: m ? c.confirmCurrent.replace('{month}', m) : c.confirm,
+          tone: 'danger',
+          onSelect: p.onConfirm,
+        },
+      ]}
     >
       <p className="px-4 pb-2 text-sm text-text-muted">
         {fill(c.confirmText, p.preview.studentCount, p.preview.total)}
@@ -89,6 +127,8 @@ export function DebtResetView(p: DebtResetViewProps) {
   const [reason, setReason] = useState('');
   const [confirm, setConfirm] = useState(false);
   const has = p.preview.total !== '0';
+  const amount = currentDebt(p);
+  const month = formatPeriod(p.current);
   useMainButton({
     text: c.submit,
     visible: has && reason.trim().length >= 3,
@@ -106,6 +146,7 @@ export function DebtResetView(p: DebtResetViewProps) {
       )}
       {has ? (
         <>
+          <CurrentWarning current={p.current} amount={amount} onBack={() => p.onStep(-1)} />
           <p className="mx-2 rounded-xl bg-warning-bg p-3 text-sm text-warning">{c.explain}</p>
           <Breakdown p={p.preview} />
           <div className="flex flex-col gap-1.5 px-2">
@@ -126,6 +167,7 @@ export function DebtResetView(p: DebtResetViewProps) {
       <ConfirmSheet
         open={confirm}
         preview={p.preview}
+        currentMonth={amount && month}
         onClose={() => setConfirm(false)}
         onConfirm={() => {
           setConfirm(false);

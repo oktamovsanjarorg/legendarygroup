@@ -108,6 +108,7 @@ export function StaffStudentPage() {
             {remove.isError && <Alert error={remove.error} />}
             <StudentCardView
               s={d.hit}
+              billingPending={d.billingPending}
               guardians={d.guardians}
               details={<StudentDetails s={d.student} />}
               invite={

@@ -20,6 +20,7 @@ interface Row extends Record<string, unknown> {
   due: string;
   paid: string;
   to_close: string;
+  older: string;
   advance: string;
   archived: boolean;
 }
@@ -76,6 +77,7 @@ export class GroupPaymentsService {
           paid: paid.toString(),
           status: statusOf(due, paid),
           toClose: (toClose > 0n ? toClose : 0n).toString(),
+          olderDebt: r.older,
           advance: r.advance,
         };
       });
@@ -114,6 +116,7 @@ export class GroupPaymentsService {
         coalesce(sum(ls.amount) FILTER (WHERE ls.period = ${period} AND ls.group_id = ${groupId}), 0)::text AS due,
         coalesce(sum(ls.paid) FILTER (WHERE ls.period = ${period} AND ls.group_id = ${groupId}), 0)::text AS paid,
         coalesce(sum(ls.amount - ls.paid), 0)::text AS to_close,
+        greatest(coalesce(sum(ls.amount - ls.paid) FILTER (WHERE ls.period < ${period}), 0), 0)::text AS older,
         greatest(-(SELECT coalesce(sum(le.amount), 0) FROM ledger_entries le
                    WHERE le.student_id = s.id), 0)::text AS advance
       FROM members m

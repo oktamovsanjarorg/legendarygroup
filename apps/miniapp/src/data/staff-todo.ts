@@ -16,8 +16,17 @@ export interface TodoItem {
 
 const n = (s: string, v: number) => s.replace('{n}', String(v));
 
+/** Dashboard'dan tashqari kutayotgan ishlar (T-527) — `useHomeCounts`. */
+export interface TodoCounts {
+  joins: number;
+  links: number;
+  leads: number;
+  oldUnmarked: number;
+  chatWaiting: number;
+}
+
 /** ADR 0012: javob kutayotgan yozishmalar — birinchi (odam kutib turibdi). */
-function chatTodo(k: StaffKpi, can: (permission: string) => boolean): TodoItem[] {
+function chatTodo(k: Partial<TodoCounts>, can: (permission: string) => boolean): TodoItem[] {
   const waiting = k.chatWaiting ?? 0;
   if (waiting === 0 || !can('chat.handle')) return [];
   return [
@@ -31,13 +40,33 @@ function chatTodo(k: StaffKpi, can: (permission: string) => boolean): TodoItem[]
   ];
 }
 
+/** T-527: «Qabul» va eski darslar — pastda son turib, tepada «Hammasi joyida» deyilmasin. */
+function countTodos(c: Partial<TodoCounts>, can: (permission: string) => boolean): TodoItem[] {
+  const rows = [
+    ['oldUnmarked', 'attendance.edit_past', '/staff/attendance'],
+    ['joins', 'student.manage', '/staff/join-requests'],
+    ['leads', 'lead.manage', '/staff/leads'],
+    ['links', 'student.manage', '/staff/link-requests'],
+  ] as const;
+  return rows.flatMap(([key, permission, to]) => {
+    const count = c[key] ?? 0;
+    if (count === 0 || !can(permission)) return [];
+    return [{ key, tone: 'warning' as const, title: n(d[key], count), hint: d[`${key}Hint`], to }];
+  });
+}
+
 /**
- * Muhimlik tartibida: belgilanmagan darslar (har biri alohida), cheklar, so'rovlar, kelmaganlar.
+ * Muhimlik tartibida: belgilanmagan darslar (har biri alohida), cheklar, so'rovlar, eski darslar,
+ * qabul, kelmaganlar.
  * Ruxsati yo'q ishi ko'rinmaydi (`can`).
  */
-export function staffTodos(k: StaffKpi, can: (permission: string) => boolean): TodoItem[] {
+export function staffTodos(
+  k: StaffKpi,
+  can: (permission: string) => boolean,
+  counts: Partial<TodoCounts> = {},
+): TodoItem[] {
   const out: TodoItem[] = [];
-  out.push(...chatTodo(k, can));
+  out.push(...chatTodo(counts, can));
   if (can('attendance.edit_past'))
     for (const l of k.unmarkedList ?? [])
       out.push({
@@ -64,6 +93,7 @@ export function staffTodos(k: StaffKpi, can: (permission: string) => boolean): T
       hint: d.approvalsHint,
       to: '/staff/approvals',
     });
+  out.push(...countTodos(counts, can));
   if (k.absentToday > 0)
     out.push({
       key: 'absent',

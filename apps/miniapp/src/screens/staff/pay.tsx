@@ -1,6 +1,7 @@
 import type { PaymentMethod } from '@lg/contracts';
 import { formatMoney, formatPeriod, miniappMessages as t } from '@lg/i18n';
 import {
+  ActionSheet,
   InlineButton,
   ListItem,
   MoneyInput,
@@ -11,9 +12,11 @@ import {
   useMainButton,
 } from '@lg/ui-tg';
 import { CheckCircle2 } from 'lucide-react';
-import { type CoverRange, PayCoverage } from './pay-coverage.js';
+import { useState } from 'react';
+import { type CoverFit, type CoverRange, fitText, PayCoverage, rangeText } from './pay-coverage.js';
 
 const p = t.staffPay;
+const fitT = t.payCover;
 export const PAY_METHODS = [
   'cash',
   'card',
@@ -26,7 +29,12 @@ export interface PayPreview {
   parts: readonly { period: string; amount: bigint; closes: boolean }[];
   advance: bigint;
   /** BR-40 taklifi. */
-  coverage?: { from: string; until: string | null; paidUntil: string | null };
+  coverage?: {
+    from: string;
+    until: string | null;
+    paidUntil: string | null;
+    fit?: CoverFit | null;
+  };
 }
 
 export interface PayViewProps {
@@ -42,6 +50,8 @@ export interface PayViewProps {
   /** T-196 (BR-40): xodim tuzatgan muddat. */
   cover?: CoverRange | null;
   onCover?: (v: CoverRange | null) => void;
+  /** Yangi summa yoki muddat hali tekshirilmagan (server javobi kutilmoqda). */
+  checking?: boolean;
 }
 
 function Allocation({ preview }: { preview: PayPreview }) {
@@ -87,16 +97,59 @@ function DebtBox(props: { debt: bigint; amount: bigint | null; onAmount: (v: big
   );
 }
 
-/** MS-07 To'lov kiritish (T-131): summa → usul → MainButton; taqsimot — serverdan. */
-export function PayView(props: PayViewProps) {
-  const { student, preview, amount, method, saving } = props;
+/** Qo'lda yozilgan muddat holati; `unchecked` — server javobi kelmagan (tarmoq xatosi). */
+function coverCheck({ cover, preview, checking }: PayViewProps) {
+  if (!cover) return { fit: null, unchecked: false, waiting: false };
+  const fit = preview?.coverage?.fit;
+  return { fit, unchecked: !fit, waiting: checking === true };
+}
+
+/**
+ * T-527: muddat summaga mos bo'lmasa. Aniq xato — saqlanmaydi (sababi muddat ostida); pulidan
+ * uzun — avval so'raladi; qolgani — odatdagidek.
+ */
+function useSaveGuard(props: PayViewProps) {
+  const [ask, setAsk] = useState(false);
+  const { fit, unchecked, waiting } = coverCheck(props);
+  const { amount } = props;
   const has = amount !== null && amount > 0n;
   useMainButton({
     text: p.save.replace('{amount}', has ? formatMoney(amount) : ''),
-    onClick: props.onSave,
-    loading: saving,
+    onClick: () => (fit?.verdict === 'long' || unchecked ? setAsk(true) : props.onSave()),
+    disabled: fit?.verdict === 'impossible',
+    loading: props.saving || waiting,
     visible: has,
   });
+  const sheet = (
+    <ActionSheet
+      open={ask}
+      title={unchecked ? fitT.confirmUnchecked : fitT.confirm}
+      cancelLabel={t.staffKit.cancel}
+      onClose={() => setAsk(false)}
+      actions={[
+        {
+          label: fitT.saveAnyway,
+          onSelect: () => {
+            setAsk(false);
+            props.onSave();
+          },
+        },
+      ]}
+    >
+      <p className="px-4 pb-3 text-center text-sm text-text">
+        {props.cover && rangeText(props.cover)}
+        <br />
+        {unchecked ? fitT.unchecked : fitText(fit)}
+      </p>
+    </ActionSheet>
+  );
+  return { fit, has, sheet };
+}
+
+/** MS-07 To'lov kiritish (T-131): summa → usul → MainButton; taqsimot — serverdan. */
+export function PayView(props: PayViewProps) {
+  const { student, preview, amount, method } = props;
+  const { fit, has, sheet } = useSaveGuard(props);
   return (
     <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
       <header className="px-2">
@@ -115,11 +168,13 @@ export function PayView(props: PayViewProps) {
         <PayCoverage
           suggested={(has && preview?.coverage) || null}
           override={props.cover ?? null}
+          fit={fit}
           hasAmount={has}
           onOverride={props.onCover}
         />
       )}
       {amount !== null && preview && <Allocation preview={preview} />}
+      {sheet}
     </main>
   );
 }

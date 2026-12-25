@@ -1,8 +1,8 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type { StudentBillingSetupInput, StudentBillingSetupState } from '@lg/contracts';
-import { auditLogs, type Database, enrollments, payments, type Transaction } from '@lg/db';
+import { type Database, enrollments, type Transaction } from '@lg/db';
 import type { Clock } from '@lg/domain';
-import { and, eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { type AuditContext, AuditService } from '../../common/audit/audit.service.js';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
@@ -41,20 +41,36 @@ export class StudentBillingSetupService {
   /**
    * Q-95 dan keyin joriy oy hisobi guruhga yozilganda darhol paydo bo'ladi — shuning uchun
    * "sozlangan" = sozlash bajarilgan (audit belgisi) yoki to'lov qilingan (tarix boshlangan).
+   *
+   * T-527: hamma to'lovi bekor qilingan (storno) bo'lsa — to'lov yo'qdek: kelgan sanani tuzatish
+   * uchun yana ochiladi, storno'dan keyingi yangi sozlashgacha. Faqat tarixi toza bo'lsa — aks
+   * holda qayta sozlash (`rebill`) qarzni takrorlardi yoki kechirilganini qaytarardi:
+   * oldingi oy hisobi (kechirilgan — `void` ham), tugagan a'zolik (ko'chgan oy eski guruhda
+   * hisoblangan, ketganniki 0 qilingan) yoki oylikdan boshqa qator (jarima) borda yopiq qoladi.
    */
   private async isDone(db: Database | Transaction, studentId: string): Promise<boolean> {
-    const [mark] = await db
-      .select({ id: auditLogs.id })
-      .from(auditLogs)
-      .where(and(eq(auditLogs.action, 'billing.setup_done'), eq(auditLogs.entityId, studentId)))
-      .limit(1);
-    if (mark) return true;
-    const [paid] = await db
-      .select({ id: payments.id })
-      .from(payments)
-      .where(eq(payments.studentId, studentId))
-      .limit(1);
-    return paid !== undefined;
+    const period = this.clock.today().slice(0, 7);
+    const [row] = await db.execute<{ done: boolean }>(sql`
+      WITH pays AS (
+        SELECT count(*) AS n, max(p.created_at) AS last_at,
+          coalesce(bool_or(p.reversal_of IS NULL AND NOT EXISTS (
+            SELECT 1 FROM payments r WHERE r.reversal_of = p.id)), false) AS effective
+        FROM payments p WHERE p.student_id = ${studentId}),
+      mark AS (
+        SELECT max(a.at) AS at FROM audit_logs a
+        WHERE a.entity = 'student' AND a.action = 'billing.setup_done' AND a.entity_id = ${studentId})
+      SELECT CASE
+        WHEN pays.n = 0 THEN mark.at IS NOT NULL
+        WHEN pays.effective THEN true
+        WHEN mark.at IS NOT NULL AND mark.at >= pays.last_at THEN true
+        ELSE EXISTS (SELECT 1 FROM invoices i
+          WHERE i.student_id = ${studentId} AND i.period < ${period})
+          OR EXISTS (SELECT 1 FROM enrollments e
+            WHERE e.student_id = ${studentId} AND e.end_date IS NOT NULL)
+          OR EXISTS (SELECT 1 FROM invoice_lines l JOIN invoices i ON i.id = l.invoice_id
+            WHERE i.student_id = ${studentId} AND l.kind <> 'tuition')
+      END AS done FROM pays, mark`);
+    return row?.done ?? false;
   }
 
   async setup(

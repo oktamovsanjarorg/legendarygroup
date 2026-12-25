@@ -12,6 +12,9 @@ import type { ActiveEnrollmentInfo } from './billing.types.js';
 import { openEnrollmentIds } from './group-billing.repository.js';
 import type { PreparedLine } from './month-adjustments.js';
 
+/** Birinchi oy hisobini yozadigan outbox iste'molchisi (`billingPending` ham shu bo'yicha). */
+export const FIRST_MONTH_CONSUMER = 'billing.first-month';
+
 const monthEndOf = (period: string): string => {
   const [y, m] = period.split('-').map(Number) as [number, number];
   return `${period}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}`;
@@ -56,7 +59,7 @@ export class EnrollmentBillingService implements OnModuleInit {
   ) {}
 
   onModuleInit(): void {
-    this.events.on('EnrollmentCreated', 'billing.first-month', (e, tx) =>
+    this.events.on('EnrollmentCreated', FIRST_MONTH_CONSUMER, (e, tx) =>
       this.billFirstMonth(tx, e.payload.enrollmentId),
     );
     // Q-102: to'xtatilgan guruh davom etdi — joriy oyda hisobi yo'q a'zolarga qolgan kunlar uchun.

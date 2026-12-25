@@ -98,25 +98,31 @@ export function useDecideApproval(id: string) {
   });
 }
 
-const debtOf = async (api: ReturnType<typeof useApi>, id: string) =>
-  -BigInt((await api.request<StudentLedgerSummary>(`/billing/ledger/${id}/summary`)).balance);
+/** Hisob yozilayotgan boʻlsa — shu oraliqda qayta soʻraladi. */
+const PENDING_POLL_MS = 1500;
 
 export function useStudentCard(id: string) {
   const api = useApi();
   return useQuery({
     queryKey: ['staff', 'student', id],
+    // T-527: yangi oʻquvchining birinchi hisobi 1–2 soniyada yoziladi — qarz oʻzi chiqadi
+    refetchInterval: (q) => (q.state.data?.billingPending ? PENDING_POLL_MS : false),
     queryFn: async () => {
-      const [s, enrollments, debt] = await Promise.all([
+      const [s, enrollments, ledger] = await Promise.all([
         api.request<StudentDetail>(`/students/${id}`),
         api.request<EnrollmentDto[]>(`/students/${id}/enrollments`),
-        debtOf(api, id),
+        api.request<StudentLedgerSummary>(`/billing/ledger/${id}/summary`),
       ]);
       // Bugun amaldagi guruhlar (muzlatilgani ham — o'quvchi guruhda).
       const groups = enrollments
         .filter((e) => e.state === 'active' || e.state === 'frozen')
         .map((e) => e.group);
       return {
-        hit: studentHit({ ...s, groups, frozen: false, guardian: null, course: null }, debt),
+        hit: studentHit(
+          { ...s, groups, frozen: false, guardian: null, course: null },
+          -BigInt(ledger.balance),
+        ),
+        billingPending: ledger.billingPending,
         enrollments,
         student: s,
         archivedAt: s.archivedAt,
