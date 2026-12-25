@@ -4,6 +4,7 @@ import type { Transaction } from '@lg/db';
 import {
   addDaysYmd,
   addMonthsClamped,
+  advanceMonths,
   type Clock,
   coverageMonths,
   type CoverageRange,
@@ -76,7 +77,12 @@ export class PaymentCoverageService {
     };
   }
 
-  paymentPeriods(paymentId: string): Promise<string[]> {
-    return this.accounts.paymentPeriods(paymentId);
+  /** Chekdagi oylar: pul yopgan oylar va avansi boradigan keyingi oylar. */
+  async paymentPeriods(paymentId: string): Promise<string[]> {
+    const closed = await this.accounts.paymentPeriods(paymentId);
+    const share = await this.accounts.advanceShare(paymentId);
+    if (!share) return closed;
+    const account = await this.accounts.account(share.studentId);
+    return [...closed, ...advanceMonths(account, share.before, share.amount)];
   }
 }

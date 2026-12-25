@@ -190,7 +190,7 @@ export const PublicReceiptSchema = z.object({
   method: z.enum(PAYMENT_METHODS),
   isCancelled: z.boolean(),
   cancelReason: z.string().nullable(),
-  /** T-529: pul haqiqatda yopgan oylar (`YYYY-MM`); bo'sh — avans yoki bekor qilingan. */
+  /** T-529: pul yopgan va oldindan to'langan oylar (`YYYY-MM`); bo'sh — bekor qilingan. */
   periods: z.array(PeriodSchema),
 });
 export type PublicReceipt = z.infer<typeof PublicReceiptSchema>;

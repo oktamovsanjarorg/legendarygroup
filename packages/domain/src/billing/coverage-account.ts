@@ -80,6 +80,22 @@ export const prepaidMonths = (a: CoverageAccount): FutureMonth[] => {
   return a.future.filter((_, i) => slots[i]?.paid === slots[i]?.billed);
 };
 
+/**
+ * Avansning `[before, before + amount)` bo'lagi qaysi oylarga boradi: chekda oldindan to'langan
+ * oylar. `before` — undan oldingi to'lovlar avansi (ular birinchi o'tadi).
+ */
+export function advanceMonths(a: CoverageAccount, before: bigint, amount: bigint): string[] {
+  const end = before + amount < a.advance ? before + amount : a.advance;
+  let from = 0n;
+  const periods: string[] = [];
+  for (const m of a.future) {
+    const to = from + m.price;
+    if (from < end && to > before) periods.push(m.period);
+    from = to;
+  }
+  return periods;
+}
+
 /** To'lanmagan oylar pul boradigan tartibda (BR-12): qarz oylar, keyin oldindan. */
 function unpaidMonths(a: CoverageAccount): Slot[] {
   const open = a.open.map((m) => ({ ...m, invoiced: true }));

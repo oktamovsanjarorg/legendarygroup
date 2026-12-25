@@ -20,11 +20,11 @@ export interface PayMonth {
 export const rangeText = (r: { from: string; until: string }) =>
   p.range.replace('{from}', formatYmd(r.from)).replace('{until}', formatYmd(r.until));
 
-/** `dekabr`; ro'yxatda shu nomli boshqa yil ham bo'lsa — `dekabr 2027`. */
+/** `dekabr`; ro'yxatda oldinroq shu nomli oy bo'lsa — `dekabr 2027`. */
 function nameOf(m: PayMonth, all: readonly PayMonth[]): string {
   const name = monthName(m.period);
-  const twice = all.some((x) => x !== m && monthName(x.period) === name);
-  return twice ? `${name} ${m.period.slice(0, 4)}` : name;
+  const again = all.some((x) => x.period < m.period && monthName(x.period) === name);
+  return again ? `${name} ${m.period.slice(0, 4)}` : name;
 }
 
 type Reach = 'full' | 'partial' | 'none';

@@ -1,6 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
+  advanceMonths,
   type CoverageAccount,
   coverageMonths,
   coverageRange,
@@ -96,6 +97,14 @@ describe('keyingi oylar narxi har xil (T-529, Q-103, BR-3)', () => {
     const a = account({ future: mixed, advance: 700_000n });
     expect(prepaidMonths(a).map((m) => m.period)).toEqual(['2027-01']);
     expect(coverageMonths(a, 1)[0]).toMatchObject({ period: '2027-02', left: 550_000n });
+  });
+
+  it('chekdagi oldindan oylar: har toʻlov oʻz boʻlagi, avval eski toʻlov; qaytarilgani — yoʻq', () => {
+    const a = account({ future: mixed, advance: 1_500_000n });
+    expect(advanceMonths(a, 0n, 500_000n)).toEqual(['2027-01']);
+    expect(advanceMonths(a, 500_000n, 1_000_000n)).toEqual(['2027-02', '2027-03']);
+    expect(advanceMonths({ ...a, advance: 500_000n }, 500_000n, 1_000_000n)).toEqual([]);
+    expect(advanceMonths(a, 0n, 0n)).toEqual([]);
   });
 
   it('guruhdan chiqqan — keyingi oy taklif qilinmaydi, ortgan pul muddatni uzaytirmaydi', () => {
