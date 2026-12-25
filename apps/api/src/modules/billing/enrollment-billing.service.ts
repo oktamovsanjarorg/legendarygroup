@@ -9,7 +9,7 @@ import { BillingGeneratorService, ledgerFor } from './billing-generator.service.
 import { BillingRepository } from './billing.repository.js';
 import { ClosedMonthRepository } from './closed-month.repository.js';
 import type { ActiveEnrollmentInfo } from './billing.types.js';
-import { openEnrollmentIds } from './group-billing.repository.js';
+import { openEnrollmentIds, priorEnrollments } from './group-billing.repository.js';
 import type { PreparedLine } from './month-adjustments.js';
 
 /** Birinchi oy hisobini yozadigan outbox iste'molchisi (`billingPending` ham shu bo'yicha). */
@@ -113,6 +113,23 @@ export class EnrollmentBillingService implements OnModuleInit {
     return adjusted ?? line;
   }
 
+  /**
+   * BR-4, Q-103 (T-531): ko'chgan oy eski guruhda to'liq hisoblanadi — yangisiga shu oy qator yo'q.
+   * Eski guruh to'xtatilgan va qatori yo'q bo'lsa, oy u yerda yozilmaydi (Q-102) — yangisida qoladi.
+   */
+  private async billedInOldGroup(
+    tx: Transaction,
+    enrollmentId: string,
+    m: { monthStart: string; invoiceId: string | undefined },
+  ): Promise<boolean> {
+    for (const old of await priorEnrollments(tx, enrollmentId)) {
+      if (old.endDate >= m.monthStart && old.groupStatus !== 'paused') return true;
+      // Ko'chirish kech kiritilgan: oy hisobi eski guruhda allaqachon yozilgan
+      if (m.invoiceId && (await this.repo.findEnrollmentLine(tx, m.invoiceId, old.id))) return true;
+    }
+    return false;
+  }
+
   /** `from` — davom ettirilgan kun: oyning qolgan kunlariga mutanosib (oyda to'liq jadval yo'q). */
   async billFirstMonth(tx: Transaction, enrollmentId: string, from?: string): Promise<void> {
     const period = this.clock.today().slice(0, 7);
@@ -128,6 +145,8 @@ export class EnrollmentBillingService implements OnModuleInit {
     if (line.amount <= 0n) return;
     let invoice = await this.repo.findInvoiceByStudentAndPeriod(tx, e.studentId, period);
     if (invoice && (await this.repo.findEnrollmentLine(tx, invoice.id, enrollmentId))) return;
+    if (await this.billedInOldGroup(tx, enrollmentId, { monthStart, invoiceId: invoice?.id }))
+      return;
     if (invoice) await this.repo.addToInvoiceTotal(tx, invoice.id, line.amount);
     else {
       const due = await this.settings.dueDateOf(period);
