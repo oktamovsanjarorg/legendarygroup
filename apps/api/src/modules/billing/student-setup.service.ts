@@ -113,9 +113,9 @@ export class StudentBillingSetupService {
   }
 
   /**
-   * T-531: ko'chgan o'quvchi ro'yxatda faqat yangi guruhi bilan ko'rinadi. Birinchi guruhdagidan
-   * ham oldingi sana — haqiqiy kelgan kun, birinchi guruhga yoziladi (ko'chish kuni o'zgarmaydi);
-   * undan keyingisi — shu guruhga kelgan kun tuzatilgani.
+   * T-531, ko'chgan o'quvchi: birinchi guruhga kelgandan kechikmagan sana — haqiqiy kelgan kun,
+   * birinchi guruhga yoziladi (ko'chish kuni o'zgarmaydi); undan keyingisi — yangi guruhga kelgan
+   * kun. Hali bo'lmagan ko'chirish surilmaydi: aks holda o'sha oy ikkala guruhda yozilardi (Q-103).
    */
   private async correctStart(
     ctx: AuditContext,
@@ -123,7 +123,11 @@ export class StudentBillingSetupService {
     e: StudentBillingSetupInput['enrollments'][number],
   ): Promise<void> {
     const first = await firstBeforeTransfer(tx, e.enrollmentId);
-    const id = first && e.startDate < first.startDate ? first.id : e.enrollmentId;
+    if (first) {
+      const { startDate } = await this.enrollments.lock(tx, e.enrollmentId);
+      if (startDate > this.clock.today()) return;
+    }
+    const id = first && e.startDate <= first.startDate ? first.id : e.enrollmentId;
     await this.enrollments.correctStartDate(ctx, id, e.startDate, tx);
   }
 

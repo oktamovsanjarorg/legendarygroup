@@ -1,4 +1,4 @@
-import { enrollments, groups, type Transaction } from '@lg/db';
+import { type Database, enrollments, groups, lessons, type Transaction } from '@lg/db';
 import { and, eq, gte, isNull, lte, ne, or, sql } from 'drizzle-orm';
 
 /** Q-102: to'xtatilgan va oy boshlanishidan oldin yakunlangan guruhga hisob yozilmaydi. */
@@ -19,6 +19,27 @@ export const notTransferredIn = (monthStart: string) => sql`not (
       and prev.end_reason = 'transferred'
       and prev.end_date = ${enrollments.startDate} - 1
       and prev.end_date >= ${monthStart}))`;
+
+/** Davrdagi rejali darslar soni (BR-3 proporsiyasi uchun). */
+export async function countPlannedLessons(
+  client: Database | Transaction,
+  groupId: string,
+  fromDate: string,
+  toDate: string,
+): Promise<number> {
+  const [row] = await client
+    .select({ count: sql<number>`count(*)::int` })
+    .from(lessons)
+    .where(
+      and(
+        eq(lessons.groupId, groupId),
+        eq(lessons.kind, 'regular'),
+        gte(lessons.date, fromDate),
+        lte(lessons.date, toDate),
+      ),
+    );
+  return row?.count ?? 0;
+}
 
 /** Guruhning shu kundagi a'zoliklari. */
 export async function openEnrollmentIds(
@@ -48,7 +69,7 @@ const TRANSFER_LINKS = sql`link AS (
   FROM audit_logs a WHERE a.entity = 'enrollment' AND a.action = 'enrollment.transfer')`;
 
 /**
- * T-531 (BR-4, Q-103): shu oy hisobida qatori bor a'zoliklar va ko'chirish zanjiri bo'yicha
+ * T-531 (BR-4, Q-103): shu oy hisobida o'qish qatori bor a'zoliklar va ko'chirish zanjiri bo'yicha
  * ularga bog'langanlari (ikki tomonga). Ko'chgan oy bitta: zanjirda bittasi yozilgan — qolgani yo'q.
  */
 export async function billedChains(
@@ -61,7 +82,7 @@ export async function billedChains(
     WITH RECURSIVE ${TRANSFER_LINKS}, billed AS (
       SELECT i.student_id, il.enrollment_id AS id
       FROM invoices i JOIN invoice_lines il ON il.invoice_id = i.id
-      WHERE i.period = ${period} AND il.enrollment_id IS NOT NULL ${own}
+      WHERE i.period = ${period} AND il.kind = 'tuition' AND il.enrollment_id IS NOT NULL ${own}
       UNION
       SELECT b.student_id, CASE WHEN link.from_id = b.id THEN link.to_id ELSE link.from_id END
       FROM billed b JOIN link ON b.id IN (link.from_id, link.to_id))

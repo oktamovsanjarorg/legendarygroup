@@ -7,6 +7,7 @@ import {
   enrollments,
   invoiceLines,
   invoices,
+  ledgerEntries,
   lessons,
   outboxEvents,
   seed,
@@ -214,6 +215,21 @@ describe('T-531: toʻlov holati koʻchgan oyni ikki marta hisoblamaydi (BR-4, Q-
     }
   });
 
+  it('koʻchirish keyingi oyga rejalangan — sozlash uni surmaydi, oʻsha oy ham bitta', async () => {
+    const s = await joined('Rejalangan Testov', OLD);
+    const second = await transfer(s.first, g.b, `${JAN}-10`);
+    // Shaklda kelajak sana saqlanmaydi: xodim yangi guruhga ham haqiqiy kelgan kunni yozadi
+    const res = await setup(s.id, [
+      { enrollmentId: s.first, startDate: OLD },
+      { enrollmentId: second, startDate: `${DEC}-01` },
+    ]);
+    expect(res.statusCode, res.body).toBe(200);
+    expect([await startOf(s.first), await startOf(second)]).toEqual([OLD, `${JAN}-10`]);
+    await generate(JAN);
+    for (const period of [DEC, JAN])
+      expect(await linesOf(s.id, period)).toEqual([[s.first, 600_000n]]);
+  });
+
   it('BR-3: oʻtgan oyda koʻchgan, yangi guruhga shu oyda kelgan — kelgan kundan', async () => {
     const id = await idOf('students', { fullName: 'Tanaffusli Testov' });
     const second = await transfer(await enroll(id, g.a, OLD), g.b, '2026-11-15');
@@ -355,5 +371,43 @@ describe('T-531: toʻlovi bor oʻquvchi (BR-12, BR-16)', () => {
     await generate(DEC);
     expect((await setup(s.id)).statusCode).toBe(200);
     expect((await linesOf(s.id)).map(([id]) => id)).toEqual([second]);
+  });
+
+  it('BR-8: eski guruhning oʻtgan oy jarimasi oy hisobi emas — davom etgan guruh hisoblanadi', async () => {
+    const p = await newPausedPair('z');
+    const s = await joined('Jarimali Testov', OLD, g.c);
+    const old = await enroll(s.id, p.from, OLD);
+    const second = await transfer(old, p.to, '2026-11-20');
+    const [inv] = await db.select().from(invoices).where(eq(invoices.studentId, s.id));
+    const amount = 50_000n;
+    const [line] = await db
+      .insert(invoiceLines)
+      .values({
+        invoiceId: inv!.id,
+        enrollmentId: old,
+        kind: 'penalty',
+        amount,
+        description: 'Jarima',
+      })
+      .returning();
+    await db
+      .update(invoices)
+      .set({ total: inv!.total + amount })
+      .where(eq(invoices.id, inv!.id));
+    await db.insert(ledgerEntries).values({
+      studentId: s.id,
+      entryType: 'penalty',
+      amount,
+      refTable: 'invoice_lines',
+      refId: line!.id,
+      occurredAt: new Date(),
+    });
+    await setStatus(p.to, 'active');
+    await dispatchEvents(t, db, 'GroupResumed');
+    expect(await linesOf(s.id)).toEqual([
+      [s.first, 500_000n],
+      [old, amount],
+      [second, 154_000n],
+    ]);
   });
 });
