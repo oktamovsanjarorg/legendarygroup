@@ -1,21 +1,21 @@
 import type { AssistantPrefill } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
-import { ApiError, errorText } from '@lg/ui-core';
+import { ApiError } from '@lg/ui-core';
 import { ActionSheet } from '@lg/ui-tg';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useAssistantDraft } from '../data/assistant.js';
 import { useClock } from '../data/deps.js';
 import { QueryView } from '../data/query-view.js';
+import { useFirstMonth } from '../data/first-month.js';
 import {
   emptyNewStudent,
   newStudentRequest,
   useCreateStudent,
-  useFirstMonth,
   useOpenGroups,
 } from '../data/staff-new.js';
 import { NewStudentView } from '../screens/staff/new-student.js';
-import { DraftNotice } from './notice.js';
+import { DraftNotice, ErrorNotice } from './notice.js';
 import { useExistingStudents } from '../data/student-match.js';
 import { ExistingStudentNotice } from '../screens/staff/existing-student.js';
 
@@ -53,8 +53,9 @@ export function StaffNewPage() {
   const create = useCreateStudent();
   const draft = useAssistantDraft('newStudent');
   const [form, setForm] = useState(() => ({ ...emptyNewStudent(today), ...draftFields(draft) }));
+  const month = useFirstMonth(form.groupId, form.startDate);
   const save = (allowDuplicate: boolean) =>
-    create.mutate(newStudentRequest(form, allowDuplicate), {
+    create.mutate(newStudentRequest(form, allowDuplicate, month.firstMonthFull), {
       onSuccess: (s) =>
         void navigate({
           to:
@@ -66,25 +67,20 @@ export function StaffNewPage() {
         }),
     });
   const duplicate = isDuplicate(create.error);
-  const quote = useFirstMonth(form.groupId, form.startDate);
   return (
     <QueryView query={groups}>
       {(list) => (
         <>
           <DraftNotice on={!!draft} text={t.assistant.draftNote} />
-          {create.isError && !duplicate && (
-            <p role="alert" className="mx-4 mt-3 rounded-xl bg-danger-bg p-3 text-sm text-danger">
-              {errorText(create.error)}
-            </p>
-          )}
+          {!duplicate && <ErrorNotice error={create.error ?? month.error} />}
           <NewStudentView
             today={today}
             groups={list}
             form={form}
-            saving={create.isPending}
+            saving={create.isPending || month.loading}
             onForm={setForm}
             onSave={() => save(false)}
-            quote={quote.data ?? null}
+            firstMonth={month.view}
             notice={<Existing fullName={form.fullName} phone={form.phone} />}
           />
           <ActionSheet

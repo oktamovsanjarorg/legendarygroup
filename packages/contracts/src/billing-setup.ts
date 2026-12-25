@@ -39,5 +39,7 @@ export const FirstMonthQuoteSchema = z.object({
   amount: z.string(),
   lessonsLeft: z.number().int(),
   lessonsTotal: z.number().int(),
+  /** T-532: «To'liq oy» yoki «Qolgan darslar» deb so'raladi — faqat joriy, yopilmagan oy o'rtasi. */
+  askFullMonth: z.boolean(),
 });
 export type FirstMonthQuote = z.infer<typeof FirstMonthQuoteSchema>;

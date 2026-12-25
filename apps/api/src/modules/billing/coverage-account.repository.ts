@@ -118,7 +118,7 @@ export class CoverageAccountRepository {
     return (await this.months(client, studentId, sql``)).filter((m) => m.billed > m.paid);
   }
 
-  /** Oylar eskisidan; `start` — oy boshi yoki shu oyda guruhga kelgan kun (BR-3). */
+  /** Oylar eskisidan; `start` — oy boshi yoki shu oyda guruhga kelgan kun (BR-3; «To'liq oy» — oy boshi). */
   private async months(
     client: Client,
     studentId: string,
@@ -130,7 +130,9 @@ export class CoverageAccountRepository {
       paid: string;
       joined: string | null;
     }>(sql`
-      SELECT i.period, sum(il.amount)::text AS billed, min(e.start_date)::text AS joined,
+      SELECT i.period, sum(il.amount)::text AS billed,
+        min(CASE WHEN e.first_month_full THEN date_trunc('month', e.start_date)::date
+          ELSE e.start_date END)::text AS joined,
         sum((SELECT coalesce(sum(pa.amount), 0) FROM payment_allocations pa
           JOIN payments p ON p.id = pa.payment_id
           WHERE pa.invoice_line_id = il.id AND ${EFFECTIVE}))::text AS paid

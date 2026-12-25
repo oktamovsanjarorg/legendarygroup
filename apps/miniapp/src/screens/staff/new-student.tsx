@@ -3,11 +3,13 @@ import { formatMoney, formatPeriod, miniappMessages as t } from '@lg/i18n';
 import { ListItem, Section, TextField, useHaptic, useMainButton } from '@lg/ui-tg';
 import { Check, ChevronDown } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import type { FirstMonth } from '../../data/first-month.js';
 import {
   type NewStudentForm,
   type NewStudentProblems,
   newStudentProblems,
 } from '../../data/staff-new.js';
+import { FirstMonthChoice } from './first-month-choice.js';
 
 const c = t.staffNew;
 const m = t.staffNewForm;
@@ -24,8 +26,8 @@ export interface NewStudentViewProps {
   title?: string;
   saveText?: string;
   groupTitle?: string;
-  /** BR-3: tanlangan guruh va sana bo'yicha birinchi oy (T-134). */
-  quote?: FirstMonthQuote | null;
+  /** BR-3: tanlangan guruh va sana bo'yicha birinchi oy (T-134) va T-532 tanlovi. */
+  firstMonth?: FirstMonth;
   /** 45-band: bazada xuddi shu oʻquvchi bor — ism/telefon ostida taklif. */
   notice?: React.ReactNode;
 }
@@ -130,6 +132,23 @@ function GroupPicker(p: {
   );
 }
 
+/** Kelgan sana; joriy oy oʻrtasi boʻlsa — ostida «qancha toʻlaydi?» (T-532), aks holda izoh. */
+function StartDate(p: { today: string; field: ReturnType<Field>; firstMonth?: FirstMonth }) {
+  const quote = p.firstMonth?.quote;
+  const ask = quote?.askFullMonth === true;
+  const hint = quote ? `${quoteText(quote)} ${c.startHint}` : c.startHint;
+  return (
+    <>
+      <Section footer={ask ? undefined : hint}>
+        <li className="px-4 py-3">
+          <TextField label={c.startDate} type="date" max={p.today} {...p.field} />
+        </li>
+      </Section>
+      {ask && p.firstMonth && <FirstMonthChoice {...p.firstMonth} quote={quote} />}
+    </>
+  );
+}
+
 /** Birinchi xato maydonga olib boradi (klaviatura shu maydonda ochiladi). */
 function useFocusProblem(tried: number) {
   const ref = useRef<HTMLElement>(null);
@@ -168,6 +187,7 @@ function useSubmit(p: NewStudentViewProps) {
 export function NewStudentView(p: NewStudentViewProps) {
   const { today, groups, form, onForm } = p;
   const { shown, ref } = useSubmit(p);
+  const asked = form.groupId !== '' && p.firstMonth?.quote?.askFullMonth === true;
   const field: Field = (key) => ({
     value: form[key],
     error: (key in shown && shown[key as keyof NewStudentProblems]) || null,
@@ -208,13 +228,9 @@ export function NewStudentView(p: NewStudentViewProps) {
         onPick={(id) => onForm({ ...form, groupId: id === form.groupId ? '' : id })}
       />
       {form.groupId !== '' && (
-        <Section footer={p.quote ? `${quoteText(p.quote)} ${c.startHint}` : c.startHint}>
-          <li className="px-4 py-3">
-            <TextField label={c.startDate} type="date" max={today} {...field('startDate')} />
-          </li>
-        </Section>
+        <StartDate today={today} field={field('startDate')} firstMonth={p.firstMonth} />
       )}
-      <p className="px-4 text-sm text-text-muted">{c.guardianHint}</p>
+      {!asked && <p className="px-4 text-sm text-text-muted">{c.guardianHint}</p>}
     </main>
   );
 }

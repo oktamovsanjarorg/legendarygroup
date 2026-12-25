@@ -463,6 +463,13 @@
       "when": 1797659786193,
       "tag": "0065_bot_blocked_announcement_filters",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1798212468458,
+      "tag": "0066_first_month_full",
+      "breakpoints": true
     }
   ]
 }

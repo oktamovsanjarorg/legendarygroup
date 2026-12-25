@@ -1,13 +1,16 @@
 import type { EnrollmentDto } from '@lg/contracts';
 import { useNavigate, useParams } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useClock } from '../data/deps.js';
+import { useFirstMonth } from '../data/first-month.js';
 import { QueryView } from '../data/query-view.js';
 import { useStaffCall } from '../data/staff-call.js';
+import { enrollmentOf } from '../data/staff-new.js';
 import { useGroups } from '../data/staff-org.js';
 import { useStudentCard } from '../data/staff.js';
 import { addDays } from '../data/time.js';
 import {
+  type EnrollForm,
   EnrollmentView,
   EnrollView,
   FreezeView,
@@ -81,6 +84,8 @@ export function StaffEnrollPage() {
   const today = useClock().today();
   const card = useStudentCard(id);
   const call = useStaffCall();
+  const [form, setForm] = useState<EnrollForm>({ groupId: '', startDate: today });
+  const month = useFirstMonth(form.groupId, form.startDate);
   const taken = new Set(
     (card.data?.enrollments ?? []).filter((e) => e.endReason === null).map((e) => e.group.id),
   );
@@ -88,15 +93,20 @@ export function StaffEnrollPage() {
     <QueryView query={useGroups()}>
       {(groups) => (
         <>
-          <ErrorNotice error={call.error ?? card.error} />
+          <ErrorNotice error={call.error ?? card.error ?? month.error} />
           <EnrollView
             student={card.data?.student.fullName ?? ''}
-            today={today}
             groups={groups.filter((g) => !taken.has(g.id))}
-            saving={call.isPending}
-            onSave={(v) =>
+            form={form}
+            onForm={setForm}
+            firstMonth={month.view}
+            saving={call.isPending || month.loading}
+            onSave={() =>
               call.mutate(
-                { path: '/enrollments', body: { studentId: id, ...v } },
+                {
+                  path: '/enrollments',
+                  body: { studentId: id, ...enrollmentOf(form, month.firstMonthFull) },
+                },
                 { onSuccess: () => toStudent(id) },
               )
             }

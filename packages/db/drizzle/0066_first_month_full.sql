@@ -1,0 +1,1 @@
+ALTER TABLE "enrollments" ADD COLUMN "first_month_full" boolean DEFAULT false NOT NULL;

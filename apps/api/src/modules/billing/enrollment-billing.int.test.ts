@@ -217,6 +217,8 @@ describe('T-134: birinchi oy narxi oldindan (BR-3)', () => {
       amount: '200000',
       lessonsLeft: 4,
       lessonsTotal: 8,
+      // T-532: kelajak oy — «toʻliqmi yoki qolgan darslar» soʻralmaydi
+      askFullMonth: false,
     });
     const full = await quote(`groupId=${g.b}&startDate=2027-03-10`);
     expect(full.json<{ amount: string }>().amount).toBe('400000');

@@ -1,6 +1,6 @@
 import { ENROLLMENT_END_REASONS } from '@lg/contracts';
 import { sql } from 'drizzle-orm';
-import { check, date, index, integer, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import { boolean, check, date, index, integer, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 import { createdAt, oneOf, primaryUuid, updatedAt } from './common.js';
 import { groups } from './groups.js';
 import { students } from './students.js';
@@ -27,6 +27,8 @@ export const enrollments = pgTable(
     endNote: text('end_note'),
     /** Doimiy chegirma (BR-18), 0–100; T-203 boshqaradi. */
     discountPercent: integer('discount_percent'),
+    /** T-532 (BR-3): kelgan oyi to'liq hisoblanadi («To'liq oy»); `false` — qolgan darslar. */
+    firstMonthFull: boolean('first_month_full').notNull().default(false),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

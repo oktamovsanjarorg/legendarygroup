@@ -1564,3 +1564,10 @@
 
 - **Sabab (egasi, 2026-12-25):** T-527 koʻrigida topilgan xavf int testda tasdiqlandi: toʻlamagan oʻquvchi koʻchirilib, keyin «Toʻlov holati» saqlansa, oy ikkala guruhda yozilardi (600 000 + 160 000); koʻchgan guruhi toʻxtab davom etganda ham shunday (toʻlaganda ham). Prod'da koʻchirish hali boʻlmagan — taʼsirlangan oʻquvchi yoʻq. **Talablar:** BR-3, BR-4, BR-6, BR-12, BR-16, Q-102, Q-103 · **Bogʻliq:** T-145, T-527, T-529 · **Bajaruvchi:** Claude
 - **Bajarildi (2026-12-25):** koʻchirish zanjirida (`enrollment.transfer` auditi, `billedChains`) shu oy bitta aʼzolikda yozilgan boʻlsa, qolganiga yozilmaydi — `billFirstMonth` va generator bir xil; sozlashda birinchi guruhdagidan oldingi kelgan sana birinchi guruhga yoziladi. Migratsiya yoʻq, eski yozuvlar oʻzgarmaydi. Testlar: `transfer-month.int.test.ts`.
+
+### ✅ T-532 · Oy oʻrtasida kelgan oʻquvchi: «Toʻliq oy» yoki «Qolgan darslar»
+
+- **Sabab (egasi, 2026-12-25):** «oyni oʻrtasidan kelsa bu oʻquvchi oyni boshida toʻlov qiladimi yoki oy tugaguncha boʻlgan hisobni saqlaymi deb soʻrash kerak» — maket tasdiqlangan. **Talablar:** FR-STU-3, BR-3, BR-5, BR-12, BR-18, BR-39, BR-40, Q-95, Q-103 · **Bogʻliq:** T-134, T-145, T-529, T-531 · **Bajaruvchi:** Claude
+- **Server:** `enrollments.first_month_full` (0066, faqat qoʻshiladi, standart `false` — hozirgi qoida); hamma hisob bitta joydan (`billedFrom`, `enrollmentLine`): birinchi oy, generator, sana tuzatish, kredit, toʻlov muddati. `GET /billing/first-month` → `askFullMonth` — savol kerakmi. Maydon yuborilmasa — qolgan darslar.
+- **Mini App:** MS-04a «Yangi oʻquvchi», lidni aylantirish, MS-23a «Guruhga yozish», bot soʻrovini qabul qilish (kelgan kun — bugun; faqat Direktor/Admin). Botdagi bir bosishli tugma va web panel (ADR 0008) soʻramaydi — qolgan darslar.
+- Testlar: `first-month-full.int.test.ts`, `first-month-flow.test.tsx`.

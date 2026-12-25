@@ -35,4 +35,5 @@ export const enrollmentAudit = (e: EnrollmentRow) => ({
   startDate: e.startDate,
   endDate: e.endDate,
   endReason: e.endReason,
+  firstMonthFull: e.firstMonthFull,
 });
