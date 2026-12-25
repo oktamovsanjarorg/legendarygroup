@@ -248,7 +248,7 @@ export class PaymentsService {
       method: payment.method,
       isCancelled: status.isCancelled,
       cancelReason: status.reason,
-      periods: status.isCancelled ? [] : await this.coverage.paymentPeriods(payment.id),
+      periods: status.isCancelled ? [] : await this.coverage.paymentPeriods(payment),
     };
   }
 }
