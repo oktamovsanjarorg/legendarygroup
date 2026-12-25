@@ -107,41 +107,50 @@ const setStatus = async (groupId: string, status: string) => {
   expect(res.statusCode, res.body).toBeLessThan(300);
 };
 
+let courseId = '';
+const newGroup = async (name: string, monthlyPrice: string) => {
+  const groupId = await idOf('groups', {
+    courseId,
+    name: `K-${name}`,
+    maxStudents: 50,
+    startDate: '2026-10-01',
+    monthlyPrice,
+  });
+  const at = { groupId, startTime: '14:00', endTime: '15:20' };
+  await db.insert(lessons).values(LESSON_DAYS.map((d) => ({ ...at, date: `${DEC}-${d}` })));
+  return groupId;
+};
+const newPausedPair = async (name: string) => {
+  const pair = {
+    from: await newGroup(`${name}1`, '600000'),
+    to: await newGroup(`${name}2`, '400000'),
+  };
+  for (const id of Object.values(pair)) {
+    await setStatus(id, 'active');
+    await setStatus(id, 'paused');
+  }
+  return pair;
+};
+
 beforeAll(async () => {
   t = await createRealTestApp();
   vi.spyOn(t.app.get<Clock>(CLOCK_TOKEN), 'today').mockReturnValue(TODAY);
   await seed(t.db.url, { withTestDirector: false });
   db = createDb(t.db.url, { max: 2 });
   tokens = await tokensForAllRoles(t, db);
-  const courseId = await idOf('courses', {
+  courseId = await idOf('courses', {
     name: 'Koʻchirish kursi',
     defaultMonthlyPrice: '600000',
     lessonDurationMin: 80,
   });
-  for (const [k, monthlyPrice] of [
+  for (const [k, price] of [
     ['a', '600000'],
     ['b', '400000'],
     ['c', '500000'],
     ['d', '500000'],
     ['e', '500000'],
   ] as const)
-    g[k] = await idOf('groups', {
-      courseId,
-      name: `K-${k}`,
-      maxStudents: 50,
-      startDate: '2026-10-01',
-      monthlyPrice,
-    });
-  await db.insert(lessons).values(
-    Object.values(g).flatMap((groupId) =>
-      LESSON_DAYS.map((d) => ({
-        groupId,
-        date: `${DEC}-${d}`,
-        startTime: '14:00',
-        endTime: '15:20',
-      })),
-    ),
-  );
+    g[k] = await newGroup(k, price);
 });
 afterEach(() => expectMoneyInvariants(db));
 afterAll(async () => {
@@ -191,6 +200,26 @@ describe('T-531: toʻlov holati koʻchgan oyni ikki marta hisoblamaydi (BR-4, Q-
     await generate(DEC);
     expect(await linesOf(s.id)).toEqual([[s.first, 600_000n]]);
     expect(await debt(s.id)).toBe('900000');
+  });
+
+  it('koʻchish kuni tuzatilsa — eski guruh sanasi va toʻliq oyi oʻzgarmaydi', async () => {
+    for (const day of ['13', '18']) {
+      const s = await joined(`Koʻchish Kuni ${day}`, OLD);
+      const second = await transfer(s.first, g.b, `${DEC}-15`);
+      const res = await setup(s.id, [{ enrollmentId: second, startDate: `${DEC}-${day}` }]);
+      expect(res.statusCode, res.body).toBe(200);
+      expect([await startOf(s.first), await startOf(second)]).toEqual([OLD, `${DEC}-${day}`]);
+      await generate(DEC);
+      expect(await linesOf(s.id)).toEqual([[s.first, 600_000n]]);
+    }
+  });
+
+  it('BR-3: oʻtgan oyda koʻchgan, yangi guruhga shu oyda kelgan — kelgan kundan', async () => {
+    const id = await idOf('students', { fullName: 'Tanaffusli Testov' });
+    const second = await transfer(await enroll(id, g.a, OLD), g.b, '2026-11-15');
+    const res = await setup(id, [{ enrollmentId: second, startDate: `${DEC}-08` }]);
+    expect(res.statusCode, res.body).toBe(200);
+    expect(await linesOf(id)).toEqual([[second, 280_000n]]);
   });
 
   it('koʻchirish 1-sanadan deb kech kiritilgan: oy eski guruhda yozilgan — qoʻshilmaydi', async () => {
@@ -298,5 +327,33 @@ describe('T-531: toʻlovi bor oʻquvchi (BR-12, BR-16)', () => {
     const second = await transfer(s.first, g.b, `${DEC}-15`);
     expect((await setup(s.id)).statusCode).toBe(200);
     expect(await linesOf(s.id)).toEqual([[second, 160_000n]]);
+  });
+
+  it('Q-102: ikkala guruh toʻxtagan, avval eskisi davom etgan — oy yangisida, bir marta', async () => {
+    const p = await newPausedPair('x');
+    const s = await joined('Ikkisi Toʻxtagan', OLD, p.from);
+    const second = await transfer(s.first, p.to, `${DEC}-15`);
+    for (const id of [p.from, p.to]) {
+      await setStatus(id, 'active');
+      await dispatchEvents(t, db, 'GroupResumed');
+    }
+    // Davom etgan kundan (20-dekabr): 12/31 kun
+    expect(await linesOf(s.id)).toEqual([[second, 154_000n]]);
+    expect((await setup(s.id)).statusCode).toBe(200);
+    await generate(DEC);
+    expect((await linesOf(s.id)).map(([id]) => id)).toEqual([second]);
+  });
+
+  it('Q-102: avval yangisi davom etgan — eskisi keyin davom etsa ham qoʻshilmaydi', async () => {
+    const p = await newPausedPair('y');
+    const s = await joined('Yangisi Oldin', OLD, p.from);
+    const second = await transfer(s.first, p.to, `${DEC}-15`);
+    for (const id of [p.to, p.from]) {
+      await setStatus(id, 'active');
+      await dispatchEvents(t, db, 'GroupResumed');
+    }
+    await generate(DEC);
+    expect((await setup(s.id)).statusCode).toBe(200);
+    expect((await linesOf(s.id)).map(([id]) => id)).toEqual([second]);
   });
 });

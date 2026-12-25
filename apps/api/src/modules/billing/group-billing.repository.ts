@@ -39,29 +39,47 @@ export async function openEnrollmentIds(
   return rows.map((r) => r.id);
 }
 
-export interface PriorEnrollment {
-  id: string;
-  endDate: string;
-  groupStatus: string;
-}
+/**
+ * Ko'chirish bog'lanishlari (eski a'zolik → yangisi) — ko'chirish auditidan. Sana mosligi yetmaydi:
+ * o'sha kuni alohida boshqa guruhga ham yozilgan yoki ko'chish kuni tuzatilgan bo'lishi mumkin.
+ */
+const TRANSFER_LINKS = sql`link AS (
+  SELECT (a.after->>'fromEnrollmentId')::uuid AS from_id, a.entity_id::uuid AS to_id
+  FROM audit_logs a WHERE a.entity = 'enrollment' AND a.action = 'enrollment.transfer')`;
 
 /**
- * T-531: ko'chirib ochilgan a'zolikdan oldingilari, yaqinidan birinchisiga. Bog'lanish — ko'chirish
- * auditidan: sana mosligi yetmaydi (o'sha kuni alohida boshqa guruhga ham yozilgan bo'lishi mumkin).
+ * T-531 (BR-4, Q-103): shu oy hisobida qatori bor a'zoliklar va ko'chirish zanjiri bo'yicha
+ * ularga bog'langanlari (ikki tomonga). Ko'chgan oy bitta: zanjirda bittasi yozilgan — qolgani yo'q.
  */
-export async function priorEnrollments(
+export async function billedChains(
+  client: Database | Transaction,
+  period: string,
+  studentId?: string,
+): Promise<{ studentId: string; enrollmentId: string }[]> {
+  const own = studentId ? sql`AND i.student_id = ${studentId}` : sql``;
+  const rows = await client.execute<{ student_id: string; id: string }>(sql`
+    WITH RECURSIVE ${TRANSFER_LINKS}, billed AS (
+      SELECT i.student_id, il.enrollment_id AS id
+      FROM invoices i JOIN invoice_lines il ON il.invoice_id = i.id
+      WHERE i.period = ${period} AND il.enrollment_id IS NOT NULL ${own}
+      UNION
+      SELECT b.student_id, CASE WHEN link.from_id = b.id THEN link.to_id ELSE link.from_id END
+      FROM billed b JOIN link ON b.id IN (link.from_id, link.to_id))
+    SELECT student_id, id FROM billed`);
+  return rows.map((r) => ({ studentId: r.student_id, enrollmentId: r.id }));
+}
+
+/** T-531: ko'chirib ochilgan a'zolik zanjiridagi birinchisi; ko'chirilmagan bo'lsa — `null`. */
+export async function firstBeforeTransfer(
   tx: Transaction,
   enrollmentId: string,
-): Promise<PriorEnrollment[]> {
-  const rows = await tx.execute<{ id: string; end_date: string; status: string }>(sql`
-    WITH RECURSIVE prior AS (
-      SELECT ${enrollmentId}::text AS id, 0 AS depth
+): Promise<{ id: string; startDate: string } | null> {
+  const [row] = await tx.execute<{ id: string; start_date: string }>(sql`
+    WITH RECURSIVE ${TRANSFER_LINKS}, prior AS (
+      SELECT link.from_id AS id, 1 AS depth FROM link WHERE link.to_id = ${enrollmentId}
       UNION ALL
-      SELECT a.after->>'fromEnrollmentId', prior.depth + 1
-      FROM prior JOIN audit_logs a ON a.entity = 'enrollment' AND a.entity_id = prior.id
-        AND a.action = 'enrollment.transfer')
-    SELECT e.id, e.end_date::text AS end_date, g.status
-    FROM prior JOIN enrollments e ON e.id = prior.id::uuid JOIN groups g ON g.id = e.group_id
-    WHERE prior.depth > 0 AND e.end_date IS NOT NULL ORDER BY prior.depth`);
-  return rows.map((r) => ({ id: r.id, endDate: r.end_date, groupStatus: r.status }));
+      SELECT link.from_id, prior.depth + 1 FROM prior JOIN link ON link.to_id = prior.id)
+    SELECT e.id, e.start_date::text AS start_date FROM prior JOIN enrollments e ON e.id = prior.id
+    ORDER BY prior.depth DESC LIMIT 1`);
+  return row ? { id: row.id, startDate: row.start_date } : null;
 }
