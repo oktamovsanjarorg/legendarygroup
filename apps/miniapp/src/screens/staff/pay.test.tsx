@@ -38,6 +38,10 @@ describe('MS-07 toʻlov kiritish (T-131, BR-12)', () => {
     const p = props();
     wrap(wa, <PayView {...p} />);
     expect(wa.MainButton.params.is_visible).toBe(false);
+    // T-530: «Qarz» yozuvi yonida — minussiz.
+    expect(screen.getByText('Qarz').parentElement?.textContent).toBe(
+      `Qarz${formatMoney(1200000n)}`,
+    );
     fireEvent.click(screen.getByRole('button', { name: /^Qarzni/ }));
     expect(p.onAmount).toHaveBeenCalledWith(1200000n);
   });

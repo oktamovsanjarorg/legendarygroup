@@ -82,7 +82,7 @@ function DebtBox(props: { debt: bigint; showAll: boolean; onAll: () => void }) {
       <div className={`flex flex-col gap-1 rounded-xl p-4 ${debt > 0n ? 'bg-danger-bg' : 'bg-bg'}`}>
         <span className="text-sm text-text-muted">{p.debt}</span>
         {debt > 0n ? (
-          <MoneyText amount={-debt} className="text-2xl font-bold" />
+          <MoneyText amount={debt} owed className="text-2xl font-bold" />
         ) : (
           <span className="text-sm text-text">{p.noDebt}</span>
         )}
