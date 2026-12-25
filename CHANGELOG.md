@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.30.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.29.2...legendarygroup-v0.30.0) (2026-12-25)
+
+
+### Features
+
+* **billing:** T-529 toʻlovda oy tanlash va «Dekabr toʻlangan» ([#359](https://github.com/oktamovsanjarorg/legendarygroup/issues/359)) ([96cf3b5](https://github.com/oktamovsanjarorg/legendarygroup/commit/96cf3b5229a4427e29edd114d2909f75d957caa7))
+* **billing:** T-532 oy oʻrtasida kelganda «Toʻliq oy» yoki «Qolgan darslar» ([#362](https://github.com/oktamovsanjarorg/legendarygroup/issues/362)) ([c33823e](https://github.com/oktamovsanjarorg/legendarygroup/commit/c33823e03ec84ef6af28433f50b617158acbee03))
+* **miniapp:** T-530 direktorning kundalik ishi qisqardi (6 taklif) ([#358](https://github.com/oktamovsanjarorg/legendarygroup/issues/358)) ([3c83dab](https://github.com/oktamovsanjarorg/legendarygroup/commit/3c83daba4372209a7cd8e5dfb9d93a4857565e80))
+
+
+### Bug Fixes
+
+* **billing:** T-531 guruh almashgan oy ikki marta hisoblanmasin ([#360](https://github.com/oktamovsanjarorg/legendarygroup/issues/360)) ([db72f48](https://github.com/oktamovsanjarorg/legendarygroup/commit/db72f4868049c8ecaa2ea7bb812973c9f6743021))
+* **billing:** T-533 bekor qilingan toʻlov «toʻlangan» sanalmasin ([#361](https://github.com/oktamovsanjarorg/legendarygroup/issues/361)) ([38de6f1](https://github.com/oktamovsanjarorg/legendarygroup/commit/38de6f15074503ed1ad28e820d1f93c6e348c27b))
+* **miniapp:** T-527 qulaylik auditidagi 12 ta xato va «Noldan boshlash» joyi ([#357](https://github.com/oktamovsanjarorg/legendarygroup/issues/357)) ([1171076](https://github.com/oktamovsanjarorg/legendarygroup/commit/1171076ae35fabf2c908848145379ccf3e2e7d6e))
+
 ## [0.29.2](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.29.1...legendarygroup-v0.29.2) (2026-12-24)
 
 
