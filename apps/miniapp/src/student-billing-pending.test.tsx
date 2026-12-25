@@ -54,6 +54,7 @@ it('T-527: yangi oʻquvchi hisobi yozilguncha «Qarz yoʻq» emas; yozilgach qar
         totalAdvance: '0',
         isCritical: false,
         billingPending: asked === 1,
+        paidMonths: null,
       });
     }
     return json(404, { code: 'NOT_FOUND' });

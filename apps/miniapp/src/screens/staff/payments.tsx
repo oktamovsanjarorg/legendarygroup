@@ -14,7 +14,7 @@ import { FileText, Undo2, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { EmptyRow, Fields, InfoSection, Screen } from './form-kit.js';
 import { PeriodBar } from './kit.js';
-import { rangeText } from './pay-coverage.js';
+import { rangeText } from './pay-months.js';
 
 const c = t.staffPayments;
 const ALL = 'all';

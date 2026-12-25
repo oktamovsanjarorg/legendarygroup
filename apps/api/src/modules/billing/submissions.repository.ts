@@ -281,7 +281,7 @@ export class SubmissionsRepository {
       openLines.map((l) => ({ id: l.id, dueDate: l.dueDate, outstanding: l.outstanding })),
     );
 
-    // BR-40: ota-ona cheki — muddat taklifi avtomatik (xodim kassada kiritganda tuzata oladi).
+    // BR-40: chekdagi muddat — pul haqiqatda yopadigan oylar.
     const cover = await this.coverage.suggest(p.studentId, p.amount, tx);
     const payment = await this.billingRepo.insertPayment(tx, {
       studentId: p.studentId,

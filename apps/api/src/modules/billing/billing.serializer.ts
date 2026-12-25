@@ -3,6 +3,7 @@ import type {
   InvoiceLine,
   InvoiceWithLines,
   LedgerEntry,
+  PaidMonthsDto,
   PaymentDetail,
   StudentLedgerSummary,
 } from '@lg/contracts';
@@ -64,9 +65,14 @@ export function serializeLedgerEntry(row: LedgerEntryRow): LedgerEntry {
 export function serializeStudentLedgerSummary(
   studentId: string,
   totalLedger: bigint,
-  opts: { billingPending: boolean; monthlyPrice?: bigint; daysOverdue?: number },
+  opts: {
+    billingPending: boolean;
+    paidMonths: PaidMonthsDto | null;
+    monthlyPrice?: bigint;
+    daysOverdue?: number;
+  },
 ): StudentLedgerSummary {
-  const { billingPending, monthlyPrice = 0n, daysOverdue = 0 } = opts;
+  const { billingPending, paidMonths, monthlyPrice = 0n, daysOverdue = 0 } = opts;
   const debt = totalLedger > 0n ? totalLedger : 0n;
   const advance = totalLedger < 0n ? -totalLedger : 0n;
   const balance = -totalLedger;
@@ -80,6 +86,7 @@ export function serializeStudentLedgerSummary(
     totalAdvance: advance.toString(),
     isCritical: critical,
     billingPending,
+    paidMonths,
   };
 }
 

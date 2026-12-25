@@ -9,6 +9,7 @@ import type {
 import { miniappMessages as t } from '@lg/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi } from './deps.js';
+import { paidRow } from './paid-months.js';
 import { approvalRequest, queueItem, staffKpi, studentHit } from './staff-map.js';
 
 /** Xodim (Director/Admin) Mini App'i (T-120). */
@@ -123,6 +124,7 @@ export function useStudentCard(id: string) {
           -BigInt(ledger.balance),
         ),
         billingPending: ledger.billingPending,
+        paid: paidRow(ledger.paidMonths),
         enrollments,
         student: s,
         archivedAt: s.archivedAt,

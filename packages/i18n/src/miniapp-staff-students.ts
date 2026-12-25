@@ -22,16 +22,31 @@ export const staffStudentMessages = {
     badBirthDate: 'Tugʻilgan sana bugundan oldin boʻlsin.',
     badStartDate: 'Kelgan sanani tanlang (bugun yoki undan oldin).',
   },
-  /** MS-07: qoʻlda yozilgan muddat summaga mos emas (T-527, BR-40). */
-  payCover: {
-    long: 'Muddat summadan uzun: bu pul {date} gacha yetadi.',
-    short: 'Muddat summadan qisqa: bu pul {date} gacha yetadi.',
-    wrong: 'Muddat xato: bu pul {date} gacha yetadi. Sanalarni tekshiring (yil ham).',
-    tiny: 'Muddat xato: bu summa bir kunga ham yetmaydi.',
-    confirm: 'Muddat summaga mos emas. Baribir saqlansinmi?',
-    unchecked: 'Muddat summaga mosligini tekshirib boʻlmadi. Sanalarni oʻzingiz qayta koʻring.',
-    confirmUnchecked: 'Shu muddat bilan saqlansinmi?',
-    saveAnyway: 'Ha, shu muddat bilan saqlash',
+  /** MS-07 «Qaysi oy uchun» (T-529, BR-40, BR-12): oy tugmalari. */
+  payMonths: {
+    title: 'Qaysi oy uchun',
+    partial: 'qisman',
+    more: 'Yana oylar',
+    and: ' va ',
+    order: 'Avval {first} yopiladi, keyin {target}.',
+    first: 'Avval {first} yopiladi.',
+    short: '{target} toʻliq yopilishi uchun jami {amount} kerak.',
+    over: 'Summa koʻproq: {target} toʻliq yopilishi uchun {amount} yetarli.',
+    setAmount: 'Summani {amount} qilish',
+    range: '{from} — {until}',
+    cover: 'Chekda yoziladi: {range}',
+    covered: 'Chekda: {range}',
+    coverWait: 'Hisoblanmoqda…',
+    coverNone: 'Chekda muddat yozilmaydi: summa bir kunga ham yetmaydi yoki oylik narx topilmadi.',
+  },
+  /** «Dekabr toʻlangan» qatori: ota-ona ekrani va oʻquvchi kartochkasi (T-529). */
+  paidMonths: {
+    paid: '{months} toʻlangan',
+    partial: '{months} qisman toʻlangan',
+    span: '{from} — {to}',
+    until: '{date} gacha',
+    left: '{paid} / {billed}',
+    receipt: 'chekni koʻrish',
   },
   /** MS-23 Oʻquvchi kartochkasi (T-152). */
   staffProfile: {

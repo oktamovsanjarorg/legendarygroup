@@ -63,17 +63,12 @@ export class PaymentPreviewService {
             lines.map((l) => ({ id: l.id, dueDate: l.dueDate, outstanding: l.outstanding })),
           )
         : { parts: [], advance: 0n };
-    const written =
-      q.coversFrom && q.coversUntil ? { from: q.coversFrom, until: q.coversUntil } : null;
     const debt = lines.reduce((sum, l) => sum + l.outstanding, 0n);
     return {
       debt: debt.toString(),
       parts: groupByPeriod(lines, res.parts),
       advance: res.advance.toString(),
-      coverage: {
-        ...(await this.coverage.suggest(q.studentId, amount)),
-        fit: written && amount > 0n ? await this.coverage.fit(q.studentId, amount, written) : null,
-      },
+      coverage: await this.coverage.preview(q.studentId, amount),
     };
   }
 }

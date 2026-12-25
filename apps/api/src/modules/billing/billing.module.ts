@@ -20,6 +20,7 @@ import { BillingCron } from './billing.cron.js';
 import { BillingBalanceRepository } from './billing-balance.repository.js';
 import { BillingRepository } from './billing.repository.js';
 import { BillingService } from './billing.service.js';
+import { FutureMonthsRepository } from './future-months.repository.js';
 import { DebtRemindersService } from './debt-reminders.service.js';
 import { DebtorsController } from './debtors.controller.js';
 import { DebtorsRepository } from './debtors.repository.js';
@@ -51,6 +52,7 @@ import { StudentDeleteController } from './student-delete.controller.js';
 import { DebtWriteOffController } from './debt-write-off.controller.js';
 import { DebtWriteOffRepository } from './debt-write-off.repository.js';
 import { DebtWriteOffService } from './debt-write-off.service.js';
+import { CoverageAccountRepository } from './coverage-account.repository.js';
 import { PaymentCoverageService } from './payment-coverage.service.js';
 import { StudentDeleteService } from './student-delete.service.js';
 
@@ -88,6 +90,8 @@ import { StudentBalancesService } from './student-balances.service.js';
     StudentBalancesService,
     DebtWriteOffRepository,
     DebtWriteOffService,
+    CoverageAccountRepository,
+    FutureMonthsRepository,
     PaymentCoverageService,
     MonthCloseRepository,
     MonthCloseService,

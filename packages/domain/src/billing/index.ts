@@ -5,4 +5,5 @@ export * from './credits-penalties.js';
 export * from './ledger.js';
 export * from './invoice.js';
 export * from './coverage.js';
-export * from './coverage-fit.js';
+export * from './coverage-account.js';
+export * from './paid-months.js';

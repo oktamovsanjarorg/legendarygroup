@@ -1,10 +1,10 @@
 import { formatMoney, miniappMessages as t } from '@lg/i18n';
 import { TelegramProvider } from '@lg/ui-tg';
 import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { type ReactNode, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { CoverFit } from './pay-coverage.js';
+import type { PayMonth } from './pay-months.js';
 import { PayDoneView, type PayPreview, PayView, type PayViewProps } from './pay.js';
 
 afterEach(cleanup);
@@ -98,115 +98,112 @@ describe('MS-07 toʻlov kiritish (T-131, BR-12)', () => {
   });
 });
 
-describe('MS-07 qaysi muddat uchun (T-196, BR-40)', () => {
-  const cov = { from: '2026-12-01', until: '2026-12-31', paidUntil: '2026-11-30' };
-  const c = t.staffPay;
+const month = (period: string, last: string, toClose: bigint, billed: boolean): PayMonth => ({
+  period,
+  from: `${period}-01`,
+  until: `${period}-${last}`,
+  billed,
+  left: 650_000n,
+  toClose,
+});
+const DEC = month('2026-12', '31', 650_000n, true);
+const JAN = month('2027-01', '31', 1_300_000n, false);
+const FEB = month('2027-02', '28', 1_950_000n, false);
+const MAR = month('2027-03', '31', 2_600_000n, false);
 
-  it('BR-40: summa yoʻq — «summani kiriting»; bor — taklif va hozir toʻlangan sana', () => {
+describe('MS-07 qaysi oy uchun (T-529, BR-40, BR-12)', () => {
+  const m = t.payMonths;
+  const debtPreview = (months: readonly PayMonth[], until: string | null = null): PayPreview => ({
+    debt: 650_000n,
+    parts: [{ period: '2026-12', amount: 650_000n, closes: true }],
+    advance: 0n,
+    coverage: { from: '2026-12-01', until, months },
+  });
+  function Form({ preview, start = null }: { preview: PayPreview; start?: bigint | null }) {
+    const [amount, setAmount] = useState<bigint | null>(start);
+    return <PayView {...props({ amount, preview, onAmount: setAmount })} />;
+  }
+  const open = (preview = debtPreview([DEC, JAN, FEB, MAR]), start: bigint | null = null) => {
     const wa = createFakeWebApp();
-    const { rerender } = wrap(wa, <PayView {...props({ onCover: vi.fn() })} />);
-    expect(screen.getByText(c.coverageEnterAmount)).toBeTruthy();
+    wrap(wa, <Form preview={preview} start={start} />);
+    return wa;
+  };
+  const btn = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}`) });
+  const pressed = (name: string) => btn(name).getAttribute('aria-pressed');
+  const input = () => screen.getByLabelText<HTMLInputElement>(t.staffPay.amount);
+
+  it('sana maydoni yoʻq; «Dekabr» bosilsa summa qoʻyiladi va oy belgilanadi', () => {
+    const wa = open();
+    expect(document.querySelector('input[type="date"]')).toBeNull();
+    fireEvent.click(btn('Dekabr'));
+    expect(wa.MainButton.params.text).toBe(`Saqlash · ${formatMoney(650_000n)}`);
+    expect([pressed('Dekabr'), pressed('Yanvar')]).toEqual(['true', 'false']);
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('BR-12: dekabr qarzi turib «Yanvar» — «Avval dekabr yopiladi», summa ikkala oy uchun', () => {
+    const wa = open();
+    fireEvent.click(btn('Yanvar'));
+    expect(screen.getByRole('status').textContent).toBe('Avval dekabr yopiladi, keyin yanvar.');
+    expect(wa.MainButton.params.text).toBe(`Saqlash · ${formatMoney(1_300_000n)}`);
+    expect([pressed('Dekabr'), pressed('Yanvar')]).toEqual(['true', 'true']);
+  });
+
+  it('yozilgan summa jimgina almashmaydi: nega yetmasligi aytiladi, tugma bilan oʻzgaradi', () => {
+    const wa = open(undefined, 650_000n);
+    fireEvent.click(btn('Yanvar'));
+    expect(wa.MainButton.params.text).toBe(`Saqlash · ${formatMoney(650_000n)}`);
+    expect([pressed('Dekabr'), pressed('Yanvar')]).toEqual(['true', 'false']);
+    expect(screen.getByRole('status').textContent).toContain(m.first.replace('{first}', 'dekabr'));
+    fireEvent.click(btn('Summani'));
+    expect(wa.MainButton.params.text).toBe(`Saqlash · ${formatMoney(1_300_000n)}`);
+  });
+
+  it('qisman summa — oy «qisman»; koʻproq summada tanlangan oyga yetarlisi aytiladi', () => {
+    open();
+    fireEvent.change(input(), { target: { value: '300000' } });
+    expect(pressed('Dekabr')).toBe('mixed');
+    expect(btn('Dekabr').textContent).toContain(m.partial);
+    fireEvent.change(input(), { target: { value: '1300000' } });
+    fireEvent.click(btn('Dekabr'));
+    expect(screen.getByRole('status').textContent).toContain('Summa koʻproq');
+  });
+
+  it('bir necha oy oldindan: «Yana oylar» ochadi, uzoq oy tanlanadi', () => {
+    const wa = open();
+    expect(screen.queryByRole('button', { name: /^Mart/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: m.more }));
+    fireEvent.click(btn('Mart'));
+    expect(wa.MainButton.params.text).toBe(`Saqlash · ${formatMoney(2_600_000n)}`);
+  });
+
+  it('BR-40: chekka yoziladigan muddat — serverdan; javob kutilayotganda eskisi chiqmaydi', () => {
+    const preview = debtPreview([DEC, JAN], '2026-12-31');
+    const wa = createFakeWebApp();
+    const { rerender } = wrap(wa, <PayView {...props({ amount: 650_000n, preview })} />);
+    expect(screen.getByText('Chekda yoziladi: 01.12.2026 — 31.12.2026')).toBeTruthy();
     rerender(
       <TelegramProvider webApp={wa}>
-        <PayView
-          {...props({ amount: 400000n, preview: { ...PREVIEW, coverage: cov }, onCover: vi.fn() })}
-        />
+        <PayView {...props({ amount: 1_300_000n, preview, checking: true })} />
       </TelegramProvider>,
     );
-    expect(screen.getByText('01.12.2026 — 31.12.2026')).toBeTruthy();
-    expect(screen.getByText(c.paidUntil.replace('{date}', '30.11.2026'))).toBeTruthy();
+    expect(screen.getByText(m.coverWait)).toBeTruthy();
   });
 
-  it('BR-40: oʻzgartirish — ikki sana, notoʻgʻri oraliq qoʻllanmaydi, toʻgʻrisi qaytadi', () => {
-    const wa = createFakeWebApp();
-    const onCover = vi.fn();
+  it('bir nomli ikki oy — keyingisi yili bilan; «Qarzni toʻliq» faqat bir necha oylik qarzda', () => {
+    open(debtPreview([DEC, JAN, month('2027-12', '31', 8_450_000n, false)]));
+    expect(screen.getByText('Dekabr')).toBeTruthy();
+    expect(btn('Dekabr 2027')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Qarzni/ })).toBeNull();
+  });
+
+  it('saqlandi — chekdagi muddat koʻrinadi', () => {
+    const noop = () => undefined;
+    const cover = '01.12.2026 — 31.12.2026';
     wrap(
-      wa,
-      <PayView {...props({ amount: 400000n, preview: { ...PREVIEW, coverage: cov }, onCover })} />,
+      createFakeWebApp(),
+      <PayDoneView receipt="LG-1" cover={cover} onReceipt={noop} onFinish={noop} />,
     );
-    fireEvent.click(screen.getByRole('button', { name: c.coverageEdit }));
-    const until = screen.getByLabelText(c.coverageUntil);
-    fireEvent.change(until, { target: { value: '2026-11-15' } });
-    expect(screen.getByText(c.coverageBad)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: c.coverageApply })).toBeNull();
-    fireEvent.change(until, { target: { value: '2027-01-15' } });
-    fireEvent.click(screen.getByRole('button', { name: c.coverageApply }));
-    expect(onCover).toHaveBeenCalledWith({ from: '2026-12-01', until: '2027-01-15' });
-  });
-
-  it('BR-40: tuzatilgan — belgi va «hisoblangan muddatga qaytarish»', () => {
-    const wa = createFakeWebApp();
-    const onCover = vi.fn();
-    wrap(
-      wa,
-      <PayView
-        {...props({
-          amount: 400000n,
-          preview: { ...PREVIEW, coverage: cov },
-          cover: { from: '2026-12-10', until: '2027-01-09' },
-          onCover,
-        })}
-      />,
-    );
-    expect(screen.getByText('10.12.2026 — 09.01.2027')).toBeTruthy();
-    expect(screen.getByText(c.coverageEdited)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: c.coverageReset }));
-    expect(onCover).toHaveBeenCalledWith(null);
-  });
-
-  describe('T-527: muddat summaga mos emas', () => {
-    const cover = { from: '2027-01-01', until: '2027-12-31' };
-    const view = (fit: CoverFit | null, over: Partial<PayViewProps> = {}) => {
-      const wa = createFakeWebApp();
-      const p = props({
-        amount: 650000n,
-        preview: { ...PREVIEW, coverage: { ...cov, fit } },
-        cover,
-        onCover: vi.fn(),
-        ...over,
-      });
-      wrap(wa, <PayView {...p} />);
-      return { wa, p };
-    };
-
-    it('BR-40: bir oylik pulga bir yil — sababi koʻrinadi, saqlanmaydi', () => {
-      const { wa, p } = view({ verdict: 'impossible', enoughUntil: '2027-01-31' });
-      expect(screen.getByRole('alert').textContent).toBe(
-        t.payCover.wrong.replace('{date}', '31.01.2027'),
-      );
-      expect(wa.MainButton.params).toMatchObject({ is_visible: true, is_active: false });
-      wa.MainButton.click();
-      expect(p.onSave).not.toHaveBeenCalled();
-    });
-
-    it('BR-40: pulidan uzun — avval soʻraladi, tasdiqlansa saqlanadi', () => {
-      const { wa, p } = view({ verdict: 'long', enoughUntil: '2027-01-31' });
-      act(() => wa.MainButton.click());
-      expect(p.onSave).not.toHaveBeenCalled();
-      expect(screen.getByRole('dialog', { name: t.payCover.confirm })).toBeTruthy();
-      fireEvent.click(screen.getByRole('button', { name: t.payCover.saveAnyway }));
-      expect(p.onSave).toHaveBeenCalledOnce();
-    });
-
-    it('BR-40: bir necha oyga oldindan (mos) — ogohlantirishsiz darhol saqlanadi', () => {
-      const { wa, p } = view({ verdict: 'ok', enoughUntil: '2027-12-31' });
-      expect(screen.queryByRole('alert')).toBeNull();
-      wa.MainButton.click();
-      expect(p.onSave).toHaveBeenCalledOnce();
-    });
-
-    it('BR-40: tekshirib boʻlmadi (tarmoq xatosi) — jimgina emas, soʻrab saqlanadi', () => {
-      const { wa, p } = view(null);
-      act(() => wa.MainButton.click());
-      expect(p.onSave).not.toHaveBeenCalled();
-      expect(screen.getByText(t.payCover.confirmUnchecked)).toBeTruthy();
-      fireEvent.click(screen.getByRole('button', { name: t.payCover.saveAnyway }));
-      expect(p.onSave).toHaveBeenCalledOnce();
-    });
-
-    it('BR-40: summa oʻzgardi, javob kutilmoqda — eski xulosa bilan saqlanmaydi', () => {
-      const { wa } = view({ verdict: 'ok', enoughUntil: null }, { checking: true });
-      expect(wa.MainButton.params.is_active).toBe(false);
-    });
+    expect(screen.getByText(new RegExp(cover))).toBeTruthy();
   });
 });

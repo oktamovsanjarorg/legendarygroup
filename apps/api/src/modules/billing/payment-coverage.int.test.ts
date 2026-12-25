@@ -22,7 +22,7 @@ let t: TestApp;
 let db: Database;
 let tokens: Map<RoleCode, string>;
 let groupId = '';
-const today = formatDateToYmd(new Date());
+const thisMonth = `${formatDateToYmd(new Date()).slice(0, 7)}-01`;
 
 let key = 0;
 const call = (method: 'GET' | 'POST', url: string, payload?: object) =>
@@ -80,14 +80,14 @@ afterAll(async () => {
 });
 
 describe('Toʻlov qaysi muddat uchun (T-195, BR-40)', () => {
-  it('BR-40: hisob yoʻq — bugundan; oylik narx — bir oy; chegirma hisobga olinadi', async () => {
+  it('BR-40: hisob yoʻq — shu oy boshidan; oylik narx — bir oy; chegirma hisobga olinadi', async () => {
     const id = await newStudent('Hisobsiz Oʻquvchi');
     expect(await preview(id, '400000')).toEqual({
-      from: today,
-      until: addDaysYmd(addMonthsClamped(today, 1), -1),
+      from: thisMonth,
+      until: addDaysYmd(addMonthsClamped(thisMonth, 1), -1),
       paidUntil: null,
       monthlyPrice: '400000',
-      fit: null,
+      months: expect.any(Array),
     });
     const disc = await newStudent('Chegirmali Oʻquvchi', 25);
     expect((await preview(disc, '300000')).monthlyPrice).toBe('300000');
@@ -152,61 +152,25 @@ describe('Toʻlov qaysi muddat uchun (T-195, BR-40)', () => {
     const first = await pay(id, '400000');
     expect(first.statusCode).toBe(201);
     const p1 = first.json<PaymentDetail>();
-    expect(p1.coversFrom).toBe(today);
-    expect(p1.coversUntil).toBe(addDaysYmd(addMonthsClamped(today, 1), -1));
+    expect(p1.coversFrom).toBe(thisMonth);
+    expect(p1.coversUntil).toBe(addDaysYmd(addMonthsClamped(thisMonth, 1), -1));
     const next = await preview(id, '400000');
     expect(next.paidUntil).toBe(p1.coversUntil);
-    expect(next.from).toBe(addMonthsClamped(today, 1));
+    expect(next.from).toBe(addMonthsClamped(thisMonth, 1));
   });
 
-  it('BR-40: xodim tuzatgan muddat saqlanadi va roʻyxatda koʻrinadi', async () => {
-    const id = await newStudent('Tuzatilgan Oʻquvchi');
-    const res = await pay(id, '400000', { coversFrom: '2027-01-01', coversUntil: '2027-01-31' });
+  it('BR-40/T-529: eski ilova yuborgan sana olinmaydi — chekda pul yopgan muddat', async () => {
+    const id = await newStudent('Eski Ilova');
+    const res = await pay(id, '400000', { coversFrom: '2027-01-01', coversUntil: '2027-12-31' });
     expect(res.statusCode).toBe(201);
-    const list = (await call('GET', `billing/payments?studentId=${id}`)).json<PaymentDetail[]>();
-    expect(list[0]).toMatchObject({ coversFrom: '2027-01-01', coversUntil: '2027-01-31' });
+    const until = addDaysYmd(addMonthsClamped(thisMonth, 1), -1);
     const [row] = await db.select().from(payments).where(eq(payments.studentId, id));
-    expect(row?.coversUntil).toBe('2027-01-31');
+    expect([row?.coversFrom, row?.coversUntil]).toEqual([thisMonth, until]);
   });
 
-  it('BR-40: notoʻgʻri oraliq yoki faqat bittasi — 400', async () => {
-    const id = await newStudent('Xato Oraliq');
-    expect(
-      (await pay(id, '400000', { coversFrom: '2027-02-01', coversUntil: '2027-01-31' })).statusCode,
-    ).toBe(400);
-    expect((await pay(id, '400000', { coversFrom: '2027-02-01' })).statusCode).toBe(400);
-    expect(await db.select().from(payments).where(eq(payments.studentId, id))).toEqual([]);
-  });
-
-  it('BR-40/T-527: bir oylik pulga bir yil — 400, hech narsa yozilmaydi; toʻgʻrilansa saqlanadi', async () => {
-    const id = await newStudent('Yil Xato');
-    const year = { coversFrom: '2027-01-01', coversUntil: '2027-12-31' };
-    const res = await pay(id, '400000', year);
-    expect([res.statusCode, res.json<{ code: string }>().code]).toEqual([400, 'COVERAGE_TOO_LONG']);
-    expect(await db.select().from(payments).where(eq(payments.studentId, id))).toEqual([]);
-    expect(await db.select().from(ledgerEntries).where(eq(ledgerEntries.studentId, id))).toEqual(
-      [],
-    );
-    const q = new URLSearchParams({ studentId: id, amount: '400000', ...year });
-    const p = (await call('GET', `billing/payments/preview?${q}`)).json<PaymentPreview>();
-    expect(p.coverage.fit).toEqual({ verdict: 'impossible', enoughUntil: '2027-01-31' });
-    const ok = await pay(id, '400000', { ...year, coversUntil: '2027-01-31' });
-    expect(ok.statusCode).toBe(201);
-  });
-
-  it('BR-40/T-527: bir necha oyga oldindan toʻlash buzilmaydi (3 va 12 oy)', async () => {
+  it('BR-40: bir necha oyga oldindan toʻlash — hammasi chekda', async () => {
     const id = await newStudent('Oldindan Toʻlovchi');
-    const three = { coversFrom: '2027-01-01', coversUntil: '2027-03-31' };
-    expect((await pay(id, '1200000', three)).statusCode).toBe(201);
-    const year = { coversFrom: '2027-04-01', coversUntil: '2028-03-31' };
-    expect((await pay(id, '4800000', year)).statusCode).toBe(201);
-  });
-
-  it('BR-40/T-527: preview — muddat bittasi boʻlsa yoki teskari boʻlsa 400', async () => {
-    const id = await newStudent('Preview Oraliq');
-    const get = (extra: string) =>
-      call('GET', `billing/payments/preview?studentId=${id}&amount=400000&${extra}`);
-    expect((await get('coversFrom=2027-01-01')).statusCode).toBe(400);
-    expect((await get('coversFrom=2027-02-01&coversUntil=2027-01-01')).statusCode).toBe(400);
+    const p = (await pay(id, '1200000')).json<PaymentDetail>();
+    expect(p.coversUntil).toBe(addDaysYmd(addMonthsClamped(thisMonth, 3), -1));
   });
 });

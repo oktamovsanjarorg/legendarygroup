@@ -11,6 +11,7 @@ import {
 } from '@lg/ui-tg';
 import { CalendarClock, CheckCircle2, Clock4, FileText, XCircle } from 'lucide-react';
 import type { ReactNode } from 'react';
+import type { PaidRow } from '../../data/paid-months.js';
 import type { LessonInfo } from '../teacher/lesson-header.js';
 
 export type ChildToday =
@@ -29,6 +30,8 @@ export interface ChildSummary {
   /** BR-20: > 0 — qarz, < 0 — avans (oldindan to'langan). `null` — moliyasiz koʻrish (ustoz). */
   debt: bigint | null;
   dueDate?: Date;
+  /** T-529: «Dekabr toʻlangan»; yoʻq yoki moliyasiz koʻrish — `null`. */
+  paid?: PaidRow | null;
 }
 
 const TODAY: Record<ChildToday['kind'], { icon: ReactNode; tone: string }> = {

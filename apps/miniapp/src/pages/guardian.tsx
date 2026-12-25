@@ -56,6 +56,7 @@ export function GuardianHomePage() {
               results={results.data}
               home={home.data}
               onPay={() => void navigate({ to: '/pay' })}
+              onReceipt={(number) => void navigate({ to: '/receipt/$number', params: { number } })}
               onChat={() => void navigate({ to: '/chat' })}
               onAbsence={() => void navigate({ to: '/absence' })}
               onCharts={() => void navigate({ to: '/results' })}
