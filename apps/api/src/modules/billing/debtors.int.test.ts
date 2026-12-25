@@ -267,6 +267,29 @@ describe('Qarzdorlik va Eslatmalar (T-208, FR-PAY-7, BR-20, 21, 22)', () => {
     await db.delete(invoices).where(eq(invoices.id, old!.id));
   });
 
+  it('BR-16: bekor qilingan toʻlov «Oxirgi toʻlov» sanasi boʻlmaydi', async () => {
+    const last = async () => {
+      const res = await call('GET', 'billing/debtors', 'admin');
+      return res.json<DebtorListResponse>().items.find((i) => i.id === student1Id)?.lastPayment;
+    };
+    const res = await t.app.inject({
+      method: 'POST',
+      url: '/api/billing/payments',
+      payload: { studentId: student1Id, amount: '100000', method: 'cash' },
+      headers: {
+        authorization: `Bearer ${tokens.get('admin')!}`,
+        'idempotency-key': crypto.randomUUID(),
+      },
+    });
+    const payment = res.json<{ id: string }>();
+    expect(await last()).toEqual(expect.any(String));
+    const storno = await call('POST', `billing/payments/${payment.id}/reverse`, 'admin', {
+      reason: 'Xato oʻquvchiga yozilgan',
+    });
+    expect(storno.statusCode).toBe(201);
+    expect(await last()).toBeNull();
+  });
+
   it('BR-21: haftalik eslatma har hafta (weekly_1, weekly_2) ketsin va cron kechiksa ham oraliq eslatma yoʻqolmasin', async () => {
     // 1) Cron 1 kun kechikkanda (masalan 4 kun o'tganda overdue_3 yuborilishi)
     const type4 = reminders.determineMilestoneType('2026-11-01', '2026-11-05');

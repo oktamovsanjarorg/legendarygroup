@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { UnpaidList, UnpaidListQueryInput } from '@lg/contracts';
-import { type Database } from '@lg/db';
+import { type Database, lineAllocatedSql } from '@lg/db';
 import { sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import type { RequestUser } from '../auth/index.js';
@@ -17,7 +17,8 @@ interface Row extends Record<string, unknown> {
 /**
  * MS-24: shu oy uchun toʻlamagan/qisman toʻlagan oʻquvchilar — markaz boʻyicha.
  * Hisob `group-payments` bilan bir xil: oylik hisob qatori (`invoice_lines`) va unga taqsimlangan
- * toʻlov (`payment_allocations`); yangi hisob-kitob yoʻq. Arxivdagi oʻquvchi — «Qarzdorlar»da.
+ * toʻlov (`lineAllocatedSql` — bekor qilingani sanalmaydi, BR-16); yangi hisob-kitob yoʻq.
+ * Arxivdagi oʻquvchi — «Qarzdorlar»da.
  */
 @Injectable()
 export class UnpaidListService {
@@ -31,8 +32,7 @@ export class UnpaidListService {
     const rows = await this.db.execute<Row>(sql`
       SELECT s.id AS student_id, s.full_name, g.name AS group_name,
         sum(l.amount)::text AS due,
-        sum(coalesce((SELECT sum(a.amount) FROM payment_allocations a
-                      WHERE a.invoice_line_id = l.id), 0))::text AS paid
+        sum(${lineAllocatedSql(sql`l.id`)})::text AS paid
       FROM invoice_lines l
       JOIN invoices i ON i.id = l.invoice_id AND i.status <> 'void' AND i.period = ${q.period}
       JOIN students s ON s.id = i.student_id AND s.archived_at IS NULL

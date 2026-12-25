@@ -5,7 +5,7 @@ import type {
   GroupPaymentsResponse,
   GroupPayStatus,
 } from '@lg/contracts';
-import { type Database, groups } from '@lg/db';
+import { type Database, groups, lineAllocatedSql } from '@lg/db';
 import { eq, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
@@ -107,8 +107,7 @@ export class GroupPaymentsService {
       ),
       line_state AS (
         SELECT i.student_id, i.period, e.group_id, l.amount,
-               coalesce((SELECT sum(a.amount) FROM payment_allocations a
-                         WHERE a.invoice_line_id = l.id), 0) AS paid
+               ${lineAllocatedSql(sql`l.id`)} AS paid
         FROM invoice_lines l
         JOIN invoices i ON i.id = l.invoice_id AND i.status <> 'void'
         LEFT JOIN enrollments e ON e.id = l.enrollment_id

@@ -1545,6 +1545,11 @@
 - **MS-07:** oy tugmalari (`preview.coverage.months`), «Avval dekabr yopiladi…», qisman oy, «Yana oylar» (12 oy oldindan), chekka yoziladigan muddat. Qoʻlda yozilgan summa oy bosilganda almashmaydi — tugma bilan soʻraladi.
 - **MG-01, MS-05:** «Dekabr toʻlangan» / «qisman toʻlangan» (`ledger/:id/summary` → `paidMonths`), bosilsa chek / toʻlov; MG-05a chekida «Qaysi oy uchun» — yopilgan va oldindan toʻlangan oylar (`periods`).
 
+### ✅ T-533 · Bekor qilingan toʻlov «toʻlangan» boʻlib koʻrinmasin
+
+- **Sabab (mustaqil koʻrik, 2026-12-25):** «Toʻlovlar» (guruh) va «Toʻlanmagan» roʻyxati taqsimotni storno filtrisiz qoʻshardi; prod'da bitta oʻquvchining 600 000 dekabr qarzi koʻrinmayotgan edi. **Talablar:** FR-PAY-2, FR-PAY-7, FR-PAY-9, BR-11, BR-12, BR-16 · **Bogʻliq:** T-225, T-530 · **Bajaruvchi:** Claude
+- **Bajarildi (2026-12-25):** ikkala soʻrov `lineAllocatedSql` bilan; qarzdorlarda «Oxirgi toʻlov» sanasi ham bekor qilinganini olmaydi. `payment_allocations` va `payments` oʻqiladigan qolgan soʻrovlar koʻrildi — filtr joyida. Guruh roʻyxatida «Toʻladi» roʻyxat yangilanguncha band. Migratsiya yoʻq, eski yozuvlar oʻzgarmaydi.
+
 ### ✅ T-530 · Direktorning kundalik ishini qisqartirish (audit: 4-, 5-, 6-, 7-, 9-, 10-taklif)
 
 - **Sabab (egasi, 2026-12-25):** qulaylik auditi takliflari; har biri alohida commit — istalgani qaytarilsa boʻladi. **Talablar:** FR-STU-5, FR-DASH-5, FR-PAY-7, FR-STU-4, BR-20, BR-21, Q-93, Q-100 · **Bogʻliq:** T-527 · **Bajaruvchi:** Claude

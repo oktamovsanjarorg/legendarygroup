@@ -128,6 +128,33 @@ describe('GET billing/group-payments (T-225)', () => {
     expect(r.totals.billedCount).toBe(0);
   });
 
+  it('BR-16: bekor qilingan toʻlov «toʻlangan» sanalmaydi — unpaid va toʻliq summa', async () => {
+    const before = (await list('2026-11')).json<GroupPaymentsResponse>();
+    const pay = await call('POST', 'billing/payments', 'admin', {
+      studentId: ids['Vali Qarzdor'],
+      amount: '800000',
+      method: 'cash',
+    });
+    expect(pay.statusCode).toBe(201);
+    const paid = (await list('2026-11')).json<GroupPaymentsResponse>();
+    expect(row(paid, 'Vali Qarzdor')).toMatchObject({ status: 'paid', toClose: '0' });
+
+    const id = pay.json<{ id: string }>().id;
+    const storno = await call('POST', `billing/payments/${id}/reverse`, 'admin', {
+      reason: 'Xato oʻquvchiga yozilgan',
+    });
+    expect(storno.statusCode).toBe(201);
+    const after = (await list('2026-11')).json<GroupPaymentsResponse>();
+    expect(row(after, 'Vali Qarzdor')).toMatchObject({
+      status: 'unpaid',
+      paid: '0',
+      toClose: '800000',
+      olderDebt: '400000',
+      debtPeriods: ['2026-10', '2026-11'],
+    });
+    expect(after.totals).toEqual(before.totals);
+  });
+
   it('forbidden: ustoz, ota-ona — 403; notoʻgʻri oy — 400; yoʻq guruh — 404', async () => {
     expect((await list('2026-11', 'teacher')).statusCode).toBe(403);
     expect((await list('2026-11', 'guardian')).statusCode).toBe(403);

@@ -160,7 +160,7 @@ export class DebtorsRepository {
     }));
   }
 
-  /** O'quvchilarning oxirgi to'lov sanasini oladi. */
+  /** O'quvchilarning oxirgi to'lov sanasini oladi (bekor qilingani sanalmaydi, BR-16). */
   async findLastPaymentsForStudents(studentIds: string[]): Promise<Map<string, Date>> {
     const map = new Map<string, Date>();
     if (studentIds.length === 0) return map;
@@ -171,7 +171,13 @@ export class DebtorsRepository {
         lastPaid: sql<Date>`max(${payments.paidAt})`,
       })
       .from(payments)
-      .where(and(inArray(payments.studentId, studentIds), sql`${payments.amount} > 0`))
+      .where(
+        and(
+          inArray(payments.studentId, studentIds),
+          sql`${payments.amount} > 0`,
+          sql`NOT EXISTS (SELECT 1 FROM payments r WHERE r.reversal_of = ${payments.id})`,
+        ),
+      )
       .groupBy(payments.studentId);
 
     for (const r of rows) {
