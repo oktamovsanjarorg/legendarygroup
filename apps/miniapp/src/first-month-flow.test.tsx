@@ -155,6 +155,24 @@ describe('T-532: oy oʻrtasida kelgan — qancha toʻlaydi', () => {
   };
   const decision = { action: 'group', groupId: 'g1', confirmNew: true };
 
+  it('bot soʻrovi saqlangach roʻyxat ochiladi (scrollIntoView Promise qaytaradigan brauzerda ham)', async () => {
+    const scroll = vi.fn(() => Promise.resolve());
+    const old = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scroll as unknown as typeof old;
+    try {
+      const { wa, posts } = open('director', ['student.manage', 'student.view']);
+      await toJoinGroup();
+      await pickFull();
+      expect(scroll).toHaveBeenCalled();
+      act(() => wa.MainButton.click());
+      await waitFor(() => expect(posts).toHaveLength(1));
+      expect(await screen.findByText(t.joinReq.hint)).toBeTruthy();
+      cleanup();
+    } finally {
+      Element.prototype.scrollIntoView = old;
+    }
+  });
+
   it('bot soʻrovi: Direktorga savol; kerak boʻlmasa — bosilgan zahoti qoʻshiladi', async () => {
     const asked = open('director', ['student.manage', 'student.view']);
     await toJoinGroup();

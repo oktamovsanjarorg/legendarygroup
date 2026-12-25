@@ -51,8 +51,11 @@ function Option(p: {
 export function FirstMonthChoice(p: Omit<FirstMonth, 'quote'> & { quote: FirstMonthQuote }) {
   const { quote: q, full, onFull } = p;
   const ref = useRef<HTMLDivElement>(null);
-  // Guruhlar roʻyxati uzun boʻlsa savol ekrandan pastda qoladi — koʻrinmay soʻralmasin
-  useEffect(() => ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), []);
+  // Guruhlar roʻyxati uzun boʻlsa savol ekrandan pastda qoladi — koʻrinmay soʻralmasin.
+  // Jingalak qavs: scrollIntoView Promise qaytarsa React uni tozalovchi deb chaqirib yiqiladi.
+  useEffect(() => {
+    ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, []);
   const title = c.title.replace('{month}', capitalize(monthName(q.period)));
   const next = c.next
     .replace('{month}', capitalize(monthName(nextMonth(q.period))))
