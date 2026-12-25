@@ -9,6 +9,7 @@ import { expectMoneyInvariants } from '../../test/money-invariants.js';
 let t: TestApp;
 let db: Database;
 let tokens: Map<RoleCode, string>;
+const students: Record<string, string> = {};
 
 const call = (method: 'GET' | 'POST', url: string, role: RoleCode, payload?: object) =>
   t.app.inject({
@@ -42,7 +43,6 @@ beforeAll(async () => {
     startDate: '2026-11-01',
     monthlyPrice: '400000',
   });
-  const students: Record<string, string> = {};
   for (const name of ['Toʻlagan Aziz', 'Qisman Bek', 'Qarzdor Vali']) {
     students[name] = await id('students', { fullName: name });
     await call('POST', 'enrollments', 'admin', {
@@ -78,6 +78,25 @@ describe('GET billing/payments/unpaid (MS-24)', () => {
       ['Qisman Bek', 'FIZ-1', '150000', '250000'],
     ]);
     expect(r.total).toBe('650000');
+  });
+
+  it('BR-16: toʻlov bekor qilinsa oʻquvchi toʻliq qarzi bilan roʻyxatga qaytadi', async () => {
+    const vali = async () => {
+      const res = await call('GET', 'billing/payments/unpaid?period=2026-11', 'admin');
+      return res.json<UnpaidList>().items.find((i) => i.student === 'Qarzdor Vali');
+    };
+    const pay = await call('POST', 'billing/payments', 'admin', {
+      studentId: students['Qarzdor Vali'],
+      amount: '400000',
+      method: 'cash',
+    });
+    expect(await vali()).toBeUndefined();
+    const id = pay.json<{ id: string }>().id;
+    const storno = await call('POST', `billing/payments/${id}/reverse`, 'admin', {
+      reason: 'Xato oʻquvchiga yozilgan',
+    });
+    expect(storno.statusCode).toBe(201);
+    expect(await vali()).toMatchObject({ due: '400000', paid: '0', remaining: '400000' });
   });
 
   it('hisobsiz oy — boʻsh roʻyxat', async () => {

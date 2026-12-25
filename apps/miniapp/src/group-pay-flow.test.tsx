@@ -74,7 +74,7 @@ const GETS: Record<string, unknown> = {
   '/groups?status=current': GROUPS,
 };
 
-function stub(failFirstPay = false) {
+function stub(failFirstPay = false, listGate: () => Promise<void> = async () => undefined) {
   let fail = failFirstPay;
   const calls: { method: string; path: string; body: unknown; key: string | null }[] = [];
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
@@ -88,7 +88,10 @@ function stub(failFirstPay = false) {
       key: headers.get('idempotency-key'),
     });
     if (path in GETS) return json(200, GETS[path]);
-    if (path.startsWith('/billing/group-payments?')) return json(200, LIST);
+    if (path.startsWith('/billing/group-payments?')) {
+      await listGate();
+      return json(200, LIST);
+    }
     if (path === '/billing/payments' && method === 'POST') {
       const failed = fail;
       fail = false;
@@ -162,6 +165,25 @@ describe('T-225 Toʻlovlar: guruh → roʻyxat → «Toʻladi»', () => {
     const row = screen.getByText('Erta Toʻlagan').closest('li')!;
     fireEvent.click(within(row).getByRole('button', { name: t.groupPay.payAny }));
     await waitFor(() => expect(screen.queryByText(t.groupPay.title)).toBeNull());
+  });
+
+  it('BR-11: toʻlovdan keyin roʻyxat yangilanguncha «Toʻladi» band — ikkinchi toʻlov ketmaydi', async () => {
+    let release = () => {};
+    let gate = Promise.resolve();
+    const calls = stub(false, () => gate);
+    render(<App webApp={appWebApp()} clock={CLOCK} />);
+    fireEvent.click((await screen.findAllByText(t.staffMore.items.pay))[0]!);
+    const button = () => screen.getByRole<HTMLButtonElement>('button', { name: /Toʻladi ·/ });
+    await screen.findByText('Vali Qarzdor');
+    gate = new Promise((resolve) => (release = resolve));
+    fireEvent.click(button());
+    fireEvent.click(await screen.findByRole('button', { name: t.groupPay.confirm }));
+    // Toʻlov oʻtdi, qator esa hali eski: qayta bosib boʻlmaydi
+    await screen.findByText(/LG-2026-000042/);
+    expect(button().disabled).toBe(true);
+    release();
+    await waitFor(() => expect(button().disabled).toBe(false));
+    expect(calls.filter((c) => c.path === '/billing/payments')).toHaveLength(1);
   });
 
   it('BR-11: xatodan keyin qayta bosish — oʻsha kalit; muvaffaqiyatdan keyin — yangisi', async () => {

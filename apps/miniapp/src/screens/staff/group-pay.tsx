@@ -21,8 +21,8 @@ export interface GroupPayViewProps {
   method: QuickMethod;
   onMethod: (m: QuickMethod) => void;
   data: GroupPay | null;
-  /** Toʻlov ketayotgan oʻquvchi — tugmasi band. */
-  busyId: string | null;
+  /** Toʻlovi ketayotgan yoki roʻyxatda hali koʻrinmagan oʻquvchilar — tugmasi band. */
+  busyIds: ReadonlySet<string>;
   onPay: (row: GroupPayRow) => void;
   onOther: (studentId: string) => void;
   onOpen: (studentId: string) => void;
@@ -209,7 +209,7 @@ export function GroupPayView(p: GroupPayViewProps) {
             <Row
               key={r.studentId}
               r={r}
-              busy={p.busyId === r.studentId}
+              busy={p.busyIds.has(r.studentId)}
               period={p.period}
               now={p.period === p.current}
               onPay={() => setAsk(r)}
