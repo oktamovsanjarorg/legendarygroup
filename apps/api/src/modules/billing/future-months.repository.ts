@@ -1,7 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { type Database, enrollments, groups, type Transaction } from '@lg/db';
-import { type FutureMonth, monthEndYmd } from '@lg/domain';
+import { type Clock, type FutureMonth, lessonHorizon, monthEndYmd } from '@lg/domain';
 import { and, eq, sql } from 'drizzle-orm';
+import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import type { ActiveEnrollmentInfo } from './billing.types.js';
 import { enrollmentLine } from './enrollment-line.js';
@@ -21,7 +22,10 @@ const HORIZON = 36;
  */
 @Injectable()
 export class FutureMonthsRepository {
-  constructor(@Inject(DB_TOKEN) private readonly db: Database) {}
+  constructor(
+    @Inject(DB_TOKEN) private readonly db: Database,
+    @Inject(CLOCK_TOKEN) private readonly clock: Clock,
+  ) {}
 
   async months(
     studentId: string,
@@ -34,8 +38,14 @@ export class FutureMonthsRepository {
       countPlannedLessons: (groupId: string, start: string, end: string) =>
         countPlannedLessons(client, groupId, start, end),
     };
+    const planned = lessonHorizon(this.clock.today());
     for (const { period, ...enrollment } of await this.enrollments(studentId, from, client)) {
       const month = { period, start: `${period}-01`, end: monthEndYmd(period) };
+      if (enrollment.startDate > month.start && month.end > planned) {
+        // Oy o'rtasida keladi, darslari hali rejalanmagan: ulushi (BR-3) noma'lum — taxmin yozilmaydi
+        months.delete(period);
+        break;
+      }
       const { amount } = await enrollmentLine(repo, enrollment, month);
       if (amount <= 0n) continue;
       const start = enrollment.startDate > month.start ? enrollment.startDate : month.start;

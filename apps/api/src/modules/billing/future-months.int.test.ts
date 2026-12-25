@@ -1,4 +1,10 @@
-import type { PaymentDetail, PaymentPreview, RoleCode, StudentLedgerSummary } from '@lg/contracts';
+import type {
+  PaymentDetail,
+  PaymentPreview,
+  PublicReceipt,
+  RoleCode,
+  StudentLedgerSummary,
+} from '@lg/contracts';
 import {
   closeDb,
   createDb,
@@ -192,5 +198,32 @@ describe('Oldindan toʻlanadigan oylar (T-529)', () => {
     await call('POST', `billing/payments/${p.id}/reverse`, { reason: 'Xato kiritildi' });
     expect(await paidMonths(id)).toBeNull();
     expect((await pay(id, '600000')).coversFrom).toBe(`${cur}-01`);
+  });
+
+  it('BR-3: darslari hali rejalanmagan oy oʻrtasida keladi — ulushi nomaʼlum, oy taklif qilinmaydi', async () => {
+    const far = shift(3);
+    const id = await student('Uzoqda Boshlaydi', [
+      { groupId: g.a, startDate: `${old}-01` },
+      { groupId: g.b, startDate: `${far}-16` },
+    ]);
+    expect((await months(id)).map(([period]) => period)).toEqual([cur, next, after]);
+    const only = await student('Faqat Uzoqda', [{ groupId: g.b, startDate: `${far}-16` }]);
+    expect(await months(only)).toEqual([]);
+    expect((await pay(only, '500000')).coversUntil).toBeNull();
+  });
+
+  it('FR-PAY-9: qaytarilgan avans chekda oy sifatida koʻrinmaydi, keyingi toʻlovniki toʻgʻri', async () => {
+    const id = await student('Qaytarma', [{ groupId: g.a, startDate: `${old}-01` }]);
+    const periods = async (p: PaymentDetail) =>
+      (await call<PublicReceipt>('GET', `billing/receipts/${p.receiptNumber}`)).periods;
+    const first = await pay(id, '600000');
+    expect(await periods(first)).toEqual([cur]);
+    const refund = { studentId: id, amount: '600000', method: 'cash', reason: 'Qaytarildi' };
+    await call('POST', 'billing/payments/refund', refund);
+    expect(await periods(first)).toEqual([]);
+    expect(await paidMonths(id)).toBeNull();
+    const second = await pay(id, '600000');
+    expect(await periods(second)).toEqual([cur]);
+    expect(await paidMonths(id)).toMatchObject({ from: cur, to: cur, paymentId: second.id });
   });
 });

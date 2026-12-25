@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import {
+  type Database,
   invoiceLines,
   invoicePaidSql,
   invoices,
@@ -11,7 +12,7 @@ import { allocateFifo } from '@lg/domain';
 import { and, eq, ne, sql } from 'drizzle-orm';
 import type { OpenLineInfo } from './billing.types.js';
 
-interface AvailablePayment {
+export interface AvailablePayment {
   id: string;
   remaining: bigint;
 }
@@ -121,7 +122,11 @@ export class BillingBalanceRepository {
       .where(and(eq(invoices.studentId, studentId), ne(invoices.status, 'void')));
   }
 
-  private async availablePayments(tx: Transaction, studentId: string) {
+  /** To'lovlarning taqsimlanmagan qoldig'i, avval eskisi; refund eng eskisidan ayirilgan. */
+  async availablePayments(
+    tx: Transaction | Database,
+    studentId: string,
+  ): Promise<AvailablePayment[]> {
     const rows = await tx.execute<{ id: string; remaining: string; refunded: string }>(sql`
       SELECT p.id,
         (p.amount - coalesce((SELECT sum(pa.amount) FROM payment_allocations pa

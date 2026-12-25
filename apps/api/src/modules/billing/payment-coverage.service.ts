@@ -78,11 +78,11 @@ export class PaymentCoverageService {
   }
 
   /** Chekdagi oylar: pul yopgan oylar va avansi boradigan keyingi oylar. */
-  async paymentPeriods(paymentId: string): Promise<string[]> {
-    const closed = await this.accounts.paymentPeriods(paymentId);
-    const share = await this.accounts.advanceShare(paymentId);
+  async paymentPeriods(payment: { id: string; studentId: string }): Promise<string[]> {
+    const closed = await this.accounts.paymentPeriods(payment.id);
+    const share = await this.accounts.advanceShare(payment.studentId, payment.id);
     if (!share) return closed;
-    const account = await this.accounts.account(share.studentId);
+    const account = await this.accounts.account(payment.studentId);
     return [...closed, ...advanceMonths(account, share.before, share.amount)];
   }
 }

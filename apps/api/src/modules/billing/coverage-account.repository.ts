@@ -11,6 +11,7 @@ import {
 import { sql } from 'drizzle-orm';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
+import { BillingBalanceRepository } from './billing-balance.repository.js';
 import { ClosedMonthRepository } from './closed-month.repository.js';
 import { FutureMonthsRepository } from './future-months.repository.js';
 
@@ -22,7 +23,6 @@ export interface PaymentRef {
 }
 
 export interface AdvanceShare {
-  studentId: string;
   before: bigint;
   amount: bigint;
 }
@@ -43,6 +43,7 @@ export class CoverageAccountRepository {
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(ClosedMonthRepository) private readonly closed: ClosedMonthRepository,
     @Inject(FutureMonthsRepository) private readonly future: FutureMonthsRepository,
+    @Inject(BillingBalanceRepository) private readonly balances: BillingBalanceRepository,
   ) {}
 
   async account(studentId: string, client: Client = this.db): Promise<CoverageAccount> {
@@ -81,8 +82,8 @@ export class CoverageAccountRepository {
 
   /** Avansi qolgan oxirgi samarali to'lov (oldindan to'langan oylar cheki). */
   async lastAdvancePayment(studentId: string): Promise<PaymentRef | null> {
-    return this.lastPayment(sql`p.student_id = ${studentId} AND p.amount >
-      (SELECT coalesce(sum(pa.amount), 0) FROM payment_allocations pa WHERE pa.payment_id = p.id)`);
+    const last = (await this.balances.availablePayments(this.db, studentId)).at(-1);
+    return last ? this.lastPayment(sql`p.id = ${last.id}`) : null;
   }
 
   /** To'lov puli yopgan oylar (`YYYY-MM`), eskisidan. */
@@ -95,20 +96,14 @@ export class CoverageAccountRepository {
     return rows.map((r) => r.period);
   }
 
-  /** To'lovning hisobga hali o'tmagan qismi va undan oldingi to'lovlarniki (samaralilar). */
-  async advanceShare(paymentId: string): Promise<AdvanceShare | null> {
-    const [row] = await this.db.execute<{ student_id: string; before: string; amount: string }>(sql`
-      WITH rest AS (
-        SELECT p.id, p.student_id, p.paid_at, p.amount - (SELECT coalesce(sum(pa.amount), 0)
-          FROM payment_allocations pa WHERE pa.payment_id = p.id) AS amount
-        FROM payments p WHERE p.amount > 0 AND ${EFFECTIVE}
-          AND p.student_id = (SELECT student_id FROM payments WHERE id = ${paymentId}))
-      SELECT me.student_id, me.amount::text AS amount, coalesce((SELECT sum(o.amount) FROM rest o
-        WHERE (o.paid_at, o.id) < (me.paid_at, me.id)), 0)::text AS before
-      FROM rest me WHERE me.id = ${paymentId} AND me.amount > 0`);
-    return row
-      ? { studentId: row.student_id, before: BigInt(row.before), amount: BigInt(row.amount) }
-      : null;
+  /** To'lovning hisobga hali o'tmagan (qaytarilmagan) qismi va undan oldingi to'lovlarniki. */
+  async advanceShare(studentId: string, paymentId: string): Promise<AdvanceShare | null> {
+    let before = 0n;
+    for (const p of await this.balances.availablePayments(this.db, studentId)) {
+      if (p.id === paymentId) return { before, amount: p.remaining };
+      before += p.remaining;
+    }
+    return null;
   }
 
   private async lastPayment(where: ReturnType<typeof sql>): Promise<PaymentRef | null> {
