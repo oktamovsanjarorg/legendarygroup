@@ -13,7 +13,7 @@ import { BillingBalanceRepository } from './billing-balance.repository.js';
 import { ledgerFor } from './billing-generator.service.js';
 import { EnrollmentBillingService } from './enrollment-billing.service.js';
 import { BillingRepository } from './billing.repository.js';
-import { priorEnrollments } from './group-billing.repository.js';
+import { firstBeforeTransfer } from './group-billing.repository.js';
 
 type Debt = StudentBillingSetupInput['openingDebts'][number];
 
@@ -91,7 +91,9 @@ export class StudentBillingSetupService {
             .select({ id: enrollments.id })
             .from(enrollments)
             .where(eq(enrollments.studentId, studentId))
-        ).map((r) => r.id),
+            .orderBy(enrollments.createdAt)
+        ) // ko'chgan oy — eski guruhda (Q-103): u avval yoziladi
+          .map((r) => r.id),
       );
       const ids = [...input.enrollments, ...input.openingDebts].map((x) => x.enrollmentId);
       if (ids.some((id) => !own.has(id))) throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
@@ -111,18 +113,18 @@ export class StudentBillingSetupService {
   }
 
   /**
-   * T-531: ko'chgan o'quvchining «kelgan sanasi» — birinchi guruhga kelgani. Yangi guruhdagi sana
-   * ko'chish kuni bo'lib qoladi: u surilsa, ko'chgan oy ikkala guruhda hisoblanardi (Q-103).
+   * T-531: ko'chgan o'quvchi ro'yxatda faqat yangi guruhi bilan ko'rinadi. Birinchi guruhdagidan
+   * ham oldingi sana — haqiqiy kelgan kun, birinchi guruhga yoziladi (ko'chish kuni o'zgarmaydi);
+   * undan keyingisi — shu guruhga kelgan kun tuzatilgani.
    */
   private async correctStart(
     ctx: AuditContext,
     tx: Transaction,
     e: StudentBillingSetupInput['enrollments'][number],
   ): Promise<void> {
-    const current = await this.enrollments.lock(tx, e.enrollmentId);
-    if (current.startDate === e.startDate) return;
-    const first = (await priorEnrollments(tx, e.enrollmentId)).at(-1);
-    await this.enrollments.correctStartDate(ctx, first?.id ?? e.enrollmentId, e.startDate, tx);
+    const first = await firstBeforeTransfer(tx, e.enrollmentId);
+    const id = first && e.startDate < first.startDate ? first.id : e.enrollmentId;
+    await this.enrollments.correctStartDate(ctx, id, e.startDate, tx);
   }
 
   /** Oy bo'yicha bitta invoice (student+period noyob); ledger — `invoice` yozuvlari. */

@@ -31,6 +31,7 @@ import { and, desc, eq, gte, inArray, isNull, lte, or, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import {
   billableGroup,
+  billedChains,
   countPlannedLessons,
   notTransferredIn,
 } from './group-billing.repository.js';
@@ -182,7 +183,10 @@ export class BillingRepository {
       LEFT JOIN enrollments nx
         ON nx.student_id = prev.student_id AND nx.start_date = prev.end_date + 1
       WHERE i.period = ${period} GROUP BY i.student_id`);
-    return new Map(rows.map((r) => [r.student_id, new Set(r.ids)]));
+    const billed = new Map(rows.map((r) => [r.student_id, new Set(r.ids)]));
+    for (const c of await billedChains(this.db, period))
+      billed.get(c.studentId)?.add(c.enrollmentId);
+    return billed;
   }
 
   async setLineAmount(tx: Transaction, id: string, amount: bigint, description: string) {
