@@ -13,6 +13,7 @@ import { BillingBalanceRepository } from './billing-balance.repository.js';
 import { ledgerFor } from './billing-generator.service.js';
 import { EnrollmentBillingService } from './enrollment-billing.service.js';
 import { BillingRepository } from './billing.repository.js';
+import { firstBeforeTransfer } from './group-billing.repository.js';
 
 type Debt = StudentBillingSetupInput['openingDebts'][number];
 
@@ -90,14 +91,15 @@ export class StudentBillingSetupService {
             .select({ id: enrollments.id })
             .from(enrollments)
             .where(eq(enrollments.studentId, studentId))
-        ).map((r) => r.id),
+            .orderBy(enrollments.createdAt)
+        ) // ko'chgan oy — eski guruhda (Q-103): u avval yoziladi
+          .map((r) => r.id),
       );
       const ids = [...input.enrollments, ...input.openingDebts].map((x) => x.enrollmentId);
       if (ids.some((id) => !own.has(id))) throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
       if (input.openingDebts.some((d) => d.period >= period))
         throw new AppException(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', { field: 'period' });
-      for (const e of input.enrollments)
-        await this.enrollments.correctStartDate(ctx, e.enrollmentId, e.startDate, tx);
+      for (const e of input.enrollments) await this.correctStart(ctx, tx, e);
       for (const id of own) await this.billing.rebill(tx, id);
       await this.openingInvoices(ctx, tx, studentId, input.openingDebts);
       const after = { period, openingDebts: input.openingDebts.length };
@@ -108,6 +110,25 @@ export class StudentBillingSetupService {
       );
     });
     return this.state(studentId);
+  }
+
+  /**
+   * T-531, ko'chgan o'quvchi: birinchi guruhga kelgandan kechikmagan sana — haqiqiy kelgan kun,
+   * birinchi guruhga yoziladi (ko'chish kuni o'zgarmaydi); undan keyingisi — yangi guruhga kelgan
+   * kun. Hali bo'lmagan ko'chirish surilmaydi: aks holda o'sha oy ikkala guruhda yozilardi (Q-103).
+   */
+  private async correctStart(
+    ctx: AuditContext,
+    tx: Transaction,
+    e: StudentBillingSetupInput['enrollments'][number],
+  ): Promise<void> {
+    const first = await firstBeforeTransfer(tx, e.enrollmentId);
+    if (first) {
+      const { startDate } = await this.enrollments.lock(tx, e.enrollmentId);
+      if (startDate > this.clock.today()) return;
+    }
+    const id = first && e.startDate <= first.startDate ? first.id : e.enrollmentId;
+    await this.enrollments.correctStartDate(ctx, id, e.startDate, tx);
   }
 
   /** Oy bo'yicha bitta invoice (student+period noyob); ledger — `invoice` yozuvlari. */

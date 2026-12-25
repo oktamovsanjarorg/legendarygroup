@@ -9,7 +9,7 @@ import { BillingGeneratorService, ledgerFor } from './billing-generator.service.
 import { BillingRepository } from './billing.repository.js';
 import { ClosedMonthRepository } from './closed-month.repository.js';
 import type { ActiveEnrollmentInfo } from './billing.types.js';
-import { openEnrollmentIds } from './group-billing.repository.js';
+import { billedChains, openEnrollmentIds } from './group-billing.repository.js';
 import type { PreparedLine } from './month-adjustments.js';
 
 /** Birinchi oy hisobini yozadigan outbox iste'molchisi (`billingPending` ham shu bo'yicha). */
@@ -127,7 +127,9 @@ export class EnrollmentBillingService implements OnModuleInit {
     const line = from ? await this.resumed(base, e, { from, monthEnd, period }) : base;
     if (line.amount <= 0n) return;
     let invoice = await this.repo.findInvoiceByStudentAndPeriod(tx, e.studentId, period);
-    if (invoice && (await this.repo.findEnrollmentLine(tx, invoice.id, enrollmentId))) return;
+    // BR-4, Q-103 (T-531): ko'chgan oy boshqa guruhda yozilgan bo'lsa — ikkinchi marta yozilmaydi.
+    const billed = await billedChains(tx, period, e.studentId);
+    if (billed.some((b) => b.enrollmentId === enrollmentId)) return;
     if (invoice) await this.repo.addToInvoiceTotal(tx, invoice.id, line.amount);
     else {
       const due = await this.settings.dueDateOf(period);
