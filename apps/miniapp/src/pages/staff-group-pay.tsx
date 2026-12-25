@@ -19,26 +19,40 @@ const signOf = (b: CreatePaymentInput) => [b.studentId, b.amount, b.method].join
  * Bitta «Toʻladi» (BR-11): kalit oʻquvchi + summa + usul boʻyicha, muvaffaqiyatgacha saqlanadi —
  * tarmoq xatosidan keyin qayta bosish bitta toʻlov. Umumiy kalit boʻlsa, bittasidagi xato
  * keyingi oʻquvchilarning toʻlovini ham 409 bilan toʻsib qoʻyardi.
+ * Tugma toʻlovdan keyin ham band: roʻyxat (`listAt` — oxirgi yangilanishi) toʻlovdan keyin
+ * yangilanmaguncha qatorda eski qarz turadi, qayta bosish ikkinchi toʻlov boʻlardi.
  */
-function usePayOne(remember: (m: QuickMethod) => void) {
+function usePayOne(remember: (m: QuickMethod) => void, listAt: number) {
   const keys = useRef(new Map<string, string>());
+  /** Oʻquvchi → toʻlov oʻtgan vaqt; hali ketayotgani — `Infinity`. */
+  const [paidAt, setPaidAt] = useState<ReadonlyMap<string, number>>(new Map());
+  const mark = (id: string, at: number) => setPaidAt((m) => new Map(m).set(id, at));
+  const on = {
+    paid: (body: CreatePaymentInput) => {
+      keys.current.delete(signOf(body));
+      mark(body.studentId, Date.now());
+    },
+    failed: (body: CreatePaymentInput) => mark(body.studentId, 0),
+  };
   const create = useCreatePayment((body) => {
     const sign = signOf(body);
     const key = keys.current.get(sign) ?? crypto.randomUUID();
     keys.current.set(sign, key);
     return key;
-  });
+  }, on);
   const [who, setWho] = useState<GroupPayRow | null>(null);
   const haptic = useHaptic();
   const pay = (r: GroupPayRow, method: QuickMethod) => {
     setWho(r);
+    mark(r.studentId, Infinity);
     const body = { studentId: r.studentId, amount: r.toClose.toString(), method };
     create.mutate(body, {
-      onSuccess: () => (haptic.success(), keys.current.delete(signOf(body)), remember(method)),
+      onSuccess: () => (haptic.success(), remember(method)),
       onError: () => haptic.error(),
     });
   };
-  return { create, who, pay };
+  const busyIds = new Set([...paidAt].filter(([, at]) => at > listAt).map(([id]) => id));
+  return { create, who, pay, busyIds };
 }
 
 /** T-225 Toʻlovlar: guruh → roʻyxat → «Toʻladi» (Sherzod modeli). */
@@ -51,7 +65,7 @@ export function StaffGroupPayPage() {
   const groups = useGroups('current');
   const groupId = picked ?? groups.data?.[0]?.id ?? null;
   const list = useGroupPayments(groupId, period);
-  const { create, who, pay } = usePayOne(remember);
+  const { create, who, pay, busyIds } = usePayOne(remember, list.dataUpdatedAt);
   const receipt = create.data?.receiptNumber;
   const done =
     receipt && who ? t.groupPay.done.replace('{name}', who.name).replace('{no}', receipt) : null;
@@ -72,7 +86,7 @@ export function StaffGroupPayPage() {
             method={method}
             onMethod={setMethod}
             data={list.data ?? null}
-            busyId={create.isPending ? (who?.studentId ?? null) : null}
+            busyIds={busyIds}
             onPay={(r) => pay(r, method)}
             onOther={(id) => void navigate({ to: '/staff/student/$id/pay', params: { id } })}
             onOpen={open}

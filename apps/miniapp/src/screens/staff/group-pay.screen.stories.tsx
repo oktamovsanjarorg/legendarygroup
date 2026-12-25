@@ -77,7 +77,7 @@ const props: GroupPayViewProps = {
   method: 'cash',
   onMethod: noop,
   data: DATA,
-  busyId: null,
+  busyIds: new Set(),
   onPay: noop,
   onOther: noop,
   onOpen: noop,
@@ -97,7 +97,9 @@ export const Empty: Story = {
     />
   ),
 };
-export const Paying: Story = { render: () => <GroupPayView {...props} busyId="s3" /> };
+export const Paying: Story = {
+  render: () => <GroupPayView {...props} busyIds={new Set(['s3'])} />,
+};
 export const Offline: Story = {
   render: () => (
     <OfflineFrame>
