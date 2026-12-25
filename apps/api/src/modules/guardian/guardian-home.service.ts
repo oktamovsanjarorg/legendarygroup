@@ -59,10 +59,10 @@ export class GuardianHomeService {
   private async money(user: RequestUser, studentId: string) {
     const perms = await this.permissions.forUser(user.id, user.role, user.pv);
     if (!perms.has('billing.view')) return { debt: null, invoices: [] };
-    const [summary, invoices] = await Promise.all([
-      this.billing.getStudentLedgerSummary(user, studentId),
+    const [balance, invoices] = await Promise.all([
+      this.billing.getStudentBalance(user, studentId),
       this.billing.getInvoices(user, { studentId, limit: 100 }),
     ]);
-    return { debt: -BigInt(summary.balance), invoices };
+    return { debt: -balance, invoices };
   }
 }

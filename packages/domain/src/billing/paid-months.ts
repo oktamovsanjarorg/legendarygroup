@@ -1,4 +1,5 @@
 import { addMonthsClamped, monthEndYmd } from './coverage.js';
+import type { FutureMonth } from './coverage-account.js';
 
 /** Bitta oy hisobi: yozilgan va samarali to'langan summa. */
 export interface MonthBill {
@@ -12,10 +13,8 @@ export interface PaidMonthsInput {
   /** Joriy va oldingi oy hisobi; hisob yo'q (yoki bekor) — `null`. */
   currentBill: MonthBill | null;
   previousBill: MonthBill | null;
-  /** Hisob yozilmagan birinchi kun, avans va oylik narx (BR-40). */
-  next: string;
-  advance: bigint;
-  monthlyPrice: bigint;
+  /** Hisobi hali yozilmagan, lekin avans to'liq yopgan oylar, eskisidan (`prepaidMonths`). */
+  prepaid: readonly FutureMonth[];
 }
 
 export interface PaidMonths {
@@ -34,6 +33,12 @@ export interface PaidMonths {
 
 const shift = (period: string, n: number): string =>
   addMonthsClamped(`${period}-01`, n).slice(0, 7);
+/** `from`dan boshlab uzluksiz oldindan to'langan oylar soni (oraliq qolsa — to'xtaydi). */
+const runFrom = (from: string, months: readonly FutureMonth[]): number => {
+  let n = 0;
+  while (months[n]?.period === shift(from, n)) n++;
+  return n;
+};
 const isPaid = (b: MonthBill): boolean => b.paid > 0n && b.paid >= b.billed;
 
 const paidRange = (from: string, to: string, bill: MonthBill, prepaid: number): PaidMonths => ({
@@ -54,17 +59,17 @@ const paidRange = (from: string, to: string, bill: MonthBill, prepaid: number): 
  */
 export function paidMonths(p: PaidMonthsInput): PaidMonths | null {
   const { current, currentBill: cur } = p;
-  const full = p.monthlyPrice > 0n ? Number(p.advance / p.monthlyPrice) : 0;
   if (cur && isPaid(cur)) {
-    // Avans faqat bevosita keyingi oydan boshlansa qo'shiladi (oraliq qolsa — yo'q)
-    const ahead = p.next === `${shift(current, 1)}-01` ? full : 0;
+    const ahead = runFrom(shift(current, 1), p.prepaid);
     return paidRange(current, shift(current, ahead), cur, ahead);
   }
   if (cur && cur.paid > 0n)
     return { status: 'partial', from: current, to: current, until: null, ...cur, prepaid: 0 };
-  if (full > 0 && p.next === `${current}-01`) {
-    const bill = { billed: p.monthlyPrice, paid: p.monthlyPrice };
-    return paidRange(current, shift(current, full - 1), bill, full);
+  const run = runFrom(current, p.prepaid);
+  const first = p.prepaid[0];
+  if (first && run > 0) {
+    const bill = { billed: first.price, paid: first.price };
+    return paidRange(current, shift(current, run - 1), bill, run);
   }
   const { previousBill: last } = p;
   const previous = shift(current, -1);

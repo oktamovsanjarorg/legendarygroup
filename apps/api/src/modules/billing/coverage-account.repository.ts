@@ -2,7 +2,6 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { Database, Transaction } from '@lg/db';
 import {
   addMonthsClamped,
-  calculateDiscountAmount,
   type Clock,
   type CoverageAccount,
   type MonthBill,
@@ -13,6 +12,7 @@ import { sql } from 'drizzle-orm';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { ClosedMonthRepository } from './closed-month.repository.js';
+import { FutureMonthsRepository } from './future-months.repository.js';
 
 type Client = Database | Transaction;
 
@@ -36,16 +36,16 @@ export class CoverageAccountRepository {
     @Inject(DB_TOKEN) private readonly db: Database,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(ClosedMonthRepository) private readonly closed: ClosedMonthRepository,
+    @Inject(FutureMonthsRepository) private readonly future: FutureMonthsRepository,
   ) {}
 
   async account(studentId: string, client: Client = this.db): Promise<CoverageAccount> {
-    const open = await this.openMonths(client, studentId);
     const next = await this.nextUnbilled(client, studentId);
     return {
-      open,
+      open: await this.openMonths(client, studentId),
       next,
+      future: await this.future.months(studentId, next, client),
       advance: await this.advance(client, studentId),
-      monthlyPrice: await this.monthlyPrice(client, studentId, open[0]?.start ?? next),
     };
   }
 
@@ -143,30 +143,18 @@ export class CoverageAccountRepository {
   }
 
   /**
-   * Hali hisob yozilmagan birinchi kun: oxirgi hisob oyidan (yopiq oydan, BR-39) keyingi oy.
-   * Hisobi umuman yo'q — oldindan to'langan bo'lsa birinchi to'lov muddati boshi, aks holda bugun.
+   * Hali hisob yozilmagan birinchi oy boshi: oxirgi hisob oyidan va yopiq oydan (BR-39) keyingi oy,
+   * lekin joriy oydan oldin emas — o'tgan oyga hisob yozilmaydi (qaytgan o'quvchi).
    */
   private async nextUnbilled(client: Client, studentId: string): Promise<string> {
-    const [row] = await client.execute<{ last: string | null; paid_from: string | null }>(sql`
-      SELECT (SELECT max(i.period) FROM invoices i WHERE i.student_id = ${studentId}) AS last,
-        (SELECT min(p.covers_from)::text FROM payments p
-          WHERE p.student_id = ${studentId} AND p.amount > 0 AND ${EFFECTIVE}) AS paid_from`);
-    const start = row?.last ? nextMonthStart(row.last) : (row?.paid_from ?? this.clock.today());
+    const [row] = await client.execute<{ last: string | null }>(
+      sql`SELECT max(i.period) AS last FROM invoices i WHERE i.student_id = ${studentId}`,
+    );
+    const current = `${this.clock.today().slice(0, 7)}-01`;
     const closed = await this.closed.through(client);
-    return closed ? later(nextMonthStart(closed), start) : start;
-  }
-
-  /** `from` kuni faol a'zoliklar narxi (chegirma bilan); to'xtatilgan/yakunlangan guruh — yo'q. */
-  private async monthlyPrice(client: Client, studentId: string, from: string): Promise<bigint> {
-    const rows = await client.execute<{ price: string; pct: number | null }>(sql`
-      SELECT g.monthly_price::text AS price, e.discount_percent AS pct
-      FROM enrollments e JOIN groups g ON g.id = e.group_id
-      WHERE e.student_id = ${studentId} AND g.status IN ('forming', 'active')
-        AND (e.end_date IS NULL OR e.end_date >= ${from}::date)`);
-    return rows.reduce((sum, r) => {
-      const base = BigInt(r.price);
-      const off = calculateDiscountAmount(base, { type: 'percent', percent: r.pct ?? 0 });
-      return sum + base - off;
-    }, 0n);
+    return [row?.last, closed]
+      .filter((x): x is string => Boolean(x))
+      .map(nextMonthStart)
+      .reduce(later, current);
   }
 }

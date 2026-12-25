@@ -9,6 +9,7 @@ import {
   type CoverageRange,
   coverageRange,
   paidMonths,
+  prepaidMonths,
 } from '@lg/domain';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { CoverageAccountRepository } from './coverage-account.repository.js';
@@ -40,7 +41,7 @@ export class PaymentCoverageService {
     return {
       ...range,
       paidUntil: paid ? addDaysYmd(range.from, -1) : null,
-      monthlyPrice: account.monthlyPrice.toString(),
+      monthlyPrice: (account.future[0]?.price ?? 0n).toString(),
       months: coverageMonths(account, MONTHS_AHEAD).map((m) => ({
         ...m,
         left: m.left.toString(),
@@ -58,8 +59,8 @@ export class PaymentCoverageService {
       this.accounts.monthBill(studentId, current),
       this.accounts.monthBill(studentId, previous),
     ]);
-    const { next, advance, monthlyPrice } = account;
-    const r = paidMonths({ current, currentBill, previousBill, next, advance, monthlyPrice });
+    const prepaidRun = prepaidMonths(account);
+    const r = paidMonths({ current, currentBill, previousBill, prepaid: prepaidRun });
     if (!r) return null;
     const { prepaid, ...rest } = r;
     const ref =
