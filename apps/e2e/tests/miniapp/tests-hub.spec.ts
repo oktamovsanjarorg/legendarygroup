@@ -112,8 +112,8 @@ test.describe('Mini App: «Testlar» (T-535)', () => {
     await page.reload();
     await skipIntro(page, 'teacher');
     await page.getByRole('navigation').getByRole('button', { name: t.tabs.tests }).click();
-    await expect(
-      page.getByText(h.submitted.replace('{total}', '3').replace('{done}', '1')),
-    ).toBeVisible();
+    await expect(page.getByRole('button', { name: TITLE })).toContainText(
+      h.submitted.replace('{total}', '3').replace('{done}', '1'),
+    );
   });
 });
