@@ -13,11 +13,11 @@ import {
   useWide,
 } from '@lg/ui-tg';
 import { Outlet, useNavigate, useRouter, useRouterState } from '@tanstack/react-router';
-import { useAttendanceQueueFlush } from './data/attendance.js';
-import { useGradesQueueFlush } from './data/grades.js';
+import { useLessonQueueFlush } from './data/queue-flush.js';
 import { DeskShell } from './desk/desk-shell.js';
 import { ExpandBanner } from './desk/expand-banner.js';
 import { useNavModel } from './nav-model.js';
+import { NotSavedBar } from './not-saved-bar.js';
 import { MenuFrame, navTitle, PhoneDrawer, phoneNav, usePhoneDrawer } from './phone-nav.js';
 import { SplitView, useSplit } from './split-view.js';
 import { StaffViewBar } from './staff-view-bar.js';
@@ -66,8 +66,7 @@ const SAFE = {
  */
 export function AppLayout() {
   const online = useOnline();
-  useAttendanceQueueFlush();
-  useGradesQueueFlush();
+  useLessonQueueFlush();
   const navigate = useNavigate();
   const h = useHaptic();
   const path = useRouterState({ select: (s) => s.location.pathname });
@@ -94,6 +93,7 @@ export function AppLayout() {
   return (
     <div className="min-h-screen" style={SAFE}>
       {!online && <OfflineBanner />}
+      <NotSavedBar />
       <StaffViewBar />
       <ExpandBanner on={!wide && side.length > 1} />
       {showSide ? (

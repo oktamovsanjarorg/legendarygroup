@@ -31,6 +31,15 @@ export const teacherMessages = {
     emptyHint: 'Guruhga oʻquvchi qoʻshilgach, shu yerda koʻrinadi.',
     grade: 'Baho',
   },
+  /** Internetsiz yozilgan, keyin server rad etgan davomat/baho. */
+  notSaved: {
+    label: 'Saqlanmagan davomat va baholar',
+    title: { attendance: 'Davomat saqlanmadi', grades: 'Baho saqlanmadi' },
+    unknownLesson: 'Internet yoʻq paytda belgilangan dars',
+    reason: 'Sababi: {reason}',
+    open: 'Darsni ochish',
+    dismiss: 'Tushunarli',
+  },
   offlineQueue: {
     title: 'Sinxronlanmagan davomatlar',
     badge: 'Sinxronlanmadi ({n})',
