@@ -470,6 +470,13 @@
       "when": 1798212468458,
       "tag": "0066_first_month_full",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1798268270132,
+      "tag": "0067_test_targets",
+      "breakpoints": true
     }
   ]
 }

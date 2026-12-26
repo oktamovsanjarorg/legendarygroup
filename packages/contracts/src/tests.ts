@@ -51,7 +51,8 @@ export type RecordTestResultsRequest = z.infer<typeof RecordTestResultsRequest>;
 export const TestSchema = z.object({
   id: z.string().uuid(),
   branchId: z.string().uuid(),
-  groupId: z.string().uuid(),
+  /** T-535: koʻp guruhga yoki tanlangan oʻquvchilarga berilgan testda — `null`. */
+  groupId: z.string().uuid().nullable(),
   title: z.string(),
   date: z.string(),
   maxScore: z.number().int(),
