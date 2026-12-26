@@ -38,7 +38,14 @@ const view = (over: Partial<Parameters<typeof SimpleHomeView>[0]> = {}) => {
   };
   render(
     <TelegramProvider webApp={createFakeWebApp()}>
-      <SimpleHomeView items={CHILDREN} selected="c1" results={RESULTS} {...fns} {...over} />
+      <SimpleHomeView
+        items={CHILDREN}
+        selected="c1"
+        results={RESULTS}
+        nowMs={Date.parse('2026-12-26T16:40:00+05:00')}
+        {...fns}
+        {...over}
+      />
     </TelegramProvider>,
   );
   return fns;
@@ -112,5 +119,38 @@ describe('T-260 Diqqat kartasi va oxirgi test (MG-01, §B1)', () => {
     view({ home: HOME, selected: 'c2' });
     expect(screen.queryByRole('region', { name: at_.title })).toBeNull();
     expect(screen.queryByText(s.lastTest)).toBeNull();
+  });
+});
+
+describe('T-535: «Test berildi»', () => {
+  const assigned = (over: object) => ({
+    testId: 'a',
+    title: '5-mavzu: kasrlar',
+    questionCount: 20,
+    closesAt: '2026-12-26T15:00:00Z',
+    status: 'not_started' as const,
+    ...over,
+  });
+
+  it('nomi, savollar soni, muddati va farzand ishlagan-ishlamagani', () => {
+    view({
+      home: {
+        ...HOME,
+        assignedTests: [
+          assigned({}),
+          assigned({ testId: 'b', title: 'DTM', closesAt: null, status: 'done' }),
+        ],
+      },
+    });
+    expect(screen.getByRole('heading', { name: s.testGiven })).toBeTruthy();
+    expect(screen.getByText('20 savol · bugun 20:00 gacha')).toBeTruthy();
+    expect(screen.getByText(s.testNotStarted)).toBeTruthy();
+    expect(screen.getByText('20 savol')).toBeTruthy();
+    expect(screen.getByText(s.testDone)).toBeTruthy();
+  });
+
+  it('ochiq test yoʻq yoki server hali eski — karta chiqmaydi', () => {
+    view({ home: HOME });
+    expect(screen.queryByText(s.testGiven)).toBeNull();
   });
 });

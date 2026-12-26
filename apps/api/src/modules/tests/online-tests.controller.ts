@@ -3,12 +3,11 @@ import {
   CreateOnlineTestRequest,
   DEFAULT_BRANCH_ID,
   type OnlineTestView,
-  PaperAnswersRequest,
-  type PaperAnswersView,
-  PaperBatchRequest,
-  type PaperBatchResult,
-  type PaperImportPreview,
-  type PaperRosterItem,
+  SaveOnlineTestRequest,
+  type TeacherTestItem,
+  type TestAudienceOptions,
+  type TestTargets,
+  TestTargetsSchema,
   type TestAnalysisView,
   type TestRaschView,
   SetAnswerKeyRequest,
@@ -24,25 +23,23 @@ import {
   Patch,
   Post,
   Put,
+  Query,
   Req,
   Res,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { z } from 'zod';
 import { Audit, NoAudit } from '../../common/audit/audit.decorator.js';
 import { auditContext } from '../../common/audit/request-context.js';
 import { RequirePermission } from '../../common/decorators/access.decorators.js';
 import { ZodBody } from '../../common/decorators/zod.decorators.js';
 import { CurrentUser, type RequestUser } from '../auth/index.js';
 import { OnlineTestsService } from './online-tests.service.js';
-import { PaperExcelService } from './paper-excel.service.js';
-import { TestTemplateDeliveryService } from './test-template-delivery.service.js';
-import { PaperAnswersService } from './paper-answers.service.js';
+import { TeacherTestsService } from './teacher-tests.service.js';
+import { TestKeyService } from './test-key.service.js';
+import { TestSendingService } from './test-sending.service.js';
 import { TestAnalysisService } from './test-analysis.service.js';
 import { TestRaschService } from './test-rasch.service.js';
-
-const PaperFileBody = z.object({ fileBase64: z.string().min(1) });
 
 /** T-272 (FR-TST-1): onlayn test — ustoz tomoni. Hammasi `test.manage` va guruh doirasi. */
 @ApiTags('Tests')
@@ -53,86 +50,10 @@ export class OnlineTestsController {
     @Inject(OnlineTestsService) private readonly service: OnlineTestsService,
     @Inject(TestAnalysisService) private readonly analysis: TestAnalysisService,
     @Inject(TestRaschService) private readonly rasch: TestRaschService,
-    @Inject(PaperAnswersService) private readonly paper: PaperAnswersService,
-    @Inject(PaperExcelService) private readonly paperExcel: PaperExcelService,
-    @Inject(TestTemplateDeliveryService) private readonly template: TestTemplateDeliveryService,
+    @Inject(TestKeyService) private readonly key: TestKeyService,
+    @Inject(TestSendingService) private readonly sending: TestSendingService,
+    @Inject(TeacherTestsService) private readonly teacher: TeacherTestsService,
   ) {}
-
-  @Get(':id/paper')
-  @RequirePermission('test.manage')
-  @ApiOperation({ summary: 'T-279 Qogʻoz test: oʻquvchilar va kiritilgan javoblar' })
-  async paperRoster(
-    @CurrentUser() actor: RequestUser,
-    @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<PaperRosterItem[]> {
-    return this.paperExcel.roster(actor, id);
-  }
-
-  @Put(':id/paper/batch')
-  @RequirePermission('test.manage')
-  @NoAudit('PaperAnswersService ichida har qator uchun audit')
-  @ApiOperation({ summary: 'T-279 Qogʻoz test: Excel qatorlarini saqlash' })
-  async enterPaperBatch(
-    @CurrentUser() actor: RequestUser,
-    @Param('id', ParseUUIDPipe) id: string,
-    @Req() httpReq: FastifyRequest,
-    @ZodBody(PaperBatchRequest) req: PaperBatchRequest,
-  ): Promise<PaperBatchResult> {
-    return this.paper.batch(actor, id, req, auditContext(httpReq));
-  }
-
-  @Get(':id/paper/template.xlsx')
-  @RequirePermission('test.manage')
-  @NoAudit('GET template')
-  @ApiOperation({ summary: 'T-279 Qogʻoz test: Excel shablon (kod, F.I.Sh, Javoblar)' })
-  async paperTemplate(
-    @CurrentUser() actor: RequestUser,
-    @Param('id', ParseUUIDPipe) id: string,
-    @Res() reply: FastifyReply,
-  ): Promise<void> {
-    const { buffer } = await this.paperExcel.template(actor, id);
-    reply
-      .header('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
-      .header('Content-Disposition', `attachment; filename="paper-answers-${id}.xlsx"`)
-      .send(buffer);
-  }
-
-  @Post(':id/paper/template/send')
-  @RequirePermission('test.manage')
-  @Audit({ action: 'test.template_send', entity: 'test' })
-  @ApiOperation({ summary: 'T-279 Qogʻoz test shablonini bot chatiga yuborish' })
-  async sendPaperTemplate(
-    @CurrentUser() actor: RequestUser,
-    @Param('id', ParseUUIDPipe) id: string,
-    @Req() req: FastifyRequest,
-  ): Promise<{ status: 'queued' }> {
-    return this.template.sendPaper(actor, id, auditContext(req));
-  }
-
-  @Post(':id/paper/preview')
-  @RequirePermission('test.manage')
-  @NoAudit('preview calculation')
-  @ApiOperation({ summary: 'T-279 Qogʻoz test: Excel javoblarini oldindan koʻrish' })
-  async paperPreview(
-    @CurrentUser() actor: RequestUser,
-    @Param('id', ParseUUIDPipe) id: string,
-    @ZodBody(PaperFileBody) body: { fileBase64: string },
-  ): Promise<PaperImportPreview> {
-    return this.paperExcel.preview(actor, id, Buffer.from(body.fileBase64, 'base64'));
-  }
-
-  @Put(':id/paper')
-  @RequirePermission('test.manage')
-  @NoAudit('PaperAnswersService ichida audit yoziladi (eski va yangi ball)')
-  @ApiOperation({ summary: 'T-279, FR-TST-7 Qogʻoz test: oʻquvchi javoblari qatori' })
-  async enterPaper(
-    @CurrentUser() actor: RequestUser,
-    @Param('id', ParseUUIDPipe) id: string,
-    @Req() httpReq: FastifyRequest,
-    @ZodBody(PaperAnswersRequest) req: PaperAnswersRequest,
-  ): Promise<PaperAnswersView> {
-    return this.paper.enter(actor, id, req, auditContext(httpReq));
-  }
 
   @Get(':id/analysis')
   @RequirePermission('test.manage')
@@ -176,9 +97,54 @@ export class OnlineTestsController {
   @ApiOperation({ summary: 'FR-TST-1 Onlayn test yaratish' })
   async create(
     @CurrentUser() actor: RequestUser,
+    @Req() httpReq: FastifyRequest,
     @ZodBody(CreateOnlineTestRequest) req: CreateOnlineTestRequest,
   ): Promise<OnlineTestView> {
-    return this.service.create(actor, DEFAULT_BRANCH_ID, req);
+    return this.service.create(actor, DEFAULT_BRANCH_ID, req, auditContext(httpReq));
+  }
+
+  @Get('mine')
+  @RequirePermission('test.manage')
+  @ApiOperation({ summary: 'T-535 «Testlar»: hamma guruhlarim testlari bitta roʻyxatda' })
+  async list(
+    @CurrentUser() actor: RequestUser,
+    @Query('groupId', new ParseUUIDPipe({ optional: true })) groupId?: string,
+  ): Promise<TeacherTestItem[]> {
+    return this.teacher.list(actor, groupId);
+  }
+
+  @Get('whom')
+  @RequirePermission('test.manage')
+  @ApiOperation({ summary: 'T-535 «Kimga»: tanlash mumkin boʻlgan guruhlar va oʻquvchilar' })
+  async whom(@CurrentUser() actor: RequestUser): Promise<TestAudienceOptions> {
+    return this.teacher.options(actor);
+  }
+
+  @Put(':id/targets')
+  @RequirePermission('test.manage')
+  @NoAudit('TestSendingService ichida audit yoziladi (oldingi va yangi oluvchilar)')
+  @ApiOperation({ summary: 'T-535 Test kimga: guruhlar va tanlangan oʻquvchilar' })
+  async setTargets(
+    @CurrentUser() actor: RequestUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() httpReq: FastifyRequest,
+    @ZodBody(TestTargetsSchema) req: TestTargets,
+  ): Promise<OnlineTestView> {
+    await this.sending.setTargets(actor, id, req, auditContext(httpReq));
+    return this.service.get(actor, id);
+  }
+
+  @Put(':id/online')
+  @RequirePermission('test.manage')
+  @Audit({ action: 'test.online.save', entity: 'test' })
+  @ApiOperation({ summary: 'T-535 Yuborilmagan testni toʻliq saqlash (va xohlansa yuborish)' })
+  async save(
+    @CurrentUser() actor: RequestUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() httpReq: FastifyRequest,
+    @ZodBody(SaveOnlineTestRequest) req: SaveOnlineTestRequest,
+  ): Promise<OnlineTestView> {
+    return this.service.save(actor, id, req, auditContext(httpReq));
   }
 
   @Get(':id/online')
@@ -205,7 +171,7 @@ export class OnlineTestsController {
 
   @Put(':id/key')
   @RequirePermission('test.manage')
-  @NoAudit('OnlineTestsService ichida audit yoziladi (kalitning oʻzisiz)')
+  @NoAudit('TestKeyService ichida audit yoziladi (kalitning oʻzisiz)')
   @ApiOperation({ summary: 'FR-TST-1, BR-44 Kalitni kiritish' })
   async setKey(
     @CurrentUser() actor: RequestUser,
@@ -213,12 +179,12 @@ export class OnlineTestsController {
     @Req() httpReq: FastifyRequest,
     @ZodBody(SetAnswerKeyRequest) req: SetAnswerKeyRequest,
   ): Promise<OnlineTestView> {
-    return this.service.setKey(actor, id, req, auditContext(httpReq));
+    return this.key.set(actor, id, req, auditContext(httpReq));
   }
 
   @Post(':id/questions/:q/void')
   @RequirePermission('test.manage')
-  @NoAudit('OnlineTestsService ichida audit yoziladi (oldingi kalit bilan)')
+  @NoAudit('TestKeyService ichida audit yoziladi (oldingi kalit bilan)')
   @ApiOperation({
     summary: 'T-277, BR-42 Savolni bekor qilish — hammaga toʻliq ball, qayta baholash',
   })
@@ -228,7 +194,7 @@ export class OnlineTestsController {
     @Param('q', ParseIntPipe) q: number,
     @Req() httpReq: FastifyRequest,
   ): Promise<OnlineTestView> {
-    return this.service.voidQuestion(actor, id, q, auditContext(httpReq));
+    return this.key.voidQuestion(actor, id, q, auditContext(httpReq));
   }
 
   @Get(':id/key')
@@ -238,18 +204,20 @@ export class OnlineTestsController {
     @CurrentUser() actor: RequestUser,
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<AnswerKeyView> {
-    return this.service.getKey(actor, id);
+    return this.key.get(actor, id);
   }
 
   @Post(':id/open')
   @RequirePermission('test.manage')
-  @Audit({ action: 'test.online.open', entity: 'test' })
-  @ApiOperation({ summary: 'FR-TST-1 Testni ochish (kalit toʻliq boʻlsa)' })
+  @NoAudit('TestSendingService ichida audit yoziladi (ochilish va yopilish vaqti)')
+  @ApiOperation({ summary: 'FR-TST-1 Testni ochish (kalit, savollar va oluvchi boʻlsa)' })
   async open(
     @CurrentUser() actor: RequestUser,
     @Param('id', ParseUUIDPipe) id: string,
+    @Req() httpReq: FastifyRequest,
   ): Promise<OnlineTestView> {
-    return this.service.open(actor, id);
+    await this.sending.open(actor, id, auditContext(httpReq));
+    return this.service.get(actor, id);
   }
 
   @Post(':id/close')
@@ -260,6 +228,7 @@ export class OnlineTestsController {
     @CurrentUser() actor: RequestUser,
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<OnlineTestView> {
-    return this.service.close(actor, id);
+    await this.sending.close(actor, id);
+    return this.service.get(actor, id);
   }
 }

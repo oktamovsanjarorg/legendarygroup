@@ -19,6 +19,7 @@ import { staffViewMessages } from './miniapp-staff-view.js';
 import { onlineTestMessages } from './miniapp-online-test.js';
 import { onlineTestTeacherMessages } from './miniapp-online-test-teacher.js';
 import { questionTestMessages } from './miniapp-question-test.js';
+import { testsHubMessages } from './miniapp-tests-hub.js';
 import { studentMessages } from './miniapp-student.js';
 import { teacherMessages } from './miniapp-teacher.js';
 import { debtorMessages } from './miniapp-debtors.js';
@@ -87,6 +88,7 @@ export const miniappMessages = {
   ...auditActionMessages,
   ...studentMessages,
   ...onlineTestMessages,
+  ...testsHubMessages,
   ...onlineTestTeacherMessages,
   ...questionTestMessages,
   ...introMessages,

@@ -14,6 +14,7 @@ import {
   students,
   tests,
   testResults,
+  testTargets,
 } from '@lg/db';
 import type { RawGroupData } from '@lg/domain';
 import {
@@ -29,6 +30,7 @@ import {
   ne,
   or,
   type SQL,
+  sql,
 } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { users } from '@lg/db';
@@ -209,42 +211,64 @@ export class ResultsRepository {
       .where(and(inArray(lessons.groupId, ids), heldIn(p)));
   }
 
-  /** Faqat e'lon qilingan testlar: qoralama natija ota-onaga ham, hisobotga ham chiqmaydi. */
+  /**
+   * Faqat e'lon qilingan testlar: qoralama natija ota-onaga ham, hisobotga ham chiqmaydi. T-535: test har guruh
+   * jurnalida o'z guruhi o'quvchilari natijasi bilan turadi; alohida tanlangan o'quvchilar testi bu yerga kirmaydi.
+   */
   private async tests(ids: string[], p: Period) {
-    const ts = await this.db
-      .select({
-        id: tests.id,
-        groupId: tests.groupId,
-        title: tests.title,
-        date: tests.date,
-        maxScore: tests.maxScore,
-      })
-      .from(tests)
-      .where(
-        and(
-          inArray(tests.groupId, ids),
-          eq(tests.status, 'published'),
-          gte(tests.date, p.from),
-          lte(tests.date, p.to),
+    const toGroups = and(eq(testTargets.testId, tests.id), inArray(testTargets.groupId, ids));
+    const inPeriod = and(
+      eq(tests.status, 'published'),
+      gte(tests.date, p.from),
+      lte(tests.date, p.to),
+    );
+    const [ts, results] = await Promise.all([
+      this.db
+        .select({
+          id: tests.id,
+          groupId: testTargets.groupId,
+          title: tests.title,
+          date: tests.date,
+          maxScore: tests.maxScore,
+        })
+        .from(tests)
+        .innerJoin(testTargets, toGroups)
+        .where(inPeriod)
+        .orderBy(asc(tests.date), asc(tests.title)),
+      this.db
+        .select({
+          testId: testResults.testId,
+          groupId: testTargets.groupId,
+          studentId: testResults.studentId,
+          score: testResults.score,
+        })
+        .from(testResults)
+        .innerJoin(tests, eq(tests.id, testResults.testId))
+        .innerJoin(testTargets, toGroups)
+        .where(and(inPeriod, this.memberWhenWritten())),
+    ]);
+    return ts.map((t) => ({
+      ...t,
+      results: results.filter((r) => r.testId === t.id && r.groupId === t.groupId),
+    }));
+  }
+
+  /** Test kunidan natija yozilgan kungacha guruhda bo'lgan (ochiq testga keyin qo'shilgan ham). */
+  private memberWhenWritten(): SQL {
+    const written = sql`(${testResults.createdAt} at time zone 'Asia/Tashkent')::date`;
+    return exists(
+      this.db
+        .select({ id: enrollments.id })
+        .from(enrollments)
+        .where(
+          and(
+            eq(enrollments.groupId, testTargets.groupId),
+            eq(enrollments.studentId, testResults.studentId),
+            sql`${enrollments.startDate} <= greatest(${tests.date}, ${written})`,
+            or(isNull(enrollments.endDate), gte(enrollments.endDate, tests.date)),
+          ),
         ),
-      )
-      .orderBy(asc(tests.date), asc(tests.title));
-    const results = ts.length
-      ? await this.db
-          .select({
-            testId: testResults.testId,
-            studentId: testResults.studentId,
-            score: testResults.score,
-          })
-          .from(testResults)
-          .where(
-            inArray(
-              testResults.testId,
-              ts.map((t) => t.id),
-            ),
-          )
-      : [];
-    return ts.map((t) => ({ ...t, results: results.filter((r) => r.testId === t.id) }));
+    );
   }
 
   /** T-319 savol-javoblar va belgilari (BR-48). */

@@ -39,6 +39,12 @@ export function maxScoreOf(sections: readonly OnlineSection[]): number {
   return Math.max(1, Number((milli + 999n) / 1000n));
 }
 
+/** Savollar soni o'zgarsa: bitta bo'limli test o'z-o'zidan kengayadi; bir nechta bo'lim — ustoz beradi. */
+export function resizedSections(sections: OnlineSection[], count: number): OnlineSection[] {
+  const [only] = sections;
+  return sections.length === 1 && only ? [{ ...only, from: 1, to: count }] : sections;
+}
+
 export function stateOf(settings: Partial<OnlineTestSettings>, now: Date): OnlineTestState {
   if (!settings.opensAt) return 'draft';
   if (settings.closesAt && Date.parse(settings.closesAt) <= now.getTime()) return 'closed';

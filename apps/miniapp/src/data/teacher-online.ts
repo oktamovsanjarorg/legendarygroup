@@ -1,23 +1,17 @@
-import type {
-  AnswerKeyView,
-  CreateOnlineTestRequest,
-  OnlineTestView,
-  TestAnalysisView,
-  TestRaschView,
-} from '@lg/contracts';
+import type { AnswerKeyView, OnlineTestView, TestAnalysisView, TestRaschView } from '@lg/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi } from './deps.js';
+import { TESTS_KEY } from './tests.js';
 
 const KEY = ['online-teacher'] as const;
 
-export function useCreateOnline() {
-  const api = useApi();
+/** Test oʻzgardi: roʻyxatlar, test sahifasi va kalit qayta oʻqiladi. */
+export function useRefreshTests() {
   const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (req: CreateOnlineTestRequest) =>
-      api.request<OnlineTestView>('/tests/online', { method: 'POST', body: req }),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ['tests'] }),
-  });
+  return () => {
+    void qc.invalidateQueries({ queryKey: TESTS_KEY });
+    void qc.invalidateQueries({ queryKey: KEY });
+  };
 }
 
 /** MT-14: test (kalitsiz) va savol tahlili. */
@@ -50,49 +44,38 @@ export function useAnswerKey(id: string) {
   });
 }
 
-/** Kalitni saqlash; `open` — so'ng testni ochish (MT-13 «Saqlash va ochish»). */
 export function useSaveKey(id: string) {
   const api = useApi();
-  const qc = useQueryClient();
+  const refresh = useRefreshTests();
   return useMutation({
-    mutationFn: async ({
-      text,
-      written,
-      open,
-    }: {
-      text: string;
-      written?: string;
-      open: boolean;
-    }) => {
-      await api.request(`/tests/${id}/key`, {
+    mutationFn: ({ text, written }: { text: string; written?: string }) =>
+      api.request(`/tests/${id}/key`, {
         method: 'PUT',
         body: { text, ...(written?.trim() ? { written } : {}) },
-      });
-      if (open) await api.request(`/tests/${id}/open`, { method: 'POST' });
-    },
-    onSuccess: () => void qc.invalidateQueries({ queryKey: [...KEY, id] }),
+      }),
+    onSuccess: refresh,
   });
 }
 
 /** Ochish / yopish (MT-14). */
 export function useSetOpen(id: string) {
   const api = useApi();
-  const qc = useQueryClient();
+  const refresh = useRefreshTests();
   return useMutation({
     mutationFn: (open: boolean) =>
       api.request<OnlineTestView>(`/tests/${id}/${open ? 'open' : 'close'}`, { method: 'POST' }),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: [...KEY, id] }),
+    onSuccess: refresh,
   });
 }
 
 /** Savollar faylini biriktirish (`test_paper`, T-275). */
 export function useAttachFile(id: string) {
   const api = useApi();
-  const qc = useQueryClient();
+  const refresh = useRefreshTests();
   return useMutation({
     mutationFn: (fileId: string) =>
       api.request<OnlineTestView>(`/tests/${id}/online`, { method: 'PATCH', body: { fileId } }),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: [...KEY, id] }),
+    onSuccess: refresh,
   });
 }
 

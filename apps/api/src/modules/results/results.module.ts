@@ -5,6 +5,7 @@ import { DownloadsModule } from '../downloads/index.js';
 import { OrgModule } from '../org/index.js';
 import { SettingsModule } from '../settings/index.js';
 import { StudentsModule } from '../students/index.js';
+import { TestsModule } from '../tests/index.js';
 import { ResultsDeliveryService } from './results-delivery.service.js';
 import { ResultsFilesService } from './results-files.service.js';
 import { ResultsDetailRepository } from './results-detail.repository.js';
@@ -14,7 +15,15 @@ import { ResultsService } from './results.service.js';
 
 /** «Natijalar» hisobotlari (T-211…T-214). */
 @Module({
-  imports: [ClockModule, DbModule, DownloadsModule, OrgModule, SettingsModule, StudentsModule],
+  imports: [
+    ClockModule,
+    DbModule,
+    DownloadsModule,
+    OrgModule,
+    SettingsModule,
+    StudentsModule,
+    TestsModule,
+  ],
   controllers: [ResultsController],
   providers: [
     ResultsRepository,

@@ -1,10 +1,9 @@
 import { RASCH_MIN_ATTEMPTS, type TestRaschView } from '@lg/contracts';
 import { raschScores, type QuestionState } from '@lg/domain';
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import type { RequestUser } from '../auth/index.js';
-import { GroupScopeService } from '../org/index.js';
 import { AttemptsRepository } from './attempts.repository.js';
-import { TestsRepository } from './tests.repository.js';
+import { TestAccessService } from './test-access.service.js';
 
 /** Saqlangan natijadan savol holatlari → 1/0 qator (bekor qilingan — to'g'ri; bo'sh — noto'g'ri). */
 export function toRow(result: unknown, count: number): (0 | 1)[] | null {
@@ -25,15 +24,12 @@ export function toRow(result: unknown, count: number): (0 | 1)[] | null {
 @Injectable()
 export class TestRaschService {
   constructor(
-    @Inject(TestsRepository) private readonly tests: TestsRepository,
     @Inject(AttemptsRepository) private readonly attempts: AttemptsRepository,
-    @Inject(GroupScopeService) private readonly groupScope: GroupScopeService,
+    @Inject(TestAccessService) private readonly access: TestAccessService,
   ) {}
 
   async compute(actor: RequestUser, testId: string): Promise<TestRaschView> {
-    const test = await this.tests.findTestById(testId);
-    if (!test || test.mode !== 'online') throw new NotFoundException({ code: 'TEST_NOT_FOUND' });
-    await this.groupScope.assertCanManage(actor, test.groupId);
+    const { test, limit } = await this.access.loadOnline(actor, testId);
     const count = test.questionCount ?? 0;
     const rows = (await this.attempts.finishedWithNames(testId)).flatMap((r) => {
       const row = toRow(r.result, count);
@@ -42,6 +38,9 @@ export class TestRaschService {
     const base = { testId, attempts: rows.length, needed: RASCH_MIN_ATTEMPTS };
     const out = raschScores(rows.map((r) => r.row));
     if (!out) return { ...base, ready: false, students: [] };
+    // Hisob hamma urinishlardan, roʻyxatda esa ustozga faqat oʻz guruhlari oʻquvchilari.
+    const own = limit && (await this.attempts.finishedWithNames(testId, limit));
+    const seen = own && new Set(own.map((r) => r.studentId));
     const students = rows
       .map((r, i) => ({
         studentId: r.studentId,
@@ -49,6 +48,7 @@ export class TestRaschService {
         standardScore: out.standardScore[i] as number,
         level: out.level[i] ?? null,
       }))
+      .filter((s) => !seen || seen.has(s.studentId))
       .sort((a, b) => b.standardScore - a.standardScore);
     return { ...base, ready: true, students };
   }

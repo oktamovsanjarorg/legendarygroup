@@ -33,6 +33,7 @@ const guardian = (paid: PaidMonthsDto | null, onReceipt = vi.fn()) => {
       <SimpleHomeView
         items={[child]}
         selected={child.id}
+        nowMs={0}
         onSelect={noop}
         onPay={noop}
         onChat={noop}

@@ -7,12 +7,15 @@ import {
   teacherComments,
   tests,
   testResults,
+  testTargets,
   users,
 } from '@lg/db';
-import { type RawTest, tashkentDayRange } from '@lg/domain';
+import { tashkentDayRange } from '@lg/domain';
 import { and, asc, eq, gte, isNull, lt, lte, or, type SQL } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import type { GroupScope } from '../org/index.js';
+import { receives } from '../tests/index.js';
+import type { IndividualTest } from './student-tests.logic.js';
 import type { Period } from './results.repository.js';
 
 /** O'quvchi hisoboti va test tafsiloti uchun so'rovlar (T-211). */
@@ -64,59 +67,52 @@ export class ResultsDetailRepository {
       .orderBy(asc(teacherComments.createdAt));
   }
 
-  /** Test, uning natijalari va test kuni guruhda bo'lganlar; topilmasa yoki qoralama — `null`. */
-  async test(testId: string): Promise<(RawTest & { published: boolean }) | null> {
-    const [t] = await this.db
+  /** Test natijalari; `limit` — ustozga faqat oʻz guruhlari oʻquvchilari (`TestAccess.limit`). */
+  testRows(testId: string, limit?: SQL) {
+    return this.db
+      .select({
+        studentId: testResults.studentId,
+        code: students.code,
+        fullName: students.fullName,
+        score: testResults.score,
+        sections: testResults.sectionScores,
+      })
+      .from(testResults)
+      .innerJoin(students, eq(students.id, testResults.studentId))
+      .where(
+        and(
+          eq(testResults.testId, testId),
+          isNull(students.archivedAt),
+          limit ? receives(testId, testResults.studentId, { limit }) : undefined,
+        ),
+      );
+  }
+
+  /** T-535: oʻquvchiga alohida berilgan, eʼlon qilingan testlar; `createdBy` — ustozga faqat oʻzi berganlari. */
+  individualTests(studentId: string, p: Period, createdBy?: string): Promise<IndividualTest[]> {
+    return this.db
       .select({
         id: tests.id,
         title: tests.title,
         date: tests.date,
         maxScore: tests.maxScore,
-        status: tests.status,
-        sections: tests.sections,
-        groupId: tests.groupId,
-        groupName: groups.name,
+        score: testResults.score,
       })
-      .from(tests)
-      .innerJoin(groups, eq(groups.id, tests.groupId))
-      .where(eq(tests.id, testId));
-    if (!t) return null;
-    const [results, enrolled] = await Promise.all([
-      this.db
-        .select({
-          studentId: testResults.studentId,
-          code: students.code,
-          fullName: students.fullName,
-          score: testResults.score,
-          sections: testResults.sectionScores,
-        })
-        .from(testResults)
-        .innerJoin(students, eq(students.id, testResults.studentId))
-        .where(and(eq(testResults.testId, testId), isNull(students.archivedAt))),
-      this.db
-        .selectDistinct({
-          studentId: students.id,
-          code: students.code,
-          fullName: students.fullName,
-        })
-        .from(enrollments)
-        .innerJoin(students, eq(students.id, enrollments.studentId))
-        .where(
-          and(
-            eq(enrollments.groupId, t.groupId),
-            lte(enrollments.startDate, t.date),
-            or(isNull(enrollments.endDate), gte(enrollments.endDate, t.date)),
-            isNull(students.archivedAt),
-          ),
+      .from(testTargets)
+      .innerJoin(tests, eq(tests.id, testTargets.testId))
+      .leftJoin(
+        testResults,
+        and(eq(testResults.testId, tests.id), eq(testResults.studentId, studentId)),
+      )
+      .where(
+        and(
+          eq(testTargets.studentId, studentId),
+          eq(tests.status, 'published'),
+          gte(tests.date, p.from),
+          lte(tests.date, p.to),
+          createdBy ? eq(tests.createdBy, createdBy) : undefined,
         ),
-    ]);
-    const { status: _status, sections, ...rest } = t;
-    return {
-      ...rest,
-      sections: sections.map((s) => ({ name: s.name, maxScore: s.maxScore })),
-      results,
-      enrolled,
-      published: t.status === 'published',
-    };
+      )
+      .orderBy(asc(tests.date), asc(tests.title));
   }
 }

@@ -1,5 +1,5 @@
 import type { ExpectedAnswer } from '@lg/contracts';
-import { type Database, testAnswerKeys, testAttempts, tests } from '@lg/db';
+import { type Database, testAnswerKeys, testAttempts, tests, type Transaction } from '@lg/db';
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, eq, gt, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
@@ -9,8 +9,8 @@ import { DB_TOKEN } from '../../common/db/db.tokens.js';
 export class OnlineTestsRepository {
   constructor(@Inject(DB_TOKEN) private readonly db: Database) {}
 
-  async keyCount(testId: string): Promise<number> {
-    const [row] = await this.db
+  async keyCount(testId: string, exec: Database | Transaction = this.db): Promise<number> {
+    const [row] = await exec
       .select({ n: sql<number>`count(*)::int` })
       .from(testAnswerKeys)
       .where(eq(testAnswerKeys.testId, testId));
@@ -29,8 +29,12 @@ export class OnlineTestsRepository {
    * Kalitni to'liq almashtiradi. Oldin kalit bo'lgan bo'lsa `key_version + 1` (BR-46: topshirilgan urinishlar
    * qayta baholanadi — T-277). Yangi versiya qaytadi.
    */
-  async replaceKey(testId: string, answers: readonly (ExpectedAnswer | null)[]): Promise<number> {
-    return this.db.transaction(async (tx) => {
+  async replaceKey(
+    testId: string,
+    answers: readonly (ExpectedAnswer | null)[],
+    exec: Database | Transaction = this.db,
+  ): Promise<number> {
+    return exec.transaction(async (tx) => {
       const [locked] = await tx
         .select({ keyVersion: tests.keyVersion })
         .from(tests)
@@ -51,14 +55,18 @@ export class OnlineTestsRepository {
   }
 
   /** Savollar soni kamaysa ortiqcha kalit qatorlari o'chiriladi. */
-  async trimKey(testId: string, questionCount: number): Promise<void> {
-    await this.db
+  async trimKey(
+    testId: string,
+    questionCount: number,
+    exec: Database | Transaction = this.db,
+  ): Promise<void> {
+    await exec
       .delete(testAnswerKeys)
       .where(and(eq(testAnswerKeys.testId, testId), gt(testAnswerKeys.q, questionCount)));
   }
 
-  async hasAttempts(testId: string): Promise<boolean> {
-    const [row] = await this.db
+  async hasAttempts(testId: string, exec: Database | Transaction = this.db): Promise<boolean> {
+    const [row] = await exec
       .select({ id: testAttempts.id })
       .from(testAttempts)
       .where(eq(testAttempts.testId, testId))

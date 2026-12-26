@@ -101,7 +101,11 @@ export class ProgressService {
     const [attendanceTrend, gradesTrend, testResults, oralResults] = await Promise.all([
       this.repo.getStudentAttendanceTrend(studentId, groupId),
       this.repo.getStudentGradesTrend(studentId, groupId),
-      this.repo.getStudentTestResults(studentId, groupId),
+      this.repo.getStudentTestResults(
+        studentId,
+        groupId,
+        user.role === 'teacher' ? user.id : undefined,
+      ),
       this.oral.resultsOf(studentId, groupId),
     ]);
 

@@ -34,11 +34,12 @@ export class GuardianHomeService {
     // Doira tekshiruvi (begona — 404) maʼlumot soʻrovlari bilan bir vaqtda ketadi: har bir servis
     // oʻzi ham tekshiradi (bir xil tekshiruvlar bitta DB soʻrovga birlashadi), shuning uchun
     // begona oʻquvchida hech narsa qaytmaydi.
-    const [, money, todayRows, last, chat] = await Promise.all([
+    const [, money, todayRows, last, assignedTests, chat] = await Promise.all([
       this.scope.assertVisible(user, studentId),
       this.money(user, studentId),
       this.attendance.getStudentHistory(user, { studentId, from: today, to: today }),
       this.tests.latest(user, studentId),
+      this.tests.assigned(user, studentId),
       // Yozishma ota-onaning oʻziniki; xodim koʻrinishida markaz javobi bandi chiqmaydi.
       user.role === 'guardian' ? this.chat.mine(user.id) : { items: [] },
     ]);
@@ -52,6 +53,7 @@ export class GuardianHomeService {
         chat: chat.items,
       }),
       lastTest: last?.test ?? null,
+      assignedTests,
     };
   }
 

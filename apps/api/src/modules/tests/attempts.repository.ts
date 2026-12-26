@@ -1,7 +1,6 @@
 import type { AttemptAnswers, AttemptStatus } from '@lg/contracts';
 import {
   type Database,
-  enrollments,
   students,
   type TestAttemptRow,
   testAttempts,
@@ -10,14 +9,18 @@ import {
   type Transaction,
 } from '@lg/db';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, desc, eq, gte, inArray, isNull, lt, lte, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, lt, or, type SQL, sql } from 'drizzle-orm';
+import { studentNotArchived } from '../../common/db/archive.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import type { Graded } from './attempts.logic.js';
+import { receives } from './test-targets.repository.js';
 
 export interface FinalizeInput {
   attempt: TestAttemptRow;
   status: Exclude<AttemptStatus, 'started'>;
   submittedAt: Date;
+  /** Yozilgan vaqt: `submittedAt` kech yopilganda oʻtmishda boʻladi, «yangi natija» esa shu vaqtdan sanaladi. */
+  now: Date;
   keyVersion: number;
   graded: Graded;
 }
@@ -27,44 +30,25 @@ export interface FinalizeInput {
 export class AttemptsRepository {
   constructor(@Inject(DB_TOKEN) private readonly db: Database) {}
 
-  /** O'quvchi `date` kuni guruhda (arxivda emas). */
-  async isEnrolled(studentId: string, groupId: string, date: string): Promise<boolean> {
-    const [row] = await this.db
-      .select({ id: enrollments.id })
-      .from(enrollments)
-      .innerJoin(students, eq(students.id, enrollments.studentId))
-      .where(
-        and(
-          eq(enrollments.studentId, studentId),
-          eq(enrollments.groupId, groupId),
-          lte(enrollments.startDate, date),
-          or(isNull(enrollments.endDate), gte(enrollments.endDate, date)),
-          isNull(students.archivedAt),
-        ),
-      )
-      .limit(1);
-    return !!row;
-  }
-
-  /** T-275: o'quvchi `date` kuni yozilgan guruhlardagi onlayn testlar va uning urinishlari. */
+  /**
+   * T-275: o'quvchiga berilgan onlayn testlar (guruhi yoki o'zi tanlangan) va uning urinishlari. Har test bir marta;
+   * arxivdagi o'quvchida — bo'sh.
+   */
   async myTests(studentId: string, date: string) {
     return this.db
       .select({ test: tests, attempt: testAttempts })
       .from(tests)
-      .innerJoin(
-        enrollments,
-        and(
-          eq(enrollments.groupId, tests.groupId),
-          eq(enrollments.studentId, studentId),
-          lte(enrollments.startDate, date),
-          or(isNull(enrollments.endDate), gte(enrollments.endDate, date)),
-        ),
-      )
       .leftJoin(
         testAttempts,
         and(eq(testAttempts.testId, tests.id), eq(testAttempts.studentId, studentId)),
       )
-      .where(eq(tests.mode, 'online'))
+      .where(
+        and(
+          eq(tests.mode, 'online'),
+          receives(tests.id, studentId, { window: { from: date, to: date } }),
+          studentNotArchived(sql`${studentId}`),
+        ),
+      )
       .orderBy(desc(tests.date))
       .limit(100);
   }
@@ -120,6 +104,8 @@ export class AttemptsRepository {
       .update(testAttempts)
       .set({
         status: input.status,
+        // Topshirish bilan birga kelgan oxirgi javoblar ham: ball shulardan, qayta baholash ham shulardan.
+        answers: attempt.answers,
         submittedAt: input.submittedAt,
         keyVersion: input.keyVersion,
         result: graded.resultJson,
@@ -134,7 +120,12 @@ export class AttemptsRepository {
     };
     await tx
       .insert(testResults)
-      .values({ testId: attempt.testId, studentId: attempt.studentId, ...result })
+      .values({
+        testId: attempt.testId,
+        studentId: attempt.studentId,
+        createdAt: input.now,
+        ...result,
+      })
       .onConflictDoUpdate({
         target: [testResults.testId, testResults.studentId],
         set: { ...result, version: sql`${testResults.version} + 1`, updatedAt: sql`now()` },
@@ -160,6 +151,30 @@ export class AttemptsRepository {
     return row;
   }
 
+  /**
+   * T-535: farzand bilan bir guruhdoshlarning yopilgan urinishlari (oʻziniki ham). Test faqat tanlangan
+   * oʻquvchilarga berilgan boʻlsa — boʻsh: solishtiradigan guruh yoʻq.
+   */
+  async finishedPeers(
+    testId: string,
+    studentId: string,
+  ): Promise<Pick<TestAttemptRow, 'result' | 'answers'>[]> {
+    return this.db
+      .select({ result: testAttempts.result, answers: testAttempts.answers })
+      .from(testAttempts)
+      .where(
+        and(
+          eq(testAttempts.testId, testId),
+          inArray(testAttempts.status, ['submitted', 'expired']),
+          sql`exists (select 1 from test_targets tt_
+            join enrollments own_ on own_.group_id = tt_.group_id and own_.student_id = ${studentId}
+            join enrollments peer_ on peer_.group_id = tt_.group_id
+              and peer_.student_id = ${testAttempts.studentId}
+            where tt_.test_id = ${testId})`,
+        ),
+      );
+  }
+
   /** T-278: tahlil uchun yopilgan urinishlar (natija va javoblar). */
   async finished(testId: string): Promise<Pick<TestAttemptRow, 'result' | 'answers'>[]> {
     return this.db
@@ -176,6 +191,7 @@ export class AttemptsRepository {
   /** T-281: yopilgan urinishlar natijasi va o'quvchi ismi (Rasch uchun). */
   async finishedWithNames(
     testId: string,
+    limit?: SQL,
   ): Promise<{ studentId: string; studentName: string | null; result: unknown }[]> {
     return this.db
       .select({
@@ -189,6 +205,7 @@ export class AttemptsRepository {
         and(
           eq(testAttempts.testId, testId),
           inArray(testAttempts.status, ['submitted', 'expired']),
+          limit ? receives(testId, testAttempts.studentId, { limit }) : undefined,
         ),
       )
       .orderBy(asc(students.fullName));

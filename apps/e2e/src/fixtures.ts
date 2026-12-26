@@ -46,6 +46,11 @@ export interface E2eAttendance {
   students: string[];
   pupilTelegramId: string;
   pupilFirstName: string;
+  /** T-535: shu ustoz yordamchi boʻlgan ikkinchi guruh (birinchi oʻquvchi ikkalasida ham bor). */
+  secondGroupName: string;
+  parentTelegramId: string;
+  parentFirstName: string;
+  paperFileId: string;
 }
 
 let cache: E2eFixtures | undefined;

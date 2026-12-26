@@ -68,7 +68,7 @@ export function TeacherQuestionImportPage() {
   return (
     <QuestionCreateView
       groupName={groupName}
-      groups={(groups.data ?? []).filter((g) => g.role === 'main')}
+      groups={groups.data ?? []}
       form={form}
       onForm={(patch) => setForm((p) => ({ ...p, ...patch }))}
       editor={{

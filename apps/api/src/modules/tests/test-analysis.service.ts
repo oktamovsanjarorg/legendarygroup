@@ -1,12 +1,11 @@
 import type { TestAnalysisView } from '@lg/contracts';
 import { type AnalysisAttempt, analyzeItems, type QuestionState } from '@lg/domain';
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import ExcelJS from 'exceljs';
 import type { RequestUser } from '../auth/index.js';
-import { GroupScopeService } from '../org/index.js';
 import { AttemptsRepository } from './attempts.repository.js';
 import { OnlineTestsRepository } from './online-tests.repository.js';
-import { TestsRepository } from './tests.repository.js';
+import { TestAccessService } from './test-access.service.js';
 
 interface StoredResult {
   rawMilli?: unknown;
@@ -39,16 +38,13 @@ const pctCell = (n: number) => n / 100;
 @Injectable()
 export class TestAnalysisService {
   constructor(
-    @Inject(TestsRepository) private readonly tests: TestsRepository,
     @Inject(OnlineTestsRepository) private readonly keys: OnlineTestsRepository,
     @Inject(AttemptsRepository) private readonly attempts: AttemptsRepository,
-    @Inject(GroupScopeService) private readonly groupScope: GroupScopeService,
+    @Inject(TestAccessService) private readonly access: TestAccessService,
   ) {}
 
   async analyze(actor: RequestUser, testId: string): Promise<TestAnalysisView> {
-    const test = await this.tests.findTestById(testId);
-    if (!test || test.mode !== 'online') throw new NotFoundException({ code: 'TEST_NOT_FOUND' });
-    await this.groupScope.assertCanManage(actor, test.groupId);
+    const { test } = await this.access.loadOnline(actor, testId);
     const key = await this.keys.findKey(testId);
     const voided = new Set(key.filter((k) => k.expected.t === 'void').map((k) => k.q));
     const rows = await this.attempts.finished(testId);

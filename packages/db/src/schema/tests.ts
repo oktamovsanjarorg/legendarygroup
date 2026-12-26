@@ -3,8 +3,8 @@ import {
   type AttemptAnswers,
   type ExpectedAnswer,
   type OnlineSection,
-  type OnlineTestSettings,
   type StoredQuestion,
+  type StoredTestSettings,
   TEST_MODES,
   TEST_SCALES,
   TEST_STATUSES,
@@ -40,9 +40,11 @@ export const tests = pgTable(
     branchId: uuid('branch_id')
       .notNull()
       .references(() => branches.id, { onDelete: 'restrict' }),
-    groupId: uuid('group_id')
-      .notNull()
-      .references(() => groups.id, { onDelete: 'cascade' }),
+    /**
+     * T-535 (expand): faqat bitta guruhga berilgan test uchun toʻldiriladi (oldingi reliz shuni oʻqiydi);
+     * koʻp guruh, tanlangan oʻquvchilar va «hozircha hech kim» — NULL. Kimga ekani — `test_targets`.
+     */
+    groupId: uuid('group_id').references(() => groups.id, { onDelete: 'cascade' }),
     title: text('title').notNull(),
     date: date('date').notNull(),
     maxScore: integer('max_score').notNull(),
@@ -52,7 +54,7 @@ export const tests = pgTable(
     mode: text('mode', { enum: TEST_MODES }).notNull().default('offline'),
     questionCount: integer('question_count'),
     scale: text('scale', { enum: TEST_SCALES }).notNull().default('percent'),
-    settings: jsonb('settings').$type<Partial<OnlineTestSettings>>().notNull().default({}),
+    settings: jsonb('settings').$type<StoredTestSettings>().notNull().default({}),
     /** Onlayn bloklar (savol oralig'i + ball); offline `sections` dan alohida. */
     onlineSections: jsonb('online_sections').$type<OnlineSection[]>().notNull().default([]),
     fileId: uuid('file_id').references(() => files.id, { onDelete: 'set null' }),
@@ -83,6 +85,30 @@ export const tests = pgTable(
       sql`${t.mode} <> 'online' OR ${t.questionCount} IS NOT NULL`,
     ),
     check('tests_key_version_check', sql`${t.keyVersion} >= 1`),
+  ],
+);
+
+/**
+ * T-535: test kimga berilgan — guruh yoki alohida oʻquvchi (aynan bittasi). `tests`ga `group_id` bilan yozilgan
+ * qator (oldingi reliz kodi) uchun yozuvni `tests_mirror_group_target` trigger'i qoʻshadi.
+ */
+export const testTargets = pgTable(
+  'test_targets',
+  {
+    id: primaryUuid(),
+    testId: uuid('test_id')
+      .notNull()
+      .references(() => tests.id, { onDelete: 'cascade' }),
+    groupId: uuid('group_id').references(() => groups.id, { onDelete: 'cascade' }),
+    studentId: uuid('student_id').references(() => students.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('test_targets_test_group_idx').on(t.testId, t.groupId),
+    uniqueIndex('test_targets_test_student_idx').on(t.testId, t.studentId),
+    index('test_targets_group_idx').on(t.groupId),
+    index('test_targets_student_idx').on(t.studentId),
+    check('test_targets_one_check', sql`num_nonnulls(${t.groupId}, ${t.studentId}) = 1`),
   ],
 );
 
@@ -197,6 +223,7 @@ export const imports = pgTable(
 
 export type TestRow = typeof tests.$inferSelect;
 export type NewTestRow = typeof tests.$inferInsert;
+export type TestTargetRow = typeof testTargets.$inferSelect;
 export type TestResultRow = typeof testResults.$inferSelect;
 export type NewTestResultRow = typeof testResults.$inferInsert;
 export type TestAnswerKeyRow = typeof testAnswerKeys.$inferSelect;

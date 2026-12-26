@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
-import { baseTest, CLOCK, setupApi } from './teacher-flow-helpers.test-util.js';
+import { baseTest, CLOCK, openGroupTests, setupApi } from './teacher-flow-helpers.test-util.js';
 
 afterEach(() => {
   cleanup();
@@ -45,9 +45,7 @@ describe('Ustoz MT-08 Excel import, fuzzy qaror va tasdiqlash (T-302, BR-35)', (
     const wa = appWebApp();
     render(<App webApp={wa} clock={CLOCK} />);
 
-    await userEvent.click(await screen.findByRole('button', { name: t.tabs.groups }));
-    await userEvent.click(await screen.findByText('IELTS B2'));
-    await userEvent.click(await screen.findByText(t.groups.tests));
+    await openGroupTests();
     await userEvent.click(await screen.findByText('Mock IELTS — Reading'));
     await screen.findByText(t.testImport.title);
 

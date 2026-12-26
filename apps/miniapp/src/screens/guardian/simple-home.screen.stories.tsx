@@ -31,6 +31,7 @@ const base = {
   onAbsence: noop,
   onCharts: noop,
   onResult: noop,
+  nowMs: Date.parse('2026-12-26T16:40:00+05:00'),
 };
 
 const PAID = {
@@ -49,6 +50,35 @@ type Story = StoryObj<typeof meta>;
 export const Attention: Story = {
   tags: ['primary'],
   render: () => <SimpleHomeView {...base} home={HOME} />,
+};
+/** T-535: farzandga test berildi — ishlagan-ishlamagani koʻrinadi. */
+export const TestGiven: Story = {
+  tags: ['primary'],
+  render: () => (
+    <SimpleHomeView
+      {...base}
+      home={{
+        ...HOME,
+        attention: [],
+        assignedTests: [
+          {
+            testId: 'a1',
+            title: '5-mavzu: kasrlar',
+            questionCount: 20,
+            closesAt: '2026-12-26T15:00:00Z',
+            status: 'not_started',
+          },
+          {
+            testId: 'a2',
+            title: 'DTM sinov',
+            questionCount: 90,
+            closesAt: null,
+            status: 'done',
+          },
+        ],
+      }}
+    />
+  ),
 };
 /** Diqqat yoʻq — karta chiqmaydi. */
 export const Calm: Story = {
