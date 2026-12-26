@@ -11,6 +11,7 @@ export * from './guardian-invites.js';
 export * from './student-join.js';
 export * from './groups.js';
 export * from './enrollments.js';
+export * from './enrollment-dates.js';
 export * from './lessons.js';
 export * from './leads.js';
 export * from './settings.js';

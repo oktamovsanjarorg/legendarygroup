@@ -32,7 +32,7 @@ export interface GradesViewProps {
   /** Davomatda «kelmadi» belgilanganlar — xira, lekin baholash mumkin (uy vazifasi). */
   absent: ReadonlySet<string>;
   grades: LessonGrades;
-  /** BR-37: muddat tugagan — faqat ko'rish. */
+  /** Faqat ko'rish (hali bo'lmagan dars, BR-37). */
   locked: boolean;
   saving?: boolean;
   result?: 'saved' | 'queued' | null;

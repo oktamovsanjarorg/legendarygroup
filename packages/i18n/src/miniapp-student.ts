@@ -65,12 +65,16 @@ export const studentMessages = {
     copy: 'Nusxa olish',
     copied: 'Nusxa olindi',
   },
-  /** 38-band (Sanjar, majburiy): oʻquvchi — ota-onasi botga ulanmaguncha. */
+  /** BR-52: ota-onasi botga ulanmagan oʻquvchi — ilova ochiq, faqat natijalar yopiq. */
   parentGate: {
     title: 'Ota-onangizni ulang',
-    hint: 'Davomat, baho va ustoz izohlari ota-onangizga Telegram orqali boradi. Ilovadan foydalanish uchun avval ota-onangizni ulang.',
+    barHint: 'Shundan keyin natijalaringiz ochiladi',
+    barAction: 'Ulash',
+    lockedTitle: 'Natijangizni koʻrish uchun ota-onangizni ulang',
+    hint: 'Baholar, reyting va test natijalari ota-onangiz ulanishi bilan ochiladi.',
     steps:
-      '1. «Ota-onani taklif qilish»ni bosing va havolani ota-onangizga yuboring.\n2. Ota-onangiz havolani ochib, telefon raqamini ulashadi.\n3. Shu yerga qaytib «Tekshirish»ni bosing.',
+      '1. «Ota-onamni ulash»ni bosing va havolani ota-onangizga yuboring.\n2. Ota-onangiz havolani ochib, telefon raqamini ulashadi.\n3. Shu yerga qaytib «Tekshirish»ni bosing.',
+    action: 'Ota-onamni ulash',
     check: 'Tekshirish',
     notYet: 'Hali ulanmagan. Ota-onangiz havolani ochib, raqamini ulashishi kerak.',
   },

@@ -1,9 +1,8 @@
-import { miniappMessages as t } from '@lg/i18n';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useLessonAttendance } from '../data/attendance.js';
+import { lockedText } from '../data/attendance-window.js';
 import { useLessonGrades } from '../data/grades.js';
-import { editDeadline } from '../data/student-map.js';
 import { useClock } from '../data/deps.js';
 import { QueryView } from '../data/query-view.js';
 import {
@@ -21,8 +20,6 @@ import { AttendanceDayView, GroupMonthView } from '../screens/staff/attendance.j
 import { LessonView } from '../screens/teacher/lesson.js';
 import { useResultsLink, useSaveLesson } from './lesson.js';
 import { ErrorNotice } from './notice.js';
-
-const c = t.staffAttendance;
 
 function useOpen() {
   const navigate = useNavigate();
@@ -90,11 +87,10 @@ export function StaffGroupAttendancePage() {
   );
 }
 
-/** Dars (xodim): davomat va baho bitta ekranda, ustozdagidek (Sanjar 06:28Z; T-217); o'tgan kun — sabab (BR-30). */
+/** Dars (xodim): davomat va baho bitta ekranda, ustozdagidek (Sanjar 06:28Z; T-217); o'tgan kun — sabab ixtiyoriy (BR-30). */
 export function StaffLessonAttendancePage() {
   const { id } = useParams({ from: '/staff/lessons/$id/attendance' });
-  const clock = useClock();
-  const today = clock.today();
+  const today = useClock().today();
   const att = useLessonAttendance(id);
   const gradesQuery = useLessonGrades(id);
   const [reason, setReason] = useState('');
@@ -112,9 +108,8 @@ export function StaffLessonAttendancePage() {
                 lesson={a.lesson}
                 students={a.students}
                 saved={a.saved}
-                attendanceLocked={a.canEdit ? undefined : c.locked}
+                attendanceLocked={lockedText(a, today)}
                 grades={gr.kinds.length > 0 ? gr : null}
-                gradesLocked={clock.nowMs() > editDeadline(gr.date).getTime()}
                 saving={s.saving}
                 onSave={s.save}
                 onResults={results(a.groupId)}

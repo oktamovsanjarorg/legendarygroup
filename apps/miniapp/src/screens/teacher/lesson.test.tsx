@@ -21,14 +21,7 @@ const view = (over: Partial<LessonViewProps> = {}) => {
   }));
   render(
     <TelegramProvider webApp={wa}>
-      <LessonView
-        lesson={LESSON}
-        students={S}
-        grades={GRADES}
-        gradesLocked={false}
-        onSave={onSave}
-        {...over}
-      />
+      <LessonView lesson={LESSON} students={S} grades={GRADES} onSave={onSave} {...over} />
     </TelegramProvider>,
   );
   return { wa, onSave };
@@ -72,15 +65,32 @@ describe('MT-02 Dars — davomat va baho birga (T-217, FR-ATT-1/2, FR-GRD-1)', (
     expect(onSave.mock.calls[0]![0].marks).toBeNull();
   });
 
-  it('davomat qulflangan (BR-30) va baho muddati tugagan (BR-37) — ikkalasi faqat koʻrish', () => {
+  it('davomat qulflangan (BR-30), baho — ochiq: muddat yoʻq (BR-37)', async () => {
     const saved = Object.fromEntries(S.map((s) => [s.id, { kind: 'present' as const }]));
-    const { wa } = view({ saved, attendanceLocked: 'Qulf', gradesLocked: true });
+    const { wa, onSave } = view({ saved, attendanceLocked: 'Qulf' });
     expect(screen.getByText('Qulf')).toBeTruthy();
-    expect(screen.getByText(l.gradesLocked)).toBeTruthy();
     expect(
       screen.getByRole('button', { name: `${S1.name}: ${t.attendance.present}` }),
     ).toHaveProperty('disabled', true);
-    // Muddat tugagan, baho yoʻq — katak ham, «Baho qoʻyish» ham chiqmaydi.
+    pick(S1.name, 4);
+    await waitFor(() => expect(wa.MainButton.params.text).toBe('Saqlash · 1 baho'));
+    act(() => wa.MainButton.click());
+    expect(onSave.mock.calls[0]![0]).toMatchObject({
+      marks: null,
+      grades: [{ studentId: S1.id, kind: 'homework', value: 4 }],
+    });
+  });
+
+  it('yopiq darsda belgi qoʻyilmagan boʻlsa — «Keldi» emas, «Belgilanmagan»', () => {
+    view({ attendanceLocked: 'Qulf', saved: { [S1.id]: { kind: 'present' } } });
+    const row = (name: string, label: string) =>
+      screen.getByRole('button', { name: `${name}: ${label}` });
+    expect(row(S1.name, t.attendance.present)).toBeTruthy();
+    expect(row(S2.name, t.staffAttendance.unmarked)).toBeTruthy();
+  });
+
+  it('hali boʻlmagan dars (ustoz) — davomat ham, baho ham yopiq', () => {
+    const { wa } = view({ attendanceLocked: 'Qulf', gradesLocked: true });
     expect(screen.queryByRole('radiogroup')).toBeNull();
     expect(screen.queryByText(t.grades.open)).toBeNull();
     expect(wa.MainButton.params.is_visible).toBeFalsy();
@@ -135,13 +145,10 @@ describe('MT-02 Dars — davomat va baho birga (T-217, FR-ATT-1/2, FR-GRD-1)', (
     expect(saveText({ attendance: false, marks, total: 2, grades: 3 })).toBe('Saqlash · 3 baho');
   });
 
-  it('xodim, oʻtgan kun (BR-30): davomat sababsiz saqlanmaydi', () => {
+  it('xodim, oʻtgan kun (BR-30): sabab maydoni bor, lekin majburiy emas', () => {
     const { wa } = view({ reason: { value: '', onChange: () => undefined } });
     expect(screen.getByLabelText(t.staffAttendance.reason)).toBeTruthy();
-    expect(wa.MainButton.params.is_active).toBe(false);
-    cleanup();
-    const ok = view({ reason: { value: 'Xato belgilangan', onChange: () => undefined } });
-    expect(ok.wa.MainButton.params.is_active).toBe(true);
+    expect(wa.MainButton.params.is_active).toBe(true);
   });
 });
 

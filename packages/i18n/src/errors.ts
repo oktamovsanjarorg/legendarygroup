@@ -111,6 +111,11 @@ export const errorMessages = {
   DUPLICATE_TEACHER: 'Bu ustoz guruhga shu davrda allaqachon biriktirilgan.',
   LEAVE_IN_FUTURE: 'Ketgan sana bugundan keyin boʻlmaydi.',
   INVALID_DATE_RANGE: 'Sanalar notoʻgʻri: tugash sanasi boshlanishdan oldin boʻlmasin.',
+  START_IN_FUTURE: 'Kelgan sana bugundan keyin boʻlmaydi.',
+  TRANSFER_DATE_RANGE:
+    'Guruh almashgan kun oldingi guruhga kelgan kundan keyin va keyingi guruhdan ketgan kundan oldin boʻlsin.',
+  DATE_IN_CLOSED_MONTH: 'Bu oy yopilgan, uning hisobi oʻzgarmaydi. Keyingi oydan sana tanlang.',
+  DATES_CHANGED: 'Hisob hozirgina oʻzgardi. Yangi summani koʻrib, qayta tasdiqlang.',
   GROUP_FULL: 'Guruhda boʻsh oʻrin yoʻq. Sigʻimni oshiring yoki boshqa guruh tanlang.',
   ALREADY_ENROLLED: 'Oʻquvchi shu davrda bu guruhga allaqachon yozilgan.',
   ENROLLMENT_ENDED: 'Bu yozilish allaqachon yakunlangan.',
@@ -130,24 +135,22 @@ export const errorMessages = {
   SUBMISSION_NOT_FOUND: 'Yuborilgan chek topilmadi.',
   SUBMISSION_NOT_PENDING: 'Chek koʻrib chiqish kutilayotgan holatda emas.',
   LATE_MINUTES_REQUIRED: 'Kech qolgan daqiqani kiriting.',
-  ATTENDANCE_LOCKED_PAST: 'Ustoz faqat dars kuni davomatni oʻzgartirishi mumkin.',
+  ATTENDANCE_LOCKED_PAST:
+    'Davomatni tuzatish muddati oʻtgan (dars kunidan keyin 3 kun, oy oxirigacha). Endi administrator tuzatadi.',
   LESSON_MONTH_CLOSED:
     'Oʻtgan oy yopilgan — bu darsni bekor qilib yoki qoplab boʻlmaydi. Qoʻshimcha dars qoʻying.',
   PAYMENT_IN_FUTURE: 'Toʻlov sanasi kelajakda boʻlmaydi.',
   PERIOD_IN_FUTURE: 'Kelajak oy uchun hisob yozilmaydi — oy boshida oʻzi yoziladi.',
   ATTENDANCE_FUTURE: 'Dars kuni hali kelmagan — davomat dars kuni belgilanadi.',
-  CHANGE_REASON_REQUIRED: 'Oʻtgan davomatni oʻzgartirish uchun sabab koʻrsatish majburiy.',
   STUDENT_NOT_ENROLLED: 'Oʻquvchi ushbu dars sanasida guruhga yozilmagan.',
   LESSON_CANCELLED: 'Bekor qilingan dars uchun davomat kiritilmaydi.',
   GRADE_SCALE_EXCEEDED: 'Kiritilgan baho guruh baholash shkalasidan oshib ketdi.',
   GRADE_KIND_NOT_ALLOWED: 'Ushbu guruhda bu baho turi yoqilmagan.',
-  GRADE_WINDOW_CLOSED:
-    'Baho va izohni dars kunidan keyin 3 kun ichida qoʻyish mumkin. Endi — faqat administrator, sabab bilan.',
+  GRADE_FUTURE: 'Dars hali boʻlmagan — baho dars kunidan qoʻyiladi.',
   ORAL_WINDOW_CLOSED:
     'Savol-javob natijasini 3 kun ichida kiritish yoki oʻzgartirish mumkin. Endi — faqat administrator.',
   ORAL_DATE_IN_FUTURE: 'Savol-javob sanasi kelajakda boʻlmaydi.',
   DUPLICATE_STUDENT: 'Bitta oʻquvchi roʻyxatda ikki marta kelgan.',
-  GRADE_REASON_REQUIRED: 'Muddat oʻtgan darsdagi bahoni oʻzgartirish sababini yozing.',
   TEST_NOT_FOUND: 'Test topilmadi.',
   TEST_ALREADY_PUBLISHED: 'Eʼlon qilingan testni tahrirlab boʻlmaydi.',
   TEST_SCORE_INVALID: 'Test bali 0 va maksimal ball oraligʻida boʻlishi kerak.',
@@ -206,6 +209,7 @@ export const errorMessages = {
   TICKET_CLOSED: 'Murojaat yopilgan. Javob yozish uchun avval qayta oching.',
   NO_TELEGRAM: 'Foydalanuvchi Telegram botga ulanmagan — avval botga ulanishi kerak.',
   CHAT_UNREACHABLE: 'Bu odam botga ulanmagan yoki botni bloklagan — xabar yetib bormaydi.',
+  PARENT_REQUIRED: 'Natijangizni koʻrish uchun ota-onangizni ulang.',
   CHAT_MEDIA_UNAVAILABLE: 'Faylni Telegramʼdan olib boʻlmadi (20 MB dan katta yoki eskirgan).',
 } as const;
 

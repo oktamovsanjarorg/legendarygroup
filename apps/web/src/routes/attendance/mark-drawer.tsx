@@ -79,7 +79,7 @@ interface DrawerProps {
   onClose: () => void;
 }
 
-/** W-12 katak: holat tanlash; o'tgan kun — sabab; yopilgan oy (BR-30) — Director'ga so'rov. */
+/** W-12 katak: holat tanlash; o'tgan kun — sabab ixtiyoriy; ruxsati yo'qda (BR-30) — sabab bilan Director'ga so'rov. */
 export function MarkDrawer({ c, today, onDone, onClose }: DrawerProps) {
   const mark = useMark(c);
   const [status, setStatus] = useState<AttendanceStatus>('present');
@@ -97,7 +97,7 @@ export function MarkDrawer({ c, today, onDone, onClose }: DrawerProps) {
       <Button variant="secondary" onClick={onClose}>
         {t.common.cancel}
       </Button>
-      <Button disabled={past && reason.trim().length < 3} loading={mark.isPending} onClick={save}>
+      <Button disabled={locked && reason.trim().length < 3} loading={mark.isPending} onClick={save}>
         {locked ? g.sendRequest : g.save}
       </Button>
     </>

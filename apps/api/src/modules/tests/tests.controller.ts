@@ -28,7 +28,7 @@ import { auditContext } from '../../common/audit/request-context.js';
 import { TestTemplateDeliveryService } from './test-template-delivery.service.js';
 import { z } from 'zod';
 import { Audit, NoAudit } from '../../common/audit/audit.decorator.js';
-import { RequirePermission } from '../../common/decorators/access.decorators.js';
+import { ParentLocked, RequirePermission } from '../../common/decorators/access.decorators.js';
 import { ZodBody } from '../../common/decorators/zod.decorators.js';
 import { CurrentUser, type RequestUser } from '../auth/index.js';
 import { TestsService } from './tests.service.js';
@@ -170,6 +170,7 @@ export class TestsController {
   }
 
   @Get('student/:studentId')
+  @ParentLocked('closed')
   @RequirePermission('student.view')
   @NoAudit('GET query')
   @ApiOperation({ summary: 'Oʻquvchi test natijalari tarixi' })

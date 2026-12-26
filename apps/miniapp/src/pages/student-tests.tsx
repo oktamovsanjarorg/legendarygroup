@@ -17,9 +17,11 @@ import {
   useStartAttempt,
 } from '../data/online-tests.js';
 import { QueryView } from '../data/query-view.js';
+import { useCurrentStudent } from '../data/student-panel.js';
 import { AttemptSheetView } from '../screens/student/attempt-sheet.js';
 import { OnlineTestsView } from '../screens/student/online-tests.js';
 import { TestResultView } from '../screens/student/test-result.js';
+import { ResultsLocked } from './results-locked.js';
 
 const m = t.onlineTest;
 
@@ -157,6 +159,12 @@ function Runner({ attempt }: { attempt: AttemptView }) {
   );
 }
 
+/** Topshirilgan, lekin server ball bermadi — ota-onasi ulanmagan (BR-52). */
+function LockedTestResult() {
+  const id = useCurrentStudent().data?.id;
+  return id ? <ResultsLocked studentId={id} /> : null;
+}
+
 /** M-STU-08 */
 export function StudentTestResultPage() {
   const { testId } = useParams({ strict: false }) as { testId: string };
@@ -166,6 +174,8 @@ export function StudentTestResultPage() {
       {(a) =>
         a?.score ? (
           <TestResultView title={a.title} score={a.score} review={a.review} reveal={a.reveal} />
+        ) : a && a.status !== 'started' ? (
+          <LockedTestResult />
         ) : (
           <EmptyState title={m.notStarted} />
         )

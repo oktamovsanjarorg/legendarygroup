@@ -31,6 +31,15 @@ export const teacherMessages = {
     emptyHint: 'Guruhga oʻquvchi qoʻshilgach, shu yerda koʻrinadi.',
     grade: 'Baho',
   },
+  /** Internetsiz yozilgan, keyin server rad etgan davomat/baho. */
+  notSaved: {
+    label: 'Saqlanmagan davomat va baholar',
+    title: { attendance: 'Davomat saqlanmadi', grades: 'Baho saqlanmadi' },
+    unknownLesson: 'Internet yoʻq paytda belgilangan dars',
+    reason: 'Sababi: {reason}',
+    open: 'Darsni ochish',
+    dismiss: 'Tushunarli',
+  },
   offlineQueue: {
     title: 'Sinxronlanmagan davomatlar',
     badge: 'Sinxronlanmadi ({n})',
@@ -67,7 +76,6 @@ export const teacherMessages = {
     commentPlaceholder:
       'Masalan: uy vazifalarini muntazam bajaryapti, talaffuz ustida ishlash kerak.',
     saveComment: 'Saqlash',
-    editDeadline: 'Baho va izohni {date} gacha oʻzgartirish mumkin.',
     gradeKinds: { homework: 'Uy vazifasi', activity: 'Faollik' },
   },
   tests: {
@@ -175,7 +183,13 @@ export const teacherMessages = {
     noGrades: 'Baho qoʻyilmadi',
     notify:
       'Kelmaganlarning ota-onasiga xabar {time} da ketadi. Shu vaqtgacha «keldi» qilsangiz, xabar ketmaydi.',
-    gradesLocked: 'Baho qoʻyish muddati tugagan — faqat davomat.',
+    /** BR-30: guruh nomi tagidagi qator. */
+    attendanceClosed: '{date} darsi · davomat yopilgan',
+    attendanceFuture: '{date} darsi · hali boʻlmagan',
+    /** BR-30: ustoz oʻtgan dars davomatini 3 kun tuzata oladi. */
+    editYesterday: 'Kechagi dars. Davomatni {until}gacha tuzatsa boʻladi.',
+    editPast: '{date} darsi. Davomatni {until}gacha tuzatsa boʻladi.',
+    editLastDay: '{date} darsi. Davomatni bugun kechgacha tuzatsa boʻladi.',
     results: 'Natijalar PDF',
     resultsAfterSave: 'Natijalar PDF — avval saqlang',
   },
@@ -200,8 +214,7 @@ export const teacherMessages = {
     addCommentFor: '{name}: izoh yozish',
     commentFor: '{name}: izoh',
     commentVisibility: 'Izohni kim koʻradi',
-    locked:
-      'Baho qoʻyish muddati tugagan (dars kunidan keyin 3 kun). Tuzatish — administrator orqali.',
+    locked: 'Bu darsga hozir baho qoʻyib boʻlmaydi.',
     off: 'Bu guruhda baholash yoqilmagan',
     offHint: 'Administrator guruh sozlamasida baho turlarini yoqadi.',
     absent: 'Kelmadi',

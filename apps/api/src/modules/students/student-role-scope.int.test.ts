@@ -2,6 +2,7 @@ import type { RoleCode, StudentAccessCodeResult } from '@lg/contracts';
 import { closeDb, createDb, type Database, lessons, seed, students, teacherComments } from '@lg/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { linkParentOnBot } from '../../test/parent-link.js';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { TEST_ENV } from '../../test/env.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
@@ -102,6 +103,7 @@ beforeAll(async () => {
     },
   ]);
 
+  await linkParentOnBot(db, ownId);
   const code = (
     await call('POST', `students/${ownId}/access-code`, admin)
   ).json<StudentAccessCodeResult>().code;

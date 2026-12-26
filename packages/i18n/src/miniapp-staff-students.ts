@@ -133,6 +133,28 @@ export const staffStudentMessages = {
     freezeCancelTitle: 'Muzlatish bekor qilinsinmi?',
     leave: 'Guruhdan chiqarish',
   },
+  /** Kelgan va ketgan sanani tuzatish (T-537). */
+  staffDates: {
+    open: 'Sanani tuzatish',
+    title: 'Sanani tuzatish',
+    start: 'Kelgan sana',
+    end: 'Ketgan sana',
+    transferHint: 'Guruh almashgan: ikkinchi guruhdagi sana ham shunga moslanadi.',
+    bill: 'Hisob',
+    month: '{month} hisobi {before} → {after} boʻladi',
+    debt: 'Qarz {before} → {after} boʻladi',
+    advance: 'Ortiqcha toʻlov {before} → {after} boʻladi',
+    same: 'Hisob oʻzgarmaydi',
+    counting: 'Hisoblanmoqda…',
+    pick: 'Yangi sanani tanlang — hisob qancha boʻlishi shu yerda chiqadi.',
+    billHint: 'Qilingan toʻlovlar oʻzgarmaydi.',
+    repriced:
+      'Eski summa boshqa narx yoki chegirmada yozilgan edi, yangisi hozirgisida hisoblandi.',
+    closed: '{month} yopilgan, uning hisobi oʻzgarmaydi. Keyingi oydan sana tanlang.',
+    save: 'Saqlash',
+    confirmTitle: 'Sana tuzatilsinmi?',
+    confirm: 'Ha, tuzatish',
+  },
   /** Ota-ona (FR-STU-2). */
   staffGuardian: {
     add: 'Ota-ona qoʻshish',

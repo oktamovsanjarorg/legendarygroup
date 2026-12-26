@@ -11,6 +11,7 @@ import {
 } from '../data/student-panel.js';
 import { StudentResultsView } from '../screens/student/results.js';
 import { StudentTodayView } from '../screens/student/today.js';
+import { isParentRequired, ResultsLocked } from './results-locked.js';
 import { StudentTodayTests, useTodayTests } from './student-today-tests.js';
 import { ScheduleView } from '../screens/teacher/schedule.js';
 import { StudentChatEntry } from './student-chat-entry.js';
@@ -114,13 +115,21 @@ export function StudentResultsPage() {
 
   return (
     <QueryView query={studentQuery} empty={NOT_LINKED}>
-      {(student) => student && <StudentResultsInner studentId={student.id} />}
+      {(student) =>
+        student &&
+        (student.guardianTelegram === false ? (
+          <ResultsLocked studentId={student.id} />
+        ) : (
+          <StudentResultsInner studentId={student.id} />
+        ))
+      }
     </QueryView>
   );
 }
 
 function StudentResultsInner({ studentId }: { studentId: string }) {
   const query = useStudentResults(studentId);
+  if (isParentRequired(query.error)) return <ResultsLocked studentId={studentId} />;
   return (
     <QueryView query={query}>
       {(data) => (

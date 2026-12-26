@@ -1,12 +1,12 @@
 import type { GroupListItem, LessonAttendance, LessonDto } from '@lg/contracts';
-import { ApiError, type ApiClient } from '@lg/ui-core';
+import { ApiError } from '@lg/ui-core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
 import type { Marks } from '../screens/teacher/attendance-marks.js';
-import { useOnline } from '../use-online.js';
-import { enqueue, flush, type QueuedMark } from './attendance-queue.js';
+import { attendanceQueue, postAttendance, type QueuedMark } from './attendance-queue.js';
 import { QUIET_MS, roster, savedMarks, toItems } from './attendance-map.js';
 import { useApi, useClock } from './deps.js';
+import { clearNotSaved } from './not-saved.js';
+import { marksLabel } from './queue-label.js';
 import { courseNames, lessonInfo } from './teacher-map.js';
 
 /** MT-02 davomat (T-111): dars + ro'yxat + saqlangan belgilar. */
@@ -25,6 +25,7 @@ export function useLessonAttendance(lessonId: string) {
         students: roster(att),
         saved: savedMarks(att),
         canEdit: att.canEdit,
+        editUntil: att.editUntil ?? null,
         date: att.date,
         /** T-312: tezkor test shu guruhga, dars kuniga yoziladi. */
         groupId: lesson.group.id,
@@ -33,18 +34,9 @@ export function useLessonAttendance(lessonId: string) {
   });
 }
 
-const post = (api: ApiClient, q: QueuedMark) =>
-  api.request<LessonAttendance>(`/attendance/lessons/${q.lessonId}`, {
-    method: 'POST',
-    body: q.body,
-  });
-
-/** Tarmoq xatosi (javob yo'q) — navbatga; server javobi (ApiError) — foydalanuvchiga. */
-const isNetwork = (e: unknown) => !(e instanceof ApiError);
-
 export interface MarkInput {
   marks: Marks;
-  /** BR-30: o'tgan kun — sabab bilan. */
+  /** BR-30: o'tgan kun tuzatishi sababi (ixtiyoriy). */
   reason?: string;
 }
 
@@ -65,11 +57,15 @@ export function useMarkAttendance(lessonId: string) {
         },
       };
       try {
-        await post(api, item);
+        await postAttendance(api, item);
+        clearNotSaved({ lessonId, kind: 'attendance' });
         return { kind: 'saved', quietUntil: new Date(clock.nowMs() + QUIET_MS) };
       } catch (e) {
-        if (!isNetwork(e)) throw e;
-        enqueue(item);
+        // Tarmoq xatosi (javob yo'q) — navbatga; server javobi (ApiError) — foydalanuvchiga.
+        if (e instanceof ApiError) throw e;
+        const label = marksLabel(qc, lessonId, marks);
+        attendanceQueue.enqueue({ ...item, ...(label ? { label } : {}) });
+        clearNotSaved({ lessonId, kind: 'attendance' });
         return { kind: 'queued' };
       }
     },
@@ -79,22 +75,4 @@ export function useMarkAttendance(lessonId: string) {
       await qc.invalidateQueries({ queryKey: ['staff'] });
     },
   });
-}
-
-/** Aloqa tiklanganda (va ilova ochilganda) offline navbatni yuboradi (FR-ATT-6). */
-export function useAttendanceQueueFlush(): void {
-  const api = useApi();
-  const online = useOnline();
-  const qc = useQueryClient();
-  useEffect(() => {
-    if (!online) return;
-    void flush(async (q) => {
-      try {
-        await post(api, q);
-        return 'sent';
-      } catch (e) {
-        return isNetwork(e) ? 'retry' : 'sent';
-      }
-    }).then(() => qc.invalidateQueries({ queryKey: ['teacher'] }));
-  }, [api, online, qc]);
 }

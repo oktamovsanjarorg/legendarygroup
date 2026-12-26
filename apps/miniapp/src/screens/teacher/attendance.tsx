@@ -37,7 +37,7 @@ export interface AttendanceViewProps {
   /** O'zgartirib bo'lmaydi (BR-30): belgilar ko'rinadi, sababi yuqorida. */
   readOnly?: boolean;
   readOnlyText?: string;
-  /** Xodim, o'tgan kun (BR-30): sabab majburiy. */
+  /** Xodim, o'tgan kun (BR-30): sabab ixtiyoriy. */
   reason?: { value: string; onChange: (v: string) => void };
   onSave: (marks: Marks) => void;
   /** Davomat saqlangach — baho qo'yish (FR-GRD-1, bir oqimda). */
@@ -80,7 +80,7 @@ export function ReasonBlock(p: { reason: AttendanceViewProps['reason']; lockedTe
     <div className="px-2">
       <TextArea
         label={t.staffAttendance.reason}
-        rows={2}
+        rows={1}
         maxLength={500}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -92,7 +92,7 @@ export function ReasonBlock(p: { reason: AttendanceViewProps['reason']; lockedTe
 
 /** MainButton: saqlash; saqlangach — «Baho qo'yish» (T-185), keyingi qadam o'zi ko'rinadi. */
 function useAttendanceButton(p: AttendanceViewProps, marks: Marks, dirty: boolean) {
-  const { students, readOnly = false, reason } = p;
+  const { students, readOnly = false } = p;
   const toGrades = Boolean(p.onGrades) && (readOnly || attendanceDone(p, dirty));
   useMainButton(
     toGrades
@@ -103,7 +103,6 @@ function useAttendanceButton(p: AttendanceViewProps, marks: Marks, dirty: boolea
             .replace('{total}', String(students.length)),
           onClick: () => p.onSave(marks),
           loading: p.saving,
-          disabled: reason !== undefined && reason.value.trim().length < 3,
           visible: !readOnly && students.length > 0 && (dirty || !p.saved),
         },
   );

@@ -24,3 +24,13 @@ export const CENTER_WIDE_KEY = 'lg:center-wide';
  * ular uchun "scope bilan" (02 §4 🔸) — markaz hisobotlari 403 (T-505 IDOR).
  */
 export const CenterWide = () => SetMetadata(CENTER_WIDE_KEY, true);
+
+export const PARENT_LOCK_KEY = 'lg:parent-lock';
+/** `closed` — endpoint 403 `PARENT_REQUIRED`; `scores` — ochiq, lekin javobdan ball olib tashlanadi. */
+export type ParentLock = 'closed' | 'scores';
+/**
+ * BR-52: birorta ota-onasi botga ulanmagan oʻquvchi natija koʻrmaydi. `results.view` endpoint'lari
+ * oʻzi yopiq (deny by default) — bu dekorator faqat istisno uchun: boshqa ruxsatli natija endpoint'i
+ * (`closed`) yoki test ishlash (`scores` — `ScoreLock` bilan).
+ */
+export const ParentLocked = (lock: ParentLock) => SetMetadata(PARENT_LOCK_KEY, lock);

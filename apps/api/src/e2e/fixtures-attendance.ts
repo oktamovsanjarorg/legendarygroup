@@ -103,7 +103,7 @@ async function linkPupil(db: Database, studentId: string, fullName: string): Pro
   if (!u || !r) throw new Error('e2e oquvchi hisobi yaratilmadi');
   await db.insert(userRoles).values({ userId: u.id, roleId: r.id });
   await db.update(students).set({ userId: u.id }).where(eq(students.id, studentId));
-  // 38-band: ota-onasi botga ulanmagan o'quvchi ilovaga kira olmaydi — bog'langan ota-ona.
+  // BR-52: ota-onasi botga ulanmagan o'quvchiga natijalar yopiq — bog'langan ota-ona.
   const [gu] = await db
     .insert(users)
     .values({ fullName: 'E2E Ota-ona', phone: '+998971110003' })

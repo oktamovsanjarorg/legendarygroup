@@ -48,7 +48,6 @@ export const PROFILE: StudentProfile = {
       visibility: 'internal',
     },
   ],
-  editableUntil: d('2026-11-14T23:59:00'),
 };
 
 export const TESTS: GroupTest[] = [

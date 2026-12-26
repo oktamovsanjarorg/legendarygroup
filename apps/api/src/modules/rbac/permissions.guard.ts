@@ -12,11 +12,14 @@ import type { FastifyRequest } from 'fastify';
 import {
   AUTHENTICATED_KEY,
   CENTER_WIDE_KEY,
+  PARENT_LOCK_KEY,
+  type ParentLock,
   PERMISSIONS_KEY,
 } from '../../common/decorators/access.decorators.js';
 import { IS_PUBLIC_KEY } from '../../common/decorators/public.decorator.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import type { RequestUser } from '../auth/index.js';
+import { ParentLinkService } from './parent-link.service.js';
 import { PermissionsService } from './permissions.service.js';
 
 /**
@@ -31,6 +34,7 @@ export class PermissionsGuard implements CanActivate {
   constructor(
     @Inject(Reflector) private readonly reflector: Reflector,
     @Inject(PermissionsService) private readonly permissions: PermissionsService,
+    @Inject(ParentLinkService) private readonly parents: ParentLinkService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -57,6 +61,20 @@ export class PermissionsGuard implements CanActivate {
     const centerWide = this.reflector.getAllAndOverride<boolean>(CENTER_WIDE_KEY, targets);
     if (centerWide && user.role !== 'director' && user.role !== 'admin')
       throw new AppException(HttpStatus.FORBIDDEN, 'FORBIDDEN');
+    await this.assertParentLinked(user, required, targets);
     return true;
+  }
+
+  /** BR-52: natija endpoint'i ota-onasi ulanmagan oʻquvchiga yopiq (`results.view` — oʻzi yopiq). */
+  private async assertParentLinked(
+    user: RequestUser,
+    required: readonly Permission[],
+    targets: Parameters<Reflector['getAllAndOverride']>[1],
+  ): Promise<void> {
+    const lock =
+      this.reflector.getAllAndOverride<ParentLock | undefined>(PARENT_LOCK_KEY, targets) ??
+      (required.includes('results.view') ? 'closed' : undefined);
+    if (lock === 'closed' && (await this.parents.resultsLocked(user)))
+      throw new AppException(HttpStatus.FORBIDDEN, 'PARENT_REQUIRED');
   }
 }

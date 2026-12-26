@@ -8,6 +8,7 @@ import {
   invoiceLines,
   invoices,
   lessons,
+  type Transaction,
 } from '@lg/db';
 import { and, eq, gte, inArray, lte, ne, type SQL, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
@@ -37,8 +38,12 @@ export class MonthCloseRepository {
   constructor(@Inject(DB_TOKEN) private readonly db: Database) {}
 
   /** O'tgan oy invoice'idagi o'qish qatorlari (kredit asosi — haqiqatan undirilgan summa). */
-  prevTuition(studentId: string, period: string): Promise<PrevTuition[]> {
-    return this.tuition(studentId, and(eq(invoices.period, period), ne(invoices.status, 'void')));
+  prevTuition(studentId: string, period: string, client?: Transaction): Promise<PrevTuition[]> {
+    return this.tuition(
+      studentId,
+      and(eq(invoices.period, period), ne(invoices.status, 'void')),
+      client,
+    );
   }
 
   /**
@@ -49,11 +54,13 @@ export class MonthCloseRepository {
     studentId: string,
     before: string,
     enrollmentIds: readonly string[],
+    client?: Transaction,
   ): Promise<PrevTuition[]> {
     if (enrollmentIds.length === 0) return [];
     const rows = await this.tuition(
       studentId,
       and(lte(invoices.period, before), inArray(invoiceLines.enrollmentId, [...enrollmentIds])),
+      client,
     );
     const last = new Map<string, (typeof rows)[number]>();
     for (const r of rows) {
@@ -63,8 +70,12 @@ export class MonthCloseRepository {
     return [...last.values()].filter((r) => r.status !== 'void');
   }
 
-  private async tuition(studentId: string, when: SQL | undefined) {
-    const rows = await this.db
+  private async tuition(
+    studentId: string,
+    when: SQL | undefined,
+    client: Database | Transaction = this.db,
+  ) {
+    const rows = await client
       .select({
         enrollmentId: invoiceLines.enrollmentId,
         groupId: enrollments.groupId,
@@ -110,8 +121,12 @@ export class MonthCloseRepository {
   }
 
   /** BR-9: muzlatish davriga tushgan (bekor qilinmagan) oddiy darslar soni. */
-  async frozenLessons(enrollmentId: string, groupId: string, from: string, to: string) {
-    const [row] = await this.db
+  async frozenLessons(
+    q: { enrollmentId: string; groupId: string; from: string; to: string },
+    client: Database | Transaction = this.db,
+  ) {
+    const { enrollmentId, groupId, from, to } = q;
+    const [row] = await client
       .select({ n: sql<number>`count(distinct ${lessons.id})::int` })
       .from(lessons)
       .innerJoin(

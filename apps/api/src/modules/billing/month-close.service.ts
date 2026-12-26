@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { PenaltyConfigSchema } from '@lg/contracts';
+import type { Transaction } from '@lg/db';
 import { calculateFreezeCredit, calculateLessonCredit, calculatePenalty } from '@lg/domain';
 import { SettingsService } from '../settings/index.js';
 import { billedFrom } from './enrollment-line.js';
@@ -42,37 +43,38 @@ export class MonthCloseService {
 
   /**
    * `active` — yangi qator yoziladigan a'zoliklar: o'tgan oyda hisobi bo'lmagani (guruh
-   * to'xtatilgan edi, Q-102) — oxirgi hisobli oyi bo'yicha, kredit yo'qolmaydi.
+   * to'xtatilgan edi, Q-102) — oxirgi hisobli oyi bo'yicha, kredit yo'qolmaydi. `tx` — hisobni
+   * shu tranzaksiyada o'zgartirayotgan chaqiruvchi (T-537).
    */
   async adjustments(
     studentId: string,
     period: string,
     active: readonly string[] = [],
+    tx?: Transaction,
   ): Promise<MonthAdjustment[]> {
     const prev = prevPeriodOf(period);
-    const recent = await this.repo.prevTuition(studentId, prev);
+    const recent = await this.repo.prevTuition(studentId, prev, tx);
     const gap = active.filter((id) => !recent.some((r) => r.enrollmentId === id));
-    const rows = [...recent, ...(await this.repo.lastTuition(studentId, prev, gap))];
+    const rows = [...recent, ...(await this.repo.lastTuition(studentId, prev, gap, tx))];
     if (rows.length === 0) return [];
     const base = (await this.settings.getSettings()).penaltyConfig;
     return Promise.all(
-      rows.map((r) => this.forEnrollment(studentId, r, monthRange(r.period), base)),
+      rows.map((r) => this.forEnrollment({ studentId, r, range: monthRange(r.period), base }, tx)),
     );
   }
 
   private async forEnrollment(
-    studentId: string,
-    r: PrevTuition,
-    range: { from: string; to: string },
-    base: unknown,
+    q: { studentId: string; r: PrevTuition; range: { from: string; to: string }; base: unknown },
+    tx?: Transaction,
   ): Promise<MonthAdjustment> {
+    const { studentId, r, range, base } = q;
     // T-190: undirilgan summa a'zolik boshlangan kundan oy oxirigacha bo'lgan darslar uchun (BR-3);
     // «To'liq oy» (T-532) — oy boshidan, 1-sanadan o'qiganlardek.
     // Kredit — shu oynada va a'zolik tugaguncha bekor qilinganlar (BR-4 — oy to'liq undirilgan).
     const from = billedFrom(r, range.from);
     const until = r.endDate !== null && r.endDate < range.to ? r.endDate : range.to;
     const { total, cancelled } = await this.repo.lessonCounts(r.groupId, from, range.to, until);
-    const frozen = await this.repo.frozenLessons(r.enrollmentId, r.groupId, from, range.to);
+    const frozen = await this.repo.frozenLessons({ ...r, from, to: range.to }, tx);
     const lessonCredit = calculateLessonCredit(r.amount, cancelled, total);
     const freezeCredit = calculateFreezeCredit(r.amount, frozen, total);
     const credit = lessonCredit + freezeCredit;

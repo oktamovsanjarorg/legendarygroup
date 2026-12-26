@@ -215,14 +215,11 @@ describe('MS-13 Davomat nazorati (T-137, BR-30)', () => {
     expect(screen.queryByText('10/12 keldi')).toBeNull();
   });
 
-  it('BR-30: oʻtgan kun — sababsiz saqlanmaydi; yopilgan — tugma yoʻq', () => {
+  it('BR-30: oʻtgan kun — sababsiz ham saqlanadi; yopilgan — tugma yoʻq', () => {
     const onSave = vi.fn();
     const base = { lesson: LESSON, students: ROSTER, onSave };
     const wa = wrap(<AttendanceView {...base} reason={{ value: '', onChange: noop }} />);
-    expect(wa.MainButton.params.is_active).toBe(false);
-    cleanup();
-    const ok = wrap(<AttendanceView {...base} reason={{ value: 'Xato', onChange: noop }} />);
-    act(() => ok.MainButton.click());
+    act(() => wa.MainButton.click());
     expect(onSave).toHaveBeenCalledOnce();
     cleanup();
     const locked = wrap(<AttendanceView {...base} readOnly readOnlyText="yopiq" />);

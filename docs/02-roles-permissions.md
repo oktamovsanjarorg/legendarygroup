@@ -34,7 +34,7 @@ Ruxsat tekshiruvi **uch qatlamli**, har so'rovda uchalasi ham o'tishi shart:
 | Ustoz — asosiy/yordamchi | `group_teachers`da **hozirgi sanada faol** bo'lgan guruhlari, ularning darslari va o'sha guruhga **hozir yozilgan** o'quvchilari. Guruhdan ketgan ustoz eski ma'lumotni ko'rmaydi (Q-64).                                        |
 | Ustoz — o'rinbosar       | Faqat o'zi o'rinbosar qilib qo'yilgan **dars(lar)** va shu darsdagi o'quvchilar ro'yxati; dars kuni tugagach kirish yopiladi.                                                                                                    |
 | Ota-ona                  | `student_guardians` orqali bog'langan farzandlari. Farzand guruhdan chiqsa yoki arxivlansa ham — **uning tarixi, balansi va qarzi ko'rinadi** (qarzni to'lash uchun kerak). Ota-ona bog'lanishi uzilsa — kirish darhol yopiladi. |
-| Oʻquvchi                 | Faqat oʻzi (`students.user_id = joriy foydalanuvchi`).                                                                                                                                                                           |
+| Oʻquvchi                 | Faqat oʻzi (`students.user_id = joriy foydalanuvchi`); natijalar — ota-onasi botga ulangach (BR-52).                                                                                                                             |
 
 **Ma'lumot maydonlari darajasidagi ko'rinish (field-level):**
 
@@ -75,7 +75,7 @@ RBAC qatlamida ✅/🔸/🟡 = rolda **bor**; ❌/—/D/faqat ⬆️ = rolda **y
 | `lead.manage`            | Lidlar                                             |    ✅    |              ✅              |                 ❌                 |                   ❌                   |    ❌    |
 | **Davomat va natijalar** |                                                    |          |                              |                                    |                                        |          |
 | `attendance.mark`        | Davomat belgilash                                  |    ✅    |              ✅              |                🔸🟡                |                   ❌                   |    ❌    |
-| `attendance.edit_past`   | O'tgan davomatni o'zgartirish (sabab bilan)        |    ✅    |              ✅              |                 ❌                 |                   ❌                   |    ❌    |
+| `attendance.edit_past`   | O'tgan davomatni o'zgartirish (sabab ixtiyoriy)    |    ✅    |              ✅              |                 ❌                 |                   ❌                   |    ❌    |
 | `absence.notify`         | "Kela olmaydi" oldindan xabar                      |    ✅    |              ✅              |                 ❌                 |                   🔸                   |    ❌    |
 | `grade.write`            | Baho, izoh                                         |    ✅    |              ✅              |                🔸🟡                |                   ❌                   |    ❌    |
 | `test.manage`            | Test yaratish, Excel import, e'lon qilish          |    ✅    |              ✅              |         🔸 (faqat `main`)          |                   ❌                   |    ❌    |
@@ -128,8 +128,8 @@ Oqim: so'rov (sabab majburiy) → Director'ga bot xabari inline tugmalar bilan �
 
 | Policy                | Qoida                                                                                                                                                                                                               | Manba |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| `canMarkAttendance`   | Ustoz: dars kuni 00:00 dan 23:59 gacha, dars `cancelled` emas                                                                                                                                                       | BR-30 |
-| `canWriteGrade`       | Ustoz: dars kunidan 3 kun ichida (dars kuni + 3 kun, 23:59 gacha)                                                                                                                                                   | BR-37 |
+| `canEditAttendance`   | Ustoz: dars kuni + 3 kun, dars oyi ichida; Admin/Director — istalgan payt; kelajak dars yo'q                                                                                                                        | BR-30 |
+| `canWriteGrade`       | Muddat yo'q (T-537); ustoz — faqat hali bo'lmagan darsga yo'q                                                                                                                                                       | BR-37 |
 | `canReversePayment`   | Admin: to'lov shu kuni kiritilgan bo'lsa                                                                                                                                                                            | BR-16 |
 | `canGrantDiscount`    | Admin: `percent ≤ settings.adminDiscountLimit`                                                                                                                                                                      | BR-18 |
 | `canEditPayroll`      | Faqat `DRAFT` holatda                                                                                                                                                                                               | BR-27 |

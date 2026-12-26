@@ -1,5 +1,6 @@
 import type { RoleCode } from '@lg/contracts';
 import {
+  attendance,
   closeDb,
   createDb,
   type Database,
@@ -12,8 +13,10 @@ import {
   teacherComments,
 } from '@lg/db';
 import { eq, and, like } from 'drizzle-orm';
-import { addDays, formatDateToYmd } from '@lg/domain';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { addDays, type Clock, formatDateToYmd } from '@lg/domain';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
+import { QUEUES, QueueService } from '../../common/queue/queue.service.js';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
 import { AttendanceNoticeProcessor } from './attendance-notice.processor.js';
@@ -37,6 +40,14 @@ let studentId: string;
 
 let noticeService: AttendanceNoticeService;
 let noticeProcessor: AttendanceNoticeProcessor;
+let clock: Clock;
+
+const at = (iso: string) => {
+  const now = new Date(iso);
+  vi.spyOn(clock, 'now').mockImplementation(() => new Date(now));
+  vi.spyOn(clock, 'nowMs').mockImplementation(() => now.getTime());
+  vi.spyOn(clock, 'today').mockImplementation(() => formatDateToYmd(now));
+};
 
 const call = (method: 'GET' | 'POST', url: string, token: string, payload?: object) =>
   t.app.inject({
@@ -56,6 +67,9 @@ beforeAll(async () => {
   teacherUserId = await createUserWithRole(db, 'teacher');
   teacherToken = await tokenFor(t, db, teacherUserId, 'teacher');
 
+  // Tuzatish tunda kutadi (BR-31) — test har soatda bir xil: bugun, kunduzi.
+  clock = t.app.get<Clock>(CLOCK_TOKEN);
+  at(`${TODAY}T12:00:00+05:00`);
   noticeService = t.app.get(AttendanceNoticeService);
   noticeProcessor = t.app.get(AttendanceNoticeProcessor);
 
@@ -341,7 +355,7 @@ describe('T-113: "Kelmadi/kech qoldi" xabari ota-onaga (FR-ATT-3, BR-31, BR-10)'
       .where(
         and(
           eq(notifications.userId, parentUserId),
-          like(notifications.dedupeKey, `att:corr-late:${lesson4Id}:%`),
+          like(notifications.dedupeKey, `att:corr:${lesson4Id}:%`),
         ),
       );
     expect(corr.map((n) => n.type)).toEqual(['attendance_correction']);
@@ -377,5 +391,92 @@ describe('T-113: "Kelmadi/kech qoldi" xabari ota-onaga (FR-ATT-3, BR-31, BR-10)'
       .where(like(notifications.dedupeKey, `att:%${lesson5Id}:%`));
     expect(notifs.map((n) => n.type)).toEqual(['attendance_late']);
     expect(notifs[0]?.body).toContain('30 daqiqa kechikib keldi');
+  });
+});
+
+describe('BR-30, BR-31: dars kunidan keyin tuzatilgan davomat xabari', () => {
+  const LESSON_DAY = addDays(TODAY, -1);
+  const lessonAt = async (startTime: string, date = LESSON_DAY) => {
+    const [l] = await db
+      .insert(lessons)
+      .values({
+        groupId,
+        date,
+        startTime,
+        endTime: `${startTime.slice(0, 2)}:50`,
+        status: 'scheduled',
+      })
+      .returning();
+    return l!.id;
+  };
+  /** Soat suriladi — token eskiradi, shuning uchun davomat to'g'ridan-to'g'ri yoziladi. */
+  const mark = async (id: string, status: 'absent' | 'present') => {
+    const row = { status, markedBy: teacherUserId, markedAt: clock.now() };
+    await db
+      .insert(attendance)
+      .values({ lessonId: id, studentId, ...row })
+      .onConflictDoUpdate({ target: [attendance.lessonId, attendance.studentId], set: row });
+  };
+  const event = (id: string, status: string, previousStatus: string | null) =>
+    noticeService.handleAttendanceMarked({
+      lessonId: id,
+      studentId,
+      status,
+      lateMinutes: null,
+      previousStatus,
+      markedAt: clock.now().toISOString(),
+    });
+  const sent = (id: string) =>
+    db
+      .select({ type: notifications.type, body: notifications.body })
+      .from(notifications)
+      .where(like(notifications.dedupeKey, `att:%${id}:%`))
+      .orderBy(notifications.createdAt);
+  const job = (kind: string, id: string) =>
+    t.app.get(QueueService).queue(QUEUES.attendanceNotice).getJob(`${kind}:${id}:${studentId}`);
+
+  it('tunda yozilgan «kelmadi» — ertalab 08:00 da, «bugun» emas, dars sanasi bilan', async () => {
+    const id = await lessonAt('09:00');
+    at(`${TODAY}T22:00:00+05:00`);
+    await mark(id, 'absent');
+    await event(id, 'absent', null);
+    expect((await job('att-notice', id))?.delay).toBe(10 * 3_600_000);
+    await noticeProcessor.process({ lessonId: id, studentId });
+    const [n] = await sent(id);
+    expect(n?.body).toContain(`${LESSON_DAY.split('-').reverse().join('.')} kuni`);
+  });
+
+  it('tuzatish tunda ketmaydi, ertalab — oxirgi holat boʻyicha, bir marta', async () => {
+    const id = await lessonAt('10:00');
+    at(`${TODAY}T12:00:00+05:00`);
+    await mark(id, 'absent');
+    await noticeProcessor.process({ lessonId: id, studentId });
+
+    at(`${TODAY}T23:00:00+05:00`);
+    await mark(id, 'present');
+    await event(id, 'present', 'absent');
+    expect((await sent(id)).map((n) => n.type)).toEqual(['attendance_absent']);
+    const delayed = await job('att-corr', id);
+    expect(delayed?.delay).toBe(9 * 3_600_000);
+
+    await noticeProcessor.process(delayed!.data as { lessonId: string; studentId: string });
+    // Kunduzi yana ikki marta oʻzgartirildi — ota-onaga ikkinchi tuzatish ketmaydi.
+    at(`${TODAY}T14:00:00+05:00`);
+    await mark(id, 'absent');
+    await event(id, 'absent', 'present');
+    await noticeProcessor.process({ lessonId: id, studentId });
+    await mark(id, 'present');
+    await event(id, 'present', 'absent');
+    expect((await sent(id)).map((n) => n.type)).toEqual([
+      'attendance_absent',
+      'attendance_correction',
+    ]);
+  });
+
+  it('oʻtgan dars qayta saqlandi, belgi oʻzgarmadi — xabar rejalashtirilmaydi', async () => {
+    const id = await lessonAt('11:00');
+    at(`${TODAY}T12:00:00+05:00`);
+    await event(id, 'absent', 'absent');
+    expect(await job('att-notice', id)).toBeUndefined();
   });
 });

@@ -2,6 +2,7 @@ import type { RoleCode } from '@lg/contracts';
 import { closeDb, createDb, type Database, files, seed, students } from '@lg/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { linkParentOnBot } from '../../test/parent-link.js';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
 
@@ -33,6 +34,7 @@ async function pupil(i: number): Promise<{ id: string; token: string }> {
   await call('POST', 'enrollments', admin, { studentId, groupId, startDate: '2026-11-01' });
   const userId = await createUserWithRole(db, 'student');
   await db.update(students).set({ userId }).where(eq(students.id, studentId));
+  await linkParentOnBot(db, studentId);
   return { id: studentId, token: await tokenFor(t, db, userId, 'student') };
 }
 

@@ -108,6 +108,7 @@ export {
   StaffStudentFinancePage,
   StaffWaivePage,
 } from '../pages/staff-payments.js';
+export { StaffDatesPage } from '../pages/staff-student-dates.js';
 export { StaffSetupPage } from '../pages/staff-setup.js';
 export { StaffLeavePage, StaffStudentPage } from '../pages/staff-student.js';
 export {

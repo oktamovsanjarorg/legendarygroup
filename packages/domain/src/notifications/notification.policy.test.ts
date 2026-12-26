@@ -31,6 +31,15 @@ describe('Notification Domain Policy (FR-RPT-4)', () => {
   });
 
   describe('renderNotificationTemplate', () => {
+    it('BR-30: oʻtgan kun davomati — «bugun» emas, dars sanasi', () => {
+      const p = { studentName: 'Ali', groupName: '9-A', date: '2026-12-20', past: true };
+      const body = (type: 'attendance_absent' | 'attendance_late' | 'attendance_correction') =>
+        renderNotificationTemplate(type, { ...p, minutes: 20 }).body;
+      expect(body('attendance_absent')).toBe('Ali 20.12.2026 kuni 9-A guruh darsiga kelmadi.');
+      expect(body('attendance_late')).toContain('20.12.2026 kuni 9-A guruh darsiga 20 daqiqa');
+      expect(body('attendance_correction')).toContain('20.12.2026 kuni darsda qatnashgan.');
+    });
+
     it('davomat tuzatish: "kechikdi"ga tuzatilsa necha daqiqa kechikkani yoziladi, aks holda "darsda"', () => {
       const late = renderNotificationTemplate('attendance_correction', {
         studentName: 'Ali Valiyev',

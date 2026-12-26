@@ -13,6 +13,7 @@ import {
 } from '@lg/db';
 import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { linkParentOnBot } from '../../test/parent-link.js';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
 import type { EventPayloads } from '@lg/contracts';
@@ -168,8 +169,18 @@ describe('T-277 qayta baholash (BR-46)', () => {
     expect(await changedSent(id)).toHaveLength(0);
   });
 
+  it('BR-52: ota-onasi ulanmagan oʻquvchiga ball xabari bormaydi', async () => {
+    const id = await submitted();
+    expect((await call('POST', `tests/${id}/publish`, teacher)).statusCode).toBe(201);
+    expect((await call('POST', `tests/${id}/questions/5/void`, teacher)).statusCode).toBe(201);
+    await deliverKeyChanged(id);
+    expect((await result(id))?.score).toBe(5);
+    expect(await changedSent(id)).toHaveLength(0);
+  });
+
   it("savol bekor qilinsa (void) — hammaga to'liq ball; e'lon qilingan testda o'zgarganga xabar", async () => {
     const id = await submitted();
+    await linkParentOnBot(db, (await result(id))!.studentId);
     expect((await call('POST', `tests/${id}/publish`, teacher)).statusCode).toBe(201);
     const res = await call('POST', `tests/${id}/questions/5/void`, teacher);
     expect(res.statusCode).toBe(201);
@@ -178,7 +189,8 @@ describe('T-277 qayta baholash (BR-46)', () => {
     await deliverKeyChanged(id);
     expect((await result(id))?.score).toBe(5);
     const sent = await changedSent(id);
-    expect(sent).toHaveLength(1);
+    // Oʻquvchining oʻzi va ulangan ota-onasi
+    expect(sent).toHaveLength(2);
     expect(sent[0]?.body).toContain('4 → 5 ball');
   });
 
