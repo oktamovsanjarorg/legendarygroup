@@ -122,7 +122,9 @@ export function PickStudentsView({ options, whom, onChange, onDone }: Props) {
   const found = options.students.filter((s) => normalizeUz(s.fullName).includes(needle));
   const rest = found.length - MAX_ROWS;
   useMainButton({
-    text: w.done.replace('{n}', String(audienceCount(whom, options))),
+    text: isEmpty(whom)
+      ? w.doneNobody
+      : w.done.replace('{n}', String(audienceCount(whom, options))),
     onClick: onDone,
   });
   return (
