@@ -5,7 +5,7 @@ import { App } from './app.js';
 import { CLOCK, json } from './teacher-flow-helpers.test-util.js';
 import { appWebApp, narrow } from './test-webapp.js';
 
-/** T-536 (BR-3): sana tuzatish — koʻrish, tasdiq, saqlash. Bugun — 2026-11-16. */
+/** T-537 (BR-3): sana tuzatish — koʻrish, tasdiq, saqlash. Bugun — 2026-11-16. */
 const c = t.staffDates;
 const ENROLLMENT = {
   id: 'e1',
@@ -75,7 +75,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('T-536 sanani tuzatish', () => {
+describe('T-537 sanani tuzatish', () => {
   it('yangi hisob koʻrinadi → tasdiq → koʻrilgan summa bilan saqlanadi', async () => {
     const { wa, posts } = open();
     await toDates();

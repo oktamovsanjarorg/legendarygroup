@@ -247,7 +247,7 @@ describe('MS-23a aʼzolik (FR-STU-3, BR-9)', () => {
     cleanup();
     view({ e: { ...enrollment, endReason: 'left', state: 'ended' } });
     expect(screen.queryByText(c.leave)).toBeNull();
-    // T-536: sanani tuzatish tugagan aʼzolikda ham bor
+    // T-537: sanani tuzatish tugagan aʼzolikda ham bor
     fireEvent.click(button(t.staffDates.open));
     expect(onDates).toHaveBeenCalledOnce();
   });

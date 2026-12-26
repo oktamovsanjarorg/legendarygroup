@@ -34,7 +34,7 @@ function correctedGross({ written, before, after, full }: TuitionCorrection): bi
 }
 
 /**
- * T-536: kelgan/ketgan sana tuzatilganda oy qatori qancha bo'lishi. Qoida farqi qo'llanadi: sana
+ * T-537: kelgan/ketgan sana tuzatilganda oy qatori qancha bo'lishi. Qoida farqi qo'llanadi: sana
  * ta'sir qilmagan oy so'mma-so'm o'zgarmaydi. Sof funksiya — ko'rib chiqish va saqlash bir xil.
  */
 export function correctTuition(c: TuitionCorrection): CorrectedTuition {

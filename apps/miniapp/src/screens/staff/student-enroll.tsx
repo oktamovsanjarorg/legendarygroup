@@ -69,7 +69,7 @@ export interface EnrollmentViewProps {
   /** `student.manage`. */
   canManage: boolean;
   busy: boolean;
-  /** T-536: kelgan/ketgan sanani tuzatish — tugagan aʼzolikda ham. */
+  /** T-537: kelgan/ketgan sanani tuzatish — tugagan aʼzolikda ham. */
   onDates: () => void;
   onTransfer: () => void;
   onFreeze: () => void;

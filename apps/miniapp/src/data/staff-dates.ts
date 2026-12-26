@@ -32,7 +32,7 @@ export const atTransfer = (e: EnrollmentDto, all: readonly EnrollmentDto[]): boo
       o.endReason === 'transferred' && o.endDate !== null && addDays(o.endDate, 1) === e.startDate,
   );
 
-/** T-536: sana tuzatilsa hisob qancha bo'lishi — server saqlashdagi hisobning o'zi bilan aytadi. */
+/** T-537: sana tuzatilsa hisob qancha bo'lishi — server saqlashdagi hisobning o'zi bilan aytadi. */
 export function useDatesPreview(id: string, next: EnrollmentDatesInput, enabled: boolean) {
   const api = useApi();
   return useQuery({

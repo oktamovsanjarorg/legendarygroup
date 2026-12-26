@@ -59,7 +59,7 @@ function resultOf(before: Money, after: Money, repriced: boolean): EnrollmentDat
 }
 
 /**
- * T-536 (BR-51, FR-STU-3): kelgan va ketgan sanani istalgan payt tuzatish. Hisob
+ * T-537 (BR-51, FR-STU-3): kelgan va ketgan sanani istalgan payt tuzatish. Hisob
  * ochiq oylarda qayta yoziladi: farq — yangi ledger yozuvi, to'lov o'zgarmaydi (ortiqchasi avans).
  * Ko'rib chiqish va saqlash — aynan bir xil yo'l, farqi faqat oxirida qaytarilishi.
  */

@@ -43,7 +43,7 @@ function effective(line: WrittenLine | undefined, rule: TuitionLine): TuitionLin
 }
 
 /**
- * T-536: bitta oyni sana tuzatishdan oldingi va keyingi qoida bilan hisoblash, farqini yozish.
+ * T-537: bitta oyni sana tuzatishdan oldingi va keyingi qoida bilan hisoblash, farqini yozish.
  * Narx generator bilan bitta joydan (`enrollmentLine`), kredit — oy yopilishidan (BR-5, BR-9).
  */
 @Injectable()

@@ -30,7 +30,7 @@ const bad = (code: 'INVALID_DATE_RANGE' | 'START_IN_FUTURE' | 'TRANSFER_DATE_RAN
 const datesOf = (e: Dates): Dates => ({ startDate: e.startDate, endDate: e.endDate });
 
 /**
- * T-536 (FR-STU-3): kelgan va ketgan sanani tuzatish. Guruh almashgan bo'lsa ikki guruh chegarasi
+ * T-537 (FR-STU-3): kelgan va ketgan sanani tuzatish. Guruh almashgan bo'lsa ikki guruh chegarasi
  * birga siljiydi (orada bo'sh kun ham, ustma-ust kun ham qolmaydi). Faqat billing chaqiradi: hisob
  * shu tranzaksiyada qayta yoziladi, audit ham o'sha yerda (sana va summa bitta yozuvda).
  */

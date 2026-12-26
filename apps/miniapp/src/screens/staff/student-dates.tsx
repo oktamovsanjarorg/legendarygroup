@@ -33,7 +33,7 @@ const Lines = ({ items }: { items: readonly string[] }) =>
     </li>
   ));
 
-/** MS-23b Kelgan/ketgan sana (T-536): yangi hisob saqlashdan oldin ko'rinadi, keyin tasdiq. */
+/** MS-23b Kelgan/ketgan sana (T-537): yangi hisob saqlashdan oldin ko'rinadi, keyin tasdiq. */
 export function DatesView(p: DatesViewProps) {
   const { value, result } = p;
   const [confirm, setConfirm] = useState(false);

@@ -344,7 +344,7 @@ describe('T-301 Baholar va ustoz izohlari (FR-GRD-1, 2, BR-33)', () => {
   });
 });
 
-describe('T-301, T-536: BR-37 muddat yoʻq, roʻyxat va audit', () => {
+describe('T-301, T-537: BR-37 muddat yoʻq, roʻyxat va audit', () => {
   const grade = (studentId: string, value = 4) => ({
     grades: [{ studentId, kind: 'homework', value }],
   });

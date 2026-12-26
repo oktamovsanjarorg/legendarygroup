@@ -38,7 +38,7 @@ Har bir talab ID'ga ega (`FR-<modul>-<raqam>`). Vazifalar ([09-tasks.md](09-task
 - **FR-ATT-1** Ustoz Mini App'da bugungi darslarini ko'radi → guruh → ro'yxat; har o'quvchi uchun: ✅ keldi / ❌ kelmadi / ⏰ kech qoldi (daqiqa) / 📝 sababli.
 - **FR-ATT-2** Standart holat "keldi" — ustoz faqat istisnolarni bosadi (tezlik uchun).
 - **FR-ATT-3** Davomat saqlangach, "kelmadi" va "kech qoldi" (≥ 15 daq, sozlanadi — BR-10) bo'yicha ota-onaga bot xabari — 3 daqiqalik tuzatish oynasidan keyin, jami ≤ 5 daqiqa (BR-31). Oyna sozlamada 1–30 daqiqa (Q-107): uzunroq oyna — Direktor tanlovi, standart 3 daqiqa maqsadga mos.
-- **FR-ATT-4** Davomatni tahrirlash: ustoz — dars kunidan keyin 3 kungacha (shu oy ichida, BR-30); keyin Admin/Director. Sabab ixtiyoriy, har tuzatish audit'ga yoziladi (T-536).
+- **FR-ATT-4** Davomatni tahrirlash: ustoz — dars kunidan keyin 3 kungacha (shu oy ichida, BR-30); keyin Admin/Director. Sabab ixtiyoriy, har tuzatish audit'ga yoziladi (T-537).
 - **FR-ATT-5** Dars boshlanganidan 30 daqiqa o'tib davomat belgilanmasa — ustozga eslatma, 2 soatdan keyin — Admin'ga.
 - **FR-ATT-6** Offline chidamlilik: internet uzilsa, Mini App davomatni lokal saqlaydi va tarmoq qaytganda yuboradi (idempotent kalit bilan).
 - **FR-ATT-7** Ota-ona "sababli" deb oldindan xabar berishi mumkin (bot: "Farzandim ertaga kela olmaydi" + sabab) → ustoz ro'yxatida ko'rinadi.

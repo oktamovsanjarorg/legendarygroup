@@ -38,13 +38,12 @@ export function ResultsLockedView(p: {
   onCheck: () => void;
 }) {
   return (
-    <main className="flex flex-col gap-4 p-4 pb-6">
-      <span className="mt-2 flex size-16 items-center justify-center self-center rounded-full bg-surface-alt text-text-muted">
-        <Lock className="size-8" aria-hidden />
+    <main className="flex flex-col gap-3 p-4 pb-6">
+      <span className="flex size-14 items-center justify-center self-center rounded-full bg-surface-alt text-text-muted">
+        <Lock className="size-7" aria-hidden />
       </span>
-      <h1 className="text-center text-2xl font-bold text-balance text-text">{g.lockedTitle}</h1>
+      <h1 className="text-center text-xl font-bold text-balance text-text">{g.lockedTitle}</h1>
       <p className="text-center text-base text-text-muted">{g.hint}</p>
-      <p className="whitespace-pre-line rounded-xl bg-surface p-4 text-base text-text">{g.steps}</p>
       {p.error && (
         <p role="alert" className="rounded-xl bg-danger-bg p-3 text-sm text-danger">
           {p.error}
@@ -67,6 +66,7 @@ export function ResultsLockedView(p: {
         </p>
       )}
       <InlineButton onClick={p.onCheck}>{g.check}</InlineButton>
+      <p className="whitespace-pre-line rounded-xl bg-bg p-4 text-base text-text">{g.steps}</p>
     </main>
   );
 }

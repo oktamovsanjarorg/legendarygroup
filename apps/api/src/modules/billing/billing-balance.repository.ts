@@ -86,7 +86,7 @@ export class BillingBalanceRepository {
   }
 
   /**
-   * T-536: qator summasi to'langanidan pastga tushgan bo'lsa, ortiqcha taqsimot bo'shaydi — to'lov
+   * T-537: qator summasi to'langanidan pastga tushgan bo'lsa, ortiqcha taqsimot bo'shaydi — to'lov
    * yozuvi o'zgarmaydi, pul avansga qaytadi (keyin `applyAdvance`). Oxirgi to'lovdan boshlab.
    */
   async releaseOverpaid(tx: Transaction, studentId: string): Promise<bigint> {

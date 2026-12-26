@@ -12,7 +12,7 @@ export interface WrittenLine {
   description: string;
 }
 
-/** T-536: sana tuzatishda oy hisobini o'qish (hammasi chaqiruvchi tranzaksiyasida). */
+/** T-537: sana tuzatishda oy hisobini o'qish (hammasi chaqiruvchi tranzaksiyasida). */
 @Injectable()
 export class DateCorrectionRepository {
   /** A'zoliklarning shu oydagi o'qish qatorlari (har a'zolikda bittadan). */

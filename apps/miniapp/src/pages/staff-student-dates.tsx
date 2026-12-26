@@ -58,7 +58,7 @@ function DatesForm({ e, student }: { e: EnrollmentDto; student: string }) {
   );
 }
 
-/** MS-23b (T-536): `student.manage` — server ham tekshiradi. */
+/** MS-23b (T-537): `student.manage` — server ham tekshiradi. */
 export function StaffDatesPage() {
   const params = useParams({ from: '/staff/student/$id/dates/$enrollmentId' });
   return (

@@ -24,7 +24,7 @@ import { createRealTestApp, type TestApp } from '../../test/test-app.js';
 import { EventHandlers } from '../outbox/index.js';
 import { BillingGeneratorService } from './billing-generator.service.js';
 
-/** T-536: kelgan/ketgan sanani tuzatish — koʻrsatilgan summa saqlangani bilan aynan bir xil. */
+/** T-537: kelgan/ketgan sanani tuzatish — koʻrsatilgan summa saqlangani bilan aynan bir xil. */
 let t: TestApp;
 let db: Database;
 let tokens: Map<RoleCode, string>;
@@ -175,7 +175,7 @@ afterAll(async () => {
   await t.close();
 });
 
-describe('T-536: kelgan sana (BR-51, BR-3)', () => {
+describe('T-537: kelgan sana (BR-51, BR-3)', () => {
   it('oy oʻrtasi → oy boshi: summa koʻrsatiladi, farq yangi yozuv, audit — kim, eski va yangi', async () => {
     const s = await joined('Sana Birinchi', `${DEC}-22`);
     expect(await total(s.id)).toBe(120_000n);
@@ -328,7 +328,7 @@ describe('T-536: kelgan sana (BR-51, BR-3)', () => {
   });
 });
 
-describe('T-536: ketgan sana (BR-51, BR-4)', () => {
+describe('T-537: ketgan sana (BR-51, BR-4)', () => {
   const leave = (id: string, endDate: string) =>
     idOf(`enrollments/${id}/end`, { endDate, reason: 'left', note: null });
 
@@ -368,7 +368,7 @@ describe('T-536: ketgan sana (BR-51, BR-4)', () => {
   });
 });
 
-describe('T-536: guruh almashgan, muzlatilgan', () => {
+describe('T-537: guruh almashgan, muzlatilgan', () => {
   const transfer = (id: string, date: string) =>
     idOf(`enrollments/${id}/transfer`, { toGroupId: g.b, date });
 
@@ -422,7 +422,7 @@ describe('T-536: guruh almashgan, muzlatilgan', () => {
   });
 });
 
-describe('T-536: ruxsat va yopilgan oy', () => {
+describe('T-537: ruxsat va yopilgan oy', () => {
   it('forbidden: ustoz, oʻquvchi, ota-ona — 403; administrator — mumkin', async () => {
     const s = await joined('Ruxsat Testov', `${DEC}-15`);
     const url = `billing/enrollments/${s.first}/dates`;

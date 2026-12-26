@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** T-536 (FR-STU-3): kelgan va ketgan sanani tuzatish — avval ko'rib chiqish, keyin tasdiq. */
+/** T-537 (FR-STU-3): kelgan va ketgan sanani tuzatish — avval ko'rib chiqish, keyin tasdiq. */
 
 /** Markaz ochilishidan oldingi yil — yozish xatosi («0202»): oylar bir-bir hisoblanadi, chegara shart. */
 export const DATES_MIN = '2020-01-01';

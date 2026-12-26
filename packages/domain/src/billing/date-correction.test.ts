@@ -7,7 +7,7 @@ const FULL = 450_000n;
 const run = (written: TuitionLine, before: TuitionLine, after: TuitionLine) =>
   correctTuition({ written, before, after, full: FULL });
 
-describe('T-536 correctTuition (BR-3, BR-4)', () => {
+describe('T-537 correctTuition (BR-3, BR-4)', () => {
   it('oy oʻrtasi → oy boshi: toʻliq narx', () => {
     expect(run(line(103_000n), line(103_000n), line(FULL))).toEqual({
       ...line(FULL),
@@ -52,7 +52,7 @@ describe('T-536 correctTuition (BR-3, BR-4)', () => {
   });
 });
 
-describe('T-536 releaseExcess (BR-12)', () => {
+describe('T-537 releaseExcess (BR-12)', () => {
   it('oxirgi toʻlovdan boshlab boʻshaydi', () => {
     const parts = [
       { paymentId: 'new', amount: 100n },

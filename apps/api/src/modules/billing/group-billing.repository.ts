@@ -105,7 +105,7 @@ export async function firstBeforeTransfer(
   return row ? { id: row.id, startDate: row.start_date } : null;
 }
 
-/** T-536: ko'chirish zanjiridagi hamma a'zolik (o'zi ham), birinchisidan. */
+/** T-537: ko'chirish zanjiridagi hamma a'zolik (o'zi ham), birinchisidan. */
 export async function transferChain(tx: Transaction, enrollmentId: string): Promise<string[]> {
   const rows = await tx.execute<{ id: string }>(sql`
     WITH RECURSIVE ${TRANSFER_LINKS}, chain AS (

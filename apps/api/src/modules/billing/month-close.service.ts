@@ -44,7 +44,7 @@ export class MonthCloseService {
   /**
    * `active` — yangi qator yoziladigan a'zoliklar: o'tgan oyda hisobi bo'lmagani (guruh
    * to'xtatilgan edi, Q-102) — oxirgi hisobli oyi bo'yicha, kredit yo'qolmaydi. `tx` — hisobni
-   * shu tranzaksiyada o'zgartirayotgan chaqiruvchi (T-536).
+   * shu tranzaksiyada o'zgartirayotgan chaqiruvchi (T-537).
    */
   async adjustments(
     studentId: string,

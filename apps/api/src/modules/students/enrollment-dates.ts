@@ -2,7 +2,7 @@ import { enrollmentFreezes, type EnrollmentRow, type Transaction } from '@lg/db'
 import { and, eq, gt, gte, lte } from 'drizzle-orm';
 
 /**
- * Kelgan sana yozuvi. T-536: «To'liq oy» (T-532) kelgan oy uchun tanlangan — sana boshqa oyga
+ * Kelgan sana yozuvi. T-537: «To'liq oy» (T-532) kelgan oy uchun tanlangan — sana boshqa oyga
  * ko'chsa tanlov ergashmaydi, aks holda yangi oy kutilmaganda to'liq yozilardi.
  */
 export const startPatch = (e: Pick<EnrollmentRow, 'startDate'>, startDate: string) => ({

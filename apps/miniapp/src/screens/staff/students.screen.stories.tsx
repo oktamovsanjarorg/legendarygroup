@@ -202,7 +202,7 @@ const DATES = {
   onChange: noop,
   onSave: noop,
 };
-/** T-536: yangi hisob saqlashdan oldin koʻrinadi. */
+/** T-537: yangi hisob saqlashdan oldin koʻrinadi. */
 export const MS23b_Dates: Story = {
   render: () => (
     <DatesView

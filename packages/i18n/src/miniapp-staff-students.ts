@@ -133,7 +133,7 @@ export const staffStudentMessages = {
     freezeCancelTitle: 'Muzlatish bekor qilinsinmi?',
     leave: 'Guruhdan chiqarish',
   },
-  /** Kelgan va ketgan sanani tuzatish (T-536). */
+  /** Kelgan va ketgan sanani tuzatish (T-537). */
   staffDates: {
     open: 'Sanani tuzatish',
     title: 'Sanani tuzatish',
