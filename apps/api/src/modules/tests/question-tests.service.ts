@@ -15,16 +15,15 @@ import {
   ConflictException,
   Inject,
   Injectable,
-  NotFoundException,
   PayloadTooLargeException,
 } from '@nestjs/common';
 import type { RequestUser } from '../auth/index.js';
 import { FilesService } from '../files/index.js';
-import { GroupScopeService } from '../org/index.js';
 import { maxScoreOf } from './online-tests.logic.js';
 import { OnlineTestsRepository } from './online-tests.repository.js';
 import { OnlineTestsService } from './online-tests.service.js';
 import { MAX_IMPORT_BYTES, parseQuestionFile } from './question-file.js';
+import { TestAccessService } from './test-access.service.js';
 import { TestsRepository } from './tests.repository.js';
 
 interface Shape {
@@ -67,7 +66,7 @@ export class QuestionTestsService {
     @Inject(TestsRepository) private readonly tests: TestsRepository,
     @Inject(OnlineTestsRepository) private readonly keys: OnlineTestsRepository,
     @Inject(OnlineTestsService) private readonly online: OnlineTestsService,
-    @Inject(GroupScopeService) private readonly groupScope: GroupScopeService,
+    @Inject(TestAccessService) private readonly access: TestAccessService,
     @Inject(FilesService) private readonly files: FilesService,
   ) {}
 
@@ -95,42 +94,52 @@ export class QuestionTestsService {
     };
   }
 
-  /** Har guruhga alohida test (o'quvchilar natijasi guruh bo'yicha ajralib turadi). */
+  /** T-535: hamma guruhga bitta test (kalit bir joyda tuzatiladi); javob — bitta elementli ro'yxat. */
   async createMany(
     actor: RequestUser,
     branchId: string,
     req: CreateQuestionTestRequest,
   ): Promise<OnlineTestView[]> {
-    const groupIds = [...new Set(req.groupIds)];
-    for (const g of groupIds) await this.groupScope.assertCanManage(actor, g);
+    const targets = await this.access.resolveTargets(actor, {
+      groupIds: req.groupIds,
+      studentIds: [],
+    });
     await this.assertImages(req.questions);
     const shape = shapeOf(req.questions);
-    const out: OnlineTestView[] = [];
-    for (const groupId of groupIds) {
-      const row = await this.tests.createTest({
-        branchId,
-        groupId,
-        title: req.title,
-        date: req.date,
-        maxScore: maxScoreOf(shape.sections),
-        sections: [],
-        status: 'draft',
-        createdBy: actor.id,
-        mode: 'online',
-        questionCount: req.questions.length,
-        scale: req.scale,
-        settings: { ...req.settings, variants: shape.variants },
-        onlineSections: shape.sections,
-        questions: req.questions.map(toStored),
-      });
-      await this.keys.replaceKey(row.id, shape.key);
-      out.push(await this.online.get(actor, row.id));
-    }
-    return out;
+    const { opensAt, ...settings } = req.settings ?? {};
+    const id = await this.tests.transaction(async (tx) => {
+      const row = await this.tests.createTest(
+        tx,
+        {
+          branchId,
+          title: req.title,
+          date: req.date,
+          maxScore: maxScoreOf(shape.sections),
+          sections: [],
+          status: 'draft',
+          createdBy: actor.id,
+          mode: 'online',
+          questionCount: req.questions.length,
+          scale: req.scale,
+          settings: {
+            ...settings,
+            ...(opensAt ? { plannedAt: opensAt } : {}),
+            variants: shape.variants,
+          },
+          onlineSections: shape.sections,
+          questions: req.questions.map(toStored),
+        },
+        targets,
+      );
+      if (!row) throw new Error('TEST_CREATE_FAILED');
+      await this.keys.replaceKey(row.id, shape.key, tx);
+      return row.id;
+    });
+    return [await this.online.get(actor, id)];
   }
 
   async list(actor: RequestUser, id: string): Promise<TeacherQuestionsView> {
-    const test = await this.load(actor, id);
+    const { test } = await this.access.loadOnline(actor, id);
     const key = await this.keys.findKey(id);
     const points = (q: number) =>
       Number(test.onlineSections.find((s) => q >= s.from && q <= s.to)?.pointsMilli ?? 1000);
@@ -150,27 +159,19 @@ export class QuestionTestsService {
     id: string,
     req: ReplaceQuestionsRequest,
   ): Promise<OnlineTestView> {
-    await this.load(actor, id);
+    const { test } = await this.access.loadOnline(actor, id);
     if (await this.keys.hasAttempts(id)) throw new ConflictException({ code: 'TEST_HAS_ATTEMPTS' });
     await this.assertImages(req.questions);
     const shape = shapeOf(req.questions);
-    const row = await this.tests.findTestById(id);
     await this.tests.updateTest(id, {
       questionCount: req.questions.length,
       onlineSections: shape.sections,
       maxScore: maxScoreOf(shape.sections),
-      settings: { ...row?.settings, variants: shape.variants },
+      settings: { ...test.settings, variants: shape.variants },
       questions: req.questions.map(toStored),
     });
     await this.keys.replaceKey(id, shape.key);
     return this.online.get(actor, id);
-  }
-
-  private async load(actor: RequestUser, id: string) {
-    const test = await this.tests.findTestById(id);
-    if (!test || test.mode !== 'online') throw new NotFoundException({ code: 'TEST_NOT_FOUND' });
-    await this.groupScope.assertCanManage(actor, test.groupId);
-    return test;
   }
 
   /** Savol rasmi faqat `test_paper` maqsadidagi fayl bo'lsin (boshqa fayl o'quvchiga ochilib qolmasin). */

@@ -13,6 +13,7 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
+import { attachPaper } from '../../test/test-paper.js';
 
 let t: TestApp;
 let db: Database;
@@ -161,6 +162,7 @@ describe('T-272 onlayn test — ustoz API', () => {
     expect(early.json()).toMatchObject({ code: 'KEY_INCOMPLETE', details: { keyCount: 1 } });
 
     await call('PUT', `tests/${id}/key`, teacher, { text: 'abcde'.replace('e', 'a') });
+    await attachPaper(db, id);
     const opened = await call('POST', `tests/${id}/open`, teacher);
     expect(opened.json<OnlineTestView>().state).toBe('open');
     await call('POST', `tests/${id}/open`, teacher);

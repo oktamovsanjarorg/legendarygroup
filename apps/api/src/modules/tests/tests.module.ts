@@ -27,6 +27,15 @@ import { PaperAnswersService } from './paper-answers.service.js';
 import { TestAnalysisService } from './test-analysis.service.js';
 import { TestRaschService } from './test-rasch.service.js';
 import { TestsController } from './tests.controller.js';
+import { OnlineTestViewService } from './online-test-view.service.js';
+import { PaperTestsController } from './paper-tests.controller.js';
+import { TeacherTestsRepository } from './teacher-tests.repository.js';
+import { TeacherTestsService } from './teacher-tests.service.js';
+import { TestAccessService } from './test-access.service.js';
+import { TestKeyService } from './test-key.service.js';
+import { TestPublishService } from './test-publish.service.js';
+import { TestSendingService } from './test-sending.service.js';
+import { TestTargetsRepository } from './test-targets.repository.js';
 import { TestsRepository } from './tests.repository.js';
 import { TestsService } from './tests.service.js';
 
@@ -44,10 +53,19 @@ import { TestsService } from './tests.service.js';
     QuestionTestsController,
     TestsController,
     OnlineTestsController,
+    PaperTestsController,
     AttemptsController,
     MyTestsController,
   ],
   providers: [
+    TestTargetsRepository,
+    TestAccessService,
+    TestPublishService,
+    TestSendingService,
+    TestKeyService,
+    OnlineTestViewService,
+    TeacherTestsRepository,
+    TeacherTestsService,
     TestsRepository,
     ExcelTestService,
     TestsService,
@@ -68,6 +86,6 @@ import { TestsService } from './tests.service.js';
     OnlineTestNotifier,
     AttemptsRegradeService,
   ],
-  exports: [TestsService, TestsRepository, ExcelTestService, ChildTestsService],
+  exports: [TestsService, TestsRepository, ExcelTestService, ChildTestsService, TestAccessService],
 })
 export class TestsModule {}

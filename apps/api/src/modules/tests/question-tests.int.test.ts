@@ -140,8 +140,11 @@ describe('F-07 savollar bilan test: import, biriktirish, yechish', () => {
     });
     expect(created.statusCode).toBe(201);
     const { tests } = created.json<{ tests: OnlineTestView[] }>();
-    expect(tests.map((x) => x.groupId).sort()).toEqual([...groups].sort());
-    const mine = tests.find((x) => x.groupId === groups[0])!;
+    // T-535: nusxa emas — ikki guruhga bitta test, kalit bir joyda.
+    expect(tests).toHaveLength(1);
+    const mine = tests[0]!;
+    expect(mine.groupId).toBeNull();
+    expect(mine.targets.groups.map((g) => g.id).sort()).toEqual([...groups].sort());
     expect(mine).toMatchObject({ questionCount: 2, keyCount: 2, state: 'draft' });
     expect(mine.settings.variants).toBe(3);
 

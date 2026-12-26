@@ -206,6 +206,8 @@ export interface OnlineTestView {
   settings: StoredTestSettings;
   sections: OnlineSection[];
   fileId: string | null;
+  /** Savollar matni testning oʻzida (yozilgan yoki Word/Excel'dan) — fayl shart emas. */
+  hasQuestions: boolean;
   keyVersion: number;
   /** Kalitda nechta savol bor (questionCount ga teng bo'lmaguncha test ochilmaydi). */
   keyCount: number;

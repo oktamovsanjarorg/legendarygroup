@@ -66,6 +66,8 @@ export const auditActionMessages = {
     'test.online.update': 'Onlayn test tahrirlandi',
     'test.online.open': 'Onlayn test ochildi',
     'test.online.close': 'Onlayn test yopildi',
+    'test.online.save': 'Yuborilmagan test saqlandi',
+    'test.targets.set': 'Test kimga berilishi oʻzgartirildi',
     'test.key.set': 'Test kaliti kiritildi',
     'test.question.void': 'Test savoli bekor qilindi',
     'test.attempt.regrade': 'Natija qayta baholandi',

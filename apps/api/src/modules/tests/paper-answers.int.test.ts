@@ -20,6 +20,7 @@ import ExcelJS from 'exceljs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
+import { attachPaper } from '../../test/test-paper.js';
 
 let t: TestApp;
 let db: Database;
@@ -156,6 +157,7 @@ describe('T-279 qogʻoz test: javoblar qatori (FR-TST-7)', () => {
   it('oʻquvchi onlayn yechayotgan boʻlsa — 409, javoblari ustidan yozilmaydi', async () => {
     const id = await paperTest();
     const [, p] = pupils;
+    await attachPaper(db, id);
     expect((await call('POST', `tests/${id}/open`, teacher)).statusCode).toBe(201);
     await call('POST', `tests/${id}/attempt`, p!.token);
     const res = await enter(id, p!.id, 'abcda');

@@ -18,14 +18,15 @@ import {
 import { type AuditContext, AuditService } from '../../common/audit/audit.service.js';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import type { RequestUser } from '../auth/index.js';
-import { GroupScopeService } from '../org/index.js';
 import { gradeTest, scoreView } from './attempts.logic.js';
 import { AttemptsRepository } from './attempts.repository.js';
 import { OnlineTestsRepository } from './online-tests.repository.js';
-import { TestsRepository } from './tests.repository.js';
+import { TestAccessService } from './test-access.service.js';
 
 interface Loaded {
   test: TestRow;
+  /** Qaysi oʻquvchilarga kiritish mumkin (ustozga — oʻz guruhlari). */
+  members: ReadonlySet<string>;
   key: Awaited<ReturnType<OnlineTestsRepository['findKey']>>;
 }
 
@@ -42,10 +43,9 @@ export function rowAnswers(letters: readonly (string | null)[]): AttemptAnswers 
 @Injectable()
 export class PaperAnswersService {
   constructor(
-    @Inject(TestsRepository) private readonly tests: TestsRepository,
     @Inject(OnlineTestsRepository) private readonly keys: OnlineTestsRepository,
     @Inject(AttemptsRepository) private readonly repo: AttemptsRepository,
-    @Inject(GroupScopeService) private readonly groupScope: GroupScopeService,
+    @Inject(TestAccessService) private readonly access: TestAccessService,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
   ) {}
@@ -85,12 +85,13 @@ export class PaperAnswersService {
   }
 
   private async enterRow(
-    { test, key }: Loaded,
+    { test, members, key }: Loaded,
     req: PaperAnswersRequest,
     ctx: AuditContext,
   ): Promise<PaperAnswersView> {
     const { studentId } = req;
-    const answers = await this.rowOf(test, req);
+    if (!members.has(studentId)) throw new NotFoundException({ code: 'STUDENT_NOT_IN_GROUP' });
+    const answers = this.rowOf(test, req);
     const existing = await this.repo.find(test.id, studentId);
     if (existing?.status === 'started')
       throw new ConflictException({ code: 'ATTEMPT_IN_PROGRESS' });
@@ -105,6 +106,7 @@ export class PaperAnswersService {
         attempt: locked,
         status: 'submitted',
         submittedAt: now,
+        now,
         keyVersion: test.keyVersion,
         graded,
       });
@@ -130,19 +132,15 @@ export class PaperAnswersService {
 
   /** Ustoz doirasi va toʻliq kalit. */
   private async loadTest(actor: RequestUser, testId: string): Promise<Loaded> {
-    const test: TestRow | undefined = await this.tests.findTestById(testId);
-    if (!test || test.mode !== 'online') throw new NotFoundException({ code: 'TEST_NOT_FOUND' });
-    await this.groupScope.assertCanManage(actor, test.groupId);
+    const access = await this.access.loadOnline(actor, testId);
+    const { test } = access;
     const key = await this.keys.findKey(testId);
     if (key.length !== (test.questionCount ?? 0))
       throw new ConflictException({ code: 'KEY_INCOMPLETE', details: { keyCount: key.length } });
-    return { test, key };
+    return { test, key, members: new Set((await this.access.roster(access)).map((s) => s.id)) };
   }
 
-  /** Oʻquvchi test sanasida guruhda, qator xatosiz. */
-  private async rowOf(test: TestRow, req: PaperAnswersRequest): Promise<AttemptAnswers> {
-    if (!(await this.repo.isEnrolled(req.studentId, test.groupId, test.date)))
-      throw new NotFoundException({ code: 'STUDENT_NOT_IN_GROUP' });
+  private rowOf(test: TestRow, req: PaperAnswersRequest): AttemptAnswers {
     const parsed = parseAnswerRow(
       req.answers,
       test.questionCount ?? 0,

@@ -13,6 +13,7 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
+import { attachPaper } from '../../test/test-paper.js';
 
 let t: TestApp;
 let db: Database;
@@ -115,6 +116,7 @@ describe('T-260 GET /guardian/home (MG-01)', () => {
       }),
     ));
     await call('PUT', `tests/${testId}/key`, teacher, { text: 'abcda' });
+    await attachPaper(db, testId);
     await call('POST', `tests/${testId}/open`, teacher);
     const gen = await call('POST', 'billing/invoices/generate', admin, { period: '2026-12' });
     expect(gen.statusCode).toBeLessThan(300);

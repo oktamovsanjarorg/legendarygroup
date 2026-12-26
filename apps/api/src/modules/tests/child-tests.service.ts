@@ -1,4 +1,10 @@
-import type { GuardianLastTest, GuardianTestResult } from '@lg/contracts';
+import type {
+  AttemptStatus,
+  GuardianAssignedTest,
+  GuardianLastTest,
+  GuardianTestResult,
+} from '@lg/contracts';
+import type { TestAttemptRow } from '@lg/db';
 import type { Clock } from '@lg/domain';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
@@ -10,6 +16,9 @@ import { childTestResult, groupAverage } from './child-tests.logic.js';
 import { stateOf } from './online-tests.logic.js';
 import { OnlineTestsRepository } from './online-tests.repository.js';
 import { TestsRepository } from './tests.repository.js';
+
+const attemptStatus = (s: AttemptStatus | undefined): GuardianAssignedTest['status'] =>
+  s === undefined ? 'not_started' : s === 'started' ? 'in_progress' : 'done';
 
 /** T-260/T-261: ota-ona uchun farzandning onlayn test natijalari (doira — `StudentScopeService`). */
 @Injectable()
@@ -29,7 +38,10 @@ export class ChildTestsService {
     const own = test?.mode === 'online' ? await this.repo.find(testId, studentId) : undefined;
     if (!test || !own || own.status === 'started')
       throw new NotFoundException({ code: 'TEST_NOT_FOUND' });
-    const [key, all] = await Promise.all([this.keys.findKey(testId), this.repo.finished(testId)]);
+    const [key, all] = await Promise.all([
+      this.keys.findKey(testId),
+      this.peers(testId, studentId, own),
+    ]);
     const out = childTestResult({
       test,
       own,
@@ -41,6 +53,35 @@ export class ChildTestsService {
     return out;
   }
 
+  /**
+   * T-535 «Test berildi»: farzandga berilgan, hozir ochiq testlar va ishlaganmi. Kalit, savol va ball yoʻq —
+   * natija test yopilganda (yoki ustoz yuborganda) boradi.
+   */
+  async assigned(user: RequestUser, studentId: string): Promise<GuardianAssignedTest[]> {
+    await this.scope.assertVisible(user, studentId);
+    const now = this.clock.now();
+    const rows = await this.repo.myTests(studentId, this.clock.today());
+    return rows.flatMap(({ test, attempt }) =>
+      stateOf(test.settings, now) === 'open'
+        ? [
+            {
+              testId: test.id,
+              title: test.title,
+              questionCount: test.questionCount ?? 0,
+              closesAt: test.settings.closesAt ?? null,
+              status: attemptStatus(attempt?.status),
+            },
+          ]
+        : [],
+    );
+  }
+
+  /** Solishtirish faqat farzandning guruhdoshlari bilan; tanlangan oʻquvchilar testida — oʻzi. */
+  private async peers(testId: string, studentId: string, own: TestAttemptRow) {
+    const peers = await this.repo.finishedPeers(testId, studentId);
+    return peers.length ? peers : [own];
+  }
+
   /** Oxirgi topshirilgan test va `submittedAt` (Diqqat kartasidagi «yangi natija» uchun). */
   async latest(
     user: RequestUser,
@@ -50,7 +91,7 @@ export class ChildTestsService {
     const row = await this.repo.lastFinished(studentId);
     const score = row && scoreView(row.attempt.result);
     if (!row?.attempt.submittedAt || !score) return null;
-    const all = await this.repo.finished(row.test.id);
+    const all = await this.repo.finishedPeers(row.test.id, studentId);
     return {
       submittedAt: row.attempt.submittedAt,
       test: {
