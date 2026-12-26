@@ -41,7 +41,7 @@ yoki tanlangan oʻquvchilarga; yordamchi ustoz ham test beradi.
 3. **Kim boshqaradi:** maqsad guruhlardan biriga bugun biriktirilgan ustoz (asosiy yoki yordamchi) yoki guruhga berilmagan
    testning muallifi. Boshqaga — 404. Umumiy testda ustoz faqat oʻz guruhi oʻquvchilarini koʻradi; «Kimga»ni saqlaganda
    unga koʻrinmaydigan guruhlar oʻchmaydi.
-4. **Xabar fayl va kalitsiz ketmaydi:** `PUT /tests/online` nom, fayl, kalit va «kimga»ni bitta tranzaksiyada saqlab,
+4. **Xabar fayl va kalitsiz ketmaydi:** `PUT /tests/:id/online` nom, fayl, kalit va «kimga»ni bitta tranzaksiyada saqlab,
    keyin yuboradi (id — klientdan, idempotent). Savollar soni javoblardan sanaladi, chegara bitta: 200.
 5. **Natija oʻzi eʼlon qilinadi:** test yopilib, ochiq urinish qolmagach daqiqalik cron `published` qiladi — «Natijalar»,
    reyting va ota-ona xabari shundan. Ustoz oldinroq ham yuborishi mumkin; keyin kelgan natijalar uchun — qayta yuborish.

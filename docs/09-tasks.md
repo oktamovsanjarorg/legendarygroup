@@ -1580,7 +1580,7 @@
 ### ✅ T-535 · «Testlar»: pastki menyuda, bitta sahifada, bir nechta guruhga
 
 - **Sabab (egasi, 2026-12-26):** maket tasdiqlandi — «Testlar» pastki menyuda, guruhga kirish shart emas; nom, fayl, javoblar bitta sahifada; bir nechta guruhga yoki tanlangan oʻquvchilarga; yordamchi ustoz ham test bera oladi. **Talablar:** FR-TST-1, FR-TST-3…7, FR-GRD-3, FR-GRD-5, BR-34, BR-45, BR-46, Q-62 · **Bogʻliq:** T-272, T-275, T-280 · **Bajaruvchi:** Claude
-- **Baza va API:** `test_targets` (0067, faqat qoʻshiladi), `tests.group_id` boʻsh boʻlishi mumkin; `GET /tests/mine`, `PUT /tests/online`, `PUT /tests/:id/targets`; qoidalar — ADR 0013 qoʻshimchasi.
+- **Baza va API:** `test_targets` (0067, faqat qoʻshiladi), `tests.group_id` boʻsh boʻlishi mumkin; `GET /tests/mine`, `PUT /tests/:id/online`, `PUT /tests/:id/targets`; qoidalar — ADR 0013 qoʻshimchasi.
 - **Ekranlar:** MT-07, MT-12, MT-14, MT-01 («Bugun»da testlar), MG-01 «Test berildi»; Direktor/Admin — «Menyu» ichida, pastki menyusi oʻzgarmadi.
 - **Tuzatilgan xatolar:** xabar savollar faylidan oldin ketardi; onlayn test natijasi «Natijalar» va ota-onaga bormasdi; forma 300, server 200 savol qabul qilardi; topshirish bilan birga kelgan oxirgi javoblar saqlanmasdi (kalit tuzatilganda ball notoʻgʻri sanalardi).
 - **Keyin (contract):** `tests.group_id` va `tests_mirror_group_target` triggerini olib tashlash.
