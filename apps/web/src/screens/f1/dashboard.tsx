@@ -118,7 +118,7 @@ export function DashboardView({ title, k, lessons, onOpen, canOpen }: Props) {
           <ul className="flex flex-col divide-y divide-border">
             {lessons.map((l) => (
               <li key={l.id} className="flex items-center gap-3 py-2 text-sm">
-                <span className="w-11 font-medium tabular-nums text-text">{l.start}</span>
+                <span className="w-11 shrink-0 font-medium tabular-nums text-text">{l.start}</span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-text">{l.group}</span>
                   <span className="truncate text-xs text-text-muted">

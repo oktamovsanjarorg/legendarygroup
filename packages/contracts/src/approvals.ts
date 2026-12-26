@@ -87,6 +87,18 @@ export const DecideApprovalRequest = z.object({
 });
 export type DecideApprovalRequestInput = z.infer<typeof DecideApprovalRequest>;
 
+/** So'rov kimga va nimaga tegishli — server payload'dagi ID'lardan yig'adi (faqat ko'rsatish). */
+export const ApprovalSubjectSchema = z.object({
+  studentName: z.string().nullable(),
+  groupName: z.string().nullable(),
+  /** Bekor qilinadigan to'lov summasi; boshqa turlarda `null` (refund — payload'da). */
+  amount: z.string().nullable(),
+  /** `YYYY-MM-DD`: to'langan kun, dars kuni yoki so'ralgan kun. */
+  date: z.string().nullable(),
+  method: z.enum(PAYMENT_METHODS).nullable(),
+});
+export type ApprovalSubject = z.infer<typeof ApprovalSubjectSchema>;
+
 export const ApprovalRequestSchema = z.object({
   id: z.string().uuid(),
   branchId: z.string().uuid(),
@@ -103,6 +115,7 @@ export const ApprovalRequestSchema = z.object({
   expiresAt: z.string(),
   createdAt: z.string(),
   updatedAt: z.string(),
+  subject: ApprovalSubjectSchema.optional(),
 });
 export type ApprovalRequest = z.infer<typeof ApprovalRequestSchema>;
 

@@ -12,6 +12,7 @@ import { HolidaysController } from './lessons/holidays.controller.js';
 import { HolidaysService } from './lessons/holidays.service.js';
 import { LessonHeldService } from './lessons/lesson-held.service.js';
 import { LessonMakeupService } from './lessons/lesson-makeup.service.js';
+import { LessonSubjectService } from './lessons/lesson-subject.service.js';
 import { LessonSyncService } from './lessons/lesson-sync.service.js';
 import { LessonsQueryService } from './lessons/lessons-query.service.js';
 import { LessonsController } from './lessons/lessons.controller.js';
@@ -42,6 +43,7 @@ import { RoomsService } from './rooms.service.js';
     LessonHeldService,
     LessonsCron,
     LessonsQueryService,
+    LessonSubjectService,
     LessonsService,
     LessonMakeupService,
     HolidaysService,
@@ -54,6 +56,7 @@ import { RoomsService } from './rooms.service.js';
     GroupScopeService,
     GroupsQueryService,
     LessonsQueryService,
+    LessonSubjectService,
   ],
 })
 export class OrgModule {}

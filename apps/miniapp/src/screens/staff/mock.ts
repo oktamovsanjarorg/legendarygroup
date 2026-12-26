@@ -59,6 +59,7 @@ export const APPROVALS: ApprovalRequest[] = [
     type: 'discount',
     requestedBy: 'Admin: Rahimova Gulnoza',
     reason: 'Aka-uka chegirmasi: ikkinchi farzand ham shu markazda oʻqiydi.',
+    summary: { who: 'Aliyev Sardor · IELTS 6.0 — B1', what: '' },
     details: [
       { label: 'Oʻquvchi', value: 'Aliyev Sardor' },
       { label: 'Chegirma', value: '25% (limit 10%)' },
@@ -71,6 +72,7 @@ export const APPROVALS: ApprovalRequest[] = [
     type: 'reversal',
     requestedBy: 'Admin: Rahimova Gulnoza',
     reason: 'Toʻlov notoʻgʻri oʻquvchiga kiritilgan.',
+    summary: { who: 'Aliyeva Madina · IELTS 7.0 — B2', what: '650 000 soʻm · 10-noyabr, naqd' },
     details: [
       { label: 'Chek', value: 'LG-2026-000498' },
       { label: 'Summa', value: '650 000 soʻm' },

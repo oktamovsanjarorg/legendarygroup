@@ -34,6 +34,7 @@ import { PaymentPreviewService } from './payment-preview.service.js';
 import { UnpaidListService } from './unpaid-list.service.js';
 import { PaymentHistoryService } from './payment-history.service.js';
 import { PaymentViewService } from './payment-view.service.js';
+import { PaymentSubjectService } from './payment-subject.service.js';
 import { PaymentsService } from './payments.service.js';
 import { ReceiptPdfService } from './receipt-pdf.service.js';
 import { StornoCashRepository } from './storno-cash.repository.js';
@@ -84,6 +85,7 @@ import { StudentBalancesService } from './student-balances.service.js';
     ReceiptSendController,
   ],
   providers: [
+    PaymentSubjectService,
     ClosedMonthRepository,
     ClosedMonthStornoService,
     GroupPaymentsService,
@@ -126,6 +128,7 @@ import { StudentBalancesService } from './student-balances.service.js';
     StudentDeleteService,
   ],
   exports: [
+    PaymentSubjectService,
     BillingService,
     BillingRepository,
     BillingBalanceRepository,

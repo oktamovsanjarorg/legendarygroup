@@ -126,6 +126,37 @@ describe('Approvals API (T-119, 02 §5)', () => {
     expect(await statusOf(r.id)).toBe('pending');
   });
 
+  it('soʻrovda oʻquvchi, guruh, summa va kun koʻrinadi (roʻyxatda ham)', async () => {
+    const made = await Promise.all([
+      request('reversal', { paymentId: f.payment, reason: 'Kassa xatosi' }),
+      request('attendance_edit', {
+        lessonId: f.lesson,
+        studentId: f.student,
+        status: 'excused',
+        reason: 'Kasal edi',
+      }),
+      request('refund', {
+        studentId: f.student,
+        amount: '1000',
+        method: 'cash',
+        reason: 'Qaytarish',
+      }),
+      request('discount', { enrollmentId: f.enrollment, percent: 30, reason: 'Aka-uka' }),
+    ]);
+    const list = (await call('GET', 'approvals?status=pending', 'director')).json<
+      { id: string; subject: Record<string, string | null> }[]
+    >();
+    const [reversal, edit, refund, discount] = made.map(
+      (m) => list.find((x) => x.id === m.id)?.subject,
+    );
+    const who = { studentName: 'Ali Valiyev', groupName: 'M-1' };
+    const paidOn = formatDateToYmd(new Date(Date.now() - 86_400_000));
+    expect(reversal).toEqual({ ...who, amount: '2000000', date: paidOn, method: 'cash' });
+    expect(edit).toEqual({ ...who, amount: null, date: addDays(today, -35), method: null });
+    expect(refund).toMatchObject({ ...who, date: today });
+    expect(discount).toMatchObject({ ...who, date: today });
+  });
+
   it('chegirma (BR-18): tasdiqlansa enrollment’ga qoʻyiladi', async () => {
     const r = await request('discount', {
       enrollmentId: f.enrollment,

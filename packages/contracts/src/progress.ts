@@ -7,7 +7,10 @@ export const StudentRankingItemSchema = z.object({
   studentCode: z.string(),
   rank: z.number().int().positive(),
   attendanceRatePercent: z.number().min(0).max(100),
+  /** Uy vazifasi o'rtachasi. */
   averageGrade: z.number().min(0).max(100),
+  /** Faollik o'rtachasi — uy vazifasiga qo'shilmaydi. */
+  averageActivityGrade: z.number().min(0).max(100).optional(),
   averageTestScorePercent: z.number().min(0).max(100),
   compositeScore: z.number().min(0).max(100),
   totalLessons: z.number().int().nonnegative(),
@@ -57,7 +60,10 @@ export const StudentProgressResponseSchema = z.object({
   groupName: z.string(),
   rank: z.number().int().positive().nullable(),
   totalStudents: z.number().int().positive().nullable(),
+  /** Uy vazifasi o'rtachasi. */
   averageGrade: z.number().min(0).max(100),
+  /** Faollik o'rtachasi — uy vazifasiga qo'shilmaydi. */
+  averageActivityGrade: z.number().min(0).max(100).optional(),
   attendanceRatePercent: z.number().min(0).max(100),
   averageTestScorePercent: z.number().min(0).max(100),
   compositeScore: z.number().min(0).max(100),
