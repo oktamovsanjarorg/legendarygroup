@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.30.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.30.0...legendarygroup-v0.30.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **auth:** T-534 kirish yoʻllarida IP boʻyicha cheklov ([#364](https://github.com/oktamovsanjarorg/legendarygroup/issues/364)) ([3e405e5](https://github.com/oktamovsanjarorg/legendarygroup/commit/3e405e597707071c2887e2ad38ed13af91f0c486))
+
 ## [0.30.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.29.2...legendarygroup-v0.30.0) (2026-12-25)
 
 
