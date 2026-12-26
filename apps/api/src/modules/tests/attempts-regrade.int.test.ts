@@ -198,3 +198,17 @@ describe('T-277 qayta baholash (BR-46)', () => {
     expect((await call('POST', `tests/${id}/questions/9/void`, teacher)).statusCode).toBe(400);
   });
 });
+
+describe('T-535: topshirish bilan birga kelgan javoblar', () => {
+  it('BR-45: saqlanadi — oʻquvchi ularni koʻradi va kalit tuzatilganda ball shulardan sanaladi', async () => {
+    const id = await openTest();
+    await call('POST', `tests/${id}/attempt`, pupil);
+    const answers = { '1': 'a', '2': 'b', '3': 'c', '4': 'd', '5': 'd' };
+    await call('POST', `tests/${id}/attempt/submit`, pupil, { clientSeq: 1, answers });
+    const [row] = await db.select().from(testAttempts).where(eq(testAttempts.testId, id));
+    expect(row?.answers).toEqual(answers);
+    expect((await call('PUT', `tests/${id}/key`, teacher, { text: 'abcdd' })).statusCode).toBe(200);
+    await deliverKeyChanged(id);
+    expect((await result(id))?.score).toBe(5);
+  });
+});

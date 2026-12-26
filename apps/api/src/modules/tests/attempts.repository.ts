@@ -104,6 +104,8 @@ export class AttemptsRepository {
       .update(testAttempts)
       .set({
         status: input.status,
+        // Topshirish bilan birga kelgan oxirgi javoblar ham: ball shulardan, qayta baholash ham shulardan.
+        answers: attempt.answers,
         submittedAt: input.submittedAt,
         keyVersion: input.keyVersion,
         result: graded.resultJson,
