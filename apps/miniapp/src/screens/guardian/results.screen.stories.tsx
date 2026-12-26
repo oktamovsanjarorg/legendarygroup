@@ -39,6 +39,7 @@ export const MG02_NewStudent: Story = {
           missedInRow: 0,
           attendance: [],
           grades: [],
+          activity: [],
           tests: [],
         },
       }}

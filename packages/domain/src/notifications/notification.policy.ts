@@ -104,11 +104,11 @@ const TEMPLATE_RENDERERS: Record<NotificationType, TemplateRenderer> = {
   }),
   weekly_parent_report: (p) => ({
     title: `Haftalik xulosa: ${p.studentName ?? 'Farzandingiz'}`,
-    body: `📅 Davomat: ${p.attendedLessons ?? 0}/${p.totalLessons ?? 0} dars\n⭐️ Oʻrtacha baho: ${p.averageGrade ?? '—'}${p.oral ? `\n🗣 Savol-javob: ${p.oral}` : ''}\n💳 Toʻlov holati: ${p.paymentStatus ?? 'Toʻlangan'}${p.comments ? `\n📝 Ustoz izohi: ${p.comments}` : ''}${p.miniAppUrl ? `\n\nBatafsil: ${p.miniAppUrl}` : ''}`,
+    body: `📅 Davomat: ${p.attendedLessons ?? 0}/${p.totalLessons ?? 0} dars\n⭐️ Uy vazifasi (oʻrtacha): ${p.averageGrade ?? '—'}${p.activityGrade == null ? '' : `\n🙋 Faollik (oʻrtacha): ${String(p.activityGrade)}`}${p.oral ? `\n🗣 Savol-javob: ${p.oral}` : ''}\n💳 Toʻlov holati: ${p.paymentStatus ?? 'Toʻlangan'}${p.comments ? `\n📝 Ustoz izohi: ${p.comments}` : ''}${p.miniAppUrl ? `\n\nBatafsil: ${p.miniAppUrl}` : ''}`,
   }),
   monthly_parent_report: (p) => ({
     title: `Oylik hisobot: ${p.studentName ?? 'Farzandingiz'}`,
-    body: `📊 Davomat: ${p.attendance ?? '—'}\n⭐️ Oʻrtacha baho: ${p.averageGrade ?? '—'}${p.oral ? `\n🗣 Savol-javob: ${p.oral}` : ''}\n📝 Test natijalari: ${p.testScore ?? '—'}\n🏆 Guruhdagi oʻrni: ${p.rank ?? '—'}/${p.totalStudents ?? '—'}${p.miniAppUrl ? `\n\nBatafsil: ${p.miniAppUrl}` : ''}`,
+    body: `📊 Davomat: ${p.attendance ?? '—'}\n⭐️ Uy vazifasi (oʻrtacha): ${p.averageGrade ?? '—'}${p.activityGrade == null ? '' : `\n🙋 Faollik (oʻrtacha): ${String(p.activityGrade)}`}${p.oral ? `\n🗣 Savol-javob: ${p.oral}` : ''}\n📝 Test natijalari: ${p.testScore ?? '—'}\n🏆 Guruhdagi oʻrni: ${p.rank ?? '—'}/${p.totalStudents ?? '—'}${p.miniAppUrl ? `\n\nBatafsil: ${p.miniAppUrl}` : ''}`,
   }),
   announcement: (p) => ({
     title: String(p.title ?? 'Markaz eʼloni'),

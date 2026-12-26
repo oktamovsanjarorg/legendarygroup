@@ -1576,3 +1576,8 @@
 - **Server:** `enrollments.first_month_full` (0066, faqat qoʻshiladi, standart `false` — hozirgi qoida); hamma hisob bitta joydan (`billedFrom`, `enrollmentLine`): birinchi oy, generator, sana tuzatish, kredit, toʻlov muddati. `GET /billing/first-month` → `askFullMonth` — savol kerakmi. Maydon yuborilmasa — qolgan darslar.
 - **Mini App:** MS-04a «Yangi oʻquvchi», lidni aylantirish, MS-23a «Guruhga yozish», bot soʻrovini qabul qilish (kelgan kun — bugun; faqat Direktor/Admin). Botdagi bir bosishli tugma va web panel (ADR 0008) soʻramaydi — qolgan darslar.
 - Testlar: `first-month-full.int.test.ts`, `first-month-flow.test.tsx`.
+
+### ✅ T-536 · Koʻrikda topilgan besh xato
+
+- **Sabab (egasi, 2026-12-26):** hamma sahifa koʻrigi; koʻrinish oʻzgarmaydi, faqat xato tuzatiladi. **Talablar:** FR-GRD-5, FR-RPT-2, FR-RPT-3, BR-16, BR-17, BR-18, BR-30, BR-33 · **Bajaruvchi:** Claude
+- **Bajarildi:** tasdiqlash soʻrovida (Mini App, veb, roʻyxat) oʻquvchi, guruh, summa va kun (`ApprovalRequest.subject`); «Uy vazifasi» oʻrtachasidan faollik ajratildi (Natijalar, ota-ona xulosasi, `averageActivityGrade`) — reyting bali oʻzgarmadi; veb bosh sahifada «09:00»; `CopyField` uzun qiymatni sindiradi; 320 px da usul filtri sigʻadi. Migratsiya yoʻq.

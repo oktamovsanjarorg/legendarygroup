@@ -1,6 +1,6 @@
 import type { ApprovalRequest } from '@lg/contracts';
 import { miniappMessages as m, webMessages as t } from '@lg/i18n';
-import { cleanup, screen, waitFor } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type Call, fakeApi, json, renderApp } from '../../test/app.js';
@@ -15,6 +15,13 @@ const req = {
   requestedByName: 'Admin Ali',
   status: 'pending',
   expiresAt: '2026-11-16T05:00:00Z',
+  subject: {
+    studentName: 'Vali Aliyev',
+    groupName: '9-A',
+    amount: null,
+    date: '2026-11-14',
+    method: null,
+  },
 } as unknown as ApprovalRequest;
 const handler = (c: Call) => {
   if (c.path === '/approvals?status=pending') return json(200, [req]);
@@ -40,7 +47,10 @@ describe('W-31 Tasdiqlash soʻrovlari (T-119, 02 §5)', () => {
     renderApp('/approvals');
     const user = userEvent.setup();
     await user.click(await screen.findByText('Admin Ali'));
-    expect(screen.getByText(/100\s000/)).toBeTruthy();
+    const drawer = within(screen.getByRole('dialog', { name: m.approvals.types.refund }));
+    expect(drawer.getByText(/100\s000/)).toBeTruthy();
+    expect(drawer.getByText('Vali Aliyev')).toBeTruthy();
+    expect(drawer.getByText('14-noyabr')).toBeTruthy();
     await user.click(screen.getByRole('button', { name: m.approvals.approve }));
     await waitFor(() =>
       expect(calls.find((c) => c.method === 'POST')).toEqual({

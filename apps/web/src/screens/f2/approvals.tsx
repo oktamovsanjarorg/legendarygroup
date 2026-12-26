@@ -1,4 +1,4 @@
-import { formatDateShort, formatTime, miniappMessages as m, webMessages as t } from '@lg/i18n';
+import { formatDate, formatTime, miniappMessages as m, webMessages as t } from '@lg/i18n';
 import { Badge, Button, type ColumnDef, DataTable, Drawer, PageHeader } from '@lg/ui-web';
 
 export interface WebApproval {
@@ -6,11 +6,12 @@ export interface WebApproval {
   type: keyof typeof m.approvals.types;
   requestedBy: string;
   reason: string;
+  summary: { who: string; what: string };
   details: readonly { label: string; value: string }[];
   expiresAt: Date;
 }
 
-const when = (d: Date) => `${formatDateShort(d)} ${formatTime(d)}`;
+const when = (d: Date) => `${formatDate(d, { withYear: false })} ${formatTime(d)}`;
 
 const columns: ColumnDef<WebApproval, unknown>[] = [
   {
@@ -18,6 +19,17 @@ const columns: ColumnDef<WebApproval, unknown>[] = [
     header: t.approvalsWeb.cols.type,
     enableSorting: false,
     cell: ({ row }) => <span className="font-medium">{m.approvals.types[row.original.type]}</span>,
+  },
+  {
+    id: 'subject',
+    header: t.approvalsWeb.cols.subject,
+    enableSorting: false,
+    cell: ({ row }) => (
+      <span className="flex flex-col">
+        <span>{row.original.summary.who || '—'}</span>
+        <span className="text-text-muted">{row.original.summary.what}</span>
+      </span>
+    ),
   },
   {
     accessorKey: 'requestedBy',

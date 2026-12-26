@@ -35,6 +35,12 @@ export interface TestStatRow {
   averageTestScorePercent: number;
 }
 
+export interface GradeAverages {
+  all: number;
+  homework: number;
+  activity: number;
+}
+
 @Injectable()
 export class ProgressRepository {
   constructor(@Inject(DB_TOKEN) private readonly db: Database) {}
@@ -96,19 +102,37 @@ export class ProgressRepository {
     return new Map(rows.map((r) => [r.studentId, r]));
   }
 
-  /** Guruh o'quvchilarining darsdagi baholar statistikasi */
-  async getGroupGradesStats(groupId: string): Promise<Map<string, number>> {
+  /**
+   * Guruh o'quvchilarining darsdagi baholar o'rtachasi: `all` — reyting bali uchun (FR-GRD-5),
+   * `homework` va `activity` — ko'rsatish uchun alohida.
+   */
+  async getGroupGradesStats(groupId: string): Promise<Map<string, GradeAverages>> {
+    const avgOf = (kind: 'homework' | 'activity') =>
+      sql<
+        number | null
+      >`round((avg(${grades.value}) filter (where ${grades.kind} = ${kind}))::numeric, 1)::float`;
     const rows = await this.db
       .select({
         studentId: grades.studentId,
-        avgGrade: sql<number>`round(avg(${grades.value})::numeric, 1)::float`,
+        all: sql<number>`round(avg(${grades.value})::numeric, 1)::float`,
+        homework: avgOf('homework'),
+        activity: avgOf('activity'),
       })
       .from(grades)
       .innerJoin(lessons, eq(lessons.id, grades.lessonId))
       .where(eq(lessons.groupId, groupId))
       .groupBy(grades.studentId);
 
-    return new Map(rows.map((r) => [r.studentId, Number(r.avgGrade)]));
+    return new Map(
+      rows.map((r) => [
+        r.studentId,
+        {
+          all: Number(r.all),
+          homework: Number(r.homework ?? 0),
+          activity: Number(r.activity ?? 0),
+        },
+      ]),
+    );
   }
 
   /** Guruh o'quvchilarining e'lon qilingan testlar statistikasi */

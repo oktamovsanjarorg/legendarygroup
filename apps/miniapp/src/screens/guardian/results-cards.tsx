@@ -45,6 +45,7 @@ function LessonStrip({ lessons }: { lessons: readonly LessonMark[] }) {
         <p role="status" className="text-base text-text">
           {day(cur.date)}: <b>{statusOf(cur.status).label}</b>
           {cur.grade !== null && ` · ${r.homework} ${cur.grade}`}
+          {cur.activity !== null && ` · ${r.activity} ${cur.activity}`}
         </p>
       )}
     </div>
@@ -90,29 +91,27 @@ export function AttendanceCard({ c }: { c: ChildCharts }) {
   );
 }
 
-/** Uy vazifasi baholari: oʻrtacha, roʻyxat (oxirgi 5), ≥ 3 baho boʻlsa — grafik. */
-export function GradesCard({ c }: { c: ChildCharts }) {
+/** Bitta turdagi baholar: oʻrtacha, roʻyxat (oxirgi 5), ≥ 3 baho boʻlsa — grafik. */
+function MarksCard({ title, points }: { title: string; points: ChildCharts['grades'] }) {
   const avg =
-    c.grades.length > 0
-      ? Math.round(c.grades.reduce((a, g) => a + g.value, 0) / c.grades.length)
-      : null;
+    points.length > 0 ? Math.round(points.reduce((a, g) => a + g.value, 0) / points.length) : null;
   return (
     <Card>
-      <Title>{r.gradesTitle}</Title>
+      <Title>{title}</Title>
       {avg === null ? (
         <p className="text-base text-text-muted">{r.noGrades}</p>
       ) : (
         <>
           <p className="flex items-baseline justify-between gap-3">
             <span className="text-base text-text-muted">
-              {r.gradesCount.replace('{n}', String(c.grades.length))}
+              {r.gradesCount.replace('{n}', String(points.length))}
             </span>
             <span className="text-2xl font-bold tabular-nums text-text">
               {r.average} {avg}
             </span>
           </p>
           <ul className="flex flex-col">
-            {[...c.grades]
+            {[...points]
               .reverse()
               .slice(0, 5)
               .map((g, i) => (
@@ -127,15 +126,25 @@ export function GradesCard({ c }: { c: ChildCharts }) {
           </ul>
         </>
       )}
-      {c.grades.length >= CHART_MIN && (
+      {points.length >= CHART_MIN && (
         <ProgressChart
-          points={c.grades}
-          max={gradeMax(c.grades)}
+          points={points}
+          max={gradeMax(points)}
           emptyLabel={r.chartEmpty}
-          summary={r.gradesTitle}
+          summary={title}
         />
       )}
     </Card>
+  );
+}
+
+/** Uy vazifasi va faollik baholari alohida; faollik — faqat bahosi boʻlsa. */
+export function GradesCard({ c }: { c: ChildCharts }) {
+  return (
+    <>
+      <MarksCard title={r.gradesTitle} points={c.grades} />
+      {c.activity.length > 0 && <MarksCard title={r.activityTitle} points={c.activity} />}
+    </>
   );
 }
 

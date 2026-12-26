@@ -333,6 +333,7 @@ describe('T-501: Hisobotlar toʻplami va eksport (FR-DASH-2, 4)', () => {
     it('T-241: dars va baho yoʻq — null (100% yoki 0 emas); hafta — 7 kun', async () => {
       const r = await t.app.get(ParentDigestService).getDigestReport(studentId, 'weekly');
       expect([r.totalLessons, r.attendanceRatePercent, r.averageGrade]).toEqual([0, null, null]);
+      expect(r.activityGrade).toBeNull();
       expect((Date.parse(r.periodTo) - Date.parse(r.periodFrom)) / 86_400_000).toBe(6);
     });
 

@@ -14,6 +14,7 @@ import { AppException } from '../../common/errors/app.exception.js';
 import type { RequestUser } from '../auth/index.js';
 import { OutboxService } from '../outbox/index.js';
 import { ApprovalExecutor } from './approval-executor.service.js';
+import { ApprovalSubjects } from './approval-subjects.service.js';
 import { ApprovalsRepository, type ApprovalWithUsers } from './approvals.repository.js';
 import { serializeApproval } from './approvals.serializer.js';
 
@@ -28,6 +29,7 @@ export class ApprovalsService {
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(ApprovalExecutor) private readonly executor: ApprovalExecutor,
     @Inject(OutboxService) private readonly outbox: OutboxService,
+    @Inject(ApprovalSubjects) private readonly subjects: ApprovalSubjects,
   ) {}
 
   async createRequest(
@@ -66,13 +68,15 @@ export class ApprovalsService {
     });
 
     const full = await this.repo.findRequestById(row.id);
-    return serializeApproval(full ?? { ...row, requestedByName: null, decidedByName: null });
+    return this.subjects.one(
+      serializeApproval(full ?? { ...row, requestedByName: null, decidedByName: null }),
+    );
   }
 
   async listRequests(query: ApprovalListQueryInput): Promise<ApprovalRequest[]> {
     await this.repo.expirePendingOlderThan(this.clock.now());
     const list = await this.repo.findRequests(query);
-    return list.map(serializeApproval);
+    return this.subjects.attach(list.map(serializeApproval));
   }
 
   async getRequestById(id: string): Promise<ApprovalRequest> {
@@ -80,7 +84,7 @@ export class ApprovalsService {
     if (!row) {
       throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Soʻrov topilmadi');
     }
-    return serializeApproval(row);
+    return this.subjects.one(serializeApproval(row));
   }
 
   async decide(
@@ -102,7 +106,7 @@ export class ApprovalsService {
     if (!updated) {
       throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Soʻrov topilmadi');
     }
-    return serializeApproval(updated);
+    return this.subjects.one(serializeApproval(updated));
   }
 
   private validatePendingState(req: ApprovalWithUsers): void {

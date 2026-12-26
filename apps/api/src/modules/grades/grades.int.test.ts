@@ -272,6 +272,8 @@ describe('T-301 Baholar va ustoz izohlari (FR-GRD-1, 2, BR-33)', () => {
       expect(data.students[0]?.averageGrade).toBeGreaterThan(data.students[1]!.averageGrade);
       expect(data.students[1]?.studentId).toBe(student2Id);
       expect(data.students[1]?.rank).toBe(2);
+      // Uy vazifasi (5) oʻrtachasiga faollik (4) qoʻshilmaydi — ikkalasi alohida.
+      expect(data.students[0]).toMatchObject({ averageGrade: 5, averageActivityGrade: 4 });
       // T-303 review: 0–5 shkala — baho 100 ballga keltiriladi; testsiz guruhda ball
       // (baho×45 + davomat×20)/65; avval baho foiz deb olinib, ball ~20 chiqardi.
       const top = data.students[0]!;
@@ -298,6 +300,7 @@ describe('T-301 Baholar va ustoz izohlari (FR-GRD-1, 2, BR-33)', () => {
       expect(data.totalStudents).toBeNull();
       expect(data.compositeScore).toBe(0);
       expect(data.gradesTrend.length).toBe(2);
+      expect(data).toMatchObject({ averageGrade: 5, averageActivityGrade: 4 });
     });
 
     it('ustoz oʻquvchi progressida reytingni (oʻrin, jami) koʻradi', async () => {
