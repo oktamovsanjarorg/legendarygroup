@@ -25,6 +25,7 @@ export function useLessonAttendance(lessonId: string) {
         students: roster(att),
         saved: savedMarks(att),
         canEdit: att.canEdit,
+        editUntil: att.editUntil ?? null,
         date: att.date,
         /** T-312: tezkor test shu guruhga, dars kuniga yoziladi. */
         groupId: lesson.group.id,
@@ -35,7 +36,7 @@ export function useLessonAttendance(lessonId: string) {
 
 export interface MarkInput {
   marks: Marks;
-  /** BR-30: o'tgan kun — sabab bilan. */
+  /** BR-30: o'tgan kun tuzatishi sababi (ixtiyoriy). */
   reason?: string;
 }
 

@@ -1,4 +1,3 @@
-import { errorMessages } from '@lg/i18n';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { OfflineFrame, stateStories } from '../story-kit.js';
 import { LessonView, SummaryCard } from './lesson.js';
@@ -80,6 +79,19 @@ export const SavedOffline: Story = {
     </OfflineFrame>
   ),
 };
+/** BR-30: kechagi dars — ustoz 3 kun tuzata oladi. */
+export const Yesterday: Story = {
+  render: () => (
+    <LessonView
+      lesson={LESSON}
+      students={ROSTER}
+      saved={ALL_PRESENT}
+      attendanceNote="Kechagi dars. Davomatni 28-dekabrgacha tuzatsa boʻladi."
+      grades={GRADES}
+      onSave={save}
+    />
+  ),
+};
 /** BR-30/37: o'tgan dars — davomat yopiq, baho ochiq. */
 export const Locked: Story = {
   render: () => (
@@ -87,7 +99,7 @@ export const Locked: Story = {
       lesson={LESSON}
       students={ROSTER}
       saved={ALL_PRESENT}
-      attendanceLocked={errorMessages.ATTENDANCE_LOCKED_PAST}
+      attendanceLocked="20-dekabr darsi · davomat yopilgan"
       grades={GRADES}
       onSave={save}
     />

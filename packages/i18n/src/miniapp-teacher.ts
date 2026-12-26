@@ -183,6 +183,13 @@ export const teacherMessages = {
     noGrades: 'Baho qoʻyilmadi',
     notify:
       'Kelmaganlarning ota-onasiga xabar {time} da ketadi. Shu vaqtgacha «keldi» qilsangiz, xabar ketmaydi.',
+    /** BR-30: guruh nomi tagidagi qator. */
+    attendanceClosed: '{date} darsi · davomat yopilgan',
+    attendanceFuture: '{date} darsi · hali boʻlmagan',
+    /** BR-30: ustoz oʻtgan dars davomatini 3 kun tuzata oladi. */
+    editYesterday: 'Kechagi dars. Davomatni {until}gacha tuzatsa boʻladi.',
+    editPast: '{date} darsi. Davomatni {until}gacha tuzatsa boʻladi.',
+    editLastDay: '{date} darsi. Davomatni bugun kechgacha tuzatsa boʻladi.',
     results: 'Natijalar PDF',
     resultsAfterSave: 'Natijalar PDF — avval saqlang',
   },

@@ -47,8 +47,10 @@ export interface LessonViewProps {
   students: readonly RosterStudent[];
   /** Avval saqlangan davomat (BR-30). */
   saved?: Marks;
-  /** Davomatni o'zgartirib bo'lmaydi (BR-30) — sababi matnda. */
+  /** Davomatni o'zgartirib bo'lmaydi (BR-30) — guruh nomi tagida bitta qator. */
   attendanceLocked?: string;
+  /** BR-30: o'tgan dars hali ochiq — qachongacha tuzatsa bo'ladi. */
+  attendanceNote?: string;
   /** `null` — guruhda baholash yoqilmagan. */
   grades: LessonGrades | null;
   /** BR-37: ustoz hali boʻlmagan darsga baho qoʻymaydi (oʻtganida muddat yoʻq). */
@@ -59,7 +61,7 @@ export interface LessonViewProps {
   onQuickTest?: () => void;
   /** Guruh jurnali — natijalar PDF/Excel (ruxsat boʻlmasa berilmaydi). */
   onResults?: () => void;
-  /** Xodim, o'tgan kun (BR-30): davomat o'zgarsa sabab majburiy. */
+  /** Xodim, o'tgan kun (BR-30): sabab ixtiyoriy. */
   reason?: { value: string; onChange: (v: string) => void };
 }
 
@@ -135,7 +137,6 @@ function useLessonForm(p: LessonViewProps) {
     text: saveText({ attendance: q.attendance, marks, total: p.students.length, grades: q.n }),
     onClick: save,
     loading: p.saving,
-    disabled: q.attendance && p.reason !== undefined && p.reason.value.trim().length < 3,
     visible: p.students.length > 0 && (q.attendance || q.n > 0),
   });
   // Saqlanmagan oʻzgarish: boshqa ekranga oʻtilsa yoʻqoladi.
@@ -192,13 +193,12 @@ function KindPicker(p: {
   );
 }
 
-/** Yuqoridagi ogohlantirishlar: xulosa, davomat qulfi. */
-function Notices(p: { props: LessonViewProps; summary: LessonSummary | null }) {
-  const box = 'mx-4 rounded-xl bg-surface-alt p-3 text-sm text-text';
+/** Yuqoridagi ogohlantirishlar: xulosa, o'tgan darsni qachongacha tuzatsa bo'ladi. */
+function Notices(p: { note?: string; summary: LessonSummary | null }) {
   return (
     <>
       {p.summary && <SummaryCard s={p.summary} />}
-      {p.props.attendanceLocked && <p className={box}>{p.props.attendanceLocked}</p>}
+      {p.note && <p className="mx-4 rounded-xl bg-primary/10 p-3 text-sm text-primary">{p.note}</p>}
     </>
   );
 }
@@ -228,8 +228,8 @@ export function LessonView(p: LessonViewProps) {
   const markOf = (id: string): AttendanceMark => f.marks[id] ?? { kind: 'present' };
   return (
     <main className="flex flex-col gap-3 pb-6">
-      <LessonHeader lesson={p.lesson} />
-      <Notices props={p} summary={f.summary} />
+      <LessonHeader lesson={p.lesson} locked={p.attendanceLocked} />
+      <Notices note={p.attendanceNote} summary={f.summary} />
       {!p.attendanceLocked && <ReasonBlock reason={p.reason} />}
       <QuickTestLink onClick={p.onQuickTest} />
       {p.grades && kind && <KindPicker kinds={p.grades.kinds} value={kind} onChange={setKind} />}
@@ -241,7 +241,9 @@ export function LessonView(p: LessonViewProps) {
               name={s.name}
               mark={markOf(s.id)}
               preExcused={s.preExcused}
-              disabled={busy || Boolean(p.attendanceLocked)}
+              disabled={busy}
+              locked={Boolean(p.attendanceLocked)}
+              unmarked={Boolean(p.attendanceLocked) && !p.saved?.[s.id]}
               onToggle={() => setMark(s.id, toggled(markOf(s.id)))}
               onMore={() => setSheetFor(s)}
             >

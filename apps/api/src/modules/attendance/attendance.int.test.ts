@@ -1,6 +1,7 @@
 import type { DayAttendance, GroupAttendance, LessonAttendance, RoleCode } from '@lg/contracts';
 import {
   attendance,
+  auditLogs,
   closeDb,
   createDb,
   type Database,
@@ -10,9 +11,10 @@ import {
   lessons,
   seed,
 } from '@lg/db';
-import { eq } from 'drizzle-orm';
-import { addDays, formatDateToYmd } from '@lg/domain';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { and, eq } from 'drizzle-orm';
+import { addDays, type Clock, formatDateToYmd, tashkentInstant } from '@lg/domain';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
 import { UnmarkedLessonsService } from './unmarked-lessons.service.js';
@@ -204,34 +206,107 @@ describe('T-111, T-112, T-113 Davomat tizimi (BR-29, BR-30, BR-31, BR-32)', () =
     expect(res.json<{ code: string }>().code).toBe('STUDENT_NOT_ENROLLED');
   });
 
-  it('BR-30 ustoz oʻtgan kungi dars davomatini oʻzgartira olmaydi (409 Conflict)', async () => {
-    const res = await call('POST', `attendance/lessons/${pastLessonId}`, teacherToken, {
-      items: [{ studentId: student1Id, status: 'present' }],
+  /** Oʻtgan dars, soat `days` kun keyin: muddat haqiqiy kunga (oy boshiga) bogʻliq boʻlmasin. */
+  const daysAfterLesson = async (lessonDate: string, days: number, run: () => Promise<void>) => {
+    const clock = t.app.get<Clock>(CLOCK_TOKEN);
+    const now = tashkentInstant(addDays(lessonDate, days), '20:00');
+    const spies = [
+      vi.spyOn(clock, 'now').mockImplementation(() => new Date(now)),
+      vi.spyOn(clock, 'nowMs').mockImplementation(() => now.getTime()),
+      vi.spyOn(clock, 'today').mockImplementation(() => formatDateToYmd(now)),
+    ];
+    try {
+      await run();
+    } finally {
+      for (const s of spies) s.mockRestore();
+    }
+  };
+  const lessonOn = async (date: string) => {
+    const [l] = await db
+      .insert(lessons)
+      .values({ groupId, date, startTime: '07:00', endTime: '08:00', teacherId: teacherUserId })
+      .returning();
+    return l!.id;
+  };
+  /** Oʻtgan oyning 10-kuni: 3 kunlik muddat oy ichida. */
+  const MID = `${addDays(`${TODAY.slice(0, 7)}-01`, -1).slice(0, 7)}-10`;
+
+  it('BR-30 ustoz dars kunidan keyin 3 kun tuzata oladi (auditda), 4-kuni — 409', async () => {
+    await db
+      .update(enrollments)
+      .set({ startDate: MID })
+      .where(eq(enrollments.studentId, student1Id));
+    const id = await lessonOn(MID);
+    const mark = (status: string) =>
+      call('POST', `attendance/lessons/${id}`, teacherToken, {
+        items: [{ studentId: student1Id, status }],
+      });
+    await daysAfterLesson(MID, 0, async () => {
+      expect((await mark('present')).statusCode).toBe(201);
     });
-    expect(res.statusCode).toBe(409);
-    expect(res.json<{ code: string }>().code).toBe('ATTENDANCE_LOCKED_PAST');
+    await daysAfterLesson(MID, 3, async () => {
+      const res = await mark('absent');
+      expect(res.statusCode).toBe(201);
+      expect(res.json<LessonAttendance>()).toMatchObject({
+        canEdit: true,
+        editUntil: addDays(MID, 3),
+      });
+    });
+    const [log] = await db
+      .select()
+      .from(auditLogs)
+      .where(and(eq(auditLogs.entityId, id), eq(auditLogs.action, 'attendance.edit_past')));
+    expect(log).toMatchObject({
+      actorId: teacherUserId,
+      before: { marks: { [student1Id]: 'present' } },
+      after: { marks: { [student1Id]: 'absent' } },
+    });
+    await daysAfterLesson(MID, 4, async () => {
+      const res = await mark('present');
+      expect([res.statusCode, res.json<{ code: string }>().code]).toEqual([
+        409,
+        'ATTENDANCE_LOCKED_PAST',
+      ]);
+      const view = await call('GET', `attendance/lessons/${id}`, teacherToken);
+      expect(view.json<LessonAttendance>().canEdit).toBe(false);
+    });
   });
 
-  it('BR-30 admin oʻtgan kungi dars davomatini sababsiz oʻzgartira olmaydi (400)', async () => {
-    const adminToken = tokens.get('admin')!;
-    const res = await call('POST', `attendance/lessons/${pastLessonId}`, adminToken, {
-      items: [{ studentId: student1Id, status: 'present' }],
+  it('BR-30, BR-2: oy yopilgach (keyingi oyning 1-sanasi) ustozga yopiq, xodimga ochiq', async () => {
+    const last = addDays(`${TODAY.slice(0, 7)}-01`, -1);
+    const id = await lessonOn(last);
+    const body = { items: [{ studentId: student1Id, status: 'present' }] };
+    await daysAfterLesson(last, 1, async () => {
+      const teacher = await call('POST', `attendance/lessons/${id}`, teacherToken, body);
+      expect(teacher.json<{ code: string }>().code).toBe('ATTENDANCE_LOCKED_PAST');
+      const admin = await call('POST', `attendance/lessons/${id}`, tokens.get('admin')!, body);
+      expect(admin.statusCode).toBe(201);
     });
-    expect(res.statusCode).toBe(400);
-    expect(res.json<{ code: string }>().code).toBe('CHANGE_REASON_REQUIRED');
   });
 
-  it('BR-30 admin oʻtgan kungi dars davomatini sabab bilan oʻzgartira oladi (201)', async () => {
-    const adminToken = tokens.get('admin')!;
-    const res = await call('POST', `attendance/lessons/${pastLessonId}`, adminToken, {
-      changeReason: 'Oʻquvchi kasallik varaqasini taqdim etdi',
-      items: [{ studentId: student1Id, status: 'excused', note: 'Kasallik sababli' }],
-    });
-
-    expect(res.statusCode).toBe(201);
-    const body = res.json<LessonAttendance>();
-    const r1 = body.records.find((r) => r.studentId === student1Id);
-    expect(r1?.status).toBe('excused');
+  it('BR-30 administrator va direktor oʻtgan kunni sababsiz tuzatadi; yozilgan sabab auditda', async () => {
+    const reasons: unknown[] = [];
+    for (const [role, extra] of [
+      ['admin', {}],
+      ['director', { changeReason: '' }],
+      ['admin', { changeReason: 'Maʼlumotnoma olib keldi' }],
+    ] as const) {
+      const res = await call('POST', `attendance/lessons/${pastLessonId}`, tokens.get(role)!, {
+        ...extra,
+        items: [{ studentId: student1Id, status: 'excused', note: 'Kasallik sababli' }],
+      });
+      expect(res.statusCode).toBe(201);
+      expect(res.json<LessonAttendance>().editUntil).toBeNull();
+    }
+    const logs = await db
+      .select()
+      .from(auditLogs)
+      .where(
+        and(eq(auditLogs.entityId, pastLessonId), eq(auditLogs.action, 'attendance.edit_past')),
+      )
+      .orderBy(auditLogs.at);
+    for (const l of logs) reasons.push(l.after?.['changeReason']);
+    expect(reasons).toEqual([null, null, 'Maʼlumotnoma olib keldi']);
   });
 
   it('BR-30 izoh yuborilmasa avvalgisi saqlanadi; hali boʻlmagan dars belgilanmaydi', async () => {

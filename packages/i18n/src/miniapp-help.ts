@@ -163,7 +163,9 @@ const helpSections: readonly HelpSection[] = [
         id: 'davomat',
         permission: 'attendance.edit_past',
         q: 'Oʻtgan kun davomatini qanday tuzataman?',
-        steps: ['«Davomat» → guruh → dars → belgini sabab bilan oʻzgartiring.'],
+        steps: [
+          '«Davomat» → guruh → dars → belgini oʻzgartiring. Kim va qachon oʻzgartirgani yozib boriladi.',
+        ],
       },
     ],
   },

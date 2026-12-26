@@ -8,7 +8,7 @@ const n = t.notSaved;
 function lessonText(item: NotSaved): string {
   if (!item.label) return n.unknownLesson;
   const at = new Date(item.label.startsAt);
-  return `${item.label.groupName} · ${formatDate(at)}, ${formatTime(at)}`;
+  return `${item.label.groupName} · ${formatDate(at, { withYear: false })}, ${formatTime(at)}`;
 }
 
 interface Props {

@@ -19,16 +19,6 @@ export function addDays(ymd: string, days: number): string {
 
 export type StaffRole = 'director' | 'admin' | 'teacher';
 
-/** BR-30: Ustoz — faqat dars kuni (00:00–23:59, Toshkent); dars bekor qilinmagan. Admin/Director — har doim. */
-export function canMarkAttendance(
-  input: { role: StaffRole; lessonDate: string; lessonStatus: 'scheduled' | 'done' | 'cancelled' },
-  now: Date,
-): PolicyResult {
-  if (input.lessonStatus === 'cancelled') return deny('LESSON_CANCELLED');
-  if (input.role !== 'teacher') return allow;
-  return formatDateToYmd(now) === input.lessonDate ? allow : deny('ATTENDANCE_WINDOW_CLOSED');
-}
-
 /** BR-37: muddat yoʻq — oʻtgan istalgan dars. Ustoz faqat hali boʻlmagan darsga baho qoʻya olmaydi. */
 export function canWriteGrade(
   input: { role: StaffRole; lessonDate: string },

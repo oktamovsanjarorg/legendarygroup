@@ -151,7 +151,7 @@ service'da (o'z guruhi/farzandi). `auth` — faqat tizimga kirgan bo'lish (`@Aut
 | W-09  | Kurslar va xonalar        | CRUD (FR-ORG-1/2)                               | ro'yxat, forma, arxiv                                                                         | course.manage                   |
 | W-10  | Guruhlar                  | Guruh, ustoz, jadval (FR-ORG-3/4/6)             | holatlar, ustoz biriktirish (sana), sig'im, to'qnashuv xabari                                 | group.manage, group.view        |
 | W-11  | Jadval (kalendar)         | Darslar (FR-ORG-5)                              | hafta/oy; bekor qilish (sabab), ko'chirish, qo'shimcha dars, o'rinbosar; bayramlar            | lesson.manage                   |
-| W-12  | Davomat                   | Guruh × sana jadvali (FR-ATT-4/5)               | o'tgan davomatni tahrirlash (sabab), belgilanmaganlar                                         | attendance.edit_past            |
+| W-12  | Davomat                   | Guruh × sana jadvali (FR-ATT-4/5)               | o'tgan davomatni tahrirlash, belgilanmaganlar                                                 | attendance.edit_past            |
 | W-13  | To'lov kiritish           | ≤ 30 s, sichqonchasiz (FR-PAY-2, `Alt+P`)       | o'quvchi → qarz → summa → usul → Enter; FIFO/qo'lda taqsimlash; chek                          | payment.create                  |
 | W-14  | Chek navbati              | Tasdiqlash (FR-PAY-4/5)                         | MS-02 ning keng varianti, dublikatlar                                                         | payment.review                  |
 | W-15  | Qarzdorlar                | Aging, eslatmalar (FR-PAY-7, BR-22)             | filtr, saralash, kritik belgisi, eksport                                                      | billing.view                    |
@@ -295,7 +295,7 @@ sequenceDiagram
   U->>M: 2 ta ❌, MainButton "Saqlash (18/20)"
   M->>A: POST attendance (Idempotency-Key, client_mutation_id)
   Note over M: offline bo'lsa — MT-03 navbat, keyin sinxron
-  A->>A: canMarkAttendance (BR-30) + AttendanceMarked (outbox)
+  A->>A: canEditAttendance (BR-30) + AttendanceMarked (outbox)
   A-->>M: 200 · "3 daqiqa tuzatish mumkin"
   W->>W: 3 daq kutish (BR-31), tuzatilsa bekor
   W->>O: "❌ Ali darsga kelmadi" [Batafsil → les_]

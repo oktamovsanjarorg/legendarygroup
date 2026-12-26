@@ -3,7 +3,6 @@ import {
   addDays,
   canEditPayroll,
   canGrantDiscount,
-  canMarkAttendance,
   canReversePayment,
   canReviewSubmission,
   canWriteGrade,
@@ -12,38 +11,6 @@ import {
 
 // Toshkent = UTC+5. 2026-11-10 19:30Z = 11-noyabr 00:30 Toshkent.
 const at = (iso: string) => new Date(iso);
-
-describe('BR-30: canMarkAttendance', () => {
-  const lesson = { lessonDate: '2026-11-11', lessonStatus: 'scheduled' as const };
-
-  it('BR-30: ustoz — dars kuni (Toshkent vaqti bilan) ruxsat', () => {
-    expect(
-      canMarkAttendance({ role: 'teacher', ...lesson }, at('2026-11-10T19:30:00Z')).allowed,
-    ).toBe(true);
-    expect(
-      canMarkAttendance({ role: 'teacher', ...lesson }, at('2026-11-11T18:59:59Z')).allowed,
-    ).toBe(true);
-  });
-
-  it('BR-30: ustoz — dars kunidan keyin (Toshkentda 00:00 dan) yopiq', () => {
-    expect(canMarkAttendance({ role: 'teacher', ...lesson }, at('2026-11-11T19:00:00Z'))).toEqual({
-      allowed: false,
-      reason: 'ATTENDANCE_WINDOW_CLOSED',
-    });
-  });
-
-  it('BR-30: Admin — keyin ham; bekor qilingan dars — hech kimga', () => {
-    expect(
-      canMarkAttendance({ role: 'admin', ...lesson }, at('2026-11-20T10:00:00Z')).allowed,
-    ).toBe(true);
-    expect(
-      canMarkAttendance(
-        { role: 'admin', lessonDate: '2026-11-11', lessonStatus: 'cancelled' },
-        at('2026-11-11T10:00:00Z'),
-      ),
-    ).toEqual({ allowed: false, reason: 'LESSON_CANCELLED' });
-  });
-});
 
 describe('BR-37: canWriteGrade', () => {
   it('BR-37: muddat yoʻq — dars kunidan boshlab istalgan payt; ustoz kelajak darsga — yoʻq', () => {

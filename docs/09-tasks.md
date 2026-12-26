@@ -1565,6 +1565,12 @@
 - **Sabab (egasi, 2026-12-25):** T-527 koʻrigida topilgan xavf int testda tasdiqlandi: toʻlamagan oʻquvchi koʻchirilib, keyin «Toʻlov holati» saqlansa, oy ikkala guruhda yozilardi (600 000 + 160 000); koʻchgan guruhi toʻxtab davom etganda ham shunday (toʻlaganda ham). Prod'da koʻchirish hali boʻlmagan — taʼsirlangan oʻquvchi yoʻq. **Talablar:** BR-3, BR-4, BR-6, BR-12, BR-16, Q-102, Q-103 · **Bogʻliq:** T-145, T-527, T-529 · **Bajaruvchi:** Claude
 - **Bajarildi (2026-12-25):** koʻchirish zanjirida (`enrollment.transfer` auditi, `billedChains`) shu oy bitta aʼzolikda yozilgan boʻlsa, qolganiga yozilmaydi — `billFirstMonth` va generator bir xil; sozlashda birinchi guruhdagidan oldingi kelgan sana birinchi guruhga yoziladi. Migratsiya yoʻq, eski yozuvlar oʻzgarmaydi. Testlar: `transfer-month.int.test.ts`.
 
+### ✅ T-536 · Ortiqcha cheklovlarni yumshatish
+
+- **Sabab (egasi, 2026-12-26):** «ortiqcha cheklovlar xalaqit beryapti» — cheklovlar roʻyxatidan tasdiqlangan bandlar. **Talablar:** FR-ATT-4, FR-ATT-6, FR-STU-3, FR-PAY-9, BR-3, BR-4, BR-12, BR-30, BR-31, BR-37, BR-39, Q-94, Q-117 · **Bogʻliq:** T-145, T-527, T-531, T-532 · **Bajaruvchi:** Claude
+- **Yoʻqolmaydigan yozuv:** internet tiklanganda server rad etgan davomat yoki baho «saqlanmadi» deb (oʻquvchi va dars bilan) koʻrsatiladi; vaqtinchalik xato (tarmoq, 5xx, 429) navbatda qoladi.
+- **Baho:** muddat yoʻq (BR-37). **Davomat:** ustozga 3 kun (BR-30), tuzatish xabari bir marta va tunda emas (BR-31). Savol-javob muddati (BR-48) oʻzgarmadi.
+
 ### ✅ T-534 · Kirish yoʻllarida IP boʻyicha cheklov
 
 - **Sabab (egasi, 2026-12-26):** yuk sinovida Mini App kirishi, refresh va poll yoʻllarida per-IP limit yoʻqligi koʻrindi. **Talablar:** FR-AUTH-1, FR-AUTH-4 · **Bajaruvchi:** Claude

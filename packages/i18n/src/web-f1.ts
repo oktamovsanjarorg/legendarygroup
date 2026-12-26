@@ -73,7 +73,7 @@ export const webF1Messages = {
   attendanceGrid: {
     title: 'Davomat',
     unmarkedOnly: 'Faqat belgilanmaganlar',
-    editPast: 'Oʻtgan davomatni tahrirlash sabab bilan yoziladi (audit).',
+    editPast: 'Oʻtgan davomat tahriri auditga yoziladi.',
     legend: 'Belgilar: ✓ keldi · ✕ kelmadi · ◷ kech · – sababli',
     marks: {
       present: 'Keldi',
@@ -84,7 +84,7 @@ export const webF1Messages = {
     },
     cellTitle: '{name} · {date}',
     reason: 'Oʻzgartirish sababi',
-    reasonHint: 'Oʻtgan kun — sabab majburiy (audit).',
+    reasonHint: 'Yozish shart emas. Kim va qachon oʻzgartirgani auditda qoladi.',
     save: 'Saqlash',
     lockedPast: 'Oʻtgan oy davomati yopilgan — Direktor tasdigʻi kerak.',
     sendRequest: 'Direktorga soʻrov yuborish',

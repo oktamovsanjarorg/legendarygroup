@@ -81,6 +81,14 @@ describe('MT-02 Dars — davomat va baho birga (T-217, FR-ATT-1/2, FR-GRD-1)', (
     });
   });
 
+  it('yopiq darsda belgi qoʻyilmagan boʻlsa — «Keldi» emas, «Belgilanmagan»', () => {
+    view({ attendanceLocked: 'Qulf', saved: { [S1.id]: { kind: 'present' } } });
+    const row = (name: string, label: string) =>
+      screen.getByRole('button', { name: `${name}: ${label}` });
+    expect(row(S1.name, t.attendance.present)).toBeTruthy();
+    expect(row(S2.name, t.staffAttendance.unmarked)).toBeTruthy();
+  });
+
   it('hali boʻlmagan dars (ustoz) — davomat ham, baho ham yopiq', () => {
     const { wa } = view({ attendanceLocked: 'Qulf', gradesLocked: true });
     expect(screen.queryByRole('radiogroup')).toBeNull();
@@ -137,13 +145,10 @@ describe('MT-02 Dars — davomat va baho birga (T-217, FR-ATT-1/2, FR-GRD-1)', (
     expect(saveText({ attendance: false, marks, total: 2, grades: 3 })).toBe('Saqlash · 3 baho');
   });
 
-  it('xodim, oʻtgan kun (BR-30): davomat sababsiz saqlanmaydi', () => {
+  it('xodim, oʻtgan kun (BR-30): sabab maydoni bor, lekin majburiy emas', () => {
     const { wa } = view({ reason: { value: '', onChange: () => undefined } });
     expect(screen.getByLabelText(t.staffAttendance.reason)).toBeTruthy();
-    expect(wa.MainButton.params.is_active).toBe(false);
-    cleanup();
-    const ok = view({ reason: { value: 'Xato belgilangan', onChange: () => undefined } });
-    expect(ok.wa.MainButton.params.is_active).toBe(true);
+    expect(wa.MainButton.params.is_active).toBe(true);
   });
 });
 

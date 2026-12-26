@@ -26,7 +26,7 @@ export const PERMISSION_DESCRIPTIONS: Record<Permission, string> = {
   'student.delete': 'Arxivdagi oʻquvchini butunlay oʻchirish (pul tarixi yoʻq boʻlsa)',
   'lead.manage': 'Lidlar',
   'attendance.mark': 'Davomat belgilash',
-  'attendance.edit_past': 'Oʻtgan davomatni oʻzgartirish (sabab bilan)',
+  'attendance.edit_past': 'Oʻtgan davomatni oʻzgartirish',
   'absence.notify': '“Kela olmaydi” oldindan xabar',
   'grade.write': 'Baho, izoh',
   'test.manage': 'Test yaratish, Excel import, eʼlon qilish',

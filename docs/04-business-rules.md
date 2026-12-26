@@ -71,8 +71,8 @@
 ## F. Davomat
 
 - **BR-29** Davomat holatlari: `PRESENT`, `ABSENT`, `LATE(daqiqa)`, `EXCUSED`.
-- **BR-30** Ustoz o'zgartirishi mumkin — dars kuni 23:59 gacha. Keyin — Admin, sabab bilan.
-- **BR-31** "Kelmadi/kech qoldi" xabari davomat saqlangandan keyin **3 daqiqalik tuzatish oynasi** o'tgach yuboriladi (ustoz xatoni tuzatishga ulguradi; oyna ichida "keldi"ga o'zgarsa — xabar bekor). Oynadan keyingi tuzatishda — tuzatish xabari ("Uzr, xatolik: farzandingiz darsda"). Jami kechikish ≤ 5 daqiqa ⚠️ (Q-19).
+- **BR-30** Ustoz davomatni dars kuni va undan keyin **3 kun** belgilaydi va tuzatadi (egasi 2026-12-26, T-536; ilgari — dars kuni 23:59 gacha): 20-dekabr darsi — 23-dekabr oxirigacha. Muddat dars oyi oxiridan oshmaydi — oy 1-sanada yopiladi (BR-2), yopilgan oy davomatini ustoz o'zgartirmaydi: 30-dekabr darsi — 31-dekabrgacha. Keyin — Admin/Director (`attendance.edit_past`), sabab **ixtiyoriy** (yozilsa saqlanadi). O'tgan kunni tuzatish auditda alohida amal: `attendance.edit_past` (kim, qachon, eski va yangi holat). Hali bo'lmagan dars — yo'q (`ATTENDANCE_FUTURE`).
+- **BR-31** "Kelmadi/kech qoldi" xabari davomat saqlangandan keyin **3 daqiqalik tuzatish oynasi** o'tgach yuboriladi (ustoz xatoni tuzatishga ulguradi; oyna ichida "keldi"ga o'zgarsa — xabar bekor). Oynadan keyingi tuzatishda — tuzatish xabari ("Uzr, xatolik: farzandingiz darsda"). Jami kechikish ≤ 5 daqiqa ⚠️ (Q-19). _O'tgan kun tuzatilsa (T-536):_ ota-onaga faqat belgi haqiqatan o'zgarganda, har dars uchun **bir marta** yoziladi — keyingi tuzatishlar takror xabar yubormaydi; matnda «bugun» emas, dars sanasi; 21:00–08:00 oralig'ida yuborilmaydi — ertalab 08:00 da ketadi.
 - **BR-32** Enrollment sanasidan oldingi va chiqib ketgandan keyingi darslarda o'quvchi ro'yxatda ko'rinmaydi. Arxivdagi o'quvchi guruh ro'yxatlarida (ro'yxat, davomat, guruh to'lovlari, natijalar) umuman ko'rinmaydi — a'zolik sanasi qanday bo'lmasin (T-239); uning o'z tarixi va qarzi saqlanadi.
 
 ## G. Baholar va testlar

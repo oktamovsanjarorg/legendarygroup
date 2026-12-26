@@ -130,13 +130,13 @@ export const errorMessages = {
   SUBMISSION_NOT_FOUND: 'Yuborilgan chek topilmadi.',
   SUBMISSION_NOT_PENDING: 'Chek koʻrib chiqish kutilayotgan holatda emas.',
   LATE_MINUTES_REQUIRED: 'Kech qolgan daqiqani kiriting.',
-  ATTENDANCE_LOCKED_PAST: 'Ustoz faqat dars kuni davomatni oʻzgartirishi mumkin.',
+  ATTENDANCE_LOCKED_PAST:
+    'Davomatni tuzatish muddati oʻtgan (dars kunidan keyin 3 kun, oy oxirigacha). Endi administrator tuzatadi.',
   LESSON_MONTH_CLOSED:
     'Oʻtgan oy yopilgan — bu darsni bekor qilib yoki qoplab boʻlmaydi. Qoʻshimcha dars qoʻying.',
   PAYMENT_IN_FUTURE: 'Toʻlov sanasi kelajakda boʻlmaydi.',
   PERIOD_IN_FUTURE: 'Kelajak oy uchun hisob yozilmaydi — oy boshida oʻzi yoziladi.',
   ATTENDANCE_FUTURE: 'Dars kuni hali kelmagan — davomat dars kuni belgilanadi.',
-  CHANGE_REASON_REQUIRED: 'Oʻtgan davomatni oʻzgartirish uchun sabab koʻrsatish majburiy.',
   STUDENT_NOT_ENROLLED: 'Oʻquvchi ushbu dars sanasida guruhga yozilmagan.',
   LESSON_CANCELLED: 'Bekor qilingan dars uchun davomat kiritilmaydi.',
   GRADE_SCALE_EXCEEDED: 'Kiritilgan baho guruh baholash shkalasidan oshib ketdi.',
