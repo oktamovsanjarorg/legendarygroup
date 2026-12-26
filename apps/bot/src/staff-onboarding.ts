@@ -2,6 +2,7 @@ import { botMessages as t } from '@lg/i18n';
 import type { Bot, Context, InlineKeyboard } from 'grammy';
 import type { BotStore } from './dedupe.js';
 import { escapeHtml, shareKeyboard } from './keyboards.js';
+import { absenceButton } from './absence.js';
 import { askName, inviteButton, submitJoin } from './join.js';
 import { clearTypedPhone, isTypedPhone, requestTypedGuardian } from './typed-phone.js';
 import { acceptPendingInvite, inviteTokenOf, startGuardianInvite } from './guardian-invite.js';
@@ -20,13 +21,16 @@ async function handleLinkedStatus(
     const text = t.parentOnboarding.alreadyLinked
       .replace('{name}', escapeHtml(status.fullName ?? ''))
       .replace('{children}', children);
-    await ctx.reply(text, { parse_mode: 'HTML', reply_markup: openApp() });
+    await ctx.reply(text, { parse_mode: 'HTML', reply_markup: absenceButton(openApp()) });
     return;
   }
   if (status.role === 'student') {
     const text = t.studentLogin.greeting.replace('{name}', escapeHtml(status.fullName ?? ''));
     // T-229: oʻquvchi ota-onasini oʻzi taklif qiladi
-    await ctx.reply(text, { parse_mode: 'HTML', reply_markup: inviteButton(openApp()) });
+    await ctx.reply(text, {
+      parse_mode: 'HTML',
+      reply_markup: inviteButton(absenceButton(openApp())),
+    });
     return;
   }
   const text = t.parentOnboarding.staffGreeting.replace(
@@ -121,7 +125,7 @@ async function replyGuardianLinked(
     parse_mode: 'HTML',
     reply_markup: { remove_keyboard: true },
   });
-  await ctx.reply(t.openApp, { reply_markup: openApp() });
+  await ctx.reply(t.openApp, { reply_markup: absenceButton(openApp()) });
 }
 
 interface GuardianContactInput {

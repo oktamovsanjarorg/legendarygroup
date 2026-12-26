@@ -6,7 +6,7 @@ export const botMessages = {
   },
   help: {
     title: 'ℹ️ Yordam',
-    body: '/start — bosh menyu\n/help — yordam\nSavol boʻlsa — shu chatga yozing (matn, rasm yoki ovozli xabar), markaz javob beradi.',
+    body: '/start — bosh menyu\n/kelolmayman — darsga kelolmasligini oldindan aytish\n/help — yordam\nSavol boʻlsa — shu chatga yozing (matn, rasm yoki ovozli xabar), markaz javob beradi.',
   },
   staffInvite: {
     notOwn: 'Faqat oʻz telefon raqamingizni ulashing (pastdagi tugma orqali).',
@@ -145,6 +145,25 @@ export const botMessages = {
   unknownMessage: {
     title: 'ℹ️ Assalomu alaykum!',
     body: 'Barcha maʼlumotlar (davomat, dars jadvali, baholar va toʻlovlar) ilova ichida joylashgan.\n\nIlovani ochish uchun pastdagi tugmani bosing yoki /help buyrugʻidan foydalaning.',
+  },
+  /** BR-31a «Nega kelmadi?» javobi va FR-ATT-7 «Darsga kelolmayman» (tugma matnlari — `absenceMessages`). */
+  absence: {
+    thanks: 'Rahmat, ustozga yetkazildi',
+    askText: '✍️ Sababini shu yerga bitta xabar qilib yozing.',
+    closed: 'Davomat tuzatilgan, sabab kerak emas. Rahmat!',
+    gone: 'Bu soʻrov topilmadi. Savolingiz boʻlsa, shu chatga yozing, markaz javob beradi.',
+    button: '🤒 Darsga kelolmayman',
+    forWhom: 'Kim darsga kelolmaydi?',
+    whichDaySelf: 'Qaysi kuni darsga kelolmaysiz?',
+    whichDay: '{name} qaysi kuni darsga kelolmaydi?',
+    noDays: 'Yaqin ikki haftada dars yoʻq.',
+    whySelf: '{day}: nega kelolmaysiz?',
+    why: '{name}, {day}: nega kelolmaydi?',
+    otherDay: '‹ Boshqa kun',
+    savedSelf: '✅ Rahmat, ustozga yetkazildi.\n{day}: siz darsga kelmaysiz. Sababi: {reason}',
+    saved: '✅ Rahmat, ustozga yetkazildi.\n{day}: {name} darsga kelmaydi. Sababi: {reason}',
+    late: 'Bu dars boshlanib boʻlgan, endi oldindan aytib boʻlmaydi. Sababini shu chatga yozing, markaz koʻradi.',
+    notForStaff: 'Bu boʻlim ota-ona va oʻquvchilar uchun.',
   },
   openApp: 'Ilovani ochish',
   /** T-262: ota-ona/oʻquvchi xabari ostidagi ish tugmasi (Mini App kerakli ekrani). */

@@ -25,8 +25,8 @@ test.describe('Mini App: davomat (MT-02, FR-ATT-1, BR-30)', () => {
 
     await page.getByLabel(`${first}: ${a.present}`).click();
     await expect(page.getByLabel(`${first}: ${a.absent}`)).toBeVisible();
-    // FR-GRD-1: baho shu ro'yxatda (guruh: 0–100, uy vazifasi).
-    await page.getByRole('button', { name: m.grades.openFor.replace('{name}', second) }).click();
+    await expect(page.getByLabel(m.grades.pick.replace('{name}', first))).toHaveCount(0);
+    // FR-GRD-1: baho katagi ism yonida ochiq (guruh: 0–100, uy vazifasi).
     await page.getByLabel(m.grades.pick.replace('{name}', second)).fill('87');
     await expect
       .poll(() => mainButtonText(page))

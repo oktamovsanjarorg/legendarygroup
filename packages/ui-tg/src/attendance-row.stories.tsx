@@ -1,141 +1,41 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
 import { AttendanceRow, type AttendanceMark } from './attendance-row.js';
 
-const meta = {
-  title: 'ui-tg/AttendanceRow',
-} satisfies Meta;
-
+const meta: Meta = { title: 'ui-tg/AttendanceRow', tags: ['autodocs'] };
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Present: Story = {
-  render: () => (
-    <ul className="overflow-hidden rounded-xl bg-bg">
-      <AttendanceRow
-        name="Ali Valiyev"
-        mark={{ kind: 'present' }}
-        onToggle={() => undefined}
-        onMore={() => undefined}
-      />
-    </ul>
-  ),
-};
+const noop = () => undefined;
+const row = (name: string, mark: AttendanceMark, note?: string) => (
+  <AttendanceRow name={name} mark={mark} note={note} onToggle={noop} />
+);
+const list = (rows: React.ReactNode) => (
+  <ul className="overflow-hidden rounded-xl bg-bg">{rows}</ul>
+);
 
+export const Present: Story = { render: () => list(row('Jasur Normatov', { kind: 'present' })) };
 export const Absent: Story = {
-  render: () => (
-    <ul className="overflow-hidden rounded-xl bg-bg">
-      <AttendanceRow
-        name="Zuhra Karimova"
-        mark={{ kind: 'absent' }}
-        onToggle={() => undefined}
-        onMore={() => undefined}
-      />
-    </ul>
-  ),
+  render: () => list(row('Malika Ahmedova', { kind: 'absent' }, 'Sababi aytilmagan')),
 };
-
+export const AbsentWithReason: Story = {
+  render: () =>
+    list(
+      row('Malika Ahmedova', { kind: 'absent' }, 'Kasal, onasi aytdi · Oilaviy sabab, oʻzi aytdi'),
+    ),
+};
 export const Late: Story = {
-  render: () => (
-    <ul className="overflow-hidden rounded-xl bg-bg">
-      <AttendanceRow
-        name="Sardor Rahimov"
-        mark={{ kind: 'late', minutes: 15 }}
-        onToggle={() => undefined}
-        onMore={() => undefined}
-      />
-    </ul>
-  ),
+  render: () => list(row('Bobur Karimov', { kind: 'late', minutes: 10 }, '10 daqiqa')),
 };
-
 export const Excused: Story = {
-  render: () => (
-    <ul className="overflow-hidden rounded-xl bg-bg">
-      <AttendanceRow
-        name="Fotima Yusupova"
-        mark={{ kind: 'excused' }}
-        onToggle={() => undefined}
-        onMore={() => undefined}
-      />
-    </ul>
-  ),
+  render: () =>
+    list(row('Jasur Normatov', { kind: 'excused' }, 'Oldindan aytilgan: shamollab qoldi')),
 };
-
-export const PreExcused: Story = {
-  render: () => (
-    <ul className="overflow-hidden rounded-xl bg-bg">
-      <AttendanceRow
-        name="Jasur Normatov"
-        mark={{ kind: 'excused' }}
-        preExcused
-        onToggle={() => undefined}
-        onMore={() => undefined}
-      />
-    </ul>
-  ),
+export const LongName: Story = {
+  render: () => list(row('Abdurahmonova Muxlisaxon Abdumalikovna', { kind: 'present' })),
 };
-
 export const Disabled: Story = {
-  render: () => (
-    <ul className="overflow-hidden rounded-xl bg-bg">
-      <AttendanceRow
-        name="Malika Ahmedova"
-        mark={{ kind: 'present' }}
-        disabled
-        onToggle={() => undefined}
-        onMore={() => undefined}
-      />
-    </ul>
-  ),
-};
-
-function InteractiveDemo() {
-  const [marks, setMarks] = useState<Record<string, AttendanceMark>>({
-    '1': { kind: 'present' },
-    '2': { kind: 'absent' },
-    '3': { kind: 'late', minutes: 10 },
-    '4': { kind: 'excused' },
-  });
-
-  const toggle = (id: string) => {
-    setMarks((prev) => {
-      const current = prev[id];
-      const nextKind = current?.kind === 'present' ? 'absent' : 'present';
-      return { ...prev, [id]: { kind: nextKind } };
-    });
-  };
-
-  return (
-    <ul className="overflow-hidden rounded-xl bg-bg">
-      <AttendanceRow
-        name="Ali Valiyev"
-        mark={marks['1'] ?? { kind: 'present' }}
-        onToggle={() => toggle('1')}
-        onMore={() => undefined}
-      />
-      <AttendanceRow
-        name="Zuhra Karimova"
-        mark={marks['2'] ?? { kind: 'absent' }}
-        onToggle={() => toggle('2')}
-        onMore={() => undefined}
-      />
-      <AttendanceRow
-        name="Sardor Rahimov"
-        mark={marks['3'] ?? { kind: 'late', minutes: 10 }}
-        onToggle={() => toggle('3')}
-        onMore={() => undefined}
-      />
-      <AttendanceRow
-        name="Fotima Yusupova"
-        mark={marks['4'] ?? { kind: 'excused' }}
-        preExcused
-        onToggle={() => toggle('4')}
-        onMore={() => undefined}
-      />
-    </ul>
-  );
-}
-
-export const InteractiveList: Story = {
-  render: () => <InteractiveDemo />,
+  render: () =>
+    list(
+      <AttendanceRow name="Malika Ahmedova" mark={{ kind: 'present' }} disabled onToggle={noop} />,
+    ),
 };

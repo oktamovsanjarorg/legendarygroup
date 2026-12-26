@@ -2,6 +2,7 @@ import type { DayAbsentee, UnmarkedLessonItem } from '@lg/contracts';
 import { formatYmd, miniappMessages as t } from '@lg/i18n';
 import { EmptyState, FilterBar, FilterToggle, ListItem, Section, StatusChip } from '@lg/ui-tg';
 import type { DayLesson, GroupMonthRow, LessonMarkState } from '../../data/staff-attendance.js';
+import { AbsenceNote } from '../common/absence-note.js';
 import { EmptyRow, Screen } from './form-kit.js';
 import { PeriodBar, StepBar } from './kit.js';
 
@@ -132,6 +133,7 @@ export function AttendanceDayView(p: AttendanceDayViewProps) {
             key={`${a.lessonId}${a.studentId}`}
             title={a.studentName}
             subtitle={a.groupName}
+            meta={a.status === 'absent' && <AbsenceNote reasons={a.absenceReasons} />}
             after={absentText(a)}
             chevron
             onClick={() => p.onStudent(a.studentId)}

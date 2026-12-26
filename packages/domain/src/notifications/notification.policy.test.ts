@@ -57,6 +57,29 @@ describe('Notification Domain Policy (FR-RPT-4)', () => {
       expect(rendered.body).toContain('Ingliz tili B2');
     });
 
+    it('BR-31a: ota-onadan va oʻquvchidan sababi soʻraladi; takrorda eslatib', () => {
+      const base = { studentName: 'Ali Valiyev', groupName: '9-A matematika', when: 'bugun' };
+      const body = (p: object) => renderNotificationTemplate('attendance_absent', { ...p }).body;
+      expect(body({ ...base, ask: 'first' })).toBe(
+        'Ali Valiyev bugun 9-A matematika darsiga kelmadi. Nega kelmadi?',
+      );
+      expect(body({ ...base, self: true, ask: 'first' })).toBe(
+        'Siz bugun 9-A matematika darsiga kelmadingiz. Nega?',
+      );
+      expect(body({ ...base, when: 'kecha', ask: 'again' })).toBe(
+        'Ali Valiyev kecha 9-A matematika darsiga kelmadi. Sababi hali aytilmagan. Nega kelmadi?',
+      );
+      // Telegram'siz ota-ona javob bera olmaydi — savolsiz.
+      expect(body(base)).toBe('Ali Valiyev bugun 9-A matematika darsiga kelmadi.');
+    });
+
+    it('BR-31: oʻquvchining oʻziga tuzatish — «siz» bilan', () => {
+      const body = (p: object) =>
+        renderNotificationTemplate('attendance_correction', { ...p, self: true }).body;
+      expect(body({})).toContain('siz darsda qatnashgansiz');
+      expect(body({ lateMinutes: 20 })).toContain('siz darsga 20 daqiqa kechikib kelgansiz');
+    });
+
     it('kelmadi xabari ostida ustoz izohi (boʻsh izoh — qoʻshilmaydi)', () => {
       const base = { studentName: 'Ali', groupName: 'B2', date: '2026-12-15' };
       expect(

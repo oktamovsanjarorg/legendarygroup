@@ -25,6 +25,10 @@ export interface E2eView {
   studentName: string;
   studentUserId: string;
   guardianName: string;
+  studentTelegramId: string;
+  guardianTelegramId: string;
+  /** FR-ATT-7: ertangi va indingi darslar. */
+  absence: { groupName: string; lessonIds: string[]; teacherTelegramId: string };
 }
 
 interface E2eFixtures {

@@ -2,6 +2,7 @@ import { formatDateShort, formatMoney, miniappMessages as t } from '@lg/i18n';
 import { ChildSwitcher, EmptyState } from '@lg/ui-tg';
 import { ArrowDown, ArrowUp, ChartLine, MessageCircle } from 'lucide-react';
 import type { GuardianHome, GuardianLastTest } from '@lg/contracts';
+import { AbsenceButton } from '../common/absence-button.js';
 import { PaidMonthsRow } from '../common/paid-months.js';
 import { AttentionCard, LastTestCard } from './attention.js';
 import { type ChildSummary, TodayCard } from './home.js';
@@ -193,6 +194,7 @@ export function SimpleHomeView(p: Props) {
         />
       )}
       <TodayCard s={child.today} next={child.next} />
+      <AbsenceButton label={s.absence} onClick={p.onAbsence} />
       <ResultBlocks r={p.results} last={home?.lastTest} onResult={onResult} />
       {p.onCharts && (
         <button
@@ -213,9 +215,6 @@ export function SimpleHomeView(p: Props) {
       >
         <MessageCircle className="size-6" aria-hidden />
         {s.chat}
-      </button>
-      <button type="button" onClick={p.onAbsence} className="py-2 text-lg text-link">
-        {s.absence}
       </button>
     </main>
   );

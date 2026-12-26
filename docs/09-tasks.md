@@ -1576,3 +1576,10 @@
 - **Server:** `enrollments.first_month_full` (0066, faqat qoʻshiladi, standart `false` — hozirgi qoida); hamma hisob bitta joydan (`billedFrom`, `enrollmentLine`): birinchi oy, generator, sana tuzatish, kredit, toʻlov muddati. `GET /billing/first-month` → `askFullMonth` — savol kerakmi. Maydon yuborilmasa — qolgan darslar.
 - **Mini App:** MS-04a «Yangi oʻquvchi», lidni aylantirish, MS-23a «Guruhga yozish», bot soʻrovini qabul qilish (kelgan kun — bugun; faqat Direktor/Admin). Botdagi bir bosishli tugma va web panel (ADR 0008) soʻramaydi — qolgan darslar.
 - Testlar: `first-month-full.int.test.ts`, `first-month-flow.test.tsx`.
+
+### ✅ T-535 · Davomat sahifasi va «Nega kelmadi?» soʻrovi
+
+- **Sabab (egasi, 2026-12-26):** «Oʻquvchilar koʻpincha sababsiz dars qoldiradi… ota-ona va oʻquvchidan izoh talab qilish kerak» — maket tasdiqlangan. Prod'da oldindan aytish (`absence_notices`) 0 marta ishlatilgan edi: havola ota-ona ekranining eng pastida, oʻquvchida umuman yoʻq. **Talablar:** FR-ATT-1, FR-ATT-3, FR-ATT-7, FR-ATT-8, BR-30, BR-31, BR-31a, Q-142 · **Bogʻliq:** T-217, T-306 · **Bajaruvchi:** Claude
+- **Server va bot:** `absence_asks`, `absence_reasons` (0067, faqat qoʻshiladi — eski kod bilan mos); 3 daqiqalik oynadan keyin savol, ertasi kuni bitta takror (`attendance.absence-reask`), sokin soat, oila chegarasi soʻrov egasi boʻyicha; bot /kelolmayman; oʻquvchiga `absence.notify` 🔸.
+- **Mini App:** MT-02 qatori (baho katagi ochiq, holat navbat bilan, kelmaganda izoh yoʻq); sabab — MT-02, MT-06, MS-13, MS-05/MS-23 davomat tarixi; MG-08/M-STU-09 «Darsga kelolmayman» bosh ekranda. Web panel (ADR 0008) oʻzgarmadi.
+- Testlar: `absence-reasons.int.test.ts`, `absence.test.ts` (bot), `lesson.test.tsx`, `absence.test.tsx`.

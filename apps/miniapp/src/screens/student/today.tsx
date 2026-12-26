@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { StudentWeek } from '../../data/student-panel.js';
+import { AbsenceButton } from '../common/absence-button.js';
 import type { ChildToday } from '../guardian/home.js';
 
 interface Props {
@@ -26,6 +27,8 @@ interface Props {
   tests?: ReactNode;
   /** T-263: oxirgi natija (darslardan keyin). */
   lastResult?: ReactNode;
+  /** FR-ATT-7: «Darsga kelolmayman» (M-STU-09). */
+  onAbsence?: () => void;
 }
 
 const sp = t.studentPanel;
@@ -125,6 +128,7 @@ export function StudentTodayView(p: Props) {
         {currentStatus.icon}
         <span className="text-lg font-semibold">{todayText(todayStatus)}</span>
       </div>
+      {p.onAbsence && <AbsenceButton label={t.absence.titleSelf} onClick={p.onAbsence} />}
 
       {todayLessons.length === 0 ? (
         <div className="flex flex-col items-center gap-2 py-8 text-text-muted">

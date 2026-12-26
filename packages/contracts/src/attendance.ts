@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AbsenceReasonSchema } from './absence-reasons.js';
 
 export const ATTENDANCE_STATUSES = ['present', 'absent', 'late', 'excused'] as const;
 export type AttendanceStatus = (typeof ATTENDANCE_STATUSES)[number];
@@ -38,6 +39,8 @@ export const AttendanceRecordSchema = z.object({
   markedAt: z.string(),
   createdAt: z.string(),
   updatedAt: z.string(),
+  /** BR-31a: «Nega kelmadi?» javoblari; boʻsh — sababi aytilmagan. */
+  absenceReasons: z.array(AbsenceReasonSchema).optional(),
 });
 export type AttendanceRecord = z.infer<typeof AttendanceRecordSchema>;
 
@@ -58,6 +61,8 @@ export const LessonAttendanceSchema = z.object({
       fullName: z.string(),
       code: z.string(),
       advanceAbsenceReason: z.string().optional().nullable(),
+      /** Sabab qayerdan: oldindan aytilgan (FR-ATT-7) yoki muzlatish (BR-9). */
+      advanceAbsenceSource: z.enum(['notice', 'freeze']).optional().nullable(),
       /** Birorta ota-onasi botga ulangan (izoh va xabar boradi). */
       parentOnBot: z.boolean().optional(),
     }),

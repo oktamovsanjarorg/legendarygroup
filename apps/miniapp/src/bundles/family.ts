@@ -13,11 +13,8 @@ export {
   GuardianResultsPage,
   GuardianTestResultPage,
 } from '../pages/guardian.js';
-export {
-  GuardianAbsencePage,
-  GuardianPayPage,
-  GuardianSubmissionPage,
-} from '../pages/guardian-actions.js';
+export { GuardianAbsencePage, StudentAbsencePage } from '../pages/absence.js';
+export { GuardianPayPage, GuardianSubmissionPage } from '../pages/guardian-actions.js';
 export { GuardianNotifySettingsPage } from '../pages/guardian-notify-settings.js';
 export {
   StudentAttemptPage,

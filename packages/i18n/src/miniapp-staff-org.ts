@@ -217,7 +217,7 @@ export const staffOrgMessages = {
     empty: 'Bu kuni dars yoʻq',
     absentees: 'Kelmaganlar',
     noAbsent: 'Hamma kelgan yoki hali belgilanmagan',
-    statuses: { absent: 'Sababsiz', late: 'Kech: {n} daq', excused: 'Sababli' },
+    statuses: { absent: 'Kelmadi', late: 'Kech: {n} daq', excused: 'Sababli' },
     oldUnmarked: 'Oldingi kunlarda belgilanmagan',
     reason: 'Oʻzgartirish sababi',
     reasonHint: 'Oʻtgan kun davomati sabab bilan oʻzgaradi va auditga yoziladi.',

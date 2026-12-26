@@ -1,9 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { AbsenceNoticeStatus } from '@lg/contracts';
 import { absenceNotices, type Database, students, users } from '@lg/db';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, ne } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
-import type { Clock } from '@lg/domain';
+import { type Clock, isAdvanceNotice } from '@lg/domain';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 
 export interface CreateAbsenceNoticeInput {
@@ -21,50 +21,91 @@ export class AbsenceNoticesRepository {
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
   ) {}
 
-  /** Yangi oldindan sababli xabarnoma saqlash */
-  async create(input: CreateAbsenceNoticeInput) {
-    const [row] = await this.db
-      .insert(absenceNotices)
-      .values({
-        branchId: input.branchId,
-        studentId: input.studentId,
-        guardianUserId: input.guardianUserId,
-        date: input.date,
-        reason: input.reason,
-        status: 'pending',
-      })
-      .returning();
-    if (!row) throw new Error('Absence notice not created');
-    return row;
+  /**
+   * Oldindan sababli xabarnoma. Shu odam shu kunga yana aytsa — sababi yangilanadi (ikkinchi qator
+   * yoʻq, birinchi aytilgan vaqti qoladi). Oʻquvchi boʻyicha qulf — ikki marta bosish xavfsiz.
+   */
+  async save(input: CreateAbsenceNoticeInput) {
+    return this.db.transaction(async (tx) => {
+      await tx
+        .select({ id: students.id })
+        .from(students)
+        .where(eq(students.id, input.studentId))
+        .for('update');
+      const [own] = await tx
+        .select({ id: absenceNotices.id })
+        .from(absenceNotices)
+        .where(
+          and(
+            eq(absenceNotices.studentId, input.studentId),
+            eq(absenceNotices.date, input.date),
+            eq(absenceNotices.guardianUserId, input.guardianUserId),
+            ne(absenceNotices.status, 'cancelled'),
+          ),
+        );
+      const now = this.clock.now();
+      const [row] = own
+        ? await tx
+            .update(absenceNotices)
+            .set({ reason: input.reason, updatedAt: now })
+            .where(eq(absenceNotices.id, own.id))
+            .returning()
+        : await tx
+            .insert(absenceNotices)
+            .values({ ...input, status: 'pending', createdAt: now })
+            .returning();
+      if (!row) throw new Error('Absence notice not created');
+      return row;
+    });
   }
 
-  /** Talaba va sana bo'yicha topish */
-  async findByStudentAndDate(studentId: string, date: string) {
-    const [row] = await this.db
-      .select()
-      .from(absenceNotices)
-      .where(and(eq(absenceNotices.studentId, studentId), eq(absenceNotices.date, date)));
-    return row ?? null;
-  }
-
-  /** Guruh yoki talabalar sanasidagi sababli xabarlarni xaritalash */
-  async findMapByStudentsAndDate(studentIds: string[], date: string): Promise<Map<string, string>> {
+  /**
+   * Dars uchun oldindan aytilgan sabablar: faqat dars boshlanguncha berilgani (FR-ATT-7), bekor
+   * qilingani hisobga olinmaydi. Ota-ona ham, oʻquvchi ham aytgan boʻlsa — oxirgisi.
+   */
+  async findMapForLesson(
+    studentIds: string[],
+    lesson: { date: string; startTime: string },
+  ): Promise<Map<string, string>> {
     if (studentIds.length === 0) return new Map();
+    const rows = await this.activeOn(studentIds, lesson.date);
+    return new Map(
+      rows.filter((r) => isAdvanceNotice(r.createdAt, lesson)).map((r) => [r.studentId, r.reason]),
+    );
+  }
+
+  /** Oʻquvchining yaqin kunlarga aytgan sabablari: sana → sabab. */
+  async reasonsByDate(studentId: string, from: string): Promise<Map<string, string>> {
     const rows = await this.db
+      .select({ date: absenceNotices.date, reason: absenceNotices.reason })
+      .from(absenceNotices)
+      .where(
+        and(
+          eq(absenceNotices.studentId, studentId),
+          gte(absenceNotices.date, from),
+          ne(absenceNotices.status, 'cancelled'),
+        ),
+      )
+      .orderBy(asc(absenceNotices.createdAt));
+    return new Map(rows.map((r) => [r.date, r.reason]));
+  }
+
+  private activeOn(studentIds: string[], date: string) {
+    return this.db
       .select({
         studentId: absenceNotices.studentId,
         reason: absenceNotices.reason,
+        createdAt: absenceNotices.createdAt,
       })
       .from(absenceNotices)
-      .where(and(eq(absenceNotices.date, date)));
-
-    const map = new Map<string, string>();
-    for (const r of rows) {
-      if (studentIds.includes(r.studentId)) {
-        map.set(r.studentId, r.reason);
-      }
-    }
-    return map;
+      .where(
+        and(
+          eq(absenceNotices.date, date),
+          inArray(absenceNotices.studentId, studentIds),
+          ne(absenceNotices.status, 'cancelled'),
+        ),
+      )
+      .orderBy(asc(absenceNotices.createdAt));
   }
 
   /** Xabarnomalar ro'yxati */
@@ -73,12 +114,15 @@ export class AbsenceNoticesRepository {
     studentId?: string;
     date?: string;
     status?: AbsenceNoticeStatus;
+    /** Ota-ona va oʻquvchi — faqat oʻzi aytganlari. */
+    byUserId?: string;
     limit: number;
     offset: number;
   }) {
     const conditions = [eq(absenceNotices.branchId, params.branchId)];
     if (params.studentId) conditions.push(eq(absenceNotices.studentId, params.studentId));
     if (params.date) conditions.push(eq(absenceNotices.date, params.date));
+    if (params.byUserId) conditions.push(eq(absenceNotices.guardianUserId, params.byUserId));
     if (params.status) conditions.push(eq(absenceNotices.status, params.status));
 
     const rows = await this.db

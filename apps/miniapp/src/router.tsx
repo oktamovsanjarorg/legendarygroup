@@ -15,6 +15,8 @@ const StudentSchedulePage = family('StudentSchedulePage');
 const TeacherSchedulePage = teacher('TeacherSchedulePage');
 const StudentResultsPage = family('StudentResultsPage');
 const GuardianResultsPage = family('GuardianResultsPage');
+const GuardianAbsencePage = family('GuardianAbsencePage');
+const StudentAbsencePage = family('StudentAbsencePage');
 const StudentProfilePage = family('StudentProfilePage');
 const TeacherProfilePage = teacher('TeacherProfilePage');
 const GuardianReceiptPage = family('GuardianReceiptPage');
@@ -42,6 +44,13 @@ function ResultsRoute() {
   const me = useMe();
   if (me.activeRole === 'student') return <StudentResultsPage />;
   return <GuardianResultsPage />;
+}
+
+/** «Darsga kelolmayman»: ota-ona — farzandi, oʻquvchi — oʻzi uchun. */
+function AbsenceRoute() {
+  const me = useMe();
+  if (me.activeRole === 'student') return <StudentAbsencePage />;
+  return <GuardianAbsencePage />;
 }
 
 function ProfileRoute() {
@@ -223,7 +232,7 @@ const guardianSubmission = createRoute({
 const guardianAbsence = createRoute({
   getParentRoute: () => root,
   path: '/absence',
-  component: family('GuardianAbsencePage'),
+  component: AbsenceRoute,
 });
 const guardianNotifySettings = createRoute({
   getParentRoute: () => root,

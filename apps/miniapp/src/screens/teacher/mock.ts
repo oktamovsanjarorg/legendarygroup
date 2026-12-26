@@ -1,4 +1,4 @@
-import type { RosterStudent } from './attendance-marks.js';
+import type { Marks, RosterStudent } from './attendance-marks.js';
 import type { GroupStudent } from './group.js';
 import type { TeacherGroup } from './groups.js';
 import type { TodayLesson } from './today.js';
@@ -33,10 +33,36 @@ export const ROSTER: RosterStudent[] = NAMES.map((name, i) => ({
   id: `s${i + 1}`,
   name,
   preExcused: i === 6,
+  excusedNote: i === 6 ? 'Oldindan aytilgan: Oilaviy sabab' : undefined,
 }));
 
+/** BR-31a: ism tagidagi sabablar — aytilgan, aytilmagan, ikki kishi har xil aytgan. */
+export const REASON_ROSTER: RosterStudent[] = ROSTER.slice(0, 8).map((s, i) => ({
+  ...s,
+  absentNote: [
+    undefined,
+    'Kasal, onasi aytdi',
+    'Sababi aytilmagan',
+    'Kasal, onasi aytdi · Oilaviy sabab, oʻzi aytdi',
+  ][i],
+}));
+export const REASON_MARKS: Marks = {
+  ...Object.fromEntries(REASON_ROSTER.map((s) => [s.id, { kind: 'present' as const }])),
+  s2: { kind: 'absent' },
+  s3: { kind: 'absent' },
+  s4: { kind: 'absent' },
+  s5: { kind: 'late', minutes: 10 },
+  s7: { kind: 'excused' },
+};
+
 export const LONG_ROSTER: RosterStudent[] = [
-  { id: 'l1', name: 'Abdurahmonova Muxlisaxon Abdumalikovna', preExcused: true },
+  { id: 'l1', name: 'Abdurahmonova Muxlisaxon Abdumalikovna' },
+  {
+    id: 'l2',
+    name: 'Abdurahmonova Muxlisaxon Abdumalikovna',
+    preExcused: true,
+    excusedNote: 'Oldindan aytilgan: shifokor koʻrigiga borishi kerak',
+  },
   ...ROSTER.slice(0, 5),
 ];
 

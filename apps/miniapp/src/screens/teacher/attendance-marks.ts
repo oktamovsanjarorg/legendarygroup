@@ -3,8 +3,12 @@ import type { AttendanceMark } from '@lg/ui-tg';
 export interface RosterStudent {
   id: string;
   name: string;
-  /** Ota-ona oldindan "sababli" xabar bergan (FR-ATT-7). */
+  /** Oldindan aytilgan (FR-ATT-7) yoki muzlatilgan (BR-9): «Sababli» faqat shunda, oʻzi chiqadi. */
   preExcused?: boolean;
+  /** Oldindan aytilgan sabab — ism tagida tayyor matn. */
+  excusedNote?: string;
+  /** BR-31a: «kelmadi» sababi — «Kasal, onasi aytdi» yoki «Sababi aytilmagan». */
+  absentNote?: string;
   /** `false` — ota-ona botga ulanmagan: izoh unga bormaydi (36-band). */
   parentOnBot?: boolean;
 }
@@ -21,9 +25,20 @@ export function initialMarks(students: readonly RosterStudent[], saved?: Marks):
   );
 }
 
-/** Teginish: keldi → kelmadi; boshqa har qanday holat → keldi. */
-export const toggled = (m: AttendanceMark): AttendanceMark =>
-  m.kind === 'present' ? { kind: 'absent' } : { kind: 'present' };
+/** Bosib almashtirilganda qoʻyiladigan kechikish — xabar chegarasidan (BR-10) past. */
+export const LATE_DEFAULT_MIN = 10;
+
+/**
+ * Teginish: keldi → kelmadi → kechikdi → keldi. «Sababli»ni ustoz qoʻymaydi: u faqat oldindan
+ * aytganlarda va «kelmadi» oʻrnida turadi (sababli → keldi → kechikdi → sababli).
+ */
+export function nextMark(m: AttendanceMark, preExcused = false): AttendanceMark {
+  if (m.kind === 'present')
+    return preExcused ? { kind: 'late', minutes: LATE_DEFAULT_MIN } : { kind: 'absent' };
+  if (m.kind === 'absent') return { kind: 'late', minutes: LATE_DEFAULT_MIN };
+  if (m.kind === 'late' && preExcused) return { kind: 'excused' };
+  return { kind: 'present' };
+}
 
 /** "Keldi" soni: kech qolgan ham kelgan (MainButton "Saqlash (18/20 keldi)"). */
 export const cameCount = (marks: Marks): number =>

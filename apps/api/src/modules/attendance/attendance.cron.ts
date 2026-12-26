@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import { CronJobs } from '../../common/scheduler/cron-jobs.js';
+import { AbsenceAskService } from './absence-ask.service.js';
 import { UnmarkedLessonsService } from './unmarked-lessons.service.js';
 
 @Injectable()
@@ -9,6 +10,7 @@ export class AttendanceCron implements OnModuleInit {
   constructor(
     @Inject(CronJobs) private readonly cron: CronJobs,
     @Inject(UnmarkedLessonsService) private readonly service: UnmarkedLessonsService,
+    @Inject(AbsenceAskService) private readonly asks: AbsenceAskService,
   ) {}
 
   onModuleInit(): void {
@@ -26,6 +28,15 @@ export class AttendanceCron implements OnModuleInit {
         } catch (err) {
           this.logger.error('Davomat eslatmalarida xatolik:', err);
         }
+      },
+    });
+    // BR-31a: ertasi kuni kunduzi bir marta. Har soat — uzilib qolsa keyingi soatda davom etadi.
+    this.cron.register({
+      id: 'attendance.absence-reask',
+      pattern: '0 12-17 * * *',
+      run: async () => {
+        const count = await this.asks.reaskDue();
+        if (count > 0) this.logger.log(`Kelmaslik sababi qayta soʻraldi: ${count} ta`);
       },
     });
   }

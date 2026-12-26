@@ -72,6 +72,21 @@ describe('39-band: «Jadval» qisqa statistikasi — Bugun ekranida', () => {
 });
 
 describe('M-STU-01 Oʻquvchi Bugun ekrani (T-126)', () => {
+  it('FR-ATT-7: «Darsga kelolmayman» bugungi holat tagida', () => {
+    const onAbsence = vi.fn();
+    wrap(
+      createFakeWebApp(),
+      <StudentTodayView
+        studentName="Anvar"
+        todayStatus={{ kind: 'none' }}
+        todayLessons={[]}
+        onAbsence={onAbsence}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Darsga kelolmayman' }));
+    expect(onAbsence).toHaveBeenCalledOnce();
+  });
+
   it('bugungi darslar va davomat holatini toʻgʻri koʻrsatadi', () => {
     const wa = createFakeWebApp();
     wrap(

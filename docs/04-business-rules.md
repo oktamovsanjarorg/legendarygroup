@@ -72,7 +72,8 @@
 
 - **BR-29** Davomat holatlari: `PRESENT`, `ABSENT`, `LATE(daqiqa)`, `EXCUSED`.
 - **BR-30** Ustoz o'zgartirishi mumkin — dars kuni 23:59 gacha. Keyin — Admin, sabab bilan.
-- **BR-31** "Kelmadi/kech qoldi" xabari davomat saqlangandan keyin **3 daqiqalik tuzatish oynasi** o'tgach yuboriladi (ustoz xatoni tuzatishga ulguradi; oyna ichida "keldi"ga o'zgarsa — xabar bekor). Oynadan keyingi tuzatishda — tuzatish xabari ("Uzr, xatolik: farzandingiz darsda"). Jami kechikish ≤ 5 daqiqa ⚠️ (Q-19).
+- **BR-31** "Kelmadi/kech qoldi" xabari davomat saqlangandan keyin **3 daqiqalik tuzatish oynasi** o'tgach yuboriladi (ustoz xatoni tuzatishga ulguradi; oyna ichida "keldi"ga o'zgarsa — xabar bekor). Oynadan keyingi tuzatishda — tuzatish xabari ("Uzr, xatolik: farzandingiz darsda"). Jami kechikish ≤ 5 daqiqa ⚠️ (Q-19). Sokin soat: 22:00–08:00 da yuborilmaydi, 08:00 ga suriladi; xabar faqat bugungi yoki kechagi dars uchun (eski darslarga hech narsa ketmaydi). Tuzatish xabari darhol boradi.
+- **BR-31a** «Nega kelmadi?» (egasi, 2026-12-26): «kelmadi» xabari ota-onaga ham, oʻquvchining oʻziga ham boradi va sababini soʻraydi: Kasal · Oilaviy sabab · Boshqa (keyingi xabari sabab boʻladi). Bittasi javob bersa, ikkinchisidan qayta soʻralmaydi; ikkalasi har xil aytsa, ikkalasi ham koʻrinadi. Javob boʻlmasa ertasi kuni kunduzi (12:00–17:00) bir marta qayta soʻraladi, keyin yoʻq. Holat «kelmadi»ligicha qoladi, ism tagida «Kasal, onasi aytdi» yoki «Sababi aytilmagan». «Sababli» faqat dars boshlanguncha aytilganda (FR-ATT-7) yoki muzlatilganda (BR-9) oʻzi chiqadi. Oila aʼzosiga boshqasining javobi koʻrsatilmaydi.
 - **BR-32** Enrollment sanasidan oldingi va chiqib ketgandan keyingi darslarda o'quvchi ro'yxatda ko'rinmaydi. Arxivdagi o'quvchi guruh ro'yxatlarida (ro'yxat, davomat, guruh to'lovlari, natijalar) umuman ko'rinmaydi — a'zolik sanasi qanday bo'lmasin (T-239); uning o'z tarixi va qarzi saqlanadi.
 
 ## G. Baholar va testlar

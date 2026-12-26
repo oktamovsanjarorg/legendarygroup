@@ -24,6 +24,7 @@ describe('o‘quvchi profili (T-114, BR-37)', () => {
       attendance: [
         { lessonId: 'x', date: '2026-11-12', groupName: 'H', status: 'late' },
         { lessonId: 'a', date: '2026-11-10', groupName: 'G', status: 'present' },
+        { lessonId: 'y', date: '2026-11-07', groupName: 'G', status: 'absent', absenceReasons: [] },
       ],
       history: {
         grades: [{ id: 'g', lessonId: 'a', date: '2026-11-10', kind: 'homework', value: 5 }],
@@ -45,7 +46,8 @@ describe('o‘quvchi profili (T-114, BR-37)', () => {
         ],
       },
     });
-    expect(p.month.marks).toEqual({ 10: 'present' });
+    expect(p.month.marks).toEqual({ 10: 'present', 7: 'absent' });
+    expect(p.absences.map((a) => a.reason)).toEqual(['Sababi aytilmagan']);
     expect(p.comments.map((c) => [c.id, c.visibility])).toEqual([['c1', 'parent']]);
     expect(p.grades[0]?.value).toBe('5');
     expect(p.editableUntil.toISOString()).toBe('2026-11-13T18:59:00.000Z');

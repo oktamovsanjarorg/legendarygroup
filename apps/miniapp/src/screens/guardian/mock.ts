@@ -4,7 +4,7 @@ import type { ChildSummary } from './home.js';
 import type { Invoice, PaymentRow } from './payments.js';
 import type { ChildReport } from './report.js';
 import type { ChildResults } from './results.js';
-import type { GuardianTestResult } from '@lg/contracts';
+import type { AbsenceDay, GuardianTestResult } from '@lg/contracts';
 
 /** T-017c 3-qism maket ma'lumotlari (MG-*). Narx: 650 000 soʻm/oy. */
 const d = (iso: string) => new Date(`${iso}+05:00`);
@@ -187,3 +187,14 @@ export const PAYMENTS: PaymentRow[] = [
 ];
 
 export const CARD = { number: '8600 1234 5678 9012', holder: 'LEGENDARY GROUP MCHJ' };
+
+/** MG-08: yaqin dars kunlari; biriga sabab aytilgan. */
+export const ABSENCE_TODAY = '2026-11-12';
+export const ABSENCE_DAYS: AbsenceDay[] = ['12', '13', '16', '18', '20', '23'].map((day, i) => ({
+  date: `2026-11-${day}`,
+  lessons: [
+    { startTime: '15:00', groupName: 'IELTS 7.0 — B2-guruh' },
+    ...(i === 1 ? [{ startTime: '17:00', groupName: 'Matematika — A3' }] : []),
+  ],
+  reason: i === 2 ? 'Oilaviy sabab' : null,
+}));

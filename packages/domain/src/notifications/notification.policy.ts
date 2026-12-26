@@ -57,13 +57,52 @@ const withComment = (body: string, p: Record<string, unknown>) =>
     ? `${body}\nUstoz izohi: ${p.comment.trim()}`
     : body;
 
+/**
+ * BR-31a: `self` — oʻquvchining oʻziga («Siz …»); `when` — «bugun», «kecha» yoki sana (API
+ * tayyorlaydi). `when`siz (eski yozuvlar) — avvalgi matn.
+ */
+function absentLine(p: Record<string, unknown>): string {
+  const when = p.when ?? `bugun (${p.date ?? ''})`;
+  const lesson = `${when} ${p.groupName ?? 'Guruh'} darsiga`;
+  const line =
+    p.self === true
+      ? `Siz ${lesson} kelmadingiz.`
+      : `${p.studentName ?? 'Oʻquvchi'} ${lesson} kelmadi.`;
+  return line + absentQuestion(p);
+}
+
+/** `ask`: `first` — birinchi soʻrov, `again` — ertasi kungi yagona takror; yoʻq — savolsiz xabar. */
+function absentQuestion(p: Record<string, unknown>): string {
+  if (p.ask !== 'first' && p.ask !== 'again') return '';
+  const question = p.self === true ? 'Nega?' : 'Nega kelmadi?';
+  return p.ask === 'again' ? ` Sababi hali aytilmagan. ${question}` : ` ${question}`;
+}
+
+function correction(p: Record<string, unknown>): { title: string; body: string } {
+  const late = typeof p.lateMinutes === 'number';
+  if (p.self === true)
+    return {
+      title: 'Davomat tuzatildi',
+      body: late
+        ? `Uzr, xatolik yuz bergan: siz darsga ${p.lateMinutes} daqiqa kechikib kelgansiz.`
+        : 'Uzr, xatolik yuz bergan: siz darsda qatnashgansiz.',
+    };
+  const name = p.studentName ?? 'Farzandingiz';
+  return late
+    ? {
+        title: 'Davomat: Farzandingiz darsda (kechikib keldi)',
+        body: `Uzr, xatolik yuz bergan: ${name} darsga kelgan, ${p.lateMinutes} daqiqa kechikib keldi.`,
+      }
+    : {
+        title: 'Davomat: Farzandingiz darsda',
+        body: `Uzr, xatolik yuz bergan: ${name} bugun darsda qatnashmoqda.`,
+      };
+}
+
 const TEMPLATE_RENDERERS: Record<NotificationType, TemplateRenderer> = {
   attendance_absent: (p) => ({
     title: 'Davomat: Darsga kelmadi',
-    body: withComment(
-      `${p.studentName ?? 'Oʻquvchi'} bugun (${p.date ?? ''}) ${p.groupName ?? 'Guruh'} guruh darsiga kelmadi.`,
-      p,
-    ),
+    body: withComment(absentLine(p), p),
   }),
   attendance_late: (p) => ({
     title: 'Davomat: Darsga kechikish',
@@ -72,16 +111,7 @@ const TEMPLATE_RENDERERS: Record<NotificationType, TemplateRenderer> = {
       p,
     ),
   }),
-  attendance_correction: (p) =>
-    typeof p.lateMinutes === 'number'
-      ? {
-          title: 'Davomat: Farzandingiz darsda (kechikib keldi)',
-          body: `Uzr, xatolik yuz bergan: ${p.studentName ?? 'Farzandingiz'} darsga kelgan, ${p.lateMinutes} daqiqa kechikib keldi.`,
-        }
-      : {
-          title: 'Davomat: Farzandingiz darsda',
-          body: `Uzr, xatolik yuz bergan: ${p.studentName ?? 'Farzandingiz'} bugun darsda qatnashmoqda.`,
-        },
+  attendance_correction: (p) => correction(p),
   billing_invoice_created: (p) => ({
     title: 'Toʻlov hisob-fakturasi',
     body: `${p.studentName ?? 'Oʻquvchi'} uchun ${p.period ?? ''} davri toʻlovi yaratildi: ${p.amount ?? ''} soʻm. Muddat: ${p.dueDate ?? ''}.`,

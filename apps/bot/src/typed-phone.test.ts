@@ -75,6 +75,9 @@ function fakeApi() {
       requests.push(input),
       { result: 'request_created' }
     ),
+    answerAbsence: async () => ({ status: 'gone' }),
+    absenceOptions: async () => ({ students: [] }),
+    sendAbsence: async () => ({ status: 'gone' }),
     confirmTelegramLogin: async () => false,
     peekGuardianInvite: async (token) =>
       token === VALID ? { result: 'valid', studentName: 'Ali <Valiyev>' } : { result: 'invalid' },

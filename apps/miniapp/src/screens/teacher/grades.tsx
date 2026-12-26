@@ -90,6 +90,7 @@ function GradeRows(p: GradeRowsProps) {
               onPick={(v) => p.onPick(s.id, v)}
             />
             <RowComments
+              addLink
               name={s.name}
               saved={p.comments[s.id] ?? []}
               draft={p.drafts[s.id]}

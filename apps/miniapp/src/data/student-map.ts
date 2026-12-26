@@ -1,4 +1,5 @@
-import { formatMonth } from '@lg/i18n';
+import type { AbsenceReason } from '@lg/contracts';
+import { formatAbsenceReasons, formatMonth } from '@lg/i18n';
 import type { AttendanceMark } from '@lg/ui-tg';
 import type { StudentProfile } from '../screens/teacher/student.js';
 import { addDays, atTashkent } from './time.js';
@@ -9,6 +10,8 @@ export interface AttendanceHistoryRow {
   date: string;
   groupName: string;
   status: AttendanceMark['kind'];
+  /** BR-31a: faqat «kelmadi»da. */
+  absenceReasons?: AbsenceReason[];
 }
 
 /** `GET /grades/history` javobi. */
@@ -69,6 +72,13 @@ export function studentProfile(input: {
     name: input.name,
     groupName: input.groupName,
     month: monthCalendar(input.today, inGroup),
+    absences: inGroup
+      .filter((r) => r.status === 'absent')
+      .map((r) => ({
+        id: r.lessonId,
+        date: atTashkent(r.date, '12:00'),
+        reason: formatAbsenceReasons(r.absenceReasons),
+      })),
     grades: input.history.grades.map((g) => ({
       id: g.id,
       date: atTashkent(g.date, '12:00'),

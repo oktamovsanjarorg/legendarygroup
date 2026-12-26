@@ -1,7 +1,9 @@
 import { Inject, Injectable, Logger, type OnModuleInit, Optional } from '@nestjs/common';
 import type { EventPayloads } from '@lg/contracts';
 import { type Database, groups, lessons, notifications, students } from '@lg/db';
+import { afterQuietHours, type Clock } from '@lg/domain';
 import { and, eq, inArray, like } from 'drizzle-orm';
+import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { QUEUES, QueueService } from '../../common/queue/queue.service.js';
 import { EventHandlers } from '../outbox/index.js';
@@ -17,6 +19,7 @@ export class AttendanceNoticeService implements OnModuleInit {
     @Inject(QueueService) private readonly queues: QueueService,
     @Inject(EventHandlers) private readonly eventHandlers: EventHandlers,
     @Inject(NotificationsService) private readonly notifications: NotificationsService,
+    @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Optional() @Inject(SettingsService) private readonly settings?: SettingsService,
   ) {}
 
@@ -39,6 +42,9 @@ export class AttendanceNoticeService implements OnModuleInit {
       return;
     }
 
+    // «Kelmadi» qayta saqlandi (oʻzgarmadi) — xabar allaqachon rejalashtirilgan yoki eski dars.
+    if (payload.status === 'absent' && payload.previousStatus === 'absent') return;
+
     // Kech qolish chegarasi (BR-10, sozlamada) oyna o'tgach processor'da tekshiriladi.
     if (payload.status === 'absent' || payload.status === 'late') {
       await this.scheduleNotice(payload.lessonId, payload.studentId);
@@ -53,22 +59,24 @@ export class AttendanceNoticeService implements OnModuleInit {
     }
   }
 
-  /** BR-31: 3 daqiqalik tuzatish oynasi bilan delayed job rejalashtirish. */
+  /**
+   * BR-31: 3 daqiqalik tuzatish oynasi bilan delayed job rejalashtirish; sokin soatga tushsa —
+   * ertalab 08:00 (BR-31a). Tugagan job saqlanmaydi: aks holda bir xil `jobId` bilan ikkinchi
+   * «kelmadi» (tuzatib, yana belgilansa) navbatga tushmasdi. Takror xabarni dedupe toʻsadi.
+   */
   async scheduleNotice(lessonId: string, studentId: string, customDelayMs?: number): Promise<void> {
-    let delayMs = customDelayMs;
-    if (delayMs === undefined) {
-      const windowMinutes = await this.resolveNoticeWindowMinutes();
-      delayMs = windowMinutes * 60 * 1000;
-    }
+    const windowMs = customDelayMs ?? (await this.resolveNoticeWindowMinutes()) * 60 * 1000;
+    const now = this.clock.nowMs();
+    const delay = afterQuietHours(new Date(now + windowMs)).getTime() - now;
 
     const queue = this.queues.queue(QUEUES.attendanceNotice);
     await queue.add(
       'send-absence-notice',
       { lessonId, studentId },
       {
-        delay: delayMs,
+        delay,
         jobId: `att-notice:${lessonId}:${studentId}`,
-        removeOnComplete: 100,
+        removeOnComplete: true,
       },
     );
   }
@@ -85,7 +93,7 @@ export class AttendanceNoticeService implements OnModuleInit {
   ): Promise<boolean> {
     const late = lateMinutes !== undefined;
     const sentNotifs = await this.db
-      .select({ userId: notifications.userId })
+      .select({ userId: notifications.userId, payload: notifications.payload })
       .from(notifications)
       .where(
         and(
@@ -107,6 +115,7 @@ export class AttendanceNoticeService implements OnModuleInit {
           studentName: info.studentName,
           groupName: info.groupName,
           date: info.date,
+          ...(notif.payload['self'] === true ? { self: true } : {}),
           ...(late ? { lateMinutes } : {}),
         },
         dedupeKey: `att:${late ? 'corr-late' : 'corr'}:${lessonId}:${studentId}:${notif.userId}`,

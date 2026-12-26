@@ -17,7 +17,15 @@ import { OutboxService } from '../outbox/index.js';
 import { PermissionsService } from '../rbac/index.js';
 import { StudentScopeService } from '../students/index.js';
 import { AbsenceNoticesRepository } from './absence-notices.repository.js';
+import { AbsenceReasonsRepository, markKey } from './absence-reasons.repository.js';
 import { AttendanceRepository, type EnrichedAttendanceRow } from './attendance.repository.js';
+
+/** Oldindan aytilgan sabab (FR-ATT-7) muzlatishdan (BR-9) ustun. */
+function advanceReason(notice: string | undefined, freeze: string | null) {
+  if (notice) return { advanceAbsenceReason: notice, advanceAbsenceSource: 'notice' as const };
+  const source = freeze === null ? null : ('freeze' as const);
+  return { advanceAbsenceReason: freeze, advanceAbsenceSource: source };
+}
 
 const isRow = <T>(r: T | undefined): r is T => r !== undefined;
 
@@ -39,6 +47,7 @@ export class AttendanceService {
     @Inject(LessonHeldService) private readonly held: LessonHeldService,
     @Inject(OutboxService) private readonly outbox: OutboxService,
     @Inject(AbsenceNoticesRepository) private readonly absenceRepo: AbsenceNoticesRepository,
+    @Inject(AbsenceReasonsRepository) private readonly reasons: AbsenceReasonsRepository,
     @Inject(PermissionsService) private readonly permissions: PermissionsService,
   ) {}
 
@@ -54,7 +63,7 @@ export class AttendanceService {
     const lesson = await this.repo.findLessonById(lessonId);
     if (!lesson) throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
 
-    await this.assertCanViewLesson(user, lesson);
+    await this.assertLessonAccess(user, lesson);
 
     const now = this.clock.now();
     const hasEditPast = await this.canEditPast(user);
@@ -66,18 +75,19 @@ export class AttendanceService {
     });
 
     const expected = await this.repo.findExpectedStudents(lesson.groupId, lesson.date);
-    const absenceMap = await this.absenceRepo.findMapByStudentsAndDate(
+    const absenceMap = await this.absenceRepo.findMapForLesson(
       expected.map((s) => s.id),
-      lesson.date,
+      lesson,
     );
-    const enrichedExpected = expected.map(({ freezeReason, ...s }) => ({
-      ...s,
-      advanceAbsenceReason: absenceMap.get(s.id) ?? freezeReason,
-    }));
+    const enrichedExpected = expected.map(({ freezeReason, ...s }) => {
+      const notice = absenceMap.get(s.id);
+      return { ...s, ...advanceReason(notice, freezeReason) };
+    });
     const visible = new Set(expected.map((s) => s.id));
     const records = (await this.repo.findLessonAttendance(lessonId)).filter((r) =>
       visible.has(r.studentId),
     );
+    const said = await this.reasons.reasonsOfLessons([lessonId]);
 
     return {
       lessonId: lesson.id,
@@ -89,7 +99,10 @@ export class AttendanceService {
       teacherId: lesson.teacherId ?? '',
       teacherName: lesson.teacherName ?? '—',
       canEdit: policy.allowed,
-      records: records.map((r) => this.serializeRecord(r)),
+      records: records.map((r) => ({
+        ...this.serializeRecord(r),
+        ...(r.status === 'absent' ? { absenceReasons: said.get(markKey(r)) ?? [] } : {}),
+      })),
       expectedStudents: enrichedExpected,
     };
   }
@@ -98,7 +111,7 @@ export class AttendanceService {
   async markAttendance(
     user: RequestUser,
     lessonId: string,
-    input: MarkAttendanceInput,
+    raw: MarkAttendanceInput,
     ctx: AuditContext,
   ): Promise<LessonAttendance> {
     const lesson = await this.repo.findLessonById(lessonId);
@@ -106,9 +119,10 @@ export class AttendanceService {
     if (lesson.status === 'cancelled')
       throw new AppException(HttpStatus.CONFLICT, 'LESSON_CANCELLED');
 
-    await this.assertCanMarkLesson(user, lesson);
+    await this.assertLessonAccess(user, lesson);
     const now = this.clock.now();
-    const policy = await this.assertAttendancePolicy(user, lesson, input, now);
+    const policy = await this.assertAttendancePolicy(user, lesson, raw, now);
+    const input = policy.requiresReason ? raw : await this.withAdvanceNotices(lesson, raw);
 
     const prevRecords = await this.repo.findLessonAttendance(lessonId);
     const prevMap = new Map(prevRecords.map((r) => [r.studentId, r]));
@@ -153,6 +167,23 @@ export class AttendanceService {
       });
     });
     return this.getLessonAttendance(user, lessonId);
+  }
+
+  /**
+   * FR-ATT-7: oldindan aytgan oʻquvchi «kelmadi» deb kelsa (roʻyxat ochilgandan keyin aytilgan yoki
+   * eski ilova) — «sababli» boʻladi va undan sabab soʻralmaydi. Oʻtgan kun tuzatishiga tegilmaydi.
+   */
+  private async withAdvanceNotices(
+    lesson: { date: string; startTime: string },
+    input: MarkAttendanceInput,
+  ): Promise<MarkAttendanceInput> {
+    const absent = input.items.filter((i) => i.status === 'absent').map((i) => i.studentId);
+    const told = await this.absenceRepo.findMapForLesson(absent, lesson);
+    if (told.size === 0) return input;
+    const items = input.items.map((i) =>
+      i.status === 'absent' && told.has(i.studentId) ? { ...i, status: 'excused' as const } : i,
+    );
+    return { ...input, items };
   }
 
   private async assertAttendancePolicy(
@@ -213,23 +244,21 @@ export class AttendanceService {
   /** O'quvchining davomat tarixi (ota-ona, ustoz, admin). */
   async getStudentHistory(user: RequestUser, query: StudentAttendanceHistoryQueryInput) {
     await this.studentScope.assertVisible(user, query.studentId);
-    return this.repo.findStudentAttendance(query.studentId, query.from, query.to);
+    const rows = await this.repo.findStudentAttendance(query.studentId, query.from, query.to);
+    // BR-31a: sabab va kim aytgani — xodimga; oila bir-birining javobini koʻrmaydi.
+    if (user.role === 'guardian' || user.role === 'student') return rows;
+    const said = await this.reasons.reasonsOfStudent(query.studentId);
+    return rows.map((r) =>
+      r.status === 'absent'
+        ? {
+            ...r,
+            absenceReasons: said.get(markKey({ ...r, studentId: query.studentId })) ?? [],
+          }
+        : r,
+    );
   }
 
-  private async assertCanViewLesson(
-    user: RequestUser,
-    lesson: { groupId: string; teacherId: string | null },
-  ): Promise<void> {
-    if (user.role === 'admin' || user.role === 'director') return;
-    if (user.role === 'teacher') {
-      if (lesson.teacherId === user.id) return;
-      await this.groupScope.assertVisible(user, lesson.groupId);
-      return;
-    }
-    throw new AppException(HttpStatus.FORBIDDEN, 'FORBIDDEN');
-  }
-
-  private async assertCanMarkLesson(
+  private async assertLessonAccess(
     user: RequestUser,
     lesson: { groupId: string; teacherId: string | null },
   ): Promise<void> {

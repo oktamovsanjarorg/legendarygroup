@@ -1,5 +1,6 @@
 import type { AttendanceStatus, RoleCode } from '@lg/contracts';
-import { formatDateToYmd } from '../clock.js';
+import { formatDateToYmd, tashkentInstant } from '../clock.js';
+import { addDays } from '../policies/index.js';
 
 export interface CanEditAttendanceParams {
   lessonDate: string; // YYYY-MM-DD
@@ -56,4 +57,36 @@ export function shouldNotifyAbsenceOrLate(
 ): boolean {
   if (item.status === 'absent') return true;
   return item.status === 'late' && (item.lateMinutes ?? 0) >= lateThresholdMin;
+}
+
+/** BR-31a sokin soat (Toshkent): davomat xabari va «Nega kelmadi?» faqat 08:00–22:00 da ketadi. */
+export const QUIET_FROM_HOUR = 22;
+export const QUIET_TO_HOUR = 8;
+
+/** `at` sokin soatga tushsa — eng yaqin 08:00, aks holda oʻzi. */
+export function afterQuietHours(at: Date): Date {
+  const day = formatDateToYmd(at);
+  const hour = Math.floor((at.getTime() - tashkentInstant(day).getTime()) / 3_600_000);
+  if (hour >= QUIET_TO_HOUR && hour < QUIET_FROM_HOUR) return at;
+  const morning = `${String(QUIET_TO_HOUR).padStart(2, '0')}:00`;
+  return tashkentInstant(hour < QUIET_TO_HOUR ? day : addDays(day, 1), morning);
+}
+
+/**
+ * BR-31a: eski darsning davomati qoʻlda tuzatilsa hech kimga xabar ketmaydi — faqat bugungi va
+ * kechagi dars (kechqurun belgilangani ertalab yetadi).
+ */
+export function isNoticeFresh(lessonDate: string, now: Date): boolean {
+  return lessonDate >= addDays(formatDateToYmd(now), -1);
+}
+
+/** BR-31a: takror soʻrov faqat soʻralgan kundan keyin va shu necha kun ichida. */
+export const REASK_MAX_DAYS = 3;
+
+/**
+ * FR-ATT-7: oldindan aytilgan sabab — dars boshlanguncha berilgan boʻlsa «Sababli».
+ * Keyin aytilgani — sabab, lekin holat «Kelmadi»ligicha qoladi.
+ */
+export function isAdvanceNotice(noticeAt: Date, lesson: { date: string; startTime: string }) {
+  return noticeAt.getTime() < tashkentInstant(lesson.date, lesson.startTime).getTime();
 }

@@ -1,4 +1,5 @@
 import {
+  type AbsenceReason,
   type AcquisitionSource,
   type AttendanceStatus,
   type FreezeDto,
@@ -11,7 +12,8 @@ import {
   type UpdateStudentRequest,
 } from '@lg/contracts';
 import { useQuery } from '@tanstack/react-query';
-import { useApi } from './deps.js';
+import { useApi, useClock } from './deps.js';
+import { addDays } from './time.js';
 
 /** MS-23 O'quvchi ma'lumotlari formasi (T-152): bo'sh matn — `null`. */
 export interface StudentForm {
@@ -117,6 +119,8 @@ export interface AttendanceHistoryItem {
   status: AttendanceStatus;
   lateMinutes: number | null;
   note: string | null;
+  /** BR-31a: faqat «kelmadi»da va faqat xodimga. */
+  absenceReasons?: AbsenceReason[];
 }
 
 export function useAttendanceHistory(studentId: string, period: string) {
@@ -128,5 +132,27 @@ export function useAttendanceHistory(studentId: string, period: string) {
       api.request<AttendanceHistoryItem[]>(
         `/attendance/history?studentId=${studentId}&from=${period}-01&to=${last.toISOString().slice(0, 10)}`,
       ),
+  });
+}
+
+const RECENT_DAYS = 30;
+const RECENT_MAX = 3;
+
+/** BR-31a: oʻquvchi kartasida — oxirgi 30 kundagi eng yangi 3 ta «kelmadi» va sababi. */
+export function useRecentAbsences(studentId: string) {
+  const api = useApi();
+  const today = useClock().today();
+  return useQuery({
+    queryKey: ['staff', 'student', studentId, 'absences', today],
+    queryFn: async () => {
+      const from = addDays(today, -RECENT_DAYS);
+      const rows = await api.request<AttendanceHistoryItem[]>(
+        `/attendance/history?studentId=${studentId}&from=${from}&to=${today}`,
+      );
+      return rows
+        .filter((r) => r.status === 'absent')
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .slice(0, RECENT_MAX);
+    },
   });
 }

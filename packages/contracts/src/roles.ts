@@ -96,5 +96,5 @@ export const ROLE_PERMISSIONS: Readonly<Record<RoleCode, readonly Permission[]>>
     'chat.write',
     'stats.operational',
   ],
-  student: ['student.view', 'results.view', 'chat.write'],
+  student: ['student.view', 'absence.notify', 'results.view', 'chat.write'],
 };

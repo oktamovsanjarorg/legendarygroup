@@ -1,4 +1,5 @@
 import { miniappMessages as t } from '@lg/i18n';
+import { useState } from 'react';
 
 const g = t.grades;
 
@@ -57,5 +58,40 @@ export function HundredInput(p: {
       />
       <span aria-hidden>/ 100</span>
     </label>
+  );
+}
+
+/**
+ * 0–100, dars qatori ichida: ixcham katak, boʻshida «Baho» yozuvi. Yozish paytida matn oʻz holicha
+ * (oʻchirib qayta yozsa boʻladi), 100 dan katta raqam yozilmaydi.
+ */
+export function GradeField(p: {
+  name: string;
+  value?: number;
+  disabled: boolean;
+  onPick: (v: number) => void;
+  onClear: () => void;
+}) {
+  const [text, setText] = useState<string | null>(null);
+  const change = (raw: string) => {
+    const digits = raw.replace(/\D/g, '').slice(0, 3);
+    if (Number(digits) > 100) return;
+    setText(digits);
+    if (digits === '') p.onClear();
+    else p.onPick(Number(digits));
+  };
+  return (
+    <input
+      type="text"
+      inputMode="numeric"
+      autoComplete="off"
+      placeholder={g.label}
+      aria-label={g.pick.replace('{name}', p.name)}
+      disabled={p.disabled}
+      value={text ?? p.value ?? ''}
+      onChange={(e) => change(e.target.value)}
+      onBlur={() => setText(null)}
+      className="h-10 w-14 rounded-xl border border-border bg-bg px-1 text-center text-base tabular-nums text-text outline-none placeholder:text-sm placeholder:text-text-muted focus:border-primary disabled:opacity-60 min-[360px]:w-16"
+    />
   );
 }

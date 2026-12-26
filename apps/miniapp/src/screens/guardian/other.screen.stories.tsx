@@ -3,7 +3,7 @@ import { GUARDIAN_TABS, stateStories, TabRoot } from '../story-kit.js';
 import { SCHEDULE, WEEK } from '../teacher/mock-more.js';
 import { ScheduleView } from '../teacher/schedule.js';
 import { AbsenceView } from './absence.js';
-import { CHILD_TABS } from './mock.js';
+import { ABSENCE_DAYS, ABSENCE_TODAY, CHILD_TABS } from './mock.js';
 import { MoreView } from './more.js';
 import { NOTIFY_SETTINGS } from './notify-settings.mock.js';
 import { NotifySettingsView } from './notify-settings.js';
@@ -21,12 +21,23 @@ export const MG11_More: Story = {
     </TabRoot>
   ),
 };
+const ABSENCE = { today: ABSENCE_TODAY, days: ABSENCE_DAYS, onSend: noop };
 export const MG08_Absence: Story = {
   tags: ['primary'],
-  render: () => <AbsenceView childTabs={CHILD_TABS} initialChild="c1" onSend={noop} />,
+  render: () => <AbsenceView {...ABSENCE} childTabs={CHILD_TABS} selected="c1" onSelect={noop} />,
+};
+/** M-STU-09: oʻquvchining oʻzi. */
+export const MSTU09_Absence: Story = {
+  tags: ['primary'],
+  render: () => <AbsenceView {...ABSENCE} self />,
+};
+export const MG08_NoLessons: Story = {
+  render: () => <AbsenceView {...ABSENCE} days={[]} self />,
 };
 export const MG08_Sent: Story = {
-  render: () => <AbsenceView childTabs={CHILD_TABS} initialChild="c1" sent onSend={noop} />,
+  render: () => (
+    <AbsenceView {...ABSENCE} sent={{ date: '2026-11-13', reason: 'Kasal' }} onAgain={noop} />
+  ),
 };
 /** MG-10: farzand jadvali — Ustoz jadval ko'rinishi qayta ishlatiladi (o'rinbosar belgisisiz). */
 export const MG10_Schedule: Story = {

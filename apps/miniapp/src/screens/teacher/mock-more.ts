@@ -29,6 +29,7 @@ export const PROFILE: StudentProfile = {
       18: 'present',
     },
   },
+  absences: [{ id: 'l1', date: d('2026-11-11T15:00:00'), reason: 'Kasal, onasi aytdi' }],
   grades: [
     { id: 'g1', date: d('2026-11-11T15:00:00'), kind: 'homework', value: '5' },
     { id: 'g2', date: d('2026-11-11T15:00:00'), kind: 'activity', value: '4' },

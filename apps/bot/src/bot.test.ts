@@ -64,6 +64,9 @@ function fakeApi(): InternalApi & { shared: unknown[] } {
       }
       return { status: 'not_registered' };
     },
+    answerAbsence: async () => ({ status: 'gone' }),
+    absenceOptions: async () => ({ students: [] }),
+    sendAbsence: async () => ({ status: 'gone' }),
     confirmTelegramLogin: async () => false,
     shareGuardianContact: async (input) => {
       if (input.phone.replace(/\D/g, '') === '998901112233') {

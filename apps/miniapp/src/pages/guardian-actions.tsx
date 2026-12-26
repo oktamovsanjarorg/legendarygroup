@@ -2,17 +2,10 @@ import { miniappMessages as t } from '@lg/i18n';
 import { errorText } from '@lg/ui-core';
 import { InlineButton } from '@lg/ui-tg';
 import { useNavigate, useParams } from '@tanstack/react-router';
-import { useClock } from '../data/deps.js';
 import { useChildPayments, useChildren } from '../data/guardian.js';
-import {
-  useMySubmission,
-  usePaymentCard,
-  useSendAbsence,
-  useSubmitReceipt,
-} from '../data/guardian-actions.js';
+import { useMySubmission, usePaymentCard, useSubmitReceipt } from '../data/guardian-actions.js';
 import { QueryView } from '../data/query-view.js';
 import { useSelectedChild } from '../data/selected-child.js';
-import { AbsenceView } from '../screens/guardian/absence.js';
 import { PayView } from '../screens/guardian/pay.js';
 import { SubmissionView } from '../screens/guardian/submission.js';
 import { useFilePicker } from './use-file-picker.js';
@@ -94,30 +87,6 @@ export function GuardianSubmissionPage() {
           />
         )
       }
-    </QueryView>
-  );
-}
-
-/** MG-08 "kela olmaydi" (FR-ATT-7). */
-export function GuardianAbsencePage() {
-  const today = useClock().today();
-  const children = useChildren();
-  const [childId] = useSelectedChild(children.data?.map((c) => c.id) ?? []);
-  const send = useSendAbsence(today);
-  return (
-    <QueryView query={children} empty={{ when: (c) => c.length === 0, title: t.childHome.empty }}>
-      {(list) => (
-        <>
-          {send.isError && <Alert error={send.error} />}
-          <AbsenceView
-            childTabs={list.map((c) => ({ id: c.id, name: c.fullName }))}
-            initialChild={childId ?? ''}
-            sending={send.isPending}
-            sent={send.isSuccess}
-            onSend={(v) => send.mutate(v)}
-          />
-        </>
-      )}
     </QueryView>
   );
 }

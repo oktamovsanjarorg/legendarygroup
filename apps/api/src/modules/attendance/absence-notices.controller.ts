@@ -1,6 +1,8 @@
 import { Body, Controller, Get, Inject, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
+  type AbsenceDay,
+  AbsenceDaysQuery,
   type AbsenceNoticeItem,
   type AbsenceNoticeStatus,
   type CreateAbsenceNoticeRequest,
@@ -40,6 +42,17 @@ export class AbsenceNoticesController {
     @ZodQuery(ListAbsenceNoticesQuerySchema) query: ListAbsenceNoticesQuery,
   ): Promise<{ items: AbsenceNoticeItem[] }> {
     return this.service.listNotices(actor, query);
+  }
+
+  @Get('days')
+  @RequirePermission('absence.notify')
+  @NoAudit('Yaqin dars kunlari')
+  @ApiOperation({ summary: 'FR-ATT-7: «Darsga kelolmayman» uchun yaqin dars kunlari' })
+  async days(
+    @CurrentUser() actor: RequestUser,
+    @ZodQuery(AbsenceDaysQuery) query: AbsenceDaysQuery,
+  ): Promise<{ items: AbsenceDay[] }> {
+    return { items: await this.service.days(actor, query.studentId) };
   }
 
   @Patch(':id/status')

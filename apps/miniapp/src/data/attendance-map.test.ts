@@ -28,6 +28,45 @@ describe('davomat (T-111, FR-ATT-2/6/7)', () => {
     expect(savedMarks({ ...att, records: [] })).toBeUndefined();
   });
 
+  it('BR-31a: ism tagidagi matn — oldindan aytilgani, muzlatilgani va «kelmadi» sababi', () => {
+    const rows = roster({
+      records: [
+        {
+          studentId: 's1',
+          status: 'absent',
+          absenceReasons: [{ kind: 'sick', text: null, by: 'mother' }],
+        },
+        { studentId: 's2', status: 'absent', absenceReasons: [] },
+      ],
+      expectedStudents: [
+        { id: 's1', fullName: 'Ali' },
+        { id: 's2', fullName: 'Vali' },
+        {
+          id: 's3',
+          fullName: 'Gʻani',
+          advanceAbsenceReason: 'Toʻy',
+          advanceAbsenceSource: 'notice',
+        },
+        {
+          id: 's4',
+          fullName: 'Soli',
+          advanceAbsenceReason: 'Safar',
+          advanceAbsenceSource: 'freeze',
+        },
+      ],
+    } as unknown as LessonAttendance);
+    expect(rows.map((r) => r.absentNote).slice(0, 2)).toEqual([
+      'Kasal, onasi aytdi',
+      'Sababi aytilmagan',
+    ]);
+    expect(rows.map((r) => r.excusedNote)).toEqual([
+      undefined,
+      undefined,
+      'Oldindan aytilgan: Toʻy',
+      'Muzlatilgan: Safar',
+    ]);
+  });
+
   it('offline navbat: dars bo‘yicha oxirgisi qoladi; tarmoq xatosi — qoladi, yuborilgani — ketadi', async () => {
     const item = (lessonId: string, id: string) => ({
       lessonId,
