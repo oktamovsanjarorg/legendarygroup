@@ -39,7 +39,9 @@
 - Telegram `initData` — HMAC-SHA256 tekshiruvi, `auth_date` muddati, replay himoyasi.
 - Bot webhook — `secret_token` header tekshiruvi.
 - Xodim kirishi — Telegram akkauntiga egalik (Q-98, ADR 0006 §11); parol/TOTP ekranda yo'q, API'dan T-147 bilan olinadi.
-- Rate limiting (Redis): login 5/daq, API 100/daq/foydalanuvchi, fayl yuklash 10/daq.
+- Rate limiting (Redis): API 100/daq/foydalanuvchi, fayl yuklash 10/daq.
+- Kirish yoʻllari (T-534), 1 daqiqada: `telegram/start` — 30/IP va 5/telefon; Mini App (`auth/telegram`) — 300/IP; `auth/refresh` — 300/IP; `auth/telegram/poll` — 900/IP. IP chegarasi keng: butun markaz bitta Wi-Fiʼdan kiradi. 429 — `LOGIN_RATE_LIMITED` + `retryAfter`. Redis ishlamasa Mini App, refresh va poll limiti oʻtkazib yuboriladi (fail-open).
+- IP manzili faqat ichki tarmoqdagi proksi (Caddy) sarlavhasidan olinadi; mijozning oʻz `X-Forwarded-For`i eʼtiborsiz.
 - Fayl yuklash: MIME + magic bytes tekshiruvi, maks. 10 MB, rasm qayta kodlanadi (EXIF olib tashlanadi), S3'ga to'g'ridan-to'g'ri presigned POST.
 - SQL — faqat parametrlashtirilgan (Drizzle), raw SQL review'da alohida tekshiriladi.
 - CORS — faqat o'z domenlari; CSP, HSTS, X-Frame-Options (Mini App uchun Telegram domenlariga `frame-ancestors`).

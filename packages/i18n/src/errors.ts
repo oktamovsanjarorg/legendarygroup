@@ -11,6 +11,7 @@ export const errorMessages = {
   CONFLICT: 'Maʼlumot boshqa amal bilan oʻzgargan. Sahifani yangilang.',
   UNPROCESSABLE_ENTITY: 'Soʻrovni bajarib boʻlmadi. Maʼlumotlarni tekshiring.',
   TOO_MANY_REQUESTS: 'Juda koʻp urinish. Birozdan keyin qayta urinib koʻring.',
+  LOGIN_RATE_LIMITED: 'Juda koʻp urinish. Bir daqiqadan keyin qayta kiring.',
   SERVICE_UNAVAILABLE: 'Xizmat vaqtincha ishlamayapti. Birozdan keyin urinib koʻring.',
   INTERNAL_SERVER_ERROR: 'Kutilmagan xato yuz berdi. Birozdan keyin qayta urinib koʻring.',
   HTTP_ERROR: 'Soʻrovni bajarib boʻlmadi.',

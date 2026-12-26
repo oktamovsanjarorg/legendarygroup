@@ -1565,6 +1565,11 @@
 - **Sabab (egasi, 2026-12-25):** T-527 koʻrigida topilgan xavf int testda tasdiqlandi: toʻlamagan oʻquvchi koʻchirilib, keyin «Toʻlov holati» saqlansa, oy ikkala guruhda yozilardi (600 000 + 160 000); koʻchgan guruhi toʻxtab davom etganda ham shunday (toʻlaganda ham). Prod'da koʻchirish hali boʻlmagan — taʼsirlangan oʻquvchi yoʻq. **Talablar:** BR-3, BR-4, BR-6, BR-12, BR-16, Q-102, Q-103 · **Bogʻliq:** T-145, T-527, T-529 · **Bajaruvchi:** Claude
 - **Bajarildi (2026-12-25):** koʻchirish zanjirida (`enrollment.transfer` auditi, `billedChains`) shu oy bitta aʼzolikda yozilgan boʻlsa, qolganiga yozilmaydi — `billFirstMonth` va generator bir xil; sozlashda birinchi guruhdagidan oldingi kelgan sana birinchi guruhga yoziladi. Migratsiya yoʻq, eski yozuvlar oʻzgarmaydi. Testlar: `transfer-month.int.test.ts`.
 
+### ✅ T-534 · Kirish yoʻllarida IP boʻyicha cheklov
+
+- **Sabab (egasi, 2026-12-26):** yuk sinovida Mini App kirishi, refresh va poll yoʻllarida per-IP limit yoʻqligi koʻrindi. **Talablar:** FR-AUTH-1, FR-AUTH-4 · **Bajaruvchi:** Claude
+- **Bajarildi:** chegaralar va hisobi — `modules/auth/login-limits.ts`, 07 §3; `trustProxy` ichki tarmoqqa cheklandi; 429 da veb va Mini App oddiy matn koʻrsatadi, sessiya uzilmaydi. Migratsiya yoʻq.
+
 ### ✅ T-532 · Oy oʻrtasida kelgan oʻquvchi: «Toʻliq oy» yoki «Qolgan darslar»
 
 - **Sabab (egasi, 2026-12-25):** «oyni oʻrtasidan kelsa bu oʻquvchi oyni boshida toʻlov qiladimi yoki oy tugaguncha boʻlgan hisobni saqlaymi deb soʻrash kerak» — maket tasdiqlangan. **Talablar:** FR-STU-3, BR-3, BR-5, BR-12, BR-18, BR-39, BR-40, Q-95, Q-103 · **Bogʻliq:** T-134, T-145, T-529, T-531 · **Bajaruvchi:** Claude
