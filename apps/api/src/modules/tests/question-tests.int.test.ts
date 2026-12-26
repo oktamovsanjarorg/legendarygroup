@@ -8,6 +8,7 @@ import type {
 import { closeDb, createDb, type Database, seed, students } from '@lg/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { linkParentOnBot } from '../../test/parent-link.js';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
 
@@ -76,6 +77,7 @@ beforeAll(async () => {
   });
   const userId = await createUserWithRole(db, 'student');
   await db.update(students).set({ userId }).where(eq(students.id, studentId));
+  await linkParentOnBot(db, studentId);
   pupil = await tokenFor(t, db, userId, 'student');
 });
 

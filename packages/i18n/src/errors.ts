@@ -209,6 +209,7 @@ export const errorMessages = {
   TICKET_CLOSED: 'Murojaat yopilgan. Javob yozish uchun avval qayta oching.',
   NO_TELEGRAM: 'Foydalanuvchi Telegram botga ulanmagan — avval botga ulanishi kerak.',
   CHAT_UNREACHABLE: 'Bu odam botga ulanmagan yoki botni bloklagan — xabar yetib bormaydi.',
+  PARENT_REQUIRED: 'Natijangizni koʻrish uchun ota-onangizni ulang.',
   CHAT_MEDIA_UNAVAILABLE: 'Faylni Telegramʼdan olib boʻlmadi (20 MB dan katta yoki eskirgan).',
 } as const;
 

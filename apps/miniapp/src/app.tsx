@@ -19,7 +19,6 @@ import { preloadHome, warmUp } from './role-bundles.js';
 import { createAppRouter } from './router.js';
 import { cloudRoleStore } from './session/role-store.js';
 import { SessionProvider, useSession } from './session/session.js';
-import { ParentGate } from './session/parent-gate.js';
 import { loadViewSession, ViewSessionProvider } from './session/staff-view.js';
 import { miniappMessages as t } from '@lg/i18n';
 import { useSplashUntilSettled } from './splash.js';
@@ -43,14 +42,6 @@ function Routes() {
   const onDone = useCallback(() => role && warmUp(role), [role]);
   useSplashUntilSettled(router, onDone);
   return <RouterProvider router={router} />;
-}
-
-function ViewRoutes() {
-  return (
-    <ParentGate>
-      <Routes />
-    </ParentGate>
-  );
 }
 
 /** `clock` — testda muzlatiladi (CLAUDE.md: biznes mantiqda `new Date()` yo'q). */
@@ -99,7 +90,7 @@ export function App({ webApp, clock }: { webApp: WebApp; clock?: Clock }) {
           <DepsProvider api={deps.api} clock={deps.clock}>
             <ViewSessionProvider value={deps.view}>
               <SessionGate>
-                <ViewRoutes />
+                <Routes />
               </SessionGate>
             </ViewSessionProvider>
           </DepsProvider>

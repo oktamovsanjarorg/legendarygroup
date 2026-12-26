@@ -127,16 +127,18 @@ service'da (o'z guruhi/farzandi). `auth` — faqat tizimga kirgan bo'lish (`@Aut
 
 ### 1.5 Oʻquvchi (M-STU) — pastki menyu: Bugun · Dars jadvali · Natijalar · Profil
 
-| ID       | Ekran          | Maqsad                                         | Ma'lumotlar                                                               | Amallar                                                         | Ruxsat          |
-| -------- | -------------- | ---------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------- | --------------- |
-| M-STU-01 | Bugun          | Bugungi darslar, xona, ustoz (M-STU-01)        | bugungi darslar (vaqt, guruh, xona, ustoz), keyingi dars                  | dars jadvalini ochish → M-STU-02                                | student.view 🔸 |
-| M-STU-02 | Dars jadvali   | Haftalik dars jadvali (M-STU-02)               | haftalik darslar, vaqtlar, guruh nomi, xona, ustoz                        | kunlar boʻyicha saralash                                        | student.view 🔸 |
-| M-STU-03 | Natijalar      | Davomat, baholar, testlar, reyting (M-STU-03)  | davomat statistikasi, soʻnggi baholar/izohlar, test ballari, oʻrin (rank) | —                                                               | results.view 🔸 |
-| M-STU-04 | Profil         | Shaxsiy profil va guruhlar (M-STU-04)          | ism, kod, maktab, sinf, guruhlar roʻyxati (ota-ona telefoni va qarz yoʻq) | chiqish / rol almashtirish (bir nechta boʻlsa)                  | student.view 🔸 |
-| M-STU-05 | Ustozga yozish | Yozishma (FR-MSG-1)                            | yozishma, boʻsh holatda yoʻriqnoma                                        | **Yuborish**                                                    | chat.write      |
-| M-STU-06 | Testlar        | Ochiq va yakunlangan onlayn testlar (FR-TST-3) | test, muddat, qolgan vaqt, ball                                           | «Boshlash» → M-STU-07; natija → M-STU-08                        | results.view 🔸 |
-| M-STU-07 | Topshirish     | Javoblar varagʻi / «Tez kiritish» (BR-45)      | ⏱ vaqt, N/M, navigator, fayl, avtosaqlash belgisi                         | javob belgilash, **Topshirish** (boʻsh savollar ogohlantirishi) | results.view 🔸 |
-| M-STU-08 | Test natijasi  | Ball, ✅/❌/⬜, boʻlimlar, oʻrin               | natija; ruxsat boʻlsa javoblar                                            | «Javoblarni koʻrish»                                            | results.view 🔸 |
+Ota-onasi botga ulanmagan — har sahifa tepasida «Ota-onangizni ulang» (yopilmaydi, BR-52).
+
+| ID       | Ekran          | Maqsad                                         | Ma'lumotlar                                                                                                                   | Amallar                                                         | Ruxsat          |
+| -------- | -------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | --------------- |
+| M-STU-01 | Bugun          | Bugungi darslar, xona, ustoz (M-STU-01)        | bugungi darslar (vaqt, guruh, xona, ustoz), keyingi dars                                                                      | dars jadvalini ochish → M-STU-02                                | student.view 🔸 |
+| M-STU-02 | Dars jadvali   | Haftalik dars jadvali (M-STU-02)               | haftalik darslar, vaqtlar, guruh nomi, xona, ustoz                                                                            | kunlar boʻyicha saralash                                        | student.view 🔸 |
+| M-STU-03 | Natijalar      | Davomat, baholar, testlar, reyting (M-STU-03)  | davomat statistikasi, soʻnggi baholar/izohlar, test ballari, oʻrin (rank); ota-onasi ulanmagan — oʻrnida ulash ekrani (BR-52) | —                                                               | results.view 🔸 |
+| M-STU-04 | Profil         | Shaxsiy profil va guruhlar (M-STU-04)          | ism, kod, maktab, sinf, guruhlar roʻyxati (ota-ona telefoni va qarz yoʻq)                                                     | chiqish / rol almashtirish (bir nechta boʻlsa)                  | student.view 🔸 |
+| M-STU-05 | Ustozga yozish | Yozishma (FR-MSG-1)                            | yozishma, boʻsh holatda yoʻriqnoma                                                                                            | **Yuborish**                                                    | chat.write      |
+| M-STU-06 | Testlar        | Ochiq va yakunlangan onlayn testlar (FR-TST-3) | test, muddat, qolgan vaqt, ball                                                                                               | «Boshlash» → M-STU-07; natija → M-STU-08                        | results.view 🔸 |
+| M-STU-07 | Topshirish     | Javoblar varagʻi / «Tez kiritish» (BR-45)      | ⏱ vaqt, N/M, navigator, fayl, avtosaqlash belgisi                                                                             | javob belgilash, **Topshirish** (boʻsh savollar ogohlantirishi) | results.view 🔸 |
+| M-STU-08 | Test natijasi  | Ball, ✅/❌/⬜, boʻlimlar, oʻrin               | natija; ruxsat boʻlsa javoblar; ota-onasi ulanmagan — ulash ekrani (BR-52)                                                    | «Javoblarni koʻrish»                                            | results.view 🔸 |
 
 ## 2. Web panel (W) — Director/Admin (≥ 1280 px, `Ctrl+K`)
 

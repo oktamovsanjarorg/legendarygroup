@@ -17,6 +17,7 @@ import { useLessonQueueFlush } from './data/queue-flush.js';
 import { DeskShell } from './desk/desk-shell.js';
 import { ExpandBanner } from './desk/expand-banner.js';
 import { useNavModel } from './nav-model.js';
+import { ParentBar } from './parent-bar.js';
 import { NotSavedBar } from './not-saved-bar.js';
 import { MenuFrame, navTitle, PhoneDrawer, phoneNav, usePhoneDrawer } from './phone-nav.js';
 import { SplitView, useSplit } from './split-view.js';
@@ -95,6 +96,7 @@ export function AppLayout() {
       {!online && <OfflineBanner />}
       <NotSavedBar />
       <StaffViewBar />
+      <ParentBar />
       <ExpandBanner on={!wide && side.length > 1} />
       {showSide ? (
         <DeskShell path={path} side={side} onBack={onBack}>

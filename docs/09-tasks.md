@@ -1567,10 +1567,11 @@
 
 ### ✅ T-536 · Ortiqcha cheklovlarni yumshatish
 
-- **Sabab (egasi, 2026-12-26):** «ortiqcha cheklovlar xalaqit beryapti» — cheklovlar roʻyxatidan tasdiqlangan bandlar. **Talablar:** FR-ATT-4, FR-ATT-6, FR-STU-3, FR-PAY-9, BR-3, BR-4, BR-12, BR-30, BR-31, BR-37, BR-39, BR-51, Q-94, Q-117 · **Bogʻliq:** T-145, T-527, T-531, T-532 · **Bajaruvchi:** Claude
+- **Sabab (egasi, 2026-12-26):** «ortiqcha cheklovlar xalaqit beryapti» — cheklovlar roʻyxatidan tasdiqlangan bandlar. **Talablar:** FR-ATT-4, FR-ATT-6, FR-STU-3, FR-PAY-9, BR-3, BR-4, BR-12, BR-30, BR-31, BR-37, BR-39, BR-51, BR-52, Q-94, Q-117, Q-142 · **Bogʻliq:** T-145, T-527, T-531, T-532 · **Bajaruvchi:** Claude
 - **Yoʻqolmaydigan yozuv:** internet tiklanganda server rad etgan davomat yoki baho «saqlanmadi» deb (oʻquvchi va dars bilan) koʻrsatiladi; vaqtinchalik xato (tarmoq, 5xx, 429) navbatda qoladi.
 - **Baho:** muddat yoʻq (BR-37). **Davomat:** ustozga 3 kun (BR-30), tuzatish xabari bir marta va tunda emas (BR-31). Savol-javob muddati (BR-48) oʻzgarmadi.
-- **Kelgan/ketgan sana (BR-51):** `POST /billing/enrollments/:id/dates/preview` va `…/dates` — bitta hisob yoʻli (koʻrish — tranzaksiya qaytariladi); domen `correctTuition`, `releaseExcess`. Mini App MS-23b. Migratsiya yoʻq. Web panelda hozircha yoʻq (ADR 0008).
+- **Kelgan/ketgan sana (BR-51):** `POST /billing/enrollments/:id/dates/preview` va `…/dates` — bitta hisob yoʻli (koʻrish — tranzaksiya qaytariladi); domen `correctTuition`, `releaseExcess`. Mini App MS-23b.
+- **Ota-onasi ulanmagan oʻquvchi (BR-52, Q-142):** ilova qisman ochiq; server: `PermissionsGuard` (`PARENT_REQUIRED`), `ScoreLock`, `ParentLinkService`; ekran: `ParentBar`, `ResultsLocked`. Testlar: `parent-lock.int.test.ts`, `parent-bar.test.tsx`. Migratsiya yoʻq. Web panelda hozircha yoʻq (ADR 0008).
 
 ### ✅ T-534 · Kirish yoʻllarida IP boʻyicha cheklov
 

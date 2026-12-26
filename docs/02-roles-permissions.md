@@ -34,7 +34,7 @@ Ruxsat tekshiruvi **uch qatlamli**, har so'rovda uchalasi ham o'tishi shart:
 | Ustoz — asosiy/yordamchi | `group_teachers`da **hozirgi sanada faol** bo'lgan guruhlari, ularning darslari va o'sha guruhga **hozir yozilgan** o'quvchilari. Guruhdan ketgan ustoz eski ma'lumotni ko'rmaydi (Q-64).                                        |
 | Ustoz — o'rinbosar       | Faqat o'zi o'rinbosar qilib qo'yilgan **dars(lar)** va shu darsdagi o'quvchilar ro'yxati; dars kuni tugagach kirish yopiladi.                                                                                                    |
 | Ota-ona                  | `student_guardians` orqali bog'langan farzandlari. Farzand guruhdan chiqsa yoki arxivlansa ham — **uning tarixi, balansi va qarzi ko'rinadi** (qarzni to'lash uchun kerak). Ota-ona bog'lanishi uzilsa — kirish darhol yopiladi. |
-| Oʻquvchi                 | Faqat oʻzi (`students.user_id = joriy foydalanuvchi`).                                                                                                                                                                           |
+| Oʻquvchi                 | Faqat oʻzi (`students.user_id = joriy foydalanuvchi`); natijalar — ota-onasi botga ulangach (BR-52).                                                                                                                             |
 
 **Ma'lumot maydonlari darajasidagi ko'rinish (field-level):**
 
