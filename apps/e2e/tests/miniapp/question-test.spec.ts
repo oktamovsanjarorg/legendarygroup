@@ -36,7 +36,7 @@ const login = async (page: Page, id: string, firstName: string) =>
 async function openTestsList(page: Page) {
   await page.getByRole('button', { name: t.tabs.groups }).click();
   await page.getByText(fixtures().attendance.groupName).click();
-  await page.getByText(t.tests.title, { exact: true }).first().click();
+  await page.getByText(t.groups.tests, { exact: true }).first().click();
 }
 
 /** Ustoz: CSV yuklaydi, xatoni ko'radi, nom beradi, saqlaydi va ochadi. */
@@ -46,7 +46,7 @@ async function teacherImports(page: Page) {
   await skipIntro(page);
   await openTestsList(page);
   await shot(page, '1-testlar-royxati');
-  await page.getByRole('button', { name: q.importButton }).click();
+  await page.getByRole('button', { name: t.testsHub.writeQuestions }).click();
   await page.locator('input[type=file][accept=".xlsx,.csv,.docx"]').setInputFiles({
     name: 'e2e-test.csv',
     mimeType: 'text/csv',
