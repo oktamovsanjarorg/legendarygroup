@@ -9,7 +9,7 @@ import {
   TextField,
   useMainButton,
 } from '@lg/ui-tg';
-import { ArrowRightLeft, LogOut, Percent, Snowflake } from 'lucide-react';
+import { ArrowRightLeft, CalendarDays, LogOut, Percent, Snowflake } from 'lucide-react';
 import { useState } from 'react';
 import type { FirstMonth } from '../../data/first-month.js';
 import { freezeAction } from '../../data/staff-profile.js';
@@ -69,6 +69,8 @@ export interface EnrollmentViewProps {
   /** `student.manage`. */
   canManage: boolean;
   busy: boolean;
+  /** T-536: kelgan/ketgan sanani tuzatish — tugagan aʼzolikda ham. */
+  onDates: () => void;
   onTransfer: () => void;
   onFreeze: () => void;
   onLeave: () => void;
@@ -78,15 +80,19 @@ export interface EnrollmentViewProps {
   onFreezeCancel: (freezeId: string) => void;
 }
 
-/** MS-23a A'zolik: holat, chegirma, muzlatish, koʻchirish, chiqarish. */
+/** MS-23a A'zolik: holat, chegirma, sana, muzlatish, koʻchirish, chiqarish. */
 export function EnrollmentView(p: EnrollmentViewProps) {
   const { e } = p;
   const open = e.endReason === null;
-  const actions = [
-    { icon: ArrowRightLeft, title: c.transfer, run: p.onTransfer },
-    { icon: Snowflake, title: c.freeze, run: p.onFreeze },
-    { icon: LogOut, title: c.leave, run: p.onLeave },
-  ];
+  const dates = { icon: CalendarDays, title: t.staffDates.open, run: p.onDates };
+  const actions = open
+    ? [
+        dates,
+        { icon: ArrowRightLeft, title: c.transfer, run: p.onTransfer },
+        { icon: Snowflake, title: c.freeze, run: p.onFreeze },
+        { icon: LogOut, title: c.leave, run: p.onLeave },
+      ]
+    : [dates];
   return (
     <Screen title={e.group.name} subtitle={p.student}>
       <Section>
@@ -112,7 +118,7 @@ export function EnrollmentView(p: EnrollmentViewProps) {
           ))}
         </Section>
       )}
-      {open && p.canManage && (
+      {p.canManage && (
         <Section>
           {actions.map(({ icon: Icon, title, run }) => (
             <ListItem

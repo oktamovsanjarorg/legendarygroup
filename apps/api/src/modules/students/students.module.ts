@@ -6,6 +6,7 @@ import { NotificationsModule } from '../notifications/index.js';
 import { OrgModule } from '../org/index.js';
 import { EnrollmentsController } from './enrollments.controller.js';
 import { EnrollmentsQueryService } from './enrollments-query.service.js';
+import { EnrollmentDatesService } from './enrollment-dates.service.js';
 import { EnrollmentsService } from './enrollments.service.js';
 import { FreezesService } from './freezes.service.js';
 import { LeadConvertService } from './leads/lead-convert.service.js';
@@ -79,6 +80,7 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
   providers: [
     GuardianNotificationSettingsService,
     EnrollmentsService,
+    EnrollmentDatesService,
     EnrollmentsQueryService,
     FreezesService,
     StudentsService,
@@ -113,6 +115,7 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     StudentsQueryService,
     EnrollmentsQueryService,
     EnrollmentsService,
+    EnrollmentDatesService,
     StudentPurgeService,
     TeacherCodesService,
   ],

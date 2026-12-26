@@ -46,6 +46,10 @@ import { SubmissionsService } from './submissions.service.js';
 import { StudentBillingSetupController } from './student-setup.controller.js';
 import { StudentBillingSetupService } from './student-setup.service.js';
 import { EnrollmentBillingService } from './enrollment-billing.service.js';
+import { DateCorrectionController } from './date-correction.controller.js';
+import { DateCorrectionRepository } from './date-correction.repository.js';
+import { DateCorrectionService } from './date-correction.service.js';
+import { DateRebillService } from './date-rebill.service.js';
 import { EnrollmentRemoveController } from './enrollment-remove.controller.js';
 import { EnrollmentRemoveService } from './enrollment-remove.service.js';
 import { StudentDeleteController } from './student-delete.controller.js';
@@ -79,6 +83,7 @@ import { StudentBalancesService } from './student-balances.service.js';
     SubmissionsController,
     StudentBillingSetupController,
     EnrollmentRemoveController,
+    DateCorrectionController,
     StudentDeleteController,
     DebtWriteOffController,
     ReceiptSendController,
@@ -123,6 +128,9 @@ import { StudentBalancesService } from './student-balances.service.js';
     StudentBillingSetupService,
     EnrollmentBillingService,
     EnrollmentRemoveService,
+    DateCorrectionRepository,
+    DateRebillService,
+    DateCorrectionService,
     StudentDeleteService,
   ],
   exports: [

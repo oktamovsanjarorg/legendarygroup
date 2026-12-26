@@ -8,7 +8,7 @@ import {
   paymentAllocations,
   type Transaction,
 } from '@lg/db';
-import { allocateFifo } from '@lg/domain';
+import { allocateFifo, releaseExcess } from '@lg/domain';
 import { and, eq, ne, sql } from 'drizzle-orm';
 import type { OpenLineInfo } from './billing.types.js';
 
@@ -83,6 +83,53 @@ export class BillingBalanceRepository {
       if (lines.length === 0) break;
     }
     return applied;
+  }
+
+  /**
+   * T-536: qator summasi to'langanidan pastga tushgan bo'lsa, ortiqcha taqsimot bo'shaydi — to'lov
+   * yozuvi o'zgarmaydi, pul avansga qaytadi (keyin `applyAdvance`). Oxirgi to'lovdan boshlab.
+   */
+  async releaseOverpaid(tx: Transaction, studentId: string): Promise<bigint> {
+    const rows = await tx.execute<{ line: string; payment: string; part: string; max: string }>(sql`
+      SELECT il.id AS line, pa.payment_id AS payment, pa.amount::text AS part,
+        (CASE WHEN i.status = 'void' THEN 0 ELSE greatest(il.amount, 0) END)::text AS max
+      FROM invoice_lines il
+      JOIN invoices i ON i.id = il.invoice_id
+      JOIN payment_allocations pa ON pa.invoice_line_id = il.id
+      JOIN payments p ON p.id = pa.payment_id
+      WHERE i.student_id = ${studentId}
+        AND NOT EXISTS (SELECT 1 FROM payments r WHERE r.reversal_of = p.id)
+      ORDER BY p.paid_at DESC, p.id DESC`);
+    const lines = new Map<
+      string,
+      { max: bigint; parts: { paymentId: string; amount: bigint }[] }
+    >();
+    for (const r of rows) {
+      const line = lines.get(r.line) ?? { max: BigInt(r.max), parts: [] };
+      line.parts.push({ paymentId: r.payment, amount: BigInt(r.part) });
+      lines.set(r.line, line);
+    }
+    let released = 0n;
+    for (const [lineId, { max, parts }] of lines) {
+      const excess = parts.reduce((sum, p) => sum + p.amount, 0n) - max;
+      if (excess <= 0n) continue;
+      for (const p of releaseExcess(parts, excess)) await this.setAllocation(tx, lineId, p);
+      released += excess;
+    }
+    return released;
+  }
+
+  private async setAllocation(
+    tx: Transaction,
+    lineId: string,
+    p: { paymentId: string; amount: bigint },
+  ): Promise<void> {
+    const row = and(
+      eq(paymentAllocations.paymentId, p.paymentId),
+      eq(paymentAllocations.invoiceLineId, lineId),
+    );
+    if (p.amount > 0n) await tx.update(paymentAllocations).set({ amount: p.amount }).where(row);
+    else await tx.delete(paymentAllocations).where(row);
   }
 
   /** Mavjud avans jami (refund chegarasi uchun). */

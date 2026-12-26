@@ -111,6 +111,11 @@ export const errorMessages = {
   DUPLICATE_TEACHER: 'Bu ustoz guruhga shu davrda allaqachon biriktirilgan.',
   LEAVE_IN_FUTURE: 'Ketgan sana bugundan keyin boʻlmaydi.',
   INVALID_DATE_RANGE: 'Sanalar notoʻgʻri: tugash sanasi boshlanishdan oldin boʻlmasin.',
+  START_IN_FUTURE: 'Kelgan sana bugundan keyin boʻlmaydi.',
+  TRANSFER_DATE_RANGE:
+    'Guruh almashgan kun oldingi guruhga kelgan kundan keyin va keyingi guruhdan ketgan kundan oldin boʻlsin.',
+  DATE_IN_CLOSED_MONTH: 'Bu oy yopilgan, uning hisobi oʻzgarmaydi. Keyingi oydan sana tanlang.',
+  DATES_CHANGED: 'Hisob hozirgina oʻzgardi. Yangi summani koʻrib, qayta tasdiqlang.',
   GROUP_FULL: 'Guruhda boʻsh oʻrin yoʻq. Sigʻimni oshiring yoki boshqa guruh tanlang.',
   ALREADY_ENROLLED: 'Oʻquvchi shu davrda bu guruhga allaqachon yozilgan.',
   ENROLLMENT_ENDED: 'Bu yozilish allaqachon yakunlangan.',
