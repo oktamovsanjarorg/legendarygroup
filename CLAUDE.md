@@ -28,7 +28,7 @@ Bu loyihada kodni asosan AI agentlar yozadi. Quyidagi qoidalar **majburiy**.
 ## UI
 
 - UI vazifasi `docs/11-ux.md` va tegishli maketsiz (T-017c) boshlanmaydi.
-- Mini App'da faqat Telegram native boshqaruvlari (BackButton/MainButton); har ekranda 5 holat (yuklanmoqda, bo'sh, xato, offline, ruxsat yo'q).
+- Mini App'da faqat Telegram native boshqaruvlari (BackButton/MainButton; istisnolar — `docs/11-ux.md` §4.1, §8.1); har ekranda 5 holat (yuklanmoqda, bo'sh, xato, offline, ruxsat yo'q).
 - Komponent avval Storybook'da, keyin ekranda.
 
 ## Texnik
