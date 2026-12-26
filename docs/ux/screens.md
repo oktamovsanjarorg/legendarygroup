@@ -179,36 +179,37 @@ service'da (o'z guruhi/farzandi). `auth` — faqat tizimga kirgan bo'lish (`@Aut
 
 ## 3. FR qamrovi
 
-| FR        | Ekran(lar)       | FR        | Ekran(lar)         | FR        | Ekran(lar)             |
-| --------- | ---------------- | --------- | ------------------ | --------- | ---------------------- |
-| FR-AUTH-1 | B-01, C-03, W-07 | FR-GRD-1  | MT-02, MT-06       | FR-RPT-1  | B-02, C-04             |
-| FR-AUTH-2 | C-01             | FR-GRD-2  | MT-06, MG-02       | FR-RPT-2  | B-02, MG-04            |
-| FR-AUTH-3 | W-01, W-03a      | FR-GRD-3  | MT-07, W-19        | FR-RPT-3  | MG-04                  |
-| FR-AUTH-4 | W-01, W-32       | FR-GRD-4  | MT-08, W-19, B-04  | FR-RPT-4  | C-04                   |
-| FR-AUTH-5 | C-02, C-04       | FR-GRD-5  | MG-02, MT-06       | FR-RPT-5  | W-20, MT-10            |
-| FR-AUTH-6 | MG-01, W-06      | FR-GRD-6  | MT-08, B-02        | FR-RPT-6  | W-22                   |
-| FR-AUTH-7 | W-32             | FR-PAY-1  | MG-05, W-06        | FR-RPT-7  | MG-12, W-21            |
-| FR-ORG-1  | W-09             | FR-PAY-2  | W-13               | FR-DASH-1 | W-04                   |
-| FR-ORG-2  | W-09             | FR-PAY-3  | MG-06, MG-07, B-03 | FR-DASH-2 | W-26                   |
-| FR-ORG-3  | W-10             | FR-PAY-4  | MS-02, W-14        | FR-DASH-3 | W-27                   |
-| FR-ORG-4  | W-10             | FR-PAY-5  | MS-02, W-14        | FR-DASH-4 | W-26                   |
-| FR-ORG-5  | W-11, MT-09      | FR-PAY-6  | W-17, W-18         | FR-DASH-5 | MS-01                  |
-| FR-ORG-6  | W-10, W-11       | FR-PAY-7  | W-15, MG-05, B-02  | FR-AUD-1  | W-30                   |
-| FR-STU-1  | W-06             | FR-PAY-8  | W-17, W-34         | FR-AUD-2  | W-30                   |
-| FR-STU-2  | W-06             | FR-PAY-9  | W-17               | FR-AUD-3  | W-30                   |
-| FR-STU-3  | W-06             | FR-PAY-10 | W-16               | FR-SYS-1  | W-29, W-33             |
-| FR-STU-4  | W-08             | FR-SAL-1  | W-25               | FR-SYS-2  | MG-06, W-23, MT-08     |
-| FR-STU-5  | W-05, MS-04      | FR-SAL-2  | W-25               | FR-SYS-3  | C-01 (barcha ekranlar) |
-| FR-STU-6  | W-05             | FR-SAL-3  | W-25               | FR-SYS-4  | W-35                   |
-| FR-ATT-1  | MT-01, MT-02     | FR-SAL-4  | MT-11              | FR-FIN-1  | W-23                   |
-| FR-ATT-2  | MT-02            | FR-SAL-5  | W-25               | FR-FIN-2  | W-24                   |
-| FR-ATT-3  | MT-02, B-02      | FR-ATT-5  | MT-01, W-12, B-02  | FR-FIN-3  | W-24                   |
-| FR-ATT-4  | MT-02, W-12      | FR-ATT-6  | MT-03              | FR-ATT-7  | MG-08, M-STU-09, MT-02 |
-| FR-MSG-1  | MG-12, B-01      | FR-MSG-4  | MS-38              | FR-TST-3  | MT-14, MG-03           |
-| FR-MSG-2  | MS-38, B-01      | FR-MSG-5  | MS-37, MT-01       | FR-TST-4  | MT-14, MG-03, B-02     |
-| FR-MSG-3  | MS-37, MS-38     | FR-TST-1  | MT-12              | FR-TST-5  | MT-13, MT-14           |
-| FR-TST-2  | MT-13            | FR-TST-6  | MT-14              | FR-TST-7  | MT-08, MT-14           |
-| FR-GRD-7  | MT-15, MT-16     |           |                    |           |                        |
+| FR        | Ekran(lar)                | FR        | Ekran(lar)         | FR        | Ekran(lar)             |
+| --------- | ------------------------- | --------- | ------------------ | --------- | ---------------------- |
+| FR-AUTH-1 | B-01, C-03, W-07          | FR-GRD-1  | MT-02, MT-06       | FR-RPT-1  | B-02, C-04             |
+| FR-AUTH-2 | C-01                      | FR-GRD-2  | MT-06, MG-02       | FR-RPT-2  | B-02, MG-04            |
+| FR-AUTH-3 | W-01, W-03a               | FR-GRD-3  | MT-07, W-19        | FR-RPT-3  | MG-04                  |
+| FR-AUTH-4 | W-01, W-32                | FR-GRD-4  | MT-08, W-19, B-04  | FR-RPT-4  | C-04                   |
+| FR-AUTH-5 | C-02, C-04                | FR-GRD-5  | MG-02, MT-06       | FR-RPT-5  | W-20, MT-10            |
+| FR-AUTH-6 | MG-01, W-06               | FR-GRD-6  | MT-08, B-02        | FR-RPT-6  | W-22                   |
+| FR-AUTH-7 | W-32                      | FR-PAY-1  | MG-05, W-06        | FR-RPT-7  | MG-12, W-21            |
+| FR-ORG-1  | W-09                      | FR-PAY-2  | W-13               | FR-DASH-1 | W-04                   |
+| FR-ORG-2  | W-09                      | FR-PAY-3  | MG-06, MG-07, B-03 | FR-DASH-2 | W-26                   |
+| FR-ORG-3  | W-10                      | FR-PAY-4  | MS-02, W-14        | FR-DASH-3 | W-27                   |
+| FR-ORG-4  | W-10                      | FR-PAY-5  | MS-02, W-14        | FR-DASH-4 | W-26                   |
+| FR-ORG-5  | W-11, MT-09               | FR-PAY-6  | W-17, W-18         | FR-DASH-5 | MS-01                  |
+| FR-ORG-6  | W-10, W-11                | FR-PAY-7  | W-15, MG-05, B-02  | FR-AUD-1  | W-30                   |
+| FR-STU-1  | W-06                      | FR-PAY-8  | W-17, W-34         | FR-AUD-2  | W-30                   |
+| FR-STU-2  | W-06                      | FR-PAY-9  | W-17               | FR-AUD-3  | W-30                   |
+| FR-STU-3  | W-06                      | FR-PAY-10 | W-16               | FR-SYS-1  | W-29, W-33             |
+| FR-STU-4  | W-08                      | FR-SAL-1  | W-25               | FR-SYS-2  | MG-06, W-23, MT-08     |
+| FR-STU-5  | W-05, MS-04               | FR-SAL-2  | W-25               | FR-SYS-3  | C-01 (barcha ekranlar) |
+| FR-STU-6  | W-05                      | FR-SAL-3  | W-25               | FR-SYS-4  | W-35                   |
+| FR-ATT-1  | MT-01, MT-02              | FR-SAL-4  | MT-11              | FR-FIN-1  | W-23                   |
+| FR-ATT-2  | MT-02                     | FR-SAL-5  | W-25               | FR-FIN-2  | W-24                   |
+| FR-ATT-3  | MT-02, B-02               | FR-ATT-5  | MT-01, W-12, B-02  | FR-FIN-3  | W-24                   |
+| FR-ATT-4  | MT-02, W-12               | FR-ATT-6  | MT-03              | FR-ATT-7  | MG-08, M-STU-09, MT-02 |
+| FR-ATT-8  | MT-02, MS-13, MT-06, B-02 |           |                    |           |                        |
+| FR-MSG-1  | MG-12, B-01               | FR-MSG-4  | MS-38              | FR-TST-3  | MT-14, MG-03           |
+| FR-MSG-2  | MS-38, B-01               | FR-MSG-5  | MS-37, MT-01       | FR-TST-4  | MT-14, MG-03, B-02     |
+| FR-MSG-3  | MS-37, MS-38              | FR-TST-1  | MT-12              | FR-TST-5  | MT-13, MT-14           |
+| FR-TST-2  | MT-13                     | FR-TST-6  | MT-14              | FR-TST-7  | MT-08, MT-14           |
+| FR-GRD-7  | MT-15, MT-16              |           |                    |           |                        |
 
 ## 4. Bot (B)
 

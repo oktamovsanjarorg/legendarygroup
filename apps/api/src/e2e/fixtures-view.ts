@@ -81,8 +81,8 @@ async function absenceLessons(
       [1, 2].map((n) => ({
         groupId: g.id,
         date: addDays(o.today, n),
-        startTime: '15:00',
-        endTime: '16:30',
+        startTime: '07:00',
+        endTime: '08:00',
         teacherId: o.teacherId,
       })),
     )
