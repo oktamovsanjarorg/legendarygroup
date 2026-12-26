@@ -101,9 +101,8 @@ export class PaperAnswersService {
       (await this.repo.start({ testId: test.id, studentId, startedAt: now, deadlineAt: null }));
     const row = await this.repo.withLocked(attempt.id, async (tx, locked) => {
       const graded = gradeTest(test, key, answers);
-      await this.repo.saveAnswers(tx, locked.id, { answers, clientSeq: locked.clientSeq });
       const done = await this.repo.finalize(tx, {
-        attempt: locked,
+        attempt: { ...locked, answers },
         status: 'submitted',
         submittedAt: now,
         now,
