@@ -9,7 +9,7 @@ import { type NewTest, TestCreateView } from '../screens/teacher/test-create.js'
 import { useMe } from '../session/session.js';
 import { useOnline } from '../use-online.js';
 
-/** MT-07a Test yaratish — faqat asosiy ustoz (Q-62); yaratilgach MT-08 importga o'tadi. */
+/** MT-07a Qogʻoz test: guruhning asosiy va yordamchi ustozi (T-535); yaratilgach MT-08 importga o'tadi. */
 export function TeacherTestCreatePage() {
   const { id } = useParams({ from: '/group/$id/tests/new' });
   const me = useMe();
@@ -37,7 +37,7 @@ export function TeacherTestCreatePage() {
   return (
     <QueryView query={groupQuery}>
       {(d) =>
-        d?.group.role !== 'main' ? (
+        d === null ? (
           <ForbiddenState onHome={() => void navigate({ to: '/' })} />
         ) : (
           <TestCreateView

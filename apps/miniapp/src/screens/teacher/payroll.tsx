@@ -26,8 +26,6 @@ interface ListProps {
   onSettings: () => void;
   /** T-214: o'z guruhlari natijalari (jurnal, e'tibor talab qiladiganlar, fayllar). */
   onResults?: () => void;
-  /** T-218: «Yana» — guruh testlari (guruh tanlanadi). */
-  onTests?: () => void;
   /** T-218: «Yana» — guruhga eʼlon (faqat asosiy ustoz guruhlari). */
   onAnnounce?: () => void;
   /** T-521: shu oy oʻz guruhlari tushumi (BR-49). */
@@ -36,11 +34,10 @@ interface ListProps {
 
 type Link = { key: string; title: string; onClick?: () => void };
 
-/** T-218: «Yana» bandlari — natijalar, testlar, eʼlon (bosh sahifada faqat kundalik ish). */
+/** T-218: «Yana» bandlari — natijalar, eʼlon; testlar pastki menyuda (T-535) (bosh sahifada faqat kundalik ish). */
 function MoreLinks(p: ListProps) {
   const links: Link[] = [
     { key: 'results', title: t.payroll.results, onClick: p.onResults },
-    { key: 'tests', title: t.payroll.tests, onClick: p.onTests },
     { key: 'announce', title: t.payroll.announce, onClick: p.onAnnounce },
   ];
   const shown = links.filter((l) => l.onClick);

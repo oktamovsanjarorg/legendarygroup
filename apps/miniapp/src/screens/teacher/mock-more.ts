@@ -4,7 +4,6 @@ import type { PayrollDetail, PayrollMonth } from './payroll.js';
 import type { ScheduleLesson } from './schedule.js';
 import type { StudentProfile } from './student.js';
 import type { ColumnMap, ImportRow } from './test-import.js';
-import type { GroupTest } from './tests.js';
 
 /** T-017c 2-qism maket ma'lumotlari (MT-06…MT-11). */
 const d = (iso: string) => new Date(`${iso}+05:00`);
@@ -50,30 +49,6 @@ export const PROFILE: StudentProfile = {
   ],
   editableUntil: d('2026-11-14T23:59:00'),
 };
-
-export const TESTS: GroupTest[] = [
-  {
-    id: 't1',
-    name: 'Mock IELTS — Reading',
-    date: d('2026-11-10T15:00:00'),
-    maxScore: 40,
-    state: 'imported',
-  },
-  {
-    id: 't2',
-    name: 'Unit 5 — Grammar',
-    date: d('2026-11-03T15:00:00'),
-    maxScore: 100,
-    state: 'published',
-  },
-  {
-    id: 't3',
-    name: 'Mock IELTS — Listening',
-    date: d('2026-11-17T15:00:00'),
-    maxScore: 40,
-    state: 'draft',
-  },
-];
 
 export const COLUMNS: ColumnMap[] = [
   { column: 'B', field: 'Oʻquvchi (F.I.Sh)' },

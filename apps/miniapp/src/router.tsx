@@ -2,7 +2,7 @@ import { createMemoryHistory, createRoute, createRouter } from '@tanstack/react-
 import { ForbiddenPage } from './layout.js';
 import { root } from './route-root.js';
 import { resultsRoutes } from './routes-results.js';
-import { studentTestRoutes } from './routes-tests.js';
+import { testRoutes } from './routes-tests.js';
 import { staffRoutes } from './routes-staff.js';
 import { chatRoutes } from './routes-chat.js';
 import { HomePage } from './pages/home.js';
@@ -91,30 +91,10 @@ const teacherTestCreate = createRoute({
   path: '/group/$id/tests/new',
   component: teacher('TeacherTestCreatePage'),
 });
-const teacherOnlineNew = createRoute({
-  getParentRoute: () => root,
-  path: '/group/$id/tests/online/new',
-  component: teacher('TeacherOnlineCreatePage'),
-});
 const teacherQuestionImport = createRoute({
   getParentRoute: () => root,
   path: '/group/$id/tests/import-questions',
   component: teacher('TeacherQuestionImportPage'),
-});
-const teacherOnlineKey = createRoute({
-  getParentRoute: () => root,
-  path: '/group/$id/tests/$testId/key',
-  component: teacher('TeacherOnlineKeyPage'),
-});
-const teacherOnlineTest = createRoute({
-  getParentRoute: () => root,
-  path: '/group/$id/tests/$testId/online',
-  component: teacher('TeacherOnlineTestPage'),
-});
-const teacherPaper = createRoute({
-  getParentRoute: () => root,
-  path: '/group/$id/tests/$testId/paper',
-  component: teacher('TeacherPaperAnswersPage'),
 });
 const teacherTestImport = createRoute({
   getParentRoute: () => root,
@@ -244,11 +224,7 @@ const routeTree = root.addChildren([
   teacherTests,
   teacherTestCreate,
   teacherTestImport,
-  teacherOnlineNew,
   teacherQuestionImport,
-  teacherOnlineKey,
-  teacherOnlineTest,
-  teacherPaper,
   teacherAnnounce,
   teacherOral,
   teacherOralNew,
@@ -271,7 +247,7 @@ const routeTree = root.addChildren([
   ...staffRoutes,
   ...chatRoutes,
   ...resultsRoutes,
-  ...studentTestRoutes,
+  ...testRoutes,
 ]);
 
 /**

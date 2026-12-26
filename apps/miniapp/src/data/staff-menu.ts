@@ -31,6 +31,7 @@ export type StaffMenuKey =
   | 'finance'
   | 'payroll'
   | 'results'
+  | 'tests'
   | 'reports'
   | 'forecasts'
   | 'people'
@@ -91,6 +92,8 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
   { key: 'groups', section: 'lessons', permission: 'group.view', to: '/staff/groups' },
   // T-214: davomat, uyga vazifa, testlar (T-227)
   { key: 'results', section: 'lessons', permission: 'group.view', to: '/staff/results' },
+  // T-535: hamma guruhlar testlari va «Yangi test» (ustozda — pastki menyuda)
+  { key: 'tests', section: 'lessons', permission: 'test.manage', to: '/tests' },
   { key: 'calendar', section: 'lessons', permission: 'lesson.manage', to: '/staff/calendar' },
   { key: 'pay', section: 'money', permission: 'payment.create', to: '/staff/pay' },
   // `billing.view` ota-onada ham bor — markaz ro'yxati faqat xodimga (web W-15 bilan bir xil)
@@ -150,12 +153,12 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
 export const DAILY_KEYS: readonly StaffMenuKey[] = ['chat', 'attendance', 'pay'];
 
 /**
- * Menyuda doim koʻrinadigan bandlar (T-530): «Bugun» va «Oʻquvchilar» bilan 14 ta. Qolgan hammasi
+ * Menyuda doim koʻrinadigan bandlar (T-530): «Bugun» va «Oʻquvchilar» bilan 15 ta (T-535: «Testlar»). Qolgan hammasi
  * oʻchirilmagan — «Boshqa boʻlimlar» ichida (qulaylik auditi, 2026-12-25: 30 kunda deyarli
  * ishlatilmagan). Yangi band shu yerga yozilmasa — oʻzi «Boshqa boʻlimlar»ga tushadi.
  */
 const MENU_GROUPS: readonly { key: 'lessons' | 'money' | 'center'; keys: StaffMenuKey[] }[] = [
-  { key: 'lessons', keys: ['groups', 'results', 'calendar'] },
+  { key: 'lessons', keys: ['groups', 'results', 'tests', 'calendar'] },
   { key: 'money', keys: ['debtors', 'payments', 'finance'] },
   { key: 'center', keys: ['reports', 'settings', 'help'] },
 ];

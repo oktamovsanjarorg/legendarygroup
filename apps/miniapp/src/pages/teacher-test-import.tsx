@@ -4,7 +4,6 @@ import { errorText } from '@lg/ui-core';
 import { useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { QueryView } from '../data/query-view.js';
-import { useTeacherGroup } from '../data/teacher.js';
 import {
   confirmImportBody,
   fileBase64,
@@ -23,7 +22,6 @@ import {
 } from '../data/tests.js';
 import { type ImportRow, TestImportView } from '../screens/teacher/test-import.js';
 import type { ManualScores } from '../screens/teacher/test-scores.js';
-import { useMe } from '../session/session.js';
 import { useOnline } from '../use-online.js';
 import { OkNotice } from './notice.js';
 
@@ -77,19 +75,10 @@ function useTestImport(testId: string) {
   };
 }
 
-/** MT-08 Excel import va ko'rib chiqish (FR-GRD-4, BR-35). */
+/** MT-08 Excel import va ko'rib chiqish (FR-GRD-4, BR-35); yordamchi ustoz ham kiritadi (T-535). */
 export function TeacherTestImportPage() {
   const { id, testId } = useParams({ from: FROM });
-  const me = useMe();
-  const groupQuery = useTeacherGroup(id, me.id);
-  // Q-62: yordamchi ustoz natijalarni ko'radi, o'zgartirmaydi (API ham shunday).
-  return (
-    <TestImportScreen
-      groupId={id}
-      testId={testId}
-      canManage={groupQuery.data?.group.role === 'main'}
-    />
-  );
+  return <TestImportScreen groupId={id} testId={testId} canManage />;
 }
 
 /** T-311: ballarni qo'lda kiritish — test kuni guruhda bo'lganlar ro'yxati va saqlash. */
@@ -100,7 +89,7 @@ function useManualScores(o: {
   canManage: boolean;
   online: boolean;
 }) {
-  const record = useRecordResults(o.testId, o.groupId);
+  const record = useRecordResults(o.testId);
   const roster = useTestRoster(o.groupId, o.date);
   const scores = (test: TestDetailResponse): ManualScores | undefined =>
     o.online && roster.data
@@ -125,8 +114,8 @@ export function TestImportScreen(p: { groupId: string; testId: string; canManage
   const { groupId: id, testId, canManage } = p;
   const online = useOnline();
   const detailQuery = useTestDetail(testId);
-  const confirmMutation = useImportConfirm(testId, id);
-  const publishMutation = usePublishTest(testId, id);
+  const confirmMutation = useImportConfirm(testId);
+  const publishMutation = usePublishTest(testId);
   const sendTemplate = useSendTemplate();
   const imp = useTestImport(testId);
   const manual = useManualScores({

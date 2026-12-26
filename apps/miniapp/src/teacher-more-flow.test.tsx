@@ -4,7 +4,7 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
-import { pickable } from './pages/teacher-pick.js';
+import { announceGroups } from './pages/teacher-pick.js';
 import type { TeacherGroup } from './screens/teacher/groups.js';
 import { CLOCK, setupApi } from './teacher-flow-helpers.test-util.js';
 
@@ -29,15 +29,15 @@ const openMore = async () => {
   await userEvent.click(await screen.findByRole('button', { name: t.tabs.more }));
 };
 
-describe('T-218 ustoz «Yana»: natijalar, testlar, eʼlon, oylik, sozlamalar', () => {
-  it('«Yana»da barcha bandlar bor; bitta guruh — «Testlar» toʻgʻridan-toʻgʻri guruh testlariga', async () => {
+describe('T-218 ustoz «Yana»: natijalar, eʼlon, oylik, sozlamalar', () => {
+  it('«Yana»da barcha bandlar bor; «Testlar» bu yerda emas — pastki menyuda (T-535)', async () => {
     setupApi({});
     await openMore();
     for (const label of [t.payroll.results, t.payroll.announce, t.payroll.settings]) {
       expect(await screen.findByText(label)).toBeTruthy();
     }
-    await userEvent.click(screen.getByText(t.payroll.tests));
-    expect(await screen.findByText(t.tests.empty)).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: t.tabs.tests }));
+    expect(await screen.findByText(t.testsHub.empty)).toBeTruthy();
   });
 
   it('bitta (asosiy) guruh — «Eʼlon yuborish» guruh eʼloniga ochiladi', async () => {
@@ -55,7 +55,7 @@ describe('T-218 ustoz «Yana»: natijalar, testlar, eʼlon, oylik, sozlamalar', 
     await waitFor(() => expect(screen.queryByText(t.announce.title)).toBeNull());
   });
 
-  it('eʼlon uchun faqat asosiy ustoz guruhlari, testlar uchun hammasi', () => {
+  it('eʼlon uchun faqat asosiy ustoz guruhlari', () => {
     const g = (id: string, role: TeacherGroup['role']): TeacherGroup => ({
       id,
       name: id,
@@ -64,7 +64,6 @@ describe('T-218 ustoz «Yana»: natijalar, testlar, eʼlon, oylik, sozlamalar', 
       role,
     });
     const groups = [g('a', 'main'), g('b', 'assistant'), g('c', 'main')];
-    expect(pickable('announce', groups).map((x) => x.id)).toEqual(['a', 'c']);
-    expect(pickable('tests', groups)).toHaveLength(3);
+    expect(announceGroups(groups).map((x) => x.id)).toEqual(['a', 'c']);
   });
 });
