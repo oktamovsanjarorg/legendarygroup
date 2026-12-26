@@ -51,8 +51,8 @@ export interface LessonViewProps {
   attendanceLocked?: string;
   /** `null` — guruhda baholash yoqilmagan. */
   grades: LessonGrades | null;
-  /** BR-37: baho muddati tugagan. */
-  gradesLocked: boolean;
+  /** BR-37: ustoz hali boʻlmagan darsga baho qoʻymaydi (oʻtganida muddat yoʻq). */
+  gradesLocked?: boolean;
   saving?: boolean;
   onSave: (input: LessonSaveInput) => Promise<LessonSaveResult>;
   /** T-312: tezkor test (faqat asosiy ustoz; o'rinbosarga berilmaydi). */
@@ -192,14 +192,13 @@ function KindPicker(p: {
   );
 }
 
-/** Yuqoridagi ogohlantirishlar: xulosa, davomat qulfi, baho muddati. */
+/** Yuqoridagi ogohlantirishlar: xulosa, davomat qulfi. */
 function Notices(p: { props: LessonViewProps; summary: LessonSummary | null }) {
   const box = 'mx-4 rounded-xl bg-surface-alt p-3 text-sm text-text';
   return (
     <>
       {p.summary && <SummaryCard s={p.summary} />}
       {p.props.attendanceLocked && <p className={box}>{p.props.attendanceLocked}</p>}
-      {p.props.grades && p.props.gradesLocked && <p className={box}>{l.gradesLocked}</p>}
     </>
   );
 }
@@ -252,7 +251,7 @@ export function LessonView(p: LessonViewProps) {
                   grades={p.grades}
                   kind={kind}
                   form={f}
-                  disabled={busy || p.gradesLocked}
+                  disabled={busy || Boolean(p.gradesLocked)}
                   onPick={() => h.selection()}
                 />
               )}

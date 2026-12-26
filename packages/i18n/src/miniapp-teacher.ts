@@ -76,7 +76,6 @@ export const teacherMessages = {
     commentPlaceholder:
       'Masalan: uy vazifalarini muntazam bajaryapti, talaffuz ustida ishlash kerak.',
     saveComment: 'Saqlash',
-    editDeadline: 'Baho va izohni {date} gacha oʻzgartirish mumkin.',
     gradeKinds: { homework: 'Uy vazifasi', activity: 'Faollik' },
   },
   tests: {
@@ -184,7 +183,6 @@ export const teacherMessages = {
     noGrades: 'Baho qoʻyilmadi',
     notify:
       'Kelmaganlarning ota-onasiga xabar {time} da ketadi. Shu vaqtgacha «keldi» qilsangiz, xabar ketmaydi.',
-    gradesLocked: 'Baho qoʻyish muddati tugagan — faqat davomat.',
     results: 'Natijalar PDF',
     resultsAfterSave: 'Natijalar PDF — avval saqlang',
   },
@@ -209,8 +207,7 @@ export const teacherMessages = {
     addCommentFor: '{name}: izoh yozish',
     commentFor: '{name}: izoh',
     commentVisibility: 'Izohni kim koʻradi',
-    locked:
-      'Baho qoʻyish muddati tugagan (dars kunidan keyin 3 kun). Tuzatish — administrator orqali.',
+    locked: 'Bu darsga hozir baho qoʻyib boʻlmaydi.',
     off: 'Bu guruhda baholash yoqilmagan',
     offHint: 'Administrator guruh sozlamasida baho turlarini yoqadi.',
     absent: 'Kelmadi',

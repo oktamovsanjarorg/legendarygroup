@@ -18,7 +18,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
 
-// BR-37 oynasi haqiqiy bugungi kunga nisbatan: dars — bugun, 3 va 4 kun oldin.
+// BR-37: dars sanalari haqiqiy bugungi kunga nisbatan.
 const today = formatDateToYmd(new Date());
 let roomIdShared: string;
 let t: TestApp;
@@ -344,7 +344,7 @@ describe('T-301 Baholar va ustoz izohlari (FR-GRD-1, 2, BR-33)', () => {
   });
 });
 
-describe('T-301 review: BR-37 muddat, roʻyxat va audit', () => {
+describe('T-301, T-536: BR-37 muddat yoʻq, roʻyxat va audit', () => {
   const grade = (studentId: string, value = 4) => ({
     grades: [{ studentId, kind: 'homework', value }],
   });
@@ -364,34 +364,42 @@ describe('T-301 review: BR-37 muddat, roʻyxat va audit', () => {
     return l!.id;
   };
 
-  it('BR-37: ustoz — dars kuni + 3 kun mumkin, 4-kuni 403 GRADE_WINDOW_CLOSED', async () => {
-    const edge = await lessonOn(addDays(today, -3));
-    expect(
-      (await call('POST', `grades/lessons/${edge}`, teacherToken, grade(student1Id))).statusCode,
-    ).toBe(201);
-    const old = await lessonOn(addDays(today, -4));
-    const res = await call('POST', `grades/lessons/${old}`, teacherToken, grade(student1Id, 5));
-    expect(res.statusCode).toBe(403);
-    expect(res.json<{ code: string }>().code).toBe('GRADE_WINDOW_CLOSED');
+  it('BR-37: ustoz istalgan oʻtgan darsga baho va izoh qoʻyadi; hali boʻlmaganiga — 409', async () => {
+    const old = await lessonOn(addDays(today, -25));
+    const res = await call('POST', `grades/lessons/${old}`, teacherToken, {
+      ...grade(student1Id, 5),
+      comments: [{ studentId: student1Id, text: 'Kech tekshirildi', visibility: 'guardian' }],
+    });
+    expect(res.statusCode).toBe(201);
+    const next = await lessonOn(addDays(today, 1));
+    const future = await call('POST', `grades/lessons/${next}`, teacherToken, grade(student1Id));
+    expect([future.statusCode, future.json<{ code: string }>().code]).toEqual([
+      409,
+      'GRADE_FUTURE',
+    ]);
   });
 
-  it('BR-37: muddatdan keyin Admin — faqat sabab bilan; sabab bitta audit yozuvida', async () => {
+  it('BR-37: tuzatish — eski va yangi baho, kim ekani auditda; sabab ixtiyoriy', async () => {
     const old = await lessonOn(addDays(today, -5));
     const admin = tokens.get('admin')!;
-    const noReason = await call('POST', `grades/lessons/${old}`, admin, grade(student1Id, 3));
-    expect(noReason.statusCode).toBe(400);
-    expect(noReason.json<{ code: string }>().code).toBe('GRADE_REASON_REQUIRED');
-    const ok = await call('POST', `grades/lessons/${old}`, admin, {
-      ...grade(student1Id, 3),
+    await call('POST', `grades/lessons/${old}`, teacherToken, grade(student1Id, 3));
+    const noReason = await call('POST', `grades/lessons/${old}`, admin, grade(student1Id, 4));
+    expect(noReason.statusCode).toBe(201);
+    const withReason = await call('POST', `grades/lessons/${old}`, admin, {
+      ...grade(student1Id, 5),
       reason: 'Ustoz xato kiritgan',
     });
-    expect(ok.statusCode).toBe(201);
+    expect(withReason.statusCode).toBe(201);
     const logs = await db
       .select()
       .from(auditLogs)
-      .where(and(eq(auditLogs.entityId, old), eq(auditLogs.action, 'grade.write')));
-    expect(logs).toHaveLength(1);
-    expect(JSON.stringify(logs[0]?.after)).toContain('Ustoz xato kiritgan');
+      .where(and(eq(auditLogs.entityId, old), eq(auditLogs.action, 'grade.write')))
+      .orderBy(auditLogs.at);
+    const g = (value: number) => ({ grades: [{ studentId: student1Id, kind: 'homework', value }] });
+    expect(logs.map((l) => l.before)).toEqual([{ grades: [] }, g(3), g(4)]);
+    expect(logs[0]?.actorId).toBe(teacherUserId);
+    expect(logs[1]?.actorId).not.toBe(teacherUserId);
+    expect(logs[2]?.after).toMatchObject({ ...g(5), reason: 'Ustoz xato kiritgan' });
   });
 
   it('guruhda boʻlmagan oʻquvchiga baho qoʻyib boʻlmaydi (400 STUDENT_NOT_ENROLLED)', async () => {

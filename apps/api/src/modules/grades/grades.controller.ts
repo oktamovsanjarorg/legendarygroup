@@ -66,7 +66,7 @@ export class GradesController {
 
   @Post('lessons/:lessonId')
   @RequirePermission('grade.write')
-  @NoAudit('GradesService ichida — baholar va BR-37 sababi bilan, bitta tranzaksiyada')
+  @NoAudit('GradesService ichida — baholar (eski va yangi) bilan, bitta tranzaksiyada')
   @ApiOperation({ summary: 'FR-GRD-1, 2, BR-33, BR-37 Baholar va izohlarni saqlash' })
   async setLessonGrades(
     @CurrentUser() user: RequestUser,

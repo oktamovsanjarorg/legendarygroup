@@ -46,11 +46,15 @@ describe('BR-30: canMarkAttendance', () => {
 });
 
 describe('BR-37: canWriteGrade', () => {
-  it("BR-37: dars kuni + 3 kun (23:59 gacha) — ruxsat, 4-kun — yo'q", () => {
+  it('BR-37: muddat yoʻq — dars kunidan boshlab istalgan payt; ustoz kelajak darsga — yoʻq', () => {
     const g = { role: 'teacher' as const, lessonDate: '2026-11-11' };
-    expect(canWriteGrade(g, at('2026-11-14T18:59:00Z')).allowed).toBe(true);
-    expect(canWriteGrade(g, at('2026-11-14T19:00:00Z')).allowed).toBe(false);
-    expect(canWriteGrade(g, at('2026-11-10T10:00:00Z')).allowed).toBe(false); // darsdan oldin
+    expect(canWriteGrade(g, at('2026-11-10T19:00:00Z')).allowed).toBe(true); // 11-noyabr 00:00
+    expect(canWriteGrade(g, at('2026-11-14T19:00:00Z')).allowed).toBe(true);
+    expect(canWriteGrade(g, at('2027-06-01T10:00:00Z')).allowed).toBe(true);
+    expect(canWriteGrade(g, at('2026-11-10T10:00:00Z'))).toEqual({
+      allowed: false,
+      reason: 'GRADE_FUTURE',
+    });
   });
 
   it('addDays oy/yil chegarasida', () => {

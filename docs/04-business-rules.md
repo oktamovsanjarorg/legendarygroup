@@ -82,7 +82,7 @@
 - **BR-34** Test bali `0..max_score`; foiz = ball / max × 100.
 - **BR-35** Excel import: o'quvchi moslashtirish tartibi — 1) o'quvchi ID ustuni bo'lsa, 2) F.I.Sh aniq mosligi guruh ichida, 3) noaniq moslik (fuzzy) — faqat taklif, inson tasdiqlaydi. Topilmagan qator import qilinmaydi va hisobotda ko'rsatiladi. Import atomar (hammasi yoki hech biri), qayta import — mavjud natijalarni yangilaydi (versiya saqlanadi).
 
-- **BR-37** Ustoz baho va izohni dars kuni + 3 kun ichida (oxirgi kun 23:59 gacha) yozadi/tahrirlaydi; keyin — faqat Admin, sabab bilan (audit).
+- **BR-37** Baho va izohga **muddat yo'q** (egasi 2026-12-26, T-536; ilgari — dars kuni + 3 kun, keyin faqat Admin sabab bilan): ustoz, Admin va Director istalgan o'tgan darsga qo'yadi va tuzatadi, sabab ixtiyoriy. Kim, qachon, eski va yangi baho — auditda (`grade.write`). Hali bo'lmagan darsga ustoz baho qo'ymaydi (`GRADE_FUTURE`).
 
 - **BR-41** Onlayn test bali — **millipoint** (`bigint`, ball × 1000), float yoʻq; yakuniy ball `test_results.score_milli`, `score` = pastga yaxlitlangan butun (eski ekranlar). Baholash — `packages/domain` sof funksiyasi (ADR 0013).
 - **BR-42** Boʻsh javob — 0 ball, jarima yoʻq (jarima sozlangan boʻlsa ham); yigʻindi 0 dan past emas; `void` savol — hammaga toʻliq ball.
@@ -90,7 +90,7 @@
 - **BR-44** Kalit savollar sonidan farq qilsa yoki variant chegarasidan tashqari harf boʻlsa — saqlanmaydi, aniq xato (qaysi savol).
 - **BR-45** Bir oʻquvchi — bir urinish. Vaqt — serverda (`deadline_at`); muddatdan keyin kelgan javob qabul qilinmaydi, urinish avtomatik topshiriladi.
 - **BR-46** Kalit oʻzgarsa `key_version + 1`, hamma topshirilgan urinish qayta baholanadi (idempotent); eski natija auditda; oʻquvchi va ota-onaga — faqat natijasi oʻzgarganlarga xabar.
-- **BR-48** Savol-javob (T-319, FR-GRD-7): belgi — faqat sanada guruhda boʻlgan oʻquvchiga; qatnashmagan — belgisiz (natija va foizga kirmaydi). Sana kelajakda boʻlmaydi. Ustoz — sanadan 3 kun ichida kiritadi/tahrirlaydi/oʻchiradi (BR-37 bilan bir xil), keyin — Admin/Director. Belgilar har saqlashda toʻliq almashtiriladi (qayta yuborish xavfsiz), har yozish — audit (`oral.write`, `oral.delete`). Reyting (FR-GRD-5) ballariga qoʻshilmaydi; ota-onaga alohida xabar yoʻq — haftalik/oylik xulosada «Savol-javob: 2/3 oʻtdi».
+- **BR-48** Savol-javob (T-319, FR-GRD-7): belgi — faqat sanada guruhda boʻlgan oʻquvchiga; qatnashmagan — belgisiz (natija va foizga kirmaydi). Sana kelajakda boʻlmaydi. Ustoz — sanadan 3 kun ichida kiritadi/tahrirlaydi/oʻchiradi, keyin — Admin/Director. Belgilar har saqlashda toʻliq almashtiriladi (qayta yuborish xavfsiz), har yozish — audit (`oral.write`, `oral.delete`). Reyting (FR-GRD-5) ballariga qoʻshilmaydi; ota-onaga alohida xabar yoʻq — haftalik/oylik xulosada «Savol-javob: 2/3 oʻtdi».
 - **BR-47** Xabarlar (ADR 0012): `chat_messages` oʻzgarmaydi; «javob kutilmoqda» — suhbat egasidan kelgan xabardan keyin xodim javobi yoki «Javob shart emas»gacha; bir soatda 30 dan ortiq kiruvchi xabar saqlanadi, lekin xodimga karta yuborilmaydi.
 
 ## H. Churn risk (v1 qoidaviy model)

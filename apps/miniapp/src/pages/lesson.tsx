@@ -5,7 +5,6 @@ import { useLessonAttendance, useMarkAttendance } from '../data/attendance.js';
 import { useClock } from '../data/deps.js';
 import { useLessonGrades, useSaveGrades } from '../data/grades.js';
 import { QueryView } from '../data/query-view.js';
-import { editDeadline } from '../data/student-map.js';
 import { useMe } from '../session/session.js';
 import { type LessonSaveInput, LessonView } from '../screens/teacher/lesson.js';
 import type { LessonSaveResult } from '../screens/teacher/lesson-form.js';
@@ -48,7 +47,7 @@ export function useResultsLink() {
 /** MT-02 dars: davomat va baho bitta ekranda (T-217; T-111, T-301, BR-30/31/33/37). */
 export function LessonPage() {
   const { id } = useParams({ from: '/lesson/$id' });
-  const clock = useClock();
+  const today = useClock().today();
   const navigate = useNavigate();
   const att = useLessonAttendance(id);
   const gradesQuery = useLessonGrades(id);
@@ -74,7 +73,7 @@ export function LessonPage() {
                 saved={a.saved}
                 attendanceLocked={a.canEdit ? undefined : errorMessages.ATTENDANCE_LOCKED_PAST}
                 grades={gr.kinds.length > 0 ? gr : null}
-                gradesLocked={clock.nowMs() > editDeadline(gr.date).getTime()}
+                gradesLocked={gr.date > today}
                 saving={s.saving}
                 onSave={s.save}
                 onResults={a.lesson.substitute ? undefined : results(a.groupId)}
