@@ -1604,3 +1604,8 @@
 - **Server va bot:** `absence_asks`, `absence_reasons` (0068, faqat qoʻshiladi — eski kod bilan mos); 3 daqiqalik oynadan keyin savol, ertasi kuni bitta takror (`attendance.absence-reask`), sokin soat, oila chegarasi soʻrov egasi boʻyicha; bot /kelolmayman; oʻquvchiga `absence.notify` 🔸.
 - **Mini App:** MT-02 qatori (baho katagi ochiq, holat navbat bilan, kelmaganda izoh yoʻq); sabab — MT-02, MT-06, MS-13, MS-05/MS-23 davomat tarixi; MG-08/M-STU-09 «Darsga kelolmayman» bosh ekranda. Web panel (ADR 0008) oʻzgarmadi.
 - Testlar: `absence-reasons.int.test.ts`, `absence.test.ts` (bot), `lesson.test.tsx`, `absence.test.tsx`.
+
+### ✅ T-539 · Sana tuzatishda kredit ikki marta berilmasin
+
+- **Sabab (T-537 koʻrigi, 2026-12-26):** ikki guruhda oʻqiydigan oʻquvchi bir guruhdan ketgan boʻlsa, uning BR-5/9 krediti keyingi oyda ikkinchi guruh qatoridan ayriladi. Ketgan sana keyingi oyga surilganda kredit yangi qatorga yana qoʻllanardi. **Talablar:** BR-5, BR-9, BR-51 · **Bajaruvchi:** Claude
+- **Bajarildi:** `correctTuition` boshqa guruhda berilgan qismni ayiradi (`elsewhere`); testlar — `date-correction.int.test.ts` (avval qizil), domen property testi. Migratsiya yoʻq.

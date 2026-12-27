@@ -13,6 +13,8 @@ export interface TuitionCorrection {
   after: TuitionLine;
   /** Shu oyning to'liq narxi (chegirma bilan). */
   full: bigint;
+  /** T-539: shu guruh kreditidan o'quvchining boshqa guruhi qatorida allaqachon berilgani. */
+  elsewhere?: bigint;
 }
 
 export interface CorrectedTuition extends TuitionLine {
@@ -34,17 +36,27 @@ function correctedGross({ written, before, after, full }: TuitionCorrection): bi
 }
 
 /**
+ * Yangi yozilgan oy — kredit to'liq; borida — faqat sana tufayli o'zgargan qismi. Ko'paysa —
+ * boshqa guruh qatoriga o'tib ketgani ayriladi: bitta kredit ikki marta berilmaydi (T-539).
+ */
+function correctedCredit({ written, before, after, elsewhere = 0n }: TuitionCorrection): bigint {
+  const credit =
+    written.gross === 0n ? after.credit : written.credit + after.credit - before.credit;
+  if (credit <= written.credit) return credit;
+  const left = after.credit - elsewhere;
+  const limited = left < credit ? left : credit;
+  return limited > written.credit ? limited : written.credit;
+}
+
+/**
  * T-537: kelgan/ketgan sana tuzatilganda oy qatori qancha bo'lishi. Qoida farqi qo'llanadi: sana
  * ta'sir qilmagan oy so'mma-so'm o'zgarmaydi. Sof funksiya — ko'rib chiqish va saqlash bir xil.
  */
 export function correctTuition(c: TuitionCorrection): CorrectedTuition {
   const gross = correctedGross(c);
-  // Yangi yozilgan oy — kredit to'liq; borida — faqat sana tufayli o'zgargan qismi.
-  const credit =
-    c.written.gross === 0n ? c.after.credit : c.written.credit + c.after.credit - c.before.credit;
   return {
     gross,
-    credit: clamp(credit, gross),
+    credit: clamp(correctedCredit(c), gross),
     repriced:
       gross !== c.written.gross && c.written.gross > 0n && c.written.gross !== c.before.gross,
   };

@@ -40,6 +40,26 @@ describe('T-537 correctTuition (BR-3, BR-4)', () => {
     expect(run(line(FULL, 40_000n), line(FULL, 40_000n), line(0n)).credit).toBe(0n);
     expect(run(line(0n), line(0n), line(FULL, 30_000n))).toMatchObject(line(FULL, 30_000n));
   });
+  it('T-539: boshqa guruhga oʻtgan kredit takrorlanmaydi, qolgani beriladi', () => {
+    const written = line(0n);
+    const c = { written, before: written, after: line(FULL, 40_000n), full: FULL };
+    expect(correctTuition({ ...c, elsewhere: 40_000n }).credit).toBe(0n);
+    expect(correctTuition({ ...c, elsewhere: 30_000n }).credit).toBe(10_000n);
+    expect(correctTuition({ ...c, elsewhere: 90_000n }).credit).toBe(0n);
+    // Yozilgan kredit kamaytirilmaydi: sana uni oʻzgartirmagan
+    const kept = { ...c, written: line(FULL, 5_000n), before: line(FULL, 40_000n) };
+    expect(correctTuition({ ...kept, elsewhere: 40_000n }).credit).toBe(5_000n);
+  });
+  it('T-539 xossa: ikki guruhdagi jami kredit oʻquvchi haqidan oshmaydi', () => {
+    const sum = fc.bigInt({ min: 0n, max: 2_000_000n });
+    fc.assert(
+      fc.property(sum, sum, sum, (gross, credit, elsewhere) => {
+        const c = { written: line(0n), before: line(0n), after: line(gross, credit), full: gross };
+        const given = correctTuition({ ...c, elsewhere }).credit;
+        expect(given + elsewhere <= (credit > elsewhere ? credit : elsewhere)).toBe(true);
+      }),
+    );
+  });
   it('xossa: 0 ≤ kredit ≤ narx; sana qaytarilsa summa ham qaytadi', () => {
     const sum = fc.bigInt({ min: 1n, max: 2_000_000n });
     fc.assert(

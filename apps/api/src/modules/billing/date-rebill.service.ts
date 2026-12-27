@@ -10,8 +10,13 @@ import { DateCorrectionRepository, type WrittenLine } from './date-correction.re
 import { enrollmentLine } from './enrollment-line.js';
 import { MonthCloseService } from './month-close.service.js';
 
+/** `elsewhere` — shu kreditdan boshqa guruh qatorida allaqachon berilgani (T-539). */
+interface PlannedLine extends TuitionLine {
+  elsewhere: bigint;
+}
+
 /** Oyda qoida bo'yicha yozilishi kerak bo'lgan o'qish: a'zolik → narx va kredit. */
-export type MonthPlan = Map<string, TuitionLine>;
+export type MonthPlan = Map<string, PlannedLine>;
 
 export interface RebillOutcome {
   /** Eski summa boshqa narx/chegirmada yozilgan edi. */
@@ -32,7 +37,8 @@ export const monthOf = (period: string): MonthRef => {
   return { period, start: `${period}-01`, end: `${period}-${String(last).padStart(2, '0')}` };
 };
 
-const NONE: TuitionLine = { gross: 0n, credit: 0n };
+const NONE: PlannedLine = { gross: 0n, credit: 0n, elsewhere: 0n };
+const sum = (values: Iterable<bigint>) => [...values].reduce((a, b) => a + b, 0n);
 const inMonth = (m: ActiveEnrollmentInfo, at: MonthRef) =>
   m.startDate <= at.end && (m.endDate === null || m.endDate >= at.start);
 
@@ -68,7 +74,7 @@ export class DateRebillService {
       const gross = await this.grossOf(m, period, written.get(m.enrollmentId));
       if (gross <= 0n) continue;
       const credit = await this.creditOf(tx, members, { period, payer: m });
-      return out.set(m.enrollmentId, { gross, credit });
+      return out.set(m.enrollmentId, { gross, ...credit });
     }
     return out;
   }
@@ -81,19 +87,24 @@ export class DateRebillService {
     return (await enrollmentLine(this.repo, m, at)).amount;
   }
 
+  /**
+   * Zanjir krediti va undan boshqa guruhga o'tgani: oyda a'zolik bo'lmaganda generator kreditni
+   * boshqa guruh qatoridan ayirgan (BR-5). Boshqalarning o'z haqidan ortig'i — shu zanjirniki.
+   */
   private async creditOf(
     tx: Transaction,
     members: readonly ActiveEnrollmentInfo[],
     { period, payer }: { period: string; payer: ActiveEnrollmentInfo },
-  ): Promise<bigint> {
+  ): Promise<Pick<PlannedLine, 'credit' | 'elsewhere'>> {
     const ids = new Set(members.map((m) => m.enrollmentId));
-    const all = await this.monthClose.adjustments(
-      payer.studentId,
-      period,
-      [payer.enrollmentId],
-      tx,
-    );
-    return all.filter((a) => ids.has(a.enrollmentId)).reduce((sum, a) => sum + a.credit, 0n);
+    const { studentId, enrollmentId } = payer;
+    const others = await this.lines.creditsElsewhere(tx, { studentId, period }, members);
+    const billed = [enrollmentId, ...others.keys()];
+    const all = await this.monthClose.adjustments(studentId, period, billed, tx);
+    const due = (own: boolean) =>
+      sum(all.filter((a) => ids.has(a.enrollmentId) === own).map((a) => a.credit));
+    const over = sum(others.values()) - due(false);
+    return { credit: due(true), elsewhere: over > 0n ? over : 0n };
   }
 
   /** Oyni yangi qoidaga keltiradi; `before` — `plan`ning tuzatishdan oldingi natijasi. */
@@ -111,11 +122,13 @@ export class DateRebillService {
       const old = before.get(m.enrollmentId) ?? NONE;
       const now = effective(line, old);
       const full = await enrollmentLine(this.repo, { ...m, firstMonthFull: true }, monthOf(period));
+      const rule = after.get(m.enrollmentId) ?? NONE;
       const next = correctTuition({
         written: now,
         before: old,
-        after: after.get(m.enrollmentId) ?? NONE,
+        after: rule,
         full: full.amount,
+        elsewhere: rule.elsewhere,
       });
       if (next.gross === now.gross && next.credit === now.credit) continue;
       await this.write(tx, m, { period, line, next, description: full.description });
