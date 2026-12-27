@@ -13,8 +13,10 @@ import {
 } from '@lg/db';
 import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { linkParentOnBot } from '../../test/parent-link.js';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
+import { attachPaper } from '../../test/test-paper.js';
 import type { EventPayloads } from '@lg/contracts';
 import { EventHandlers } from '../outbox/index.js';
 
@@ -48,6 +50,7 @@ async function openTest(settings: object = { timeLimitMin: 30 }, open = true): P
     }),
   );
   await call('PUT', `tests/${id}/key`, teacher, { text: 'abcda' });
+  await attachPaper(db, id);
   if (open) expect((await call('POST', `tests/${id}/open`, teacher)).statusCode).toBe(201);
   return id;
 }
@@ -168,8 +171,18 @@ describe('T-277 qayta baholash (BR-46)', () => {
     expect(await changedSent(id)).toHaveLength(0);
   });
 
+  it('BR-52: ota-onasi ulanmagan oʻquvchiga ball xabari bormaydi', async () => {
+    const id = await submitted();
+    expect((await call('POST', `tests/${id}/publish`, teacher)).statusCode).toBe(201);
+    expect((await call('POST', `tests/${id}/questions/5/void`, teacher)).statusCode).toBe(201);
+    await deliverKeyChanged(id);
+    expect((await result(id))?.score).toBe(5);
+    expect(await changedSent(id)).toHaveLength(0);
+  });
+
   it("savol bekor qilinsa (void) — hammaga to'liq ball; e'lon qilingan testda o'zgarganga xabar", async () => {
     const id = await submitted();
+    await linkParentOnBot(db, (await result(id))!.studentId);
     expect((await call('POST', `tests/${id}/publish`, teacher)).statusCode).toBe(201);
     const res = await call('POST', `tests/${id}/questions/5/void`, teacher);
     expect(res.statusCode).toBe(201);
@@ -178,7 +191,8 @@ describe('T-277 qayta baholash (BR-46)', () => {
     await deliverKeyChanged(id);
     expect((await result(id))?.score).toBe(5);
     const sent = await changedSent(id);
-    expect(sent).toHaveLength(1);
+    // Oʻquvchining oʻzi va ulangan ota-onasi
+    expect(sent).toHaveLength(2);
     expect(sent[0]?.body).toContain('4 → 5 ball');
   });
 
@@ -194,5 +208,19 @@ describe('T-277 qayta baholash (BR-46)', () => {
     expect(await regradeAudits(id)).toHaveLength(0);
     expect(await changedSent(id)).toHaveLength(0);
     expect((await call('POST', `tests/${id}/questions/9/void`, teacher)).statusCode).toBe(400);
+  });
+});
+
+describe('T-535: topshirish bilan birga kelgan javoblar', () => {
+  it('BR-45: saqlanadi — oʻquvchi ularni koʻradi va kalit tuzatilganda ball shulardan sanaladi', async () => {
+    const id = await openTest();
+    await call('POST', `tests/${id}/attempt`, pupil);
+    const answers = { '1': 'a', '2': 'b', '3': 'c', '4': 'd', '5': 'd' };
+    await call('POST', `tests/${id}/attempt/submit`, pupil, { clientSeq: 1, answers });
+    const [row] = await db.select().from(testAttempts).where(eq(testAttempts.testId, id));
+    expect(row?.answers).toEqual(answers);
+    expect((await call('PUT', `tests/${id}/key`, teacher, { text: 'abcdd' })).statusCode).toBe(200);
+    await deliverKeyChanged(id);
+    expect((await result(id))?.score).toBe(5);
   });
 });

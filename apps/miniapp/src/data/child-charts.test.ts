@@ -37,8 +37,23 @@ describe('42-band: ota-ona Natijalar — prod kabi kam maʼlumot', () => {
     ]);
     expect([c.came, c.counted, c.missedInRow]).toEqual([7, 9, 2]);
     expect(c.lessons).toHaveLength(9);
-    expect(c.lessons[4]).toEqual({ date: '2026-12-05', status: 'present', grade: 100 });
+    expect(c.lessons[4]).toEqual({
+      date: '2026-12-05',
+      status: 'present',
+      grade: 100,
+      activity: null,
+    });
     expect(c.grades).toEqual([{ label: '5-dekabr', value: 100 }]);
+  });
+
+  it('faollik bahosi uy vazifasiga qoʻshilmaydi (bitta darsda ikkalasi)', () => {
+    const c = childCharts(progress(REAL), [
+      { id: 'a', date: '2026-12-05', kind: 'activity', value: 60 },
+      { id: 'h', date: '2026-12-05', kind: 'homework', value: 100 },
+    ]);
+    expect(c.grades).toEqual([{ label: '5-dekabr', value: 100 }]);
+    expect(c.activity).toEqual([{ label: '5-dekabr', value: 60 }]);
+    expect(c.lessons[4]).toMatchObject({ grade: 100, activity: 60 });
   });
 
   it('sababli — hisobga olinmaydi, kech — keldi; haftalik %', () => {

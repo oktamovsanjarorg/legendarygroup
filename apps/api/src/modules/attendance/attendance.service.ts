@@ -7,7 +7,7 @@ import type {
   StudentAttendanceHistoryQueryInput,
 } from '@lg/contracts';
 import type { Transaction } from '@lg/db';
-import { canEditAttendance, type Clock } from '@lg/domain';
+import { canEditAttendance, type Clock, teacherEditUntil } from '@lg/domain';
 import { type AuditContext, AuditService } from '../../common/audit/audit.service.js';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
@@ -69,7 +69,6 @@ export class AttendanceService {
     const hasEditPast = await this.canEditPast(user);
     const policy = canEditAttendance({
       lessonDate: lesson.date,
-      userRole: user.role,
       hasEditPastPermission: hasEditPast,
       now,
     });
@@ -99,6 +98,7 @@ export class AttendanceService {
       teacherId: lesson.teacherId ?? '',
       teacherName: lesson.teacherName ?? '—',
       canEdit: policy.allowed,
+      editUntil: hasEditPast ? null : teacherEditUntil(lesson.date),
       records: records.map((r) => ({
         ...this.serializeRecord(r),
         ...(r.status === 'absent' ? { absenceReasons: said.get(markKey(r)) ?? [] } : {}),
@@ -122,7 +122,7 @@ export class AttendanceService {
     await this.assertLessonAccess(user, lesson);
     const now = this.clock.now();
     const policy = await this.assertAttendancePolicy(user, lesson, raw, now);
-    const input = policy.requiresReason ? raw : await this.withAdvanceNotices(lesson, raw);
+    const input = policy.past ? raw : await this.withAdvanceNotices(lesson, raw);
 
     const prevRecords = await this.repo.findLessonAttendance(lessonId);
     const prevMap = new Map(prevRecords.map((r) => [r.studentId, r]));
@@ -146,14 +146,14 @@ export class AttendanceService {
       await this.audit.record(
         ctx,
         {
-          action: policy.requiresReason ? 'attendance.edit_past' : 'attendance.mark',
+          action: policy.past ? 'attendance.edit_past' : 'attendance.mark',
           entity: 'attendance',
           entityId: lessonId,
           before: statusView(input.items.map((i) => prevMap.get(i.studentId)).filter(isRow)),
           after: {
             ...statusView(input.items),
             count: input.items.length,
-            changeReason: input.changeReason ?? null,
+            changeReason: input.changeReason || null,
             clientMutationId: input.clientMutationId ?? null,
           },
         },
@@ -195,16 +195,12 @@ export class AttendanceService {
     const hasEditPast = await this.canEditPast(user);
     const policy = canEditAttendance({
       lessonDate: lesson.date,
-      userRole: user.role,
       hasEditPastPermission: hasEditPast,
       now,
     });
 
     if (!policy.allowed) {
       throw new AppException(HttpStatus.CONFLICT, policy.reason ?? 'ATTENDANCE_LOCKED_PAST');
-    }
-    if (policy.requiresReason && !input.changeReason) {
-      throw new AppException(HttpStatus.BAD_REQUEST, 'CHANGE_REASON_REQUIRED');
     }
 
     const expected = await this.repo.findExpectedStudents(lesson.groupId, lesson.date, true);

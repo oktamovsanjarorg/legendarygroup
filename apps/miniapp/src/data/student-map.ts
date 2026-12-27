@@ -55,10 +55,6 @@ export function monthCalendar(
   };
 }
 
-/** BR-37: dars kuni + 3 kun, oxirgi kun 23:59 gacha (Toshkent). */
-export const editDeadline = (lessonDate: string): Date =>
-  atTashkent(addDays(lessonDate, 3), '23:59');
-
 export function studentProfile(input: {
   name: string;
   groupName: string;
@@ -67,7 +63,6 @@ export function studentProfile(input: {
   history: GradesHistory;
 }): StudentProfile {
   const inGroup = input.attendance.filter((r) => r.groupName === input.groupName);
-  const last = inGroup[0]?.date ?? input.today;
   return {
     name: input.name,
     groupName: input.groupName,
@@ -93,6 +88,5 @@ export function studentProfile(input: {
         text: c.text,
         visibility: c.visibility === 'guardian' ? 'parent' : 'internal',
       })),
-    editableUntil: editDeadline(last),
   };
 }

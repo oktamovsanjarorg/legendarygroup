@@ -17,7 +17,6 @@ export const Default: Story = {
         onOpen={noop}
         onSettings={noop}
         onResults={noop}
-        onTests={noop}
         onAnnounce={noop}
       />
     </TabRoot>
@@ -26,14 +25,7 @@ export const Default: Story = {
 export const Empty: Story = {
   render: () => (
     <TabRoot active="/profile">
-      <PayrollView
-        months={[]}
-        onOpen={noop}
-        onSettings={noop}
-        onResults={noop}
-        onTests={noop}
-        onAnnounce={noop}
-      />
+      <PayrollView months={[]} onOpen={noop} onSettings={noop} onResults={noop} onAnnounce={noop} />
     </TabRoot>
   ),
 };
@@ -50,7 +42,6 @@ export const Offline: Story = {
         onOpen={noop}
         onSettings={noop}
         onResults={noop}
-        onTests={noop}
         onAnnounce={noop}
       />
     </OfflineFrame>

@@ -6,27 +6,12 @@ import type {
   RosterResult,
   TestDetailResponse,
   TestItem,
-  TestListItem,
 } from '@lg/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { useApi } from './deps.js';
-import { toGroupTests } from './tests-map.js';
 
 export const TESTS_KEY = ['tests'] as const;
-
-/** MT-07: Guruh testlari ro'yxati (FR-GRD-3). */
-export function useGroupTests(groupId: string) {
-  const api = useApi();
-  return useQuery({
-    queryKey: [...TESTS_KEY, 'group', groupId],
-    queryFn: async () => {
-      const items = await api.request<TestListItem[]>(`/tests?groupId=${groupId}`);
-      return toGroupTests(items);
-    },
-    enabled: Boolean(groupId),
-  });
-}
 
 /** MT-08: Test detallari va kiritilgan natijalar. */
 export function useTestDetail(testId: string) {
@@ -38,7 +23,7 @@ export function useTestDetail(testId: string) {
   });
 }
 
-/** MT-07: Yangi test yaratish (asosiy ustoz, Q-62). */
+/** MT-07: Qogʻoz test yaratish (guruh ustozi, T-535). */
 export function useCreateTest(groupId: string) {
   const api = useApi();
   const qc = useQueryClient();
@@ -49,7 +34,7 @@ export function useCreateTest(groupId: string) {
         body: { ...body, groupId },
       }),
     onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: [...TESTS_KEY, 'group', groupId] });
+      void qc.invalidateQueries({ queryKey: TESTS_KEY });
     },
   });
 }
@@ -67,7 +52,7 @@ export function useImportPreview(testId: string) {
 }
 
 /** MT-08: Excel natijalarini tasdiqlash va saqlash (atomar, BR-35). */
-export function useImportConfirm(testId: string, groupId?: string) {
+export function useImportConfirm(testId: string) {
   const api = useApi();
   const qc = useQueryClient();
   return useMutation({
@@ -77,16 +62,13 @@ export function useImportConfirm(testId: string, groupId?: string) {
         body,
       }),
     onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: [...TESTS_KEY, 'detail', testId] });
-      if (groupId) {
-        void qc.invalidateQueries({ queryKey: [...TESTS_KEY, 'group', groupId] });
-      }
+      void qc.invalidateQueries({ queryKey: TESTS_KEY });
     },
   });
 }
 
 /** MT-08: Test natijalarini e'lon qilish (ota-onaga xabar boradi, BR-35). */
-export function usePublishTest(testId: string, groupId?: string) {
+export function usePublishTest(testId: string) {
   const api = useApi();
   const qc = useQueryClient();
   return useMutation({
@@ -96,10 +78,7 @@ export function usePublishTest(testId: string, groupId?: string) {
         body: {},
       }),
     onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: [...TESTS_KEY, 'detail', testId] });
-      if (groupId) {
-        void qc.invalidateQueries({ queryKey: [...TESTS_KEY, 'group', groupId] });
-      }
+      void qc.invalidateQueries({ queryKey: TESTS_KEY });
     },
   });
 }
@@ -118,15 +97,14 @@ export function useTestRoster(groupId: string, date: string | undefined) {
 }
 
 /** T-311: ballarni qo'lda saqlash (FR-GRD-3, `POST /tests/:id/results`). */
-export function useRecordResults(testId: string, groupId?: string) {
+export function useRecordResults(testId: string) {
   const api = useApi();
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (body: RecordTestResultsRequest) =>
       api.request<{ success: true }>(`/tests/${testId}/results`, { method: 'POST', body }),
     onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: [...TESTS_KEY, 'detail', testId] });
-      if (groupId) void qc.invalidateQueries({ queryKey: [...TESTS_KEY, 'group', groupId] });
+      void qc.invalidateQueries({ queryKey: TESTS_KEY });
     },
   });
 }
@@ -171,6 +149,6 @@ export function useQuickTest(groupId: string) {
       await api.request(`/tests/${testId}/results`, { method: 'POST', body: { results } });
       return testId;
     },
-    onSettled: () => void qc.invalidateQueries({ queryKey: [...TESTS_KEY, 'group', groupId] }),
+    onSettled: () => void qc.invalidateQueries({ queryKey: TESTS_KEY }),
   });
 }

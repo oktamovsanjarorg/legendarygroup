@@ -45,7 +45,7 @@ describe('Ustoz MT-10 e‘lon va yordamchi ustoz cheklovlari (T-305, Q-62)', () 
     });
   });
 
-  it('4) yordamchi ustozda tugmalar yo‘qligi testi (Q-62)', async () => {
+  it('4) yordamchi ustozda eʼlon yoʻq (Q-62), test esa beradi (T-535)', async () => {
     setupApi({ isAssistant: true });
     const wa = appWebApp();
     render(<App webApp={wa} clock={CLOCK} />);
@@ -55,8 +55,7 @@ describe('Ustoz MT-10 e‘lon va yordamchi ustoz cheklovlari (T-305, Q-62)', () 
 
     expect(screen.queryByText(t.groups.announce)).toBeNull();
 
-    await userEvent.click(screen.getByText(t.groups.tests));
-    expect(await screen.findByText(t.tests.emptyHintAssistant)).toBeTruthy();
-    await waitFor(() => expect(wa.MainButton.params.is_visible).toBe(false));
+    await userEvent.click(screen.getAllByText(t.groups.tests).at(-1)!);
+    expect(await screen.findByRole('button', { name: t.testsHub.new })).toBeTruthy();
   });
 });

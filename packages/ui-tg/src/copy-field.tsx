@@ -27,10 +27,13 @@ export function CopyField({ value, caption, copyLabel, copiedLabel, copy, onCopi
       className="flex min-h-14 w-full items-center gap-3 rounded-xl bg-bg px-4 py-2 text-left active:bg-surface"
     >
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="font-mono text-lg tabular-nums tracking-wide text-text">{value}</span>
+        {/* Uzun havola (boʻshliqsiz) oʻz ustunida sinadi — «Nusxalash» ustiga chiqmaydi. */}
+        <span className="font-mono text-lg tabular-nums tracking-wide text-text [overflow-wrap:anywhere] max-[359px]:text-base max-[359px]:tracking-normal">
+          {value}
+        </span>
         {caption && <span className="text-sm text-text-muted">{caption}</span>}
       </span>
-      <span className="flex items-center gap-1 text-sm font-medium text-link">
+      <span className="flex shrink-0 items-center gap-1 text-sm font-medium text-link">
         {done ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
         {done ? copiedLabel : copyLabel}
       </span>

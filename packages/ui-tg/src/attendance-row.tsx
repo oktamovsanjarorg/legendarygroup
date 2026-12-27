@@ -16,6 +16,8 @@ const CHIPS: Record<AttendanceMark['kind'], { tone: ChipTone; label: string }> =
   excused: { tone: 'muted', label: t.attendance.excused },
 };
 
+const UNMARKED = { tone: 'muted' as ChipTone, label: t.staffAttendance.unmarked };
+
 interface Props {
   name: string;
   mark: AttendanceMark;
@@ -24,6 +26,10 @@ interface Props {
   /** Teginish: holat navbat bilan almashadi. */
   onToggle: () => void;
   disabled?: boolean;
+  /** Davomat yopilgan (BR-30): faqat koʻrish — bosilmaydi, lekin ism xira emas. */
+  locked?: boolean;
+  /** Belgi hali qoʻyilmagan (yopilgan darsda «Keldi» deb koʻrinmasin). */
+  unmarked?: boolean;
   /** Ism va holat orasida (baho katagi) — teginishga kirmaydi. */
   field?: ReactNode;
   /** Holatdan keyin (izoh qalami) — teginishga kirmaydi. */
@@ -38,19 +44,19 @@ interface Props {
  * ikkinchi qatorga oʻtadi (320 px).
  */
 export function AttendanceRow(p: Props) {
-  const chip = CHIPS[p.mark.kind];
+  const chip = p.unmarked ? UNMARKED : CHIPS[p.mark.kind];
   return (
     <li className="border-b border-border last:border-0">
       <div className="relative flex min-h-13 items-center gap-1.5 py-1 pr-3 pl-4 min-[360px]:gap-2">
         <button
           type="button"
-          disabled={p.disabled}
+          disabled={p.disabled || p.locked}
           aria-label={`${p.name}: ${chip.label}`}
           onClick={p.onToggle}
-          className="absolute inset-0 active:bg-surface"
+          className="absolute inset-0 enabled:active:bg-surface"
         />
         <div
-          className={`pointer-events-none relative flex min-w-0 flex-1 flex-col ${p.disabled ? 'opacity-60' : ''}`}
+          className={`pointer-events-none relative flex min-w-0 flex-1 flex-col ${p.disabled && !p.locked ? 'opacity-60' : ''}`}
         >
           <span className="text-base leading-snug break-words text-text">{p.name}</span>
           {p.note && <span className="text-sm break-words text-text-muted">{p.note}</span>}

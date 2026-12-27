@@ -63,6 +63,14 @@ Prod — Contabo `apps1`. `infra/scripts/vps/bootstrap-host.sh`
   `lg-prod` konteynerlari `running` emas (2 marta ketma-ket — deploy paytidagi qayta yaratish alert emas).
 - API: 5xx > 2% va p95 > 1 s — oxirgi 5 daqiqa (kamida 20 so'rov), `infra/scripts/api-stats.py`
   API pino loglaridan (`/api/health/*` hisobga olinmaydi).
+  - **5xx** — birinchi tekshiruvdayoq alert. So'rov umuman bo'lmasa (0) «tiklandi» yuborilmaydi.
+  - **p95** — 2 marta **ketma-ket** oshsa alert (bitta sekin sahifa ochilishi alert emas). 20 dan kam
+    so'rovli tekshiruv hisobga olinmaydi: sanoqni nolga tushirmaydi va «tiklandi» demaydi. Oxirgi sekin
+    tekshiruvdan 30 daqiqadan ko'p o'tsa, eski sanoq eskiradi. Sanoq: `/var/lib/lg/monitor/apip95.fail`.
+  - Sinov (soxta `docker`/`curl` bilan, prod'ga tegmaydi): `bash infra/scripts/monitor_test.sh`.
+- Skript prod'ga **reliz bilan** yetadi: `cd-vps` `infra/scripts` ni `/opt/lg/releases/<teg>` ga ko'chiradi,
+  timer `/opt/lg/current/infra/scripts/monitor.sh` ni ishga tushiradi. `bootstrap-host.sh` faqat
+  timer/servisni o'rnatadi — skript o'zgarganda uni qayta ishga tushirish shart emas.
 - 5xx alertida eng ko'p 5xx bergan 3 tagacha endpoint ham chiqadi (jami ≤ 4 qator): `12× GET /api/groups/:id`
   — query'siz, path'dagi ID'lar `:id` bilan birlashtiriladi.
 - **Xato monitoringi (S-04, Q-11 a):** `api`/`worker`/`bot` loglarida `level >= error` yoki `alert: true`

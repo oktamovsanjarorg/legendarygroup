@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
 import { parseScore, scoreChanges } from './screens/teacher/test-scores.js';
-import { baseTest, CLOCK, setupApi } from './teacher-flow-helpers.test-util.js';
+import { baseTest, CLOCK, openGroupTests, setupApi } from './teacher-flow-helpers.test-util.js';
 
 afterEach(() => {
   cleanup();
@@ -17,9 +17,7 @@ const s = t.testScores;
 async function openTest() {
   const wa = appWebApp();
   render(<App webApp={wa} clock={CLOCK} />);
-  await userEvent.click(await screen.findByRole('button', { name: t.tabs.groups }));
-  await userEvent.click(await screen.findByText('IELTS B2'));
-  await userEvent.click(await screen.findByText(t.groups.tests));
+  await openGroupTests();
   await userEvent.click(await screen.findByText('Mock IELTS — Reading'));
   await screen.findByText(s.title);
   return wa;
@@ -64,15 +62,13 @@ describe('T-311 ballarni qoʻlda kiritish (FR-GRD-3)', () => {
     expect((input as HTMLInputElement).value).toBe('37');
   });
 
-  it('yordamchi ustoz (Q-62) ball kirita olmaydi', async () => {
+  it('yordamchi ustoz ham ball kiritadi (T-535)', async () => {
     setupApi({ isAssistant: true, tests: [{ ...baseTest(), resultsCount: 0 }] });
     const wa = appWebApp();
     render(<App webApp={wa} clock={CLOCK} />);
-    await userEvent.click(await screen.findByRole('button', { name: t.tabs.groups }));
-    await userEvent.click(await screen.findByText('IELTS B2'));
-    await userEvent.click(await screen.findByText(t.groups.tests));
+    await openGroupTests();
     await userEvent.click(await screen.findByText('Mock IELTS — Reading'));
     await screen.findByText(t.testImport.title);
-    expect(screen.queryByText(s.title)).toBeNull();
+    expect(await screen.findByText(s.title)).toBeTruthy();
   });
 });

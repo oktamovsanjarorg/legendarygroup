@@ -5,52 +5,47 @@ import {
   isAdvanceNotice,
   isNoticeFresh,
   shouldNotifyAbsenceOrLate,
+  teacherEditUntil,
 } from './attendance.policy.js';
 
 describe('BR-30 canEditAttendance', () => {
-  const now = new Date('2026-11-13T15:00:00Z'); // Bugun: 2026-11-13
+  const teacher = (lessonDate: string, now: string) =>
+    canEditAttendance({ lessonDate, hasEditPastPermission: false, now: new Date(now) });
 
-  it('ustoz bugungi dars davomatini oʻzgartira oladi (sababsiz)', () => {
-    const res = canEditAttendance({
-      lessonDate: '2026-11-13',
-      userRole: 'teacher',
-      hasEditPastPermission: false,
-      now,
+  it('BR-30: ustoz — 25-dekabr darsi 28-dekabr oxirigacha ochiq', () => {
+    expect(teacher('2026-12-25', '2026-12-25T10:00:00+05:00')).toEqual({
+      allowed: true,
+      past: false,
     });
-    expect(res.allowed).toBe(true);
-    expect(res.requiresReason).toBe(false);
+    expect(teacher('2026-12-25', '2026-12-28T23:59:00+05:00')).toEqual({
+      allowed: true,
+      past: true,
+    });
+    expect(teacher('2026-12-25', '2026-12-29T00:00:00+05:00')).toEqual({
+      allowed: false,
+      past: true,
+      reason: 'ATTENDANCE_LOCKED_PAST',
+    });
   });
 
-  it('ustoz oʻtgan kungi dars davomatini oʻzgartira olmaydi (ATTENDANCE_LOCKED_PAST)', () => {
-    const res = canEditAttendance({
-      lessonDate: '2026-11-12',
-      userRole: 'teacher',
-      hasEditPastPermission: false,
-      now,
-    });
-    expect(res.allowed).toBe(false);
-    expect(res.reason).toBe('ATTENDANCE_LOCKED_PAST');
+  it('BR-30, BR-2: yopilgan oy ustozga yopiq — muddat dars oyining oxiridan oshmaydi', () => {
+    expect(teacherEditUntil('2026-12-28')).toBe('2026-12-31');
+    expect(teacherEditUntil('2026-12-30')).toBe('2026-12-31');
+    expect(teacherEditUntil('2027-02-27')).toBe('2027-02-28');
+    expect(teacherEditUntil('2028-02-27')).toBe('2028-02-29');
+    expect(teacher('2026-12-31', '2027-01-01T00:00:00+05:00').allowed).toBe(false);
   });
 
-  it('admin oʻtgan kungi dars davomatini oʻzgartira oladi (sabab talab qilinadi)', () => {
-    const res = canEditAttendance({
-      lessonDate: '2026-11-10',
-      userRole: 'admin',
-      hasEditPastPermission: true,
-      now,
+  it('BR-30: administrator va direktor — istalgan oʻtgan kun; hali boʻlmagan kun — hech kim', () => {
+    const now = new Date('2026-12-26T10:00:00+05:00');
+    const staff = (lessonDate: string) =>
+      canEditAttendance({ lessonDate, hasEditPastPermission: true, now });
+    expect(staff('2026-10-01')).toEqual({ allowed: true, past: true });
+    expect(staff('2026-12-27')).toEqual({
+      allowed: false,
+      past: false,
+      reason: 'ATTENDANCE_FUTURE',
     });
-    expect(res.allowed).toBe(true);
-    expect(res.requiresReason).toBe(true);
-  });
-
-  it('hali boʻlmagan kun belgilanmaydi (admin ham)', () => {
-    const res = canEditAttendance({
-      lessonDate: '2026-11-14',
-      userRole: 'admin',
-      hasEditPastPermission: true,
-      now,
-    });
-    expect(res).toEqual({ allowed: false, requiresReason: false, reason: 'ATTENDANCE_FUTURE' });
   });
 });
 

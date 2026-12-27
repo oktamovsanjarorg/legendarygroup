@@ -6,6 +6,7 @@ import { miniappMessages } from './miniapp.js';
 import { webMessages } from './web.js';
 
 export * from './absence.js';
+export * from './approval-rows.js';
 export * from './bot.js';
 export * from './chat.js';
 export * from './errors.js';

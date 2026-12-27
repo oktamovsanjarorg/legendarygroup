@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { tabsFor } from '../tabs.js';
 import { chatLinksFor, sideMenuFor, STAFF_MENU, staffMenuFor } from './staff-menu.js';
 
-const tabPaths = (role: 'admin' | 'director') =>
+const tabPaths = (role: 'admin' | 'director' | 'teacher') =>
   tabsFor(role, ROLE_PERMISSIONS[role]).map((t) => t.to);
 const keys = (groups: ReturnType<typeof staffMenuFor>) =>
   groups.flatMap((g) => g.items.map((i) => i.key));
@@ -16,7 +16,7 @@ describe('Yon panel (T-530): qisqa menyu, qolgani «Boshqa boʻlimlar»da', () =
     ...m.groups.flatMap((g) => g.items),
   ];
 
-  it('Director — 14 band, Admin — 12; tartib: kunlik, Kundalik, Pul, Markaz', () => {
+  it('Director — 15 band, Admin — 13; tartib: kunlik, Kundalik, Pul, Markaz', () => {
     const shown = flat(sideMenuFor(ROLE_PERMISSIONS.director, [])).map((i) => i.key);
     expect(shown).toEqual([
       'chat',
@@ -24,6 +24,7 @@ describe('Yon panel (T-530): qisqa menyu, qolgani «Boshqa boʻlimlar»da', () =
       'pay',
       'groups',
       'results',
+      'tests',
       'calendar',
       'debtors',
       'payments',
@@ -32,8 +33,28 @@ describe('Yon panel (T-530): qisqa menyu, qolgani «Boshqa boʻlimlar»da', () =
       'settings',
       'help',
     ]);
-    expect(shown.length + TABS).toBe(14);
-    expect(flat(sideMenuFor(ROLE_PERMISSIONS.admin, [])).length + TABS).toBe(12);
+    expect(shown.length + TABS).toBe(15);
+    expect(flat(sideMenuFor(ROLE_PERMISSIONS.admin, [])).length + TABS).toBe(13);
+  });
+
+  it('T-535: «Testlar» Direktor va Administratorda menyu ichida, pastki menyusi oʻzgarmaydi', () => {
+    expect(tabPaths('director')).toEqual([
+      '/',
+      '/staff/search',
+      '/staff/attendance',
+      '/staff/finance',
+      '/staff/more',
+    ]);
+    expect(tabPaths('admin')).toEqual([
+      '/',
+      '/staff/search',
+      '/staff/attendance',
+      '/staff/pay',
+      '/staff/more',
+    ]);
+    expect(tabPaths('teacher')).toEqual(['/', '/groups', '/tests', '/schedule', '/profile']);
+    for (const role of ['director', 'admin'] as const)
+      expect(flat(sideMenuFor(ROLE_PERMISSIONS[role], [])).map((i) => i.to)).toContain('/tests');
   });
 
   it('hech narsa oʻchmaydi: menyu + «Boshqa boʻlimlar» = ruxsatdagi hamma band, takrorsiz', () => {
@@ -51,6 +72,7 @@ describe('MS-06 Koʻproq (T-130)', () => {
     expect(keys(staffMenuFor(ROLE_PERMISSIONS.admin, tabPaths('admin')))).toEqual([
       'groups',
       'results',
+      'tests',
       'calendar',
       'debtors',
       'payments',
@@ -78,6 +100,7 @@ describe('MS-06 Koʻproq (T-130)', () => {
     expect(keys(staffMenuFor(ROLE_PERMISSIONS.director, tabPaths('director')))).toEqual([
       'groups',
       'results',
+      'tests',
       'calendar',
       'pay',
       'debtors',
@@ -128,7 +151,7 @@ describe('MS-06 Koʻproq (T-130)', () => {
   });
 
   it('har band yoʻli xodim marshruti, kalitlar takrorlanmaydi', () => {
-    expect(STAFF_MENU.every((i) => i.to.startsWith('/staff/'))).toBe(true);
+    expect(STAFF_MENU.every((i) => i.to.startsWith('/staff/') || i.to === '/tests')).toBe(true);
     expect(new Set(STAFF_MENU.map((i) => i.key)).size).toBe(STAFF_MENU.length);
   });
 

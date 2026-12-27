@@ -30,6 +30,7 @@ import { MENU_PATH, MenuFrame } from '../phone-nav.js';
 export const TEACHER_TABS: TabItem[] = [
   { screen: 'MT-01', to: '/', label: t.tabs.today, icon: CalendarCheck },
   { screen: 'MT-04', to: '/groups', label: t.tabs.groups, icon: Users },
+  { screen: 'MT-07', to: '/tests', label: t.tabs.tests, icon: ClipboardCheck },
   { screen: 'MT-09', to: '/schedule', label: t.tabs.schedule, icon: CalendarDays },
   { screen: 'MT-11', to: '/profile', label: t.tabs.more, icon: Ellipsis },
 ];

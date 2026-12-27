@@ -85,18 +85,12 @@ export function KindPicker(p: {
   );
 }
 
-/** Yuqoridagi ogohlantirishlar: xulosa, davomat qulfi, baho muddati. */
-export function Notices(p: {
-  summary: LessonSummary | null;
-  attendanceLocked?: string;
-  gradesLocked: boolean;
-}) {
-  const box = 'mx-4 rounded-xl bg-surface-alt p-3 text-sm text-text';
+/** Yuqoridagi ogohlantirishlar: xulosa, o'tgan darsni qachongacha tuzatsa bo'ladi. */
+export function Notices(p: { note?: string; summary: LessonSummary | null }) {
   return (
     <>
       {p.summary && <SummaryCard s={p.summary} />}
-      {p.attendanceLocked && <p className={box}>{p.attendanceLocked}</p>}
-      {p.gradesLocked && <p className={box}>{l.gradesLocked}</p>}
+      {p.note && <p className="mx-4 rounded-xl bg-primary/10 p-3 text-sm text-primary">{p.note}</p>}
     </>
   );
 }

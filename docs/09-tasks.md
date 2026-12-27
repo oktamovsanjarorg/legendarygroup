@@ -132,7 +132,7 @@
 - **AC:** Sentry (api, worker, bot, web, miniapp — source map'lar bilan); OTel → Grafana Cloud; asosiy dashboard (RPS, p95, xatolar, navbatlar, DB); uptime tekshiruvlari; 06-infrastructure.md §6 dagi barcha alertlar texnik Telegram guruhiga.
 - **Bajarildi (2026-11-14):** `GET /api/health/metrics` (Prometheus OpenMetrics: uptime, heap/rss xotira, DB va Redis statusi, kutayotgan to'lov va ota-ona arizalari ko'rsatkichlari); `scripts/send-telegram-alert.sh` (texnik Telegram guruhiga HTML formatli alert yuborish); `scripts/monitor-health-alerts.sh` (ketma-ket 2 marta healthcheck xatosi, disk > 80%, DB/Redis uzilishi monitoringi); `docs/runbooks/monitoring-alerting.md` runbook'i yaratildi.
 - **Tekshiruv (2026-11-14):** agy (Antigravity) yozgan, bitta katta commit; testlar yashil, vaqt zonasi va scope xatolari tuzatildi (ea538fd, 7323af0). Real AWS/GitHub muhitida hali ishga tushirilmagan — prod deploy'da sinaladi.
-- **Prod'ga o'rnatildi (2026-11-15):** `infra/scripts/monitor.sh` — tashqi health (2 marta ketma-ket), disk > 80%, konteyner holati; deploy'da `lg-monitor.timer` (5 daq) o'rnatiladi; alert chati — SSM `ALERTS_TELEGRAM_CHAT_ID`. Sentry/Grafana — hali yo'q. **2026-11-22:** `/api/health/metrics` tashqariga yopildi (Caddy 404, faqat Docker tarmog'idan). **2026-12-17:** API 5xx alertida eng ko'p xato bergan 3 ta `method path` (query'siz, ID'lar `:id`) ko'rsatiladi.
+- **Prod'ga o'rnatildi (2026-11-15):** `infra/scripts/monitor.sh` — tashqi health (2 marta ketma-ket), disk > 80%, konteyner holati; deploy'da `lg-monitor.timer` (5 daq) o'rnatiladi; alert chati — SSM `ALERTS_TELEGRAM_CHAT_ID`. Sentry/Grafana — hali yo'q. **2026-11-22:** `/api/health/metrics` tashqariga yopildi (Caddy 404, faqat Docker tarmog'idan). **2026-12-17:** API 5xx alertida eng ko'p xato bergan 3 ta `method path` (query'siz, ID'lar `:id`) ko'rsatiladi. **2026-12-26:** p95 alerti 2 marta ketma-ket (kam so'rovli tekshiruv sanoqni buzmaydi, 30 daqiqada eskiradi); `monitor_test.sh`. DB pool `idle_timeout` o'chirildi — jimlikdan keyingi birinchi sahifa ulanishlarni qayta ochmaydi.
 
 ### 🟨 T-021 · Prod'ni VPS'ga (Contabo) ko'chirish
 
@@ -1565,6 +1565,14 @@
 - **Sabab (egasi, 2026-12-25):** T-527 koʻrigida topilgan xavf int testda tasdiqlandi: toʻlamagan oʻquvchi koʻchirilib, keyin «Toʻlov holati» saqlansa, oy ikkala guruhda yozilardi (600 000 + 160 000); koʻchgan guruhi toʻxtab davom etganda ham shunday (toʻlaganda ham). Prod'da koʻchirish hali boʻlmagan — taʼsirlangan oʻquvchi yoʻq. **Talablar:** BR-3, BR-4, BR-6, BR-12, BR-16, Q-102, Q-103 · **Bogʻliq:** T-145, T-527, T-529 · **Bajaruvchi:** Claude
 - **Bajarildi (2026-12-25):** koʻchirish zanjirida (`enrollment.transfer` auditi, `billedChains`) shu oy bitta aʼzolikda yozilgan boʻlsa, qolganiga yozilmaydi — `billFirstMonth` va generator bir xil; sozlashda birinchi guruhdagidan oldingi kelgan sana birinchi guruhga yoziladi. Migratsiya yoʻq, eski yozuvlar oʻzgarmaydi. Testlar: `transfer-month.int.test.ts`.
 
+### ✅ T-537 · Ortiqcha cheklovlarni yumshatish
+
+- **Sabab (egasi, 2026-12-26):** «ortiqcha cheklovlar xalaqit beryapti» — cheklovlar roʻyxatidan tasdiqlangan bandlar. **Talablar:** FR-ATT-4, FR-ATT-6, FR-STU-3, FR-PAY-9, BR-3, BR-4, BR-12, BR-30, BR-31, BR-37, BR-39, BR-51, BR-52, Q-94, Q-117, Q-142 · **Bogʻliq:** T-145, T-527, T-531, T-532 · **Bajaruvchi:** Claude
+- **Yoʻqolmaydigan yozuv:** internet tiklanganda server rad etgan davomat yoki baho «saqlanmadi» deb (oʻquvchi va dars bilan) koʻrsatiladi; vaqtinchalik xato (tarmoq, 5xx, 429) navbatda qoladi.
+- **Baho:** muddat yoʻq (BR-37). **Davomat:** ustozga 3 kun (BR-30), tuzatish xabari bir marta va tunda emas (BR-31). Savol-javob muddati (BR-48) oʻzgarmadi.
+- **Kelgan/ketgan sana (BR-51):** `POST /billing/enrollments/:id/dates/preview` va `…/dates` — bitta hisob yoʻli (koʻrish — tranzaksiya qaytariladi); domen `correctTuition`, `releaseExcess`. Mini App MS-23b.
+- **Ota-onasi ulanmagan oʻquvchi (BR-52, Q-142):** ilova qisman ochiq; server: `PermissionsGuard` (`PARENT_REQUIRED`), `ScoreLock`, `ParentLinkService`; ekran: `ParentBar`, `ResultsLocked`. Testlar: `parent-lock.int.test.ts`, `parent-bar.test.tsx`. Migratsiya yoʻq. Web panelda hozircha yoʻq (ADR 0008).
+
 ### ✅ T-534 · Kirish yoʻllarida IP boʻyicha cheklov
 
 - **Sabab (egasi, 2026-12-26):** yuk sinovida Mini App kirishi, refresh va poll yoʻllarida per-IP limit yoʻqligi koʻrindi. **Talablar:** FR-AUTH-1, FR-AUTH-4 · **Bajaruvchi:** Claude
@@ -1577,9 +1585,22 @@
 - **Mini App:** MS-04a «Yangi oʻquvchi», lidni aylantirish, MS-23a «Guruhga yozish», bot soʻrovini qabul qilish (kelgan kun — bugun; faqat Direktor/Admin). Botdagi bir bosishli tugma va web panel (ADR 0008) soʻramaydi — qolgan darslar.
 - Testlar: `first-month-full.int.test.ts`, `first-month-flow.test.tsx`.
 
-### ✅ T-535 · Davomat sahifasi va «Nega kelmadi?» soʻrovi
+### ✅ T-535 · «Testlar»: pastki menyuda, bitta sahifada, bir nechta guruhga
 
-- **Sabab (egasi, 2026-12-26):** «Oʻquvchilar koʻpincha sababsiz dars qoldiradi… ota-ona va oʻquvchidan izoh talab qilish kerak» — maket tasdiqlangan. Prod'da oldindan aytish (`absence_notices`) 0 marta ishlatilgan edi: havola ota-ona ekranining eng pastida, oʻquvchida umuman yoʻq. **Talablar:** FR-ATT-1, FR-ATT-3, FR-ATT-7, FR-ATT-8, BR-30, BR-31, BR-31a, Q-142 · **Bogʻliq:** T-217, T-306 · **Bajaruvchi:** Claude
-- **Server va bot:** `absence_asks`, `absence_reasons` (0067, faqat qoʻshiladi — eski kod bilan mos); 3 daqiqalik oynadan keyin savol, ertasi kuni bitta takror (`attendance.absence-reask`), sokin soat, oila chegarasi soʻrov egasi boʻyicha; bot /kelolmayman; oʻquvchiga `absence.notify` 🔸.
+- **Sabab (egasi, 2026-12-26):** maket tasdiqlandi — «Testlar» pastki menyuda, guruhga kirish shart emas; nom, fayl, javoblar bitta sahifada; bir nechta guruhga yoki tanlangan oʻquvchilarga; yordamchi ustoz ham test bera oladi. **Talablar:** FR-TST-1, FR-TST-3…7, FR-GRD-3, FR-GRD-5, BR-34, BR-45, BR-46, Q-62 · **Bogʻliq:** T-272, T-275, T-280 · **Bajaruvchi:** Claude
+- **Baza va API:** `test_targets` (0067, faqat qoʻshiladi), `tests.group_id` boʻsh boʻlishi mumkin; `GET /tests/mine`, `PUT /tests/:id/online`, `PUT /tests/:id/targets`; qoidalar — ADR 0013 qoʻshimchasi.
+- **Ekranlar:** MT-07, MT-12, MT-14, MT-01 («Bugun»da testlar), MG-01 «Test berildi»; Direktor/Admin — «Menyu» ichida, pastki menyusi oʻzgarmadi.
+- **Tuzatilgan xatolar:** xabar savollar faylidan oldin ketardi; onlayn test natijasi «Natijalar» va ota-onaga bormasdi; forma 300, server 200 savol qabul qilardi; topshirish bilan birga kelgan oxirgi javoblar saqlanmasdi (kalit tuzatilganda ball notoʻgʻri sanalardi).
+- **Keyin (contract):** `tests.group_id` va `tests_mirror_group_target` triggerini olib tashlash.
+
+### ✅ T-536 · Koʻrikda topilgan besh xato
+
+- **Sabab (egasi, 2026-12-26):** hamma sahifa koʻrigi; koʻrinish oʻzgarmaydi, faqat xato tuzatiladi. **Talablar:** FR-GRD-5, FR-RPT-2, FR-RPT-3, BR-16, BR-17, BR-18, BR-30, BR-33 · **Bajaruvchi:** Claude
+- **Bajarildi:** tasdiqlash soʻrovida (Mini App, veb, roʻyxat) oʻquvchi, guruh, summa va kun (`ApprovalRequest.subject`); «Uy vazifasi» oʻrtachasidan faollik ajratildi (Natijalar, ota-ona xulosasi, `averageActivityGrade`) — reyting bali oʻzgarmadi; veb bosh sahifada «09:00»; `CopyField` uzun qiymatni sindiradi; 320 px da usul filtri sigʻadi. Migratsiya yoʻq.
+
+### ✅ T-538 · Davomat sahifasi va «Nega kelmadi?» soʻrovi
+
+- **Sabab (egasi, 2026-12-26):** «Oʻquvchilar koʻpincha sababsiz dars qoldiradi… ota-ona va oʻquvchidan izoh talab qilish kerak» — maket tasdiqlangan. Prod'da oldindan aytish (`absence_notices`) 0 marta ishlatilgan edi: havola ota-ona ekranining eng pastida, oʻquvchida umuman yoʻq. **Talablar:** FR-ATT-1, FR-ATT-3, FR-ATT-7, FR-ATT-8, BR-30, BR-31, BR-31a, Q-143 · **Bogʻliq:** T-217, T-306 · **Bajaruvchi:** Claude
+- **Server va bot:** `absence_asks`, `absence_reasons` (0068, faqat qoʻshiladi — eski kod bilan mos); 3 daqiqalik oynadan keyin savol, ertasi kuni bitta takror (`attendance.absence-reask`), sokin soat, oila chegarasi soʻrov egasi boʻyicha; bot /kelolmayman; oʻquvchiga `absence.notify` 🔸.
 - **Mini App:** MT-02 qatori (baho katagi ochiq, holat navbat bilan, kelmaganda izoh yoʻq); sabab — MT-02, MT-06, MS-13, MS-05/MS-23 davomat tarixi; MG-08/M-STU-09 «Darsga kelolmayman» bosh ekranda. Web panel (ADR 0008) oʻzgarmadi.
 - Testlar: `absence-reasons.int.test.ts`, `absence.test.ts` (bot), `lesson.test.tsx`, `absence.test.tsx`.
