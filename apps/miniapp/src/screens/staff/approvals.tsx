@@ -1,4 +1,4 @@
-import { formatDateShort, formatTime, miniappMessages as t } from '@lg/i18n';
+import { formatDate, formatTime, miniappMessages as t } from '@lg/i18n';
 import {
   EmptyState,
   ListItem,
@@ -17,6 +17,8 @@ export interface ApprovalRequest {
   type: ApprovalType;
   requestedBy: string;
   reason: string;
+  /** Ro'yxatda: «o'quvchi · guruh» va «summa · kun». */
+  summary: { who: string; what: string };
   /** Payload'ning odam o'qiydigan qatorlari (masalan, "Chegirma: 25%"). */
   details: readonly { label: string; value: string }[];
   /** 02 §5: 48 soat, keyin avtomatik bekor. */
@@ -24,7 +26,7 @@ export interface ApprovalRequest {
 }
 
 const deadline = (d: Date) =>
-  t.approvals.expires.replace('{time}', `${formatDateShort(d)} ${formatTime(d)}`);
+  t.approvals.expires.replace('{time}', `${formatDate(d, { withYear: false })} ${formatTime(d)}`);
 
 /** MS-03 Tasdiqlash so'rovlari ro'yxati (faqat Director). */
 export function ApprovalsView({
@@ -45,6 +47,8 @@ export function ApprovalsView({
             title={t.approvals.types[r.type]}
             subtitle={
               <span className="flex flex-col">
+                {r.summary.who && <span className="text-text">{r.summary.who}</span>}
+                {r.summary.what && <span className="text-text">{r.summary.what}</span>}
                 <span>{t.approvals.requestedBy.replace('{name}', r.requestedBy)}</span>
                 <span>{deadline(r.expiresAt)}</span>
               </span>

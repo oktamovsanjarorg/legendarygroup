@@ -1,134 +1,71 @@
+import type { AnswerKeyView, OnlineTestView } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
-import { ApiError, errorText } from '@lg/ui-core';
-import { useNavigate, useParams } from '@tanstack/react-router';
-import { FilePicker, ForbiddenState } from '@lg/ui-tg';
-import { useEffect } from 'react';
+import { errorText } from '@lg/ui-core';
+import { FilePicker } from '@lg/ui-tg';
+import { useNavigate, useParams, useRouter, useSearch } from '@tanstack/react-router';
+import { useEffect, useState } from 'react';
 import { useClock } from '../data/deps.js';
 import { QueryView } from '../data/query-view.js';
-import { useTestDetail } from '../data/tests.js';
-import { useTeacherGroup } from '../data/teacher.js';
 import {
   useAnswerKey,
   useAttachFile,
-  useCreateOnline,
   useOnlineTest,
   useRasch,
   useSaveKey,
   useSetOpen,
 } from '../data/teacher-online.js';
-import {
-  keyText,
-  loadLastForm,
-  type OnlineForm,
-  saveLastForm,
-  toCreateRequest,
-  writtenText,
-} from '../data/teacher-online-map.js';
-import { OnlineCreateView } from '../screens/teacher/online-create.js';
+import { keyText, writtenText } from '../data/teacher-online-map.js';
+import { useSendResults, useSetTargets, useTestAudience } from '../data/teacher-tests.js';
+import { targetsOf, type Whom, whomOf } from '../data/test-whom.js';
+import { useTestDetail } from '../data/tests.js';
 import { OnlineKeyView } from '../screens/teacher/online-key.js';
 import { OnlinePageView } from '../screens/teacher/online-page.js';
+import { PickStudentsView, WhomView } from '../screens/teacher/whom.js';
 import { useMe } from '../session/session.js';
+import { errorLines } from './error-lines.js';
+import { isStaffRole, NewTestEditor, type TestStep } from './new-test-editor.js';
+import { ErrorNotice, OkNotice } from './notice.js';
 import { useFilePicker } from './use-file-picker.js';
 
 const m = t.onlineTeacher;
 
-/** Server xatosi: KEY_INVALID — har savol bo'yicha matnlar; boshqasi — umumiy matn. */
-export const errorLines = (e: unknown): string[] => {
-  if (!e) return [];
-  if (e instanceof ApiError && Array.isArray(e.details)) return e.details.map(String);
-  return [errorText(e)];
-};
-
-/** MT-12: yaratilgach kalitga (MT-13) o'tadi. Faqat asosiy ustoz. */
-export function TeacherOnlineCreatePage() {
-  const { id } = useParams({ from: '/group/$id/tests/online/new' });
-  const me = useMe();
-  const clock = useClock();
-  const navigate = useNavigate();
-  const groupQuery = useTeacherGroup(id, me.id);
-  const create = useCreateOnline();
-  const toReq = (f: OnlineForm) => toCreateRequest(f, id, clock.today());
-  const submit = (f: OnlineForm) => {
-    const req = toReq(f);
-    if (req && !create.isPending)
-      create.mutate(req, {
-        onSuccess: (test) => {
-          saveLastForm(f);
-          void navigate({
-            to: '/group/$id/tests/$testId/key',
-            params: { id, testId: test.id },
-            replace: true,
-          });
-        },
-      });
-  };
-  return (
-    <QueryView query={groupQuery}>
-      {(d) =>
-        d?.group.role !== 'main' ? (
-          <ForbiddenState onHome={() => void navigate({ to: '/' })} />
-        ) : (
-          <OnlineCreateView
-            groupName={d.group.name}
-            creating={create.isPending}
-            error={create.error ? errorText(create.error) : undefined}
-            valid={(f) => toReq(f) !== null}
-            last={loadLastForm()}
-            onSubmit={submit}
-          />
-        )
-      }
-    </QueryView>
-  );
-}
-
-/** MT-13: kalit; qoralamada — saqlab ochadi, keyin MT-14. */
+/** MT-13: kalitni tuzatish; topshirganlar avtomatik qayta baholanadi. */
 export function TeacherOnlineKeyPage() {
-  const { id, testId } = useParams({ from: '/group/$id/tests/$testId/key' });
-  const navigate = useNavigate();
+  const { testId } = useParams({ from: '/tests/$testId/key' });
+  const router = useRouter();
   const query = useAnswerKey(testId);
   const save = useSaveKey(testId);
   return (
     <QueryView query={query}>
-      {({ test, key }) => {
-        const isDraft = test.state === 'draft';
-        return (
-          <OnlineKeyView
-            title={test.title}
-            questionCount={test.questionCount}
-            variants={test.settings.variants ?? 4}
-            initial={keyText(key)}
-            writtenCount={test.settings.writtenCount ?? 0}
-            initialWritten={writtenText(
-              key,
-              test.questionCount - (test.settings.writtenCount ?? 0) + 1,
-            )}
-            isDraft={isDraft}
-            saving={save.isPending}
-            errors={errorLines(save.error)}
-            onSave={(text, written) =>
-              save.mutate(
-                { text, written, open: isDraft },
-                {
-                  onSuccess: () =>
-                    void navigate({
-                      to: '/group/$id/tests/$testId/online',
-                      params: { id, testId },
-                      replace: true,
-                    }),
-                },
-              )
-            }
-          />
-        );
-      }}
+      {({ test, key }) => (
+        <OnlineKeyView
+          title={test.title}
+          questionCount={test.questionCount}
+          variants={test.settings.variants ?? 4}
+          initial={keyText(key)}
+          writtenCount={test.settings.writtenCount ?? 0}
+          initialWritten={writtenText(
+            key,
+            test.questionCount - (test.settings.writtenCount ?? 0) + 1,
+          )}
+          isDraft={test.state === 'draft'}
+          saving={save.isPending}
+          errors={errorLines(save.error)}
+          onSave={(text, written) =>
+            save.mutate({ text, written }, { onSuccess: () => router.history.back() })
+          }
+        />
+      )}
     </QueryView>
   );
 }
 
 /** Savollar fayli: tanlangach `PATCH /tests/:id/online { fileId }`. */
 function TestFile({ testId, attached }: { testId: string; attached: boolean }) {
-  const picker = useFilePicker('test_paper');
+  const picker = useFilePicker(
+    'test_paper',
+    attached ? { kind: 'ready', name: t.newTest.fileSaved } : { kind: 'empty' },
+  );
   const attach = useAttachFile(testId);
   const { mutate } = attach;
   useEffect(() => {
@@ -157,38 +94,111 @@ function TestFile({ testId, attached }: { testId: string; attached: boolean }) {
   );
 }
 
-/** MT-14 */
+const useTestParams = () => ({
+  testId: useParams({ from: '/tests/$testId' }).testId,
+  step: useSearch({ from: '/tests/$testId' }).step,
+});
+
+/** MT-14: yuborilmagan test — «Yangi test» formasida; yuborilgani (yoki savol matnlisi) — oʻz sahifasida. */
 export function TeacherOnlineTestPage() {
-  const { id, testId } = useParams({ from: '/group/$id/tests/$testId/online' });
-  const navigate = useNavigate();
+  const { testId, step } = useTestParams();
   const query = useOnlineTest(testId);
+  return (
+    <QueryView query={query}>
+      {({ test, analysis }) => {
+        if (test.state === 'draft' && !test.hasQuestions) return <DraftTest step={step} />;
+        return step ? (
+          <SentTargets test={test} step={step} />
+        ) : (
+          <SentTest {...{ test, analysis }} />
+        );
+      }}
+    </QueryView>
+  );
+}
+
+function DraftTest({ step }: { step?: TestStep }) {
+  const key = useAnswerKey(useTestParams().testId);
+  const audience = useTestAudience();
+  const editor = (draft: { test: OnlineTestView; key: AnswerKeyView }) => (
+    <QueryView query={audience}>
+      {(options) => <NewTestEditor options={options} step={step} draft={draft} />}
+    </QueryView>
+  );
+  return <QueryView query={key}>{editor}</QueryView>;
+}
+
+/** Yuborilgan testga guruh yoki oʻquvchi qoʻshish: yangilariga xabar oʻzi boradi. */
+function SentTargets({ test, step }: { test: OnlineTestView; step: TestStep }) {
+  const router = useRouter();
+  const navigate = useNavigate();
+  const staff = isStaffRole(useMe().activeRole);
+  const [whom, setWhom] = useState<Whom>(() => whomOf(test));
+  const save = useSetTargets(test.id);
+  const back = () => router.history.back();
+  return (
+    <QueryView query={useTestAudience()}>
+      {(options) =>
+        step === 'students' ? (
+          <PickStudentsView options={options} whom={whom} onChange={setWhom} onDone={back} />
+        ) : (
+          <>
+            <ErrorNotice error={save.error} />
+            <WhomView
+              options={options}
+              whom={whom}
+              staff={staff}
+              allowNobody={false}
+              saving={save.isPending}
+              onChange={setWhom}
+              onStudents={() => void navigate({ to: '.', search: { step: 'students' } })}
+              onDone={() => save.mutate(targetsOf(whom), { onSuccess: back })}
+            />
+          </>
+        )
+      }
+    </QueryView>
+  );
+}
+
+function SentTest({
+  test,
+  analysis,
+}: Pick<Parameters<typeof OnlinePageView>[0], 'test' | 'analysis'>) {
+  const testId = test.id;
+  const navigate = useNavigate();
   const setOpen = useSetOpen(testId);
   const detail = useTestDetail(testId);
   const rasch = useRasch(testId);
+  const results = useSendResults(testId);
+  const go = (to: '/tests/$testId/key' | '/tests/$testId/paper' | '/results/test/$testId') =>
+    void navigate({ to, params: { testId } });
   return (
-    <QueryView query={query}>
-      {({ test, analysis }) => (
-        <OnlinePageView
-          test={test}
-          analysis={analysis}
-          results={detail.data?.results}
-          rasch={rasch.data}
-          busy={setOpen.isPending}
-          onOpen={() =>
-            test.keyCount < test.questionCount
-              ? void navigate({ to: '/group/$id/tests/$testId/key', params: { id, testId } })
-              : setOpen.mutate(true)
-          }
-          onClose={() => setOpen.mutate(false)}
-          onEditKey={() =>
-            void navigate({ to: '/group/$id/tests/$testId/key', params: { id, testId } })
-          }
-          file={<TestFile testId={testId} attached={test.fileId !== null} />}
-          onPaper={() =>
-            void navigate({ to: '/group/$id/tests/$testId/paper', params: { id, testId } })
-          }
-        />
-      )}
-    </QueryView>
+    <>
+      <ErrorNotice error={setOpen.error ?? results.error} />
+      <OkNotice text={results.isSuccess ? m.resultsSent : null} />
+      <OnlinePageView
+        test={test}
+        analysis={analysis}
+        nowMs={useClock().nowMs()}
+        results={detail.data?.results}
+        rasch={rasch.data}
+        busy={setOpen.isPending}
+        onOpen={() =>
+          test.keyCount < test.questionCount ? go('/tests/$testId/key') : setOpen.mutate(true)
+        }
+        onClose={() => setOpen.mutate(false)}
+        onEditKey={() => go('/tests/$testId/key')}
+        onWhom={() => void navigate({ to: '.', search: { step: 'whom' } })}
+        onResults={test.published ? () => go('/results/test/$testId') : undefined}
+        onSendResults={
+          test.published && test.unsentResults && !results.isPending
+            ? () => results.mutate()
+            : undefined
+        }
+        file={<TestFile testId={testId} attached={test.fileId !== null} />}
+        onPaper={() => go('/tests/$testId/paper')}
+      />
+    </>
   );
 }

@@ -23,6 +23,10 @@ export const guardianMessages = {
   },
   /** 42-band (Sanjar): ota-ona uchun bitta oddiy ekran. */
   simpleHome: {
+    testGiven: 'Test berildi',
+    testNotStarted: 'Hali ishlamadi',
+    testInProgress: 'Hozir ishlayapti',
+    testDone: 'Ishlab boʻldi',
     attendance: 'Bu oy davomat',
     tests: 'Testlar oʻrtachasi',
     up: 'oʻtgan oydan yaxshi',
@@ -62,10 +66,12 @@ export const guardianMessages = {
     tapLesson: 'Doirani bosing — oʻsha dars sanasi va bahosi chiqadi.',
     weeklyAttendance: 'Haftalik davomat',
     gradesTitle: 'Uy vazifasi baholari',
+    activityTitle: 'Faollik baholari',
     gradesCount: '{n} ta baho',
     average: 'Oʻrtacha',
     noGrades: 'Hali baho qoʻyilmagan',
     homework: 'uy vazifasi',
+    activity: 'faollik',
     testsChart: 'Test natijalari',
     tests: 'Testlar',
     teacherComments: 'Ustoz izohlari',

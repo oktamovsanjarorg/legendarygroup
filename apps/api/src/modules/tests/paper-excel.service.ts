@@ -4,16 +4,14 @@ import type {
   PaperImportRow,
   PaperRosterItem,
 } from '@lg/contracts';
-import type { TestRow } from '@lg/db';
 import { matchStudent, parseAnswerRow, type StudentCandidate } from '@lg/domain';
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import ExcelJS from 'exceljs';
 import type { RequestUser } from '../auth/index.js';
-import { GroupScopeService } from '../org/index.js';
 import { TeacherCodesService } from '../students/index.js';
 import { scoreView } from './attempts.logic.js';
 import { AttemptsRepository } from './attempts.repository.js';
-import { TestsRepository } from './tests.repository.js';
+import { type TestAccess, TestAccessService } from './test-access.service.js';
 
 type Unmatched = PaperImportPreview['unmatched'][number];
 
@@ -57,18 +55,18 @@ export function answersRow(answers: AttemptAnswers, count: number): string {
 @Injectable()
 export class PaperExcelService {
   constructor(
-    @Inject(TestsRepository) private readonly tests: TestsRepository,
-    @Inject(GroupScopeService) private readonly groupScope: GroupScopeService,
+    @Inject(TestAccessService) private readonly access: TestAccessService,
     @Inject(TeacherCodesService) private readonly teacherCodes: TeacherCodesService,
     @Inject(AttemptsRepository) private readonly attempts: AttemptsRepository,
   ) {}
 
   /** Ustoz ekrani: test kuni guruhdagilar + kiritilgan/topshirilgan javoblar. */
   async roster(actor: RequestUser, testId: string): Promise<PaperRosterItem[]> {
-    const test = await this.load(actor, testId);
+    const access = await this.access.loadOnline(actor, testId);
+    const { test } = access;
     const count = test.questionCount ?? 0;
     const byStudent = new Map((await this.attempts.forTest(testId)).map((a) => [a.studentId, a]));
-    return (await this.candidates(test)).map((s) => {
+    return (await this.candidates(access)).map((s) => {
       const a = byStudent.get(s.id);
       return {
         studentId: s.id,
@@ -82,19 +80,21 @@ export class PaperExcelService {
   }
 
   async template(actor: RequestUser, testId: string): Promise<{ title: string; buffer: Buffer }> {
-    const test = await this.load(actor, testId);
+    const access = await this.access.loadOnline(actor, testId);
+    const { test } = access;
     const book = new ExcelJS.Workbook();
     const sheet = book.addWorksheet('Javoblar');
     const header = `Javoblar (${test.questionCount ?? 0} ta: abcd…, boʻsh — «-»)`;
     sheet.addRow(['Oʻquvchi kodi', 'F.I.Sh', header]).font = { bold: true };
-    for (const s of await this.candidates(test)) sheet.addRow([s.code, s.fullName, '']);
+    for (const s of await this.candidates(access)) sheet.addRow([s.code, s.fullName, '']);
     sheet.columns = [{ width: 14 }, { width: 30 }, { width: 60 }];
     return { title: test.title, buffer: Buffer.from(await book.xlsx.writeBuffer()) };
   }
 
   async preview(actor: RequestUser, testId: string, file: Buffer): Promise<PaperImportPreview> {
-    const test = await this.load(actor, testId);
-    const students = await this.candidates(test);
+    const access = await this.access.loadOnline(actor, testId);
+    const { test } = access;
+    const students = await this.candidates(access);
     const book = new ExcelJS.Workbook();
     await book.xlsx.load(file as never);
     const out: PaperImportPreview = { rows: [], unmatched: [] };
@@ -110,18 +110,11 @@ export class PaperExcelService {
     return out;
   }
 
-  private async load(actor: RequestUser, testId: string): Promise<TestRow> {
-    const test = await this.tests.findTestById(testId);
-    if (!test || test.mode !== 'online') throw new NotFoundException({ code: 'TEST_NOT_FOUND' });
-    await this.groupScope.assertCanManage(actor, test.groupId);
-    return test;
-  }
-
-  /** Test kuni guruhda boʻlganlar; kod — testni yaratgan ustozning oʻz kodi (T-128 bilan bir xil). */
-  private async candidates(test: TestRow): Promise<StudentCandidate[]> {
-    const list = await this.tests.findGroupActiveStudents(test.groupId, test.date);
+  /** Test oluvchilari (ustozga — oʻz guruhlari); kod — testni yaratgan ustozning oʻz kodi (T-128 bilan bir xil). */
+  private async candidates(access: TestAccess): Promise<StudentCandidate[]> {
+    const list = await this.access.roster(access);
     const own = await this.teacherCodes.codesFor(
-      test.createdBy,
+      access.test.createdBy,
       list.map((s) => s.id),
     );
     return list.map((s) => ({ ...s, code: own.get(s.id) ?? s.code }));

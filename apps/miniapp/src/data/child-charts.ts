@@ -4,11 +4,12 @@ import type { ChartPoint } from '@lg/ui-tg';
 import type { GuardianGradesHistory } from './results-map.js';
 import { atTashkent, weekDates } from './time.js';
 
-/** Bitta dars: sana, davomat holati va shu darsdagi baho. */
+/** Bitta dars: sana, davomat holati va shu darsdagi baholar (uy vazifasi, faollik). */
 export interface LessonMark {
   date: string;
   status: string;
   grade: number | null;
+  activity: number | null;
 }
 
 /**
@@ -25,8 +26,10 @@ export interface ChildCharts {
   missedInRow: number;
   /** Haftalik davomat, %. */
   attendance: ChartPoint[];
-  /** Har bir baho (eskidan yangiga). */
+  /** Har bir uy vazifasi bahosi (eskidan yangiga). */
   grades: ChartPoint[];
+  /** Faollik baholari — uy vazifasiga qoʻshilmaydi (eskidan yangiga). */
+  activity: ChartPoint[];
   /** Testlar, % — oxirgi 6 ta, `detail` — test nomi. */
   tests: ChartPoint[];
   /** T-319 savol-javob natijalari (yangi → eski). */
@@ -63,17 +66,30 @@ export function testPoints(results: StudentProgressResponse['testResults']): Cha
     .map((r) => ({ label: day(r.date), detail: r.title, value: Math.round(r.percent) }));
 }
 
+type Grades = GuardianGradesHistory['grades'];
+
+const byDay = (grades: Grades, kind: Grades[number]['kind']) =>
+  new Map(grades.filter((g) => g.kind === kind).map((g) => [g.date.slice(0, 10), g.value]));
+
+const gradePoints = (grades: Grades, kind: Grades[number]['kind']): ChartPoint[] =>
+  grades
+    .filter((g) => g.kind === kind)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((g) => ({ label: day(g.date.slice(0, 10)), value: g.value }));
+
 function lessonMarks(
   trend: StudentProgressResponse['attendanceTrend'],
-  grades: GuardianGradesHistory['grades'],
+  grades: Grades,
 ): LessonMark[] {
-  const byDate = new Map(grades.map((g) => [g.date.slice(0, 10), g.value]));
+  const homework = byDay(grades, 'homework');
+  const activity = byDay(grades, 'activity');
   return [...trend]
     .sort((a, b) => a.date.localeCompare(b.date))
     .map((p) => ({
       date: p.date.slice(0, 10),
       status: p.status,
-      grade: byDate.get(p.date.slice(0, 10)) ?? null,
+      grade: homework.get(p.date.slice(0, 10)) ?? null,
+      activity: activity.get(p.date.slice(0, 10)) ?? null,
     }));
 }
 
@@ -95,9 +111,8 @@ export function childCharts(
     counted: counted.length,
     missedInRow,
     attendance: weeklyAttendance(trend),
-    grades: [...grades]
-      .sort((a, b) => a.date.localeCompare(b.date))
-      .map((g) => ({ label: day(g.date.slice(0, 10)), value: g.value })),
+    grades: gradePoints(grades, 'homework'),
+    activity: gradePoints(grades, 'activity'),
     tests: testPoints(p?.testResults ?? []),
     oral: p?.oralResults ?? [],
   };

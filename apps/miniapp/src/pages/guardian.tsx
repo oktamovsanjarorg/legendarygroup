@@ -9,6 +9,7 @@ import {
   useChildren,
   useChildSummaries,
 } from '../data/guardian.js';
+import { useClock } from '../data/deps.js';
 import { useChildTestResult, useGuardianHome } from '../data/guardian-home.js';
 import { QueryView } from '../data/query-view.js';
 import { useSelectedChild } from '../data/selected-child.js';
@@ -41,6 +42,7 @@ export function GuardianHomePage() {
   const results = useChildResults(childId);
   // T-260: Diqqat va oxirgi test; xato boʻlsa — faqat shu bloklar chiqmaydi.
   const home = useGuardianHome(childId);
+  const nowMs = useClock().nowMs();
   return (
     <QueryView
       query={children}
@@ -55,6 +57,7 @@ export function GuardianHomePage() {
               onSelect={setChildId}
               results={results.data}
               home={home.data}
+              nowMs={nowMs}
               onPay={() => void navigate({ to: '/pay' })}
               onReceipt={(number) => void navigate({ to: '/receipt/$number', params: { number } })}
               onChat={() => void navigate({ to: '/chat' })}

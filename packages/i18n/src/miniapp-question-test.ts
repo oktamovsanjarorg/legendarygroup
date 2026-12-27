@@ -1,7 +1,6 @@
 /** Mini App — savollar bilan test: import (Excel/CSV/Word), tekshirish, saqlash (F-07). */
 export const questionTestMessages = {
   questionTest: {
-    importButton: 'Savolli test: yozish yoki fayldan yuklash',
     importTitle: 'Savolli test',
     importHint:
       'Excel (.xlsx), CSV yoki Word (.docx) fayl. Excel: Savol | A | B | C | D | Toʻgʻri | Ball. Word: «1. savol», «A) variant», oxirida «Javoblar: 1-A 2-C».',

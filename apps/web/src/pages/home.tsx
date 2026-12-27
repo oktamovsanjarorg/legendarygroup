@@ -27,7 +27,8 @@ const toLessons = (k: DirectorDashboardKpi): LessonCell[] =>
   k.todayLessons.map((l) => ({
     id: l.id,
     date: k.cachedAt.slice(0, 10),
-    start: l.start,
+    // Server `time` ustuni «09:00:00» qaytaradi — soniyasiz koʻrsatiladi.
+    start: l.start.slice(0, 5),
     end: '',
     group: l.group,
     teacher: l.teacher,

@@ -99,9 +99,10 @@ function studentRow(raw: RawGroupData, m: Marks, s: Student) {
     const c = cells[i];
     return c ? [{ lessonId: l.id, c }] : [];
   });
-  const tests = raw.tests.filter((t) => inWindow(s, t.date));
   const scoreOf = (t: RawGroupData['tests'][number]) =>
     t.results.find((r) => r.studentId === s.id)?.score ?? null;
+  // Ochiq testga keyin qoʻshilgan oʻquvchi test kuni guruhda emas, lekin balli bor — hisobga kiradi (T-535).
+  const tests = raw.tests.filter((t) => inWindow(s, t.date) || scoreOf(t) !== null);
   const orals = (raw.orals ?? []).map((o) => {
     if (!inWindow(s, o.date)) return null;
     const m = o.marks.find((x) => x.studentId === s.id);
