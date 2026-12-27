@@ -422,6 +422,32 @@ describe('T-537: guruh almashgan, muzlatilgan', () => {
   });
 });
 
+describe('T-539: ikki guruh — kredit ikki marta berilmaydi (BR-5, BR-9, BR-51)', () => {
+  it('ketgan sana keyingi oyga surilsa — boshqa guruhga oʻtgan kredit takrorlanmaydi', async () => {
+    const s = await idOf('students', { fullName: 'Kredit Testov' });
+    const at = { studentId: s, startDate: `${NOV}-01` };
+    const a = await idOf('enrollments', { ...at, groupId: g.a });
+    const b = await idOf('enrollments', { ...at, groupId: g.b });
+    const freeze = { from: `${NOV}-01`, to: `${NOV}-14`, reason: 'Kasallik' };
+    await call('POST', `enrollments/${a}/freezes`, freeze);
+    await generate(NOV!);
+    await idOf(`enrollments/${a}/end`, { endDate: `${NOV}-25`, reason: 'left', note: null });
+    await generate(DEC!);
+    // A tugagan — krediti (360 000) dekabrda B qatoriga oʻtgan: 400 000 → 40 000
+    expect([await lineOf(a), await lineOf(b)]).toEqual([undefined, 40_000n]);
+    const move = async (from: string, endDate: string) => {
+      await correct(s, a, { startDate: `${NOV}-${from}`, endDate });
+      return [await lineOf(a), await lineOf(b)];
+    };
+    expect(await move('01', `${DEC}-10`)).toEqual([600_000n, 40_000n]);
+    expect(await move('01', `${NOV}-25`)).toEqual([0n, 40_000n]);
+    // Kelgan sana ham u yoq-bu yoqqa tuzatilsa — kredit baribir bitta
+    expect(await move('01', `${DEC}-10`)).toEqual([600_000n, 40_000n]);
+    expect(await move('15', `${DEC}-10`)).toEqual([600_000n, 40_000n]);
+    expect(await move('01', `${DEC}-10`)).toEqual([600_000n, 40_000n]);
+  });
+});
+
 describe('T-537: ruxsat va yopilgan oy', () => {
   it('forbidden: ustoz, oʻquvchi, ota-ona — 403; administrator — mumkin', async () => {
     const s = await joined('Ruxsat Testov', `${DEC}-15`);
