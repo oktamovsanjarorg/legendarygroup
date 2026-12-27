@@ -21,7 +21,10 @@ export interface DbOptions {
 export function createDb(url: string, opts: DbOptions = {}): Database {
   const client = postgres(url, {
     max: opts.max ?? 10,
-    idle_timeout: 20,
+    // Bo'sh ulanish yopilmaydi: 20 s jimlikdan keyingi parallel so'rovlar to'pi hammasini qayta
+    // ochardi (SCRAM + yangi backend) va javob ikki baravar sekinlashardi (t1226 o'lchovi).
+    // Ulanishlar baribir `max_lifetime` (kutubxona: 30–60 daq) bo'yicha yangilanadi.
+    idle_timeout: 0,
     connect_timeout: 10,
     connection: { application_name: opts.appName ?? 'lg', TimeZone: 'UTC' },
     onnotice: () => undefined,
