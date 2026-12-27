@@ -5,6 +5,7 @@ import { hhmm } from '@lg/domain';
 import { and, asc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
 import { studentNotArchived } from '../../common/db/archive.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
+import { AbsenceReasonsRepository, markKey } from './absence-reasons.repository.js';
 
 const count = (cond: ReturnType<typeof sql>) =>
   sql<number>`(select count(*)::int from ${attendance} a where a.lesson_id = ${lessons.id}
@@ -13,7 +14,10 @@ const count = (cond: ReturnType<typeof sql>) =>
 /** MS-13 Davomat nazorati (T-137, FR-ATT-5): kun darslari, kim belgilanmagan, kim kelmagan. */
 @Injectable()
 export class DayAttendanceService {
-  constructor(@Inject(DB_TOKEN) private readonly db: Database) {}
+  constructor(
+    @Inject(DB_TOKEN) private readonly db: Database,
+    @Inject(AbsenceReasonsRepository) private readonly reasons: AbsenceReasonsRepository,
+  ) {}
 
   async day(date: string): Promise<DayAttendance> {
     const rows = await this.db
@@ -72,6 +76,11 @@ export class DayAttendanceService {
         ),
       )
       .orderBy(asc(attendance.status), asc(students.fullName));
-    return rows.flatMap((r) => (r.status === 'present' ? [] : [{ ...r, status: r.status }]));
+    const said = await this.reasons.reasonsOfLessons([...new Set(rows.map((r) => r.lessonId))]);
+    return rows.flatMap(({ status, ...r }) => {
+      if (status === 'present') return [];
+      const reasons = status === 'absent' ? { absenceReasons: said.get(markKey(r)) ?? [] } : {};
+      return [{ ...r, status, ...reasons }];
+    });
   }
 }

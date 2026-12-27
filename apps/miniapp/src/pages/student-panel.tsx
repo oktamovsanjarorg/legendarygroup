@@ -52,6 +52,7 @@ function StudentTodayInner({ student }: { student: { id: string; fullName: strin
             nextLesson={data.nextLesson}
             week={data.week}
             onSchedule={() => void navigate({ to: '/schedule' })}
+            onAbsence={() => void navigate({ to: '/absence' })}
             tests={<StudentTodayTests part="open" data={tests} />}
             lastResult={<StudentTodayTests part="last" data={tests} />}
           />

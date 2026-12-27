@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { DEFAULT_SYSTEM_SETTINGS, PenaltyConfigSchema } from '@lg/contracts';
-import { formatDateToYmd, shouldNotifyAbsenceOrLate } from '@lg/domain';
+import { type Clock, formatDateToYmd, isNoticeFresh, shouldNotifyAbsenceOrLate } from '@lg/domain';
 import {
   attendance,
   type Database,
@@ -13,9 +13,11 @@ import {
   teacherComments,
 } from '@lg/db';
 import { and, desc, eq, inArray, like } from 'drizzle-orm';
+import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { NotificationsService } from '../notifications/index.js';
 import { SettingsService } from '../settings/index.js';
+import { AbsenceAskService } from './absence-ask.service.js';
 
 export interface AttendanceNoticeJobData {
   lessonId: string;
@@ -31,6 +33,8 @@ export class AttendanceNoticeProcessor {
   constructor(
     @Inject(DB_TOKEN) private readonly db: Database,
     @Inject(NotificationsService) private readonly notifications: NotificationsService,
+    @Inject(AbsenceAskService) private readonly asks: AbsenceAskService,
+    @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Optional() @Inject(SettingsService) private readonly settings?: SettingsService,
   ) {}
 
@@ -43,7 +47,40 @@ export class AttendanceNoticeProcessor {
     return (own.success ? own.data.lateThresholdMin : undefined) ?? base.lateThresholdMin;
   }
 
-  private async currentMark(lessonId: string, studentId: string) {
+  /**
+   * BR-31 3 daqiqalik tuzatish oynasi o'tgach davomat holati qayta tekshiriladi: «kelmadi» —
+   * ota-ona va o'quvchidan sababi so'raladi (BR-31a); chegaradan ko'p kechikish — ota-onaga xabar;
+   * oyna ichida "keldi"ga tuzatilgan bo'lsa — hech kimga hech narsa.
+   */
+  async process(data: AttendanceNoticeJobData): Promise<void> {
+    const { lessonId, studentId } = data;
+    if (data.correction) return this.correct(data);
+    const current = await this.currentMark(data);
+    if (!current) {
+      this.logger.warn({ lessonId, studentId }, 'Davomat yozuvi topilmadi');
+      return;
+    }
+    // BR-31a: eski dars davomati qo'lda tuzatildi — endi xabar yuborish kech.
+    if (!isNoticeFresh(current.date, this.clock.now())) return;
+
+    if (current.status === 'absent') {
+      const comment = await this.guardianComment(lessonId, studentId);
+      await this.asks.askFirst({ lessonId, studentId, comment });
+      return;
+    }
+    const threshold = await this.lateThreshold(current.penaltyConfig);
+    if (shouldNotifyAbsenceOrLate(current, threshold)) {
+      await this.notifyLate(data, current);
+      return;
+    }
+    // BR-31: Agar 3 daqiqalik oyna ichida o'quvchi "keldi"ga o'zgargan bo'lsa — xabar bekor!
+    this.logger.log(
+      { lessonId, studentId, status: current.status },
+      'Davomat oyna ichida tuzatilgan, xabar bekor qilindi',
+    );
+  }
+
+  private async currentMark({ lessonId, studentId }: AttendanceNoticeJobData) {
     const [row] = await this.db
       .select({
         status: attendance.status,
@@ -64,10 +101,14 @@ export class AttendanceNoticeProcessor {
     return row ? { ...row, past: row.date < formatDateToYmd(row.markedAt) } : null;
   }
 
-  /** Ota-onaga ketgan (yoki navbatdagi) "kelmadi/kechikdi" xabarlari. */
-  private sentNotices(lessonId: string, studentId: string) {
+  /** Ketgan (yoki navbatdagi) "kelmadi/kechikdi" xabarlari: ota-onaga va o'quvchining o'ziga. */
+  private sentNotices({ lessonId, studentId }: AttendanceNoticeJobData) {
     return this.db
-      .select({ userId: notifications.userId, type: notifications.type })
+      .select({
+        userId: notifications.userId,
+        type: notifications.type,
+        payload: notifications.payload,
+      })
       .from(notifications)
       .where(
         and(
@@ -77,20 +118,21 @@ export class AttendanceNoticeProcessor {
       );
   }
 
-  async hasSentNotice(lessonId: string, studentId: string): Promise<boolean> {
-    return (await this.sentNotices(lessonId, studentId)).length > 0;
+  async hasSentNotice(data: AttendanceNoticeJobData): Promise<boolean> {
+    return (await this.sentNotices(data)).length > 0;
   }
 
   /**
    * BR-31: xato xabar tuzatiladi — davomatning hozirgi holati bo'yicha: "keldi" yoki ("kelmadi"
-   * ketgan bo'lsa) "kechikib keldi". Bir dars uchun ota-onaga bitta tuzatish: qayta o'zgartirilsa
-   * ham takrorlanmaydi (`dedupeKey`).
+   * ketgan bo'lsa) "kechikib keldi". Bir dars uchun har kishiga bitta tuzatish: qayta
+   * o'zgartirilsa ham takrorlanmaydi (`dedupeKey`).
    */
-  private async correct(lessonId: string, studentId: string): Promise<void> {
-    const current = await this.currentMark(lessonId, studentId);
+  private async correct(data: AttendanceNoticeJobData): Promise<void> {
+    const { lessonId, studentId } = data;
+    const current = await this.currentMark(data);
     if (!current || (current.status !== 'present' && current.status !== 'late')) return;
     const late = current.status === 'late';
-    for (const sent of await this.sentNotices(lessonId, studentId)) {
+    for (const sent of await this.sentNotices(data)) {
       if (late && sent.type !== 'attendance_absent') continue;
       await this.notifications.notify({
         userId: sent.userId,
@@ -100,6 +142,7 @@ export class AttendanceNoticeProcessor {
           groupName: current.groupName,
           date: current.date,
           past: current.past,
+          ...(sent.payload['self'] === true ? { self: true } : {}),
           ...(late ? { lateMinutes: current.lateMinutes ?? 0 } : {}),
         },
         dedupeKey: `att:corr:${lessonId}:${studentId}:${sent.userId}`,
@@ -108,54 +151,22 @@ export class AttendanceNoticeProcessor {
     }
   }
 
-  /**
-   * BR-31 3 daqiqalik tuzatish oynasi o'tgach, davomat holatini tekshirib
-   * ota-onaga xabar yuboradi (yoki agar oyna ichida tuzatilgan bo'lsa o'tkazib yuboradi).
-   */
-  async process(data: AttendanceNoticeJobData): Promise<void> {
-    const { lessonId, studentId } = data;
-    if (data.correction) return this.correct(lessonId, studentId);
-    const current = await this.currentMark(lessonId, studentId);
-
-    if (!current) {
-      this.logger.warn({ lessonId, studentId }, 'Davomat yozuvi topilmadi');
-      return;
-    }
-
-    const isAbsent = current.status === 'absent';
-    const threshold = await this.lateThreshold(current.penaltyConfig);
-    const isLateEligible = !isAbsent && shouldNotifyAbsenceOrLate(current, threshold);
-
-    // BR-31: Agar 3 daqiqalik oyna ichida o'quvchi "keldi"ga o'zgargan bo'lsa — xabar bekor!
-    if (!isAbsent && !isLateEligible) {
-      this.logger.log(
-        { lessonId, studentId, status: current.status },
-        'Davomat oyna ichida tuzatilgan, xabar bekor qilindi',
-      );
-      return;
-    }
-
-    // O'quvchining ota-onalarini topamiz
-    const parentRows = await this.db
-      .select({ guardianUserId: guardians.userId })
+  private async notifyLate(
+    { lessonId, studentId }: AttendanceNoticeJobData,
+    current: NonNullable<Awaited<ReturnType<AttendanceNoticeProcessor['currentMark']>>>,
+  ): Promise<void> {
+    const parents = await this.db
+      .select({ userId: guardians.userId })
       .from(studentGuardians)
       .innerJoin(guardians, eq(guardians.id, studentGuardians.guardianId))
       // «Xabar oladi» (T-191): o'chirilgan ota-onaga bormaydi — to'lov xabari bilan bir xil qoida.
       .where(and(eq(studentGuardians.studentId, studentId), eq(studentGuardians.notify, true)));
-
-    const validParentUserIds = parentRows
-      .map((r) => r.guardianUserId)
-      .filter((id): id is string => Boolean(id));
-
-    if (validParentUserIds.length === 0) return;
-
-    const notifType = isAbsent ? 'attendance_absent' : 'attendance_late';
     const comment = await this.guardianComment(lessonId, studentId);
-
-    for (const guardianUserId of validParentUserIds) {
+    for (const { userId } of parents) {
+      if (!userId) continue;
       await this.notifications.notify({
-        userId: guardianUserId,
-        type: notifType,
+        userId,
+        type: 'attendance_late',
         payload: {
           studentId,
           studentName: current.studentName,
@@ -165,7 +176,7 @@ export class AttendanceNoticeProcessor {
           minutes: current.lateMinutes ?? 15,
           ...(comment ? { comment } : {}),
         },
-        dedupeKey: `att:${lessonId}:${studentId}:${guardianUserId}`,
+        dedupeKey: `att:${lessonId}:${studentId}:${userId}`,
         branchId: current.branchId,
       });
     }

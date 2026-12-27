@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { OfflineFrame, stateStories } from '../story-kit.js';
-import { LessonView, SummaryCard } from './lesson.js';
-import { LESSON, LONG_ROSTER, QUIET_UNTIL, ROSTER } from './mock.js';
+import { SummaryCard } from './lesson-parts.js';
+import { LessonView } from './lesson.js';
+import { LESSON, LONG_ROSTER, QUIET_UNTIL, REASON_MARKS, REASON_ROSTER, ROSTER } from './mock.js';
 
 const save = () => Promise.resolve({ quietUntil: QUIET_UNTIL, offline: false });
 const GRADES = {
@@ -24,6 +25,21 @@ export const Default: Story = {
       lesson={LESSON}
       students={ROSTER}
       grades={GRADES}
+      onSave={save}
+      onResults={() => undefined}
+    />
+  ),
+};
+/** 0–100: baho katagi ism yonida; kelmaganda sabab, kechikdi, oldindan aytgan (BR-31a). */
+export const Hundred: Story = {
+  tags: ['primary'],
+  render: () => (
+    <LessonView
+      lesson={LESSON}
+      students={REASON_ROSTER}
+      saved={REASON_MARKS}
+      grades={{ ...GRADES, scale: '0_100', saved: { 's1:homework': 87 } }}
+      gradesLocked={false}
       onSave={save}
       onResults={() => undefined}
     />

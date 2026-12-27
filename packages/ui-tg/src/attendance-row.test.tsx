@@ -1,53 +1,44 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AttendanceRow } from './attendance-row.js';
 
-beforeEach(() => vi.useFakeTimers());
-afterEach(() => {
-  cleanup();
-  vi.useRealTimers();
-});
-
-const setup = () => {
-  const onToggle = vi.fn();
-  const onMore = vi.fn();
-  render(
-    <AttendanceRow name="Ali" mark={{ kind: 'present' }} onToggle={onToggle} onMore={onMore} />,
-  );
-  return { onToggle, onMore, row: screen.getByRole('button', { name: 'Ali: Keldi' }) };
-};
+afterEach(cleanup);
 
 describe('AttendanceRow (MT-02, FR-ATT-1/2)', () => {
-  it('qisqa teginish — holat almashadi, menyu ochilmaydi', () => {
-    const { onToggle, onMore, row } = setup();
-    fireEvent.pointerDown(row);
-    fireEvent.pointerUp(row);
-    fireEvent.click(row);
-    expect(onToggle).toHaveBeenCalledOnce();
-    expect(onMore).not.toHaveBeenCalled();
-  });
-
-  it('uzoq bosish — menyu; keyingi click holatni almashtirmaydi', () => {
-    const { onToggle, onMore, row } = setup();
-    fireEvent.pointerDown(row);
-    act(() => vi.advanceTimersByTime(500));
-    fireEvent.pointerUp(row);
-    fireEvent.click(row);
-    expect(onMore).toHaveBeenCalledOnce();
+  it('qator bosilsa — holat almashadi; baho katagi va qalam holatga tegmaydi', () => {
+    const onToggle = vi.fn();
+    render(
+      <AttendanceRow
+        name="Ali"
+        mark={{ kind: 'present' }}
+        onToggle={onToggle}
+        field={<input aria-label="baho" />}
+        action={<button type="button">izoh</button>}
+      />,
+    );
+    fireEvent.click(screen.getByLabelText('baho'));
+    fireEvent.click(screen.getByText('izoh'));
     expect(onToggle).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Ali: Keldi' }));
+    expect(onToggle).toHaveBeenCalledOnce();
   });
 
-  it('kech qolish — daqiqa bilan, ekran oʻquvchi uchun nom + holat', () => {
+  it('holat matn bilan (faqat rang emas), sababi ism tagida', () => {
     render(
       <AttendanceRow
         name="Vali"
-        mark={{ kind: 'late', minutes: 15 }}
-        preExcused
+        mark={{ kind: 'absent' }}
+        note="Kasal, onasi aytdi"
         onToggle={vi.fn()}
-        onMore={vi.fn()}
       />,
     );
-    expect(screen.getByRole('button', { name: 'Vali: 15 daq kech' })).toBeTruthy();
-    expect(screen.getByText('Ota-ona oldindan xabar bergan')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Vali: Kelmadi' })).toBeTruthy();
+    expect(screen.getByText('Kelmadi')).toBeTruthy();
+    expect(screen.getByText('Kasal, onasi aytdi')).toBeTruthy();
+  });
+
+  it('qulflangan — bosib boʻlmaydi', () => {
+    render(<AttendanceRow name="Ali" mark={{ kind: 'present' }} disabled onToggle={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Ali: Keldi' })).toHaveProperty('disabled', true);
   });
 });

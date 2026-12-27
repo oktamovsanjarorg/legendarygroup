@@ -11,11 +11,15 @@ import {
   studentGuardians,
   users,
 } from '@lg/db';
+import { addDays, formatDateToYmd } from '@lg/domain';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { dispatchEvents } from '../../test/dispatch-event.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
+
+/** FR-ATT-7: oldindan — faqat hali boʻlmagan dars uchun. */
+const LESSON_DATE = addDays(formatDateToYmd(new Date()), 1);
 
 describe('Murojaatlar va sababli xabarnoma (T-306 / FR-RPT-7, FR-ATT-7)', () => {
   let t: TestApp;
@@ -124,7 +128,7 @@ describe('Murojaatlar va sababli xabarnoma (T-306 / FR-RPT-7, FR-ATT-7)', () => 
       .insert(lessons)
       .values({
         groupId,
-        date: '2026-11-20',
+        date: LESSON_DATE,
         startTime: '10:00',
         endTime: '11:00',
         status: 'scheduled',
@@ -332,7 +336,7 @@ describe('Murojaatlar va sababli xabarnoma (T-306 / FR-RPT-7, FR-ATT-7)', () => 
         headers: { authorization: `Bearer ${guardian1Token}` },
         payload: {
           studentId: student1Id,
-          date: '2026-11-20',
+          date: LESSON_DATE,
           reason: 'Shifokor koʻrigiga borishi kerak',
         },
       });
@@ -344,7 +348,7 @@ describe('Murojaatlar va sababli xabarnoma (T-306 / FR-RPT-7, FR-ATT-7)', () => 
         reason: string;
         status: string;
       }>();
-      expect(notice.date).toBe('2026-11-20');
+      expect(notice.date).toBe(LESSON_DATE);
       expect(notice.reason).toBe('Shifokor koʻrigiga borishi kerak');
       expect(notice.status).toBe('pending');
     });

@@ -5,46 +5,10 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AnnounceView } from './announce.js';
-import { AttendanceView } from './attendance.js';
-import { LESSON, ROSTER } from './mock.js';
 
 afterEach(cleanup);
 const wrap = (wa: FakeWebApp, ui: ReactNode) =>
   render(<TelegramProvider webApp={wa}>{ui}</TelegramProvider>);
-
-describe('MT-02 Davomat (FR-ATT-1/2)', () => {
-  it('2 kishini bosish → MainButton «Saqlash (17/20 keldi)», saqlashda belgilar uzatiladi', async () => {
-    const wa = createFakeWebApp();
-    const onSave = vi.fn();
-    wrap(wa, <AttendanceView lesson={LESSON} students={ROSTER} onSave={onSave} />);
-    // s7 oldindan sababli → boshida 19/20.
-    await waitFor(() => expect(wa.MainButton.params.text).toBe('Saqlash (19/20 keldi)'));
-    fireEvent.click(screen.getByRole('button', { name: `${ROSTER[0]?.name}: Keldi` }));
-    fireEvent.click(screen.getByRole('button', { name: `${ROSTER[1]?.name}: Keldi` }));
-    await waitFor(() => expect(wa.MainButton.params.text).toBe('Saqlash (17/20 keldi)'));
-    expect(wa.closingConfirmation).toBe(true);
-    act(() => wa.MainButton.click());
-    expect(onSave.mock.calls[0]?.[0]).toMatchObject({
-      s1: { kind: 'absent' },
-      s2: { kind: 'absent' },
-      s7: { kind: 'excused' },
-    });
-  });
-
-  it("saqlangan, o'zgarishsiz — MainButton yashirin", async () => {
-    const wa = createFakeWebApp();
-    wrap(
-      wa,
-      <AttendanceView
-        lesson={LESSON}
-        students={ROSTER}
-        saved={{ s1: { kind: 'absent' } }}
-        onSave={vi.fn()}
-      />,
-    );
-    await waitFor(() => expect(wa.MainButton.params.is_visible).toBe(false));
-  });
-});
 
 describe("MT-10 E'lon (11-ux §4.5)", () => {
   it("qoralama tiklanadi → oldindan ko'rish → tasdiqlash oynasi → yuborish", async () => {

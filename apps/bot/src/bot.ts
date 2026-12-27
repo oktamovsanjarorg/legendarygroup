@@ -5,6 +5,7 @@ import { type DedupeStore, dedupeUpdates } from './dedupe.js';
 import type { BotEnv } from './env.js';
 import type { InternalApi } from './internal-api.js';
 import { registerStaffLogin } from './staff-login.js';
+import { registerAbsence } from './absence.js';
 import { registerJoin } from './join.js';
 import { registerTypedPhone } from './typed-phone.js';
 import { registerStaffOnboarding } from './staff-onboarding.js';
@@ -51,6 +52,8 @@ export function createBot(deps: BotDeps): Bot {
         .catch((err: unknown) => deps.log.error({ err }, 'markReachable xatosi'));
     await next();
   });
+  // BR-31a, FR-ATT-7: kelmaslik sababi — «Boshqa»dan keyingi matn boshqa ishlovchilarga tushmasin
+  registerAbsence(bot, deps.api, deps.store);
   // T-229: havolasiz — oʻquvchi (ism → raqam → ustoz kartasi); kartadagi tugmalar
   registerJoin(bot, deps.api, deps.store, () => openAppKeyboard(url));
   // T-223: raqamni qoʻlda yozish — boshqa matn ishlovchilaridan oldin

@@ -1,17 +1,31 @@
 import type { AttendanceItemInput, AttendanceRecord, LessonAttendance } from '@lg/contracts';
+import { absenceMessages, formatAbsenceReasons } from '@lg/i18n';
 import type { AttendanceMark } from '@lg/ui-tg';
 import type { Marks, RosterStudent } from '../screens/teacher/attendance-marks.js';
 
 /** Ota-onaga xabar ketguncha tuzatish oynasi (BR-31). */
 export const QUIET_MS = 3 * 60_000;
 
-export const roster = (a: LessonAttendance): RosterStudent[] =>
-  a.expectedStudents.map((s) => ({
+type Expected = LessonAttendance['expectedStudents'][number];
+
+const excusedNote = (s: Expected): string | undefined => {
+  if (!s.advanceAbsenceReason) return undefined;
+  const text =
+    s.advanceAbsenceSource === 'freeze' ? absenceMessages.frozen : absenceMessages.advance;
+  return text.replace('{reason}', () => s.advanceAbsenceReason ?? '');
+};
+
+export function roster(a: LessonAttendance): RosterStudent[] {
+  const records = new Map(a.records.map((r) => [r.studentId, r]));
+  return a.expectedStudents.map((s) => ({
     id: s.id,
     name: s.fullName,
     preExcused: Boolean(s.advanceAbsenceReason),
+    excusedNote: excusedNote(s),
+    absentNote: formatAbsenceReasons(records.get(s.id)?.absenceReasons),
     parentOnBot: s.parentOnBot,
   }));
+}
 
 const toMark = (r: AttendanceRecord): AttendanceMark =>
   r.status === 'late' ? { kind: 'late', minutes: r.lateMinutes ?? 1 } : { kind: r.status };

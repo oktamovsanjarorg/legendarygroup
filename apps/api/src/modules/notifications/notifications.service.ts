@@ -141,6 +141,7 @@ export class NotificationsService {
    * Har xabar ostida — Mini App (Q-99: hamma ish ilova ichida, tashqi sayt yo'q). `actions` —
    * botdagi qaror tugmalari (T-229: ustoz kartasi), ilova tugmasidan yuqorida. T-262: ilova tugmasi
    * turga qarab ish tugmasi («Natijani koʻrish», «Toʻlash» …) va kerakli ekranga deep link.
+   * `appButton: false` — faqat javob tugmalari («Nega kelmadi?», BR-31a).
    */
   withAppButton<T extends object>(
     message: T,
@@ -151,7 +152,8 @@ export class NotificationsService {
     const rows = parseActions(payload['actions']).map((row) =>
       row.map((b) => ({ text: b.text, callback_data: b.data })),
     );
-    return { ...message, reply_markup: { inline_keyboard: [...rows, [button]] } };
+    const app = payload['appButton'] === false && rows.length > 0 ? [] : [[button]];
+    return { ...message, reply_markup: { inline_keyboard: [...rows, ...app] } };
   }
 
   /**

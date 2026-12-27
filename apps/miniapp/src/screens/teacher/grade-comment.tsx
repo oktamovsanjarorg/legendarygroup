@@ -10,6 +10,8 @@ interface Props {
   saved: readonly LessonComment[];
   draft?: CommentDraft;
   disabled: boolean;
+  /** «Izoh yozish» havolasi; dars qatorida — yoʻq, uni qalam ochadi. */
+  addLink?: boolean;
   onChange: (draft: CommentDraft) => void;
 }
 
@@ -17,7 +19,7 @@ interface Props {
 export function RowComments(p: Props) {
   const { draft } = p;
   return (
-    // Faqat «Izoh yozish» tugmasi — «Baho qoʻyish» bilan bir qatorda turadi.
+    // Faqat «Izoh yozish» tugmasi boʻlsa — toʻliq qatorni egallamaydi.
     <div className={`flex flex-col gap-2 ${p.saved.length > 0 || draft ? 'w-full' : ''}`}>
       {p.saved.map((c) => (
         <p key={c.id} className="flex gap-1.5 text-sm text-text-muted">
@@ -52,6 +54,7 @@ export function RowComments(p: Props) {
           />
         </>
       ) : (
+        p.addLink &&
         !p.disabled && (
           <button
             type="button"

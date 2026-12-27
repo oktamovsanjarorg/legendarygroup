@@ -13,7 +13,7 @@ import {
   studentFormReady,
   updateStudentBody,
 } from '../../data/staff-profile.js';
-import { StudentAccessView, StudentAttendanceView } from './student-access.js';
+import { RecentAbsences, StudentAccessView, StudentAttendanceView } from './student-access.js';
 import { StudentCardView } from './student-card.js';
 import { StudentInfo, StudentLinks } from './student-edit.js';
 import { EnrollmentView, EnrollView, FreezeView, TransferView } from './student-enroll.js';
@@ -201,6 +201,17 @@ describe('MS-23 kirish kodi va davomat', () => {
     );
     expect(screen.getByText(/10 daqiqa/)).toBeTruthy();
     expect(screen.getByText(/Qoʻngʻiroq qilindi/)).toBeTruthy();
+    expect(screen.getByText(/Kasal, onasi aytdi/)).toBeTruthy();
+  });
+
+  it('BR-31a: kartada kelmagan darslari va sababi; aytilmagan — «Sababi aytilmagan»', () => {
+    const absent = attendanceItems.filter((i) => i.status === 'absent');
+    wrap(<RecentAbsences items={[...absent, { ...absent[0]!, id: 'x', absenceReasons: [] }]} />);
+    expect(screen.getByText('Kasal, onasi aytdi')).toBeTruthy();
+    expect(screen.getByText('Sababi aytilmagan')).toBeTruthy();
+    cleanup();
+    wrap(<RecentAbsences items={[]} />);
+    expect(screen.queryByText(t.student.absences)).toBeNull();
   });
 });
 

@@ -7,8 +7,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { markState, perLesson, perStudent } from '../../data/staff-attendance.js';
 import { lessonActions, whenReady } from '../../data/staff-calendar.js';
 import { courseForm, courseReady, parseLevels } from '../../data/staff-catalog.js';
-import { AttendanceView } from '../teacher/attendance.js';
-import { LESSON, ROSTER } from '../teacher/mock.js';
 import { AttendanceDayView } from './attendance.js';
 import { LessonView } from './calendar.js';
 import { HolidaysView } from './holidays.js';
@@ -213,18 +211,6 @@ describe('MS-13 Davomat nazorati (T-137, BR-30)', () => {
     expect(screen.queryByText('Kech: 20 daq')).toBeNull();
     expect(screen.getByText(t.staffAttendance.noAbsent)).toBeTruthy();
     expect(screen.queryByText('10/12 keldi')).toBeNull();
-  });
-
-  it('BR-30: oʻtgan kun — sababsiz ham saqlanadi; yopilgan — tugma yoʻq', () => {
-    const onSave = vi.fn();
-    const base = { lesson: LESSON, students: ROSTER, onSave };
-    const wa = wrap(<AttendanceView {...base} reason={{ value: '', onChange: noop }} />);
-    act(() => wa.MainButton.click());
-    expect(onSave).toHaveBeenCalledOnce();
-    cleanup();
-    const locked = wrap(<AttendanceView {...base} readOnly readOnlyText="yopiq" />);
-    expect(locked.MainButton.params.is_visible).toBe(false);
-    expect(screen.getByText('yopiq')).toBeTruthy();
   });
 });
 

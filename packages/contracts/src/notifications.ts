@@ -62,9 +62,11 @@ export const STAFF_NOTIFICATION_TYPES = [
 
 /**
  * T-265: oʻquvchiga boradigan turlar — oʻquvchi sozlamalarida faqat shular koʻrsatiladi
- * (davomat, toʻlov va hisobotlar ota-onaga boradi).
+ * (toʻlov va hisobotlar ota-onaga boradi). BR-31a: «kelmadingiz, nega?» oʻquvchining oʻziga ham.
  */
 export const STUDENT_NOTIFICATION_TYPES = [
+  'attendance_absent',
+  'attendance_correction',
   'online_test_opened',
   'online_test_reminder',
   'test_results_published',

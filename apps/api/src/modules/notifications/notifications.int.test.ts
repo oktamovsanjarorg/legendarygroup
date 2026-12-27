@@ -103,7 +103,7 @@ describe('T-109: Bildirishnomalar moduli (FR-RPT-4, 6)', () => {
     const types = (res.json() as NotificationPreference[]).map((p) => p.type);
     expect(types).toContain('online_test_opened');
     expect(types).toContain('chat_reply');
-    expect(types).not.toContain('attendance_absent');
+    expect(types).toContain('attendance_absent');
     expect(types).not.toContain('staff_task');
 
     const off = await call('PATCH', 'notifications/preferences', student, {

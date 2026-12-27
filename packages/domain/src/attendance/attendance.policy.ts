@@ -59,15 +59,34 @@ export function shouldNotifyAbsenceOrLate(
   return item.status === 'late' && (item.lateMinutes ?? 0) >= lateThresholdMin;
 }
 
-/** Ota-onaga tuzatilgan davomat xabari shu soatlarda yuborilmaydi (Toshkent). */
-const NIGHT_FROM = 21;
-const NIGHT_TO = 8;
+/** BR-31a sokin soat (Toshkent): davomat xabari va «Nega kelmadi?» faqat 08:00–22:00 da ketadi. */
+export const QUIET_FROM_HOUR = 22;
+export const QUIET_TO_HOUR = 8;
 
-/** BR-31: `at` tunga tushsa — ertalab 08:00 gacha kutiladigan vaqt (ms); kunduzi — 0. */
-export function nightDelayMs(at: Date): number {
+/** `at` sokin soatga tushsa — eng yaqin 08:00, aks holda oʻzi. */
+export function afterQuietHours(at: Date): Date {
   const day = formatDateToYmd(at);
-  const hour = (at.getTime() - tashkentInstant(day).getTime()) / 3_600_000;
-  if (hour >= NIGHT_TO && hour < NIGHT_FROM) return 0;
-  const morning = tashkentInstant(hour < NIGHT_TO ? day : addDays(day, 1), `0${NIGHT_TO}:00`);
-  return morning.getTime() - at.getTime();
+  const hour = Math.floor((at.getTime() - tashkentInstant(day).getTime()) / 3_600_000);
+  if (hour >= QUIET_TO_HOUR && hour < QUIET_FROM_HOUR) return at;
+  const morning = `${String(QUIET_TO_HOUR).padStart(2, '0')}:00`;
+  return tashkentInstant(hour < QUIET_TO_HOUR ? day : addDays(day, 1), morning);
+}
+
+/**
+ * BR-31a: eski darsning davomati qoʻlda tuzatilsa hech kimga xabar ketmaydi — faqat bugungi va
+ * kechagi dars (kechqurun belgilangani ertalab yetadi).
+ */
+export function isNoticeFresh(lessonDate: string, now: Date): boolean {
+  return lessonDate >= addDays(formatDateToYmd(now), -1);
+}
+
+/** BR-31a: takror soʻrov faqat soʻralgan kundan keyin va shu necha kun ichida. */
+export const REASK_MAX_DAYS = 3;
+
+/**
+ * FR-ATT-7: oldindan aytilgan sabab — dars boshlanguncha berilgan boʻlsa «Sababli».
+ * Keyin aytilgani — sabab, lekin holat «Kelmadi»ligicha qoladi.
+ */
+export function isAdvanceNotice(noticeAt: Date, lesson: { date: string; startTime: string }) {
+  return noticeAt.getTime() < tashkentInstant(lesson.date, lesson.startTime).getTime();
 }

@@ -46,16 +46,20 @@ async function main(): Promise<void> {
   const db = createDb(tmp.url, { max: 1 });
   const staff = await createE2eFixtures(db);
   const billing = await createBillingFixtures(app, db);
+  const today = app.get<Clock>(CLOCK_TOKEN).today();
+  const attendance = await createAttendanceFixtures(app, db, {
+    teacherId: staff.teacher.id,
+    courseId: billing.courseId,
+  });
   const fixtures = {
     ...staff,
     students: billing.students,
-    attendance: await createAttendanceFixtures(app, db, {
-      teacherId: staff.teacher.id,
-      courseId: billing.courseId,
-    }),
+    attendance,
     view: await createViewFixtures(db, {
       groupName: 'E2E-1',
-      startDate: `${app.get<Clock>(CLOCK_TOKEN).today().slice(0, 7)}-01`,
+      startDate: `${today.slice(0, 7)}-01`,
+      today,
+      teacher: { id: staff.teacher.id, telegramId: attendance.teacherTelegramId },
     }),
     // Faqat test tokeni (apps/api/src/test/env.ts) — e2e `initData` imzosi uchun.
     telegramBotToken: env.get('TELEGRAM_BOT_TOKEN'),

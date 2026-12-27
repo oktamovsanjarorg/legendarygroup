@@ -166,5 +166,6 @@ export const auditActionMessages = {
     'announcement.cancel': 'Rejalashtirilgan eʼlon bekor qilindi',
     'absence_notice.status_update': 'Kelolmaydi xabari koʻrildi',
     'absence_notice.create': 'Kelolmaydi xabari',
+    'absence_reason.answer': 'Kelmaslik sababi aytildi',
   },
 } as const;

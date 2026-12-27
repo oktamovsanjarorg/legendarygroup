@@ -16,9 +16,11 @@ import {
   useRemoveEnrollment,
 } from '../data/staff-student.js';
 import { useBillingSetupState } from '../data/staff-setup.js';
+import { useRecentAbsences } from '../data/staff-profile.js';
 import { useStudentCard } from '../data/staff.js';
 import { PaidMonthsRow } from '../screens/common/paid-months.js';
 import { LeaveView } from '../screens/staff/leave.js';
+import { RecentAbsences } from '../screens/staff/student-access.js';
 import { StudentCardView } from '../screens/staff/student-card.js';
 import { GuardianInviteBlock } from './guardian-invite.js';
 import { StudentInfo, StudentLinks } from '../screens/staff/student-edit.js';
@@ -37,8 +39,10 @@ function StudentDetails({ s }: { s: StudentDetail }) {
   const navigate = useNavigate();
   const params = { id: s.id };
   const manage = permissions.includes('student.manage') && s.archivedAt === null;
+  const absences = useRecentAbsences(s.id);
   return (
     <>
+      <RecentAbsences items={absences.data ?? []} />
       <StudentInfo s={s} />
       <StudentLinks
         onFinance={

@@ -1597,3 +1597,10 @@
 
 - **Sabab (egasi, 2026-12-26):** hamma sahifa koʻrigi; koʻrinish oʻzgarmaydi, faqat xato tuzatiladi. **Talablar:** FR-GRD-5, FR-RPT-2, FR-RPT-3, BR-16, BR-17, BR-18, BR-30, BR-33 · **Bajaruvchi:** Claude
 - **Bajarildi:** tasdiqlash soʻrovida (Mini App, veb, roʻyxat) oʻquvchi, guruh, summa va kun (`ApprovalRequest.subject`); «Uy vazifasi» oʻrtachasidan faollik ajratildi (Natijalar, ota-ona xulosasi, `averageActivityGrade`) — reyting bali oʻzgarmadi; veb bosh sahifada «09:00»; `CopyField` uzun qiymatni sindiradi; 320 px da usul filtri sigʻadi. Migratsiya yoʻq.
+
+### ✅ T-538 · Davomat sahifasi va «Nega kelmadi?» soʻrovi
+
+- **Sabab (egasi, 2026-12-26):** «Oʻquvchilar koʻpincha sababsiz dars qoldiradi… ota-ona va oʻquvchidan izoh talab qilish kerak» — maket tasdiqlangan. Prod'da oldindan aytish (`absence_notices`) 0 marta ishlatilgan edi: havola ota-ona ekranining eng pastida, oʻquvchida umuman yoʻq. **Talablar:** FR-ATT-1, FR-ATT-3, FR-ATT-7, FR-ATT-8, BR-30, BR-31, BR-31a, Q-143 · **Bogʻliq:** T-217, T-306 · **Bajaruvchi:** Claude
+- **Server va bot:** `absence_asks`, `absence_reasons` (0068, faqat qoʻshiladi — eski kod bilan mos); 3 daqiqalik oynadan keyin savol, ertasi kuni bitta takror (`attendance.absence-reask`), sokin soat, oila chegarasi soʻrov egasi boʻyicha; bot /kelolmayman; oʻquvchiga `absence.notify` 🔸.
+- **Mini App:** MT-02 qatori (baho katagi ochiq, holat navbat bilan, kelmaganda izoh yoʻq); sabab — MT-02, MT-06, MS-13, MS-05/MS-23 davomat tarixi; MG-08/M-STU-09 «Darsga kelolmayman» bosh ekranda. Web panel (ADR 0008) oʻzgarmadi.
+- Testlar: `absence-reasons.int.test.ts`, `absence.test.ts` (bot), `lesson.test.tsx`, `absence.test.tsx`.

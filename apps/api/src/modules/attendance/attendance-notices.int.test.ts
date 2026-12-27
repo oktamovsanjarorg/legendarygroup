@@ -435,7 +435,7 @@ describe('BR-30, BR-31: dars kunidan keyin tuzatilgan davomat xabari', () => {
   const job = (kind: string, id: string) =>
     t.app.get(QueueService).queue(QUEUES.attendanceNotice).getJob(`${kind}:${id}:${studentId}`);
 
-  it('tunda yozilgan «kelmadi» — ertalab 08:00 da, «bugun» emas, dars sanasi bilan', async () => {
+  it('tunda yozilgan «kelmadi» — ertalab 08:00 da, «bugun» emas, «kecha» (BR-31a)', async () => {
     const id = await lessonAt('09:00');
     at(`${TODAY}T22:00:00+05:00`);
     await mark(id, 'absent');
@@ -443,7 +443,7 @@ describe('BR-30, BR-31: dars kunidan keyin tuzatilgan davomat xabari', () => {
     expect((await job('att-notice', id))?.delay).toBe(10 * 3_600_000);
     await noticeProcessor.process({ lessonId: id, studentId });
     const [n] = await sent(id);
-    expect(n?.body).toContain(`${LESSON_DAY.split('-').reverse().join('.')} kuni`);
+    expect(n?.body).toContain(' kecha ');
   });
 
   it('tuzatish tunda ketmaydi, ertalab — oxirgi holat boʻyicha, bir marta', async () => {

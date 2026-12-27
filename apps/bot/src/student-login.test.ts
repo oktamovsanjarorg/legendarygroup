@@ -51,6 +51,9 @@ function fakeApi(): InternalApi {
     },
     shareGuardianContact: async (input) =>
       input.createRequest === false ? { result: 'not_found' } : { result: 'request_created' },
+    answerAbsence: async () => ({ status: 'gone' }),
+    absenceOptions: async () => ({ students: [] }),
+    sendAbsence: async () => ({ status: 'gone' }),
     confirmTelegramLogin: async () => false,
     linkStudentByPhone: async (input) => {
       if (input.phone === '+998935556677') return { result: 'linked', fullName: 'Malika Karimova' };

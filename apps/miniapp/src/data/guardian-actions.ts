@@ -2,7 +2,6 @@ import type { PaymentSubmission, PublicSettings } from '@lg/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Submission } from '../screens/guardian/submission.js';
 import { useApi } from './deps.js';
-import { addDays } from './time.js';
 
 /** Markaz kartasi (FR-PAY-3): asosiy karta, bo'lmasa birinchisi. */
 export function usePaymentCard() {
@@ -57,21 +56,5 @@ export function useMySubmission(id: string) {
       const s = list.find((x) => x.id === id);
       return s ? { submission: toSubmission(s), studentId: s.studentId } : null;
     },
-  });
-}
-
-/** MG-08 "kela olmaydi" (FR-ATT-7): bugun yoki ertaga. */
-export function useSendAbsence(today: string) {
-  const api = useApi();
-  return useMutation({
-    mutationFn: (v: { childId: string; day: 'today' | 'tomorrow'; reason: string }) =>
-      api.request('/attendance/absence-notices', {
-        method: 'POST',
-        body: {
-          studentId: v.childId,
-          date: v.day === 'today' ? today : addDays(today, 1),
-          reason: v.reason,
-        },
-      }),
   });
 }

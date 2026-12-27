@@ -70,6 +70,7 @@ export const attendanceItems: AttendanceHistoryItem[] = [
     status: 'absent',
     lateMinutes: null,
     note: 'Qoʻngʻiroq qilindi',
+    absenceReasons: [{ kind: 'sick', text: null, by: 'mother' }],
   },
 ];
 

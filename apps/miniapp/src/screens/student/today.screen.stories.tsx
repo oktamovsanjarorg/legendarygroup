@@ -26,6 +26,7 @@ export const Default: Story = {
       studentName="Anvar"
       todayStatus={{ kind: 'pending', at: new Date('2026-11-18T14:00:00+05:00') }}
       todayLessons={[LESSON]}
+      onAbsence={() => undefined}
     />
   ),
 };

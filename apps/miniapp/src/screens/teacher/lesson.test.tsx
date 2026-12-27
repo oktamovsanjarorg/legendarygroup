@@ -9,6 +9,7 @@ import { LESSON, QUIET_UNTIL, ROSTER } from './mock.js';
 
 afterEach(cleanup);
 const l = t.lesson;
+const a = t.attendance;
 const S = ROSTER.slice(0, 4);
 const [S1, S2] = [S[0]!, S[1]!];
 const GRADES = { scale: '0_5', kinds: ['homework'], saved: {}, date: '2026-11-26' } as const;
@@ -89,6 +90,13 @@ describe('MT-02 Dars — davomat va baho birga (T-217, FR-ATT-1/2, FR-GRD-1)', (
     expect(row(S2.name, t.staffAttendance.unmarked)).toBeTruthy();
   });
 
+  it('FR-ATT-7: hali boʻlmagan (yopiq) darsda oldindan aytgan — «Sababli», sababi bilan', () => {
+    const said = { ...S1, preExcused: true, excusedNote: 'Oldindan aytilgan: Toʻy' };
+    view({ students: [said, S2], attendanceLocked: 'Hali boʻlmagan', gradesLocked: true });
+    expect(screen.getByRole('button', { name: `${S1.name}: ${a.excused}` })).toBeTruthy();
+    expect(screen.getByText('Oldindan aytilgan: Toʻy')).toBeTruthy();
+  });
+
   it('hali boʻlmagan dars (ustoz) — davomat ham, baho ham yopiq', () => {
     const { wa } = view({ attendanceLocked: 'Qulf', gradesLocked: true });
     expect(screen.queryByRole('radiogroup')).toBeNull();
@@ -96,38 +104,84 @@ describe('MT-02 Dars — davomat va baho birga (T-217, FR-ATT-1/2, FR-GRD-1)', (
     expect(wa.MainButton.params.is_visible).toBeFalsy();
   });
 
-  it('36-band (A): baho katagi yopiq; kelmadi — baho yoʻq, izoh ochiq (ota-onaga)', async () => {
+  const tap = (name: string, state: string) =>
+    fireEvent.click(screen.getByRole('button', { name: `${name}: ${state}` }));
+  const pencil = (name: string) =>
+    screen.queryByRole('button', { name: t.grades.addCommentFor.replace('{name}', name) });
+
+  it('holat bosib almashadi: Keldi → Kelmadi → Kechikdi → Keldi, «Sababli» yoʻq', () => {
+    view();
+    tap(S1.name, a.present);
+    expect(screen.getByText(a.noReason)).toBeTruthy();
+    tap(S1.name, a.absent);
+    // Kechikdi — standart daqiqa bilan, ism tagidan oʻzgartiriladi.
+    fireEvent.click(
+      screen.getByRole('button', { name: a.changeMinutes.replace('{name}', S1.name) }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: '20' }));
+    expect(screen.getByText(/^20 daqiqa/)).toBeTruthy();
+    tap(S1.name, a.lateShort);
+    expect(screen.getByRole('button', { name: `${S1.name}: ${a.present}` })).toBeTruthy();
+    expect(screen.queryByText(a.excused)).toBeNull();
+  });
+
+  it('kelmadi — baho ham, izoh maydoni va qalam ham yoʻq; yozilgani yuborilmaydi', async () => {
     const { wa, onSave } = view();
-    expect(screen.queryByRole('radiogroup')).toBeNull();
-    expect(screen.getAllByText(t.grades.open)).toHaveLength(S.length);
     pick(S2.name, 3);
-    fireEvent.click(screen.getByRole('button', { name: `${S2.name}: ${t.attendance.present}` }));
-    expect(
-      screen.queryByRole('radiogroup', { name: t.grades.pick.replace('{name}', S2.name) }),
-    ).toBeNull();
-    const note = screen.getByRole('textbox', {
-      name: t.grades.commentFor.replace('{name}', S2.name),
-    });
-    fireEvent.change(note, { target: { value: 'Uy vazifasini olib keting' } });
-    await waitFor(() => expect(wa.MainButton.params.text).toBe('Saqlash · 3/4 keldi, 1 baho'));
+    fireEvent.click(pencil(S2.name)!);
+    const box = { name: t.grades.commentFor.replace('{name}', S2.name) };
+    fireEvent.change(screen.getByRole('textbox', box), { target: { value: 'Yaxshi' } });
+    tap(S2.name, a.present);
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(pencil(S2.name)).toBeNull();
+    expect(pencil(S1.name)).toBeTruthy();
+    await waitFor(() => expect(wa.MainButton.params.text).toBe('Saqlash · 3/4 keldi'));
     act(() => wa.MainButton.click());
-    const input = onSave.mock.calls[0]![0];
-    expect(input.grades).toEqual([]);
-    expect(input.comments).toEqual([
-      { studentId: S2.id, text: 'Uy vazifasini olib keting', visibility: 'guardian' },
+    expect(onSave.mock.calls[0]![0]).toMatchObject({ grades: [], comments: [] });
+  });
+
+  it('kelgan oʻquvchi: qalam izohni ochadi, boʻsh boʻlsa yopadi; ota-onaga boradi', async () => {
+    const { wa, onSave } = view({ students: [{ ...S1, parentOnBot: false }, S2] });
+    fireEvent.click(pencil(S1.name)!);
+    expect(screen.getByText(t.grades.parentNotOnBot)).toBeTruthy();
+    fireEvent.click(pencil(S1.name)!);
+    expect(screen.queryByRole('textbox')).toBeNull();
+    fireEvent.click(pencil(S1.name)!);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Faol boʻldi' } });
+    await waitFor(() => expect(wa.MainButton.params.text).toBe('Saqlash · 2/2 keldi, 1 baho'));
+    act(() => wa.MainButton.click());
+    expect(onSave.mock.calls[0]![0].comments).toEqual([
+      { studentId: S1.id, text: 'Faol boʻldi', visibility: 'guardian' },
     ]);
   });
 
-  it('36-band: ota-ona botda yoʻq — izoh ostida ogohlantirish', () => {
+  it('0–100: baho katagi ism yonida doim ochiq', async () => {
+    const { wa, onSave } = view({ grades: { ...GRADES, scale: '0_100' } });
+    const cells = screen.getAllByRole('textbox');
+    expect(cells).toHaveLength(S.length);
+    fireEvent.change(cells[0]!, { target: { value: '87' } });
+    fireEvent.blur(cells[0]!);
+    tap(S2.name, a.present);
+    expect(screen.getAllByRole('textbox')).toHaveLength(S.length - 1);
+    await waitFor(() => expect(wa.MainButton.params.text).toBe('Saqlash · 3/4 keldi, 1 baho'));
+    act(() => wa.MainButton.click());
+    expect(onSave.mock.calls[0]![0].grades).toEqual([
+      { studentId: S1.id, kind: 'homework', value: 87 },
+    ]);
+  });
+
+  it('BR-31a: ism tagida sabab; oldindan aytgan — «Sababli» oʻzi chiqadi', () => {
     view({
       students: [
-        { ...S1, parentOnBot: false },
-        { ...S2, parentOnBot: true },
+        { ...S1, absentNote: 'Kasal, onasi aytdi' },
+        { ...S2, preExcused: true, excusedNote: 'Oldindan aytilgan: Toʻy' },
       ],
+      saved: { [S1.id]: { kind: 'absent' } },
     });
-    for (const s of [S1, S2])
-      fireEvent.click(screen.getByRole('button', { name: `${s.name}: ${t.attendance.present}` }));
-    expect(screen.getAllByText(t.grades.parentNotOnBot)).toHaveLength(1);
+    expect(screen.getByRole('button', { name: `${S1.name}: ${a.absent}` })).toBeTruthy();
+    expect(screen.getByText('Kasal, onasi aytdi')).toBeTruthy();
+    expect(screen.getByRole('button', { name: `${S2.name}: ${a.excused}` })).toBeTruthy();
+    expect(screen.getByText('Oldindan aytilgan: Toʻy')).toBeTruthy();
   });
 
   it('baholash yoqilmagan — faqat davomat; oflayn saqlash — xulosada ogohlantirish', async () => {

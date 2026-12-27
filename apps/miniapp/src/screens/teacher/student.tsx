@@ -9,6 +9,7 @@ import {
 } from '@lg/ui-tg';
 import { EyeOff, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { AbsenceNote } from '../common/absence-note.js';
 
 export interface StudentGrade {
   id: string;
@@ -33,6 +34,8 @@ export interface StudentProfile {
     daysInMonth: number;
     marks: Record<number, AttendanceMark['kind']>;
   };
+  /** BR-31a: shu oyda kelmagan darslari va sababi, yangisi tepada. */
+  absences: readonly { id: string; date: Date; reason: string }[];
   grades: readonly StudentGrade[];
   comments: readonly StudentComment[];
 }
@@ -46,6 +49,45 @@ interface Props {
   onReport?: () => void;
   /** T-222: ota-onani havola bilan taklif qilish (telefon koʻrinmaydi — Q-63). */
   invite?: ReactNode;
+}
+
+/** BR-31a: shu oyda kelmagan darslari va sababi. */
+function Absences({ items }: { items: StudentProfile['absences'] }) {
+  if (items.length === 0) return null;
+  return (
+    <Section title={t.student.absences}>
+      {items.map((a) => (
+        <ListItem
+          key={a.id}
+          title={formatDateShort(a.date)}
+          meta={<AbsenceNote text={a.reason} />}
+        />
+      ))}
+    </Section>
+  );
+}
+
+function Comments({ items }: { items: readonly StudentComment[] }) {
+  return (
+    <Section title={t.student.comments}>
+      {items.length === 0 ? (
+        <ListItem title={<span className="text-text-muted">{t.student.noComments}</span>} />
+      ) : (
+        items.map((c) => (
+          <li
+            key={c.id}
+            className="flex flex-col gap-1.5 border-b border-border px-4 py-3 last:border-0"
+          >
+            <p className="text-base text-text">{c.text}</p>
+            <span className="flex items-center gap-2 text-sm text-text-muted">
+              {formatDateShort(c.date)}
+              <VisibilityChip visibility={c.visibility} />
+            </span>
+          </li>
+        ))
+      )}
+    </Section>
+  );
 }
 
 /** MT-06 O'quvchi profili: davomat kalendari, baholar, izohlar. Ota-ona telefoni yo'q (Q-63). */
@@ -69,6 +111,7 @@ export function StudentView({ profile, canComment, onAddComment, onReport, invit
         </h2>
         <AttendanceCalendar {...profile.month} />
       </section>
+      <Absences items={profile.absences} />
       <Section title={t.student.grades}>
         {profile.grades.length === 0 ? (
           <ListItem title={<span className="text-text-muted">{t.student.noGrades}</span>} />
@@ -85,24 +128,7 @@ export function StudentView({ profile, canComment, onAddComment, onReport, invit
           ))
         )}
       </Section>
-      <Section title={t.student.comments}>
-        {profile.comments.length === 0 ? (
-          <ListItem title={<span className="text-text-muted">{t.student.noComments}</span>} />
-        ) : (
-          profile.comments.map((c) => (
-            <li
-              key={c.id}
-              className="flex flex-col gap-1.5 border-b border-border px-4 py-3 last:border-0"
-            >
-              <p className="text-base text-text">{c.text}</p>
-              <span className="flex items-center gap-2 text-sm text-text-muted">
-                {formatDateShort(c.date)}
-                <VisibilityChip visibility={c.visibility} />
-              </span>
-            </li>
-          ))
-        )}
-      </Section>
+      <Comments items={profile.comments} />
     </main>
   );
 }

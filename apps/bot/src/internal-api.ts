@@ -1,4 +1,8 @@
 import {
+  type AbsenceReasonKind,
+  BotAbsenceAnswerResult,
+  BotAbsenceNoticeResult,
+  BotAbsenceOptionsResult,
   BotChatInboxResult,
   BotGuardianContactResult,
   BotGuardianInviteAcceptResult,
@@ -87,6 +91,22 @@ export interface InternalApi {
     replyTo: number | null;
     unsupported: boolean;
   }): Promise<z.output<typeof BotChatInboxResult>>;
+  /** BR-31a: «Nega kelmadi?» javobi. */
+  answerAbsence(input: {
+    telegramId: number;
+    askId: string;
+    kind: AbsenceReasonKind;
+    text?: string;
+  }): Promise<BotAbsenceAnswerResult>;
+  /** FR-ATT-7: «Darsga kelolmayman» — kim uchun va qaysi kunlar. */
+  absenceOptions(telegramId: number): Promise<BotAbsenceOptionsResult>;
+  sendAbsence(input: {
+    telegramId: number;
+    studentId: string;
+    date: string;
+    kind: AbsenceReasonKind;
+    text?: string;
+  }): Promise<BotAbsenceNoticeResult>;
   /** "Telegram orqali kirish" tasdig'i — tugmani bosgan akkaunt xodimniki bo'lsa `true`. */
   confirmTelegramLogin(challengeId: string, telegramId: number): Promise<boolean>;
 }
@@ -135,18 +155,7 @@ export function createInternalApi(
         { ...input, telegramId: String(input.telegramId) },
         BotGuardianContactResult,
       ),
-    linkStudent: (input) =>
-      post(
-        'student/link',
-        { ...input, telegramId: String(input.telegramId) },
-        BotStudentLinkResult,
-      ),
-    linkStudentByPhone: (input) =>
-      post(
-        'student/link-by-phone',
-        { ...input, telegramId: String(input.telegramId) },
-        BotStudentPhoneLinkResult,
-      ),
+    ...studentLinkApi(post),
     peekGuardianInvite: (token) =>
       post('guardian-invite/peek', { token }, BotGuardianInvitePeekResult),
     acceptGuardianInvite: (input) =>
@@ -163,6 +172,7 @@ export function createInternalApi(
       ),
     ...joinApi(post),
     ...reachableApi(post),
+    ...absenceApi(post),
     chatInbox: (input) =>
       post('chat/inbox', { ...input, telegramId: String(input.telegramId) }, BotChatInboxResult),
     confirmTelegramLogin: async (challengeId, telegramId) =>
@@ -173,6 +183,24 @@ export function createInternalApi(
           TelegramLoginConfirmResult,
         )
       ).confirmed,
+  };
+}
+
+/** Oʻquvchini botga ulash: kod yoki telefon bilan. */
+function studentLinkApi(post: Post): Pick<InternalApi, 'linkStudent' | 'linkStudentByPhone'> {
+  return {
+    linkStudent: (input) =>
+      post(
+        'student/link',
+        { ...input, telegramId: String(input.telegramId) },
+        BotStudentLinkResult,
+      ),
+    linkStudentByPhone: (input) =>
+      post(
+        'student/link-by-phone',
+        { ...input, telegramId: String(input.telegramId) },
+        BotStudentPhoneLinkResult,
+      ),
   };
 }
 
@@ -194,5 +222,27 @@ function reachableApi(post: Post): Pick<InternalApi, 'markReachable'> {
     markReachable: async (telegramId) => {
       await post('bot-blocks/reachable', { telegramId: String(telegramId) }, z.object({}).loose());
     },
+  };
+}
+
+/** BR-31a, FR-ATT-7: kelmaslik sababi (keyin va oldindan). */
+function absenceApi(
+  post: Post,
+): Pick<InternalApi, 'answerAbsence' | 'absenceOptions' | 'sendAbsence'> {
+  return {
+    answerAbsence: (input) =>
+      post(
+        'absence/answer',
+        { ...input, telegramId: String(input.telegramId) },
+        BotAbsenceAnswerResult,
+      ),
+    absenceOptions: (telegramId) =>
+      post('absence/options', { telegramId: String(telegramId) }, BotAbsenceOptionsResult),
+    sendAbsence: (input) =>
+      post(
+        'absence/notice',
+        { ...input, telegramId: String(input.telegramId) },
+        BotAbsenceNoticeResult,
+      ),
   };
 }

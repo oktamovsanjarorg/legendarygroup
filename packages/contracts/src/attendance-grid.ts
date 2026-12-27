@@ -1,3 +1,4 @@
+import { AbsenceReasonSchema } from './absence-reasons.js';
 import { z } from 'zod';
 import { ATTENDANCE_STATUSES } from './attendance.js';
 
@@ -45,6 +46,8 @@ export const DayAbsentee = z.object({
   groupName: z.string(),
   status: z.enum(['absent', 'late', 'excused']),
   lateMinutes: z.number().int().nullable(),
+  /** BR-31a: «Nega kelmadi?» javoblari (faqat «kelmadi»da); boʻsh — sababi aytilmagan. */
+  absenceReasons: z.array(AbsenceReasonSchema).optional(),
 });
 export const DayAttendanceSchema = z.object({
   date: z.string(),

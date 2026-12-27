@@ -76,7 +76,7 @@ RBAC qatlamida ✅/🔸/🟡 = rolda **bor**; ❌/—/D/faqat ⬆️ = rolda **y
 | **Davomat va natijalar** |                                                    |          |                              |                                    |                                        |          |
 | `attendance.mark`        | Davomat belgilash                                  |    ✅    |              ✅              |                🔸🟡                |                   ❌                   |    ❌    |
 | `attendance.edit_past`   | O'tgan davomatni o'zgartirish (sabab ixtiyoriy)    |    ✅    |              ✅              |                 ❌                 |                   ❌                   |    ❌    |
-| `absence.notify`         | "Kela olmaydi" oldindan xabar                      |    ✅    |              ✅              |                 ❌                 |                   🔸                   |    ❌    |
+| `absence.notify`         | "Kela olmaydi" oldindan xabar                      |    ✅    |              ✅              |                 ❌                 |                   🔸                   |    🔸    |
 | `grade.write`            | Baho, izoh                                         |    ✅    |              ✅              |                🔸🟡                |                   ❌                   |    ❌    |
 | `test.manage`            | Test yaratish, Excel import, e'lon qilish          |    ✅    |              ✅              |         🔸 (oʻz guruhlari)         |                   ❌                   |    ❌    |
 | `results.view`           | Baho, test natijalari                              |    ✅    |              ✅              |                 🔸                 | 🔸 (faqat `guardian` ko'rinishdagilar) |    🔸    |

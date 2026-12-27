@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  afterQuietHours,
   canEditAttendance,
-  nightDelayMs,
+  isAdvanceNotice,
+  isNoticeFresh,
   shouldNotifyAbsenceOrLate,
   teacherEditUntil,
 } from './attendance.policy.js';
@@ -47,19 +49,6 @@ describe('BR-30 canEditAttendance', () => {
   });
 });
 
-describe('BR-31 nightDelayMs — tuzatilgan davomat xabari tunda ketmaydi', () => {
-  const hours = (iso: string) => nightDelayMs(new Date(iso)) / 3_600_000;
-
-  it('21:00–08:00 — ertalab 08:00 gacha; kunduzi — darhol', () => {
-    expect(hours('2026-12-26T08:00:00+05:00')).toBe(0);
-    expect(hours('2026-12-26T20:59:00+05:00')).toBe(0);
-    expect(hours('2026-12-26T21:00:00+05:00')).toBe(11);
-    expect(hours('2026-12-31T23:30:00+05:00')).toBe(8.5);
-    expect(hours('2026-12-26T00:00:00+05:00')).toBe(8);
-    expect(hours('2026-12-26T07:30:00+05:00')).toBe(0.5);
-  });
-});
-
 describe('BR-31, BR-10 shouldNotifyAbsenceOrLate', () => {
   it('kelmadi (absent) uchun xabar yuboriladi', () => {
     expect(shouldNotifyAbsenceOrLate({ status: 'absent' }, 15)).toBe(true);
@@ -83,5 +72,31 @@ describe('BR-31, BR-10 shouldNotifyAbsenceOrLate', () => {
   it('BR-10: chegara sozlamadan — 10 daqiqa boʻlsa 12 daqiqalik kechikish xabar qilinadi', () => {
     expect(shouldNotifyAbsenceOrLate({ status: 'late', lateMinutes: 12 }, 10)).toBe(true);
     expect(shouldNotifyAbsenceOrLate({ status: 'late', lateMinutes: 9 }, 10)).toBe(false);
+  });
+});
+
+describe('BR-31a sokin soat, eski dars va oldindan aytish', () => {
+  const at = (iso: string) => new Date(`${iso}+05:00`);
+
+  it('kunduzi — darhol; 22:00 dan keyin — ertasi 08:00; tongda — shu kuni 08:00', () => {
+    expect(afterQuietHours(at('2026-12-26T21:59:00'))).toEqual(at('2026-12-26T21:59:00'));
+    expect(afterQuietHours(at('2026-12-26T08:00:00'))).toEqual(at('2026-12-26T08:00:00'));
+    expect(afterQuietHours(at('2026-12-26T22:00:00'))).toEqual(at('2026-12-27T08:00:00'));
+    expect(afterQuietHours(at('2026-12-31T23:59:00'))).toEqual(at('2027-01-01T08:00:00'));
+    expect(afterQuietHours(at('2026-12-26T00:03:00'))).toEqual(at('2026-12-26T08:00:00'));
+    expect(afterQuietHours(at('2026-12-26T07:59:00'))).toEqual(at('2026-12-26T08:00:00'));
+  });
+
+  it('bugungi va kechagi dars uchun soʻraladi, eskisi uchun — yoʻq', () => {
+    const now = at('2026-12-26T00:30:00');
+    expect(isNoticeFresh('2026-12-26', now)).toBe(true);
+    expect(isNoticeFresh('2026-12-25', now)).toBe(true);
+    expect(isNoticeFresh('2026-12-24', now)).toBe(false);
+  });
+
+  it('FR-ATT-7: faqat dars boshlanguncha aytilgani — oldindan', () => {
+    const lesson = { date: '2026-12-26', startTime: '15:00:00' };
+    expect(isAdvanceNotice(at('2026-12-26T14:59:00'), lesson)).toBe(true);
+    expect(isAdvanceNotice(at('2026-12-26T15:00:00'), lesson)).toBe(false);
   });
 });

@@ -14,6 +14,10 @@ import { TelegramModule } from '../telegram/index.js';
 import { AbsenceNoticesController } from './absence-notices.controller.js';
 import { AbsenceNoticesRepository } from './absence-notices.repository.js';
 import { AbsenceNoticesService } from './absence-notices.service.js';
+import { AbsenceAskService } from './absence-ask.service.js';
+import { AbsencePeopleRepository } from './absence-people.repository.js';
+import { AbsenceReasonsRepository } from './absence-reasons.repository.js';
+import { InternalAbsenceController } from './internal-absence.controller.js';
 import { AttendanceController } from './attendance.controller.js';
 import { AttendanceNoticeProcessor } from './attendance-notice.processor.js';
 import { AttendanceNoticeService } from './attendance-notice.service.js';
@@ -43,6 +47,7 @@ import { AttendanceService } from './attendance.service.js';
     DayAttendanceController,
     AttendanceController,
     AbsenceNoticesController,
+    InternalAbsenceController,
   ],
   providers: [
     AttendanceRepository,
@@ -55,6 +60,9 @@ import { AttendanceService } from './attendance.service.js';
     AttendanceNoticeProcessor,
     AbsenceNoticesRepository,
     AbsenceNoticesService,
+    AbsencePeopleRepository,
+    AbsenceReasonsRepository,
+    AbsenceAskService,
     AttendanceCron,
   ],
   exports: [

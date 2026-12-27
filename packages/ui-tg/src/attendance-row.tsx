@@ -1,6 +1,5 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { CheckCircle2, Clock4, FileText, Minus, XCircle } from 'lucide-react';
-import { type ReactElement, type ReactNode, useRef } from 'react';
+import type { ReactNode } from 'react';
 import { type ChipTone, StatusChip } from './status-chip.js';
 
 /** Davomat holati (FR-ATT-1). Standart — keldi (FR-ATT-2). */
@@ -10,113 +9,64 @@ export type AttendanceMark =
   | { kind: 'late'; minutes: number }
   | { kind: 'excused' };
 
-const LONG_PRESS_MS = 450;
+const CHIPS: Record<AttendanceMark['kind'], { tone: ChipTone; label: string }> = {
+  present: { tone: 'success', label: t.attendance.present },
+  absent: { tone: 'danger', label: t.attendance.absent },
+  late: { tone: 'warning', label: t.attendance.lateShort },
+  excused: { tone: 'muted', label: t.attendance.excused },
+};
 
-export function markChip(mark: AttendanceMark): {
-  tone: ChipTone;
-  label: string;
-  icon: ReactElement;
-} {
-  const icon = 'size-4';
-  switch (mark.kind) {
-    case 'present':
-      return {
-        tone: 'success',
-        label: t.attendance.present,
-        icon: <CheckCircle2 className={icon} aria-hidden />,
-      };
-    case 'absent':
-      return {
-        tone: 'danger',
-        label: t.attendance.absent,
-        icon: <XCircle className={icon} aria-hidden />,
-      };
-    case 'late':
-      return {
-        tone: 'warning',
-        label: t.attendance.lateMinutes.replace('{n}', String(mark.minutes)),
-        icon: <Clock4 className={icon} aria-hidden />,
-      };
-    case 'excused':
-      return {
-        tone: 'muted',
-        label: t.attendance.excused,
-        icon: <FileText className={icon} aria-hidden />,
-      };
-  }
-}
+const UNMARKED = { tone: 'muted' as ChipTone, label: t.staffAttendance.unmarked };
 
 interface Props {
   name: string;
   mark: AttendanceMark;
-  /** Ota-ona oldindan "sababli" xabar bergan (FR-ATT-7). */
-  preExcused?: boolean;
-  /** Teginish: keldi ↔ kelmadi. */
+  /** Ism tagidagi kichik matn: kelmaslik sababi, kechikish daqiqasi. */
+  note?: ReactNode;
+  /** Teginish: holat navbat bilan almashadi. */
   onToggle: () => void;
-  /** Uzoq bosish: kech qoldi / sababli menyusi. */
-  onMore: () => void;
   disabled?: boolean;
   /** Davomat yopilgan (BR-30): faqat koʻrish — bosilmaydi, lekin ism xira emas. */
   locked?: boolean;
   /** Belgi hali qoʻyilmagan (yopilgan darsda «Keldi» deb koʻrinmasin). */
   unmarked?: boolean;
-  /** Qator ostidagi qo'shimcha (masalan, baho — MT-02, T-217); teginishga kirmaydi. */
+  /** Ism va holat orasida (baho katagi) — teginishga kirmaydi. */
+  field?: ReactNode;
+  /** Holatdan keyin (izoh qalami) — teginishga kirmaydi. */
+  action?: ReactNode;
+  /** Qator ostida (izoh, 0–5 baho tugmalari) — teginishga kirmaydi. */
   children?: ReactNode;
 }
 
-const UNMARKED: ReturnType<typeof markChip> = {
-  tone: 'muted',
-  label: t.staffAttendance.unmarked,
-  icon: <Minus className="size-4" aria-hidden />,
-};
-
-/** MT-02 qatori: butun qator — bitta katta teginish maydoni (20 kishi ≤ 20 s, 11-ux §5). */
+/**
+ * MT-02 qatori (ustoz-1b maketi): ism | baho katagi | holat | qalam. Holat tugmasi butun qatorni
+ * qoplaydi (20 kishi ≤ 20 s, 11-ux §5), katak va qalam uning ustida turadi. Uzun ism kesilmaydi —
+ * ikkinchi qatorga oʻtadi (320 px).
+ */
 export function AttendanceRow(p: Props) {
-  const { name, mark, preExcused, onToggle, onMore, disabled } = p;
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const long = useRef(false);
-  const chip = p.unmarked ? UNMARKED : markChip(mark);
-  const start = () => {
-    long.current = false;
-    timer.current = setTimeout(() => {
-      long.current = true;
-      onMore();
-    }, LONG_PRESS_MS);
-  };
-  const stop = () => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = null;
-  };
+  const chip = p.unmarked ? UNMARKED : CHIPS[p.mark.kind];
   return (
     <li className="border-b border-border last:border-0">
-      <button
-        type="button"
-        disabled={disabled || p.locked}
-        aria-label={`${name}: ${chip.label}`}
-        onPointerDown={start}
-        onPointerUp={stop}
-        onPointerLeave={stop}
-        onContextMenu={(e) => {
-          e.preventDefault();
-          if (!long.current) onMore();
-          long.current = true;
-        }}
-        onClick={() => (long.current ? (long.current = false) : onToggle())}
-        className={`flex min-h-14 w-full select-none items-center gap-3 px-4 py-2 text-left enabled:active:bg-surface ${p.locked ? '' : 'disabled:opacity-60'}`}
-      >
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-base text-text">{name}</span>
-          {preExcused && (
-            <span className="flex items-center gap-1 text-sm text-text-muted">
-              <FileText className="size-3.5" aria-hidden />
-              {t.attendance.preExcused}
-            </span>
-          )}
+      <div className="relative flex min-h-13 items-center gap-1.5 py-1 pr-3 pl-4 min-[360px]:gap-2">
+        <button
+          type="button"
+          disabled={p.disabled || p.locked}
+          aria-label={`${p.name}: ${chip.label}`}
+          onClick={p.onToggle}
+          className="absolute inset-0 enabled:active:bg-surface"
+        />
+        <div
+          className={`pointer-events-none relative flex min-w-0 flex-1 flex-col ${p.disabled && !p.locked ? 'opacity-60' : ''}`}
+        >
+          <span className="text-base leading-snug break-words text-text">{p.name}</span>
+          {p.note && <span className="text-sm break-words text-text-muted">{p.note}</span>}
+        </div>
+        {p.field && <div className="relative shrink-0">{p.field}</div>}
+        <span className="pointer-events-none relative shrink-0">
+          <StatusChip tone={chip.tone}>{chip.label}</StatusChip>
         </span>
-        <StatusChip tone={chip.tone} icon={chip.icon}>
-          {chip.label}
-        </StatusChip>
-      </button>
+        {p.action && <div className="relative -mr-2 shrink-0">{p.action}</div>}
+      </div>
       {p.children && <div className="px-4 pb-3">{p.children}</div>}
     </li>
   );

@@ -142,6 +142,9 @@ export const errorMessages = {
   PAYMENT_IN_FUTURE: 'Toʻlov sanasi kelajakda boʻlmaydi.',
   PERIOD_IN_FUTURE: 'Kelajak oy uchun hisob yozilmaydi — oy boshida oʻzi yoziladi.',
   ATTENDANCE_FUTURE: 'Dars kuni hali kelmagan — davomat dars kuni belgilanadi.',
+  ABSENCE_DATE_PAST: 'Oʻtgan kun uchun oldindan aytib boʻlmaydi. Boshqa kunni tanlang.',
+  ABSENCE_LESSON_STARTED:
+    'Bu kungi dars boshlangan, endi oldindan aytib boʻlmaydi. Sababini markazga yozing.',
   STUDENT_NOT_ENROLLED: 'Oʻquvchi ushbu dars sanasida guruhga yozilmagan.',
   LESSON_CANCELLED: 'Bekor qilingan dars uchun davomat kiritilmaydi.',
   GRADE_SCALE_EXCEEDED: 'Kiritilgan baho guruh baholash shkalasidan oshib ketdi.',

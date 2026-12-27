@@ -5,7 +5,6 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { changedGrades, draftComments, lessonGrades } from '../../data/grades-map.js';
-import { AttendanceView } from './attendance.js';
 import { GradesView, type GradesViewProps } from './grades.js';
 import { LESSON, ROSTER } from './mock.js';
 
@@ -175,26 +174,5 @@ describe('MT-02b Baholar (FR-GRD-1, BR-33, BR-37)', () => {
       comments: [c('c2', 'yangi'), c('c1', 'eski')],
     });
     expect(r.comments?.s1?.map((x) => x.text)).toEqual(['eski', 'yangi']);
-  });
-
-  it('T-185: davomat saqlangan — katta tugma «Baho qoʻyish»; oʻzgartirilsa yana «Saqlash»', () => {
-    const onGrades = vi.fn();
-    const wa = createFakeWebApp();
-    wrap(
-      wa,
-      <AttendanceView
-        lesson={LESSON}
-        students={ROSTER}
-        saved={{}}
-        onSave={vi.fn()}
-        onGrades={onGrades}
-      />,
-    );
-    expect(wa.MainButton.params.text).toBe(g.open);
-    expect(wa.MainButton.params.is_visible).toBe(true);
-    act(() => wa.MainButton.click());
-    expect(onGrades).toHaveBeenCalledOnce();
-    fireEvent.click(screen.getByText(ROSTER[0]!.name));
-    expect(wa.MainButton.params.text).toMatch(/^Saqlash/);
   });
 });

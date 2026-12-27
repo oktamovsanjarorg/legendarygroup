@@ -3,6 +3,7 @@ import { CopyField, ListItem, Section, StatusChip } from '@lg/ui-tg';
 import { KeyRound, Unlink } from 'lucide-react';
 import { useState } from 'react';
 import type { AttendanceHistoryItem } from '../../data/staff-profile.js';
+import { AbsenceNote } from '../common/absence-note.js';
 import { EmptyRow, Screen } from './form-kit.js';
 import { ConfirmSheet, PeriodBar } from './kit.js';
 
@@ -101,10 +102,28 @@ export function StudentAttendanceView(p: {
             key={i.id}
             title={`${formatYmd(i.date)}, ${i.startTime.slice(0, 5)}`}
             subtitle={[i.groupName, i.note].filter(Boolean).join(' · ')}
+            meta={i.status === 'absent' && <AbsenceNote reasons={i.absenceReasons} />}
             after={<StatusChip tone={TONES[i.status]}>{statusText(i)}</StatusChip>}
           />
         ))}
       </Section>
     </Screen>
+  );
+}
+
+/** BR-31a: oʻquvchi kartasi — oxirgi kelmagan darslari va sababi; yoʻq boʻlsa chiqmaydi. */
+export function RecentAbsences({ items }: { items: readonly AttendanceHistoryItem[] }) {
+  if (items.length === 0) return null;
+  return (
+    <Section title={t.student.absences}>
+      {items.map((i) => (
+        <ListItem
+          key={i.id}
+          title={formatYmd(i.date)}
+          subtitle={i.groupName}
+          meta={<AbsenceNote reasons={i.absenceReasons} />}
+        />
+      ))}
+    </Section>
   );
 }
