@@ -25,10 +25,21 @@ export interface GuardianLastTest {
   groupAverage: number | null;
 }
 
+/** T-535 «Test berildi»: hozir ochiq test va farzand ishlaganmi (kalit va savollar yoʻq). */
+export interface GuardianAssignedTest {
+  testId: string;
+  title: string;
+  questionCount: number;
+  closesAt: string | null;
+  status: 'not_started' | 'in_progress' | 'done';
+}
+
 export interface GuardianHome {
   studentId: string;
   attention: GuardianAttention[];
   lastTest: GuardianLastTest | null;
+  /** Hozir ochiq testlar; eski server yubormaydi. */
+  assignedTests?: GuardianAssignedTest[];
 }
 
 // ---------------- T-261: ota-ona test natijasi (MG-03, onlayn test) ----------------

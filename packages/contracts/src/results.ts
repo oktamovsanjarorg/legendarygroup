@@ -202,7 +202,8 @@ export const OverviewResponse = z.object({
 
 export const TestResultsResponse = z.object({
   test: ResultsTestInfo.extend({
-    groupId: z.uuid(),
+    /** T-535: bir nechta guruhli testda — `null`, `groupName`da hammasi vergul bilan. */
+    groupId: z.uuid().nullable(),
     groupName: z.string(),
     sections: z.array(z.object({ name: z.string(), maxScore: z.number().int() })),
   }),

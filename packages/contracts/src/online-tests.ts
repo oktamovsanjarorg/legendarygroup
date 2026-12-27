@@ -26,6 +26,8 @@ export const ONLINE_TEST_LIMITS = {
   maxSections: 12,
   maxTextAnswerLen: 120,
   maxAlternatives: 8,
+  maxTargetGroups: 50,
+  maxTargetStudents: 500,
 } as const;
 
 const L = ONLINE_TEST_LIMITS;
@@ -48,6 +50,14 @@ export const OnlineTestSettingsSchema = z
     path: ['closesAt'],
   });
 export type OnlineTestSettings = z.infer<typeof OnlineTestSettingsSchema>;
+
+/** Bazada saqlanadigan sozlama: soʻrovdagi maydonlar + serverning oʻzi yozadigan ikki vaqt (T-535). */
+export type StoredTestSettings = Partial<OnlineTestSettings> & {
+  /** Yuborilmagan testning rejalangan boshlanishi; yuborilganda `opensAt`ga oʻtadi. */
+  plannedAt?: string;
+  /** «Test ochildi» eventi yozilgan vaqt — rejalangan test bir marta xabar qiladi. */
+  notifiedAt?: string;
+};
 
 const Num = z.union([z.number().finite(), z.string().regex(/^-?\d+(\.\d+)?$/u)]);
 const Choice = z.string().regex(/^[a-f]$/u);
@@ -99,30 +109,12 @@ export type AttemptAnswers = z.infer<typeof AttemptAnswersSchema>;
 const YMD = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u);
 const Sections = z.array(OnlineSectionSchema).min(1).max(L.maxSections);
 
-export const CreateOnlineTestRequest = z.object({
-  groupId: z.string().uuid(),
-  title: z.string().trim().min(1).max(120),
-  date: YMD,
-  questionCount: z.number().int().min(L.minQuestions).max(L.maxQuestions),
-  scale: z.enum(TEST_SCALES).default('percent'),
-  settings: OnlineTestSettingsSchema.optional(),
-  /** Berilmasa — bitta bo'lim, har savol 1 ball. */
-  sections: Sections.optional(),
+/** T-535: test kimga — guruhlar va/yoki alohida oʻquvchilar; ikkalasi ham boʻsh — «hozircha hech kim». */
+export const TestTargetsSchema = z.object({
+  groupIds: z.array(z.string().uuid()).max(L.maxTargetGroups).default([]),
+  studentIds: z.array(z.string().uuid()).max(L.maxTargetStudents).default([]),
 });
-export type CreateOnlineTestRequest = z.infer<typeof CreateOnlineTestRequest>;
-
-/** Savollar soni va bo'limlar urinish boshlangach o'zgarmaydi (natijalar buziladi). */
-export const UpdateOnlineTestRequest = z.object({
-  title: z.string().trim().min(1).max(120).optional(),
-  date: YMD.optional(),
-  questionCount: z.number().int().min(L.minQuestions).max(L.maxQuestions).optional(),
-  scale: z.enum(TEST_SCALES).optional(),
-  settings: OnlineTestSettingsSchema.optional(),
-  sections: Sections.optional(),
-  /** Savollar fayli (PDF/rasm) — `files` modulida yuklangan; null — olib tashlash. */
-  fileId: z.string().uuid().nullable().optional(),
-});
-export type UpdateOnlineTestRequest = z.infer<typeof UpdateOnlineTestRequest>;
+export type TestTargets = z.infer<typeof TestTargetsSchema>;
 
 /** Kalit: matn (`1-a 2-b …` yoki `abcd…`, variantli) yoki har savol uchun aniq javob (null — hali yo'q). */
 export const SetAnswerKeyRequest = z.union([
@@ -139,6 +131,63 @@ export const SetAnswerKeyRequest = z.union([
 ]);
 export type SetAnswerKeyRequest = z.infer<typeof SetAnswerKeyRequest>;
 
+const OnlineTestFields = z.object({
+  title: z.string().trim().min(1).max(120),
+  date: YMD,
+  questionCount: z.number().int().min(L.minQuestions).max(L.maxQuestions),
+  scale: z.enum(TEST_SCALES).default('percent'),
+  settings: OnlineTestSettingsSchema.optional(),
+  /** Berilmasa — bitta bo'lim, har savol 1 ball. */
+  sections: Sections.optional(),
+  targets: TestTargetsSchema.optional(),
+  /** Savollar fayli (`test_paper`), oldindan yuklangan. */
+  fileId: z.string().uuid().optional(),
+  key: SetAnswerKeyRequest.optional(),
+  /** Darhol yuborish: test, fayl, kalit va «Test ochildi» eventi bitta tranzaksiyada. */
+  send: z.boolean().default(false),
+});
+
+/** T-535: yuborish uchun kalit, fayl va kamida bitta oluvchi kerak — xabar savolsiz ketmaydi. */
+const canSend = (r: { send: boolean; key?: unknown; fileId?: string; targets?: TestTargets }) =>
+  !r.send ||
+  (r.key !== undefined &&
+    r.fileId !== undefined &&
+    (r.targets?.groupIds.length ?? 0) + (r.targets?.studentIds.length ?? 0) > 0);
+const CAN_SEND = { message: 'Yuborish uchun kalit, fayl va oluvchi kerak', path: ['send'] };
+
+export const CreateOnlineTestRequest = OnlineTestFields.extend({
+  /** Klient bergan ID: tarmoq uzilib qayta bosilsa, ikkinchi test ochilmaydi. */
+  id: z.string().uuid().optional(),
+  /** Eski klient (bitta guruh); yangisi — `targets`. */
+  groupId: z.string().uuid().optional(),
+})
+  .refine((r) => r.groupId !== undefined || r.targets !== undefined, {
+    message: 'targets kerak',
+    path: ['targets'],
+  })
+  .refine(canSend, CAN_SEND);
+export type CreateOnlineTestRequest = z.infer<typeof CreateOnlineTestRequest>;
+
+/** T-535: yuborilmagan testni «Yangi test» formasidan toʻliq saqlash (va xohlansa yuborish). */
+export const SaveOnlineTestRequest = OnlineTestFields.required({ targets: true }).refine(
+  canSend,
+  CAN_SEND,
+);
+export type SaveOnlineTestRequest = z.infer<typeof SaveOnlineTestRequest>;
+
+/** Savollar soni va bo'limlar urinish boshlangach o'zgarmaydi (natijalar buziladi). */
+export const UpdateOnlineTestRequest = z.object({
+  title: z.string().trim().min(1).max(120).optional(),
+  date: YMD.optional(),
+  questionCount: z.number().int().min(L.minQuestions).max(L.maxQuestions).optional(),
+  scale: z.enum(TEST_SCALES).optional(),
+  settings: OnlineTestSettingsSchema.optional(),
+  sections: Sections.optional(),
+  /** Savollar fayli (PDF/rasm) — `files` modulida yuklangan; null — olib tashlash. */
+  fileId: z.string().uuid().nullable().optional(),
+});
+export type UpdateOnlineTestRequest = z.infer<typeof UpdateOnlineTestRequest>;
+
 /** draft — ochilmagan; scheduled — ochilish vaqti kelmagan; open — topshirish mumkin; closed — yopilgan. */
 export const ONLINE_TEST_STATES = ['draft', 'scheduled', 'open', 'closed'] as const;
 export type OnlineTestState = (typeof ONLINE_TEST_STATES)[number];
@@ -146,19 +195,60 @@ export type OnlineTestState = (typeof ONLINE_TEST_STATES)[number];
 /** Ustoz ko'rinishi (kalitsiz). */
 export interface OnlineTestView {
   id: string;
-  groupId: string;
+  /** Faqat bitta guruhga berilgan testda; koʻp guruh yoki oʻquvchilar — `targets`. */
+  groupId: string | null;
+  targets: TestTargetsView;
   title: string;
   date: string;
   mode: 'online';
   questionCount: number;
   scale: TestScale;
-  settings: Partial<OnlineTestSettings>;
+  settings: StoredTestSettings;
   sections: OnlineSection[];
   fileId: string | null;
+  /** Savollar matni testning oʻzida (yozilgan yoki Word/Excel'dan) — fayl shart emas. */
+  hasQuestions: boolean;
   keyVersion: number;
   /** Kalitda nechta savol bor (questionCount ga teng bo'lmaguncha test ochilmaydi). */
   keyCount: number;
   state: OnlineTestState;
+  /** Hozirgi oluvchilar soni (ikki guruhdagi oʻquvchi — bir marta). */
+  audience: number;
+  /** Natijalar eʼlon qilinganmi va oxirgi eʼlondan keyin yangi natija bormi (ota-onaga ketmagan). */
+  published: boolean;
+  unsentResults: boolean;
+}
+
+/** Test kimga berilgan. Ustozga faqat oʻzi koʻra oladigan guruh va oʻquvchilar nomi bilan. */
+export interface TestTargetsView {
+  groups: { id: string; name: string }[];
+  students: { id: string; fullName: string }[];
+}
+
+/** «Testlar» roʻyxati qatori: hamma guruhlar bitta roʻyxatda, test bir marta. */
+export interface TeacherTestItem {
+  id: string;
+  title: string;
+  date: string;
+  mode: TestMode;
+  /** Oddiy (qogʻoz) testda: eʼlon qilingan — `closed`, aks holda `draft`. */
+  state: OnlineTestState;
+  opensAt: string | null;
+  closesAt: string | null;
+  questionCount: number | null;
+  groups: { id: string; name: string }[];
+  /** Alohida tanlangan oʻquvchilar soni. */
+  students: number;
+  audience: number;
+  /** Topshirganlar (oddiy testda — balli kiritilganlar). */
+  submitted: number;
+  averagePercent: number | null;
+}
+
+/** «Kimga» ekrani: tanlash mumkin boʻlgan guruhlar va ularning bugungi oʻquvchilari. */
+export interface TestAudienceOptions {
+  groups: { id: string; name: string; role: 'main' | 'assistant' | null }[];
+  students: { id: string; fullName: string; groupIds: string[] }[];
 }
 
 /** Faqat xodimga (test.manage). */

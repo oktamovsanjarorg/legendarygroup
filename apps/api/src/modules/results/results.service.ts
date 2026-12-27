@@ -26,8 +26,10 @@ import type { RequestUser } from '../auth/index.js';
 import { GroupScopeService } from '../org/index.js';
 import { PermissionsService } from '../rbac/index.js';
 import { StudentScopeService } from '../students/index.js';
+import { TestAccessService } from '../tests/index.js';
 import { ResultsDetailRepository } from './results-detail.repository.js';
 import { ResultsRepository } from './results.repository.js';
+import { ownTests } from './student-tests.logic.js';
 
 const STAFF = new Set(['director', 'admin', 'teacher']);
 const notFound = () => new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
@@ -46,6 +48,7 @@ export class ResultsService {
     @Inject(ResultsDetailRepository) private readonly detail: ResultsDetailRepository,
     @Inject(GroupScopeService) private readonly groupScope: GroupScopeService,
     @Inject(StudentScopeService) private readonly studentScope: StudentScopeService,
+    @Inject(TestAccessService) private readonly tests: TestAccessService,
     @Inject(PermissionsService) private readonly permissions: PermissionsService,
   ) {}
 
@@ -90,23 +93,41 @@ export class ResultsService {
   /** Qoralama test — 404: natijasi hali e'lon qilinmagan. */
   async test(user: RequestUser, q: TestResultsQueryInput): Promise<TestResultsResponse> {
     await this.assertGroupReports(user);
-    const raw = await this.detail.test(q.testId);
-    if (!raw?.published) throw notFound();
-    await this.groupScope.assertVisible(user, raw.groupId);
-    return buildTestReport(raw);
+    const access = await this.tests.load(user, q.testId);
+    const { test, visible, limit } = access;
+    if (test.status !== 'published') throw notFound();
+    const [results, enrolled] = await Promise.all([
+      this.detail.testRows(test.id, limit),
+      this.tests.roster(access),
+    ]);
+    const groups = visible.flatMap((x) => x.groupName ?? []);
+    return buildTestReport({
+      id: test.id,
+      title: test.title,
+      date: test.date,
+      maxScore: test.maxScore,
+      groupId: test.groupId,
+      groupName: groups.length ? groups.join(', ') : t.selectedStudents,
+      sections: test.sections.map((s) => ({ name: s.name, maxScore: s.maxScore })),
+      results,
+      enrolled: enrolled.map((s) => ({ studentId: s.id, code: s.code, fullName: s.fullName })),
+    });
   }
 
   async student(user: RequestUser, q: StudentResultsQueryInput): Promise<StudentResultsResponse> {
     await this.studentScope.assertVisible(user, q.studentId);
     const staff = STAFF.has(user.role);
     const scope = staff ? this.groupScope.scopeFor(user) : ({ kind: 'all' } as const);
-    const [student, groupIds, comments] = await Promise.all([
+    const createdBy = user.role === 'teacher' ? user.id : undefined;
+    const [student, groupIds, comments, individual] = await Promise.all([
       this.detail.student(q.studentId),
       this.detail.groupsOfStudent(q.studentId, q, scope),
       this.detail.comments(q.studentId, q, !staff),
+      this.detail.individualTests(q.studentId, q, createdBy),
     ]);
     if (!student) throw notFound();
-    const raws = await this.repo.load(groupIds, q, q.studentId);
+    const raws = ownTests(await this.repo.load(groupIds, q, q.studentId), individual, q.studentId);
+    const alone = new Set(individual.map((x) => x.id));
     const groups = raws.flatMap((r) => {
       const own = comments
         .filter((c) => c.groupId === r.group.id)
@@ -114,11 +135,9 @@ export class ResultsService {
       const part = studentPart(buildJournal(r, q), q.studentId, own);
       if (!part) return [];
       // Mijoz talabi: ota-ona test boʻyicha oʻrinni (reytingni) koʻrmaydi.
-      return [
-        user.role === 'guardian'
-          ? { ...part, tests: part.tests.map((x) => ({ ...x, rank: null })) }
-          : part,
-      ];
+      // Alohida berilgan testda ham oʻrin yoʻq: guruh reytingiga kirmaydi (T-535).
+      const noRank = (id: string) => user.role === 'guardian' || alone.has(id);
+      return [{ ...part, tests: part.tests.map((x) => (noRank(x.id) ? { ...x, rank: null } : x)) }];
     });
     return {
       student,

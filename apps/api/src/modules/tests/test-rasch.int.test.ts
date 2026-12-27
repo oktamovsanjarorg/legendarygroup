@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
+import { attachPaper } from '../../test/test-paper.js';
 
 let t: TestApp;
 let db: Database;
@@ -94,6 +95,7 @@ async function onlineTest(submitters: number): Promise<string> {
   const id = idOf(made);
   const key = await call('PUT', `tests/${id}/key`, teacher, { text: 'abcd', written: '5: 12,5' });
   expect(key.statusCode, key.body).toBe(200);
+  await attachPaper(db, id);
   expect((await call('POST', `tests/${id}/open`, teacher)).statusCode).toBe(201);
   for (const [i, token] of pupils.slice(0, submitters).entries()) {
     await call('POST', `tests/${id}/attempt`, token);

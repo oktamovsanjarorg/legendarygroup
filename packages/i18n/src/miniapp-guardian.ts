@@ -23,6 +23,10 @@ export const guardianMessages = {
   },
   /** 42-band (Sanjar): ota-ona uchun bitta oddiy ekran. */
   simpleHome: {
+    testGiven: 'Test berildi',
+    testNotStarted: 'Hali ishlamadi',
+    testInProgress: 'Hozir ishlayapti',
+    testDone: 'Ishlab boʻldi',
     attendance: 'Bu oy davomat',
     tests: 'Testlar oʻrtachasi',
     up: 'oʻtgan oydan yaxshi',

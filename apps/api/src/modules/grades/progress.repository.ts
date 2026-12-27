@@ -9,6 +9,7 @@ import {
   students,
   testResults,
   tests,
+  testTargets,
 } from '@lg/db';
 import { and, desc, eq, gte, isNull, lte, or, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
@@ -34,6 +35,11 @@ export interface TestStatRow {
   studentId: string;
   averageTestScorePercent: number;
 }
+
+/** T-535: test shu guruhga berilgan (alohida o'quvchilarga berilgani guruh reytingiga kirmaydi). */
+const toGroup = (groupId: string) =>
+  sql`exists (select 1 from ${testTargets} where ${testTargets.testId} = ${tests.id}
+    and ${testTargets.groupId} = ${groupId})`;
 
 @Injectable()
 export class ProgressRepository {
@@ -120,7 +126,7 @@ export class ProgressRepository {
       })
       .from(testResults)
       .innerJoin(tests, eq(tests.id, testResults.testId))
-      .where(and(eq(tests.groupId, groupId), eq(tests.status, 'published')))
+      .where(and(toGroup(groupId), eq(tests.status, 'published')))
       .groupBy(testResults.studentId);
 
     return new Map(rows.map((r) => [r.studentId, Number(r.avgPercent)]));
@@ -158,8 +164,14 @@ export class ProgressRepository {
       .limit(50);
   }
 
-  /** O'quvchining e'lon qilingan test natijalari */
-  async getStudentTestResults(studentId: string, groupId: string) {
+  /**
+   * O'quvchining e'lon qilingan test natijalari: shu guruhga berilgan va alohida o'ziga berilganlar (T-535).
+   * `teacherId` — ustoz ko'rayotgan bo'lsa: alohida berilganlardan faqat o'zi yaratgani.
+   */
+  async getStudentTestResults(studentId: string, groupId: string, teacherId?: string) {
+    const alone = sql`exists (select 1 from ${testTargets} where ${testTargets.testId} = ${tests.id}
+      and ${testTargets.studentId} = ${studentId})`;
+    const individual = and(alone, teacherId ? eq(tests.createdBy, teacherId) : undefined);
     const rows = await this.db
       .select({
         testId: tests.id,
@@ -174,8 +186,8 @@ export class ProgressRepository {
       .where(
         and(
           eq(testResults.studentId, studentId),
-          eq(tests.groupId, groupId),
           eq(tests.status, 'published'),
+          or(toGroup(groupId), individual),
         ),
       )
       .orderBy(desc(tests.date));

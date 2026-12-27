@@ -6,11 +6,16 @@ import type {
   ImportPreviewResponse,
   RoleCode,
   RosterResult,
+  TeacherTestItem,
+  TestAudienceOptions,
   TestDetailResponse,
   TestItem,
   TestListItem,
   TestResultItem,
 } from '@lg/contracts';
+import { miniappMessages as t } from '@lg/i18n';
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import { fixedClock } from './data/clock.js';
 
@@ -81,6 +86,36 @@ export const baseTest = (over: Partial<TestItem> = {}): TestItem => ({
   ...over,
 });
 
+/** «Testlar» qatori: qogʻoz test `IELTS B2` guruhida. */
+const teacherItem = (x: TestListItem): TeacherTestItem => ({
+  id: x.id,
+  title: x.title,
+  date: x.date,
+  mode: x.mode ?? 'offline',
+  state: x.status === 'published' ? 'closed' : 'draft',
+  opensAt: null,
+  closesAt: null,
+  questionCount: null,
+  groups: [{ id: 'g1', name: 'IELTS B2' }],
+  students: 0,
+  audience: 1,
+  submitted: x.resultsCount,
+  averagePercent: null,
+});
+
+/** «Kimga»: ikki guruh; Vali ikkalasida ham bor. */
+export const AUDIENCE: TestAudienceOptions = {
+  groups: [
+    { id: 'g1', name: 'IELTS B2', role: 'main' },
+    { id: 'g2', name: 'IELTS B1', role: 'assistant' },
+  ],
+  students: [
+    { id: 's1', fullName: 'Hasan Valiyev', groupIds: ['g1'] },
+    { id: 's2', fullName: 'Vali Karimov', groupIds: ['g1', 'g2'] },
+    { id: 's3', fullName: 'Oʻgʻiloy Sobirova', groupIds: ['g2'] },
+  ],
+};
+
 type Body = { title?: string; date?: string; maxScore?: number } | null;
 
 function createTest(body: Body, st: TestsState): Response {
@@ -102,7 +137,8 @@ function testDetail(st: TestsState): Response {
 }
 
 function testListOrDetailResponse(path: string, method: string, body: Body, st: TestsState) {
-  if (path === '/tests?groupId=g1') return json(200, st.list);
+  if (path.startsWith('/tests/mine')) return json(200, st.list.map(teacherItem));
+  if (path === '/tests/whom') return json(200, AUDIENCE);
   if (path === '/tests' && method === 'POST') return createTest(body, st);
   if (method === 'POST' && /^\/tests\/t-[^/]+\/publish$/.test(path)) {
     st.published = true;
@@ -264,4 +300,15 @@ export function setupApi(opts: {
   });
 
   return calls;
+}
+
+/** Guruh sahifasidagi «Testlar» (yon panelda ham shu nomli band bor — sahifadagisi oxirgisi). */
+export async function openGroupTests() {
+  await userEvent.click(await screen.findByRole('button', { name: t.tabs.groups }));
+  await userEvent.click(await screen.findByText('IELTS B2'));
+  await screen.findByText(t.groups.journal);
+  const entry = screen.getAllByText(t.groups.tests).at(-1);
+  if (!entry) throw new Error('guruhda «Testlar» yoʻq');
+  await userEvent.click(entry);
+  await screen.findByRole('button', { name: t.testsHub.new });
 }
