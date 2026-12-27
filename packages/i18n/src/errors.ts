@@ -163,6 +163,12 @@ export const errorMessages = {
   KEY_INCOMPLETE: 'Kalit toʻliq emas: hamma savolga javob kiriting, keyin testni oching.',
   TEST_NOT_OPEN: 'Test hali ochilmagan.',
   TEST_HAS_ATTEMPTS: 'Oʻquvchilar boshlagan — savollar soni va boʻlimlarni oʻzgartirib boʻlmaydi.',
+  TEST_ALREADY_SENT: 'Test yuborilgan — endi uning sahifasidan oʻzgartiring.',
+  TEST_FILE_REQUIRED: 'Avval savollar faylini qoʻshing: oʻquvchilar savolsiz test olmasin.',
+  TEST_NO_TARGETS: 'Kimga yuborishni tanlang: guruh yoki oʻquvchi.',
+  TEST_CLOSES_IN_PAST: 'Tugash vaqti oʻtib ketgan yoki boshlanishidan oldin — uni oʻzgartiring.',
+  TEST_TARGET_HAS_ATTEMPT:
+    'Testni boshlagan oʻquvchini yoki uning guruhini olib tashlab boʻlmaydi.',
   ATTEMPT_CLOSED: 'Vaqt tugagan yoki test topshirilgan — javob qabul qilinmaydi.',
   ANSWERS_INVALID: 'Javoblar notoʻgʻri: savol raqami testda yoʻq.',
   TEST_NO_RESULTS: 'Natija kiritilmagan — eʼlon qilish uchun avval natijalarni yuklang.',

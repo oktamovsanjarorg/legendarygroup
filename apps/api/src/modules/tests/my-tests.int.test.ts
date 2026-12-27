@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
+import { attachPaper } from '../../test/test-paper.js';
 import { AttemptsRegradeService } from './attempts-regrade.service.js';
 
 let t: TestApp;
@@ -38,6 +39,7 @@ async function openTest(settings: object = { timeLimitMin: 30 }, open = true): P
     }),
   );
   await call('PUT', `tests/${id}/key`, teacher, { text: 'abcda' });
+  await attachPaper(db, id);
   if (open) expect((await call('POST', `tests/${id}/open`, teacher)).statusCode).toBe(201);
   return id;
 }

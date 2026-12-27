@@ -52,8 +52,13 @@ export interface EventPayloads {
   StaffSessionReuseDetected: { userId: string; familyId: string };
   TelegramChatBlocked: { chatId: string; description: string };
   TelegramSendFailed: { notificationId: string; error: string };
-  TestResultsPublished: { testId: string; groupId: string; title: string };
-  OnlineTestOpened: { testId: string; groupId: string; title: string; closesAt: string | null };
+  TestResultsPublished: { testId: string; groupId: string | null; title: string };
+  OnlineTestOpened: {
+    testId: string;
+    groupId: string | null;
+    title: string;
+    closesAt: string | null;
+  };
   OnlineTestKeyChanged: { testId: string; keyVersion: number };
   EnrollmentCreated: { enrollmentId: string; studentId: string };
   EnrollmentEnded: { enrollmentId: string; studentId: string };

@@ -66,8 +66,8 @@ export function useAfterCreate(groupId: string) {
     void navigate(
       only
         ? {
-            to: '/group/$id/tests/$testId/online',
-            params: { id: groupId, testId: only },
+            to: '/tests/$testId',
+            params: { testId: only },
             replace: true,
           }
         : { to: '/group/$id/tests', params: { id: groupId }, replace: true },

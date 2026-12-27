@@ -1,13 +1,14 @@
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
-import { type Database, enrollments, students, testAttempts, tests } from '@lg/db';
+import { type Database, testAttempts, tests } from '@lg/db';
 import type { Clock } from '@lg/domain';
 import { formatDate, formatTime } from '@lg/i18n';
-import { and, eq, gte, inArray, isNotNull, isNull, lte, or, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { CronJobs } from '../../common/scheduler/cron-jobs.js';
 import { NotificationsService } from '../notifications/index.js';
 import { EventHandlers } from '../outbox/index.js';
+import { TestTargetsRepository } from './test-targets.repository.js';
 
 /** Muddat tugashiga shuncha qolganda eslatma (T-276). */
 export const REMINDER_BEFORE_MS = 60 * 60_000;
@@ -15,7 +16,6 @@ export const REMINDER_BEFORE_MS = 60 * 60_000;
 interface OnlineTest {
   id: string;
   branchId: string;
-  groupId: string;
   title: string;
   closesAt: string | null;
   timeLimitMin: number | null;
@@ -26,7 +26,7 @@ const deadline = (iso: string) =>
   `${formatDate(new Date(iso), { withYear: false })}, ${formatTime(new Date(iso))}`;
 
 /**
- * T-276 (F9): onlayn test xabarlari o'quvchiga. Ochilganda — guruhdagi botga ulangan o'quvchilarga; muddat
+ * T-276 (F9): onlayn test xabarlari o'quvchiga. Ochilganda — botga ulangan oluvchilarga; muddat
  * tugashiga 1 soat qolganda — hali topshirmaganlarga. Natija ota-onaga mavjud e'lon oqimidan ketadi
  * (`TestResultsPublished` → TestResultsNotifier). Idempotent: dedupe kaliti test + o'quvchi.
  */
@@ -38,6 +38,7 @@ export class OnlineTestNotifier implements OnModuleInit {
     @Inject(NotificationsService) private readonly notifications: NotificationsService,
     @Inject(DB_TOKEN) private readonly db: Database,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
+    @Inject(TestTargetsRepository) private readonly targets: TestTargetsRepository,
   ) {}
 
   onModuleInit(): void {
@@ -56,7 +57,7 @@ export class OnlineTestNotifier implements OnModuleInit {
   async notifyOpened(testId: string): Promise<number> {
     const [test] = await this.onlineTests(eq(tests.id, testId));
     if (!test) return 0;
-    const users = await this.studentUsers(test.groupId);
+    const users = await this.studentUsers(test.id);
     for (const u of users)
       await this.notifications.notify({
         userId: u.userId,
@@ -91,7 +92,7 @@ export class OnlineTestNotifier implements OnModuleInit {
   }
 
   private async remindTest(test: OnlineTest): Promise<number> {
-    const users = await this.studentUsers(test.groupId);
+    const users = await this.studentUsers(test.id);
     if (users.length === 0 || !test.closesAt) return 0;
     const done = await this.db
       .select({ studentId: testAttempts.studentId })
@@ -124,7 +125,6 @@ export class OnlineTestNotifier implements OnModuleInit {
       .select({
         id: tests.id,
         branchId: tests.branchId,
-        groupId: tests.groupId,
         title: tests.title,
         settings: tests.settings,
       })
@@ -137,22 +137,10 @@ export class OnlineTestNotifier implements OnModuleInit {
     }));
   }
 
-  /** Bugun guruhda faol, arxivlanmagan, botga (foydalanuvchiga) ulangan o'quvchilar. */
-  private async studentUsers(groupId: string): Promise<{ studentId: string; userId: string }[]> {
+  /** Bugungi oluvchilar (ikki guruhda bo'lsa ham bir marta), arxivlanmagan va botga ulanganlari. */
+  private async studentUsers(testId: string): Promise<{ studentId: string; userId: string }[]> {
     const today = this.clock.today();
-    const rows = await this.db
-      .select({ studentId: students.id, userId: students.userId })
-      .from(enrollments)
-      .innerJoin(students, eq(students.id, enrollments.studentId))
-      .where(
-        and(
-          eq(enrollments.groupId, groupId),
-          lte(enrollments.startDate, today),
-          or(isNull(enrollments.endDate), gte(enrollments.endDate, today)),
-          isNull(students.archivedAt),
-          isNotNull(students.userId),
-        ),
-      );
-    return rows.flatMap((r) => (r.userId ? [{ studentId: r.studentId, userId: r.userId }] : []));
+    const rows = await this.targets.audience(testId, { window: { from: today, to: today } });
+    return rows.flatMap((r) => (r.userId ? [{ studentId: r.id, userId: r.userId }] : []));
   }
 }

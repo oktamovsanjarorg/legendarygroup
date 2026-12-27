@@ -1,6 +1,5 @@
 import {
   type Database,
-  enrollments,
   type ImportRow,
   imports,
   type NewImportRow,
@@ -10,35 +9,56 @@ import {
   testResults,
   type TestRow,
   tests,
+  testTargets,
+  type Transaction,
 } from '@lg/db';
-import type { TestSectionScore } from '@lg/contracts';
+import type { TestSectionScore, TestTargets } from '@lg/contracts';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, desc, eq, gte, isNull, lte, or, sql } from 'drizzle-orm';
+import { and, desc, eq, type SQL, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import type { Clock } from '@lg/domain';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
-
-export interface GroupStudentEntry {
-  id: string;
-  code: number;
-  fullName: string;
-}
+import { legacyGroupId, receives, TestTargetsRepository } from './test-targets.repository.js';
 
 @Injectable()
 export class TestsRepository {
   constructor(
     @Inject(DB_TOKEN) private readonly db: Database,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
+    @Inject(TestTargetsRepository) private readonly targets: TestTargetsRepository,
   ) {}
 
-  async createTest(data: NewTestRow): Promise<TestRow> {
-    const [row] = await this.db.insert(tests).values(data).returning();
-    if (!row) throw new Error('TEST_CREATE_FAILED');
+  /** Test va uning oluvchilari — bitta tranzaksiyada. Shu ID bilan test bor boʻlsa — `undefined`. */
+  async createTest(
+    tx: Transaction,
+    data: Omit<NewTestRow, 'groupId'>,
+    targets: TestTargets,
+  ): Promise<TestRow | undefined> {
+    const [row] = await tx
+      .insert(tests)
+      .values({ ...data, groupId: legacyGroupId(targets) })
+      .onConflictDoNothing({ target: tests.id })
+      .returning();
+    if (row) await this.targets.insert(tx, row.id, targets);
     return row;
   }
 
-  async updateTest(id: string, patch: Partial<NewTestRow>): Promise<TestRow | undefined> {
-    const [row] = await this.db
+  transaction<T>(run: (tx: Transaction) => Promise<T>): Promise<T> {
+    return this.db.transaction(run);
+  }
+
+  /** Qatorni qulflab oʻqiydi: ikki marta bosilgan «Yuborish» bir marta bajariladi. */
+  async lockTest(tx: Transaction, id: string): Promise<TestRow | undefined> {
+    const [row] = await tx.select().from(tests).where(eq(tests.id, id)).for('update');
+    return row;
+  }
+
+  async updateTest(
+    id: string,
+    patch: Partial<NewTestRow>,
+    exec: Database | Transaction = this.db,
+  ): Promise<TestRow | undefined> {
+    const [row] = await exec
       .update(tests)
       .set({ ...patch, updatedAt: this.clock.now() })
       .where(eq(tests.id, id))
@@ -61,12 +81,19 @@ export class TestsRepository {
       .select({ test: tests, n: resultsCount.n })
       .from(tests)
       .leftJoin(resultsCount, eq(resultsCount.testId, tests.id))
-      .where(eq(tests.groupId, groupId))
+      .innerJoin(
+        testTargets,
+        and(eq(testTargets.testId, tests.id), eq(testTargets.groupId, groupId)),
+      )
       .orderBy(desc(tests.date));
     return rows.map((r) => ({ ...r.test, resultsCount: r.n ?? 0 }));
   }
 
-  async findTestResultsWithStudents(testId: string): Promise<
+  /** `limit` — ustozga faqat oʻz guruhlari oʻquvchilari (`TestAccess.limit`). */
+  async findTestResultsWithStudents(
+    testId: string,
+    limit?: SQL,
+  ): Promise<
     Array<
       TestResultRow & {
         studentName: string;
@@ -91,7 +118,12 @@ export class TestsRepository {
       })
       .from(testResults)
       .innerJoin(students, eq(testResults.studentId, students.id))
-      .where(eq(testResults.testId, testId))
+      .where(
+        and(
+          eq(testResults.testId, testId),
+          limit ? receives(testId, testResults.studentId, { limit }) : undefined,
+        ),
+      )
       .orderBy(students.code);
 
     return rows;
@@ -135,32 +167,6 @@ export class TestsRepository {
       }
       return saved;
     });
-  }
-
-  async findGroupActiveStudents(groupId: string, date: string): Promise<GroupStudentEntry[]> {
-    const rows = await this.db
-      .select({
-        id: students.id,
-        fullName: students.fullName,
-        code: students.code,
-      })
-      .from(enrollments)
-      .innerJoin(students, eq(students.id, enrollments.studentId))
-      .where(
-        and(
-          eq(enrollments.groupId, groupId),
-          lte(enrollments.startDate, date),
-          or(isNull(enrollments.endDate), gte(enrollments.endDate, date)),
-          isNull(students.archivedAt),
-        ),
-      )
-      .orderBy(students.fullName);
-
-    return rows.map((r) => ({
-      id: r.id,
-      code: Number(r.code),
-      fullName: r.fullName,
-    }));
   }
 
   async findStudentTestHistory(studentId: string): Promise<
