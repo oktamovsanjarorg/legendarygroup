@@ -10,7 +10,7 @@ interface Props {
   questionCount: number;
   variants: number;
   initial: string;
-  /** Test hali ochilmagan — «Saqlash va ochish»; ochiq/yopiq — «Saqlash» (qayta baholanadi). */
+  /** Test hali yuborilmagan — qayta baholash izohi kerak emas. */
   isDraft: boolean;
   saving?: boolean;
   /** Server xatolari (qaysi savol). */
@@ -40,7 +40,7 @@ export function OnlineKeyView({
   const cells = keyCells(text, choiceCount, variants);
   const done = cells.filter(Boolean).length;
   useMainButton({
-    text: isDraft ? m.saveAndOpen : m.saveKey,
+    text: m.saveKey,
     onClick: () => onSave(text, written),
     disabled: !text.trim() || (writtenCount > 0 && !written.trim()),
     loading: saving,

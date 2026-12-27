@@ -7,3 +7,4 @@ export * from './invoice.js';
 export * from './coverage.js';
 export * from './coverage-account.js';
 export * from './paid-months.js';
+export * from './date-correction.js';

@@ -14,7 +14,7 @@ import {
 } from '@lg/domain';
 import { Injectable } from '@nestjs/common';
 import ExcelJS from 'exceljs';
-import type { GroupStudentEntry } from './tests.repository.js';
+import type { AudienceStudent } from './test-targets.repository.js';
 
 @Injectable()
 export class ExcelTestService {
@@ -22,7 +22,7 @@ export class ExcelTestService {
     testTitle: string;
     maxScore: number;
     sections: TestSection[];
-    students: GroupStudentEntry[];
+    students: Pick<AudienceStudent, 'id' | 'code' | 'fullName'>[];
   }): Promise<Buffer> {
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet('Natijalar');

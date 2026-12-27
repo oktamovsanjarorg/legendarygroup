@@ -190,7 +190,7 @@ describe('T-302: Testlar va Excel import (Tests & Excel Import)', () => {
     for (const res of await Promise.all(tries)) expect(res.statusCode).toBe(404);
   });
 
-  it('Q-62: yordamchi ustoz testni koʻradi, lekin oʻzgartira/eʼlon qila olmaydi (403)', async () => {
+  it('Q-62 (T-535): biriktirilgan yordamchi ustoz testni koʻradi va oʻzgartiradi', async () => {
     const assistantId = await createUserWithRole(db, 'teacher');
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tashkent' }).format(
       new Date(),
@@ -203,8 +203,8 @@ describe('T-302: Testlar va Excel import (Tests & Excel Import)', () => {
     expect(assign.statusCode).toBe(200);
     const assistant = await tokenFor(t, db, assistantId, 'teacher');
     expect((await call('GET', `tests/${testId}`, assistant)).statusCode).toBe(200);
-    const publish = await call('POST', `tests/${testId}/publish`, assistant, {});
-    expect(publish.statusCode).toBe(403);
+    const renamed = await call('PATCH', `tests/${testId}`, assistant, { date: '2026-11-20' });
+    expect(renamed.statusCode).toBe(200);
   });
 
   it('BR-34: Notoʻgʻri ball rad etiladi (max_score dan oshganda)', async () => {

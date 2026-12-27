@@ -33,6 +33,8 @@ Oʻquvchi Mini App pastki panelida 4 ta asosiy boʻlim mavjud:
 
 ### 3. Natijalar
 
+> Natijalar, baholar va reyting ota-onangiz botga ulangach ochiladi. Ulanmaguncha tepada «Ota-onangizni ulang» yozuvi turadi: **Ulash → «Ota-onamni ulash»** — havolani ota-onangizga yuboring. Dars jadvali va test ishlash bunga bogʻliq emas.
+
 - **Davomat koʻrsatkichlari:** umumiy darslar soni, qatnashilgan va qoldirilgan darslar, umumiy davomat foizi.
 - **Baholar va izohlar:** ustoz tomonidan dars davomida qoʻyilgan soʻnggi baholar va izohlar.
 - **Guruhdagi oʻrin (Reyting):** oʻquvchining oʻz guruhi doirasidagi oʻrni (masalan: `#3`).

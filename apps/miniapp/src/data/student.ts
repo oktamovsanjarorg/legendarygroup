@@ -43,7 +43,7 @@ export function useTeacherStudent(groupId: string, studentId: string, meId: stri
   });
 }
 
-/** Izoh oxirgi darsga yoziladi (BR-37 muddati serverda tekshiriladi). */
+/** Izoh oxirgi darsga yoziladi (BR-37: muddat yoʻq). */
 export function useAddComment(lessonId: string, studentId: string) {
   const api = useApi();
   const qc = useQueryClient();

@@ -1565,6 +1565,14 @@
 - **Sabab (egasi, 2026-12-25):** T-527 koʻrigida topilgan xavf int testda tasdiqlandi: toʻlamagan oʻquvchi koʻchirilib, keyin «Toʻlov holati» saqlansa, oy ikkala guruhda yozilardi (600 000 + 160 000); koʻchgan guruhi toʻxtab davom etganda ham shunday (toʻlaganda ham). Prod'da koʻchirish hali boʻlmagan — taʼsirlangan oʻquvchi yoʻq. **Talablar:** BR-3, BR-4, BR-6, BR-12, BR-16, Q-102, Q-103 · **Bogʻliq:** T-145, T-527, T-529 · **Bajaruvchi:** Claude
 - **Bajarildi (2026-12-25):** koʻchirish zanjirida (`enrollment.transfer` auditi, `billedChains`) shu oy bitta aʼzolikda yozilgan boʻlsa, qolganiga yozilmaydi — `billFirstMonth` va generator bir xil; sozlashda birinchi guruhdagidan oldingi kelgan sana birinchi guruhga yoziladi. Migratsiya yoʻq, eski yozuvlar oʻzgarmaydi. Testlar: `transfer-month.int.test.ts`.
 
+### ✅ T-537 · Ortiqcha cheklovlarni yumshatish
+
+- **Sabab (egasi, 2026-12-26):** «ortiqcha cheklovlar xalaqit beryapti» — cheklovlar roʻyxatidan tasdiqlangan bandlar. **Talablar:** FR-ATT-4, FR-ATT-6, FR-STU-3, FR-PAY-9, BR-3, BR-4, BR-12, BR-30, BR-31, BR-37, BR-39, BR-51, BR-52, Q-94, Q-117, Q-142 · **Bogʻliq:** T-145, T-527, T-531, T-532 · **Bajaruvchi:** Claude
+- **Yoʻqolmaydigan yozuv:** internet tiklanganda server rad etgan davomat yoki baho «saqlanmadi» deb (oʻquvchi va dars bilan) koʻrsatiladi; vaqtinchalik xato (tarmoq, 5xx, 429) navbatda qoladi.
+- **Baho:** muddat yoʻq (BR-37). **Davomat:** ustozga 3 kun (BR-30), tuzatish xabari bir marta va tunda emas (BR-31). Savol-javob muddati (BR-48) oʻzgarmadi.
+- **Kelgan/ketgan sana (BR-51):** `POST /billing/enrollments/:id/dates/preview` va `…/dates` — bitta hisob yoʻli (koʻrish — tranzaksiya qaytariladi); domen `correctTuition`, `releaseExcess`. Mini App MS-23b.
+- **Ota-onasi ulanmagan oʻquvchi (BR-52, Q-142):** ilova qisman ochiq; server: `PermissionsGuard` (`PARENT_REQUIRED`), `ScoreLock`, `ParentLinkService`; ekran: `ParentBar`, `ResultsLocked`. Testlar: `parent-lock.int.test.ts`, `parent-bar.test.tsx`. Migratsiya yoʻq. Web panelda hozircha yoʻq (ADR 0008).
+
 ### ✅ T-534 · Kirish yoʻllarida IP boʻyicha cheklov
 
 - **Sabab (egasi, 2026-12-26):** yuk sinovida Mini App kirishi, refresh va poll yoʻllarida per-IP limit yoʻqligi koʻrindi. **Talablar:** FR-AUTH-1, FR-AUTH-4 · **Bajaruvchi:** Claude
@@ -1576,3 +1584,16 @@
 - **Server:** `enrollments.first_month_full` (0066, faqat qoʻshiladi, standart `false` — hozirgi qoida); hamma hisob bitta joydan (`billedFrom`, `enrollmentLine`): birinchi oy, generator, sana tuzatish, kredit, toʻlov muddati. `GET /billing/first-month` → `askFullMonth` — savol kerakmi. Maydon yuborilmasa — qolgan darslar.
 - **Mini App:** MS-04a «Yangi oʻquvchi», lidni aylantirish, MS-23a «Guruhga yozish», bot soʻrovini qabul qilish (kelgan kun — bugun; faqat Direktor/Admin). Botdagi bir bosishli tugma va web panel (ADR 0008) soʻramaydi — qolgan darslar.
 - Testlar: `first-month-full.int.test.ts`, `first-month-flow.test.tsx`.
+
+### ✅ T-535 · «Testlar»: pastki menyuda, bitta sahifada, bir nechta guruhga
+
+- **Sabab (egasi, 2026-12-26):** maket tasdiqlandi — «Testlar» pastki menyuda, guruhga kirish shart emas; nom, fayl, javoblar bitta sahifada; bir nechta guruhga yoki tanlangan oʻquvchilarga; yordamchi ustoz ham test bera oladi. **Talablar:** FR-TST-1, FR-TST-3…7, FR-GRD-3, FR-GRD-5, BR-34, BR-45, BR-46, Q-62 · **Bogʻliq:** T-272, T-275, T-280 · **Bajaruvchi:** Claude
+- **Baza va API:** `test_targets` (0067, faqat qoʻshiladi), `tests.group_id` boʻsh boʻlishi mumkin; `GET /tests/mine`, `PUT /tests/:id/online`, `PUT /tests/:id/targets`; qoidalar — ADR 0013 qoʻshimchasi.
+- **Ekranlar:** MT-07, MT-12, MT-14, MT-01 («Bugun»da testlar), MG-01 «Test berildi»; Direktor/Admin — «Menyu» ichida, pastki menyusi oʻzgarmadi.
+- **Tuzatilgan xatolar:** xabar savollar faylidan oldin ketardi; onlayn test natijasi «Natijalar» va ota-onaga bormasdi; forma 300, server 200 savol qabul qilardi; topshirish bilan birga kelgan oxirgi javoblar saqlanmasdi (kalit tuzatilganda ball notoʻgʻri sanalardi).
+- **Keyin (contract):** `tests.group_id` va `tests_mirror_group_target` triggerini olib tashlash.
+
+### ✅ T-536 · Koʻrikda topilgan besh xato
+
+- **Sabab (egasi, 2026-12-26):** hamma sahifa koʻrigi; koʻrinish oʻzgarmaydi, faqat xato tuzatiladi. **Talablar:** FR-GRD-5, FR-RPT-2, FR-RPT-3, BR-16, BR-17, BR-18, BR-30, BR-33 · **Bajaruvchi:** Claude
+- **Bajarildi:** tasdiqlash soʻrovida (Mini App, veb, roʻyxat) oʻquvchi, guruh, summa va kun (`ApprovalRequest.subject`); «Uy vazifasi» oʻrtachasidan faollik ajratildi (Natijalar, ota-ona xulosasi, `averageActivityGrade`) — reyting bali oʻzgarmadi; veb bosh sahifada «09:00»; `CopyField` uzun qiymatni sindiradi; 320 px da usul filtri sigʻadi. Migratsiya yoʻq.

@@ -1,6 +1,6 @@
 import type { LessonAttendance } from '@lg/contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { enqueue, flush, queued } from './attendance-queue.js';
+import { attendanceQueue } from './attendance-queue.js';
 import { roster, savedMarks, toItems } from './attendance-map.js';
 
 const att = {
@@ -33,11 +33,11 @@ describe('davomat (T-111, FR-ATT-2/6/7)', () => {
       lessonId,
       body: { clientMutationId: id, items: [] },
     });
-    enqueue(item('L1', 'a'));
-    enqueue(item('L1', 'b'));
-    enqueue(item('L2', 'c'));
-    expect(queued().map((q) => q.body.clientMutationId)).toEqual(['b', 'c']);
-    await flush(async (q) => (q.lessonId === 'L1' ? 'sent' : 'retry'));
-    expect(queued().map((q) => q.lessonId)).toEqual(['L2']);
+    attendanceQueue.enqueue(item('L1', 'a'));
+    attendanceQueue.enqueue(item('L1', 'b'));
+    attendanceQueue.enqueue(item('L2', 'c'));
+    expect(attendanceQueue.queued().map((q) => q.body.clientMutationId)).toEqual(['b', 'c']);
+    await attendanceQueue.flush(async (q) => (q.lessonId === 'L1' ? 'sent' : 'retry'));
+    expect(attendanceQueue.queued().map((q) => q.lessonId)).toEqual(['L2']);
   });
 });

@@ -19,7 +19,8 @@ export type AttendanceItemInput = z.infer<typeof AttendanceItemSchema>;
 
 export const MarkAttendanceRequest = z.object({
   clientMutationId: z.string().max(100).optional(),
-  changeReason: z.string().trim().min(3).max(500).optional(),
+  /** Oʻtgan kun tuzatishi sababi — ixtiyoriy, yozilsa auditga tushadi (BR-30). */
+  changeReason: z.string().trim().max(500).optional(),
   items: z.array(AttendanceItemSchema).min(1),
 });
 export type MarkAttendanceInput = z.infer<typeof MarkAttendanceRequest>;
@@ -51,6 +52,8 @@ export const LessonAttendanceSchema = z.object({
   teacherId: z.string().uuid(),
   teacherName: z.string(),
   canEdit: z.boolean(),
+  /** BR-30: ustoz shu kun oxirigacha tuzata oladi; muddat yoʻq (xodim) — `null`. */
+  editUntil: z.string().nullable().optional(),
   records: z.array(AttendanceRecordSchema),
   expectedStudents: z.array(
     z.object({

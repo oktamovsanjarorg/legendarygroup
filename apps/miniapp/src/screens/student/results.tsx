@@ -36,7 +36,7 @@ export function studentCharts(
   const grades = (progress?.gradesTrend ?? []).map((g) => ({
     id: g.lessonId,
     date: g.date.slice(0, 10),
-    kind: 'homework' as const,
+    kind: g.kind === 'activity' ? ('activity' as const) : ('homework' as const),
     value: g.value,
   }));
   const c = childCharts(progress, grades);

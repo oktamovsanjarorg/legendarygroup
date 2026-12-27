@@ -1,5 +1,5 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { CheckCircle2, Clock4, FileText, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock4, FileText, Minus, XCircle } from 'lucide-react';
 import { type ReactElement, type ReactNode, useRef } from 'react';
 import { type ChipTone, StatusChip } from './status-chip.js';
 
@@ -56,16 +56,26 @@ interface Props {
   /** Uzoq bosish: kech qoldi / sababli menyusi. */
   onMore: () => void;
   disabled?: boolean;
+  /** Davomat yopilgan (BR-30): faqat koʻrish — bosilmaydi, lekin ism xira emas. */
+  locked?: boolean;
+  /** Belgi hali qoʻyilmagan (yopilgan darsda «Keldi» deb koʻrinmasin). */
+  unmarked?: boolean;
   /** Qator ostidagi qo'shimcha (masalan, baho — MT-02, T-217); teginishga kirmaydi. */
   children?: ReactNode;
 }
+
+const UNMARKED: ReturnType<typeof markChip> = {
+  tone: 'muted',
+  label: t.staffAttendance.unmarked,
+  icon: <Minus className="size-4" aria-hidden />,
+};
 
 /** MT-02 qatori: butun qator — bitta katta teginish maydoni (20 kishi ≤ 20 s, 11-ux §5). */
 export function AttendanceRow(p: Props) {
   const { name, mark, preExcused, onToggle, onMore, disabled } = p;
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const long = useRef(false);
-  const chip = markChip(mark);
+  const chip = p.unmarked ? UNMARKED : markChip(mark);
   const start = () => {
     long.current = false;
     timer.current = setTimeout(() => {
@@ -81,7 +91,7 @@ export function AttendanceRow(p: Props) {
     <li className="border-b border-border last:border-0">
       <button
         type="button"
-        disabled={disabled}
+        disabled={disabled || p.locked}
         aria-label={`${name}: ${chip.label}`}
         onPointerDown={start}
         onPointerUp={stop}
@@ -92,7 +102,7 @@ export function AttendanceRow(p: Props) {
           long.current = true;
         }}
         onClick={() => (long.current ? (long.current = false) : onToggle())}
-        className="flex min-h-14 w-full select-none items-center gap-3 px-4 py-2 text-left active:bg-surface disabled:opacity-60"
+        className={`flex min-h-14 w-full select-none items-center gap-3 px-4 py-2 text-left enabled:active:bg-surface ${p.locked ? '' : 'disabled:opacity-60'}`}
       >
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-base text-text">{name}</span>

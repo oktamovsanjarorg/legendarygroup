@@ -4,7 +4,7 @@ import type {
   PaymentSubmission,
   StudentListRow,
 } from '@lg/contracts';
-import { formatMoney, miniappMessages as t } from '@lg/i18n';
+import { approvalAmount, approvalDay, approvalRows } from '@lg/i18n';
 import type { ApprovalRequest } from '../screens/staff/approvals.js';
 import type { StaffKpi } from '../screens/staff/dashboard.js';
 import type { QueueItem } from '../screens/staff/review.js';
@@ -71,32 +71,16 @@ export const queueItem = (
       : undefined,
 });
 
-const str = (v: unknown): string =>
-  typeof v === 'string' || typeof v === 'number' ? String(v) : '';
-
-/** So'rov tafsiloti (payload) — o'qiladigan qatorlar. */
-function details(a: ApiApproval): { label: string; value: string }[] {
-  const p = a.payload;
-  const f = t.approvals.fields;
-  const rows: { label: string; value: string }[] = [];
-  if (p['percent'] !== undefined) rows.push({ label: f.percent, value: `${str(p['percent'])}%` });
-  if (p['amount'] !== undefined)
-    rows.push({ label: f.amount, value: formatMoney(BigInt(str(p['amount']))) });
-  const status = str(p['status']);
-  if (status in t.approvals.attendance)
-    rows.push({
-      label: f.status,
-      value: t.approvals.attendance[status as keyof typeof t.approvals.attendance],
-    });
-  return rows;
-}
-
 export const approvalRequest = (a: ApiApproval): ApprovalRequest => ({
   id: a.id,
   type: a.type,
   requestedBy: a.requestedByName ?? '',
   reason: a.reason,
-  details: details(a),
+  summary: {
+    who: [a.subject?.studentName, a.subject?.groupName].filter(Boolean).join(' · '),
+    what: [approvalAmount(a), approvalDay(a)].filter(Boolean).join(' · '),
+  },
+  details: approvalRows(a),
   expiresAt: new Date(a.expiresAt),
 });
 

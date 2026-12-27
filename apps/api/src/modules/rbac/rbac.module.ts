@@ -10,6 +10,7 @@ import { RbacController } from './rbac.controller.js';
 import { RbacService } from './rbac.service.js';
 import { StaffDirectoryService } from './staff-directory.service.js';
 import { GuardianLinkService } from './guardian-link.service.js';
+import { ParentLinkService } from './parent-link.service.js';
 import { StaffLinkService } from './staff-link.service.js';
 import { StudentLinkService } from './student-link.service.js';
 import { StaffQueryService } from './staff-query.service.js';
@@ -34,6 +35,7 @@ import { StaffService } from './staff.service.js';
   ],
   providers: [
     PermissionsService,
+    ParentLinkService,
     RbacService,
     StaffService,
     StaffQueryService,
@@ -45,6 +47,7 @@ import { StaffService } from './staff.service.js';
   ],
   exports: [
     PermissionsService,
+    ParentLinkService,
     RbacService,
     StaffDirectoryService,
     GuardianLinkService,

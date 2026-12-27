@@ -57,18 +57,24 @@ const withComment = (body: string, p: Record<string, unknown>) =>
     ? `${body}\nUstoz izohi: ${p.comment.trim()}`
     : body;
 
+/** Oʻtgan kun davomati (BR-30, `past`) — «20.12.2026 kuni», shu kunniki — «bugun (…)». */
+const lessonDay = (p: Record<string, unknown>): string => {
+  const date = typeof p.date === 'string' ? p.date : '';
+  return p.past ? `${date.split('-').reverse().join('.')} kuni` : `bugun (${date})`;
+};
+
 const TEMPLATE_RENDERERS: Record<NotificationType, TemplateRenderer> = {
   attendance_absent: (p) => ({
     title: 'Davomat: Darsga kelmadi',
     body: withComment(
-      `${p.studentName ?? 'Oʻquvchi'} bugun (${p.date ?? ''}) ${p.groupName ?? 'Guruh'} guruh darsiga kelmadi.`,
+      `${p.studentName ?? 'Oʻquvchi'} ${lessonDay(p)} ${p.groupName ?? 'Guruh'} guruh darsiga kelmadi.`,
       p,
     ),
   }),
   attendance_late: (p) => ({
     title: 'Davomat: Darsga kechikish',
     body: withComment(
-      `${p.studentName ?? 'Oʻquvchi'} ${p.groupName ?? 'Guruh'} guruh darsiga ${p.minutes ?? 15} daqiqa kechikib keldi.`,
+      `${p.studentName ?? 'Oʻquvchi'} ${p.past ? `${lessonDay(p)} ` : ''}${p.groupName ?? 'Guruh'} guruh darsiga ${p.minutes ?? 15} daqiqa kechikib keldi.`,
       p,
     ),
   }),
@@ -76,11 +82,11 @@ const TEMPLATE_RENDERERS: Record<NotificationType, TemplateRenderer> = {
     typeof p.lateMinutes === 'number'
       ? {
           title: 'Davomat: Farzandingiz darsda (kechikib keldi)',
-          body: `Uzr, xatolik yuz bergan: ${p.studentName ?? 'Farzandingiz'} darsga kelgan, ${p.lateMinutes} daqiqa kechikib keldi.`,
+          body: `Uzr, xatolik yuz bergan: ${p.studentName ?? 'Farzandingiz'} ${p.past ? `${lessonDay(p)} ` : ''}darsga kelgan, ${p.lateMinutes} daqiqa kechikib keldi.`,
         }
       : {
-          title: 'Davomat: Farzandingiz darsda',
-          body: `Uzr, xatolik yuz bergan: ${p.studentName ?? 'Farzandingiz'} bugun darsda qatnashmoqda.`,
+          title: `Davomat: Farzandingiz darsda${p.past ? ' boʻlgan' : ''}`,
+          body: `Uzr, xatolik yuz bergan: ${p.studentName ?? 'Farzandingiz'} ${p.past ? `${lessonDay(p)} darsda qatnashgan` : 'bugun darsda qatnashmoqda'}.`,
         },
   billing_invoice_created: (p) => ({
     title: 'Toʻlov hisob-fakturasi',
@@ -104,11 +110,11 @@ const TEMPLATE_RENDERERS: Record<NotificationType, TemplateRenderer> = {
   }),
   weekly_parent_report: (p) => ({
     title: `Haftalik xulosa: ${p.studentName ?? 'Farzandingiz'}`,
-    body: `📅 Davomat: ${p.attendedLessons ?? 0}/${p.totalLessons ?? 0} dars\n⭐️ Oʻrtacha baho: ${p.averageGrade ?? '—'}${p.oral ? `\n🗣 Savol-javob: ${p.oral}` : ''}\n💳 Toʻlov holati: ${p.paymentStatus ?? 'Toʻlangan'}${p.comments ? `\n📝 Ustoz izohi: ${p.comments}` : ''}${p.miniAppUrl ? `\n\nBatafsil: ${p.miniAppUrl}` : ''}`,
+    body: `📅 Davomat: ${p.attendedLessons ?? 0}/${p.totalLessons ?? 0} dars\n⭐️ Uy vazifasi (oʻrtacha): ${p.averageGrade ?? '—'}${p.activityGrade == null ? '' : `\n🙋 Faollik (oʻrtacha): ${String(p.activityGrade)}`}${p.oral ? `\n🗣 Savol-javob: ${p.oral}` : ''}\n💳 Toʻlov holati: ${p.paymentStatus ?? 'Toʻlangan'}${p.comments ? `\n📝 Ustoz izohi: ${p.comments}` : ''}${p.miniAppUrl ? `\n\nBatafsil: ${p.miniAppUrl}` : ''}`,
   }),
   monthly_parent_report: (p) => ({
     title: `Oylik hisobot: ${p.studentName ?? 'Farzandingiz'}`,
-    body: `📊 Davomat: ${p.attendance ?? '—'}\n⭐️ Oʻrtacha baho: ${p.averageGrade ?? '—'}${p.oral ? `\n🗣 Savol-javob: ${p.oral}` : ''}\n📝 Test natijalari: ${p.testScore ?? '—'}\n🏆 Guruhdagi oʻrni: ${p.rank ?? '—'}/${p.totalStudents ?? '—'}${p.miniAppUrl ? `\n\nBatafsil: ${p.miniAppUrl}` : ''}`,
+    body: `📊 Davomat: ${p.attendance ?? '—'}\n⭐️ Uy vazifasi (oʻrtacha): ${p.averageGrade ?? '—'}${p.activityGrade == null ? '' : `\n🙋 Faollik (oʻrtacha): ${String(p.activityGrade)}`}${p.oral ? `\n🗣 Savol-javob: ${p.oral}` : ''}\n📝 Test natijalari: ${p.testScore ?? '—'}\n🏆 Guruhdagi oʻrni: ${p.rank ?? '—'}/${p.totalStudents ?? '—'}${p.miniAppUrl ? `\n\nBatafsil: ${p.miniAppUrl}` : ''}`,
   }),
   announcement: (p) => ({
     title: String(p.title ?? 'Markaz eʼloni'),

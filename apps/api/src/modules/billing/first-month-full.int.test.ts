@@ -249,6 +249,12 @@ describe('T-532: kelgan oy hisobi tanlovga qarab (BR-3)', () => {
     expect((await row(next.enrollmentId))?.firstMonthFull).toBe(false);
   });
 
+  it('BR-51: sana boshqa oyga tuzatilsa — tanlov ergashmaydi (qaytarilsa ham)', async () => {
+    const s = await joined('Tanlovi Eskirgan', { firstMonthFull: true });
+    await setStart(s, '2026-11-15');
+    expect((await row(s.enrollmentId))?.firstMonthFull).toBe(false);
+  });
+
   it('Q-103: koʻchirilsa — oy eski guruhda toʻliq, yangi aʼzolikka tanlov oʻtmaydi', async () => {
     const s = await joined('Koʻchgan Toʻliq', { firstMonthFull: true });
     const { id: second } = await ok(`enrollments/${s.enrollmentId}/transfer`, {

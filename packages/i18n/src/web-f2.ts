@@ -113,7 +113,13 @@ export const webF2Messages = {
     },
   },
   approvalsWeb: {
-    cols: { type: 'Turi', requestedBy: 'Soʻrovchi', reason: 'Sabab', expires: 'Muddat' },
+    cols: {
+      type: 'Turi',
+      subject: 'Oʻquvchi',
+      requestedBy: 'Soʻrovchi',
+      reason: 'Sabab',
+      expires: 'Muddat',
+    },
   },
   verifyPage: {
     title: 'Chekni tekshirish',

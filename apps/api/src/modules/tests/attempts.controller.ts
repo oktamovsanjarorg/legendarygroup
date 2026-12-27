@@ -23,6 +23,7 @@ import { auditContext } from '../../common/audit/request-context.js';
 import { RequirePermission } from '../../common/decorators/access.decorators.js';
 import { ZodBody } from '../../common/decorators/zod.decorators.js';
 import { CurrentUser, type RequestUser } from '../auth/index.js';
+import { ScoreLock } from '../rbac/index.js';
 import { AttemptsService } from './attempts.service.js';
 import { MyTestsService } from './my-tests.service.js';
 
@@ -32,6 +33,7 @@ import { MyTestsService } from './my-tests.service.js';
  */
 @ApiTags('Tests')
 @ApiBearerAuth()
+@ScoreLock()
 @Controller('tests/:id/attempt')
 export class AttemptsController {
   constructor(@Inject(AttemptsService) private readonly service: AttemptsService) {}
@@ -96,6 +98,7 @@ export class AttemptsController {
 /** T-275 (M-STU-06): o'quvchining onlayn testlari ro'yxati. */
 @ApiTags('Tests')
 @ApiBearerAuth()
+@ScoreLock()
 @Controller('tests/online/mine')
 export class MyTestsController {
   constructor(@Inject(MyTestsService) private readonly service: MyTestsService) {}

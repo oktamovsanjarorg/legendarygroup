@@ -5,6 +5,7 @@ import { DiscountFormView, DiscountsView } from './discounts.js';
 import { PaymentDetailView, PaymentsView, ReverseView } from './payments.js';
 import { StudentAccessView, StudentAttendanceView } from './student-access.js';
 import { StudentEditView } from './student-edit.js';
+import { DatesView } from './student-dates.js';
 import { EnrollmentView, EnrollView, FreezeView, TransferView } from './student-enroll.js';
 import { InvoiceView, RefundView, StudentFinanceView } from './student-finance.js';
 import { GuardianEditView, GuardianNewView } from './student-guardian.js';
@@ -80,6 +81,7 @@ export const MS23a_Enrollment: Story = {
       today={TODAY}
       canManage
       busy={false}
+      onDates={noop}
       onTransfer={noop}
       onFreeze={noop}
       onLeave={noop}
@@ -188,4 +190,48 @@ export const MS17_Discounts: Story = {
 };
 export const MS17_Form: Story = {
   render: () => <DiscountFormView {...A} group="IELTS-1" initial={10} limit={10} />,
+};
+
+const DATES = {
+  student: 'Karimov Aziz',
+  group: 'Matematika 9',
+  today: '2026-12-26',
+  transferred: false,
+  counting: false,
+  saving: false,
+  onChange: noop,
+  onSave: noop,
+};
+/** T-537: yangi hisob saqlashdan oldin koʻrinadi. */
+export const MS23b_Dates: Story = {
+  render: () => (
+    <DatesView
+      {...DATES}
+      value={{ startDate: '2026-12-01', endDate: null }}
+      result={{
+        months: [{ period: '2026-12', before: '103000', after: '450000' }],
+        debt: { before: '0', after: '347000' },
+        advance: { before: '0', after: '0' },
+        repriced: false,
+      }}
+    />
+  ),
+};
+export const MS23b_DatesPaid: Story = {
+  render: () => (
+    <DatesView
+      {...DATES}
+      transferred
+      value={{ startDate: '2026-11-15', endDate: '2026-12-20' }}
+      result={{
+        months: [
+          { period: '2026-11', before: '1200000', after: '1050000' },
+          { period: '2026-12', before: '1450000', after: '0' },
+        ],
+        debt: { before: '1200000', after: '0' },
+        advance: { before: '0', after: '1600000' },
+        repriced: true,
+      }}
+    />
+  ),
 };

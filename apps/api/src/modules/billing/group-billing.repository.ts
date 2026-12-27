@@ -104,3 +104,15 @@ export async function firstBeforeTransfer(
     ORDER BY prior.depth DESC LIMIT 1`);
   return row ? { id: row.id, startDate: row.start_date } : null;
 }
+
+/** T-537: ko'chirish zanjiridagi hamma a'zolik (o'zi ham), birinchisidan. */
+export async function transferChain(tx: Transaction, enrollmentId: string): Promise<string[]> {
+  const rows = await tx.execute<{ id: string }>(sql`
+    WITH RECURSIVE ${TRANSFER_LINKS}, chain AS (
+      SELECT ${enrollmentId}::uuid AS id
+      UNION
+      SELECT CASE WHEN link.from_id = c.id THEN link.to_id ELSE link.from_id END
+      FROM chain c JOIN link ON c.id IN (link.from_id, link.to_id))
+    SELECT e.id FROM chain JOIN enrollments e ON e.id = chain.id ORDER BY e.start_date, e.created_at`);
+  return rows.map((r) => r.id);
+}

@@ -19,31 +19,18 @@ export function addDays(ymd: string, days: number): string {
 
 export type StaffRole = 'director' | 'admin' | 'teacher';
 
-/** BR-30: Ustoz — faqat dars kuni (00:00–23:59, Toshkent); dars bekor qilinmagan. Admin/Director — har doim. */
-export function canMarkAttendance(
-  input: { role: StaffRole; lessonDate: string; lessonStatus: 'scheduled' | 'done' | 'cancelled' },
-  now: Date,
-): PolicyResult {
-  if (input.lessonStatus === 'cancelled') return deny('LESSON_CANCELLED');
-  if (input.role !== 'teacher') return allow;
-  return formatDateToYmd(now) === input.lessonDate ? allow : deny('ATTENDANCE_WINDOW_CLOSED');
-}
-
-/** BR-37: Ustoz — dars kunidan 3 kun ichida (oxirgi kun 23:59 gacha). */
+/** BR-37: muddat yoʻq — oʻtgan istalgan dars. Ustoz faqat hali boʻlmagan darsga baho qoʻya olmaydi. */
 export function canWriteGrade(
   input: { role: StaffRole; lessonDate: string },
   now: Date,
 ): PolicyResult {
   if (input.role !== 'teacher') return allow;
-  const today = formatDateToYmd(now);
-  return today >= input.lessonDate && today <= addDays(input.lessonDate, 3)
-    ? allow
-    : deny('GRADE_WINDOW_CLOSED');
+  return formatDateToYmd(now) >= input.lessonDate ? allow : deny('GRADE_FUTURE');
 }
 
 /**
- * BR-48 (T-319 savol-javob): sana kelajakda bo'lmaydi (hech kimga); Ustoz — sanadan 3 kun ichida
- * (baho bilan bir xil, BR-37), keyin — Admin/Director.
+ * BR-48 (T-319 savol-javob): sana kelajakda bo'lmaydi (hech kimga); Ustoz — sanadan 3 kun ichida,
+ * keyin — Admin/Director.
  */
 export function canWriteOral(input: { role: StaffRole; date: string }, now: Date): PolicyResult {
   const today = formatDateToYmd(now);

@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
-import { baseTest, CLOCK, setupApi } from './teacher-flow-helpers.test-util.js';
+import { baseTest, CLOCK, openGroupTests, setupApi } from './teacher-flow-helpers.test-util.js';
 
 afterEach(() => {
   cleanup();
@@ -42,14 +42,12 @@ const result: TestResultItem = {
 };
 
 async function openTest() {
-  await userEvent.click(await screen.findByRole('button', { name: t.tabs.groups }));
-  await userEvent.click(await screen.findByText('IELTS B2'));
-  await userEvent.click(await screen.findByText(t.groups.tests));
+  await openGroupTests();
   await userEvent.click(await screen.findByText('Mock IELTS — Reading'));
   await screen.findByText(t.testImport.title);
 }
 
-describe('MT-08 import saqlangandan keyin va yordamchi ustoz (T-302, BR-35, Q-62)', () => {
+describe('MT-08 import saqlangandan keyin va yordamchi ustoz (T-302, BR-35, T-535)', () => {
   it('confirm → koʻrib chiqish yopiladi, eʼlon tasdiq bilan bir marta yuboriladi', async () => {
     const calls = setupApi({ preview, tests: [{ ...baseTest(), resultsCount: 0 }] });
     const wa = appWebApp();
@@ -75,21 +73,16 @@ describe('MT-08 import saqlangandan keyin va yordamchi ustoz (T-302, BR-35, Q-62
     expect(await screen.findByText(t.tests.published)).toBeTruthy();
   });
 
-  it('yordamchi ustoz natijalarni koʻradi, lekin import va eʼlon yoʻq (Q-62)', async () => {
-    const calls = setupApi({
+  it('yordamchi ustoz ham natija yuklaydi va eʼlon qiladi (T-535; ilgari Q-62 boʻyicha faqat koʻrardi)', async () => {
+    setupApi({
       isAssistant: true,
       results: [result],
       tests: [{ ...baseTest(), resultsCount: 1 }],
     });
-    const wa = appWebApp();
-    render(<App webApp={wa} clock={CLOCK} />);
+    render(<App webApp={appWebApp()} clock={CLOCK} />);
     await openTest();
 
     expect(await screen.findByText('Hasan Valiyev')).toBeTruthy();
-    expect(screen.queryByText(t.testImport.chooseFile)).toBeNull();
-    expect(screen.queryByText(t.testImport.template)).toBeNull();
-    expect(screen.queryByText(t.testImport.publish)).toBeNull();
-    expect(wa.MainButton.params.is_visible).toBe(false);
-    expect(calls.some((c) => c.method === 'POST' && c.path.startsWith('/tests'))).toBe(false);
+    expect(screen.getByText(t.testImport.publish)).toBeTruthy();
   });
 });

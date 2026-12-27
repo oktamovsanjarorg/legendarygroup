@@ -56,3 +56,15 @@ describe('W-04 bosh sahifa: KPI kartalari (T-227, FR-DASH-1)', () => {
     expect((await card(t.dashboard.queue)).disabled).toBe(false);
   });
 });
+
+describe('W-04 bugungi darslar', () => {
+  it('vaqt soniyasiz: «09:00:00» → «09:00»', async () => {
+    const lesson = { id: 'l1', start: '09:00:00', group: '9-A', teacher: 'Ustoz', room: '1' };
+    fakeApi([], (c) =>
+      c.path === '/dashboard/director' ? json(200, { ...KPI, todayLessons: [lesson] }) : undefined,
+    );
+    renderApp('/');
+    expect(await screen.findByText('09:00')).toBeTruthy();
+    expect(screen.queryByText('09:00:00')).toBeNull();
+  });
+});
