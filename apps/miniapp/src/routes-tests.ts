@@ -1,13 +1,39 @@
 import { createRoute } from '@tanstack/react-router';
-import { family } from './role-bundles.js';
+import type { TestStep } from './pages/new-test-editor.js';
+import { family, teacher } from './role-bundles.js';
 import { root } from './route-root.js';
+import { TestAttemptRoute, TestsRoute } from './routes-tests-role.js';
 
 const route = <P extends string>(path: P, component: () => React.JSX.Element) =>
   createRoute({ getParentRoute: () => root, path, component });
 
-/** T-275 o'quvchining onlayn testlari (M-STU-06/07/08). Ruxsat serverda. */
-export const studentTestRoutes = [
-  route('/tests', family('StudentOnlineTestsPage')),
-  route('/tests/$testId', family('StudentAttemptPage')),
+const STEPS: readonly unknown[] = ['whom', 'students'] satisfies TestStep[];
+
+/** «Kimga» — sahifa bosqichi (`?step=`); `?group=` — guruh ichidan ochilgan «Yangi test». */
+const testSearch = (s: Record<string, unknown>): { step?: TestStep; group?: string } => ({
+  ...(STEPS.includes(s['step']) ? { step: s['step'] as TestStep } : {}),
+  ...(typeof s['group'] === 'string' ? { group: s['group'] } : {}),
+});
+
+/**
+ * T-535: `/tests` rolga qarab — oʻquvchida ishlash roʻyxati (M-STU-06/07/08, T-275), ustoz va xodimda
+ * «Testlar» boʻlimi. Ruxsat serverda.
+ */
+export const testRoutes = [
+  route('/tests', TestsRoute),
+  createRoute({
+    getParentRoute: () => root,
+    path: '/tests/new',
+    validateSearch: testSearch,
+    component: teacher('TeacherNewTestPage'),
+  }),
+  createRoute({
+    getParentRoute: () => root,
+    path: '/tests/$testId',
+    validateSearch: testSearch,
+    component: TestAttemptRoute,
+  }),
   route('/tests/$testId/result', family('StudentTestResultPage')),
+  route('/tests/$testId/key', teacher('TeacherOnlineKeyPage')),
+  route('/tests/$testId/paper', teacher('TeacherPaperAnswersPage')),
 ] as const;

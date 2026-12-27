@@ -34,6 +34,7 @@ import {
 import { AttemptsRepository } from './attempts.repository.js';
 import { stateOf } from './online-tests.logic.js';
 import { OnlineTestsRepository } from './online-tests.repository.js';
+import { TestTargetsRepository } from './test-targets.repository.js';
 import { TestsRepository } from './tests.repository.js';
 
 const SWEEP_BATCH = 200;
@@ -59,6 +60,7 @@ export class AttemptsService {
     @Inject(TestsRepository) private readonly tests: TestsRepository,
     @Inject(OnlineTestsRepository) private readonly keys: OnlineTestsRepository,
     @Inject(AttemptsRepository) private readonly repo: AttemptsRepository,
+    @Inject(TestTargetsRepository) private readonly targets: TestTargetsRepository,
     @Inject(StudentScopeService) private readonly scope: StudentScopeService,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
@@ -215,20 +217,22 @@ export class AttemptsService {
       attempt,
       status,
       submittedAt,
+      now,
       keyVersion: test.keyVersion,
       graded,
     });
     return { ...row, answers: attempt.answers };
   }
 
-  /** Faqat o'quvchi; test uning guruhida bo'lmasa — 404 (mavjudligi oshkor qilinmaydi). */
+  /** Faqat o'quvchi; test unga berilmagan bo'lsa — 404 (mavjudligi oshkor qilinmaydi). */
   private async load(user: RequestUser, testId: string) {
     const studentId = await this.scope.studentIdOf(user);
     if (!studentId) throw new ForbiddenException({ code: 'FORBIDDEN' });
     const test = await this.tests.findTestById(testId);
+    const today = this.clock.today();
     const visible =
       test?.mode === 'online' &&
-      (await this.repo.isEnrolled(studentId, test.groupId, this.clock.today()));
+      (await this.targets.isReceiver(testId, studentId, { from: today, to: today }));
     if (!test || !visible) throw new NotFoundException({ code: 'TEST_NOT_FOUND' });
     return { test, studentId };
   }

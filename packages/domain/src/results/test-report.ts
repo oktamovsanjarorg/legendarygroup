@@ -6,7 +6,8 @@ export interface RawTest {
   title: string;
   date: string;
   maxScore: number;
-  groupId: string;
+  /** Bir nechta guruhga yoki alohida oʻquvchilarga berilgan testda — `null` (T-535). */
+  groupId: string | null;
   groupName: string;
   sections: readonly { name: string; maxScore: number }[];
   results: readonly {
@@ -16,7 +17,7 @@ export interface RawTest {
     score: number;
     sections: readonly { sectionName: string; score: number }[];
   }[];
-  /** Test kuni guruhda bo'lganlar. */
+  /** Test oluvchilari (oddiy testda — test kuni guruhda bo'lganlar). */
   enrolled: readonly { studentId: string; code: number; fullName: string }[];
 }
 

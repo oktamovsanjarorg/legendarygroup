@@ -3,6 +3,7 @@ import { ChildSwitcher, EmptyState } from '@lg/ui-tg';
 import { ArrowDown, ArrowUp, ChartLine, MessageCircle } from 'lucide-react';
 import type { GuardianHome, GuardianLastTest } from '@lg/contracts';
 import { PaidMonthsRow } from '../common/paid-months.js';
+import { AssignedTestsCard } from './assigned-tests.js';
 import { AttentionCard, LastTestCard } from './attention.js';
 import { type ChildSummary, TodayCard } from './home.js';
 import type { ChildResults } from './results.js';
@@ -24,6 +25,8 @@ interface Props {
   onCharts?: () => void;
   /** T-260: Diqqat kartasi va oxirgi test (`GET /guardian/home`); yuklanmagan/xato — bloklar chiqmaydi. */
   home?: GuardianHome;
+  /** «bugun 20:00 gacha» uchun hozirgi vaqt. */
+  nowMs: number;
   /** T-260: «Yangi natija» / oxirgi test → MG-03. */
   onResult?: (testId: string) => void;
 }
@@ -193,6 +196,7 @@ export function SimpleHomeView(p: Props) {
         />
       )}
       <TodayCard s={child.today} next={child.next} />
+      <AssignedTestsCard home={home} nowMs={p.nowMs} />
       <ResultBlocks r={p.results} last={home?.lastTest} onResult={onResult} />
       {p.onCharts && (
         <button

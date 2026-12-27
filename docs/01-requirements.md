@@ -101,7 +101,7 @@ Har bir talab ID'ga ega (`FR-<modul>-<raqam>`). Vazifalar ([09-tasks.md](09-task
 
 ## TST — Onlayn test (ADR 0013)
 
-- **FR-TST-1** Ustoz onlayn test yaratadi: nomi, guruh, savollar soni, fayl (PDF/rasm, ixtiyoriy), kalit; qoʻshimcha — vaqt chegarasi, ochilish oynasi, bloklar (turli ball), yozma savollar, shkala; shablon.
+- **FR-TST-1** Ustoz onlayn test yaratadi: nomi, fayl (PDF/rasm), kalit — bitta sahifada (savollar soni kalitdan sanaladi); kimga: bir nechta guruh, tanlangan oʻquvchilar yoki hozircha hech kim; yordamchi ustoz ham yaratadi (Q-62, T-535); qoʻshimcha — vaqt chegarasi, ochilish oynasi, bloklar (turli ball), yozma savollar, shkala; shablon.
 - **FR-TST-2** Kalit erkin formatda kiritiladi (ketma-ket, raqamlangan, kirill, raqam) va saqlashdan oldin katakchalarda koʻrsatiladi; xato aniq aytiladi.
 - **FR-TST-3** Oʻquvchi Mini App'da topshiradi: javoblar varagʻi va «Tez kiritish», navigator, avtosaqlash, offline navbat; bir urinish; vaqt server boʻyicha.
 - **FR-TST-4** Avtomatik baholash; natija `test_results`ga tushadi (reyting, ota-ona xabari, hisobotlar).

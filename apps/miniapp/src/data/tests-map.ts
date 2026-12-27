@@ -1,32 +1,8 @@
-import type {
-  ExcelImportConfirmRequest,
-  ImportPreviewResponse,
-  TestListItem,
-  TestSection,
-} from '@lg/contracts';
+import type { ExcelImportConfirmRequest, ImportPreviewResponse, TestSection } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import type { ColumnMap, ImportRow } from '../screens/teacher/test-import.js';
-import type { GroupTest } from '../screens/teacher/tests.js';
 
 export const MAX_EXCEL_BYTES = 5 * 1024 * 1024; // 5 MB (A-5)
-
-const testState = (x: TestListItem): GroupTest['state'] =>
-  x.status === 'published' ? 'published' : x.resultsCount > 0 ? 'imported' : 'draft';
-
-export function toGroupTest(x: TestListItem): GroupTest {
-  const iso = x.date.includes('T') ? x.date : `${x.date}T00:00:00+05:00`;
-  return {
-    id: x.id,
-    name: x.title,
-    date: new Date(iso),
-    maxScore: x.maxScore,
-    state: testState(x),
-    online: x.mode === 'online',
-  };
-}
-
-export const toGroupTests = (items: readonly TestListItem[]): GroupTest[] =>
-  items.map(toGroupTest).sort((a, b) => b.date.getTime() - a.date.getTime());
 
 /** BR-35: API preview javobini MT-08 ko'rib chiqish qatorlariga o'tkazish. */
 export function toImportRows(
