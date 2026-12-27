@@ -57,12 +57,18 @@ const withComment = (body: string, p: Record<string, unknown>) =>
     ? `${body}\nUstoz izohi: ${p.comment.trim()}`
     : body;
 
+/** Oʻtgan kun davomati (BR-30, `past`) — «20.12.2026 kuni», shu kunniki — «bugun (…)». */
+const lessonDay = (p: Record<string, unknown>): string => {
+  const date = typeof p.date === 'string' ? p.date : '';
+  return p.past ? `${date.split('-').reverse().join('.')} kuni` : `bugun (${date})`;
+};
+
 /**
  * BR-31a: `self` — oʻquvchining oʻziga («Siz …»); `when` — «bugun», «kecha» yoki sana (API
- * tayyorlaydi). `when`siz (eski yozuvlar) — avvalgi matn.
+ * tayyorlaydi). `when`siz (eski yozuvlar) — `lessonDay`.
  */
 function absentLine(p: Record<string, unknown>): string {
-  const when = p.when ?? `bugun (${p.date ?? ''})`;
+  const when = p.when ?? lessonDay(p);
   const lesson = `${when} ${p.groupName ?? 'Guruh'} darsiga`;
   const line =
     p.self === true
@@ -78,24 +84,26 @@ function absentQuestion(p: Record<string, unknown>): string {
   return p.ask === 'again' ? ` Sababi hali aytilmagan. ${question}` : ` ${question}`;
 }
 
+/** BR-31: xato xabar tuzatildi; `past` — oʻtgan kun darsi (BR-30), sanasi bilan. */
 function correction(p: Record<string, unknown>): { title: string; body: string } {
   const late = typeof p.lateMinutes === 'number';
+  const day = p.past ? `${lessonDay(p)} ` : '';
   if (p.self === true)
     return {
       title: 'Davomat tuzatildi',
       body: late
-        ? `Uzr, xatolik yuz bergan: siz darsga ${p.lateMinutes} daqiqa kechikib kelgansiz.`
-        : 'Uzr, xatolik yuz bergan: siz darsda qatnashgansiz.',
+        ? `Uzr, xatolik yuz bergan: siz ${day}darsga ${p.lateMinutes} daqiqa kechikib kelgansiz.`
+        : `Uzr, xatolik yuz bergan: siz ${day}darsda qatnashgansiz.`,
     };
   const name = p.studentName ?? 'Farzandingiz';
   return late
     ? {
         title: 'Davomat: Farzandingiz darsda (kechikib keldi)',
-        body: `Uzr, xatolik yuz bergan: ${name} darsga kelgan, ${p.lateMinutes} daqiqa kechikib keldi.`,
+        body: `Uzr, xatolik yuz bergan: ${name} ${day}darsga kelgan, ${p.lateMinutes} daqiqa kechikib keldi.`,
       }
     : {
-        title: 'Davomat: Farzandingiz darsda',
-        body: `Uzr, xatolik yuz bergan: ${name} bugun darsda qatnashmoqda.`,
+        title: `Davomat: Farzandingiz darsda${p.past ? ' boʻlgan' : ''}`,
+        body: `Uzr, xatolik yuz bergan: ${name} ${p.past ? `${day}darsda qatnashgan` : 'bugun darsda qatnashmoqda'}.`,
       };
 }
 
@@ -107,7 +115,7 @@ const TEMPLATE_RENDERERS: Record<NotificationType, TemplateRenderer> = {
   attendance_late: (p) => ({
     title: 'Davomat: Darsga kechikish',
     body: withComment(
-      `${p.studentName ?? 'Oʻquvchi'} ${p.groupName ?? 'Guruh'} guruh darsiga ${p.minutes ?? 15} daqiqa kechikib keldi.`,
+      `${p.studentName ?? 'Oʻquvchi'} ${p.past ? `${lessonDay(p)} ` : ''}${p.groupName ?? 'Guruh'} guruh darsiga ${p.minutes ?? 15} daqiqa kechikib keldi.`,
       p,
     ),
   }),
@@ -134,11 +142,11 @@ const TEMPLATE_RENDERERS: Record<NotificationType, TemplateRenderer> = {
   }),
   weekly_parent_report: (p) => ({
     title: `Haftalik xulosa: ${p.studentName ?? 'Farzandingiz'}`,
-    body: `📅 Davomat: ${p.attendedLessons ?? 0}/${p.totalLessons ?? 0} dars\n⭐️ Oʻrtacha baho: ${p.averageGrade ?? '—'}${p.oral ? `\n🗣 Savol-javob: ${p.oral}` : ''}\n💳 Toʻlov holati: ${p.paymentStatus ?? 'Toʻlangan'}${p.comments ? `\n📝 Ustoz izohi: ${p.comments}` : ''}${p.miniAppUrl ? `\n\nBatafsil: ${p.miniAppUrl}` : ''}`,
+    body: `📅 Davomat: ${p.attendedLessons ?? 0}/${p.totalLessons ?? 0} dars\n⭐️ Uy vazifasi (oʻrtacha): ${p.averageGrade ?? '—'}${p.activityGrade == null ? '' : `\n🙋 Faollik (oʻrtacha): ${String(p.activityGrade)}`}${p.oral ? `\n🗣 Savol-javob: ${p.oral}` : ''}\n💳 Toʻlov holati: ${p.paymentStatus ?? 'Toʻlangan'}${p.comments ? `\n📝 Ustoz izohi: ${p.comments}` : ''}${p.miniAppUrl ? `\n\nBatafsil: ${p.miniAppUrl}` : ''}`,
   }),
   monthly_parent_report: (p) => ({
     title: `Oylik hisobot: ${p.studentName ?? 'Farzandingiz'}`,
-    body: `📊 Davomat: ${p.attendance ?? '—'}\n⭐️ Oʻrtacha baho: ${p.averageGrade ?? '—'}${p.oral ? `\n🗣 Savol-javob: ${p.oral}` : ''}\n📝 Test natijalari: ${p.testScore ?? '—'}\n🏆 Guruhdagi oʻrni: ${p.rank ?? '—'}/${p.totalStudents ?? '—'}${p.miniAppUrl ? `\n\nBatafsil: ${p.miniAppUrl}` : ''}`,
+    body: `📊 Davomat: ${p.attendance ?? '—'}\n⭐️ Uy vazifasi (oʻrtacha): ${p.averageGrade ?? '—'}${p.activityGrade == null ? '' : `\n🙋 Faollik (oʻrtacha): ${String(p.activityGrade)}`}${p.oral ? `\n🗣 Savol-javob: ${p.oral}` : ''}\n📝 Test natijalari: ${p.testScore ?? '—'}\n🏆 Guruhdagi oʻrni: ${p.rank ?? '—'}/${p.totalStudents ?? '—'}${p.miniAppUrl ? `\n\nBatafsil: ${p.miniAppUrl}` : ''}`,
   }),
   announcement: (p) => ({
     title: String(p.title ?? 'Markaz eʼloni'),

@@ -2,6 +2,7 @@
 export const resultsMessages = {
   total: 'Jami',
   noTeacher: 'Ustoz biriktirilmagan',
+  selectedStudents: 'Tanlangan oʻquvchilar',
   /** Fayllarda boʻsh katak oʻrniga (T-228: «chala maʼlumot» koʻrinmasin). */
   none: '—',
   notWritten: 'yozmagan',

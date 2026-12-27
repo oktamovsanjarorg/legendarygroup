@@ -6,7 +6,7 @@
 # API 5xx > 2% va p95 > 1 s (api-stats.py, API loglaridan), TLS sertifikati muddati < 14 kun (B-05).
 # Alert → Telegram (TELEGRAM_BOT_TOKEN, ALERTS_TELEGRAM_CHAT_ID /etc/lg/production.env dan).
 # Bir xil alert — ko'pi bilan soatiga bir marta; tiklanganda "tiklandi" xabari.
-# Health va konteynerlar — 2 marta ketma-ket yiqilsa (06 §6; deploy paytidagi almashinuv alert emas).
+# Health, konteynerlar va p95 — 2 marta ketma-ket oshsa/yiqilsa (06 §6; bitta lahzalik holat alert emas).
 # ==============================================================================
 set -uo pipefail
 
@@ -81,9 +81,24 @@ read -r total errors p95 <<<"${stats:-0 0 0}"
 top="$(tail -n +2 <<<"$stats")"
 if (( total >= 20 && errors * 100 > total * 2 )); then
   alert api5xx "API 5xx: ${errors}/${total} (5 daq)${top:+$'\n'$top}"
-else resolve api5xx "API 5xx normal (${errors}/${total})"; fi
-if (( total >= 20 && p95 > 1000 )); then alert apip95 "API p95 = ${p95} ms (5 daq)"
-else resolve apip95 "API p95 normal (${p95} ms)"; fi
+elif (( total > 0 )); then resolve api5xx "API 5xx normal (${errors}/${total})"; fi
+# p95 — 2 marta ketma-ket: bitta sekin sahifa ochilishi (parallel so'rovlar to'pi) alert emas.
+# 20 dan kam so'rov — ma'lumot yetarli emas: sanoq ham, "tiklandi" ham o'zgarmaydi. Oxirgi sekin
+# tekshiruvdan P95_STALE_S o'tgan bo'lsa, eski sanoq hisobga olinmaydi.
+P95_STALE_S=1800
+if (( total >= 20 )); then
+  if (( p95 > 1000 )); then
+    now="$(date +%s)"
+    read -r pfails since 2>/dev/null <"$STATE/apip95.fail" || { pfails=0; since=0; }
+    (( now - since <= P95_STALE_S )) || pfails=0
+    pfails=$(( pfails + 1 ))
+    echo "$pfails $now" >"$STATE/apip95.fail"
+    (( pfails >= 2 )) && alert apip95 "API p95 = ${p95} ms (${pfails} marta ketma-ket, ${total} so'rov)"
+  else
+    rm -f "$STATE/apip95.fail"
+    resolve apip95 "API p95 normal (${p95} ms)"
+  fi
+fi
 
 # 5. Xato monitoringi (S-04, Q-11 a): level >= error yoki `alert: true` log yozuvlari.
 # Yangi turdagi xato — darhol, takrorlari — kuniga bir marta yig'ma (log-errors.py). Shovqin

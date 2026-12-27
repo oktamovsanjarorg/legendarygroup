@@ -6,7 +6,7 @@ export interface ReasonInput {
   onChange: (v: string) => void;
 }
 
-/** O'tgan kun (BR-30): xodim davomatni sabab bilan o'zgartiradi. */
+/** O'tgan kun (BR-30): xodim davomatni o'zgartirsa, sabab ixtiyoriy. */
 export function ReasonBlock(p: { reason?: ReasonInput }) {
   if (!p.reason) return null;
   const { value, onChange } = p.reason;
@@ -14,7 +14,7 @@ export function ReasonBlock(p: { reason?: ReasonInput }) {
     <div className="px-2">
       <TextArea
         label={t.staffAttendance.reason}
-        rows={2}
+        rows={1}
         maxLength={500}
         value={value}
         onChange={(e) => onChange(e.target.value)}

@@ -95,7 +95,7 @@ export class AttemptsRegradeService implements OnModuleInit {
     }
   }
 
-  /** O'quvchining o'zi (botga ulangan bo'lsa) va botga ulangan ota-onalari. */
+  /** Botga ulangan ota-onalar va o'quvchining o'zi; ota-onasi ulanmagan bo'lsa ball unga ham ketmaydi (BR-52). */
   private async recipients(studentId: string): Promise<{ userId: string; name: string }[]> {
     const [student] = await this.db
       .select({ userId: students.userId, name: students.fullName })
@@ -107,6 +107,7 @@ export class AttemptsRegradeService implements OnModuleInit {
       .from(studentGuardians)
       .innerJoin(guardians, eq(guardians.id, studentGuardians.guardianId))
       .where(and(eq(studentGuardians.studentId, studentId), isNotNull(guardians.userId)));
+    if (parents.length === 0) return [];
     return [student.userId, ...parents.map((p) => p.userId)].flatMap((u) =>
       u ? [{ userId: u, name: student.name }] : [],
     );

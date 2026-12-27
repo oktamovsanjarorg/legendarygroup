@@ -23,9 +23,9 @@ import {
   PaperExcelSection,
 } from '../screens/teacher/paper-excel.js';
 import { ErrorNotice, OkNotice } from './notice.js';
-import { errorLines } from './teacher-online.js';
+import { errorLines } from './error-lines.js';
 
-const FROM = '/group/$id/tests/$testId/paper';
+const FROM = '/tests/$testId/paper';
 
 const FileError = ({ text }: { text: string }) => (
   <p role="alert" className="mx-2 rounded-xl bg-danger-bg p-3 text-sm text-danger">

@@ -62,7 +62,7 @@ describe('W-12 Davomat (T-112, FR-ATT-4/5, BR-30)', () => {
     expect(calls).toEqual([]);
   });
 
-  it('BR-30: kechagi katak — sabab majburiy; yopilgan oy — Direktorga soʻrov', async () => {
+  it('BR-30: kechagi katak — sabab ixtiyoriy; yopiq boʻlsa — Direktorga soʻrov', async () => {
     const calls = fakeApi(['attendance.mark', 'group.view'], handler(true));
     renderApp('/attendance');
     const user = userEvent.setup();
@@ -72,7 +72,7 @@ describe('W-12 Davomat (T-112, FR-ATT-4/5, BR-30)', () => {
       }),
     );
     await user.click(screen.getByRole('radio', { name: g.marks.absent }));
-    expect(screen.getByRole('button', { name: g.save }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('button', { name: g.save }).hasAttribute('disabled')).toBe(false);
     await user.type(screen.getByLabelText(g.reason), 'Jurnalda xato');
     await user.click(screen.getByRole('button', { name: g.save }));
     expect(await screen.findByText(g.lockedPast)).toBeTruthy();

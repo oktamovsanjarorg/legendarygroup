@@ -1,5 +1,5 @@
 import type { ApprovalRequest } from '@lg/contracts';
-import { formatMoney, miniappMessages as m } from '@lg/i18n';
+import { approvalAmount, approvalDay, approvalRows } from '@lg/i18n';
 import { ErrorState, ForbiddenState, LoadingState } from '@lg/ui-web';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
@@ -9,29 +9,16 @@ import { errorText, errorView } from '../../api/errors.js';
 import { useAuth } from '../../auth/auth.js';
 import { type WebApproval, WebApprovalsView } from '../../screens/f2/approvals.js';
 
-const a = m.approvals;
-const str = (v: unknown): string =>
-  typeof v === 'string' || typeof v === 'number' ? String(v) : '';
-
-/** Payload (T-119 shakllari) → o'qiladigan qatorlar; UI pul hisoblamaydi — faqat formatlaydi. */
-export function approvalDetails(p: Record<string, unknown>): WebApproval['details'] {
-  const rows: { label: string; value: string }[] = [];
-  if (p['percent'] !== undefined)
-    rows.push({ label: a.fields.percent, value: `${str(p['percent'])}%` });
-  if (/^\d+$/.test(str(p['amount'])))
-    rows.push({ label: a.fields.amount, value: formatMoney(BigInt(str(p['amount']))) });
-  const status = str(p['status']);
-  if (status in a.attendance)
-    rows.push({ label: a.fields.status, value: a.attendance[status as keyof typeof a.attendance] });
-  return rows;
-}
-
 export const toWebApproval = (r: ApprovalRequest): WebApproval => ({
   id: r.id,
   type: r.type,
   requestedBy: r.requestedByName ?? '—',
   reason: r.reason,
-  details: approvalDetails(r.payload),
+  summary: {
+    who: [r.subject?.studentName, r.subject?.groupName].filter(Boolean).join(' · '),
+    what: [approvalAmount(r), approvalDay(r)].filter(Boolean).join(' · '),
+  },
+  details: approvalRows(r),
   expiresAt: new Date(r.expiresAt),
 });
 

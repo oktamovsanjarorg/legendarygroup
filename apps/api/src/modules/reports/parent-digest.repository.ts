@@ -83,11 +83,12 @@ export class ParentDigestRepository {
     };
   }
 
-  /** O'quvchining davr ichidagi o'rtacha bahosi */
+  /** O'quvchining davr ichidagi o'rtacha bahosi — bitta tur bo'yicha */
   async getStudentAverageGrade(
     studentId: string,
     from: string,
     to: string,
+    kind: 'homework' | 'activity',
   ): Promise<number | null> {
     const [row] = await this.db
       .select({
@@ -95,7 +96,14 @@ export class ParentDigestRepository {
       })
       .from(grades)
       .innerJoin(lessons, eq(lessons.id, grades.lessonId))
-      .where(and(eq(grades.studentId, studentId), gte(lessons.date, from), lte(lessons.date, to)));
+      .where(
+        and(
+          eq(grades.studentId, studentId),
+          eq(grades.kind, kind),
+          gte(lessons.date, from),
+          lte(lessons.date, to),
+        ),
+      );
 
     return row?.avgGrade == null ? null : Number(row.avgGrade);
   }

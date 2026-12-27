@@ -33,6 +33,8 @@ export interface LessonRowProps {
   grades: LessonGrades | null;
   kind?: GradedKind;
   markDisabled: boolean;
+  /** Davomat yopilgan (BR-30): faqat koʻrish. */
+  markLocked: boolean;
   gradeDisabled: boolean;
   onMark: (mark: AttendanceMark) => void;
   /** Kechikish daqiqasini tanlash. */
@@ -42,12 +44,13 @@ export interface LessonRowProps {
 
 /** Ism tagida: kelmaslik sababi, oldindan aytilgani yoki kechikish daqiqasi. */
 function noteOf(p: LessonRowProps, mark: AttendanceMark): ReactNode {
+  if (isUnmarked(p)) return undefined;
   if (mark.kind === 'excused') return p.student.excusedNote;
   if (mark.kind === 'absent')
     return (p.saved?.kind === 'absent' && p.student.absentNote) || t.attendance.noReason;
   if (mark.kind === 'present') return undefined;
   const minutes = t.attendance.minutes.replace('{n}', String(mark.minutes));
-  if (p.markDisabled) return minutes;
+  if (p.markDisabled || p.markLocked) return minutes;
   const text = `${minutes} · ${t.attendance.change}`;
   return (
     <button
@@ -60,6 +63,12 @@ function noteOf(p: LessonRowProps, mark: AttendanceMark): ReactNode {
     </button>
   );
 }
+
+/**
+ * Yopiq (yoki hali boʻlmagan) darsda belgisi yoʻq oʻquvchi «Keldi» emas, «Belgilanmagan»; oldindan
+ * aytgani (FR-ATT-7) — «Sababli»ligicha.
+ */
+const isUnmarked = (p: LessonRowProps) => p.markLocked && !p.saved && !p.student.preExcused;
 
 interface CellProps extends LessonRowProps {
   grades: LessonGrades;
@@ -191,6 +200,8 @@ export function LessonRow(p: LessonRowProps) {
       mark={mark}
       note={noteOf(p, mark)}
       disabled={p.markDisabled}
+      locked={p.markLocked}
+      unmarked={isUnmarked(p)}
       onToggle={() => p.onMark(nextMark(mark, s.preExcused))}
       field={grades?.scale === '0_100' && cell}
       action={grades && comments.pencil}

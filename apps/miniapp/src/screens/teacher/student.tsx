@@ -38,8 +38,6 @@ export interface StudentProfile {
   absences: readonly { id: string; date: Date; reason: string }[];
   grades: readonly StudentGrade[];
   comments: readonly StudentComment[];
-  /** BR-37: baho/izoh tahrirlash muddati. */
-  editableUntil: Date;
 }
 
 interface Props {
@@ -114,10 +112,7 @@ export function StudentView({ profile, canComment, onAddComment, onReport, invit
         <AttendanceCalendar {...profile.month} />
       </section>
       <Absences items={profile.absences} />
-      <Section
-        title={t.student.grades}
-        footer={t.student.editDeadline.replace('{date}', formatDateShort(profile.editableUntil))}
-      >
+      <Section title={t.student.grades}>
         {profile.grades.length === 0 ? (
           <ListItem title={<span className="text-text-muted">{t.student.noGrades}</span>} />
         ) : (

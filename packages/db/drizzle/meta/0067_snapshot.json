@@ -1,5 +1,5 @@
 {
-  "id": "671877a5-eee5-4a05-8e98-6a575d636cc4",
+  "id": "9395d0b8-8f31-477f-bbf5-134062ef9843",
   "prevId": "40d1f379-8f70-4f82-8630-375bbd91e0a3",
   "version": "7",
   "dialect": "postgresql",
@@ -7605,6 +7605,168 @@
       },
       "isRLSEnabled": false
     },
+    "public.test_targets": {
+      "name": "test_targets",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "test_id": {
+          "name": "test_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "group_id": {
+          "name": "group_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "student_id": {
+          "name": "student_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "test_targets_test_group_idx": {
+          "name": "test_targets_test_group_idx",
+          "columns": [
+            {
+              "expression": "test_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "group_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "test_targets_test_student_idx": {
+          "name": "test_targets_test_student_idx",
+          "columns": [
+            {
+              "expression": "test_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "student_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "test_targets_group_idx": {
+          "name": "test_targets_group_idx",
+          "columns": [
+            {
+              "expression": "group_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "test_targets_student_idx": {
+          "name": "test_targets_student_idx",
+          "columns": [
+            {
+              "expression": "student_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "test_targets_test_id_tests_id_fk": {
+          "name": "test_targets_test_id_tests_id_fk",
+          "tableFrom": "test_targets",
+          "tableTo": "tests",
+          "columnsFrom": [
+            "test_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "test_targets_group_id_groups_id_fk": {
+          "name": "test_targets_group_id_groups_id_fk",
+          "tableFrom": "test_targets",
+          "tableTo": "groups",
+          "columnsFrom": [
+            "group_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "test_targets_student_id_students_id_fk": {
+          "name": "test_targets_student_id_students_id_fk",
+          "tableFrom": "test_targets",
+          "tableTo": "students",
+          "columnsFrom": [
+            "student_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "test_targets_one_check": {
+          "name": "test_targets_one_check",
+          "value": "num_nonnulls(\"test_targets\".\"group_id\", \"test_targets\".\"student_id\") = 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "public.tests": {
       "name": "tests",
       "schema": "",
@@ -7625,7 +7787,7 @@
           "name": "group_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "title": {
           "name": "title",
@@ -10527,276 +10689,6 @@
         "absence_notices_status_check": {
           "name": "absence_notices_status_check",
           "value": "\"absence_notices\".\"status\" IN ('pending', 'acknowledged', 'applied', 'cancelled')"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.absence_asks": {
-      "name": "absence_asks",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "lesson_id": {
-          "name": "lesson_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "student_id": {
-          "name": "student_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "asked_at": {
-          "name": "asked_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "reminded_at": {
-          "name": "reminded_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "absence_asks_lesson_student_idx": {
-          "name": "absence_asks_lesson_student_idx",
-          "columns": [
-            {
-              "expression": "lesson_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "student_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "absence_asks_student_idx": {
-          "name": "absence_asks_student_idx",
-          "columns": [
-            {
-              "expression": "student_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "absence_asks_open_idx": {
-          "name": "absence_asks_open_idx",
-          "columns": [
-            {
-              "expression": "asked_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"absence_asks\".\"reminded_at\" IS NULL",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "absence_asks_lesson_id_lessons_id_fk": {
-          "name": "absence_asks_lesson_id_lessons_id_fk",
-          "tableFrom": "absence_asks",
-          "tableTo": "lessons",
-          "columnsFrom": [
-            "lesson_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "absence_asks_student_id_students_id_fk": {
-          "name": "absence_asks_student_id_students_id_fk",
-          "tableFrom": "absence_asks",
-          "tableTo": "students",
-          "columnsFrom": [
-            "student_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.absence_reasons": {
-      "name": "absence_reasons",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "ask_id": {
-          "name": "ask_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "said_by": {
-          "name": "said_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "kind": {
-          "name": "kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "text": {
-          "name": "text",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "absence_reasons_ask_user_idx": {
-          "name": "absence_reasons_ask_user_idx",
-          "columns": [
-            {
-              "expression": "ask_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "absence_reasons_user_idx": {
-          "name": "absence_reasons_user_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "absence_reasons_ask_id_absence_asks_id_fk": {
-          "name": "absence_reasons_ask_id_absence_asks_id_fk",
-          "tableFrom": "absence_reasons",
-          "tableTo": "absence_asks",
-          "columnsFrom": [
-            "ask_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "absence_reasons_user_id_users_id_fk": {
-          "name": "absence_reasons_user_id_users_id_fk",
-          "tableFrom": "absence_reasons",
-          "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "absence_reasons_said_by_check": {
-          "name": "absence_reasons_said_by_check",
-          "value": "\"absence_reasons\".\"said_by\" IN ('student', 'father', 'mother', 'guardian', 'other')"
-        },
-        "absence_reasons_kind_check": {
-          "name": "absence_reasons_kind_check",
-          "value": "\"absence_reasons\".\"kind\" IN ('sick', 'family', 'other')"
-        },
-        "absence_reasons_text_check": {
-          "name": "absence_reasons_text_check",
-          "value": "(\"absence_reasons\".\"kind\" = 'other') = (\"absence_reasons\".\"text\" IS NOT NULL)"
         }
       },
       "isRLSEnabled": false

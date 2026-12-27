@@ -4,12 +4,12 @@ import { useNavigate, useParams } from '@tanstack/react-router';
 import { useClock } from '../data/deps.js';
 import { QueryView } from '../data/query-view.js';
 import { useGroup } from '../data/staff-groups.js';
-import { useCreateTest, useGroupTests } from '../data/tests.js';
+import { useCreateTest } from '../data/tests.js';
 import { TestCreateView } from '../screens/teacher/test-create.js';
 import { useMe } from '../session/session.js';
 import { useOnline } from '../use-online.js';
 import { TestImportScreen } from './teacher-test-import.js';
-import { TestsScreen } from './teacher-tests.js';
+import { GroupTestsScreen } from './teacher-tests.js';
 
 /** MS-25 Testlar (T-154): ustoz MT-07/08 oqimi bilan bir xil; boshqarish — `test.manage`. */
 const useCanManage = () => useMe().permissions.includes('test.manage');
@@ -17,17 +17,15 @@ const useCanManage = () => useMe().permissions.includes('test.manage');
 export function StaffTestsPage() {
   const { id } = useParams({ from: '/staff/groups/$id/tests' });
   const navigate = useNavigate();
-  const online = useOnline();
-  const canManage = useCanManage();
   const group = useGroup(id);
   return (
-    <TestsScreen
-      query={useGroupTests(id)}
+    <GroupTestsScreen
+      groupId={id}
       groupName={group.data?.name ?? ''}
-      canManage={canManage && online}
-      onCreate={() => void navigate({ to: '/staff/groups/$id/tests/new', params: { id } })}
-      onOpen={(x) =>
-        void navigate({ to: '/staff/groups/$id/tests/$testId', params: { id, testId: x.id } })
+      onPaperScores={
+        useCanManage()
+          ? () => void navigate({ to: '/staff/groups/$id/tests/new', params: { id } })
+          : undefined
       }
     />
   );

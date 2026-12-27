@@ -22,6 +22,7 @@ import { ProgressRepository } from './progress.repository.js';
 function statFields(mine: StudentRankingItem | undefined) {
   return {
     averageGrade: mine?.averageGrade ?? 0,
+    averageActivityGrade: mine?.averageActivityGrade ?? 0,
     attendanceRatePercent: mine?.attendanceRatePercent ?? 0,
     averageTestScorePercent: mine?.averageTestScorePercent ?? 0,
   };
@@ -101,7 +102,11 @@ export class ProgressService {
     const [attendanceTrend, gradesTrend, testResults, oralResults] = await Promise.all([
       this.repo.getStudentAttendanceTrend(studentId, groupId),
       this.repo.getStudentGradesTrend(studentId, groupId),
-      this.repo.getStudentTestResults(studentId, groupId),
+      this.repo.getStudentTestResults(
+        studentId,
+        groupId,
+        user.role === 'teacher' ? user.id : undefined,
+      ),
       this.oral.resultsOf(studentId, groupId),
     ]);
 
@@ -140,7 +145,7 @@ export class ProgressService {
       const attendanceRatePercent =
         totalLessons > 0 ? Math.round((attendedLessons * 1000) / totalLessons) / 10 : 100;
 
-      const averageGrade = gradesStats.get(s.studentId) ?? 0;
+      const averageGrade = gradesStats.get(s.studentId)?.all ?? 0;
       const averageTestScorePercent = testStats.get(s.studentId) ?? 0;
 
       return {
@@ -155,11 +160,17 @@ export class ProgressService {
       };
     });
 
-    return calculateLeaderboardRankings(rawItems, {
+    const ranked = calculateLeaderboardRankings(rawItems, {
       gradeMax: scale === '0_5' ? 5 : 100,
       hasGrades: gradesStats.size > 0,
       hasTests: testStats.size > 0,
     });
+    // O'rin va ball hamma bahodan (o'zgarmagan); ko'rsatiladigan o'rtacha — turlar bo'yicha alohida.
+    return ranked.map((r) => ({
+      ...r,
+      averageGrade: gradesStats.get(r.studentId)?.homework ?? 0,
+      averageActivityGrade: gradesStats.get(r.studentId)?.activity ?? 0,
+    }));
   }
 
   private async assertCanViewGroup(user: RequestUser, groupId: string): Promise<void> {
@@ -182,6 +193,7 @@ export class ProgressService {
       rank: null,
       totalStudents: null,
       averageGrade: 0,
+      averageActivityGrade: 0,
       attendanceRatePercent: 0,
       averageTestScorePercent: 0,
       compositeScore: 0,

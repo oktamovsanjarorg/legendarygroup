@@ -38,19 +38,21 @@ export interface LessonViewProps {
   students: readonly RosterStudent[];
   /** Avval saqlangan davomat (BR-30). */
   saved?: Marks;
-  /** Davomatni o'zgartirib bo'lmaydi (BR-30) — sababi matnda. */
+  /** Davomatni o'zgartirib bo'lmaydi (BR-30) — guruh nomi tagida bitta qator. */
   attendanceLocked?: string;
+  /** BR-30: o'tgan dars hali ochiq — qachongacha tuzatsa bo'ladi. */
+  attendanceNote?: string;
   /** `null` — guruhda baholash yoqilmagan. */
   grades: LessonGrades | null;
-  /** BR-37: baho muddati tugagan. */
-  gradesLocked: boolean;
+  /** BR-37: ustoz hali boʻlmagan darsga baho qoʻymaydi (oʻtganida muddat yoʻq). */
+  gradesLocked?: boolean;
   saving?: boolean;
   onSave: (input: LessonSaveInput) => Promise<LessonSaveResult>;
   /** T-312: tezkor test (faqat asosiy ustoz; o'rinbosarga berilmaydi). */
   onQuickTest?: () => void;
   /** Guruh jurnali — natijalar PDF/Excel (ruxsat boʻlmasa berilmaydi). */
   onResults?: () => void;
-  /** Xodim, o'tgan kun (BR-30): davomat o'zgarsa sabab majburiy. */
+  /** Xodim, o'tgan kun (BR-30): sabab ixtiyoriy. */
   reason?: ReasonInput;
 }
 
@@ -96,7 +98,6 @@ function useLessonForm(p: LessonViewProps) {
     text: saveText({ attendance: q.attendance, marks, total: p.students.length, grades: q.n }),
     onClick: save,
     loading: p.saving,
-    disabled: q.attendance && p.reason !== undefined && p.reason.value.trim().length < 3,
     visible: p.students.length > 0 && (q.attendance || q.n > 0),
   });
   // Saqlanmagan oʻzgarish: boshqa ekranga oʻtilsa yoʻqoladi.
@@ -128,12 +129,8 @@ export function LessonView(p: LessonViewProps) {
   const busy = Boolean(p.saving);
   return (
     <main className="flex flex-col gap-3 pb-6">
-      <LessonHeader lesson={p.lesson} />
-      <Notices
-        summary={f.summary}
-        attendanceLocked={p.attendanceLocked}
-        gradesLocked={p.grades !== null && p.gradesLocked}
-      />
+      <LessonHeader lesson={p.lesson} locked={p.attendanceLocked} />
+      <Notices note={p.attendanceNote} summary={f.summary} />
       {!p.attendanceLocked && <ReasonBlock reason={p.reason} />}
       <QuickTestLink onClick={p.onQuickTest} />
       {p.grades && kind && <KindPicker kinds={p.grades.kinds} value={kind} onChange={setKind} />}
@@ -147,8 +144,9 @@ export function LessonView(p: LessonViewProps) {
               saved={p.saved?.[s.id]}
               grades={p.grades}
               kind={kind}
-              markDisabled={busy || Boolean(p.attendanceLocked)}
-              gradeDisabled={busy || p.gradesLocked}
+              markDisabled={busy}
+              markLocked={Boolean(p.attendanceLocked)}
+              gradeDisabled={busy || Boolean(p.gradesLocked)}
               onMark={(mark) => setMark(s.id, mark)}
               onMinutes={() => setSheetFor(s)}
               onPick={h.selection}

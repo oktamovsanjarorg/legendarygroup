@@ -19,6 +19,8 @@ import {
 const TEACHER_TABS: readonly TabItem[] = [
   { screen: 'MT-01', to: '/', label: t.tabs.today, icon: CalendarCheck },
   { screen: 'MT-03', to: '/groups', label: t.tabs.groups, icon: Users },
+  // T-535 (Sanjar, 2026-12-26): test berish uchun guruhga kirish shart emas.
+  { screen: 'MT-07', to: '/tests', label: t.tabs.tests, icon: ClipboardCheck },
   { screen: 'MT-05', to: '/schedule', label: t.tabs.schedule, icon: CalendarDays },
   { screen: 'MT-08', to: '/profile', label: t.tabs.more, icon: Ellipsis },
 ];
@@ -92,7 +94,7 @@ const STUDENT_TABS: readonly TabItem[] = [
 ];
 
 /**
- * Pastki menyu rolga qarab (11-ux §2, Q-113): Ustoz — Bugun/Guruhlarim/Jadval/Profil; Ota-ona —
+ * Pastki menyu rolga qarab (11-ux §2, Q-113): Ustoz — Bugun/Guruhlarim/Testlar/Jadval/Yana; Ota-ona —
  * Asosiy/Natijalar/To'lovlar/Ko'proq; Admin — Bugun/O'quvchilar/Davomat/To'lov/Menyu;
  * Director — Bugun/O'quvchilar/Davomat/Moliya/Menyu; O'quvchi — Bugun/Testlar/Natijalar/Profil.
  */
