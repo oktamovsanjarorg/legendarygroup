@@ -8,13 +8,7 @@ import type {
   TeacherComment,
   TeacherCommentVisibility,
 } from '@lg/contracts';
-import {
-  addDays,
-  canWriteGrade,
-  type Clock,
-  validateGradeKind,
-  validateGradeValue,
-} from '@lg/domain';
+import { canWriteGrade, type Clock, validateGradeKind, validateGradeValue } from '@lg/domain';
 import { type AuditContext, AuditService } from '../../common/audit/audit.service.js';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
@@ -31,6 +25,12 @@ import {
 /** Ichki izohlarni faqat xodim koʻradi; ota-ona va oʻquvchi — faqat `guardian` izohlar (T-126). */
 const isStaffRole = (role: RequestUser['role']) =>
   role === 'director' || role === 'admin' || role === 'teacher';
+
+const gradeView = (g: { studentId: string; kind: string; value: number }) => ({
+  studentId: g.studentId,
+  kind: g.kind,
+  value: g.value,
+});
 
 @Injectable()
 export class GradesService {
@@ -86,10 +86,12 @@ export class GradesService {
       throw new AppException(HttpStatus.CONFLICT, 'LESSON_CANCELLED');
 
     await this.assertCanManageLesson(user, lesson);
-    this.assertWindow(user, lesson.date, input.reason);
+    this.assertDate(user, lesson.date);
     this.assertValues(lesson.gradingConfig, input);
     await this.assertEnrolled(lesson, input);
 
+    const before = await this.repo.findGradesForLesson(lessonId);
+    const touched = new Set(input.grades.map((g) => `${g.studentId}:${g.kind}`));
     await this.repo.transaction(async (tx) => {
       await this.repo.upsertGradesBatch(
         tx,
@@ -118,12 +120,12 @@ export class GradesService {
           action: 'grade.write',
           entity: 'grade',
           entityId: lessonId,
+          // BR-37: muddat yoʻq — nima oʻzgargani (eski → yangi) auditda qoladi.
+          before: {
+            grades: before.filter((g) => touched.has(`${g.studentId}:${g.kind}`)).map(gradeView),
+          },
           after: {
-            grades: input.grades.map((g) => ({
-              studentId: g.studentId,
-              kind: g.kind,
-              value: g.value,
-            })),
+            grades: input.grades.map(gradeView),
             commentsCount: input.comments.length,
             ...(input.reason ? { reason: input.reason } : {}),
           },
@@ -155,17 +157,11 @@ export class GradesService {
     };
   }
 
-  /**
-   * BR-37: ustoz — dars kuni + 3 kun (oxirgi kun 23:59 gacha); keyin — faqat Admin/Director,
-   * sabab bilan (auditga yoziladi).
-   */
-  private assertWindow(user: RequestUser, lessonDate: string, reason?: string): void {
+  /** BR-37: muddat yoʻq; ustoz faqat hali boʻlmagan darsga baho qoʻya olmaydi. */
+  private assertDate(user: RequestUser, lessonDate: string): void {
     const role = user.role === 'teacher' ? 'teacher' : 'admin';
     if (!canWriteGrade({ role, lessonDate }, this.clock.now()).allowed)
-      throw new AppException(HttpStatus.FORBIDDEN, 'GRADE_WINDOW_CLOSED');
-    const late = this.clock.today() > addDays(lessonDate, 3);
-    if (role !== 'teacher' && late && !reason)
-      throw new AppException(HttpStatus.BAD_REQUEST, 'GRADE_REASON_REQUIRED');
+      throw new AppException(HttpStatus.CONFLICT, 'GRADE_FUTURE');
   }
 
   /** BR-33: tur guruh sozlamasida yoqilgan, qiymat shkala ichida. */

@@ -9,6 +9,7 @@ import {
 } from '../data/student-profile.js';
 import { GuardianRows, NotificationPrefsSection } from '../screens/student/profile-parts.js';
 import { StudentProfileView } from '../screens/student/profile.js';
+import { PARENT_SECTION_ID } from '../parent-bar.js';
 import { GuardianInviteBlock } from './guardian-invite.js';
 import { NOT_LINKED } from './student-panel.js';
 
@@ -54,7 +55,11 @@ export function StudentProfilePage() {
           <StudentProfileView
             student={student}
             onSettings={() => void navigate({ to: '/settings' })}
-            invite={<StudentGuardians studentId={student.id} />}
+            invite={
+              <div id={PARENT_SECTION_ID} className="flex flex-col gap-2">
+                <StudentGuardians studentId={student.id} />
+              </div>
+            }
             notifications={<StudentNotifications />}
           />
         )

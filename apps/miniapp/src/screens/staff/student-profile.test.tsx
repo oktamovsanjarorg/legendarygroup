@@ -205,6 +205,7 @@ describe('MS-23 kirish kodi va davomat', () => {
 });
 
 describe('MS-23a aʼzolik (FR-STU-3, BR-9)', () => {
+  const onDates = vi.fn();
   const view = (over = {}) => {
     const fns = { onFreezeEnd: vi.fn(), onFreezeCancel: vi.fn(), onTransfer: vi.fn() };
     wrap(
@@ -214,6 +215,7 @@ describe('MS-23a aʼzolik (FR-STU-3, BR-9)', () => {
         today={TODAY}
         canManage
         busy={false}
+        onDates={onDates}
         onFreeze={noop}
         onLeave={noop}
         {...fns}
@@ -241,9 +243,13 @@ describe('MS-23a aʼzolik (FR-STU-3, BR-9)', () => {
   it('ruxsat yoʻq yoki yakunlangan — amallar yoʻq', () => {
     view({ canManage: false });
     expect(screen.queryByText(c.transfer)).toBeNull();
+    expect(screen.queryByText(t.staffDates.open)).toBeNull();
     cleanup();
     view({ e: { ...enrollment, endReason: 'left', state: 'ended' } });
     expect(screen.queryByText(c.leave)).toBeNull();
+    // T-537: sanani tuzatish tugagan aʼzolikda ham bor
+    fireEvent.click(button(t.staffDates.open));
+    expect(onDates).toHaveBeenCalledOnce();
   });
 
   it('guruhga yozish va koʻchirish: guruh va sana shart', () => {
