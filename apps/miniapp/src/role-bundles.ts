@@ -37,10 +37,23 @@ export const HOME = {
   student: family('StudentTodayPage'),
 } satisfies Record<RoleCode, () => React.JSX.Element>;
 
+const preload = (page: unknown) => (page as { preload?: () => Promise<void> }).preload?.();
+
 /** Bosh sahifa kodini oldindan yuklaydi — kirish so'rovi bilan parallel. Xato render'da ko'rinadi. */
 export async function preloadHome(role: RoleCode): Promise<void> {
-  await (HOME[role] as { preload?: () => Promise<void> }).preload?.();
+  await preload(HOME[role]);
 }
+
+const pupilTests = () => [family('StudentOnlineTestsPage'), family('StudentAttemptPage')];
+const staffTests = () => [teacher('TeacherTestsHomePage'), teacher('TeacherOnlineTestPage')];
+/** «Testlar» sahifasi ichida rolga qarab tanlanadi (`routes-tests-role`) — router uni oʻzi oldindan yuklay olmaydi. */
+const TESTS: Record<RoleCode, () => readonly unknown[]> = {
+  director: staffTests,
+  admin: staffTests,
+  teacher: staffTests,
+  guardian: () => [],
+  student: pupilTests,
+};
 
 const REST: Record<RoleCode, readonly (() => Promise<unknown>)[]> = {
   director: [loadStaff, loadResults, loadChat],
@@ -53,4 +66,5 @@ const REST: Record<RoleCode, readonly (() => Promise<unknown>)[]> = {
 /** Rolning qolgan ekranlari — fonda. Yuklanmasa jim: ekran ochilganda qayta uriniladi. */
 export function warmUp(role: RoleCode): void {
   for (const load of REST[role]) void load().catch(() => undefined);
+  for (const page of TESTS[role]()) void preload(page);
 }

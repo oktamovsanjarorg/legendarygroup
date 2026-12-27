@@ -4,7 +4,7 @@ import type {
   TestRaschView,
   TestResultItem,
 } from '@lg/contracts';
-import { formatDateTime, miniappMessages as t } from '@lg/i18n';
+import { miniappMessages as t } from '@lg/i18n';
 import type { ReactNode } from 'react';
 import {
   type ChipTone,
@@ -14,8 +14,12 @@ import {
   useMainButton,
   useSecondaryButton,
 } from '@lg/ui-tg';
+import { Send, Trophy, Users } from 'lucide-react';
+import { untilText, whenText } from '../../data/test-when.js';
+import { targetNames } from '../../data/test-whom.js';
 import { OnlineResults } from './online-results.js';
 import { OnlineRasch } from './online-rasch.js';
+import { submittedText } from './tests-home.js';
 
 const m = t.onlineTeacher;
 
@@ -37,20 +41,29 @@ interface Props {
   onOpen: () => void;
   onClose: () => void;
   onEditKey: () => void;
+  /** Yuborilgan testga guruh yoki oʻquvchi qoʻshish (T-535). */
+  onWhom: () => void;
+  /** Eʼlon qilingan test: oʻrinlar, boʻlimlar, PDF/Excel. */
+  onResults?: () => void;
+  /** Eʼlondan keyin kelgan natijalarni ota-onalarga yuborish. */
+  onSendResults?: () => void;
+  nowMs: number;
   /** T-279: qogʻoz javoblarini kiritish. */
   onPaper: () => void;
   /** Savollar fayli (`FilePicker` — sahifada). */
   file: ReactNode;
 }
 
-function Summary({ test, analysis }: Pick<Props, 'test' | 'analysis'>) {
+function Summary({ test, analysis, results, nowMs }: Omit<Props, 'file'>) {
   const s = test.settings;
+  const submitted = results?.length ?? analysis.attempts;
   const keyIncomplete = test.keyCount < test.questionCount;
   const facts = [
-    s.timeLimitMin ? m.timeLimitN.replace('{n}', String(s.timeLimitMin)) : null,
-    s.closesAt && test.state !== 'closed'
-      ? m.closesAt2.replace('{time}', formatDateTime(new Date(s.closesAt)))
+    test.state === 'scheduled' && s.opensAt
+      ? t.testsHub.startsAt.replace('{when}', whenText(s.opensAt, nowMs))
       : null,
+    s.timeLimitMin ? m.timeLimitN.replace('{n}', String(s.timeLimitMin)) : null,
+    s.closesAt && test.state !== 'closed' ? untilText(s.closesAt, nowMs) : null,
   ].filter(Boolean);
   return (
     <section className="flex flex-col gap-2 rounded-xl bg-surface-alt p-4">
@@ -64,8 +77,8 @@ function Summary({ test, analysis }: Pick<Props, 'test' | 'analysis'>) {
           </StatusChip>
         )}
       </div>
-      <p className="text-text">
-        {m.submitted}: <b className="tabular-nums">{analysis.attempts}</b>
+      <p className="font-semibold text-text tabular-nums">
+        {submittedText({ audience: test.audience, submitted })}
       </p>
       {facts.length > 0 && <p className="text-sm text-text-muted">{facts.join(' · ')}</p>}
     </section>
@@ -96,40 +109,70 @@ function Hardest({ analysis }: Pick<Props, 'analysis'>) {
   );
 }
 
-/** MT-14 Onlayn test sahifasi (FR-TST-3…7): holat, topshirganlar, eng qiyin savollar; ochish/yopish, kalit. */
-export function OnlinePageView({
-  test,
-  analysis,
-  results,
-  rasch,
-  busy,
-  onOpen,
-  onClose,
-  onEditKey,
-  onPaper,
-  file,
-}: Props) {
-  const canOpen = test.state === 'draft' || test.state === 'closed';
+/** Kimga berilgani va natija bilan qilinadigan ishlar. */
+function Actions({ test, onWhom, onResults, onSendResults }: Omit<Props, 'file'>) {
+  const names = targetNames(test.targets.groups, test.targets.students.length);
+  return (
+    <Section>
+      <ListItem
+        before={<Users className="size-5 text-accent" aria-hidden />}
+        title={names ? t.newTest.whom.replace('{names}', names) : t.testsHub.nobodyYet}
+        subtitle={t.testsHub.students.replace('{n}', String(test.audience))}
+        chevron
+        onClick={onWhom}
+      />
+      {onSendResults && (
+        <ListItem
+          before={<Send className="size-5 text-link" aria-hidden />}
+          title={m.sendResults}
+          subtitle={m.sendResultsHint}
+          onClick={onSendResults}
+        />
+      )}
+      {onResults && (
+        <ListItem
+          before={<Trophy className="size-5" aria-hidden />}
+          title={t.tests.resultsSection}
+          subtitle={t.tests.resultsHint}
+          chevron
+          onClick={onResults}
+        />
+      )}
+    </Section>
+  );
+}
+
+function usePageButtons({ test, busy, onOpen, onClose, onEditKey }: Props) {
+  const open = test.state === 'open';
   useMainButton({
-    text: test.state === 'open' ? m.closeTest : m.openTest,
-    onClick: test.state === 'open' ? onClose : onOpen,
-    visible: test.state === 'open' || canOpen,
+    text: open ? m.closeTest : test.state === 'draft' ? m.openTest : m.reopenTest,
+    onClick: open ? onClose : onOpen,
+    visible: test.state !== 'scheduled',
     loading: busy,
   });
   useSecondaryButton({ text: m.editKey, onClick: onEditKey });
+}
+
+/** MT-14 Onlayn test sahifasi (FR-TST-3…7): holat, topshirganlar, eng qiyin savollar; kimga, kalit. */
+export function OnlinePageView(p: Props) {
+  const { test, results, rasch } = p;
+  usePageButtons(p);
   return (
     <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
       <header className="px-2">
-        <h1 className="text-xl font-semibold text-text">{test.title}</h1>
-        <p className="text-sm text-text-muted">{m.pageTitle}</p>
+        <h1 className="break-words text-xl font-semibold text-text">{test.title}</h1>
+        <p className="text-sm text-text-muted">
+          {t.testsHub.questions.replace('{n}', String(test.questionCount))}
+        </p>
       </header>
-      <Summary test={test} analysis={analysis} />
+      <Summary {...p} />
+      <Actions {...p} />
       {results && <OnlineResults results={results} />}
       {rasch && <OnlineRasch rasch={rasch} />}
-      <Hardest analysis={analysis} />
-      {file}
+      <Hardest analysis={p.analysis} />
+      {p.file}
       <Section>
-        <ListItem title={m.paperEnter} subtitle={m.paperEnterHint} chevron onClick={onPaper} />
+        <ListItem title={m.paperEnter} subtitle={m.paperEnterHint} chevron onClick={p.onPaper} />
       </Section>
     </main>
   );

@@ -1,44 +1,15 @@
 import type { TestRaschView } from '@lg/contracts';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { OnlineCreateView } from './online-create.js';
 import { OnlineKeyView } from './online-key.js';
 import { OnlineRasch } from './online-rasch.js';
 
 const noop = () => undefined;
-const meta: Meta = { title: 'miniapp/Ustoz/MT-12…14 Onlayn test (T-280, T-281)' };
+const meta: Meta = { title: 'miniapp/Ustoz/MT-13–14 Kalit va daraja (T-280, T-281)' };
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const CreateWithTemplates: Story = {
-  tags: ['primary'],
-  render: () => (
-    <OnlineCreateView
-      groupName="Matematika — A guruh"
-      valid={() => true}
-      onSubmit={noop}
-      last={{
-        title: '',
-        questions: '30',
-        variants: '4',
-        timeLimit: '45',
-        closesAt: '',
-        template: 'simple',
-        written: '',
-      }}
-      initial={{
-        title: 'Mavzu 5 — DTM sinov',
-        questions: '90',
-        variants: '4',
-        timeLimit: '180',
-        closesAt: '',
-        template: 'dtm',
-        written: '5',
-      }}
-    />
-  ),
-};
-
 export const KeyWithWritten: Story = {
+  tags: ['primary'],
   render: () => (
     <OnlineKeyView
       title="Mavzu 5 — DTM sinov"

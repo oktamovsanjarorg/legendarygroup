@@ -78,7 +78,7 @@ RBAC qatlamida ✅/🔸/🟡 = rolda **bor**; ❌/—/D/faqat ⬆️ = rolda **y
 | `attendance.edit_past`   | O'tgan davomatni o'zgartirish (sabab bilan)        |    ✅    |              ✅              |                 ❌                 |                   ❌                   |    ❌    |
 | `absence.notify`         | "Kela olmaydi" oldindan xabar                      |    ✅    |              ✅              |                 ❌                 |                   🔸                   |    ❌    |
 | `grade.write`            | Baho, izoh                                         |    ✅    |              ✅              |                🔸🟡                |                   ❌                   |    ❌    |
-| `test.manage`            | Test yaratish, Excel import, e'lon qilish          |    ✅    |              ✅              |         🔸 (faqat `main`)          |                   ❌                   |    ❌    |
+| `test.manage`            | Test yaratish, Excel import, e'lon qilish          |    ✅    |              ✅              |         🔸 (oʻz guruhlari)         |                   ❌                   |    ❌    |
 | `results.view`           | Baho, test natijalari                              |    ✅    |              ✅              |                 🔸                 | 🔸 (faqat `guardian` ko'rinishdagilar) |    🔸    |
 | **To'lovlar**            |                                                    |          |                              |                                    |                                        |          |
 | `payment.create`         | To'lov kiritish (naqd/terminal)                    |    ✅    |              ✅              |                 ❌                 |                   ❌                   |    ❌    |
@@ -111,7 +111,7 @@ RBAC qatlamida ✅/🔸/🟡 = rolda **bor**; ❌/—/D/faqat ⬆️ = rolda **y
 
 **Override qoidasi (`user_permission_overrides`):** `granted = true` — faqat `DELEGABLE_PERMISSIONS` (`expense.manage`, `finance.view`) va faqat Admin'ga; `granted = false` — rolning istalgan standart ruxsatini shu foydalanuvchidan olib qo'yish (cheklash). O'zgarish → `permissions_version + 1`.
 
-**Yordamchi ustoz (`assistant`):** `attendance.mark`, `grade.write` (izohsiz), `group.view`, `student.view`. `test.manage`, `announcement.send`, izoh yozish — faqat `main` (Q-62).
+**Yordamchi ustoz (`assistant`):** `attendance.mark`, `grade.write` (izohsiz), `group.view`, `student.view`, `test.manage` (oʻzi biriktirilgan guruhlar, T-535). `announcement.send`, izoh yozish — faqat `main` (Q-62).
 
 ## 5. Tasdiqlash so'rovlari (approval requests)
 
