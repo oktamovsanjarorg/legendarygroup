@@ -1584,3 +1584,8 @@
 - **Ekranlar:** MT-07, MT-12, MT-14, MT-01 («Bugun»da testlar), MG-01 «Test berildi»; Direktor/Admin — «Menyu» ichida, pastki menyusi oʻzgarmadi.
 - **Tuzatilgan xatolar:** xabar savollar faylidan oldin ketardi; onlayn test natijasi «Natijalar» va ota-onaga bormasdi; forma 300, server 200 savol qabul qilardi; topshirish bilan birga kelgan oxirgi javoblar saqlanmasdi (kalit tuzatilganda ball notoʻgʻri sanalardi).
 - **Keyin (contract):** `tests.group_id` va `tests_mirror_group_target` triggerini olib tashlash.
+
+### ✅ T-536 · Koʻrikda topilgan besh xato
+
+- **Sabab (egasi, 2026-12-26):** hamma sahifa koʻrigi; koʻrinish oʻzgarmaydi, faqat xato tuzatiladi. **Talablar:** FR-GRD-5, FR-RPT-2, FR-RPT-3, BR-16, BR-17, BR-18, BR-30, BR-33 · **Bajaruvchi:** Claude
+- **Bajarildi:** tasdiqlash soʻrovida (Mini App, veb, roʻyxat) oʻquvchi, guruh, summa va kun (`ApprovalRequest.subject`); «Uy vazifasi» oʻrtachasidan faollik ajratildi (Natijalar, ota-ona xulosasi, `averageActivityGrade`) — reyting bali oʻzgarmadi; veb bosh sahifada «09:00»; `CopyField` uzun qiymatni sindiradi; 320 px da usul filtri sigʻadi. Migratsiya yoʻq.
