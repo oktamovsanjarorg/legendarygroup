@@ -44,7 +44,7 @@ export interface LessonRowProps {
 
 /** Ism tagida: kelmaslik sababi, oldindan aytilgani yoki kechikish daqiqasi. */
 function noteOf(p: LessonRowProps, mark: AttendanceMark): ReactNode {
-  if (p.markLocked && !p.saved) return undefined;
+  if (isUnmarked(p)) return undefined;
   if (mark.kind === 'excused') return p.student.excusedNote;
   if (mark.kind === 'absent')
     return (p.saved?.kind === 'absent' && p.student.absentNote) || t.attendance.noReason;
@@ -64,11 +64,11 @@ function noteOf(p: LessonRowProps, mark: AttendanceMark): ReactNode {
   );
 }
 
-/** Yopilgan darsda belgisi yoʻq oʻquvchi «Keldi» emas, «Belgilanmagan» koʻrinadi. */
-const lockOf = (p: LessonRowProps) => ({
-  locked: p.markLocked,
-  unmarked: p.markLocked && !p.saved,
-});
+/**
+ * Yopiq (yoki hali boʻlmagan) darsda belgisi yoʻq oʻquvchi «Keldi» emas, «Belgilanmagan»; oldindan
+ * aytgani (FR-ATT-7) — «Sababli»ligicha.
+ */
+const isUnmarked = (p: LessonRowProps) => p.markLocked && !p.saved && !p.student.preExcused;
 
 interface CellProps extends LessonRowProps {
   grades: LessonGrades;
@@ -200,7 +200,8 @@ export function LessonRow(p: LessonRowProps) {
       mark={mark}
       note={noteOf(p, mark)}
       disabled={p.markDisabled}
-      {...lockOf(p)}
+      locked={p.markLocked}
+      unmarked={isUnmarked(p)}
       onToggle={() => p.onMark(nextMark(mark, s.preExcused))}
       field={grades?.scale === '0_100' && cell}
       action={grades && comments.pencil}

@@ -90,6 +90,13 @@ describe('MT-02 Dars — davomat va baho birga (T-217, FR-ATT-1/2, FR-GRD-1)', (
     expect(row(S2.name, t.staffAttendance.unmarked)).toBeTruthy();
   });
 
+  it('FR-ATT-7: hali boʻlmagan (yopiq) darsda oldindan aytgan — «Sababli», sababi bilan', () => {
+    const said = { ...S1, preExcused: true, excusedNote: 'Oldindan aytilgan: Toʻy' };
+    view({ students: [said, S2], attendanceLocked: 'Hali boʻlmagan', gradesLocked: true });
+    expect(screen.getByRole('button', { name: `${S1.name}: ${a.excused}` })).toBeTruthy();
+    expect(screen.getByText('Oldindan aytilgan: Toʻy')).toBeTruthy();
+  });
+
   it('hali boʻlmagan dars (ustoz) — davomat ham, baho ham yopiq', () => {
     const { wa } = view({ attendanceLocked: 'Qulf', gradesLocked: true });
     expect(screen.queryByRole('radiogroup')).toBeNull();
