@@ -35,7 +35,7 @@ describe('Notification Domain Policy (FR-RPT-4)', () => {
       const p = { studentName: 'Ali', groupName: '9-A', date: '2026-12-20', past: true };
       const body = (type: 'attendance_absent' | 'attendance_late' | 'attendance_correction') =>
         renderNotificationTemplate(type, { ...p, minutes: 20 }).body;
-      expect(body('attendance_absent')).toBe('Ali 20.12.2026 kuni 9-A guruh darsiga kelmadi.');
+      expect(body('attendance_absent')).toBe('Ali 20.12.2026 kuni 9-A darsiga kelmadi.');
       expect(body('attendance_late')).toContain('20.12.2026 kuni 9-A guruh darsiga 20 daqiqa');
       expect(body('attendance_correction')).toContain('20.12.2026 kuni darsda qatnashgan.');
     });
