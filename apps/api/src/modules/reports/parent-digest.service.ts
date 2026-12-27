@@ -50,9 +50,10 @@ export class ParentDigestService {
 
     const { from, to } = this.resolveDateRange(period);
 
-    const [att, avgGrade, comments, billing, testRes, oral] = await Promise.all([
+    const [att, avgGrade, activityGrade, comments, billing, testRes, oral] = await Promise.all([
       this.repo.getStudentAttendance(studentId, from, to),
-      this.repo.getStudentAverageGrade(studentId, from, to),
+      this.repo.getStudentAverageGrade(studentId, from, to, 'homework'),
+      this.repo.getStudentAverageGrade(studentId, from, to, 'activity'),
       this.repo.getStudentComments(studentId, from, to),
       this.repo.getStudentBillingStatus(studentId, to),
       this.repo.getStudentTestResults(studentId, from, to),
@@ -74,6 +75,7 @@ export class ParentDigestService {
       attendedLessons: att.attendedLessons,
       attendanceRatePercent,
       averageGrade: avgGrade,
+      activityGrade,
       comments,
       paymentStatus: {
         status: billing.status,
@@ -146,7 +148,8 @@ export class ParentDigestService {
       'Davomat:',
       `${report.attendedLessons} / ${report.totalLessons} dars (${percentText(report)})`,
     );
-    drawRow("O'rtacha baho:", report.averageGrade === null ? '—' : `${report.averageGrade} ball`);
+    drawRow('Uy vazifasi:', report.averageGrade === null ? '—' : `${report.averageGrade} ball`);
+    if (report.activityGrade !== null) drawRow('Faollik:', `${report.activityGrade} ball`);
     drawRow(
       "To'lov holati:",
       report.paymentStatus.status === 'paid'
@@ -204,6 +207,7 @@ export class ParentDigestService {
             attendedLessons: report.attendedLessons,
             totalLessons: report.totalLessons,
             averageGrade: report.averageGrade,
+            activityGrade: report.activityGrade,
             oral: oralText(report),
             paymentStatus: payText,
             comments: report.comments[0] ?? '',
@@ -250,6 +254,7 @@ export class ParentDigestService {
             studentName: report.studentName,
             attendance: percentText(report),
             averageGrade: report.averageGrade,
+            activityGrade: report.activityGrade,
             oral: oralText(report),
             testScore: testText,
             miniAppUrl: report.miniAppUrl,

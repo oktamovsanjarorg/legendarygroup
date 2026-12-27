@@ -1,5 +1,5 @@
 import { formatTime } from '@lg/i18n';
-import { Clock4, MapPin } from 'lucide-react';
+import { Clock4, Lock, MapPin } from 'lucide-react';
 
 export interface LessonInfo {
   id: string;
@@ -13,7 +13,7 @@ export interface LessonInfo {
 }
 
 /** Dars sarlavhasi (MT-02, MT-01 kartasi). */
-export function LessonHeader({ lesson }: { lesson: LessonInfo }) {
+export function LessonHeader({ lesson, locked }: { lesson: LessonInfo; locked?: string }) {
   return (
     <header className="flex flex-col gap-1 px-4 pt-3">
       <h1 className="text-xl font-semibold text-text">{lesson.groupName}</h1>
@@ -28,6 +28,12 @@ export function LessonHeader({ lesson }: { lesson: LessonInfo }) {
           {lesson.room}
         </span>
       </p>
+      {locked && (
+        <p className="flex items-center gap-1 text-sm text-text-muted">
+          <Lock className="size-4 shrink-0" aria-hidden />
+          {locked}
+        </p>
+      )}
     </header>
   );
 }

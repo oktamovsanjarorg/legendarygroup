@@ -10,13 +10,14 @@ import {
   type Transaction,
 } from '@lg/db';
 import { type Clock, peakConcurrency, transferSplit } from '@lg/domain';
-import { and, asc, eq, gt, gte, isNull, lte } from 'drizzle-orm';
+import { and, asc, eq, isNull } from 'drizzle-orm';
 import { type AuditContext, AuditService } from '../../common/audit/audit.service.js';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { GroupsQueryService } from '../org/index.js';
 import { OutboxService } from '../outbox/index.js';
+import { clipFreezes, startPatch } from './enrollment-dates.js';
 import { enrollmentAudit, enrollmentSpan, toEnrollment } from './enrollments.serializer.js';
 
 interface EnrollInput {
@@ -78,7 +79,7 @@ export class EnrollmentsService {
     if (startDate > this.clock.today() || (e.endDate !== null && startDate > e.endDate))
       throw new AppException(HttpStatus.BAD_REQUEST, 'INVALID_DATE_RANGE', { endDate: e.endDate });
     if (startDate === e.startDate) return e;
-    await tx.update(enrollments).set({ startDate }).where(eq(enrollments.id, id));
+    await tx.update(enrollments).set(startPatch(e, startDate)).where(eq(enrollments.id, id));
     const before = { startDate: e.startDate };
     await this.audit.record(
       ctx,
@@ -253,18 +254,7 @@ export class EnrollmentsService {
       throw new AppException(HttpStatus.BAD_REQUEST, 'INVALID_DATE_RANGE', {
         startDate: e.startDate,
       });
-    const own = eq(enrollmentFreezes.enrollmentId, e.id);
-    await tx.delete(enrollmentFreezes).where(and(own, gt(enrollmentFreezes.fromDate, c.endDate)));
-    await tx
-      .update(enrollmentFreezes)
-      .set({ toDate: c.endDate })
-      .where(
-        and(
-          own,
-          lte(enrollmentFreezes.fromDate, c.endDate),
-          gte(enrollmentFreezes.toDate, c.endDate),
-        ),
-      );
+    await clipFreezes(tx, e.id, c.endDate);
     const [row] = await tx
       .update(enrollments)
       .set({ endDate: c.endDate, endReason: c.endReason, endNote: c.note })

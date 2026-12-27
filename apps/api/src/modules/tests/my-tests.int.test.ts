@@ -2,8 +2,10 @@ import type { AttemptView, MyOnlineTestItem, RoleCode } from '@lg/contracts';
 import { closeDb, createDb, type Database, seed, students, tests } from '@lg/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { linkParentOnBot } from '../../test/parent-link.js';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
+import { attachPaper } from '../../test/test-paper.js';
 import { AttemptsRegradeService } from './attempts-regrade.service.js';
 
 let t: TestApp;
@@ -38,6 +40,7 @@ async function openTest(settings: object = { timeLimitMin: 30 }, open = true): P
     }),
   );
   await call('PUT', `tests/${id}/key`, teacher, { text: 'abcda' });
+  await attachPaper(db, id);
   if (open) expect((await call('POST', `tests/${id}/open`, teacher)).statusCode).toBe(201);
   return id;
 }
@@ -48,6 +51,7 @@ async function studentUser(fullName: string, phone: string, enroll: boolean): Pr
     await call('POST', 'enrollments', admin, { studentId, groupId, startDate: '2026-11-01' });
   const userId = await createUserWithRole(db, 'student');
   await db.update(students).set({ userId }).where(eq(students.id, studentId));
+  await linkParentOnBot(db, studentId);
   studentIds.set(fullName, studentId);
   return tokenFor(t, db, userId, 'student');
 }

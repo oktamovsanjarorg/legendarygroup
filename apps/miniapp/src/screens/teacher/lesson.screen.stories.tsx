@@ -1,4 +1,3 @@
-import { errorMessages } from '@lg/i18n';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { OfflineFrame, stateStories } from '../story-kit.js';
 import { LessonView, SummaryCard } from './lesson.js';
@@ -25,7 +24,6 @@ export const Default: Story = {
       lesson={LESSON}
       students={ROSTER}
       grades={GRADES}
-      gradesLocked={false}
       onSave={save}
       onResults={() => undefined}
     />
@@ -33,27 +31,11 @@ export const Default: Story = {
 };
 /** Guruhda ikki baho turi — tepada tur tanlovi. */
 export const TwoKinds: Story = {
-  render: () => (
-    <LessonView
-      lesson={LESSON}
-      students={ROSTER}
-      grades={TWO_KINDS}
-      gradesLocked={false}
-      onSave={save}
-    />
-  ),
+  render: () => <LessonView lesson={LESSON} students={ROSTER} grades={TWO_KINDS} onSave={save} />,
 };
 /** Baholash yoqilmagan — faqat davomat. */
 export const AttendanceOnly: Story = {
-  render: () => (
-    <LessonView
-      lesson={LESSON}
-      students={ROSTER}
-      grades={null}
-      gradesLocked={false}
-      onSave={save}
-    />
-  ),
+  render: () => <LessonView lesson={LESSON} students={ROSTER} grades={null} onSave={save} />,
 };
 /** Saqlangach: xulosa kartochkasi. */
 export const Saved: Story = {
@@ -76,7 +58,6 @@ export const Saved: Story = {
         students={ROSTER}
         saved={ALL_PRESENT}
         grades={GRADES}
-        gradesLocked={false}
         onSave={save}
       />
     </>
@@ -98,47 +79,42 @@ export const SavedOffline: Story = {
     </OfflineFrame>
   ),
 };
-/** BR-30/37: o'tgan dars — faqat ko'rish. */
+/** BR-30: kechagi dars — ustoz 3 kun tuzata oladi. */
+export const Yesterday: Story = {
+  render: () => (
+    <LessonView
+      lesson={LESSON}
+      students={ROSTER}
+      saved={ALL_PRESENT}
+      attendanceNote="Kechagi dars. Davomatni 28-dekabrgacha tuzatsa boʻladi."
+      grades={GRADES}
+      onSave={save}
+    />
+  ),
+};
+/** BR-30/37: o'tgan dars — davomat yopiq, baho ochiq. */
 export const Locked: Story = {
   render: () => (
     <LessonView
       lesson={LESSON}
       students={ROSTER}
       saved={ALL_PRESENT}
-      attendanceLocked={errorMessages.ATTENDANCE_LOCKED_PAST}
+      attendanceLocked="20-dekabr darsi · davomat yopilgan"
       grades={GRADES}
-      gradesLocked
       onSave={save}
     />
   ),
 };
 export const Saving: Story = {
   render: () => (
-    <LessonView
-      lesson={LESSON}
-      students={ROSTER}
-      grades={GRADES}
-      gradesLocked={false}
-      saving
-      onSave={save}
-    />
+    <LessonView lesson={LESSON} students={ROSTER} grades={GRADES} saving onSave={save} />
   ),
 };
 export const LongNames: Story = {
-  render: () => (
-    <LessonView
-      lesson={LESSON}
-      students={LONG_ROSTER}
-      grades={GRADES}
-      gradesLocked={false}
-      onSave={save}
-    />
-  ),
+  render: () => <LessonView lesson={LESSON} students={LONG_ROSTER} grades={GRADES} onSave={save} />,
 };
 export const Empty: Story = {
-  render: () => (
-    <LessonView lesson={LESSON} students={[]} grades={GRADES} gradesLocked={false} onSave={save} />
-  ),
+  render: () => <LessonView lesson={LESSON} students={[]} grades={GRADES} onSave={save} />,
 };
 // CSF indekseri destrukturlashni tanimaydi — har holat alohida eksport.
 export const Loading: Story = stateStories.Loading;

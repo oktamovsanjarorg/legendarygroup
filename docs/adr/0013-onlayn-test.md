@@ -27,3 +27,22 @@ manbaini bildiradi. Markaz uchun test — natijalar, reyting va ota-ona hisoboti
 - utest bilan maʼlumot almashinuvi yoʻq; `UTEST_*` env kerak emas.
 - Ball endi kasr boʻlishi mumkin (DTM 3.1) — `test_results.score_milli` (expand), `score` butun qoladi.
 - Rasch (≥ 15 topshiruvchi) — oxirgi bosqich (T-281).
+
+## Qoʻshimcha (2026-12-26, T-535): test guruhga bogʻlanib qolmaydi
+
+Egasi tasdiqlagan maket (2026-12-26): «Testlar» pastki menyuda; nom, fayl, javoblar bitta sahifada; bir nechta guruhga
+yoki tanlangan oʻquvchilarga; yordamchi ustoz ham test beradi.
+
+1. **`test_targets`** — test kimga berilgani: `group_id` yoki `student_id` (aynan bittasi, CHECK). `tests.group_id` boʻsh
+   boʻlishi mumkin va faqat bitta guruhli testda toʻldiriladi (eski kod shuni oʻqiydi); eski kod yozgan testga maqsad
+   qatorini `tests_mirror_group_target` trigger qoʻshadi. Ustun va triggerni olib tashlash — alohida contract relizda.
+2. **Oʻquvchi testni bir marta oladi** — nechta guruhi orqali kelganidan qatʼi nazar; guruhga keyin qoʻshilgan ham ochiq
+   testni koʻradi, arxivdagi koʻrmaydi. Aʼzolik urinish vaqtida tekshiriladi, yuborish vaqtida muzlatilmaydi.
+3. **Kim boshqaradi:** maqsad guruhlardan biriga bugun biriktirilgan ustoz (asosiy yoki yordamchi) yoki guruhga berilmagan
+   testning muallifi. Boshqaga — 404. Umumiy testda ustoz faqat oʻz guruhi oʻquvchilarini koʻradi; «Kimga»ni saqlaganda
+   unga koʻrinmaydigan guruhlar oʻchmaydi.
+4. **Xabar fayl va kalitsiz ketmaydi:** `PUT /tests/:id/online` nom, fayl, kalit va «kimga»ni bitta tranzaksiyada saqlab,
+   keyin yuboradi (id — klientdan, idempotent). Savollar soni javoblardan sanaladi, chegara bitta: 200.
+5. **Natija oʻzi eʼlon qilinadi:** test yopilib, ochiq urinish qolmagach daqiqalik cron `published` qiladi — «Natijalar»,
+   reyting va ota-ona xabari shundan. Ustoz oldinroq ham yuborishi mumkin; keyin kelgan natijalar uchun — qayta yuborish.
+6. **Alohida oʻquvchilarga berilgan test** guruh jurnali, oʻrtachasi va reytingiga kirmaydi — faqat oʻz natijasida.

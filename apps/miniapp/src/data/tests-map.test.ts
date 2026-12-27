@@ -1,4 +1,4 @@
-import type { ImportPreviewResponse, TestListItem } from '@lg/contracts';
+import type { ImportPreviewResponse } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { describe, expect, it } from 'vitest';
 import {
@@ -6,8 +6,6 @@ import {
   fileBase64,
   MAX_EXCEL_BYTES,
   toColumnMaps,
-  toGroupTest,
-  toGroupTests,
   toImportRows,
   validateExcelFile,
 } from './tests-map.js';
@@ -42,72 +40,6 @@ describe('tests-map (T-302, BR-35)', () => {
       { rowNumber: 5, rawIdentifier: 'Xato ball', reason: 'INVALID_SCORE' },
     ],
   };
-
-  it('toGroupTest: draft va published holatlari, sana konvertatsiyasi', () => {
-    const item1: TestListItem = {
-      id: 't-1',
-      branchId: 'b-1',
-      groupId: 'g-1',
-      title: 'Grammar Test',
-      date: '2026-11-16',
-      maxScore: 100,
-      sections: [],
-      status: 'draft',
-      publishedAt: null,
-      createdBy: 'u-1',
-      createdAt: '2026-11-16T10:00:00.000Z',
-      updatedAt: '2026-11-16T10:00:00.000Z',
-      resultsCount: 0,
-    };
-    const t1 = toGroupTest(item1);
-    expect(t1.name).toBe('Grammar Test');
-    expect(t1.state).toBe('draft');
-    expect(t1.maxScore).toBe(100);
-    expect(t1.date.getFullYear()).toBe(2026);
-
-    const item2: TestListItem = { ...item1, id: 't-2', status: 'published', resultsCount: 3 };
-    expect(toGroupTest(item2).state).toBe('published');
-    // Natija bor, hali e'lon qilinmagan — "Natijalar kiritilgan" (MT-07 maketi).
-    expect(toGroupTest({ ...item1, resultsCount: 3 }).state).toBe('imported');
-  });
-
-  it('toGroupTests: sanasi bo‘yicha kamayish tartibida saralaydi', () => {
-    const items: TestListItem[] = [
-      {
-        id: 't-1',
-        branchId: 'b-1',
-        groupId: 'g-1',
-        title: 'T1',
-        date: '2026-11-10',
-        maxScore: 100,
-        sections: [],
-        status: 'draft',
-        publishedAt: null,
-        createdBy: 'u-1',
-        createdAt: '2026-11-10T10:00:00.000Z',
-        updatedAt: '2026-11-10T10:00:00.000Z',
-        resultsCount: 0,
-      },
-      {
-        id: 't-2',
-        branchId: 'b-1',
-        groupId: 'g-1',
-        title: 'T2',
-        date: '2026-11-15',
-        maxScore: 100,
-        sections: [],
-        status: 'published',
-        publishedAt: null,
-        createdBy: 'u-1',
-        createdAt: '2026-11-15T10:00:00.000Z',
-        updatedAt: '2026-11-15T10:00:00.000Z',
-        resultsCount: 0,
-      },
-    ];
-    const list = toGroupTests(items);
-    expect(list[0]?.id).toBe('t-2');
-    expect(list[1]?.id).toBe('t-1');
-  });
 
   it('toImportRows: har bir qator turi (matched, fuzzy, not_found, bad_score) qator bo‘yicha tartiblangan', () => {
     const decisions = new Map<number, 'accept' | 'reject'>([[4, 'accept']]);

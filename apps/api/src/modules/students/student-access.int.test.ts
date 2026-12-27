@@ -9,6 +9,7 @@ import { auditLogs, closeDb, createDb, type Database, seed, students, users } fr
 import { addDays, formatDateToYmd } from '@lg/domain';
 import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { linkParentOnBot } from '../../test/parent-link.js';
 import { tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { TEST_ENV } from '../../test/env.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
@@ -339,6 +340,9 @@ describe('Oʻquvchi kirish kodi va Telegram bogʻlanish (T-126, D1–D6)', () =>
     expect(
       (await call('GET', `attendance/history?studentId=${ownId}`, studentToken)).statusCode,
     ).toBe(200);
+    // BR-52: test natijalari — ota-onasi ulangach
+    expect((await call('GET', `tests/student/${ownId}`, studentToken)).statusCode).toBe(403);
+    await linkParentOnBot(db, ownId);
     expect((await call('GET', `tests/student/${ownId}`, studentToken)).statusCode).toBe(200);
   });
 });

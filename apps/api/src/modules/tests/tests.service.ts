@@ -11,12 +11,7 @@ import type {
   UpdateTestRequest,
 } from '@lg/contracts';
 import type { TestRow } from '@lg/db';
-import {
-  calculatePercentage,
-  validateSectionScores,
-  validateTestScore,
-  type Clock,
-} from '@lg/domain';
+import { calculatePercentage, validateSectionScores, validateTestScore } from '@lg/domain';
 import {
   BadRequestException,
   ConflictException,
@@ -26,11 +21,11 @@ import {
 } from '@nestjs/common';
 import type { RequestUser } from '../auth/index.js';
 import { GroupScopeService } from '../org/index.js';
-import { OutboxService } from '../outbox/index.js';
 import { StudentScopeService, TeacherCodesService } from '../students/index.js';
 import { ExcelTestService } from './excel-test.service.js';
+import { type TestAccess, TestAccessService } from './test-access.service.js';
+import { TestPublishService } from './test-publish.service.js';
 import { TestsRepository } from './tests.repository.js';
-import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 
 @Injectable()
 export class TestsService {
@@ -39,8 +34,8 @@ export class TestsService {
     @Inject(ExcelTestService) private readonly excelService: ExcelTestService,
     @Inject(StudentScopeService) private readonly scopeService: StudentScopeService,
     @Inject(GroupScopeService) private readonly groupScope: GroupScopeService,
-    @Inject(OutboxService) private readonly outboxService: OutboxService,
-    @Inject(CLOCK_TOKEN) private readonly clock: Clock,
+    @Inject(TestAccessService) private readonly access: TestAccessService,
+    @Inject(TestPublishService) private readonly results: TestPublishService,
     @Inject(TeacherCodesService) private readonly teacherCodes: TeacherCodesService,
   ) {}
 
@@ -49,22 +44,28 @@ export class TestsService {
     branchId: string,
     req: CreateTestRequest,
   ): Promise<TestItem> {
-    await this.groupScope.assertCanManage(actor, req.groupId);
-    const row = await this.repo.createTest({
-      branchId,
-      groupId: req.groupId,
-      title: req.title,
-      date: req.date,
-      maxScore: req.maxScore,
-      sections: req.sections ?? [],
-      status: 'draft',
-      createdBy: actor.id,
-    });
+    await this.groupScope.assertVisible(actor, req.groupId);
+    const row = await this.repo.transaction((tx) =>
+      this.repo.createTest(
+        tx,
+        {
+          branchId,
+          title: req.title,
+          date: req.date,
+          maxScore: req.maxScore,
+          sections: req.sections ?? [],
+          status: 'draft',
+          createdBy: actor.id,
+        },
+        { groupIds: [req.groupId], studentIds: [] },
+      ),
+    );
+    if (!row) throw new Error('TEST_CREATE_FAILED');
     return this.mapTestRow(row);
   }
 
   async updateTest(actor: RequestUser, id: string, req: UpdateTestRequest): Promise<TestItem> {
-    const existing = await this.loadTest(actor, id, 'manage');
+    const { test: existing } = await this.access.load(actor, id);
     if (existing.status === 'published') {
       throw new BadRequestException({ code: 'TEST_ALREADY_PUBLISHED' });
     }
@@ -85,9 +86,9 @@ export class TestsService {
   }
 
   async getTest(actor: RequestUser, id: string): Promise<TestDetailResponse> {
-    const test = await this.loadTest(actor, id, 'view');
+    const { test, limit } = await this.access.load(actor, id);
 
-    const results = await this.repo.findTestResultsWithStudents(id);
+    const results = await this.repo.findTestResultsWithStudents(id, limit);
     const mappedResults: TestResultItem[] = results.map((r) => ({
       id: r.id,
       testId: r.testId,
@@ -119,12 +120,13 @@ export class TestsService {
     testId: string,
     req: RecordTestResultsRequest,
   ): Promise<void> {
-    const test = await this.loadTest(actor, testId, 'manage');
+    const access = await this.access.load(actor, testId);
+    const { test } = access;
     if (test.status === 'published') {
       throw new BadRequestException({ code: 'TEST_ALREADY_PUBLISHED' });
     }
 
-    await this.assertResults(test, req.results);
+    await this.assertResults(access, req.results);
 
     const payload = req.results.map((r) => ({
       testId,
@@ -137,33 +139,20 @@ export class TestsService {
     await this.repo.upsertResultsBatch(payload);
   }
 
+  /** «Natijani yuborish»: oddiy test — bir marta; onlayn test — yangi natija boʻlsa yana (kech topshirganlar). */
   async publishTest(actor: RequestUser, testId: string): Promise<TestItem> {
-    const test = await this.loadTest(actor, testId, 'manage');
-    if (test.status === 'published') return this.mapTestRow(test);
-    if ((await this.repo.findTestResultsWithStudents(testId)).length === 0) {
+    const { test } = await this.access.load(actor, testId);
+    if (test.status === 'published' && !(await this.results.hasUnsent(test)))
+      return this.mapTestRow(test);
+    if (!(await this.results.hasAny(testId)))
       throw new BadRequestException({ code: 'TEST_NO_RESULTS' });
-    }
-
-    const updated = await this.repo.updateTest(testId, {
-      status: 'published',
-      publishedAt: this.clock.now(),
-    });
-    if (!updated) throw new NotFoundException({ code: 'TEST_NOT_FOUND' });
-
-    // Outbox event: test e'lon qilingani haqida bildirishnoma
-    await this.outboxService.publish('TestResultsPublished', {
-      testId: updated.id,
-      groupId: updated.groupId,
-      title: updated.title,
-    });
-
-    return this.mapTestRow(updated);
+    return this.mapTestRow(await this.results.publish(test));
   }
 
   async getTemplate(actor: RequestUser, testId: string): Promise<Buffer> {
-    const test = await this.loadTest(actor, testId, 'view');
-
-    const students = await this.candidates(test);
+    const access = await this.access.load(actor, testId);
+    const { test } = access;
+    const students = await this.candidates(access);
     return this.excelService.generateTemplate({
       testTitle: test.title,
       maxScore: test.maxScore,
@@ -177,12 +166,13 @@ export class TestsService {
     testId: string,
     buffer: Buffer,
   ): Promise<ImportPreviewResponse> {
-    const test = await this.loadTest(actor, testId, 'manage');
+    const access = await this.access.load(actor, testId);
+    const { test } = access;
     if (test.status === 'published') {
       throw new BadRequestException({ code: 'TEST_ALREADY_PUBLISHED' });
     }
 
-    const students = await this.candidates(test);
+    const students = await this.candidates(access);
     return this.excelService.parseExcelResults(
       buffer,
       { maxScore: test.maxScore, sections: test.sections },
@@ -195,12 +185,13 @@ export class TestsService {
     testId: string,
     req: ExcelImportConfirmRequest,
   ): Promise<void> {
-    const test = await this.loadTest(actor, testId, 'manage');
+    const access = await this.access.load(actor, testId);
+    const { test } = access;
     if (test.status === 'published') {
       throw new BadRequestException({ code: 'TEST_ALREADY_PUBLISHED' });
     }
 
-    await this.assertResults(test, req.results);
+    await this.assertResults(access, req.results);
 
     const payload = req.results.map((r) => ({
       testId,
@@ -240,17 +231,13 @@ export class TestsService {
   }
 
   /**
-   * Test + guruh scope'i (T-505, Q-62): ko'rish — guruh ustozlari (yordamchi ham);
-   * o'zgartirish, ball, import, e'lon — faqat asosiy ustoz yoki Admin/Director.
-   */
-  /**
    * Shablon va import uchun oʻquvchilar (T-128): kod — testni yaratgan ustozning oʻz kodi
    * (1–999), boʻlmasa umumiy raqam (10001+). Diapazonlar kesishmaydi.
    */
-  private async candidates(test: { groupId: string; date: string; createdBy: string }) {
-    const list = await this.repo.findGroupActiveStudents(test.groupId, test.date);
+  private async candidates(access: TestAccess) {
+    const list = await this.access.roster(access);
     const own = await this.teacherCodes.codesFor(
-      test.createdBy,
+      access.test.createdBy,
       list.map((s) => s.id),
     );
     return list.map((s) => ({ ...s, code: own.get(s.id) ?? s.code }));
@@ -258,14 +245,15 @@ export class TestsService {
 
   /** BR-34 ball chegarasi + faqat test kuni guruhda bo'lgan o'quvchilar (begona o'quvchiga ball yo'q). */
   private async assertResults(
-    test: TestRow,
+    access: TestAccess,
     results: ReadonlyArray<{
       studentId: string;
       score: number;
       sectionScores?: TestSectionScore[];
     }>,
   ): Promise<void> {
-    const members = new Set((await this.candidates(test)).map((x) => x.id));
+    const { test } = access;
+    const members = new Set((await this.access.roster(access)).map((x) => x.id));
     for (const item of results) {
       if (!members.has(item.studentId)) {
         throw new BadRequestException({ code: 'TEST_STUDENT_NOT_IN_GROUP' });
@@ -277,14 +265,6 @@ export class TestsService {
         throw new BadRequestException({ code: 'TEST_SECTION_SCORE_INVALID' });
       }
     }
-  }
-
-  private async loadTest(actor: RequestUser, id: string, mode: 'view' | 'manage') {
-    const test = await this.repo.findTestById(id);
-    if (!test) throw new NotFoundException({ code: 'TEST_NOT_FOUND' });
-    if (mode === 'manage') await this.groupScope.assertCanManage(actor, test.groupId);
-    else await this.groupScope.assertVisible(actor, test.groupId);
-    return test;
   }
 
   private mapTestRow(row: TestRow): TestItem {

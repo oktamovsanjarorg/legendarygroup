@@ -10,3 +10,4 @@ export * from './user-version.js';
 export * from './telegram-unlink.js';
 export * from './guardian-release.js';
 export * from './role-release.js';
+export { ScoreLock } from './score-lock.interceptor.js';

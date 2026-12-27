@@ -1,18 +1,17 @@
-import { errorMessages } from '@lg/i18n';
 import { errorText } from '@lg/ui-core';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useLessonAttendance, useMarkAttendance } from '../data/attendance.js';
+import { editNote, lockedText } from '../data/attendance-window.js';
 import { useClock } from '../data/deps.js';
 import { useLessonGrades, useSaveGrades } from '../data/grades.js';
 import { QueryView } from '../data/query-view.js';
-import { editDeadline } from '../data/student-map.js';
 import { useMe } from '../session/session.js';
 import { type LessonSaveInput, LessonView } from '../screens/teacher/lesson.js';
 import type { LessonSaveResult } from '../screens/teacher/lesson-form.js';
 
 /**
  * Davomat, keyin baholar — ketma-ket; biri oflayn navbatga tushsa — xulosada «oflayn».
- * `reason` — xodim o'tgan kun davomatini o'zgartirsa (BR-30).
+ * `reason` — xodim o'tgan kun davomatini o'zgartirsa, ixtiyoriy (BR-30).
  */
 export function useSaveLesson(id: string, reason?: string) {
   const mark = useMarkAttendance(id);
@@ -48,7 +47,7 @@ export function useResultsLink() {
 /** MT-02 dars: davomat va baho bitta ekranda (T-217; T-111, T-301, BR-30/31/33/37). */
 export function LessonPage() {
   const { id } = useParams({ from: '/lesson/$id' });
-  const clock = useClock();
+  const today = useClock().today();
   const navigate = useNavigate();
   const att = useLessonAttendance(id);
   const gradesQuery = useLessonGrades(id);
@@ -72,9 +71,10 @@ export function LessonPage() {
                 lesson={a.lesson}
                 students={a.students}
                 saved={a.saved}
-                attendanceLocked={a.canEdit ? undefined : errorMessages.ATTENDANCE_LOCKED_PAST}
+                attendanceLocked={lockedText(a, today)}
+                attendanceNote={editNote(a, today)}
                 grades={gr.kinds.length > 0 ? gr : null}
-                gradesLocked={clock.nowMs() > editDeadline(gr.date).getTime()}
+                gradesLocked={gr.date > today}
                 saving={s.saving}
                 onSave={s.save}
                 onResults={a.lesson.substitute ? undefined : results(a.groupId)}

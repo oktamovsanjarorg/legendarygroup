@@ -6,6 +6,7 @@ import { NotificationsModule } from '../notifications/index.js';
 import { OrgModule } from '../org/index.js';
 import { EnrollmentsController } from './enrollments.controller.js';
 import { EnrollmentsQueryService } from './enrollments-query.service.js';
+import { EnrollmentDatesService } from './enrollment-dates.service.js';
 import { EnrollmentsService } from './enrollments.service.js';
 import { FreezesService } from './freezes.service.js';
 import { LeadConvertService } from './leads/lead-convert.service.js';
@@ -37,6 +38,7 @@ import { RosterController } from './roster.controller.js';
 import { StudentGuardiansController } from './student-guardians.controller.js';
 import { StudentGuardiansService } from './student-guardians.service.js';
 import { StudentScopeService } from './student-scope.service.js';
+import { StudentSubjectService } from './student-subject.service.js';
 import { PeopleDirectoryService } from './people-directory.service.js';
 import { StudentsQueryService } from './students-query.service.js';
 import { StaffViewService } from './staff-view.service.js';
@@ -79,6 +81,7 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
   providers: [
     GuardianNotificationSettingsService,
     EnrollmentsService,
+    EnrollmentDatesService,
     EnrollmentsQueryService,
     FreezesService,
     StudentsService,
@@ -101,6 +104,7 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     GroupFinishedHandler,
     StudentScopeService,
     PeopleDirectoryService,
+    StudentSubjectService,
     LeadsQueryService,
     LeadNotifier,
     LeadsService,
@@ -110,9 +114,11 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
   exports: [
     StudentScopeService,
     PeopleDirectoryService,
+    StudentSubjectService,
     StudentsQueryService,
     EnrollmentsQueryService,
     EnrollmentsService,
+    EnrollmentDatesService,
     StudentPurgeService,
     TeacherCodesService,
   ],

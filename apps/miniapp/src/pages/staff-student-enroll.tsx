@@ -21,7 +21,7 @@ import { ErrorNotice } from './notice.js';
 import { useToStudent } from './staff-student-profile.js';
 
 /** Bitta a'zolik (kartochka ma'lumotidan). */
-function WithEnrollment(p: {
+export function WithEnrollment(p: {
   id: string;
   enrollmentId: string;
   children: (e: EnrollmentDto, student: string) => ReactNode;
@@ -55,6 +55,7 @@ export function StaffEnrollmentPage() {
             today={today}
             canManage={permissions.includes('student.manage')}
             busy={call.isPending}
+            onDates={() => void navigate({ to: '/staff/student/$id/dates/$enrollmentId', params })}
             onTransfer={() =>
               void navigate({ to: '/staff/student/$id/transfer/$enrollmentId', params })
             }
