@@ -8,6 +8,8 @@ export interface AnswerSheet {
   missing: number[];
   /** Tushunarsiz boʻlaklar: «5: x». */
   bad: string[];
+  /** Ikki marta yozilgan savol raqamlari: biri xato terilgan. */
+  twice: number[];
   /** Ishlatilgan eng katta variant (a=1 … f=6). */
   variants: number;
 }
@@ -24,10 +26,17 @@ function clean(text: string): string {
   return flat.replace(/[1-6]/gu, (d) => LETTERS[Number(d) - 1] ?? d);
 }
 
+/** `1a 1b` — ikkinchisi birinchisini jimgina bosib ketmasin. */
+function repeated(text: string): number[] {
+  const nums = [...text.matchAll(/(\d{1,3})\s*[).:-]?\s*[^\s\d,;]+/gu)].map((m) => Number(m[1]));
+  return [...new Set(nums.filter((q, i) => nums.indexOf(q) !== i))];
+}
+
 const maxQuestion = (answers: Answers) => Math.max(0, ...Object.keys(answers).map(Number));
 
 export function readAnswers(text: string): AnswerSheet {
-  const { answers, errors } = parseQuickEntry(clean(text), TOP, LETTERS.length);
+  const flat = clean(text);
+  const { answers, errors } = parseQuickEntry(flat, TOP, LETTERS.length);
   const wrong = errors.map((e) => Number.parseInt(e, 10)).filter((q) => q <= TOP);
   const count = Math.max(maxQuestion(answers), ...wrong, 0);
   const cells = Array.from({ length: count }, (_, i) => answers[String(i + 1)] ?? null);
@@ -36,6 +45,7 @@ export function readAnswers(text: string): AnswerSheet {
     cells,
     missing: cells.flatMap((c, i) => (c || wrong.includes(i + 1) ? [] : [i + 1])),
     bad: errors,
+    twice: repeated(flat),
     variants: Math.max(0, ...cells.map((c) => (c ? LETTERS.indexOf(c) + 1 : 0))),
   };
 }

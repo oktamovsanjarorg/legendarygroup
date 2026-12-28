@@ -44,6 +44,9 @@ export function useAnswerKey(id: string) {
   });
 }
 
+/** Qayta baholash navbatda bajariladi — natijalar bir necha soniyadan keyin yana oʻqiladi. */
+const REGRADE_MS = [3000, 10_000];
+
 export function useSaveKey(id: string) {
   const api = useApi();
   const refresh = useRefreshTests();
@@ -53,7 +56,10 @@ export function useSaveKey(id: string) {
         method: 'PUT',
         body: { text, ...(written?.trim() ? { written } : {}) },
       }),
-    onSuccess: refresh,
+    onSuccess: () => {
+      refresh();
+      for (const ms of REGRADE_MS) setTimeout(refresh, ms);
+    },
   });
 }
 

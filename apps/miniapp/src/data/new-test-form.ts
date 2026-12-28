@@ -59,6 +59,7 @@ function problemOf(f: NewTestForm): string | null {
   const sheet = readAnswers(f.answers);
   const written = readWritten(f.written, sheet.count);
   if (sheet.bad.length) return n.badAnswer.replace('{list}', sheet.bad.slice(0, 5).join(', '));
+  if (sheet.twice.length) return n.twice.replace('{list}', rangesText(sheet.twice));
   if (sheet.count + written.count > ONLINE_TEST_LIMITS.maxQuestions)
     return n.tooMany.replace('{n}', String(ONLINE_TEST_LIMITS.maxQuestions));
   const missing = [...sheet.missing, ...written.missing];

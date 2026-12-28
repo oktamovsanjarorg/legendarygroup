@@ -1609,3 +1609,8 @@
 
 - **Sabab (T-537 koʻrigi, 2026-12-26):** ikki guruhda oʻqiydigan oʻquvchi bir guruhdan ketgan boʻlsa, uning BR-5/9 krediti keyingi oyda ikkinchi guruh qatoridan ayriladi. Ketgan sana keyingi oyga surilganda kredit yangi qatorga yana qoʻllanardi. **Talablar:** BR-5, BR-9, BR-51 · **Bajaruvchi:** Claude
 - **Bajarildi:** `correctTuition` boshqa guruhda berilgan qismni ayiradi (`elsewhere`); testlar — `date-correction.int.test.ts` (avval qizil), domen property testi. Migratsiya yoʻq.
+
+### ✅ T-540 · «Testlar» boʻlimi sinovida topilgan xatolar
+
+- **Sabab (egasi, 2026-12-28):** «Testlar» boʻlimini boshidan oxirigacha sinab koʻrish. **Talablar:** FR-TST-1…7, BR-44, BR-45 · **Bajaruvchi:** Claude
+- **Bajarildi:** testdan chiqib qaytganda javoblar oʻrnida turadi va keyingi oʻzgarishlar saqlanadi (BR-45); tugagan yoki vaqti kelmagan testda «Boshlash» yoʻq; boshlash oynasida nom, savol soni, vaqt; vaqt tugab yetib bormagan va internetsiz topshirishda ogohlantirish; kalitda takror raqam rad etiladi, kirill «С» = «c»; kalit tuzatilgach natija oʻzi yangilanadi; rejalashtirilgan testda «Hozir boshlash»; web panelda onlayn test «Qoralama» emas, eʼlon va Excel import yoʻq. Server va migratsiya oʻzgarmadi.

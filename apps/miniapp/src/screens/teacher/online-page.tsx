@@ -144,12 +144,13 @@ function Actions({ test, onWhom, onResults, onSendResults }: Omit<Props, 'file'>
 
 function usePageButtons({ test, busy, onOpen, onClose, onEditKey }: Props) {
   const open = test.state === 'open';
-  useMainButton({
-    text: open ? m.closeTest : test.state === 'draft' ? m.openTest : m.reopenTest,
-    onClick: open ? onClose : onOpen,
-    visible: test.state !== 'scheduled',
-    loading: busy,
-  });
+  const text = {
+    open: m.closeTest,
+    draft: m.openTest,
+    closed: m.reopenTest,
+    scheduled: m.startNow,
+  }[test.state];
+  useMainButton({ text, onClick: open ? onClose : onOpen, loading: busy });
   useSecondaryButton({ text: m.editKey, onClick: onEditKey });
 }
 

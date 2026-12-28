@@ -264,6 +264,15 @@ describe('MT-14 yuborilgan test sahifasi', () => {
     expect(screen.getByText(m.closed)).toBeTruthy();
   });
 
+  it('vaqti kelajakka qoʻyilgan test — «Hozir boshlash» (xato vaqtda tiqilib qolmaydi)', async () => {
+    const { calls, press } = await open(view({ state: 'scheduled' }), {
+      'POST /tests/ot1/open': () => json(201, view({ state: 'open' })),
+    });
+    await screen.findByText(m.hardest);
+    await press(m.startNow);
+    await waitFor(() => expect(calls.some((c) => c.path === '/tests/ot1/open')).toBe(true));
+  });
+
   it('ochiq testga oʻquvchi qoʻshish — PUT /targets; «Hozircha hech kim» bu yerda yoʻq', async () => {
     const { calls, press } = await open(
       view({ targets: { groups: [{ id: 'g1', name: 'IELTS B2' }], students: [] } }),

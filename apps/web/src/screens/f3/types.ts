@@ -8,6 +8,8 @@ export interface TestItem {
   date: string;
   maxScore: number;
   status: 'published' | 'draft';
+  /** Onlayn test telefondagi ilovada boshqariladi (ADR 0013). */
+  online?: boolean;
 }
 
 /** Test natijasi (foiz — serverdan). */

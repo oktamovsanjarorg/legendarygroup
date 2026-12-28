@@ -7,6 +7,7 @@ export const toTest = (x: ApiTest): TestItem => ({
   date: x.date,
   maxScore: x.maxScore,
   status: x.status,
+  online: x.mode === 'online',
 });
 
 export const toResults = (d: TestDetailResponse): TestResultRow[] =>

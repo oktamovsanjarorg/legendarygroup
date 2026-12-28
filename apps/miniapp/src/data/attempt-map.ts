@@ -6,7 +6,8 @@ export type Answers = Record<string, string | null>;
 const LETTERS = 'abcdef';
 const BLANK = new Set(['-', '_', '.']);
 /** Kirill va katta harflar ham qabul qilinadi: «А Б В Г» → a b c d. */
-const CYR: Record<string, string> = { а: 'a', б: 'b', в: 'c', г: 'd', д: 'e', е: 'f' };
+// «с» — roʻyxatda yoʻq harf: faqat rus klaviaturasida lotin «c» oʻrniga bosilgan boʻladi.
+const CYR: Record<string, string> = { а: 'a', б: 'b', в: 'c', г: 'd', д: 'e', е: 'f', с: 'c' };
 
 function letter(ch: string, variants: number): string | null | undefined {
   const c = ch.toLowerCase();

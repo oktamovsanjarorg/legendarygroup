@@ -32,6 +32,7 @@ export const onlineTestTeacherMessages = {
     resultsSent: 'Natijalar ota-onalarga yuborildi',
     closeTest: 'Testni tugatish',
     editKey: 'Kalitni tuzatish',
+    startNow: 'Hozir boshlash',
     timeLimitN: '{n} daqiqa',
     fileLabel: 'Savollar fayli',
     filePick: 'PDF yoki rasm biriktirish',

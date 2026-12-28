@@ -101,3 +101,21 @@ describe('W-19 testlar (T-302, FR-GRD-4/5, BR-35)', () => {
     await waitFor(() => expect(calls.some((c) => c.path.endsWith('/publish'))).toBe(true));
   });
 });
+
+describe('W-19 onlayn test', () => {
+  it('ADR 0013: «Qoralama» deyilmaydi, eʼlon va Excel import yoʻq', async () => {
+    const online: TestItem = { ...test, mode: 'online' };
+    fakeApi(['test.manage'], (c) =>
+      c.path === `/tests?groupId=${G}` ? json(200, [online]) : handler(c),
+    );
+    renderApp('/tests');
+    await screen.findByRole('option', { name: 'MAT-1' });
+    fireEvent.change(screen.getByLabelText(t.tests.group), { target: { value: G } });
+    fireEvent.click(await screen.findByText('Oraliq nazorat'));
+    expect(await screen.findByText(t.tests.onlineHint)).toBeTruthy();
+    expect(screen.getByText(t.tests.online)).toBeTruthy();
+    expect(screen.queryByText(t.tests.status.draft)).toBeNull();
+    expect(screen.queryByText(t.tests.publish)).toBeNull();
+    expect(screen.queryByLabelText(t.tests.import.file)).toBeNull();
+  });
+});
