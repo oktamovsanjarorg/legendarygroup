@@ -28,6 +28,12 @@ interface Props {
   loadError?: LoadError;
 }
 
+/** Eʼlon qilinmagan onlayn test qoralama emas: u ochiq yoki ishlanayotgan boʻlishi mumkin. */
+function StatusBadge({ test }: { test: TestItem }) {
+  if (test.status === 'published') return <Badge tone="success">{t.tests.status.published}</Badge>;
+  return <Badge tone="muted">{test.online ? t.tests.online : t.tests.status.draft}</Badge>;
+}
+
 const testColumns = (selectedId: string | null): ColumnDef<TestItem, unknown>[] => [
   {
     accessorKey: 'title',
@@ -43,11 +49,7 @@ const testColumns = (selectedId: string | null): ColumnDef<TestItem, unknown>[] 
   {
     accessorKey: 'status',
     header: c.status,
-    cell: ({ row }) => (
-      <Badge tone={row.original.status === 'published' ? 'success' : 'muted'}>
-        {t.tests.status[row.original.status]}
-      </Badge>
-    ),
+    cell: ({ row }) => <StatusBadge test={row.original} />,
   },
 ];
 
@@ -159,7 +161,8 @@ export function TestsView(p: Props) {
       {selected && (
         <section className="mt-6">
           <h3 className="mb-2 font-semibold text-text">{selected.title}</h3>
-          <Actions {...p} draft={selected.status === 'draft'} />
+          {selected.online && <p className="mb-3 text-sm text-text-muted">{t.tests.onlineHint}</p>}
+          <Actions {...p} draft={selected.status === 'draft' && !selected.online} />
           {p.children}
           <DataTable
             data={p.results ?? []}

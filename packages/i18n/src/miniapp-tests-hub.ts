@@ -49,6 +49,7 @@ export const testsHubMessages = {
     missing: '{q}-savolning javobi yoʻq',
     missingMany: 'Javobi yoʻq savollar: {list}',
     badAnswer: 'Tushunarsiz javob: {list}',
+    twice: 'Ikki marta yozilgan savol: {list}',
     tooMany: 'Bitta testda koʻpi bilan {n} ta savol boʻladi',
     whom: 'Kimga: {names}',
     whomEmpty: 'Kimga',

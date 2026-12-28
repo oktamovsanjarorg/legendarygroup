@@ -1,5 +1,5 @@
 import type { AttemptView, MyOnlineTestItem } from '@lg/contracts';
-import { miniappMessages as t } from '@lg/i18n';
+import { formatDateTime, miniappMessages as t } from '@lg/i18n';
 import { ApiError } from '@lg/ui-core';
 import { EmptyState, useClosingConfirmation, useMainButton } from '@lg/ui-tg';
 import { useMutation } from '@tanstack/react-query';
@@ -12,6 +12,7 @@ import {
   attemptPath,
   useAttempt,
   useAttemptDone,
+  useLostAnswers,
   useMyTests,
   useOpenTestFile,
   useStartAttempt,
@@ -21,6 +22,7 @@ import { useCurrentStudent } from '../data/student-panel.js';
 import { AttemptSheetView } from '../screens/student/attempt-sheet.js';
 import { OnlineTestsView } from '../screens/student/online-tests.js';
 import { TestResultView } from '../screens/student/test-result.js';
+import { useOnline } from '../use-online.js';
 import { ResultsLocked } from './results-locked.js';
 
 const m = t.onlineTest;
@@ -68,13 +70,36 @@ function ToResult({ testId }: { testId: string }) {
   return null;
 }
 
+/** Boshlab boʻlmaydigan test: tugagan yoki vaqti kelmagan — sababi yoziladi. */
+function NotOpen({ item }: { item: MyOnlineTestItem }) {
+  if (item.state === 'closed') return <EmptyState title={m.endedTitle} hint={m.endedHint} />;
+  const time = formatDateTime(new Date(item.opensAt));
+  return <EmptyState title={item.title} hint={m.opensAt.replace('{time}', time)} />;
+}
+
+const factsOf = (item: MyOnlineTestItem) =>
+  [
+    m.questions.replace('{n}', String(item.questionCount)),
+    item.timeLimitMin ? m.minutes.replace('{n}', String(item.timeLimitMin)) : m.noLimit,
+  ].join(' · ');
+
+/** Boshlashdan oldin: qaysi test, nechta savol va vaqt. */
 function StartScreen({ testId }: { testId: string }) {
   const start = useStartAttempt(testId);
-  useMainButton({ text: m.start, onClick: () => start.mutate(), loading: start.isPending });
+  const item = useMyTests().data?.find((x) => x.testId === testId);
+  const blocked = item !== undefined && item.state !== 'open';
+  useMainButton({
+    text: m.start,
+    onClick: () => start.mutate(),
+    loading: start.isPending,
+    visible: !blocked,
+  });
+  if (blocked) return <NotOpen item={item} />;
   return (
     <EmptyState
-      title={m.start}
+      title={item?.title ?? m.start}
       hint={start.error instanceof ApiError ? start.error.message : m.startConfirm}
+      action={item && <p className="font-semibold text-text">{factsOf(item)}</p>}
     />
   );
 }
@@ -107,7 +132,11 @@ function useSubmit(a: AttemptView, body: () => object, forget: () => void) {
 
 function Runner({ attempt }: { attempt: AttemptView }) {
   const done = useAttemptDone(attempt.testId);
-  const sheet = useAnswerSheet(attempt, () => done(null));
+  const { report } = useLostAnswers(attempt.testId);
+  const sheet = useAnswerSheet(attempt, (lost) => {
+    report(lost);
+    done(null);
+  });
   const left = useCountdown(attempt);
   const submit = useSubmit(attempt, sheet.submitBody, sheet.forget);
   const [confirm, setConfirm] = useState(false);
@@ -138,24 +167,27 @@ function Runner({ attempt }: { attempt: AttemptView }) {
         onOpenFile={attempt.fileId ? () => file.mutate() : undefined}
         openingFile={file.isPending}
       />
-      {confirm && (
-        <div
-          role="alertdialog"
-          className="fixed inset-x-2 bottom-2 z-20 rounded-xl border border-border bg-bg p-4 shadow-lg"
-        >
-          <p className="text-base text-text">
-            {empty ? m.submitBlank.replace('{n}', String(empty)) : m.submitConfirm}
-          </p>
-          <button
-            type="button"
-            className="mt-2 text-sm font-semibold text-link"
-            onClick={() => setConfirm(false)}
-          >
-            {m.cancel}
-          </button>
-        </div>
-      )}
+      {confirm && <ConfirmSubmit empty={empty} onCancel={() => setConfirm(false)} />}
     </>
+  );
+}
+
+/** Topshirish tasdigʻi (tasdiqlovchi tugma — MainButton). Internet yoʻq boʻlsa ham aytiladi. */
+function ConfirmSubmit({ empty, onCancel }: { empty: number; onCancel: () => void }) {
+  const online = useOnline();
+  return (
+    <div
+      role="alertdialog"
+      className="fixed inset-x-2 bottom-2 z-20 rounded-xl border border-border bg-bg p-4 shadow-lg"
+    >
+      <p className="text-base text-text">
+        {empty ? m.submitBlank.replace('{n}', String(empty)) : m.submitConfirm}
+      </p>
+      {!online && <p className="mt-2 text-sm text-warning">{m.submitOffline}</p>}
+      <button type="button" className="mt-2 text-sm font-semibold text-link" onClick={onCancel}>
+        {m.cancel}
+      </button>
+    </div>
   );
 }
 
@@ -169,11 +201,19 @@ function LockedTestResult() {
 export function StudentTestResultPage() {
   const { testId } = useParams({ strict: false }) as { testId: string };
   const query = useAttempt(testId);
+  const { lost } = useLostAnswers(testId);
   return (
     <QueryView query={query}>
       {(a) =>
         a?.score ? (
-          <TestResultView title={a.title} score={a.score} review={a.review} reveal={a.reveal} />
+          <>
+            {lost > 0 && (
+              <p role="alert" className="m-2 rounded-xl bg-warning-bg p-3 text-base text-warning">
+                {m.lostAnswers.replace('{n}', String(lost))}
+              </p>
+            )}
+            <TestResultView title={a.title} score={a.score} review={a.review} reveal={a.reveal} />
+          </>
         ) : a && a.status !== 'started' ? (
           <LockedTestResult />
         ) : (

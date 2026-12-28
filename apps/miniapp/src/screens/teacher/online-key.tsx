@@ -1,6 +1,7 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { TextArea, useMainButton } from '@lg/ui-tg';
 import { useState } from 'react';
+import { rangesText, readAnswers } from '../../data/answer-text.js';
 import { keyCells } from '../../data/teacher-online-map.js';
 
 const m = t.onlineTeacher;
@@ -38,11 +39,11 @@ export function OnlineKeyView({
   const [written, setWritten] = useState(initialWritten);
   const choiceCount = questionCount - writtenCount;
   const cells = keyCells(text, choiceCount, variants);
-  const done = cells.filter(Boolean).length;
   useMainButton({
     text: m.saveKey,
     onClick: () => onSave(text, written),
-    disabled: !text.trim() || (writtenCount > 0 && !written.trim()),
+    disabled:
+      !text.trim() || readAnswers(text).twice.length > 0 || (writtenCount > 0 && !written.trim()),
     loading: saving,
   });
   return (
@@ -61,24 +62,42 @@ export function OnlineKeyView({
       />
       <p className="-mt-2 px-4 text-sm text-text-muted">{m.keyHint}</p>
       <p className="px-2 text-sm text-text-muted tabular-nums">
-        {m.keyPreview.replace('{done}', String(done)).replace('{total}', String(choiceCount))}
+        {m.keyPreview
+          .replace('{done}', String(cells.filter(Boolean).length))
+          .replace('{total}', String(choiceCount))}
       </p>
+      <Twice text={text} />
       <KeyCells cells={cells} />
       {writtenCount > 0 && (
         <WrittenKey from={choiceCount + 1} value={written} onChange={setWritten} />
       )}
-      {errors.length > 0 && (
-        <ul
-          role="alert"
-          className="mx-2 flex flex-col gap-1 rounded-xl bg-danger-bg p-3 text-sm text-danger"
-        >
-          {errors.map((e) => (
-            <li key={e}>{e}</li>
-          ))}
-        </ul>
-      )}
+      <KeyErrors errors={errors} />
       {!isDraft && <p className="px-2 text-sm text-text-muted">{m.keyRegradeHint}</p>}
     </main>
+  );
+}
+
+function KeyErrors({ errors }: { errors: readonly string[] }) {
+  if (errors.length === 0) return null;
+  return (
+    <ul
+      role="alert"
+      className="mx-2 flex flex-col gap-1 rounded-xl bg-danger-bg p-3 text-sm text-danger"
+    >
+      {errors.map((e) => (
+        <li key={e}>{e}</li>
+      ))}
+    </ul>
+  );
+}
+
+function Twice({ text }: { text: string }) {
+  const questions = readAnswers(text).twice;
+  if (questions.length === 0) return null;
+  return (
+    <p role="alert" className="px-2 text-sm text-danger">
+      {t.newTest.twice.replace('{list}', rangesText(questions))}
+    </p>
   );
 }
 

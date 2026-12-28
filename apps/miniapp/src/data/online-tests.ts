@@ -46,6 +46,19 @@ export function useStartAttempt(testId: string) {
   });
 }
 
+/** Vaqt tugab yoki test yopilib, serverga yetib bormagan javoblar soni (shu seansda). */
+export function useLostAnswers(testId: string) {
+  const qc = useQueryClient();
+  const key = ['online-tests', 'lost', testId] as const;
+  const { data } = useQuery({
+    queryKey: key,
+    queryFn: () => 0,
+    initialData: 0,
+    staleTime: Infinity,
+  });
+  return { lost: data, report: (n: number) => void (n && qc.setQueryData(key, n)) };
+}
+
 /** Topshirilgan/yopilgan urinish keshga yoziladi va ro'yxat yangilanadi. */
 export function useAttemptDone(testId: string) {
   const qc = useQueryClient();

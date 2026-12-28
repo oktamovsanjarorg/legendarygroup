@@ -1,8 +1,9 @@
 import type { AttemptView, SaveAttemptResponse } from '@lg/contracts';
 import { ApiError } from '@lg/ui-core';
+import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Answers } from './attempt-map.js';
-import { attemptPath } from './online-tests.js';
+import { attemptKey, attemptPath } from './online-tests.js';
 import { useApi } from './deps.js';
 
 export type SaveStatus = 'saved' | 'saving' | 'offline' | 'error';
@@ -42,9 +43,10 @@ const isNetwork = (e: unknown) => !(e instanceof ApiError);
 /**
  * M-STU-07 avtosaqlash (BR-45): har o'zgarish qurilmaga yoziladi va qisqa pauzadan so'ng serverga
  * `clientSeq` bilan ketadi (takror yuborish xavfsiz). Internet yo'q — navbatda turadi va qayta uriniladi.
- * Server «yopilgan» desa (vaqt tugadi) — `onClosed`.
+ * Server «yopilgan» desa (vaqt tugadi) — `onClosed(yetib bormagan javoblar soni)`.
+ * Saqlangani urinish keshiga ham yoziladi: testdan chiqib qaytganda javoblar joyida turadi.
  */
-export function useAnswerSheet(attempt: AttemptView, onClosed: () => void) {
+export function useAnswerSheet(attempt: AttemptView, onClosed: (lost: number) => void) {
   const stored = useRef<Stored>(
     (() => {
       const s = readStored(attempt.id);
@@ -102,12 +104,13 @@ interface FlushDeps {
   stored: { current: Stored };
   timer: { current: ReturnType<typeof setTimeout> | undefined };
   setStatus: (s: SaveStatus) => void;
-  onClosed: () => void;
+  onClosed: (lost: number) => void;
 }
 
 /** Navbatdagi javoblarni bitta so'rovda yuboradi; xatoda — qayta urinish rejalashtiriladi. */
 function useFlush({ attempt, stored, timer, setStatus, onClosed }: FlushDeps) {
   const api = useApi();
+  const remember = useRememberSaved(attempt.testId);
   const inFlight = useRef(false);
   const closedRef = useRef(onClosed);
   closedRef.current = onClosed;
@@ -126,26 +129,46 @@ function useFlush({ attempt, stored, timer, setStatus, onClosed }: FlushDeps) {
     s.seq += 1;
     setStatus('saving');
     try {
-      await api.request<SaveAttemptResponse>(`${attemptPath(attempt.testId)}/answers`, {
-        method: 'PUT',
-        body: { clientSeq: s.seq, answers: sent },
-      });
-      // Yuborilgandan keyin o'zgarganlari navbatda qoladi
-      s.pending = Object.fromEntries(Object.entries(s.pending).filter(([q, v]) => sent[q] !== v));
+      const path = `${attemptPath(attempt.testId)}/answers`;
+      const body = { clientSeq: s.seq, answers: sent };
+      const r = await api.request<SaveAttemptResponse>(path, { method: 'PUT', body });
+      if (r.saved) {
+        remember(sent, s.seq);
+        // Yuborilgandan keyin o'zgarganlari navbatda qoladi
+        s.pending = Object.fromEntries(Object.entries(s.pending).filter(([q, v]) => sent[q] !== v));
+      } else s.seq = r.clientSeq; // serverda yangiroq raqam — shu javoblar qayta ketadi
       writeStored(attempt.id, s);
       setStatus(Object.keys(s.pending).length ? 'saving' : 'saved');
     } catch (e) {
+      if (isClosed(e)) {
+        const lost = Object.keys(s.pending).length;
+        s.pending = {};
+        writeStored(attempt.id, s);
+        return closedRef.current(lost);
+      }
       writeStored(attempt.id, s);
-      if (isClosed(e)) return closedRef.current();
       setStatus(isNetwork(e) ? 'offline' : 'error');
       later(RETRY_MS);
     } finally {
       inFlight.current = false;
     }
     if (Object.keys(s.pending).length && !timer.current) later(SAVE_DELAY_MS);
-  }, [api, attempt.id, attempt.testId, stored, timer, setStatus]);
+  }, [api, attempt.id, attempt.testId, stored, timer, setStatus, remember]);
   flushRef.current = flush;
   return flush;
+}
+
+/** Server qabul qilgan javoblar urinish keshiga: qayta ochilganda shu holatdan davom etadi. */
+function useRememberSaved(testId: string) {
+  const qc = useQueryClient();
+  return useCallback(
+    (sent: Answers, clientSeq: number) =>
+      qc.setQueryData<AttemptView | null>(
+        attemptKey(testId),
+        (a) => a && { ...a, clientSeq, answers: { ...a.answers, ...sent } },
+      ),
+    [qc, testId],
+  );
 }
 
 function useOnlineRetry(flush: () => Promise<void>) {

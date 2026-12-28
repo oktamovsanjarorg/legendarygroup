@@ -171,3 +171,15 @@ describe('forma → soʻrov → forma', () => {
     ).toBe('bugun 20:00 gacha · 40 daqiqa · 5 ballik');
   });
 });
+
+describe('BR-44 javoblar satri: xato terish', () => {
+  it('savol raqami ikki marta yozilsa — aytiladi', () => {
+    expect(readAnswers('1a 1b 2c').twice).toEqual([1]);
+    expect(readAnswers('1a 2b 3c').twice).toEqual([]);
+  });
+
+  it('rus klaviaturasidagi «С» lotin «c» deb oʻqiladi', () => {
+    expect(readAnswers('1А 2В 3С').cells).toEqual(['a', 'c', 'c']);
+    expect(readAnswers('1А 2В 3С').bad).toEqual([]);
+  });
+});

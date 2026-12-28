@@ -57,7 +57,9 @@ function RunningRow({ test: x, nowMs, onOpen }: RowProps) {
 
 function UnsentRow({ test: x, onOpen }: RowProps) {
   const paper = x.mode === 'offline';
-  const count = x.questionCount && h.questions.replace('{n}', String(x.questionCount));
+  // Javoblari yozilmagan qoralamada son shartli 1 — koʻrsatilmaydi.
+  const n = x.questionCount ?? 0;
+  const count = n > 1 && h.questions.replace('{n}', String(n));
   return (
     <ListItem
       before={icon()}

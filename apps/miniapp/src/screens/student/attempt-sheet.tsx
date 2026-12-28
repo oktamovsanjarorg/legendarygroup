@@ -52,7 +52,9 @@ function Header({ title, questionCount, answers, status, remainingMs }: SheetPro
         <span className="text-text-muted tabular-nums">
           {m.progress.replace('{done}', String(done)).replace('{total}', String(questionCount))}
         </span>
-        <StatusChip tone={SAVE[status].tone}>{SAVE[status].text}</StatusChip>
+        <StatusChip tone={SAVE[status].tone}>
+          {remainingMs === 0 && status !== 'saved' ? m.timeUpOffline : SAVE[status].text}
+        </StatusChip>
       </div>
     </header>
   );

@@ -21,6 +21,9 @@ export const webF3CommMessages = {
       percent: 'Foiz',
     },
     status: { published: 'Eʼlon qilingan', draft: 'Qoralama' },
+    online: 'Onlayn',
+    onlineHint:
+      'Onlayn test telefondagi ilovada boshqariladi. Natija test tugagach oʻzi eʼlon qilinadi.',
     form: {
       title: 'Yangi test',
       titleLabel: 'Test nomi',
