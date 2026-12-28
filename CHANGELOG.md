@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.31.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.30.0...legendarygroup-v0.31.0) (2026-12-28)
+
+
+### Features
+
+* **attendance:** T-538 davomat sahifasi va «Nega kelmadi?» soʻrovi ([#370](https://github.com/oktamovsanjarorg/legendarygroup/issues/370)) ([2f1d569](https://github.com/oktamovsanjarorg/legendarygroup/commit/2f1d569c55767da0f190acd069b93cd7ad579d63))
+* T-537 ortiqcha cheklovlarni yumshatish (davomat, baho, sana, ota-ona) ([#368](https://github.com/oktamovsanjarorg/legendarygroup/issues/368)) ([d8d65c8](https://github.com/oktamovsanjarorg/legendarygroup/commit/d8d65c8b40f8d649d78087a61625db220b2e877d))
+* **tests:** T-535 «Testlar» pastki menyuda, bitta sahifada, bir nechta guruhga ([#366](https://github.com/oktamovsanjarorg/legendarygroup/issues/366)) ([b1f23d6](https://github.com/oktamovsanjarorg/legendarygroup/commit/b1f23d67e30c02123998f81ab6e5a6ff5b98c071))
+
+
+### Bug Fixes
+
+* **auth:** T-534 kirish yoʻllarida IP boʻyicha cheklov ([#364](https://github.com/oktamovsanjarorg/legendarygroup/issues/364)) ([3e405e5](https://github.com/oktamovsanjarorg/legendarygroup/commit/3e405e597707071c2887e2ad38ed13af91f0c486))
+* **billing:** T-539 ikki guruhli oʻquvchida kredit ikki marta berilmasin ([#371](https://github.com/oktamovsanjarorg/legendarygroup/issues/371)) ([73dd238](https://github.com/oktamovsanjarorg/legendarygroup/commit/73dd238f7d43fa2014bec52e5c9f44b3be7bc787))
+* **infra:** T-016 p95 alerti 2 marta ketma-ket; boʻsh DB ulanishlari yopilmaydi ([#369](https://github.com/oktamovsanjarorg/legendarygroup/issues/369)) ([79a5848](https://github.com/oktamovsanjarorg/legendarygroup/commit/79a58481aa6ef7bedef66a601a3738f5534e448e))
+* **tests:** T-540 «Testlar» sinovida topilgan xatolar ([#372](https://github.com/oktamovsanjarorg/legendarygroup/issues/372)) ([70f0c86](https://github.com/oktamovsanjarorg/legendarygroup/commit/70f0c8628284ecc88df7124d568baf6f4300053e))
+* **ui:** T-536 koʻrikda topilgan besh xato ([#367](https://github.com/oktamovsanjarorg/legendarygroup/issues/367)) ([4c9cee7](https://github.com/oktamovsanjarorg/legendarygroup/commit/4c9cee78858dab5f8c248d81dd8091a2de779abf))
+
 ## [0.30.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.29.2...legendarygroup-v0.30.0) (2026-12-25)
 
 
