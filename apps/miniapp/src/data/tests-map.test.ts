@@ -1,11 +1,11 @@
-import type { ImportPreviewResponse } from '@lg/contracts';
+import type { ImportPreviewResponse, TestResultItem } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { describe, expect, it } from 'vitest';
 import {
   confirmImportBody,
   fileBase64,
   MAX_EXCEL_BYTES,
-  toColumnMaps,
+  scoreStudents,
   toImportRows,
   validateExcelFile,
 } from './tests-map.js';
@@ -59,12 +59,18 @@ describe('tests-map (T-302, BR-35)', () => {
     expect(rows[3]).toMatchObject({ row: 5, kind: 'bad_score', raw: 'Xato ball' });
   });
 
-  it('toColumnMaps: standart ustunlar va qo‘shimcha bo‘limlar', () => {
-    const cols = toColumnMaps([{ name: 'Writing', maxScore: 20 }]);
-    expect(cols).toHaveLength(3);
-    expect(cols[0]).toMatchObject({ column: 'B', field: t.testImport.fields.student });
-    expect(cols[1]).toMatchObject({ column: 'C', field: t.testImport.fields.score });
-    expect(cols[2]).toMatchObject({ column: 'D', field: 'Boʻlim: Writing' });
+  it('T-556 scoreStudents: roʻyxatda yoʻq oʻquvchining eski balli qulflangan qatorda qoladi', () => {
+    const students = [{ id: 'a', fullName: 'Ali', code: 104, absent: false }];
+    const result = (studentId: string, studentName: string) =>
+      ({ studentId, studentName, score: 5 }) as TestResultItem;
+    const rows = scoreStudents({ groupNames: [], students }, [
+      result('a', 'Ali'),
+      result('b', 'Arxivdagi'),
+    ]);
+    expect(rows).toEqual([
+      { id: 'a', name: 'Ali', code: 104, absent: false },
+      { id: 'b', name: 'Arxivdagi', locked: true },
+    ]);
   });
 
   it('confirmImportBody: faqat matched va qabul qilingan takliflar kiradi', () => {

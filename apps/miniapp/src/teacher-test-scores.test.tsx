@@ -1,6 +1,6 @@
 import { appWebApp } from './test-webapp.js';
 import { miniappMessages as t } from '@lg/i18n';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
@@ -19,7 +19,7 @@ async function openTest() {
   render(<App webApp={wa} clock={CLOCK} />);
   await openGroupTests();
   await userEvent.click(await screen.findByText('Mock IELTS — Reading'));
-  await screen.findByText(s.title);
+  await screen.findByText(t.testImport.open);
   return wa;
 }
 
@@ -36,39 +36,51 @@ describe('T-311 ballarni qoʻlda kiritish (FR-GRD-3)', () => {
     expect([...r.invalid]).toEqual(['d']);
   });
 
-  it('Excel kerak emas: ism yonida ball → «Ballarni saqlash (1 ta)» → POST /tests/:id/results', async () => {
+  it('ism, titul kodi, ball → «Saqlash · 1 ta ball» → POST /tests/:id/results → yuborish soʻraladi', async () => {
     const calls = setupApi({ tests: [{ ...baseTest(), resultsCount: 0 }] });
     const wa = await openTest();
-    expect(screen.getByText(s.excel)).toBeTruthy();
+    expect(screen.getByText(s.code.replace('{n}', '104'))).toBeTruthy();
+    expect(screen.getByText('IELTS B2 · eng koʻpi 40 ball')).toBeTruthy();
 
-    const input = await screen.findByLabelText(s.input.replace('{name}', 'Hasan Valiyev'));
+    const input = screen.getByLabelText(s.input.replace('{name}', 'Hasan Valiyev'));
     fireEvent.change(input, { target: { value: '41' } });
     await waitFor(() => expect(wa.MainButton.params.text).toBe(s.fixFirst));
     expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByText(s.range.replace('{max}', '40'))).toBeTruthy();
 
     fireEvent.change(input, { target: { value: '37' } });
     await waitFor(() => expect(wa.MainButton.params.text).toBe(s.save.replace('{n}', '1')));
     act(() => wa.MainButton.click());
 
-    await screen.findByText(s.saved);
+    const sheet = await screen.findByRole('dialog');
+    // Kelmagan oʻquvchi «balli yozilmagan»ga qoʻshilmaydi.
+    expect(sheet.textContent).not.toContain('yozilmagan');
     const post = calls.find((c) => c.method === 'POST' && c.path === '/tests/t-new/results');
     expect(post?.body).toMatchObject({
       results: [{ studentId: 's1', score: 37, sectionScores: [] }],
     });
-    // Test kuni ro'yxati: API natija qabul qiladigan o'quvchilar bilan bir xil
-    expect(calls.some((c) => c.path === '/groups/g1/students?date=2026-11-16')).toBe(true);
-    // Saqlangach ball maydonda qoladi, tugma yo'qoladi
-    await waitFor(() => expect(wa.MainButton.params.is_visible).toBeFalsy());
+    // «Keyinroq»: ball katakda qoladi, yuborish pastki tugmada kutadi.
+    await userEvent.click(within(sheet).getByRole('button', { name: s.sendLater }));
+    await waitFor(() => expect(wa.MainButton.params.text).toBe(s.send));
     expect((input as HTMLInputElement).value).toBe('37');
+    expect(calls.some((c) => c.path.endsWith('/publish'))).toBe(false);
+  });
+
+  it('kelmagan oʻquvchida «Kelmagan», bosilsa katak ochiladi; umumiy raqam titul kodi deb atalmaydi', async () => {
+    setupApi({ tests: [{ ...baseTest(), resultsCount: 0 }] });
+    await openTest();
+    expect(screen.getByText(s.number.replace('{n}', '10042'))).toBeTruthy();
+    const label = s.input.replace('{name}', 'Vali Karimov');
+    expect(screen.queryByLabelText(label)).toBeNull();
+    await userEvent.click(
+      screen.getByRole('button', { name: s.absentOpen.replace('{name}', 'Vali Karimov') }),
+    );
+    expect(document.activeElement).toBe(screen.getByLabelText(label));
   });
 
   it('yordamchi ustoz ham ball kiritadi (T-535)', async () => {
     setupApi({ isAssistant: true, tests: [{ ...baseTest(), resultsCount: 0 }] });
-    const wa = appWebApp();
-    render(<App webApp={wa} clock={CLOCK} />);
-    await openGroupTests();
-    await userEvent.click(await screen.findByText('Mock IELTS — Reading'));
-    await screen.findByText(t.testImport.title);
-    expect(await screen.findByText(s.title)).toBeTruthy();
+    await openTest();
+    expect(screen.getByLabelText(s.input.replace('{name}', 'Hasan Valiyev'))).toBeTruthy();
   });
 });

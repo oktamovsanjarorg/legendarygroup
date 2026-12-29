@@ -1,7 +1,7 @@
 import { appWebApp } from './test-webapp.js';
 import type { ImportPreviewResponse, TestResultItem } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
@@ -41,48 +41,56 @@ const result: TestResultItem = {
   updatedAt: '2026-11-16T10:00:00.000Z',
 };
 
+const s = t.testScores;
+
 async function openTest() {
   await openGroupTests();
   await userEvent.click(await screen.findByText('Mock IELTS — Reading'));
-  await screen.findByText(t.testImport.title);
+  await screen.findByText(t.testImport.open);
 }
 
 describe('MT-08 import saqlangandan keyin va yordamchi ustoz (T-302, BR-35, T-535)', () => {
-  it('confirm → koʻrib chiqish yopiladi, eʼlon tasdiq bilan bir marta yuboriladi', async () => {
+  it('fayl saqlangach koʻrib chiqish yopiladi va ota-onalarga yuborish bir marta soʻraladi', async () => {
     const calls = setupApi({ preview, tests: [{ ...baseTest(), resultsCount: 0 }] });
     const wa = appWebApp();
     render(<App webApp={wa} clock={CLOCK} />);
     await openTest();
-    // Natija yo'q, fayl tanlanmagan — "Import qilish" ko'rinmaydi (oldin bosilsa hech narsa qilmasdi).
+    // Ball yoʻq, fayl tanlanmagan — asosiy tugma koʻrinmaydi.
     expect(wa.MainButton.params.is_visible).toBe(false);
 
     const input = document.querySelector<HTMLInputElement>('input[type="file"]');
     if (!input) throw new Error('fayl input yoʻq');
     fireEvent.change(input, { target: { files: [new File(['x'], 'natija.xlsx')] } });
+    expect(await screen.findByText('natija.xlsx')).toBeTruthy();
     await waitFor(() => expect(wa.MainButton.params.is_visible).toBe(true));
     act(() => wa.MainButton.click());
 
-    // Oldin preview tozalanmasdi — e'lon tugmasi qayta yuklamaguncha chiqmasdi.
-    await userEvent.click(await screen.findByText(t.testImport.publish));
+    const sheet = await screen.findByRole('dialog');
+    expect(sheet.textContent).toContain(s.sendAsk);
     expect(calls.some((c) => c.path.endsWith('/publish'))).toBe(false);
-    await waitFor(() => expect(wa.MainButton.params.is_visible).toBe(false));
-
-    const confirm = await screen.findAllByRole('button', { name: t.testImport.publish });
-    await userEvent.click(confirm[confirm.length - 1]!);
+    await userEvent.click(within(sheet).getByRole('button', { name: s.send }));
     await waitFor(() => expect(calls.filter((c) => c.path.endsWith('/publish'))).toHaveLength(1));
-    expect(await screen.findByText(t.tests.published)).toBeTruthy();
+    // Yuborilgach faqat koʻriladi: katak ham, Excel ham yoʻq.
+    expect(await screen.findByText(s.sent)).toBeTruthy();
+    expect(screen.queryByText(t.testImport.open)).toBeNull();
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(screen.getByText('35')).toBeTruthy();
+    await waitFor(() => expect(wa.MainButton.params.is_visible).toBe(false));
   });
 
-  it('yordamchi ustoz ham natija yuklaydi va eʼlon qiladi (T-535; ilgari Q-62 boʻyicha faqat koʻrardi)', async () => {
+  it('yordamchi ustoz ham keyinroq yubora oladi (T-535; ilgari Q-62 boʻyicha faqat koʻrardi)', async () => {
     setupApi({
       isAssistant: true,
       results: [result],
       tests: [{ ...baseTest(), resultsCount: 1 }],
     });
-    render(<App webApp={appWebApp()} clock={CLOCK} />);
+    const wa = appWebApp();
+    render(<App webApp={wa} clock={CLOCK} />);
     await openTest();
 
     expect(await screen.findByText('Hasan Valiyev')).toBeTruthy();
-    expect(screen.getByText(t.testImport.publish)).toBeTruthy();
+    await waitFor(() => expect(wa.MainButton.params.text).toBe(s.send));
+    act(() => wa.MainButton.click());
+    expect(await screen.findByRole('dialog')).toBeTruthy();
   });
 });

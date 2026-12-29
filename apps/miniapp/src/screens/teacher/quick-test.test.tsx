@@ -37,12 +37,12 @@ describe('T-312 tezkor test', () => {
     expect(wa.MainButton.params.is_active).toBe(false);
   });
 
-  it('maks. ball + bitta ball → «Saqlash (1 ta)», bosilganda natija uzatiladi', async () => {
+  it('maks. ball + bitta ball → «Saqlash · 1 ta ball», bosilganda natija uzatiladi', async () => {
     const { wa, onSave } = setup();
     fireEvent.change(screen.getByLabelText(t.testCreate.maxScore), { target: { value: '30' } });
     const input = await screen.findByLabelText(t.testScores.input.replace('{name}', 'Ali Valiyev'));
     fireEvent.change(input, { target: { value: '25' } });
-    await waitFor(() => expect(wa.MainButton.params.text).toBe('Saqlash (1 ta)'));
+    await waitFor(() => expect(wa.MainButton.params.text).toBe('Saqlash · 1 ta ball'));
     expect(wa.closingConfirmation).toBe(true);
     act(() => wa.MainButton.click());
     expect(onSave).toHaveBeenCalledWith({

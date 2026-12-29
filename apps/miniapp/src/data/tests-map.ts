@@ -1,6 +1,12 @@
-import type { ExcelImportConfirmRequest, ImportPreviewResponse, TestSection } from '@lg/contracts';
+import type {
+  ExcelImportConfirmRequest,
+  ImportPreviewResponse,
+  TestResultItem,
+  TestScoreSheet,
+} from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
-import type { ColumnMap, ImportRow } from '../screens/teacher/test-import.js';
+import type { ImportRow } from '../screens/teacher/import-review.js';
+import type { ScoreStudent } from '../screens/teacher/test-scores.js';
 
 export const MAX_EXCEL_BYTES = 5 * 1024 * 1024; // 5 MB (A-5)
 
@@ -44,20 +50,18 @@ export function toImportRows(
   return [...matched, ...fuzzy, ...errors].sort((a, b) => a.row - b.row);
 }
 
-/** Standart ustun xaritasi: B — F.I.Sh, C — Ball, D.. — Bo'limlar. */
-export function toColumnMaps(sections: readonly TestSection[] = []): ColumnMap[] {
-  const cols: ColumnMap[] = [
-    { column: 'B', field: t.testImport.fields.student },
-    { column: 'C', field: t.testImport.fields.score },
+/** Ball varagʻi; roʻyxatda endi yoʻq (arxivlangan) oʻquvchining eski balli ham koʻrinadi. */
+export function scoreStudents(
+  sheet: TestScoreSheet,
+  results: readonly TestResultItem[],
+): ScoreStudent[] {
+  const known = new Set(sheet.students.map((s) => s.id));
+  return [
+    ...sheet.students.map(({ fullName, ...s }) => ({ ...s, name: fullName })),
+    ...results
+      .filter((r) => !known.has(r.studentId))
+      .map((r) => ({ id: r.studentId, name: r.studentName ?? '—', locked: true })),
   ];
-  const letters = ['D', 'E', 'F', 'G', 'H', 'I', 'J'];
-  sections.forEach((sec, idx) => {
-    const col = letters[idx];
-    if (col) {
-      cols.push({ column: col, field: t.testImport.fields.section.replace('{name}', sec.name) });
-    }
-  });
-  return cols;
 }
 
 /** Tasdiqlash: mos kelganlar + qabul qilingan noaniq takliflar. */
