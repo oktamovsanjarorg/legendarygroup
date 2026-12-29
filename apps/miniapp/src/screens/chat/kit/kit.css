@@ -305,6 +305,10 @@ textarea.u-field-v {
   max-height: 85%;
   overflow: auto;
 }
+/* Kichik telefonda boʻlimlar siqilib ustma-ust tushmaydi — oyna aylantiriladi */
+.u-sheet > * {
+  flex-shrink: 0;
+}
 .u-sheet-h {
   position: sticky;
   top: 0;

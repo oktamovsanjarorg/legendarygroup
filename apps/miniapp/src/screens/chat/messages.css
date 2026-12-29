@@ -40,6 +40,8 @@
 }
 .msg-list .u-head {
   padding-top: 10px;
+  /* Yuklanayotganda (qalamcha hali yoʻq) sarlavha sakramaydi */
+  min-height: 54px;
 }
 /* Qalamcha: doirasiz, faqat belgi (maket) */
 .msg-pen .u-round {

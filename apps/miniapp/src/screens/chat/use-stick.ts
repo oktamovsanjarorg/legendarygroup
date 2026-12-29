@@ -41,9 +41,11 @@ export function useStick(
     });
     el.addEventListener('scroll', onScroll, { passive: true });
     resize.observe(el);
+    // Ovoz va rasm keyin yuklanadi: pufak kattalashsa ham oxirgi xabar koʻrinib turadi.
+    for (const bubble of el.children) resize.observe(bubble);
     return () => {
       el.removeEventListener('scroll', onScroll);
       resize.disconnect();
     };
-  }, [box, a.page]);
+  }, [box, a.page, a.first, a.last]);
 }

@@ -8,7 +8,6 @@ export const chatUiMessages = {
     errorTitle: 'Xabarlarni yuklab boʻlmadi',
     retry: 'Qayta urinish',
     loading: 'Yuklanmoqda',
-    offline: 'Internet yoʻq. Yozganingiz ulangandan keyin yuboriladi.',
     newChat: 'Yangi chat',
     newChatEmpty: 'Bunday odam topilmadi. U avval botga kirishi kerak.',
     pick: 'Suhbatni tanlang',
