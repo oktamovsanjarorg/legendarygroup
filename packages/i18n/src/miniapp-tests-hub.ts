@@ -18,7 +18,7 @@ export const testsHubMessages = {
     group: 'Guruh',
     allGroups: 'Hamma guruhlar',
     submitted: '{total} tadan {done} tasi topshirdi',
-    scored: '{total} tadan {done} tasining balli yozilgan',
+    scored: '{done}/{total} ball yozilgan',
     nobodyYet: 'Hali hech kimga yuborilmagan',
     toNobody: 'hali hech kimga',
     questions: '{n} savol',

@@ -95,7 +95,6 @@ export const NoScoresRow = ({ test: x, onOpen }: TestRowProps) => (
 function unsentFacts(x: TeacherTestItem) {
   if (x.mode === 'offline')
     return line(
-      h.paper,
       names(x),
       h.scored.replace('{total}', String(audienceOf(x))).replace('{done}', String(x.submitted)),
     );
