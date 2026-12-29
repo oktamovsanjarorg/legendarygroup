@@ -129,7 +129,7 @@ describe('MS-06 Yana (T-545)', () => {
     const { staffMenuFor } = await import('../../data/staff-menu.js');
     const { ROLE_PERMISSIONS } = await import('@lg/contracts');
     expect(otherPreview(staffMenuFor(ROLE_PERMISSIONS.director).other)).toBe(
-      'Xodimlar, kassa, kurslar va yana 13 ta',
+      'Xodimlar, kassa, kurslar va yana 13\u00a0ta',
     );
     expect(otherPreview(staffMenuFor([]).other)).toBe(t.staffMore.items.sessions);
   });
