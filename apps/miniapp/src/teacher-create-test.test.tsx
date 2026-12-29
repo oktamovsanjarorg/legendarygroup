@@ -40,7 +40,7 @@ describe('Ustoz MT-07 testlar ro‘yxati va yaratish (T-302)', () => {
       date: '2026-11-16',
       maxScore: 40,
     });
-    expect(await screen.findByText(t.testImport.title)).toBeTruthy();
+    expect(await screen.findByText(t.testImport.open)).toBeTruthy();
   });
 
   it('yordamchi ustoz ham qogʻoz test ochadi (T-535; ilgari Q-62 boʻyicha faqat asosiy)', async () => {

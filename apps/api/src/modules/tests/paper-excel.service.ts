@@ -8,10 +8,10 @@ import { matchStudent, parseAnswerRow, type StudentCandidate } from '@lg/domain'
 import { Inject, Injectable } from '@nestjs/common';
 import ExcelJS from 'exceljs';
 import type { RequestUser } from '../auth/index.js';
-import { TeacherCodesService } from '../students/index.js';
 import { scoreView } from './attempts.logic.js';
 import { AttemptsRepository } from './attempts.repository.js';
-import { type TestAccess, TestAccessService } from './test-access.service.js';
+import { TestAccessService } from './test-access.service.js';
+import { TestRosterService } from './test-roster.service.js';
 
 type Unmatched = PaperImportPreview['unmatched'][number];
 
@@ -56,7 +56,7 @@ export function answersRow(answers: AttemptAnswers, count: number): string {
 export class PaperExcelService {
   constructor(
     @Inject(TestAccessService) private readonly access: TestAccessService,
-    @Inject(TeacherCodesService) private readonly teacherCodes: TeacherCodesService,
+    @Inject(TestRosterService) private readonly testRoster: TestRosterService,
     @Inject(AttemptsRepository) private readonly attempts: AttemptsRepository,
   ) {}
 
@@ -66,7 +66,7 @@ export class PaperExcelService {
     const { test } = access;
     const count = test.questionCount ?? 0;
     const byStudent = new Map((await this.attempts.forTest(testId)).map((a) => [a.studentId, a]));
-    return (await this.candidates(access)).map((s) => {
+    return (await this.testRoster.withCodes(access)).map((s) => {
       const a = byStudent.get(s.id);
       return {
         studentId: s.id,
@@ -86,7 +86,7 @@ export class PaperExcelService {
     const sheet = book.addWorksheet('Javoblar');
     const header = `Javoblar (${test.questionCount ?? 0} ta: abcd…, boʻsh — «-»)`;
     sheet.addRow(['Oʻquvchi kodi', 'F.I.Sh', header]).font = { bold: true };
-    for (const s of await this.candidates(access)) sheet.addRow([s.code, s.fullName, '']);
+    for (const s of await this.testRoster.withCodes(access)) sheet.addRow([s.code, s.fullName, '']);
     sheet.columns = [{ width: 14 }, { width: 30 }, { width: 60 }];
     return { title: test.title, buffer: Buffer.from(await book.xlsx.writeBuffer()) };
   }
@@ -94,7 +94,7 @@ export class PaperExcelService {
   async preview(actor: RequestUser, testId: string, file: Buffer): Promise<PaperImportPreview> {
     const access = await this.access.loadOnline(actor, testId);
     const { test } = access;
-    const students = await this.candidates(access);
+    const students = await this.testRoster.withCodes(access);
     const book = new ExcelJS.Workbook();
     await book.xlsx.load(file as never);
     const out: PaperImportPreview = { rows: [], unmatched: [] };
@@ -108,15 +108,5 @@ export class PaperExcelService {
       else if (r) out.unmatched.push(r);
     });
     return out;
-  }
-
-  /** Test oluvchilari (ustozga — oʻz guruhlari); kod — testni yaratgan ustozning oʻz kodi (T-128 bilan bir xil). */
-  private async candidates(access: TestAccess): Promise<StudentCandidate[]> {
-    const list = await this.access.roster(access);
-    const own = await this.teacherCodes.codesFor(
-      access.test.createdBy,
-      list.map((s) => s.id),
-    );
-    return list.map((s) => ({ ...s, code: own.get(s.id) ?? s.code }));
   }
 }

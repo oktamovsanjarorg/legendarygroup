@@ -26,10 +26,11 @@ import {
 } from '@nestjs/common';
 import type { RequestUser } from '../auth/index.js';
 import { GroupScopeService } from '../org/index.js';
-import { StudentScopeService, TeacherCodesService } from '../students/index.js';
+import { StudentScopeService } from '../students/index.js';
 import { ExcelTestService } from './excel-test.service.js';
 import { type TestAccess, TestAccessService } from './test-access.service.js';
 import { TestPublishService } from './test-publish.service.js';
+import { TestRosterService } from './test-roster.service.js';
 import { TestsRepository } from './tests.repository.js';
 
 @Injectable()
@@ -41,7 +42,7 @@ export class TestsService {
     @Inject(GroupScopeService) private readonly groupScope: GroupScopeService,
     @Inject(TestAccessService) private readonly access: TestAccessService,
     @Inject(TestPublishService) private readonly results: TestPublishService,
-    @Inject(TeacherCodesService) private readonly teacherCodes: TeacherCodesService,
+    @Inject(TestRosterService) private readonly roster: TestRosterService,
   ) {}
 
   async createTest(
@@ -157,7 +158,7 @@ export class TestsService {
   async getTemplate(actor: RequestUser, testId: string): Promise<Buffer> {
     const access = await this.access.load(actor, testId);
     const { test } = access;
-    const students = await this.candidates(access);
+    const students = await this.roster.withCodes(access);
     return this.excelService.generateTemplate({
       testTitle: test.title,
       maxScore: exactMaxScore(test),
@@ -177,7 +178,7 @@ export class TestsService {
       throw new BadRequestException({ code: 'TEST_ALREADY_PUBLISHED' });
     }
 
-    const students = await this.candidates(access);
+    const students = await this.roster.withCodes(access);
     return this.excelService.parseExcelResults(
       buffer,
       { maxScore: exactMaxScore(test), sections: test.sections },
@@ -233,19 +234,6 @@ export class TestsService {
       createdAt: r.createdAt.toISOString(),
       updatedAt: r.updatedAt.toISOString(),
     }));
-  }
-
-  /**
-   * Shablon va import uchun oʻquvchilar (T-128): kod — testni yaratgan ustozning oʻz kodi
-   * (1–999), boʻlmasa umumiy raqam (10001+). Diapazonlar kesishmaydi.
-   */
-  private async candidates(access: TestAccess) {
-    const list = await this.access.roster(access);
-    const own = await this.teacherCodes.codesFor(
-      access.test.createdBy,
-      list.map((s) => s.id),
-    );
-    return list.map((s) => ({ ...s, code: own.get(s.id) ?? s.code }));
   }
 
   /** BR-34 ball chegarasi + faqat test kuni guruhda bo'lgan o'quvchilar (begona o'quvchiga ball yo'q). */

@@ -1693,3 +1693,10 @@
 - **Bajarildi:** roʻyxatda boʻlimlar «Ball kiritilmagan» (qogʻoz test, birorta ball yoʻq), «Yuborilmagan» (onlayn qoralama yoki balli yozilib natijasi yuborilmagan qogʻoz test), «Tugagan»; xodimda guruh boʻyicha tanlash. Test ichida ikki asosiy son, toʻrt ish (kalit, savollar fayli, qogʻoz javob, tugatish) va uch boʻlim (Natijalar, Savollar, Kimga). Rasch chegaralari serverdan (BR-53).
 - **Qaror:** tugatish, hozir boshlash va qayta ochish endi kichik tugma boʻlgani uchun bir marta soʻraladi: tugatilganda natija ota-onalarga ketadi va qaytarilmaydi. Chiziq rangi «Natijalar»dagi bilan bir xil chegarada (`RESULTS_TONES.tests`).
 - Testlar: `test-list.test.ts`, `tests-home.test.tsx`, `online-results.test.tsx`, `online-rasch.test.tsx`, `teacher-online-test.test.tsx`.
+
+### ✅ T-556 · Qogʻoz test ballarini kiritish yangi koʻrinishda
+
+- **Sabab (egasi, 2026-12-29):** tasdiqlangan maket — ism, titul kodi va ball katagi bitta qatorda; kelmagan oʻquvchi bilinib tursin; saqlangach ota-onalarga yuborish. **Talablar:** FR-GRD-3, FR-GRD-4a, FR-GRD-6, BR-35, MT-08, MS-25 · **Bajaruvchi:** Claude
+- **Bajarildi:** `GET /tests/:id/score-sheet` (`test.manage`, scope — `TestAccessService`): test kuni guruhda boʻlganlar, Excel shablonidagi bilan bir xil kod, davomat boʻyicha kelmaganlar (`AbsentStudentsService`). MT-08: bitta asosiy tugma (saqlash → ota-onalarga yuborish), Excel bitta tugma ostida (fayl tanlash, namuna), yuborilgach faqat koʻrish. Ustunlar xaritasi va eski import koʻrinishi olib tashlandi.
+- **Qaror:** kod ustoz tomonidan berilmagan boʻlsa «Titul kodi» emas, «Raqami: LG-…» yoziladi (T-128). «Kelmagan» — test kuni shu guruhning belgilangan darslaridan birortasida ham boʻlmagan; bosilsa katak ochiladi. Davomat olinmagan boʻlsa hamma katak ochiq.
+- Testlar: `score-sheet.int.test.ts`, `test-access.int.test.ts`, `teacher-test-scores.test.tsx`, `teacher-import-review.test.tsx`, `tests-map.test.ts`.

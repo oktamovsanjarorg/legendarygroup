@@ -1,54 +1,48 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { stateStories } from '../story-kit.js';
-import { COLUMNS, IMPORT_RESOLVED, IMPORT_ROWS } from './mock-more.js';
-import { TestImportView } from './test-import.js';
+import { IMPORT_RESOLVED, IMPORT_ROWS, SCORE_STUDENTS } from './mock-more.js';
+import { ScoreEntryView, type ScoreEntryProps } from './score-entry.js';
 
 const noop = () => undefined;
-const meta: Meta = { title: 'miniapp/Ustoz/MT-08 Qogʻoz test: import' };
+const meta: Meta = { title: 'miniapp/Ustoz/MT-08 Qogʻoz test: ball kiritish' };
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** BR-35: 2 ta noaniq moslik tasdiqlanmaguncha import yopiq. */
-export const MT08_NeedsReview: Story = {
+const base: ScoreEntryProps = {
+  title: 'Yanvar kirish testi',
+  groupNames: ['9-A matematika'],
+  maxScore: 100,
+  students: SCORE_STUDENTS,
+  saved: {},
+  sent: false,
+  online: true,
+  busy: false,
+  review: null,
+  onSave: noop,
+  onFile: noop,
+  onTemplate: noop,
+  asking: false,
+  onAsk: noop,
+  onSend: noop,
+};
+const saved = { s0: 86, s1: 72, s3: 91 };
+const file = { fileName: 'natija.xlsx', onDecide: noop, onSave: noop };
+
+export const MT08_Empty: Story = {
   tags: ['primary'],
-  render: () => (
-    <TestImportView
-      testName="Mock IELTS — Reading"
-      maxScore={40}
-      columns={COLUMNS}
-      rows={IMPORT_ROWS}
-      onDecide={noop}
-      onChangeColumns={noop}
-      onImport={noop}
-    />
-  ),
+  render: () => <ScoreEntryView {...base} />,
 };
-export const MT08_Ready: Story = {
-  render: () => (
-    <TestImportView
-      testName="Mock IELTS — Reading"
-      maxScore={40}
-      columns={COLUMNS}
-      rows={IMPORT_RESOLVED}
-      onDecide={noop}
-      onChangeColumns={noop}
-      onImport={noop}
-    />
-  ),
+export const MT08_Saved: Story = { render: () => <ScoreEntryView {...base} saved={saved} /> };
+export const MT08_AskSend: Story = {
+  render: () => <ScoreEntryView {...base} saved={saved} asking />,
 };
-export const MT08_Importing: Story = {
-  render: () => (
-    <TestImportView
-      testName="Mock IELTS — Reading"
-      maxScore={40}
-      columns={COLUMNS}
-      rows={IMPORT_RESOLVED}
-      importing
-      onDecide={noop}
-      onChangeColumns={noop}
-      onImport={noop}
-    />
-  ),
+export const MT08_Sent: Story = { render: () => <ScoreEntryView {...base} saved={saved} sent /> };
+/** BR-35: noaniq moslik tasdiqlanmaguncha saqlab boʻlmaydi. */
+export const MT08_FileNeedsReview: Story = {
+  render: () => <ScoreEntryView {...base} review={{ ...file, rows: IMPORT_ROWS }} />,
+};
+export const MT08_FileReady: Story = {
+  render: () => <ScoreEntryView {...base} review={{ ...file, rows: IMPORT_RESOLVED }} />,
 };
 export const Loading: Story = stateStories.Loading;
 export const Error: Story = stateStories.Error;

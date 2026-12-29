@@ -8,6 +8,7 @@ import {
   type TestItem,
   type TestListItem,
   type TestResultItem,
+  type TestScoreSheet,
   UpdateTestRequest,
 } from '@lg/contracts';
 import {
@@ -31,6 +32,7 @@ import { Audit, NoAudit } from '../../common/audit/audit.decorator.js';
 import { ParentLocked, RequirePermission } from '../../common/decorators/access.decorators.js';
 import { ZodBody } from '../../common/decorators/zod.decorators.js';
 import { CurrentUser, type RequestUser } from '../auth/index.js';
+import { TestRosterService } from './test-roster.service.js';
 import { TestsService } from './tests.service.js';
 
 const ImportPreviewBody = z.object({
@@ -44,6 +46,7 @@ export class TestsController {
   constructor(
     @Inject(TestsService) private readonly service: TestsService,
     @Inject(TestTemplateDeliveryService) private readonly template: TestTemplateDeliveryService,
+    @Inject(TestRosterService) private readonly roster: TestRosterService,
   ) {}
 
   @Post()
@@ -77,6 +80,17 @@ export class TestsController {
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<TestDetailResponse> {
     return this.service.getTest(actor, id);
+  }
+
+  @Get(':id/score-sheet')
+  @RequirePermission('test.manage')
+  @NoAudit('GET query')
+  @ApiOperation({ summary: 'T-556 Ball kiritish varagʻi: oʻquvchilar, titul kodi, kelmaganlar' })
+  async scoreSheet(
+    @CurrentUser() actor: RequestUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<TestScoreSheet> {
+    return this.roster.scoreSheet(actor, id);
   }
 
   @Patch(':id')
