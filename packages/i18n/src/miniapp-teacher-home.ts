@@ -42,6 +42,7 @@ export const teacherHomeMessages = {
     inviteLabel: '{name}: ota-onasini botga ulash',
     notFound: 'Bunday oʻquvchi topilmadi',
     none: 'Guruhda hali oʻquvchi yoʻq',
+    offline: 'Internet kelishi bilan roʻyxat chiqadi',
   },
   teacherMore: {
     chatHint: 'Oʻquvchi va ota-onalar',

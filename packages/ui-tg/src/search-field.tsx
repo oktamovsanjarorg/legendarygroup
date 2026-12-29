@@ -26,7 +26,7 @@ export function SearchField({ value, placeholder, clearLabel, onChange }: Props)
           type="button"
           aria-label={clearLabel}
           onClick={() => onChange('')}
-          className="p-1 text-text-muted"
+          className="-mr-3 grid size-11 shrink-0 place-items-center text-text-muted"
         >
           <X className="size-5" aria-hidden />
         </button>

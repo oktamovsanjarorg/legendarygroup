@@ -33,6 +33,7 @@ function useDayBlocks(o: { markNow: boolean; schedule: boolean }) {
     date,
     open,
     lessons: current.lessons,
+    waiting: current.waiting,
     week: <DayStrip days={picked.days} selected={date} today={today} onSelect={setDate} />,
     list: (
       <HomeLessons
@@ -144,10 +145,9 @@ export function TeacherTodayPage() {
 export function TeacherAttendancePage() {
   const day = useDayBlocks({ markNow: true, schedule: true });
   const old = useOldLessons();
-  const waiting = (day.lessons ?? []).filter((l) => l.state === 'mark').length + old.length;
   return (
     <TeacherAttendanceView
-      waiting={day.lessons && waiting}
+      waiting={day.waiting === undefined ? undefined : day.waiting + old.length}
       week={day.week}
       list={day.list}
       old={day.date === day.today ? old : []}

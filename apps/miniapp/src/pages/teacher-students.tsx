@@ -63,6 +63,10 @@ export function TeacherStudentsPage() {
                     }
                   />
                 </Section>
+              ) : students.isPending && students.isPaused ? (
+                <Section title={s.title}>
+                  <ListItem title={s.offline} />
+                </Section>
               ) : undefined
             }
             onGroup={(id) => void navigate({ to: '/group/$id', params: { id } })}

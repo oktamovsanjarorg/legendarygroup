@@ -60,7 +60,7 @@ function useLessonMarks(lessons: readonly LessonDto[]) {
   const ids = lessons
     .filter((l) => atTashkent(l.date, l.startTime).getTime() <= now)
     .map((l) => l.id);
-  return useQuery({
+  const query = useQuery({
     queryKey: ['teacher', 'marks', ...ids],
     enabled: ids.length > 0,
     refetchOnMount: 'always',
@@ -68,6 +68,7 @@ function useLessonMarks(lessons: readonly LessonDto[]) {
       Promise.all(ids.map((id) => api.request<LessonAttendance>(`/attendance/lessons/${id}`))),
     select: (list) => list.map((a) => lessonMarks(a, queuedItems(a.lessonId))),
   });
+  return { isLoading: query.isLoading, data: ids.length > 0 ? query.data : [] };
 }
 
 const roleOf = (l: LessonDto, group: TeacherGroup | undefined): TeacherLesson['role'] =>
@@ -104,6 +105,8 @@ export interface TeacherDay {
   days: StripDay[];
   /** `undefined` — yuklanmoqda (yoki `failed`). */
   lessons: TeacherLesson[] | undefined;
+  /** Belgilanmagan darslar soni; `undefined` — nomaʼlum (yuklanmoqda, internetsiz, xato). */
+  waiting: number | undefined;
   failed: boolean;
   retry: () => void;
 }
@@ -116,12 +119,14 @@ export function useTeacherDay(date: string): TeacherDay {
   const active = activeLessons(week.data ?? []);
   const day = active.filter((l) => l.date === date);
   const marks = useLessonMarks(day);
-  const ready = week.data && !marks.isLoading;
+  const lessons =
+    week.data && !marks.isLoading
+      ? teacherLessons(day, groups, marks.data ?? [], new Date(clock.nowMs()))
+      : undefined;
   return {
     days: homeWeek(clock.today(), active),
-    lessons: ready
-      ? teacherLessons(day, groups, marks.data ?? [], new Date(clock.nowMs()))
-      : undefined,
+    lessons,
+    waiting: marks.data && lessons?.filter((l) => l.state === 'mark').length,
     failed: week.isError && !week.data,
     retry: () => void week.refetch(),
   };

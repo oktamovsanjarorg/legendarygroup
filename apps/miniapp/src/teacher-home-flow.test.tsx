@@ -193,6 +193,13 @@ describe('T-557 «Davomat» (MT-17)', () => {
     expect(screen.getAllByText(t.staffHome.mark)).toHaveLength(3);
     expect(screen.getByText('Shanba, 14-noyabr')).toBeTruthy();
   });
+
+  it('holat olinmasa «Belgilanmagan dars yoʻq» deyilmaydi; dars baribir ochiladi', async () => {
+    open([[/^\/attendance\/lessons\//, () => json(403, { code: 'FORBIDDEN' })]]);
+    await tab(t.tabs.attendance);
+    expect(await screen.findAllByText('IELTS B2')).toHaveLength(2);
+    expect(screen.queryByText(t.teacherDay.allDone)).toBeNull();
+  });
 });
 
 describe('T-557 «Oʻquvchilar» (MT-04)', () => {
