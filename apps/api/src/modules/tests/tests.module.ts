@@ -26,6 +26,7 @@ import { PaperExcelService } from './paper-excel.service.js';
 import { PaperAnswersService } from './paper-answers.service.js';
 import { TestAnalysisService } from './test-analysis.service.js';
 import { TestRaschService } from './test-rasch.service.js';
+import { RaschKeepService } from './rasch-keep.service.js';
 import { TestsController } from './tests.controller.js';
 import { OnlineTestViewService } from './online-test-view.service.js';
 import { PaperTestsController } from './paper-tests.controller.js';
@@ -78,6 +79,7 @@ import { TestsService } from './tests.service.js';
     ChildTestsService,
     TestAnalysisService,
     TestRaschService,
+    RaschKeepService,
     PaperAnswersService,
     PaperExcelService,
     AttemptsRepository,

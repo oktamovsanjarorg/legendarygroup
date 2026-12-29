@@ -67,7 +67,7 @@ export class OnlineTestsController {
 
   @Get(':id/rasch')
   @RequirePermission('test.manage')
-  @ApiOperation({ summary: 'T-281 Rasch standart ball va daraja (≥ 15 topshiruvchi)' })
+  @ApiOperation({ summary: 'T-281, T-541 (BR-53) Rasch bali va daraja' })
   async raschScores(
     @CurrentUser() actor: RequestUser,
     @Param('id', ParseUUIDPipe) id: string,

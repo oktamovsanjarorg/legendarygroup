@@ -26,7 +26,7 @@ manbaini bildiradi. Markaz uchun test — natijalar, reyting va ota-ona hisoboti
 
 - utest bilan maʼlumot almashinuvi yoʻq; `UTEST_*` env kerak emas.
 - Ball endi kasr boʻlishi mumkin (DTM 3.1) — `test_results.score_milli` (expand), `score` butun qoladi.
-- Rasch (≥ 15 topshiruvchi) — oxirgi bosqich (T-281).
+- Rasch (≥ 15 topshiruvchi) — oxirgi bosqich (T-281); hisobi 2026-12-29 da almashdi (pastda).
 
 ## Qoʻshimcha (2026-12-26, T-535): test guruhga bogʻlanib qolmaydi
 
@@ -46,3 +46,23 @@ yoki tanlangan oʻquvchilarga; yordamchi ustoz ham test beradi.
 5. **Natija oʻzi eʼlon qilinadi:** test yopilib, ochiq urinish qolmagach daqiqalik cron `published` qiladi — «Natijalar»,
    reyting va ota-ona xabari shundan. Ustoz oldinroq ham yuborishi mumkin; keyin kelgan natijalar uchun — qayta yuborish.
 6. **Alohida oʻquvchilarga berilgan test** guruh jurnali, oʻrtachasi va reytingiga kirmaydi — faqat oʻz natijasida.
+
+## Qoʻshimcha (2026-12-29, T-541): Rasch hisobi — Ona tili loyihasidagi usul, fanga qarab
+
+Egasi: hamma loyihada bitta usul boʻlsin, har fanning oʻz qoidasi hisobga olinsin. Qoida — BR-53.
+
+1. **Nega almashdi.** 50 + 10Z har guruhning oʻz oʻrtachasini 50 ga tortadi: kuchsiz guruhda ham, kuchli guruhda ham 46+
+   ulushi bir xil chiqadi. Yangi ball oʻquvchining oʻz javoblaridan; guruh faqat savol qiyinligini beradi.
+2. **Umumiy va fanga xos qism ajratilgan.** `rasch.ts`, `rasch-scale.ts` — hamma fanga bitta; `rasch-subjects.ts` — savollar
+   soni, kataklar, yozma qism, shkala. Hisob Ona tili kodi bilan bir xilligi `rasch.fixture.json` (toʻqima javoblar) bilan
+   tekshiriladi.
+3. **Fan qoidalari manbai:** agentlik tafsilotlari (2024–2025) — matematika, fizika, geografiya, tarix: 45 savol, 55 katak;
+   ona tili: 45 savol, 49 katak + esse; kimyo, biologiya: 40 katak + yozma ish. Darajalar va 75 chegarasi —
+   [VM 646-son qarori](https://lex.uz/docs/-5044726) va baholash mezoni. Rasmiy qoidasi topilmagan fan (huquqshunoslik)
+   va alohida nizomli chet tili yoqilmagan.
+4. **Bizning tanlov, rasmiy qoida emas:** 30 kishi, 50 / 14 shkala, savol ogʻirligi, teng ogʻirlikdagi balldan past
+   tushmaslik. Matematikada 14 kuchli oʻquvchiga 4–5 ball ortiq berishi mumkin; oʻzgartirish uchun 10–20 ta haqiqiy natija
+   kerak. Shuning uchun ekranda «rasmiy sertifikat bali» deyilmaydi.
+5. **Yozma qism** kiritilmaydi va hisoblanmaydi; bunday fanda ball «test qismi bali» deb yoziladi. a va b bandli savolni
+   ustoz ikkita alohida savol qilib kiritadi.
+6. **Oʻquvchi va ota-onaga** ball va daraja hozircha koʻrsatilmaydi (egasining qarori kutiladi).

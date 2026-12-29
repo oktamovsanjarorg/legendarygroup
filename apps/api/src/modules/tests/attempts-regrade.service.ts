@@ -7,6 +7,7 @@ import { NotificationsService } from '../notifications/index.js';
 import { EventHandlers } from '../outbox/index.js';
 import { gradeTest } from './attempts.logic.js';
 import { AttemptsRepository } from './attempts.repository.js';
+import { RaschKeepService } from './rasch-keep.service.js';
 import { OnlineTestsRepository } from './online-tests.repository.js';
 import { TestsRepository } from './tests.repository.js';
 
@@ -32,6 +33,7 @@ export class AttemptsRegradeService implements OnModuleInit {
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(NotificationsService) private readonly notifications: NotificationsService,
     @Inject(DB_TOKEN) private readonly db: Database,
+    @Inject(RaschKeepService) private readonly rasch: RaschKeepService,
   ) {}
 
   onModuleInit(): void {
@@ -69,6 +71,7 @@ export class AttemptsRegradeService implements OnModuleInit {
       });
       if (one) changed.push(one);
     }
+    await this.rasch.keep(testId);
     if (test.status === 'published') await this.notify(test, changed);
     return { regraded: ids.length, changed };
   }

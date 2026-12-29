@@ -20,6 +20,8 @@ export const EVENT_TYPES = [
   'OnlineTestOpened',
   // T-277 (BR-46): kalit oʻzgardi — topshirilgan urinishlar qayta baholanadi.
   'OnlineTestKeyChanged',
+  // T-541 (BR-53): urinish yopildi — topshirgandagi Rasch bali saqlanadi.
+  'OnlineTestAttemptClosed',
   // T-113: Davomat belgilandi — BR-31 3 daqiqalik tuzatish oynasidan keyin ota-onaga xabar.
   'AttendanceMarked',
   // T-119: Director tasdiqlash so'rovi bo'yicha qaror qildi — so'rovchiga xabar.
@@ -60,6 +62,7 @@ export interface EventPayloads {
     closesAt: string | null;
   };
   OnlineTestKeyChanged: { testId: string; keyVersion: number };
+  OnlineTestAttemptClosed: { testId: string };
   EnrollmentCreated: { enrollmentId: string; studentId: string };
   EnrollmentEnded: { enrollmentId: string; studentId: string };
   TicketMessageCreated: { ticketId: string; messageId: string };

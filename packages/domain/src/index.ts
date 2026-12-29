@@ -25,5 +25,8 @@ export * from './tests/online/key.js';
 export * from './tests/online/grade.js';
 export * from './tests/online/analysis.js';
 export * from './tests/online/written.js';
+export * from './tests/online/rasch-scale.js';
 export * from './tests/online/rasch.js';
+export * from './tests/online/rasch-legacy.js';
+export * from './tests/online/rasch-subjects.js';
 export * from './tests/online/questions-import.js';
