@@ -10,6 +10,7 @@ import {
   guardians,
   lessons,
   seed,
+  groupTeachers,
 } from '@lg/db';
 import { and, eq } from 'drizzle-orm';
 import { addDays, type Clock, formatDateToYmd, tashkentInstant } from '@lg/domain';
@@ -85,6 +86,11 @@ beforeAll(async () => {
     teachers: [{ teacherId: teacherUserId, role: 'main' }],
   });
   groupId = groupRes.json<{ id: string }>().id;
+  // BR-30 testlari oʻtgan oy darsida: ustoz oʻshanda ham shu guruhda edi (T-543)
+  await db
+    .update(groupTeachers)
+    .set({ fromDate: addDays(TODAY, -70) })
+    .where(eq(groupTeachers.groupId, groupId));
 
   // O'quvchilar
   const createStudent = async (fullName: string, phone: string) =>

@@ -15,6 +15,8 @@ import {
   tests,
   testResults,
   testTargets,
+  testMaxScoreSql,
+  testScoreSql,
 } from '@lg/db';
 import type { RawGroupData } from '@lg/domain';
 import {
@@ -229,7 +231,7 @@ export class ResultsRepository {
           groupId: testTargets.groupId,
           title: tests.title,
           date: tests.date,
-          maxScore: tests.maxScore,
+          maxScore: testMaxScoreSql,
         })
         .from(tests)
         .innerJoin(testTargets, toGroups)
@@ -240,7 +242,7 @@ export class ResultsRepository {
           testId: testResults.testId,
           groupId: testTargets.groupId,
           studentId: testResults.studentId,
-          score: testResults.score,
+          score: testScoreSql,
         })
         .from(testResults)
         .innerJoin(tests, eq(tests.id, testResults.testId))

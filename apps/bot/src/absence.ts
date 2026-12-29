@@ -27,6 +27,16 @@ type Pending =
   | { type: 'ask'; askId: string; messageId: number }
   | { type: 'day'; studentId: string; date: string };
 
+/** Kutilayotgan matn shu savolniki boʻlsa — bekor (boshqa farzandniki qoladi). */
+async function dropPending(
+  store: BotStore,
+  tg: number,
+  same: (p: Pending) => boolean,
+): Promise<void> {
+  const raw = await store.get(awaitKey(tg));
+  if (raw && same(JSON.parse(raw) as Pending)) await store.del(awaitKey(tg));
+}
+
 export const absenceButton = (kb: InlineKeyboard): InlineKeyboard =>
   kb.row().text(t.button, START_CB);
 
@@ -83,7 +93,7 @@ async function onReason(ctx: Context, api: InternalApi, store: BotStore): Promis
     await ctx.reply(t.askText);
     return;
   }
-  await store.del(awaitKey(ctx.from.id));
+  await dropPending(store, ctx.from.id, (p) => p.type === 'ask' && p.askId === askId);
   const r = await api.answerAbsence({ telegramId: ctx.from.id, askId, kind });
   await settleAsk(ctx, askLine(r.status, absenceMessages.kinds[kind]));
 }
@@ -180,7 +190,11 @@ async function onDayReason(ctx: Context, api: InternalApi, store: BotStore): Pro
     await replace(ctx, t.askText);
     return;
   }
-  await store.del(awaitKey(ctx.from.id));
+  await dropPending(
+    store,
+    ctx.from.id,
+    (p) => p.type === 'day' && p.studentId === studentId && p.date === date,
+  );
   await replace(ctx, await sendDay(ctx, api, { studentId, date, kind }));
 }
 
@@ -214,10 +228,14 @@ export function registerAbsence(bot: Bot, api: InternalApi, store: BotStore): vo
     const key = awaitKey(ctx.from.id);
     const pending = await store.get(key);
     if (!pending) return next();
-    await store.del(key);
     // Buyruq — fikridan qaytdi; boʻsh joydan iborat matn boʻlmaydi (Telegram kesadi).
-    if (ctx.message.text.startsWith('/')) return next();
+    if (ctx.message.text.startsWith('/')) {
+      await store.del(key);
+      return next();
+    }
     await onText(ctx, api, JSON.parse(pending) as Pending, ctx.message.text);
+    // Faqat yetkazilgach: API xato bersa qayta yozilgan matn ham sabab boʻladi.
+    await store.del(key);
   });
   bot.command('kelolmayman', (ctx) => onStart(ctx, api));
   bot.callbackQuery(START_CB, (ctx) => onStart(ctx, api));

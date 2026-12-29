@@ -4,7 +4,7 @@ import { scoreView } from './attempts.logic.js';
 import { toAnalysisAttempt } from './test-analysis.service.js';
 
 /**
- * Guruh oʻrtachasi (butun foiz) — yopilgan urinishlar foizlarining oʻrtachasi; ikkitadan kam boʻlsa `null`
+ * Guruh oʻrtachasi (bir xona, BR-41) — yopilgan urinishlar foizlarining oʻrtachasi; ikkitadan kam boʻlsa `null`
  * (yolgʻiz natija bilan solishtirish maʼnosiz). Faqat koʻrsatish uchun, pul emas.
  */
 export function groupAverage(results: readonly unknown[]): number | null {
@@ -13,7 +13,7 @@ export function groupAverage(results: readonly unknown[]): number | null {
     return p === undefined || Number.isNaN(p) ? [] : [p];
   });
   if (percents.length < 2) return null;
-  return Math.round(percents.reduce((a, b) => a + b, 0) / percents.length);
+  return Math.round((percents.reduce((a, b) => a + b, 0) / percents.length) * 10) / 10;
 }
 
 interface StoredSection {

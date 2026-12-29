@@ -26,15 +26,18 @@ export function useSaveGrades(lessonId: string) {
   const api = useApi();
   const qc = useQueryClient();
   return useMutation({
+    // Oflaynda ham chaqiriladi: aks holda so'rov kutib turardi va navbatga tushmasdi (T-544).
+    networkMode: 'always',
     mutationFn: async ({ grades, comments }: GradesSave): Promise<'saved' | 'queued'> => {
       const ref = { lessonId, kind: 'grades' } as const;
+      const item = mergedWithQueue({ lessonId, grades, comments });
       try {
-        await postGrades(api, { lessonId, grades, comments });
+        await postGrades(api, item);
+        gradesQueue.remove(lessonId);
         clearNotSaved(ref);
         return 'saved';
       } catch (e) {
         if (e instanceof ApiError) throw e;
-        const item = mergedWithQueue({ lessonId, grades, comments });
         const label = gradesLabel(qc, lessonId, item);
         gradesQueue.enqueue({ ...item, ...(label ? { label } : {}) });
         clearNotSaved(ref);

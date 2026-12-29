@@ -153,6 +153,7 @@ export const auditActionMessages = {
     'enrollment.start_corrected': 'Kelgan sana tuzatildi',
     'enrollment.dates_corrected': 'Kelgan yoki ketgan sana tuzatildi',
     'enrollment.removed': 'Xato aʼzolik olib tashlandi',
+    'enrollment.reopened': 'Oldingi guruhiga qaytdi',
     'enrollment.freeze_end': 'Muzlatish tugatildi',
     'enrollment.freeze_cancel': 'Muzlatish bekor qilindi',
     'enrollment.freeze': 'Muzlatildi',

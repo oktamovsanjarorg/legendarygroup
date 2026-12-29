@@ -50,7 +50,7 @@ export class GradesService {
     const lesson = await this.repo.findLessonWithGroup(lessonId);
     if (!lesson) throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
 
-    await this.assertCanViewLesson(user, lesson);
+    await this.assertLessonAccess(user, lesson);
 
     const gradesList = await this.repo.findGradesForLesson(lessonId);
     const commentsList = await this.repo.findCommentsForLesson(lessonId);
@@ -85,7 +85,7 @@ export class GradesService {
     if (lesson.status === 'cancelled')
       throw new AppException(HttpStatus.CONFLICT, 'LESSON_CANCELLED');
 
-    await this.assertCanManageLesson(user, lesson);
+    await this.assertLessonAccess(user, lesson);
     this.assertDate(user, lesson.date);
     this.assertValues(lesson.gradingConfig, input);
     await this.assertEnrolled(lesson, input);
@@ -141,14 +141,11 @@ export class GradesService {
   async getStudentGradesHistory(user: RequestUser, query: StudentGradesQueryInput) {
     await this.studentScope.assertVisible(user, query.studentId);
     const isStaff = isStaffRole(user.role);
+    // BR-32: ustoz — faqat oʻz guruhlaridagi baho va (ichki) izohlar
+    const groups = user.role === 'teacher' ? this.groupScope.activeAssignments(user.id) : undefined;
 
-    const gradesHistory = await this.repo.findStudentGrades(
-      query.studentId,
-      query.groupId,
-      query.from,
-      query.to,
-    );
-    const commentsHistory = await this.repo.findStudentComments(query.studentId, isStaff);
+    const gradesHistory = await this.repo.findStudentGrades(query, groups);
+    const commentsHistory = await this.repo.findStudentComments(query.studentId, isStaff, groups);
 
     return {
       studentId: query.studentId,
@@ -191,26 +188,14 @@ export class GradesService {
       throw new AppException(HttpStatus.BAD_REQUEST, 'STUDENT_NOT_ENROLLED');
   }
 
-  private async assertCanViewLesson(
+  private async assertLessonAccess(
     user: RequestUser,
-    lesson: { groupId: string; teacherId: string | null },
+    lesson: { groupId: string; teacherId: string | null; date: string },
   ): Promise<void> {
     if (user.role === 'admin' || user.role === 'director') return;
     if (user.role === 'teacher') {
-      if (lesson.teacherId === user.id) return;
-      await this.groupScope.assertVisible(user, lesson.groupId);
-      return;
-    }
-    throw new AppException(HttpStatus.FORBIDDEN, 'FORBIDDEN');
-  }
-
-  private async assertCanManageLesson(
-    user: RequestUser,
-    lesson: { groupId: string; teacherId: string | null },
-  ): Promise<void> {
-    if (user.role === 'admin' || user.role === 'director') return;
-    if (user.role === 'teacher') {
-      if (lesson.teacherId === user.id) return;
+      // 02 §3: oʻrinbosarga dars kuni tugagach yopiladi; ketgan ustozga ham (Q-64)
+      if (lesson.teacherId === user.id && lesson.date >= this.clock.today()) return;
       await this.groupScope.assertVisible(user, lesson.groupId);
       return;
     }

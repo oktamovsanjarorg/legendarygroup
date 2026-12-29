@@ -73,6 +73,6 @@ describe('T-260 Diqqat kartasi (buildAttention)', () => {
 describe('T-260 guruh oʻrtachasi', () => {
   it('ikkitadan kam natija — null; aks holda yaxlitlangan oʻrtacha', () => {
     expect(groupAverage([{ percent: 80 }])).toBeNull();
-    expect(groupAverage([{ percent: 80 }, { percent: 65 }, null])).toBe(73);
+    expect(groupAverage([{ percent: 80 }, { percent: 65 }, null])).toBe(72.5);
   });
 });

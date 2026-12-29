@@ -1596,6 +1596,13 @@
 - **Sabab (egasi, 2026-12-26):** hamma sahifa koʻrigi; koʻrinish oʻzgarmaydi, faqat xato tuzatiladi. **Talablar:** FR-GRD-5, FR-RPT-2, FR-RPT-3, BR-16, BR-17, BR-18, BR-30, BR-33 · **Bajaruvchi:** Claude
 - **Bajarildi:** tasdiqlash soʻrovida (Mini App, veb, roʻyxat) oʻquvchi, guruh, summa va kun (`ApprovalRequest.subject`); «Uy vazifasi» oʻrtachasidan faollik ajratildi (Natijalar, ota-ona xulosasi, `averageActivityGrade`) — reyting bali oʻzgarmadi; veb bosh sahifada «09:00»; `CopyField` uzun qiymatni sindiradi; 320 px da usul filtri sigʻadi. Migratsiya yoʻq.
 
+### ✅ T-544 · Sinov nusxasi tekshiruvi: davomat, bot va ota-ona sahifasi
+
+- **Sabab (29.12.2026 tekshiruvi, har biri qizil test bilan isbotlangan).** **Talablar:** FR-ATT-6, BR-16, BR-30, BR-31, BR-31a, FR-PAY-3, FR-RPT-2/3 · **Bajaruvchi:** Claude
+- **Mini App:** telefon oflaynligida davomat va baho saqlash osilib qolmaydi — darhol navbatga; onlayn saqlangan darsning eski navbati yangisini bosib ketmaydi; «Toʻlov qilish»da summa tanlangan farzand qarzi (farzand almashsa ham); bekor dars oʻquvchining «Bugungi darslar»ida chiqmaydi; cheksiz (storno) qatorda raqamsiz «Chek» yoʻq va u ochilmaydi.
+- **Bot:** webhook'da xato boʻlsa «Xatolik» javobi (avval jim); «Boshqa» sababi API xatosida va ikkinchi farzand tugmasida yoʻqolmaydi.
+- **Server:** «kechikdi» → «kelmadi» ham aytiladi; ertalab ketgan tuzatishda «bugun» emas, sana; davomat xabari jobi vaqtincha xatoda qayta uriniladi; oylik xulosada boʻsh oʻrin qatori va haftalikda «soʻm soʻm» yoʻq; bekor qilingan toʻlov taqsimoti hisobni «toʻlangan» koʻrsatmaydi. Migratsiya yoʻq.
+
 ### ✅ T-538 · Davomat sahifasi va «Nega kelmadi?» soʻrovi
 
 - **Sabab (egasi, 2026-12-26):** «Oʻquvchilar koʻpincha sababsiz dars qoldiradi… ota-ona va oʻquvchidan izoh talab qilish kerak» — maket tasdiqlangan. Prod'da oldindan aytish (`absence_notices`) 0 marta ishlatilgan edi: havola ota-ona ekranining eng pastida, oʻquvchida umuman yoʻq. **Talablar:** FR-ATT-1, FR-ATT-3, FR-ATT-7, FR-ATT-8, BR-30, BR-31, BR-31a, Q-143 · **Bogʻliq:** T-217, T-306 · **Bajaruvchi:** Claude
@@ -1603,15 +1610,20 @@
 - **Mini App:** MT-02 qatori (baho katagi ochiq, holat navbat bilan, kelmaganda izoh yoʻq); sabab — MT-02, MT-06, MS-13, MS-05/MS-23 davomat tarixi; MG-08/M-STU-09 «Darsga kelolmayman» bosh ekranda. Web panel (ADR 0008) oʻzgarmadi.
 - Testlar: `absence-reasons.int.test.ts`, `absence.test.ts` (bot), `lesson.test.tsx`, `absence.test.tsx`.
 
+### ✅ T-543 · Ustoz va oila begona maʼlumotni koʻrmasin
+
+- **Sabab (egasi, 2026-12-29):** toʻliq tekshiruv. **Talablar:** 02 §3, Q-63, Q-64, BR-13, BR-32, FR-ATT-7, FR-RPT-2 · **Bajaruvchi:** Claude
+- **Bajarildi:** ota-ona telefoni ustozga suhbat, eʼlon va bogʻlanish uzilganda ham yoʻq; ota-ona xulosasida qarz faqat `billing.view` borga; oʻrinbosar va ketgan ustozga oʻtgan dars yopiq; boshqa guruhdagi ichki izoh va natija ustozga yoʻq, begona guruh `groupId` — 404; «kelolmayman» holatini faqat oʻz oʻquvchisiga; chekka faqat oʻzi yuklagan chek fayli; tasdiqlangan ota-ona asosiy boʻlib belgilanadi; hali boshlanmagan guruh hozirgisini yashirmaydi. Test: `staff-privacy.int.test.ts` (avval qizil). Migratsiya yoʻq.
+
 ### ✅ T-539 · Sana tuzatishda kredit ikki marta berilmasin
 
 - **Sabab (T-537 koʻrigi, 2026-12-26):** ikki guruhda oʻqiydigan oʻquvchi bir guruhdan ketgan boʻlsa, uning BR-5/9 krediti keyingi oyda ikkinchi guruh qatoridan ayriladi. Ketgan sana keyingi oyga surilganda kredit yangi qatorga yana qoʻllanardi. **Talablar:** BR-5, BR-9, BR-51 · **Bajaruvchi:** Claude
 - **Bajarildi:** `correctTuition` boshqa guruhda berilgan qismni ayiradi (`elsewhere`); testlar — `date-correction.int.test.ts` (avval qizil), domen property testi. Migratsiya yoʻq.
 
-### ✅ T-540 · «Testlar» boʻlimi sinovida topilgan xatolar
+### ✅ T-542 · Guruh almashish, toʻxtatish va «Toʻlov holati»da pul xatolari
 
-- **Sabab (egasi, 2026-12-28):** «Testlar» boʻlimini boshidan oxirigacha sinab koʻrish. **Talablar:** FR-TST-1…7, BR-44, BR-45 · **Bajaruvchi:** Claude
-- **Bajarildi:** testdan chiqib qaytganda javoblar oʻrnida turadi va keyingi oʻzgarishlar saqlanadi (BR-45); tugagan yoki vaqti kelmagan testda «Boshlash» yoʻq; boshlash oynasida nom, savol soni, vaqt; vaqt tugab yetib bormagan va internetsiz topshirishda ogohlantirish; kalitda takror raqam rad etiladi, kirill «С» = «c»; kalit tuzatilgach natija oʻzi yangilanadi; rejalashtirilgan testda «Hozir boshlash»; web panelda onlayn test «Qoralama» emas, eʼlon va Excel import yoʻq. Server va migratsiya oʻzgarmadi.
+- **Sabab (egasi, 2026-12-29):** toʻliq tekshiruv. **Talablar:** BR-3, BR-4, BR-5, BR-12, Q-94, Q-96, Q-102, Q-103 · **Bajaruvchi:** Claude
+- **Bajarildi:** «Toʻlov holati» chiqib ketgan guruhning 0 qilingan oyini qarz qilib qaytarmaydi va BR-5 kreditini saqlaydi; toʻxtatilgan guruh krediti bir marta beriladi; toʻxtab turganda keyingi kunga yozilgan oʻquvchi hisobsiz qolmaydi; xato koʻchirish olib tashlansa oʻquvchi eski guruhiga qaytadi; rejalangan koʻchish oyi va toʻxtatilgan guruhdan koʻchgan oy yoʻqolmaydi; bekor qilingan qoplovchi dars krediti beriladi; toʻlov avval eski **oy**ni yopadi; yakunlangan guruhning kelajakdagi qoʻshimcha darslari bekor boʻladi. Testlar: `credit-once.int.test.ts`, `group-change.int.test.ts` (avval qizil). Migratsiya yoʻq.
 
 ### ✅ T-541 · Rasch bali — Ona tili usuli, fanga qarab, birinchi topshiruvchidan
 
@@ -1619,3 +1631,9 @@
 - **Bajarildi:** domen `raschScores` (etalon bilan bir xil — `rasch.fixture.json`), `RASCH_SUBJECTS`, `subjectOfGroups`; topshirgandagi ball `OnlineTestAttemptClosed` eventida saqlanadi (`RaschKeepService`), kalit oʻzgarsa qayta olinadi; eski testlar oldingi hisobda (`legacyRaschScores`). Migratsiya 0069 (faqat qoʻshiladi), 0070 (tugagan testlar — 1-versiya).
 - **Mini App MT-14:** oʻsha boʻlim; 30 kishigacha «Dastlabki ball» izohi, yozma qismi bor fanda «test qismi bali», fan aniq boʻlmasa — sababi.
 - **Keyin:** oʻquvchi va ota-onaga ball/daraja — egasi rozi boʻlsa; eski hisobni olib tashlash.
+
+### ✅ T-540 · «Testlar» boʻlimi sinovida topilgan xatolar
+
+- **Sabab (egasi, 2026-12-28):** «Testlar» boʻlimini boshidan oxirigacha sinab koʻrish. **Talablar:** FR-TST-1…7, BR-44, BR-45 · **Bajaruvchi:** Claude
+- **Bajarildi:** testdan chiqib qaytganda javoblar oʻrnida turadi va keyingi oʻzgarishlar saqlanadi (BR-45); tugagan yoki vaqti kelmagan testda «Boshlash» yoʻq; boshlash oynasida nom, savol soni, vaqt; vaqt tugab yetib bormagan va internetsiz topshirishda ogohlantirish; kalitda takror raqam rad etiladi, kirill «С» = «c»; kalit tuzatilgach natija oʻzi yangilanadi; rejalashtirilgan testda «Hozir boshlash»; web panelda onlayn test «Qoralama» emas, eʼlon va Excel import yoʻq. Server va migratsiya oʻzgarmadi.
+- Qoʻshimcha (29.12): DTM testida 90 savoldan kam boʻlsa ball va foiz ustoz/ota-onada butunga qirqilardi — endi hamma joyda aniq (BR-41).

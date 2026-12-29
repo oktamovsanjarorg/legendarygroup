@@ -10,6 +10,7 @@ export * from './students/lead-status.js';
 export * from './attendance/attendance.policy.js';
 export * from './grades/grades.policy.js';
 export * from './tests/test.policy.js';
+export * from './tests/score.js';
 export * from './payroll/payroll.policy.js';
 export * from './payroll/payroll.balance.js';
 export * from './finance/pnl.calculator.js';

@@ -137,6 +137,12 @@ describe('T-319 savol-javob haftalik/oylik xulosada (alohida xabar yoʻq)', () =
     const none = renderNotificationTemplate('weekly_parent_report', { oral: '' });
     expect(none.body).not.toContain('Savol-javob');
   });
+
+  it('T-544: oylik xulosada oʻrin faqat berilgan boʻlsa — «—/—» chiqmaydi', () => {
+    const body = (p: object) => renderNotificationTemplate('monthly_parent_report', { ...p }).body;
+    expect(body({ attendance: '90%' })).not.toContain('Guruhdagi oʻrni');
+    expect(body({ rank: 2, totalStudents: 12 })).toContain('🏆 Guruhdagi oʻrni: 2/12');
+  });
 });
 
 describe('O-01 yanvar hisobi: qarz eslatmasi matni (BR-BILL, FR-RPT-4)', () => {

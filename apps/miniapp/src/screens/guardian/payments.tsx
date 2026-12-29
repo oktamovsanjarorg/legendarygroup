@@ -78,13 +78,16 @@ export function PaymentsView({ childName, debt, invoices, payments, onPay, onRec
                   <span>
                     {formatDateShort(p.date)} · {t.payments.methods[p.method]}
                   </span>
-                  <span className="tabular-nums">
-                    {t.payments.receipt.replace('{no}', p.receiptNo)}
-                  </span>
+                  {p.receiptNo && (
+                    <span className="tabular-nums">
+                      {t.payments.receipt.replace('{no}', p.receiptNo)}
+                    </span>
+                  )}
                 </span>
               }
-              chevron
-              onClick={() => onReceipt(p)}
+              // Storno va qaytarishda chek yoʻq — ochiladigan narsa ham yoʻq
+              chevron={Boolean(p.receiptNo)}
+              onClick={p.receiptNo ? () => onReceipt(p) : undefined}
             />
           ))}
         </Section>

@@ -10,6 +10,7 @@ const line = (enrollmentId: string, amount: bigint): PreparedLine => ({
 });
 const adj = (enrollmentId: string, credit: bigint, penalty = 0n) => ({
   enrollmentId,
+  period: '2026-10',
   credit,
   creditNote: 'bekor qilingan 1 dars',
   penalty,
