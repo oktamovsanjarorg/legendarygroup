@@ -1,122 +1,120 @@
 import type { ChatThread } from '@lg/contracts';
 import { miniappMessages } from '@lg/i18n';
-import { Check, Phone, UserRound } from 'lucide-react';
-import { useEffect, useRef } from 'react';
-import { Composer } from './composer.js';
-import { TgMessages } from './messages.js';
-import { FULL_HEIGHT, TgAvatar, WALLPAPER } from './tg.js';
+import { useState } from 'react';
+import { Entries } from './bubbles.js';
+import { ChatPage } from './chat-page.js';
+import { parentOf } from './format.js';
+import { Avatar, Icon, Row, Section, Sheet, SystemLine, Toast } from './kit/index.js';
+import type { DraftState } from './use-draft.js';
+import { Writer } from './writer.js';
 
 const c = miniappMessages.chat;
 
+/** Sarlavha ostidagi yozuv: «Tarix 9-A · oʻquvchi», ota-onada kimniki. */
+export function whoIs(p: ChatThread['person']): string {
+  if (p.role === 'guardian') return parentOf(p.students.map((s) => s.name));
+  return [p.about, c.row.student].filter(Boolean).join(' · ');
+}
+
 interface Props {
   thread: ChatThread;
-  text: string;
-  busy: boolean;
+  /** Xodimning ismi. */
+  me: string;
   today: string;
-  enterSends?: boolean;
-  onText: (v: string) => void;
-  onSend: () => void;
+  draft: DraftState;
   onHandled: () => void;
-  onCard?: () => void;
+  handling?: boolean;
+  /** Oʻquvchi sahifasi (ustozda yoʻq). */
+  onCard?: ((studentId: string) => void) | undefined;
 }
 
-export function subtitle(p: ChatThread['person']): string {
-  if (p.role === 'guardian')
-    return `${c.roles.guardian} · ${p.students.map((s) => s.name).join(', ') || c.noChild}`;
-  return p.about ? `${c.roles.student} · ${p.about}` : c.roles.student;
+/** «Oʻquvchi sahifasi»: bitta farzand boʻlsa — darhol, bir nechta boʻlsa — tanlov. */
+function useCard({ thread, onCard }: Props) {
+  const [open, setOpen] = useState(false);
+  const [only, ...others] = onCard ? thread.person.students : [];
+  const close = () => setOpen(false);
+  const show = () => (only && others.length === 0 ? onCard?.(only.studentId) : setOpen(true));
+  const sheet = open ? (
+    <Sheet title={c.thread.children} onClose={close} closeLabel={c.thread.close}>
+      <Section>
+        {thread.person.students.map((s) => (
+          <Row key={s.studentId} title={s.name} onClick={() => onCard?.(s.studentId)} />
+        ))}
+      </Section>
+    </Sheet>
+  ) : null;
+  return { onOpen: only ? show : undefined, sheet };
 }
 
-const iconBtn =
-  'grid size-10 place-items-center rounded-full text-text-muted active:bg-surface-alt';
-
-function Header(p: Props) {
-  const { person } = p.thread;
+function Actions({ phone, onOpen }: { phone: string | null; onOpen?: (() => void) | undefined }) {
   return (
-    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-bg px-2 desk:px-4">
-      <TgAvatar id={person.userId} name={person.name} size={40} />
-      <div className="min-w-0 flex-1">
-        <h1 className="truncate leading-tight font-semibold">{person.name}</h1>
-        <p className="truncate text-[13px] text-text-muted">{subtitle(person)}</p>
-      </div>
-      {p.thread.waiting && (
-        <button
-          type="button"
-          onClick={p.onHandled}
-          title={c.handled}
-          aria-label={c.handled}
-          className="flex h-9 items-center gap-1 rounded-full px-3 text-sm font-semibold text-text-muted active:bg-surface-alt"
-        >
-          <Check size={16} aria-hidden />{' '}
-          <span aria-hidden className="hidden desk:inline">
-            {c.handled}
-          </span>
-        </button>
-      )}
-      {person.phone && (
-        <a
-          href={`tel:${person.phone}`}
-          title={person.phone}
-          aria-label={c.call}
-          className={iconBtn}
-        >
-          <Phone size={19} aria-hidden />
+    <>
+      {phone ? (
+        <a className="msg-act" href={`tel:${phone}`} title={phone} aria-label={c.call}>
+          <Icon name="phone" />
         </a>
-      )}
-      {p.onCard && (
-        <button
-          type="button"
-          onClick={p.onCard}
-          title={c.card}
-          aria-label={c.card}
-          className={iconBtn}
-        >
-          <UserRound size={19} aria-hidden />
+      ) : null}
+      {onOpen ? (
+        <button type="button" className="msg-act" aria-label={c.card} onClick={onOpen}>
+          <Icon name="person" />
         </button>
-      )}
-    </header>
+      ) : null}
+    </>
   );
 }
 
-/** MS-38 Suhbat — Telegram kabi (Sherzod loyihasidagi TgChatView). Xodim yozgani bot orqali egasiga boradi. */
+/** MS-38: bitta odam bilan yozishma. Xodim yozgani bot orqali egasiga boradi. */
 export function ChatThreadView(p: Props) {
-  const { person, items } = p.thread;
-  const end = useRef<HTMLDivElement>(null);
-  // Jingalak qavs: scrollIntoView Promise qaytarsa React uni tozalovchi deb chaqirmasin.
-  useEffect(() => {
-    end.current?.scrollIntoView?.({ block: 'end' });
-  }, [items.length, person.userId]);
+  const { person, items, waiting } = p.thread;
+  const { draft } = p;
+  const card = useCard(p);
   return (
-    <div className={`${FULL_HEIGHT} text-text`}>
-      <Header {...p} />
-      <div className="min-h-0 flex-1 overflow-y-auto" style={WALLPAPER}>
-        {items.length === 0 && (
-          <p className="p-6 text-center text-sm text-[#5b6b54]">{c.threadEmpty}</p>
-        )}
-        <TgMessages items={items} today={p.today} />
-        <div ref={end} />
-      </div>
-      {person.reachable ? (
-        <Composer
-          text={p.text}
-          busy={p.busy}
-          onText={p.onText}
-          onSend={p.onSend}
-          enterSends={p.enterSends}
-        />
-      ) : (
-        <p className="shrink-0 border-t border-border bg-bg px-4 py-3 text-center text-sm text-text-muted">
-          {c.unreachable}
-        </p>
-      )}
-    </div>
+    <ChatPage
+      testId="screen-thread"
+      place={person.userId}
+      avatar={<Avatar name={person.name} size={38} colorKey={person.userId} />}
+      title={person.name}
+      sub={whoIs(person)}
+      onOpen={card.onOpen}
+      actions={<Actions phone={person.phone} onOpen={card.onOpen} />}
+      label={c.thread.log}
+      keys={items.map((m) => m.id)}
+      mine={items.at(-1)?.direction === 'out'}
+      top={
+        waiting ? (
+          <div className="msg-waiting">
+            <span>{c.waiting}</span>
+            <button type="button" disabled={p.handling} onClick={p.onHandled}>
+              {c.handled}
+            </button>
+          </div>
+        ) : null
+      }
+      footer={
+        person.reachable ? (
+          <Writer d={draft} placeholder={c.thread.composer} />
+        ) : (
+          <p className="u-chatf-note">{c.thread.cannotWrite}</p>
+        )
+      }
+    >
+      {items.length === 0 ? <SystemLine day>{c.thread.empty}</SystemLine> : null}
+      <Entries
+        items={items}
+        today={p.today}
+        mine={false}
+        me={p.me}
+        onFail={() => draft.setNote(c.thread.openFailed)}
+      />
+      {card.sheet}
+      {draft.note ? <Toast>{draft.note}</Toast> : null}
+    </ChatPage>
   );
 }
 
-/** Keng ekranda suhbat tanlanmaganda — Telegram foni ustida koʻrsatma. */
-export function ChatPick() {
-  return (
-    <div className="grid h-full place-items-center" style={WALLPAPER}>
-      <span className="rounded-full bg-black/25 px-4 py-1.5 text-sm text-white">💬 {c.pick}</span>
-    </div>
-  );
-}
+/** Keng ekranda suhbat tanlanmaganda (split-view oʻng paneli). */
+export const ChatPick = () => (
+  <div className="msg-fon msg-pick">
+    <SystemLine day>{c.pick}</SystemLine>
+  </div>
+);

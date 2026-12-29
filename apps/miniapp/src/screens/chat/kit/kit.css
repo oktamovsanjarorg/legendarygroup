@@ -1,0 +1,527 @@
+/* Ustoz platformasi `packages/ui` dan 1 ga 1 koʻchirilgan (T-562): tugma, oyna, qidiruv, papkalar. */
+.u-sec {
+  background: var(--card);
+  border-radius: 16px;
+  margin-inline: 14px;
+  overflow: hidden;
+  flex: none;
+}
+.u-row {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  padding: 0 0 0 16px;
+  min-height: 48px;
+  position: relative;
+  width: 100%;
+  background: none;
+  border: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+.u-row > * {
+  align-self: center;
+}
+button.u-row {
+  cursor: pointer;
+}
+button.u-row:active {
+  background: var(--tint);
+}
+.u-row-g {
+  flex: 1;
+  min-width: 0;
+  font-weight: 400;
+  padding: 7px 0;
+  overflow-wrap: anywhere;
+}
+/* Amal qatori: o'rtada, havola rangida yoki qizil (Telegram sozlamalaridagi «Chiqish» kabi) */
+.u-act {
+  justify-content: center;
+  text-align: center;
+  color: var(--acc);
+  padding-left: 0;
+}
+.u-act > .u-row-g {
+  flex: none;
+  max-width: 100%;
+  padding: 12px 16px;
+}
+.u-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: var(--btn);
+  color: var(--btnT);
+  border: 0;
+  border-radius: 15px;
+  padding: 12px 16px;
+  text-align: center;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 16.5px;
+  line-height: 1.25;
+  width: 100%;
+  min-height: 52px;
+  cursor: pointer;
+  transition: opacity 120ms;
+}
+.u-btn:active {
+  opacity: 0.8;
+}
+.u-btn-tint {
+  background: var(--soft);
+  color: var(--softT);
+}
+.u-btn:disabled {
+  background: var(--mute);
+  color: var(--mut);
+  cursor: default;
+}
+.u-btns {
+  display: flex;
+  gap: 8px;
+}
+.u-btns > * {
+  flex: 1;
+}
+/* Segment (maket «karta», «stat»): kulrang yo'lak, tanlangani karta rangida */
+.u-seg {
+  display: flex;
+  background: var(--line);
+  border-radius: 12px;
+  padding: 3px;
+  flex: none;
+  margin: 12px 14px 0;
+}
+.u-seg button {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  padding: 6px 4px;
+  min-height: 38px;
+  border: 0;
+  background: none;
+  border-radius: 10px;
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.25;
+  color: var(--mut);
+  cursor: pointer;
+}
+/* Ko'rinishi 38 px, bosiladigan joyi 44 px */
+.u-seg button::after {
+  content: '';
+  position: absolute;
+  inset: -3px 0;
+}
+.u-seg button[aria-checked='true'] {
+  background: var(--card);
+  color: var(--acc);
+  font-weight: 600;
+}
+/* Filtr: gorizontal aylanadigan matnli tanlov (ostida chiziq) */
+.u-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 16px 0;
+}
+.u-chips button {
+  position: relative;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--mute);
+  color: var(--ink);
+  font-family: inherit;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.3;
+  min-height: 32px;
+  cursor: pointer;
+}
+/* Ko'rinishi 32 px, bosiladigan joyi 44 px */
+.u-chips button::after {
+  content: '';
+  position: absolute;
+  inset: -6px -2px;
+}
+.u-chips button[aria-pressed='true'] {
+  background: var(--btn);
+  color: var(--btnT);
+}
+.u-banner {
+  background: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+  padding: 10px 16px;
+  border-bottom: 0.5px solid var(--line);
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.u-banner-tx {
+  flex: 1;
+  min-width: 0;
+}
+.u-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  padding: 40px 24px;
+}
+.u-empty b {
+  font-size: 17px;
+  font-weight: 600;
+}
+.u-empty p {
+  color: var(--mut);
+  font-size: 15px;
+  margin: 0;
+}
+.u-sk {
+  background: var(--mute);
+  border-radius: 8px;
+  height: 14px;
+}
+.u-ic {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.u-round {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--softT);
+  cursor: pointer;
+}
+.u-note {
+  font-size: 13px;
+  color: var(--mut);
+  line-height: 1.35;
+  padding: 7px 16px 0;
+  margin: 0;
+  flex: none;
+}
+/* forma */
+.u-field {
+  position: relative;
+  padding: 7px 16px;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.u-field + .u-field,
+.u-row + .u-field,
+.u-field + .u-row {
+  border-top: 0.5px solid var(--line);
+}
+.u-field label {
+  font-size: 12.5px;
+  color: var(--mut);
+}
+.u-field-v {
+  font: inherit;
+  font-size: 17px;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  padding: 0;
+  width: 100%;
+  min-width: 0;
+}
+textarea.u-field-v {
+  resize: none;
+  line-height: 1.35;
+}
+.u-field-v::placeholder {
+  color: var(--mut);
+}
+/* Tanlangan maydon: ramka butun qatorni yozuvi bilan birga o'raydi (yozuvni kesmaydi, hech narsa siljimaydi). */
+.u-field > .u-field-v:focus-visible {
+  outline: none;
+}
+.u-field:has(> .u-field-v:focus-visible)::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 2px solid var(--acc);
+  border-radius: 13px;
+  pointer-events: none;
+}
+.u-field:has(> .u-field-v:focus-visible) > label {
+  color: var(--acc);
+}
+/* pastdan chiqadigan oyna va xabar */
+.u-overlay {
+  position: fixed;
+  inset: 0;
+  /* iPhone: klaviatura balandligi (ochilganda oyna uning ustida turadi) */
+  bottom: max(var(--kb, 0px), var(--tg-hid, 0px));
+  z-index: 50;
+}
+.u-dim {
+  position: absolute;
+  inset: 0;
+  background: var(--dim);
+  border: 0;
+  padding: 0;
+  width: 100%;
+}
+.u-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--bg);
+  border-radius: 22px 22px 0 0;
+  border-top: 1px solid var(--line);
+  padding: 0 0 calc(14px + var(--lg-safe-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 85%;
+  overflow: auto;
+}
+.u-sheet-h {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 8px 6px 16px;
+  background: var(--bg);
+}
+.u-sheet-h > div {
+  min-width: 0;
+}
+/* Oynadagi tugma chetga yopishmaydi */
+.u-sheet > :is(.u-btn, .u-btns) {
+  width: auto;
+  margin: 0 16px;
+}
+.u-sheet h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.u-sheet-x {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.u-toast {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--lg-tab-space, 76px) + 12px);
+  z-index: 60;
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 14px;
+}
+/* Ro'yxat sahifalari (maket-royxat): sarlavha + tugma, qidiruv, chiplar, avatar, qator, asosiy blok. */
+.u-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 14px 0;
+  flex: none;
+}
+.u-head-g {
+  min-width: 0;
+}
+.u-head h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.u-find .u-ic {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.u-find {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  margin: 12px 14px 0;
+  padding-left: 13px;
+  border-radius: 13px;
+  background: var(--card);
+  color: var(--mut);
+  flex: none;
+}
+.u-find:focus-within {
+  outline: 2px solid var(--acc);
+}
+.u-find > .u-ic {
+  width: 20px;
+  height: 20px;
+}
+.u-find input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 9px;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px; /* iOS: 16 px dan kichikda maydon yaqinlashib ketadi */
+  appearance: none;
+}
+.u-find input::placeholder {
+  color: var(--mut);
+}
+.u-find-f {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--acc);
+  cursor: pointer;
+}
+.u-find-on::after {
+  content: '';
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--bad);
+}
+/* Guruh tanlagich, qidiruv va o'quvchi qatori (docs/06-design-system.md: «O'quvchilar» tabi) */
+.u-strip {
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+  padding: 0 16px;
+  background: var(--card);
+  border-bottom: 0.5px solid var(--line);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  white-space: nowrap;
+  flex: none;
+}
+.u-strip::-webkit-scrollbar {
+  display: none;
+}
+.u-strip-i {
+  display: flex;
+  align-items: stretch;
+  flex: none;
+}
+.u-strip-b {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--mut);
+  min-height: 44px;
+  padding: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.u-strip-on {
+  color: var(--acc);
+  border-bottom-color: var(--acc);
+}
+/* Davomat (T-1244, maket «davomat»): avatar, qator, bitta holat tugmasi, baho katagi, izoh belgisi. */
+.u-av {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--avT);
+  font-size: 15px;
+  font-weight: 600;
+}
+.u-av-c0 {
+  background: var(--av0);
+}
+.u-av-c1 {
+  background: var(--av1);
+}
+.u-av-c2 {
+  background: var(--av2);
+}
+.u-av-c3 {
+  background: var(--av3);
+}
+.u-av-c4 {
+  background: var(--av4);
+}
+.u-av-c5 {
+  background: var(--av5);
+}
+.u-av-c6 {
+  background: var(--av6);
+}
+.u-row > :last-child {
+  margin-right: 16px;
+}
+.u-act > :last-child {
+  margin-right: 0;
+}
+.u-row + .u-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 0;
+  height: 0.5px;
+  background: var(--line);
+}

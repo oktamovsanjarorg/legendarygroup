@@ -23,12 +23,13 @@ import { ParentBar } from './parent-bar.js';
 import { NotSavedBar } from './not-saved-bar.js';
 import { MenuHint } from './menu-hint.js';
 import { activeTab, hasMore } from './phone-nav.js';
+import { closeTopSheet } from './sheet-back.js';
 import { SplitView, useSplit } from './split-view.js';
 import { StaffViewBar } from './staff-view-bar.js';
 import { useOnline } from './use-online.js';
 
 /** Ochiq suhbat butun ekranda (Telegramdagidek): pastida yozish maydoni bor. */
-const IN_CHAT = /^\/staff\/chat\/(?!new$)/;
+const IN_CHAT = /^\/staff\/chat\/./;
 
 /**
  * Qaysi navigatsiya ko'rinadi: keng ekranda — yon panel, telefonda — pastki menyu. Xodimda u ichki
@@ -55,8 +56,11 @@ function shellFlags(o: {
 function useShellBack(path: string) {
   const router = useRouter();
   const navigate = useNavigate();
-  const back = () =>
-    router.history.canGoBack() ? router.history.back() : void navigate({ to: '/' });
+  const back = () => {
+    if (closeTopSheet()) return;
+    if (router.history.canGoBack()) router.history.back();
+    else void navigate({ to: '/' });
+  };
   const onBack = path === '/' ? null : back;
   useBackButton(onBack);
   return onBack;
@@ -111,7 +115,7 @@ export function AppLayout() {
   useSettingsButton(path === '/settings' ? null : () => void navigate({ to: '/settings' }));
 
   return (
-    <div className="min-h-screen" style={SAFE}>
+    <div className="min-h-screen" style={SAFE} data-app-shell>
       {!online && <OfflineBanner />}
       <NotSavedBar />
       <StaffViewBar />
