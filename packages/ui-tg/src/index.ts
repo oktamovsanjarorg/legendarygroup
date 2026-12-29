@@ -18,6 +18,7 @@ export * from './kpi-tile.js';
 export * from './lesson-row.js';
 export * from './money-input.js';
 export * from './money-text.js';
+export * from './now-card.js';
 export * from './progress-chart.js';
 export * from './provider.js';
 export * from './ring.js';

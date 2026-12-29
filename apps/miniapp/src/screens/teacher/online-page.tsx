@@ -5,38 +5,50 @@ import type {
   TestResultItem,
 } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
-import type { ReactNode } from 'react';
 import {
-  type ChipTone,
+  ActionSheet,
+  HeroCard,
   ListItem,
+  type QuickAction,
+  QuickActions,
   Section,
-  StatusChip,
+  Segmented,
+  ToneIcon,
   useMainButton,
-  useSecondaryButton,
 } from '@lg/ui-tg';
-import { Send, Trophy, Users } from 'lucide-react';
+import {
+  AlertTriangle,
+  FileText,
+  Flag,
+  KeyRound,
+  Play,
+  RotateCcw,
+  ScanLine,
+  Send,
+  Trophy,
+} from 'lucide-react';
+import { type ReactNode, useState } from 'react';
+import { pctText } from '../../data/results-format.js';
 import { untilText, whenText } from '../../data/test-when.js';
 import { targetNames } from '../../data/test-whom.js';
-import { OnlineResults } from './online-results.js';
 import { OnlineRasch } from './online-rasch.js';
-import { submittedText } from './tests-home.js';
+import { averageOf, Hardest, OnlineResults } from './online-results.js';
+import { QuestionsTab, WhomTab } from './online-tabs.js';
+import { audienceOf } from './tests-rows.js';
 
 const m = t.onlineTeacher;
 
-const STATE: Record<OnlineTestView['state'], { tone: ChipTone; text: string }> = {
-  draft: { tone: 'muted', text: m.draft },
-  scheduled: { tone: 'info', text: m.scheduled },
-  open: { tone: 'success', text: m.open },
-  closed: { tone: 'muted', text: m.closed },
-};
+type Tab = 'results' | 'questions' | 'whom';
 
 interface Props {
   test: OnlineTestView;
   analysis: TestAnalysisView;
   /** F-07: o'quvchilar natijalari (yuklanmagan bo'lsa yo'q). */
-  results?: readonly TestResultItem[];
+  results?: readonly TestResultItem[] | undefined;
+  resultsFailed?: boolean;
+  onRetryResults: () => void;
   /** T-281: Rasch daraja (yuklanmagan bo'lsa yo'q). */
-  rasch?: TestRaschView;
+  rasch?: TestRaschView | undefined;
   busy?: boolean;
   onOpen: () => void;
   onClose: () => void;
@@ -44,137 +56,218 @@ interface Props {
   /** Yuborilgan testga guruh yoki oʻquvchi qoʻshish (T-535). */
   onWhom: () => void;
   /** Eʼlon qilingan test: oʻrinlar, boʻlimlar, PDF/Excel. */
-  onResults?: () => void;
+  onResults?: (() => void) | undefined;
   /** Eʼlondan keyin kelgan natijalarni ota-onalarga yuborish. */
-  onSendResults?: () => void;
+  onSendResults?: (() => void) | undefined;
   nowMs: number;
   /** T-279: qogʻoz javoblarini kiritish. */
   onPaper: () => void;
-  /** Savollar fayli (`FilePicker` — sahifada). */
+  /** Savollar fayli: holati (`FilePicker` — sahifada) va faylni tanlash. */
   file: ReactNode;
+  onFile: () => void;
 }
 
-function Summary({ test, analysis, results, nowMs }: Omit<Props, 'file'>) {
-  const s = test.settings;
-  const submitted = results?.length ?? analysis.attempts;
-  const keyIncomplete = test.keyCount < test.questionCount;
-  const facts = [
-    test.state === 'scheduled' && s.opensAt
-      ? t.testsHub.startsAt.replace('{when}', whenText(s.opensAt, nowMs))
-      : null,
-    s.timeLimitMin ? m.timeLimitN.replace('{n}', String(s.timeLimitMin)) : null,
-    s.closesAt && test.state !== 'closed' ? untilText(s.closesAt, nowMs) : null,
-  ].filter(Boolean);
+const submittedOf = (p: Pick<Props, 'results' | 'analysis'>) =>
+  p.results?.length ?? p.analysis.attempts;
+
+function stateText({ test, nowMs }: Pick<Props, 'test' | 'nowMs'>): string {
+  const { opensAt, closesAt } = test.settings;
+  if (test.state === 'scheduled' && opensAt)
+    return t.testsHub.startsAt.replace('{when}', whenText(opensAt, nowMs));
+  if (test.state === 'open' && closesAt) return untilText(closesAt, nowMs);
+  return m[test.state];
+}
+
+/** Ikki asosiy son: nechtasi topshirdi va oʻrtacha natija. */
+function Hero(p: Props) {
+  const submitted = submittedOf(p);
+  const total = audienceOf({ audience: p.test.audience, submitted });
   return (
-    <section className="flex flex-col gap-2 rounded-xl bg-surface-alt p-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <StatusChip tone={STATE[test.state].tone}>{STATE[test.state].text}</StatusChip>
-        {keyIncomplete && (
-          <StatusChip tone="warning">
-            {m.keyMissing
-              .replace('{done}', String(test.keyCount))
-              .replace('{total}', String(test.questionCount))}
-          </StatusChip>
-        )}
-      </div>
-      <p className="font-semibold text-text tabular-nums">
-        {submittedText({ audience: test.audience, submitted })}
-      </p>
-      {facts.length > 0 && <p className="text-sm text-text-muted">{facts.join(' · ')}</p>}
-    </section>
+    <HeroCard
+      cells={[
+        {
+          key: 'done',
+          value: `${submitted}/${total}`,
+          label: m.submittedLabel,
+          note: stateText(p),
+        },
+        {
+          key: 'avg',
+          value: pctText(averageOf(p.results ?? [])),
+          label: t.testsHub.average,
+        },
+      ]}
+    />
   );
 }
 
-function Hardest({ analysis }: Pick<Props, 'analysis'>) {
-  const byQ = new Map(analysis.questions.map((q) => [q.q, q]));
-  const rows = analysis.attempts ? analysis.hardest.flatMap((q) => byQ.get(q) ?? []) : [];
-  return (
-    <Section title={m.hardest}>
-      {rows.length === 0 ? (
-        <p className="px-4 py-3 text-sm text-text-muted">{m.hardestEmpty}</p>
-      ) : (
-        rows.map((q) => (
-          <ListItem
-            key={q.q}
-            title={m.questionRow.replace('{q}', String(q.q))}
-            subtitle={[
-              m.correctPct.replace('{n}', String(q.correctPct)),
-              m.blankPct.replace('{n}', String(q.blankPct)),
-            ].join(' · ')}
-            after={<span className="font-semibold text-text tabular-nums">{q.correctPct}%</span>}
-          />
-        ))
-      )}
-    </Section>
-  );
-}
+const STATE_ACTION = {
+  open: { label: m.finishShort, icon: Flag, tone: 'red' },
+  scheduled: { label: m.startNow, icon: Play, tone: 'green' },
+  closed: { label: m.reopenTest, icon: RotateCcw, tone: 'green' },
+} as const;
 
-/** Kimga berilgani va natija bilan qilinadigan ishlar. */
-function Actions({ test, onWhom, onResults, onSendResults }: Omit<Props, 'file'>) {
-  const names = targetNames(test.targets.groups, test.targets.students.length);
+/** Holatni oʻzgartirish oʻquvchi yoki ota-onaga xabar yuboradi — shuning uchun bir marta soʻraladi. */
+const CONFIRM = {
+  open: { text: m.closeConfirm, action: m.closeTest },
+  scheduled: { text: m.startConfirm, action: m.startNow },
+  closed: { text: m.reopenConfirm, action: m.reopenTest },
+} as const;
+
+/** Toʻrt ish bitta qatorda; yuborilmagan testda «Testni ochish» — pastki asosiy tugma. */
+function Actions(p: Props & { onQuestions: () => void }) {
+  const [asking, setAsking] = useState(false);
+  const { state } = p.test;
+  const left = Math.max(0, p.test.audience - submittedOf(p));
+  const change: QuickAction[] =
+    state === 'draft'
+      ? []
+      : [{ key: 'state', ...STATE_ACTION[state], onClick: () => !p.busy && setAsking(true) }];
+  const ask = state === 'draft' ? null : CONFIRM[state];
   return (
-    <Section>
-      <ListItem
-        before={<Users className="size-5 text-accent" aria-hidden />}
-        title={names ? t.newTest.whom.replace('{names}', names) : t.testsHub.nobodyYet}
-        subtitle={t.testsHub.students.replace('{n}', String(test.audience))}
-        chevron
-        onClick={onWhom}
+    <>
+      <QuickActions
+        oneRow
+        items={[
+          { key: 'key', label: m.keyTitle, icon: KeyRound, tone: 'amber', onClick: p.onEditKey },
+          {
+            key: 'file',
+            label: m.fileLabel,
+            icon: FileText,
+            tone: 'blue',
+            onClick: p.onQuestions,
+          },
+          { key: 'paper', label: m.paperShort, icon: ScanLine, tone: 'violet', onClick: p.onPaper },
+          ...change,
+        ]}
       />
-      {onSendResults && (
-        <ListItem
-          before={<Send className="size-5 text-link" aria-hidden />}
-          title={m.sendResults}
-          subtitle={m.sendResultsHint}
-          onClick={onSendResults}
+      {ask && (
+        <ActionSheet
+          open={asking}
+          title={
+            state === 'open' && left > 0
+              ? `${ask.text} ${m.closeLeft.replace('{n}', String(left))}`
+              : ask.text
+          }
+          cancelLabel={t.attendance.cancel}
+          onClose={() => setAsking(false)}
+          actions={[
+            {
+              label: ask.action,
+              tone: state === 'open' ? 'danger' : 'default',
+              onSelect: () => {
+                setAsking(false);
+                (state === 'open' ? p.onClose : p.onOpen)();
+              },
+            },
+          ]}
         />
       )}
-      {onResults && (
-        <ListItem
-          before={<Trophy className="size-5" aria-hidden />}
-          title={t.tests.resultsSection}
-          subtitle={t.tests.resultsHint}
-          chevron
-          onClick={onResults}
-        />
-      )}
-    </Section>
+    </>
   );
 }
 
-function usePageButtons({ test, busy, onOpen, onClose, onEditKey }: Props) {
-  const open = test.state === 'open';
-  const text = {
-    open: m.closeTest,
-    draft: m.openTest,
-    closed: m.reopenTest,
-    scheduled: m.startNow,
-  }[test.state];
-  useMainButton({ text, onClick: open ? onClose : onOpen, loading: busy });
-  useSecondaryButton({ text: m.editKey, onClick: onEditKey });
+/** Kalitda javobi yoʻq savol: test ochilmaydi yoki notoʻgʻri baholanadi. */
+function KeyWarning({ test, onEditKey }: Pick<Props, 'test' | 'onEditKey'>) {
+  if (test.keyCount >= test.questionCount) return null;
+  return (
+    <button
+      type="button"
+      onClick={onEditKey}
+      className="flex min-h-12 items-center gap-2.5 rounded-2xl bg-warning-bg px-3.5 py-2 text-left text-[15px] font-semibold text-warning"
+    >
+      <AlertTriangle className="size-5 shrink-0" aria-hidden />
+      {m.keyMissing
+        .replace('{done}', String(test.keyCount))
+        .replace('{total}', String(test.questionCount))}
+    </button>
+  );
 }
 
-/** MT-14 Onlayn test sahifasi (FR-TST-3…7): holat, topshirganlar, eng qiyin savollar; kimga, kalit. */
-export function OnlinePageView(p: Props) {
-  const { test, results, rasch } = p;
-  usePageButtons(p);
+function ResultsTab(p: Props) {
   return (
-    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
-      <header className="px-1">
-        <h1 className="break-words text-xl font-semibold text-text">{test.title}</h1>
-        <p className="text-sm text-text-muted">
-          {t.testsHub.questions.replace('{n}', String(test.questionCount))}
-        </p>
-      </header>
-      <Summary {...p} />
-      <Actions {...p} />
-      {results && <OnlineResults results={results} />}
-      {rasch && <OnlineRasch rasch={rasch} />}
+    <>
+      {(p.onSendResults ?? p.onResults) && (
+        <Section>
+          {p.onSendResults && (
+            <ListItem
+              before={<ToneIcon icon={Send} tone="blue" />}
+              title={m.sendResults}
+              subtitle={m.sendResultsHint}
+              onClick={p.onSendResults}
+            />
+          )}
+          {p.onResults && (
+            <ListItem
+              before={<ToneIcon icon={Trophy} tone="amber" />}
+              title={t.tests.resultsSection}
+              subtitle={t.tests.resultsHint}
+              chevron
+              onClick={p.onResults}
+            />
+          )}
+        </Section>
+      )}
+      <OnlineResults
+        results={p.results}
+        failed={p.resultsFailed === true}
+        onRetry={p.onRetryResults}
+      />
       <Hardest analysis={p.analysis} />
-      {p.file}
-      <Section>
-        <ListItem title={m.paperEnter} subtitle={m.paperEnterHint} chevron onClick={p.onPaper} />
-      </Section>
+      {p.rasch && <OnlineRasch rasch={p.rasch} />}
+    </>
+  );
+}
+
+const facts = (test: OnlineTestView) =>
+  [
+    targetNames(test.targets.groups, test.targets.students.length),
+    t.testsHub.questions.replace('{n}', String(test.questionCount)),
+    test.settings.timeLimitMin && m.timeLimitN.replace('{n}', String(test.settings.timeLimitMin)),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+/** MT-14 Onlayn test sahifasi (FR-TST-3…7, T-555): ikki asosiy son, toʻrt ish, uch boʻlim. */
+export function OnlinePageView(p: Props) {
+  const { test } = p;
+  const [tab, setTab] = useState<Tab>('results');
+  useMainButton({
+    text: m.openTest,
+    onClick: p.onOpen,
+    loading: p.busy,
+    visible: test.state === 'draft',
+  });
+  return (
+    <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-6">
+      <header className="px-1">
+        <h1 className="text-2xl leading-tight font-bold break-words text-text">{test.title}</h1>
+        <p className="text-[15px] break-words text-text-muted">{facts(test)}</p>
+      </header>
+      <Hero {...p} />
+      <KeyWarning test={test} onEditKey={p.onEditKey} />
+      <Actions
+        {...p}
+        onQuestions={() => {
+          setTab('questions');
+          if (test.fileId === null) p.onFile();
+        }}
+      />
+      <Segmented<Tab>
+        label={m.tabsLabel}
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: 'results', label: m.tabs.results },
+          { value: 'questions', label: m.tabs.questions },
+          { value: 'whom', label: m.tabs.whom.replace('{n}', String(test.audience)) },
+        ]}
+      />
+      {tab === 'results' && <ResultsTab {...p} />}
+      {tab === 'questions' && (
+        <QuestionsTab test={test} analysis={p.analysis} file={p.file} onEditKey={p.onEditKey} />
+      )}
+      {tab === 'whom' && <WhomTab test={test} onWhom={p.onWhom} />}
     </main>
   );
 }

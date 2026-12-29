@@ -1663,6 +1663,13 @@
 - **Qoʻshimcha (egasi, 2026-12-29):** kim toʻlagan-toʻlamagani sahifasi hamma joyda «Toʻlovlar» (oldin menyuda «Toʻlov kiritish»), oʻtgan toʻlovlar roʻyxati — «Toʻlovlar tarixi». «Yana» maketiga moslandi: «Boshqa imkoniyatlar» yonida jamlangan son yoʻq — ishlar «Eʼtibor kerak»da va bandning oʻzida soni bilan turadi. Bitta oʻquvchidan toʻlov olish formasi (MS-07, W-13) nomi oʻzgarmadi.
 - Testlar: `staff-home-day.test.tsx`, `staff-todo.test.ts`, `home-intake.test.tsx`, `home-results.test.tsx`, `revenue-split.test.tsx`.
 
+### ✅ T-555 · «Testlar» roʻyxati va test ichi yangi koʻrinishda
+
+- **Sabab (egasi, 2026-12-29):** tasdiqlangan maket — ochiq test koʻk kartada, natija chiziqda, test ichida pastga sochilgan ishlar bitta qatorda. **Talablar:** FR-GRD-3, FR-TST-3…7, BR-53, MT-07, MT-14, MS-25 · **Bajaruvchi:** Claude
+- **Bajarildi:** roʻyxatda boʻlimlar «Ball kiritilmagan» (qogʻoz test, birorta ball yoʻq), «Yuborilmagan» (onlayn qoralama yoki balli yozilib natijasi yuborilmagan qogʻoz test), «Tugagan»; xodimda guruh boʻyicha tanlash. Test ichida ikki asosiy son, toʻrt ish (kalit, savollar fayli, qogʻoz javob, tugatish) va uch boʻlim (Natijalar, Savollar, Kimga). Rasch chegaralari serverdan (BR-53).
+- **Qaror:** tugatish, hozir boshlash va qayta ochish endi kichik tugma boʻlgani uchun bir marta soʻraladi: tugatilganda natija ota-onalarga ketadi va qaytarilmaydi. Chiziq rangi «Natijalar»dagi bilan bir xil chegarada (`RESULTS_TONES.tests`).
+- Testlar: `test-list.test.ts`, `tests-home.test.tsx`, `online-results.test.tsx`, `online-rasch.test.tsx`, `teacher-online-test.test.tsx`.
+
 ### ✅ T-556 · Davomat, baho va izoh bir roʻyxatda
 
 - **Sabab (egasi, 2026-12-29):** «3 marta qayta qayta baholash?» — ustoz roʻyxatdan bir marta oʻtsin; izoh ism bosilganda yozilsin va botga borsin. Maketlar tasdiqlangan. **Talablar:** FR-ATT-1/2/6/7, FR-GRD-1/2, BR-30, BR-31, BR-31a, BR-31b, BR-33, BR-37, MT-02 · **Bajaruvchi:** Claude
