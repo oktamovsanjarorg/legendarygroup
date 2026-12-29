@@ -14,7 +14,13 @@ export const MG02_Results: Story = {
   tags: ['primary'],
   render: () => (
     <TabRoot active="/results" tabs={GUARDIAN_TABS}>
-      <ResultsView childTabs={CHILD_TABS} selected="c1" onSelect={noop} data={RESULTS} />
+      <ResultsView
+        childTabs={CHILD_TABS}
+        selected="c1"
+        onSelect={noop}
+        onReport={noop}
+        data={RESULTS}
+      />
     </TabRoot>
   ),
 };
