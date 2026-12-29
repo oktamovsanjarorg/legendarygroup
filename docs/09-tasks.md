@@ -1708,3 +1708,13 @@
 - **Qaror:** 3 va undan koʻp dars kelmagan oʻquvchi sariq; «Belgilanmay qolgan» — oxirgi 3 kun, tahrirlash mumkinligini server aytadi (`canEdit`); kompyuterda yon menyu qoladi.
 - Olib tashlandi: eski «Guruhlarim» va «Profil va oylik» sahifalari, «Bugun»dagi testlar bloki, ishlatilmay qolgan yordamchi funksiyalar.
 - Testlar: `teacher-home-flow.test.tsx`, `teacher-day.test.ts`, `teacher-students.test.ts`, `phone-nav.test.ts`, `teacher-more-flow.test.tsx`; e2e `intro`, `oral`, `question-test`.
+
+### ✅ T-566 · Dars davomatida sana tanlash
+
+- **Talab:** FR-ATT-1/4/6, BR-30 (egasi, 2026-12-29; maket — `davomat-sana`). MT-02, hamma rolda bir xil.
+- Sarlavha tagida sana qatori: ‹ › shu guruhning oldingi/keyingi darsiga olib boradi, sana bosilsa — kalendar (dars kunlari belgilangan, davomati olinmagani qizil). Bir kunda ikki dars boʻlsa, ikkalasiga vaqti bilan oʻtiladi. Bekor qilingan va keyingi kunlardagi darslar tanlanmaydi; bugungi dars boshlanmagan boʻlsa ham tanlanadi (bugunga qaytish uchun).
+- Roʻyxat: `GET /attendance/groups/:groupId/days` (`attendance.mark`; koʻrinish doirasi dars davomati bilan bir xil, oʻrinbosar — faqat oʻz darsi).
+- Saqlanmagan belgi boʻlsa, kun almashishidan oldin soʻraladi. Kunlar tarixga yozilmaydi: «Orqaga» avvalgi sahifaga qaytaradi. Yangi kun toʻliq kelguncha eskisi turadi — sahifa sakramaydi.
+- «Oʻzgartirish sababi» katagi oʻrniga — «Saqlash» ustida bitta qator; faqat avval saqlangan oʻtgan kun oʻzgarganda. Kim va qachon oʻzgartirgani audit'ga avvalgidek yoziladi. BR-30 muddatlari va xabar qoidalari oʻzgarmagan.
+- Pastki menyu va «Saqlash» orqasidan roʻyxat koʻrinmaydi (`TabBar`, `SaveBar`).
+- **Tekshirildi:** `group-days.int.test.ts`, `lesson-days.test.ts`, `lesson-days-flow.test.tsx`, `lesson.test.tsx`; WebKit 375/390/393/430, Chromium 320/360/412/1024/1280.
