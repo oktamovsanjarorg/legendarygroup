@@ -38,14 +38,11 @@ export const fill = (text: string, v: Record<string, string | number>): string =
 export const reasonsText = (rs: readonly AttentionReason[]): string =>
   rs.map((r) => t.reasons[r]).join(' · ');
 
-/** Jurnal belgisi: «✓ 5 (4)» — davomat, uyga vazifa, qavsda faollik. */
-export function markText(c: JournalMark): string {
-  const parts: string[] = [];
-  if (c.att) parts.push(t.marks[c.att]);
-  if (c.hw !== null) parts.push(String(c.hw));
-  if (c.act !== null) parts.push(`(${c.act})`);
-  return parts.join(' ') || '—';
-}
+/** Dars baholari: «5 (4)» — uyga vazifa, qavsda faollik; davomati — dumaloq belgi (`MarkDot`). */
+export const gradesText = (c: JournalMark): string =>
+  [c.hw === null ? null : String(c.hw), c.act === null ? null : `(${c.act})`]
+    .filter(Boolean)
+    .join(' ');
 
 /** E'tibor sabablari — serverdagi qoida bilan bir xil manba (`ATTENTION_RULES`). */
 export function attentionReasons(s: ResultsSummary): AttentionReason[] {

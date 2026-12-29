@@ -1,10 +1,10 @@
 import type { StudentResultsResponse, TestResultsResponse } from '@lg/contracts';
 import { formatYmd, resultsMessages as t } from '@lg/i18n';
-import { ListItem, Section } from '@lg/ui-tg';
+import { ListItem, MarkDot, markLabel, Section } from '@lg/ui-tg';
 import {
   attendanceTone,
   fill,
-  markText,
+  gradesText,
   pctText,
   reasonsText,
   missingTone,
@@ -47,6 +47,17 @@ function OralList({ part }: { part: Part }) {
   );
 }
 
+/** Dars qatorining oʻngi: baholar va dumaloq davomat belgisi. */
+function LessonMark({ cell }: { cell: Part['lessons'][number]['cell'] }) {
+  const kind = cell.att ?? 'none';
+  return (
+    <span className="flex items-center gap-2.5 font-medium tabular-nums text-text">
+      {gradesText(cell)}
+      <MarkDot kind={kind} size="sm" label={markLabel(kind)} />
+    </span>
+  );
+}
+
 function GroupPart({ part }: { part: Part }) {
   const s = part.summary;
   return (
@@ -65,7 +76,7 @@ function GroupPart({ part }: { part: Part }) {
             key={l.date}
             title={formatYmd(l.date)}
             subtitle={l.topic ?? undefined}
-            after={<span className="font-medium tabular-nums text-text">{markText(l.cell)}</span>}
+            after={<LessonMark cell={l.cell} />}
           />
         ))}
       </Section>

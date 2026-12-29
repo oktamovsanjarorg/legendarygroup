@@ -1,5 +1,5 @@
 import { formatPeriod, formatYmd, miniappMessages as t } from '@lg/i18n';
-import { CopyField, ListItem, Section, StatusChip } from '@lg/ui-tg';
+import { CopyField, ListItem, MarkDot, Section, StatusChip } from '@lg/ui-tg';
 import { KeyRound, Unlink } from 'lucide-react';
 import { useState } from 'react';
 import type { AttendanceHistoryItem } from '../../data/staff-profile.js';
@@ -78,7 +78,6 @@ export function StudentAccessView(p: {
 }
 
 const a = t.staffStudentAttendance;
-const TONES = { present: 'success', late: 'warning', absent: 'danger', excused: 'muted' } as const;
 
 const statusText = (i: AttendanceHistoryItem) =>
   i.status === 'late' && i.lateMinutes
@@ -103,7 +102,14 @@ export function StudentAttendanceView(p: {
             title={`${formatYmd(i.date)}, ${i.startTime.slice(0, 5)}`}
             subtitle={[i.groupName, i.note].filter(Boolean).join(' · ')}
             meta={i.status === 'absent' && <AbsenceNote reasons={i.absenceReasons} />}
-            after={<StatusChip tone={TONES[i.status]}>{statusText(i)}</StatusChip>}
+            after={
+              <span className="flex items-center gap-2.5 text-sm text-text-muted">
+                <span className="max-w-[72px] text-right min-[375px]:max-w-none">
+                  {statusText(i)}
+                </span>
+                <MarkDot kind={i.status} size="sm" />
+              </span>
+            }
           />
         ))}
       </Section>

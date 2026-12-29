@@ -8,7 +8,7 @@ import { spanRange } from '../../data/results.js';
 import {
   attendanceTone,
   attentionReasons,
-  markText,
+  gradesText,
   missingTone,
   pctText,
   pctTone,
@@ -51,9 +51,9 @@ describe('T-214 natijalar: yordamchilar', () => {
     expect(spanRange('2026-12', 12)).toEqual({ from: '2026-01-01', to: '2026-12-31' });
   });
 
-  it('jurnal belgisi va foiz', () => {
-    expect(markText({ att: 'present', lateMin: null, hw: 5, act: 4 })).toBe('✓ 5 (4)');
-    expect(markText({ att: null, lateMin: null, hw: null, act: null })).toBe('—');
+  it('dars baholari va foiz', () => {
+    expect(gradesText({ att: 'present', lateMin: null, hw: 5, act: 4 })).toBe('5 (4)');
+    expect(gradesText({ att: null, lateMin: null, hw: null, act: 0 })).toBe('(0)');
     expect(pctText(66.7)).toBe('66,7%');
     expect(pctText(null)).toBe('—');
   });
@@ -145,7 +145,8 @@ describe('T-214 natijalar ekranlari', () => {
 
   it('oʻquvchi: darsma-dars belgi, testdagi oʻrin, izoh', () => {
     wrap(<StudentResultsView data={studentMock} period={period()} file={file()} />);
-    expect(screen.getByText('✓ 5 (4)')).toBeDefined();
+    expect(screen.getByText('5 (4)')).toBeDefined();
+    expect(screen.getAllByRole('img', { name: 'Keldi' }).length).toBeGreaterThan(0);
     expect(screen.getByText(/1-oʻrin/)).toBeDefined();
     expect(screen.getByText('Juda faol')).toBeDefined();
   });
