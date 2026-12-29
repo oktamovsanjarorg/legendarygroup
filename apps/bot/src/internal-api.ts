@@ -11,8 +11,6 @@ import {
   BotJoinDecideResult,
   BotJoinResult,
   BotSelfInviteResult,
-  BotStudentLinkResult,
-  BotStudentPhoneLinkResult,
   BotTelegramStatusResult,
   type BotTelegramStatusResult as StatusResult,
   type ChatMediaKind,
@@ -41,17 +39,6 @@ export interface InternalApi {
     username?: string;
     createRequest?: boolean;
   }): Promise<GuardianContactResult>;
-  /** Oʻquvchini shaxsiy kod orqali bogʻlash (T-126). */
-  linkStudent(input: {
-    telegramId: number;
-    phone: string;
-    code: string;
-  }): Promise<BotStudentLinkResult>;
-  /** T-221: oʻquvchini faqat oʻz raqami bilan (kodsiz) bogʻlash. */
-  linkStudentByPhone(input: {
-    telegramId: number;
-    phone: string;
-  }): Promise<BotStudentPhoneLinkResult>;
   /** T-222: ota-ona taklif havolasi — amal qiladimi va kimning farzandi. */
   peekGuardianInvite(token: string): Promise<z.output<typeof BotGuardianInvitePeekResult>>;
   /** T-222: havola egasi raqamini ulashdi — ota-ona sifatida bogʻlash. */
@@ -155,7 +142,6 @@ export function createInternalApi(
         { ...input, telegramId: String(input.telegramId) },
         BotGuardianContactResult,
       ),
-    ...studentLinkApi(post),
     peekGuardianInvite: (token) =>
       post('guardian-invite/peek', { token }, BotGuardianInvitePeekResult),
     acceptGuardianInvite: (input) =>
@@ -183,24 +169,6 @@ export function createInternalApi(
           TelegramLoginConfirmResult,
         )
       ).confirmed,
-  };
-}
-
-/** Oʻquvchini botga ulash: kod yoki telefon bilan. */
-function studentLinkApi(post: Post): Pick<InternalApi, 'linkStudent' | 'linkStudentByPhone'> {
-  return {
-    linkStudent: (input) =>
-      post(
-        'student/link',
-        { ...input, telegramId: String(input.telegramId) },
-        BotStudentLinkResult,
-      ),
-    linkStudentByPhone: (input) =>
-      post(
-        'student/link-by-phone',
-        { ...input, telegramId: String(input.telegramId) },
-        BotStudentPhoneLinkResult,
-      ),
   };
 }
 

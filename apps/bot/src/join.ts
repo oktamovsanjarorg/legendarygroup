@@ -69,7 +69,7 @@ export async function submitJoin(s: Submit): Promise<void> {
     return;
   }
   if (res.result === 'in_use') {
-    await ctx.reply(t.studentLogin.inUse, { reply_markup: hide });
+    await ctx.reply(t.join.inUse, { reply_markup: hide });
     return;
   }
   await ctx.reply(s.verified ? t.join.pending : t.join.pendingTyped, {
@@ -160,8 +160,8 @@ export function registerJoin(
   openApp: () => InlineKeyboard,
 ): void {
   bot.on('message:text', async (ctx, next) => {
-    // Buyruq yoki 6 xonali kod (T-126 zaxira yoʻli) — ism emas
-    if (ctx.message.text.startsWith('/') || /^\d{6}$/.test(ctx.message.text.trim())) return next();
+    // Buyruq — ism emas
+    if (ctx.message.text.startsWith('/')) return next();
     if ((await store.get(awaitKey(ctx.from.id))) === null) return next();
     await onName(ctx, api, store, openApp);
   });

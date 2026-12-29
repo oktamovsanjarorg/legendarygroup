@@ -16,7 +16,6 @@ export const staffRoutes = [
   route('/staff/student/$id/leave/$enrollmentId', staff('StaffLeavePage')),
   route('/staff/student/$id/setup', staff('StaffSetupPage')),
   route('/staff/student/$id/edit', staff('StaffStudentEditPage')),
-  route('/staff/student/$id/access', staff('StaffStudentAccessPage')),
   route('/staff/student/$id/attendance', staff('StaffStudentAttendancePage')),
   route('/staff/student/$id/guardian-new', staff('StaffGuardianNewPage')),
   route('/staff/student/$id/guardian/$guardianId', staff('StaffGuardianEditPage')),
@@ -26,6 +25,8 @@ export const staffRoutes = [
   route('/staff/student/$id/transfer/$enrollmentId', staff('StaffTransferPage')),
   route('/staff/student/$id/freeze/$enrollmentId', staff('StaffFreezePage')),
   route('/staff/student/$id/discount/$enrollmentId', staff('StaffDiscountPage')),
+  // Oʻquvchi kartasining boʻlagi va AI yordamchi tugmasi.
+  route('/staff/student/$id/results', staff('StaffStudentResultsPage')),
   route('/staff/student/$id/finance', staff('StaffStudentFinancePage')),
   route('/staff/student/$id/invoice/$invoiceId', staff('StaffInvoicePage')),
   route('/staff/student/$id/invoice/$invoiceId/waive/$lineId', staff('StaffWaivePage')),

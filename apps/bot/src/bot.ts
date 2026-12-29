@@ -9,7 +9,6 @@ import { registerAbsence } from './absence.js';
 import { registerJoin } from './join.js';
 import { registerTypedPhone } from './typed-phone.js';
 import { registerStaffOnboarding } from './staff-onboarding.js';
-import { registerStudentLogin } from './student-login.js';
 import { registerInbox } from './inbox.js';
 
 export interface BotDeps {
@@ -69,8 +68,6 @@ export function createBot(deps: BotDeps): Bot {
   registerTypedPhone(bot, deps.api, deps.store, () => openAppKeyboard(url));
   // Onboarding: `/start` va kontakt ulashish — xodim (Q-98), ota-ona (T-110)
   registerStaffOnboarding(bot, deps.api, () => openAppKeyboard(url), deps.store);
-  // Oʻquvchi shaxsiy kod orqali kirish (T-126)
-  registerStudentLogin(bot, deps.api, deps.store, () => openAppKeyboard(url));
   // Web "Telegram orqali kirish" tasdig'i (ADR 0006 §6)
   registerStaffLogin(bot, deps.api);
   bot.command('help', (ctx: Context) =>

@@ -1,7 +1,7 @@
 import type { DayAttendance, LessonDto } from '@lg/contracts';
 import type { StripDay } from '@lg/ui-tg';
 import { useClock } from './deps.js';
-import { type DayLesson, markState, useDayAttendance } from './staff-attendance.js';
+import { type LessonCounts, markState, useDayAttendance } from './staff-attendance.js';
 import { useWeekLessons } from './staff-calendar.js';
 import { atTashkent, weekDates } from './time.js';
 
@@ -25,7 +25,7 @@ export interface HomeLesson {
   expected: number;
 }
 
-function stateOf(l: LessonDto, day: DayLesson | undefined, now: Date): HomeLessonState {
+function stateOf(l: LessonDto, day: LessonCounts | undefined, now: Date): HomeLessonState {
   if (l.status === 'cancelled') return 'cancelled';
   const start = atTashkent(l.date, l.startTime);
   const attendance = day && markState(day, start, now);
@@ -39,7 +39,7 @@ function stateOf(l: LessonDto, day: DayLesson | undefined, now: Date): HomeLesso
 export function homeLessons(
   week: readonly LessonDto[],
   date: string,
-  attendance: readonly DayLesson[],
+  attendance: readonly LessonCounts[],
   now: Date,
 ): HomeLesson[] {
   const byId = new Map(attendance.map((x) => [x.lessonId, x]));

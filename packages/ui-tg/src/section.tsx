@@ -1,17 +1,23 @@
 import { ChevronRight } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Bar } from './bar-row.js';
+import type { IconTone } from './icon-tone.js';
 
-/** Boʻlim sarlavhasi: chapda nomi, oʻngda bitta havola («Jadval», «Batafsil»). */
+/** Boʻlim sarlavhasi: chapda nomi, oʻngda bitta havola («Jadval», «Batafsil») yoki izoh («oʻrtacha natija»). */
 export function SectionTitle({
   children,
   action,
+  note,
 }: {
   children: ReactNode;
   action?: SectionAction | undefined;
+  /** Oʻngdagi izoh (oʻlchov birligi): «ming soʻmda». */
+  note?: string | undefined;
 }) {
   return (
     <div className="flex items-baseline justify-between gap-3 px-1">
       <h2 className="min-w-0 text-[15px] font-semibold text-text-muted">{children}</h2>
+      {note && <span className="shrink-0 text-sm text-text-muted">{note}</span>}
       {action && (
         <button
           type="button"
@@ -38,17 +44,24 @@ const DIVIDERS =
 export function Section({
   title,
   action,
+  note,
   footer,
   children,
 }: {
   title?: string;
   action?: SectionAction | undefined;
+  /** Sarlavha oʻngidagi izoh: qatorlardagi son nimaligi. */
+  note?: string | undefined;
   footer?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <section className="flex flex-col gap-2">
-      {title && <SectionTitle action={action}>{title}</SectionTitle>}
+      {title && (
+        <SectionTitle action={action} note={note}>
+          {title}
+        </SectionTitle>
+      )}
       <ul
         className={`overflow-hidden rounded-[18px] bg-bg desk:border desk:border-border ${DIVIDERS}`}
       >
@@ -64,12 +77,14 @@ export interface ListItemProps {
   subtitle?: ReactNode;
   /** Pastdagi teglar qatori (qisqartirilmaydi, oʻraladi). */
   meta?: ReactNode;
+  /** Ostidagi chiziq (0…100): natija yoki qancha bajarilgani; qiymati `after` da yoziladi. */
+  bar?: { percent: number; tone: IconTone } | undefined;
   /** Chapdagi ikon/avatar. */
   before?: ReactNode;
   /** O'ngdagi qiymat (chip, summa, tugma). */
   after?: ReactNode;
-  /** O'ngdagi katta son: nechta ish kutyapti. */
-  count?: number;
+  /** O'ngdagi katta son: nechta ish kutyapti; «3/11» — nechtadan nechtasi. */
+  count?: number | string;
   chevron?: boolean;
   onClick?: () => void;
   disabled?: boolean;
@@ -80,6 +95,7 @@ export function ListItem({
   title,
   subtitle,
   meta,
+  bar,
   before,
   after,
   count,
@@ -96,6 +112,11 @@ export function ListItem({
         </span>
         {subtitle && <span className="line-clamp-2 text-sm text-text-muted">{subtitle}</span>}
         {meta && <span className="mt-1 flex flex-wrap gap-1">{meta}</span>}
+        {bar && (
+          <span className="mt-1.5 mb-0.5">
+            <Bar {...bar} />
+          </span>
+        )}
       </span>
       {/* Uzun qiymat (sana, holat) nomni siqib qoʻymasin: eng koʻpi yarmi, qolgani oʻraladi. */}
       {after && (

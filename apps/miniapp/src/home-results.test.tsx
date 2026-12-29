@@ -67,10 +67,11 @@ describe('T-227 bosh sahifada «Oʻquvchilar natijasi»', () => {
     expect(screen.queryByText('Bugun kelmaganlar')).toBeNull();
   });
 
-  it('Ustoz: darssiz kunda ham blok bor; «Eʼtibor kerak» — roʻyxatga', async () => {
+  it('Ustoz: darssiz kunda ham blok bor; «Orqada qolayotganlar» — roʻyxatga (T-557)', async () => {
     open({ role: 'teacher' });
-    expect(await screen.findByText(t.today.empty)).toBeTruthy();
-    fireEvent.click(await tile(r.kpi.attention));
+    expect(await screen.findByText(t.teacherHome.free)).toBeTruthy();
+    expect(await screen.findByText(t.teacherHome.mine)).toBeTruthy();
+    fireEvent.click(await screen.findByText(t.teacherHome.behind));
     expect(await screen.findByRole('heading', { name: r.titles.attention })).toBeTruthy();
   });
 

@@ -153,11 +153,11 @@ const helpSections: readonly HelpSection[] = [
         permission: 'test.manage',
         q: 'Test natijalarini qanday kiritaman?',
         steps: [
-          '«Guruhlar» → guruh → «Testlar va natijalar» → «Test yaratish».',
-          '«Namuna shablonni botga yuborish» → faylni toʻldiring → «Excel fayl tanlash».',
-          'Mos kelmaganlarni tasdiqlang → «Import qilish» → «Natijalarni eʼlon qilish».',
+          '«Guruhlar» → guruh → «Testlar va natijalar» → «Qogʻoz test ballarini kiritish».',
+          'Har oʻquvchi yoniga ballini yozing yoki «Excel fayldan yuklash»ni bosing → «Saqlash».',
+          '«Ota-onalarga yuborish»ni bosing. Keyinroq yuborsangiz ham boʻladi.',
         ],
-        note: 'Eʼlondan keyin ota-onalarga natija boradi, ballar oʻzgarmaydi.',
+        note: 'Yuborilgach, ballar oʻzgarmaydi.',
       },
       {
         id: 'davomat',

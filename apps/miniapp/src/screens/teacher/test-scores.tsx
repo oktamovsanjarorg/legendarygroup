@@ -1,24 +1,24 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { Section, type useMainButton } from '@lg/ui-tg';
+import { Avatar, Section } from '@lg/ui-tg';
 import { useState } from 'react';
+
+const s = t.testScores;
 
 /** T-311: test kuni guruhda bo'lgan o'quvchi (API `assertResults` bilan bir xil ro'yxat). */
 export interface ScoreStudent {
   id: string;
   name: string;
+  /** Excel va titul varaqdagi kod; tezkor testda ko'rsatilmaydi. */
+  code?: number;
+  /** Test kuni darsda yo'q edi — katak o'rniga «Kelmagan», bosilsa ochiladi. */
+  absent?: boolean;
+  /** Ro'yxatdan chiqqan (arxivlangan) o'quvchi: eski balli ko'rinadi, o'zgarmaydi. */
+  locked?: boolean;
 }
 
 export interface ScoreItem {
   studentId: string;
   score: number;
-}
-
-export interface ManualScores {
-  students: readonly ScoreStudent[];
-  /** Serverdagi natijalar: studentId → ball. */
-  saved: Readonly<Record<string, number>>;
-  saving: boolean;
-  onSave: (items: ScoreItem[]) => void;
 }
 
 type Draft = Readonly<Record<string, string>>;
@@ -53,82 +53,92 @@ export function useScoreDraft(saved: Readonly<Record<string, number>>, max: numb
 
 export type ScoreDraft = ReturnType<typeof useScoreDraft>;
 
-/** T-311 MT-08: ballarni qo'lda kiritish — Excel'siz, guruh ro'yxati bo'yicha. */
+/** Ustozning titul kodi — 1–999, umumiy raqam 10001 dan (T-128): diapazonlar kesishmaydi. */
+const codeText = (code: number) => (code < 1000 ? s.code : s.number).replace('{n}', String(code));
+
+function ScoreCell(p: {
+  student: ScoreStudent;
+  draft: ScoreDraft;
+  bad: boolean;
+  readOnly: boolean;
+}) {
+  const { id, name, absent } = p.student;
+  const [opened, setOpened] = useState(false);
+  const value = p.draft.value(id);
+  if (p.readOnly)
+    return value === '' ? (
+      <span className="text-[15px] text-text-muted">{absent ? s.absent : '—'}</span>
+    ) : (
+      <b className="text-[17px] text-text tabular-nums">{value}</b>
+    );
+  if (absent && !opened && value === '')
+    return (
+      <button
+        type="button"
+        aria-label={s.absentOpen.replace('{name}', name)}
+        onClick={() => setOpened(true)}
+        className="-my-2 -mr-2 min-h-11 px-2 text-[15px] text-text-muted active:opacity-60"
+      >
+        {s.absent}
+      </button>
+    );
+  const border = p.bad ? 'border-danger' : value === '' ? 'border-border' : 'border-primary';
+  return (
+    <input
+      inputMode="numeric"
+      autoComplete="off"
+      // «Kelmagan» bosilgach — darrov yozish uchun.
+      autoFocus={opened}
+      aria-label={s.input.replace('{name}', name)}
+      aria-invalid={p.bad}
+      value={value}
+      onChange={(e) => p.draft.set(id, e.target.value)}
+      className={`h-11 w-18 rounded-xl border-[1.5px] bg-bg text-center text-[17px] font-semibold tabular-nums outline-none focus:ring-3 focus:ring-primary/20 ${border} ${
+        p.bad ? 'text-danger' : 'text-link'
+      }`}
+    />
+  );
+}
+
+/** T-556 MT-08: har qatorda ism, titul kodi va ball katagi. */
 export function ScoresSection(p: {
   students: readonly ScoreStudent[];
   maxScore: number;
   draft: ScoreDraft;
+  footer?: string;
+  readOnly?: boolean;
 }) {
-  const s = t.testScores;
   return (
-    <Section title={s.title} footer={s.hint.replace('{max}', String(p.maxScore))}>
-      {p.students.length === 0 && <p className="p-3 text-sm text-text-muted">{s.empty}</p>}
+    <Section footer={p.footer}>
+      {p.students.length === 0 && <li className="p-3.5 text-[15px] text-text-muted">{s.empty}</li>}
       {p.students.map((st) => {
         const bad = p.draft.invalid.has(st.id);
         return (
-          <label
-            key={st.id}
-            className="flex min-h-12 items-center justify-between gap-3 px-3 py-1.5"
-          >
-            <span className="min-w-0 flex-1 truncate text-text">{st.name}</span>
-            <span className="flex items-center gap-1 text-sm text-text-muted">
-              <input
-                inputMode="numeric"
-                aria-label={s.input.replace('{name}', st.name)}
-                aria-invalid={bad}
-                value={p.draft.value(st.id)}
-                onChange={(e) => p.draft.set(st.id, e.target.value)}
-                className={`w-16 rounded-lg border bg-bg px-2 py-1.5 text-right text-base text-text ${
-                  bad ? 'border-danger' : 'border-border'
-                }`}
-              />
-              / {p.maxScore}
+          <li key={st.id} className="flex min-h-15 items-center gap-3 px-3.5 py-2">
+            <Avatar name={st.name} size="sm" />
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="text-base leading-snug font-semibold break-words text-text">
+                {st.name}
+              </span>
+              {bad ? (
+                <span className="text-sm text-danger">
+                  {s.range.replace('{max}', String(p.maxScore))}
+                </span>
+              ) : (
+                st.code !== undefined && (
+                  <span className="text-sm text-text-muted">{codeText(st.code)}</span>
+                )
+              )}
             </span>
-          </label>
+            <ScoreCell
+              student={st}
+              draft={p.draft}
+              bad={bad}
+              readOnly={p.readOnly === true || st.locked === true}
+            />
+          </li>
         );
       })}
     </Section>
-  );
-}
-
-type ButtonOptions = Parameters<typeof useMainButton>[0];
-
-function manualButton(m: ManualScores, draft: ScoreDraft): ButtonOptions {
-  const bad = draft.invalid.size > 0;
-  const n = draft.items.length;
-  return {
-    text: bad ? t.testScores.fixFirst : t.testScores.save.replace('{n}', String(n)),
-    onClick: () => m.onSave(draft.items),
-    disabled: bad,
-    loading: m.saving,
-    visible: n > 0 || bad,
-  };
-}
-
-/**
- * T-311: Excel ko'rib chiqilmayotganda qo'lda kiritish. MainButton bitta: `button` berilsa
- * import tugmasi o'rniga shu ishlaydi.
- */
-export function useManualEntry(p: {
-  scores?: ManualScores;
-  manage: boolean;
-  reviewing?: boolean;
-  maxScore: number;
-}) {
-  const draft = useScoreDraft(p.scores?.saved ?? {}, p.maxScore);
-  const manual = p.manage && p.reviewing !== true && p.scores ? p.scores : null;
-  return {
-    manual,
-    draft,
-    maxScore: p.maxScore,
-    excelTitle: manual ? t.testScores.excel : undefined,
-    button: manual ? manualButton(manual, draft) : null,
-  };
-}
-
-export function ManualEntry({ entry }: { entry: ReturnType<typeof useManualEntry> }) {
-  if (!entry.manual) return null;
-  return (
-    <ScoresSection students={entry.manual.students} maxScore={entry.maxScore} draft={entry.draft} />
   );
 }

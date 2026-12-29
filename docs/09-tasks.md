@@ -777,7 +777,9 @@
 - **AC:** C-06; Ustoz / Ota-ona / Direktor-Admin uchun 3 kartochka, faqat MainButton/BackButton; koʻrilgani Telegram CloudStorage'da.
 - **Bajarildi (2026-11-22):** `screens/common/intro.tsx` (C-06), `pages/intro.tsx` (`IntroGate` — sessiya `ready`dan keyin), `session/intro-store.ts` (`lg_intro_<toʻplam>`); oʻquvchi roli va deep link bilan kirish — tanishtiruvsiz; story, unit va e2e (`miniapp/intro.spec.ts`).
 
-### 🟨 T-126 · Oʻquvchi roli: shaxsiy kod → bot → oʻquvchi paneli
+### ✅ T-126 · Oʻquvchi roli: shaxsiy kod → bot → oʻquvchi paneli
+
+- **2026-12-29:** shaxsiy kod olib tashlandi (T-553); rol, panel va Telegramdan uzish qoldi.
 
 - **Bog'liq:** T-105, T-110, T-116 · **Bajaruvchi:** agy (A-9), review — Claude
 - **AC va qarorlar (D1–D6):** [`docs/tasks/A-9-student-panel.md`](tasks/A-9-student-panel.md).
@@ -1662,6 +1664,50 @@
 - **Bajarildi:** hafta qatori va tanlangan kun darslari («Belgilash» shu yerda), koʻk karta (tushum, davomat), «Eʼtibor kerak» soni bilan, «Qabul» kataklari, natija halqalari, chiziqli tushum; kompyuterda ikki ustun. Oldingi imkoniyatlarning hammasi qoldi, takrorlari olib tashlandi. API, hisob-kitob va ruxsatlar oʻzgarmadi.
 - **Qoʻshimcha (egasi, 2026-12-29):** kim toʻlagan-toʻlamagani sahifasi hamma joyda «Toʻlovlar» (oldin menyuda «Toʻlov kiritish»), oʻtgan toʻlovlar roʻyxati — «Toʻlovlar tarixi». «Yana» maketiga moslandi: «Boshqa imkoniyatlar» yonida jamlangan son yoʻq — ishlar «Eʼtibor kerak»da va bandning oʻzida soni bilan turadi. Bitta oʻquvchidan toʻlov olish formasi (MS-07, W-13) nomi oʻzgarmadi.
 - Testlar: `staff-home-day.test.tsx`, `staff-todo.test.ts`, `home-intake.test.tsx`, `home-results.test.tsx`, `revenue-split.test.tsx`.
+
+### ✅ T-552 · Oʻquvchi kartasi yangi koʻrinishda
+
+- **Sabab (egasi, 2026-12-29):** tasdiqlangan maket; «mini app ga kirish degani kerak emas». **Talablar:** FR-STU-1/2/3, 11-ux §2, MS-05, MS-23 · **Bajaruvchi:** Claude
+- **Bajarildi:** MS-05 va MS-23 bitta kartaga birlashdi: tepada 4 tugma (320/360 px da 2×2), «Umumiy» / «Natijalar» / «Toʻlovlar» boʻlaklari, 4 son, oylar boʻyicha toʻlov. «Mini Appʼga kirish» qatori yoʻq; «Telegramdan uzish» — «Tahrirlash» sahifasining pastida. API, hisob-kitob va ruxsatlar oʻzgarmadi.
+- **Dumaloq davomat belgisi (egasi, 2026-12-29):** keldi / kelmadi / K / S / boʻsh kun — bitta umumiy `MarkDot` va `MarkGrid` (`packages/ui-tg/src/mark-dot.tsx`). Karta, oʻquvchi va ota-ona natijalari, oy taqvimi va davomat tarixi shundan foydalanadi; davomat olish qatori T-556 toʻplamida shunga oʻtadi. Bosiladigan joy 320 px da ham ≥ 44 px.
+- Testlar: `mark-dot.test.tsx`, `student-card.test.ts`, `student-card-flow.test.tsx`, `student-profile.test.tsx`, `student-manage.test.tsx`.
+
+### ✅ T-553 · «Mini Appʼga kirish» kodini olib tashlash
+
+- **Sabab (egasi, 2026-12-29):** «mini app ga kirish degani kerak emas uni ortiqcha kodlarini ham tozalab tashla». Prodda 88 oʻquvchidan 1 tasida kod bor edi, u allaqachon ulangan. **Talablar:** FR-AUTH-1 · **Qaror:** Q-90, Q-128 · **Bajaruvchi:** Claude
+- **Bajarildi:** 6 xonali kod hamma joydan ketdi (Mini App, web W-06, API, bot, contracts, i18n, testlar, story, qoʻllanma). Bot chaqirmaydigan `internal/student/link-by-phone` ham. Oʻquvchi raqami bilan ulanadi (T-229), «Telegramdan uzish» qoldi. Ruxsatlar va hisob-kitob oʻzgarmadi.
+- **Keyingi bosqich:** `students.access_code_hash`, `students.access_code_updated_at` va `students_access_code_hash_uq` — bazada turibdi, hech kim oʻqimaydi va yozmaydi. Shu PR prodda ishlagach alohida migratsiya bilan olib tashlanadi (expand/contract). Audit yozuvidagi `student.access_code_reset` nomi eski yozuvlar uchun qoladi.
+- Testlar: `student-telegram.int.test.ts` (ulanish → uzish → qayta ulanish), `student-link-takeover.int.test.ts`, `telegram-card.test.tsx`.
+
+### ✅ T-556 · Davomat, baho va izoh bir roʻyxatda
+
+- **Sabab (egasi, 2026-12-29):** «3 marta qayta qayta baholash?» — ustoz roʻyxatdan bir marta oʻtsin; izoh ism bosilganda yozilsin va botga borsin. Maketlar tasdiqlangan. **Talablar:** FR-ATT-1/2/6/7, FR-GRD-1/2, BR-30, BR-31, BR-31a, BR-31b, BR-33, BR-37, MT-02 · **Bajaruvchi:** Claude
+- **Bajarildi:** ✓/✕ va yonida bitta baho (uy vazifasi), ism bosilsa — tayyor iboralar, erkin matn va kechikish daqiqasi; hammasi bitta «Saqlash» bilan. Ilgari qoʻyilgan «Faollik» bahosi ism tagida koʻrinadi. Baholash yoqilmagan guruhda ham izoh yoziladi. Xodim koʻrinishi (MS-13 → dars) ham shu ekran.
+- **Topilgan kamchilik:** oldin izoh botga faqat «kelmadi/kechikdi» xabari ichida borardi, kelgan oʻquvchiniki — hech qachon. Endi `TeacherCommentAdded` hodisasi orqali bir marta boradi. Baza oʻzgarmadi (`grade_recorded` turi oldindan bor, ishlatilmasdi).
+- Olib tashlandi: tur tanlagich, 0–5 tugmalari, qalam, kechikish oynasi, ishlatilmay qolgan alohida «Baholar» sahifasi.
+- Testlar: `comment-notice.int.test.ts`, `lesson.test.tsx`, `comment-text.test.ts`, `attendance-row.test.tsx`; e2e `attendance.spec.ts`.
+
+### ✅ T-555 · «Testlar» roʻyxati va test ichi yangi koʻrinishda
+
+- **Sabab (egasi, 2026-12-29):** tasdiqlangan maket — ochiq test koʻk kartada, natija chiziqda, test ichida pastga sochilgan ishlar bitta qatorda. **Talablar:** FR-GRD-3, FR-TST-3…7, BR-53, MT-07, MT-14, MS-25 · **Bajaruvchi:** Claude
+- **Bajarildi:** roʻyxatda boʻlimlar «Ball kiritilmagan» (qogʻoz test, birorta ball yoʻq), «Yuborilmagan» (onlayn qoralama yoki balli yozilib natijasi yuborilmagan qogʻoz test), «Tugagan»; xodimda guruh boʻyicha tanlash. Test ichida ikki asosiy son, toʻrt ish (kalit, savollar fayli, qogʻoz javob, tugatish) va uch boʻlim (Natijalar, Savollar, Kimga). Rasch chegaralari serverdan (BR-53).
+- **Qaror:** tugatish, hozir boshlash va qayta ochish endi kichik tugma boʻlgani uchun bir marta soʻraladi: tugatilganda natija ota-onalarga ketadi va qaytarilmaydi. Chiziq rangi «Natijalar»dagi bilan bir xil chegarada (`RESULTS_TONES.tests`).
+- Testlar: `test-list.test.ts`, `tests-home.test.tsx`, `online-results.test.tsx`, `online-rasch.test.tsx`, `teacher-online-test.test.tsx`.
+
+### ✅ T-556 · Qogʻoz test ballarini kiritish yangi koʻrinishda
+
+- **Sabab (egasi, 2026-12-29):** tasdiqlangan maket — ism, titul kodi va ball katagi bitta qatorda; kelmagan oʻquvchi bilinib tursin; saqlangach ota-onalarga yuborish. **Talablar:** FR-GRD-3, FR-GRD-4a, FR-GRD-6, BR-35, MT-08, MS-25 · **Bajaruvchi:** Claude
+- **Bajarildi:** `GET /tests/:id/score-sheet` (`test.manage`, scope — `TestAccessService`): test kuni guruhda boʻlganlar, Excel shablonidagi bilan bir xil kod, davomat boʻyicha kelmaganlar (`AbsentStudentsService`). MT-08: bitta asosiy tugma (saqlash → ota-onalarga yuborish), Excel bitta tugma ostida (fayl tanlash, namuna), yuborilgach faqat koʻrish. Ustunlar xaritasi va eski import koʻrinishi olib tashlandi.
+- **Qaror:** kod ustoz tomonidan berilmagan boʻlsa «Titul kodi» emas, «Raqami: LG-…» yoziladi (T-128). «Kelmagan» — test kuni shu guruhning belgilangan darslaridan birortasida ham boʻlmagan; bosilsa katak ochiladi. Davomat olinmagan boʻlsa hamma katak ochiq.
+- Testlar: `score-sheet.int.test.ts`, `test-access.int.test.ts`, `teacher-test-scores.test.tsx`, `teacher-import-review.test.tsx`, `tests-map.test.ts`.
+
+### ✅ T-557 · Ustoz tablari: Bugun, Davomat, Oʻquvchilar, Testlar, Yana
+
+- **Sabab (egasi, 2026-12-29):** maketlar tasdiqlangan — har ish oʻz tabida, guruhlar «Oʻquvchilar» ichida. Davomat belgilari hamma sahifada dumaloq. **Talablar:** FR-ATT-1/5, FR-GRD-3, FR-SAL-4, BR-30, 11-ux §2, MT-01, MT-04, MT-11, MT-17, MT-18 · **Bajaruvchi:** Claude
+- **Bajarildi:** hamma guruh oʻquvchisi bitta roʻyxatda (qidiruv, guruh, «Ulash»); «Davomat»da belgilanmay qolgan darslar; internetsiz saqlangan davomat ham belgilangan boʻlib koʻrinadi; oldingi oylar va guruhlar tushumi «Oyligim» ichida. Eski yoʻllar (`/groups`, `/schedule`, `/profile`, `/payroll/:id`) va botdagi havolalar ishlaydi. API, baza va ruxsatlar oʻzgarmadi.
+- **Qaror:** 3 va undan koʻp dars kelmagan oʻquvchi sariq; «Belgilanmay qolgan» — oxirgi 3 kun, tahrirlash mumkinligini server aytadi (`canEdit`); kompyuterda yon menyu qoladi.
+- Olib tashlandi: eski «Guruhlarim» va «Profil va oylik» sahifalari, «Bugun»dagi testlar bloki, ishlatilmay qolgan yordamchi funksiyalar.
+- Testlar: `teacher-home-flow.test.tsx`, `teacher-day.test.ts`, `teacher-students.test.ts`, `phone-nav.test.ts`, `teacher-more-flow.test.tsx`; e2e `intro`, `oral`, `question-test`.
 
 ### ✅ T-560 · Yozishmaga biriktirilgan fayl uchun ustun
 

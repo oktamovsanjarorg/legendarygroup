@@ -1,7 +1,6 @@
 import type {
   GroupLeaderboardResponse,
   GroupListItem,
-  LessonAttendance,
   LessonDto,
   RosterResult,
 } from '@lg/contracts';
@@ -9,7 +8,6 @@ import type { GroupStudent } from '../screens/teacher/group.js';
 import type { TeacherGroup } from '../screens/teacher/groups.js';
 import type { LessonInfo } from '../screens/teacher/lesson-header.js';
 import type { ScheduleLesson } from '../screens/teacher/schedule.js';
-import type { LessonState, TodayLesson } from '../screens/teacher/today.js';
 import { atTashkent } from './time.js';
 
 /** Guruh → kurs nomi (dars javobida kurs yo'q). */
@@ -33,36 +31,6 @@ export const activeLessons = (lessons: readonly LessonDto[]): LessonDto[] =>
   lessons
     .filter((l) => l.status !== 'cancelled')
     .sort((a, b) => `${a.date}${a.startTime}`.localeCompare(`${b.date}${b.startTime}`));
-
-/** Davomat bo'yicha "keldi" (kech qolgan ham — FR-ATT-2) va jami. */
-export function attendanceCount(a: LessonAttendance): { present: number; total: number } {
-  const present = a.records.filter((r) => r.status === 'present' || r.status === 'late').length;
-  return { present, total: a.expectedStudents.length };
-}
-
-/**
- * Bugungi dars holati: belgilangan bo'lsa — son; boshlanmagan — "kutilmoqda"; davom etmoqda —
- * "hozir"; tugagan, belgilanmagan — "belgilanmagan" (FR-ATT-5).
- */
-export function lessonState(info: LessonInfo, now: Date, att?: LessonAttendance): LessonState {
-  if (att && att.records.length > 0) return { kind: 'marked', ...attendanceCount(att) };
-  if (now < info.startsAt) return { kind: 'upcoming' };
-  if (now < info.endsAt) return { kind: 'now' };
-  return { kind: 'unmarked' };
-}
-
-export function todayLessons(
-  lessons: readonly LessonDto[],
-  groups: readonly GroupListItem[],
-  attendance: ReadonlyMap<string, LessonAttendance>,
-  now: Date,
-): TodayLesson[] {
-  const courses = courseNames(groups);
-  return activeLessons(lessons).map((l) => {
-    const info = lessonInfo(l, courses);
-    return { ...info, state: lessonState(info, now, attendance.get(l.id)) };
-  });
-}
 
 export const scheduleLessons = (
   lessons: readonly LessonDto[],

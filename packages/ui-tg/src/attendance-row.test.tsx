@@ -1,29 +1,34 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AttendanceRow } from './attendance-row.js';
+import { BottomSheet } from './bottom-sheet.js';
 
 afterEach(cleanup);
 
 describe('AttendanceRow (MT-02, FR-ATT-1/2)', () => {
-  it('qator bosilsa — holat almashadi; baho katagi va qalam holatga tegmaydi', () => {
+  it('✓/✕ — belgi, ism — izoh oynasi; baho katagi ikkalasiga ham tegmaydi', () => {
     const onToggle = vi.fn();
+    const onName = vi.fn();
     render(
       <AttendanceRow
         name="Ali"
         mark={{ kind: 'present' }}
         onToggle={onToggle}
+        onName={onName}
+        nameHint="izoh yozish"
         field={<input aria-label="baho" />}
-        action={<button type="button">izoh</button>}
       />,
     );
     fireEvent.click(screen.getByLabelText('baho'));
-    fireEvent.click(screen.getByText('izoh'));
     expect(onToggle).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Ali: Keldi' }));
     expect(onToggle).toHaveBeenCalledOnce();
+    expect(onName).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /izoh yozish/ }));
+    expect(onName).toHaveBeenCalledOnce();
   });
 
-  it('holat matn bilan (faqat rang emas), sababi ism tagida', () => {
+  it('holat ekran oʻquvchisiga matn bilan, sababi ism tagida; ism bosilmaydi', () => {
     render(
       <AttendanceRow
         name="Vali"
@@ -32,13 +37,36 @@ describe('AttendanceRow (MT-02, FR-ATT-1/2)', () => {
         onToggle={vi.fn()}
       />,
     );
-    expect(screen.getByRole('button', { name: 'Vali: Kelmadi' })).toBeTruthy();
-    expect(screen.getByText('Kelmadi')).toBeTruthy();
+    expect(screen.getAllByRole('button')).toEqual([
+      screen.getByRole('button', { name: 'Vali: Kelmadi' }),
+    ]);
     expect(screen.getByText('Kasal, onasi aytdi')).toBeTruthy();
   });
 
-  it('qulflangan — bosib boʻlmaydi', () => {
-    render(<AttendanceRow name="Ali" mark={{ kind: 'present' }} disabled onToggle={vi.fn()} />);
+  it('BR-30: qulflangan — bosib boʻlmaydi; belgisi yoʻq — «Belgilanmagan»', () => {
+    const { rerender } = render(
+      <AttendanceRow name="Ali" mark={{ kind: 'present' }} locked onToggle={vi.fn()} />,
+    );
     expect(screen.getByRole('button', { name: 'Ali: Keldi' })).toHaveProperty('disabled', true);
+    rerender(
+      <AttendanceRow name="Ali" mark={{ kind: 'present' }} locked unmarked onToggle={vi.fn()} />,
+    );
+    expect(screen.getByRole('button', { name: 'Ali: Belgilanmagan' })).toBeTruthy();
+  });
+});
+
+describe('BottomSheet', () => {
+  it('fon va Esc yopadi, ichini bosish — yoʻq', () => {
+    const onClose = vi.fn();
+    render(
+      <BottomSheet label="Ali" onClose={onClose}>
+        <p>ichi</p>
+      </BottomSheet>,
+    );
+    fireEvent.click(screen.getByText('ichi'));
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    fireEvent.click(screen.getByRole('dialog').parentElement!);
+    expect(onClose).toHaveBeenCalledTimes(2);
   });
 });

@@ -26,7 +26,6 @@ export const studentDetail: StudentDetail = {
   notes: null,
   photoFileId: null,
   guardians: [],
-  accessCodeSet: true,
   telegramLinked: true,
   createdAt: '2026-09-01T05:00:00Z',
   updatedAt: '2026-09-01T05:00:00Z',

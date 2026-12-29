@@ -38,6 +38,7 @@ const status = async (method: 'GET' | 'POST' | 'PUT', url: string, token: string
 const TOUCHES = (id: string) =>
   [
     ['GET', `tests/${id}`],
+    ['GET', `tests/${id}/score-sheet`],
     ['GET', `tests/${id}/online`],
     ['GET', `tests/${id}/key`],
     ['GET', `tests/${id}/paper`],

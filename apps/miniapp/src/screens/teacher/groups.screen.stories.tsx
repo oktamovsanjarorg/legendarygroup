@@ -1,11 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { miniappMessages as t } from '@lg/i18n';
+import { RowButton } from '@lg/ui-tg';
 import { OfflineFrame, stateStories, TabRoot } from '../story-kit.js';
 import { GroupView } from './group.js';
 import { GroupsView } from './groups.js';
 import { GROUP_STUDENTS, GROUPS } from './mock.js';
+import { GROUP_ROWS, HOME_TODAY, TEACHER_STUDENTS } from './mock-home.js';
+import { TeacherStudentsView, type TeacherStudentsProps } from './students.js';
 
 const noop = () => undefined;
-const meta: Meta = { title: 'miniapp/Ustoz/MT-04–05 Guruhlar' };
+const meta: Meta = { title: 'miniapp/Ustoz/MT-04–05 Oʻquvchilar va guruh' };
 export default meta;
 type Story = StoryObj<typeof meta>;
 
@@ -18,27 +22,37 @@ const main = GROUPS[0] ?? {
 };
 const assistant = GROUPS[2] ?? main;
 
+const students = (over: Partial<TeacherStudentsProps> = {}) => (
+  <TeacherStudentsView
+    today={HOME_TODAY}
+    groups={GROUP_ROWS}
+    students={TEACHER_STUDENTS}
+    onGroup={noop}
+    onStudent={noop}
+    invite={() => (
+      <RowButton tone="soft" onClick={noop}>
+        {t.teacherStudents.invite}
+      </RowButton>
+    )}
+    {...over}
+  />
+);
+
 export const MT04_List: Story = {
   tags: ['primary'],
-  render: () => (
-    <TabRoot active="/groups">
-      <GroupsView groups={GROUPS} onOpen={noop} />
-    </TabRoot>
-  ),
+  render: () => <TabRoot active="/groups">{students()}</TabRoot>,
 };
-export const MT04_Empty: Story = {
-  render: () => (
-    <TabRoot active="/groups">
-      <GroupsView groups={[]} onOpen={noop} />
-    </TabRoot>
-  ),
+/** Guruhlar keldi, oʻquvchilar yuklanyapti. */
+export const MT04_ListLoading: Story = {
+  render: () => <TabRoot active="/groups">{students({ students: undefined })}</TabRoot>,
 };
-export const MT04_Offline: Story = {
-  render: () => (
-    <OfflineFrame>
-      <GroupsView groups={GROUPS} onOpen={noop} />
-    </OfflineFrame>
-  ),
+export const MT04_NoStudents: Story = {
+  render: () => <TabRoot active="/groups">{students({ students: [] })}</TabRoot>,
+};
+export const MT04_Offline: Story = { render: () => <OfflineFrame>{students()}</OfflineFrame> };
+/** Eʼlon uchun guruh tanlash (`/pick/announce`). */
+export const PickGroup: Story = {
+  render: () => <GroupsView groups={GROUPS} onOpen={noop} title={t.pickGroup.announce} />,
 };
 export const MT05_MainTeacher: Story = {
   tags: ['primary'],

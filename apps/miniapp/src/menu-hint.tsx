@@ -1,35 +1,51 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { Menu, X } from 'lucide-react';
+import { Menu, Users, X } from 'lucide-react';
 import { useState } from 'react';
 
-const KEY = 'lg_menu_moved';
+/** Nima koʻchgani: xodimda ☰ oʻrniga «Yana», ustozda guruhlar «Oʻquvchilar» ichida (T-557). */
+const HINTS = {
+  staff: {
+    key: 'lg_menu_moved',
+    icon: Menu,
+    title: `${t.staffMore.moved}.`,
+    text: t.staffMore.movedHint,
+  },
+  teacher: {
+    key: 'lg_groups_moved',
+    icon: Users,
+    title: t.teacherHome.moved,
+    text: '',
+  },
+} as const;
+export type MenuHintKind = keyof typeof HINTS;
 
 /** Xotira yopiq boʻlsa (eski WebView) — eslatma chiqmaydi: har ochilishda takrorlanmasin. */
-function seen(): boolean {
+function seen(key: string): boolean {
   try {
-    return localStorage.getItem(KEY) === '1';
+    return localStorage.getItem(key) === '1';
   } catch {
     return true;
   }
 }
 
-/** «☰» oʻrniga pastki «Yana» (T-545): bir martalik eslatma, ✕ bilan yopiladi. */
-export function MenuHint() {
-  const [hidden, setHidden] = useState(seen);
+/** Boʻlim joyi oʻzgargani haqida bir martalik eslatma, ✕ bilan yopiladi (T-545). */
+export function MenuHint({ kind }: { kind: MenuHintKind }) {
+  const { key, icon: Icon, title, text } = HINTS[kind];
+  const [hidden, setHidden] = useState(() => seen(key));
   if (hidden) return null;
   const close = () => {
     setHidden(true);
     try {
-      localStorage.setItem(KEY, '1');
+      localStorage.setItem(key, '1');
     } catch {
       // Saqlanmasa — shu ochilishda yopiq turadi.
     }
   };
   return (
     <div className="mx-3.5 mt-3 flex items-center gap-3 rounded-[18px] bg-primary/10 py-1.5 pr-1.5 pl-3.5">
-      <Menu className="size-5 shrink-0 text-primary" aria-hidden />
+      <Icon className="size-5 shrink-0 text-primary" aria-hidden />
       <p className="min-w-0 flex-1 text-sm text-text">
-        <b>{t.staffMore.moved}.</b> {t.staffMore.movedHint}
+        <b>{title}</b> {text}
       </p>
       <button
         type="button"

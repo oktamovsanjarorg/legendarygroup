@@ -51,6 +51,10 @@ export const botMessages = {
   },
   /** T-229 (Q-131): havolasiz kelgan — oʻquvchi; ism → raqam → ustoz tasdigʻi. */
   join: {
+    studentGreeting:
+      '🎓 Assalomu alaykum, {name}!\n\nIlovani ochish uchun pastdagi tugmani bosing.',
+    inUse:
+      'Bu oʻquvchi yoki telefon raqami boshqa Telegram akkauntga bogʻlangan. Administratorga murojaat qiling.',
     working: '⏳',
     askName:
       '✍️ Ustoz sizni tanishi uchun <b>ism va familiyangizni</b> yozing, hujjatdagidek.\n\nMasalan: <i>Dilnura Allayarova</i>\n\n<i>Ota-onalar farzandi yoki ustoz yuborgan havola orqali ulanadi.</i>',
@@ -91,20 +95,6 @@ export const botMessages = {
     alreadyLinked: 'Siz <b>{student}</b>ga allaqachon ulangansiz.',
     ownPhone:
       'Bu raqam oʻquvchining oʻziniki. Havolani ota-onangizga yuboring — ular oʻz raqami bilan ulanadi.',
-  },
-  studentLogin: {
-    greeting: '🎓 Assalomu alaykum, {name}!\n\nIlovani ochish uchun pastdagi tugmani bosing.',
-    enterCodeButton: '🎓 Men oʻquvchiman',
-    promptCode:
-      'Oʻquvchi profiliga kirish uchun administrator bergan 6 xonali maxfiy kodni yuboring:',
-    needContact:
-      'Oʻquvchi sifatida kirish uchun avval telefon raqamingizni ulashing (pastdagi tugma orqali).',
-    success: '✅ Xush kelibsiz, {name}!\n\nProfilingiz muvaffaqiyatli bogʻlandi.',
-    invalidCode: 'Kiritilgan kod yoki telefon mos kelmadi. Kodni Admindan soʻrang.',
-    rateLimited: 'Juda koʻp notoʻgʻri urinish. 15 daqiqadan soʻng qayta urinib koʻring.',
-    alreadyLinked: 'Siz allaqachon oʻquvchi profiliga bogʻlangansiz.',
-    inUse:
-      'Bu oʻquvchi yoki telefon raqami boshqa Telegram akkauntga bogʻlangan. Administratorga murojaat qiling.',
   },
   /** Q-99: xodimga yangi ish (bildirishnoma; matnda shaxsiy maʼlumot — ism xolos). */
   /** FR-ATT-5: davomat belgilanmagan eslatmasi. */

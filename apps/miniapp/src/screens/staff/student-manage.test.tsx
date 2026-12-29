@@ -53,9 +53,8 @@ describe('MS-05 boshqaruv: guruhdan chiqarish va arxiv (T-144, FR-STU-6, Q-93)',
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('arxivda — belgisi va «Arxivdan chiqarish»', () => {
+  it('arxivda — «Arxivdan chiqarish»', () => {
     const fns = card({ groups: [], past: [], leaveFrom: null, canArchive: true, archived: true });
-    expect(screen.getByText(c.archived)).toBeTruthy();
     fireEvent.click(screen.getByText(c.restore));
     expect(fns.onRestore).toHaveBeenCalledOnce();
   });

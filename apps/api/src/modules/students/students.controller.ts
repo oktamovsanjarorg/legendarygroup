@@ -13,7 +13,6 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   CreateStudentRequest,
-  type StudentAccessCodeResult,
   type StudentCounts,
   StudentCountsQuery,
   type StudentDetail,
@@ -149,18 +148,6 @@ export class StudentsController {
   @ApiOperation({ summary: 'Arxivdan chiqarish' })
   restore(@Param('id', ParseUUIDPipe) id: string, @Req() req: FastifyRequest) {
     return this.students.setArchived(auditContext(req), id, 'restore');
-  }
-
-  @Post(':id/access-code')
-  @RequirePermission('student.manage')
-  @NoAudit('StudentsService.generateAccessCode ichida')
-  @ApiOperation({ summary: 'Shaxsiy 6 xonali kirish kodi yaratish / yangilash (T-126)' })
-  generateAccessCode(
-    @Param('id', ParseUUIDPipe) id: string,
-    @CurrentUser() user: RequestUser,
-    @Req() req: FastifyRequest,
-  ): Promise<StudentAccessCodeResult> {
-    return this.students.generateAccessCode(auditContext(req), user, id);
   }
 
   @Post(':id/telegram-unlink')

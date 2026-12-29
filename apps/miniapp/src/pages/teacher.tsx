@@ -1,66 +1,14 @@
-import { formatPeriod, miniappMessages as t } from '@lg/i18n';
+import { miniappMessages as t } from '@lg/i18n';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useClock } from '../data/deps.js';
 import { QueryView } from '../data/query-view.js';
-import {
-  useTeacherGroup,
-  useTeacherGroups,
-  useTeacherToday,
-  useTeacherWeek,
-} from '../data/teacher.js';
-import { useOwnPayroll, useOwnPayrollDetail } from '../data/payroll.js';
-import { useOwnRevenue } from '../data/revenue-split.js';
+import { useTeacherGroup, useTeacherWeek } from '../data/teacher.js';
 import { GroupView } from '../screens/teacher/group.js';
-import { PayrollDetailView, PayrollView } from '../screens/teacher/payroll.js';
-import { GroupsView } from '../screens/teacher/groups.js';
 import { ScheduleView } from '../screens/teacher/schedule.js';
-import { TodayView } from '../screens/teacher/today.js';
-import { HomeResults } from './home-results.js';
 import { useMe } from '../session/session.js';
-import { TeacherChatEntry } from './chat-entry.js';
-import { TodayTests } from './teacher-tests.js';
 
-/** Ustoz tablari (T-114) — haqiqiy API. */
-export function TeacherTodayPage() {
-  const navigate = useNavigate();
-  const query = useTeacherToday();
-  return (
-    <QueryView query={query}>
-      {(lessons) => (
-        <TodayView
-          lessons={lessons}
-          onOpen={(l) => void navigate({ to: '/lesson/$id', params: { id: l.id } })}
-          onSchedule={() => void navigate({ to: '/schedule' })}
-          results={
-            <>
-              <TodayTests />
-              <TeacherChatEntry />
-              <HomeResults />
-            </>
-          }
-        />
-      )}
-    </QueryView>
-  );
-}
-
-export function TeacherGroupsPage() {
-  const me = useMe();
-  const navigate = useNavigate();
-  const query = useTeacherGroups(me.id);
-  return (
-    <QueryView query={query}>
-      {(groups) => (
-        <GroupsView
-          groups={groups}
-          onOpen={(g) => void navigate({ to: '/group/$id', params: { id: g.id } })}
-        />
-      )}
-    </QueryView>
-  );
-}
-
+/** Ustozning jadvali va guruhi (T-114) — haqiqiy API. */
 export function TeacherSchedulePage() {
   const clock = useClock();
   const navigate = useNavigate();
@@ -116,36 +64,4 @@ export function TeacherGroupPage() {
       }
     </QueryView>
   );
-}
-
-/** MT-11 profil va oylik (T-402, FR-SAL-4). */
-export function TeacherProfilePage() {
-  const navigate = useNavigate();
-  const query = useOwnPayroll();
-  const revenue = useOwnRevenue().data;
-  return (
-    <QueryView query={query}>
-      {(months) => (
-        <PayrollView
-          months={months}
-          revenue={
-            revenue && {
-              title: t.payroll.revenue.replace('{m}', formatPeriod(revenue.period)),
-              rows: revenue.rows,
-            }
-          }
-          onOpen={(m) => void navigate({ to: '/payroll/$id', params: { id: m.id } })}
-          onSettings={() => void navigate({ to: '/settings' })}
-          onResults={() => void navigate({ to: '/results/overview' })}
-          onAnnounce={() => void navigate({ to: '/pick/$action', params: { action: 'announce' } })}
-        />
-      )}
-    </QueryView>
-  );
-}
-
-export function TeacherPayrollPage() {
-  const { id } = useParams({ from: '/payroll/$id' });
-  const query = useOwnPayrollDetail(id);
-  return <QueryView query={query}>{(d) => <PayrollDetailView d={d} />}</QueryView>;
 }

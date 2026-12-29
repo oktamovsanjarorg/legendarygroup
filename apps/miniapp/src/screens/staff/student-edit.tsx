@@ -1,57 +1,102 @@
 import { ACQUISITION_SOURCES, GENDERS, type StudentDetail } from '@lg/contracts';
 import { formatPhone, formatYmd, miniappMessages as t } from '@lg/i18n';
-import { ListItem, Section, TextArea, TextField, useMainButton } from '@lg/ui-tg';
-import { CalendarCheck, KeyRound, Pencil, ReceiptText } from 'lucide-react';
+import {
+  ListItem,
+  Section,
+  StatusChip,
+  TextArea,
+  TextField,
+  ToneIcon,
+  useMainButton,
+} from '@lg/ui-tg';
+import { Unlink } from 'lucide-react';
+import { useState } from 'react';
 import { type StudentForm, studentFormReady } from '../../data/staff-profile.js';
-import { Fields, InfoSection, Screen } from './form-kit.js';
-import { ChoiceSection } from './kit.js';
+import { Fields, type InfoItem, Screen } from './form-kit.js';
+import { ChoiceSection, ConfirmSheet } from './kit.js';
 
 const c = t.staffProfile;
+const h = t.studentHome;
 const NONE = '';
 
-/** Kartochkadagi shaxsiy ma'lumotlar (faqat kiritilganlari). */
-export const StudentInfo = ({ s }: { s: StudentDetail }) => (
-  <InfoSection
-    title={c.info}
-    items={[
-      { label: c.phone, value: s.phone && formatPhone(s.phone) },
-      { label: c.birthDate, value: s.birthDate && formatYmd(s.birthDate) },
-      { label: c.gender, value: s.gender && c.genders[s.gender] },
-      { label: c.school, value: s.school },
-      { label: c.grade, value: s.grade },
-      { label: c.source, value: s.source && t.leads.sources[s.source] },
-      { label: c.notes, value: s.notes },
-    ]}
-  />
+const Cell = ({ label, value }: InfoItem) => (
+  <div className="flex min-w-0 flex-col">
+    <dd className="leading-snug font-semibold break-words text-text">{value}</dd>
+    <dt className="order-1 text-sm text-text-muted">{label}</dt>
+  </div>
 );
 
-export interface StudentLinksProps {
-  onFinance?: () => void;
-  onAttendance?: () => void;
-  onAccess?: () => void;
-  onEdit?: () => void;
+const filled = (items: readonly InfoItem[]) => items.filter((i) => Boolean(i.value));
+
+/** Kartadagi shaxsiy maʼlumotlar: qisqasi ikki ustunda, uzuni toʻliq qatorda; boʻshi chiqmaydi. */
+export function StudentInfo({ s }: { s: StudentDetail }) {
+  const short = filled([
+    { label: h.phone, value: s.phone && formatPhone(s.phone) },
+    { label: c.gender, value: s.gender && c.genders[s.gender] },
+    { label: c.birthDate, value: s.birthDate && formatYmd(s.birthDate) },
+    { label: c.grade, value: s.grade },
+  ]);
+  const long = filled([
+    { label: c.school, value: s.school },
+    { label: c.source, value: s.source && t.leads.sources[s.source] },
+    { label: c.notes, value: s.notes },
+  ]);
+  if (short.length + long.length === 0) return null;
+  return (
+    <Section title={h.info}>
+      <li className="p-3.5">
+        <dl className="flex flex-col gap-3.5">
+          {short.length > 0 && (
+            <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-3.5 min-[375px]:grid-cols-[1.2fr_1fr]">
+              {short.map((i) => (
+                <Cell key={i.label} {...i} />
+              ))}
+            </div>
+          )}
+          {long.map((i) => (
+            <Cell key={i.label} {...i} />
+          ))}
+        </dl>
+      </li>
+    </Section>
+  );
 }
 
-/** Kartochkadan ichki ekranlarga o'tish — ruxsatga qarab. */
-export function StudentLinks(p: StudentLinksProps) {
-  const items = [
-    { icon: ReceiptText, title: c.finance, run: p.onFinance },
-    { icon: CalendarCheck, title: c.attendance, run: p.onAttendance },
-    { icon: KeyRound, title: c.access, run: p.onAccess },
-    { icon: Pencil, title: c.edit, run: p.onEdit },
-  ].filter((i) => i.run);
-  if (items.length === 0) return null;
+/** Oʻquvchining oʻz Telegrami: notoʻgʻri hisob ulanib qolsa — uziladi (T-126, D6). */
+function TelegramSection(p: { linked: boolean; busy: boolean; onUnlink: () => void }) {
+  const [ask, setAsk] = useState(false);
   return (
     <Section>
-      {items.map(({ icon: Icon, title, run }) => (
+      <ListItem
+        title={h.telegram}
+        after={
+          <StatusChip tone={p.linked ? 'success' : 'muted'}>
+            {p.linked ? h.telegramOn : h.telegramOff}
+          </StatusChip>
+        }
+      />
+      {p.linked && (
         <ListItem
-          key={title}
-          before={<Icon className="size-5" aria-hidden />}
-          title={title}
-          chevron
-          onClick={run}
+          before={<ToneIcon icon={Unlink} tone="red" />}
+          title={<span className="text-danger">{h.unlink}</span>}
+          disabled={p.busy}
+          onClick={() => setAsk(true)}
         />
-      ))}
+      )}
+      {ask && (
+        <li>
+          <ConfirmSheet
+            open
+            danger
+            title={h.unlinkTitle}
+            action={h.unlink}
+            onClose={() => setAsk(false)}
+            onConfirm={p.onUnlink}
+          >
+            <p className="px-4 pb-3 text-sm text-text-muted">{h.unlinkText}</p>
+          </ConfirmSheet>
+        </li>
+      )}
     </Section>
   );
 }
@@ -91,6 +136,7 @@ export function StudentEditView(p: {
   saving: boolean;
   onForm: (f: StudentForm) => void;
   onSave: () => void;
+  telegram: { linked: boolean; busy: boolean; onUnlink: () => void };
 }) {
   const { form, today, onForm } = p;
   useMainButton({
@@ -129,6 +175,7 @@ export function StudentEditView(p: {
           onChange={(e) => onForm({ ...form, notes: e.target.value })}
         />
       </Fields>
+      <TelegramSection {...p.telegram} />
     </Screen>
   );
 }

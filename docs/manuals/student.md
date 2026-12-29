@@ -7,12 +7,10 @@ Oʻquvchilar oʻz dars jadvali, bugungi darslari, davomati, baholari va test nat
 ## 1. Botga ulanish va tizimga kirish
 
 1. Telegramda rasmiy botga kiring va `/start` bosing.
-2. **«🎓 Men oʻquvchiman»** tugmasini bosing, keyin **«Telefon raqamni ulashish»** tugmasi bilan raqamingizni yuboring (oʻzingizning yoki ota-onangizning raqami — markazda qaysi biri yozilgan boʻlsa).
-   - Tugmani bosmasdan raqam yuborgan boʻlsangiz va raqam bazada topilmasa, bot «Siz ota-onamisiz yoki oʻquvchimisiz?» deb soʻraydi — **«🎓 Men oʻquvchiman»** ni tanlang. `/student` buyrugʻi ham shu.
-3. Administrator yoki filial rahbaridan olgan **6 xonali maxfiy kirish kodingizni** (masalan, `849201`) xabar sifatida yuboring:
-   - Kod toʻgʻri kiritilgach, Telegram profilingiz oʻquvchi kartochkasiga biriktiriladi.
-   - Mini Appʼni ochish tugmasi paydo boʻladi.
-   - _Xavfsizlik qoidasi:_ Kod ketma-ket 5 marta notoʻgʻri kiritilsa, tizim 15 daqiqaga bloklanadi.
+2. Bot soʻraganda **ism va familiyangizni** hujjatdagidek yozing.
+3. **«Telefon raqamni ulashish»** tugmasini bosing — kod kerak emas:
+   - Raqamingiz markazdagi yozuvga mos boʻlsa, darhol ulanasiz va Mini Appʼni ochish tugmasi chiqadi.
+   - Mos kelmasa, soʻrovingiz ustozga yuboriladi; u tasdiqlagach bot xabar beradi.
 
 ---
 
@@ -51,4 +49,4 @@ Oʻquvchi Mini App pastki panelida 4 ta asosiy boʻlim mavjud:
 ## 3. Maxfiylik va Xavfsizlik
 
 - **Koʻrinmaydi:** Oʻquvchi panelida toʻlovlar, shartnoma summalari, oylik toʻlov qarzlari, ota-onalarning telefon raqamlari yoki boshqa oʻquvchilarning shaxsiy maʼlumotlari koʻrsatilmaydi.
-- **Telegramni uzish:** Agar telefoningiz yoki Telegram akkauntingiz oʻzgarsa, markaz administratoriga murojaat qiling; administrator kartochkangizdan Telegramni uzib beradi va yangi 6 xonali kod taqdim etadi.
+- **Telegramni uzish:** Agar telefoningiz yoki Telegram akkauntingiz oʻzgarsa, markaz administratoriga murojaat qiling; administrator kartochkangizdan Telegramni uzib beradi, keyin botga yangi akkauntdan kirib raqamingizni ulashasiz.

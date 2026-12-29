@@ -13,6 +13,9 @@ import {
   AttendanceNoticeProcessor,
 } from './attendance-notice.processor.js';
 
+/** Izoh davomat xabaridan keyinroq: «kelmadi/kechikdi» uni olib ketgan boʻlsa takrorlanmaydi. */
+const COMMENT_MARGIN_MS = 30_000;
+
 @Injectable()
 export class AttendanceNoticeService implements OnModuleInit {
   private readonly logger = new Logger(AttendanceNoticeService.name);
@@ -29,6 +32,9 @@ export class AttendanceNoticeService implements OnModuleInit {
   onModuleInit(): void {
     this.eventHandlers.on('AttendanceMarked', 'attendance.notice-scheduler', async (event) => {
       await this.handleAttendanceMarked(event.payload);
+    });
+    this.eventHandlers.on('TeacherCommentAdded', 'attendance.comment-notice', async (event) => {
+      await this.scheduleComment(event.payload.commentId);
     });
   }
 
@@ -67,6 +73,22 @@ export class AttendanceNoticeService implements OnModuleInit {
   async scheduleNotice(lessonId: string, studentId: string): Promise<void> {
     const windowMs = (await this.resolveNoticeWindowMinutes()) * 60 * 1000;
     await this.enqueue({ lessonId, studentId }, windowMs + this.quietDelay(windowMs));
+  }
+
+  /** BR-31b: ustoz izohi — davomat xabari bilan bir xil oyna va sokin soat. */
+  async scheduleComment(commentId: string): Promise<void> {
+    const windowMs = (await this.resolveNoticeWindowMinutes()) * 60 * 1000;
+    await this.queues.queue(QUEUES.attendanceNotice).add(
+      'send-comment',
+      { commentId },
+      {
+        ...RETRY,
+        delay: windowMs + this.quietDelay(windowMs) + COMMENT_MARGIN_MS,
+        jobId: `att-comment-${commentId}`,
+        removeOnComplete: true,
+        removeOnFail: true,
+      },
+    );
   }
 
   /**
