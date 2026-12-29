@@ -34,7 +34,7 @@ export const staffMessages = {
   staffMore: {
     title: 'Yana',
     other: 'Boshqa imkoniyatlar',
-    otherRest: '{names} va yana {n} ta',
+    otherRest: '{names} va yana {n}\u00a0ta',
     search: 'Nima kerak?',
     clear: 'Tozalash',
     empty: 'Bunday boʻlim topilmadi',
