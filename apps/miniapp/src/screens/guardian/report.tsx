@@ -18,8 +18,8 @@ export interface ChildReport {
 export function ReportView({ r, onPdf }: { r: ChildReport; onPdf: () => void }) {
   useMainButton({ text: t.report.pdf, onClick: onPdf, visible: r.hasPdf });
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
-      <header className="px-2">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+      <header className="px-1">
         <h1 className="text-xl font-semibold text-text">
           {r.kind === 'weekly' ? t.report.weekly : t.report.monthly}
         </h1>
@@ -52,10 +52,7 @@ export function ReportView({ r, onPdf }: { r: ChildReport; onPdf: () => void }) 
       {r.comments.length > 0 && (
         <Section title={t.results.teacherComments}>
           {r.comments.map((c) => (
-            <li
-              key={c.teacher}
-              className="flex flex-col gap-1 border-b border-border px-4 py-3 last:border-0"
-            >
+            <li key={c.teacher} className="flex flex-col gap-1 px-3.5 py-3">
               <p className="text-base text-text">{c.text}</p>
               <span className="text-sm text-text-muted">{c.teacher}</span>
             </li>

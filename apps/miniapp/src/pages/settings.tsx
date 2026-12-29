@@ -32,9 +32,9 @@ export function SettingsPage() {
     }
   };
   return (
-    <main className="flex flex-col gap-2 p-4">
+    <main className="flex flex-col gap-2 px-3.5 py-4">
       <h1 className="px-1 pb-2 text-xl font-semibold text-text">{t.settings.title}</h1>
-      <h2 className="px-1 text-sm uppercase text-text-muted">{t.settings.role}</h2>
+      <h2 className="px-1 text-sm text-text-muted">{t.settings.role}</h2>
       <RoleList
         roles={me.roles}
         current={me.activeRole}

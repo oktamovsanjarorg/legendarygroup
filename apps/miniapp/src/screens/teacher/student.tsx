@@ -74,10 +74,7 @@ function Comments({ items }: { items: readonly StudentComment[] }) {
         <ListItem title={<span className="text-text-muted">{t.student.noComments}</span>} />
       ) : (
         items.map((c) => (
-          <li
-            key={c.id}
-            className="flex flex-col gap-1.5 border-b border-border px-4 py-3 last:border-0"
-          >
+          <li key={c.id} className="flex flex-col gap-1.5 px-3.5 py-3">
             <p className="text-base text-text">{c.text}</p>
             <span className="flex items-center gap-2 text-sm text-text-muted">
               {formatDateShort(c.date)}
@@ -94,8 +91,8 @@ function Comments({ items }: { items: readonly StudentComment[] }) {
 export function StudentView({ profile, canComment, onAddComment, onReport, invite }: Props) {
   useMainButton({ text: t.student.addComment, onClick: onAddComment, visible: canComment });
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
-      <header className="px-2">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+      <header className="px-1">
         <h1 className="text-xl font-semibold text-text">{profile.name}</h1>
         <p className="text-sm text-text-muted">{profile.groupName}</p>
       </header>
@@ -106,7 +103,7 @@ export function StudentView({ profile, canComment, onAddComment, onReport, invit
       )}
       {invite}
       <section className="flex flex-col gap-1.5">
-        <h2 className="px-4 text-sm uppercase tracking-wide text-text-muted">
+        <h2 className="px-1 text-[15px] font-semibold text-text-muted">
           {t.student.attendance} · {profile.month.title}
         </h2>
         <AttendanceCalendar {...profile.month} />

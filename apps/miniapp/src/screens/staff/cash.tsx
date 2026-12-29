@@ -131,8 +131,8 @@ export function CashView(p: CashViewProps) {
     onClick: () => setConfirm(true),
   });
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
-      <h1 className="px-2 text-2xl font-bold text-text">{c.title}</h1>
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+      <h1 className="px-1 text-2xl font-bold text-text">{c.title}</h1>
       <TextField
         label={c.date}
         type="date"

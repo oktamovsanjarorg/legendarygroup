@@ -107,7 +107,7 @@ export function PayMonths(props: PayMonthsProps) {
   };
   return (
     <section className="flex flex-col gap-1.5">
-      <h2 className="px-4 text-sm uppercase tracking-wide text-text-muted">{p.title}</h2>
+      <h2 className="px-1 text-[15px] font-semibold text-text-muted">{p.title}</h2>
       <div className="grid grid-cols-3 gap-2">
         {months.slice(0, count).map((m) => (
           <MonthButton

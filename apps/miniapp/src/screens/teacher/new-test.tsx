@@ -94,8 +94,8 @@ export function NewTestView(p: NewTestProps) {
   });
   const Arrow = more ? ChevronUp : ChevronDown;
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
-      <h1 className="px-2 text-xl font-semibold text-text">{n.title}</h1>
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+      <h1 className="px-1 text-xl font-semibold text-text">{n.title}</h1>
       {p.errors.length > 0 && (
         <ul role="alert" className="rounded-xl bg-danger-bg p-3 text-sm text-danger">
           {p.errors.map((e) => (

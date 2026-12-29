@@ -47,8 +47,8 @@ export function OnlineKeyView({
     loading: saving,
   });
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3">
-      <header className="px-2">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-3">
+      <header className="px-1">
         <h1 className="text-xl font-semibold text-text">{m.keyTitle}</h1>
         <p className="text-sm text-text-muted">{title}</p>
       </header>
@@ -61,7 +61,7 @@ export function OnlineKeyView({
         onChange={(e) => setText(e.target.value)}
       />
       <p className="-mt-2 px-4 text-sm text-text-muted">{m.keyHint}</p>
-      <p className="px-2 text-sm text-text-muted tabular-nums">
+      <p className="px-1 text-sm text-text-muted tabular-nums">
         {m.keyPreview
           .replace('{done}', String(cells.filter(Boolean).length))
           .replace('{total}', String(choiceCount))}
@@ -72,7 +72,7 @@ export function OnlineKeyView({
         <WrittenKey from={choiceCount + 1} value={written} onChange={setWritten} />
       )}
       <KeyErrors errors={errors} />
-      {!isDraft && <p className="px-2 text-sm text-text-muted">{m.keyRegradeHint}</p>}
+      {!isDraft && <p className="px-1 text-sm text-text-muted">{m.keyRegradeHint}</p>}
     </main>
   );
 }
@@ -95,7 +95,7 @@ function Twice({ text }: { text: string }) {
   const questions = readAnswers(text).twice;
   if (questions.length === 0) return null;
   return (
-    <p role="alert" className="px-2 text-sm text-danger">
+    <p role="alert" className="px-1 text-sm text-danger">
       {t.newTest.twice.replace('{list}', rangesText(questions))}
     </p>
   );

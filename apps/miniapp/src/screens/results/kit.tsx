@@ -110,7 +110,7 @@ export function FileMenu(p: FileProps & { inline?: boolean }) {
   useMainButton({ text: u.bot, loading: p.busy, onClick: p.onSend });
   if (!p.inline) return null;
   return (
-    <div className="flex flex-col gap-1 px-2">
+    <div className="flex flex-col gap-1 px-1">
       <PrimaryButton onClick={p.onSend} disabled={p.busy}>
         {u.bot}
       </PrimaryButton>

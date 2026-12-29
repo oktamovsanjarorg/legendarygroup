@@ -43,7 +43,7 @@ export function WeekHeader(p: {
   onWeek: (step: -1 | 1) => void;
 }) {
   return (
-    <div className="flex items-center gap-2 px-2">
+    <div className="flex items-center gap-2 px-1">
       <h2 className="min-w-0 flex-1 truncate text-lg font-semibold text-text first-letter:uppercase">
         {p.title}
       </h2>
@@ -76,7 +76,7 @@ const dayLabel = (ymd: string) =>
 /** Tanlangan kun: `Seshanba, 15-dekabr` · `2 ta dars`. */
 export function DayHeading(p: { date: string; today: string; count: number }) {
   return (
-    <div className="flex items-baseline justify-between gap-2 px-2 pt-1">
+    <div className="flex items-baseline justify-between gap-2 px-1 pt-1">
       <h3 className="text-base font-semibold text-text">
         {p.date === p.today ? `${c.today}, ` : `${dayName(p.date)}, `}
         <span className="font-normal text-text-muted">{dayLabel(p.date)}</span>

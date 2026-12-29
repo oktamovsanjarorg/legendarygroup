@@ -14,9 +14,7 @@ export function RevenueSplitCard(p: {
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <h2 className="px-4 pt-2 text-sm uppercase tracking-wide text-text-muted desk:px-0">
-        {c.title}
-      </h2>
+      <h2 className="px-1 pt-2 text-[15px] font-semibold text-text-muted">{c.title}</h2>
       <Segmented<Split>
         label={t.staffReports.groupBy}
         value={p.split}

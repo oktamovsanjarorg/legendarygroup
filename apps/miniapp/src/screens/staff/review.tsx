@@ -97,13 +97,13 @@ function ReviewHeader({
 }) {
   return (
     <>
-      <header className="flex items-baseline justify-between px-2">
+      <header className="flex items-baseline justify-between px-1">
         <h1 className="text-xl font-semibold text-text">{item.studentName}</h1>
         <span className="text-sm tabular-nums text-text-muted">
           {t.review.position.replace('{i}', String(position)).replace('{n}', String(total))}
         </span>
       </header>
-      <p className="-mt-2 px-2 text-sm text-text-muted">
+      <p className="-mt-2 px-1 text-sm text-text-muted">
         {item.groupName} ·{' '}
         {t.review.sentBy
           .replace('{name}', item.guardianName)
@@ -169,7 +169,7 @@ function ReviewScreen({ item, position, total, busy, onApprove, onReject }: Prop
     onReject(item.id, reason);
   };
   return (
-    <main className="flex flex-col gap-3 p-2 pt-3 pb-6">
+    <main className="flex flex-col gap-3 px-3.5 pt-3 pb-6">
       <ReviewHeader item={item} position={position} total={total} />
       <ImageViewer
         src={item.imageUrl}
@@ -178,7 +178,7 @@ function ReviewScreen({ item, position, total, busy, onApprove, onReject }: Prop
         errorLabel={t.review.imageError}
       />
       {item.comment && (
-        <p className="px-2 text-sm text-text">{t.review.comment.replace('{text}', item.comment)}</p>
+        <p className="px-1 text-sm text-text">{t.review.comment.replace('{text}', item.comment)}</p>
       )}
       <MoneyInput label={t.review.amount} value={amount} onChange={setAmount} />
       <Note tone="bg-bg text-text-muted" icon={<Info className="size-5 shrink-0" aria-hidden />}>

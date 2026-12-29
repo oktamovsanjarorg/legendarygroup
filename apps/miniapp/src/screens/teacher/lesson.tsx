@@ -134,7 +134,7 @@ export function LessonView(p: LessonViewProps) {
       {!p.attendanceLocked && <ReasonBlock reason={p.reason} />}
       <QuickTestLink onClick={p.onQuickTest} />
       {p.grades && kind && <KindPicker kinds={p.grades.kinds} value={kind} onChange={setKind} />}
-      <div className="px-2">
+      <div className="px-1">
         <Section footer={p.attendanceLocked ? undefined : l.hint}>
           {p.students.map((s) => (
             <LessonRow

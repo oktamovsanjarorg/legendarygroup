@@ -15,18 +15,18 @@ export function ParentlessView(props: {
 }) {
   const { data } = props;
   return (
-    <main className="flex flex-col gap-3 p-2 pt-3 pb-6">
-      <h1 className="px-2 text-2xl font-bold text-text">{p.title}</h1>
+    <main className="flex flex-col gap-3 px-3.5 pt-3 pb-6">
+      <h1 className="px-1 text-2xl font-bold text-text">{p.title}</h1>
       {data.withoutParent === 0 ? (
         <EmptyState title={p.empty} hint={p.emptyHint} />
       ) : (
         <>
-          <p className="px-2 text-base text-text">
+          <p className="px-1 text-base text-text">
             {p.summary
               .replace('{n}', String(data.withoutParent))
               .replace('{total}', String(data.total))}
           </p>
-          <p className="px-2 text-sm text-text-muted">{p.hint}</p>
+          <p className="px-1 text-sm text-text-muted">{p.hint}</p>
           {props.note && (
             <p role="status" className="mx-2 rounded-xl bg-success-bg p-3 text-sm text-success">
               {props.note}

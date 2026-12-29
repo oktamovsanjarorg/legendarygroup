@@ -201,7 +201,7 @@ export function AttemptSheetView(props: SheetProps) {
   return (
     <main className="flex flex-col gap-3 pb-24">
       <Header {...props} />
-      <div className="flex flex-col gap-3 px-2">
+      <div className="flex flex-col gap-3 px-1">
         {props.onOpenFile && (
           <button
             type="button"

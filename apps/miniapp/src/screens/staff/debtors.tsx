@@ -74,7 +74,7 @@ function UnreachableFilter({ p }: { p: DebtorsViewProps }) {
   const on = p.filter.unreachable === true;
   if (!on && p.unreachable === 0) return null;
   return (
-    <div className="px-2">
+    <div className="px-1">
       <FilterToggle
         label={c.unreachableCount.replace('{n}', String(p.unreachable))}
         on={on}
@@ -131,8 +131,8 @@ export function DebtorsView(p: DebtorsViewProps) {
     act(c.card, p.onCard),
   ];
   return (
-    <main className="flex flex-col gap-3 p-2 pt-3 pb-6">
-      <h1 className="px-2 text-2xl font-bold text-text">{c.title}</h1>
+    <main className="flex flex-col gap-3 px-3.5 pt-3 pb-6">
+      <h1 className="px-1 text-2xl font-bold text-text">{c.title}</h1>
       <Segmented<DebtorBucket>
         label={c.bucketLabel}
         value={p.filter.bucket}

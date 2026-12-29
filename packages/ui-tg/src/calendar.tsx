@@ -23,7 +23,7 @@ const dots = (d: StripDay) => Math.min(3, d.count ?? (d.busy ? 1 : 0));
 
 const cellClass = (on: boolean, now: boolean) =>
   on
-    ? 'bg-primary text-primary-text shadow-sm'
+    ? 'bg-primary text-primary-text'
     : now
       ? 'bg-primary/10 text-link'
       : 'text-text active:bg-surface-alt';
@@ -31,7 +31,7 @@ const cellClass = (on: boolean, now: boolean) =>
 /** Hafta qatori (MT-09): Du…Ya, tanlangan kun, bugun, darsli kunlarda nuqta(lar). */
 export function DayStrip({ days, selected, today, onSelect }: StripProps) {
   return (
-    <div className="grid grid-cols-7 gap-1 rounded-2xl bg-bg p-1.5">
+    <div className="-mx-1.5 grid grid-cols-7">
       {days.map((d, i) => {
         const on = d.date === selected;
         const now = d.date === today;
@@ -42,17 +42,17 @@ export function DayStrip({ days, selected, today, onSelect }: StripProps) {
             aria-pressed={on}
             aria-current={now ? 'date' : undefined}
             onClick={() => onSelect(d.date)}
-            className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl transition-colors ${cellClass(on, now)}`}
+            className={`flex min-h-[62px] w-full max-w-[46px] flex-col items-center justify-center gap-1 justify-self-center rounded-[14px] transition-colors ${cellClass(on, now)}`}
           >
-            <span className={`text-xs ${on ? 'opacity-90' : now ? '' : 'text-text-muted'}`}>
+            <span className={`text-[13px] leading-tight ${on ? '' : now ? '' : 'text-text-muted'}`}>
               {t.schedule.weekdays[i]}
             </span>
-            <span className="text-lg leading-none font-semibold tabular-nums">{d.day}</span>
-            <span className="flex h-1 gap-0.5" aria-hidden>
+            <span className="text-[17px] leading-none font-bold tabular-nums">{d.day}</span>
+            <span className="flex h-[5px] gap-[3px]" aria-hidden>
               {Array.from({ length: dots(d) }, (_, k) => (
                 <span
                   key={k}
-                  className={`size-1 rounded-full ${on ? 'bg-primary-text' : 'bg-primary'}`}
+                  className={`size-[5px] rounded-full ${on ? 'bg-primary-text' : 'bg-primary'}`}
                 />
               ))}
             </span>

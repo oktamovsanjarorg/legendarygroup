@@ -34,7 +34,7 @@ function MessagePreview({
 }) {
   return (
     <section className="flex flex-col gap-1.5">
-      <h2 className="px-4 text-sm uppercase tracking-wide text-text-muted">{t.announce.preview}</h2>
+      <h2 className="px-1 text-[15px] font-semibold text-text-muted">{t.announce.preview}</h2>
       <div className="max-w-[85%] self-start whitespace-pre-wrap rounded-2xl rounded-bl-sm bg-bg px-4 py-3 text-base text-text shadow-sm">
         <p className="font-semibold">📢 {groupName}</p>
         {text}
@@ -66,8 +66,8 @@ export function AnnounceView({
     loading: sending,
   });
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3">
-      <header className="px-2">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-3">
+      <header className="px-1">
         <h1 className="text-xl font-semibold text-text">{t.announce.title}</h1>
         <p className="text-sm text-text-muted">
           {t.announce.to.replace('{group}', groupName).replace('{n}', String(recipients))}

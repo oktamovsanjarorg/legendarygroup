@@ -51,7 +51,7 @@ function DetailSections({ data, onTest }: Pick<Props, 'data' | 'onTest'>) {
   return (
     <>
       <section className="flex flex-col gap-1.5">
-        <h2 className="px-4 text-sm uppercase tracking-wide text-text-muted">
+        <h2 className="px-1 text-[15px] font-semibold text-text-muted">
           {t.student.attendance} · {data.month.title}
         </h2>
         <AttendanceCalendar {...data.month} />
@@ -67,10 +67,7 @@ function CommentsSection({ comments }: { comments: ChildResults['comments'] }) {
   return (
     <Section title={t.results.teacherComments}>
       {comments.map((c) => (
-        <li
-          key={c.id}
-          className="flex flex-col gap-1 border-b border-border px-4 py-3 last:border-0"
-        >
+        <li key={c.id} className="flex flex-col gap-1 px-3.5 py-3">
           <p className="text-base text-text">{c.text}</p>
           <span className="text-sm text-text-muted">
             {c.teacher} · {formatDateShort(c.date)}
@@ -123,14 +120,14 @@ function MarksSections({ data, onTest }: Pick<Props, 'data' | 'onTest'>) {
 export function ResultsView(p: Props) {
   const { data } = p;
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
       <ChildSwitcher
         items={p.childTabs}
         selected={p.selected}
         onSelect={p.onSelect}
         label={t.results.title}
       />
-      <h1 className="px-2 text-2xl font-bold text-text">{t.results.title}</h1>
+      <h1 className="px-1 text-2xl font-bold text-text">{t.results.title}</h1>
       {p.onReport && (
         <Section>
           <ListItem

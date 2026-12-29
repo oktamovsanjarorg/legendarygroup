@@ -84,7 +84,7 @@ function MoreFields(p: { form: NewStudentForm; today: string; field: Field; brok
         </button>
       </li>
       {open && (
-        <li className="flex flex-col gap-4 border-t border-border px-4 pt-3 pb-4">
+        <li className="flex flex-col gap-4 border-t border-border px-3.5 pt-3 pb-4">
           <TextField label={c.birthDate} type="date" max={p.today} {...p.field('birthDate')} />
           <TextField label={c.guardianName} autoComplete="off" {...p.field('guardianName')} />
           <TextField
@@ -110,7 +110,7 @@ function GroupPicker(p: {
   return (
     <Section title={p.title}>
       {groups.length === 0 ? (
-        <li className="px-4 py-3 text-sm text-text-muted">{c.noGroups}</li>
+        <li className="px-3.5 py-3 text-sm text-text-muted">{c.noGroups}</li>
       ) : (
         groups.map((g) => (
           <ListItem
@@ -140,7 +140,7 @@ function StartDate(p: { today: string; field: ReturnType<Field>; firstMonth?: Fi
   return (
     <>
       <Section footer={ask ? undefined : hint}>
-        <li className="px-4 py-3">
+        <li className="px-3.5 py-3">
           <TextField label={c.startDate} type="date" max={p.today} {...p.field} />
         </li>
       </Section>
@@ -194,10 +194,10 @@ export function NewStudentView(p: NewStudentViewProps) {
     onChange: (e: { target: { value: string } }) => onForm({ ...form, [key]: e.target.value }),
   });
   return (
-    <main ref={ref} className="flex flex-col gap-4 p-2 pt-3 pb-6">
-      <h1 className="px-2 text-xl font-semibold text-text">{p.title ?? c.title}</h1>
+    <main ref={ref} className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+      <h1 className="px-1 text-xl font-semibold text-text">{p.title ?? c.title}</h1>
       <Section>
-        <li className="flex flex-col gap-4 px-4 pt-3 pb-4">
+        <li className="flex flex-col gap-4 px-3.5 pt-3 pb-4">
           <TextField
             label={c.fullName}
             autoComplete="off"

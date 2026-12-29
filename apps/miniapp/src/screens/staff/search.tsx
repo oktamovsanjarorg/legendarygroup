@@ -48,8 +48,8 @@ interface Props {
 export function SearchView({ title = t.search.title, query, results, onQuery, onOpen }: Props) {
   const short = query.trim().length < 2;
   return (
-    <main className="flex flex-col gap-3 p-2 pt-3">
-      <h1 className="px-2 text-2xl font-bold text-text">{title}</h1>
+    <main className="flex flex-col gap-3 px-3.5 pt-3 pb-3">
+      <h1 className="px-1 text-2xl font-bold text-text">{title}</h1>
       <SearchField
         value={query}
         placeholder={t.search.placeholder}
@@ -57,7 +57,7 @@ export function SearchView({ title = t.search.title, query, results, onQuery, on
         onChange={onQuery}
       />
       {short ? (
-        <p className="px-2 text-sm text-text-muted">{t.search.hint}</p>
+        <p className="px-1 text-sm text-text-muted">{t.search.hint}</p>
       ) : results.length === 0 ? (
         <EmptyState
           title={t.search.notFound}

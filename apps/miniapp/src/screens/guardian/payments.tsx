@@ -45,8 +45,8 @@ interface Props {
 /** MG-05 To'lovlar (FR-PAY-7): balans, hisoblar, tarix + PDF cheklar. */
 export function PaymentsView({ childName, debt, invoices, payments, onPay, onReceipt }: Props) {
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
-      <header className="px-2">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+      <header className="px-1">
         <h1 className="text-2xl font-bold text-text">{t.payments.title}</h1>
         <p className="text-sm text-text-muted">{childName}</p>
       </header>

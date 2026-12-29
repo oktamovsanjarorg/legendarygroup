@@ -71,7 +71,7 @@ export function FilterBar({ children, label }: { children: ReactNode; label: str
     <div
       role="toolbar"
       aria-label={label}
-      className="-mx-2 flex gap-2 overflow-x-auto px-2 pb-0.5 desk:mx-0 desk:flex-wrap desk:px-0"
+      className="-mx-3.5 flex gap-2 overflow-x-auto px-3.5 pb-0.5 desk:mx-0 desk:flex-wrap desk:px-0"
     >
       {children}
     </div>

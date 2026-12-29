@@ -15,14 +15,14 @@ interface Props {
 /** Belgilanadigan ro'yxat qatori (bir nechtasini tanlash): `Section` ichida, butun qator bosiladi. */
 export function CheckItem({ checked, title, subtitle, after, disabled, onToggle }: Props) {
   return (
-    <li className="border-b border-border last:border-0">
+    <li>
       <button
         type="button"
         role="checkbox"
         aria-checked={checked}
         disabled={disabled}
         onClick={onToggle}
-        className="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left transition-colors hover:bg-surface active:bg-surface disabled:opacity-60 desk:min-h-11"
+        className="flex min-h-12 w-full items-center gap-3 px-3.5 py-2 text-left transition-colors hover:bg-surface active:bg-surface disabled:opacity-60 desk:min-h-11"
       >
         <span
           aria-hidden

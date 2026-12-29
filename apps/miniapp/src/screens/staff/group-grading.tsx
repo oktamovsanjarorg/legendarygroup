@@ -33,7 +33,7 @@ function KindsSection(p: { kinds: readonly GradedKind[]; onToggle: (k: GradedKin
       {GRADED_KINDS.map((k) => {
         const on = p.kinds.includes(k);
         return (
-          <li key={k} className="border-b border-border last:border-0">
+          <li key={k}>
             <button
               type="button"
               role="checkbox"
@@ -72,7 +72,7 @@ export function GroupGradingView(p: GroupGradingViewProps) {
     }));
   return (
     <Screen title={c.grading} subtitle={p.groupName}>
-      <div className="px-2">
+      <div className="px-1">
         <Segmented
           label={c.gradingScale}
           value={form.scale}

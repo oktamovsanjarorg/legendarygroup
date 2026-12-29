@@ -51,9 +51,7 @@ function Tiles({ total, onOpen, onAttention }: TilesProps) {
 export function ResultsHomeCard({ total, failed, onOpen, onAttention }: ResultsHomeCardProps) {
   return (
     <section className="flex flex-col gap-2" aria-busy={!total && !failed}>
-      <h2 className="px-4 text-sm uppercase tracking-wide text-text-muted desk:px-0">
-        {u.homeTitle}
-      </h2>
+      <h2 className="px-1 text-[15px] font-semibold text-text-muted">{u.homeTitle}</h2>
       {!failed && <Tiles total={total} onOpen={onOpen} onAttention={onAttention} />}
       <Section>
         <ListItem

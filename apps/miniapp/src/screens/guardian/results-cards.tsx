@@ -18,7 +18,7 @@ const Card = ({ children }: { children: React.ReactNode }) => (
   <section className="flex flex-col gap-3 rounded-2xl bg-bg p-4">{children}</section>
 );
 const Title = ({ children }: { children: React.ReactNode }) => (
-  <h2 className="text-sm font-semibold uppercase tracking-wide text-text-muted">{children}</h2>
+  <h2 className="px-1 text-[15px] font-semibold text-text-muted">{children}</h2>
 );
 
 /** Darsma-dars qator: har dars — rangli doira; bosilsa sana, holat va baho. */

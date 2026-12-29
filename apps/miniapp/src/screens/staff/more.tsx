@@ -15,8 +15,8 @@ export interface StaffMoreViewProps {
 /** MS-06 Koʻproq (T-130): ruxsatga qarab boʻlimlar; qolgani — boshqaruv panelida (MainButton). */
 export function StaffMoreView({ groups, counts = {}, onOpen }: StaffMoreViewProps) {
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3">
-      <h1 className="px-2 text-2xl font-bold text-text">{m.title}</h1>
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-3">
+      <h1 className="px-1 text-2xl font-bold text-text">{m.title}</h1>
       {groups.map((g) => (
         <Section key={g.section} title={m.sections[g.section]}>
           {g.items.map((i) => {

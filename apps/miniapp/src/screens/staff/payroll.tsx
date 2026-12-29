@@ -53,7 +53,7 @@ function RunSummary({ run, phase }: { run: PayrollRunDetail | null; phase: RunPh
   const hint = phaseHint(phase);
   return (
     <>
-      <div className="flex items-center justify-between gap-2 px-2">
+      <div className="flex items-center justify-between gap-2 px-1">
         <StatusChip tone={TONE[status]}>{c.states[status]}</StatusChip>
         {run?.generatedAt && (
           <span className="text-sm text-text-muted">
@@ -62,7 +62,7 @@ function RunSummary({ run, phase }: { run: PayrollRunDetail | null; phase: RunPh
         )}
       </div>
       {run && <BalanceTiles balance={run.balance} />}
-      {hint && <p className="px-2 text-sm text-text-muted">{hint}</p>}
+      {hint && <p className="px-1 text-sm text-text-muted">{hint}</p>}
     </>
   );
 }

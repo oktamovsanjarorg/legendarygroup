@@ -43,8 +43,8 @@ export function QuickTestView(p: Props) {
   });
   const badMax = maxScore !== '' && test === null && title.trim() !== '';
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3">
-      <header className="px-2">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-3">
+      <header className="px-1">
         <h1 className="text-xl font-semibold text-text">{q.title}</h1>
         <p className="text-sm text-text-muted">{p.groupName}</p>
       </header>

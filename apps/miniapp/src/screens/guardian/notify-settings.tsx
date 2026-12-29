@@ -33,8 +33,8 @@ export function NotifySettingsView({ data, saving, onChange }: Props) {
   const [selected, setSelected] = useState(data.children[0]?.studentId ?? '');
   const child = data.children.find((c) => c.studentId === selected) ?? data.children[0];
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3">
-      <h1 className="px-2 text-2xl font-bold text-text">{m.title}</h1>
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-3">
+      <h1 className="px-1 text-2xl font-bold text-text">{m.title}</h1>
       <ChildSwitcher
         items={data.children.map((c) => ({ id: c.studentId, name: c.studentName }))}
         selected={child?.studentId ?? ''}
@@ -63,15 +63,15 @@ export function NotifySettingsView({ data, saving, onChange }: Props) {
           ))}
         </Section>
       )}
-      <section className="flex flex-col gap-1.5 px-2">
-        <h2 className="px-2 text-sm uppercase tracking-wide text-text-muted">{m.weekly}</h2>
+      <section className="flex flex-col gap-1.5 px-1">
+        <h2 className="px-1 text-[15px] font-semibold text-text-muted">{m.weekly}</h2>
         <Segmented
           label={m.weekly}
           value={String(data.weeklyReportDay)}
           options={DAYS}
           onChange={(v) => onChange({ weeklyReportDay: Number(v) })}
         />
-        <p className="px-2 text-sm text-text-muted">{m.weeklyHint}</p>
+        <p className="px-1 text-sm text-text-muted">{m.weeklyHint}</p>
       </section>
     </main>
   );

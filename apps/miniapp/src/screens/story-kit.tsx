@@ -71,7 +71,7 @@ export function TabRoot({
   const staff = tabs === STAFF_TABS;
   const items = staff ? tabs.filter((x) => x.to !== MENU_PATH) : tabs;
   return (
-    <div className="pb-20">
+    <div className="pb-24">
       <MenuFrame onMenu={staff ? () => undefined : undefined}>{children}</MenuFrame>
       <TabBar items={items} active={active} onSelect={() => undefined} />
     </div>

@@ -6,7 +6,7 @@ import { useNavigate } from '@tanstack/react-router';
 export function StudentChatEntry() {
   const navigate = useNavigate();
   return (
-    <div className="px-2 pb-6">
+    <div className="px-1 pb-6">
       <InlineButton onClick={() => void navigate({ to: '/chat' })}>
         {t.chat.mine.openStudent}
       </InlineButton>

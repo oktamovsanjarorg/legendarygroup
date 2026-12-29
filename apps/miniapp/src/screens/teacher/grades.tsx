@@ -72,7 +72,7 @@ interface GradeRowsProps {
 function GradeRows(p: GradeRowsProps) {
   const Picker = p.scale === '0_5' ? FivePicker : HundredInput;
   return (
-    <div className="px-2">
+    <div className="px-1">
       <Section footer={p.hint}>
         {p.students.map((s) => (
           <div

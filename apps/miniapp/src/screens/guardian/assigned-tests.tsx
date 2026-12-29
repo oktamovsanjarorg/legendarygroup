@@ -17,7 +17,7 @@ export function AssignedTestsCard(p: { home?: GuardianHome; nowMs: number }) {
   if (tests.length === 0) return null;
   return (
     <section className="rounded-2xl bg-bg p-4">
-      <h2 className="mb-1 text-sm font-semibold uppercase text-text-muted">{s.testGiven}</h2>
+      <h2 className="mb-1 text-sm font-semibold text-text-muted">{s.testGiven}</h2>
       {tests.map((x) => (
         <div key={x.testId} className="border-t border-border/60 py-2.5 first-of-type:border-0">
           <p className="break-words text-lg font-semibold text-text">{x.title}</p>

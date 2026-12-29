@@ -27,8 +27,8 @@ export function ReceiptView({
 }) {
   useMainButton({ text: p.receiptPdf, onClick: onPdf, loading: pdfLoading });
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
-      <header className="flex items-center justify-between px-2">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+      <header className="flex items-center justify-between px-1">
         <h1 className="text-xl font-semibold text-text">{p.receiptTitle}</h1>
         <StatusChip tone={r.cancelled ? 'danger' : 'success'}>
           {r.cancelled ? p.receiptCancelled : p.receiptValid}

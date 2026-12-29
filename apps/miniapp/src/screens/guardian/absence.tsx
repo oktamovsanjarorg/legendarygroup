@@ -59,7 +59,7 @@ function DayOption(p: { day: AbsenceDay; today: string; on: boolean; onPick: () 
 }
 
 const Label = ({ children }: { children: ReactNode }) => (
-  <h2 className="px-2 text-sm font-semibold text-text-muted">{children}</h2>
+  <h2 className="px-1 text-sm font-semibold text-text-muted">{children}</h2>
 );
 
 function Days(p: {
@@ -198,7 +198,7 @@ export function AbsenceView(p: Props) {
   if (p.sent) return <Sent sent={p.sent} today={p.today} onAgain={p.onAgain} />;
   return (
     <main className="flex flex-col gap-4 p-3 pb-8">
-      <header className="px-2">
+      <header className="px-1">
         <h1 className="text-2xl font-bold text-text">{p.self ? a.titleSelf : a.title}</h1>
         <p className="text-base text-text-muted">{a.hint}</p>
       </header>

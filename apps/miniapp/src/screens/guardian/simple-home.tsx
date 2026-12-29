@@ -90,7 +90,7 @@ function Grades({ r }: { r: ChildResults }) {
   const rows = lastThree(r);
   return (
     <section className="rounded-2xl bg-bg p-4">
-      <h2 className="mb-1 text-sm font-semibold uppercase text-text-muted">{s.grades}</h2>
+      <h2 className="mb-1 text-sm font-semibold text-text-muted">{s.grades}</h2>
       {rows.length === 0 && <p className="py-2 text-lg text-text-muted">{s.noGrades}</p>}
       {rows.map((g) => (
         <div
@@ -113,7 +113,7 @@ function Comment({ r }: { r: ChildResults }) {
   if (!c) return null;
   return (
     <section className="rounded-2xl bg-bg p-4">
-      <h2 className="mb-1 text-sm font-semibold uppercase text-text-muted">{s.comment}</h2>
+      <h2 className="mb-1 text-sm font-semibold text-text-muted">{s.comment}</h2>
       <p className="text-lg leading-snug text-text">{c.text}</p>
       <p className="mt-1 text-sm text-text-muted">
         {c.teacher} · {formatDateShort(c.date)}

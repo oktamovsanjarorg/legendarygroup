@@ -61,8 +61,8 @@ export function ExpenseView(p: ExpenseViewProps) {
     onClick: p.onSave,
   });
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
-      <h1 className="px-2 text-xl font-semibold text-text">{p.title}</h1>
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+      <h1 className="px-1 text-xl font-semibold text-text">{p.title}</h1>
       <MoneyInput
         label={c.amount}
         value={form.amount}

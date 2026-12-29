@@ -26,7 +26,7 @@ export function OralRow({ row, disabled, noteOpen, onMark, onNote, onToggleNote 
   const pick = (v: boolean) => onMark(row.passed === v ? null : v);
   const on = (v: boolean) => row.passed === v;
   return (
-    <li className="flex flex-col gap-2 border-b border-border px-4 py-3 last:border-0">
+    <li className="flex flex-col gap-2 px-3.5 py-3">
       <div className="flex items-center justify-between gap-2">
         <span className="min-w-0 truncate text-base text-text">{row.fullName}</span>
         <button

@@ -88,7 +88,7 @@ export function LastTestCard({ test, onOpen }: { test: GuardianLastTest; onOpen:
       className="flex items-center gap-3 rounded-2xl bg-bg p-4 text-left"
     >
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-sm font-semibold uppercase text-text-muted">{s.lastTest}</span>
+        <span className="text-sm font-semibold text-text-muted">{s.lastTest}</span>
         <span className="truncate text-lg text-text">{test.title}</span>
         {avg !== null && (
           <span

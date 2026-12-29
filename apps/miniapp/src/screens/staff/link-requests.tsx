@@ -36,13 +36,13 @@ export function LinkRequestsView({
     if (open) run(open);
   };
   return (
-    <main className="flex flex-col gap-3 p-2 pt-3 pb-6">
-      <h1 className="px-2 text-2xl font-bold text-text">{l.title}</h1>
+    <main className="flex flex-col gap-3 px-3.5 pt-3 pb-6">
+      <h1 className="px-1 text-2xl font-bold text-text">{l.title}</h1>
       {items.length === 0 ? (
         <EmptyState title={l.empty} hint={l.emptyHint} />
       ) : (
         <>
-          <p className="px-2 text-sm text-text-muted">{l.hint}</p>
+          <p className="px-1 text-sm text-text-muted">{l.hint}</p>
           <Section>
             {items.map((r) => (
               <ListItem
@@ -108,7 +108,7 @@ function StudentSearch({
           ))}
         </Section>
       ) : (
-        <p className="px-2 text-sm text-text-muted">{t.search.notFound}</p>
+        <p className="px-1 text-sm text-text-muted">{t.search.notFound}</p>
       )}
     </>
   );
@@ -125,8 +125,8 @@ export function LinkStudentView({ req, query, found, saving, onQuery, onSave }: 
     onClick: () => student && onSave(student.id, relation),
   });
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
-      <header className="px-2">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+      <header className="px-1">
         <h1 className="text-xl font-semibold text-text">{l.pickTitle}</h1>
         <p className="text-sm text-text-muted">
           {nameOf(req)} · {formatPhone(req.phone)}
@@ -176,8 +176,8 @@ export function RejectLinkView({
     onClick: () => onSave(reason.trim()),
   });
   return (
-    <main className="flex flex-col gap-3 p-2 pt-3">
-      <h1 className="px-2 text-xl font-semibold text-text">{nameOf(req)}</h1>
+    <main className="flex flex-col gap-3 px-3.5 pt-3 pb-3">
+      <h1 className="px-1 text-xl font-semibold text-text">{nameOf(req)}</h1>
       <TextArea
         label={l.rejectTitle}
         value={reason}

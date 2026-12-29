@@ -12,9 +12,9 @@ interface Props {
 /** Xodim → o'quvchi/ota-ona paneli: o'quvchini tanlash (faqat o'z scope'idagilar). */
 export function StudentViewPicker({ q, onQuery, rows, onPick }: Props) {
   return (
-    <main className="flex flex-col gap-3 p-2 pt-3">
-      <h1 className="px-2 text-2xl font-bold text-text">{t.staffView.title}</h1>
-      <p className="px-2 text-sm text-text-muted">{t.staffView.hint}</p>
+    <main className="flex flex-col gap-3 px-3.5 pt-3 pb-3">
+      <h1 className="px-1 text-2xl font-bold text-text">{t.staffView.title}</h1>
+      <p className="px-1 text-sm text-text-muted">{t.staffView.hint}</p>
       <SearchField
         value={q}
         placeholder={t.staffView.search}

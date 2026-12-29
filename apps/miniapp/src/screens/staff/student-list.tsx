@@ -97,8 +97,8 @@ export function StudentListView(p: StudentListViewProps) {
   const f = p.filters;
   const empty = !p.loading && p.items.length === 0;
   return (
-    <main className="flex flex-col gap-3 p-2 pt-3">
-      <h1 className="px-2 text-2xl font-bold text-text">{p.title ?? c.title}</h1>
+    <main className="flex flex-col gap-3 px-3.5 pt-3 pb-3">
+      <h1 className="px-1 text-2xl font-bold text-text">{p.title ?? c.title}</h1>
       <SearchField
         value={f.q}
         placeholder={t.search.placeholder}

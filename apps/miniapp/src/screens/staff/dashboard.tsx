@@ -77,15 +77,13 @@ export function StaffDashboardView({
   onOpen: (target: KpiTarget) => void;
 }) {
   return (
-    <main className="flex flex-col gap-3 p-2 pt-3 desk:gap-5">
-      <h1 className="px-2 text-2xl font-bold text-text desk:px-0">{t.dashboard.title}</h1>
+    <main className="flex flex-col gap-3 px-3.5 pt-3 pb-3 desk:gap-5">
+      <h1 className="px-1 text-2xl font-bold text-text desk:px-0">{t.dashboard.title}</h1>
       {(todosReady || todos.length > 0) && <TodoList items={todos} onOpen={onTodo} />}
       <QuickActions items={actions} oneRow />
       {intake}
       {results}
-      <h2 className="px-4 pt-2 text-sm uppercase tracking-wide text-text-muted desk:px-0">
-        {t.todo.numbers}
-      </h2>
+      <h2 className="px-1 pt-2 text-[15px] font-semibold text-text-muted">{t.todo.numbers}</h2>
       <KpiGrid k={k} onOpen={onOpen} />
       {revenue}
     </main>
