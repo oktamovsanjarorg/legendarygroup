@@ -157,8 +157,7 @@ export class GroupsService {
           .set({ status, endDate })
           .where(eq(groups.id, id))
           .returning();
-        if (status === 'paused') await this.lessons.pauseMonth(tx, id);
-        if (current.status === 'paused') await this.lessons.resume(tx, id);
+        await this.lessons.statusChanged(tx, id, { from: current.status, to: status });
         await rebuildOccupancy(tx, id, trace);
         await this.lessons.sync(tx, id);
         if (status === 'finished' && endDate)
