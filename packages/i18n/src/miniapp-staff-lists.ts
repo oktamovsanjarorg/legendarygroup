@@ -139,7 +139,7 @@ export const staffListMessages = {
       billing_invoice_created: 'Yangi hisob',
       billing_payment_confirmed: 'Toʻlov qabul qilindi',
       billing_reminder: 'Toʻlov eslatmasi',
-      grade_recorded: 'Yangi baho',
+      grade_recorded: 'Ustoz izohi',
       test_results_published: 'Test natijasi',
       weekly_parent_report: 'Haftalik xulosa',
       monthly_parent_report: 'Oylik hisobot',
