@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.34.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.33.0...legendarygroup-v0.34.0) (2026-12-29)
+
+
+### Features
+
+* **miniapp:** T-552 oʻquvchi kartasi yangi koʻrinishda ([#394](https://github.com/oktamovsanjarorg/legendarygroup/issues/394)) ([0c42a20](https://github.com/oktamovsanjarorg/legendarygroup/commit/0c42a2033c40aab375ff693042b7137db80fe619))
+* **miniapp:** T-555 «Testlar» roʻyxati va test ichi yangi koʻrinishda ([#397](https://github.com/oktamovsanjarorg/legendarygroup/issues/397)) ([bbe77f4](https://github.com/oktamovsanjarorg/legendarygroup/commit/bbe77f41e4b808ad6c5d1a418aa93aac955cafd0))
+* **miniapp:** T-556 davomat, baho va izoh bir roʻyxatda ([#396](https://github.com/oktamovsanjarorg/legendarygroup/issues/396)) ([456d282](https://github.com/oktamovsanjarorg/legendarygroup/commit/456d2820ca1561272c31fb68ee658dc1fbcba11a))
+* **miniapp:** T-557 ustoz tablari Bugun, Davomat, Oʻquvchilar, Testlar, Yana ([#399](https://github.com/oktamovsanjarorg/legendarygroup/issues/399)) ([29399e5](https://github.com/oktamovsanjarorg/legendarygroup/commit/29399e522964d73548504282e306fe06766cc549))
+* **tests:** T-556 qogʻoz test ballarini kiritish yangi koʻrinishda ([#398](https://github.com/oktamovsanjarorg/legendarygroup/issues/398)) ([1882df7](https://github.com/oktamovsanjarorg/legendarygroup/commit/1882df7f1e7c7966bdc185e6a777e5c3b2000e72))
+
 ## [0.33.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.32.1...legendarygroup-v0.33.0) (2026-12-29)
 
 
