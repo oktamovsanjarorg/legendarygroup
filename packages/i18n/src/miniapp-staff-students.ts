@@ -294,6 +294,6 @@ export const staffStudentMessages = {
   /** T-318: MS-04 filtri — ota-onasi botga ulanmagan oʻquvchilar (xabar bormaydi). */
   parentBot: {
     filter: 'Ota-ona botda emas',
-    hint: 'Bu oʻquvchilarning ota-onasiga bot xabarlari bormaydi. Kartochkani oching va «Ota-onani taklif qilish» havolasini yuboring.',
+    hint: 'Bu oʻquvchilarning ota-onasiga bot xabarlari bormaydi. Kartani oching va «Taklif havolasi»ni yuboring.',
   },
 } as const;

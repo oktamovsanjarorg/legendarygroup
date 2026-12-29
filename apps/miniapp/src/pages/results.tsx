@@ -131,9 +131,7 @@ export function ResultsJournalPage() {
 }
 
 export function ResultsStudentPage() {
-  // `/results/student/$studentId` yoki yordamchidan `/staff/student/$id/results`.
-  const params: { studentId?: string; id?: string } = useParams({ strict: false });
-  const studentId = params.studentId ?? params.id ?? '';
+  const { studentId } = useParams({ from: '/results/student/$studentId' });
   const { range, props } = useResultsPeriod();
   const file = useFile({ report: 'student', query: { ...range, studentId } });
   return (

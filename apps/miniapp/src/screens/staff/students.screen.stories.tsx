@@ -31,7 +31,16 @@ type Story = StoryObj<typeof meta>;
 
 function Edit() {
   const [f, setF] = useState(() => studentForm(studentDetail));
-  return <StudentEditView form={f} today={TODAY} saving={false} onForm={setF} onSave={noop} />;
+  return (
+    <StudentEditView
+      form={f}
+      today={TODAY}
+      saving={false}
+      onForm={setF}
+      onSave={noop}
+      telegram={{ linked: true, busy: false, onUnlink: noop }}
+    />
+  );
 }
 export const MS23_Edit: Story = { render: () => <Edit /> };
 
@@ -155,13 +164,7 @@ export const MS24a_Reverse: Story = {
 };
 export const MS24b_Finance: Story = {
   render: () => (
-    <StudentFinanceView
-      student={A.student}
-      f={finance}
-      onInvoice={noop}
-      onPayment={noop}
-      onRefund={noop}
-    />
+    <StudentFinanceView f={finance} onInvoice={noop} onPayment={noop} onRefund={noop} />
   ),
 };
 export const MS24b_Invoice: Story = {

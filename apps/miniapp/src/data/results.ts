@@ -54,10 +54,15 @@ export function useJournal(groupId: string, p: { from: string; to: string }) {
   });
 }
 
-export function useStudentResults(studentId: string, p: { from: string; to: string }) {
+export function useStudentResults(
+  studentId: string,
+  p: { from: string; to: string },
+  enabled = true,
+) {
   const api = useApi();
   return useQuery({
     queryKey: [...KEY, 'student', studentId, p.from, p.to],
+    enabled,
     queryFn: () =>
       api.request<StudentResultsResponse>(`/results/student?${qs({ studentId, ...p })}`),
     placeholderData: keepPreviousData,

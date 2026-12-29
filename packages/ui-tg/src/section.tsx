@@ -5,13 +5,17 @@ import type { ReactNode } from 'react';
 export function SectionTitle({
   children,
   action,
+  note,
 }: {
   children: ReactNode;
   action?: SectionAction | undefined;
+  /** Oʻngdagi izoh (oʻlchov birligi): «ming soʻmda». */
+  note?: string | undefined;
 }) {
   return (
     <div className="flex items-baseline justify-between gap-3 px-1">
       <h2 className="min-w-0 text-[15px] font-semibold text-text-muted">{children}</h2>
+      {note && <span className="shrink-0 text-sm text-text-muted">{note}</span>}
       {action && (
         <button
           type="button"
@@ -38,17 +42,23 @@ const DIVIDERS =
 export function Section({
   title,
   action,
+  note,
   footer,
   children,
 }: {
   title?: string;
   action?: SectionAction | undefined;
+  note?: string | undefined;
   footer?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <section className="flex flex-col gap-2">
-      {title && <SectionTitle action={action}>{title}</SectionTitle>}
+      {title && (
+        <SectionTitle action={action} note={note}>
+          {title}
+        </SectionTitle>
+      )}
       <ul
         className={`overflow-hidden rounded-[18px] bg-bg desk:border desk:border-border ${DIVIDERS}`}
       >

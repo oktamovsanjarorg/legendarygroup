@@ -1662,3 +1662,10 @@
 - **Bajarildi:** hafta qatori va tanlangan kun darslari («Belgilash» shu yerda), koʻk karta (tushum, davomat), «Eʼtibor kerak» soni bilan, «Qabul» kataklari, natija halqalari, chiziqli tushum; kompyuterda ikki ustun. Oldingi imkoniyatlarning hammasi qoldi, takrorlari olib tashlandi. API, hisob-kitob va ruxsatlar oʻzgarmadi.
 - **Qoʻshimcha (egasi, 2026-12-29):** kim toʻlagan-toʻlamagani sahifasi hamma joyda «Toʻlovlar» (oldin menyuda «Toʻlov kiritish»), oʻtgan toʻlovlar roʻyxati — «Toʻlovlar tarixi». «Yana» maketiga moslandi: «Boshqa imkoniyatlar» yonida jamlangan son yoʻq — ishlar «Eʼtibor kerak»da va bandning oʻzida soni bilan turadi. Bitta oʻquvchidan toʻlov olish formasi (MS-07, W-13) nomi oʻzgarmadi.
 - Testlar: `staff-home-day.test.tsx`, `staff-todo.test.ts`, `home-intake.test.tsx`, `home-results.test.tsx`, `revenue-split.test.tsx`.
+
+### ✅ T-552 · Oʻquvchi kartasi yangi koʻrinishda
+
+- **Sabab (egasi, 2026-12-29):** tasdiqlangan maket; «mini app ga kirish degani kerak emas». **Talablar:** FR-STU-1/2/3, 11-ux §2, MS-05, MS-23 · **Bajaruvchi:** Claude
+- **Bajarildi:** MS-05 va MS-23 bitta kartaga birlashdi: tepada 4 tugma (320/360 px da 2×2), «Umumiy» / «Natijalar» / «Toʻlovlar» boʻlaklari, 4 son, oylar boʻyicha toʻlov. «Mini Appʼga kirish» qatori yoʻq; «Telegramdan uzish» — «Tahrirlash» sahifasining pastida. API, hisob-kitob va ruxsatlar oʻzgarmadi.
+- **Dumaloq davomat belgisi (egasi, 2026-12-29):** keldi / kelmadi / K / S / boʻsh kun — bitta umumiy `MarkDot` va `MarkGrid` (`packages/ui-tg/src/mark-dot.tsx`). Karta, oʻquvchi va ota-ona natijalari, oy taqvimi va davomat tarixi shundan foydalanadi; davomat olish qatori T-556 toʻplamida shunga oʻtadi. Bosiladigan joy 320 px da ham ≥ 44 px.
+- Testlar: `mark-dot.test.tsx`, `student-card.test.ts`, `student-card-flow.test.tsx`, `student-profile.test.tsx`, `student-manage.test.tsx`.

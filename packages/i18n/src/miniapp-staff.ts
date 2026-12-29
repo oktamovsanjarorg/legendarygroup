@@ -227,7 +227,7 @@ export const staffMessages = {
     firstMonthClosed: '{month}: hisob yozilmaydi (oy yopilgan). Toʻlov keyingi oydan.',
     phone: 'Telefon raqami',
     guardianHint:
-      'Ota-ona keyin ulanadi: oʻquvchi kartasidagi «Ota-onani taklif qilish» havolasini yuboring — oʻquvchining Telegrami shart emas.',
+      'Ota-ona keyin ulanadi: oʻquvchi kartasidagi «Taklif havolasi»ni yuboring — oʻquvchining Telegrami shart emas.',
     guardianName: 'Ota-ona ismi (ixtiyoriy)',
     guardianPhone: 'Ota-ona telefoni',
     group: 'Guruh (ixtiyoriy)',

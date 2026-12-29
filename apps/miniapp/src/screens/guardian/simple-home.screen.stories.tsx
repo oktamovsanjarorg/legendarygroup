@@ -38,6 +38,7 @@ const PAID = {
   tone: 'success',
   title: 'Dekabr toʻlangan',
   hint: '31.12.2026 gacha · chekni koʻrish',
+  state: '31.12.2026 gacha',
   paymentId: 'p1',
   receiptNumber: 'LG-2026-000123',
 } as const;

@@ -34,6 +34,7 @@ function StudentEditor({ student }: { student: StudentDetail }) {
   const toStudent = useToStudent();
   const today = useClock().today();
   const call = useStaffCall();
+  const unlink = useStaffCall();
   const [form, setForm] = useState(() => studentForm(student));
   const back = () => toStudent(student.id);
   const save = () => {
@@ -43,13 +44,18 @@ function StudentEditor({ student }: { student: StudentDetail }) {
   };
   return (
     <>
-      <ErrorNotice error={call.error} />
+      <ErrorNotice error={call.error ?? unlink.error} />
       <StudentEditView
         form={form}
         today={today}
         saving={call.isPending}
         onForm={setForm}
         onSave={save}
+        telegram={{
+          linked: student.telegramLinked,
+          busy: unlink.isPending,
+          onUnlink: () => unlink.mutate({ path: `/students/${student.id}/telegram-unlink` }),
+        }}
       />
     </>
   );
