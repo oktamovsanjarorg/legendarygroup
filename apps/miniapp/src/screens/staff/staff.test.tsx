@@ -101,8 +101,8 @@ describe('MS-06 Yana (T-545)', () => {
     const { staffMenuFor } = await import('../../data/staff-menu.js');
     const onOpen = vi.fn();
     const onOther = vi.fn();
-    const menu = staffMenuFor(['payment.review', 'approval.decide']);
-    const counts = { queue: 3, approvals: 1 };
+    const menu = staffMenuFor(['lead.manage', 'cash.close']);
+    const counts = { leads: 3 };
     const { unmount } = render(
       <StaffMoreView
         menu={menu}
@@ -112,16 +112,15 @@ describe('MS-06 Yana (T-545)', () => {
         onOther={onOther}
       />,
     );
-    expect(screen.queryByText(t.staffMore.items.queue)).toBeNull();
-    expect(screen.queryByText('4')).toBeNull();
+    expect(screen.queryByText(t.staffMore.items.leads)).toBeNull();
+    expect(screen.queryByText('3')).toBeNull();
     fireEvent.click(screen.getByText(t.staffMore.other));
     expect(onOther).toHaveBeenCalledOnce();
     unmount();
     render(<StaffOtherView menu={menu} counts={counts} onOpen={onOpen} />);
-    expect(screen.getByText('Pul')).toBeTruthy();
     expect(screen.getByText('3')).toBeTruthy();
-    fireEvent.click(screen.getByText(t.staffMore.items.queue));
-    expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ to: '/staff/queue' }));
+    fireEvent.click(screen.getByText(t.staffMore.items.leads));
+    expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ to: '/staff/leads' }));
   });
 
   it('«Boshqa imkoniyatlar» ostida nechta va qaysi boʻlim borligi yoziladi', async () => {
@@ -129,8 +128,8 @@ describe('MS-06 Yana (T-545)', () => {
     const { staffMenuFor } = await import('../../data/staff-menu.js');
     const { ROLE_PERMISSIONS } = await import('@lg/contracts');
     expect(otherPreview(staffMenuFor(ROLE_PERMISSIONS.director).other)).toBe(
-      'Xodimlar, kassa, kurslar va yana 13\u00a0ta',
+      'Qiziqqanlar, xodimlar, kassa va yana 5\u00a0ta',
     );
-    expect(otherPreview(staffMenuFor([]).other)).toBe(t.staffMore.items.sessions);
+    expect(otherPreview(staffMenuFor(['cash.close']).other)).toBe(t.staffMore.items.cash);
   });
 });

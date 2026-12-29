@@ -98,7 +98,7 @@ export function AppLayout() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const wide = useWide();
   const me = useMe();
-  const { tabs, side } = useNavModel();
+  const { tabs, side, hidden } = useNavModel();
   const { showTabs, showSide } = shellFlags({
     path,
     tabs,
@@ -120,7 +120,7 @@ export function AppLayout() {
       <ParentBar />
       <ExpandBanner on={!wide && side.length > 1} />
       {showSide ? (
-        <DeskShell path={path} side={side} onBack={onBack}>
+        <DeskShell path={path} side={side} hidden={hidden} onBack={onBack}>
           {split ? (
             <SplitView split={split.split} detail={split.detail} />
           ) : (

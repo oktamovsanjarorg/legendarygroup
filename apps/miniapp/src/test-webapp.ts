@@ -22,3 +22,12 @@ export function narrow(): void {
     removeEventListener: () => undefined,
   }));
 }
+
+/** Kompyuter kengligi: yon panel va keng ko'rinish. */
+export function wide(): void {
+  vi.stubGlobal('matchMedia', (q: string) => ({
+    matches: q.includes('min-width'),
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }));
+}

@@ -7,6 +7,7 @@ import {
   PassiveControls,
   SideNav,
   type SideNavGroup,
+  type SideNavItem,
   useHotkey,
   useWebApp,
 } from '@lg/ui-tg';
@@ -23,14 +24,28 @@ const d = t.desk;
 const StaffAssistantPage = staff('StaffAssistantPage');
 const ASSISTANT_PATH = '/staff/assistant';
 
+interface DeskShellProps {
+  path: string;
+  side: readonly SideNavGroup[];
+  /** Yon menyuda koʻrinmaydigan, faqat qidiruvda chiqadigan bandlar. */
+  hidden: readonly SideNavItem[];
+  /** `null` — bosh sahifa. */
+  onBack: (() => void) | null;
+  children: ReactNode;
+}
+
 /** Buyruqlar: barcha bo'limlar + yozilganga qarab o'quvchilar va yordamchiga savol. */
-function useCommands(side: readonly SideNavGroup[], query: string, openAssistant: () => void) {
+function useCommands(
+  { side, hidden }: Pick<DeskShellProps, 'side' | 'hidden'>,
+  query: string,
+  openAssistant: () => void,
+) {
   const navigate = useNavigate();
   const chat = useAssistantChat();
   const students = useQuickStudents(query);
   const commands = useMemo<Command[]>(
     () =>
-      side.flatMap((g) =>
+      [...side, { title: t.sideMenu.other, items: hidden }].flatMap((g) =>
         g.items.map((i) => ({
           key: i.to,
           label: i.label,
@@ -39,7 +54,7 @@ function useCommands(side: readonly SideNavGroup[], query: string, openAssistant
           run: () => void navigate({ to: i.to }),
         })),
       ),
-    [side, navigate],
+    [side, hidden, navigate],
   );
   const dynamic = (q: string) => ({
     before: (students.data ?? []).map((s) => ({
@@ -82,13 +97,7 @@ function Assistant({ onClose }: { onClose: () => void }) {
  * AI yordamchi tugmasi, o'ngda — yordamchi paneli (sahifani yopmasdan). Ctrl/⌘ K — buyruqlar
  * oynasi, Ctrl/⌘ J — yordamchi. Telefon kengligida ishlatilmaydi.
  */
-export function DeskShell(p: {
-  path: string;
-  side: readonly SideNavGroup[];
-  /** `null` — bosh sahifa. */
-  onBack: (() => void) | null;
-  children: ReactNode;
-}) {
+export function DeskShell(p: DeskShellProps) {
   const navigate = useNavigate();
   const me = useMe();
   const mod = modKey(useWebApp().platform);
@@ -99,7 +108,7 @@ export function DeskShell(p: {
   const toggleAssistant = useCallback(() => setAssistant((a) => !a), []);
   useHotkey('k', openPalette);
   useHotkey('j', toggleAssistant);
-  const { commands, dynamic } = useCommands(p.side, palette ? query : '', () => setAssistant(true));
+  const { commands, dynamic } = useCommands(p, palette ? query : '', () => setAssistant(true));
   // Yordamchi sahifasining o'zida panel kerak emas.
   const panel = assistant && p.path !== ASSISTANT_PATH;
 

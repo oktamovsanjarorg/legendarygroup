@@ -138,14 +138,18 @@ export const MS20_Teacher: Story = {
 export const MS21_Courses: Story = {
   render: () => (
     <CatalogView
-      title="Kurslar"
-      empty="Kurs yoʻq"
-      addText="Yangi kurs"
-      items={courseRows([course])}
+      courses={courseRows([course])}
+      rooms={[
+        { id: 'r1', title: '1-xona', subtitle: '20 kishi' },
+        { id: 'r2', title: '2-xona', subtitle: '16 kishi' },
+      ]}
       filter="active"
       onFilter={noop}
-      onOpen={noop}
-      onAdd={noop}
+      onCourse={noop}
+      onRoom={noop}
+      onAddCourse={noop}
+      onAddRoom={noop}
+      onHolidays={noop}
     />
   ),
 };

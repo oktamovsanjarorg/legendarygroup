@@ -17,6 +17,8 @@ const MORE_SCREENS: readonly string[] = ['MS-06', 'MT-11'];
 
 /** Tab ichidagi, yoʻli boshqacha boshlanadigan ekranlar. */
 const INSIDE: Readonly<Record<string, readonly string[]>> = {
+  // Soʻrovlar «Bugun»dagi «Eʼtibor kerak»dan ochiladi
+  '/': pathsOf('queue', 'approvals', 'linkRequests'),
   '/staff/search': INNER_PATHS.students ?? [],
   '/staff/attendance': ['/staff/lessons'],
   '/attendance': ['/lesson'],

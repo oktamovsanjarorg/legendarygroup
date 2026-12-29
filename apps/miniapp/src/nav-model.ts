@@ -1,14 +1,15 @@
 import { miniappMessages as t } from '@lg/i18n';
 import type { SideNavGroup, SideNavItem, TabItem } from '@lg/ui-tg';
-import { useStaffKpi } from './data/staff.js';
 import {
   INNER_PATHS,
   type MoreGroupKey,
   type StaffMenuItem,
   type StaffMenuKey,
+  permittedItems,
   staffMenuFor,
 } from './data/staff-menu.js';
 import { useChatWaiting } from './data/chat.js';
+import { type MenuCounts, useMenuCounts, waitingCount } from './data/menu-counts.js';
 import { STAFF_ICONS, TAB_TONES, toneOf } from './screens/staff/menu-icons.js';
 import { useMe } from './session/session.js';
 import { insideOf } from './phone-nav.js';
@@ -18,41 +19,36 @@ const isStaff = (role: string) => role === 'admin' || role === 'director';
 
 /**
  * Navigatsiya modeli (Q-113): pastki tablar va keng ekran yon paneli bir manbadan.
- * «Bugun» son belgisi — kutayotgan ishlar (chek navbati + Director so'rovlari).
+ * «Bugun» son belgisi — kutayotgan ishlar: cheklar, tasdiqlash va bog'lanish so'rovlari, xabarlar.
  */
 export function useNavModel(): {
   tabs: readonly TabItem[];
   side: readonly SideNavGroup[];
+  /** Yon menyuda yoʻq, lekin qidiruvda topiladigan bandlar. */
+  hidden: readonly SideNavItem[];
 } {
   const me = useMe();
   const staff = isStaff(me.activeRole);
-  const kpi = useStaffKpi(me.activeRole === 'director', staff);
   const teacher = me.activeRole === 'teacher';
-  const chat = useChatWaiting(
-    me.permissions.includes(staff ? 'chat.handle' : 'chat.handle_own') && (staff || teacher),
-  );
+  const ownChat = useChatWaiting(teacher && me.permissions.includes('chat.handle_own'));
   const tabs = tabsFor(me.activeRole, me.permissions);
-  const counts: Partial<Record<StaffMenuKey, number>> = {
-    queue: kpi.data?.queue,
-    approvals: kpi.data?.approvals,
-    chat: chat.data,
-  };
-  const waiting = (counts.queue ?? 0) + (counts.approvals ?? 0) + (counts.chat ?? 0);
+  const counts = useMenuCounts(me, staff);
+  const waiting = staff ? waitingCount(counts) : (ownChat.data ?? 0);
   // Ustozda kutayotgan xabarlar soni — «Yana»da: suhbatlar oʻsha yerda ochiladi (T-557).
   const badgeAt = staff ? '/' : '/profile';
   const withBadge = tabs.map((x) =>
     x.to === badgeAt && waiting > 0 ? { ...x, badge: waiting } : x,
   );
+  const side = staff ? staffSide(withBadge, me.permissions, counts) : null;
   return {
     tabs: withBadge,
-    side: staff
-      ? staffSide(withBadge, me.permissions, counts)
-      : [
-          {
-            key: 'main',
-            items: teacher ? teacherSide(tabs, me.permissions, chat.data) : withBadge,
-          },
-        ],
+    hidden: side ? hiddenItems(side, me.permissions) : [],
+    side: side ?? [
+      {
+        key: 'main',
+        items: teacher ? teacherSide(tabs, me.permissions, ownChat.data) : withBadge,
+      },
+    ],
   };
 }
 
@@ -110,6 +106,7 @@ const sideTabs = (tabs: readonly TabItem[], permissions: readonly string[]): Sid
     .map((x) => ({ ...x, tone: TAB_TONES[x.to], inner: TAB_INNER[x.to] }));
 
 const TAB_INNER: Readonly<Record<string, readonly string[] | undefined>> = {
+  '/': insideOf('/'),
   '/staff/search': INNER_PATHS.students,
   '/staff/finance': INNER_PATHS.finance,
 };
@@ -121,7 +118,7 @@ const TAB_INNER: Readonly<Record<string, readonly string[] | undefined>> = {
 function staffSide(
   tabs: readonly TabItem[],
   permissions: readonly string[],
-  counts: Partial<Record<StaffMenuKey, number>>,
+  counts: MenuCounts,
 ): SideNavGroup[] {
   const item = (i: StaffMenuItem): SideNavItem => ({
     to: i.to,
@@ -135,7 +132,7 @@ function staffSide(
   const group = (key: MoreGroupKey) =>
     (menu.more.find((g) => g.key === key)?.items ?? []).map(item);
   const money = menu.money.map(item);
-  const other = menu.other.flatMap((g) => g.items).filter((i) => !DESK_HIDDEN.includes(i.key));
+  const other = menu.other.flat().filter((i) => !DESK_HIDDEN.includes(i.key));
   // «Toʻlovlar» — kundalik ish, yigʻiladigan guruhga kirmaydi.
   const pay = money.filter((i) => i.to === '/staff/pay');
   return [
@@ -145,4 +142,12 @@ function staffSide(
     { key: 'center', title: t.sideMenu.center, items: group('center') },
     { key: 'other', title: t.sideMenu.other, items: other.map(item) },
   ].filter((g) => g.items.length > 0);
+}
+
+/** Boshqa sahifa ichidagi bandlar — kompyuter qidiruvi (Ctrl K) ularni ham topsin. */
+function hiddenItems(side: readonly SideNavGroup[], permissions: readonly string[]): SideNavItem[] {
+  const shown = new Set(side.flatMap((g) => g.items.map((i) => i.to)));
+  return permittedItems(permissions)
+    .filter((i) => !shown.has(i.to))
+    .map((i) => ({ to: i.to, label: t.staffMore.items[i.key], icon: STAFF_ICONS[i.key] }));
 }
