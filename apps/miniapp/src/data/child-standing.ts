@@ -31,6 +31,6 @@ export function childStanding(p: StudentProgressResponse, today: string): ChildS
   return {
     attendance: now,
     attendanceDelta: now !== null && before !== null ? now - before : null,
-    tests: (p.testResults ?? []).length > 0 ? Math.round(p.averageTestScorePercent) : null,
+    tests: (p.testResults ?? []).length > 0 ? p.averageTestScorePercent : null,
   };
 }

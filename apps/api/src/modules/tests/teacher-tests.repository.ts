@@ -70,7 +70,10 @@ export class TeacherTestsRepository {
     return new Map(
       rows.map((r) => [
         r.testId,
-        { submitted: r.n, averagePercent: r.avg === null ? null : Math.round(Number(r.avg)) },
+        {
+          submitted: r.n,
+          averagePercent: r.avg === null ? null : Math.round(Number(r.avg) * 10) / 10,
+        },
       ]),
     );
   }

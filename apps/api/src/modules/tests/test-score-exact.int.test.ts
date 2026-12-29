@@ -236,7 +236,7 @@ describe('BR-41: DTM bali, maksimumi va foizi hamma joyda bir xil', () => {
     book.eachSheet((w) => w.eachRow((r) => r.eachCell((c) => values.push(c.value))));
     expect(values).toContain(15.5);
     const stats = await get<{ id: string; averagePercent: number }[]>('tests/mine', teacher);
-    expect(stats.find((x) => x.id === id)?.averagePercent).toBe(42);
+    expect(stats.find((x) => x.id === id)?.averagePercent).toBe(41.7);
     // Qoʻlda/Excel yozuvi `score_milli`ga tegmaydi: yangi butun ball koʻrinadi
     await db.update(testResults).set({ score: 20 }).where(eq(testResults.testId, id));
     const after = await get<{ results: { score: number }[] }>(`tests/${id}`, teacher);
