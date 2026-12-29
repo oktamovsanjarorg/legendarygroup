@@ -5,6 +5,9 @@
 > qoidalar va bosqichlar **qatʼiy**. Har bosqich alohida commit, bosqich oxirida tekshiruvlar yashil
 > boʻlmasa keyingisiga oʻtilmaydi.
 
+> **2026-12-29 (egasi, T-553): shaxsiy kod olib tashlandi** — D1–D3 bekor, oʻquvchi raqami bilan ulanadi
+> (T-229). D4–D6 (nima koʻradi, bitta Telegram — bitta oʻquvchi, uzish) amalda.
+
 ## 0. Nima kerak (egasining soʻzi bilan)
 
 Oʻquvchiga **shaxsiy kod** biriktiriladi. Oʻquvchi botda **Start** → **telefon raqamini ulashadi** →

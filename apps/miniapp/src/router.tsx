@@ -18,7 +18,7 @@ const GuardianResultsPage = family('GuardianResultsPage');
 const GuardianAbsencePage = family('GuardianAbsencePage');
 const StudentAbsencePage = family('StudentAbsencePage');
 const StudentProfilePage = family('StudentProfilePage');
-const TeacherProfilePage = teacher('TeacherProfilePage');
+const TeacherMorePage = teacher('TeacherMorePage');
 const GuardianReceiptPage = family('GuardianReceiptPage');
 const GuardianTestResultPage = family('GuardianTestResultPage');
 
@@ -56,14 +56,19 @@ function AbsenceRoute() {
 function ProfileRoute() {
   const me = useMe();
   if (me.activeRole === 'student') return <StudentProfilePage />;
-  return <TeacherProfilePage />;
+  return <TeacherMorePage />;
 }
 
 // Ustoz (teacher)
+const teacherAttendance = createRoute({
+  getParentRoute: () => root,
+  path: '/attendance',
+  component: teacher('TeacherAttendancePage'),
+});
 const teacherGroups = createRoute({
   getParentRoute: () => root,
   path: '/groups',
-  component: teacher('TeacherGroupsPage'),
+  component: teacher('TeacherStudentsPage'),
 });
 const teacherSchedule = createRoute({
   getParentRoute: () => root,
@@ -158,6 +163,12 @@ const teacherPick = createRoute({
   component: teacher('TeacherPickGroupPage'),
 });
 
+const teacherPayrollList = createRoute({
+  getParentRoute: () => root,
+  path: '/payroll',
+  component: teacher('TeacherPayrollListPage'),
+});
+
 const teacherPayroll = createRoute({
   getParentRoute: () => root,
   path: '/payroll/$id',
@@ -224,6 +235,7 @@ const routeTree = root.addChildren([
   home,
   settings,
   forbidden,
+  teacherAttendance,
   teacherGroups,
   teacherSchedule,
   teacherLesson,
@@ -242,6 +254,7 @@ const routeTree = root.addChildren([
   teacherStudent,
   teacherComment,
   teacherProfile,
+  teacherPayrollList,
   teacherPayroll,
   teacherPick,
   guardianResults,

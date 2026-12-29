@@ -1,10 +1,12 @@
-import { miniappMessages as t } from '@lg/i18n';
+import { capitalize, miniappMessages as t } from '@lg/i18n';
 import { EmptyState, ListItem, MoneyText, Section, StatusChip } from '@lg/ui-tg';
 
 export type PayrollState = 'draft' | 'approved' | 'paid';
 
 export interface PayrollMonth {
   id: string;
+  /** `2026-12`. */
+  period: string;
   title: string;
   total: bigint;
   state: PayrollState;
@@ -23,42 +25,15 @@ export function PayrollChip({ state }: { state: PayrollState }) {
 interface ListProps {
   months: readonly PayrollMonth[];
   onOpen: (m: PayrollMonth) => void;
-  onSettings: () => void;
-  /** T-214: o'z guruhlari natijalari (jurnal, e'tibor talab qiladiganlar, fayllar). */
-  onResults?: () => void;
-  /** T-218: «Yana» — guruhga eʼlon (faqat asosiy ustoz guruhlari). */
-  onAnnounce?: () => void;
   /** T-521: shu oy oʻz guruhlari tushumi (BR-49). */
   revenue?: { title: string; rows: readonly { id: string; title: string; amount: bigint }[] };
 }
 
-type Link = { key: string; title: string; onClick?: () => void };
-
-/** T-218: «Yana» bandlari — natijalar, eʼlon; testlar pastki menyuda (T-535) (bosh sahifada faqat kundalik ish). */
-function MoreLinks(p: ListProps) {
-  const links: Link[] = [
-    { key: 'results', title: t.payroll.results, onClick: p.onResults },
-    { key: 'announce', title: t.payroll.announce, onClick: p.onAnnounce },
-  ];
-  const shown = links.filter((l) => l.onClick);
-  if (shown.length === 0) return null;
-  return (
-    <Section>
-      {shown.map((l) => (
-        <ListItem key={l.key} title={l.title} chevron onClick={l.onClick} />
-      ))}
-    </Section>
-  );
-}
-
-/** MT-11 «Yana» — profil va oylik (FR-SAL-4): faqat o'z hisobi. */
-export function PayrollView(p: ListProps) {
-  const { months, onOpen, onSettings } = p;
+/** MT-18 Oyligim (FR-SAL-4, T-557): faqat oʻz hisobi — oylar holati bilan va guruhlari tushumi. */
+export function PayrollView({ months, onOpen, revenue }: ListProps) {
   return (
     <main className="flex flex-col gap-4 px-3.5 pt-3 pb-3">
-      <h1 className="px-1 text-2xl font-bold text-text">{t.payroll.title}</h1>
-      {/* Oylar ko'paygach pastga tushib ketmasin (T-227). */}
-      <MoreLinks {...p} />
+      <h1 className="px-1 text-2xl font-bold text-text">{t.teacherMore.payroll}</h1>
       {months.length === 0 ? (
         <EmptyState title={t.payroll.empty} hint={t.payroll.emptyHint} />
       ) : (
@@ -66,25 +41,22 @@ export function PayrollView(p: ListProps) {
           {months.map((m) => (
             <ListItem
               key={m.id}
-              title={m.title}
-              subtitle={<PayrollChip state={m.state} />}
-              after={<MoneyText amount={m.total} className="text-base font-semibold" />}
+              title={capitalize(m.title)}
+              meta={<PayrollChip state={m.state} />}
+              after={<MoneyText amount={m.total} className="text-base font-semibold text-text" />}
               chevron
               onClick={() => onOpen(m)}
             />
           ))}
         </Section>
       )}
-      {p.revenue && p.revenue.rows.length > 0 && (
-        <Section title={p.revenue.title}>
-          {p.revenue.rows.map((x) => (
+      {revenue && revenue.rows.length > 0 && (
+        <Section title={revenue.title}>
+          {revenue.rows.map((x) => (
             <ListItem key={x.id} title={x.title} after={<MoneyText amount={x.amount} />} />
           ))}
         </Section>
       )}
-      <Section>
-        <ListItem title={t.payroll.settings} chevron onClick={onSettings} />
-      </Section>
     </main>
   );
 }

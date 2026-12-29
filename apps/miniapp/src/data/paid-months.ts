@@ -8,6 +8,8 @@ export interface PaidRow {
   tone: 'success' | 'warning';
   title: string;
   hint: string;
+  /** `hint`ning chek yozuvisiz qismi: «30.11.2026 gacha». */
+  state: string;
   paymentId: string | null;
   receiptNumber: string | null;
 }
@@ -26,6 +28,7 @@ export function paidRow(d: PaidMonthsDto | null | undefined): PaidRow | null {
   return {
     tone: paid ? 'success' : 'warning',
     title: capitalize((paid ? p.paid : p.partial).replace('{months}', span)),
+    state,
     hint: d.receiptNumber ? `${state} · ${p.receipt}` : state,
     paymentId: d.paymentId,
     receiptNumber: d.receiptNumber,

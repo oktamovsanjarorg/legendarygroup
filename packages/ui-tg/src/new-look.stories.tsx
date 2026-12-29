@@ -5,8 +5,9 @@ import { Avatar } from './avatar.js';
 import { BarRow, barTone } from './bar-row.js';
 import { CountTile } from './count-tile.js';
 import { HeroCard } from './hero-card.js';
-import { ToneIcon } from './icon-tone.js';
+import { ToneIcon, ToneMark } from './icon-tone.js';
 import { LessonRow, NowTag, RowButton } from './lesson-row.js';
+import { NowCard } from './now-card.js';
 import { RingRow } from './ring.js';
 import { ListItem, Section } from './section.js';
 
@@ -163,6 +164,34 @@ export const Counts: Story = {
         label="Bogʻlanish soʻrovi"
         onClick={go}
       />
+    </div>
+  ),
+};
+
+/** Hozir ketayotgan ish: oq tugma bilan yoki butun karta bosiladigan (T-555, T-557). */
+export const Now: Story = {
+  render: () => (
+    <div className="flex flex-col gap-2.5 p-3.5">
+      <NowCard
+        label="Dars ketyapti"
+        when="11:00–12:30"
+        title="Ingliz tili B1"
+        subtitle="2-xona · 8 oʻquvchi"
+        action="Davomatni belgilash"
+        onClick={go}
+      />
+      <NowCard
+        label="Hozir ishlanyapti"
+        when="ertaga 20:00 gacha"
+        title="5-mavzu: kasrlar"
+        subtitle="9-A · 11 tadan 3 tasi topshirdi"
+        percent={27}
+        onClick={go}
+      />
+      <Section>
+        <ListItem before={<ToneMark text="9A" tone="blue" />} title="9-A matematika" chevron />
+        <ListItem before={<ToneMark text="B1" tone="teal" />} title="Ingliz tili B1" count="3/11" />
+      </Section>
     </div>
   ),
 };

@@ -12,21 +12,31 @@ const pathsOf = (...keys: StaffMenuKey[]): string[] =>
     ...(INNER_PATHS[i.key] ?? []),
   ]);
 
+/** «Yana» sahifasi bor rollar: xodim va ustoz (oʻquvchining `/profile`i — oddiy sahifa). */
+const MORE_SCREENS: readonly string[] = ['MS-06', 'MT-11'];
+
 /** Tab ichidagi, yoʻli boshqacha boshlanadigan ekranlar. */
 const INSIDE: Readonly<Record<string, readonly string[]>> = {
   '/staff/search': INNER_PATHS.students ?? [],
   '/staff/attendance': ['/staff/lessons'],
+  '/attendance': ['/lesson'],
+  '/groups': ['/group', '/results/student'],
   '/staff/finance': pathsOf('finance', 'pay', 'debtors', 'payments', 'reports', 'payroll'),
 };
 
+/** Tab ichidagi sahifalar (kompyuter yon menyusi ham shundan). */
+export const insideOf = (tab: string): readonly string[] | undefined => INSIDE[tab];
+
 const under = (path: string, base: string) => path === base || path.startsWith(`${base}/`);
 
-/** Xodim ichki sahifasida qaysi tab belgilanadi; hech biriniki boʻlmasa — «Yana». */
+/** Ichki sahifada qaysi tab belgilanadi; hech biriniki boʻlmasa — «Yana». */
 export function activeTab(tabs: readonly TabItem[], path: string): string {
   if (tabs.some((x) => x.to === path)) return path;
   const own = tabs.find((x) => [x.to, ...(INSIDE[x.to] ?? [])].some((b) => under(path, b)));
-  return own?.to ?? (hasMore(tabs) ? MORE_PATH : path);
+  return own?.to ?? tabs.find(isMore)?.to ?? path;
 }
 
-/** Xodim menyusimi: bu rolda panel ichki sahifalarda ham turadi — istalgan joydan oʻtiladi. */
-export const hasMore = (tabs: readonly TabItem[]): boolean => tabs.some((x) => x.to === MORE_PATH);
+const isMore = (x: TabItem) => MORE_SCREENS.includes(x.screen);
+
+/** «Yana»si bor rolda panel ichki sahifalarda ham turadi — istalgan joydan oʻtiladi. */
+export const hasMore = (tabs: readonly TabItem[]): boolean => tabs.some(isMore);

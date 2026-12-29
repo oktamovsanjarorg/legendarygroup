@@ -1,5 +1,5 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { CopyField, ListItem, Section } from '@lg/ui-tg';
+import { ActionSheet, CopyField, ListItem, Section } from '@lg/ui-tg';
 import { Send } from 'lucide-react';
 import type { ReactNode } from 'react';
 
@@ -34,5 +34,45 @@ export function InviteGuardian(p: {
         <CopyField value={p.url} caption={c.link} copyLabel={c.copy} copiedLabel={c.copied} />
       )}
     </>
+  );
+}
+
+const h = t.studentHome;
+
+/** Oʻquvchi kartasidagi «Taklif havolasi» (T-552): avval havola va muddati, keyin yuborish. */
+export function InviteSheet(p: {
+  url: string | null;
+  error: string | null;
+  onShare: (url: string) => void;
+  onClose: () => void;
+}) {
+  const { url } = p;
+  return (
+    <ActionSheet
+      open
+      title={h.inviteTitle}
+      cancelLabel={t.studentCard.cancel}
+      onClose={p.onClose}
+      actions={url ? [{ label: h.inviteShare, onSelect: () => p.onShare(url) }] : []}
+    >
+      <div className="flex flex-col gap-3 px-4 pb-4">
+        <p className="text-sm text-text">{c.staffHint}</p>
+        {p.error && (
+          <p role="alert" className="rounded-xl bg-danger-bg p-3 text-sm text-danger">
+            {p.error}
+          </p>
+        )}
+        {url && (
+          <div className="overflow-hidden rounded-xl border border-border">
+            <CopyField value={url} caption={c.link} copyLabel={c.copy} copiedLabel={c.copied} />
+          </div>
+        )}
+        {!url && !p.error && (
+          <p role="status" className="text-sm text-text-muted">
+            {h.inviteWait}
+          </p>
+        )}
+      </div>
+    </ActionSheet>
   );
 }

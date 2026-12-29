@@ -7,7 +7,7 @@ const d = t.todo;
 const names = t.staffMore.items;
 
 /** Menyuda bandi yoʻq ishlar. */
-export type OwnIcon = 'unmarked' | 'oldUnmarked' | 'absent';
+export type OwnIcon = 'unmarked' | 'oldUnmarked' | 'absent' | 'behind';
 
 /** «Eʼtibor kerak» qatori (T-220, T-551): nomi, qisqa izohi, soni va toʻgʻri havola. */
 export interface TodoItem {
@@ -17,7 +17,7 @@ export interface TodoItem {
   title: string;
   hint: string;
   /** Oʻngdagi son; bitta aniq dars qatorida yoʻq. */
-  count?: number;
+  count?: number | string;
   to: string;
   params?: Record<string, string>;
 }

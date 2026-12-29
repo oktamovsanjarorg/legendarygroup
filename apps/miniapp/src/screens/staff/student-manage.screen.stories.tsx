@@ -3,8 +3,8 @@ import { useState } from 'react';
 import type { LeaveInput, StudentManage } from '../../data/staff-student.js';
 import { must } from '../story-kit.js';
 import { LeaveView } from './leave.js';
-import { GUARDIANS, STUDENTS } from './mock.js';
-import { StudentCardView } from './student-card.js';
+import { STUDENTS } from './mock.js';
+import { CardStory } from './student-card-story.js';
 
 const noop = () => undefined;
 const meta: Meta = { title: 'miniapp/Xodim/MS-05 Boshqaruv (T-144)' };
@@ -13,11 +13,8 @@ type Story = StoryObj<typeof meta>;
 
 const s = must(STUDENTS[0]);
 const card = (m: StudentManage, onDelete?: () => void) => (
-  <StudentCardView
+  <CardStory
     s={s}
-    guardians={GUARDIANS}
-    onPay={m.archived ? undefined : noop}
-    onResults={noop}
     manage={{
       m,
       busy: false,

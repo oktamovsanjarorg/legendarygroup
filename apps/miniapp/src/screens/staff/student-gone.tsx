@@ -1,5 +1,5 @@
 import { formatMoney, formatYmd, miniappMessages as t } from '@lg/i18n';
-import { ActionSheet, ListItem, Section, TextField } from '@lg/ui-tg';
+import { ActionSheet, ListItem, Section, TextField, ToneIcon } from '@lg/ui-tg';
 import { LogOut } from 'lucide-react';
 import { useState } from 'react';
 
@@ -55,7 +55,7 @@ export function StudentGone(p: StudentGoneProps) {
     <>
       <Section>
         <ListItem
-          before={<LogOut className="size-5 text-danger" aria-hidden />}
+          before={<ToneIcon icon={LogOut} tone="red" />}
           title={<span className="text-danger">{g.open}</span>}
           subtitle={g.hint}
           onClick={show}

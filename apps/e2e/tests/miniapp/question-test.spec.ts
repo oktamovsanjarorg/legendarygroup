@@ -34,9 +34,10 @@ const login = async (page: Page, id: string, firstName: string) =>
   });
 
 async function openTestsList(page: Page) {
-  await page.getByRole('button', { name: t.tabs.groups }).click();
-  await page.getByText(fixtures().attendance.groupName).click();
-  await page.getByText(t.groups.tests, { exact: true }).first().click();
+  await page.getByRole('button', { name: t.tabs.students }).click();
+  await page.getByRole('button', { name: fixtures().attendance.groupName }).first().click();
+  // Pastki menyuda ham «Testlar» bor — guruh sahifasidagisi kerak.
+  await page.getByRole('main').getByText(t.groups.tests, { exact: true }).click();
 }
 
 /** Ustoz: CSV yuklaydi, xatoni ko'radi, nom beradi, saqlaydi va ochadi. */
@@ -102,7 +103,8 @@ test.describe('Mini App: savolli test (F-07)', () => {
     await skipIntro(page);
     await openTestsList(page);
     await page.getByText('E2E savolli test').click();
-    await expect(page.getByText('Oʻrtacha: 66.7% · 1 ta oʻquvchi')).toBeVisible();
+    await expect(page.getByText('66,7%').first()).toBeVisible();
+    await expect(page.getByText(t.onlineTeacher.resultsTitle, { exact: true })).toBeVisible();
     await shot(page, '6-ustoz-natija');
   });
 });

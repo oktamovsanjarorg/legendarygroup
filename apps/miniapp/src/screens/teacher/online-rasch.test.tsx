@@ -24,11 +24,11 @@ const show = (patch: Partial<TestRaschView> = {}) =>
 describe('T-541 BR-53 OnlineRasch', () => {
   it('birinchi topshiruvchi: ball, daraja, «dastlabki» va yozma qism izohi', () => {
     show();
-    expect(screen.getByText('57.2')).toBeTruthy();
+    expect(screen.getByText('57,2')).toBeTruthy();
     expect(screen.getByText('B')).toBeTruthy();
-    expect(
-      screen.getByText(/^Dastlabki ball: hozircha 1 kishi topshirdi\. 30 kishidan/u),
-    ).toBeTruthy();
+    expect(screen.getByText('Dastlabki ball')).toBeTruthy();
+    expect(screen.getByText('30 kishidan keyin aniqlashadi')).toBeTruthy();
+    expect(screen.getByText('1/30')).toBeTruthy();
     expect(screen.getByText(new RegExp(m.raschTestPart, 'u'))).toBeTruthy();
   });
 
@@ -51,6 +51,7 @@ describe('T-541 BR-53 OnlineRasch', () => {
     show({ legacy: true, preliminary: false });
     expect(screen.getByText(m.raschHintOld)).toBeTruthy();
     show({ legacy: true, ready: false, needed: 15, attempts: 9, students: [] });
-    expect(screen.getByText(/kamida 15 ta topshiruvchi kerak\. Hozir: 9/u)).toBeTruthy();
+    expect(screen.getByText('15 kishidan keyin chiqadi')).toBeTruthy();
+    expect(screen.getByText('Hozir 9 kishi topshirdi')).toBeTruthy();
   });
 });

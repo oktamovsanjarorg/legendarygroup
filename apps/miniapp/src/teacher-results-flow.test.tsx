@@ -37,8 +37,8 @@ describe('T-219 «Natijalar» rolga qarab', () => {
   it('ustoz: oʻz guruhlari, kesim tanlovi yoʻq, soʻrov faqat guruh kesimida', async () => {
     const calls = stubApi('teacher');
     render(<App webApp={appWebApp({ startParam: 'nat' })} clock={CLOCK} />);
-    expect(await screen.findByText(r.ui.teacherTitle)).toBeTruthy();
-    expect(screen.getByText('Ingliz tili B1')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: r.ui.teacherTitle })).toBeTruthy();
+    expect(await screen.findByText('Ingliz tili B1')).toBeTruthy();
     expect(screen.queryByRole('radio', { name: r.by.course })).toBeNull();
     const overview = calls.filter((c) => c.startsWith('/results/overview?'));
     expect(overview.every((c) => c.includes('by=group'))).toBe(true);

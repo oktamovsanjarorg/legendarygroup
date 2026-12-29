@@ -24,6 +24,8 @@ export const EVENT_TYPES = [
   'OnlineTestAttemptClosed',
   // T-113: Davomat belgilandi — BR-31 3 daqiqalik tuzatish oynasidan keyin ota-onaga xabar.
   'AttendanceMarked',
+  // T-556 (BR-31b): ustoz ota-onaga izoh yozdi — davomat bilan bir oynadan keyin botga boradi.
+  'TeacherCommentAdded',
   // T-119: Director tasdiqlash so'rovi bo'yicha qaror qildi — so'rovchiga xabar.
   'ApprovalDecided',
   // Q-95: guruhga yozildi — billing joriy oy qatorini darhol yozadi (BR-3, BR-6).
@@ -88,6 +90,7 @@ export interface EventPayloads {
     previousStatus: string | null;
     markedAt: string;
   };
+  TeacherCommentAdded: { commentId: string };
 }
 
 /** Navbatdagi job ma'lumoti — outbox qatoridan. */

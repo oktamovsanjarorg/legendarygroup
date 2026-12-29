@@ -1,8 +1,6 @@
 import {
-  type BotStudentLinkResult,
   TelegramOnboardRequest,
   type TelegramOnboardResult,
-  TelegramStudentOnboardRequest,
   TelegramStatusRequest,
   type TelegramOnboardStatus,
 } from '@lg/contracts';
@@ -20,14 +18,13 @@ import { EnvService } from '../../config/env.service.js';
 import { verifyContactResponse, verifyInitData } from '../auth/index.js';
 import { GuardianLinkService } from './guardian-link.service.js';
 import { StaffLinkService } from './staff-link.service.js';
-import { StudentLinkService } from './student-link.service.js';
 
 /** Bir Telegram akkauntidan — 20 urinish / soat (raqam ro'yxatini terib chiqish yo'q). */
 const ONBOARD_LIMIT: RateLimit = { scope: 'tg:onboard', limit: 20, windowS: 60 * 60 };
 
 /**
- * C-03 Mini App ichida bog'lanish (Q-111): bot qiladigan ishning o'zi — xodim → ota-ona →
- * o'quvchi o'z raqami bilan (T-221), topilmasa — kod bilan. Kim ekanligi `initData`dan, raqam — Telegram imzolagan kontaktdan;
+ * C-03 Mini App ichida bog'lanish (Q-111): bot qiladigan ishning o'zi — xodim → ota-ona;
+ * o'quvchi — `POST /auth/telegram/join` (T-229). Kim ekanligi `initData`dan, raqam — Telegram imzolagan kontaktdan;
  * kontakt boshqa odamniki bo'lsa — rad. Audit — link servislari ichida.
  */
 @Public()
@@ -40,7 +37,6 @@ export class TelegramOnboardingController {
   constructor(
     @Inject(StaffLinkService) private readonly staff: StaffLinkService,
     @Inject(GuardianLinkService) private readonly guardians: GuardianLinkService,
-    @Inject(StudentLinkService) private readonly students: StudentLinkService,
     @Inject(RateLimiter) private readonly limiter: RateLimiter,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(EnvService) env: EnvService,
@@ -87,20 +83,6 @@ export class TelegramOnboardingController {
     if (!me.ok) throw new AppException(HttpStatus.UNAUTHORIZED, 'INVALID_INIT_DATA');
     const s = await this.guardians.checkTelegramStatus(me.user.id);
     return { status: s.status, ...(s.rejectReason ? { rejectReason: s.rejectReason } : {}) };
-  }
-
-  @Post('student')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'C-03: o‘quvchi — raqam va kod bilan bog‘lanish' })
-  async student(
-    @ZodBody(TelegramStudentOnboardRequest) body: TelegramStudentOnboardRequest,
-  ): Promise<BotStudentLinkResult> {
-    const who = await this.identify(body.initData, body.contact);
-    return this.students.linkStudent({
-      telegramId: who.telegramId,
-      phone: who.phone,
-      code: body.code,
-    });
   }
 
   private async identify(initData: string, contact: string) {

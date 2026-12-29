@@ -60,7 +60,7 @@ describe('Ustoz MT-15/16 savol-javob (T-319, BR-48)', () => {
     const wa = appWebApp();
     render(<App webApp={wa} clock={CLOCK} />);
 
-    await userEvent.click(await screen.findByRole('button', { name: t.tabs.groups }));
+    await userEvent.click(await screen.findByRole('button', { name: t.tabs.students }));
     await userEvent.click(await screen.findByText('IELTS B2'));
     await userEvent.click(await screen.findByText(t.oral.groupAction));
     expect(await screen.findByText(t.oral.empty)).toBeTruthy();

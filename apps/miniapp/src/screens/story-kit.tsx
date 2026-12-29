@@ -10,12 +10,12 @@ import {
 import {
   BarChart3,
   CalendarCheck,
-  CalendarDays,
   ChartLine,
   ClipboardCheck,
   Ellipsis,
   House,
   Menu,
+  UserCheck,
   UserRound,
   Users,
   Wallet,
@@ -29,10 +29,10 @@ import { MORE_PATH } from '../phone-nav.js';
  */
 export const TEACHER_TABS: TabItem[] = [
   { screen: 'MT-01', to: '/', label: t.tabs.today, icon: CalendarCheck },
-  { screen: 'MT-04', to: '/groups', label: t.tabs.groups, icon: Users },
+  { screen: 'MT-17', to: '/attendance', label: t.tabs.attendance, icon: UserCheck },
+  { screen: 'MT-04', to: '/groups', label: t.tabs.students, icon: Users },
   { screen: 'MT-07', to: '/tests', label: t.tabs.tests, icon: ClipboardCheck },
-  { screen: 'MT-09', to: '/schedule', label: t.tabs.schedule, icon: CalendarDays },
-  { screen: 'MT-11', to: '/profile', label: t.tabs.more, icon: Ellipsis },
+  { screen: 'MT-11', to: '/profile', label: t.tabs.more, icon: Menu, badge: 3 },
 ];
 
 export const GUARDIAN_TABS: TabItem[] = [

@@ -25,24 +25,21 @@ export function initialMarks(students: readonly RosterStudent[], saved?: Marks):
   );
 }
 
-/** Bosib almashtirilganda qoʻyiladigan kechikish — xabar chegarasidan (BR-10) past. */
-export const LATE_DEFAULT_MIN = 10;
+/** Darsda boʻlgan: vaqtida yoki kechikib. Kelmaganga baho ham, izoh ham yoʻq (BR-31a). */
+export const came = (m: AttendanceMark | undefined): boolean =>
+  !m || m.kind === 'present' || m.kind === 'late';
 
 /**
- * Teginish: keldi → kelmadi → kechikdi → keldi. «Sababli»ni ustoz qoʻymaydi: u faqat oldindan
- * aytganlarda va «kelmadi» oʻrnida turadi (sababli → keldi → kechikdi → sababli).
+ * ✓ ↔ ✕. «Sababli»ni ustoz qoʻymaydi: u faqat oldindan aytganda ✕ oʻrnida turadi (FR-ATT-7).
+ * Kechikish — ism oynasida.
  */
 export function nextMark(m: AttendanceMark, preExcused = false): AttendanceMark {
-  if (m.kind === 'present')
-    return preExcused ? { kind: 'late', minutes: LATE_DEFAULT_MIN } : { kind: 'absent' };
-  if (m.kind === 'absent') return { kind: 'late', minutes: LATE_DEFAULT_MIN };
-  if (m.kind === 'late' && preExcused) return { kind: 'excused' };
-  return { kind: 'present' };
+  if (!came(m)) return { kind: 'present' };
+  return { kind: preExcused ? 'excused' : 'absent' };
 }
 
-/** "Keldi" soni: kech qolgan ham kelgan (MainButton "Saqlash (18/20 keldi)"). */
-export const cameCount = (marks: Marks): number =>
-  Object.values(marks).filter((m) => m.kind === 'present' || m.kind === 'late').length;
+/** «Keldi» soni: kech qolgan ham kelgan. */
+export const cameCount = (marks: Marks): number => Object.values(marks).filter(came).length;
 
 const same = (a: AttendanceMark | undefined, b: AttendanceMark | undefined): boolean =>
   a?.kind === b?.kind && (a?.kind !== 'late' || b?.kind !== 'late' || a.minutes === b.minutes);

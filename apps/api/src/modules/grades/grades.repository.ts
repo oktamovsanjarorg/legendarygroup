@@ -142,9 +142,12 @@ export class GradesRepository {
    * Izoh — qo'shiladi (tarix). Idempotent: shu darsda shu muallifning o'quvchiga aynan shu
    * matnli izohi bo'lsa — qayta yozilmaydi (offline navbat javob yo'qolgach qayta yuboradi).
    */
-  async insertCommentsBatch(tx: Transaction, records: NewTeacherCommentRow[]): Promise<void> {
+  async insertCommentsBatch(
+    tx: Transaction,
+    records: NewTeacherCommentRow[],
+  ): Promise<{ id: string; visibility: string }[]> {
     const lessonIds = [...new Set(records.flatMap((r) => (r.lessonId ? [r.lessonId] : [])))];
-    if (records.length === 0) return;
+    if (records.length === 0) return [];
     const existing =
       lessonIds.length === 0
         ? []
@@ -161,7 +164,11 @@ export class GradesRepository {
       JSON.stringify([r.lessonId ?? null, r.studentId, r.createdBy, r.text]);
     const seen = new Set(existing.map(key));
     const fresh = records.filter((r) => !seen.has(key(r)) && Boolean(seen.add(key(r))));
-    if (fresh.length > 0) await tx.insert(teacherComments).values(fresh);
+    if (fresh.length === 0) return [];
+    return tx
+      .insert(teacherComments)
+      .values(fresh)
+      .returning({ id: teacherComments.id, visibility: teacherComments.visibility });
   }
 
   /** `within` — faqat shu guruhlardagi (ustozning biriktirishlari). */

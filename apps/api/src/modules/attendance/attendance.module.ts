@@ -14,6 +14,7 @@ import { TelegramModule } from '../telegram/index.js';
 import { AbsenceNoticesController } from './absence-notices.controller.js';
 import { AbsenceNoticesRepository } from './absence-notices.repository.js';
 import { AbsenceNoticesService } from './absence-notices.service.js';
+import { AbsentStudentsService } from './absent-students.service.js';
 import { AbsenceAskService } from './absence-ask.service.js';
 import { AbsencePeopleRepository } from './absence-people.repository.js';
 import { AbsenceReasonsRepository } from './absence-reasons.repository.js';
@@ -27,6 +28,7 @@ import { DayAttendanceController } from './day-attendance.controller.js';
 import { DayAttendanceService } from './day-attendance.service.js';
 import { UnmarkedLessonsService } from './unmarked-lessons.service.js';
 import { AttendanceMonthService } from './attendance-month.service.js';
+import { CommentNoticeService } from './comment-notice.service.js';
 import { AttendanceService } from './attendance.service.js';
 
 @Module({
@@ -58,12 +60,14 @@ import { AttendanceService } from './attendance.service.js';
     DayAttendanceService,
     AttendanceNoticeService,
     AttendanceNoticeProcessor,
+    CommentNoticeService,
     AbsenceNoticesRepository,
     AbsenceNoticesService,
     AbsencePeopleRepository,
     AbsenceReasonsRepository,
     AbsenceAskService,
     AttendanceCron,
+    AbsentStudentsService,
   ],
   exports: [
     AttendanceService,
@@ -71,6 +75,7 @@ import { AttendanceService } from './attendance.service.js';
     AttendanceNoticeService,
     AttendanceNoticeProcessor,
     AbsenceNoticesService,
+    AbsentStudentsService,
   ],
 })
 export class AttendanceModule {}

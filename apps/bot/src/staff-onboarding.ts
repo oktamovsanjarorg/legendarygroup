@@ -7,7 +7,10 @@ import { askName, inviteButton, submitJoin } from './join.js';
 import { clearTypedPhone, isTypedPhone, requestTypedGuardian } from './typed-phone.js';
 import { acceptPendingInvite, inviteTokenOf, startGuardianInvite } from './guardian-invite.js';
 import type { InternalApi } from './internal-api.js';
-import { studentCodeKey, STUDENT_CODE_TTL_S } from './student-login.js';
+
+/** Ulashilgan raqam 10 daqiqa turadi — «Ota-ona sifatida soʻrov yuborish» uchun. */
+const CONTACT_TTL_S = 10 * 60;
+const contactKey = (tgId: number): string => `contact:phone:${tgId}`;
 
 async function handleLinkedStatus(
   ctx: Context,
@@ -25,7 +28,7 @@ async function handleLinkedStatus(
     return;
   }
   if (status.role === 'student') {
-    const text = t.studentLogin.greeting.replace('{name}', escapeHtml(status.fullName ?? ''));
+    const text = t.join.studentGreeting.replace('{name}', escapeHtml(status.fullName ?? ''));
     // T-229: oʻquvchi ota-onasini oʻzi taklif qiladi
     await ctx.reply(text, {
       parse_mode: 'HTML',
@@ -197,7 +200,7 @@ export function registerStaffOnboarding(
     await clearTypedPhone(store, ctx.from.id);
     if (await acceptPendingInvite({ ctx, api, store, phone, openApp })) return;
 
-    await store.set(studentCodeKey(ctx.from.id), phone, 'EX', STUDENT_CODE_TTL_S);
+    await store.set(contactKey(ctx.from.id), phone, 'EX', CONTACT_TTL_S);
 
     const staffHandled = await handleStaffContact(ctx, api, contact, openApp);
     if (!staffHandled) {
@@ -208,7 +211,7 @@ export function registerStaffOnboarding(
   // «Ota-ona sifatida soʻrov yuborish»: kontakt raqami Redis'da (10 daq) — shu bilan soʻrov
   bot.callbackQuery('guardian:request', async (ctx) => {
     await ctx.answerCallbackQuery();
-    const phone = await store.get(studentCodeKey(ctx.from.id));
+    const phone = await store.get(contactKey(ctx.from.id));
     if (!phone) {
       await ctx.reply(t.parentOnboarding.welcomeBody, { reply_markup: shareKeyboard() });
       return;

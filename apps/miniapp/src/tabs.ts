@@ -4,7 +4,6 @@ import type { TabItem } from '@lg/ui-tg';
 import {
   BarChart3,
   CalendarCheck,
-  CalendarDays,
   ChartLine,
   ClipboardCheck,
   Ellipsis,
@@ -17,13 +16,16 @@ import {
 } from 'lucide-react';
 import { MONEY_PERMISSIONS } from './data/staff-menu.js';
 
+/**
+ * Ustoz (T-557, Sanjar 2026-12-29): kundalik toʻrtta ish va «Yana». Guruhlar — «Oʻquvchilar» ichida,
+ * jadval, xabarlar va oylik — «Yana»da. Test berish uchun guruhga kirish shart emas (T-535).
+ */
 const TEACHER_TABS: readonly TabItem[] = [
   { screen: 'MT-01', to: '/', label: t.tabs.today, icon: CalendarCheck },
-  { screen: 'MT-03', to: '/groups', label: t.tabs.groups, icon: Users },
-  // T-535 (Sanjar, 2026-12-26): test berish uchun guruhga kirish shart emas.
+  { screen: 'MT-17', to: '/attendance', label: t.tabs.attendance, icon: UserCheck },
+  { screen: 'MT-04', to: '/groups', label: t.tabs.students, icon: Users },
   { screen: 'MT-07', to: '/tests', label: t.tabs.tests, icon: ClipboardCheck },
-  { screen: 'MT-05', to: '/schedule', label: t.tabs.schedule, icon: CalendarDays },
-  { screen: 'MT-08', to: '/profile', label: t.tabs.more, icon: Ellipsis },
+  { screen: 'MT-11', to: '/profile', label: t.tabs.more, icon: Menu },
 ];
 
 /** 42-band (Sanjar): ota-onada tab yoʻq — bitta ekran. Roʻyxat saqlanadi (yoʻllar ishlaydi). */
@@ -80,8 +82,8 @@ const STUDENT_TABS: readonly TabItem[] = [
 ];
 
 /**
- * Pastki menyu rolga qarab (11-ux §2, Q-113): Ustoz — Bugun/Guruhlarim/Testlar/Jadval/Yana; Ota-ona —
- * Asosiy/Natijalar/To'lovlar/Ko'proq; Admin va Director — Bugun/O'quvchilar/Davomat/Moliya/Yana;
+ * Pastki menyu rolga qarab (11-ux §2, Q-113): Ustoz — Bugun/Davomat/Oʻquvchilar/Testlar/Yana;
+ * Ota-ona — Asosiy/Natijalar/To'lovlar/Ko'proq; Admin va Director — Bugun/O'quvchilar/Davomat/Moliya/Yana;
  * O'quvchi — Bugun/Testlar/Natijalar/Profil.
  */
 export const TABS: Readonly<Record<RoleCode, readonly RoleTab[]>> = {

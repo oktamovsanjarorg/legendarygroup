@@ -1,103 +1,84 @@
-import { formatTime, miniappMessages as t } from '@lg/i18n';
-import { ListItem, Section, StatusChip } from '@lg/ui-tg';
-import { AlertTriangle, CalendarX } from 'lucide-react';
+import { miniappMessages as t } from '@lg/i18n';
+import { NowCard, type QuickAction, QuickActions } from '@lg/ui-tg';
 import type { ReactNode } from 'react';
-import type { LessonInfo } from './lesson-header.js';
+import type { TodoItem } from '../../data/staff-todo.js';
+import { studentsOf, type TeacherLesson } from '../../data/teacher-day.js';
+import { dayLabel, dayName } from '../staff/calendar-week.js';
+import { TodoList } from '../staff/todo-list.js';
 
-export type LessonState =
-  | { kind: 'upcoming' }
-  | { kind: 'now' }
-  | { kind: 'unmarked' }
-  | { kind: 'marked'; present: number; total: number };
+const h = t.teacherHome;
+const count = (tpl: string, n: number) => tpl.replace('{n}', String(n));
 
-export interface TodayLesson extends LessonInfo {
-  state: LessonState;
+/** «Bugun 2 ta dars · 19 oʻquvchi». */
+function subtitle(lessons: readonly TeacherLesson[]): string {
+  if (lessons.length === 0) return h.free;
+  const students = studentsOf(lessons);
+  const parts = [count(h.lessons, lessons.length), students > 0 && count(h.students, students)];
+  return parts.filter(Boolean).join(' · ');
 }
 
-function StateChip({ state }: { state: LessonState }) {
-  switch (state.kind) {
-    case 'upcoming':
-      return <StatusChip tone="muted">{t.today.lessonUpcoming}</StatusChip>;
-    case 'now':
-      return <StatusChip tone="info">{t.today.lessonNow}</StatusChip>;
-    case 'unmarked':
-      return <StatusChip tone="danger">{t.today.lessonUnmarked}</StatusChip>;
-    case 'marked':
-      return (
-        <StatusChip tone="success">
-          {t.today.lessonMarked
-            .replace('{present}', String(state.present))
-            .replace('{total}', String(state.total))}
-        </StatusChip>
-      );
-  }
+/** Ketayotgan dars: davomat bitta bosishda. */
+function Now({ l, onMark }: { l: TeacherLesson; onMark: (id: string) => void }) {
+  const marked = l.state === 'marked';
+  const came = t.staffAttendance.marked
+    .replace('{p}', String(l.came))
+    .replace('{n}', String(l.expected));
+  const facts = [l.room, marked ? came : l.students && count(h.students, l.students)];
+  return (
+    <NowCard
+      label={h.now}
+      when={`${l.start}–${l.end}`}
+      title={l.group}
+      subtitle={facts.filter(Boolean).join(' · ')}
+      action={marked ? h.openNow : h.markNow}
+      onClick={() => onMark(l.id)}
+    />
+  );
 }
 
-interface Props {
-  lessons: readonly TodayLesson[];
-  onOpen: (lesson: TodayLesson) => void;
-  onSchedule: () => void;
-  /** «Oʻquvchilar natijasi» bloki (T-227); darssiz kunda ham koʻrinadi. */
+export interface TeacherTodayProps {
+  today: string;
+  /** Bugungi darslar; `undefined` — hali kelmadi. */
+  lessons: readonly TeacherLesson[] | undefined;
+  /** Hafta qatori. */
+  week: ReactNode;
+  /** Tanlangan kun darslari. */
+  list: ReactNode;
+  onMark: (lessonId: string) => void;
+  actions: readonly QuickAction[];
+  todos: readonly TodoItem[];
+  onTodo: (item: TodoItem) => void;
+  /** «Oʻquvchilarim · shu oy». */
   results?: ReactNode;
 }
 
-/** MT-01 Bugun (FR-ATT-1/5): bugungi darslar; belgilanmaganlar tepada ogohlantirish bilan. */
-export function TodayView({ lessons, onOpen, onSchedule, results }: Props) {
-  if (lessons.length === 0)
-    return (
-      <main className="flex flex-col gap-3 px-3.5 pt-3 pb-3">
-        <h1 className="px-1 text-2xl font-bold text-text">{t.today.title}</h1>
-        <Section>
-          <ListItem
-            before={<CalendarX className="size-5" aria-hidden />}
-            title={t.today.empty}
-            subtitle={t.today.emptyAction}
-            chevron
-            onClick={onSchedule}
-          />
-        </Section>
-        {results}
-      </main>
-    );
-  const unmarked = lessons.filter((l) => l.state.kind === 'unmarked').length;
+/** MT-01 Bugun (T-557): ketayotgan dars, bugungi darslar, tezkor ishlar, eʼtibor, natijalar. */
+export function TeacherTodayView(p: TeacherTodayProps) {
+  const now = p.lessons?.filter((l) => l.ongoing) ?? [];
   return (
-    <main className="flex flex-col gap-3 px-3.5 pt-3 pb-3">
-      <h1 className="px-1 text-2xl font-bold text-text">{t.today.title}</h1>
-      {unmarked > 0 && (
-        <div
-          role="alert"
-          className="flex items-center gap-2 rounded-xl bg-danger-bg p-3 text-sm font-medium text-danger"
-        >
-          <AlertTriangle className="size-5 shrink-0" aria-hidden />
-          {t.today.unmarkedWarning.replace('{n}', String(unmarked))}
+    <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-3 desk:gap-5">
+      <header className="px-1 desk:px-0">
+        <h1 className="text-2xl font-bold text-text">
+          {dayName(p.today)}, {dayLabel(p.today)}
+        </h1>
+        <p className="min-h-[1.5em] text-[15px] text-text-muted">
+          {p.lessons && subtitle(p.lessons)}
+        </p>
+      </header>
+      {p.week}
+      {now.map((l) => (
+        <Now key={l.id} l={l} onMark={p.onMark} />
+      ))}
+      <div className="grid grid-cols-1 gap-5 pt-1 desk:grid-cols-2 desk:items-start">
+        <div className="flex min-w-0 flex-col gap-3.5">
+          {p.list}
+          <QuickActions items={p.actions} oneRow />
         </div>
-      )}
-      <Section>
-        {lessons.map((l) => (
-          <ListItem
-            key={l.id}
-            before={
-              <span className="flex w-12 flex-col text-sm tabular-nums">
-                <span className="font-semibold text-text">{formatTime(l.startsAt)}</span>
-                <span>{formatTime(l.endsAt)}</span>
-              </span>
-            }
-            title={l.groupName}
-            subtitle={
-              <span className="flex flex-col items-start gap-1">
-                <span>
-                  {l.courseName} · {l.room}
-                  {l.substitute ? ` · ${t.today.substitute}` : ''}
-                </span>
-                <StateChip state={l.state} />
-              </span>
-            }
-            chevron
-            onClick={() => onOpen(l)}
-          />
-        ))}
-      </Section>
-      {results}
+        <div className="flex min-w-0 flex-col gap-5">
+          <TodoList items={p.todos} onOpen={p.onTodo} />
+          {p.results}
+        </div>
+      </div>
     </main>
   );
 }

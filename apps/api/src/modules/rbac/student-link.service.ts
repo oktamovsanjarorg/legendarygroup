@@ -1,110 +1,22 @@
-import { createHash } from 'node:crypto';
-import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import {
-  type BotStudentLinkRequest,
-  type BotStudentLinkResult,
-  type BotStudentPhoneLinkRequest,
-  type BotStudentPhoneLinkResult,
-  normalizePhone,
-} from '@lg/contracts';
-import {
-  type Database,
-  guardians,
-  roles,
-  studentGuardians,
-  students,
-  userRoles,
-  users,
-} from '@lg/db';
-import { and, eq, isNull } from 'drizzle-orm';
+import { Inject, Injectable } from '@nestjs/common';
+import { type Database, roles, students, userRoles, users } from '@lg/db';
+import { eq } from 'drizzle-orm';
 import { AuditService } from '../../common/audit/audit.service.js';
-import { AppException } from '../../common/errors/app.exception.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
-import { RateLimiter, type RateLimit } from '../../common/rate-limit/rate-limiter.js';
-
-/** Oʻquvchi kirish kodi xeshi (D2) — yaratishda va bogʻlashda bitta funksiya. */
-export const hashAccessCode = (code: string): string =>
-  createHash('sha256').update(code).digest('hex');
-
-const STUDENT_LINK_LIMIT: RateLimit = {
-  scope: 'student:link',
-  limit: 5,
-  windowS: 15 * 60,
-};
 
 type Tx = Parameters<Parameters<Database['transaction']>[0]>[0];
 type StudentRow = typeof students.$inferSelect;
 type AttachResult = { result: 'linked' | 'already_linked' | 'in_use'; fullName?: string };
 
 /**
- * Oʻquvchini bot orqali bogʻlash servisi (T-126, D1–D5).
+ * Oʻquvchini Telegramʼga bogʻlash (T-126, T-229): raqami mos kelganda yoki xodim qarori bilan.
  */
 @Injectable()
 export class StudentLinkService {
   constructor(
     @Inject(DB_TOKEN) private readonly db: Database,
     @Inject(AuditService) private readonly audit: AuditService,
-    @Inject(RateLimiter) private readonly limiter: RateLimiter,
   ) {}
-
-  async linkStudent(input: BotStudentLinkRequest): Promise<BotStudentLinkResult> {
-    const tgStr = String(input.telegramId);
-    try {
-      await this.limiter.hit(STUDENT_LINK_LIMIT, tgStr);
-    } catch (err) {
-      if (err instanceof AppException && err.getStatus() === HttpStatus.TOO_MANY_REQUESTS) {
-        return { result: 'rate_limited' };
-      }
-      throw err;
-    }
-
-    const phone = normalizePhone(input.phone);
-    if (!phone) return { result: 'invalid' };
-
-    const hash = hashAccessCode(input.code);
-
-    return await this.db.transaction(async (tx) => {
-      const [student] = await tx
-        .select()
-        .from(students)
-        .where(eq(students.accessCodeHash, hash))
-        .for('update');
-
-      if (!student || student.archivedAt !== null) {
-        return { result: 'invalid' };
-      }
-
-      const phoneMatches = await this.checkPhoneMatch(tx, student.id, student.phone, phone);
-      if (!phoneMatches) {
-        return { result: 'invalid' };
-      }
-
-      const res = await this.attach(tx, student, input.telegramId, phone);
-      if (res.result === 'linked') await this.limiter.reset(STUDENT_LINK_LIMIT, tgStr);
-      return res;
-    });
-  }
-
-  /**
-   * T-221: kodsiz — Telegram imzolagan kontakt raqami oʻquvchining oʻz raqamiga (`students.phone`)
-   * mos kelsa. Ota-ona raqami bu yerda emas: u ota-ona sifatida bogʻlanadi (oqimda avval).
-   * Bir raqam bir nechta faol oʻquvchida boʻlsa (aka-uka) — kim ekanini bilmaymiz: `not_found`, kod.
-   */
-  async linkStudentByPhone(input: BotStudentPhoneLinkRequest): Promise<BotStudentPhoneLinkResult> {
-    const phone = normalizePhone(input.phone);
-    if (!phone) return { result: 'not_found' };
-    return this.db.transaction(async (tx) => {
-      const found = await tx
-        .select()
-        .from(students)
-        .where(and(eq(students.phone, phone), isNull(students.archivedAt)))
-        .limit(2)
-        .for('update');
-      const [student] = found;
-      if (!student || found.length > 1) return { result: 'not_found' };
-      return this.attach(tx, student, input.telegramId, phone);
-    });
-  }
 
   /**
    * T-229: ustoz qaror qilgan oʻquvchini (soʻrov egasining) Telegram'iga bogʻlash — chaqiruvchi
@@ -125,7 +37,7 @@ export class StudentLinkService {
     return this.attach(tx, student, telegramId, phone);
   }
 
-  /** Topilgan oʻquvchini Telegram akkauntga bogʻlash — kod va raqam oqimi uchun bitta yoʻl. */
+  /** Topilgan oʻquvchini Telegram akkauntga bogʻlash. */
   private async attach(
     tx: Tx,
     student: StudentRow,
@@ -149,22 +61,6 @@ export class StudentLinkService {
       tx,
     );
     return { result: 'linked', fullName: student.fullName };
-  }
-
-  private async checkPhoneMatch(
-    tx: Tx,
-    studentId: string,
-    studentPhone: string | null,
-    phone: string,
-  ): Promise<boolean> {
-    if (studentPhone === phone) return true;
-    const [guardian] = await tx
-      .select({ id: guardians.id })
-      .from(studentGuardians)
-      .innerJoin(guardians, eq(guardians.id, studentGuardians.guardianId))
-      .where(and(eq(studentGuardians.studentId, studentId), eq(guardians.phone, phone)))
-      .limit(1);
-    return guardian !== undefined;
   }
 
   private async resolveStudentUser(

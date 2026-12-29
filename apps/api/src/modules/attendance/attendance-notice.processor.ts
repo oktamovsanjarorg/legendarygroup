@@ -18,12 +18,18 @@ import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { NotificationsService } from '../notifications/index.js';
 import { SettingsService } from '../settings/index.js';
 import { AbsenceAskService } from './absence-ask.service.js';
+import { CommentNoticeService } from './comment-notice.service.js';
 
 export interface AttendanceNoticeJobData {
   lessonId: string;
   studentId: string;
   /** Tuzatish xabari (tunda yozilgani ertalab ketadi); bo'lmasa — "kelmadi/kechikdi". */
   correction?: boolean;
+}
+
+/** BR-31b: ustoz izohi — davomat xabari bilan bitta navbatda. */
+export interface CommentNoticeJobData {
+  commentId: string;
 }
 
 @Injectable()
@@ -34,6 +40,7 @@ export class AttendanceNoticeProcessor {
     @Inject(DB_TOKEN) private readonly db: Database,
     @Inject(NotificationsService) private readonly notifications: NotificationsService,
     @Inject(AbsenceAskService) private readonly asks: AbsenceAskService,
+    @Inject(CommentNoticeService) private readonly comments: CommentNoticeService,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Optional() @Inject(SettingsService) private readonly settings?: SettingsService,
   ) {}
@@ -52,7 +59,8 @@ export class AttendanceNoticeProcessor {
    * ota-ona va o'quvchidan sababi so'raladi (BR-31a); chegaradan ko'p kechikish — ota-onaga xabar;
    * oyna ichida "keldi"ga tuzatilgan bo'lsa — hech kimga hech narsa.
    */
-  async process(data: AttendanceNoticeJobData): Promise<void> {
+  async process(data: AttendanceNoticeJobData | CommentNoticeJobData): Promise<void> {
+    if ('commentId' in data) return this.comments.send(data.commentId);
     const { lessonId, studentId } = data;
     if (data.correction) return this.correct(data);
     const current = await this.currentMark(data);
