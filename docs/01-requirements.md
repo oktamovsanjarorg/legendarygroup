@@ -86,7 +86,7 @@ Har bir talab ID'ga ega (`FR-<modul>-<raqam>`). Vazifalar ([09-tasks.md](09-task
 
 - **FR-RPT-1** Darhol: kelmadi, kech qoldi, baho (ixtiyoriy, sozlanadi), to'lov tasdiqlandi/rad etildi, chek, test natijasi.
 - **FR-RPT-2** Haftalik (standart — yakshanba 19:00; ota-ona kunni C-04 da tanlaydi, T-266): har farzand bo'yicha — davomat (x/y), o'rtacha baho, ustoz izohlari, to'lov holati.
-- **FR-RPT-3** Oylik (oy oxiri): yuqoridagilar + test natijalari, guruhdagi o'rni (ixtiyoriy), dinamika grafigi (rasm yoki Mini App havolasi), PDF versiya.
+- **FR-RPT-3** Oylik (oy oxiri): yuqoridagilar + test natijalari, dinamika grafigi (rasm yoki Mini App havolasi), PDF versiya. Guruhdagi o'rni ota-onaga ko'rsatilmaydi (Q-42).
 - **FR-RPT-4** Ota-ona bildirishnoma sozlamalari (qaysi xabarlar kelsin); "kelmadi" va to'lov xabarlarini o'chirib bo'lmaydi. Bu ota-onaning o'z sozlamasi; xodim o'quvchi kartochkasida «Xabar oladi» (`student_guardians.notify`) belgisini o'chirsa — o'sha ota-onaga shu o'quvchi bo'yicha hech qanday xabar bormaydi (davomat, to'lov, eslatma, e'lon — bitta qoida, T-191).
 - **FR-RPT-5** Ommaviy e'lon: Admin/Director tanlangan guruh(lar) ota-onalariga xabar yuboradi (rasm/fayl bilan), yetkazilish statistikasi.
 - **FR-RPT-6** Telegram cheklovlariga rioya: navbat orqali yuborish (umumiy ≤ 25 xabar/s, bitta chatga ≤ 1 xabar/s), bot bloklangan bo'lsa — belgilanadi va Admin'ga ko'rsatiladi.

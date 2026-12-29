@@ -79,11 +79,11 @@ Agent bular uchun **to'xtamaydi**: env o'zgaruvchi yoki sozlama sifatida yozadi,
 
 ## D. Natijalar
 
-| ID   | Savol                                    | Taklif                                 | Bloklaydi |
-| ---- | ---------------------------------------- | -------------------------------------- | --------- |
-| Q-40 | Baho shkalasi                            | Guruh bo'yicha sozlanadi, standart 5   | T-301     |
-| Q-41 | Test Excel faylidan namuna               | Namuna asosida shablon yoziladi        | T-302     |
-| Q-42 | Guruhdagi o'rin ota-onaga ko'rsatilsinmi | Yo'q (o'z natijasi + guruh o'rtachasi) | T-304     |
+| ID   | Savol                                    | Taklif                                                                                                                                                                                                                                          | Bloklaydi    |
+| ---- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Q-40 | Baho shkalasi                            | Guruh bo'yicha sozlanadi, standart 5                                                                                                                                                                                                            | T-301        |
+| Q-41 | Test Excel faylidan namuna               | Namuna asosida shablon yoziladi                                                                                                                                                                                                                 | T-302        |
+| Q-42 | Guruhdagi o'rin ota-onaga ko'rsatilsinmi | **Qaror (egasi): yo'q** — «ota-onaga oʻquvchini reytingini koʻrsatmaslik kerak». Ilova, bot xabarlari (haftalik, oylik), PDF va Excel — hech qayerda; o'z natijasi va guruh o'rtachasi ko'rinadi. O'quvchining o'zi va xodimlar ko'radi (T-546) | T-304, T-546 |
 
 ## E. Rollar va UI (yangi — [02](02-roles-permissions.md), [11](11-ux.md))
 

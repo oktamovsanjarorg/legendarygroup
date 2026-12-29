@@ -28,7 +28,7 @@ export interface ChildResults {
   comments: readonly { id: string; date: Date; text: string; teacher: string }[];
   tests: readonly ResultTest[];
   progress: readonly ChartPoint[];
-  /** 42-band: guruhdagi oʻrni, shu oy davomati, testlar (progress boʻlmasa — `null`). */
+  /** 42-band: shu oy davomati, testlar (progress boʻlmasa — `null`); oʻrin yoʻq (Q-42). */
   standing?: ChildStanding | null;
   /** 42-band: darsma-dars davomat, baholar va testlar. */
   charts?: ChildCharts;
