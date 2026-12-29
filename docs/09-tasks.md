@@ -1601,7 +1601,7 @@
 ### ✅ T-544 · Sinov nusxasi tekshiruvi: davomat, bot va ota-ona sahifasi
 
 - **Sabab (29.12.2026 tekshiruvi, har biri qizil test bilan isbotlangan).** **Talablar:** FR-ATT-6, BR-16, BR-30, BR-31, BR-31a, FR-PAY-3, FR-RPT-2/3 · **Bajaruvchi:** Claude
-- **Mini App:** telefon oflaynligida davomat va baho saqlash osilib qolmaydi — darhol navbatga; onlayn saqlangan darsning eski navbati yangisini bosib ketmaydi; «Toʻlov qilish»da summa tanlangan farzand qarzi (farzand almashsa ham); bekor dars oʻquvchining «Bugungi darslar»ida chiqmaydi; cheksiz (storno) qator ochilmaydi.
+- **Mini App:** telefon oflaynligida davomat va baho saqlash osilib qolmaydi — darhol navbatga; onlayn saqlangan darsning eski navbati yangisini bosib ketmaydi; «Toʻlov qilish»da summa tanlangan farzand qarzi (farzand almashsa ham); bekor dars oʻquvchining «Bugungi darslar»ida chiqmaydi; cheksiz (storno) qatorda raqamsiz «Chek» yoʻq va u ochilmaydi.
 - **Bot:** webhook'da xato boʻlsa «Xatolik» javobi (avval jim); «Boshqa» sababi API xatosida va ikkinchi farzand tugmasida yoʻqolmaydi.
 - **Server:** «kechikdi» → «kelmadi» ham aytiladi; ertalab ketgan tuzatishda «bugun» emas, sana; davomat xabari jobi vaqtincha xatoda qayta uriniladi; oylik xulosada boʻsh oʻrin qatori va haftalikda «soʻm soʻm» yoʻq; bekor qilingan toʻlov taqsimoti hisobni «toʻlangan» koʻrsatmaydi. Migratsiya yoʻq.
 

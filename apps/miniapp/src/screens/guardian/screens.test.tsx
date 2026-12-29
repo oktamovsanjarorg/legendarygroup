@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GuardianHomeView } from './home.js';
 import { CARD, CHILD_TABS, CHILDREN } from './mock.js';
 import { PayView } from './pay.js';
+import { PaymentsView } from './payments.js';
 import { SubmissionView } from './submission.js';
 
 afterEach(cleanup);
@@ -150,4 +151,25 @@ describe('MG-01 / MG-07 MainButton', () => {
     );
     await waitFor(() => expect(wa.MainButton.params.is_visible).toBe(true));
   });
+});
+
+it('MG-05 (T-544): cheki yoʻq qator (storno) — raqamsiz «Chek» yoʻq va ochilmaydi', () => {
+  const onReceipt = vi.fn();
+  const row = { date: new Date('2026-12-26T10:00:00+05:00'), method: 'transfer' as const };
+  render(
+    <PaymentsView
+      childName="Sardor"
+      debt={0n}
+      invoices={[]}
+      payments={[
+        { ...row, id: 'p1', amount: 800_000n, receiptNo: 'LG-1' },
+        { ...row, id: 'p2', amount: -800_000n, receiptNo: '' },
+      ]}
+      onPay={noop}
+      onReceipt={onReceipt}
+    />,
+  );
+  expect(screen.getAllByText(/^Chek/).map((e) => e.textContent)).toEqual(['Chek LG-1']);
+  fireEvent.click(screen.getByText(/−800/));
+  expect(onReceipt).not.toHaveBeenCalled();
 });
