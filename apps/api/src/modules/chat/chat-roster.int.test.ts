@@ -17,13 +17,13 @@ import {
 import type { Clock } from '@lg/domain';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { SYSTEM_ACTOR } from '../../common/audit/audit.service.js';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { StorageService } from '../../common/storage/storage.service.js';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
 import { FilesService } from '../files/index.js';
 
-const CTX = { actorId: null, ip: null, device: null, requestId: 'test' };
 const PDF = Buffer.from('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n');
 
 /** T-561: Ustoz platformasidagidek «Xabarlar» — roʻyxat, bir nechtasiga yozish, fayl, takror. */
@@ -210,7 +210,7 @@ describe('Xabarlar roʻyxati va yuborish (T-561)', () => {
     vi.spyOn(storage, 'write').mockImplementation(async (k, body) => void box.set(k, body));
     vi.spyOn(storage, 'read').mockImplementation(async (k) => box.get(k) ?? null);
     const upload = (uploadedBy: string) =>
-      t.app.get(FilesService).ingest(PDF, { purpose: 'chat', uploadedBy }, CTX);
+      t.app.get(FilesService).ingest(PDF, { purpose: 'chat', uploadedBy }, SYSTEM_ACTOR);
     const own = await upload(parentId);
     const foreign = await upload(otherParentId);
 
