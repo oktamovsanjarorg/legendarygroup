@@ -1,18 +1,13 @@
 import { formatDate, miniappMessages as t } from '@lg/i18n';
-import { ProgressChart } from '@lg/ui-tg';
+import { MarkGrid, type MarkKind, markLabel, ProgressChart } from '@lg/ui-tg';
 import { useState } from 'react';
 import { CHART_MIN, type ChildCharts, gradeMax, type LessonMark } from '../../data/child-charts.js';
 import { atTashkent } from '../../data/time.js';
 
 const r = t.results;
-const st = t.staffStudentAttendance;
-const STATUS: Record<string, { label: string; dot: string }> = {
-  present: { label: st.present, dot: 'bg-success' },
-  late: { label: st.late, dot: 'bg-warning' },
-  absent: { label: st.absent, dot: 'bg-danger' },
-  excused: { label: st.excused, dot: 'bg-text-muted' },
-};
-const statusOf = (s: string) => STATUS[s] ?? { label: s, dot: 'bg-text-muted' };
+const KINDS: readonly MarkKind[] = ['present', 'late', 'absent', 'excused'];
+const kindOf = (s: string): MarkKind => KINDS.find((k) => k === s) ?? 'none';
+const LETTERS = ['late', 'excused'] as const;
 const day = (d: string) => formatDate(atTashkent(d, '12:00'), { withYear: false });
 const Card = ({ children }: { children: React.ReactNode }) => (
   <section className="flex flex-col gap-3 rounded-2xl bg-bg p-4">{children}</section>
@@ -21,33 +16,33 @@ const Title = ({ children }: { children: React.ReactNode }) => (
   <h2 className="px-1 text-[15px] font-semibold text-text-muted">{children}</h2>
 );
 
-/** Darsma-dars qator: har dars — rangli doira; bosilsa sana, holat va baho. */
+/** Darsma-dars: har dars — dumaloq belgi va kuni; bosilsa sana, holat va baho. */
 function LessonStrip({ lessons }: { lessons: readonly LessonMark[] }) {
-  const [picked, setPicked] = useState<number | null>(null);
-  const cur = picked === null ? undefined : lessons[picked];
+  const [picked, setPicked] = useState<string | null>(null);
+  const cur = lessons.find((l) => l.date === picked);
+  const letters = LETTERS.filter((k) => lessons.some((l) => l.status === k));
   return (
     <div className="flex flex-col gap-2">
-      <ul className="flex flex-wrap gap-2">
-        {lessons.map((l, i) => (
-          <li key={l.date}>
-            <button
-              type="button"
-              aria-label={`${day(l.date)}: ${statusOf(l.status).label}`}
-              onClick={() => setPicked(i)}
-              className={`flex size-9 items-center justify-center rounded-full text-sm font-semibold text-white ${statusOf(l.status).dot} ${picked === i ? 'ring-2 ring-text ring-offset-2' : ''}`}
-            >
-              {Number(l.date.slice(8, 10))}
-            </button>
-          </li>
-        ))}
-      </ul>
+      <MarkGrid
+        days={lessons.map((l) => ({
+          id: l.date,
+          day: Number(l.date.slice(8, 10)),
+          kind: kindOf(l.status),
+          date: day(l.date),
+        }))}
+        picked={picked}
+        onPick={setPicked}
+      />
       {cur && (
-        <p role="status" className="text-base text-text">
-          {day(cur.date)}: <b>{statusOf(cur.status).label}</b>
+        <p role="status" className="text-center text-base text-text">
+          {day(cur.date)}: <b>{markLabel(kindOf(cur.status))}</b>
           {cur.grade !== null && ` · ${r.homework} ${cur.grade}`}
           {cur.activity !== null && ` · ${r.activity} ${cur.activity}`}
         </p>
       )}
+      <p className="text-center text-sm text-balance text-text-muted">
+        {[...letters.map((k) => t.attendanceMark.legend[k]), r.tapLesson].join(' ')}
+      </p>
     </div>
   );
 }
@@ -74,7 +69,6 @@ export function AttendanceCard({ c }: { c: ChildCharts }) {
             </p>
           )}
           <LessonStrip lessons={c.lessons} />
-          <p className="text-sm text-text-muted">{r.tapLesson}</p>
         </>
       )}
       {c.attendance.length >= CHART_MIN && <Title>{r.weeklyAttendance}</Title>}
