@@ -50,6 +50,7 @@ import { auditContext } from '../../common/audit/request-context.js';
 import { CenterWide, RequirePermission } from '../../common/decorators/access.decorators.js';
 import { ZodBody, ZodQuery } from '../../common/decorators/zod.decorators.js';
 import { AppException } from '../../common/errors/app.exception.js';
+import { PermissionsService } from '../rbac/index.js';
 import { StudentScopeService } from '../students/index.js';
 import { ParentDigestService } from './parent-digest.service.js';
 import { ReportsDeliveryService } from './reports-delivery.service.js';
@@ -69,6 +70,7 @@ export class ReportsController {
     @Inject(ReportsDeliveryService) private readonly delivery: ReportsDeliveryService,
     @Inject(ParentDigestService) private readonly parentDigest: ParentDigestService,
     @Inject(StudentScopeService) private readonly studentScope: StudentScopeService,
+    @Inject(PermissionsService) private readonly permissions: PermissionsService,
   ) {}
 
   @Get('revenue')
@@ -221,7 +223,7 @@ export class ReportsController {
   ): Promise<ParentDigestReport> {
     // Scope: ota-ona — o'z farzandi, ustoz — o'z guruhidagi; begona — 404 (T-505 IDOR).
     await this.studentScope.assertVisible(user, query.studentId);
-    return this.parentDigest.getDigestReport(query.studentId, query.period ?? 'weekly');
+    return this.digestFor(user, query.studentId, query.period ?? 'weekly');
   }
 
   @Get('parent-digest/:studentId/pdf')
@@ -235,11 +237,22 @@ export class ReportsController {
     @Query('period') period: 'weekly' | 'monthly' = 'monthly',
   ): Promise<void> {
     await this.studentScope.assertVisible(user, studentId);
-    const report = await this.parentDigest.getDigestReport(studentId, period);
+    const report = await this.digestFor(user, studentId, period);
     const pdfBuffer = await this.parentDigest.generateDigestPdf(report);
     res.header('Content-Type', 'application/pdf');
     res.header('Content-Disposition', `attachment; filename="parent-report-${studentId}.pdf"`);
     res.send(Buffer.from(pdfBuffer));
+  }
+
+  /** T-543 (02 §3): qarz faqat `billing.view` borga — ustoz va oʻquvchiga koʻrinmaydi. */
+  private async digestFor(
+    user: RequestUser,
+    studentId: string,
+    period: 'weekly' | 'monthly',
+  ): Promise<ParentDigestReport> {
+    const report = await this.parentDigest.getDigestReport(studentId, period);
+    const granted = await this.permissions.forUser(user.id, user.role, user.pv);
+    return granted.has('billing.view') ? report : { ...report, paymentStatus: null };
   }
 
   @Post('parent-digest/dispatch')

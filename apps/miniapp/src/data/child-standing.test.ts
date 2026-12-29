@@ -49,6 +49,6 @@ describe('42-band: farzand raqamlari', () => {
       '2027-01-10',
     );
     expect(s.attendanceDelta).toBe(-100);
-    expect(s.tests).toBe(72);
+    expect(s.tests).toBe(71.6);
   });
 });

@@ -22,9 +22,10 @@ export type Cell = Scalar | RichCell;
  * - `money` — `bigint` so'm (Excel'da son, `#,##0`);
  * - `percent` — foiz birligida son (`85.3` → «85,3%», Excel'da `0.853`);
  * - `decimal` — bir xonali kasr (o'rtacha baho);
+ * - `score` — test bali: butun yoki kasrli (`15,5`), yaxlitlanmaydi;
  * - `mark` — qisqa belgi (davomat «✓», baho «5»), markazda.
  */
-export type ColumnKind = 'text' | 'int' | 'decimal' | 'money' | 'percent' | 'mark';
+export type ColumnKind = 'text' | 'int' | 'decimal' | 'score' | 'money' | 'percent' | 'mark';
 
 export interface Column {
   label: string;
@@ -97,6 +98,7 @@ export function cellText(cell: Cell | undefined, kind: ColumnKind = 'text'): str
   if (typeof v === 'string') return v;
   if (kind === 'percent') return `${decimalText(v)}%`;
   if (kind === 'decimal') return decimalText(v);
+  if (kind === 'score') return String(v).replace('.', ',');
   return String(v);
 }
 

@@ -256,11 +256,12 @@ export class AttendanceService {
 
   private async assertLessonAccess(
     user: RequestUser,
-    lesson: { groupId: string; teacherId: string | null },
+    lesson: { groupId: string; teacherId: string | null; date: string },
   ): Promise<void> {
     if (user.role === 'admin' || user.role === 'director') return;
     if (user.role === 'teacher') {
-      if (lesson.teacherId === user.id) return;
+      // 02 §3: oʻrinbosarga dars kuni tugagach yopiladi; ketgan ustozga ham (Q-64)
+      if (lesson.teacherId === user.id && lesson.date >= this.clock.today()) return;
       await this.groupScope.assertVisible(user, lesson.groupId);
       return;
     }

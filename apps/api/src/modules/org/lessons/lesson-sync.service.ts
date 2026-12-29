@@ -23,7 +23,7 @@ import {
   teacherOn,
 } from '@lg/domain';
 import { botMessages } from '@lg/i18n';
-import { and, eq, gte, inArray, lt, lte } from 'drizzle-orm';
+import { and, eq, gte, inArray, lt, lte, ne } from 'drizzle-orm';
 import { CLOCK_TOKEN } from '../../../common/clock/clock.tokens.js';
 
 export interface SyncResult {
@@ -115,11 +115,22 @@ export class LessonSyncService {
     return result;
   }
 
+  /** Guruh holati o'zgardi: joriy darslar (jadval bo'yicha moslashtirish — keyin, `sync`). */
+  async statusChanged(
+    tx: Transaction,
+    groupId: string,
+    status: { from: GroupRow['status']; to: GroupRow['status'] },
+  ): Promise<void> {
+    if (status.to === 'paused') await this.pauseMonth(tx, groupId);
+    if (status.from === 'paused') await this.resume(tx, groupId);
+    if (status.to === 'finished') await this.cancelExtras(tx, groupId);
+  }
+
   /**
    * Q-102: to'xtatilganda joriy oyning qolgan darslari o'chirilmaydi — markaz bekor qilgan dars
    * (BR-5): o'quvchi to'lagan, oy yopilishida kredit. Keyingi oylar — `sync` o'chiradi.
    */
-  async pauseMonth(tx: Transaction, groupId: string): Promise<void> {
+  private async pauseMonth(tx: Transaction, groupId: string): Promise<void> {
     const today = this.clock.today();
     const rows = await tx
       .select()
@@ -146,8 +157,33 @@ export class LessonSyncService {
       .where(inArray(lessons.id, ids));
   }
 
+  /**
+   * T-542: guruh yakunlanganda hali o'tmagan qoplovchi va qo'shimcha darslar ham bekor bo'ladi —
+   * `sync` faqat oddiy darslarni oladi, yakunlangan guruhda esa qo'lda bekor qilib bo'lmaydi.
+   */
+  private async cancelExtras(tx: Transaction, groupId: string): Promise<void> {
+    const now = this.clock.now();
+    const rows = await tx
+      .select()
+      .from(lessons)
+      .where(
+        and(
+          eq(lessons.groupId, groupId),
+          ne(lessons.kind, 'regular'),
+          eq(lessons.status, 'scheduled'),
+          gte(lessons.date, this.clock.today()),
+        ),
+      );
+    const ids = rows.filter((l) => startsAt(l) > now).map((l) => l.id);
+    if (ids.length > 0)
+      await tx
+        .update(lessons)
+        .set({ status: 'cancelled', cancelSource: 'manual', cancelledAt: now })
+        .where(inArray(lessons.id, ids));
+  }
+
   /** Davom ettirilganda to'xtatish bekor qilgan (hali o'tmagan) darslar qaytadi. */
-  async resume(tx: Transaction, groupId: string): Promise<void> {
+  private async resume(tx: Transaction, groupId: string): Promise<void> {
     await tx
       .update(lessons)
       .set({ status: 'scheduled', cancelReason: null, cancelSource: null, cancelledAt: null })

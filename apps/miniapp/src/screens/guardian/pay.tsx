@@ -21,7 +21,9 @@ export interface PayForm {
 
 interface Props {
   childTabs: readonly ChildTab[];
-  initialChild: string;
+  childId: string;
+  onChild: (id: string) => void;
+  /** Tanlangan farzandniki; yuklanguncha 0. */
   debt: bigint;
   card: { number: string; holder: string };
   file: FilePickState;
@@ -36,8 +38,10 @@ interface Props {
  * ham shu ekranga keladi (11-ux §1 — bitta oqim).
  */
 export function PayView(p: Props) {
-  const [childId, setChild] = useState(p.initialChild);
-  const [amount, setAmount] = useState<bigint | null>(p.debt > 0n ? p.debt : null);
+  const { childId } = p;
+  // Foydalanuvchi yozmaguncha — qarz (u keyin yuklanadi va farzand almashsa oʻzgaradi, T-544).
+  const [typed, setTyped] = useState<{ childId: string; amount: bigint | null } | null>(null);
+  const amount = typed?.childId === childId ? typed.amount : p.debt || null;
   const [comment, setComment] = useState('');
   const h = useHaptic();
   const ready = amount !== null && p.file.kind === 'ready';
@@ -54,13 +58,13 @@ export function PayView(p: Props) {
       <ChildSwitcher
         items={p.childTabs}
         selected={childId}
-        onSelect={setChild}
+        onSelect={p.onChild}
         label={t.pay.child}
       />
       <MoneyInput
         label={t.pay.amount}
         value={amount}
-        onChange={setAmount}
+        onChange={(value) => setTyped({ childId, amount: value })}
         hint={p.debt > 0n ? t.pay.amountHint.replace('{debt}', formatMoney(p.debt)) : undefined}
       />
       <section className="flex flex-col gap-1.5">

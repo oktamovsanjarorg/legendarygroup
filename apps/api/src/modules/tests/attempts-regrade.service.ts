@@ -1,3 +1,4 @@
+import { exactScore } from '@lg/domain';
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import { type Database, guardians, studentGuardians, students, type TestRow } from '@lg/db';
 import { and, eq, isNotNull } from 'drizzle-orm';
@@ -7,6 +8,7 @@ import { NotificationsService } from '../notifications/index.js';
 import { EventHandlers } from '../outbox/index.js';
 import { gradeTest } from './attempts.logic.js';
 import { AttemptsRepository } from './attempts.repository.js';
+import { RaschKeepService } from './rasch-keep.service.js';
 import { OnlineTestsRepository } from './online-tests.repository.js';
 import { TestsRepository } from './tests.repository.js';
 
@@ -32,6 +34,7 @@ export class AttemptsRegradeService implements OnModuleInit {
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(NotificationsService) private readonly notifications: NotificationsService,
     @Inject(DB_TOKEN) private readonly db: Database,
+    @Inject(RaschKeepService) private readonly rasch: RaschKeepService,
   ) {}
 
   onModuleInit(): void {
@@ -61,14 +64,19 @@ export class AttemptsRegradeService implements OnModuleInit {
             entity: 'test_attempt',
             entityId: attempt.id,
             before: { score: r.before, keyVersion: attempt.keyVersion },
-            after: { score: graded.score, keyVersion: test.keyVersion },
+            after: {
+              score: exactScore(graded.score, graded.scoreMilli),
+              keyVersion: test.keyVersion,
+            },
           },
           tx,
         );
-        return { studentId: attempt.studentId, before: r.before, after: graded.score };
+        const after = exactScore(graded.score, graded.scoreMilli);
+        return { studentId: attempt.studentId, before: r.before, after };
       });
       if (one) changed.push(one);
     }
+    await this.rasch.keep(testId);
     if (test.status === 'published') await this.notify(test, changed);
     return { regraded: ids.length, changed };
   }

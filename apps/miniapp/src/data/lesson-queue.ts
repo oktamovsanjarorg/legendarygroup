@@ -6,6 +6,8 @@
 export interface LessonQueue<T extends { lessonId: string }> {
   enqueue: (item: T) => void;
   queued: () => readonly T[];
+  /** Dars onlayn saqlandi — eski yozuvi yangisini bosib ketmasin (T-544). */
+  remove: (lessonId: string) => void;
   /** Muvaffaqiyatli yoki server rad etgani (4xx) — olib tashlanadi; tarmoq xatosi — qoladi. */
   flush: (send: (item: T) => Promise<'sent' | 'retry'>) => Promise<void>;
 }
@@ -31,11 +33,14 @@ export function lessonQueue<T extends { lessonId: string }>(key: string): Lesson
   return {
     enqueue: (item) => write([...read().filter((q) => q.lessonId !== item.lessonId), item]),
     queued: () => read(),
+    remove: (lessonId) => write(read().filter((q) => q.lessonId !== lessonId)),
     flush: async (send) => {
       for (const item of read()) {
+        const sent = JSON.stringify(item);
+        // Navbat kutilayotganda shu dars onlayn saqlangan yoki qayta yozilgan boʻlishi mumkin.
+        if (!read().some((q) => JSON.stringify(q) === sent)) continue;
         if ((await send(item)) === 'retry') continue;
         // Yuborilayotganda shu darsga yangi yozuv tushgan boʻlishi mumkin — faqat yuborilgani olinadi.
-        const sent = JSON.stringify(item);
         write(read().filter((q) => JSON.stringify(q) !== sent));
       }
     },

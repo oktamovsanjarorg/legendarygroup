@@ -47,7 +47,7 @@ describe('ota-ona natijalari (T-116, FR-GRD-5)', () => {
       } as never,
     });
     expect(r.tests).toEqual([
-      { id: 't', name: 'Oraliq', date: new Date('2026-11-08T07:00:00Z'), percent: 80 },
+      { id: 't', name: 'Oraliq', date: new Date('2026-11-08T07:00:00Z'), percent: 79.6 },
     ]);
     expect(r.comments[0]?.teacher).toBe('Ustoz');
     expect(

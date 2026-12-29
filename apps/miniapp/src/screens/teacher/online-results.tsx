@@ -8,7 +8,7 @@ const m = t.questionTest;
 export function OnlineResults({ results }: { results: readonly TestResultItem[] }) {
   const rows = [...results].sort((a, b) => b.percentage - a.percentage);
   const avg = rows.length
-    ? Math.round(rows.reduce((a, r) => a + r.percentage, 0) / rows.length)
+    ? Math.round((rows.reduce((a, r) => a + r.percentage, 0) / rows.length) * 10) / 10
     : 0;
   return (
     <Section title={m.resultsTitle}>
@@ -24,11 +24,7 @@ export function OnlineResults({ results }: { results: readonly TestResultItem[] 
               key={r.id}
               title={r.studentName ?? '—'}
               subtitle={m.resultRow.replace('{score}', String(r.score))}
-              after={
-                <span className="font-semibold text-text tabular-nums">
-                  {Math.round(r.percentage)}%
-                </span>
-              }
+              after={<span className="font-semibold text-text tabular-nums">{r.percentage}%</span>}
             />
           ))}
         </>

@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { DEFAULT_SYSTEM_SETTINGS, PenaltyConfigSchema } from '@lg/contracts';
-import { type Clock, formatDateToYmd, isNoticeFresh, shouldNotifyAbsenceOrLate } from '@lg/domain';
+import { type Clock, isNoticeFresh, shouldNotifyAbsenceOrLate } from '@lg/domain';
 import {
   attendance,
   type Database,
@@ -85,7 +85,6 @@ export class AttendanceNoticeProcessor {
       .select({
         status: attendance.status,
         lateMinutes: attendance.lateMinutes,
-        markedAt: attendance.markedAt,
         studentName: students.fullName,
         groupName: groups.name,
         date: lessons.date,
@@ -97,8 +96,8 @@ export class AttendanceNoticeProcessor {
       .innerJoin(groups, eq(groups.id, lessons.groupId))
       .innerJoin(students, eq(students.id, attendance.studentId))
       .where(and(eq(attendance.lessonId, lessonId), eq(attendance.studentId, studentId)));
-    // Dars kunidan keyin yozilgan (BR-30) — xabarda «bugun» emas, sana chiqadi.
-    return row ? { ...row, past: row.date < formatDateToYmd(row.markedAt) } : null;
+    // Xabar dars kunidan keyin ketsa (kech belgilangan BR-30, sokin soat) — «bugun» emas, sana.
+    return row ? { ...row, past: row.date < this.clock.today() } : null;
   }
 
   /** Ketgan (yoki navbatdagi) "kelmadi/kechikdi" xabarlari: ota-onaga va o'quvchining o'ziga. */
@@ -176,7 +175,8 @@ export class AttendanceNoticeProcessor {
           minutes: current.lateMinutes ?? 15,
           ...(comment ? { comment } : {}),
         },
-        dedupeKey: `att:${lessonId}:${studentId}:${userId}`,
+        // «Kelmadi» kaliti alohida: keyin «kelmadi»ga oʻzgarsa u ham yetib borsin (T-544).
+        dedupeKey: `att:${lessonId}:${studentId}:${userId}:late`,
         branchId: current.branchId,
       });
     }

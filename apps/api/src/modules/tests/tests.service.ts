@@ -11,7 +11,12 @@ import type {
   UpdateTestRequest,
 } from '@lg/contracts';
 import type { TestRow } from '@lg/db';
-import { calculatePercentage, validateSectionScores, validateTestScore } from '@lg/domain';
+import {
+  calculatePercentage,
+  exactMaxScore,
+  validateSectionScores,
+  validateTestScore,
+} from '@lg/domain';
 import {
   BadRequestException,
   ConflictException,
@@ -96,7 +101,7 @@ export class TestsService {
       studentName: r.studentName,
       studentCode: r.studentCode,
       score: r.score,
-      percentage: calculatePercentage(r.score, test.maxScore),
+      percentage: calculatePercentage(r.score, exactMaxScore(test)),
       sectionScores: (r.sectionScores as TestSectionScore[]) ?? [],
       version: r.version,
       createdAt: r.createdAt.toISOString(),
@@ -155,7 +160,7 @@ export class TestsService {
     const students = await this.candidates(access);
     return this.excelService.generateTemplate({
       testTitle: test.title,
-      maxScore: test.maxScore,
+      maxScore: exactMaxScore(test),
       sections: test.sections,
       students,
     });
@@ -175,7 +180,7 @@ export class TestsService {
     const students = await this.candidates(access);
     return this.excelService.parseExcelResults(
       buffer,
-      { maxScore: test.maxScore, sections: test.sections },
+      { maxScore: exactMaxScore(test), sections: test.sections },
       students,
     );
   }
@@ -258,7 +263,7 @@ export class TestsService {
       if (!members.has(item.studentId)) {
         throw new BadRequestException({ code: 'TEST_STUDENT_NOT_IN_GROUP' });
       }
-      if (!validateTestScore(item.score, test.maxScore)) {
+      if (!validateTestScore(item.score, exactMaxScore(test))) {
         throw new BadRequestException({ code: 'TEST_SCORE_INVALID' });
       }
       if (!validateSectionScores(item.sectionScores ?? [], test.sections).valid) {
@@ -274,7 +279,7 @@ export class TestsService {
       groupId: row.groupId,
       title: row.title,
       date: row.date,
-      maxScore: row.maxScore,
+      maxScore: exactMaxScore(row),
       sections: row.sections ?? [],
       status: row.status,
       mode: row.mode,

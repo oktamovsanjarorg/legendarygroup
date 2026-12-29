@@ -14,8 +14,10 @@ import {
   teacherComments,
   testResults,
   tests,
+  testMaxScoreSql,
+  testScoreSql,
 } from '@lg/db';
-import { tashkentDayRange } from '@lg/domain';
+import { tashkentDayRange, scorePercent } from '@lg/domain';
 import { and, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 
@@ -192,9 +194,8 @@ export class ParentDigestRepository {
     const rows = await this.db
       .select({
         title: tests.title,
-        score: testResults.score,
-        maxScore: tests.maxScore,
-        percent: sql<number>`round((${testResults.score} * 100.0) / nullif(${tests.maxScore}, 0)::numeric, 1)::float`,
+        score: testScoreSql,
+        maxScore: testMaxScoreSql,
       })
       .from(testResults)
       .innerJoin(tests, eq(tests.id, testResults.testId))
@@ -212,7 +213,7 @@ export class ParentDigestRepository {
       title: r.title,
       score: r.score,
       maxScore: r.maxScore,
-      percent: Number(r.percent),
+      percent: scorePercent(r.score, r.maxScore),
     }));
   }
 }

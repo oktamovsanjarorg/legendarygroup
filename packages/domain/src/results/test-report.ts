@@ -1,5 +1,6 @@
 import type { JournalResponse, StudentResultsResponse, TestResultsResponse } from '@lg/contracts';
-import { pct, round1 } from './summary.js';
+import { scorePercent } from '../tests/score.js';
+import { round1 } from './summary.js';
 
 export interface RawTest {
   id: string;
@@ -45,7 +46,7 @@ export function buildTestReport(t: RawTest): TestResultsResponse {
     code: x.code,
     fullName: x.fullName,
     score: x.score,
-    pct: pct(x.score, t.maxScore) ?? 0,
+    pct: scorePercent(x.score, t.maxScore),
     sections: t.sections.map(
       (s) => x.sections.find((y) => y.sectionName === s.name)?.score ?? null,
     ),
@@ -96,7 +97,7 @@ export function studentPart(
     return {
       ...t,
       score,
-      pct: score === null ? null : pct(score, t.maxScore),
+      pct: score === null ? null : scorePercent(score, t.maxScore),
       rank: score === null ? null : all.filter((x) => x > score).length + 1,
     };
   });

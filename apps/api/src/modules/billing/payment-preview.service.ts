@@ -60,7 +60,7 @@ export class PaymentPreviewService {
       amount > 0n
         ? allocateFifo(
             amount,
-            lines.map((l) => ({ id: l.id, dueDate: l.dueDate, outstanding: l.outstanding })),
+            lines.map((l) => ({ id: l.id, period: l.period, outstanding: l.outstanding })),
           )
         : { parts: [], advance: 0n };
     const debt = lines.reduce((sum, l) => sum + l.outstanding, 0n);

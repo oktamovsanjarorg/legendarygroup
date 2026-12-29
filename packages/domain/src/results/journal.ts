@@ -5,6 +5,7 @@ import type {
   JournalResponse,
   ResultsGroupInfo,
 } from '@lg/contracts';
+import { scorePercent } from '../tests/score.js';
 import { pct, summarize, weighted } from './summary.js';
 
 /** Bitta guruhning davrdagi xom ma'lumoti (repository yig'adi). */
@@ -117,7 +118,7 @@ function studentRow(raw: RawGroupData, m: Marks, s: Student) {
     activity: own.flatMap((x) => (x.c.act === null ? [] : [x.c.act])),
     tests: tests.map((t) => {
       const sc = scoreOf(t);
-      return sc === null ? null : pct(sc, t.maxScore);
+      return sc === null ? null : scorePercent(sc, t.maxScore);
     }),
     oral: orals.flatMap((o) => (o ? [o.passed] : [])),
   });

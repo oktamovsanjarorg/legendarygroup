@@ -146,7 +146,7 @@ const TEMPLATE_RENDERERS: Record<NotificationType, TemplateRenderer> = {
   }),
   monthly_parent_report: (p) => ({
     title: `Oylik hisobot: ${p.studentName ?? 'Farzandingiz'}`,
-    body: `📊 Davomat: ${p.attendance ?? '—'}\n⭐️ Uy vazifasi (oʻrtacha): ${p.averageGrade ?? '—'}${p.activityGrade == null ? '' : `\n🙋 Faollik (oʻrtacha): ${String(p.activityGrade)}`}${p.oral ? `\n🗣 Savol-javob: ${p.oral}` : ''}\n📝 Test natijalari: ${p.testScore ?? '—'}\n🏆 Guruhdagi oʻrni: ${p.rank ?? '—'}/${p.totalStudents ?? '—'}${p.miniAppUrl ? `\n\nBatafsil: ${p.miniAppUrl}` : ''}`,
+    body: `📊 Davomat: ${p.attendance ?? '—'}\n⭐️ Uy vazifasi (oʻrtacha): ${p.averageGrade ?? '—'}${p.activityGrade == null ? '' : `\n🙋 Faollik (oʻrtacha): ${String(p.activityGrade)}`}${p.oral ? `\n🗣 Savol-javob: ${p.oral}` : ''}\n📝 Test natijalari: ${p.testScore ?? '—'}${p.rank == null ? '' : `\n🏆 Guruhdagi oʻrni: ${String(p.rank)}/${String(p.totalStudents ?? '—')}`}${p.miniAppUrl ? `\n\nBatafsil: ${p.miniAppUrl}` : ''}`,
   }),
   announcement: (p) => ({
     title: String(p.title ?? 'Markaz eʼloni'),
