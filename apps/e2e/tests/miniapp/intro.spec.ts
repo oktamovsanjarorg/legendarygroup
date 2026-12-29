@@ -23,6 +23,6 @@ test.describe('Mini App: birinchi ochilish tanishtiruvi (C-06, T-125)', () => {
         .toBe(i === cards.length - 1 ? m.intro.start : m.intro.next);
       await clickMainButton(page);
     }
-    await expect(page.getByRole('heading', { name: m.today.title })).toBeVisible();
+    await expect(page.getByRole('button', { name: m.teacherHome.actions.test })).toBeVisible();
   });
 });

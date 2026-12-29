@@ -1,6 +1,6 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { type IconTone, ListItem, Section, ToneIcon } from '@lg/ui-tg';
-import { CheckCircle2, Clock, type LucideIcon, UserX } from 'lucide-react';
+import { CheckCircle2, CircleAlert, Clock, type LucideIcon, UserX } from 'lucide-react';
 import type { OwnIcon, TodoItem } from '../../data/staff-todo.js';
 import { STAFF_ICONS, toneOf } from './menu-icons.js';
 
@@ -9,6 +9,7 @@ const OWN: Record<OwnIcon, readonly [LucideIcon, IconTone]> = {
   unmarked: [Clock, 'red'],
   oldUnmarked: [Clock, 'amber'],
   absent: [UserX, 'rose'],
+  behind: [CircleAlert, 'red'],
 };
 const isOwn = (icon: TodoItem['icon']): icon is OwnIcon => icon in OWN;
 

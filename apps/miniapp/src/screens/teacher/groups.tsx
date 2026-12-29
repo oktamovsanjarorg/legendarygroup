@@ -14,12 +14,11 @@ export interface TeacherGroup {
 interface Props {
   groups: readonly TeacherGroup[];
   onOpen: (g: TeacherGroup) => void;
-  /** T-218: «Yana»dan guruh tanlashda boshqa sarlavha. */
-  title?: string;
+  title: string;
 }
 
-/** MT-04 Guruhlarim (Q-64): faqat joriy guruhlar. */
-export function GroupsView({ groups, onOpen, title = t.groups.title }: Props) {
+/** Guruh tanlash (T-218): faqat joriy guruhlar (Q-64). */
+export function GroupsView({ groups, onOpen, title }: Props) {
   if (groups.length === 0) return <EmptyState title={t.groups.empty} hint={t.groups.emptyHint} />;
   return (
     <main className="flex flex-col gap-3 px-3.5 pt-3 pb-3">

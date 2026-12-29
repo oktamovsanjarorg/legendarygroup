@@ -1,16 +1,5 @@
 /** Mini App — Ustoz ekranlari (MT-*, docs/ux/screens.md §1.2). */
 export const teacherMessages = {
-  today: {
-    title: 'Bugun',
-    empty: 'Bugun darsingiz yoʻq',
-    emptyAction: 'Jadvalni koʻrish',
-    unmarkedWarning: '{n} ta darsda davomat belgilanmagan',
-    lessonNow: 'Hozir',
-    lessonUnmarked: 'Belgilanmagan',
-    lessonMarked: '{present}/{total} keldi',
-    lessonUpcoming: 'Keyin',
-    substitute: 'Oʻrinbosar',
-  },
   attendance: {
     present: 'Keldi',
     absent: 'Kelmadi',
@@ -45,9 +34,7 @@ export const teacherMessages = {
     emptyHint: 'Internet uzilganda belgilangan davomatlar shu yerda kutadi.',
   },
   groups: {
-    title: 'Guruhlarim',
     students: '{n} oʻquvchi',
-    main: 'Asosiy ustoz',
     assistant: 'Yordamchi',
     empty: 'Sizga hali guruh biriktirilmagan',
     emptyHint: 'Administrator guruhga biriktirgach, shu yerda koʻrinadi.',
@@ -220,7 +207,6 @@ export const teacherMessages = {
     given: 'Berildi',
     left: 'Qoldi',
     revenue: 'Guruhlarim tushumi, {m}',
-    title: 'Profil va oylik',
     months: 'Oylik hisob',
     draft: 'Hisoblanmoqda',
     approved: 'Tasdiqlangan',
@@ -235,14 +221,10 @@ export const teacherMessages = {
     advance: 'Avans (ushlab qolindi)',
     total: 'Jami',
     byStudent: 'Oʻquvchilar boʻyicha',
-    settings: 'Sozlamalar',
-    results: 'Guruhlarim natijalari',
-    tests: 'Testlar',
     announce: 'Eʼlon yuborish',
   },
-  /** T-218: «Yana» → testlar / eʼlon uchun guruh tanlash. */
+  /** T-218: eʼlon uchun guruh tanlash. */
   pickGroup: {
-    tests: 'Qaysi guruh testlari?',
     announce: 'Qaysi guruhga eʼlon?',
     announceEmpty: 'Eʼlon yuboradigan guruh yoʻq',
     announceEmptyHint: 'Eʼlonni faqat guruhning asosiy ustozi yuboradi.',

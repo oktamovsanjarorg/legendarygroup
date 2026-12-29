@@ -4,14 +4,15 @@ import { useApi } from './deps.js';
 
 const key = (groupId: string) => ['teacher-codes', groupId] as const;
 
+/** Guruh sahifasi va «Oʻquvchilar» (T-557) bitta keshdan oladi. */
+export const teacherCodesQuery = (api: ReturnType<typeof useApi>, groupId: string) => ({
+  queryKey: key(groupId),
+  queryFn: () => api.request<TeacherCodesResult>(`/teacher-codes?groupId=${groupId}`),
+});
+
 /** MT-05a: guruh oʻquvchilari, ustoz kodlari va taklif (T-128). */
 export function useTeacherCodes(groupId: string) {
-  const api = useApi();
-  return useQuery({
-    queryKey: key(groupId),
-    queryFn: () => api.request<TeacherCodesResult>(`/teacher-codes?groupId=${groupId}`),
-    enabled: Boolean(groupId),
-  });
+  return useQuery({ ...teacherCodesQuery(useApi(), groupId), enabled: Boolean(groupId) });
 }
 
 /** MT-05a: kodlarni saqlash; javob — yangilangan roʻyxat (keshga yoziladi). */

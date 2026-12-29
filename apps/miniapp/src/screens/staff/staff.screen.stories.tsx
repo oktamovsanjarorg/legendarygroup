@@ -60,7 +60,7 @@ const LESSONS: readonly HomeLesson[] = [
   row('l4', '14:00', '15:30', { state: 'cancelled', group: 'Fizika 10-sinf' }),
   row('l5', '16:00', '17:30', { group: 'Kimyo 11-sinf', teacher: null, room: null }),
 ];
-const lessons = (p: Partial<HomeLessonsProps>) => (
+const lessons = (p: Partial<HomeLessonsProps<HomeLesson>>) => (
   <HomeLessons
     date={TODAY}
     today={TODAY}
