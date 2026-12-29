@@ -126,21 +126,17 @@ Kartada **«Ota-ona qoʻshish»** — telefon raqami bilan. Ota-ona botda Start 
 raqamni ulashsa — avtomatik bogʻlanadi. Raqam mos kelmasa, soʻrov **Bogʻlanish soʻrovlari**
 boʻlimiga tushadi — u yerda tasdiqlaysiz yoki rad etasiz.
 
-### Oʻquvchiga Mini App kodi berish
+### Oʻquvchini botga ulash
 
-Oʻquvchi Telegram bot va Mini App orqali oʻz dars jadvali, davomati va natijalarini koʻrishi uchun
-shaxsiy kirish kodiga ega boʻlishi lozim:
+Oʻquvchi dars jadvali va natijalarini Telegram bot va Mini App orqali koʻradi. Kod kerak emas:
 
-1. Oʻquvchi kartasi (W-06) da **«Mini Appʼga kirish»** blokini oching.
-2. Agar kod oʻrnatilmagan boʻlsa: **«Kod yaratish»** tugmasini bosing.
-3. Agar kod ilgari oʻrnatilgan boʻlsa, lekin oʻquvchi uni yoʻqotgan boʻlsa: **«Kodni yangilash»**
-   tugmasini bosing (tasdiqlash talab etiladi, eski kod oʻz kuchini yoʻqotadi).
-4. Generatsiya qilingan 6 xonali maxfiy kod (masalan, `849201`) ekranda faqat **1 marta** koʻrsatiladi.
-   Uni **«Nusxa olish»** orqali nusxalab, oʻquvchiga shaxsan topshiring. Tizimda kod faqat xeshlangan holda saqlanadi.
-5. Oʻquvchi botga kirib (`/student` yoki "Men oʻquvchiman") ushbu kodni kiritgach, Telegram profilingiz
-   oʻquvchi kartochkasiga birikadi va blokda status **«Bogʻlangan»** deb yangilanadi.
-6. Agar oʻquvchining akkauntini oʻzgartirish yoki uzish kerak boʻlsa, **«Telegramdan uzish»**
-   tugmasini bosing. Oʻquvchi arxivlanganda Telegram avtomatik tarzda uziladi.
+1. Oʻquvchi botda `/start` bosadi, ism-familiyasini yozadi va **«Raqamni ulashish»** tugmasini bosadi.
+2. Raqam va ism bazadagiga mos boʻlsa — darhol ulanadi, sizga xabar keladi.
+3. Mos kelmasa — soʻrov **«Yangi oʻquvchilar»** roʻyxatiga tushadi: kim ekanini tanlaysiz yoki rad etasiz.
+
+Notoʻgʻri hisob ulanib qolgan boʻlsa: ilovada oʻquvchi kartasi → **«Tahrirlash»** → pastda
+**«Telegramdan uzish»**; web panelda — kartadagi **«Oʻquvchining Telegrami»** blokida. Oʻquvchi botga
+qaytadan kirib raqamini ulashsa, yana ulanadi. Arxivlanganda Telegram oʻzi uziladi.
 
 ### Boshqa guruhga koʻchirish, muzlatish, chiqarish
 

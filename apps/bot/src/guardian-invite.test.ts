@@ -39,8 +39,6 @@ function fakeApi() {
     shareContact: async () => ({ result: 'not_found' }),
     checkStatus: async () => ({ status: 'not_registered' }),
     shareGuardianContact: async (input) => (guardianCalls.push(input), { result: 'not_found' }),
-    linkStudent: async () => ({ result: 'invalid' }),
-    linkStudentByPhone: async () => ({ result: 'not_found' }),
     join: async () => ({ result: 'pending' }),
     decideJoin: async () => ({ toast: 'Bajarildi' }),
     selfInvite: async () => ({ result: 'not_student' }),

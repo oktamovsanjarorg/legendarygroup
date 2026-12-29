@@ -15,6 +15,7 @@ import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { TEST_ENV } from '../../test/env.js';
+import { joinOnBot } from '../../test/link-student.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
 
 let t: TestApp;
@@ -92,13 +93,8 @@ beforeAll(async () => {
   ownId = idOf(await api('students', admin, { fullName: 'Taklif Bola', phone: '+998932220001' }));
   otherId = idOf(await api('students', admin, { fullName: 'Begona Bola', phone: '+998932220002' }));
   await api('enrollments', admin, { studentId: ownId, groupId, startDate: '2026-11-01' });
-  const linked = await t.app.inject({
-    method: 'POST',
-    url: '/internal/student/link-by-phone',
-    headers: { 'x-internal-token': TEST_ENV.INTERNAL_API_TOKEN },
-    payload: { telegramId: String(tg + 100n), phone: '+998932220001' },
-  });
-  expect(linked.json<{ result: string }>().result).toBe('linked');
+  const linked = await joinOnBot(t, tg + 100n, 'Taklif Bola', '+998932220001');
+  expect(linked.result).toBe('linked');
   const [s] = await db.select().from(students).where(eq(students.id, ownId));
   studentToken = await tokenFor(t, db, s!.userId!, 'student');
 });

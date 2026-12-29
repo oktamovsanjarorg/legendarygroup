@@ -120,7 +120,6 @@ export {
 export {
   StaffGuardianEditPage,
   StaffGuardianNewPage,
-  StaffStudentAccessPage,
   StaffStudentAttendancePage,
   StaffStudentEditPage,
 } from '../pages/staff-student-profile.js';

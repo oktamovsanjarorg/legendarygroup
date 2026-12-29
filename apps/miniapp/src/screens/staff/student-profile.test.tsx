@@ -13,7 +13,7 @@ import {
   studentFormReady,
   updateStudentBody,
 } from '../../data/staff-profile.js';
-import { RecentAbsences, StudentAccessView, StudentAttendanceView } from './student-access.js';
+import { RecentAbsences, StudentAttendanceView } from './student-attendance.js';
 import { StudentCardView } from './student-card.js';
 import { StudentEditView, StudentInfo } from './student-edit.js';
 import { EnrollmentView, EnrollView, FreezeView, TransferView } from './student-enroll.js';
@@ -160,7 +160,7 @@ describe('T-234: ustoz ota-onani uza oladi (tahrirsiz)', () => {
     wrap(<StudentCardView s={hit} guardians={[g]} onGuardian={onGuardian} />);
     fireEvent.click(button(/Karimova Zuhra/));
     expect(onGuardian).toHaveBeenCalledWith('g1');
-    expect(screen.queryByText(t.staffProfile.addGuardian)).toBeNull();
+    expect(screen.queryByText(t.studentHome.addParent)).toBeNull();
     cleanup();
     const onUnlink = vi.fn();
     wrap(
@@ -181,31 +181,7 @@ describe('T-234: ustoz ota-onani uza oladi (tahrirsiz)', () => {
   });
 });
 
-describe('MS-23 kirish kodi va davomat', () => {
-  it('kod bor — yangisi tasdiq bilan; kod yoʻq — darhol', () => {
-    const onGenerate = vi.fn();
-    const view = (codeSet: boolean, newCode: string | null = null) => (
-      <StudentAccessView
-        student="A"
-        telegramLinked={false}
-        codeSet={codeSet}
-        newCode={newCode}
-        busy={false}
-        onGenerate={onGenerate}
-        onUnlink={noop}
-      />
-    );
-    wrap(view(true));
-    expect(screen.queryByText(t.staffAccess.unlink)).toBeNull();
-    fireEvent.click(button(t.staffAccess.regenerate));
-    expect(onGenerate).not.toHaveBeenCalled();
-    cleanup();
-    wrap(view(false, '123456'));
-    expect(screen.getByText('123456')).toBeTruthy();
-    fireEvent.click(button(t.staffAccess.generate));
-    expect(onGenerate).toHaveBeenCalledOnce();
-  });
-
+describe('MS-23 davomat', () => {
   it('davomat: kechikish daqiqasi va izoh', () => {
     wrap(
       <StudentAttendanceView

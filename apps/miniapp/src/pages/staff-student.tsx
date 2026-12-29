@@ -17,7 +17,7 @@ import { useRecentAbsences } from '../data/staff-profile.js';
 import { useStudentCard } from '../data/staff.js';
 import { useCardMonths, useCardResults } from '../data/student-card.js';
 import { LeaveView } from '../screens/staff/leave.js';
-import { RecentAbsences } from '../screens/staff/student-access.js';
+import { RecentAbsences } from '../screens/staff/student-attendance.js';
 import { StudentCardView } from '../screens/staff/student-card.js';
 import { StudentInfo } from '../screens/staff/student-edit.js';
 import type { StudentManageProps } from '../screens/staff/student-manage.js';
