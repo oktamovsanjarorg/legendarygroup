@@ -139,7 +139,7 @@ export const teacherMessages = {
     fixFirst: 'Notoʻgʻri ballarni tuzating',
     send: 'Ota-onalarga yuborish',
     sendAsk: 'Ballar saqlandi. Natijani ota-onalarga yuborasizmi?',
-    sendLeft: '{n} oʻquvchining balli yozilmagan.',
+    sendLeft: '{n}\u00a0oʻquvchining balli yozilmagan.',
     sendFinal: 'Yuborilgach, ballarni oʻzgartirib boʻlmaydi.',
     sendLater: 'Keyinroq',
     sent: 'Ota-onalarga yuborilgan',
