@@ -89,7 +89,7 @@ export function NewTestMore({ form, onForm }: Props) {
           autoCorrect="off"
           onChange={(e) => onForm({ written: e.target.value })}
         />
-        <p className="px-2 text-sm text-text-muted">{n.writtenHint}</p>
+        <p className="px-1 text-sm text-text-muted">{n.writtenHint}</p>
       </div>
     </div>
   );

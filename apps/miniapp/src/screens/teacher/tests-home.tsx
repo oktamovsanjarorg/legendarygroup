@@ -173,8 +173,8 @@ export function TestsHomeView(p: Props) {
   const done = p.tests.filter((x) => x.state === 'closed').length;
   const empty = (filter === 'open' && open === 0) || (filter === 'done' && done === 0);
   return (
-    <main className="flex flex-col gap-3 p-2 pt-3 pb-6">
-      <header className="px-2">
+    <main className="flex flex-col gap-3 px-3.5 pt-3 pb-6">
+      <header className="px-1">
         <h1 className="text-2xl font-bold text-text">{h.title}</h1>
         {p.groupName && <p className="text-sm text-text-muted">{p.groupName}</p>}
       </header>

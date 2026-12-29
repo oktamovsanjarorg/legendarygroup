@@ -2,6 +2,7 @@ import {
   ForbiddenState,
   OfflineBanner,
   type SideNavGroup,
+  TAB_BAR_SPACE,
   TabBar,
   type TabItem,
   useBackButton,
@@ -109,7 +110,7 @@ export function AppLayout() {
           )}
         </DeskShell>
       ) : (
-        <div className={showTabs ? 'pb-20' : ''}>
+        <div style={showTabs ? { paddingBottom: TAB_BAR_SPACE } : undefined}>
           <MenuFrame onMenu={drawer ? menu.show : undefined} fallbackTitle={navName}>
             <Outlet />
           </MenuFrame>

@@ -1,0 +1,96 @@
+import type { ReactNode } from 'react';
+
+/** `attention` — ish kutyapti, `now` — ketyapti, `done` — belgilangan, `idle` — hali yoki bekor. */
+export type LessonTone = 'attention' | 'now' | 'done' | 'idle';
+
+const BAR: Record<LessonTone, string> = {
+  attention: 'bg-danger/75',
+  now: 'bg-primary',
+  done: 'bg-success/70',
+  idle: 'bg-border',
+};
+
+/** Qator ichidagi kichik asosiy tugma («Belgilash», «Toʻladi»). */
+export function RowButton(p: {
+  /** Ekran o'quvchisi uchun to'liq nomi: «9-A matematika, 09:00: Belgilash». */
+  label?: string;
+  tone?: 'primary' | 'soft';
+  disabled?: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  const look = p.tone === 'soft' ? 'bg-primary/10 text-link' : 'bg-primary text-primary-text';
+  return (
+    <button
+      type="button"
+      aria-label={p.label}
+      disabled={p.disabled}
+      onClick={p.onClick}
+      className={`min-h-10 shrink-0 rounded-xl px-3 text-sm font-semibold whitespace-nowrap active:opacity-80 disabled:opacity-50 min-[375px]:px-3.5 ${look}`}
+    >
+      {p.children}
+    </button>
+  );
+}
+
+/** «Hozir» — dars ketyapti (nuqta va matn, rangning oʻzi emas). */
+export const NowTag = ({ children }: { children: ReactNode }) => (
+  <span className="flex items-center gap-1.5 rounded-[10px] bg-primary/10 px-2.5 py-1 text-sm font-semibold whitespace-nowrap text-link">
+    <span aria-hidden className="size-[7px] rounded-full bg-primary" />
+    {children}
+  </span>
+);
+
+export interface LessonRowProps {
+  start: string;
+  end?: string;
+  title: string;
+  subtitle?: ReactNode;
+  tone: LessonTone;
+  /** O'ngda: holat matni, `NowTag` yoki `RowButton`. */
+  after?: ReactNode;
+  /** Qatorning o'zi bosilganda (o'ngdagi tugmadan tashqari hamma joyi). */
+  onClick?: () => void;
+}
+
+/**
+ * Dars qatori: vaqti | rangli chiziq | guruhi va ustozi | holati yoki tugmasi. Qator tugmasi butun
+ * qatorni qoplaydi, o'ngdagi tugma uning ustida turadi (ichma-ich tugma bo'lmaydi).
+ */
+export function LessonRow(p: LessonRowProps) {
+  return (
+    <li>
+      <div className="relative flex min-h-[62px] items-center gap-2.5 px-3.5 py-2 min-[375px]:gap-3">
+        {p.onClick && (
+          <button
+            type="button"
+            aria-label={`${p.start} · ${p.title}`}
+            onClick={p.onClick}
+            className="absolute inset-0 hover:bg-surface active:bg-surface"
+          />
+        )}
+        <span className="pointer-events-none relative flex w-[42px] shrink-0 flex-col text-right leading-tight tabular-nums">
+          <span className="text-base font-semibold text-text">{p.start}</span>
+          {p.end && <span className="text-[13.5px] text-text-muted">{p.end}</span>}
+        </span>
+        <span
+          aria-hidden
+          className={`pointer-events-none relative min-h-[38px] w-1 shrink-0 self-stretch rounded-full ${BAR[p.tone]}`}
+        />
+        <span className="pointer-events-none relative flex min-w-0 flex-1 flex-col">
+          <span className="line-clamp-2 text-base leading-snug font-semibold break-words text-text">
+            {p.title}
+          </span>
+          {p.subtitle && (
+            <span className="line-clamp-2 text-sm leading-snug text-text-muted">{p.subtitle}</span>
+          )}
+        </span>
+        {p.after && (
+          <span className="pointer-events-none relative shrink-0 text-sm text-text-muted [&_button]:pointer-events-auto">
+            {p.after}
+          </span>
+        )}
+      </div>
+    </li>
+  );
+}

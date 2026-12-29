@@ -12,9 +12,9 @@ interface Props {
 /** Rollar ro'yxati (C-02, C-04) — Telegram uslubidagi bo'lim, qator ≥ 44 px. */
 export function RoleList({ roles, current, busy, onSelect }: Props) {
   return (
-    <ul className="overflow-hidden rounded-xl bg-bg">
+    <ul className="divide-y divide-border/70 overflow-hidden rounded-[18px] bg-bg">
       {roles.map((role) => (
-        <li key={role} className="border-b border-border last:border-0">
+        <li key={role}>
           <button
             type="button"
             disabled={busy !== null && busy !== undefined}

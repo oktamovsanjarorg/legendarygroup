@@ -18,8 +18,8 @@ interface Props {
  */
 export function StudentProfileView({ student, onSettings, invite, notifications }: Props) {
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
-      <h1 className="px-2 text-2xl font-bold text-text">{t.studentPanel.profileTitle}</h1>
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+      <h1 className="px-1 text-2xl font-bold text-text">{t.studentPanel.profileTitle}</h1>
 
       <div className="flex items-center gap-4 rounded-xl bg-surface-alt p-4">
         <div className="flex size-14 items-center justify-center rounded-full bg-accent-bg text-accent">

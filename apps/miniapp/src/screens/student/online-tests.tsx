@@ -65,8 +65,8 @@ export function OnlineTestsView({
   onOpen: (i: MyOnlineTestItem) => void;
 }) {
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
-      <h1 className="px-2 text-2xl font-bold text-text">{m.listTitle}</h1>
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+      <h1 className="px-1 text-2xl font-bold text-text">{m.listTitle}</h1>
       {items.length === 0 ? (
         <EmptyState title={m.empty} hint={m.emptyHint} />
       ) : (

@@ -72,8 +72,8 @@ export function PaperExcelReview(p: ReviewProps) {
   const suggested = p.preview.rows.filter((r) => r.matchType === 'suggested');
   const matched = p.preview.rows.filter((r) => r.matchType !== 'suggested');
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
-      <header className="px-2">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+      <header className="px-1">
         <h1 className="text-xl font-semibold text-text">{m.paperReviewTitle}</h1>
         <p className="text-sm text-text-muted">
           {p.fileName} · {m.paperReviewRows.replace('{n}', String(count))}
@@ -118,7 +118,7 @@ function SuggestedRow(p: {
 }) {
   const { r, decision } = p;
   return (
-    <li className="flex flex-col gap-2 border-b border-border px-4 py-3 last:border-0">
+    <li className="flex flex-col gap-2 px-3.5 py-3">
       <span className="flex items-start gap-3">
         <HelpCircle className={`${icon} text-warning`} aria-hidden />
         <span className="flex min-w-0 flex-1 flex-col">

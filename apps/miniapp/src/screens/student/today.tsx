@@ -37,7 +37,7 @@ const sp = t.studentPanel;
 function WeekSection({ week, onSchedule }: { week: StudentWeek; onSchedule?: () => void }) {
   return (
     <Section title={sp.weekTitle}>
-      <li className="flex items-baseline justify-between gap-3 border-b border-border px-4 py-3">
+      <li className="flex items-baseline justify-between gap-3 border-b border-border px-3.5 py-3">
         <span className="text-lg font-semibold text-text">
           {sp.weekLessons.replace('{n}', String(week.total))}
         </span>
@@ -117,8 +117,8 @@ export function StudentTodayView(p: Props) {
   const currentStatus = TODAY_ICONS[todayStatus.kind];
 
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
-      <h1 className="px-2 text-2xl font-bold text-text">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+      <h1 className="px-1 text-2xl font-bold text-text">
         {t.studentPanel.todayTitle}, {studentName}
       </h1>
 

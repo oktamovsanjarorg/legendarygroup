@@ -46,7 +46,7 @@ export function Segmented<T extends string>({
   onChange,
 }: SegmentedProps<T>) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex rounded-xl bg-surface-alt p-1">
+    <div role="radiogroup" aria-label={label} className="flex rounded-[14px] bg-border/70 p-[3px]">
       {options.map((o) => (
         <button
           key={o.value}
@@ -54,7 +54,7 @@ export function Segmented<T extends string>({
           role="radio"
           aria-checked={o.value === value}
           onClick={() => onChange(o.value)}
-          className={`min-h-10 flex-1 rounded-lg px-2 max-[359px]:px-1 text-sm font-medium ${o.value === value ? 'bg-bg text-text shadow-sm' : 'text-text-muted'}`}
+          className={`min-h-10 flex-1 rounded-[11px] px-1 text-[clamp(13px,3.75vw,15px)] leading-tight ${o.value === value ? 'bg-bg font-bold text-link' : 'text-text-muted'}`}
         >
           {o.label}
         </button>

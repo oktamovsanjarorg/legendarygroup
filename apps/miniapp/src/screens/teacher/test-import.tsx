@@ -79,7 +79,7 @@ export function TestImportView(p: Props) {
   const choose = manage && p.onFileSelect ? () => fileInputRef.current?.click() : undefined;
 
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
       <input
         ref={fileInputRef}
         type="file"
@@ -166,7 +166,7 @@ function TestImportHeader({
   isPublished?: boolean;
 }) {
   return (
-    <header className="px-2">
+    <header className="px-1">
       <h1 className="text-xl font-semibold text-text">{t.testImport.title}</h1>
       <div className="flex items-center gap-2 text-sm text-text-muted">
         <span>
@@ -292,7 +292,7 @@ type Fuzzy = Extract<ImportRow, { kind: 'fuzzy' }>;
 
 function FuzzyRow({ r, onDecide }: { r: Fuzzy; onDecide?: Props['onDecide'] }) {
   return (
-    <li className="flex flex-col gap-2 border-b border-border px-4 py-3 last:border-0">
+    <li className="flex flex-col gap-2 px-3.5 py-3">
       <span className="flex items-start gap-3">
         <HelpCircle className={`${icon} shrink-0 text-warning`} aria-hidden />
         <span className="flex min-w-0 flex-1 flex-col">

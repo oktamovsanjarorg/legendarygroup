@@ -284,7 +284,7 @@ export function StartView(p: { state: StartState; onStep: (x: StartStep) => void
           />
         ))}
       </Section>
-      <p className="px-2 text-sm text-text-muted">{s.inviteHint}</p>
+      <p className="px-1 text-sm text-text-muted">{s.inviteHint}</p>
       <CopyField
         value={botUrl}
         caption={s.invite}

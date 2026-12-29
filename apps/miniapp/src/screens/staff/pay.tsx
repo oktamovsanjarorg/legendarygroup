@@ -88,7 +88,7 @@ function DebtBox(props: { debt: bigint; showAll: boolean; onAll: () => void }) {
         )}
       </div>
       {debt > 0n && props.showAll && (
-        <div className="px-2">
+        <div className="px-1">
           <InlineButton onClick={props.onAll}>
             {p.payDebt.replace('{amount}', formatMoney(debt))}
           </InlineButton>
@@ -137,8 +137,8 @@ export function PayView(props: PayViewProps) {
     visible: has,
   });
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
-      <header className="px-2">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+      <header className="px-1">
         <h1 className="text-xl font-semibold text-text">{student.name}</h1>
         <p className="text-sm text-text-muted">{student.code}</p>
       </header>

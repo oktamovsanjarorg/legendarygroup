@@ -45,7 +45,7 @@ function GuardianRow({ g, onEdit }: { g: Guardian; onEdit?: () => void }) {
   );
   const cls = 'flex min-h-11 min-w-0 flex-1 flex-col justify-center text-left';
   return (
-    <li className="flex items-center gap-3 border-b border-border px-4 py-2 last:border-0">
+    <li className="flex items-center gap-3 px-3.5 py-2">
       {onEdit ? (
         <button type="button" className={cls} onClick={onEdit}>
           {body}
@@ -147,7 +147,7 @@ function DebtBox({ debt, pending }: { debt: bigint; pending?: boolean }) {
 
 function CardHeader({ s, blocked }: { s: StudentHit; blocked: boolean }) {
   return (
-    <header className="px-2">
+    <header className="px-1">
       <h1 className="text-xl font-semibold text-text">{s.name}</h1>
       <p className="text-sm text-text-muted">{s.code}</p>
       {blocked && (
@@ -220,7 +220,7 @@ export function StudentCardView({
 }) {
   const active = manage && !manage.m.archived ? manage : undefined;
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
       <CardHeader s={s} blocked={guardians.some((g) => g.botBlocked)} />
       <DebtBox debt={s.debt} pending={billingPending} />
       {paid}

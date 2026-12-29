@@ -65,8 +65,8 @@ export function CodesView({ groupName, rows, saving, error, saved, onSave }: Pro
   });
   if (rows.length === 0) return <EmptyState title={c.empty} hint={c.emptyHint} />;
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3">
-      <header className="px-2">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-3">
+      <header className="px-1">
         <h1 className="text-xl font-semibold text-text">{c.title}</h1>
         <p className="text-sm text-text-muted">{groupName}</p>
         <p className="mt-2 text-sm text-text-muted">{c.hint}</p>

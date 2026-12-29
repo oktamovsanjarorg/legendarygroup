@@ -15,9 +15,7 @@ export function OralCard({ items }: { items?: readonly OralResultItem[] }) {
   const passed = items.filter((x) => x.passed).length;
   return (
     <section className="flex flex-col gap-3 rounded-2xl bg-bg p-4">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-text-muted">
-        {t.oral.resultsTitle}
-      </h2>
+      <h2 className="px-1 text-[15px] font-semibold text-text-muted">{t.oral.resultsTitle}</h2>
       <p className="flex items-baseline justify-between gap-3">
         <span className="text-2xl font-bold text-text">
           {t.oral.count.replace('{p}', String(passed)).replace('{n}', String(items.length))}

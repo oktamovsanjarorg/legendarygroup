@@ -46,8 +46,8 @@ interface Props {
 export function AttendanceRow(p: Props) {
   const chip = p.unmarked ? UNMARKED : CHIPS[p.mark.kind];
   return (
-    <li className="border-b border-border last:border-0">
-      <div className="relative flex min-h-13 items-center gap-1.5 py-1 pr-3 pl-4 min-[360px]:gap-2">
+    <li>
+      <div className="relative flex min-h-13 items-center gap-1.5 py-1 pr-3 pl-3.5 min-[360px]:gap-2">
         <button
           type="button"
           disabled={p.disabled || p.locked}
@@ -67,7 +67,7 @@ export function AttendanceRow(p: Props) {
         </span>
         {p.action && <div className="relative -mr-2 shrink-0">{p.action}</div>}
       </div>
-      {p.children && <div className="px-4 pb-3">{p.children}</div>}
+      {p.children && <div className="px-3.5 pb-3">{p.children}</div>}
     </li>
   );
 }

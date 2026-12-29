@@ -1,0 +1,99 @@
+import { AA_UI, contrastRatio } from '@lg/ui-core';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { Avatar } from './avatar.js';
+import { BarRow, barTone } from './bar-row.js';
+import { HeroCard } from './hero-card.js';
+import { TONE_COLORS } from './icon-tone.js';
+import { LessonRow, RowButton } from './lesson-row.js';
+import { RingRow } from './ring.js';
+import { ListItem, Section } from './section.js';
+
+describe('Yangi koʻrinish qismlari (T-544)', () => {
+  it.each(Object.entries(TONE_COLORS))('%s: oq ikonka kontrasti yetarli', (_, color) => {
+    expect(contrastRatio('#ffffff', color)).toBeGreaterThanOrEqual(AA_UI);
+  });
+
+  it('avatar: ikki bosh harf; bir ism — doim bir rang; ekran oʻquvchisidan yashirin', () => {
+    const { container } = render(
+      <>
+        <Avatar name="Tursunova Malika Akmalovna" />
+        <Avatar name="Tursunova Malika Akmalovna" size="lg" />
+        <Avatar name="Oʻktam" />
+      </>,
+    );
+    const [a, b, c] = [...container.querySelectorAll('span')];
+    expect(a?.textContent).toBe('TM');
+    expect(a?.style.backgroundColor).toBe(b?.style.backgroundColor);
+    expect(c?.textContent).toBe('O');
+    expect(a?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('dars qatori: qator va ichidagi tugma alohida bosiladi', async () => {
+    const open = vi.fn();
+    const mark = vi.fn();
+    render(
+      <ul>
+        <LessonRow
+          start="09:00"
+          end="10:30"
+          title="9-A matematika"
+          tone="attention"
+          onClick={open}
+          after={<RowButton onClick={mark}>Belgilash</RowButton>}
+        />
+      </ul>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Belgilash' }));
+    expect(mark).toHaveBeenCalledTimes(1);
+    expect(open).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: '09:00 · 9-A matematika' }));
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  it('bosh karta va halqa: qiymat matn bilan; bosilsa — oʻz roʻyxati', async () => {
+    const pay = vi.fn();
+    const attention = vi.fn();
+    render(
+      <>
+        <HeroCard
+          cells={[{ key: 'p', value: '800 000', label: 'soʻm bugun tushdi', onClick: pay }]}
+        />
+        <RingRow
+          items={[
+            { label: 'Davomat', text: '89,5%', percent: 89.5, tone: 'warning' },
+            { label: 'Eʼtibor kerak', text: '12', tone: 'danger', onClick: attention },
+          ]}
+        />
+      </>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: /800 000/ }));
+    await userEvent.click(screen.getByRole('button', { name: /12.*Eʼtibor kerak/ }));
+    expect(pay).toHaveBeenCalledOnce();
+    expect(attention).toHaveBeenCalledOnce();
+    expect(screen.getByText('89,5%')).toBeTruthy();
+  });
+
+  it('chiziqli qator: chiziq 0…100 dan chiqmaydi; ranglar aylanadi', () => {
+    const { container } = render(
+      <ul>
+        <BarRow title="9-A" value="6 400 000 soʻm" percent={140} />
+      </ul>,
+    );
+    expect(container.querySelector<HTMLElement>('[style*="width"]')?.style.width).toBe('100%');
+    expect(barTone(7)).toBe(barTone(0));
+  });
+
+  it('boʻlim sarlavhasidagi havola va qator soni', async () => {
+    const all = vi.fn();
+    render(
+      <Section title="Bugungi darslar" action={{ label: 'Jadval', onClick: all }}>
+        <ListItem title="Xabarlar" count={3} />
+      </Section>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Jadval' }));
+    expect(all).toHaveBeenCalledOnce();
+    expect(screen.getByText('3')).toBeTruthy();
+  });
+});

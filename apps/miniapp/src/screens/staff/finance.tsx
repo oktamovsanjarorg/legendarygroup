@@ -56,8 +56,8 @@ function Pnl({ pnl }: { pnl: MonthlyPnLSummary }) {
 /** MS-27 Moliya (T-143, T-156, FR-FIN-2/3): oy xulosasi va xarajatlar. */
 export function FinanceView(p: FinanceViewProps) {
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
-      <h1 className="px-2 text-2xl font-bold text-text">{c.title}</h1>
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+      <h1 className="px-1 text-2xl font-bold text-text">{c.title}</h1>
       <PeriodBar period={p.period} current={p.current} onStep={p.onPeriod} />
       <Pnl pnl={p.pnl} />
       {p.expenses && <PrimaryButton onClick={p.onAdd}>{c.add}</PrimaryButton>}

@@ -207,7 +207,7 @@ export function PersonView(p: PersonProps) {
       {!p.own && <CallLink phone={s.phone} />}
       {s.botUrl && s.status !== 'blocked' && (
         <>
-          <p className="px-2 text-sm text-text-muted">
+          <p className="px-1 text-sm text-text-muted">
             {c.howTitle}: {c.how}
           </p>
           <CopyField

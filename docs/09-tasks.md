@@ -1614,3 +1614,9 @@
 
 - **Sabab (egasi, 2026-12-28):** «Testlar» boʻlimini boshidan oxirigacha sinab koʻrish. **Talablar:** FR-TST-1…7, BR-44, BR-45 · **Bajaruvchi:** Claude
 - **Bajarildi:** testdan chiqib qaytganda javoblar oʻrnida turadi va keyingi oʻzgarishlar saqlanadi (BR-45); tugagan yoki vaqti kelmagan testda «Boshlash» yoʻq; boshlash oynasida nom, savol soni, vaqt; vaqt tugab yetib bormagan va internetsiz topshirishda ogohlantirish; kalitda takror raqam rad etiladi, kirill «С» = «c»; kalit tuzatilgach natija oʻzi yangilanadi; rejalashtirilgan testda «Hozir boshlash»; web panelda onlayn test «Qoralama» emas, eʼlon va Excel import yoʻq. Server va migratsiya oʻzgarmadi.
+
+### ✅ T-544 · Yangi koʻrinish: umumiy qismlar
+
+- **Sabab (egasi, 2026-12-29):** «lg uchun yangi kuchliroq tizim hosil qilaylik»; namuna — Ustoz platformasi, maket tasdiqlangan («maqul»). **Talablar:** 11-ux §3 · **Bajaruvchi:** Claude
+- **Bajarildi:** `packages/ui-tg`: boʻlim sarlavhasi va havolasi, qalin nomli qator, toʻla rangli belgi, tezkor tugmalar, son tepada turadigan katak, tanlagich, suzuvchi pastki panel, hafta qatori; yangi — `Avatar`, `LessonRow`, `HeroCard`, `Ring`, `BarRow`. Sahifa cheti hamma joyda 14 px. Mantiq, API va ruxsatlar oʻzgarmadi.
+- Testlar: `new-look.test.tsx`; hamma rolning sahifalari 320, 375 (WebKit), 390, 1280 px da koʻrildi.

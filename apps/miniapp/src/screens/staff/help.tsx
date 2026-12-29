@@ -12,7 +12,7 @@ const s = t.staffSessions;
 
 function Answer({ steps, note }: { steps: readonly string[]; note?: string }) {
   return (
-    <li className="flex flex-col gap-2 px-4 pb-3 text-base text-text">
+    <li className="flex flex-col gap-2 px-3.5 pb-3 text-base text-text">
       <ol className="flex list-decimal flex-col gap-1 pl-5">
         {steps.map((x) => (
           <li key={x}>{x}</li>
@@ -31,7 +31,7 @@ export function HelpView(p: { permissions: readonly string[] }) {
   return (
     <Screen title={c.title}>
       <SearchField value={query} placeholder={c.search} clearLabel={c.clear} onChange={setQuery} />
-      {shown.length === 0 && <p className="px-2 text-sm text-text-muted">{c.empty}</p>}
+      {shown.length === 0 && <p className="px-1 text-sm text-text-muted">{c.empty}</p>}
       {shown.map((section) => (
         <Section key={section.id} title={section.title}>
           {section.items.flatMap((i) => [

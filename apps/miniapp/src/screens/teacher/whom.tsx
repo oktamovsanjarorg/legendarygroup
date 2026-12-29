@@ -57,8 +57,8 @@ export function WhomView(p: WhomProps) {
   const inGroup = (id: string) => options.students.filter((s) => s.groupIds.includes(id)).length;
   const picked = c.studentIds.length;
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
-      <h1 className="px-2 text-xl font-semibold text-text">{w.title}</h1>
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+      <h1 className="px-1 text-xl font-semibold text-text">{w.title}</h1>
       <Section title={w.groups}>
         {options.groups.length > 1 && (
           <CheckItem
@@ -128,8 +128,8 @@ export function PickStudentsView({ options, whom, onChange, onDone }: Props) {
     onClick: onDone,
   });
   return (
-    <main className="flex flex-col gap-3 p-2 pt-3 pb-6">
-      <h1 className="px-2 text-xl font-semibold text-text">{w.students}</h1>
+    <main className="flex flex-col gap-3 px-3.5 pt-3 pb-6">
+      <h1 className="px-1 text-xl font-semibold text-text">{w.students}</h1>
       <SearchField value={q} placeholder={w.search} clearLabel={w.clear} onChange={setQ} />
       {found.length === 0 && <p className="px-4 py-6 text-center text-text-muted">{w.notFound}</p>}
       {found.length > 0 && (

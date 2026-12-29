@@ -24,7 +24,7 @@ function Stat({ label, value, tone }: { label: string; value: number; tone: stri
 }
 
 function Hardest({ r }: { r: GuardianTestResult }) {
-  if (!r.closed) return <p className="px-2 text-sm text-text-muted">{m.hardestAfterClose}</p>;
+  if (!r.closed) return <p className="px-1 text-sm text-text-muted">{m.hardestAfterClose}</p>;
   if (r.hardest.length === 0) return null;
   return (
     <Section title={m.hardest} footer={m.hardestHint}>
@@ -44,8 +44,8 @@ function Hardest({ r }: { r: GuardianTestResult }) {
 export function TestResultView({ r }: { r: GuardianTestResult }) {
   const above = r.groupAverage !== null && r.percent >= r.groupAverage;
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
-      <header className="px-2">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+      <header className="px-1">
         <h1 className="text-xl font-semibold text-text">{r.title}</h1>
         <p className="text-sm text-text-muted">
           {formatDateShort(new Date(`${r.date}T00:00:00+05:00`))}

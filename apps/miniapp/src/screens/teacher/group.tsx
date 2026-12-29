@@ -58,7 +58,7 @@ function GroupActions({ group, onJournal, onTests, onOral, onCodes, onAnnounce }
       : []),
   ];
   return (
-    <div className="flex flex-wrap gap-2 px-2">
+    <div className="flex flex-wrap gap-2 px-1">
       {items.map(({ key, label, icon: Icon, onClick }) => (
         <button
           key={key}
@@ -78,8 +78,8 @@ function GroupActions({ group, onJournal, onTests, onOral, onCodes, onAnnounce }
 export function GroupView(p: Props) {
   const { group, students, onStudent } = p;
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3">
-      <header className="px-2">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-3">
+      <header className="px-1">
         <h1 className="text-xl font-semibold text-text">{group.name}</h1>
         <p className="text-sm text-text-muted">{group.courseName}</p>
       </header>

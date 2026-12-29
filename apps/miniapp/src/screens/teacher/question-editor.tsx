@@ -104,7 +104,7 @@ function Options({ q, i, p }: { q: DraftQuestion; i: number; p: EditorProps }) {
 /** F-07: savollarni qo'lda yozish — matn, rasm, variantlar (A–F), to'g'ri javob, ball. */
 export function QuestionEditor(p: EditorProps) {
   return (
-    <section className="flex flex-col gap-3 px-2">
+    <section className="flex flex-col gap-3 px-1">
       <h2 className="font-semibold text-text">{m.manual}</h2>
       {p.drafts.map((q, i) => (
         <div key={q.key} className="flex flex-col gap-2 rounded-xl bg-surface-alt p-3">

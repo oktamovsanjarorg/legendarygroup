@@ -45,8 +45,8 @@ interface Props {
 export function TodayView({ lessons, onOpen, onSchedule, results }: Props) {
   if (lessons.length === 0)
     return (
-      <main className="flex flex-col gap-3 p-2 pt-3">
-        <h1 className="px-2 text-2xl font-bold text-text">{t.today.title}</h1>
+      <main className="flex flex-col gap-3 px-3.5 pt-3 pb-3">
+        <h1 className="px-1 text-2xl font-bold text-text">{t.today.title}</h1>
         <Section>
           <ListItem
             before={<CalendarX className="size-5" aria-hidden />}
@@ -61,8 +61,8 @@ export function TodayView({ lessons, onOpen, onSchedule, results }: Props) {
     );
   const unmarked = lessons.filter((l) => l.state.kind === 'unmarked').length;
   return (
-    <main className="flex flex-col gap-3 p-2 pt-3">
-      <h1 className="px-2 text-2xl font-bold text-text">{t.today.title}</h1>
+    <main className="flex flex-col gap-3 px-3.5 pt-3 pb-3">
+      <h1 className="px-1 text-2xl font-bold text-text">{t.today.title}</h1>
       {unmarked > 0 && (
         <div
           role="alert"

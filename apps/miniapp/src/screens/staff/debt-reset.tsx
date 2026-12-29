@@ -149,7 +149,7 @@ export function DebtResetView(p: DebtResetViewProps) {
           <CurrentWarning current={p.current} amount={amount} onBack={() => p.onStep(-1)} />
           <p className="mx-2 rounded-xl bg-warning-bg p-3 text-sm text-warning">{c.explain}</p>
           <Breakdown p={p.preview} />
-          <div className="flex flex-col gap-1.5 px-2">
+          <div className="flex flex-col gap-1.5 px-1">
             <TextArea
               label={c.reason}
               placeholder={c.reasonPlaceholder}

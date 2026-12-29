@@ -44,7 +44,7 @@ export function NotificationPrefsSection(p: {
   return (
     <Section title={sp.notificationsTitle} footer={sp.notificationsHint}>
       {p.prefs.map((x) => (
-        <li key={x.type} className="border-b border-border last:border-0">
+        <li key={x.type}>
           <button
             type="button"
             role="switch"

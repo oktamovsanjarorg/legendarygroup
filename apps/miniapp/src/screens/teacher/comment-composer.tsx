@@ -22,8 +22,8 @@ export function CommentComposer({ studentName, saving, onSave }: Props) {
     loading: saving,
   });
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3">
-      <h1 className="px-2 text-xl font-semibold text-text">{studentName}</h1>
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-3">
+      <h1 className="px-1 text-xl font-semibold text-text">{studentName}</h1>
       <TextArea
         label={t.student.comments}
         placeholder={t.student.commentPlaceholder}

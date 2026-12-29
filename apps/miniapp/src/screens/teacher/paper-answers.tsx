@@ -83,8 +83,8 @@ export function PaperAnswersView(p: Props) {
   const selected = p.roster.find((r) => r.studentId === p.selectedId) ?? null;
   const done = p.roster.filter((r) => r.score).length;
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
-      <header className="px-2">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+      <header className="px-1">
         <h1 className="text-xl font-semibold text-text">{m.paperTitle}</h1>
         <p className="text-sm text-text-muted">
           {p.title} ·{' '}

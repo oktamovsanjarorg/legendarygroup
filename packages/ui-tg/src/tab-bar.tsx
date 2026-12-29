@@ -16,15 +16,28 @@ interface TabBarProps {
   onSelect: (item: TabItem) => void;
 }
 
+/** Suzuvchi panel egallaydigan balandlik: sahifa osti shuncha joy qoldiradi. */
+export const TAB_BAR_SPACE = 'calc(var(--lg-safe-bottom, 0px) + 96px)';
+
+const Badge = ({ n }: { n: number }) => (
+  <span
+    aria-hidden
+    className="absolute -top-0.5 left-[calc(50%+4px)] min-w-[17px] rounded-full bg-danger px-1 text-center text-[11px] leading-[17px] font-bold text-primary-text tabular-nums"
+  >
+    {n > 99 ? '99+' : n}
+  </span>
+);
+
 /**
- * Pastki menyu (11-ux §2: rolga qarab 4 tab). Faqat tab ildiz ekranlarida ko'rinadi —
- * ichki ekranlarda `BackButton` va `MainButton` bor. Pastki xavfsiz zona hisobga olinadi.
+ * Pastki menyu (11-ux §2): chetdan ajralgan yumaloq suzuvchi panel (egasi, 2026-12-29). Faqat tab
+ * ildiz ekranlarida ko'rinadi — ichki ekranlarda `BackButton` va `MainButton` bor. Yozuvi uzun
+ * bo'lim qisilmaydi: qolgan joy teng bo'linadi (320 px da 5 tab sig'adi).
  */
 export function TabBar({ items, active, onSelect }: TabBarProps) {
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-10 flex border-t border-border bg-bg"
-      style={{ paddingBottom: 'var(--lg-safe-bottom, 0px)' }}
+      className="fixed inset-x-3 z-10 mx-auto flex h-[68px] max-w-lg rounded-3xl bg-bg px-1.5 pt-2 pb-[9px] shadow-[0_6px_22px_rgb(11_20_46/0.18)]"
+      style={{ bottom: 'calc(var(--lg-safe-bottom, 0px) + 12px)' }}
     >
       {items.map((item) => {
         const on = item.to === active;
@@ -36,18 +49,13 @@ export function TabBar({ items, active, onSelect }: TabBarProps) {
             aria-current={on ? 'page' : undefined}
             aria-label={item.badge ? `${item.label} (${item.badge})` : undefined}
             onClick={() => !on && onSelect(item)}
-            className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium ${on ? 'text-primary' : 'text-text-muted'}`}
+            className={`flex min-w-max flex-[1_0_0] flex-col items-center justify-between text-[clamp(11px,3.3vw,12.5px)] leading-tight whitespace-nowrap ${on ? 'font-bold text-primary' : 'font-medium text-text-muted'}`}
           >
-            <span className="relative">
-              <Icon className="size-6" aria-hidden />
-              {item.badge ? (
-                <span
-                  aria-hidden
-                  className="absolute -right-2.5 -top-1.5 min-w-4 rounded-full bg-danger px-1 text-[10px] font-bold leading-4 text-primary-text tabular-nums"
-                >
-                  {item.badge > 99 ? '99+' : item.badge}
-                </span>
-              ) : null}
+            <span
+              className={`relative grid h-8 w-[clamp(44px,15vw,58px)] place-items-center rounded-2xl ${on ? 'bg-primary/12' : ''}`}
+            >
+              <Icon className="size-[25px]" strokeWidth={1.9} aria-hidden />
+              {item.badge ? <Badge n={item.badge} /> : null}
             </span>
             {item.label}
           </button>

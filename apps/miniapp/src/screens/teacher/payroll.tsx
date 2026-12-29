@@ -55,8 +55,8 @@ function MoreLinks(p: ListProps) {
 export function PayrollView(p: ListProps) {
   const { months, onOpen, onSettings } = p;
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3">
-      <h1 className="px-2 text-2xl font-bold text-text">{t.payroll.title}</h1>
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-3">
+      <h1 className="px-1 text-2xl font-bold text-text">{t.payroll.title}</h1>
       {/* Oylar ko'paygach pastga tushib ketmasin (T-227). */}
       <MoreLinks {...p} />
       {months.length === 0 ? (
@@ -110,8 +110,8 @@ const money = (a: bigint) => <MoneyText amount={a} />;
 /** MT-11 → oy tafsiloti (FR-SAL-3): qismlar va o'quvchilar bo'yicha. */
 export function PayrollDetailView({ d }: { d: PayrollDetail }) {
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
-      <header className="flex items-center justify-between px-2">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+      <header className="flex items-center justify-between px-1">
         <h1 className="text-xl font-semibold text-text">{d.month.title}</h1>
         <PayrollChip state={d.month.state} />
       </header>

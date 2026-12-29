@@ -37,7 +37,7 @@ export interface QuestionCreateProps {
 function Pickers(p: QuestionCreateProps) {
   const input = useRef<HTMLInputElement>(null);
   return (
-    <div className="flex flex-col gap-1 px-2">
+    <div className="flex flex-col gap-1 px-1">
       <p className="text-sm text-text-muted">{t.questionTest.importHint}</p>
       <input
         ref={input}
@@ -66,7 +66,7 @@ function Pickers(p: QuestionCreateProps) {
         <Send className="size-5 shrink-0" aria-hidden />
         {m.sendTemplate}
       </button>
-      {p.loading && <p className="px-2 text-sm text-text-muted">{m.reading}</p>}
+      {p.loading && <p className="px-1 text-sm text-text-muted">{m.reading}</p>}
     </div>
   );
 }
@@ -117,7 +117,7 @@ function Settings({ p }: { p: QuestionCreateProps }) {
         onChange={(e) => onForm({ closesAt: e.target.value })}
       />
       {p.groups.length > 1 && (
-        <fieldset className="flex flex-col gap-1 px-2">
+        <fieldset className="flex flex-col gap-1 px-1">
           <legend className="mb-1 text-sm font-semibold text-text">{m.groups}</legend>
           {p.groups.map((g) => (
             <label key={g.id} className="flex min-h-11 items-center gap-3 text-base text-text">
@@ -132,7 +132,7 @@ function Settings({ p }: { p: QuestionCreateProps }) {
           ))}
         </fieldset>
       )}
-      <label className="flex items-start gap-3 px-2 text-base text-text">
+      <label className="flex items-start gap-3 px-1 text-base text-text">
         <input
           type="checkbox"
           className="mt-1 size-5 shrink-0"
@@ -155,8 +155,8 @@ export function QuestionCreateView(p: QuestionCreateProps) {
     loading: p.saving,
   });
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-24">
-      <header className="px-2">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-24">
+      <header className="px-1">
         <h1 className="text-xl font-semibold text-text">{m.importTitle}</h1>
         <p className="text-sm text-text-muted">{p.groupName}</p>
       </header>

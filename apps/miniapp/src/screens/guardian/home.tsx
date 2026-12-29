@@ -151,9 +151,9 @@ export function GuardianHomeView(p: Props) {
     return <EmptyState title={t.childHome.noChildren} hint={t.childHome.noChildrenHint} />;
   const tabs: ChildTab[] = items.map((c) => ({ id: c.id, name: c.name.split(' ')[1] ?? c.name }));
   return (
-    <main className="flex flex-col gap-3 p-2 pt-3">
+    <main className="flex flex-col gap-3 px-3.5 pt-3 pb-3">
       <ChildSwitcher items={tabs} selected={child.id} onSelect={onSelect} label={t.gtabs.home} />
-      <h1 className="px-2 text-2xl font-bold text-text">{child.name}</h1>
+      <h1 className="px-1 text-2xl font-bold text-text">{child.name}</h1>
       <TodayCard s={child.today} />
       {child.next && (
         <Section title={t.childHome.nextLesson}>

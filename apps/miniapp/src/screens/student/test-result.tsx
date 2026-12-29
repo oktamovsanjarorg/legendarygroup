@@ -28,7 +28,7 @@ const STATE: Record<AttemptReviewItem['state'], { icon: React.ReactNode; label: 
 function ReviewRow({ item }: { item: AttemptReviewItem }) {
   const s = STATE[item.state];
   return (
-    <li className="flex items-start gap-3 px-4 py-2" aria-label={`${item.q}. ${s.label}`}>
+    <li className="flex items-start gap-3 px-3.5 py-2" aria-label={`${item.q}. ${s.label}`}>
       <span className="w-7 shrink-0 text-text-muted tabular-nums">{item.q}</span>
       <span className="min-w-0 flex-1 break-words text-text">
         <span className="text-text-muted">{m.reviewYours}: </span>
@@ -61,8 +61,8 @@ export function TestResultView({
   reveal?: AnswerReveal;
 }) {
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
-      <h1 className="px-2 text-2xl font-bold text-text">{title}</h1>
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+      <h1 className="px-1 text-2xl font-bold text-text">{title}</h1>
       <Section title={m.resultTitle}>
         <div className="flex flex-col items-center gap-1 px-4 py-4">
           <span className="text-4xl font-bold text-text tabular-nums">{score.percent}%</span>

@@ -51,7 +51,7 @@ export function SubmissionView({ s, onResend, onReceipt }: Props) {
         ? t.submission.reason.replace('{reason}', s.status.reason)
         : undefined;
   return (
-    <main className="flex flex-col gap-2 p-2 pb-6">
+    <main className="flex flex-col gap-2 px-3.5 pt-2 pb-6">
       <StateShell icon={look.icon} title={look.title} hint={hint}>
         <MoneyText amount={s.amount} className="text-2xl font-bold" />
         <span className="text-sm text-text-muted">

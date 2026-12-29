@@ -25,10 +25,7 @@ export interface DatesViewProps {
 
 const Lines = ({ items }: { items: readonly string[] }) =>
   items.map((text, i) => (
-    <li
-      key={text}
-      className={`border-b border-border px-4 py-3 text-base text-text last:border-0 ${i === 0 ? 'font-semibold' : ''}`}
-    >
+    <li key={text} className={`px-3.5 py-3 text-base text-text ${i === 0 ? 'font-semibold' : ''}`}>
       {text}
     </li>
   ));
@@ -67,7 +64,7 @@ export function DatesView(p: DatesViewProps) {
         {result ? (
           <Lines items={lines} />
         ) : (
-          <li className="px-4 py-3 text-sm text-text-muted" aria-live="polite">
+          <li className="px-3.5 py-3 text-sm text-text-muted" aria-live="polite">
             {p.counting ? c.counting : c.pick}
           </li>
         )}

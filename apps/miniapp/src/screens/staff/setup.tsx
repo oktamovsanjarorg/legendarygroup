@@ -35,7 +35,7 @@ function MonthRow(p: {
     });
   };
   return (
-    <li className="flex flex-col gap-2 border-b border-border px-4 py-3 last:border-0">
+    <li className="flex flex-col gap-2 px-3.5 py-3">
       {/* `Segmented` yorlig'i ko'rinmaydi — oy nomi bo'lmasa qarz boshqa oyga yozilishi mumkin */}
       <span className="text-base font-medium text-text" aria-hidden>
         {formatPeriod(period)}
@@ -76,8 +76,8 @@ export function SetupView({ student, today, groups, rows, saving, onRow, onSave 
     disabled: missing,
   });
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
-      <header className="px-2">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+      <header className="px-1">
         <h1 className="text-xl font-semibold text-text">{c.title}</h1>
         <p className="text-sm text-text-muted">
           {student} · {c.hint}
@@ -89,7 +89,7 @@ export function SetupView({ student, today, groups, rows, saving, onRow, onSave 
         const months = row.startDate ? monthsBefore(row.startDate, today) : [];
         return (
           <Section key={g.enrollmentId} title={g.name} footer={c.current}>
-            <li className="px-4 py-3">
+            <li className="px-3.5 py-3">
               <TextField
                 label={c.startDate}
                 type="date"
@@ -99,7 +99,7 @@ export function SetupView({ student, today, groups, rows, saving, onRow, onSave 
               />
             </li>
             {months.length === 0 ? (
-              <li className="px-4 py-3 text-sm text-text-muted">{c.noMonths}</li>
+              <li className="px-3.5 py-3 text-sm text-text-muted">{c.noMonths}</li>
             ) : (
               months.map((m) => (
                 <MonthRow

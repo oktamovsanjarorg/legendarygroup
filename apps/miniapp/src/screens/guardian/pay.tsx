@@ -49,8 +49,8 @@ export function PayView(p: Props) {
     onClick: () => amount !== null && p.onSubmit({ childId, amount, comment: comment.trim() }),
   });
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
-      <h1 className="px-2 text-xl font-semibold text-text">{t.pay.title}</h1>
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+      <h1 className="px-1 text-xl font-semibold text-text">{t.pay.title}</h1>
       <ChildSwitcher
         items={p.childTabs}
         selected={childId}
@@ -64,7 +64,7 @@ export function PayView(p: Props) {
         hint={p.debt > 0n ? t.pay.amountHint.replace('{debt}', formatMoney(p.debt)) : undefined}
       />
       <section className="flex flex-col gap-1.5">
-        <h2 className="px-4 text-sm uppercase tracking-wide text-text-muted">{t.pay.card}</h2>
+        <h2 className="px-1 text-[15px] font-semibold text-text-muted">{t.pay.card}</h2>
         <CopyField
           value={p.card.number}
           caption={p.card.holder}

@@ -60,7 +60,14 @@ ko'rinadi va bosiladi.
 | `BackButton`       | Telegram BackButton o'rami       | — (ichki "Orqaga" chizilmaydi)                                                  |
 | `SecondaryButton`  | Telegram SecondaryButton         | ko'rinadi/yashirin                                                              |
 | `List`, `ListItem` | ro'yxatlar                       | oddiy, ikonli, o'ng qiymat, chevron, bosilgan, disabled                         |
-| `Section`          | guruhlangan bloklar              | sarlavha, izoh (footer)                                                         |
+| `Section`          | guruhlangan bloklar              | sarlavha va oʻngida havola (`action`), izoh; qatorlar chizigʻini shu qoʻyadi    |
+| `ToneIcon`         | menyu, roʻyxat, katak            | toʻla rangli yumaloq belgi, 9 rang (oq bilan kontrast ≥ 3)                      |
+| `QuickActions`     | bosh sahifa tugmalari            | 4 tasi bir qatorda, < 375 px da 2 × 2; son belgisi                              |
+| `HeroCard`         | bosh sahifa koʻk kartasi         | 1–2 katta son, izoh, bosilsa roʻyxat                                            |
+| `LessonRow`        | dars qatori                      | belgilash kerak / hozir / belgilangan / keyinroq; oʻngda tugma yoki holat       |
+| `Ring`, `RingRow`  | natija foizlari                  | foizli halqa, doiradagi son, maʼlumot yoʻq                                      |
+| `BarRow`           | tushum va ulushlar               | nomi, soni, chiziq, izoh                                                        |
+| `Avatar`           | odam roʻyxatlari, karta          | bosh harflar, rangi ismdan; 3 oʻlcham                                           |
 | `AttendanceRow`    | MT-02                            | keldi / kelmadi / kech (daq) / sababli / oldindan sababli belgisi; baho maydoni |
 | `GradeInput`       | MT-02, MT-06                     | shkala 0–5 / 0–100, bo'sh, xato                                                 |
 | `StudentCard`      | MG-01, MS-05                     | farzand almashtirgich, qarz bor/yo'q                                            |

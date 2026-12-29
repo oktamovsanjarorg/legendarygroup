@@ -39,8 +39,8 @@ interface ListProps {
 export function OralListView({ groupName, items, canCreate, onCreate, onOpen }: ListProps) {
   useMainButton({ text: t.oral.create, onClick: onCreate, visible: canCreate });
   return (
-    <main className="flex flex-col gap-3 p-2 pt-3">
-      <header className="px-2">
+    <main className="flex flex-col gap-3 px-3.5 pt-3 pb-3">
+      <header className="px-1">
         <h1 className="text-xl font-semibold text-text">{t.oral.title}</h1>
         <p className="text-sm text-text-muted">{groupName}</p>
       </header>
@@ -151,8 +151,8 @@ export function OralFormView(p: FormProps) {
     visible: p.editable,
   });
   return (
-    <main className="flex flex-col gap-4 p-2 pt-3 pb-6">
-      <header className="px-2">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+      <header className="px-1">
         <h1 className="text-xl font-semibold text-text">{t.oral.title}</h1>
         <p className="text-sm text-text-muted">{p.groupName}</p>
       </header>
@@ -208,7 +208,7 @@ function OralRoster(p: {
   return (
     <Section title={`${t.oral.studentsSection} · ${f.rows.length}`} footer={t.oral.rosterHint}>
       {p.editable && unmarked && (
-        <li className="flex justify-end border-b border-border px-4 py-2">
+        <li className="flex justify-end border-b border-border px-3.5 py-2">
           <InlineButton onClick={f.allPassed}>{t.oral.allPassed}</InlineButton>
         </li>
       )}

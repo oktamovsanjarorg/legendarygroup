@@ -19,8 +19,8 @@ interface Props {
 /** MT-09 Jadval: haftalik, o'rinbosar darslari belgili; dars → MT-02. */
 export function ScheduleView({ week, selected, lessons, onSelect, onOpen }: Props) {
   return (
-    <main className="flex flex-col gap-3 p-2 pt-3">
-      <h1 className="px-2 text-2xl font-bold text-text">{t.schedule.title}</h1>
+    <main className="flex flex-col gap-3 px-3.5 pt-3 pb-3">
+      <h1 className="px-1 text-2xl font-bold text-text">{t.schedule.title}</h1>
       <DayStrip days={week} selected={selected} onSelect={onSelect} />
       {lessons.length === 0 ? (
         <div className="flex flex-col items-center gap-2 py-12 text-text-muted">

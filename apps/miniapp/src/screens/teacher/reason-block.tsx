@@ -11,7 +11,7 @@ export function ReasonBlock(p: { reason?: ReasonInput }) {
   if (!p.reason) return null;
   const { value, onChange } = p.reason;
   return (
-    <div className="px-2">
+    <div className="px-1">
       <TextArea
         label={t.staffAttendance.reason}
         rows={1}

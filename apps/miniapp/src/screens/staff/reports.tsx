@@ -65,7 +65,7 @@ function Filters(p: ReportDetailProps) {
       {p.scope?.value.today ? null : p.period ? (
         <PeriodBar period={p.period.value} current={p.period.current} onStep={p.period.onStep} />
       ) : (
-        <p className="px-2 text-sm text-text-muted">{label}</p>
+        <p className="px-1 text-sm text-text-muted">{label}</p>
       )}
     </>
   );
