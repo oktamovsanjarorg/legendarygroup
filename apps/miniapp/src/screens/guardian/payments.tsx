@@ -83,8 +83,9 @@ export function PaymentsView({ childName, debt, invoices, payments, onPay, onRec
                   </span>
                 </span>
               }
-              chevron
-              onClick={() => onReceipt(p)}
+              // Storno va qaytarishda chek yoʻq — ochiladigan narsa ham yoʻq
+              chevron={p.receiptNo !== ''}
+              onClick={p.receiptNo === '' ? undefined : () => onReceipt(p)}
             />
           ))}
         </Section>

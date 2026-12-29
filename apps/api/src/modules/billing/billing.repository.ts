@@ -329,15 +329,15 @@ export class BillingRepository {
     return row ?? null;
   }
 
+  /** Bekor qilingan toʻlov hech bir hisobni yopmaydi — boʻsh (BR-16, T-544). */
   async findAllocationsByPaymentId(
     paymentId: string,
   ): Promise<{ invoiceLineId: string; amount: bigint }[]> {
+    const { invoiceLineId, amount } = paymentAllocations;
+    const active = sql`NOT EXISTS (SELECT 1 FROM payments r WHERE r.reversal_of = ${paymentId})`;
     return this.db
-      .select({
-        invoiceLineId: paymentAllocations.invoiceLineId,
-        amount: paymentAllocations.amount,
-      })
+      .select({ invoiceLineId, amount })
       .from(paymentAllocations)
-      .where(eq(paymentAllocations.paymentId, paymentId));
+      .where(and(eq(paymentAllocations.paymentId, paymentId), active));
   }
 }

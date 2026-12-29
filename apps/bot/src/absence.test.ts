@@ -1,7 +1,7 @@
 import type { BotAbsenceAnswerResult, BotAbsenceOptionsResult } from '@lg/contracts';
 import { botMessages } from '@lg/i18n';
 import type { Update } from 'grammy/types';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createBot } from './bot.js';
 import type { BotStore } from './dedupe.js';
 import type { InternalApi } from './internal-api.js';
@@ -62,6 +62,8 @@ let calls: Call[];
 let requests: Record<string, unknown>[];
 let inbox: number;
 let answer: BotAbsenceAnswerResult['status'];
+let fail: boolean;
+let errors: number;
 let notice: 'saved' | 'late' | 'gone';
 let options: BotAbsenceOptionsResult;
 let send: (u: Partial<Update>) => Promise<void>;
@@ -73,9 +75,12 @@ beforeEach(() => {
   inbox = 0;
   answer = 'saved';
   notice = 'saved';
+  fail = false;
+  errors = 0;
   options = { students: [student(KID, 'Sardor Karimov')] };
   const api: Partial<InternalApi> = {
     answerAbsence: async (i) => {
+      if (fail) throw new Error('API javob bermadi');
       requests.push(i);
       return { status: answer };
     },
@@ -95,7 +100,7 @@ beforeEach(() => {
       TELEGRAM_MINIAPP_URL: 'https://app.example.uz/app',
     },
     store: memoryStore(),
-    log: { error: (e) => expect.unreachable(JSON.stringify(e)) },
+    log: { error: () => (errors += 1) },
     botInfo,
     api: api as InternalApi,
   });
@@ -105,6 +110,8 @@ beforeEach(() => {
   });
   send = (u) => bot.handleUpdate({ update_id: ++id, ...u } as Update);
 });
+
+afterEach(() => expect(errors).toBe(fail ? 1 : 0));
 
 const from = { id: 77, is_bot: false, first_name: 'Ona' };
 const chat = { id: 77, type: 'private' as const, first_name: 'Ona' };
@@ -165,6 +172,30 @@ describe('Bot: «Nega kelmadi?» javobi (BR-31a)', () => {
     await text('Salom');
     expect(requests).toHaveLength(1);
     expect(inbox).toBe(1);
+  });
+
+  it('T-544: API javob bermasa — jim qolmaydi, xato aytiladi; qayta yozilgan sabab yoʻqolmaydi', async () => {
+    await press(`abr:${ASK}:o`);
+    fail = true;
+    await text('Toʻyda edik');
+    expect(last('sendMessage')?.text).toBe(botMessages.error);
+    expect(errors).toBe(1);
+    [fail, errors] = [false, 0];
+    await text('Toʻyda edik');
+    expect(requests).toEqual([{ telegramId: 77, askId: ASK, kind: 'other', text: 'Toʻyda edik' }]);
+    expect(inbox).toBe(0);
+  });
+
+  it('T-544: ikki farzand — biriga tugma bosilsa, ikkinchisining kutilayotgan sababi qoladi', async () => {
+    await press(`abr:${ASK}:o`);
+    await press(`abr:${KID2}:s`);
+    await text('Toʻyda edik');
+    expect(requests.at(-1)).toEqual({
+      telegramId: 77,
+      askId: ASK,
+      kind: 'other',
+      text: 'Toʻyda edik',
+    });
   });
 
   it('davomat tuzatilgan yoki begona soʻrov — «rahmat» deyilmaydi', async () => {

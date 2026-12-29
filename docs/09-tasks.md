@@ -1598,6 +1598,13 @@
 - **Sabab (egasi, 2026-12-26):** hamma sahifa koʻrigi; koʻrinish oʻzgarmaydi, faqat xato tuzatiladi. **Talablar:** FR-GRD-5, FR-RPT-2, FR-RPT-3, BR-16, BR-17, BR-18, BR-30, BR-33 · **Bajaruvchi:** Claude
 - **Bajarildi:** tasdiqlash soʻrovida (Mini App, veb, roʻyxat) oʻquvchi, guruh, summa va kun (`ApprovalRequest.subject`); «Uy vazifasi» oʻrtachasidan faollik ajratildi (Natijalar, ota-ona xulosasi, `averageActivityGrade`) — reyting bali oʻzgarmadi; veb bosh sahifada «09:00»; `CopyField` uzun qiymatni sindiradi; 320 px da usul filtri sigʻadi. Migratsiya yoʻq.
 
+### ✅ T-544 · Sinov nusxasi tekshiruvi: davomat, bot va ota-ona sahifasi
+
+- **Sabab (29.12.2026 tekshiruvi, har biri qizil test bilan isbotlangan).** **Talablar:** FR-ATT-6, BR-16, BR-30, BR-31, BR-31a, FR-PAY-3, FR-RPT-2/3 · **Bajaruvchi:** Claude
+- **Mini App:** telefon oflaynligida davomat va baho saqlash osilib qolmaydi — darhol navbatga; onlayn saqlangan darsning eski navbati yangisini bosib ketmaydi; «Toʻlov qilish»da summa tanlangan farzand qarzi (farzand almashsa ham); bekor dars oʻquvchining «Bugungi darslar»ida chiqmaydi; cheksiz (storno) qator ochilmaydi.
+- **Bot:** webhook'da xato boʻlsa «Xatolik» javobi (avval jim); «Boshqa» sababi API xatosida va ikkinchi farzand tugmasida yoʻqolmaydi.
+- **Server:** «kechikdi» → «kelmadi» ham aytiladi; ertalab ketgan tuzatishda «bugun» emas, sana; davomat xabari jobi vaqtincha xatoda qayta uriniladi; oylik xulosada boʻsh oʻrin qatori va haftalikda «soʻm soʻm» yoʻq; bekor qilingan toʻlov taqsimoti hisobni «toʻlangan» koʻrsatmaydi. Migratsiya yoʻq.
+
 ### ✅ T-538 · Davomat sahifasi va «Nega kelmadi?» soʻrovi
 
 - **Sabab (egasi, 2026-12-26):** «Oʻquvchilar koʻpincha sababsiz dars qoldiradi… ota-ona va oʻquvchidan izoh talab qilish kerak» — maket tasdiqlangan. Prod'da oldindan aytish (`absence_notices`) 0 marta ishlatilgan edi: havola ota-ona ekranining eng pastida, oʻquvchida umuman yoʻq. **Talablar:** FR-ATT-1, FR-ATT-3, FR-ATT-7, FR-ATT-8, BR-30, BR-31, BR-31a, Q-143 · **Bogʻliq:** T-217, T-306 · **Bajaruvchi:** Claude

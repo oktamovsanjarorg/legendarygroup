@@ -196,7 +196,7 @@ export class ParentDigestService {
         const payText =
           report.paymentStatus.status === 'paid'
             ? '✅ Toʻlangan'
-            : `⚠️ Qarzdorlik: ${formatMoney(BigInt(report.paymentStatus.debtAmount))} soʻm`;
+            : `⚠️ Qarzdorlik: ${formatMoney(BigInt(report.paymentStatus.debtAmount))}`;
 
         await this.notifications.notify({
           userId: link.guardianUserId,

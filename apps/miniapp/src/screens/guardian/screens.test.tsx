@@ -21,7 +21,8 @@ describe('MG-06 Toʻlov qilish (FR-PAY-3)', () => {
       wa,
       <PayView
         childTabs={CHILD_TABS}
-        initialChild="c1"
+        childId="c1"
+        onChild={noop}
         debt={650_000n}
         card={CARD}
         file={{ kind: 'empty' }}
@@ -33,6 +34,37 @@ describe('MG-06 Toʻlov qilish (FR-PAY-3)', () => {
     await waitFor(() => expect(wa.MainButton.params.is_active).toBe(false));
   });
 
+  it('T-544: qarz keyin yuklansa yoki farzand almashsa — summa shu farzand qarzi, yozilgan izoh qoladi', async () => {
+    const wa = createFakeWebApp();
+    const onChild = vi.fn();
+    const view = (childId: string, debt: bigint) => (
+      <TelegramProvider webApp={wa}>
+        <PayView
+          childTabs={CHILD_TABS}
+          childId={childId}
+          onChild={onChild}
+          debt={debt}
+          card={CARD}
+          file={{ kind: 'empty' }}
+          onPickFile={noop}
+          onSubmit={noop}
+        />
+      </TelegramProvider>
+    );
+    const amount = () => (screen.getByLabelText('Summa') as HTMLInputElement).value;
+    const r = render(view('c1', 0n));
+    expect(amount()).toBe('');
+    r.rerender(view('c1', 650_000n));
+    expect(amount()).toBe(`650${NBSP}000`);
+    fireEvent.change(screen.getByLabelText('Summa'), { target: { value: '100000' } });
+    fireEvent.change(screen.getByLabelText('Izoh (ixtiyoriy)'), { target: { value: 'yanvar' } });
+    fireEvent.click(screen.getByRole('tab', { name: 'Sardor' }));
+    expect(onChild).toHaveBeenCalledWith('c2');
+    r.rerender(view('c2', 400_000n));
+    expect(amount()).toBe(`400${NBSP}000`);
+    expect((screen.getByLabelText('Izoh (ixtiyoriy)') as HTMLTextAreaElement).value).toBe('yanvar');
+  });
+
   it('chek tayyor → summani oʻzgartirib yuborish: bigint va farzand uzatiladi', async () => {
     const wa = createFakeWebApp();
     const onSubmit = vi.fn();
@@ -40,7 +72,8 @@ describe('MG-06 Toʻlov qilish (FR-PAY-3)', () => {
       wa,
       <PayView
         childTabs={CHILD_TABS}
-        initialChild="c1"
+        childId="c1"
+        onChild={noop}
         debt={650_000n}
         card={CARD}
         file={{ kind: 'ready', name: 'chek.jpg' }}
@@ -49,10 +82,9 @@ describe('MG-06 Toʻlov qilish (FR-PAY-3)', () => {
       />,
     );
     fireEvent.change(screen.getByLabelText('Summa'), { target: { value: '1300000' } });
-    fireEvent.click(screen.getByRole('tab', { name: 'Sardor' }));
     await waitFor(() => expect(wa.MainButton.params.is_active).toBe(true));
     act(() => wa.MainButton.click());
-    expect(onSubmit).toHaveBeenCalledWith({ childId: 'c2', amount: 1_300_000n, comment: '' });
+    expect(onSubmit).toHaveBeenCalledWith({ childId: 'c1', amount: 1_300_000n, comment: '' });
   });
 });
 

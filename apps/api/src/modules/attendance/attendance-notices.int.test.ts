@@ -16,7 +16,7 @@ import { eq, and, like } from 'drizzle-orm';
 import { addDays, type Clock, formatDateToYmd } from '@lg/domain';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
-import { QUEUES, QueueService } from '../../common/queue/queue.service.js';
+import { QUEUES, QueueService, RETRY } from '../../common/queue/queue.service.js';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
 import { AttendanceNoticeProcessor } from './attendance-notice.processor.js';
@@ -56,6 +56,14 @@ const call = (method: 'GET' | 'POST', url: string, token: string, payload?: obje
     payload,
     headers: { authorization: `Bearer ${token}` },
   });
+
+const LESSON_DAY = addDays(TODAY, -1);
+const lessonAt = async (startTime: string, date = LESSON_DAY) => {
+  const endTime = `${startTime.slice(0, 2)}:50`;
+  const row = { groupId, date, startTime, endTime, status: 'scheduled' as const };
+  const [l] = await db.insert(lessons).values(row).returning();
+  return l!.id;
+};
 
 beforeAll(async () => {
   t = await createRealTestApp();
@@ -248,17 +256,7 @@ describe('T-113: "Kelmadi/kech qoldi" xabari ota-onaga (FR-ATT-3, BR-31, BR-10)'
 
   it('5. BR-31: 3 daqiqalik oyna ichida ustoz "keldi"ga tuzatsa — xabar bekor qilinadi', async () => {
     // Yangi dars yaratamiz
-    const [l2] = await db
-      .insert(lessons)
-      .values({
-        groupId,
-        date: TODAY,
-        startTime: '12:00',
-        endTime: '13:30',
-        status: 'scheduled',
-      })
-      .returning();
-    const lesson2Id = l2!.id;
+    const lesson2Id = await lessonAt('12:00', TODAY);
 
     // Ustoz avval kelmadi deb belgiladi
     await call('POST', `attendance/lessons/${lesson2Id}`, teacherToken, {
@@ -283,17 +281,7 @@ describe('T-113: "Kelmadi/kech qoldi" xabari ota-onaga (FR-ATT-3, BR-31, BR-10)'
   });
 
   it('6. BR-10: Kechikish < 15 daqiqa boʻlsa xabar yuborilmaydi; >= 15 boʻlsa yuboriladi', async () => {
-    const [l3] = await db
-      .insert(lessons)
-      .values({
-        groupId,
-        date: TODAY,
-        startTime: '14:00',
-        endTime: '15:30',
-        status: 'scheduled',
-      })
-      .returning();
-    const lesson3Id = l3!.id;
+    const lesson3Id = await lessonAt('14:00', TODAY);
 
     // 10 daqiqa kechikish (< 15)
     await call('POST', `attendance/lessons/${lesson3Id}`, teacherToken, {
@@ -323,11 +311,7 @@ describe('T-113: "Kelmadi/kech qoldi" xabari ota-onaga (FR-ATT-3, BR-31, BR-10)'
   });
 
   it('7. "Kelmadi" xabari ketgach "kechikdi"ga oʻzgarsa — ota-onaga necha daqiqa kechikkani bilan tuzatish', async () => {
-    const [l4] = await db
-      .insert(lessons)
-      .values({ groupId, date: TODAY, startTime: '16:00', endTime: '17:30', status: 'scheduled' })
-      .returning();
-    const lesson4Id = l4!.id;
+    const lesson4Id = await lessonAt('16:00', TODAY);
     await call('POST', `attendance/lessons/${lesson4Id}`, teacherToken, {
       items: [{ studentId, status: 'absent' }],
     });
@@ -364,11 +348,7 @@ describe('T-113: "Kelmadi/kech qoldi" xabari ota-onaga (FR-ATT-3, BR-31, BR-10)'
   });
 
   it('8. Oyna ichida "kelmadi" → "kechikdi": tuzatish emas, oyna oxirida oddiy "kechikdi" xabari', async () => {
-    const [l5] = await db
-      .insert(lessons)
-      .values({ groupId, date: TODAY, startTime: '18:00', endTime: '19:30', status: 'scheduled' })
-      .returning();
-    const lesson5Id = l5!.id;
+    const lesson5Id = await lessonAt('18:00', TODAY);
     await call('POST', `attendance/lessons/${lesson5Id}`, teacherToken, {
       items: [{ studentId, status: 'absent' }],
     });
@@ -395,23 +375,10 @@ describe('T-113: "Kelmadi/kech qoldi" xabari ota-onaga (FR-ATT-3, BR-31, BR-10)'
 });
 
 describe('BR-30, BR-31: dars kunidan keyin tuzatilgan davomat xabari', () => {
-  const LESSON_DAY = addDays(TODAY, -1);
-  const lessonAt = async (startTime: string, date = LESSON_DAY) => {
-    const [l] = await db
-      .insert(lessons)
-      .values({
-        groupId,
-        date,
-        startTime,
-        endTime: `${startTime.slice(0, 2)}:50`,
-        status: 'scheduled',
-      })
-      .returning();
-    return l!.id;
-  };
   /** Soat suriladi — token eskiradi, shuning uchun davomat to'g'ridan-to'g'ri yoziladi. */
-  const mark = async (id: string, status: 'absent' | 'present') => {
-    const row = { status, markedBy: teacherUserId, markedAt: clock.now() };
+  const mark = async (id: string, status: 'absent' | 'present' | 'late') => {
+    const lateMinutes = status === 'late' ? 30 : null;
+    const row = { status, lateMinutes, markedBy: teacherUserId, markedAt: clock.now() };
     await db
       .insert(attendance)
       .values({ lessonId: id, studentId, ...row })
@@ -471,6 +438,44 @@ describe('BR-30, BR-31: dars kunidan keyin tuzatilgan davomat xabari', () => {
       'attendance_absent',
       'attendance_correction',
     ]);
+  });
+
+  it('T-544: kechqurungi tuzatish ertalab ketsa — «bugun» emas, sana bilan', async () => {
+    const id = await lessonAt('06:00', TODAY);
+    at(`${TODAY}T14:00:00+05:00`);
+    await mark(id, 'absent');
+    await noticeProcessor.process({ lessonId: id, studentId });
+    at(`${TODAY}T23:00:00+05:00`);
+    await mark(id, 'present');
+    await event(id, 'present', 'absent');
+    const delayed = await job('att-corr', id);
+    at(`${addDays(TODAY, 1)}T08:00:00+05:00`);
+    await noticeProcessor.process(delayed!.data as { lessonId: string; studentId: string });
+    const corr = (await sent(id)).find((n) => n.type === 'attendance_correction');
+    expect(corr?.body).toContain(' kuni');
+    expect(corr?.body).not.toContain('bugun');
+  });
+
+  it('T-544: «kechikdi» ketgach «kelmadi»ga oʻzgarsa — bu ham aytiladi, bir marta', async () => {
+    const id = await lessonAt('07:00', TODAY);
+    at(`${TODAY}T15:00:00+05:00`);
+    await mark(id, 'late');
+    await noticeProcessor.process({ lessonId: id, studentId });
+    await mark(id, 'absent');
+    await event(id, 'absent', 'late');
+    await noticeProcessor.process({ lessonId: id, studentId });
+    await noticeProcessor.process({ lessonId: id, studentId });
+    expect((await sent(id)).map((n) => n.type)).toEqual(['attendance_late', 'attendance_absent']);
+  });
+
+  it('T-544: xabar navbati vaqtincha xatoda qayta uriniladi, xato job izi qolmaydi', async () => {
+    const id = await lessonAt('08:00', TODAY);
+    at(`${TODAY}T15:00:00+05:00`);
+    await noticeService.scheduleNotice(id, studentId);
+    expect((await job('att-notice', id))?.opts).toMatchObject({
+      attempts: RETRY.attempts,
+      removeOnFail: true,
+    });
   });
 
   it('oʻtgan dars qayta saqlandi, belgi oʻzgarmadi — xabar rejalashtirilmaydi', async () => {

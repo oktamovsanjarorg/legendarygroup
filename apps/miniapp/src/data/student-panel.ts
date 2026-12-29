@@ -89,10 +89,11 @@ async function fetchStudentToday(
     api.request<AttendanceRow[]>(`/attendance/history?studentId=${id}&from=${today}&to=${today}`),
   ]);
 
-  const todayLessons = lessons.filter((l) => l.date === today);
+  const active = activeLessons(lessons);
+  const todayLessons = active.filter((l) => l.date === today);
   const todayStatus = childToday(today, lessons, attendance);
 
-  const futureLessons = lessons.filter((l) => l.date > today);
+  const futureLessons = active.filter((l) => l.date > today);
   const nextLesson = todayLessons.length > 0 ? todayLessons[0] : futureLessons[0];
 
   return { todayStatus, todayLessons, nextLesson, week: studentWeek(today, lessons) };
