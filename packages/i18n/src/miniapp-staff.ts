@@ -95,12 +95,6 @@ export const staffMessages = {
       audit: 'Kim nima qildi',
     },
   },
-  dashboard: {
-    title: 'Bugun',
-    revenue: 'Bugungi tushum',
-    attendance: 'Bugungi davomat',
-    vsYesterday: 'kecha: {v}',
-  },
   review: {
     title: 'Toʻlov cheklari',
     position: '{i} / {n}',

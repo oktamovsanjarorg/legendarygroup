@@ -1,106 +1,116 @@
 import { miniappMessages as t } from '@lg/i18n';
 import type { StaffKpi } from '../screens/staff/dashboard.js';
+import { dayLabel } from '../screens/staff/calendar-week.js';
+import type { StaffMenuKey } from './staff-menu.js';
 
 const d = t.todo;
-const chatT = t.chat;
+const names = t.staffMore.items;
 
-/** «Kutayotgan ishlar» bandi (T-220): gap + izoh + to'g'ridan-to'g'ri havola. */
+/** Menyuda bandi yoʻq ishlar. */
+export type OwnIcon = 'unmarked' | 'oldUnmarked' | 'absent';
+
+/** «Eʼtibor kerak» qatori (T-220, T-546): nomi, qisqa izohi, soni va toʻgʻri havola. */
 export interface TodoItem {
   key: string;
-  tone: 'danger' | 'warning' | 'muted';
+  /** Rangli belgisi — menyudagi oʻsha band bilan bir xil. */
+  icon: StaffMenuKey | OwnIcon;
   title: string;
   hint: string;
+  /** Oʻngdagi son; bitta aniq dars qatorida yoʻq. */
+  count?: number;
   to: string;
   params?: Record<string, string>;
 }
 
-const n = (s: string, v: number) => s.replace('{n}', String(v));
+export interface OldLesson {
+  lessonId: string;
+  groupName: string;
+  date: string;
+}
 
 /** Dashboard'dan tashqari kutayotgan ishlar (T-527) — `useHomeCounts`. */
 export interface TodoCounts {
   joins: number;
   links: number;
   leads: number;
-  oldUnmarked: number;
+  oldUnmarked: readonly OldLesson[];
   chatWaiting: number;
 }
 
-/** ADR 0012: javob kutayotgan yozishmalar — birinchi (odam kutib turibdi). */
-function chatTodo(k: Partial<TodoCounts>, can: (permission: string) => boolean): TodoItem[] {
-  const waiting = k.chatWaiting ?? 0;
-  if (waiting === 0 || !can('chat.handle')) return [];
-  return [
-    {
-      key: 'chat',
-      tone: 'warning',
-      title: n(chatT.todo, waiting),
-      hint: chatT.todoHint,
-      to: '/staff/chat',
-    },
-  ];
+type Can = (permission: string) => boolean;
+
+/** Oldingi kunlarda qolgan davomat: bitta boʻlsa — toʻgʻri oʻsha darsga, koʻp boʻlsa — roʻyxatga. */
+function oldTodo(items: readonly OldLesson[]): TodoItem[] {
+  const [last] = [...items].sort((a, b) => b.date.localeCompare(a.date));
+  if (!last) return [];
+  const rest = items.length - 1;
+  const hint = (rest > 0 ? d.oldUnmarkedMore : d.oldUnmarkedHint)
+    .replace('{group}', last.groupName)
+    .replace('{day}', dayLabel(last.date))
+    .replace('{n}', String(rest));
+  const row = { key: 'oldUnmarked', icon: 'oldUnmarked', title: d.oldUnmarked, hint } as const;
+  return rest > 0
+    ? [{ ...row, count: items.length, to: '/staff/attendance' }]
+    : [
+        {
+          ...row,
+          count: 1,
+          to: '/staff/lessons/$id/attendance',
+          params: { id: last.lessonId },
+        },
+      ];
 }
 
-/** T-527: «Qabul» va eski darslar — pastda son turib, tepada «Hammasi joyida» deyilmasin. */
-function countTodos(c: Partial<TodoCounts>, can: (permission: string) => boolean): TodoItem[] {
-  const rows = [
-    ['oldUnmarked', 'attendance.edit_past', '/staff/attendance'],
-    ['joins', 'student.manage', '/staff/join-requests'],
-    ['leads', 'lead.manage', '/staff/leads'],
-    ['links', 'student.manage', '/staff/link-requests'],
-  ] as const;
-  return rows.flatMap(([key, permission, to]) => {
-    const count = c[key] ?? 0;
-    if (count === 0 || !can(permission)) return [];
-    return [{ key, tone: 'warning' as const, title: n(d[key], count), hint: d[`${key}Hint`], to }];
-  });
-}
+/** Bugungi belgilanmagan darslar — darslar roʻyxati koʻrinmaganda (ruxsat yoʻq yoki yuklanmadi). */
+const lessonTodos = (k: StaffKpi): TodoItem[] =>
+  (k.unmarkedList ?? []).map((l) => ({
+    key: `unmarked:${l.id}`,
+    icon: 'unmarked',
+    title: d.unmarked.replace('{group}', l.group).replace('{time}', l.time),
+    hint: d.unmarkedHint.replace('{teacher}', l.teacher).replace('{room}', l.room),
+    to: '/staff/lessons/$id/attendance',
+    params: { id: l.id },
+  }));
 
 /**
- * Muhimlik tartibida: belgilanmagan darslar (har biri alohida), cheklar, so'rovlar, eski darslar,
- * qabul, kelmaganlar.
- * Ruxsati yo'q ishi ko'rinmaydi (`can`).
+ * Muhimlik tartibida: xabarlar (odam kutib turibdi), bugungi darslar, cheklar, soʻrovlar, eski
+ * darslar, kelmaganlar. «Qabul» ishlari bu yerda takrorlanmaydi (T-546). Ruxsati yoʻq ish
+ * koʻrinmaydi (`can`). `lessonsShown` — bugungi darslar tepadagi roʻyxatda «Belgilash» bilan turibdi.
  */
 export function staffTodos(
   k: StaffKpi,
-  can: (permission: string) => boolean,
+  can: Can,
   counts: Partial<TodoCounts> = {},
+  lessonsShown = false,
 ): TodoItem[] {
-  const out: TodoItem[] = [];
-  out.push(...chatTodo(counts, can));
-  if (can('attendance.edit_past'))
-    for (const l of k.unmarkedList ?? [])
-      out.push({
-        key: `unmarked:${l.id}`,
-        tone: 'danger',
-        title: d.unmarked.replace('{group}', l.group).replace('{time}', l.time),
-        hint: d.unmarkedHint.replace('{teacher}', l.teacher).replace('{room}', l.room),
-        to: '/staff/lessons/$id/attendance',
-        params: { id: l.id },
-      });
-  if (k.queue > 0 && can('payment.review'))
-    out.push({
-      key: 'queue',
-      tone: 'warning',
-      title: n(d.queue, k.queue),
-      hint: d.queueHint,
-      to: '/staff/queue',
-    });
-  if ((k.approvals ?? 0) > 0)
-    out.push({
-      key: 'approvals',
-      tone: 'warning',
-      title: n(d.approvals, k.approvals ?? 0),
-      hint: d.approvalsHint,
-      to: '/staff/approvals',
-    });
-  out.push(...countTodos(counts, can));
-  if (k.absentToday > 0)
-    out.push({
-      key: 'absent',
-      tone: 'muted',
-      title: n(d.absent, k.absentToday),
-      hint: d.absentHint,
-      to: '/staff/attendance',
-    });
-  return out;
+  const marks = can('attendance.edit_past');
+  const row = (
+    key: string,
+    icon: TodoItem['icon'],
+    [title, hint, count]: readonly [string, string, number],
+    to: string,
+  ): TodoItem[] => (count > 0 ? [{ key, icon, title, hint, count, to }] : []);
+  const chat = can('chat.handle') ? (counts.chatWaiting ?? 0) : 0;
+  const queue = can('payment.review') ? k.queue : 0;
+  return [
+    ...row('chat', 'chat', [names.chat, d.chatHint, chat], '/staff/chat'),
+    ...(marks && !lessonsShown ? lessonTodos(k) : []),
+    ...row('queue', 'queue', [names.queue, d.queueHint, queue], '/staff/queue'),
+    ...row(
+      'approvals',
+      'approvals',
+      [names.approvals, d.approvalsHint, k.approvals ?? 0],
+      '/staff/approvals',
+    ),
+    ...(marks ? oldTodo(counts.oldUnmarked ?? []) : []),
+    ...row('absent', 'absent', [d.absent, d.absentHint, k.absentToday], '/staff/attendance'),
+  ];
 }
+
+/** «Hammasi joyida»: eʼtibor roʻyxati, «Qabul» va bugungi darslarda kutayotgan ish yoʻq. */
+export const nothingWaits = (
+  k: StaffKpi,
+  todos: readonly TodoItem[],
+  c: Pick<TodoCounts, 'joins' | 'links' | 'leads'>,
+): boolean =>
+  todos.length === 0 && (k.unmarkedList ?? []).length === 0 && c.joins + c.links + c.leads === 0;

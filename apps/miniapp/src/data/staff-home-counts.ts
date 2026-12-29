@@ -6,7 +6,7 @@ import { useLeads } from './staff-leads.js';
 import { useLinkRequests } from './staff-links.js';
 
 /**
- * T-527: «Kutayotgan ishlar» uchun dashboard'dan tashqari sonlar (kalitlar «Qabul» bloki va
+ * T-527: «Eʼtibor kerak» uchun dashboard'dan tashqari sonlar (kalitlar «Qabul» bloki va
  * davomat ekrani bilan bir xil — qoʻshimcha soʻrov yoʻq). `ready` — hammasi kelgan: shundagina
  * «Hammasi joyida» deyish mumkin.
  */
@@ -25,7 +25,7 @@ export function useHomeCounts(
       joins: joins.data?.length ?? 0,
       links: links.data?.length ?? 0,
       leads: leads.data?.length ?? 0,
-      oldUnmarked: old.data?.length ?? 0,
+      oldUnmarked: old.data ?? [],
       chatWaiting: chat.data ?? 0,
     },
     // Oʻchirilgan soʻrov (ruxsat yoʻq) — `idle`, kutilmaydi.

@@ -1,8 +1,12 @@
 import { formatMoney, miniappMessages as t } from '@lg/i18n';
-import { KpiTile, type QuickAction, QuickActions } from '@lg/ui-tg';
+import { type HeroCell, HeroCard, type QuickAction, QuickActions } from '@lg/ui-tg';
 import type { ReactNode } from 'react';
+import { pctText } from '../../data/results-format.js';
 import type { TodoItem } from '../../data/staff-todo.js';
-import { TodoList } from './todo-list.js';
+import { dayLabel, dayName } from './calendar-week.js';
+import { AllDone, TodoList } from './todo-list.js';
+
+const h = t.staffHome;
 
 export interface StaffKpi {
   revenue: bigint;
@@ -13,7 +17,10 @@ export interface StaffKpi {
   queue: number;
   /** Faqat Director (approval.decide). */
   approvals?: number;
-  /** T-220: tugagan, davomati yo'q darslar — «Kutayotgan ishlar»da birma-bir. */
+  /** Bugungi darslar (bekor qilinganlari sanalmaydi) va ulardan davomati belgilangani. */
+  lessons: number;
+  marked: number;
+  /** T-220: tugagan, davomati yo'q darslar. */
   unmarkedList?: readonly UnmarkedLesson[];
 }
 
@@ -27,45 +34,51 @@ export interface UnmarkedLesson {
 
 export type KpiTarget = 'payments' | 'attendance';
 
-/** Faqat pul va davomat: cheklar, so'rovlar, kelmaganlar — «Kutayotgan ishlar»da (T-227). */
-function KpiGrid({ k, onOpen }: { k: StaffKpi; onOpen: (target: KpiTarget) => void }) {
-  return (
-    <div className="grid gap-2 desk:grid-cols-2 desk:gap-3">
-      <KpiTile
-        label={t.dashboard.revenue}
-        value={formatMoney(k.revenue)}
-        note={t.dashboard.vsYesterday.replace('{v}', formatMoney(k.revenueYesterday))}
-        onClick={() => onOpen('payments')}
-      />
-      <KpiTile
-        label={t.dashboard.attendance}
-        value={k.attendancePercent === null ? '—' : `${k.attendancePercent}%`}
-        onClick={() => onOpen('attendance')}
-      />
-    </div>
-  );
+/** Davomat katagi: belgilangunicha «0/3», keyin foiz. */
+function attendanceCell(k: StaffKpi): Pick<HeroCell, 'value' | 'label' | 'note'> {
+  const waiting = k.unmarkedList?.length ?? 0;
+  const wait = h.waiting.replace('{n}', String(waiting));
+  if (k.attendancePercent === null)
+    return k.lessons === 0
+      ? { value: '—', label: h.noLessons }
+      : {
+          value: `${k.marked}/${k.lessons}`,
+          label: h.taken,
+          note: waiting > 0 ? wait : undefined,
+        };
+  const done = h.takenOf.replace('{m}', String(k.marked)).replace('{n}', String(k.lessons));
+  return {
+    value: pctText(k.attendancePercent),
+    label: h.attendance,
+    note: waiting > 0 ? wait : k.lessons > 0 ? done : undefined,
+  };
 }
 
-/**
- * MS-01 Bugun (FR-DASH-5, T-220): avval «Kutayotgan ishlar» (nima qilish kerak, bosilsa — o'sha
- * joy), keyin tezkor amallar, o'quvchilar natijasi (T-227) va oxirida ixcham ko'rsatkichlar.
- */
-export function StaffDashboardView({
-  k,
-  todos = [],
-  todosReady = true,
-  onTodo = () => undefined,
-  actions = [],
-  results,
-  intake,
-  revenue,
-  onOpen,
-}: {
+/** Koʻk karta: bugungi pul va davomat; ruxsati boʻlsa — bosilganda toʻliq roʻyxat. */
+function heroCells(k: StaffKpi, onOpen: Partial<Record<KpiTarget, () => void>>): HeroCell[] {
+  return [
+    {
+      key: 'payments',
+      value: formatMoney(k.revenue, { withCurrency: false }),
+      label: h.revenue,
+      note: h.yesterday.replace('{v}', formatMoney(k.revenueYesterday)),
+      onClick: onOpen.payments,
+    },
+    { key: 'attendance', ...attendanceCell(k), onClick: onOpen.attendance },
+  ];
+}
+
+export interface StaffDashboardProps {
   k: StaffKpi;
+  today: string;
+  /** Hafta qatori (jadvalni koʻrish ruxsati bilan). */
+  week?: ReactNode;
+  /** Tanlangan kun darslari. */
+  lessons?: ReactNode;
   todos?: readonly TodoItem[];
-  /** `false` — sonlar hali toʻliq kelmagan: «Hammasi joyida» deyilmaydi (T-527). */
-  todosReady?: boolean;
   onTodo?: (item: TodoItem) => void;
+  /** Hamma son keldi va hech ish kutmayapti (T-527). */
+  allDone?: boolean;
   /** Tezkor amallar (Q-113): MainButton o'rniga — pastki menyuni siljitmaydi. */
   actions?: readonly QuickAction[];
   /** «Oʻquvchilar natijasi» bloki (T-227). */
@@ -74,18 +87,43 @@ export function StaffDashboardView({
   intake?: ReactNode;
   /** Tushum kesimi (T-521) — `finance.view`. */
   revenue?: ReactNode;
-  onOpen: (target: KpiTarget) => void;
-}) {
+  onOpen?: Partial<Record<KpiTarget, () => void>>;
+}
+
+/**
+ * MS-01 Bugun (FR-DASH-5, T-546): avval kun va son, keyin ish (darslar, eʼtibor, qabul), oxirida
+ * tahlil. Keng ekranda ish chapda, tahlil oʻngda.
+ */
+export function StaffDashboardView(p: StaffDashboardProps) {
+  const count = p.k.lessons === 0 ? h.subtitleFree : h.subtitle;
   return (
     <main className="flex flex-col gap-3 px-3.5 pt-3 pb-3 desk:gap-5">
-      <h1 className="px-1 text-2xl font-bold text-text desk:px-0">{t.dashboard.title}</h1>
-      {(todosReady || todos.length > 0) && <TodoList items={todos} onOpen={onTodo} />}
-      <QuickActions items={actions} oneRow />
-      {intake}
-      {results}
-      <h2 className="px-1 pt-2 text-[15px] font-semibold text-text-muted">{t.todo.numbers}</h2>
-      <KpiGrid k={k} onOpen={onOpen} />
-      {revenue}
+      <header className="px-1 desk:px-0">
+        <h1 className="text-2xl font-bold text-text">
+          {dayName(p.today)}, {dayLabel(p.today)}
+        </h1>
+        <p className="text-[15px] text-text-muted">
+          {count.replace('{center}', t.appTitle).replace('{n}', String(p.k.lessons))}
+        </p>
+      </header>
+      {p.week}
+      <HeroCard cells={heroCells(p.k, p.onOpen ?? {})} />
+      <QuickActions items={p.actions ?? []} oneRow />
+      <div className="grid grid-cols-1 gap-5 pt-2 desk:grid-cols-2 desk:items-start">
+        <div className="flex min-w-0 flex-col gap-5">
+          {p.lessons}
+          {p.allDone ? (
+            <AllDone />
+          ) : (
+            <TodoList items={p.todos ?? []} onOpen={(i) => p.onTodo?.(i)} />
+          )}
+          {p.intake}
+        </div>
+        <div className="flex min-w-0 flex-col gap-5">
+          {p.results}
+          {p.revenue}
+        </div>
+      </div>
     </main>
   );
 }

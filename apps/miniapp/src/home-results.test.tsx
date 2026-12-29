@@ -42,7 +42,7 @@ function open({ role, permissions = ['group.view'], overview }: Setup) {
   return calls;
 }
 
-const tile = (label: string) => screen.findByRole('button', { name: new RegExp(`^${label}`) });
+const tile = (label: string) => screen.findByRole('button', { name: new RegExp(`${label}$`) });
 
 afterEach(() => {
   cleanup();
@@ -58,10 +58,11 @@ describe('T-227 bosh sahifada «Oʻquvchilar natijasi»', () => {
     expect(await screen.findByRole('heading', { name: r.ui.title })).toBeTruthy();
   });
 
-  it('cheklar va kelmaganlar faqat «Kutayotgan ishlar»da — raqamlarda takrorlanmaydi', async () => {
+  it('cheklar va kelmaganlar faqat «Eʼtibor kerak»da — raqamlarda takrorlanmaydi', async () => {
     open({ role: 'director', permissions: ['group.view', 'payment.review'] });
-    expect(await screen.findByText(t.todo.queue.replace('{n}', '3'))).toBeTruthy();
-    expect(screen.getByText(t.todo.absent.replace('{n}', '2'))).toBeTruthy();
+    const queue = await screen.findByText(t.staffMore.items.queue);
+    expect(queue.closest('button')?.textContent).toContain('3');
+    expect(screen.getByText(t.todo.absent).closest('button')?.textContent).toContain('2');
     expect(screen.queryByText('Cheklar navbatda')).toBeNull();
     expect(screen.queryByText('Bugun kelmaganlar')).toBeNull();
   });
@@ -75,7 +76,7 @@ describe('T-227 bosh sahifada «Oʻquvchilar natijasi»', () => {
 
   it('forbidden: `group.view` yoʻq — blok va soʻrov yoʻq', async () => {
     const calls = open({ role: 'director', permissions: [] });
-    expect(await screen.findByText(t.todo.numbers)).toBeTruthy();
+    expect(await screen.findByText(t.staffHome.revenue)).toBeTruthy();
     expect(screen.queryByText(r.ui.homeTitle)).toBeNull();
     expect(calls.some((c) => c.startsWith('/results/'))).toBe(false);
   });
@@ -83,6 +84,6 @@ describe('T-227 bosh sahifada «Oʻquvchilar natijasi»', () => {
   it('raqamlar yuklanmasa — bosh sahifa ishlaydi, havola qoladi', async () => {
     open({ role: 'director', overview: () => json(403, { code: 'FORBIDDEN' }) });
     await waitFor(() => expect(screen.getByText(r.ui.homeFailed)).toBeTruthy());
-    expect(screen.getByText(t.todo.numbers)).toBeTruthy();
+    expect(screen.getByText(t.staffHome.revenue)).toBeTruthy();
   });
 });

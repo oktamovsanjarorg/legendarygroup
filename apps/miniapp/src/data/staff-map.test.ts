@@ -34,7 +34,8 @@ describe('xodim Mini App (T-120, BR-14/15)', () => {
     } as DirectorDashboardKpi;
     expect(staffKpi(k, true)).toMatchObject({ revenue: 100n, absentToday: 3, approvals: 1 });
     expect(staffKpi(k, false).approvals).toBeUndefined();
-    // T-220: faqat belgilanmagan darslar — «Kutayotgan ishlar»ga.
+    // T-220: faqat belgilanmagan darslar — ish roʻyxatiga.
+    expect(staffKpi(k, true)).toMatchObject({ lessons: 2, marked: 1 });
     expect(staffKpi(k, true).unmarkedList).toEqual([
       { id: 'a', group: 'A1', time: '09:00', teacher: 'T', room: 'R' },
     ]);

@@ -3,6 +3,7 @@ import { CircleAlert, Clock, MessageCircle, UserCheck, UserPlus, Wallet } from '
 import { QuickActions } from './action-tile.js';
 import { Avatar } from './avatar.js';
 import { BarRow, barTone } from './bar-row.js';
+import { CountTile } from './count-tile.js';
 import { HeroCard } from './hero-card.js';
 import { ToneIcon } from './icon-tone.js';
 import { LessonRow, NowTag, RowButton } from './lesson-row.js';
@@ -140,6 +141,28 @@ export const Bars: Story = {
           <BarRow key={r.title} {...r} tone={barTone(i)} />
         ))}
       </Section>
+    </div>
+  ),
+};
+
+export const Counts: Story = {
+  render: () => (
+    <div className="grid grid-cols-3 gap-2 p-3.5">
+      <CountTile icon={UserPlus} tone="violet" count={2} label="Yangi oʻquvchilar" onClick={go} />
+      <CountTile
+        icon={CircleAlert}
+        tone="rose"
+        count={128}
+        label="Yangi qiziqqanlar"
+        onClick={go}
+      />
+      <CountTile
+        icon={MessageCircle}
+        tone="teal"
+        count={1}
+        label="Bogʻlanish soʻrovi"
+        onClick={go}
+      />
     </div>
   ),
 };

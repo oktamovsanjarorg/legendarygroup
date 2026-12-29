@@ -1626,3 +1626,9 @@
 - **Sabab (egasi, 2026-12-29):** yangi koʻrinishda telefonda ☰ va yon panel yoʻq, pastda: Bugun, Oʻquvchilar, Davomat, Moliya, Yana. **Talablar:** 11-ux §2, Q-145 · **Bajaruvchi:** Claude
 - **Bajarildi:** direktor va administratorda bir xil 5 tab, ichki sahifalarda ham; «Yana» (9 bandgacha) va qidiruvli «Boshqa imkoniyatlar»; pul ishlari «Moliya»da — foydani koʻrmaydigan xodimda ham; «Orqaga» roʻyxatning oʻsha joyiga qaytaradi; yordam yoʻllari yangi menyuga moslandi; menyu koʻchgani bir marta aytiladi. Kompyuterda yon menyu qoldi. Ruxsatlar va API oʻzgarmadi.
 - Testlar: `staff-menu.test.ts` (har ruxsatda hamma band bitta joyda), `phone-nav.test.ts`, `split-view.test.tsx`, `help.test.tsx`; e2e `view-mode.spec.ts`.
+
+### ✅ T-546 · «Bugun» yangi koʻrinishda
+
+- **Sabab (egasi, 2026-12-29):** tasdiqlangan maket — avval kun va son, keyin ish, keyin tahlil; tugma ish turgan qatorda. **Talablar:** FR-DASH-5, 11-ux §2, MS-01 · **Bajaruvchi:** Claude
+- **Bajarildi:** hafta qatori va tanlangan kun darslari («Belgilash» shu yerda), koʻk karta (tushum, davomat), «Eʼtibor kerak» soni bilan, «Qabul» kataklari, natija halqalari, chiziqli tushum; kompyuterda ikki ustun. Oldingi imkoniyatlarning hammasi qoldi, takrorlari olib tashlandi. API, hisob-kitob va ruxsatlar oʻzgarmadi.
+- Testlar: `staff-home-day.test.tsx`, `staff-todo.test.ts`, `home-intake.test.tsx`, `home-results.test.tsx`, `revenue-split.test.tsx`.

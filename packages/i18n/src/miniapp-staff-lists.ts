@@ -119,7 +119,6 @@ export const staffListMessages = {
     guardianOf: 'Ota-onasi: {names}',
     student: 'Oʻquvchi',
     since: 'Bloklagan: {date}',
-    card: '{n} ota-ona botni bloklagan',
     badge: 'Botni bloklagan — xabar bormaydi',
     guardianBadge: 'bot bloklangan',
   },

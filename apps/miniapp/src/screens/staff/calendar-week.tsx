@@ -66,11 +66,12 @@ export function WeekHeader(p: {
   );
 }
 
-const dayName = (ymd: string) => {
+export const dayName = (ymd: string) => {
   const weekday = new Date(`${ymd}T12:00:00Z`).getUTCDay(); // 0 — yakshanba
   return c.weekdaysLong[(weekday + 6) % 7];
 };
-const dayLabel = (ymd: string) =>
+/** `15-dekabr`. */
+export const dayLabel = (ymd: string) =>
   `${Number(ymd.slice(8))}-${formatPeriod(ymd.slice(0, 7)).split(',')[0]}`;
 
 /** Tanlangan kun: `Seshanba, 15-dekabr` · `2 ta dars`. */

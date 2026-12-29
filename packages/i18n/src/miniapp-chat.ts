@@ -43,7 +43,6 @@ export const chatUiMessages = {
     yesterday: 'Kecha',
     weekdays: ['Yak', 'Dush', 'Sesh', 'Chor', 'Pay', 'Jum', 'Shan'],
     todo: 'Javob kutmoqda: {n} ta suhbat',
-    todoHint: 'Ota-ona va oʻquvchilar yozgan — Xabarlar',
     mine: {
       guardianTitle: 'Markazga yozish',
       studentTitle: 'Ustozga yozish',

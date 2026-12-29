@@ -1,6 +1,4 @@
-import { miniappMessages as t } from '@lg/i18n';
 import { errorText } from '@lg/ui-core';
-import type { QuickAction } from '@lg/ui-tg';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { QueryView } from '../data/query-view.js';
@@ -10,20 +8,10 @@ import {
   useDecideApproval,
   useReviewDecision,
   useReviewQueue,
-  useStaffKpi,
 } from '../data/staff.js';
 import { ApprovalDecisionView, ApprovalsView } from '../screens/staff/approvals.js';
-import type { StaffMenuKey } from '../data/staff-menu.js';
-import { type KpiTarget, StaffDashboardView } from '../screens/staff/dashboard.js';
-import { STAFF_ICONS, toneOf } from '../screens/staff/menu-icons.js';
 import { ReviewView } from '../screens/staff/review.js';
-import { staffTodos } from '../data/staff-todo.js';
-import { useClock } from '../data/deps.js';
-import { useHomeCounts } from '../data/staff-home-counts.js';
 import { useMe } from '../session/session.js';
-import { HomeIntake } from './home-intake.js';
-import { HomeResults } from './home-results.js';
-import { HomeRevenue } from './home-revenue.js';
 import { StudentListScreen } from './student-list-screen.js';
 
 const Alert = ({ error }: { error: unknown }) => (
@@ -31,58 +19,6 @@ const Alert = ({ error }: { error: unknown }) => (
     {errorText(error)}
   </p>
 );
-
-/** KPI → Mini App ekrani (Q-99: tashqi panel yo'q). */
-const KPI_ROUTES: Record<KpiTarget, string> = {
-  payments: '/staff/payments',
-  attendance: '/staff/attendance',
-};
-
-/**
- * Bosh sahifadagi tezkor amallar: har kuni ishlatiladigani, ruxsatga qarab (Q-113, T-530). Chek
- * navbati va so'rovlar — ish kelganda «Kutayotgan ishlar»da, doim — menyuda.
- */
-const QUICK: readonly { key: StaffMenuKey; permission: string; to: string }[] = [
-  { key: 'pay', permission: 'payment.create', to: '/staff/pay' },
-  { key: 'attendance', permission: 'attendance.edit_past', to: '/staff/attendance' },
-  { key: 'debtors', permission: 'payment.review', to: '/staff/debtors' },
-  { key: 'newStudent', permission: 'student.manage', to: '/staff/new' },
-];
-
-/** MS-01 xodim bosh sahifasi (T-120): KPI va tezkor amallar; MainButton yo'q (Q-113). */
-export function StaffDashboardPage() {
-  const me = useMe();
-  const navigate = useNavigate();
-  const query = useStaffKpi(me.activeRole === 'director');
-  const can = (p: string) => me.permissions.includes(p);
-  const extra = useHomeCounts(useClock().today(), can);
-  const actions: QuickAction[] = QUICK.filter((q) => me.permissions.includes(q.permission)).map(
-    (q) => ({
-      key: q.key,
-      label: t.staffMore.items[q.key],
-      icon: STAFF_ICONS[q.key],
-      tone: toneOf(q.key),
-      onClick: () => void navigate({ to: q.to }),
-    }),
-  );
-  return (
-    <QueryView query={query}>
-      {(k) => (
-        <StaffDashboardView
-          k={k}
-          todos={staffTodos(k, can, extra.counts)}
-          todosReady={extra.ready}
-          onTodo={(i) => void navigate({ to: i.to, params: i.params })}
-          actions={actions}
-          results={<HomeResults />}
-          intake={<HomeIntake />}
-          revenue={<HomeRevenue />}
-          onOpen={(target) => void navigate({ to: KPI_ROUTES[target] })}
-        />
-      )}
-    </QueryView>
-  );
-}
 
 /** MS-02 chek navbati (FR-PAY-4, BR-13/14/15). */
 export function StaffQueuePage() {
