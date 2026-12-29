@@ -1,3 +1,4 @@
+import { miniappMessages as t } from '@lg/i18n';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { must, OfflineFrame, STAFF_TABS, stateStories, TabRoot } from '../story-kit.js';
 import { ApprovalDecisionView, ApprovalsView } from './approvals.js';
@@ -5,7 +6,7 @@ import { StaffDashboardView } from './dashboard.js';
 import { staffTodos } from '../../data/staff-todo.js';
 import { ResultsHomeCard } from '../results/home-card.js';
 import { overviewMock } from '../results/results-mock.js';
-import { StaffMoreView } from './more.js';
+import { StaffMoreView, StaffOtherView } from './more.js';
 import { ROLE_PERMISSIONS } from '@lg/contracts';
 import { staffMenuFor } from '../../data/staff-menu.js';
 import { APPROVALS, GUARDIANS, KPI, QUEUE, STUDENTS } from './mock.js';
@@ -200,17 +201,29 @@ export const MS05_Card: Story = {
   tags: ['primary'],
   render: () => <StudentCardView s={student} guardians={GUARDIANS} onResults={noop} />,
 };
-/** MS-06 Koʻproq — Director (navbat tabda emas). */
-export const MS06_Director: Story = {
+const moreMenu = staffMenuFor(ROLE_PERMISSIONS.director);
+/** MS-06 Yana — Direktor. */
+export const MS06_Yana: Story = {
   tags: ['primary'],
   render: () =>
     root(
-      '/more',
+      '/staff/more',
       <StaffMoreView
-        groups={staffMenuFor(ROLE_PERMISSIONS.director, ['/', '/staff/approvals'])}
-        counts={{ queue: 3 }}
+        menu={moreMenu}
+        who="Rasulov Akmal · Direktor"
+        counts={{ chat: 3, joinRequests: 2 }}
+        notes={{ ...t.staffMore.hints, groups: '5 ta guruh', tests: '1 ta ochiq' }}
         onOpen={noop}
+        onOther={noop}
       />,
+    ),
+};
+/** «Boshqa imkoniyatlar»: kam ishlatiladigan boʻlimlar va qidiruv. */
+export const MS06_Boshqa: Story = {
+  render: () =>
+    root(
+      '/staff/more',
+      <StaffOtherView menu={moreMenu} counts={{ queue: 2, leads: 2 }} onOpen={noop} />,
     ),
 };
 export const Loading: Story = stateStories.Loading;

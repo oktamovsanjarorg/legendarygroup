@@ -1,7 +1,7 @@
 /**
- * MS-06 Koʻproq (11-ux §2, T-130): xodim rejimidagi ekranlar katalogi. Har band — ruxsat
- * (02 matritsa) va yoʻl; tabda turgan ekran Koʻproq'da takrorlanmaydi. Yangi ekran (T-131…T-143)
- * shu roʻyxatga qoʻshiladi — qurilmagan ekran koʻrsatilmaydi.
+ * Xodim rejimidagi ekranlar katalogi (11-ux §2, T-130, T-545). Har band — ruxsat (02 matritsa) va
+ * yoʻl. Telefondagi joyi: pastki panel, «Yana», «Moliya» yoki «Boshqa imkoniyatlar». Yangi ekran
+ * shu roʻyxatga qoʻshiladi — joyi aytilmasa, oʻzi «Boshqa imkoniyatlar»ga tushadi.
  */
 export type StaffSection =
   'admission' | 'lessons' | 'money' | 'comms' | 'control' | 'setup' | 'self';
@@ -10,6 +10,7 @@ export type StaffMenuKey =
   | 'joinRequests'
   | 'leads'
   | 'linkRequests'
+  | 'parentless'
   | 'pay'
   | 'debtors'
   | 'payments'
@@ -55,19 +56,20 @@ export interface StaffMenuItem {
   inChat?: true;
 }
 
+/** «Boshqa imkoniyatlar» sahifasidagi tartib. */
 export const STAFF_SECTIONS: readonly StaffSection[] = [
-  'lessons',
-  'money',
-  'comms',
-  'control',
-  'setup',
-  'self',
   'admission',
+  'money',
+  'setup',
+  'control',
+  'self',
+  'comms',
+  'lessons',
 ];
 
 export const STAFF_MENU: readonly StaffMenuItem[] = [
   { key: 'newStudent', section: 'admission', permission: 'student.manage', to: '/staff/new' },
-  // «Qabul» bandlari «Bugun»da faqat ish kelganda chiqadi (T-530) — doimiy joyi menyuda
+  // «Qabul» bandlari «Bugun»da faqat ish kelganda chiqadi (T-530) — doimiy joyi «Yana»da
   {
     key: 'joinRequests',
     section: 'admission',
@@ -80,6 +82,12 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
     section: 'admission',
     permission: 'student.manage',
     to: '/staff/link-requests',
+  },
+  {
+    key: 'parentless',
+    section: 'admission',
+    permission: 'student.manage',
+    to: '/staff/parentless',
   },
   // «Kundalik» (Sanjar, 2026-12-15): har kungi ishlar — eng ko'p ishlatiladigani tepada
   {
@@ -131,7 +139,7 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
   },
   { key: 'approvals', section: 'control', permission: 'approval.decide', to: '/staff/approvals' },
   // `stats.operational` ustozda ham bor (scope bilan) — markaz hisobotlari faqat xodim menyusida
-  { key: 'reports', section: 'control', permission: 'stats.operational', to: '/staff/reports' },
+  { key: 'reports', section: 'money', permission: 'stats.operational', to: '/staff/reports' },
   { key: 'forecasts', section: 'control', permission: 'stats.operational', to: '/staff/forecasts' },
   { key: 'audit', section: 'control', permission: 'audit.view', to: '/staff/audit' },
   { key: 'people', section: 'setup', permission: 'staff.manage', to: '/staff/people' },
@@ -140,51 +148,92 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
   { key: 'rooms', section: 'setup', permission: 'course.manage', to: '/staff/rooms' },
   { key: 'holidays', section: 'setup', permission: 'lesson.manage', to: '/staff/holidays' },
   { key: 'settings', section: 'setup', permission: 'settings.manage', to: '/staff/settings' },
-  { key: 'assistant', section: 'self', permission: 'student.manage', to: '/staff/assistant' },
   { key: 'studentView', section: 'self', permission: 'student.view', to: '/staff/view' },
+  { key: 'assistant', section: 'self', permission: 'student.manage', to: '/staff/assistant' },
   { key: 'help', section: 'self', permission: null, to: '/staff/help' },
   { key: 'sessions', section: 'self', permission: null, to: '/staff/sessions' },
 ];
 
-/**
- * Yon panelda «Bugun» va «Oʻquvchilar»dan keyin doim ochiq turadigan eng koʻp ishlar (T-246;
- * Sanjar, 2026-12-15: koʻp ishlatiladigani tepada, qolgani sarlavhali boʻlimlarda).
- */
-export const DAILY_KEYS: readonly StaffMenuKey[] = ['chat', 'attendance', 'pay'];
+/** Pastki panelda turgan bandlar («Bugun» va «Oʻquvchilar» — alohida, menyu bandi emas). */
+const TAB_KEYS: readonly StaffMenuKey[] = ['attendance', 'finance'];
 
-/**
- * Menyuda doim koʻrinadigan bandlar (T-530): «Bugun» va «Oʻquvchilar» bilan 15 ta (T-535: «Testlar»). Qolgan hammasi
- * oʻchirilmagan — «Boshqa boʻlimlar» ichida (qulaylik auditi, 2026-12-25: 30 kunda deyarli
- * ishlatilmagan). Yangi band shu yerga yozilmasa — oʻzi «Boshqa boʻlimlar»ga tushadi.
- */
-const MENU_GROUPS: readonly { key: 'lessons' | 'money' | 'center'; keys: StaffMenuKey[] }[] = [
-  { key: 'lessons', keys: ['groups', 'results', 'tests', 'calendar'] },
-  { key: 'money', keys: ['debtors', 'payments', 'finance'] },
-  { key: 'center', keys: ['reports', 'settings', 'help'] },
+/** Pulga oid bandlar — «Moliya» ichida: pul bir joyda (Sanjar, 2026-12-29). */
+const MONEY_KEYS: readonly StaffMenuKey[] = [
+  'pay',
+  'debtors',
+  'payments',
+  'reports',
+  'payroll',
+  'addExpense',
 ];
 
-export interface SideMenu {
-  daily: StaffMenuItem[];
-  groups: { key: 'lessons' | 'money' | 'center'; items: StaffMenuItem[] }[];
-  other: StaffMenuItem[];
+export type MoreGroupKey = 'inbox' | 'study' | 'center';
+
+/**
+ * «Yana»: koʻp ishlatiladigan bandlar (T-545). «Boshqa imkoniyatlar» bilan birga 9 tadan oshmaydi —
+ * 30 bandli uzun roʻyxat bir marta sinalgan va noqulay chiqqan.
+ */
+const MORE_GROUPS: readonly { key: MoreGroupKey; keys: readonly StaffMenuKey[] }[] = [
+  { key: 'inbox', keys: ['chat', 'joinRequests'] },
+  { key: 'study', keys: ['groups', 'calendar', 'tests', 'results'] },
+  { key: 'center', keys: ['settings', 'help'] },
+];
+
+/** «Bugun»da doimiy tugmasi bor — roʻyxatda takrorlanmaydi, qidiruvda topiladi. */
+const ON_TODAY: readonly StaffMenuKey[] = ['newStudent'];
+
+export interface StaffMenu {
+  more: { key: MoreGroupKey; items: StaffMenuItem[] }[];
+  money: StaffMenuItem[];
+  other: { section: StaffSection; items: StaffMenuItem[] }[];
+  /** Ruxsatdagi hamma band: «Boshqa imkoniyatlar» qidiruvi shundan topadi. */
+  all: StaffMenuItem[];
 }
 
-/** Yon panel bandlari: kunlik, asosiy boʻlimlar va «Boshqa boʻlimlar». Hech bir band tushib qolmaydi. */
-export function sideMenuFor(permissions: Iterable<string>, hidden: readonly string[]): SideMenu {
-  const all = staffMenuFor(permissions, hidden).flatMap((g) => g.items);
+/** Ruxsati bor bandlar; Xabarlar ichidagilar faqat Xabarlarga kira olmaydigan xodimga chiqadi. */
+export function permittedItems(
+  permissions: Iterable<string>,
+  menu: readonly StaffMenuItem[] = STAFF_MENU,
+): StaffMenuItem[] {
+  const has = new Set(permissions);
+  return menu.filter(
+    (i) =>
+      (i.permission === null || has.has(i.permission)) && !(i.inChat && has.has('chat.handle')),
+  );
+}
+
+/** Bandlar joylari ruxsat boʻyicha. Hech bir band tushib qolmaydi (test tekshiradi). */
+export function staffMenuFor(permissions: Iterable<string>): StaffMenu {
+  const all = permittedItems(permissions);
   const pick = (keys: readonly StaffMenuKey[]) =>
     keys.flatMap((key) => all.filter((i) => i.key === key));
-  const daily = pick(DAILY_KEYS);
-  const groups = MENU_GROUPS.map((g) => ({ key: g.key, items: pick(g.keys) })).filter(
-    (g) => g.items.length > 0,
-  );
-  const shown = new Set([...daily, ...groups.flatMap((g) => g.items)]);
-  return { daily, groups, other: all.filter((i) => !shown.has(i)) };
+  const more = MORE_GROUPS.map((g) => ({ key: g.key, items: pick(g.keys) }));
+  const placed = new Set<StaffMenuKey>([
+    ...TAB_KEYS,
+    ...MONEY_KEYS,
+    ...ON_TODAY,
+    ...MORE_GROUPS.flatMap((g) => g.keys),
+  ]);
+  const rest = all.filter((i) => !placed.has(i.key));
+  return {
+    more: more.filter((g) => g.items.length > 0),
+    money: pick(MONEY_KEYS),
+    other: STAFF_SECTIONS.map((section) => ({
+      section,
+      items: rest.filter((i) => i.section === section),
+    })).filter((g) => g.items.length > 0),
+    all,
+  };
 }
 
-/** Band ichidagi, yoʻli boshqacha boshlanadigan ekranlar: yon panelda shu band faol koʻrinadi. */
+/** «Moliya» tabi: pulga oid bittagina ruxsat ham yetadi (foyda alohida `finance.view` bilan). */
+export const MONEY_PERMISSIONS: readonly string[] = STAFF_MENU.filter(
+  (i) => i.key === 'finance' || MONEY_KEYS.includes(i.key),
+).flatMap((i) => (i.permission ? [i.permission] : []));
+
+/** Band ichidagi, yoʻli boshqacha boshlanadigan ekranlar: menyuda shu band faol koʻrinadi. */
 export const INNER_PATHS: Partial<Record<StaffMenuKey | 'students', readonly string[]>> = {
-  students: ['/staff/student'],
+  students: ['/staff/student', '/staff/new'],
   calendar: ['/staff/lessons'],
   results: ['/results'],
   finance: ['/staff/expenses'],
@@ -201,23 +250,4 @@ export function chatLinksFor(
   const has = new Set(permissions);
   if (!has.has('chat.handle')) return [];
   return menu.filter((i) => i.inChat && i.permission !== null && has.has(i.permission));
-}
-
-/** Ruxsat bor va tabda yoʻq bandlar, boʻlimlar tartibida. */
-export function staffMenuFor(
-  permissions: Iterable<string>,
-  tabPaths: readonly string[],
-  menu: readonly StaffMenuItem[] = STAFF_MENU,
-): { section: StaffSection; items: StaffMenuItem[] }[] {
-  const has = new Set(permissions);
-  const shown = menu.filter(
-    (i) =>
-      (i.permission === null || has.has(i.permission)) &&
-      !tabPaths.includes(i.to) &&
-      !(i.inChat && has.has('chat.handle')),
-  );
-  return STAFF_SECTIONS.map((section) => ({
-    section,
-    items: shown.filter((i) => i.section === section),
-  })).filter((g) => g.items.length > 0);
 }

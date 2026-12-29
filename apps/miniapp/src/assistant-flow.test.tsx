@@ -42,9 +42,9 @@ function fakeApi(opts: { enabled: boolean; chat?: (body: unknown) => Response; p
 }
 
 const openAssistant = async () => {
-  // Telefonda «☰» yon paneli → «Boshqa boʻlimlar» (T-530) → AI yordamchi.
-  fireEvent.click(await screen.findByRole('button', { name: t.stabs.menu }));
-  fireEvent.click(await screen.findByRole('button', { name: t.sideMenu.other }));
+  // «Yana» → «Boshqa imkoniyatlar» (T-545) → AI yordamchi.
+  fireEvent.click(await screen.findByRole('button', { name: t.stabs.more }));
+  fireEvent.click(await screen.findByText(t.staffMore.other));
   fireEvent.click(await screen.findByText(t.staffMore.items.assistant));
 };
 

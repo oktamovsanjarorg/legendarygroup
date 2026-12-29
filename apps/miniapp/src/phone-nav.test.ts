@@ -1,27 +1,32 @@
-import { House, LayoutGrid, Users } from 'lucide-react';
+import { ROLE_PERMISSIONS } from '@lg/contracts';
 import { describe, expect, it } from 'vitest';
-import { MENU_PATH, phoneNav } from './phone-nav.js';
+import { activeTab, hasMore, MORE_PATH, OTHER_PATH } from './phone-nav.js';
+import { tabsFor } from './tabs.js';
 
-const tabs = [
-  { screen: 'X', to: '/', label: 'Bugun', icon: House },
-  { screen: 'X', to: '/staff/search', label: 'Oʻquvchilar', icon: Users },
-  { screen: 'X', to: MENU_PATH, label: 'Menyu', icon: LayoutGrid },
-];
-const staffSide = [
-  { key: 'main', items: tabs.slice(0, 2) },
-  { key: 'money', title: 'Pul', items: [] },
-];
+const tabs = tabsFor('director', ROLE_PERMISSIONS.director);
 
-describe('Telefonda «☰» yon panel (egasi, 2026-12-14)', () => {
-  it('xodim telefonda: «Menyu» tabi yoʻq, yon panel bor', () => {
-    const r = phoneNav({ tabs, side: staffSide }, false);
-    expect(r.drawer).toBe(true);
-    expect(r.tabs.map((x) => x.to)).toEqual(['/', '/staff/search']);
+describe('Pastki panel ichki sahifalarda (T-545)', () => {
+  it('ichki sahifada oʻz tabi belgilanadi, hech biriniki boʻlmasa — «Yana»', () => {
+    for (const [path, tab] of [
+      ['/', '/'],
+      ['/staff/student/1/edit', '/staff/search'],
+      ['/staff/new', '/staff/search'],
+      ['/staff/lessons/1/attendance', '/staff/attendance'],
+      ['/staff/pay', '/staff/finance'],
+      ['/staff/payroll/run/2026-12', '/staff/finance'],
+      ['/staff/expenses/new', '/staff/finance'],
+      [OTHER_PATH, MORE_PATH],
+      ['/staff/groups/1', MORE_PATH],
+      ['/tests/1', MORE_PATH],
+      ['/settings', MORE_PATH],
+    ] as const)
+      expect([path, activeTab(tabs, path)]).toEqual([path, tab]);
   });
 
-  it('kompyuterda va xodim boʻlmaganda — oʻzgarmaydi', () => {
-    expect(phoneNav({ tabs, side: staffSide }, true)).toMatchObject({ drawer: false, tabs });
-    const one = [{ key: 'main', items: tabs }];
-    expect(phoneNav({ tabs, side: one }, false)).toMatchObject({ drawer: false, tabs });
+  it('ruxsati yoʻq tab yoʻli — «Yana»; boshqa rolda oʻzgarishsiz', () => {
+    expect(activeTab(tabsFor('admin', []), '/staff/pay')).toBe(MORE_PATH);
+    const teacher = tabsFor('teacher', ROLE_PERMISSIONS.teacher);
+    expect(hasMore(teacher)).toBe(false);
+    expect(activeTab(teacher, '/tests')).toBe('/tests');
   });
 });

@@ -50,7 +50,7 @@ function useIntakeRows(students: boolean, leads: boolean): IntakeRow[] {
       to: '/staff/link-requests',
     },
     {
-      icon: 'linkRequests',
+      icon: 'parentless',
       label: t.parentless.title,
       n: parentless,
       fmt: t.parentless.group,

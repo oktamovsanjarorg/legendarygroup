@@ -181,6 +181,7 @@ function SearchRow(p: Props) {
 export function ChatThreadsView(p: Props) {
   return (
     <div className={`${FULL_HEIGHT} bg-bg text-text`}>
+      <h1 className="px-4.5 pt-3 text-2xl font-bold desk:hidden">{c.title}</h1>
       <SearchRow {...p} />
       {p.links && p.links.length > 0 && <Links links={p.links} />}
       <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-border px-3">

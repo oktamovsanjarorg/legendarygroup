@@ -76,7 +76,7 @@ export function LeaveView({
   return (
     <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
       <header className="px-1">
-        <h1 className="text-xl font-semibold text-text">{l.title}</h1>
+        <h1 className="text-2xl font-bold text-text">{l.title}</h1>
         <p className="text-sm text-text-muted">
           {student} · {group}
         </p>

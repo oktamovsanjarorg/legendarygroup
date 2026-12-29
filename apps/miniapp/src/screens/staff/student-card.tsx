@@ -148,7 +148,7 @@ function DebtBox({ debt, pending }: { debt: bigint; pending?: boolean }) {
 function CardHeader({ s, blocked }: { s: StudentHit; blocked: boolean }) {
   return (
     <header className="px-1">
-      <h1 className="text-xl font-semibold text-text">{s.name}</h1>
+      <h1 className="text-2xl font-bold text-text">{s.name}</h1>
       <p className="text-sm text-text-muted">{s.code}</p>
       {blocked && (
         <p role="status" className="mt-1 text-sm text-warning">

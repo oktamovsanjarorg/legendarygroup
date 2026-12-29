@@ -92,7 +92,7 @@ export {
 export { StaffJoinGroupPage, StaffJoinRequestsPage } from '../pages/staff-joins.js';
 export { StaffBotBlockedPage } from '../pages/staff-bot-blocked.js';
 export { StaffParentlessPage } from '../pages/staff-parentless.js';
-export { StaffMorePage } from '../pages/staff-more.js';
+export { StaffMorePage, StaffOtherPage } from '../pages/staff-more.js';
 export { StaffNewPage } from '../pages/staff-new.js';
 export { StaffPayPage, StaffPaySearchPage } from '../pages/staff-pay.js';
 export { StaffGroupPayPage } from '../pages/staff-group-pay.js';

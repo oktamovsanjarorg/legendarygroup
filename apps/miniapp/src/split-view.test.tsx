@@ -1,6 +1,6 @@
 import { appWebApp, narrow } from './test-webapp.js';
 import { miniappMessages as t } from '@lg/i18n';
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
 import { resolveSplit, SPLITS } from './split-view.js';
@@ -129,47 +129,61 @@ describe('Keng ekran: roʻyxat + tafsilot (T-164)', () => {
     fireEvent.click(await screen.findByRole('button', { name: t.stabs.students }));
     await screen.findByText('Ali Valiyev');
     expect(wa.BackButton.visible).toBe(true);
-    // «Menyu» endi tab emas — sarlavha qatoridagi «☰» yon panelni ochadi (egasi, 2026-12-14).
-    fireEvent.click(screen.getByRole('button', { name: t.stabs.menu }));
-    await screen.findByRole('dialog');
-    // Panel ochiq — «Orqaga» avval panelni yopadi, sahifa o'zgarmaydi (2026-12-15).
-    act(() => wa.BackButton.click());
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(wa.BackButton.visible).toBe(true);
-    screen.getByText('Ali Valiyev');
     act(() => wa.BackButton.click());
     await waitFor(() => expect(wa.BackButton.visible).toBe(false));
   });
 
-  it('telefonda: bosh sahifada panel ochiq — «Orqaga» yopadi; ichki sahifada ham «☰» bor', async () => {
+  it('T-545: «Yana» → «Boshqa imkoniyatlar» → ichki sahifa: panel hamma joyda, «Orqaga» kelgan joyiga', async () => {
     narrow();
     fakeApi();
     const wa = appWebApp({ platform: 'android' });
     render(<App webApp={wa} />);
-    fireEvent.click(await screen.findByRole('button', { name: t.stabs.menu }));
-    await screen.findByRole('dialog');
-    expect(wa.BackButton.visible).toBe(true);
+    const tab = (name: string) => screen.getByRole('button', { name });
+    fireEvent.click(await screen.findByRole('button', { name: t.stabs.more }));
+    // Kam ishlatiladigani ichkarida — «Yana» qisqa.
+    await screen.findByText(t.staffMore.items.joinRequests);
+    expect(screen.queryByText(t.staffMore.items.linkRequests)).toBeNull();
+    fireEvent.click(await screen.findByText(t.staffMore.other));
+    for (const key of ['linkRequests', 'parentless', 'sessions'] as const)
+      await screen.findByText(t.staffMore.items[key]);
+    fireEvent.click(screen.getByText(t.staffMore.items.assistant));
+    await waitFor(() => expect(screen.queryByText(t.staffMore.items.sessions)).toBeNull());
+    // Ichki sahifada ham panel bor, «Yana» belgilangan.
+    expect(tab(t.stabs.more).getAttribute('aria-current')).toBe('page');
     act(() => wa.BackButton.click());
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(wa.BackButton.visible).toBe(false);
-    // Ichki sahifa (tab emas): panel yo'qolmaydi — «☰» shu yerda ham.
-    fireEvent.click(screen.getByRole('button', { name: t.stabs.menu }));
-    fireEvent.click(await screen.findByText(t.sideMenu.other));
-    fireEvent.click(await screen.findByText(t.staffMore.items.assistant));
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(wa.BackButton.visible).toBe(true);
-    screen.getByRole('button', { name: t.stabs.menu });
+    await screen.findByText(t.staffMore.items.sessions);
+    act(() => wa.BackButton.click());
+    expect(await screen.findByText(t.staffMore.other)).toBeTruthy();
+    fireEvent.click(tab(t.stabs.today));
+    await waitFor(() => expect(wa.BackButton.visible).toBe(false));
   });
 
-  it('T-530: «Boshqa boʻlimlar» ☰ panelda yigʻiq; bosilsa — hamma band joyida', async () => {
+  it('T-545: «Boshqa imkoniyatlar» qidiruvi hamma ruxsatdagi boʻlimdan topadi', async () => {
     narrow();
     fakeApi();
     render(<App webApp={appWebApp({ platform: 'android' })} />);
-    fireEvent.click(await screen.findByRole('button', { name: t.stabs.menu }));
-    const panel = await screen.findByRole('dialog');
-    const hidden = ['joinRequests', 'linkRequests', 'sessions'] as const;
-    for (const key of hidden) expect(panel.textContent).not.toContain(t.staffMore.items[key]);
-    fireEvent.click(within(panel).getByRole('button', { name: t.sideMenu.other }));
-    for (const key of hidden) expect(panel.textContent).toContain(t.staffMore.items[key]);
+    fireEvent.click(await screen.findByRole('button', { name: t.stabs.more }));
+    fireEvent.click(await screen.findByText(t.staffMore.other));
+    const input = await screen.findByPlaceholderText(t.staffMore.search);
+    fireEvent.change(input, { target: { value: "yangi o'quvchi" } });
+    expect(screen.getByText(t.staffMore.items.newStudent)).toBeTruthy();
+    expect(screen.queryByText(t.staffMore.items.sessions)).toBeNull();
+    // Ruxsati yoʻq boʻlim nomi bilan ham chiqmaydi.
+    fireEvent.change(input, { target: { value: t.staffMore.items.payroll } });
+    expect(screen.getByText(t.staffMore.empty)).toBeTruthy();
+  });
+
+  it('T-545: menyu koʻchgani bir marta aytiladi', async () => {
+    narrow();
+    fakeApi();
+    localStorage.removeItem('lg_menu_moved');
+    render(<App webApp={appWebApp({ platform: 'android' })} />);
+    await screen.findByText(t.staffMore.movedHint);
+    fireEvent.click(screen.getByRole('button', { name: t.desk.close }));
+    expect(screen.queryByText(t.staffMore.movedHint)).toBeNull();
+    cleanup();
+    render(<App webApp={appWebApp({ platform: 'android' })} />);
+    await screen.findByRole('button', { name: t.stabs.more });
+    expect(screen.queryByText(t.staffMore.movedHint)).toBeNull();
   });
 });

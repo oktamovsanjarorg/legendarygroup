@@ -62,7 +62,7 @@ export function ExpenseView(p: ExpenseViewProps) {
   });
   return (
     <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
-      <h1 className="px-1 text-xl font-semibold text-text">{p.title}</h1>
+      <h1 className="px-1 text-2xl font-bold text-text">{p.title}</h1>
       <MoneyInput
         label={c.amount}
         value={form.amount}

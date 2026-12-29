@@ -70,7 +70,7 @@ describe('MS-01 bosh sahifa (Q-99): tashqi panel yoʻq', () => {
     expect(side.textContent).toContain(t.stabs.students);
     expect(side.textContent).toContain(t.staffMore.items.pay);
     expect(side.textContent).toContain(t.sideMenu.center);
-    expect(side.textContent).not.toContain(t.stabs.menu);
+    expect(side.textContent).not.toContain(t.stabs.more);
     expect(screen.getAllByRole('navigation')).toHaveLength(1);
   });
 });

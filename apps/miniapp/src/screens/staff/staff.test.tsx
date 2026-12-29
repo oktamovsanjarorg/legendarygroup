@@ -1,4 +1,4 @@
-import { formatMoney } from '@lg/i18n';
+import { formatMoney, miniappMessages as t } from '@lg/i18n';
 import { TelegramProvider } from '@lg/ui-tg';
 import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -95,16 +95,42 @@ describe('MS-02 chek navbati (FR-PAY-4, BR-13)', () => {
   });
 });
 
-describe('MS-06 Koʻproq (T-130)', () => {
-  it('boʻlim sarlavhasi, band soni va bosish', async () => {
-    const { StaffMoreView } = await import('./more.js');
+describe('MS-06 Yana (T-545)', () => {
+  it('kam ishlatiladigani «Boshqa imkoniyatlar»da: soni jamlanadi, bosilsa ochiladi', async () => {
+    const { StaffMoreView, StaffOtherView } = await import('./more.js');
     const { staffMenuFor } = await import('../../data/staff-menu.js');
     const onOpen = vi.fn();
-    const groups = staffMenuFor(['payment.review', 'approval.decide'], []);
-    render(<StaffMoreView groups={groups} counts={{ queue: 3 }} onOpen={onOpen} />);
+    const onOther = vi.fn();
+    const menu = staffMenuFor(['payment.review', 'approval.decide']);
+    const counts = { queue: 3, approvals: 1 };
+    const { unmount } = render(
+      <StaffMoreView
+        menu={menu}
+        who="A · Direktor"
+        counts={counts}
+        onOpen={onOpen}
+        onOther={onOther}
+      />,
+    );
+    expect(screen.queryByText(t.staffMore.items.queue)).toBeNull();
+    expect(screen.getByText('4')).toBeTruthy();
+    fireEvent.click(screen.getByText(t.staffMore.other));
+    expect(onOther).toHaveBeenCalledOnce();
+    unmount();
+    render(<StaffOtherView menu={menu} counts={counts} onOpen={onOpen} />);
     expect(screen.getByText('Pul')).toBeTruthy();
     expect(screen.getByText('3')).toBeTruthy();
-    fireEvent.click(screen.getByText('Chek navbati'));
+    fireEvent.click(screen.getByText(t.staffMore.items.queue));
     expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ to: '/staff/queue' }));
+  });
+
+  it('«Boshqa imkoniyatlar» ostida nechta va qaysi boʻlim borligi yoziladi', async () => {
+    const { otherPreview } = await import('./more.js');
+    const { staffMenuFor } = await import('../../data/staff-menu.js');
+    const { ROLE_PERMISSIONS } = await import('@lg/contracts');
+    expect(otherPreview(staffMenuFor(ROLE_PERMISSIONS.director).other)).toBe(
+      'Xodimlar, kassa, kurslar va yana 13 ta',
+    );
+    expect(otherPreview(staffMenuFor([]).other)).toBe(t.staffMore.items.sessions);
   });
 });

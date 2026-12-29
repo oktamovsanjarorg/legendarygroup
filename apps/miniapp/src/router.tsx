@@ -268,6 +268,8 @@ export const createAppRouter = (initialPath = '/') =>
     routeTree,
     history: createMemoryHistory({ initialEntries: [initialPath] }),
     defaultErrorComponent: ScreenError,
+    // «Orqaga» — roʻyxatning oʻsha joyiga, tepasiga emas (T-545).
+    scrollRestoration: true,
   });
 
 declare module '@tanstack/react-router' {

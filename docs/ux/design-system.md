@@ -41,7 +41,7 @@ Bot xabarlarida emoji faqat holat belgisi (11-ux §6): ✅ ❌ ⏰ 📝 💳 �
 shovqinli») — tugma, teg va qatorlarda faqat Lucide (hamma telefonda bir xil oʻlcham). Holat tegi
 (`StatusChip`) — har doim ikonka + matn. Istisnolar: «Xabarlar» (T-257 — Sherzod loyihasiga aynan
 moslik), bot xabarining koʻrinishi (MT-10 preview), Telegram MainButton matni (ikonka qoʻyib boʻlmaydi).
-Yordam (MS-34) yoʻllari yon panel (☰) bandlari nomi bilan yoziladi — test tekshiradi.
+Yordam (MS-34) yoʻllari menyu bandlari nomi bilan yoziladi («Yana» → …, «Moliya» → …) — test tekshiradi.
 
 ## 3. Komponentlar — `packages/ui-tg` (Mini App)
 

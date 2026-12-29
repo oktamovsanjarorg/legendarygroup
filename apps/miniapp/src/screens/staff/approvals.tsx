@@ -36,28 +36,31 @@ export function ApprovalsView({
   items: readonly ApprovalRequest[];
   onOpen: (r: ApprovalRequest) => void;
 }) {
-  if (items.length === 0) return <EmptyState title={t.approvals.empty} />;
   return (
     <main className="flex flex-col gap-3 px-3.5 pt-3 pb-3">
       <h1 className="px-1 text-2xl font-bold text-text">{t.approvals.title}</h1>
-      <Section>
-        {items.map((r) => (
-          <ListItem
-            key={r.id}
-            title={t.approvals.types[r.type]}
-            subtitle={
-              <span className="flex flex-col">
-                {r.summary.who && <span className="text-text">{r.summary.who}</span>}
-                {r.summary.what && <span className="text-text">{r.summary.what}</span>}
-                <span>{t.approvals.requestedBy.replace('{name}', r.requestedBy)}</span>
-                <span>{deadline(r.expiresAt)}</span>
-              </span>
-            }
-            chevron
-            onClick={() => onOpen(r)}
-          />
-        ))}
-      </Section>
+      {items.length === 0 ? (
+        <EmptyState title={t.approvals.empty} />
+      ) : (
+        <Section>
+          {items.map((r) => (
+            <ListItem
+              key={r.id}
+              title={t.approvals.types[r.type]}
+              subtitle={
+                <span className="flex flex-col">
+                  {r.summary.who && <span className="text-text">{r.summary.who}</span>}
+                  {r.summary.what && <span className="text-text">{r.summary.what}</span>}
+                  <span>{t.approvals.requestedBy.replace('{name}', r.requestedBy)}</span>
+                  <span>{deadline(r.expiresAt)}</span>
+                </span>
+              }
+              chevron
+              onClick={() => onOpen(r)}
+            />
+          ))}
+        </Section>
+      )}
     </main>
   );
 }
@@ -81,7 +84,7 @@ export function ApprovalDecisionView({ r, busy, onApprove, onReject }: DecisionP
   return (
     <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
       <header className="flex flex-col gap-1 px-1">
-        <h1 className="text-xl font-semibold text-text">{t.approvals.types[r.type]}</h1>
+        <h1 className="text-2xl font-bold text-text">{t.approvals.types[r.type]}</h1>
         <p className="text-sm text-text-muted">
           {t.approvals.requestedBy.replace('{name}', r.requestedBy)}
         </p>

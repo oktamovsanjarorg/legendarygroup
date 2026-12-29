@@ -1,8 +1,10 @@
 import {
   Ban,
-  Banknote,
+  BarChart3,
   BookOpen,
+  Bot,
   CalendarDays,
+  CalendarOff,
   ChartLine,
   CircleAlert,
   CircleHelp,
@@ -10,95 +12,122 @@ import {
   DoorOpen,
   Eye,
   FileChartColumn,
-  GraduationCap,
   HandCoins,
-  IdCard,
   Link2,
-  ListChecks,
   type LucideIcon,
   MailWarning,
   Megaphone,
   MessageCircle,
   MonitorSmartphone,
-  PartyPopper,
   Percent,
   Receipt,
   ReceiptText,
   School,
   ScrollText,
   Settings,
+  ShieldCheck,
   ShoppingCart,
-  Sparkles,
   TrendingUp,
   UserCheck,
+  UserCog,
   UserPlus,
   UserRoundPlus,
-  UserSearch,
+  UserRoundSearch,
+  Users,
+  Vault,
   Wallet,
 } from 'lucide-react';
 import type { IconTone } from '@lg/ui-tg';
-import { STAFF_MENU, type StaffMenuKey, type StaffSection } from '../../data/staff-menu.js';
+import type { StaffMenuKey } from '../../data/staff-menu.js';
 
-/**
- * Bo'lim ranglari (egasi, 2026-12-15: Ona tilidagidek har bo'limning o'z xarakteri). Bir bo'lim
- * bandlari bir rangda — menyu, yon panel va «Bugun» plitkalarida bir xil.
- */
-export const SECTION_TONES: Record<StaffSection, IconTone> = {
-  admission: 'violet',
-  lessons: 'blue',
-  money: 'green',
-  comms: 'amber',
-  control: 'indigo',
-  setup: 'slate',
-  self: 'teal',
-};
-
-/** Tab yo'llari (menyuda yo'q): «Bugun» va «O'quvchilar». */
+/** Tab yo'llari (kompyuter yon menyusi uchun). */
 export const TAB_TONES: Readonly<Record<string, IconTone>> = {
   '/': 'rose',
   '/staff/search': 'violet',
+  '/staff/attendance': 'blue',
+  '/staff/finance': 'green',
 };
 
-/** Band rangi — u turgan bo'lim rangi. */
-export const toneOf = (key: StaffMenuKey): IconTone => {
-  const section = STAFF_MENU.find((i) => i.key === key)?.section;
-  return section ? SECTION_TONES[section] : 'slate';
+/**
+ * Band ranglari (Sanjar, 2026-12-29): har bandning o'z rangi — ro'yxatda ko'z rangidan topadi.
+ * «Bugun», «Yana», «Moliya» va kompyuter menyusida bir xil.
+ */
+const ITEM_TONES: Record<StaffMenuKey, IconTone> = {
+  newStudent: 'violet',
+  joinRequests: 'violet',
+  leads: 'rose',
+  linkRequests: 'teal',
+  parentless: 'indigo',
+  pay: 'green',
+  debtors: 'red',
+  payments: 'blue',
+  reports: 'teal',
+  payroll: 'violet',
+  addExpense: 'amber',
+  finance: 'green',
+  queue: 'green',
+  cash: 'slate',
+  discounts: 'amber',
+  chat: 'blue',
+  announcements: 'amber',
+  undelivered: 'rose',
+  botBlocked: 'red',
+  attendance: 'blue',
+  groups: 'indigo',
+  calendar: 'blue',
+  tests: 'violet',
+  results: 'teal',
+  people: 'blue',
+  courses: 'violet',
+  rooms: 'teal',
+  holidays: 'rose',
+  settings: 'slate',
+  approvals: 'green',
+  forecasts: 'blue',
+  audit: 'slate',
+  studentView: 'indigo',
+  assistant: 'violet',
+  help: 'amber',
+  sessions: 'slate',
 };
 
-/** Xodim menyusi ikonkalari: «Menyu» ro'yxati va keng ekran yon paneli (Q-113). */
+export const toneOf = (key: StaffMenuKey): IconTone => ITEM_TONES[key];
+
+/** Xodim menyusi ikonkalari: «Yana» ro'yxati va keng ekran yon paneli (Q-113). */
 export const STAFF_ICONS: Record<StaffMenuKey, LucideIcon> = {
   newStudent: UserPlus,
   pay: Wallet,
   debtors: CircleAlert,
-  payments: ReceiptText,
+  payments: Receipt,
   discounts: Percent,
-  queue: Receipt,
-  approvals: ClipboardCheck,
+  queue: ReceiptText,
+  approvals: ShieldCheck,
   joinRequests: UserRoundPlus,
-  leads: UserSearch,
+  leads: UserRoundSearch,
   linkRequests: Link2,
+  parentless: Users,
   groups: School,
   calendar: CalendarDays,
   attendance: UserCheck,
   courses: BookOpen,
   rooms: DoorOpen,
-  holidays: PartyPopper,
+  holidays: CalendarOff,
   chat: MessageCircle,
   announcements: Megaphone,
   undelivered: MailWarning,
   botBlocked: Ban,
   audit: ScrollText,
-  cash: Banknote,
+  cash: Vault,
   addExpense: ShoppingCart,
   finance: ChartLine,
   payroll: HandCoins,
-  results: GraduationCap,
-  tests: ListChecks,
+  results: BarChart3,
+  tests: ClipboardCheck,
   reports: FileChartColumn,
   forecasts: TrendingUp,
-  people: IdCard,
+  people: UserCog,
   settings: Settings,
-  assistant: Sparkles,
+  assistant: Bot,
   studentView: Eye,
   help: CircleHelp,
   sessions: MonitorSmartphone,

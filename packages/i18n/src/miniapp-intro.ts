@@ -43,7 +43,7 @@ export const introMessages = {
       },
       {
         title: 'Oʻquvchi va toʻlov',
-        text: 'Oʻquvchini toping, ota-onaga qoʻngʻiroq qiling, toʻlov qabul qiling. Hisobotlar — «Menyu»da.',
+        text: 'Oʻquvchini toping, ota-onaga qoʻngʻiroq qiling, toʻlov qabul qiling. Hisobotlar — «Moliya»da, qolgani — «Yana»da.',
       },
     ],
   },

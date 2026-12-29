@@ -195,7 +195,7 @@ export function NewStudentView(p: NewStudentViewProps) {
   });
   return (
     <main ref={ref} className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
-      <h1 className="px-1 text-xl font-semibold text-text">{p.title ?? c.title}</h1>
+      <h1 className="px-1 text-2xl font-bold text-text">{p.title ?? c.title}</h1>
       <Section>
         <li className="flex flex-col gap-4 px-3.5 pt-3 pb-4">
           <TextField

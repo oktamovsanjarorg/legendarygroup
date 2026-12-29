@@ -98,7 +98,7 @@ function ReviewHeader({
   return (
     <>
       <header className="flex items-baseline justify-between px-1">
-        <h1 className="text-xl font-semibold text-text">{item.studentName}</h1>
+        <h1 className="text-2xl font-bold text-text">{item.studentName}</h1>
         <span className="text-sm tabular-nums text-text-muted">
           {t.review.position.replace('{i}', String(position)).replace('{n}', String(total))}
         </span>

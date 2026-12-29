@@ -115,7 +115,7 @@ export function JoinGroupView({
 }) {
   return (
     <main className="flex flex-col gap-3 px-3.5 pt-3 pb-6">
-      <h1 className="px-1 text-xl font-semibold text-text">{j.pickGroup}</h1>
+      <h1 className="px-1 text-2xl font-bold text-text">{j.pickGroup}</h1>
       <p className="px-1 text-sm text-text-muted">{nameOf(req)}</p>
       {strongOf(req).length > 0 && (
         <div role="alert" className="mx-2 flex flex-col gap-1 rounded-xl bg-warning-bg p-3">
@@ -160,7 +160,7 @@ export function JoinMonthView(p: {
   useMainButton({ text: j.add, loading: p.saving, onClick: () => p.onSave(full) });
   return (
     <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
-      <h1 className="px-1 text-xl font-semibold text-text">{nameOf(p.req)}</h1>
+      <h1 className="px-1 text-2xl font-bold text-text">{nameOf(p.req)}</h1>
       <Section>
         <ListItem
           title={<span className="font-semibold text-link">{p.group.name}</span>}
