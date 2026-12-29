@@ -15,7 +15,7 @@ import {
 } from '../../data/staff-profile.js';
 import { RecentAbsences, StudentAccessView, StudentAttendanceView } from './student-access.js';
 import { StudentCardView } from './student-card.js';
-import { StudentInfo, StudentLinks } from './student-edit.js';
+import { StudentEditView, StudentInfo } from './student-edit.js';
 import { EnrollmentView, EnrollView, FreezeView, TransferView } from './student-enroll.js';
 import { GuardianEditView, GuardianNewView, GuardianUnlinkView } from './student-guardian.js';
 import { attendanceItems, enrollment, groupOptions, studentDetail, TODAY } from './student-mock.js';
@@ -44,8 +44,7 @@ describe('MS-23 maʼlumotlar (T-152, FR-STU-1/2)', () => {
     expect(studentFormReady({ ...f, birthDate: '2027-01-01' }, TODAY)).toBe(false);
   });
 
-  it('kartochka: maʼlumot, ichki ekranlar, ota-ona tahriri va qoʻshish', () => {
-    const open = vi.fn();
+  it('karta: maʼlumotlari, ota-ona tahriri va qoʻshish', () => {
     const fns = { onGuardian: vi.fn(), onAddGuardian: vi.fn(), onEnroll: vi.fn() };
     const hit = { id: 's1', code: 'LG-1', name: 'Karimov Aziz', phone: '', groups: [], debt: 0n };
     wrap(
@@ -70,24 +69,41 @@ describe('MS-23 maʼlumotlar (T-152, FR-STU-1/2)', () => {
           onRestore: noop,
           ...fns,
         }}
-        details={
-          <>
-            <StudentInfo s={studentDetail} />
-            <StudentLinks onFinance={open} />
-          </>
-        }
+        info={<StudentInfo s={studentDetail} />}
       />,
     );
     expect(screen.getByText(t.leads.sources.referral)).toBeTruthy();
-    expect(screen.queryByText(t.staffProfile.access)).toBeNull();
-    fireEvent.click(button(t.staffProfile.finance));
-    expect(open).toHaveBeenCalledOnce();
-    fireEvent.click(button(/Karimova Zuhra.*asosiy.*xabar olmaydi/));
+    fireEvent.click(button(/Karimova Zuhra.*botda yoʻq.*xabar olmaydi/));
     expect(fns.onGuardian).toHaveBeenCalledWith('g1');
-    fireEvent.click(button(t.staffProfile.addGuardian));
-    fireEvent.click(button(t.staffProfile.addGroup));
+    fireEvent.click(button(t.studentHome.addParent));
+    fireEvent.click(button(t.studentHome.firstGroup));
     expect(fns.onAddGuardian).toHaveBeenCalledOnce();
     expect(fns.onEnroll).toHaveBeenCalledOnce();
+  });
+
+  it('«Telegramdan uzish» — tahrir sahifasining pastida, tasdiq bilan; ulanmagan boʻlsa yoʻq', () => {
+    const h = t.studentHome;
+    const onUnlink = vi.fn();
+    const edit = (linked: boolean) =>
+      wrap(
+        <StudentEditView
+          form={studentForm(studentDetail)}
+          today={TODAY}
+          saving={false}
+          onForm={noop}
+          onSave={noop}
+          telegram={{ linked, busy: false, onUnlink }}
+        />,
+      );
+    edit(true);
+    fireEvent.click(button(h.unlink));
+    expect(onUnlink).not.toHaveBeenCalled();
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: h.unlink }));
+    expect(onUnlink).toHaveBeenCalledOnce();
+    cleanup();
+    edit(false);
+    expect(screen.getByText(h.telegramOff)).toBeTruthy();
+    expect(screen.queryByText(h.unlink)).toBeNull();
   });
 
   it('ota-ona: bazada bor — ismi soʻralmaydi; uzish — tasdiq bilan', () => {

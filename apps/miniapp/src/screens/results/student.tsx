@@ -103,20 +103,19 @@ export interface StudentViewProps {
   data: StudentResultsResponse;
   period: PeriodProps;
   file: FileProps;
+  /** Oʻquvchi kartasining boʻlagi (T-552): ismi va kodi tepada yozilgan. */
+  inCard?: boolean;
 }
 
 /** O'quvchi hisoboti (T-214): jami ko'rsatkichlar va har guruh — darsma-dars, test, izoh. */
 export function StudentResultsView(p: StudentViewProps) {
   const o = p.data.overall;
-  const reasons = attentionReasons(o);
+  const reasons = reasonsText(attentionReasons(o));
+  const code = t.subtitle.student.replace('{code}', String(p.data.student.code));
   return (
     <Screen
-      title={p.data.student.fullName}
-      subtitle={
-        reasons.length
-          ? reasonsText(reasons)
-          : t.subtitle.student.replace('{code}', String(p.data.student.code))
-      }
+      title={p.inCard ? undefined : p.data.student.fullName}
+      subtitle={reasons || (p.inCard ? undefined : code)}
     >
       <PeriodControls {...p.period} />
       <KpiGrid
