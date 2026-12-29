@@ -157,7 +157,7 @@ export class ParentDigestService {
         "To'lov holati:",
         report.paymentStatus.status === 'paid'
           ? "To'langan"
-          : `Qarzdorlik: ${formatMoney(BigInt(report.paymentStatus.debtAmount))} so'm`,
+          : `Qarzdorlik: ${formatMoney(BigInt(report.paymentStatus.debtAmount))}`,
       );
 
     y -= 10;
