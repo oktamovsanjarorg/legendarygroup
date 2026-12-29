@@ -18,6 +18,8 @@ export const staffKpi = (k: DirectorDashboardKpi, isDirector: boolean): StaffKpi
   queue: k.queue,
   // Tasdiqlash so'rovlari — faqat Director qaror qiladi (approval.decide).
   approvals: isDirector ? k.approvals : undefined,
+  lessons: k.todayLessons.filter((l) => l.status !== 'cancelled').length,
+  marked: k.todayLessons.filter((l) => l.status === 'marked').length,
   unmarkedList: k.todayLessons
     .filter((l) => l.status === 'unmarked')
     .map((l) => ({

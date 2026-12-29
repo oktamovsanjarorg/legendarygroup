@@ -94,15 +94,11 @@ export interface StaffMoreViewProps {
 
 /** MS-06 Yana (T-545): koʻp ishlatiladigan 8 tagacha band va «Boshqa imkoniyatlar». */
 export function StaffMoreView({ menu, who, counts, notes, onOpen, onOther }: StaffMoreViewProps) {
-  const waiting = menu.other
-    .flatMap((g) => g.items)
-    .reduce((n, i) => n + (counts?.[i.key] ?? 0), 0);
   const other = menu.other.length > 0 && (
     <ListItem
       before={<ToneIcon icon={LayoutGrid} tone="rose" />}
       title={m.other}
       subtitle={otherPreview(menu.other)}
-      after={waiting > 0 ? <CountBadge n={waiting} /> : undefined}
       chevron
       onClick={onOther}
     />

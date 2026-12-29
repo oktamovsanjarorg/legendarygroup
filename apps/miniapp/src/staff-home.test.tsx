@@ -47,7 +47,7 @@ afterEach(() => {
 });
 
 describe('MS-01 bosh sahifa (Q-99): tashqi panel yoʻq', () => {
-  it('MainButton yoʻq (Q-113); «Toʻlov kiritish» — tezkor amal; tashqi havola ochilmaydi', async () => {
+  it('MainButton yoʻq (Q-113); «Toʻlovlar» — tezkor amal; tashqi havola ochilmaydi', async () => {
     const calls = fakeApi();
     const wa = appWebApp();
     render(<App webApp={wa} />);

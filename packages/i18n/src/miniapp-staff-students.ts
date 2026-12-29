@@ -202,9 +202,9 @@ export const staffStudentMessages = {
     excused: 'Sababli',
     lateBy: '{n} daqiqa kechikdi',
   },
-  /** MS-24 Toʻlovlar (T-153). */
+  /** MS-24 Toʻlovlar tarixi (T-153). */
   staffPayments: {
-    title: 'Toʻlovlar',
+    title: 'Toʻlovlar tarixi',
     net: 'Sof tushum',
     empty: 'Bu oyda toʻlov yoʻq.',
     tabsLabel: 'Toʻlovlar roʻyxati',

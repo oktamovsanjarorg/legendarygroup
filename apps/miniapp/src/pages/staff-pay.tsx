@@ -80,7 +80,7 @@ export function StaffPayPage() {
   );
 }
 
-/** Koʻproq → «Toʻlov kiritish»: avval o'quvchini topish. */
+/** Toʻliq forma (MS-07): avval o'quvchini topish. */
 export function StaffPaySearchPage() {
   const navigate = useNavigate();
   return (

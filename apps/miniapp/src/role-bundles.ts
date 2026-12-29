@@ -26,7 +26,7 @@ export const teacher = bundle(loadTeacher);
 export const family = bundle(loadFamily);
 export const results = bundle(loadResults);
 export const chat = bundle(loadChat);
-const staffHome = bundle(() => import('./pages/staff.js'));
+const staffHome = bundle(() => import('./pages/staff-home.js'));
 
 /** Rolning bosh sahifasi. */
 export const HOME = {

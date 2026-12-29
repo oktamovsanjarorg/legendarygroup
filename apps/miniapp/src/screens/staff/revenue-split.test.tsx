@@ -54,7 +54,7 @@ describe('T-521: tushum kesimi', () => {
         <RevenueSplitCard split="teacher" rows={rows} onSplit={onSplit} onMore={vi.fn()} />
       </TelegramProvider>,
     );
-    expect(screen.getByText(/bugun 300.000/)).toBeDefined();
+    expect(screen.getByText(/300.000.soʻm bugun/)).toBeDefined();
     fireEvent.click(screen.getByRole('radio', { name: t.staffReports.by.subject }));
     expect(onSplit).toHaveBeenCalledWith('subject');
   });

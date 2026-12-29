@@ -11,13 +11,14 @@ function Card() {
   const query = useRevenueSplit(split);
   return (
     <>
-      <ErrorNotice error={query.error} />
       <RevenueSplitCard
         split={split}
         rows={query.data}
+        loading={query.isPending}
         onSplit={setSplit}
         onMore={() => void navigate({ to: '/staff/reports/$type', params: { type: 'revenue' } })}
       />
+      <ErrorNotice error={query.error} />
     </>
   );
 }

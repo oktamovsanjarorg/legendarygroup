@@ -43,10 +43,9 @@ export const staffReportMessages = {
   /** «Bugun»dagi tushum kesimi (T-521). */
   revenueSplit: {
     title: 'Tushum: shu oy',
-    today: 'bugun {sum}',
-    noneToday: 'bugun tushum yoʻq',
+    today: '{sum} bugun',
     empty: 'Shu oyda tushum yoʻq',
-    more: 'Batafsil hisobot',
+    more: 'Batafsil',
   },
   /** Direktorga kunlik xulosa (bot, T-405). */
   dailySummary: {

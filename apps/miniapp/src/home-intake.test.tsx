@@ -73,16 +73,16 @@ describe('«Bugun»dagi «Qabul» bloki (Sanjar, 2026-12-15)', () => {
     const calls = open(['lead.manage', 'student.manage']);
     const title = await screen.findByRole('heading', { name: t.staffMore.sections.admission });
     const block = title.closest('section');
-    expect(await screen.findByText(t.todo.intakeNew.replace('{n}', '2'))).toBeTruthy();
-    // T-530: soʻrov yoʻq qator chiqmaydi (bandning oʻzi menyuda turadi)
-    expect(block?.textContent).not.toContain(t.staffMore.items.linkRequests);
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(t.staffMore.items.leads) }));
+    const leads = await screen.findByRole('button', { name: `${t.todo.leads}: 2` });
+    // T-530: soʻrov yoʻq katak chiqmaydi (bandning oʻzi menyuda turadi)
+    expect(block?.textContent).not.toContain(t.todo.links);
+    fireEvent.click(leads);
     expect(calls).toContain('/leads?status=new');
   });
 
   it('ruxsat yoʻq — blok ham, soʻrov ham yoʻq', async () => {
     const calls = open([]);
-    expect(await screen.findByText(t.todo.numbers)).toBeTruthy();
+    expect(await screen.findByText(t.staffHome.revenue)).toBeTruthy();
     expect(screen.queryByRole('heading', { name: t.staffMore.sections.admission })).toBeNull();
     expect(calls.some((c) => c.startsWith('/leads'))).toBe(false);
   });
@@ -90,7 +90,7 @@ describe('«Bugun»dagi «Qabul» bloki (Sanjar, 2026-12-15)', () => {
   it('T-530: tezkor amallar — har kungi ishlar; chek navbati va soʻrovlar plitkasi yoʻq', async () => {
     narrow();
     open(['payment.create', 'payment.review', 'student.manage', 'approval.decide']);
-    expect(await screen.findByText(t.todo.numbers)).toBeTruthy();
+    expect(await screen.findByText(t.staffHome.revenue)).toBeTruthy();
     const m = t.staffMore.items;
     for (const name of [m.pay, m.debtors, m.newStudent])
       expect(screen.getByRole('button', { name })).toBeTruthy();
@@ -98,12 +98,14 @@ describe('«Bugun»dagi «Qabul» bloki (Sanjar, 2026-12-15)', () => {
       expect(screen.queryByRole('button', { name })).toBeNull();
   });
 
-  it('T-527: yangi lid bor — «Hammasi joyida» chiqmaydi, ish roʻyxatda; bosilsa — lidlar', async () => {
+  it('T-527: yangi lid bor — «Hammasi joyida» chiqmaydi, ish bir joyda; bosilsa — lidlar', async () => {
     const calls = open(['lead.manage', 'student.manage']);
-    const row = await screen.findByText(t.todo.leads.replace('{n}', '2'));
+    const tile = await screen.findByRole('button', { name: `${t.todo.leads}: 2` });
     expect(screen.queryByText(t.todo.allDone)).toBeNull();
-    expect(screen.getByText(t.todo.joins.replace('{n}', '1'))).toBeTruthy();
-    fireEvent.click(row);
+    expect(screen.getByRole('button', { name: `${t.joinReq.title}: 1` })).toBeTruthy();
+    // T-551: «Qabul» ishi «Eʼtibor kerak»da takrorlanmaydi
+    expect(screen.queryByRole('heading', { name: t.todo.title })).toBeNull();
+    fireEvent.click(tile);
     await waitFor(() => expect(calls.some((c) => c.startsWith('/leads/'))).toBe(true));
   });
 
@@ -112,7 +114,7 @@ describe('«Bugun»dagi «Qabul» bloki (Sanjar, 2026-12-15)', () => {
     expect(await screen.findByText(t.todo.allDone)).toBeTruthy();
     cleanup();
     open(['attendance.edit_past']); // `/attendance/unmarked` — 404
-    expect(await screen.findByText(t.todo.numbers)).toBeTruthy();
+    expect(await screen.findByText(t.staffHome.revenue)).toBeTruthy();
     expect(screen.queryByText(t.todo.allDone)).toBeNull();
   });
 

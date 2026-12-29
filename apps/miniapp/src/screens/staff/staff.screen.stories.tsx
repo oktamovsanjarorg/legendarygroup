@@ -2,7 +2,9 @@ import { miniappMessages as t } from '@lg/i18n';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { must, OfflineFrame, STAFF_TABS, stateStories, TabRoot } from '../story-kit.js';
 import { ApprovalDecisionView, ApprovalsView } from './approvals.js';
-import { StaffDashboardView } from './dashboard.js';
+import { type StaffDashboardProps, StaffDashboardView } from './dashboard.js';
+import type { HomeLesson } from '../../data/home-lessons.js';
+import { HomeLessons, type HomeLessonsProps } from './home-lessons.js';
 import { staffTodos } from '../../data/staff-todo.js';
 import { ResultsHomeCard } from '../results/home-card.js';
 import { overviewMock } from '../results/results-mock.js';
@@ -34,35 +36,84 @@ const dup = must(QUEUE[1]);
 const discount = must(APPROVALS[0]);
 const student = must(STUDENTS[0]);
 
+const TODAY = '2026-11-12';
+const COUNTS = {
+  chatWaiting: 3,
+  oldUnmarked: [{ lessonId: 'l0', groupName: 'Kimyo 11-sinf', date: '2026-11-10' }],
+};
+const row = (id: string, start: string, end: string, extra: Partial<HomeLesson>): HomeLesson => ({
+  id,
+  group: 'IELTS 6.0 — B1',
+  teacher: 'Karimova Nodira',
+  room: '1-xona',
+  start,
+  end,
+  state: 'later',
+  came: 0,
+  expected: 12,
+  ...extra,
+});
+const LESSONS: readonly HomeLesson[] = [
+  row('l1', '08:00', '09:30', { state: 'marked', came: 11 }),
+  row('l2', '09:00', '10:30', { state: 'mark', group: '9-A matematika' }),
+  row('l3', '11:00', '12:30', { state: 'now', group: 'Ingliz tili B1' }),
+  row('l4', '14:00', '15:30', { state: 'cancelled', group: 'Fizika 10-sinf' }),
+  row('l5', '16:00', '17:30', { group: 'Kimyo 11-sinf', teacher: null, room: null }),
+];
+const lessons = (p: Partial<HomeLessonsProps>) => (
+  <HomeLessons
+    date={TODAY}
+    today={TODAY}
+    lessons={LESSONS}
+    failed={false}
+    onRetry={noop}
+    onMark={noop}
+    onOpen={noop}
+    onSchedule={noop}
+    {...p}
+  />
+);
+const home = (p: Partial<StaffDashboardProps>) =>
+  root(
+    '/',
+    <StaffDashboardView
+      k={KPI}
+      today={TODAY}
+      lessons={lessons({})}
+      results={results}
+      onOpen={{ payments: noop, attendance: noop }}
+      {...p}
+    />,
+  );
+
 export const MS01_Director: Story = {
   tags: ['primary'],
-  render: () =>
-    root(
-      '/',
-      <StaffDashboardView k={KPI} todos={staffTodos(KPI, all)} results={results} onOpen={noop} />,
-    ),
+  render: () => home({ todos: staffTodos(KPI, all, COUNTS, true) }),
 };
-/** T-220: kutayotgan ish yo'q — «Hammasi joyida». */
+/** T-220: kutayotgan ish yo'q — «Hammasi joyida»; bugun dars ham yoʻq. */
 export const MS01_AllDone: Story = {
   render: () =>
-    root('/', <StaffDashboardView k={KPI} todos={[]} results={results} onOpen={noop} />),
+    home({
+      k: { ...KPI, lessons: 0, marked: 0, attendancePercent: null, unmarkedList: [] },
+      lessons: lessons({ lessons: [] }),
+      allDone: true,
+    }),
 };
-/** Admin: so'rovlar ishi yo'q. */
+/** Admin: so'rovlar ishi yo'q; darslar roʻyxati koʻrinmasa — belgilanmagani «Eʼtibor kerak»da. */
 export const MS01_Admin: Story = {
-  render: () =>
-    root(
-      '/',
-      <StaffDashboardView
-        k={{ ...KPI, approvals: undefined }}
-        todos={staffTodos({ ...KPI, approvals: undefined }, all)}
-        onOpen={noop}
-      />,
-    ),
+  render: () => {
+    const k = { ...KPI, approvals: undefined };
+    return home({ k, todos: staffTodos(k, all), lessons: undefined });
+  },
+};
+export const MS01_LessonsLoading: Story = {
+  render: () => home({ lessons: lessons({ lessons: undefined }) }),
+};
+export const MS01_LessonsFailed: Story = {
+  render: () => home({ lessons: lessons({ lessons: undefined, failed: true }) }),
 };
 export const MS01_Offline: Story = {
-  render: () => (
-    <OfflineFrame>{root('/', <StaffDashboardView k={KPI} onOpen={noop} />)}</OfflineFrame>
-  ),
+  render: () => <OfflineFrame>{home({})}</OfflineFrame>,
 };
 /** FR-PAY-4: ≤ 3 teginish — bildirishnoma → ochish → Tasdiqlash. */
 export const MS02_Review: Story = {

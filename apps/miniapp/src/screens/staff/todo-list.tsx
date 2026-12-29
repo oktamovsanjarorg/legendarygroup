@@ -1,15 +1,34 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { ListItem, Section } from '@lg/ui-tg';
-import { CheckCircle2 } from 'lucide-react';
-import type { TodoItem } from '../../data/staff-todo.js';
+import { type IconTone, ListItem, Section, ToneIcon } from '@lg/ui-tg';
+import { CheckCircle2, Clock, type LucideIcon, UserX } from 'lucide-react';
+import type { OwnIcon, TodoItem } from '../../data/staff-todo.js';
+import { STAFF_ICONS, toneOf } from './menu-icons.js';
 
-const DOT: Record<TodoItem['tone'], string> = {
-  danger: 'bg-danger',
-  warning: 'bg-warning',
-  muted: 'bg-text-muted',
+/** Menyuda bandi yoʻq ishlar belgisi. */
+const OWN: Record<OwnIcon, readonly [LucideIcon, IconTone]> = {
+  unmarked: [Clock, 'red'],
+  oldUnmarked: [Clock, 'amber'],
+  absent: [UserX, 'rose'],
 };
+const isOwn = (icon: TodoItem['icon']): icon is OwnIcon => icon in OWN;
 
-/** «Kutayotgan ishlar» (T-220): nima qilish kerak — gap bilan; bosilsa — aynan o'sha joy. */
+function TodoIcon({ icon }: { icon: TodoItem['icon'] }) {
+  const [Icon, tone] = isOwn(icon) ? OWN[icon] : [STAFF_ICONS[icon], toneOf(icon)];
+  return <ToneIcon icon={Icon} tone={tone} size="md" />;
+}
+
+/** Kutayotgan ish yoʻq — yashil qator. */
+export const AllDone = () => (
+  <div role="status" className="flex gap-3 rounded-[18px] bg-success-bg p-4 text-success">
+    <CheckCircle2 className="mt-0.5 size-5 shrink-0" aria-hidden />
+    <div>
+      <p className="font-semibold">{t.todo.allDone}</p>
+      <p className="text-sm">{t.todo.allDoneHint}</p>
+    </div>
+  </div>
+);
+
+/** «Eʼtibor kerak» (T-220, T-551): belgisi, nomi, qisqa izohi va soni; bosilsa — aynan oʻsha joy. */
 export function TodoList({
   items,
   onOpen,
@@ -17,28 +36,16 @@ export function TodoList({
   items: readonly TodoItem[];
   onOpen: (item: TodoItem) => void;
 }) {
-  if (items.length === 0)
-    return (
-      <div
-        role="status"
-        className="mx-2 flex gap-3 rounded-xl bg-success-bg p-4 text-success desk:mx-0"
-      >
-        <CheckCircle2 className="mt-0.5 size-5 shrink-0" aria-hidden />
-        <div>
-          <p className="font-semibold">{t.todo.allDone}</p>
-          <p className="text-sm">{t.todo.allDoneHint}</p>
-        </div>
-      </div>
-    );
+  if (items.length === 0) return null;
   return (
     <Section title={t.todo.title}>
       {items.map((i) => (
         <ListItem
           key={i.key}
-          title={<span className="font-medium">{i.title}</span>}
+          before={<TodoIcon icon={i.icon} />}
+          title={i.title}
           subtitle={i.hint}
-          before={<span className={`block size-2.5 rounded-full ${DOT[i.tone]}`} aria-hidden />}
-          chevron
+          {...(i.count === undefined ? { chevron: true } : { count: i.count })}
           onClick={() => onOpen(i)}
         />
       ))}

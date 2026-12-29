@@ -19,6 +19,8 @@ export const KPI: StaffKpi = {
   absentToday: 6,
   queue: 3,
   approvals: 2,
+  lessons: 3,
+  marked: 1,
   unmarkedList: [
     {
       id: 'l1',

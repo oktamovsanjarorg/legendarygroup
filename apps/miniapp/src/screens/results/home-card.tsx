@@ -1,6 +1,6 @@
 import type { OverviewResponse } from '@lg/contracts';
 import { resultsMessages as t } from '@lg/i18n';
-import { KpiTile, ListItem, Section } from '@lg/ui-tg';
+import { ListItem, RingRow, Section, SectionTitle } from '@lg/ui-tg';
 import { BarChart3 } from 'lucide-react';
 import { attendanceTone, pctText, testTone } from '../../data/results-format.js';
 
@@ -14,54 +14,64 @@ export interface ResultsHomeCardProps {
   onAttention: () => void;
 }
 
-type TilesProps = Pick<ResultsHomeCardProps, 'total' | 'onOpen' | 'onAttention'>;
+type RingsProps = Pick<ResultsHomeCardProps, 'total' | 'onOpen' | 'onAttention'>;
 
-function Tiles({ total, onOpen, onAttention }: TilesProps) {
-  const values = total
-    ? [pctText(total.attendancePct), pctText(total.testPct), total.attention]
-    : ['…', '…', '…'];
+const LOADING = { attendancePct: null, testPct: null, attention: 0 };
+
+function Rings({ total, onOpen, onAttention }: RingsProps) {
+  const { attendancePct, testPct, attention } = total ?? LOADING;
+  const text = (value: string) => (total ? value : '…');
   return (
-    <div className="grid grid-cols-3 gap-2 desk:gap-3">
-      <KpiTile
-        label={t.kpi.attendance}
-        value={values[0]}
-        tone={attendanceTone(total?.attendancePct ?? null)}
-        onClick={onOpen}
-      />
-      <KpiTile
-        label={t.kpi.tests}
-        value={values[1]}
-        tone={testTone(total?.testPct ?? null)}
-        onClick={onOpen}
-      />
-      <KpiTile
-        label={t.kpi.attention}
-        value={values[2]}
-        tone={total && total.attention > 0 ? 'danger' : 'default'}
-        onClick={onAttention}
-      />
-    </div>
+    <RingRow
+      items={[
+        {
+          label: t.kpi.attendance,
+          text: text(pctText(attendancePct)),
+          percent: attendancePct,
+          tone: attendanceTone(attendancePct),
+          onClick: onOpen,
+        },
+        {
+          label: t.kpi.tests,
+          text: text(pctText(testPct)),
+          percent: testPct,
+          tone: testTone(testPct),
+          onClick: onOpen,
+        },
+        {
+          label: t.kpi.attention,
+          text: text(String(attention)),
+          tone: attention > 0 ? 'danger' : 'default',
+          onClick: onAttention,
+        },
+      ]}
+    />
   );
 }
 
 /**
- * Bosh sahifadagi «Oʻquvchilar natijasi» (T-227): shu oy uch raqam va «Natijalar»ga bitta bosish.
+ * Bosh sahifadagi «Oʻquvchilar natijasi» (T-227): shu oy uch halqa va «Natijalar»ga bitta bosish.
  * Raqamlar yuklanmasa ham havola qoladi — bosh sahifa shu blok sababli yiqilmaydi.
  */
 export function ResultsHomeCard({ total, failed, onOpen, onAttention }: ResultsHomeCardProps) {
   return (
     <section className="flex flex-col gap-2" aria-busy={!total && !failed}>
-      <h2 className="px-1 text-[15px] font-semibold text-text-muted">{u.homeTitle}</h2>
-      {!failed && <Tiles total={total} onOpen={onOpen} onAttention={onAttention} />}
-      <Section>
-        <ListItem
-          before={<BarChart3 className="size-5" aria-hidden />}
-          title={u.title}
-          subtitle={failed ? u.homeFailed : u.homeHint}
-          chevron
-          onClick={onOpen}
-        />
-      </Section>
+      <SectionTitle action={failed ? undefined : { label: u.title, onClick: onOpen }}>
+        {u.homeTitle}
+      </SectionTitle>
+      {failed ? (
+        <Section>
+          <ListItem
+            before={<BarChart3 className="size-5" aria-hidden />}
+            title={u.title}
+            subtitle={u.homeFailed}
+            chevron
+            onClick={onOpen}
+          />
+        </Section>
+      ) : (
+        <Rings total={total} onOpen={onOpen} onAttention={onAttention} />
+      )}
     </section>
   );
 }

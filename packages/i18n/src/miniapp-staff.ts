@@ -34,7 +34,7 @@ export const staffMessages = {
   staffMore: {
     title: 'Yana',
     other: 'Boshqa imkoniyatlar',
-    otherRest: '{names} va yana {n} ta',
+    otherRest: '{names} va yana {n}\u00a0ta',
     search: 'Nima kerak?',
     clear: 'Tozalash',
     empty: 'Bunday boʻlim topilmadi',
@@ -58,7 +58,7 @@ export const staffMessages = {
     },
     items: {
       newStudent: 'Yangi oʻquvchi',
-      pay: 'Toʻlov kiritish',
+      pay: 'Toʻlovlar',
       debtors: 'Qarzdorlar',
       payments: 'Toʻlovlar tarixi',
       discounts: 'Chegirmalar',
@@ -94,12 +94,6 @@ export const staffMessages = {
       sessions: 'Kompyuterdagi kirishlar',
       audit: 'Kim nima qildi',
     },
-  },
-  dashboard: {
-    title: 'Bugun',
-    revenue: 'Bugungi tushum',
-    attendance: 'Bugungi davomat',
-    vsYesterday: 'kecha: {v}',
   },
   review: {
     title: 'Toʻlov cheklari',

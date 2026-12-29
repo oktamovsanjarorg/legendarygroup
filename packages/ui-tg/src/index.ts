@@ -26,6 +26,7 @@ export * from './check-item.js';
 export * from './command-palette.js';
 export * from './desk.js';
 export * from './count-badge.js';
+export * from './count-tile.js';
 export * from './side-nav.js';
 export * from './states.js';
 export * from './status-chip.js';

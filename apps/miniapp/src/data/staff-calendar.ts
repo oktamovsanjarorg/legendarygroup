@@ -37,11 +37,12 @@ export function lessonActions(l: LessonDto, today: string) {
 }
 
 /** Hafta darslari (bitta so'rov — kunlar orasida kutmasdan). */
-export function useWeekLessons(date: string) {
+export function useWeekLessons(date: string, enabled = true) {
   const api = useApi();
   const week = weekDates(date);
   return useQuery({
     queryKey: [...ORG_KEY, 'week', week[0]],
+    enabled,
     queryFn: () => api.request<LessonDto[]>(`/lessons?from=${week[0]}&to=${week[6]}`),
     placeholderData: keepPreviousData,
   });

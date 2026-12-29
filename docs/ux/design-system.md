@@ -65,6 +65,7 @@ ko'rinadi va bosiladi.
 | `QuickActions`     | bosh sahifa tugmalari            | 4 tasi bir qatorda, < 375 px da 2 × 2; son belgisi                              |
 | `HeroCard`         | bosh sahifa koʻk kartasi         | 1–2 katta son, izoh, bosilsa roʻyxat                                            |
 | `LessonRow`        | dars qatori                      | belgilash kerak / hozir / belgilangan / keyinroq; oʻngda tugma yoki holat       |
+| `CountTile`        | sonli katak («Qabul»)            | belgisi, soni, nomi (ikki qatorgacha)                                           |
 | `Ring`, `RingRow`  | natija foizlari                  | foizli halqa, doiradagi son, maʼlumot yoʻq                                      |
 | `BarRow`           | tushum va ulushlar               | nomi, soni, chiziq, izoh                                                        |
 | `Avatar`           | odam roʻyxatlari, karta          | bosh harflar, rangi ismdan; 3 oʻlcham                                           |

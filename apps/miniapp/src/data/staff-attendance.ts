@@ -42,10 +42,11 @@ export function perLesson(g: GroupAttendance) {
   });
 }
 
-export function useDayAttendance(date: string) {
+export function useDayAttendance(date: string, enabled = true) {
   const api = useApi();
   return useQuery({
     queryKey: [...KEY, 'day', date],
+    enabled,
     queryFn: () => api.request<DayAttendance>(`/attendance/day?date=${date}`),
     placeholderData: keepPreviousData,
     refetchOnMount: 'always',
