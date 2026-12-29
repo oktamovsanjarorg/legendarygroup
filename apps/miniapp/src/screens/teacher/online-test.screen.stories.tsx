@@ -1,10 +1,15 @@
-import type { TestRaschView } from '@lg/contracts';
+import type { OnlineTestView, TestRaschView, TestResultItem } from '@lg/contracts';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { stateStories } from '../story-kit.js';
 import { OnlineKeyView } from './online-key.js';
+import { OnlinePageView } from './online-page.js';
 import { OnlineRasch } from './online-rasch.js';
+import { TESTS_NOW } from './tests-mock.js';
 
 const noop = () => undefined;
-const meta: Meta = { title: 'miniapp/Ustoz/MT-13–14 Kalit va daraja (T-280, T-281, T-541)' };
+const meta: Meta = {
+  title: 'miniapp/Ustoz/MT-13–14 Test ichi, kalit va daraja (T-280, T-281, T-541, T-555)',
+};
 export default meta;
 type Story = StoryObj<typeof meta>;
 
@@ -70,3 +75,85 @@ export const RaschNoSubject: Story = {
 export const RaschLegacy: Story = {
   render: () => <OnlineRasch rasch={{ ...ready, legacy: true, needed: 15, attempts: 18 }} />,
 };
+
+const sent: OnlineTestView = {
+  id: 't',
+  groupId: 'g1',
+  targets: { groups: [{ id: 'g1', name: '9-A matematika' }], students: [] },
+  title: '5-mavzu: kasrlar',
+  date: '2026-12-26',
+  mode: 'online',
+  questionCount: 5,
+  scale: 'percent',
+  settings: { variants: 4, timeLimitMin: 20, closesAt: '2026-12-27T15:00:00Z' },
+  sections: [],
+  fileId: 'f',
+  hasQuestions: false,
+  keyVersion: 1,
+  keyCount: 5,
+  state: 'open',
+  audience: 11,
+  published: false,
+  unsentResults: false,
+};
+const results: TestResultItem[] = ['Rahimov Sardor', 'Toʻrayev Bekzod', 'Yusupov Azizbek'].map(
+  (studentName, i) => ({
+    id: `r${i}`,
+    testId: 't',
+    studentId: `s${i}`,
+    studentName,
+    score: i === 0 ? 5 : 4,
+    percentage: i === 0 ? 100 : 80,
+    sectionScores: [],
+    version: 1,
+    createdAt: '',
+    updatedAt: '',
+  }),
+);
+const analysis = {
+  testId: 't',
+  attempts: 3,
+  questions: [100, 66.7, 100, 66.7, 100].map((correctPct, i) => ({
+    q: i + 1,
+    void: false,
+    correctPct,
+    blankPct: 0,
+    discrimination: null,
+    options: {},
+  })),
+  hardest: [2, 4, 1, 3, 5],
+};
+const page = {
+  test: sent,
+  analysis,
+  results,
+  rasch: { ...ready, attempts: 3, preliminary: true, students: students.slice(0, 3) },
+  nowMs: TESTS_NOW,
+  file: null,
+  onRetryResults: noop,
+  onOpen: noop,
+  onClose: noop,
+  onEditKey: noop,
+  onWhom: noop,
+  onPaper: noop,
+  onFile: noop,
+};
+
+export const Page: Story = { tags: ['primary'], render: () => <OnlinePageView {...page} /> };
+export const PageNobodyDone: Story = {
+  render: () => (
+    <OnlinePageView
+      {...page}
+      test={{ ...sent, keyCount: 4 }}
+      results={[]}
+      analysis={{ ...analysis, attempts: 0, questions: [], hardest: [] }}
+      rasch={undefined}
+    />
+  ),
+};
+export const PageResultsFailed: Story = {
+  render: () => <OnlinePageView {...page} results={undefined} resultsFailed />,
+};
+export const Loading: Story = stateStories.Loading;
+export const Error: Story = stateStories.Error;
+export const Forbidden: Story = stateStories.Forbidden;

@@ -11,13 +11,13 @@ import { overviewMock } from '../results/results-mock.js';
 import { StaffMoreView, StaffOtherView } from './more.js';
 import { ROLE_PERMISSIONS } from '@lg/contracts';
 import { staffMenuFor } from '../../data/staff-menu.js';
-import { APPROVALS, GUARDIANS, KPI, QUEUE, STUDENTS } from './mock.js';
+import { APPROVALS, KPI, QUEUE, STUDENTS } from './mock.js';
 import { ReviewView } from './review.js';
 import { matchStudents, SearchView } from './search.js';
 import { StudentListView } from './student-list.js';
 import { DEFAULT_FILTERS } from '../../data/staff-students.js';
 import { groupOptions, subjectOptions } from '../../data/student-filter-options.js';
-import { StudentCardView } from './student-card.js';
+import { CardStory } from './student-card-story.js';
 
 const noop = () => undefined;
 const meta: Meta = { title: 'miniapp/Xodim/MS-01–06' };
@@ -60,7 +60,7 @@ const LESSONS: readonly HomeLesson[] = [
   row('l4', '14:00', '15:30', { state: 'cancelled', group: 'Fizika 10-sinf' }),
   row('l5', '16:00', '17:30', { group: 'Kimyo 11-sinf', teacher: null, room: null }),
 ];
-const lessons = (p: Partial<HomeLessonsProps>) => (
+const lessons = (p: Partial<HomeLessonsProps<HomeLesson>>) => (
   <HomeLessons
     date={TODAY}
     today={TODAY}
@@ -250,7 +250,7 @@ export const MS04_ListEmpty: Story = {
 };
 export const MS05_Card: Story = {
   tags: ['primary'],
-  render: () => <StudentCardView s={student} guardians={GUARDIANS} onResults={noop} />,
+  render: () => root('/search', <CardStory s={student} />),
 };
 const moreMenu = staffMenuFor(ROLE_PERMISSIONS.director);
 /** MS-06 Yana — Direktor. */

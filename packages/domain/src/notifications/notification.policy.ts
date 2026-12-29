@@ -7,7 +7,7 @@ export const NOTIFICATION_TITLES_UZ: Record<NotificationType, string> = {
   billing_invoice_created: 'Yangi toʻlov hisobi',
   billing_payment_confirmed: 'Toʻlov qabul qilindi',
   billing_reminder: 'Toʻlov muddati eslatmasi',
-  grade_recorded: 'Yangi baho',
+  grade_recorded: 'Ustoz izohi',
   test_results_published: 'Test natijasi',
   weekly_parent_report: 'Haftalik xulosa',
   monthly_parent_report: 'Oylik hisobot',
@@ -132,9 +132,10 @@ const TEMPLATE_RENDERERS: Record<NotificationType, TemplateRenderer> = {
     title: 'Toʻlov eslatmasi',
     body: `Hurmatli ota-ona! ${p.studentName ?? 'Oʻquvchi'} boʻyicha toʻlanmagan summa: ${p.amount ?? ''}${p.dueDate ? `, muddat: ${p.dueDate}` : ''}.`,
   }),
+  // BR-31b: kunlik baho uchun alohida xabar yoʻq — tur ustoz izohini olib boradi.
   grade_recorded: (p) => ({
-    title: 'Yangi baho',
-    body: `${p.studentName ?? 'Oʻquvchi'} ${p.groupName ?? 'Guruh'} fanidan baho oldi: ${p.grade ?? ''}.`,
+    title: 'Ustoz izohi',
+    body: `${p.studentName ?? 'Farzandingiz'}, ${p.when ?? 'bugun'} ${p.groupName ?? 'guruh'} darsi:\n${String(p.comment ?? '')}`,
   }),
   test_results_published: (p) => ({
     title: 'Test natijasi',

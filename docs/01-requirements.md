@@ -35,7 +35,7 @@ Har bir talab ID'ga ega (`FR-<modul>-<raqam>`). Vazifalar ([09-tasks.md](09-task
 
 ## ATT — Davomat
 
-- **FR-ATT-1** Ustoz Mini App'da bugungi darslarini ko'radi → guruh → ro'yxat; har o'quvchi uchun: ✅ keldi / ❌ kelmadi / ⏰ kechikdi (daqiqa). 📝 «Sababli» qoʻlda qoʻyilmaydi — oldindan aytilganda oʻzi chiqadi (BR-31a).
+- **FR-ATT-1** Ustoz Mini App'da bugungi darslarini ko'radi → guruh → ro'yxat; har o'quvchi uchun: ✅ keldi / ❌ kelmadi / ⏰ kechikdi (daqiqa, ism oynasida). 📝 «Sababli» qoʻlda qoʻyilmaydi — oldindan aytilganda oʻzi chiqadi (BR-31a).
 - **FR-ATT-2** Standart holat "keldi" — ustoz faqat istisnolarni bosadi (tezlik uchun).
 - **FR-ATT-3** Davomat saqlangach, "kelmadi" va "kech qoldi" (≥ 15 daq, sozlanadi — BR-10) bo'yicha ota-onaga bot xabari — 3 daqiqalik tuzatish oynasidan keyin, jami ≤ 5 daqiqa (BR-31). Oyna sozlamada 1–30 daqiqa (Q-107): uzunroq oyna — Direktor tanlovi, standart 3 daqiqa maqsadga mos.
 - **FR-ATT-4** Davomatni tahrirlash: ustoz — dars kunidan keyin 3 kungacha (shu oy ichida, BR-30); keyin Admin/Director. Sabab ixtiyoriy, har tuzatish audit'ga yoziladi (T-537).
@@ -47,7 +47,7 @@ Har bir talab ID'ga ega (`FR-<modul>-<raqam>`). Vazifalar ([09-tasks.md](09-task
 ## GRD — Natijalar (baholash)
 
 - **FR-GRD-1** Har dars uchun baho (sozlanadigan shkala; standart 0–5 yoki 0–100) — turlari: uy vazifasi, darsdagi faollik (guruh sozlamasida qaysilari yoqilgani).
-- **FR-GRD-2** Ustoz izohi — o'quvchi bo'yicha matnli fikr (dars yoki oy bo'yicha). Ota-onaga ko'rinadigan / ichki (faqat xodimlar) belgisi.
+- **FR-GRD-2** Ustoz izohi — o'quvchi bo'yicha matnli fikr (dars yoki oy bo'yicha). Ota-onaga ko'rinadigan / ichki (faqat xodimlar) belgisi. Ota-onaga atalgani botga ham boradi (BR-31b).
 - **FR-GRD-3** Testlar: test yaratish (nomi, sana, guruh, maks. ball, bo'limlar).
 - **FR-GRD-4** **Excel import**: `.xlsx` yuklash → ustunlarni moslashtirish (o'quvchi ismi/ID, ball, bo'limlar) → oldindan ko'rish → xatolar (topilmagan o'quvchi, noto'g'ri ball) ko'rsatiladi → tasdiqlash. Namuna shablon yuklab olish. Moslashtirish sozlamasi keyingi importlar uchun eslab qolinadi.
 - **FR-GRD-4a** **Ustoz kodi** (titul varaq uchun): har ustozning o'z kod bazasi — o'quvchiga 3 xonali kod (1–999) ustozning o'zi beradi, tizim bo'sh kodni taklif qiladi; bir ustozda kod takrorlanmaydi, turli ustozlarda bir xil kod bo'lishi mumkin. Excel shabloni va importi testni yaratgan ustozning kodlari bilan ishlaydi (titul skaneri qo'shgan nollar — `007` — mos keladi); kod berilmagan o'quvchi — umumiy raqam (`LG-10001`) bilan (T-128, Q-92).

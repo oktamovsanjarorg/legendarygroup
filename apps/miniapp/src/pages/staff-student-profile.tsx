@@ -1,4 +1,4 @@
-import type { StudentAccessCodeResult, StudentDetail, StudentGuardian } from '@lg/contracts';
+import type { StudentDetail, StudentGuardian } from '@lg/contracts';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useClock } from '../data/deps.js';
@@ -15,7 +15,7 @@ import {
   useGuardianLookup,
 } from '../data/staff-profile.js';
 import { useStudentCard } from '../data/staff.js';
-import { StudentAccessView, StudentAttendanceView } from '../screens/staff/student-access.js';
+import { StudentAttendanceView } from '../screens/staff/student-attendance.js';
 import { StudentEditView } from '../screens/staff/student-edit.js';
 import {
   GuardianEditView,
@@ -34,6 +34,7 @@ function StudentEditor({ student }: { student: StudentDetail }) {
   const toStudent = useToStudent();
   const today = useClock().today();
   const call = useStaffCall();
+  const unlink = useStaffCall();
   const [form, setForm] = useState(() => studentForm(student));
   const back = () => toStudent(student.id);
   const save = () => {
@@ -43,13 +44,18 @@ function StudentEditor({ student }: { student: StudentDetail }) {
   };
   return (
     <>
-      <ErrorNotice error={call.error} />
+      <ErrorNotice error={call.error ?? unlink.error} />
       <StudentEditView
         form={form}
         today={today}
         saving={call.isPending}
         onForm={setForm}
         onSave={save}
+        telegram={{
+          linked: student.telegramLinked,
+          busy: unlink.isPending,
+          onUnlink: () => unlink.mutate({ path: `/students/${student.id}/telegram-unlink` }),
+        }}
       />
     </>
   );
@@ -168,31 +174,6 @@ export function StaffGuardianEditPage() {
           <GuardianUnlinker studentId={id} g={g} />
         );
       }}
-    </QueryView>
-  );
-}
-
-/** O'quvchining Mini App kirishi (T-126). */
-export function StaffStudentAccessPage() {
-  const { id } = useParams({ from: '/staff/student/$id/access' });
-  const code = useStaffCall<StudentAccessCodeResult>();
-  const unlink = useStaffCall();
-  return (
-    <QueryView query={useStudentCard(id)}>
-      {(d) => (
-        <>
-          <ErrorNotice error={code.error ?? unlink.error} />
-          <StudentAccessView
-            student={d.student.fullName}
-            telegramLinked={d.student.telegramLinked}
-            codeSet={d.student.accessCodeSet}
-            newCode={code.data?.code ?? null}
-            busy={code.isPending || unlink.isPending}
-            onGenerate={() => code.mutate({ path: `/students/${id}/access-code` })}
-            onUnlink={() => unlink.mutate({ path: `/students/${id}/telegram-unlink` })}
-          />
-        </>
-      )}
     </QueryView>
   );
 }

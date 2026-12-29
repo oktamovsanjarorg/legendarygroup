@@ -23,10 +23,28 @@ describe('Pastki panel ichki sahifalarda (T-545)', () => {
       expect([path, activeTab(tabs, path)]).toEqual([path, tab]);
   });
 
-  it('ruxsati yoʻq tab yoʻli — «Yana»; boshqa rolda oʻzgarishsiz', () => {
+  it('ruxsati yoʻq tab yoʻli — «Yana»; oʻquvchida oʻzgarishsiz', () => {
     expect(activeTab(tabsFor('admin', []), '/staff/pay')).toBe(MORE_PATH);
+    const student = tabsFor('student', ROLE_PERMISSIONS.student);
+    expect(hasMore(student)).toBe(false);
+    expect(activeTab(student, '/absence')).toBe('/absence');
+  });
+
+  it('ustoz (T-557): dars — «Davomat», guruh va oʻquvchi — «Oʻquvchilar», qolgani — «Yana»', () => {
     const teacher = tabsFor('teacher', ROLE_PERMISSIONS.teacher);
-    expect(hasMore(teacher)).toBe(false);
-    expect(activeTab(teacher, '/tests')).toBe('/tests');
+    expect(teacher.map((x) => x.to)).toEqual(['/', '/attendance', '/groups', '/tests', '/profile']);
+    expect(hasMore(teacher)).toBe(true);
+    for (const [path, tab] of [
+      ['/lesson/1', '/attendance'],
+      ['/lesson/1/quick-test', '/attendance'],
+      ['/group/1/student/2', '/groups'],
+      ['/results/student/2', '/groups'],
+      ['/tests/new', '/tests'],
+      ['/schedule', '/profile'],
+      ['/payroll/1', '/profile'],
+      ['/staff/chat', '/profile'],
+      ['/results/overview', '/profile'],
+    ] as const)
+      expect([path, activeTab(teacher, path)]).toEqual([path, tab]);
   });
 });

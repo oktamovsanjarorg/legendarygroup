@@ -109,7 +109,8 @@ export function StaffLessonAttendancePage() {
                 students={a.students}
                 saved={a.saved}
                 attendanceLocked={lockedText(a, today)}
-                grades={gr.kinds.length > 0 ? gr : null}
+                today={today}
+                grades={gr}
                 saving={s.saving}
                 onSave={s.save}
                 onResults={results(a.groupId)}

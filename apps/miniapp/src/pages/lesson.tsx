@@ -73,7 +73,8 @@ export function LessonPage() {
                 saved={a.saved}
                 attendanceLocked={lockedText(a, today)}
                 attendanceNote={editNote(a, today)}
-                grades={gr.kinds.length > 0 ? gr : null}
+                today={today}
+                grades={gr}
                 gradesLocked={gr.date > today}
                 saving={s.saving}
                 onSave={s.save}

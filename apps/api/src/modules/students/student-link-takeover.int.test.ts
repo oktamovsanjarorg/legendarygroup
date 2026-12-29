@@ -1,9 +1,8 @@
-import { type BotStudentLinkResult, type StudentAccessCodeResult } from '@lg/contracts';
 import { closeDb, createDb, type Database, seed, students, users } from '@lg/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { tokensForAllRoles } from '../../test/role-tokens.js';
-import { TEST_ENV } from '../../test/env.js';
+import { joinOnBot } from '../../test/link-student.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
 
 let t: TestApp;
@@ -31,36 +30,20 @@ const call = (url: string, payload?: object) =>
     headers: { authorization: `Bearer ${adminToken}` },
   });
 
-const link = (telegramId: bigint, phone: string, code: string) =>
-  t.app.inject({
-    method: 'POST',
-    url: '/internal/student/link',
-    headers: {
-      'content-type': 'application/json',
-      'x-internal-token': TEST_ENV.INTERNAL_API_TOKEN,
-    },
-    payload: { telegramId: String(telegramId), phone, code },
-  });
+const newStudent = async (fullName: string, phone: string) =>
+  (await call('students', { fullName, phone })).json<{ id: string }>().id;
 
 describe('T-126 review: oʻquvchi oqimi mavjud akkauntning Telegram bogʻlanishini almashtirmaydi', () => {
-  it('telefoni mos, lekin boshqa Telegram`ga bogʻlangan foydalanuvchi → in_use, telegram_id oʻzgarmaydi', async () => {
+  it('telefoni mos, lekin boshqa Telegramʼga bogʻlangan foydalanuvchi → in_use, telegram_id oʻzgarmaydi', async () => {
     const phone = '+998909990011';
     const staffTg = baseTg + 1n;
     const [staff] = await db
       .insert(users)
       .values({ fullName: 'Ustoz Ota', phone, telegramId: staffTg, status: 'active' })
       .returning();
+    const sId = await newStudent('Ustoz Farzandi', phone);
 
-    const created = await call('students', {
-      fullName: 'Ustoz Farzandi',
-      phone: '+998909990022',
-      guardians: [{ fullName: 'Ustoz Ota', phone, relation: 'father' }],
-    });
-    const sId = created.json<{ id: string }>().id;
-    const code = (await call(`students/${sId}/access-code`)).json<StudentAccessCodeResult>().code;
-
-    const res = await link(baseTg + 2n, phone, code);
-    expect(res.json<BotStudentLinkResult>().result).toBe('in_use');
+    expect((await joinOnBot(t, baseTg + 2n, 'Ustoz Farzandi', phone)).result).toBe('in_use');
 
     const [after] = await db.select().from(users).where(eq(users.id, staff!.id));
     expect(after?.telegramId).toBe(staffTg);
@@ -68,38 +51,40 @@ describe('T-126 review: oʻquvchi oqimi mavjud akkauntning Telegram bogʻlanishi
     expect(s?.userId).toBeNull();
   });
 
-  it('telefoni mos, Telegram`siz foydalanuvchi → bogʻlanadi', async () => {
+  it('telefoni mos, Telegramʼsiz foydalanuvchi → bogʻlanadi', async () => {
     const phone = '+998909990033';
     const [u] = await db
       .insert(users)
-      .values({ fullName: 'Ona', phone, status: 'active' })
+      .values({ fullName: 'Eski Akkaunt', phone, status: 'active' })
       .returning();
-    const created = await call('students', {
-      fullName: 'Ona Farzandi',
-      guardians: [{ fullName: 'Ona', phone, relation: 'mother' }],
-    });
-    const sId = created.json<{ id: string }>().id;
-    const code = (await call(`students/${sId}/access-code`)).json<StudentAccessCodeResult>().code;
-
+    await newStudent('Akkauntli Bola', phone);
     const tg = baseTg + 3n;
-    expect((await link(tg, phone, code)).json<BotStudentLinkResult>().result).toBe('linked');
+    expect((await joinOnBot(t, tg, 'Akkauntli Bola', phone)).result).toBe('linked');
     const [after] = await db.select().from(users).where(eq(users.id, u!.id));
     expect(after?.telegramId).toBe(tg);
   });
 
   it('oʻquvchi boshqa Telegramga bogʻlangan → in_use; oʻsha Telegram qayta → already_linked', async () => {
     const phone = '+998909990044';
-    const created = await call('students', { fullName: 'Ikki Telegram', phone });
-    const sId = created.json<{ id: string }>().id;
-    const code = (await call(`students/${sId}/access-code`)).json<StudentAccessCodeResult>().code;
-
+    await newStudent('Ikki Telegram', phone);
     const tg = baseTg + 4n;
-    expect((await link(tg, phone, code)).json<BotStudentLinkResult>().result).toBe('linked');
-    expect((await link(baseTg + 5n, phone, code)).json<BotStudentLinkResult>().result).toBe(
-      'in_use',
-    );
-    expect((await link(tg, phone, code)).json<BotStudentLinkResult>().result).toBe(
-      'already_linked',
-    );
+    expect((await joinOnBot(t, tg, 'Ikki Telegram', phone)).result).toBe('linked');
+    expect((await joinOnBot(t, baseTg + 5n, 'Ikki Telegram', phone)).result).toBe('in_use');
+    expect((await joinOnBot(t, tg, 'Ikki Telegram', phone)).result).toBe('already_linked');
+  });
+
+  it('ichki endpoint notoʻgʻri token bilan → rad', async () => {
+    const res = await t.app.inject({
+      method: 'POST',
+      url: '/internal/join',
+      headers: { 'x-internal-token': 'wrong' },
+      payload: {
+        telegramId: '1',
+        fullName: 'Ali Vali',
+        phone: '+998909990044',
+        phoneVerified: true,
+      },
+    });
+    expect([401, 403]).toContain(res.statusCode);
   });
 });

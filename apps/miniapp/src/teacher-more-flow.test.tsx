@@ -1,4 +1,4 @@
-import { appWebApp } from './test-webapp.js';
+import { appWebApp, narrow } from './test-webapp.js';
 import { miniappMessages as t } from '@lg/i18n';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -24,16 +24,17 @@ const withPayroll = () => {
 };
 
 const openMore = async () => {
+  narrow();
   withPayroll();
   render(<App webApp={appWebApp()} clock={CLOCK} />);
   await userEvent.click(await screen.findByRole('button', { name: t.tabs.more }));
 };
 
-describe('T-218 ustoz «Yana»: natijalar, eʼlon, oylik, sozlamalar', () => {
-  it('«Yana»da barcha bandlar bor; «Testlar» bu yerda emas — pastki menyuda (T-535)', async () => {
+describe('T-218 ustoz «Yana»: eʼlon va sozlamalar', () => {
+  it('«Yana»da faqat ruxsati bor bandlar; «Testlar» bu yerda emas — pastki menyuda (T-535)', async () => {
     setupApi({});
     await openMore();
-    for (const label of [t.payroll.results, t.payroll.announce, t.payroll.settings]) {
+    for (const label of [t.payroll.announce, t.teacherMore.settings]) {
       expect(await screen.findByText(label)).toBeTruthy();
     }
     await userEvent.click(screen.getByRole('button', { name: t.tabs.tests }));

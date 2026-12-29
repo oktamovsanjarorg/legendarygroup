@@ -10,7 +10,6 @@ let t: TestApp;
 let db: Database;
 let tokens: Map<RoleCode, string>;
 let tg = 910_000_000;
-let studentCode = '';
 
 const now = () => String(Math.floor(Date.now() / 1000));
 const initDataFor = (id: number) =>
@@ -46,24 +45,7 @@ beforeAll(async () => {
       guardians: [{ fullName: 'Karimova Ona', phone: '+998931234567', relation: 'mother' }],
     },
   });
-  // O'quvchi oqimi uchun alohida oila: ota-ona raqami boshqa Telegram'ga bog'lanmagan bo'lsin.
-  const pupil = await t.app.inject({
-    method: 'POST',
-    url: '/api/students',
-    headers: admin,
-    payload: {
-      fullName: 'Toshmatov Oʻquvchi',
-      guardians: [{ fullName: 'Toshmatova Ona', phone: '+998935556677', relation: 'mother' }],
-    },
-  });
   expect(created.statusCode).toBe(201);
-  const { id } = pupil.json<{ id: string }>();
-  const issued = await t.app.inject({
-    method: 'POST',
-    url: `/api/students/${id}/access-code`,
-    headers: admin,
-  });
-  studentCode = issued.json<{ code: string }>().code;
 });
 
 afterAll(async () => {
@@ -126,20 +108,6 @@ describe('Q-111: Mini App ichida bogʻlanish (botsiz)', () => {
       contact: contactFor(id, '+998931234567'),
     });
     expect(bad.statusCode).toBe(401);
-  });
-
-  it('oʻquvchi: ota-ona raqami + kod — bogʻlanadi; notoʻgʻri kod — invalid', async () => {
-    const id = (tg += 1);
-    const base = { initData: initDataFor(id), contact: contactFor(id, '+998935556677') };
-    const wrong = await post('auth/telegram/student', {
-      ...base,
-      code: '000000' === studentCode ? '111111' : '000000',
-    });
-    expect(wrong.json<{ result: string }>().result).toBe('invalid');
-    const ok = await post('auth/telegram/student', { ...base, code: studentCode });
-    expect(ok.json<{ result: string }>().result).toBe('linked');
-    const r = (await signIn(id)).json<TelegramAuthResult>();
-    expect(r.next === 'done' && r.user.activeRole).toBe('student');
   });
 });
 

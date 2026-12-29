@@ -65,7 +65,6 @@ export const staffStudentMessages = {
     billing: 'Hisoblanmoqda…',
     edit: 'Maʼlumotlarni tahrirlash',
     info: 'Maʼlumotlar',
-    saved: 'Saqlandi.',
     save: 'Saqlash',
     fullName: 'Familiya va ism',
     birthDate: 'Tugʻilgan sana',
@@ -77,17 +76,10 @@ export const staffStudentMessages = {
     grade: 'Sinf',
     source: 'Qayerdan eshitgan',
     notes: 'Izoh (faqat xodimlar koʻradi)',
-    finance: 'Hisob va toʻlovlar',
     attendance: 'Davomat',
-    access: 'Mini Appʼga kirish',
-    groupsHint: 'Koʻchirish, muzlatish, chegirma yoki chiqarish uchun guruhni bosing.',
     pastGroups: 'Oldingi guruhlar',
     endReasons: { left: 'ketgan', transferred: 'koʻchirilgan', finished: 'tugatgan' },
     addGroup: 'Guruhga yozish',
-    /** 45-band: oʻquvchi allaqachon guruhda boʻlsa. */
-    addAnotherGroup: 'Yana bir guruhga qoʻshish',
-    multiGroupHint: 'Bir oʻquvchi bir nechta guruhda oʻqiy oladi; toʻlov har guruhga alohida.',
-    addGuardian: 'Ota-ona qoʻshish',
     noGuardians: 'Ota-ona kiritilmagan — xabarlar hech kimga bormaydi.',
     primary: 'asosiy',
     muted: 'xabar olmaydi',
@@ -173,26 +165,6 @@ export const staffStudentMessages = {
     unlinkTitle: '{name} bu oʻquvchidan uzilsinmi?',
     unlinkText: 'U bu farzand haqida xabar olmaydi va maʼlumotlarini koʻrmaydi.',
   },
-  /** Oʻquvchining Mini Appʼga kirishi (T-126). */
-  staffAccess: {
-    title: 'Mini Appʼga kirish',
-    telegram: 'Telegram',
-    linked: 'Bogʻlangan',
-    notLinked: 'Bogʻlanmagan',
-    code: 'Kirish kodi',
-    codeSet: 'Berilgan',
-    codeNotSet: 'Berilmagan',
-    generate: 'Kod yaratish',
-    regenerate: 'Yangi kod yaratish',
-    generateTitle: 'Yangi kod yaratilsinmi?',
-    generateText: 'Eski kod darhol ishlamay qoladi.',
-    newCode: 'Kodni oʻquvchiga ayting — u qayta koʻrsatilmaydi.',
-    copy: 'Nusxalash',
-    copied: 'Nusxalandi',
-    unlink: 'Telegramʼni uzish',
-    unlinkTitle: 'Oʻquvchining Telegramʼi uzilsinmi?',
-    unlinkText: 'U ilovaga faqat yangi kod bilan qayta kiradi.',
-  },
   staffStudentAttendance: {
     title: 'Davomat',
     empty: 'Bu oyda davomat yozilmagan.',
@@ -242,7 +214,6 @@ export const staffStudentMessages = {
   },
   /** Oʻquvchi hisobi (T-153): qarz, oylik hisoblar, toʻlovlar, avansni qaytarish. */
   staffFinance: {
-    title: 'Hisob va toʻlovlar',
     debt: 'Qarz',
     advance: 'Oldindan toʻlangan',
     settled: 'Qarz yoʻq',
@@ -256,7 +227,6 @@ export const staffStudentMessages = {
     lines: 'Qatorlar',
     waive: 'Jarimani bekor qilish',
     waiveHint: 'Jarima summasi qarzdan ayriladi. Toʻlangan jarima bekor qilinmaydi.',
-    waived: 'Jarima bekor qilindi.',
     refund: 'Oldindan toʻlanganni qaytarish',
     refundAmount: 'Qaytariladigan summa',
     refundMax: 'Oldindan toʻlangan: {amount}. Undan ortiq qaytarib boʻlmaydi.',
@@ -264,7 +234,6 @@ export const staffStudentMessages = {
     refundMethod: 'Qanday qaytariladi',
     refundSave: 'Qaytarish · {amount}',
     refundRequestHint: 'Pul qaytarishni Director tasdiqlaydi — soʻrov yuboriladi.',
-    refunded: 'Qaytarish yozildi.',
     requestSent: 'Soʻrov Directorga yuborildi.',
   },
   /** MS-17 Chegirmalar (T-141, BR-18). */
@@ -294,6 +263,6 @@ export const staffStudentMessages = {
   /** T-318: MS-04 filtri — ota-onasi botga ulanmagan oʻquvchilar (xabar bormaydi). */
   parentBot: {
     filter: 'Ota-ona botda emas',
-    hint: 'Bu oʻquvchilarning ota-onasiga bot xabarlari bormaydi. Kartochkani oching va «Ota-onani taklif qilish» havolasini yuboring.',
+    hint: 'Bu oʻquvchilarning ota-onasiga bot xabarlari bormaydi. Kartani oching va «Taklif havolasi»ni yuboring.',
   },
 } as const;

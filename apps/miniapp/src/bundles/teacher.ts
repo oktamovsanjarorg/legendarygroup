@@ -2,14 +2,14 @@
 export { LessonPage } from '../pages/lesson.js';
 export { LessonGradesPage } from '../pages/lesson-grades.js';
 export { TeacherCommentPage, TeacherStudentPage } from '../pages/student.js';
+export { TeacherGroupPage, TeacherSchedulePage } from '../pages/teacher.js';
+export { TeacherAttendancePage, TeacherTodayPage } from '../pages/teacher-day.js';
 export {
-  TeacherGroupPage,
-  TeacherGroupsPage,
+  TeacherMorePage,
+  TeacherPayrollListPage,
   TeacherPayrollPage,
-  TeacherProfilePage,
-  TeacherSchedulePage,
-  TeacherTodayPage,
-} from '../pages/teacher.js';
+} from '../pages/teacher-more.js';
+export { TeacherStudentsPage } from '../pages/teacher-students.js';
 export { TeacherAnnouncePage } from '../pages/teacher-announce.js';
 export { TeacherCodesPage } from '../pages/teacher-codes.js';
 export { TeacherPickGroupPage } from '../pages/teacher-pick.js';
