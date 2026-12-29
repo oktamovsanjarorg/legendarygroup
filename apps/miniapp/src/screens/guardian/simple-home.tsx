@@ -147,7 +147,7 @@ function PaidLine({ child, onReceipt }: { child: ChildSummary } & Pick<Props, 'o
   return <PaidMonthsRow row={paid} onOpen={no && onReceipt ? () => onReceipt(no) : undefined} />;
 }
 
-/** Oʻrni/davomat, oxirgi onlayn test (T-260), baholar va ustoz izohi. */
+/** Davomat, oxirgi onlayn test (T-260), baholar va ustoz izohi. */
 function ResultBlocks(p: {
   r?: ChildResults;
   last?: GuardianLastTest | null;
@@ -166,7 +166,7 @@ function ResultBlocks(p: {
 
 /**
  * MG-01 (42-band, Sanjar 2026-12-15): ota-ona uchun BITTA oddiy ekran — tab va menyu yoʻq,
- * katta yozuv. Bugun, oʻrni va davomat, oxirgi baholar, ustoz izohi, qarz, «Ustozga yozish».
+ * katta yozuv. Bugun, davomat, oxirgi baholar, ustoz izohi, qarz, «Ustozga yozish».
  */
 export function SimpleHomeView(p: Props) {
   const child = p.items.find((c) => c.id === p.selected) ?? p.items[0];

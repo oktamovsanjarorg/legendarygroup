@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.32.0...legendarygroup-v0.32.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **notifications:** T-546 ota-onaga oʻquvchining oʻrni koʻrsatilmaydi ([#381](https://github.com/oktamovsanjarorg/legendarygroup/issues/381)) ([8371fa1](https://github.com/oktamovsanjarorg/legendarygroup/commit/8371fa11c54dbb3cdfb37cddbd18c4d5ce863b73))
+
 ## [0.32.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.31.0...legendarygroup-v0.32.0) (2026-12-29)
 
 

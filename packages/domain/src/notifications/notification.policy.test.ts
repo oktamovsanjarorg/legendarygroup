@@ -138,10 +138,16 @@ describe('T-319 savol-javob haftalik/oylik xulosada (alohida xabar yoʻq)', () =
     expect(none.body).not.toContain('Savol-javob');
   });
 
-  it('T-544: oylik xulosada oʻrin faqat berilgan boʻlsa — «—/—» chiqmaydi', () => {
-    const body = (p: object) => renderNotificationTemplate('monthly_parent_report', { ...p }).body;
-    expect(body({ attendance: '90%' })).not.toContain('Guruhdagi oʻrni');
-    expect(body({ rank: 2, totalStudents: 12 })).toContain('🏆 Guruhdagi oʻrni: 2/12');
+  it("T-546 (Q-42): ota-ona xulosasida oʻrin umuman yoʻq — payload'da berilgan boʻlsa ham", () => {
+    for (const type of ['weekly_parent_report', 'monthly_parent_report'] as const) {
+      const r = renderNotificationTemplate(type, {
+        studentName: 'Aziza',
+        attendance: '90%',
+        rank: 2,
+        totalStudents: 12,
+      });
+      expect(`${r.title} ${r.body}`).not.toMatch(/🏆|oʻrni|oʻrin|reyting|2\/12/iu);
+    }
   });
 });
 
