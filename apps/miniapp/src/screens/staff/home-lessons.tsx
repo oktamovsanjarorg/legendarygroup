@@ -84,6 +84,8 @@ export interface HomeLessonsProps<L extends HomeLesson> {
   markNow?: boolean;
   /** «Jadval» — ruxsati boʻlsa. */
   onSchedule?: (() => void) | undefined;
+  /** Kompyuterda oʻngda ochiq turgan dars. */
+  openId?: string | undefined;
 }
 
 /** «Bugungi darslar» (T-551): qatorning oʻzida davomat holati va «Belgilash». */
@@ -123,6 +125,7 @@ export function HomeLessons<L extends HomeLesson>(p: HomeLessonsProps<L>) {
           tone={TONE[l.state]}
           after={<After l={l} markNow={p.markNow ?? false} onMark={() => p.onMark(l.id)} />}
           onClick={() => p.onOpen(l.id)}
+          selected={l.id === p.openId}
         />
       ))}
     </Section>

@@ -80,7 +80,7 @@ const LinkButton = (p: {
     type="button"
     disabled={p.disabled}
     onClick={p.onClick}
-    className="flex min-h-[46px] min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-bg px-2 text-[15px] leading-tight font-semibold text-link active:bg-surface-alt disabled:text-text-muted disabled:opacity-60"
+    className="flex min-h-[46px] min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-bg px-2 desk:border desk:border-border desk:hover:border-primary/40 text-[15px] leading-tight font-semibold text-link active:bg-surface-alt disabled:text-text-muted disabled:opacity-60"
   >
     <p.icon className="size-5 shrink-0" aria-hidden />
     {p.label}
@@ -91,7 +91,7 @@ const LinkButton = (p: {
 export function LessonLinks(p: { onTest?: () => void; onResults?: () => void; dirty: boolean }) {
   if (!p.onTest && !p.onResults) return null;
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-1.5 desk:mx-auto desk:w-full desk:max-w-md">
       <div className="flex gap-2">
         {p.onTest && (
           <LinkButton

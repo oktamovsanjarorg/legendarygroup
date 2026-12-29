@@ -3,7 +3,7 @@ import { miniappMessages as t } from '@lg/i18n';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
-import { resolveSplit, SPLITS } from './split-view.js';
+import { resolveSplit, sidePath, SPLITS } from './split-view.js';
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -75,6 +75,28 @@ describe('Keng ekran: roʻyxat + tafsilot (T-164)', () => {
     expect(resolveSplit(`/staff/student/${SID}`, null)?.split.list).toBe('/staff/search');
     expect(resolveSplit('/staff/leads/x', debtors)?.split.list).toBe('/staff/leads');
     expect(resolveSplit('/staff/cash', debtors)).toBeNull();
+  });
+
+  it('T-573: «Testlar»dan ochilgan qogʻoz test shu roʻyxat yonida, menyuda ham «Testlar»', () => {
+    const tests = SPLITS.find((s) => s.list === '/tests') ?? null;
+    const paper = '/staff/groups/g1/tests/t1';
+    expect(resolveSplit('/tests/t1', null)).toMatchObject({ detail: true, split: { wide: true } });
+    expect(resolveSplit(paper, tests)?.split.list).toBe('/tests');
+    expect(sidePath(paper, resolveSplit(paper, tests))).toBe('/tests');
+    // Guruh ichidan ochilsa — guruhlar roʻyxati bilan.
+    expect(resolveSplit(paper, null)?.split.list).toBe('/staff/groups');
+    expect(sidePath(paper, resolveSplit(paper, null))).toBe(paper);
+    // Yangi test — yolgʻiz sahifa.
+    expect(resolveSplit('/tests/new', tests)).toBeNull();
+    expect(resolveSplit('/staff/groups/g1/tests/new', tests)?.split.list).toBe('/staff/groups');
+  });
+
+  it('T-573: oʻquvchining `/tests` sahifasi roʻyxat + tafsilotga boʻlinmaydi', () => {
+    const at = (path: string) =>
+      SPLITS.filter((s) => s.list === path).flatMap((s) => s.roles ?? []);
+    expect(at('/tests')).toEqual(['director', 'admin', 'teacher']);
+    expect(at('/groups')).toEqual(['teacher']);
+    expect(at('/attendance')).toEqual(['teacher']);
   });
 
   it('qidiruv → oʻquvchi: roʻyxat va qidiruv matni chapda qoladi, kartochka oʻngda', async () => {

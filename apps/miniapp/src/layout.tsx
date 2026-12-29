@@ -21,7 +21,7 @@ import { ParentBar } from './parent-bar.js';
 import { NotSavedBar } from './not-saved-bar.js';
 import { MenuHint } from './menu-hint.js';
 import { hasMore } from './phone-nav.js';
-import { SplitView, useSplit } from './split-view.js';
+import { sidePath, SplitView, useSplit } from './split-view.js';
 import { StaffViewBar } from './staff-view-bar.js';
 import { useMe } from './session/session.js';
 import { useOnline } from './use-online.js';
@@ -70,7 +70,7 @@ export function AppLayout() {
   const showSide = wide && side.some((g) => g.items.length > 0);
   const bottom = useBottomNav(path, tabs, showSide);
   const { leave, sheet } = useLeaveGuard();
-  const split = useSplit(path);
+  const split = useSplit(path, me.activeRole);
   useDesktopFullscreen(useWebApp(), side.length > 1);
   const go = useTabGo(path, tabs);
   const onBack = useShellBack(path);
@@ -84,9 +84,9 @@ export function AppLayout() {
       <ParentBar />
       <ExpandBanner on={!wide && side.length > 1} />
       {showSide ? (
-        <DeskShell path={path} side={side} onBack={onBack}>
+        <DeskShell path={sidePath(path, split)} side={side} onBack={onBack}>
           {split ? (
-            <SplitView split={split.split} detail={split.detail} />
+            <SplitView {...split} path={path} />
           ) : (
             <div className="flex min-h-[calc(100vh-3.5rem)] flex-col">
               <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-3">

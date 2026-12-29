@@ -1,6 +1,6 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { DayStrip, type QuickAction } from '@lg/ui-tg';
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useParams } from '@tanstack/react-router';
 import { Coins, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useChatWaiting } from '../data/chat.js';
@@ -27,11 +27,14 @@ function useDayBlocks(o: { markNow: boolean; schedule: boolean }) {
   const [date, setDate] = useState(today);
   const current = useTeacherDay(today);
   const picked = useTeacherDay(date);
+  // Kompyuterda oʻngda ochiq dars (`/lesson/$id`).
+  const { id: openId } = useParams({ strict: false });
   const open = (id: string) => void navigate({ to: '/lesson/$id', params: { id } });
   return {
     today,
     date,
     open,
+    openId,
     lessons: current.lessons,
     waiting: current.waiting,
     week: <DayStrip days={picked.days} selected={date} today={today} onSelect={setDate} />,
@@ -46,6 +49,7 @@ function useDayBlocks(o: { markNow: boolean; schedule: boolean }) {
         markNow={o.markNow}
         onMark={open}
         onOpen={open}
+        openId={openId}
         onSchedule={o.schedule ? () => void navigate({ to: '/schedule' }) : undefined}
       />
     ),
@@ -152,6 +156,7 @@ export function TeacherAttendancePage() {
       list={day.list}
       old={day.date === day.today ? old : []}
       onMark={day.open}
+      openId={day.openId}
     />
   );
 }

@@ -1715,3 +1715,10 @@
 - **Bajarildi:** hamma rolda bitta qoida. Asosiy tugmasi bor sahifada pastda «Asosiy» (20%) va tugma (80%), tugmasi yoʻq sahifada menyu — ota-ona va oʻquvchida ham. Tugma endi ilovaniki (`ActionBar`), sahifalar oldingidek `useMainButton` / `useSecondaryButton` chaqiradi. Saqlanmagan maʼlumot boʻlsa, chiqishdan oldin soʻraladi. Kompyuterda yon menyu, tugma mazmun ustunining pastida.
 - **Qaror:** ota-ona menyusi — Asosiy, Natijalar, Toʻlovlar (`billing.view`), Koʻproq. Ochiq suhbatda va test ishlayotganda «Asosiy» yoʻq (adashib chiqib ketmasin). Kompyuterda «AI yordamchi» faqat unga ruxsati borlarga koʻrinadi.
 - Testlar: `action-bar.test.tsx`, `controls.test.tsx`, `bottom-nav.test.ts`, `bottom-nav-flow.test.tsx`, `phone-nav.test.ts`; e2e yordamchisi (`telegram.ts`) endi sahifadagi tugmani bosadi.
+
+### ✅ T-573 · Tayyor sahifalar kompyuter oʻlchamida
+
+- **Sabab (egasi, 2026-12-30):** «har bir page ni birdan kompyuter size da ham chiroyli chiqadigan qilib yarataverda». 1280 px da roʻyxatlar bir ustunda choʻzilib, nom va qiymat orasi 900 px gacha uzoqlashardi. **Talablar:** 11-ux §4.11 · **Bajaruvchi:** Claude
+- **Bajarildi:** direktor «Bugun», «Yana», «Boshqa imkoniyatlar», oʻquvchi kartasi (uch boʻlagi), «Testlar», test ichi, ball kiritish, dars davomati; ustozning Bugun, Davomat, Oʻquvchilar, oʻquvchi sahifasi, Yana, Oyligim. «Testlar», ustozning «Oʻquvchilar»i va «Davomat»i — roʻyxat + tafsilot. Telefon koʻrinishi oʻzgarmadi, API va ruxsatlar ham.
+- **Qaror:** ustozning yon menyusi telefondagi «Yana» bilan bir xil boʻldi (rangli ikonkalar, «Eʼlon yuborish»). «Testlar»dan ochilgan qogʻoz test «Testlar» yonida ochiladi, guruhdan ochilgani — guruhlar yonida. Direktorning kunlik «Davomat» sahifasi T-566 ishida, bu yerda tegilmadi.
+- Testlar: `split-view.test.tsx`, `teacher-home-flow.test.tsx`, `teacher-test-scores.test.tsx`, `action-sheet.test.tsx`, `new-look.test.tsx`.

@@ -1,5 +1,5 @@
 import { miniappMessages as t } from '@lg/i18n';
-import type { SideNavGroup, SideNavItem, TabItem } from '@lg/ui-tg';
+import type { IconTone, SideNavGroup, SideNavItem, TabItem } from '@lg/ui-tg';
 import { useStaffKpi } from './data/staff.js';
 import {
   INNER_PATHS,
@@ -58,6 +58,19 @@ export function useNavModel(): {
   };
 }
 
+/** Ranglar telefondagi «Yana» bilan bir xil. */
+const TEACHER_TONES: Readonly<Record<string, IconTone>> = {
+  '/': 'rose',
+  '/attendance': 'blue',
+  '/groups': 'violet',
+  '/tests': 'indigo',
+  '/staff/chat': 'blue',
+  '/pick/announce': 'amber',
+  '/schedule': 'violet',
+  '/results/overview': 'teal',
+  '/payroll': 'green',
+};
+
 /** Ustoz kompyuterda: tablar va «Yana» bandlari bitta roʻyxatda (sozlamalar — pastda, ism yonida). */
 function teacherSide(
   tabs: readonly TabItem[],
@@ -71,6 +84,12 @@ function teacherSide(
       label: t.chat.title,
       icon: STAFF_ICONS.chat,
       badge: chat || undefined,
+    },
+    {
+      permission: 'announcement.send',
+      to: '/pick/announce',
+      label: t.payroll.announce,
+      icon: STAFF_ICONS.announcements,
     },
     {
       permission: 'group.view',
@@ -93,10 +112,15 @@ function teacherSide(
     },
   ];
   return [
-    ...tabs.filter((x) => x.to !== '/profile').map((x) => ({ ...x, inner: insideOf(x.to) })),
+    ...tabs
+      .filter((x) => x.to !== '/profile')
+      .map((x) => ({ ...x, tone: TEACHER_TONES[x.to], inner: insideOf(x.to) })),
     ...more
       .filter((x) => permissions.includes(x.permission))
-      .map(({ permission: _, ...item }): SideNavItem => item),
+      .map(({ permission: _, ...item }): SideNavItem => ({
+        ...item,
+        tone: TEACHER_TONES[item.to],
+      })),
   ];
 }
 

@@ -123,7 +123,7 @@ export function LessonView(p: LessonViewProps) {
       {empty && <EmptyState title={t.attendance.empty} hint={t.attendance.emptyHint} />}
       {!empty && <CountRow p={p} f={f} />}
       {!empty && (
-        <Section>
+        <Section columns>
           {p.students.map((s) => (
             <LessonRow
               key={s.id}
