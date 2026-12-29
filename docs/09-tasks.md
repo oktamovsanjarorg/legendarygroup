@@ -1757,3 +1757,13 @@
 - **Bajarildi:** direktor «Bugun», «Yana», «Boshqa imkoniyatlar», oʻquvchi kartasi (uch boʻlagi), «Testlar», test ichi, ball kiritish, dars davomati; ustozning Bugun, Davomat, Oʻquvchilar, oʻquvchi sahifasi, Yana, Oyligim. «Testlar», ustozning «Oʻquvchilar»i va «Davomat»i — roʻyxat + tafsilot. Telefon koʻrinishi oʻzgarmadi, API va ruxsatlar ham.
 - **Qaror:** ustozning yon menyusi telefondagi «Yana» bilan bir xil boʻldi (rangli ikonkalar, «Eʼlon yuborish»). «Testlar»dan ochilgan qogʻoz test «Testlar» yonida ochiladi, guruhdan ochilgani — guruhlar yonida. Direktorning kunlik «Davomat» sahifasi T-566 ishida, bu yerda tegilmadi.
 - Testlar: `split-view.test.tsx`, `teacher-home-flow.test.tsx`, `teacher-test-scores.test.tsx`, `action-sheet.test.tsx`, `new-look.test.tsx`.
+
+### ✅ T-564 · Oʻquvchi va ota-ona sahifalari yangi koʻrinishda (1-qism: oʻquvchi)
+
+- **Sabab (egasi, 2026-12-29):** maketlar tasdiqlangan — oʻquvchida toʻrt sahifa, ota-onada bitta bosh sahifa. **Talablar:** FR-GRD-5, FR-TST-3, FR-PAY-3/7, FR-ATT-7, BR-20, BR-52, Q-42, Q-139, M-STU-01…06, MG-01…06, MG-10 · **Bajaruvchi:** Claude
+- **Oʻquvchi:** «Bugun»da koʻk kartada dars, uchta ish, bugungi darslar, ochiq testlar va oʻz natijasi; «Testlar»da filtr va oldingi testlar (qogʻozlari ham); «Natijalarim»da oy davomati dumaloq belgilarda (kun bosilsa — bahosi) va bitta chiziqli grafik; «Profil»da ota-onani QR bilan ulash va markaz bilan bogʻlanish.
+- **Umumiy qismlar:** `useFamilySchedule` va `FamilySchedule` (jadval), `AttendanceSection` va `ChartSection`, `LineChart`, `CenterContactRow`.
+- **Qaror:** sonlar eski ekrandagi bilan bir xil (`childCharts`); grafik oʻrtachasi — hamma bahodan, shuning uchun yorligʻi «Oʻrtacha, 25 ta baho»; bu oy dars boʻlmagan boʻlsa — oxirgi dars boʻlgan oy.
+- Yangi paket: `qrcode` 1.5.4 — QR oʻzimizda chiziladi (taklif havolasi tashqi xizmatga berilmaydi), faqat oyna ochilganda yuklanadi.
+- API, baza va ruxsatlar oʻzgarmadi.
+- Testlar: `student-screens.test.tsx`, `student-tests.test.ts`, `child-charts.test.ts`, `family-lessons.test.ts`, `line-chart.test.tsx`; e2e `absence`, `question-test`, `tests-hub`.

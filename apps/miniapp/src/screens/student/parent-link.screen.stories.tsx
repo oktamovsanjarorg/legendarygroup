@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { errorMessages } from '@lg/i18n';
 import { STUDENT_TABS, TabRoot } from '../story-kit.js';
-import { LESSON, OPEN_TESTS } from './mock.js';
+import { OPEN_TESTS, todayProps } from './mock.js';
 import { ParentBarView, ResultsLockedView } from './parent-link.js';
 import { StudentTodayView } from './today.js';
 import { OpenTestsSection } from './today-tests.js';
@@ -18,11 +18,7 @@ export const Bugun: Story = {
     <TabRoot active="/" tabs={STUDENT_TABS}>
       <ParentBarView onLink={noop} />
       <StudentTodayView
-        studentName="Anvar"
-        todayStatus={{ kind: 'pending', at: new Date('2026-11-18T14:00:00+05:00') }}
-        todayLessons={[LESSON]}
-        week={{ total: 3, left: 2, upcoming: [{ ...LESSON, id: 'l2', date: '2026-11-20' }] }}
-        onSchedule={noop}
+        {...todayProps()}
         tests={
           <OpenTestsSection
             items={OPEN_TESTS}

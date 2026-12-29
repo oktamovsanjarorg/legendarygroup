@@ -33,7 +33,8 @@ export function lessonDuration(start: string, end: string): string {
 }
 
 const NAV =
-  'flex size-9 items-center justify-center rounded-full bg-bg text-link transition-colors active:bg-surface-alt';
+  // Koʻrinishi 36, bosiladigan joyi 44 px.
+  'relative flex size-9 items-center justify-center rounded-full bg-bg text-link transition-colors active:bg-surface-alt after:absolute after:-inset-1';
 
 /** Oy nomi, «Bugun» va hafta strelkalari — bitta ixcham qatorda. */
 export function WeekHeader(p: {
@@ -51,7 +52,7 @@ export function WeekHeader(p: {
         <button
           type="button"
           onClick={p.onToday}
-          className="h-9 rounded-full bg-primary/10 px-3 text-sm font-medium text-link active:bg-primary/20"
+          className="relative h-9 rounded-full bg-primary/10 px-3 text-sm font-medium text-link active:bg-primary/20 after:absolute after:-inset-y-1 after:inset-x-0"
         >
           {c.today}
         </button>

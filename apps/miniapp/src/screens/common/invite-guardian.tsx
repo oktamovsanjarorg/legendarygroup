@@ -2,6 +2,7 @@ import { miniappMessages as t } from '@lg/i18n';
 import { ActionSheet, CopyField, ListItem, Section } from '@lg/ui-tg';
 import { Send } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { QrCode } from './qr-code.js';
 
 const c = t.guardianInvite;
 
@@ -39,10 +40,15 @@ export function InviteGuardian(p: {
 
 const h = t.studentHome;
 
-/** «Taklif» va «Ulash» (T-552, T-566): avval havola va muddati, keyin yuborish. */
+/**
+ * «Taklif» va «Ulash» (T-552, T-566): avval havola va muddati, keyin yuborish. Oʻquvchining oʻz
+ * profilida (T-564) QR ham bor — ota-onasi yonida boʻlsa, telefonini toʻgʻrilaydi.
+ */
 export function InviteSheet(p: {
-  /** Kimning ota-onasi: roʻyxatdan ochilganda adashilmasin. */
-  name: string;
+  /** Kimning ota-onasi: roʻyxatdan ochilganda adashilmasin; oʻquvchining oʻzida — yoʻq. */
+  name?: string;
+  hint?: string;
+  qr?: boolean;
   url: string | null;
   error: string | null;
   onShare: (url: string) => void;
@@ -58,13 +64,14 @@ export function InviteSheet(p: {
       actions={url ? [{ label: h.inviteShare, onSelect: () => p.onShare(url) }] : []}
     >
       <div className="flex flex-col gap-3 px-4 pb-4">
-        <p className="text-base font-semibold break-words text-text">{p.name}</p>
-        <p className="text-sm text-text">{c.staffHint}</p>
+        {p.name && <p className="text-base font-semibold break-words text-text">{p.name}</p>}
+        <p className="text-sm text-text">{p.hint ?? c.staffHint}</p>
         {p.error && (
           <p role="alert" className="rounded-xl bg-danger-bg p-3 text-sm text-danger">
             {p.error}
           </p>
         )}
+        {url && p.qr && <QrCode url={url} />}
         {url && (
           <div className="overflow-hidden rounded-xl border border-border">
             <CopyField value={url} caption={c.link} copyLabel={c.copy} copiedLabel={c.copied} />

@@ -20,28 +20,31 @@ Oʻquvchi Mini App pastki panelida 4 ta asosiy boʻlim mavjud:
 
 ### 1. Bugun
 
-- Bugungi kunga belgilangan darslar roʻyxati, dars boshlanish va tugash vaqti.
-- Dars oʻtiladigan guruh nomi, xona raqami va ustozning ismi-sharifi.
-- Agar bugun dars boʻlmasa, dam olish kuni xabari va dars jadvalini koʻrish havolasi koʻrsatiladi.
+- Koʻk kartada hozir ketayotgan yoki keyingi dars: vaqti, guruh, ustoz va xona.
+- Uchta tugma: **Jadval**, **Kelolmayman** (darsga kelolmasangiz oldindan aytish), **Ustozga yozish**.
+- Bugungi darslar va ochiq testlar roʻyxati.
+- Natijangiz: davomat, guruhdagi oʻrin, test, uy vazifasi va faollik oʻrtachasi.
 
-### 2. Dars jadvali
+Haftalik dars jadvali — **Jadval** tugmasida: kunni bossangiz, shu kungi darslar chiqadi.
 
-- Haftaning kunlari (Dushanba–Yakshanba) boʻyicha toʻliq dars jadvali.
-- Har bir guruh uchun dars vaqtlari, xonalar va dars beruvchi ustozlar.
+### 2. Testlar
+
+- Ochiq test koʻk kartada: muddati, savollar soni va «Boshlash».
+- Ostida oldingi testlar natijasi bilan. Tepada: hammasi, ochiq, tugagan.
 
 ### 3. Natijalar
 
 > Natijalar, baholar va reyting ota-onangiz botga ulangach ochiladi. Ulanmaguncha tepada «Ota-onangizni ulang» yozuvi turadi: **Ulash → «Ota-onamni ulash»** — havolani ota-onangizga yuboring. Dars jadvali va test ishlash bunga bogʻliq emas.
 
-- **Davomat koʻrsatkichlari:** umumiy darslar soni, qatnashilgan va qoldirilgan darslar, umumiy davomat foizi.
-- **Baholar va izohlar:** ustoz tomonidan dars davomida qoʻyilgan soʻnggi baholar va izohlar.
-- **Guruhdagi oʻrin (Reyting):** oʻquvchining oʻz guruhi doirasidagi oʻrni (masalan: `#3`).
-- **Test natijalari:** topshirilgan testlar sanasi, toʻplangan ball, maksimal ball va foiz koʻrsatkichi.
+- **Davomat:** shu oydagi darslar belgilar bilan: ✓ keldi, ✕ kelmadi, K kechikdi, S sababli. Kunni bossangiz, shu darsdagi bahongiz chiqadi.
+- **Grafik:** uy vazifasi, faollik, test yoki davomat — tepasidan tanlanadi.
+- **Guruhdagi oʻrin (reyting):** faqat oʻzingizga koʻrinadi.
 
 ### 4. Profil
 
-- Shaxsiy maʼlumotlar: ism-sharif, oʻquvchi ID kodi (`LG-XXXXX`), maktab va sinf.
-- Faol aʼzo boʻlgan guruhlar roʻyxati.
+- Ism, telefon, guruh va ustoz.
+- **Ota-onani ulash:** QR kod yoki havola.
+- **Markaz bilan bogʻlanish:** telefon, manzil va xabar yozish.
 - Boshqa rolga oʻtish (agar akkaunt bir vaqtning oʻzida bir nechta rolga ega boʻlsa).
 
 ---

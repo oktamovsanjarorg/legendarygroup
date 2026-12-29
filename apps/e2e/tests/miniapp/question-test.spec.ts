@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { miniappMessages as t } from '@lg/i18n';
 import { fixtures } from '../../src/fixtures.js';
+import { openStudentTest } from '../../src/student-tests.js';
 import { clickMainButton, mainButtonText, openMiniApp, signInitData } from '../../src/telegram.js';
 
 const q = t.questionTest;
@@ -73,7 +74,7 @@ async function pupilSolves(page: Page) {
   const { attendance } = fixtures();
   await login(page, attendance.pupilTelegramId, attendance.pupilFirstName);
   await page.goto('/tests');
-  await page.getByText('E2E savolli test').click();
+  await openStudentTest(page, 'E2E savolli test');
   await expect.poll(() => mainButtonText(page)).toBe(t.onlineTest.start);
   await clickMainButton(page);
   await expect(page.getByText('E2E: 2 + 2 nechiga teng?')).toBeVisible();

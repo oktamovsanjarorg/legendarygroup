@@ -75,6 +75,16 @@ export const guardianMessages = {
     testsChart: 'Test natijalari',
     tests: 'Testlar',
     teacherComments: 'Ustoz izohlari',
+    /** T-564: bitta grafik — nimaniki ekani tanlanadi. */
+    chartTitle: 'Grafik',
+    charts: { grades: 'Vazifa', activity: 'Faollik', tests: 'Test', attendance: 'Davomat' },
+    week: '{date} haftasi · {came}/{all}',
+    since: '{month}dan beri',
+    byWeeks: 'Haftalar boʻyicha',
+    averageGrades: 'Oʻrtacha, {n} ta baho',
+    averageTests: 'Oʻrtacha, {n} ta test',
+    lastTests: 'Oxirgi {n} ta test oʻrtachasi',
+    noTests: 'Hali test boʻlmagan',
   },
   testResult: {
     score: '{score} / {max} ball',

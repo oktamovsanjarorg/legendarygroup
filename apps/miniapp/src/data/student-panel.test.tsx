@@ -6,10 +6,18 @@ import type { ReactNode } from 'react';
 import { expect, it } from 'vitest';
 import { CLOCK } from '../teacher-flow-helpers.test-util.js';
 import { DepsProvider } from './deps.js';
+import { currentLesson, familyLessons } from './family-lessons.js';
 import { useStudentToday } from './student-panel.js';
 
 const lesson = (id: string, date: string, startTime: string, status: string) =>
-  ({ id, date, startTime, status }) as unknown as LessonDto;
+  ({
+    id,
+    date,
+    startTime,
+    endTime: '20:00',
+    status,
+    group: { id: 'g', name: 'A' },
+  }) as unknown as LessonDto;
 
 it('T-544: bekor qilingan dars «Bugungi darslar»da va «Keyingi dars»da chiqmaydi', async () => {
   const today = CLOCK.today();
@@ -27,6 +35,8 @@ it('T-544: bekor qilingan dars «Bugungi darslar»da va «Keyingi dars»da chiqm
   );
   const { result } = renderHook(() => useStudentToday('s1'), { wrapper });
   await waitFor(() => expect(result.current.data).toBeDefined());
-  expect(result.current.data?.todayLessons.map((l) => l.id)).toEqual(['bor']);
-  expect(result.current.data?.nextLesson?.id).toBe('bor');
+  const data = result.current.data ?? { lessons: [], attendance: [] };
+  const shown = familyLessons(data.lessons, data.attendance, new Date(`${today}T08:00:00+05:00`));
+  expect(shown.map((l) => l.id)).toEqual(['bor']);
+  expect(currentLesson(shown)?.id).toBe('bor');
 });

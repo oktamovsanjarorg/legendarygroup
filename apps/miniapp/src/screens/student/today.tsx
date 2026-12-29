@@ -1,169 +1,189 @@
-import type { LessonDto } from '@lg/contracts';
-import { formatTime, formatYmd, miniappMessages as t } from '@lg/i18n';
-import { ListItem, Section } from '@lg/ui-tg';
+import { miniappMessages as t } from '@lg/i18n';
 import {
-  CalendarClock,
-  CalendarDays,
-  CalendarX,
-  CheckCircle2,
-  Clock4,
-  FileText,
-  XCircle,
-} from 'lucide-react';
+  DayStrip,
+  KpiTile,
+  ListItem,
+  NowCard,
+  type QuickAction,
+  QuickActions,
+  Section,
+  SectionTitle,
+  type StripDay,
+  ToneIcon,
+} from '@lg/ui-tg';
+import { CalendarDays, CalendarX2, MessageCircle } from 'lucide-react';
 import type { ReactNode } from 'react';
-import type { StudentWeek } from '../../data/student-panel.js';
-import { AbsenceButton } from '../common/absence-button.js';
-import type { ChildToday } from '../guardian/home.js';
-
-interface Props {
-  studentName: string;
-  todayStatus: ChildToday;
-  todayLessons: readonly LessonDto[];
-  nextLesson?: LessonDto;
-  /** 39-band: «Jadval» qisqa statistikasi shu yerda. */
-  week?: StudentWeek;
-  onSchedule?: () => void;
-  /** T-263: tepada — ochiq testlar. */
-  tests?: ReactNode;
-  /** T-263: oxirgi natija (darslardan keyin). */
-  lastResult?: ReactNode;
-  /** FR-ATT-7: «Darsga kelolmayman» (M-STU-09). */
-  onAbsence?: () => void;
-}
+import {
+  currentLesson,
+  type FamilyLesson,
+  firstName,
+  inDaysText,
+} from '../../data/family-lessons.js';
+import { pctText } from '../../data/results-format.js';
+import type { StudentStats } from '../../data/student-numbers.js';
+import { DayLessons } from '../common/family-lessons.js';
+import { dayLabel, dayName } from '../staff/calendar-week.js';
 
 const sp = t.studentPanel;
+const f = t.familyLessons;
+const dot = (...parts: (string | null | false)[]) => parts.filter(Boolean).join(' · ');
 
-/** 39-band: bu hafta darslari, keyingi darslar va «Haftani koʻrish» (T-263). */
-function WeekSection({ week, onSchedule }: { week: StudentWeek; onSchedule?: () => void }) {
+/** Koʻk karta: ketayotgan dars yoki keyingisi (tugagani emas). */
+function LessonCard({
+  l,
+  today,
+  onClick,
+}: {
+  l: FamilyLesson;
+  today: string;
+  onClick: () => void;
+}) {
+  const now = l.phase === 'now';
   return (
-    <Section title={sp.weekTitle}>
-      <li className="flex items-baseline justify-between gap-3 border-b border-border px-3.5 py-3">
-        <span className="text-lg font-semibold text-text">
-          {sp.weekLessons.replace('{n}', String(week.total))}
-        </span>
-        <span className="text-base text-text-muted">
-          {sp.weekLeft.replace('{n}', String(week.left))}
-        </span>
-      </li>
-      {week.upcoming.map((l) => (
+    <NowCard
+      label={now ? f.now : f.next}
+      when={now ? `${l.start}–${l.end}` : inDaysText(l.date, today)}
+      title={l.group}
+      subtitle={
+        now
+          ? dot(l.teacher, l.room)
+          : dot(`${dayName(l.date)}, ${dayLabel(l.date)}`, l.start, l.room)
+      }
+      onClick={onClick}
+    />
+  );
+}
+
+/** Toʻrtta son; hali kelmagan boʻlsa — «…». */
+function numberTiles(s: StudentStats | undefined) {
+  const wait = { attendance: '…', place: '…', homework: '…', tests: '…' };
+  const values = s
+    ? {
+        attendance: pctText(s.attendance),
+        place: s.rank ? sp.place.replace('{n}', String(s.rank.place)) : '—',
+        homework: String(s.homework ?? '—'),
+        tests: pctText(s.tests),
+      }
+    : wait;
+  const lessons = s && s.charts.counted > 0 ? `${s.charts.came}/${s.charts.counted}` : null;
+  return [
+    { value: values.attendance, label: dot(sp.attendance, lessons) },
+    {
+      value: values.place,
+      label: s?.rank ? sp.placeOfTile.replace('{n}', String(s.rank.of)) : sp.placeNoneTile,
+    },
+    { value: values.homework, label: sp.homework },
+    { value: values.tests, label: sp.tests },
+  ];
+}
+
+/** «Qanday oʻqiyapman»: hali hech narsa yoʻq boʻlsa — boʻlim chiqmaydi. */
+export function StudentNumbersSection(p: {
+  /** `undefined` — hali kelmoqda. */
+  stats: StudentStats | undefined;
+  onMore: () => void;
+}) {
+  const s = p.stats;
+  if (s && s.attendance === null && s.homework === null && s.tests === null) return null;
+  return (
+    <section className="flex flex-col gap-2">
+      <SectionTitle action={{ label: sp.more, onClick: p.onMore }}>{sp.numbersTitle}</SectionTitle>
+      <div className="grid grid-cols-2 gap-2">
+        {numberTiles(s).map((tile) => (
+          <KpiTile key={tile.label} {...tile} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const UPCOMING = 2;
+
+/** Koʻk kartadagidan keyingi darslar; bugungilari oʻz roʻyxatida turibdi. */
+function Upcoming(p: { lessons: readonly FamilyLesson[]; today: string; card?: FamilyLesson }) {
+  const list = p.lessons.filter((l) => l.date > p.today && l.id !== p.card?.id).slice(0, UPCOMING);
+  if (list.length === 0) return null;
+  const oneGroup = new Set(p.lessons.map((l) => l.group)).size < 2;
+  return (
+    <Section title={f.upcoming}>
+      {list.map((l) => (
         <ListItem
           key={l.id}
-          title={`${formatYmd(l.date)}, ${l.startTime}`}
-          subtitle={`${l.group.name}${l.room ? ` · ${l.room.name}` : ''}`}
+          before={<ToneIcon icon={CalendarDays} tone="blue" />}
+          title={`${dayLabel(l.date)}, ${dayName(l.date)?.toLowerCase()}`}
+          subtitle={dot(l.start, !oneGroup && l.group, l.room)}
         />
       ))}
-      {onSchedule && (
-        <ListItem
-          before={<CalendarDays className="size-5" aria-hidden />}
-          title={sp.fullSchedule}
-          chevron
-          onClick={onSchedule}
-        />
-      )}
     </Section>
   );
 }
 
-const TODAY_ICONS: Record<ChildToday['kind'], { icon: ReactNode; tone: string }> = {
-  present: {
-    icon: <CheckCircle2 className="size-7" aria-hidden />,
-    tone: 'bg-success-bg text-success',
-  },
-  absent: {
-    icon: <XCircle className="size-7" aria-hidden />,
-    tone: 'bg-danger-bg text-danger',
-  },
-  late: {
-    icon: <Clock4 className="size-7" aria-hidden />,
-    tone: 'bg-warning-bg text-warning',
-  },
-  excused: {
-    icon: <FileText className="size-7" aria-hidden />,
-    tone: 'bg-surface-alt text-text-muted',
-  },
-  pending: {
-    icon: <CalendarClock className="size-7" aria-hidden />,
-    tone: 'bg-bg text-text',
-  },
-  none: {
-    icon: <CalendarClock className="size-7" aria-hidden />,
-    tone: 'bg-bg text-text-muted',
-  },
-};
-
-function todayText(s: ChildToday): string {
-  switch (s.kind) {
-    case 'present':
-      return t.childHome.todayCame;
-    case 'absent':
-      return t.childHome.todayAbsent;
-    case 'late':
-      return t.childHome.todayLate.replace('{n}', String(s.minutes));
-    case 'excused':
-      return t.childHome.todayExcused;
-    case 'pending':
-      return t.childHome.todayPending.replace('{time}', formatTime(s.at));
-    case 'none':
-      return t.childHome.todayNoLesson;
-  }
+export interface StudentTodayProps {
+  studentName: string;
+  today: string;
+  /** Hafta qatori. */
+  days: readonly StripDay[];
+  selected: string;
+  onSelect: (date: string) => void;
+  lessons: readonly FamilyLesson[];
+  onSchedule: () => void;
+  /** FR-ATT-7: «Kelolmayman» (M-STU-09). */
+  onAbsence: () => void;
+  onChat: () => void;
+  /** T-263: ochiq testlar. */
+  tests?: ReactNode;
+  /** T-263: oxirgi natija. */
+  lastResult?: ReactNode;
+  /** «Qanday oʻqiyapman»; ota-onasi ulanmagan boʻlsa — yoʻq (BR-52). */
+  numbers?: ReactNode;
 }
 
-/**
- * M-STU-01 Oʻquvchi bosh ekrani (T-126, T-263 §B2): ochiq testlar, bugungi holat va darslar,
- * oxirgi natija, hafta; «💬 Ustozga yozish» — sahifada.
- */
-export function StudentTodayView(p: Props) {
-  const { studentName, todayStatus, todayLessons, nextLesson } = p;
-  const currentStatus = TODAY_ICONS[todayStatus.kind];
+const actionsOf = (p: StudentTodayProps): QuickAction[] => [
+  {
+    key: 'schedule',
+    label: sp.actions.schedule,
+    icon: CalendarDays,
+    tone: 'blue',
+    onClick: p.onSchedule,
+  },
+  {
+    key: 'absence',
+    label: sp.actions.absence,
+    icon: CalendarX2,
+    tone: 'red',
+    onClick: p.onAbsence,
+  },
+  { key: 'chat', label: sp.actions.chat, icon: MessageCircle, tone: 'violet', onClick: p.onChat },
+];
 
+/** M-STU-01 Bugun (T-564): hafta, keyingi dars, uchta ish, ochiq testlar, kun darslari, natijalar. */
+export function StudentTodayView(p: StudentTodayProps) {
+  const card = currentLesson(p.lessons);
   return (
-    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
-      <h1 className="px-1 text-2xl font-bold text-text">
-        {t.studentPanel.todayTitle}, {studentName}
-      </h1>
-
-      {p.tests}
-
-      <div className={`flex items-center gap-3 rounded-xl p-4 ${currentStatus.tone}`}>
-        {currentStatus.icon}
-        <span className="text-lg font-semibold">{todayText(todayStatus)}</span>
+    <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-6">
+      <header className="px-1">
+        <h1 className="text-2xl font-bold break-words text-text">
+          {sp.greeting.replace('{name}', firstName(p.studentName))}
+        </h1>
+        <p className="text-[15px] text-text-muted">
+          {dayName(p.today)}, {dayLabel(p.today)}
+        </p>
+      </header>
+      <DayStrip days={p.days} selected={p.selected} today={p.today} onSelect={p.onSelect} />
+      {card && <LessonCard l={card} today={p.today} onClick={p.onSchedule} />}
+      <QuickActions items={actionsOf(p)} />
+      <div className="flex flex-col gap-5 pt-1">
+        {p.tests}
+        <DayLessons
+          date={p.selected}
+          today={p.today}
+          lessons={p.lessons}
+          emptyToday={sp.noLessonsToday}
+        />
+        {p.lastResult}
+        {p.numbers}
+        <Upcoming lessons={p.lessons} today={p.today} card={card} />
       </div>
-      {p.onAbsence && <AbsenceButton label={t.absence.titleSelf} onClick={p.onAbsence} />}
-
-      {todayLessons.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 py-8 text-text-muted">
-          <CalendarX className="size-8" aria-hidden />
-          <p className="text-base font-medium">{t.studentPanel.noLessonsToday}</p>
-          <p className="text-sm">{t.studentPanel.noLessonsTodayHint}</p>
-        </div>
-      ) : (
-        <Section title={t.studentPanel.todayLessons}>
-          {todayLessons.map((l) => (
-            <ListItem
-              key={l.id}
-              before={
-                <span className="flex w-14 flex-col text-sm tabular-nums">
-                  <span className="font-semibold text-text">{l.startTime}</span>
-                  <span className="text-text-muted">{l.endTime}</span>
-                </span>
-              }
-              title={l.group.name}
-              subtitle={`${l.room ? `${t.studentPanel.room}: ${l.room.name}` : ''}${l.teacher ? ` · ${l.teacher.name}` : ''}`}
-            />
-          ))}
-        </Section>
-      )}
-
-      {nextLesson && todayLessons.length === 0 && !p.week && (
-        <Section title={t.childHome.nextLesson}>
-          <ListItem
-            title={nextLesson.group.name}
-            subtitle={`${formatYmd(nextLesson.date)}, ${nextLesson.startTime} · ${nextLesson.room?.name ?? ''}`}
-          />
-        </Section>
-      )}
-      {p.lastResult}
-      {p.week && <WeekSection week={p.week} onSchedule={p.onSchedule} />}
     </main>
   );
 }
