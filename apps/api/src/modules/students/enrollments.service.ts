@@ -10,14 +10,15 @@ import {
   type Transaction,
 } from '@lg/db';
 import { type Clock, peakConcurrency, transferSplit } from '@lg/domain';
-import { and, asc, eq, isNull } from 'drizzle-orm';
+import { asc, eq } from 'drizzle-orm';
 import { type AuditContext, AuditService } from '../../common/audit/audit.service.js';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { GroupsQueryService } from '../org/index.js';
 import { OutboxService } from '../outbox/index.js';
-import { clipFreezes, startPatch } from './enrollment-dates.js';
+import { closeEnrollment, startPatch } from './enrollment-dates.js';
+import { reopenTransferred } from './enrollment-reopen.js';
 import { enrollmentAudit, enrollmentSpan, toEnrollment } from './enrollments.serializer.js';
 
 interface EnrollInput {
@@ -60,11 +61,7 @@ export class EnrollmentsService {
           },
           tx,
         );
-        await this.outbox.publish(
-          'EnrollmentCreated',
-          { enrollmentId: row.id, studentId: row.studentId },
-          tx,
-        );
+        await this.created(tx, row);
         return toEnrollment(row, groupName, [], this.clock.today());
       }),
     );
@@ -78,7 +75,7 @@ export class EnrollmentsService {
     const e = await this.lock(tx, id);
     if (startDate > this.clock.today() || (e.endDate !== null && startDate > e.endDate))
       throw new AppException(HttpStatus.BAD_REQUEST, 'INVALID_DATE_RANGE', { endDate: e.endDate });
-    if (startDate === e.startDate) return e;
+    if (startDate === e.startDate) return { changed: false };
     await tx.update(enrollments).set(startPatch(e, startDate)).where(eq(enrollments.id, id));
     const before = { startDate: e.startDate };
     await this.audit.record(
@@ -92,12 +89,13 @@ export class EnrollmentsService {
       },
       tx,
     );
-    return { ...e, startDate };
+    return { changed: true };
   }
 
   /**
    * Xato yozilgan a'zolikni o'chirish (Q-96). Faqat billing chaqiradi — o'z tranzaksiyasida
-   * to'lov tegmaganini tekshirib, hisob qatorlarini 0 qilgandan keyin.
+   * to'lov tegmaganini tekshirib, hisob qatorlarini 0 qilgandan keyin. Xato ko'chirish bo'lsa —
+   * eski guruhdagi a'zolik qaytadi (T-542).
    */
   async removeMistaken(ctx: AuditContext, id: string, tx: Transaction): Promise<void> {
     const e = await this.lock(tx, id);
@@ -109,6 +107,20 @@ export class EnrollmentsService {
       { action: 'enrollment.removed', entity: 'enrollment', entityId: id, before, after: null },
       tx,
     );
+    const reopened = await reopenTransferred(tx, e);
+    if (!reopened) return;
+    await this.audit.record(
+      ctx,
+      {
+        action: 'enrollment.reopened',
+        entity: 'enrollment',
+        entityId: reopened.after.id,
+        before: enrollmentAudit(reopened.before),
+        after: enrollmentAudit(reopened.after),
+      },
+      tx,
+    );
+    await this.created(tx, reopened.after);
   }
 
   /** Chiqarish (ketdi/tugatdi); kelajakdagi sana — rejalashtirilgan chiqish. `outer` — «Ketdi» (T-530). */
@@ -120,7 +132,7 @@ export class EnrollmentsService {
   ): Promise<EnrollmentDto> {
     return (outer ?? this.db).transaction(async (tx) => {
       const current = await this.lockOpen(tx, id);
-      const row = await this.close(tx, current, { ...input, endReason: input.reason });
+      const row = await closeEnrollment(tx, current, { ...input, endReason: input.reason });
       await this.audit.record(
         ctx,
         {
@@ -141,42 +153,6 @@ export class EnrollmentsService {
     });
   }
 
-  /** Guruh yakunlandi (Q-102): ochiq a'zoliklar `finished`; yakunlangandan keyin boshlanadigani — boshlanish kunida. */
-  async finishGroup(
-    ctx: AuditContext,
-    g: { groupId: string; date: string },
-    tx: Transaction,
-  ): Promise<void> {
-    const open = await tx
-      .select()
-      .from(enrollments)
-      .where(and(eq(enrollments.groupId, g.groupId), isNull(enrollments.endReason)))
-      .for('update');
-    for (const e of open) {
-      const row = await this.close(tx, e, {
-        endDate: e.startDate > g.date ? e.startDate : g.date,
-        endReason: 'finished',
-        note: null,
-      });
-      await this.audit.record(
-        ctx,
-        {
-          action: 'enrollment.end',
-          entity: 'enrollment',
-          entityId: e.id,
-          before: enrollmentAudit(e),
-          after: enrollmentAudit(row),
-        },
-        tx,
-      );
-      await this.outbox.publish(
-        'EnrollmentEnded',
-        { enrollmentId: row.id, studentId: row.studentId },
-        tx,
-      );
-    }
-  }
-
   /** Ko'chirish: eski `date - 1` da (`transferred`), yangi guruhda `date` dan; chegirma saqlanadi. */
   async transfer(
     ctx: AuditContext,
@@ -189,7 +165,7 @@ export class EnrollmentsService {
         if (current.groupId === input.toGroupId)
           throw new AppException(HttpStatus.CONFLICT, 'SAME_GROUP');
         const { endOld, startNew } = transferSplit(input.date);
-        await this.close(tx, current, {
+        await closeEnrollment(tx, current, {
           endDate: endOld,
           endReason: 'transferred',
           note: input.note,
@@ -211,9 +187,17 @@ export class EnrollmentsService {
           },
           tx,
         );
+        // T-542: eski guruh to'xtatilgani uchun oy yozilmagan bo'lsa — yangisida (BR-4)
+        await this.created(tx, row);
         return toEnrollment(row, groupName, [], this.clock.today());
       }),
     );
+  }
+
+  /** Joriy oy hisobi (Q-95): yozilgan bo'lsa billing o'tkazib yuboradi. */
+  private created(tx: Transaction, row: EnrollmentRow) {
+    const payload = { enrollmentId: row.id, studentId: row.studentId };
+    return this.outbox.publish('EnrollmentCreated', payload, tx);
   }
 
   private async insert(tx: Transaction, input: EnrollInput) {
@@ -242,26 +226,6 @@ export class EnrollmentsService {
     const [row] = await tx.insert(enrollments).values(input).returning();
     if (!row) throw new Error('enrollment yaratilmadi');
     return { row, groupName: group.name };
-  }
-
-  /** Tugatish + tugash sanasidan keyingi muzlatishlarni qirqish/o'chirish. */
-  private async close(
-    tx: Transaction,
-    e: EnrollmentRow,
-    c: { endDate: string; endReason: 'left' | 'finished' | 'transferred'; note: string | null },
-  ): Promise<EnrollmentRow> {
-    if (c.endDate < e.startDate)
-      throw new AppException(HttpStatus.BAD_REQUEST, 'INVALID_DATE_RANGE', {
-        startDate: e.startDate,
-      });
-    await clipFreezes(tx, e.id, c.endDate);
-    const [row] = await tx
-      .update(enrollments)
-      .set({ endDate: c.endDate, endReason: c.endReason, endNote: c.note })
-      .where(eq(enrollments.id, e.id))
-      .returning();
-    if (!row) throw new Error('enrollment yangilanmadi');
-    return row;
   }
 
   async lock(tx: Transaction, id: string): Promise<EnrollmentRow> {

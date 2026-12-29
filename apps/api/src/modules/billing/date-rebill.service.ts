@@ -98,7 +98,7 @@ export class DateRebillService {
   ): Promise<Pick<PlannedLine, 'credit' | 'elsewhere'>> {
     const ids = new Set(members.map((m) => m.enrollmentId));
     const { studentId, enrollmentId } = payer;
-    const others = await this.lines.creditsElsewhere(tx, { studentId, period }, members);
+    const others = await this.monthClose.creditsWritten(studentId, period, [...ids], tx);
     const billed = [enrollmentId, ...others.keys()];
     const all = await this.monthClose.adjustments(studentId, period, billed, tx);
     const due = (own: boolean) =>
@@ -136,6 +136,22 @@ export class DateRebillService {
       if (next.gross === 0n) out.emptied = true;
     }
     return out;
+  }
+
+  /** T-145: joriy oy qatori yangi narxda, berilgan kredit saqlanadi (T-542). `false` — qator yo'q. */
+  async reprice(
+    tx: Transaction,
+    m: ActiveEnrollmentInfo,
+    period: string,
+    price: { gross: bigint; description: string },
+  ): Promise<boolean> {
+    const line = (await this.lines.linesOf(tx, period, [m])).get(m.enrollmentId);
+    if (!line) return false;
+    const { gross, description } = price;
+    const credit = line.credit < gross ? line.credit : gross;
+    if (gross !== line.net + line.credit)
+      await this.write(tx, m, { period, line, next: { gross, credit }, description });
+    return true;
   }
 
   private async write(
