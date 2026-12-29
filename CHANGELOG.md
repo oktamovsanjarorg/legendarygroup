@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.32.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.31.0...legendarygroup-v0.32.0) (2026-12-29)
+
+
+### Features
+
+* **tests:** T-541 Rasch bali Ona tili usulida, fanga qarab ([#374](https://github.com/oktamovsanjarorg/legendarygroup/issues/374)) ([4ffe211](https://github.com/oktamovsanjarorg/legendarygroup/commit/4ffe211e4bbb48de1f351ece238ab798253b8106))
+
+
+### Bug Fixes
+
+* **attendance:** T-544 oflayn saqlash, bot javobi va ota-ona sahifasidagi xatolar ([#377](https://github.com/oktamovsanjarorg/legendarygroup/issues/377)) ([6372bfc](https://github.com/oktamovsanjarorg/legendarygroup/commit/6372bfc78c8ca4ae2de9002cf07fb7ef403e3666))
+* **auth:** T-543 ustoz va oila begona maʼlumotni koʻrmasin ([#376](https://github.com/oktamovsanjarorg/legendarygroup/issues/376)) ([0607bde](https://github.com/oktamovsanjarorg/legendarygroup/commit/0607bde7c389f7d30953123b39c4481012e5ad7e))
+* **billing:** T-542 guruh almashish, toʻxtatish va «Toʻlov holati»da pul xatolari ([#375](https://github.com/oktamovsanjarorg/legendarygroup/issues/375)) ([5ebaed2](https://github.com/oktamovsanjarorg/legendarygroup/commit/5ebaed23b89db5792026b753012d1af28c7f98a6))
+* **tests:** T-540 DTM bali, maksimumi va foizi hamma joyda bir xil (BR-41) ([#373](https://github.com/oktamovsanjarorg/legendarygroup/issues/373)) ([4fda52f](https://github.com/oktamovsanjarorg/legendarygroup/commit/4fda52fc5205c9752f3b35e556c8561c659ca0d9))
+
 ## [0.31.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.30.0...legendarygroup-v0.31.0) (2026-12-28)
 
 
