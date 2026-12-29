@@ -56,9 +56,9 @@ test.describe('Mini App: «Darsga kelolmayman» (MG-08, M-STU-09, FR-ATT-7)', ()
   }) => {
     const { view } = fixtures();
     await login(page, view.guardianTelegramId);
-    await openHome(page, m.simpleHome.absence);
+    await openHome(page, m.childHome.actions.absence);
     await shot(page, 'ota-ona-bosh');
-    await page.getByRole('button', { name: m.simpleHome.absence }).click();
+    await page.getByRole('button', { name: m.childHome.actions.absence }).click();
     await expect(page.getByRole('radio', { name: /^Ertaga/ })).toContainText(
       view.absence.groupName,
     );

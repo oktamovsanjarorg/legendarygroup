@@ -1,7 +1,6 @@
 import { formatDateShort, formatMoney, miniappMessages as t } from '@lg/i18n';
 import { ListItem, MoneyText, PrimaryButton, Section, StatusChip } from '@lg/ui-tg';
 import { FileText } from 'lucide-react';
-import { BalanceCard } from './home.js';
 
 export interface Invoice {
   id: string;
@@ -30,6 +29,27 @@ function InvoiceChip({ i }: { i: Invoice }) {
       </StatusChip>
     );
   return <StatusChip tone="muted">{t.payments.unpaid}</StatusChip>;
+}
+
+/** Hisobi: qarz, avans yoki «Qarz yoʻq». */
+function BalanceCard({ debt }: { debt: bigint }) {
+  const label =
+    debt > 0n ? t.childHome.debt : debt < 0n ? t.childHome.advance : t.childHome.balance;
+  return (
+    <div className={`flex flex-col gap-1 rounded-xl p-4 ${debt > 0n ? 'bg-danger-bg' : 'bg-bg'}`}>
+      <span className="text-sm text-text-muted">{label}</span>
+      {debt === 0n ? (
+        <span className="text-xl font-semibold text-success">{t.childHome.settled}</span>
+      ) : (
+        // Yorliq («Qarz» / «Oldindan toʻlangan») yonida — minussiz; qarz qizil.
+        <MoneyText
+          amount={debt > 0n ? debt : -debt}
+          owed={debt > 0n}
+          className="text-2xl font-bold"
+        />
+      )}
+    </div>
+  );
 }
 
 interface Props {

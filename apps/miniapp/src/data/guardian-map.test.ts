@@ -1,75 +1,15 @@
-import type { Invoice, InvoiceWithLines, LessonDto, PaymentDetail } from '@lg/contracts';
+import type { Invoice, InvoiceWithLines, PaymentDetail } from '@lg/contracts';
 import { describe, expect, it } from 'vitest';
-import {
-  childSummary,
-  childToday,
-  debtOf,
-  invoiceRows,
-  paidAmount,
-  paymentRows,
-} from './guardian-map.js';
+import { debtOf, invoiceRows, paidAmount, paymentRows } from './guardian-map.js';
 
-const lesson = (date: string, start: string, status = 'scheduled') =>
-  ({
-    id: date + start,
-    group: { id: 'g', name: 'M-1' },
-    date,
-    startTime: start,
-    endTime: '23:00',
-    room: null,
-    isSubstitute: false,
-    status,
-  }) as LessonDto;
 const inv = (id: string, status: Invoice['status'], dueDate: string, total = '500000') =>
   ({ id, period: '2026-11', dueDate, total, status }) as Invoice;
 
 describe('ota-ona bosh sahifasi (T-116, BR-20)', () => {
   const today = '2026-11-12';
 
-  it('bugun: belgilangan / kutilmoqda / dars yo‘q; bekor qilingan dars hisobga olinmaydi', () => {
-    const late = [
-      { lessonId: 'l', date: today, groupName: 'M-1', status: 'late' as const, lateMinutes: 12 },
-    ];
-    expect(childToday(today, [lesson(today, '15:00')], late)).toEqual({
-      kind: 'late',
-      minutes: 12,
-    });
-    expect(childToday(today, [lesson(today, '15:00')], [])).toEqual({
-      kind: 'pending',
-      at: new Date('2026-11-12T10:00:00Z'),
-    });
-    expect(childToday(today, [lesson(today, '15:00', 'cancelled')], [])).toEqual({ kind: 'none' });
-  });
-
-  it('qarz ishorasi: balance musbat — avans; muddat faqat qarz bo‘lsa, eng yaqin ochiq hisob', () => {
+  it('qarz ishorasi: balans manfiy — qarz', () => {
     expect(debtOf({ balance: '-650000' } as never)).toBe(650_000n);
-    const s = childSummary({
-      id: 'c',
-      name: 'Ali',
-      today,
-      now: new Date('2026-11-12T08:00:00Z'),
-      lessons: [lesson(today, '09:00'), lesson('2026-11-13', '09:00')],
-      attendance: [],
-      ledger: { balance: '-100' } as never,
-      invoices: [
-        inv('a', 'paid', '2026-10-05'),
-        inv('b', 'open', '2026-11-20'),
-        inv('c', 'partially_paid', '2026-11-05'),
-      ],
-    });
-    expect(s.next?.startsAt.toISOString()).toBe('2026-11-13T04:00:00.000Z');
-    expect(s.dueDate?.toISOString()).toBe('2026-11-05T18:59:00.000Z');
-    expect(
-      childSummary({
-        ...s,
-        today,
-        now: new Date(),
-        lessons: [],
-        attendance: [],
-        ledger: { balance: '5' } as never,
-        invoices: [],
-      }).dueDate,
-    ).toBeUndefined();
   });
 
   it('to‘langan qism: to‘liq / ochiq / qisman (taqsimot qatorlari bo‘yicha); usul nomi', () => {

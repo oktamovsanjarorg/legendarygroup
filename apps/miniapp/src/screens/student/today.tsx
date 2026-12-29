@@ -3,7 +3,6 @@ import {
   DayStrip,
   KpiTile,
   ListItem,
-  NowCard,
   type QuickAction,
   QuickActions,
   Section,
@@ -13,47 +12,16 @@ import {
 } from '@lg/ui-tg';
 import { CalendarDays, CalendarX2, MessageCircle } from 'lucide-react';
 import type { ReactNode } from 'react';
-import {
-  currentLesson,
-  type FamilyLesson,
-  firstName,
-  inDaysText,
-} from '../../data/family-lessons.js';
+import { currentLesson, type FamilyLesson, firstName } from '../../data/family-lessons.js';
 import { pctText } from '../../data/results-format.js';
 import type { StudentStats } from '../../data/student-numbers.js';
 import { DeskColumns } from '../common/desk-columns.js';
 import { DayLessons } from '../common/family-lessons.js';
+import { dot, LessonCard } from '../common/lesson-card.js';
 import { dayLabel, dayName } from '../staff/calendar-week.js';
 
 const sp = t.studentPanel;
 const f = t.familyLessons;
-const dot = (...parts: (string | null | false)[]) => parts.filter(Boolean).join(' · ');
-
-/** Koʻk karta: ketayotgan dars yoki keyingisi (tugagani emas). */
-function LessonCard({
-  l,
-  today,
-  onClick,
-}: {
-  l: FamilyLesson;
-  today: string;
-  onClick: () => void;
-}) {
-  const now = l.phase === 'now';
-  return (
-    <NowCard
-      label={now ? f.now : f.next}
-      when={now ? `${l.start}–${l.end}` : inDaysText(l.date, today)}
-      title={l.group}
-      subtitle={
-        now
-          ? dot(l.teacher, l.room)
-          : dot(`${dayName(l.date)}, ${dayLabel(l.date)}`, l.start, l.room)
-      }
-      onClick={onClick}
-    />
-  );
-}
 
 /** Toʻrtta son; hali kelmagan boʻlsa — «…». */
 function numberTiles(s: StudentStats | undefined) {

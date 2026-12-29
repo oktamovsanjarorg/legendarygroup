@@ -36,9 +36,8 @@ export const staffStudentMessages = {
     paid: '{months} toʻlangan',
     partial: '{months} qisman toʻlangan',
     span: '{from} — {to}',
-    until: '{date} gacha',
+    until: '{date}gacha',
     left: '{paid} / {billed}',
-    receipt: 'chekni koʻrish',
   },
   /** T-530 «Ketdi»: guruhdan chiqarish va arxiv — bitta tugma. */
   staffGone: {

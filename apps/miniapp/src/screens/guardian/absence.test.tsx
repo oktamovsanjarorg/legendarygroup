@@ -63,11 +63,11 @@ describe('MG-08 / M-STU-09 «Darsga kelolmayman» (FR-ATT-7)', () => {
   it('bir nechta farzand — almashtirgich; bittada yoki oʻquvchida yoʻq', () => {
     const onSelect = vi.fn();
     view({ childTabs: CHILD_TABS, selected: 'c1', onSelect });
-    fireEvent.click(screen.getByText(CHILD_TABS[1]!.name));
+    fireEvent.click(screen.getByRole('tab', { name: 'Sardor' }));
     expect(onSelect).toHaveBeenCalledWith('c2');
     cleanup();
     view({ childTabs: CHILD_TABS.slice(0, 1), selected: 'c1', onSelect });
-    expect(screen.queryByText(CHILD_TABS[0]!.name)).toBeNull();
+    expect(screen.queryByRole('tab')).toBeNull();
   });
 
   it('yuborilgach — tasdiq, sana va sabab; «Yana bir kunni aytish»', () => {

@@ -197,7 +197,7 @@ export function AbsenceView(p: Props) {
   });
   if (p.sent) return <Sent sent={p.sent} today={p.today} onAgain={p.onAgain} />;
   return (
-    <main className="flex flex-col gap-4 p-3 pb-8 desk:@container">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-8 desk:@container">
       <header className="px-1">
         <h1 className="text-2xl font-bold text-text">{p.self ? a.titleSelf : a.title}</h1>
         <p className="text-base text-text-muted">{a.hint}</p>
