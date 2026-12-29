@@ -68,7 +68,7 @@ describe('Ustoz darslari (T-557)', () => {
       [marks('a'), marks('b')],
       new Date(`${D}T11:20:00+05:00`),
     );
-    expect(rows.map((l) => [l.id, l.state, l.ongoing, lessonNote(l)])).toEqual([
+    expect(rows.map((l) => [l.id, l.state, l.ongoing, lessonNote(l).join(' · ')])).toEqual([
       ['a', 'mark', false, 'Belgilanmagan · 1-xona'],
       ['b', 'now', true, 'Yordamchi · 1-xona'],
       ['c', 'later', false, 'Oʻrinbosar · 1-xona'],

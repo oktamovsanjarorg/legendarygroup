@@ -4,8 +4,8 @@ import type { TeacherLesson } from '../../data/teacher-day.js';
 const h = t.teacherHome;
 
 /** Guruh nomi tagida: «Belgilanmagan · 1-xona», «Yordamchi · 2-xona». */
-export function lessonNote(l: TeacherLesson): string {
+export function lessonNote(l: TeacherLesson): string[] {
   const waiting = l.state === 'mark' || l.missed;
   const role = l.role === 'assistant' || l.role === 'substitute' ? h[l.role] : null;
-  return [waiting && h.unmarked, role, l.room].filter(Boolean).join(' · ');
+  return [waiting ? h.unmarked : null, role, l.room].filter((x) => x != null && x !== '');
 }

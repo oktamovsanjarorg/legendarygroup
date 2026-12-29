@@ -8,7 +8,7 @@ import {
   Section,
   Skeleton,
 } from '@lg/ui-tg';
-import type { ReactNode } from 'react';
+import { Fragment } from 'react';
 import type { HomeLesson, HomeLessonState } from '../../data/home-lessons.js';
 import { dayLabel } from './calendar-week.js';
 
@@ -54,14 +54,19 @@ function After({ l, markNow, onMark }: AfterProps) {
   return <>{TEXT[l.state]}</>;
 }
 
-/** «Karimova Nodira · 1-xona»: xona nomi ikki qatorga boʻlinmaydi. */
-const Where = ({ l }: { l: HomeLesson }) => (
-  <>
-    {l.teacher ?? t.staffGroups.noTeacher}
-    {l.room && ' · '}
-    <span className="inline-block max-w-full truncate align-bottom">{l.room}</span>
-  </>
-);
+const where = (l: HomeLesson): string[] => [
+  l.teacher ?? t.staffGroups.noTeacher,
+  ...(l.room ? [l.room] : []),
+];
+
+/** «Karimova Nodira · 1-xona»: har boʻlagi yaxlit — «2-» va «xona» ikki qatorga boʻlinmaydi. */
+const Parts = ({ items }: { items: readonly string[] }) =>
+  items.map((x, i) => (
+    <Fragment key={x}>
+      {i > 0 && ' · '}
+      <span className="inline-block max-w-full truncate align-bottom">{x}</span>
+    </Fragment>
+  ));
 
 export interface HomeLessonsProps<L extends HomeLesson> {
   date: string;
@@ -74,7 +79,7 @@ export interface HomeLessonsProps<L extends HomeLesson> {
   /** Dars sahifasi — qatorning oʻzi. */
   onOpen: (id: string) => void;
   /** Guruh nomi tagidagi qator; standart — ustoz va xona. */
-  note?: (l: L) => ReactNode;
+  note?: (l: L) => readonly string[];
   /** Ketayotgan darsda ham «Belgilash» (standart — «Hozir»). */
   markNow?: boolean;
   /** «Jadval» — ruxsati boʻlsa. */
@@ -114,7 +119,7 @@ export function HomeLessons<L extends HomeLesson>(p: HomeLessonsProps<L>) {
           start={l.start}
           end={l.end}
           title={l.group}
-          subtitle={p.note ? p.note(l) : <Where l={l} />}
+          subtitle={<Parts items={(p.note ?? where)(l)} />}
           tone={TONE[l.state]}
           after={<After l={l} markNow={p.markNow ?? false} onMark={() => p.onMark(l.id)} />}
           onClick={() => p.onOpen(l.id)}
