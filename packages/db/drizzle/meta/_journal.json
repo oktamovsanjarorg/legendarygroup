@@ -498,6 +498,13 @@
       "when": 1798555817155,
       "tag": "0070_rasch_version_backfill",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1798577498691,
+      "tag": "0071_join_invites",
+      "breakpoints": true
     }
   ]
 }
