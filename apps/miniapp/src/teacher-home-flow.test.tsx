@@ -231,6 +231,16 @@ describe('T-557 «Oʻquvchilar» (MT-04)', () => {
     fireEvent.click(await screen.findByText(t.teacherStudents.invite));
     expect(await screen.findByRole('alert')).toBeTruthy();
   });
+
+  it('T-558: «Ulash» — ota-onasi uchun QR va havola shu yerda ochiladi', async () => {
+    const url = `https://t.me/lg_bot?start=gi_${'a'.repeat(32)}`;
+    open([[/guardian-invite$/, () => json(200, { url, expiresAt: '2026-11-25T00:00:00.000Z' })]]);
+    await tab(t.tabs.students);
+    fireEvent.click(await screen.findByText(t.teacherStudents.invite));
+    const sheet = await screen.findByRole('dialog', { name: t.invites.title });
+    expect(await within(sheet).findByRole('img', { name: 'QR: Oʻtkir Nazarov' })).toBeTruthy();
+    expect(within(sheet).getByRole('button', { name: t.invites.send })).toBeTruthy();
+  });
 });
 
 describe('T-557 «Yana» va «Oyligim» (MT-11, MT-18)', () => {

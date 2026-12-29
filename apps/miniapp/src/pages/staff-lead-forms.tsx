@@ -20,6 +20,7 @@ import { useCourses, useUpcomingLessons } from '../data/staff-org.js';
 import { useTitulCode } from '../data/titul-code.js';
 import { LeadFormView, LeadTrialView, ReasonView } from '../screens/staff/lead-forms.js';
 import { NewStudentView } from '../screens/staff/new-student.js';
+import { useAddedSheet } from './added-sheet.js';
 import { ErrorNotice } from './notice.js';
 
 const c = t.leads;
@@ -123,7 +124,6 @@ export function StaffLeadTrialPage() {
 }
 
 function ConvertForm({ lead }: { lead: LeadDto }) {
-  const navigate = useNavigate();
   const today = useClock().today();
   const groups = useOpenGroups();
   const save = useLeadSave(lead.id);
@@ -136,13 +136,15 @@ function ConvertForm({ lead }: { lead: LeadDto }) {
   const titul = useTitulCode(form.groupId);
   const extra = { firstMonthFull: month.firstMonthFull, teacherCode: titul.teacherCode };
   const duplicate = save.error instanceof ApiError && save.error.code === 'POSSIBLE_DUPLICATE';
+  const added = useAddedSheet();
   const submit = (allowDuplicate: boolean) =>
     save.mutate(
       { path: 'convert', body: convertRequest(form, allowDuplicate, extra) },
       {
-        onSuccess: (l) =>
-          l.studentId &&
-          void navigate({ to: '/staff/student/$id', params: { id: l.studentId }, replace: true }),
+        onSuccess: (l) => {
+          const group = groups.data?.find((g) => g.id === form.groupId)?.name ?? null;
+          if (l.studentId) added.show({ id: l.studentId, name: form.fullName.trim(), group });
+        },
       },
     );
   return (
@@ -162,7 +164,9 @@ function ConvertForm({ lead }: { lead: LeadDto }) {
             saving={save.isPending || month.loading}
             onForm={setForm}
             onSave={() => submit(false)}
+            done={added.open}
           />
+          {added.sheet}
           <ActionSheet
             open={duplicate}
             title={t.staffNew.duplicate}

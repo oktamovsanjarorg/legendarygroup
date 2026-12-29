@@ -7,11 +7,12 @@ import type {
 import { formatDateTime, formatPhone, miniappMessages as t } from '@lg/i18n';
 import { ActionSheet, EmptyState, ListItem, Section, useMainButton } from '@lg/ui-tg';
 import { Check } from 'lucide-react';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { FirstMonthChoice } from './first-month-choice.js';
 import { CallLink } from './kit.js';
 
 const j = t.joinReq;
+const i = t.invites;
 
 const nameOf = (r: StudentJoinRequestItem) =>
   r.username ? `${r.fullName} (@${r.username})` : r.fullName;
@@ -29,10 +30,53 @@ const linkLabel = (s: JoinSuggestion) =>
     ? j.linkGroup.replace('{name}', s.fullName).replace('{group}', s.groupName)
     : j.link.replace('{name}', s.fullName);
 
+type JoinTarget = Pick<GroupListItem, 'id' | 'name'>;
+
 export interface JoinActions {
   onLink: (r: StudentJoinRequestItem, s: JoinSuggestion) => void;
   onGroup: (r: StudentJoinRequestItem) => void;
+  /** T-558: guruh havolasi bilan kelgan — oʻsha guruhga bir bosishda. */
+  onInvited: (r: StudentJoinRequestItem, group: JoinTarget) => void;
   onReject: (r: StudentJoinRequestItem) => void;
+}
+
+/**
+ * T-558: havola bilan kelgan — kimligi yoki guruhi maʼlum, roʻyxatning oʻzida bir bosish.
+ * Bazada aniq mos boshqa bola boʻlsa, taklif qilinmaydi (47-band: takror yozuv boʻlmasin).
+ */
+function OneTap({
+  r,
+  busy,
+  onLink,
+  onInvited,
+}: JoinActions & { r: StudentJoinRequestItem; busy: boolean }) {
+  const student = r.suggestions.find((s) => s.invited);
+  const group = !student && strongOf(r).length === 0 ? r.invitedGroup : null;
+  if (!student && !group) return null;
+  const [note, label, run] = student
+    ? [
+        i.joinStudent.replace('{name}', student.fullName),
+        i.joinLink.replace('{name}', student.fullName),
+        () => onLink(r, student),
+      ]
+    : [
+        i.joinGroup.replace('{name}', group?.name ?? ''),
+        i.joinAdd.replace('{name}', group?.name ?? ''),
+        () => group && onInvited(r, group),
+      ];
+  return (
+    <li className="flex flex-col gap-2 px-3.5 pt-1 pb-3 before:hidden!">
+      <span className="text-sm break-words text-text-muted">{note}</span>
+      <button
+        type="button"
+        onClick={run}
+        disabled={busy}
+        className="min-h-11 rounded-[14px] bg-primary/12 px-3 py-1.5 text-base font-semibold break-words text-link active:opacity-70 disabled:opacity-50"
+      >
+        {label}
+      </button>
+    </li>
+  );
 }
 
 /**
@@ -73,14 +117,16 @@ export function JoinRequestsView({
           <p className="px-1 text-sm text-text-muted">{j.hint}</p>
           <Section>
             {items.map((r) => (
-              <ListItem
-                key={r.id}
-                title={nameOf(r)}
-                subtitle={subtitleOf(r)}
-                chevron
-                disabled={busy}
-                onClick={() => setOpenId(r.id)}
-              />
+              <Fragment key={r.id}>
+                <ListItem
+                  title={nameOf(r)}
+                  subtitle={subtitleOf(r)}
+                  chevron
+                  disabled={busy}
+                  onClick={() => setOpenId(r.id)}
+                />
+                <OneTap r={r} busy={busy} {...on} />
+              </Fragment>
             ))}
           </Section>
         </>
@@ -98,8 +144,11 @@ export function JoinRequestsView({
   );
 }
 
-const groupLine = (g: GroupListItem) =>
-  [g.course.name, g.mainTeacher?.fullName].filter(Boolean).join(' · ');
+type GroupLine = Pick<GroupListItem, 'name'> &
+  Partial<Pick<GroupListItem, 'course' | 'mainTeacher'>>;
+
+const groupLine = (g: GroupLine) =>
+  [g.course?.name, g.mainTeacher?.fullName].filter(Boolean).join(' · ');
 
 /** Guruhga yangi oʻquvchi qilib qoʻshish: joriy guruhlar (ustozga — server oʻz guruhlari bilan cheklaydi). */
 export function JoinGroupView({
@@ -149,7 +198,7 @@ export function JoinGroupView({
 /** T-532: guruh tanlandi, oy oʻrtasi — shu oy uchun qancha toʻlashi (kelgan kun — bugun). */
 export function JoinMonthView(p: {
   req: StudentJoinRequestItem;
-  group: GroupListItem;
+  group: GroupLine;
   quote: FirstMonthQuote;
   saving: boolean;
   /** Guruhga bosilsa — roʻyxatga qaytadi. */
@@ -164,7 +213,7 @@ export function JoinMonthView(p: {
       <Section>
         <ListItem
           title={<span className="font-semibold text-link">{p.group.name}</span>}
-          subtitle={groupLine(p.group)}
+          subtitle={groupLine(p.group) || undefined}
           after={<Check className="size-5 text-primary" aria-label={t.staffNew.selected} />}
           disabled={p.saving}
           onClick={p.onBack}

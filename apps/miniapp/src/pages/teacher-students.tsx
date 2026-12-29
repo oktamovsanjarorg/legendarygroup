@@ -4,37 +4,19 @@ import { ListItem, RowButton, Section } from '@lg/ui-tg';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useClock } from '../data/deps.js';
-import { useGuardianInvite } from '../data/guardian-invite.js';
 import { QueryView } from '../data/query-view.js';
 import { type TeacherStudent, useTeacherStudents } from '../data/teacher-students.js';
 import { TeacherStudentsView } from '../screens/teacher/students.js';
+import { StudentInviteSheet } from './invite.js';
 
 const s = t.teacherStudents;
-
-/** «Ulash»: ota-ona taklif havolasi ochiladi, kontakt Telegram oynasida tanlanadi (T-222). */
-function Invite(p: { student: TeacherStudent; onError: (text: string | null) => void }) {
-  const invite = useGuardianInvite(p.student.id);
-  return (
-    <RowButton
-      tone="soft"
-      label={s.inviteLabel.replace('{name}', p.student.name)}
-      disabled={invite.isPending}
-      onClick={() => {
-        p.onError(null);
-        invite.mutate(undefined, { onError: (e) => p.onError(errorText(e)) });
-      }}
-    >
-      {s.invite}
-    </RowButton>
-  );
-}
 
 /** MT-04 Oʻquvchilar (T-557): avval guruhlar koʻrinadi, oʻquvchilar roʻyxati ortidan keladi. */
 export function TeacherStudentsPage() {
   const navigate = useNavigate();
   const today = useClock().today();
   const { groups, rows, students, list } = useTeacherStudents();
-  const [error, setError] = useState<string | null>(null);
+  const [invited, setInvited] = useState<TeacherStudent | null>(null);
   return (
     <QueryView
       query={groups}
@@ -42,11 +24,6 @@ export function TeacherStudentsPage() {
     >
       {() => (
         <>
-          {error && (
-            <p role="alert" className="mx-3.5 mt-3 rounded-xl bg-danger-bg p-3 text-sm text-danger">
-              {error}
-            </p>
-          )}
           <TeacherStudentsView
             today={today}
             groups={rows}
@@ -73,8 +50,23 @@ export function TeacherStudentsPage() {
             onStudent={(id, groupId) =>
               void navigate({ to: '/group/$groupId/student/$id', params: { groupId, id } })
             }
-            invite={(x) => <Invite student={x} onError={setError} />}
+            invite={(x) => (
+              <RowButton
+                tone="soft"
+                label={s.inviteLabel.replace('{name}', x.name)}
+                onClick={() => setInvited(x)}
+              >
+                {s.invite}
+              </RowButton>
+            )}
           />
+          {invited && (
+            <StudentInviteSheet
+              id={invited.id}
+              name={invited.name}
+              onClose={() => setInvited(null)}
+            />
+          )}
         </>
       )}
     </QueryView>

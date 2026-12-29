@@ -47,6 +47,7 @@ const DATA: Record<string, unknown> = {
     billingPending: false,
     paidMonths: null,
   },
+  '/students/s1/guardian-invite': { url: 'https://t.me/lg_bot?start=gi_a', expiresAt: '' },
   '/students/s1/teacher-codes': {
     items: [
       {
@@ -79,7 +80,7 @@ function open(permissions: string[] = ['student.manage']) {
     if (path === '/auth/me') return json(200, { ...user, phone: '+998901112233', permissions });
     if (init?.body) {
       sent.push({ path, body: JSON.parse(String(init.body)) });
-      return json(200, { id: 's1', items: [] });
+      return json(200, { id: 's1', fullName: 'Normatov Jahongir', items: [] });
     }
     const [name = '', query] = path.split('?');
     if (name === '/teacher-codes/suggestion')
@@ -143,6 +144,23 @@ describe('T-554: titul kodi formada', () => {
     expect(enrollment(sent)).toMatchObject({ groupId: 'g1', teacherCode: 230 });
   });
 
+  it('T-558: qoʻshildi → QR oynasi (guruhi, titul kodi); «Yana» — guruh qoladi, forma toza', async () => {
+    const v = t.invites;
+    const { wa, sent } = await newStudent();
+    act(() => wa.MainButton.click());
+    expect(await screen.findByText(v.added.replace('{name}', 'Normatov Jahongir'))).toBeTruthy();
+    expect(await screen.findByText('Matematika 9 · titul kodi 104')).toBeTruthy();
+    expect(await screen.findByRole('img', { name: /Normatov Jahongir/ })).toBeTruthy();
+    // Oyna ochiq paytda «Qoʻshish» yoʻq — ikki marta qoʻshib boʻlmaydi
+    expect(wa.MainButton.params.is_visible).toBe(false);
+    await press(new RegExp(v.more));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(wa.MainButton.params.is_visible).toBe(true);
+    expect((screen.getByLabelText(t.staffNew.fullName) as HTMLInputElement).value).toBe('');
+    expect((await code()).value).toBe('115');
+    expect(sent).toHaveLength(1);
+  });
+
   it('guruhda ustoz yoʻq — kod soʻralmaydi; guruhsiz — qator yoʻq', async () => {
     await newStudent();
     await press(/Kimyo 11/);
@@ -156,6 +174,7 @@ describe('T-554: titul kodi formada', () => {
     const { wa, sent } = await newStudent();
     act(() => wa.MainButton.click());
     await waitFor(() => expect(sent).toHaveLength(1));
+    await press(t.invites.openCard);
     await press(/^Titul kodi.*Rustamov Aziz.*104/);
     await waitFor(async () => expect((await code()).value).toBe('104'));
     expect(screen.getByText(c.own)).toBeTruthy();

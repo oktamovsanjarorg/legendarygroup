@@ -31,6 +31,8 @@ export interface NewStudentViewProps {
     Partial<Pick<GroupListItem, 'mainTeacher'>>)[];
   form: NewStudentForm;
   saving: boolean;
+  /** Qoʻshildi, ustida QR oynasi ochiq — «Qoʻshish» tugmasi yashirinadi. */
+  done?: boolean;
   onForm: (f: NewStudentForm) => void;
   onSave: () => void;
   /** Lidni aylantirish (T-133): guruh ixtiyoriy, boshqa sarlavha. */
@@ -204,6 +206,7 @@ function useSubmit(p: NewStudentViewProps) {
       setTried((n) => n + 1);
     },
     loading: p.saving,
+    visible: !p.done,
   });
   const shown: NewStudentProblems = tried > 0 ? problems : {};
   return { shown, ref: useFocusProblem(tried) };

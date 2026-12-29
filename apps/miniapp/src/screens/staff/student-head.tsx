@@ -11,7 +11,7 @@ import {
   StatusChip,
   ToneIcon,
 } from '@lg/ui-tg';
-import { CalendarCog, type LucideIcon, Pencil, Phone, Send, Wallet } from 'lucide-react';
+import { CalendarCog, type LucideIcon, Pencil, Phone, QrCode, Wallet } from 'lucide-react';
 import { useState } from 'react';
 
 const c = t.studentHome;
@@ -126,7 +126,7 @@ export function StudentHead(p: StudentHeadProps) {
         items={[
           ...action('pay', Wallet, 'green', click(p.onPay)),
           ...action('call', Phone, 'blue', call),
-          ...action('invite', Send, 'violet', click(p.onInvite)),
+          ...action('invite', QrCode, 'violet', click(p.onInvite)),
           ...action('edit', Pencil, 'amber', click(p.onEdit)),
         ]}
       />
