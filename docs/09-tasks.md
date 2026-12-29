@@ -1686,3 +1686,10 @@
 - **Topilgan kamchilik:** oldin izoh botga faqat «kelmadi/kechikdi» xabari ichida borardi, kelgan oʻquvchiniki — hech qachon. Endi `TeacherCommentAdded` hodisasi orqali bir marta boradi. Baza oʻzgarmadi (`grade_recorded` turi oldindan bor, ishlatilmasdi).
 - Olib tashlandi: tur tanlagich, 0–5 tugmalari, qalam, kechikish oynasi, ishlatilmay qolgan alohida «Baholar» sahifasi.
 - Testlar: `comment-notice.int.test.ts`, `lesson.test.tsx`, `comment-text.test.ts`, `attendance-row.test.tsx`; e2e `attendance.spec.ts`.
+
+### ✅ T-555 · «Testlar» roʻyxati va test ichi yangi koʻrinishda
+
+- **Sabab (egasi, 2026-12-29):** tasdiqlangan maket — ochiq test koʻk kartada, natija chiziqda, test ichida pastga sochilgan ishlar bitta qatorda. **Talablar:** FR-GRD-3, FR-TST-3…7, BR-53, MT-07, MT-14, MS-25 · **Bajaruvchi:** Claude
+- **Bajarildi:** roʻyxatda boʻlimlar «Ball kiritilmagan» (qogʻoz test, birorta ball yoʻq), «Yuborilmagan» (onlayn qoralama yoki balli yozilib natijasi yuborilmagan qogʻoz test), «Tugagan»; xodimda guruh boʻyicha tanlash. Test ichida ikki asosiy son, toʻrt ish (kalit, savollar fayli, qogʻoz javob, tugatish) va uch boʻlim (Natijalar, Savollar, Kimga). Rasch chegaralari serverdan (BR-53).
+- **Qaror:** tugatish, hozir boshlash va qayta ochish endi kichik tugma boʻlgani uchun bir marta soʻraladi: tugatilganda natija ota-onalarga ketadi va qaytarilmaydi. Chiziq rangi «Natijalar»dagi bilan bir xil chegarada (`RESULTS_TONES.tests`).
+- Testlar: `test-list.test.ts`, `tests-home.test.tsx`, `online-results.test.tsx`, `online-rasch.test.tsx`, `teacher-online-test.test.tsx`.

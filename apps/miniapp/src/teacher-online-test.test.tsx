@@ -1,6 +1,6 @@
 import type { OnlineTestView, TeacherTestItem, TestAnalysisView } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
@@ -252,24 +252,65 @@ describe('T-535 «Yangi test»: guruhga kirmasdan, bitta sahifada', () => {
 });
 
 describe('MT-14 yuborilgan test sahifasi', () => {
-  it('kimga, nechtasi topshirdi, eng qiyin savollar; «Testni tugatish»', async () => {
-    const { press, button } = await open(view());
-    expect(await screen.findByText(n.whom.replace('{names}', 'IELTS B2, IELTS B1'))).toBeTruthy();
-    expect(
-      screen.getByText(t.testsHub.submitted.replace('{total}', '3').replace('{done}', '2')),
-    ).toBeTruthy();
+  const tile = (name: string) => screen.findByRole('button', { name });
+  /** Holat tugmasi → tasdiq oynasidagi amal. */
+  const confirm = async (label: string, action: string) => {
+    await userEvent.click(await tile(label));
+    const sheet = await screen.findByRole('dialog');
+    await userEvent.click(within(sheet).getByRole('button', { name: action }));
+  };
+
+  it('nechtasi topshirdi, eng qiyin savollar; «Tugatish» soʻrab yopadi, keyin «Qayta ochish»', async () => {
+    const { calls, wa } = await open(view());
+    expect(await screen.findByText('2/3')).toBeTruthy();
+    expect(screen.getByText(/^IELTS B2, IELTS B1 · 5 savol$/u)).toBeTruthy();
     expect(screen.getByText(m.questionRow.replace('{q}', '3'))).toBeTruthy();
-    await press(m.closeTest);
-    await button(m.reopenTest);
+    expect(wa.MainButton.params.is_visible).toBeFalsy();
+
+    await userEvent.click(await tile(m.finishShort));
+    // Natijalar ota-onalarga ketadi — bitta tasodifiy bosish bilan yopilmaydi
+    expect((await screen.findByRole('dialog')).textContent).toContain('Hali 1 oʻquvchi');
+    await userEvent.click(screen.getByRole('button', { name: t.attendance.cancel }));
+    expect(calls.some((c) => c.path === '/tests/ot1/close')).toBe(false);
+    await confirm(m.finishShort, m.closeTest);
+    expect(await tile(m.reopenTest)).toBeTruthy();
+    expect(calls.filter((c) => c.path === '/tests/ot1/close')).toHaveLength(1);
     expect(screen.getByText(m.closed)).toBeTruthy();
   });
 
+  it('«Savollar»: kalit, hamma savol; fayl qoʻyilgan boʻlsa tanlash oynasi ochilmaydi', async () => {
+    await open(view());
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]');
+    await userEvent.click(await tile(m.fileLabel));
+    if (!input) throw new Error('fayl input yoʻq');
+    const pick = vi.spyOn(input, 'click');
+    expect(screen.getByText(m.allQuestions)).toBeTruthy();
+    expect(screen.getAllByText(/^\d-savol$/u).map((x) => x.textContent)).toEqual(
+      [1, 2, 3, 4, 5].map((n) => `${n}-savol`),
+    );
+    expect(pick).not.toHaveBeenCalled();
+    expect(
+      screen.getByText(m.keyPreview.replace('{done}', '5').replace('{total}', '5')),
+    ).toBeTruthy();
+  });
+
+  it('kalit toʻliq emas — ogohlantirish kalitga olib boradi', async () => {
+    await open(view({ keyCount: 3 }));
+    await userEvent.click(await screen.findByText('Kalit toʻliq emas: 3 / 5'));
+    expect(await screen.findByLabelText(m.keyLabel)).toBeTruthy();
+  });
+
+  it('natijalar yuklanmasa — xato va «Qayta urinish», «hech kim topshirmagan» emas', async () => {
+    await open(view(), { 'GET /tests/ot1': () => json(400, { code: 'BAD' }) });
+    expect(await screen.findByText(m.resultsFailed)).toBeTruthy();
+    expect(screen.queryByText(m.nobodyDone)).toBeNull();
+  });
+
   it('vaqti kelajakka qoʻyilgan test — «Hozir boshlash» (xato vaqtda tiqilib qolmaydi)', async () => {
-    const { calls, press } = await open(view({ state: 'scheduled' }), {
+    const { calls } = await open(view({ state: 'scheduled' }), {
       'POST /tests/ot1/open': () => json(201, view({ state: 'open' })),
     });
-    await screen.findByText(m.hardest);
-    await press(m.startNow);
+    await confirm(m.startNow, m.startNow);
     await waitFor(() => expect(calls.some((c) => c.path === '/tests/ot1/open')).toBe(true));
   });
 
@@ -277,7 +318,11 @@ describe('MT-14 yuborilgan test sahifasi', () => {
     const { calls, press } = await open(
       view({ targets: { groups: [{ id: 'g1', name: 'IELTS B2' }], students: [] } }),
     );
-    await userEvent.click(await screen.findByText(n.whom.replace('{names}', 'IELTS B2')));
+    await userEvent.click(
+      await screen.findByRole('radio', { name: m.tabs.whom.replace('{n}', '3') }),
+    );
+    expect(screen.getByText('IELTS B2')).toBeTruthy();
+    await userEvent.click(screen.getByText(m.whomAdd));
     await userEvent.click(await screen.findByRole('checkbox', { name: /IELTS B1/u }));
     expect(screen.queryByText(w.nobody)).toBeNull();
     await press(w.done.replace('{n}', '3'));
