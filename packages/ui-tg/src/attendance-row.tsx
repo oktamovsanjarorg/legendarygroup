@@ -1,7 +1,6 @@
-import { miniappMessages as t } from '@lg/i18n';
-import { Check, type LucideIcon, Minus, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Avatar } from './avatar.js';
+import { MarkDot, markLabel } from './mark-dot.js';
 
 /** Davomat holati (FR-ATT-1). Standart — keldi (FR-ATT-2). */
 export type AttendanceMark =
@@ -9,38 +8,6 @@ export type AttendanceMark =
   | { kind: 'absent' }
   | { kind: 'late'; minutes: number }
   | { kind: 'excused' };
-
-interface Look {
-  icon: LucideIcon;
-  label: string;
-  /** Bosiladigan (toʻliq rang) va yopilgan (och) koʻrinishi. */
-  solid: string;
-  soft: string;
-}
-
-const CAME = { icon: Check, solid: 'bg-success', soft: 'bg-success-bg text-success' };
-const LOOKS: Record<AttendanceMark['kind'], Look> = {
-  present: { ...CAME, label: t.attendance.present },
-  late: { ...CAME, label: t.attendance.lateShort },
-  absent: {
-    icon: X,
-    label: t.attendance.absent,
-    solid: 'bg-danger',
-    soft: 'bg-danger-bg text-danger',
-  },
-  excused: {
-    icon: X,
-    label: t.attendance.excused,
-    solid: 'bg-warning',
-    soft: 'bg-warning-bg text-warning',
-  },
-};
-const UNMARKED: Look = {
-  icon: Minus,
-  label: t.staffAttendance.unmarked,
-  solid: 'bg-text-muted',
-  soft: 'bg-surface-alt text-text-muted',
-};
 
 interface Props {
   name: string;
@@ -64,18 +31,18 @@ interface Props {
   field?: ReactNode;
 }
 
+/** Dumaloq belgi (`MarkDot`); bosiladigan joyi 44 px — doira undan kichik boʻlsa ham. */
 function MarkButton(p: Props) {
-  const look = p.unmarked ? UNMARKED : LOOKS[p.mark.kind];
-  const Icon = look.icon;
+  const kind = p.unmarked ? 'none' : p.mark.kind;
   return (
     <button
       type="button"
-      aria-label={`${p.name}: ${look.label}`}
+      aria-label={`${p.name}: ${markLabel(kind)}`}
       disabled={p.disabled || p.locked}
       onClick={p.onToggle}
-      className={`grid h-11 w-[46px] shrink-0 place-items-center rounded-[13px] transition-colors active:opacity-70 ${p.locked ? look.soft : `${look.solid} text-primary-text disabled:opacity-60`}`}
+      className={`grid size-11 shrink-0 place-items-center rounded-full transition-opacity active:opacity-70 ${p.locked ? '' : 'disabled:opacity-60'}`}
     >
-      <Icon className="size-[22px]" strokeWidth={2.4} aria-hidden />
+      <MarkDot kind={kind} />
     </button>
   );
 }
