@@ -132,12 +132,13 @@ export function useGroupTags(groupId: string) {
  * MS-04 O'quvchilar (T-177): ro'yxat — qidiruv (≥ 2 belgi), kurs (fan), tartib va holat bo'yicha;
  * sahifalab («Yana ko'rsatish»). O'quvchilar ko'payganda ham tez topiladi.
  */
-export function useStudentList(f: StudentFilters) {
+export function useStudentList(f: StudentFilters, enabled = true) {
   const api = useApi();
   const q = useDebounced(f.q.trim());
   const filters = { ...f, q };
   return useInfiniteQuery({
     queryKey: ['staff', 'students', filters],
+    enabled,
     initialPageParam: null as string | null,
     placeholderData: keepPreviousData,
     queryFn: async ({ pageParam }) => {

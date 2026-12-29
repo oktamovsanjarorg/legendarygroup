@@ -1662,3 +1662,11 @@
 - **Bajarildi:** hafta qatori va tanlangan kun darslari («Belgilash» shu yerda), koʻk karta (tushum, davomat), «Eʼtibor kerak» soni bilan, «Qabul» kataklari, natija halqalari, chiziqli tushum; kompyuterda ikki ustun. Oldingi imkoniyatlarning hammasi qoldi, takrorlari olib tashlandi. API, hisob-kitob va ruxsatlar oʻzgarmadi.
 - **Qoʻshimcha (egasi, 2026-12-29):** kim toʻlagan-toʻlamagani sahifasi hamma joyda «Toʻlovlar» (oldin menyuda «Toʻlov kiritish»), oʻtgan toʻlovlar roʻyxati — «Toʻlovlar tarixi». «Yana» maketiga moslandi: «Boshqa imkoniyatlar» yonida jamlangan son yoʻq — ishlar «Eʼtibor kerak»da va bandning oʻzida soni bilan turadi. Bitta oʻquvchidan toʻlov olish formasi (MS-07, W-13) nomi oʻzgarmadi.
 - Testlar: `staff-home-day.test.tsx`, `staff-todo.test.ts`, `home-intake.test.tsx`, `home-results.test.tsx`, `revenue-split.test.tsx`.
+
+### ✅ T-560 · «Toʻlovlar» va bitta toʻlov oynasi
+
+- **Sabab (egasi, 2026-12-29):** tasdiqlangan maket — roʻyxatda kim qaysi kungacha toʻlagani, «Toʻladi» oynasida hammasi bir joyda, kelgan kuni xato boʻlsa shu yerda tuzatiladi. **Talablar:** FR-PAY-2, BR-11, BR-12, BR-40, BR-51, MS-07 · **Bajaruvchi:** Claude
+- **Bajarildi:** «Toʻlovlar» — oy, guruh, yigʻilgan summa, toʻlamagan (nega) va toʻlagan («31-dekabrgacha»); qidiruv shu sahifada (`/staff/pay/search` ham shuni ochadi). `PaySheet`: summa, usul, oy, muddat, toʻlagan va kelgan kun; toʻlagan oʻquvchida muddat, toʻlovlari, «Oldindan toʻlov olish». Hisob faqat serverdan, pul qoidalari oʻzgarmadi, migratsiya yoʻq.
+- **Ikki marta yozilmaydi (BR-11):** kalit oʻquvchi boʻyicha, toʻlov oʻtguncha bitta — oyna yopilib ochilsa ham; javob yoʻqolsa summa joyida qoladi va qayta bosish oʻsha chekni qaytaradi; shu kalit bilan boshqa kun — 409.
+- **Qaror:** «Boshqa» usuli yangi toʻlovda taklif qilinmaydi (ishlatilmagan), eski yozuvlarda koʻrinadi; qarz yoʻq boʻlsa summa boʻsh turadi; toʻlagan kun — oldingi oy boshidan bugungacha.
+- Testlar: `group-pay-flow.test.tsx`, `pay.test.tsx`, `date-picker.test.tsx`; `group-payments.int.test.ts`, `payments.int.test.ts`.

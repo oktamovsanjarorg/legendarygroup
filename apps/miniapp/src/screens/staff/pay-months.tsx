@@ -1,21 +1,9 @@
 import { capitalize, formatMoney, formatYmd, miniappMessages as t, monthName } from '@lg/i18n';
-import { InlineButton } from '@lg/ui-tg';
+import { Ellipsis } from 'lucide-react';
 import { useState } from 'react';
+import type { PayMonth } from '../../data/staff-pay.js';
 
 const p = t.payMonths;
-
-/** Oy tugmasi (T-529, BR-40) — summalar serverdan, UI pul hisoblamaydi. */
-export interface PayMonth {
-  period: string;
-  from: string;
-  until: string;
-  /** Hisobi yozilgan qarz oy; aks holda oldindan to'lash. */
-  billed: boolean;
-  /** Shu oyning o'ziga qolgan summa. */
-  left: bigint;
-  /** Shu oygacha hammasini yopadigan summa (BR-12). */
-  toClose: bigint;
-}
 
 export const rangeText = (r: { from: string; until: string }) =>
   p.range.replace('{from}', formatYmd(r.from)).replace('{until}', formatYmd(r.until));
@@ -34,26 +22,28 @@ function reachOf(m: PayMonth, amount: bigint | null): Reach {
   return amount > m.toClose - m.left ? 'partial' : 'none';
 }
 
+const PILL =
+  'min-h-11 rounded-full px-3.5 text-[15px] whitespace-nowrap transition-colors active:opacity-80';
 const TONE: Record<Reach, string> = {
-  full: 'border-primary/40 bg-primary/10 text-primary',
-  partial: 'border-warning bg-warning-bg text-warning',
-  none: 'border-border bg-bg text-text',
+  full: 'bg-primary font-semibold text-primary-text',
+  partial: 'bg-warning-bg font-semibold text-warning',
+  none: 'bg-bg text-text',
 };
 const PRESSED = { full: true, partial: 'mixed', none: false } as const;
 
+/** Qarz oy — «Dekabr», oldindan toʻlanadigani — «+ Yanvar». */
 function MonthButton(props: { name: string; m: PayMonth; reach: Reach; onPick: () => void }) {
-  const { name, m, reach } = props;
+  const { m, reach } = props;
+  const name = capitalize(props.name);
+  const text = m.billed || reach !== 'none' ? name : p.ahead.replace('{month}', name);
   return (
     <button
       type="button"
       aria-pressed={PRESSED[reach]}
       onClick={props.onPick}
-      className={`flex min-h-14 min-w-0 flex-col items-center justify-center rounded-xl border px-1 py-1.5 transition-colors ${TONE[reach]}`}
+      className={`${PILL} ${TONE[reach]}`}
     >
-      <span className="text-sm font-semibold">{capitalize(name)}</span>
-      <span className="text-xs tabular-nums opacity-80">
-        {reach === 'partial' ? p.partial : formatMoney(m.left, { withCurrency: false })}
-      </span>
+      {reach === 'partial' ? p.partial.replace('{month}', name) : text}
     </button>
   );
 }
@@ -74,8 +64,7 @@ function noticeOf(target: PayMonth, amount: bigint | null, all: readonly PayMont
 /** Ko'rsatiladigan oylar: qarz oylar va yana ikkitasi; summa uzoqroqqa yetsa — o'sha oygacha. */
 function visibleCount(months: readonly PayMonth[], amount: bigint | null): number {
   const reached = months.filter((m) => reachOf(m, amount) !== 'none').length;
-  const wanted = Math.max(months.filter((m) => m.billed).length + 2, reached);
-  return Math.ceil(wanted / 3) * 3;
+  return Math.max(months.filter((m) => m.billed).length + 2, reached);
 }
 
 export interface PayMonthsProps {
@@ -89,6 +78,10 @@ export interface PayMonthsProps {
   /** Oy tanlangani uchun qo'yilgan summa. */
   onFill: (amount: bigint) => void;
 }
+
+/** Summa yetadigan oylar (toʻliq yoki qisman), eskisidan: «noyabr va dekabr uchun». */
+export const reachedPeriods = (months: readonly PayMonth[], amount: bigint | null): string[] =>
+  months.filter((m) => reachOf(m, amount) !== 'none').map((m) => m.period);
 
 /**
  * «Qaysi oy uchun» (T-529): ikki sana terish o'rniga oy tugmalari. Tugma shu oygacha hammasini
@@ -106,9 +99,8 @@ export function PayMonths(props: PayMonthsProps) {
     if (!props.typed || amount === null) props.onFill(m.toClose);
   };
   return (
-    <section className="flex flex-col gap-1.5">
-      <h2 className="px-1 text-[15px] font-semibold text-text-muted">{p.title}</h2>
-      <div className="grid grid-cols-3 gap-2">
+    <section aria-label={p.title} className="flex flex-col gap-2">
+      <div className="flex flex-wrap gap-2">
         {months.slice(0, count).map((m) => (
           <MonthButton
             key={m.from}
@@ -118,8 +110,17 @@ export function PayMonths(props: PayMonthsProps) {
             onPick={() => pick(m)}
           />
         ))}
+        {count < months.length && (
+          <button
+            type="button"
+            aria-label={p.more}
+            onClick={() => setAll(true)}
+            className={`${PILL} grid place-items-center text-link`}
+          >
+            <Ellipsis className="size-5" aria-hidden />
+          </button>
+        )}
       </div>
-      {count < months.length && <InlineButton onClick={() => setAll(true)}>{p.more}</InlineButton>}
       {target && notice && (
         <div role="status" className="rounded-xl bg-warning-bg px-4 py-3 text-sm text-text">
           <p>{notice}</p>
