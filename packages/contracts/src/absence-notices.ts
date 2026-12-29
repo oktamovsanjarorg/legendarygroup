@@ -25,6 +25,11 @@ export const AbsenceNoticeItemSchema = z.object({
 });
 export type AbsenceNoticeItem = z.infer<typeof AbsenceNoticeItemSchema>;
 
+export const UpdateAbsenceNoticeStatusSchema = z.object({
+  status: z.enum(ABSENCE_NOTICE_STATUSES),
+});
+export type UpdateAbsenceNoticeStatus = z.infer<typeof UpdateAbsenceNoticeStatusSchema>;
+
 export const ListAbsenceNoticesQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(50),
   offset: z.coerce.number().int().min(0).default(0),

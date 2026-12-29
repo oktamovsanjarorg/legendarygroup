@@ -53,6 +53,9 @@ export class SubmissionsService {
 
     const guardianId = await this.studentScope.guardianIdOf(user);
     if (!guardianId) throw new AppException(HttpStatus.FORBIDDEN, 'FORBIDDEN');
+    const file = await this.filesService.ownership(input.fileId);
+    if (file?.purpose !== 'payment_receipt' || file.uploadedBy !== user.id)
+      throw new AppException(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', { field: 'fileId' });
 
     const amount = BigInt(input.amountClaimed);
     const dup = await this.repo.checkDuplicate({
