@@ -1714,3 +1714,12 @@
 - **Sabab (egasi, 2026-12-29):** «oʻquvchi kiritilganda u uchun tizim avtomatik titul kod taklif qilsin, oʻzgartirmasa oʻsha qoladi». **Talablar:** FR-GRD-4a, FR-STU-1/3, MS-04a, MS-05, MT-06 · **Qaror:** Q-146 (Q-92 yumshatildi) · **Bajaruvchi:** Claude
 - **Bajarildi:** guruhga yozilganda (forma, qabul soʻrovi, lid, koʻchirish) asosiy ustozning boʻsh kodi shu tranzaksiyada beriladi, ustoz boʻyicha qulf bilan — ikki kishi bir vaqtda qoʻshsa ham takror yoʻq; bor kod oʻzgarmaydi. `GET teacher-codes/suggestion`, `GET/PUT students/:id/teacher-codes`; 409 `STUDENT_CODE_TAKEN` da kimniki va boʻsh kod. Guruh ustozi almashsa — `GroupMainTeacherAssigned`; `students.teacher-codes` soatlik ishi kodi yoʻq qolganlarni toʻldiradi. «Yangi oʻquvchi» formasi tasdiqlangan maketda: guruh tugmachalari, tayyor kod, sana bir qatorda, toʻlov ikki katakda. Migratsiya yoʻq.
 - Testlar: `teacher-codes.policy.test.ts`, `teacher-codes-auto.int.test.ts`, `teacher-codes.int.test.ts`, `titul-code-flow.test.tsx`, `new-student.test.tsx`.
+
+### ✅ T-558 · QR va taklif havolalari
+
+- **Sabab (egasi, 2026-12-29):** «QR imkoniyatlarini ham bunga toʻliq koʻchirib ol» (Ona tili va Ustoz platformasidagidek). **Talablar:** FR-STU-7, FR-AUTH-1, MS-04a, MS-05, MS-12, MT-05, MT-06 · **Qaror:** Q-147 · **Bogʻliq:** T-222, T-229, T-554 · **Bajaruvchi:** Claude
+- **Bajarildi — baza:** `join_invites` (0071, faqat yangi jadval).
+- **Bajarildi — server va bot:** `POST students/:id/self-invite`, `GET/POST/DELETE groups/:groupId/invite`, `POST invite-sheets/send` (PDF bot chatiga), ichki `join-invite/peek`; bot `st_` va `g_` havolalari; «Ota-onangizni ulang» xabarida QR. Mavjud ota-ona havolasi (`gi_`) va varaqlari shu tizimga qoʻshildi, ikkinchi yoʻl yoʻq.
+- **Bajarildi — ekranlar:** bitta umumiy panel (QR, kattalashtirish, yuborish, nusxa): oʻquvchi qoʻshilgach, oʻquvchi kartasi, guruh (xodim va ustoz), xodim qoʻshilganda va kartasida, oʻquvchining oʻz ota-onasi, bogʻlanish soʻrovlari, web panel kirish sahifasi.
+- **Yangi paket:** `qrcode` 1.5.4 (`ui-core`, bot) — web panelda bor edi, umumiy joyga koʻchdi.
+- Testlar: `join-invites.int.test.ts`, `join-invite.test.ts`, `invite.test.tsx`, `invite-places.test.ts` (havola bor joyda QR borligini tekshiradi), `qr.test.ts`.

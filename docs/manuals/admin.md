@@ -7,6 +7,7 @@ Administrator — markazning kundalik operatsion jarayonlarini (lidlar, guruhlar
 ## 1. Lidlar va Qabul (Leads Kanban)
 
 - **Yangi lid kiritish:** telefon raqami tekshiriladi (takroriy telefon bo'lsa ogohlantirish beriladi).
+- **QR bilan ulash:** oʻquvchi qoʻshilgach QR chiqadi (oʻzi yoki ota-onasi uchun); keyin — kartadagi «Taklif». Butun guruhga: guruh → «QR» (chop etish, almashtirish, oʻchirish ham shu yerda).
 - **Statuslar bo'yicha siljitish:** Yangi → Aloqada → Sinov darsi belgilandi → O'quvchiga aylandi (Won) / Rad etildi (Lost).
 - **Sinov darsiga yozish:** guruh va sanani tanlab, o'quvchini ustoz ro'yxatida sinov belgisi bilan ko'rsatish.
 
