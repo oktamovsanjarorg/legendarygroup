@@ -1,3 +1,5 @@
+import { scorePercent } from './score.js';
+
 export interface StudentCandidate {
   id: string;
   code: number;
@@ -45,12 +47,10 @@ export function validateSectionScores(
 }
 
 /**
- * BR-34: Foiz hisoblash (0..100).
+ * BR-34/BR-41: Foiz hisoblash (0..100), bir xona aniqlikda — oʻquvchi koʻradigan foiz bilan bir xil.
  */
 export function calculatePercentage(score: number, maxScore: number): number {
-  if (maxScore <= 0 || score <= 0) return 0;
-  const pct = (score / maxScore) * 100;
-  return Math.round(pct * 100) / 100;
+  return maxScore <= 0 ? 0 : scorePercent(score, maxScore);
 }
 
 function cleanText(text: string): string {

@@ -9,6 +9,8 @@ import {
   testResults,
   testTargets,
   users,
+  testMaxScoreSql,
+  testScoreSql,
 } from '@lg/db';
 import { tashkentDayRange } from '@lg/domain';
 import { and, asc, eq, gte, isNull, lt, lte, or, type SQL } from 'drizzle-orm';
@@ -74,7 +76,7 @@ export class ResultsDetailRepository {
         studentId: testResults.studentId,
         code: students.code,
         fullName: students.fullName,
-        score: testResults.score,
+        score: testScoreSql,
         sections: testResults.sectionScores,
       })
       .from(testResults)
@@ -95,8 +97,8 @@ export class ResultsDetailRepository {
         id: tests.id,
         title: tests.title,
         date: tests.date,
-        maxScore: tests.maxScore,
-        score: testResults.score,
+        maxScore: testMaxScoreSql,
+        score: testScoreSql,
       })
       .from(testTargets)
       .innerJoin(tests, eq(tests.id, testTargets.testId))

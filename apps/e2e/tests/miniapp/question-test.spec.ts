@@ -102,7 +102,7 @@ test.describe('Mini App: savolli test (F-07)', () => {
     await skipIntro(page);
     await openTestsList(page);
     await page.getByText('E2E savolli test').click();
-    await expect(page.getByText('Oʻrtacha: 67% · 1 ta oʻquvchi')).toBeVisible();
+    await expect(page.getByText('Oʻrtacha: 66.7% · 1 ta oʻquvchi')).toBeVisible();
     await shot(page, '6-ustoz-natija');
   });
 });

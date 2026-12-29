@@ -86,7 +86,7 @@
 
 - **BR-37** Baho va izohga **muddat yo'q** (egasi 2026-12-26, T-537; ilgari — dars kuni + 3 kun, keyin faqat Admin sabab bilan): ustoz, Admin va Director istalgan o'tgan darsga qo'yadi va tuzatadi, sabab ixtiyoriy. Kim, qachon, eski va yangi baho — auditda (`grade.write`). Hali bo'lmagan darsga ustoz baho qo'ymaydi (`GRADE_FUTURE`).
 
-- **BR-41** Onlayn test bali — **millipoint** (`bigint`, ball × 1000), float yoʻq; yakuniy ball `test_results.score_milli`, `score` = pastga yaxlitlangan butun (eski ekranlar). Baholash — `packages/domain` sof funksiyasi (ADR 0013).
+- **BR-41** Onlayn test bali — **millipoint** (`bigint`, ball × 1000), float yoʻq; yakuniy ball `test_results.score_milli`, `score` = pastga yaxlitlangan butun, `tests.max_score` — yuqoriga yaxlitlangan (saqlash uchun). Koʻrsatishda (ustoz, oʻquvchi, ota-ona, bot, PDF/Excel) ball, maksimum va foiz doim **aniq** va bir xil: ball `score_milli`dan (butun qismi `score`ga mos boʻlsa), maksimum boʻlimlar yigʻindisidan, foiz bir xona (`exactScore`, `exactMaxScore`, `scorePercent`). Baholash — `packages/domain` sof funksiyasi (ADR 0013).
 - **BR-42** Boʻsh javob — 0 ball, jarima yoʻq (jarima sozlangan boʻlsa ham); yigʻindi 0 dan past emas; `void` savol — hammaga toʻliq ball.
 - **BR-43** Normalizatsiya: variant harfi — lotin/kirill (pozitsiya boʻyicha: а б в г д е → a b c d e f), raqam (1→a), katta-kichik; matn — NFKC, kichik harf, apostroflar bitta, oxirgi tinish belgisi yoʻq; raqam — vergul = nuqta, mingliklar ajratgichi, kasr `1/2`; tolerance chegarasi inklyuziv.
 - **BR-44** Kalit savollar sonidan farq qilsa yoki variant chegarasidan tashqari harf boʻlsa — saqlanmaydi, aniq xato (qaysi savol).
