@@ -1,19 +1,11 @@
 import type { GroupLessonDay } from '@lg/contracts';
-import { capitalize, formatPeriod, miniappMessages as t } from '@lg/i18n';
-import { BottomSheet, DateBar, MonthPicker } from '@lg/ui-tg';
+import { miniappMessages as t } from '@lg/i18n';
 import { useMemo, useState } from 'react';
-import { shiftPeriod } from '../../data/staff-finance.js';
+import { MonthSheet } from '../common/month-sheet.js';
 import { dayLabel } from '../staff/calendar-week.js';
 import { calendarDays, type OpenLesson } from './lesson-days.js';
 
 const d = t.lessonDays;
-
-const Legend = ({ tone, text }: { tone: string; text: string }) => (
-  <span className="flex items-center gap-1.5">
-    <span aria-hidden className={`size-3.5 rounded-full ${tone}`} />
-    {text}
-  </span>
-);
 
 /** Bir kunda bir nechta dars: vaqti bilan tanlanadi. */
 function Times(p: {
@@ -62,30 +54,27 @@ export function LessonCalendar({ lessons, open, onPick, onClose }: LessonCalenda
   const first = lessons[0]?.date.slice(0, 7) ?? month;
   const last = lessons.at(-1)?.date.slice(0, 7) ?? month;
   const ofDay = lessons.filter((l) => l.date === day);
-  const step = (n: -1 | 1) => () => setMonth(shiftPeriod(month, n));
   const select = (date: string) => {
     const own = lessons.filter((l) => l.date === date);
     if (own.length === 1 && own[0]) onPick(own[0]);
     else setDay(date);
   };
   return (
-    <BottomSheet label={d.calendar} top onClose={onClose}>
-      <DateBar
-        plain
-        title={capitalize(formatPeriod(month).replace(',', ''))}
-        prevLabel={d.prevMonth}
-        nextLabel={d.nextMonth}
-        onPrev={month > first ? step(-1) : undefined}
-        onNext={month < last ? step(1) : undefined}
-      />
-      <MonthPicker month={month} days={days} selected={day} onSelect={select} />
+    <MonthSheet
+      label={d.calendar}
+      month={month}
+      first={first}
+      last={last}
+      onMonth={setMonth}
+      days={days}
+      selected={day}
+      onSelect={select}
+      held={d.held}
+      onClose={onClose}
+    >
       {ofDay.length > 1 && day.startsWith(month) && (
         <Times date={day} lessons={ofDay} open={open.id} onPick={onPick} />
       )}
-      <p className="flex flex-wrap gap-x-4 gap-y-1 px-1 text-[13.5px] text-text-muted">
-        <Legend tone="bg-primary/25" text={d.held} />
-        <Legend tone="bg-danger/35" text={d.unmarked} />
-      </p>
-    </BottomSheet>
+    </MonthSheet>
   );
 }
