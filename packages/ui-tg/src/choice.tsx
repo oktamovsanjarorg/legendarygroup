@@ -20,7 +20,7 @@ export function PillChoice<T extends string>(p: PillsProps<T>) {
             type="button"
             aria-pressed={on}
             onClick={() => p.onChange(on ? null : o.value)}
-            className={`min-h-11 max-w-full rounded-full px-4 py-1.5 text-left text-[15px] leading-tight font-semibold break-words transition-colors ${on ? 'bg-primary text-primary-text' : 'bg-bg text-text active:bg-border/60 desk:border desk:border-border'}`}
+            className={`min-h-11 max-w-full rounded-full px-4 py-1.5 text-left text-[15px] leading-tight font-semibold break-words transition-colors ${on ? 'bg-primary text-primary-text hover:bg-primary/90' : 'bg-bg text-text hover:bg-border/40 active:bg-border/60 desk:border desk:border-border'}`}
           >
             {o.label}
           </button>
@@ -50,7 +50,7 @@ export function TileChoice<T extends string>(p: TilesProps<T>) {
             role="radio"
             aria-checked={on}
             onClick={() => p.onChange(o.value)}
-            className={`flex min-h-16 min-w-0 flex-col justify-center rounded-[18px] border-2 px-3.5 py-2.5 text-left transition-colors ${on ? 'border-primary bg-primary/10' : 'border-transparent bg-bg active:bg-border/60 desk:border-border'}`}
+            className={`flex min-h-16 min-w-0 flex-col justify-center rounded-[18px] border-2 px-3.5 py-2.5 text-left transition-colors ${on ? 'border-primary bg-primary/10' : 'border-transparent bg-bg hover:bg-border/40 active:bg-border/60 desk:border-border'}`}
           >
             <span className="text-lg leading-snug font-bold text-text tabular-nums">{o.title}</span>
             <span className="text-sm break-words text-text-muted">{o.hint}</span>

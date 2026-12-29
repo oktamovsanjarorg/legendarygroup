@@ -46,6 +46,7 @@ export const inviteMessages = {
     setup: 'Oʻtgan oylarni belgilash',
     setupHint: 'Avval kelgan: toʻlagan yoki qarzi bor',
     group: 'Guruh havolasi',
+    link: 'Havola',
     groupAction: 'QR',
     groupOff: 'Havola oʻchirilgan: eskisi bilan hech kim kira olmaydi.',
     groupOpen: 'Yangi havola ochish',

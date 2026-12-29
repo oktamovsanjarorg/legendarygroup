@@ -60,7 +60,7 @@ export function QrCode({ value, label, title, closeLabel, failedText }: QrCodePr
     );
   return (
     <>
-      <button type="button" onClick={() => setFull(true)} className={box}>
+      <button type="button" onClick={() => setFull(true)} className={`${box} cursor-zoom-in`}>
         <QrImage shape={qr.shape} label={label} />
       </button>
       {full && (
@@ -105,7 +105,7 @@ function QrFull(p: {
       <button
         type="button"
         onClick={onClose}
-        className="flex min-h-12 items-center gap-2 rounded-xl px-5 text-base font-semibold text-black active:opacity-60"
+        className="flex min-h-12 items-center gap-2 rounded-xl px-5 text-base font-semibold text-black hover:bg-black/5 active:opacity-60"
       >
         <X className="size-5" aria-hidden />
         {p.closeLabel}

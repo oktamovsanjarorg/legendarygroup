@@ -86,7 +86,7 @@ function MoreFields(p: { form: NewStudentForm; today: string; field: Field; brok
           type="button"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
-          className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2 text-left active:bg-surface"
+          className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2 text-left hover:bg-surface active:bg-surface"
         >
           <ToneIcon icon={Plus} tone="slate" />
           <span className="flex min-w-0 flex-1 flex-col">
@@ -212,6 +212,28 @@ function useSubmit(p: NewStudentViewProps) {
   return { shown, ref: useFocusProblem(tried) };
 }
 
+const Person = ({ field }: { field: Field }) => (
+  <Section>
+    <RowField
+      label={c.fullName}
+      autoComplete="off"
+      placeholder={m.fullNamePlaceholder}
+      {...field('fullName')}
+    />
+    <RowField
+      label={c.phone}
+      type="tel"
+      inputMode="tel"
+      placeholder={m.phonePlaceholder}
+      {...field('phone')}
+    />
+  </Section>
+);
+
+/** Joy yetsa — ikki ustun (chapda kim va qaysi guruh, oʻngda kodi va sanasi); telefonda — bitta. */
+const COLUMNS =
+  'grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] items-start gap-4 desk:gap-5';
+
 /**
  * MS-04a Yangi oʻquvchi (T-226, Q-132, T-554): ism-familiya + telefon; guruh ixtiyoriy (qayta
  * bosilsa — olib tashlanadi), tanlansa titul kodi oʻzi tayyor turadi.
@@ -227,47 +249,39 @@ export function NewStudentView(p: NewStudentViewProps) {
   return (
     <main ref={ref} className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
       <h1 className="px-1 text-2xl font-bold text-text">{p.title ?? c.title}</h1>
-      <Section>
-        <RowField
-          label={c.fullName}
-          autoComplete="off"
-          placeholder={m.fullNamePlaceholder}
-          {...field('fullName')}
-        />
-        <RowField
-          label={c.phone}
-          type="tel"
-          inputMode="tel"
-          placeholder={m.phonePlaceholder}
-          {...field('phone')}
-        />
-      </Section>
-      {p.notice}
-      <GroupPicker
-        title={p.groupTitle}
-        note={c.groupNote}
-        groups={groups}
-        value={form.groupId}
-        onPick={(groupId) => onForm({ ...form, groupId })}
-      />
-      {form.groupId !== '' && (
-        <GroupDetails
-          today={today}
-          startDate={form.startDate}
-          dateError={field('startDate').error}
-          onDate={(startDate) => onForm({ ...form, startDate })}
-          maxDate={today}
-          hint={c.startHint}
-          titul={p.titul?.view}
-          firstMonth={p.firstMonth}
-        />
-      )}
-      <MoreFields
-        form={form}
-        today={today}
-        field={field}
-        broken={!!(shown.birthDate ?? shown.guardianPhone)}
-      />
+      <div className={COLUMNS}>
+        <div className="flex min-w-0 flex-col gap-4">
+          <Person field={field} />
+          {p.notice}
+          <GroupPicker
+            title={p.groupTitle}
+            note={c.groupNote}
+            groups={groups}
+            value={form.groupId}
+            onPick={(groupId) => onForm({ ...form, groupId })}
+          />
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          {form.groupId !== '' && (
+            <GroupDetails
+              today={today}
+              startDate={form.startDate}
+              dateError={field('startDate').error}
+              onDate={(startDate) => onForm({ ...form, startDate })}
+              maxDate={today}
+              hint={c.startHint}
+              titul={p.titul?.view}
+              firstMonth={p.firstMonth}
+            />
+          )}
+          <MoreFields
+            form={form}
+            today={today}
+            field={field}
+            broken={!!(shown.birthDate ?? shown.guardianPhone)}
+          />
+        </div>
+      </div>
     </main>
   );
 }

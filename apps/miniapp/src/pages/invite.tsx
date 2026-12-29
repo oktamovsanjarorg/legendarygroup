@@ -126,7 +126,7 @@ export function PrintRow(p: {
 /** Oʻquvchi kartasidagi «Taklif» (T-552, T-558): QR, yuborish, nusxa, chop etish. */
 export function StudentInviteSheet(p: { id: string; name: string; onClose: () => void }) {
   return (
-    <BottomSheet cards label={c.title} onClose={p.onClose}>
+    <BottomSheet cards wide label={c.title} onClose={p.onClose}>
       <h2 className="px-1 text-center text-lg font-bold text-balance break-words text-text">
         {p.name}
       </h2>
@@ -139,7 +139,7 @@ export function StudentInviteSheet(p: { id: string; name: string; onClose: () =>
 export function OwnGuardianSheet(p: { studentId: string; onClose: () => void }) {
   const title = t.studentPanel.linkGuardian;
   return (
-    <BottomSheet cards label={title} onClose={p.onClose}>
+    <BottomSheet cards wide label={title} onClose={p.onClose}>
       <h2 className="px-1 text-center text-lg font-bold text-text">{title}</h2>
       <PersonInvite id={p.studentId} name={title} audience="guardian" own />
     </BottomSheet>

@@ -1,6 +1,14 @@
 import { formatDateShort, miniappMessages as t } from '@lg/i18n';
 import { errorText } from '@lg/ui-core';
-import { BottomSheet, ListItem, PrimaryButton, Section, ToneIcon, useHaptic } from '@lg/ui-tg';
+import {
+  BottomSheet,
+  ListItem,
+  PrimaryButton,
+  Section,
+  SectionTitle,
+  ToneIcon,
+  useHaptic,
+} from '@lg/ui-tg';
 import { LinkIcon, QrCode, RefreshCw, Unlink } from 'lucide-react';
 import { useState } from 'react';
 import { useChangeGroupInvite, useGroupInvite, useShareLink } from '../data/invites.js';
@@ -15,7 +23,11 @@ type Change = 'replace' | 'disable';
 function LinkControls({ busy, onChange }: { busy: boolean; onChange: (x: Change) => void }) {
   const [ask, setAsk] = useState<Change | null>(null);
   return (
-    <>
+    <div className="flex flex-col gap-2">
+      {/* Kompyuterda «Chop etish» yonida turadi — sarlavhalari bir chiziqda. */}
+      <div className="hidden desk:block">
+        <SectionTitle>{c.link}</SectionTitle>
+      </div>
       <Section>
         <ListItem
           before={<ToneIcon icon={RefreshCw} tone="amber" />}
@@ -40,7 +52,7 @@ function LinkControls({ busy, onChange }: { busy: boolean; onChange: (x: Change)
           onConfirm={() => onChange(ask)}
         />
       )}
-    </>
+    </div>
   );
 }
 
@@ -95,7 +107,7 @@ export function GroupInviteSheet(p: { id: string; name: string; onClose: () => v
     change.mutate(kind, { onSuccess: () => haptic.success(), onError: () => haptic.error() });
   const status = invite.data?.status;
   return (
-    <BottomSheet cards label={c.group} onClose={p.onClose}>
+    <BottomSheet cards wide label={c.group} onClose={p.onClose}>
       <h2 className="px-1 text-center text-lg font-bold text-balance break-words text-text">
         {p.name}
       </h2>
@@ -110,10 +122,10 @@ export function GroupInviteSheet(p: { id: string; name: string; onClose: () => v
         <GroupLink name={p.name} invite={invite} />
       )}
       {status === 'active' && (
-        <>
+        <div className="flex flex-col gap-3 desk:grid desk:grid-cols-2 desk:items-start desk:gap-4">
           <Prints groupId={p.id} />
           <LinkControls busy={change.isPending} onChange={run} />
-        </>
+        </div>
       )}
     </BottomSheet>
   );

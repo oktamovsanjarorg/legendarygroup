@@ -51,6 +51,7 @@ function AddedSheet(p: {
   return (
     <BottomSheet
       cards
+      wide
       label={c.added.replace('{name}', p.student.name)}
       onClose={p.onSetup ?? p.onCard}
     >

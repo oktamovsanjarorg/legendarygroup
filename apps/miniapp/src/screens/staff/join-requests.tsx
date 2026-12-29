@@ -5,7 +5,7 @@ import type {
   StudentJoinRequestItem,
 } from '@lg/contracts';
 import { formatDateTime, formatPhone, miniappMessages as t } from '@lg/i18n';
-import { ActionSheet, EmptyState, ListItem, Section, useMainButton } from '@lg/ui-tg';
+import { ActionSheet, EmptyState, ListItem, Section, useMainButton, useWide } from '@lg/ui-tg';
 import { Check } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { FirstMonthChoice } from './first-month-choice.js';
@@ -71,11 +71,45 @@ function OneTap({
         type="button"
         onClick={run}
         disabled={busy}
-        className="min-h-11 rounded-[14px] bg-primary/12 px-3 py-1.5 text-base font-semibold break-words text-link active:opacity-70 disabled:opacity-50"
+        className="min-h-11 rounded-[14px] bg-primary/12 px-3 py-1.5 text-base font-semibold break-words text-link hover:bg-primary/20 active:opacity-70 disabled:opacity-50"
       >
         {label}
       </button>
     </li>
+  );
+}
+
+/** Telefonda — bitta roʻyxat; kompyuterda har soʻrov alohida karta, yonma-yon. */
+function RequestList({
+  items,
+  busy,
+  onOpen,
+  ...on
+}: JoinActions & {
+  items: readonly StudentJoinRequestItem[];
+  busy: boolean;
+  onOpen: (r: StudentJoinRequestItem) => void;
+}) {
+  const wide = useWide();
+  const rows = items.map((r) => (
+    <Fragment key={r.id}>
+      <ListItem
+        title={nameOf(r)}
+        subtitle={subtitleOf(r)}
+        chevron
+        disabled={busy}
+        onClick={() => onOpen(r)}
+      />
+      <OneTap r={r} busy={busy} {...on} />
+    </Fragment>
+  ));
+  if (!wide) return <Section>{rows}</Section>;
+  return (
+    <div className="grid grid-cols-2 items-start gap-3">
+      {rows.map((row) => (
+        <Section key={row.key}>{row}</Section>
+      ))}
+    </div>
   );
 }
 
@@ -115,20 +149,7 @@ export function JoinRequestsView({
       ) : (
         <>
           <p className="px-1 text-sm text-text-muted">{j.hint}</p>
-          <Section>
-            {items.map((r) => (
-              <Fragment key={r.id}>
-                <ListItem
-                  title={nameOf(r)}
-                  subtitle={subtitleOf(r)}
-                  chevron
-                  disabled={busy}
-                  onClick={() => setOpenId(r.id)}
-                />
-                <OneTap r={r} busy={busy} {...on} />
-              </Fragment>
-            ))}
-          </Section>
+          <RequestList items={items} busy={busy} onOpen={(r) => setOpenId(r.id)} {...on} />
         </>
       )}
       <ActionSheet
@@ -150,6 +171,9 @@ type GroupLine = Pick<GroupListItem, 'name'> &
 const groupLine = (g: GroupLine) =>
   [g.course?.name, g.mainTeacher?.fullName].filter(Boolean).join(' · ');
 
+/** Bitta tanlov: kompyuterda qatorlar choʻzilib ketmaydi. */
+const NARROW = 'flex flex-col px-3.5 pt-3 pb-6 desk:mx-auto desk:w-full desk:max-w-2xl';
+
 /** Guruhga yangi oʻquvchi qilib qoʻshish: joriy guruhlar (ustozga — server oʻz guruhlari bilan cheklaydi). */
 export function JoinGroupView({
   req,
@@ -163,7 +187,7 @@ export function JoinGroupView({
   onPick: (g: GroupListItem) => void;
 }) {
   return (
-    <main className="flex flex-col gap-3 px-3.5 pt-3 pb-6">
+    <main className={`${NARROW} gap-3`}>
       <h1 className="px-1 text-2xl font-bold text-text">{j.pickGroup}</h1>
       <p className="px-1 text-sm text-text-muted">{nameOf(req)}</p>
       {strongOf(req).length > 0 && (
@@ -208,7 +232,7 @@ export function JoinMonthView(p: {
   const [full, setFull] = useState(false);
   useMainButton({ text: j.add, loading: p.saving, onClick: () => p.onSave(full) });
   return (
-    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+    <main className={`${NARROW} gap-4`}>
       <h1 className="px-1 text-2xl font-bold text-text">{nameOf(p.req)}</h1>
       <Section>
         <ListItem
