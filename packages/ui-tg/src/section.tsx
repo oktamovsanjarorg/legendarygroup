@@ -82,8 +82,8 @@ export interface ListItemProps {
   before?: ReactNode;
   /** O'ngdagi qiymat (chip, summa, tugma). */
   after?: ReactNode;
-  /** O'ngdagi katta son: nechta ish kutyapti. */
-  count?: number;
+  /** O'ngdagi katta son: nechta ish kutyapti; «3/11» — nechtadan nechtasi. */
+  count?: number | string;
   chevron?: boolean;
   onClick?: () => void;
   disabled?: boolean;

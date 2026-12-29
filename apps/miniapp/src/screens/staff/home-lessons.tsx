@@ -8,6 +8,7 @@ import {
   Section,
   Skeleton,
 } from '@lg/ui-tg';
+import type { ReactNode } from 'react';
 import type { HomeLesson, HomeLessonState } from '../../data/home-lessons.js';
 import { dayLabel } from './calendar-week.js';
 
@@ -31,8 +32,10 @@ const TEXT: Partial<Record<HomeLessonState, string>> = {
   ended: h.ended,
 };
 
-function After({ l, onMark }: { l: HomeLesson; onMark: () => void }) {
-  if (l.state === 'mark')
+type AfterProps = { l: HomeLesson; markNow: boolean; onMark: () => void };
+
+function After({ l, markNow, onMark }: AfterProps) {
+  if (l.state === 'mark' || (markNow && l.state === 'now'))
     return (
       <RowButton
         label={h.markLabel.replace('{group}', l.group).replace('{time}', l.start)}
@@ -60,22 +63,26 @@ const Where = ({ l }: { l: HomeLesson }) => (
   </>
 );
 
-export interface HomeLessonsProps {
+export interface HomeLessonsProps<L extends HomeLesson> {
   date: string;
   today: string;
-  lessons: readonly HomeLesson[] | undefined;
+  lessons: readonly L[] | undefined;
   failed: boolean;
   onRetry: () => void;
   /** Davomat sahifasi — «Belgilash». */
   onMark: (id: string) => void;
   /** Dars sahifasi — qatorning oʻzi. */
   onOpen: (id: string) => void;
+  /** Guruh nomi tagidagi qator; standart — ustoz va xona. */
+  note?: (l: L) => ReactNode;
+  /** Ketayotgan darsda ham «Belgilash» (standart — «Hozir»). */
+  markNow?: boolean;
   /** «Jadval» — ruxsati boʻlsa. */
   onSchedule?: (() => void) | undefined;
 }
 
 /** «Bugungi darslar» (T-551): qatorning oʻzida davomat holati va «Belgilash». */
-export function HomeLessons(p: HomeLessonsProps) {
+export function HomeLessons<L extends HomeLesson>(p: HomeLessonsProps<L>) {
   const isToday = p.date === p.today;
   const title = isToday ? h.lessons : h.lessonsOn.replace('{day}', dayLabel(p.date));
   return (
@@ -107,9 +114,9 @@ export function HomeLessons(p: HomeLessonsProps) {
           start={l.start}
           end={l.end}
           title={l.group}
-          subtitle={<Where l={l} />}
+          subtitle={p.note ? p.note(l) : <Where l={l} />}
           tone={TONE[l.state]}
-          after={<After l={l} onMark={() => p.onMark(l.id)} />}
+          after={<After l={l} markNow={p.markNow ?? false} onMark={() => p.onMark(l.id)} />}
           onClick={() => p.onOpen(l.id)}
         />
       ))}

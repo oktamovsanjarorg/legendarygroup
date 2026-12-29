@@ -9,7 +9,7 @@ import {
   RowButton,
   Section,
 } from '@lg/ui-tg';
-import { ClipboardCheck, FileUp, ListChecks, Plus, Users } from 'lucide-react';
+import { FileUp, ListChecks, Plus, Users } from 'lucide-react';
 import { useState } from 'react';
 import { groupsOf, testSections, testTones } from '../../data/test-list.js';
 import {
@@ -18,7 +18,6 @@ import {
   RunningCard,
   RunningRow,
   ScheduledRow,
-  submittedText,
   UnsentRow,
 } from './tests-rows.js';
 
@@ -231,32 +230,5 @@ export function TestsHomeView(p: Props) {
       )}
       <OtherWays onWriteQuestions={p.onWriteQuestions} onPaperScores={p.onPaperScores} />
     </main>
-  );
-}
-
-/** «Bugun»dagi «Testlar»: hozir ishlanayotganlar va «Yangi test» (T-535). */
-export function TodayTestsSection(p: {
-  tests: readonly TeacherTestItem[];
-  onOpen: (x: TeacherTestItem) => void;
-  onNew: () => void;
-}) {
-  return (
-    <Section title={h.title}>
-      {p.tests.map((x) => (
-        <ListItem
-          key={x.id}
-          before={<ClipboardCheck className="size-5 text-success" aria-hidden />}
-          title={x.title}
-          subtitle={submittedText(x)}
-          chevron
-          onClick={() => p.onOpen(x)}
-        />
-      ))}
-      <ListItem
-        before={<Plus className="size-5 text-link" aria-hidden />}
-        title={<span className="font-semibold text-link">{h.new}</span>}
-        onClick={p.onNew}
-      />
-    </Section>
   );
 }

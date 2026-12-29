@@ -1677,3 +1677,11 @@
 - **Topilgan kamchilik:** oldin izoh botga faqat «kelmadi/kechikdi» xabari ichida borardi, kelgan oʻquvchiniki — hech qachon. Endi `TeacherCommentAdded` hodisasi orqali bir marta boradi. Baza oʻzgarmadi (`grade_recorded` turi oldindan bor, ishlatilmasdi).
 - Olib tashlandi: tur tanlagich, 0–5 tugmalari, qalam, kechikish oynasi, ishlatilmay qolgan alohida «Baholar» sahifasi.
 - Testlar: `comment-notice.int.test.ts`, `lesson.test.tsx`, `comment-text.test.ts`, `attendance-row.test.tsx`; e2e `attendance.spec.ts`.
+
+### ✅ T-557 · Ustoz tablari: Bugun, Davomat, Oʻquvchilar, Testlar, Yana
+
+- **Sabab (egasi, 2026-12-29):** maketlar tasdiqlangan — har ish oʻz tabida, guruhlar «Oʻquvchilar» ichida. Davomat belgilari hamma sahifada dumaloq. **Talablar:** FR-ATT-1/5, FR-GRD-3, FR-SAL-4, BR-30, 11-ux §2, MT-01, MT-04, MT-11, MT-17, MT-18 · **Bajaruvchi:** Claude
+- **Bajarildi:** hamma guruh oʻquvchisi bitta roʻyxatda (qidiruv, guruh, «Ulash»); «Davomat»da belgilanmay qolgan darslar; internetsiz saqlangan davomat ham belgilangan boʻlib koʻrinadi; oldingi oylar va guruhlar tushumi «Oyligim» ichida. Eski yoʻllar (`/groups`, `/schedule`, `/profile`, `/payroll/:id`) va botdagi havolalar ishlaydi. API, baza va ruxsatlar oʻzgarmadi.
+- **Qaror:** 3 va undan koʻp dars kelmagan oʻquvchi sariq; «Belgilanmay qolgan» — oxirgi 3 kun, tahrirlash mumkinligini server aytadi (`canEdit`); kompyuterda yon menyu qoladi.
+- Olib tashlandi: eski «Guruhlarim» va «Profil va oylik» sahifalari, «Bugun»dagi testlar bloki, ishlatilmay qolgan yordamchi funksiyalar.
+- Testlar: `teacher-home-flow.test.tsx`, `teacher-day.test.ts`, `teacher-students.test.ts`, `phone-nav.test.ts`, `teacher-more-flow.test.tsx`; e2e `intro`, `oral`, `question-test`.

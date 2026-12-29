@@ -6,10 +6,15 @@ import { addDays } from './time.js';
 const KEY = ['staff', 'attendance'] as const;
 
 export type DayLesson = DayAttendance['lessons'][number];
+/** Bitta dars davomatining sonlari. */
+export type LessonCounts = Pick<
+  DayLesson,
+  'lessonId' | 'cancelled' | 'expected' | 'marked' | 'came'
+>;
 export type LessonMarkState = 'cancelled' | 'noStudents' | 'marked' | 'notStarted' | 'unmarked';
 
 /** Kun darsining holati: davomat qilinganmi (FR-ATT-5). */
-export function markState(l: DayLesson, startsAt: Date, now: Date): LessonMarkState {
+export function markState(l: LessonCounts, startsAt: Date, now: Date): LessonMarkState {
   if (l.cancelled) return 'cancelled';
   if (l.marked > 0) return 'marked';
   if (l.expected === 0) return 'noStudents';

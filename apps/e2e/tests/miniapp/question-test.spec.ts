@@ -34,8 +34,8 @@ const login = async (page: Page, id: string, firstName: string) =>
   });
 
 async function openTestsList(page: Page) {
-  await page.getByRole('button', { name: t.tabs.groups }).click();
-  await page.getByText(fixtures().attendance.groupName).click();
+  await page.getByRole('button', { name: t.tabs.students }).click();
+  await page.getByRole('button', { name: fixtures().attendance.groupName }).first().click();
   await page.getByText(t.groups.tests, { exact: true }).first().click();
 }
 

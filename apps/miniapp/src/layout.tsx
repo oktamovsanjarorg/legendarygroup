@@ -25,13 +25,14 @@ import { MenuHint } from './menu-hint.js';
 import { activeTab, hasMore } from './phone-nav.js';
 import { SplitView, useSplit } from './split-view.js';
 import { StaffViewBar } from './staff-view-bar.js';
+import { useMe } from './session/session.js';
 import { useOnline } from './use-online.js';
 
 /** Ochiq suhbat butun ekranda (Telegramdagidek): pastida yozish maydoni bor. */
 const IN_CHAT = /^\/staff\/chat\/(?!new$)/;
 
 /**
- * Qaysi navigatsiya ko'rinadi: keng ekranda — yon panel, telefonda — pastki menyu. Xodimda u ichki
+ * Qaysi navigatsiya ko'rinadi: keng ekranda — yon panel, telefonda — pastki menyu. «Yana»si bor rolda (xodim, ustoz) u ichki
  * sahifalarda ham turadi (T-545): istalgan joydan boshqa bo'limga o'tiladi.
  */
 function shellFlags(o: {
@@ -96,6 +97,7 @@ export function AppLayout() {
   const navigate = useNavigate();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const wide = useWide();
+  const me = useMe();
   const { tabs, side } = useNavModel();
   const { showTabs, showSide } = shellFlags({
     path,
@@ -129,7 +131,9 @@ export function AppLayout() {
         </DeskShell>
       ) : (
         <div style={showTabs ? TAB_SPACE : undefined}>
-          {showTabs && path === '/' && hasMore(tabs) && <MenuHint />}
+          {showTabs && path === '/' && hasMore(tabs) && (
+            <MenuHint kind={me.activeRole === 'teacher' ? 'teacher' : 'staff'} />
+          )}
           <Outlet />
         </div>
       )}

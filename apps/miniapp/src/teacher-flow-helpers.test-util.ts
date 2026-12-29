@@ -42,7 +42,7 @@ function authResponse(path: string): Response | null {
       phone: '+998901112233',
       roles: ['teacher' as RoleCode],
       activeRole: 'teacher',
-      permissions: ['test.manage'],
+      permissions: ['test.manage', 'announcement.send'],
     });
   }
   return null;
@@ -304,7 +304,7 @@ export function setupApi(opts: {
 
 /** Guruh sahifasidagi «Testlar» (yon panelda ham shu nomli band bor — sahifadagisi oxirgisi). */
 export async function openGroupTests() {
-  await userEvent.click(await screen.findByRole('button', { name: t.tabs.groups }));
+  await userEvent.click(await screen.findByRole('button', { name: t.tabs.students }));
   await userEvent.click(await screen.findByText('IELTS B2'));
   await screen.findByText(t.groups.journal);
   const entry = screen.getAllByText(t.groups.tests).at(-1);

@@ -17,7 +17,7 @@ describe('Ustoz MT-10 e‘lon va yordamchi ustoz cheklovlari (T-305, Q-62)', () 
     const wa = appWebApp();
     render(<App webApp={wa} clock={CLOCK} />);
 
-    await userEvent.click(await screen.findByRole('button', { name: t.tabs.groups }));
+    await userEvent.click(await screen.findByRole('button', { name: t.tabs.students }));
     await userEvent.click(await screen.findByText('IELTS B2'));
     await userEvent.click(await screen.findByText(t.groups.announce));
 
@@ -50,7 +50,7 @@ describe('Ustoz MT-10 e‘lon va yordamchi ustoz cheklovlari (T-305, Q-62)', () 
     const wa = appWebApp();
     render(<App webApp={wa} clock={CLOCK} />);
 
-    await userEvent.click(await screen.findByRole('button', { name: t.tabs.groups }));
+    await userEvent.click(await screen.findByRole('button', { name: t.tabs.students }));
     await userEvent.click(await screen.findByText('IELTS B2'));
 
     expect(screen.queryByText(t.groups.announce)).toBeNull();

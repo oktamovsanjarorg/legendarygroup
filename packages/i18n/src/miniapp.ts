@@ -22,6 +22,7 @@ import { questionTestMessages } from './miniapp-question-test.js';
 import { testsHubMessages } from './miniapp-tests-hub.js';
 import { studentMessages } from './miniapp-student.js';
 import { teacherMessages } from './miniapp-teacher.js';
+import { teacherHomeMessages } from './miniapp-teacher-home.js';
 import { debtorMessages } from './miniapp-debtors.js';
 import { sideMenuMessages } from './miniapp-side-menu.js';
 import { todoMessages } from './miniapp-todo.js';
@@ -56,15 +57,15 @@ export const miniappMessages = {
   },
   tabs: {
     today: 'Bugun',
-    groups: 'Guruhlarim',
-    schedule: 'Jadval',
     /** 40-band: oʻquvchi pastki menyusi. */
     tests: 'Testlar',
     profile: 'Profil',
-    /** T-218: ustoz — natijalar, oylik, sozlamalar. */
+    attendance: 'Davomat',
+    students: 'Oʻquvchilar',
     more: 'Yana',
   },
   ...teacherMessages,
+  ...teacherHomeMessages,
   ...chatUiMessages,
   ...debtorMessages,
   ...sideMenuMessages,
