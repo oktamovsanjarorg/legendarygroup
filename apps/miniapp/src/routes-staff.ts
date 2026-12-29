@@ -16,7 +16,6 @@ export const staffRoutes = [
   route('/staff/student/$id/leave/$enrollmentId', staff('StaffLeavePage')),
   route('/staff/student/$id/setup', staff('StaffSetupPage')),
   route('/staff/student/$id/edit', staff('StaffStudentEditPage')),
-  route('/staff/student/$id/access', staff('StaffStudentAccessPage')),
   route('/staff/student/$id/attendance', staff('StaffStudentAttendancePage')),
   route('/staff/student/$id/guardian-new', staff('StaffGuardianNewPage')),
   route('/staff/student/$id/guardian/$guardianId', staff('StaffGuardianEditPage')),

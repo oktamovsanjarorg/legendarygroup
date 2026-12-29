@@ -81,8 +81,6 @@ function fakeApi(): InternalApi & { shared: unknown[] } {
         ? { result: 'not_found' }
         : { result: 'request_created' };
     },
-    linkStudent: async () => ({ result: 'invalid' }),
-    linkStudentByPhone: async () => ({ result: 'not_found' }),
     join: async () => ({ result: 'pending' }),
     decideJoin: async () => ({ toast: 'Bajarildi' }),
     selfInvite: async () => ({ result: 'not_student' }),

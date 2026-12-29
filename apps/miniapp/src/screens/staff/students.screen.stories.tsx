@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { emptyGuardian, studentForm } from '../../data/staff-profile.js';
 import { DiscountFormView, DiscountsView } from './discounts.js';
 import { PaymentDetailView, PaymentsView, ReverseView } from './payments.js';
-import { StudentAccessView, StudentAttendanceView } from './student-access.js';
+import { StudentAttendanceView } from './student-attendance.js';
 import { StudentEditView } from './student-edit.js';
 import { DatesView } from './student-dates.js';
 import { EnrollmentView, EnrollView, FreezeView, TransferView } from './student-enroll.js';
@@ -58,19 +58,6 @@ function Guardian({ edit }: { edit: boolean }) {
 export const MS23_GuardianNew: Story = { render: () => <Guardian edit={false} /> };
 export const MS23_GuardianEdit: Story = { render: () => <Guardian edit /> };
 
-export const MS23_Access: Story = {
-  render: () => (
-    <StudentAccessView
-      student={A.student}
-      telegramLinked
-      codeSet
-      newCode="481920"
-      busy={false}
-      onGenerate={noop}
-      onUnlink={noop}
-    />
-  ),
-};
 export const MS23_Attendance: Story = {
   render: () => (
     <StudentAttendanceView

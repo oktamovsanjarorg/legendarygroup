@@ -3,7 +3,6 @@ import { Global, Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { InternalGuardianController } from './internal-guardian.controller.js';
 import { InternalStaffController } from './internal-staff.controller.js';
-import { InternalStudentController } from './internal-student.controller.js';
 import { PermissionsGuard } from './permissions.guard.js';
 import { PermissionsService } from './permissions.service.js';
 import { RbacController } from './rbac.controller.js';
@@ -30,7 +29,6 @@ import { StaffService } from './staff.service.js';
     TeachersController,
     InternalStaffController,
     InternalGuardianController,
-    InternalStudentController,
     TelegramOnboardingController,
   ],
   providers: [

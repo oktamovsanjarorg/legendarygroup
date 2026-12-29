@@ -777,7 +777,9 @@
 - **AC:** C-06; Ustoz / Ota-ona / Direktor-Admin uchun 3 kartochka, faqat MainButton/BackButton; koʻrilgani Telegram CloudStorage'da.
 - **Bajarildi (2026-11-22):** `screens/common/intro.tsx` (C-06), `pages/intro.tsx` (`IntroGate` — sessiya `ready`dan keyin), `session/intro-store.ts` (`lg_intro_<toʻplam>`); oʻquvchi roli va deep link bilan kirish — tanishtiruvsiz; story, unit va e2e (`miniapp/intro.spec.ts`).
 
-### 🟨 T-126 · Oʻquvchi roli: shaxsiy kod → bot → oʻquvchi paneli
+### ✅ T-126 · Oʻquvchi roli: shaxsiy kod → bot → oʻquvchi paneli
+
+- **2026-12-29:** shaxsiy kod olib tashlandi (T-553); rol, panel va Telegramdan uzish qoldi.
 
 - **Bog'liq:** T-105, T-110, T-116 · **Bajaruvchi:** agy (A-9), review — Claude
 - **AC va qarorlar (D1–D6):** [`docs/tasks/A-9-student-panel.md`](tasks/A-9-student-panel.md).
@@ -1669,3 +1671,10 @@
 - **Bajarildi:** MS-05 va MS-23 bitta kartaga birlashdi: tepada 4 tugma (320/360 px da 2×2), «Umumiy» / «Natijalar» / «Toʻlovlar» boʻlaklari, 4 son, oylar boʻyicha toʻlov. «Mini Appʼga kirish» qatori yoʻq; «Telegramdan uzish» — «Tahrirlash» sahifasining pastida. API, hisob-kitob va ruxsatlar oʻzgarmadi.
 - **Dumaloq davomat belgisi (egasi, 2026-12-29):** keldi / kelmadi / K / S / boʻsh kun — bitta umumiy `MarkDot` va `MarkGrid` (`packages/ui-tg/src/mark-dot.tsx`). Karta, oʻquvchi va ota-ona natijalari, oy taqvimi va davomat tarixi shundan foydalanadi; davomat olish qatori T-556 toʻplamida shunga oʻtadi. Bosiladigan joy 320 px da ham ≥ 44 px.
 - Testlar: `mark-dot.test.tsx`, `student-card.test.ts`, `student-card-flow.test.tsx`, `student-profile.test.tsx`, `student-manage.test.tsx`.
+
+### ✅ T-553 · «Mini Appʼga kirish» kodini olib tashlash
+
+- **Sabab (egasi, 2026-12-29):** «mini app ga kirish degani kerak emas uni ortiqcha kodlarini ham tozalab tashla». Prodda 88 oʻquvchidan 1 tasida kod bor edi, u allaqachon ulangan. **Talablar:** FR-AUTH-1 · **Qaror:** Q-90, Q-128 · **Bajaruvchi:** Claude
+- **Bajarildi:** 6 xonali kod hamma joydan ketdi (Mini App, web W-06, API, bot, contracts, i18n, testlar, story, qoʻllanma). Bot chaqirmaydigan `internal/student/link-by-phone` ham. Oʻquvchi raqami bilan ulanadi (T-229), «Telegramdan uzish» qoldi. Ruxsatlar va hisob-kitob oʻzgarmadi.
+- **Keyingi bosqich:** `students.access_code_hash`, `students.access_code_updated_at` va `students_access_code_hash_uq` — bazada turibdi, hech kim oʻqimaydi va yozmaydi. Shu PR prodda ishlagach alohida migratsiya bilan olib tashlanadi (expand/contract). Audit yozuvidagi `student.access_code_reset` nomi eski yozuvlar uchun qoladi.
+- Testlar: `student-telegram.int.test.ts` (ulanish → uzish → qayta ulanish), `student-link-takeover.int.test.ts`, `telegram-card.test.tsx`.
