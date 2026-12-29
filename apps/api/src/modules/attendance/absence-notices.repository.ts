@@ -143,6 +143,14 @@ export class AbsenceNoticesRepository {
   }
 
   /** Xabarnoma holatini yangilash */
+  async studentOf(id: string): Promise<string | null> {
+    const [row] = await this.db
+      .select({ studentId: absenceNotices.studentId })
+      .from(absenceNotices)
+      .where(eq(absenceNotices.id, id));
+    return row?.studentId ?? null;
+  }
+
   async updateStatus(id: string, status: AbsenceNoticeStatus) {
     const [row] = await this.db
       .update(absenceNotices)

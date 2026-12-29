@@ -1,4 +1,5 @@
 import { type Database, enrollments, groups, lessons, type Transaction } from '@lg/db';
+import { addDays } from '@lg/domain';
 import { and, eq, gte, isNull, lte, ne, or, type SQL, sql } from 'drizzle-orm';
 
 /** Q-102: to'xtatilgan va oy boshlanishidan oldin yakunlangan guruhga hisob yozilmaydi. */
@@ -41,19 +42,20 @@ export async function countPlannedLessons(
   return row?.count ?? 0;
 }
 
-/** Guruhning shu kundagi a'zoliklari. */
+/** Guruhning shu kundan oy oxirigacha a'zoliklari: keyinroq boshlanadigani ham (T-542). */
 export async function openEnrollmentIds(
   tx: Transaction,
   groupId: string,
   on: string,
 ): Promise<string[]> {
+  const monthEnd = addDays(`${addDays(`${on.slice(0, 7)}-28`, 4).slice(0, 7)}-01`, -1);
   const rows = await tx
     .select({ id: enrollments.id })
     .from(enrollments)
     .where(
       and(
         eq(enrollments.groupId, groupId),
-        lte(enrollments.startDate, on),
+        lte(enrollments.startDate, monthEnd),
         or(isNull(enrollments.endDate), gte(enrollments.endDate, on)),
       ),
     );

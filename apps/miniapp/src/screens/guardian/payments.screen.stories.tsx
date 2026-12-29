@@ -45,7 +45,8 @@ export const MG05_Offline: Story = {
 const pay = (file: Parameters<typeof PayView>[0]['file'], sending = false) => (
   <PayView
     childTabs={CHILD_TABS}
-    initialChild="c1"
+    childId="c1"
+    onChild={noop}
     debt={650_000n}
     card={CARD}
     file={file}

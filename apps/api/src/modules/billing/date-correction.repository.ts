@@ -53,27 +53,6 @@ export class DateCorrectionRepository {
     );
   }
 
-  /** T-539: shu oyda o'quvchining boshqa a'zoliklari qatorlariga qo'llangan BR-5/9 krediti. */
-  async creditsElsewhere(
-    tx: Transaction,
-    at: { studentId: string; period: string },
-    members: readonly ActiveEnrollmentInfo[],
-  ): Promise<Map<string, bigint>> {
-    const own = sql.join(
-      members.map((m) => sql`${m.enrollmentId}::uuid`),
-      sql`, `,
-    );
-    const rows = await tx.execute<{ enrollment_id: string; credit: string }>(sql`
-      SELECT il.enrollment_id, (SELECT coalesce(-sum(le.amount), 0) FROM ledger_entries le
-          WHERE le.ref_table = 'invoice_lines' AND le.ref_id = il.id
-            AND le.entry_type = 'credit')::text AS credit
-      FROM invoice_lines il JOIN invoices i ON i.id = il.invoice_id
-      WHERE i.student_id = ${at.studentId} AND i.period = ${at.period} AND i.status <> 'void'
-        AND il.kind = 'tuition' AND il.enrollment_id IS NOT NULL
-        AND il.enrollment_id NOT IN (${own})`);
-    return new Map(rows.map((r) => [r.enrollment_id, BigInt(r.credit)]));
-  }
-
   /** Oylar bo'yicha hisob summasi (bekor qilingani — yo'q). */
   async monthTotals(tx: Transaction, studentId: string): Promise<Map<string, bigint>> {
     const rows = await tx

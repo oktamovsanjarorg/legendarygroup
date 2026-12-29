@@ -5,7 +5,7 @@ import { afterQuietHours, type Clock, formatDateToYmd } from '@lg/domain';
 import { eq } from 'drizzle-orm';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
-import { QUEUES, QueueService } from '../../common/queue/queue.service.js';
+import { QUEUES, QueueService, RETRY } from '../../common/queue/queue.service.js';
 import { EventHandlers } from '../outbox/index.js';
 import { SettingsService } from '../settings/index.js';
 import {
@@ -93,9 +93,11 @@ export class AttendanceNoticeService implements OnModuleInit {
     await this.queues
       .queue(QUEUES.attendanceNotice)
       .add(data.correction ? 'send-correction' : 'send-absence-notice', data, {
+        ...RETRY,
         delay,
         jobId: `${kind}:${data.lessonId}:${data.studentId}`,
         removeOnComplete: true,
+        removeOnFail: true,
       });
   }
 

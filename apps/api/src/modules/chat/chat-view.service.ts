@@ -118,7 +118,8 @@ export class ChatViewService {
     return {
       person: {
         ...person(card),
-        phone: card.phone,
+        // Q-63: ota-ona telefoni ustozga yoʻq (oʻquvchiniki — kartochkasida ham bor)
+        phone: actor.role === 'teacher' && card.role === 'guardian' ? null : card.phone,
         reachable: card.reachable,
         students: card.students,
       },

@@ -79,9 +79,14 @@ export class ProgressService {
       .where(eq(students.id, studentId));
     if (!student) throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
 
+    if (customGroupId) await this.assertGroupOf(user, studentId, customGroupId);
     const groupInfo = customGroupId
       ? await this.repo.findGroupById(customGroupId)
-      : await this.repo.findStudentPrimaryGroup(studentId);
+      : await this.repo.findStudentPrimaryGroup(
+          studentId,
+          this.clock.today(),
+          this.ownGroups(user),
+        );
 
     if (!groupInfo) {
       return this.emptyProgressResponse(student.id, student.fullName);
@@ -171,6 +176,18 @@ export class ProgressService {
       averageGrade: gradesStats.get(r.studentId)?.homework ?? 0,
       averageActivityGrade: gradesStats.get(r.studentId)?.activity ?? 0,
     }));
+  }
+
+  /** Ustozning guruhlari; boshqalarda cheklov yoʻq (oʻquvchi koʻrinishi tekshirilgan). */
+  private ownGroups(user: RequestUser) {
+    return user.role === 'teacher' ? this.groupScope.activeAssignments(user.id) : undefined;
+  }
+
+  /** T-543: soʻralgan guruh — ustozda oʻziniki, qolganlarda oʻquvchi yozilgan guruh; aks holda 404. */
+  private async assertGroupOf(user: RequestUser, studentId: string, groupId: string) {
+    if (user.role === 'teacher') await this.groupScope.assertVisible(user, groupId);
+    if (!(await this.repo.wasEnrolled(studentId, groupId)))
+      throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
   }
 
   private async assertCanViewGroup(user: RequestUser, groupId: string): Promise<void> {

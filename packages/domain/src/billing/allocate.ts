@@ -1,8 +1,11 @@
 /** Ochiq (to'lanmagan qismi bor) invoice qatori. */
 export interface OpenItem {
   id: string;
-  /** To'lov muddati `YYYY-MM-DD` (Toshkent) — tartiblash uchun. */
-  dueDate: string;
+  /**
+   * Hisob oyi `YYYY-MM` — tartiblash uchun. To'lov muddati emas (T-542): kech yozilgan eski oy
+   * muddati bugundan qo'yiladi va yangi oynikidan keyin bo'lishi mumkin.
+   */
+  period: string;
   /** To'lanmagan qoldiq, so'm; > 0. */
   outstanding: bigint;
 }
@@ -15,11 +18,11 @@ export interface Allocation {
 }
 
 const byAge = (a: OpenItem, b: OpenItem): number =>
-  a.dueDate < b.dueDate ? -1 : a.dueDate > b.dueDate ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  a.period < b.period ? -1 : a.period > b.period ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 
 /**
  * BR-12: to'lov avval eng eski ochiq qarzga taqsimlanadi (FIFO); ortiqchasi — avans.
- * Faqat `bigint` (CLAUDE.md "Pul"). Teng muddatlilar — `id` bo'yicha (deterministik).
+ * Faqat `bigint` (CLAUDE.md "Pul"). Bir oydagilar — `id` bo'yicha (deterministik).
  */
 export function allocateFifo(amount: bigint, items: readonly OpenItem[]): Allocation {
   if (amount <= 0n) throw new RangeError('allocateFifo: summa musbat boʻlishi shart');
