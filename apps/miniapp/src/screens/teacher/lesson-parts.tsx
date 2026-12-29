@@ -62,9 +62,7 @@ export function Counts(p: {
       <p className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 text-base">
         <Count n={marks.came} label={l.countCame} tone="text-success" />
         <Count n={marks.absent} label={l.countAbsent} tone="text-danger" />
-        {marks.excused > 0 && (
-          <Count n={marks.excused} label={l.countExcused} tone="text-warning" />
-        )}
+        {marks.excused > 0 && <Count n={marks.excused} label={l.countExcused} />}
         {p.grades !== null && <Count n={p.grades} label={l.countGrades} />}
       </p>
       {p.hint && <p className="text-[15px] text-text-muted">{l.tapName}</p>}

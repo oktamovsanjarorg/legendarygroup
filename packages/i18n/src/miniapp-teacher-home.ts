@@ -1,0 +1,58 @@
+/** Mini App — ustozning pastki menyusidagi sahifalar (T-557): Bugun, Davomat, Oʻquvchilar, Yana. */
+export const teacherHomeMessages = {
+  teacherHome: {
+    /** Guruhlar tabi «Oʻquvchilar»ga aylandi — bir martalik eslatma. */
+    moved: 'Guruhlar endi «Oʻquvchilar» ichida',
+    lessons: 'Bugun {n} ta dars',
+    students: '{n} oʻquvchi',
+    free: 'Bugun darsingiz yoʻq',
+    now: 'Dars ketyapti',
+    markNow: 'Davomatni belgilash',
+    openNow: 'Davomatni ochish',
+    unmarked: 'Belgilanmagan',
+    assistant: 'Yordamchi',
+    substitute: 'Oʻrinbosar',
+    mine: 'Oʻquvchilarim · shu oy',
+    testOpen: 'Test ochiq',
+    behind: 'Orqada qolayotganlar',
+    behindHint: 'Davomati yoki bahosi past',
+    actions: { test: 'Yangi test', announce: 'Eʼlon', results: 'Natijalar', payroll: 'Oyligim' },
+  },
+  teacherDay: {
+    title: 'Davomat',
+    waiting: '{n} ta dars belgilanmagan',
+    allDone: 'Belgilanmagan dars yoʻq',
+    old: 'Belgilanmay qolgan',
+  },
+  teacherStudents: {
+    title: 'Oʻquvchilar',
+    count: '{n} kishi, {g} guruh',
+    search: 'Ism yoki titul kodi',
+    clear: 'Tozalash',
+    filter: 'Guruh',
+    all: 'Hammasi {n}',
+    group: '{group} {n}',
+    /** Guruhning yaqin darsi: «Bugun 09:00», «Dushanba 14:00». */
+    today: 'Bugun',
+    tomorrow: 'Ertaga',
+    absent: '{n} ta kelmadi',
+    code: 'titul kodi {code}',
+    noBot: 'botda yoʻq',
+    invite: 'Ulash',
+    inviteLabel: '{name}: ota-onasini botga ulash',
+    notFound: 'Bunday oʻquvchi topilmadi',
+    none: 'Guruhda hali oʻquvchi yoʻq',
+    offline: 'Internet kelishi bilan roʻyxat chiqadi',
+  },
+  teacherMore: {
+    chatHint: 'Oʻquvchi va ota-onalar',
+    announceHint: 'Oʻz guruhingizga',
+    schedule: 'Dars jadvali',
+    results: 'Guruhlarim natijalari',
+    payroll: 'Oyligim',
+    payrollNone: 'Hali hisoblanmagan',
+    /** «Dekabr, hisoblanyapti». */
+    payrollState: { draft: 'hisoblanyapti', approved: 'tasdiqlangan', paid: 'toʻlangan' },
+    settings: 'Sozlamalar',
+  },
+} as const;

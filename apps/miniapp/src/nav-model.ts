@@ -11,6 +11,7 @@ import {
 import { useChatWaiting } from './data/chat.js';
 import { STAFF_ICONS, TAB_TONES, toneOf } from './screens/staff/menu-icons.js';
 import { useMe } from './session/session.js';
+import { insideOf } from './phone-nav.js';
 import { tabsFor } from './tabs.js';
 
 const isStaff = (role: string) => role === 'admin' || role === 'director';
@@ -26,7 +27,10 @@ export function useNavModel(): {
   const me = useMe();
   const staff = isStaff(me.activeRole);
   const kpi = useStaffKpi(me.activeRole === 'director', staff);
-  const chat = useChatWaiting(staff && me.permissions.includes('chat.handle'));
+  const teacher = me.activeRole === 'teacher';
+  const chat = useChatWaiting(
+    me.permissions.includes(staff ? 'chat.handle' : 'chat.handle_own') && (staff || teacher),
+  );
   const tabs = tabsFor(me.activeRole, me.permissions);
   const counts: Partial<Record<StaffMenuKey, number>> = {
     queue: kpi.data?.queue,
@@ -34,15 +38,64 @@ export function useNavModel(): {
     chat: chat.data,
   };
   const waiting = (counts.queue ?? 0) + (counts.approvals ?? 0) + (counts.chat ?? 0);
+  // Ustozda kutayotgan xabarlar soni — «Yana»da: suhbatlar oʻsha yerda ochiladi (T-557).
+  const badgeAt = staff ? '/' : '/profile';
   const withBadge = tabs.map((x) =>
-    x.to === '/' && staff && waiting > 0 ? { ...x, badge: waiting } : x,
+    x.to === badgeAt && waiting > 0 ? { ...x, badge: waiting } : x,
   );
   return {
     tabs: withBadge,
     side: staff
       ? staffSide(withBadge, me.permissions, counts)
-      : [{ key: 'main', items: withBadge }],
+      : [
+          {
+            key: 'main',
+            items: teacher ? teacherSide(tabs, me.permissions, chat.data) : withBadge,
+          },
+        ],
   };
+}
+
+/** Ustoz kompyuterda: tablar va «Yana» bandlari bitta roʻyxatda (sozlamalar — pastda, ism yonida). */
+function teacherSide(
+  tabs: readonly TabItem[],
+  permissions: readonly string[],
+  chat: number | undefined,
+): SideNavItem[] {
+  const more = [
+    {
+      permission: 'chat.handle_own',
+      to: '/staff/chat',
+      label: t.chat.title,
+      icon: STAFF_ICONS.chat,
+      badge: chat || undefined,
+    },
+    {
+      permission: 'group.view',
+      to: '/schedule',
+      label: t.teacherMore.schedule,
+      icon: STAFF_ICONS.calendar,
+    },
+    {
+      permission: 'group.view',
+      to: '/results/overview',
+      label: t.teacherMore.results,
+      icon: STAFF_ICONS.results,
+      inner: ['/results'],
+    },
+    {
+      permission: 'payroll.view_own',
+      to: '/payroll',
+      label: t.teacherMore.payroll,
+      icon: STAFF_ICONS.payroll,
+    },
+  ];
+  return [
+    ...tabs.filter((x) => x.to !== '/profile').map((x) => ({ ...x, inner: insideOf(x.to) })),
+    ...more
+      .filter((x) => permissions.includes(x.permission))
+      .map(({ permission: _, ...item }): SideNavItem => item),
+  ];
 }
 
 /** Kompyuterda AI yordamchi doim yuqori panelda — yon menyuda takrorlanmaydi. */

@@ -9,6 +9,7 @@ const monthTitle = (period: string) => formatMonth(atTashkent(`${period}-15`, '1
 export const payrollMonths = (rows: readonly OwnPayrollMonth[]): PayrollMonth[] =>
   rows.map((r) => ({
     id: r.runId,
+    period: r.period,
     title: monthTitle(r.period),
     total: BigInt(r.totalNet),
     state: r.status,
@@ -33,6 +34,7 @@ export function payrollDetail(run: PayrollRunDetail): PayrollDetail {
   return {
     month: {
       id: run.id,
+      period: run.period,
       title: monthTitle(run.period),
       total: BigInt(run.teachers[0]?.totalNet ?? '0'),
       state: run.status,

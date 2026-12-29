@@ -7,6 +7,7 @@ import { BarRow, barTone } from './bar-row.js';
 import { HeroCard } from './hero-card.js';
 import { TONE_COLORS } from './icon-tone.js';
 import { LessonRow, RowButton } from './lesson-row.js';
+import { NowCard } from './now-card.js';
 import { RingRow } from './ring.js';
 import { ListItem, Section } from './section.js';
 
@@ -95,5 +96,15 @@ describe('Yangi koʻrinish qismlari (T-550)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Jadval' }));
     expect(all).toHaveBeenCalledOnce();
     expect(screen.getByText('3')).toBeTruthy();
+  });
+
+  it('koʻk karta: tugmasi boʻlsa faqat tugma, boʻlmasa kartaning oʻzi bosiladi (T-557)', async () => {
+    const open = vi.fn();
+    const card = { label: 'Dars ketyapti', title: 'Ingliz tili B1', subtitle: '2-xona' };
+    const { rerender } = render(<NowCard {...card} action="Davomatni belgilash" onClick={open} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Davomatni belgilash' }));
+    rerender(<NowCard {...card} onClick={open} />);
+    await userEvent.click(screen.getByRole('button', { name: /Ingliz tili B1/ }));
+    expect(open).toHaveBeenCalledTimes(2);
   });
 });

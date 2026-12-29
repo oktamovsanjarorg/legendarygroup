@@ -110,13 +110,13 @@ export const SCHEDULE: ScheduleLesson[] = [
 ];
 
 export const MONTHS: PayrollMonth[] = [
-  { id: 'm11', title: 'Noyabr 2026', total: 6_840_000n, state: 'draft' },
-  { id: 'm10', title: 'Oktyabr 2026', total: 7_215_000n, state: 'paid' },
-  { id: 'm09', title: 'Sentyabr 2026', total: 6_480_000n, state: 'paid' },
+  { id: 'm11', period: '2026-11', title: 'Noyabr 2026', total: 6_840_000n, state: 'draft' },
+  { id: 'm10', period: '2026-10', title: 'Oktyabr 2026', total: 7_215_000n, state: 'paid' },
+  { id: 'm09', period: '2026-09', title: 'Sentyabr 2026', total: 6_480_000n, state: 'paid' },
 ];
 
 export const PAYROLL_DETAIL: PayrollDetail = {
-  month: { id: 'm10', title: 'Oktyabr 2026', total: 7_215_000n, state: 'paid' },
+  month: { id: 'm10', period: '2026-10', title: 'Oktyabr 2026', total: 7_215_000n, state: 'paid' },
   fixed: 3_000_000n,
   percent: { rate: 30, amount: 3_915_000n },
   substituteLessons: { count: 3, amount: 450_000n },

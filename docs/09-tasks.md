@@ -1700,3 +1700,11 @@
 - **Bajarildi:** `GET /tests/:id/score-sheet` (`test.manage`, scope — `TestAccessService`): test kuni guruhda boʻlganlar, Excel shablonidagi bilan bir xil kod, davomat boʻyicha kelmaganlar (`AbsentStudentsService`). MT-08: bitta asosiy tugma (saqlash → ota-onalarga yuborish), Excel bitta tugma ostida (fayl tanlash, namuna), yuborilgach faqat koʻrish. Ustunlar xaritasi va eski import koʻrinishi olib tashlandi.
 - **Qaror:** kod ustoz tomonidan berilmagan boʻlsa «Titul kodi» emas, «Raqami: LG-…» yoziladi (T-128). «Kelmagan» — test kuni shu guruhning belgilangan darslaridan birortasida ham boʻlmagan; bosilsa katak ochiladi. Davomat olinmagan boʻlsa hamma katak ochiq.
 - Testlar: `score-sheet.int.test.ts`, `test-access.int.test.ts`, `teacher-test-scores.test.tsx`, `teacher-import-review.test.tsx`, `tests-map.test.ts`.
+
+### ✅ T-557 · Ustoz tablari: Bugun, Davomat, Oʻquvchilar, Testlar, Yana
+
+- **Sabab (egasi, 2026-12-29):** maketlar tasdiqlangan — har ish oʻz tabida, guruhlar «Oʻquvchilar» ichida. Davomat belgilari hamma sahifada dumaloq. **Talablar:** FR-ATT-1/5, FR-GRD-3, FR-SAL-4, BR-30, 11-ux §2, MT-01, MT-04, MT-11, MT-17, MT-18 · **Bajaruvchi:** Claude
+- **Bajarildi:** hamma guruh oʻquvchisi bitta roʻyxatda (qidiruv, guruh, «Ulash»); «Davomat»da belgilanmay qolgan darslar; internetsiz saqlangan davomat ham belgilangan boʻlib koʻrinadi; oldingi oylar va guruhlar tushumi «Oyligim» ichida. Eski yoʻllar (`/groups`, `/schedule`, `/profile`, `/payroll/:id`) va botdagi havolalar ishlaydi. API, baza va ruxsatlar oʻzgarmadi.
+- **Qaror:** 3 va undan koʻp dars kelmagan oʻquvchi sariq; «Belgilanmay qolgan» — oxirgi 3 kun, tahrirlash mumkinligini server aytadi (`canEdit`); kompyuterda yon menyu qoladi.
+- Olib tashlandi: eski «Guruhlarim» va «Profil va oylik» sahifalari, «Bugun»dagi testlar bloki, ishlatilmay qolgan yordamchi funksiyalar.
+- Testlar: `teacher-home-flow.test.tsx`, `teacher-day.test.ts`, `teacher-students.test.ts`, `phone-nav.test.ts`, `teacher-more-flow.test.tsx`; e2e `intro`, `oral`, `question-test`.

@@ -26,7 +26,7 @@ export function LessonHeader(p: {
   const line = [
     `${day}, ${formatTime(lesson.startsAt)}–${formatTime(lesson.endsAt)}`,
     lesson.room,
-    lesson.substitute && t.today.substitute,
+    lesson.substitute && t.teacherHome.substitute,
   ];
   return (
     <header className="flex flex-col gap-0.5 px-1">

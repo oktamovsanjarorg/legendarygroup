@@ -19,10 +19,10 @@ test.describe('Mini App: savol-javob (T-319, BR-48)', () => {
       await expect.poll(() => mainButtonText(page)).toBe(next);
       await clickMainButton(page);
     }
-    await expect(page.getByRole('heading', { name: m.today.title })).toBeVisible();
+    await expect(page.getByRole('button', { name: m.teacherHome.actions.test })).toBeVisible();
 
-    await page.getByRole('button', { name: m.tabs.groups }).click();
-    await page.getByText(attendance.groupName).click();
+    await page.getByRole('button', { name: m.tabs.students }).click();
+    await page.getByRole('button', { name: attendance.groupName }).first().click();
     await page.getByRole('button', { name: o.groupAction }).click();
     await expect(page.getByText(o.title).first()).toBeVisible();
     await expect.poll(() => mainButtonText(page)).toBe(o.create);
