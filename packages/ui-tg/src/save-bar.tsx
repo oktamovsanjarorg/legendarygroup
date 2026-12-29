@@ -11,7 +11,7 @@ interface Props {
 export function SaveBar({ children, onClick, loading = false }: Props) {
   return (
     <div
-      className="sticky z-10 pt-1"
+      className="sticky z-10 pt-1 desk:bottom-0! desk:bg-surface desk:py-3"
       style={{ bottom: 'calc(var(--lg-tab-space, calc(var(--lg-safe-bottom, 0px) + 6px)) + 4px)' }}
     >
       <button
