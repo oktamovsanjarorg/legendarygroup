@@ -41,6 +41,16 @@ export const TEST_ITEMS: TeacherTestItem[] = [
     submitted: 0,
   }),
   item({
+    id: 't5',
+    title: 'Yanvar kirish testi',
+    mode: 'offline',
+    state: 'draft',
+    questionCount: null,
+    groups: [A],
+    audience: 16,
+    submitted: 0,
+  }),
+  item({
     id: 't3',
     title: '4-mavzu: boʻlinish',
     date: '2026-12-18',
