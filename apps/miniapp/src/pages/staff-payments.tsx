@@ -19,6 +19,7 @@ import {
   useUnpaid,
 } from '../data/staff-payments.js';
 import { useStudentCard } from '../data/staff.js';
+import type { PayTarget } from '../data/use-pay-form.js';
 import { DiscountFormView, DiscountsView } from '../screens/staff/discounts.js';
 import { ReasonView } from '../screens/staff/lead-forms.js';
 import {
@@ -30,6 +31,7 @@ import {
 import { InvoiceView, RefundView, StudentFinanceView } from '../screens/staff/student-finance.js';
 import { useMe } from '../session/session.js';
 import { ErrorNotice, OkNotice } from './notice.js';
+import { PaySheet } from './pay-sheet.js';
 
 const f = t.staffFinance;
 
@@ -43,34 +45,34 @@ export function StaffPaymentsPage() {
   const [tab, setTab] = useState<PaymentTab>('paid');
   const query = usePaymentHistory(period, method, tab === 'cancelled' ? 'cancelled' : 'paid');
   const unpaid = useUnpaid(period);
+  const [target, setTarget] = useState<PayTarget | null>(null);
   return (
-    <QueryView query={query}>
-      {(d) => (
-        <PaymentsView
-          period={period}
-          current={current}
-          method={method}
-          tab={tab}
-          counts={{ ...d.counts, unpaid: unpaid.data?.items.length ?? 0 }}
-          total={d.total}
-          items={d.items}
-          unpaid={unpaid.data?.items ?? []}
-          unpaidTotal={unpaid.data?.total ?? 0n}
-          hasMore={query.hasNextPage}
-          loadingMore={query.isFetchingNextPage}
-          onStep={(s) => setPeriod((x) => shiftPeriod(x, s))}
-          onMethod={setMethod}
-          onTab={setTab}
-          onOpen={(id) => void navigate({ to: '/staff/payments/$id', params: { id } })}
-          onPay={
-            canPay
-              ? (id) => void navigate({ to: '/staff/student/$id/pay', params: { id } })
-              : undefined
-          }
-          onMore={() => void query.fetchNextPage()}
-        />
-      )}
-    </QueryView>
+    <>
+      <QueryView query={query}>
+        {(d) => (
+          <PaymentsView
+            period={period}
+            current={current}
+            method={method}
+            tab={tab}
+            counts={{ ...d.counts, unpaid: unpaid.data?.items.length ?? 0 }}
+            total={d.total}
+            items={d.items}
+            unpaid={unpaid.data?.items ?? []}
+            unpaidTotal={unpaid.data?.total ?? 0n}
+            hasMore={query.hasNextPage}
+            loadingMore={query.isFetchingNextPage}
+            onStep={(s) => setPeriod((x) => shiftPeriod(x, s))}
+            onMethod={setMethod}
+            onTab={setTab}
+            onOpen={(id) => void navigate({ to: '/staff/payments/$id', params: { id } })}
+            onPay={canPay ? (who) => setTarget({ ...who, period }) : undefined}
+            onMore={() => void query.fetchNextPage()}
+          />
+        )}
+      </QueryView>
+      <PaySheet target={target} onClose={() => setTarget(null)} />
+    </>
   );
 }
 

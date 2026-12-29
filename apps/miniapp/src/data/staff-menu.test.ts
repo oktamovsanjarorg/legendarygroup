@@ -23,17 +23,17 @@ describe('MS-06 Yana (T-545, Sanjar 2026-12-29)', () => {
   it('pulga oid bandlar «Moliya»da: administratorda oylik va xarajat yoʻq', () => {
     expect(keysOf(staffMenuFor(ROLE_PERMISSIONS.director).money)).toEqual([
       'pay',
-      'debtors',
       'payments',
-      'reports',
       'payroll',
+      'reports',
+      'debtors',
       'addExpense',
     ]);
     expect(keysOf(staffMenuFor(ROLE_PERMISSIONS.admin).money)).toEqual([
       'pay',
-      'debtors',
       'payments',
       'reports',
+      'debtors',
     ]);
   });
 
@@ -43,7 +43,7 @@ describe('MS-06 Yana (T-545, Sanjar 2026-12-29)', () => {
       ['admission', ['leads', 'linkRequests', 'parentless']],
       ['money', ['queue', 'cash', 'discounts']],
       ['setup', ['people', 'courses', 'rooms', 'holidays']],
-      ['control', ['approvals', 'forecasts', 'audit']],
+      ['control', ['approvals', 'audit']],
       ['self', ['studentView', 'assistant', 'sessions']],
     ]);
   });
@@ -53,8 +53,8 @@ describe('MS-06 Yana (T-545, Sanjar 2026-12-29)', () => {
     for (const permissions of [ROLE_PERMISSIONS.director, ROLE_PERMISSIONS.admin, [], ...one]) {
       const menu = staffMenuFor(permissions);
       const placed = [...flat(menu.more), ...keysOf(menu.money), ...flat(menu.other)];
-      // Pastki panelda va «Bugun» tugmasida turganlari.
-      const elsewhere = ['attendance', 'finance', 'newStudent'];
+      // Pastki panelda, «Bugun» tugmasida va «Hisobotlar» ichida turganlari.
+      const elsewhere = ['attendance', 'finance', 'newStudent', 'forecasts'];
       expect(new Set(placed).size).toBe(placed.length);
       const all = keysOf(permittedItems(permissions));
       expect([...placed].sort()).toEqual(all.filter((k) => !elsewhere.includes(k)).sort());

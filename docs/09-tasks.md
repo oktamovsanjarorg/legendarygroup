@@ -1670,3 +1670,11 @@
 - **Ikki marta yozilmaydi (BR-11):** kalit oʻquvchi boʻyicha, toʻlov oʻtguncha bitta — oyna yopilib ochilsa ham; javob yoʻqolsa summa joyida qoladi va qayta bosish oʻsha chekni qaytaradi; shu kalit bilan boshqa kun — 409.
 - **Qaror:** «Boshqa» usuli yangi toʻlovda taklif qilinmaydi (ishlatilmagan), eski yozuvlarda koʻrinadi; qarz yoʻq boʻlsa summa boʻsh turadi; toʻlagan kun — oldingi oy boshidan bugungacha.
 - Testlar: `group-pay-flow.test.tsx`, `pay.test.tsx`, `date-picker.test.tsx`; `group-payments.int.test.ts`, `payments.int.test.ts`.
+
+### ✅ T-561 · Moliya, Qarzdorlar, Oyliklar, Hisobotlar yangi koʻrinishda
+
+- **Sabab (egasi, 2026-12-29):** tasdiqlangan maketlar. **Talablar:** FR-FIN-2, FR-FIN-3, FR-PAY-7, BR-21, BR-22, 11-ux §2, MS-08, MS-19, MS-27…MS-30 · **Bajaruvchi:** Claude
+- **Bajarildi:** Moliya — tushum va foyda bitta kartada, 4 tugma, qarzdorlar «Toʻladi» bilan (T-560 dagi oʻsha oyna), «Pul qanday tushdi», xarajatlar. Qarzdorlar — muddat boʻyicha soni bilan, botda bor/yoʻq alohida. Oyliklar — beriladigan jami, bosqichlar, «Qayta hisoblash» saqlandi. Hisobotlar — Prognozlar ichida (eski manzil ishlaydi).
+- **«N kishiga eslatish»:** avval kimga va qanday matn borishi koʻrsatiladi; faqat botda bor va qarzi bor ota-onaga, kuniga bir marta (BR-21); mavjud matn va navbat. API: `GET/POST /billing/debtors/remind-preview|remind`, `bucketCounts`, `payerCount`. Migratsiya yoʻq, pul qoidalari oʻzgarmadi.
+- **Qaror:** qarzdorlar Moliyada faqat joriy oyda (qarz — bugungi holat); foyda manfiy boʻlsa «zarar» soʻzi bilan; foizlar yigʻindisi doim 100.
+- Testlar: `money-flow.test.tsx`, `debtors.test.tsx`, `payroll.test.tsx`, `reports.test.tsx`, `share.test.ts`, `share-card.test.tsx`; `bulk-reminders.int.test.ts`.

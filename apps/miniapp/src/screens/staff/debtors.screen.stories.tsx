@@ -2,8 +2,9 @@ import type { DebtorItem } from '@lg/contracts';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { stateStories } from '../story-kit.js';
-import type { DebtorFilter } from '../../data/staff-debtors.js';
+import { ALL_DEBTORS, type DebtorFilter } from '../../data/staff-debtors.js';
 import { DebtorsView } from './debtors.js';
+import { RemindAllView, RemindDoneView } from './remind-all.js';
 
 const meta: Meta = { title: 'miniapp/Xodim/MS-08 Qarzdorlar (T-132)' };
 export default meta;
@@ -40,23 +41,53 @@ const ITEMS: DebtorItem[] = [
 ];
 
 function Flow({ items }: { items: DebtorItem[] }) {
-  const [filter, setFilter] = useState<DebtorFilter>({ bucket: 'all', search: '' });
+  const [filter, setFilter] = useState<DebtorFilter>(ALL_DEBTORS);
   return (
     <DebtorsView
-      items={items}
-      total={2_500_000n}
-      count={items.length}
-      unreachable={items.filter((d) => !d.canRemind).length}
+      data={{
+        items,
+        total: items.length ? 3_200_000n : 0n,
+        count: items.length,
+        unreachable: items.filter((d) => !d.canRemind).length,
+        buckets: { all: items.length, d0_7: items.length ? 2 : 0, d8_30: 0, d30: 1 },
+      }}
       filter={filter}
       canPay
-      onFilter={(f) => setFilter({ ...f, bucket: 'all' })}
+      remind={{ count: 1, already: 1 }}
+      onFilter={setFilter}
       onCard={noop}
       onPay={noop}
       onRemind={noop}
-      onMore={items.length ? noop : undefined}
+      onRemindAll={noop}
     />
   );
 }
+
+const text = 'Hurmatli ota-ona! Aliyev Jasur boʻyicha toʻlanmagan summa: 1 300 000 soʻm.';
+const preview = {
+  items: [
+    { studentId: 'd1', name: 'Aliyev Jasur', guardian: 'Aliyeva Nodira', debt: '1300000', text },
+    { studentId: 'd4', name: 'Saidova Gulnoza', guardian: 'Saidov Anvar', debt: '400000', text },
+  ],
+  remindedToday: 1,
+};
+const Page = ({ children }: { children: React.ReactNode }) => (
+  <main className="flex flex-col gap-3 bg-surface p-4">{children}</main>
+);
+export const MS08_RemindAll: Story = {
+  render: () => (
+    <Page>
+      <RemindAllView preview={preview} sending={false} onSend={noop} />
+    </Page>
+  ),
+};
+export const MS08_RemindDone: Story = {
+  render: () => (
+    <Page>
+      <RemindDoneView result={{ sent: 2, skipped: 1 }} onClose={noop} />
+    </Page>
+  ),
+};
 
 export const MS08_List: Story = { tags: ['primary'], render: () => <Flow items={ITEMS} /> };
 export const MS08_Empty: Story = { render: () => <Flow items={[]} /> };

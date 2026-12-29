@@ -1,5 +1,5 @@
 import type { PaymentHistoryItem, PaymentMethod, PaymentView, UnpaidItem } from '@lg/contracts';
-import { formatDateTime, formatMoney, formatPeriod, miniappMessages as t } from '@lg/i18n';
+import { formatDateTime, formatMoney, formatPeriod, miniappMessages as t, toYmd } from '@lg/i18n';
 import {
   InlineButton,
   ListItem,
@@ -12,6 +12,7 @@ import {
 } from '@lg/ui-tg';
 import { FileText, Undo2, UserRound } from 'lucide-react';
 import { useState } from 'react';
+import { untilText } from '../../data/day-text.js';
 import { EmptyRow, Fields, InfoSection, Screen } from './form-kit.js';
 import { PeriodBar } from './kit.js';
 import { rangeText } from './pay-months.js';
@@ -24,15 +25,22 @@ const METHODS = ['cash', 'card', 'bank', 'other'] as const satisfies readonly Pa
 export const coverText = (x: { coversFrom: string | null; coversUntil: string | null }) =>
   x.coversFrom && x.coversUntil ? rangeText({ from: x.coversFrom, until: x.coversUntil }) : null;
 
-const rowText = (i: PaymentHistoryItem) =>
-  [
-    formatDateTime(new Date(i.paidAt)),
-    i.kind === 'payment' ? t.staffPay.methods[i.method] : c.kinds[i.kind],
-    coverText(i),
-    i.receiptNumber,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+/** Qisqa: toʻliq davr va chek raqami — toʻlov ichida (telefonda kesilib qolardi). */
+function RowText({ i, prefix }: { i: PaymentHistoryItem; prefix: string }) {
+  const paidAt = new Date(i.paidAt);
+  const kind = i.kind === 'payment' ? t.staffPay.methods[i.method] : c.kinds[i.kind];
+  return (
+    <>
+      {`${prefix}${formatDateTime(paidAt)} · ${kind}`}
+      {i.coversUntil && (
+        <>
+          {' · '}
+          <span className="whitespace-nowrap">{untilText(i.coversUntil, toYmd(paidAt))}</span>
+        </>
+      )}
+    </>
+  );
+}
 
 export type PaymentTab = 'paid' | 'unpaid' | 'cancelled';
 const TABS = ['paid', 'unpaid', 'cancelled'] as const satisfies readonly PaymentTab[];
@@ -53,8 +61,8 @@ export interface PaymentsViewProps {
   onMethod: (m: PaymentMethod | null) => void;
   onTab: (tab: PaymentTab) => void;
   onOpen: (id: string) => void;
-  /** Toʻlov qabul qilish oynasi (ruxsat boʻlsa). */
-  onPay?: (studentId: string) => void;
+  /** Toʻlov oynasi (ruxsat boʻlsa). */
+  onPay?: ((who: { id: string; name: string }) => void) | undefined;
   onMore: () => void;
 }
 
@@ -82,7 +90,7 @@ function UnpaidRows(p: Pick<PaymentsViewProps, 'unpaid' | 'unpaidTotal' | 'onPay
             subtitle={i.group}
             after={<MoneyText amount={BigInt(i.remaining)} className="font-semibold" />}
             chevron={p.onPay !== undefined}
-            onClick={p.onPay ? () => p.onPay?.(i.studentId) : undefined}
+            onClick={p.onPay ? () => p.onPay?.({ id: i.studentId, name: i.student }) : undefined}
           />
         ))}
       </Section>
@@ -99,7 +107,7 @@ function HistoryRows(p: PaymentsViewProps) {
         <ListItem
           key={i.id}
           title={i.student}
-          subtitle={cancelledTab ? `${cancelledRow(i)} · ${rowText(i)}` : rowText(i)}
+          subtitle={<RowText i={i} prefix={cancelledTab ? `${cancelledRow(i)} · ` : ''} />}
           after={<MoneyText amount={BigInt(i.amount)} />}
           onClick={() => p.onOpen(i.id)}
         />

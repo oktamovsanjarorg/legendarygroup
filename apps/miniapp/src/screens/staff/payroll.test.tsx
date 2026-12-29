@@ -1,4 +1,4 @@
-import { miniappMessages as t } from '@lg/i18n';
+import { formatMoney, miniappMessages as t } from '@lg/i18n';
 import { TelegramProvider } from '@lg/ui-tg';
 import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -103,7 +103,7 @@ function runView(phase: RunPhase, canApprove = true) {
       run={phase === 'none' ? null : payrollRun}
       phase={phase}
       period="2026-10"
-      current="2026-11"
+      today="2026-11-03"
       canApprove={canApprove}
       busy={false}
       onStep={noop}
@@ -126,8 +126,9 @@ describe('MS-28 ekranlari (T-157)', () => {
 
   it('eskirgan: tasdiqlash yoʻq, qayta hisoblash bor', () => {
     const { wa, onAction } = runView('stale');
-    expect(screen.getByText(c.stale)).toBeDefined();
-    act(() => wa.MainButton.click());
+    expect(screen.getByText(new RegExp(c.stale))).toBeDefined();
+    expect(wa.MainButton.params.is_visible).toBeFalsy();
+    fireEvent.click(button(c.regenerate));
     expect(onAction).toHaveBeenCalledWith('generate');
   });
 
@@ -139,9 +140,20 @@ describe('MS-28 ekranlari (T-157)', () => {
     expect(onAction).toHaveBeenCalledWith('approve');
   });
 
+  it('T-561, BR-50: qancha berish kerak va berilgani — server hisobi; qator — qolgan summa', () => {
+    runView('ready');
+    const { left, accrued, given } = payrollRun.balance;
+    const sum = (v: string) => formatMoney(BigInt(v), { withCurrency: false }).replace(/\s/g, ' ');
+    expect(screen.getAllByText(sum(left))).toHaveLength(2);
+    expect(screen.getByText(`${sum(given)} berilgan`)).toBeDefined();
+    expect(screen.getByText(`${sum(accrued)} dan ${sum(given)} berildi`)).toBeDefined();
+    expect(screen.getByText(/^Oxirgi hisob: 01\.11\.2026 10:00\.$/)).toBeDefined();
+  });
+
   it('tasdiqlash huquqi yoʻq — faqat qayta hisoblash', () => {
     const { wa, onAction } = runView('ready', false);
-    act(() => wa.MainButton.click());
+    expect(wa.MainButton.params.is_visible).toBeFalsy();
+    fireEvent.click(button(c.regenerate));
     expect(onAction).toHaveBeenCalledWith('generate');
   });
 

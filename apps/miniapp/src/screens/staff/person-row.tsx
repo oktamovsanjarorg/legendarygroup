@@ -34,13 +34,24 @@ export const PersonRow = (p: {
   </li>
 );
 
-/** Qator ichidagi och koʻk tugma: «Toʻladi». */
-export const SoftButton = (p: { label: string; aria?: string; onClick: () => void }) => (
+/** Och koʻk tugma: qator ichida «Toʻladi»; `wide` — sahifa kengligida («5 kishiga eslatish»). */
+export const SoftButton = (p: {
+  label: string;
+  aria?: string;
+  wide?: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+}) => (
   <button
     type="button"
     aria-label={p.aria}
+    disabled={p.disabled}
     onClick={p.onClick}
-    className="min-h-11 rounded-xl bg-primary/10 px-3.5 text-[15px] font-semibold text-link active:opacity-70"
+    className={`font-semibold text-link active:opacity-70 disabled:opacity-50 ${
+      p.wide
+        ? 'min-h-13 w-full rounded-2xl bg-primary/10 px-4 text-base'
+        : 'min-h-11 rounded-xl bg-primary/10 px-3.5 text-[15px]'
+    }`}
   >
     {p.label}
   </button>

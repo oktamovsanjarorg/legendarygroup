@@ -100,7 +100,8 @@ const helpSections: readonly HelpSection[] = [
         permission: 'payment.review',
         q: 'Qarzdorlarga qanday eslataman?',
         steps: [
-          '«Moliya» → «Qarzdorlar» → oʻquvchi → «Eslatma yuborish».',
+          '«Moliya» → «Qarzdorlar» («Hammasi») → «N kishiga eslatish»: kimga va qanday xabar borishi koʻrinadi, keyin «Yuborish».',
+          'Bittasiga: oʻquvchi → «Eslatma yuborish».',
           'Muddatdan 3 kun oldin, oʻsha kuni, 3 va 7 kundan keyin eslatma oʻzi ketadi.',
         ],
       },
@@ -223,8 +224,8 @@ const helpSections: readonly HelpSection[] = [
         steps: [
           '«Moliya» — foyda va zarar.',
           '«Moliya» → «Hisobotlar» — Excel yoki PDF fayl bot chatingizga keladi.',
-          '«Moliya» → «Xarajat qoʻshish» — yangi chiqim.',
-          '«Yana» → «Boshqa imkoniyatlar» → «Prognozlar» — kutilayotgan tushum va ketish xavfi bor oʻquvchilar.',
+          '«Moliya»: Xarajatlar yonidagi «+ Qoʻshish» — yangi chiqim.',
+          '«Moliya» → «Hisobotlar» → «Prognozlar» — kutilayotgan tushum va ketish xavfi bor oʻquvchilar.',
         ],
       },
       {

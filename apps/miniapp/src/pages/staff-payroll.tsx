@@ -39,7 +39,7 @@ function Run({ period }: { period: string }) {
             run={run}
             phase={runPhase(run, period, today)}
             period={period}
-            current={today.slice(0, 7)}
+            today={today}
             canApprove={permissions.includes('approval.decide')}
             busy={call.isPending}
             onStep={(s) =>

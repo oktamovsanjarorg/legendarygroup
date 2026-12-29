@@ -17,7 +17,7 @@ const common = {
 };
 
 export const MS29_Menu: Story = {
-  render: () => <ReportsMenuView types={REPORT_TYPES} onOpen={noop} />,
+  render: () => <ReportsMenuView types={REPORT_TYPES} money onOpen={noop} onForecasts={noop} />,
 };
 export const MS29_Revenue: Story = {
   render: () => (

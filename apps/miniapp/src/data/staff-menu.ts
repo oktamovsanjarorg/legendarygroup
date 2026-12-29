@@ -160,12 +160,15 @@ const TAB_KEYS: readonly StaffMenuKey[] = ['attendance', 'finance'];
 /** Pulga oid bandlar — «Moliya» ichida: pul bir joyda (Sanjar, 2026-12-29). */
 const MONEY_KEYS: readonly StaffMenuKey[] = [
   'pay',
-  'debtors',
   'payments',
-  'reports',
   'payroll',
+  'reports',
+  'debtors',
   'addExpense',
 ];
+
+/** «Hisobotlar» ichida turadi (T-561) — roʻyxatda takrorlanmaydi, qidiruvda topiladi. */
+const IN_REPORTS: readonly StaffMenuKey[] = ['forecasts'];
 
 export type MoreGroupKey = 'inbox' | 'study' | 'center';
 
@@ -212,6 +215,7 @@ export function staffMenuFor(permissions: Iterable<string>): StaffMenu {
     ...TAB_KEYS,
     ...MONEY_KEYS,
     ...ON_TODAY,
+    ...IN_REPORTS,
     ...MORE_GROUPS.flatMap((g) => g.keys),
   ]);
   const rest = all.filter((i) => !placed.has(i.key));
@@ -237,6 +241,7 @@ export const INNER_PATHS: Partial<Record<StaffMenuKey | 'students', readonly str
   calendar: ['/staff/lessons'],
   results: ['/results'],
   finance: ['/staff/expenses'],
+  reports: ['/staff/forecasts'],
   // «Hisobni noldan boshlash» — Sozlamalar ichida (T-527): menyuda adashib bosilmasin
   settings: ['/staff/debt-reset'],
   chat: ['/staff/announcements', '/staff/undelivered', '/staff/bot-blocked'],

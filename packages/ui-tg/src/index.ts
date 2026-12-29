@@ -25,6 +25,7 @@ export * from './provider.js';
 export * from './ring.js';
 export * from './search-field.js';
 export * from './section.js';
+export * from './share-card.js';
 export * from './check-item.js';
 export * from './command-palette.js';
 export * from './desk.js';

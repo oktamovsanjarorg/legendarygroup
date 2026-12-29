@@ -37,6 +37,8 @@ export function StaffReportsPage() {
   return (
     <ReportsMenuView
       types={reportTypesFor(permissions)}
+      money={permissions.includes('finance.view')}
+      onForecasts={() => void navigate({ to: '/staff/forecasts' })}
       onOpen={(type) => void navigate({ to: '/staff/reports/$type', params: { type } })}
     />
   );
