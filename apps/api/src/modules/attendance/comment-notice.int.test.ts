@@ -62,11 +62,12 @@ beforeAll(async () => {
   t = await createRealTestApp();
   await seed(t.db.url, { withTestDirector: false });
   db = createDb(t.db.url, { max: 2 });
+  // Token berilishidan oldin: aks holda tunda 15 daqiqalik token soat 12 da eskirgan boʻladi.
+  clock = t.app.get<Clock>(CLOCK_TOKEN);
+  at(`${TODAY}T12:00:00+05:00`);
   const admin = (await tokensForAllRoles(t, db)).get('admin')!;
   const teacherId = await createUserWithRole(db, 'teacher');
   teacherToken = await tokenFor(t, db, teacherId, 'teacher');
-  clock = t.app.get<Clock>(CLOCK_TOKEN);
-  at(`${TODAY}T12:00:00+05:00`);
   noticeService = t.app.get(AttendanceNoticeService);
   noticeProcessor = t.app.get(AttendanceNoticeProcessor);
 
