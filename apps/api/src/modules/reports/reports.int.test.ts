@@ -355,6 +355,13 @@ describe('T-501: Hisobotlar toʻplami va eksport (FR-DASH-2, 4)', () => {
         expect(await digest.dispatchMonthEnd()).toBe(0);
         today.mockReturnValue('2026-12-31');
         expect(await digest.dispatchMonthEnd()).toBe(1);
+        // T-546 (Q-42): ota-onaga oʻrin (reyting) ketmaydi — matnda ham, payload'da ham.
+        const monthly = await db
+          .select({ body: notifications.body, payload: notifications.payload })
+          .from(notifications)
+          .where(eq(notifications.type, 'monthly_parent_report'));
+        expect(monthly).toHaveLength(1);
+        expect(JSON.stringify(monthly)).not.toMatch(/🏆|oʻrni|oʻrin|rank|totalStudents/u);
         await db.update(students).set({ archivedAt: new Date() }).where(eq(students.id, studentId));
         expect(await digest.dispatchMonthEnd()).toBe(0);
       } finally {

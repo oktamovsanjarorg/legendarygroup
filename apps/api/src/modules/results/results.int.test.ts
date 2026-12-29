@@ -383,6 +383,17 @@ describe('T-212 natijalar fayllari', () => {
     expect((await file(parentToken, 'pdf', requests()[1]!)).statusCode).toBe(200);
     expect((await file(otherTeacherToken, 'excel', requests()[0]!)).statusCode).toBe(404);
   });
+
+  it('T-546 (Q-42): ota-ona yuklagan faylda «Oʻrin» ustuni yoʻq, ustoznikida bor', async () => {
+    const sheets = async (token: string) => {
+      const res = await file(token, 'excel', requests()[1]!);
+      const wb = new ExcelJS.Workbook();
+      await wb.xlsx.load(res.rawPayload as never);
+      return JSON.stringify(wb.worksheets.map((w) => w.getSheetValues()));
+    };
+    expect(await sheets(teacherToken)).toContain('"Oʻrin"');
+    expect(await sheets(parentToken)).not.toMatch(/[Oo]ʻrin|[Oo]ʻrni|[Rr]eyting/u);
+  });
 });
 
 describe('T-213 yuklab olish va bot kartochkasi', () => {
