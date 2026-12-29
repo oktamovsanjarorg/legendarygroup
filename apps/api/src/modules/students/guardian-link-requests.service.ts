@@ -15,6 +15,7 @@ import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { OutboxService } from '../outbox/index.js';
 import { claimGuardianTelegram, normalizePhone } from '../rbac/index.js';
+import { ensurePrimary } from './guardian-links.js';
 
 type Tx = Parameters<Parameters<Database['transaction']>[0]>[0];
 
@@ -92,6 +93,7 @@ export class GuardianLinkRequestsService {
         notify: true,
       })
       .onConflictDoNothing();
+    await ensurePrimary(tx, student.id);
 
     return g.id;
   }

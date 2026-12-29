@@ -15,7 +15,6 @@ import { StudentsQueryService } from './students-query.service.js';
 import { toGuardian } from './students.serializer.js';
 
 type LinkInput = z.output<typeof GuardianInput>;
-const STAFF_VIEW = { role: 'admin', guardianId: null } as const;
 
 /**
  * O'quvchi ↔ ota-ona bog'lanishi (FR-STU-2, FR-AUTH-6). Uzilganda ota-ona kirishi darhol
@@ -63,7 +62,7 @@ export class StudentGuardiansService {
         },
         tx,
       );
-      return this.result(tx, studentId);
+      return this.result(ctx, tx, studentId);
     });
   }
 
@@ -94,7 +93,7 @@ export class StudentGuardiansService {
         },
         tx,
       );
-      return this.result(tx, ids.studentId);
+      return this.result(ctx, tx, ids.studentId);
     });
   }
 
@@ -119,7 +118,7 @@ export class StudentGuardiansService {
         },
         tx,
       );
-      return this.result(tx, ids.studentId);
+      return this.result(ctx, tx, ids.studentId);
     });
   }
 
@@ -175,7 +174,9 @@ export class StudentGuardiansService {
     if (s.archivedAt) throw new AppException(HttpStatus.CONFLICT, 'ARCHIVED_READ_ONLY');
   }
 
-  private async result(tx: Transaction, studentId: string): Promise<StudentGuardian[]> {
-    return (await this.query.links(studentId, tx)).map((l) => toGuardian(l, STAFF_VIEW));
+  /** Telefon — koʻruvchi roli boʻyicha (Q-63): bogʻlanishni ustoz ham uzadi (T-234). */
+  private async result(ctx: AuditContext, tx: Transaction, studentId: string) {
+    const viewer = { role: ctx.actorRole ?? 'guardian', guardianId: null };
+    return (await this.query.links(studentId, tx)).map((l) => toGuardian(l, viewer));
   }
 }

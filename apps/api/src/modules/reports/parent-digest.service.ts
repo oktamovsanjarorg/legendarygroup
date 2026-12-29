@@ -15,6 +15,11 @@ import { ChildNotificationSettingsService, NotificationsService } from '../notif
 import { ParentDigestRepository } from './parent-digest.repository.js';
 import { dueToday, isoWeekday } from './weekly-day.js';
 
+/** To'liq hisobot: kimga qarz ko'rinishini chaqiruvchi hal qiladi (T-543). */
+type FullDigest = ParentDigestReport & {
+  paymentStatus: NonNullable<ParentDigestReport['paymentStatus']>;
+};
+
 /** T-319: savol-javob bo'lmasa — qator chiqmaydi (bo'sh satr). */
 const oralText = (r: ParentDigestReport) =>
   r.oral && r.oral.total > 0 ? `${r.oral.passed}/${r.oral.total} oʻtdi` : '';
@@ -38,10 +43,7 @@ export class ParentDigestService {
   ) {}
 
   /** Haftalik yoki oylik ota-ona hisoboti (FR-RPT-2, 3) */
-  async getDigestReport(
-    studentId: string,
-    period: 'weekly' | 'monthly',
-  ): Promise<ParentDigestReport> {
+  async getDigestReport(studentId: string, period: 'weekly' | 'monthly'): Promise<FullDigest> {
     const [student] = await this.db
       .select({ id: students.id, fullName: students.fullName })
       .from(students)
@@ -150,12 +152,13 @@ export class ParentDigestService {
     );
     drawRow('Uy vazifasi:', report.averageGrade === null ? '—' : `${report.averageGrade} ball`);
     if (report.activityGrade !== null) drawRow('Faollik:', `${report.activityGrade} ball`);
-    drawRow(
-      "To'lov holati:",
-      report.paymentStatus.status === 'paid'
-        ? "To'langan"
-        : `Qarzdorlik: ${formatMoney(BigInt(report.paymentStatus.debtAmount))} so'm`,
-    );
+    if (report.paymentStatus)
+      drawRow(
+        "To'lov holati:",
+        report.paymentStatus.status === 'paid'
+          ? "To'langan"
+          : `Qarzdorlik: ${formatMoney(BigInt(report.paymentStatus.debtAmount))}`,
+      );
 
     y -= 10;
     page.drawText('Ustoz izohlari:', { x: 50, y, size: 12, font: fontBold });

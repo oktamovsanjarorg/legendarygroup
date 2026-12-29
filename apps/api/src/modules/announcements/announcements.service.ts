@@ -57,6 +57,9 @@ const toItem = (
   createdAt: a.createdAt.toISOString(),
 });
 
+/** Q-63: ota-ona telefoni — faqat Director va Admin. */
+const seesPhone = (u: RequestUser) => u.role === 'director' || u.role === 'admin';
+
 @Injectable()
 export class AnnouncementsService {
   constructor(
@@ -85,7 +88,7 @@ export class AnnouncementsService {
       sampleRecipients: recipients.slice(0, 5).map((r) => ({
         userId: r.userId,
         guardianName: r.guardianName,
-        phone: r.phone,
+        phone: seesPhone(actor) ? r.phone : null,
         studentNames: r.studentNames,
       })),
     };
@@ -244,7 +247,7 @@ export class AnnouncementsService {
       id: r.id,
       userId: r.userId,
       recipientName: r.recipientName,
-      recipientPhone: r.recipientPhone,
+      recipientPhone: seesPhone(actor) ? r.recipientPhone : null,
       channel: r.channel,
       status: r.status,
       sentAt: r.sentAt ? r.sentAt.toISOString() : null,
