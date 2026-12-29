@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm';
 import { bigint, check, index, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 import { createdAt, oneOf, primaryUuid, tstz, updatedAt } from './common.js';
 import { branchId } from './org.js';
+import { files } from './system.js';
 import { users } from './users.js';
 
 /**
@@ -48,6 +49,9 @@ export const chatMessages = pgTable(
     mediaKind: text('media_kind', { enum: CHAT_MEDIA_KINDS }),
     /** Telegram `file_id` — fayl bizda saqlanmaydi. */
     mediaFileId: text('media_file_id'),
+    /** Ilovadan biriktirilgan rasm/PDF (📎, T-560) — oʻz omborimizda; botdan kelganda boʻsh. */
+    fileId: uuid('file_id').references(() => files.id, { onDelete: 'restrict' }),
+    fileName: text('file_name'),
     channel: text('channel', { enum: CHAT_CHANNELS }).notNull(),
     /** Botga kelgan asl xabar (xodim javobida — nusxalash uchun). */
     telegramChatId: bigint('telegram_chat_id', { mode: 'bigint' }),
@@ -64,7 +68,7 @@ export const chatMessages = pgTable(
     ),
     check(
       'chat_messages_content_check',
-      sql`${t.text} IS NOT NULL OR ${t.mediaFileId} IS NOT NULL`,
+      sql`${t.text} IS NOT NULL OR ${t.mediaFileId} IS NOT NULL OR ${t.fileId} IS NOT NULL`,
     ),
   ],
 );

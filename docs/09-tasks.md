@@ -1662,3 +1662,8 @@
 - **Bajarildi:** hafta qatori va tanlangan kun darslari («Belgilash» shu yerda), koʻk karta (tushum, davomat), «Eʼtibor kerak» soni bilan, «Qabul» kataklari, natija halqalari, chiziqli tushum; kompyuterda ikki ustun. Oldingi imkoniyatlarning hammasi qoldi, takrorlari olib tashlandi. API, hisob-kitob va ruxsatlar oʻzgarmadi.
 - **Qoʻshimcha (egasi, 2026-12-29):** kim toʻlagan-toʻlamagani sahifasi hamma joyda «Toʻlovlar» (oldin menyuda «Toʻlov kiritish»), oʻtgan toʻlovlar roʻyxati — «Toʻlovlar tarixi». «Yana» maketiga moslandi: «Boshqa imkoniyatlar» yonida jamlangan son yoʻq — ishlar «Eʼtibor kerak»da va bandning oʻzida soni bilan turadi. Bitta oʻquvchidan toʻlov olish formasi (MS-07, W-13) nomi oʻzgarmadi.
 - Testlar: `staff-home-day.test.tsx`, `staff-todo.test.ts`, `home-intake.test.tsx`, `home-results.test.tsx`, `revenue-split.test.tsx`.
+
+### ✅ T-560 · Yozishmaga biriktirilgan fayl uchun ustun
+
+- **Sabab (egasi, 2026-12-29):** Xabarlar Ustoz platformasidagidek (T-561, T-562), yozish qatorida 📎 bor. **Talablar:** FR-MSG-1, FR-MSG-2, BR-47 · **Bajaruvchi:** Claude
+- **Bajarildi:** `chat_messages.file_id`, `file_name` (faqat qoʻshuvchi migratsiya); matn, Telegram fayli yoki ilovadan yuklangan fayl — kamida bittasi shart. Oldingi kod bilan mos.
