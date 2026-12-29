@@ -1660,4 +1660,5 @@
 
 - **Sabab (egasi, 2026-12-29):** tasdiqlangan maket — avval kun va son, keyin ish, keyin tahlil; tugma ish turgan qatorda. **Talablar:** FR-DASH-5, 11-ux §2, MS-01 · **Bajaruvchi:** Claude
 - **Bajarildi:** hafta qatori va tanlangan kun darslari («Belgilash» shu yerda), koʻk karta (tushum, davomat), «Eʼtibor kerak» soni bilan, «Qabul» kataklari, natija halqalari, chiziqli tushum; kompyuterda ikki ustun. Oldingi imkoniyatlarning hammasi qoldi, takrorlari olib tashlandi. API, hisob-kitob va ruxsatlar oʻzgarmadi.
+- **Qoʻshimcha (egasi, 2026-12-29):** kim toʻlagan-toʻlamagani sahifasi hamma joyda «Toʻlovlar» (oldin menyuda «Toʻlov kiritish»), oʻtgan toʻlovlar roʻyxati — «Toʻlovlar tarixi». «Yana» maketiga moslandi: «Boshqa imkoniyatlar» yonida jamlangan son yoʻq — ishlar «Eʼtibor kerak»da va bandning oʻzida soni bilan turadi. Bitta oʻquvchidan toʻlov olish formasi (MS-07, W-13) nomi oʻzgarmadi.
 - Testlar: `staff-home-day.test.tsx`, `staff-todo.test.ts`, `home-intake.test.tsx`, `home-results.test.tsx`, `revenue-split.test.tsx`.

@@ -24,7 +24,7 @@ export const assistantMessages = {
     ],
     open: {
       student: 'Kartochkani ochish',
-      pay: 'Toʻlov kiritish',
+      pay: 'Toʻlovlar',
       newStudent: 'Yangi oʻquvchi',
       debtors: 'Qarzdorlar',
       queue: 'Toʻlov cheklari',

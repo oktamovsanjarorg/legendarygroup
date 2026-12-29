@@ -13,7 +13,7 @@ export interface FinanceViewProps {
   current: string;
   /** `null` — `expense.manage` yo'q. */
   expenses: readonly ExpenseItem[] | null;
-  /** «Toʻlov kiritish», «Qarzdorlar», «Oyliklar» … — pul ishlari shu yerdan (T-545). */
+  /** «Toʻlovlar», «Qarzdorlar», «Oyliklar» … — pul ishlari shu yerdan (T-545). */
   links?: ReactNode;
   onPeriod: (step: -1 | 1) => void;
   onAdd: () => void;

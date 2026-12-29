@@ -32,7 +32,7 @@ const GROUPS: SideNavGroup[] = [
     key: 'money',
     title: 'Pul',
     items: [
-      { to: '/staff/pay', label: 'Toʻlov kiritish', icon: Wallet },
+      { to: '/staff/pay', label: 'Toʻlovlar', icon: Wallet },
       { to: '/staff/receipts', label: 'Chek navbati', icon: Receipt, badge: 4 },
     ],
   },
@@ -100,7 +100,7 @@ export const TezkorAmallar: Story = {
     <div className="bg-surface p-2">
       <QuickActions
         items={[
-          { key: 'pay', label: 'Toʻlov kiritish', icon: Wallet, onClick: noop },
+          { key: 'pay', label: 'Toʻlovlar', icon: Wallet, onClick: noop },
           { key: 'new', label: 'Yangi oʻquvchi', icon: UserPlus, onClick: noop },
           { key: 'queue', label: 'Chek navbati', icon: Receipt, badge: 4, onClick: noop },
         ]}

@@ -37,7 +37,7 @@ export const Actions: Story = {
       <QuickActions
         oneRow
         items={[
-          { key: 'p', label: 'Toʻlov kiritish', icon: Wallet, tone: 'green', onClick: go },
+          { key: 'p', label: 'Toʻlovlar', icon: Wallet, tone: 'green', onClick: go },
           { key: 'a', label: 'Davomat', icon: UserCheck, tone: 'blue', badge: 2, onClick: go },
           { key: 'd', label: 'Qarzdorlar', icon: CircleAlert, tone: 'red', onClick: go },
           { key: 'n', label: 'Yangi oʻquvchi', icon: UserPlus, tone: 'violet', onClick: go },

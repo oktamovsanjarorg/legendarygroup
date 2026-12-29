@@ -154,7 +154,9 @@ describe('T-225 Toʻlovlar: guruh → roʻyxat → «Toʻladi»', () => {
     fireEvent.click((await screen.findAllByText(t.staffMore.items.pay))[0]!);
     fireEvent.click(await screen.findByRole('button', { name: /Toʻladi ·/ }));
     fireEvent.click(await screen.findByRole('button', { name: t.groupPay.otherAmount }));
-    await waitFor(() => expect(screen.queryByText(t.groupPay.title)).toBeNull());
+    await waitFor(() =>
+      expect(screen.queryByRole('heading', { name: t.groupPay.title })).toBeNull(),
+    );
   });
 
   it('T-240: hisobsiz oʻquvchi — avansi koʻrinadi, «Toʻlov» toʻliq formani ochadi', async () => {
@@ -164,7 +166,9 @@ describe('T-225 Toʻlovlar: guruh → roʻyxat → «Toʻladi»', () => {
     expect(await screen.findByText(/Oldindan toʻlangan: 600/)).toBeTruthy();
     const row = screen.getByText('Erta Toʻlagan').closest('li')!;
     fireEvent.click(within(row).getByRole('button', { name: t.groupPay.payAny }));
-    await waitFor(() => expect(screen.queryByText(t.groupPay.title)).toBeNull());
+    await waitFor(() =>
+      expect(screen.queryByRole('heading', { name: t.groupPay.title })).toBeNull(),
+    );
   });
 
   it('BR-11: toʻlovdan keyin roʻyxat yangilanguncha «Toʻladi» band — ikkinchi toʻlov ketmaydi', async () => {

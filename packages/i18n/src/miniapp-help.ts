@@ -82,7 +82,7 @@ const helpSections: readonly HelpSection[] = [
         permission: 'payment.create',
         q: 'Naqd yoki karta toʻlovini qanday kiritaman?',
         steps: [
-          '«Moliya» → «Toʻlov kiritish» → oʻquvchi, summa, usul.',
+          '«Moliya» → «Toʻlovlar» → guruh → oʻquvchi yonidagi «Toʻladi».',
           'Chek ota-onaga botdan boradi (botga ulangan boʻlsa).',
         ],
       },

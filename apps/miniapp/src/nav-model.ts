@@ -83,7 +83,7 @@ function staffSide(
     (menu.more.find((g) => g.key === key)?.items ?? []).map(item);
   const money = menu.money.map(item);
   const other = menu.other.flatMap((g) => g.items).filter((i) => !DESK_HIDDEN.includes(i.key));
-  // «Toʻlov kiritish» — kundalik ish, yigʻiladigan guruhga kirmaydi.
+  // «Toʻlovlar» — kundalik ish, yigʻiladigan guruhga kirmaydi.
   const pay = money.filter((i) => i.to === '/staff/pay');
   return [
     { key: 'main', items: [...sideTabs(tabs, permissions), ...group('inbox'), ...pay] },

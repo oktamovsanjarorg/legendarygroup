@@ -58,7 +58,7 @@ export const staffMessages = {
     },
     items: {
       newStudent: 'Yangi oʻquvchi',
-      pay: 'Toʻlov kiritish',
+      pay: 'Toʻlovlar',
       debtors: 'Qarzdorlar',
       payments: 'Toʻlovlar tarixi',
       discounts: 'Chegirmalar',

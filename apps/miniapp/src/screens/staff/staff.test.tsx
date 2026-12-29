@@ -96,7 +96,7 @@ describe('MS-02 chek navbati (FR-PAY-4, BR-13)', () => {
 });
 
 describe('MS-06 Yana (T-545)', () => {
-  it('kam ishlatiladigani «Boshqa imkoniyatlar»da: soni jamlanadi, bosilsa ochiladi', async () => {
+  it('kam ishlatiladigani «Boshqa imkoniyatlar»da: soni band yonida, bosilsa ochiladi', async () => {
     const { StaffMoreView, StaffOtherView } = await import('./more.js');
     const { staffMenuFor } = await import('../../data/staff-menu.js');
     const onOpen = vi.fn();
@@ -113,7 +113,7 @@ describe('MS-06 Yana (T-545)', () => {
       />,
     );
     expect(screen.queryByText(t.staffMore.items.queue)).toBeNull();
-    expect(screen.getByText('4')).toBeTruthy();
+    expect(screen.queryByText('4')).toBeNull();
     fireEvent.click(screen.getByText(t.staffMore.other));
     expect(onOther).toHaveBeenCalledOnce();
     unmount();
