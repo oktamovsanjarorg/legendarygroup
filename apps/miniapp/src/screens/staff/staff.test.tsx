@@ -4,28 +4,12 @@ import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { QUEUE, STUDENTS } from './mock.js';
+import { QUEUE } from './mock.js';
 import { ReviewView } from './review.js';
-import { matchStudents } from './search.js';
 
 afterEach(cleanup);
 const wrap = (wa: FakeWebApp, ui: ReactNode) =>
   render(<TelegramProvider webApp={wa}>{ui}</TelegramProvider>);
-const names = (q: string) => matchStudents(q, STUDENTS).map((s) => s.name);
-
-describe('MS-04 qidiruv (CLAUDE.md: imlo normalizatsiyasi)', () => {
-  it("oʻ / o' / o‘ / katta harf — bir xil natija", () => {
-    for (const q of ["o'rinboy", 'oʻrinboy', 'o‘rinboy', 'ORINBOY'.replace('OR', "O'R")])
-      expect(names(q)).toEqual(['Oʻrinboyeva Malika']);
-  });
-  it('telefon raqamlari (≥ 4) va ID', () => {
-    expect(names('93 555')).toEqual(['Oʻrinboyeva Malika']);
-    expect(names('lg-0912')).toEqual(['Gʻaniyeva Shahzoda']);
-  });
-  it('1 belgi — qidirilmaydi', () => {
-    expect(names('a')).toEqual([]);
-  });
-});
 
 const item = QUEUE[0];
 const next = QUEUE[1];

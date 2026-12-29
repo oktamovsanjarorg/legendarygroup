@@ -1708,3 +1708,11 @@
 - **Qaror:** 3 va undan koʻp dars kelmagan oʻquvchi sariq; «Belgilanmay qolgan» — oxirgi 3 kun, tahrirlash mumkinligini server aytadi (`canEdit`); kompyuterda yon menyu qoladi.
 - Olib tashlandi: eski «Guruhlarim» va «Profil va oylik» sahifalari, «Bugun»dagi testlar bloki, ishlatilmay qolgan yordamchi funksiyalar.
 - Testlar: `teacher-home-flow.test.tsx`, `teacher-day.test.ts`, `teacher-students.test.ts`, `phone-nav.test.ts`, `teacher-more-flow.test.tsx`; e2e `intro`, `oral`, `question-test`.
+
+### ✅ T-566 · «Oʻquvchilar» roʻyxati yangi koʻrinishda
+
+- **Sabab (egasi, 2026-12-29):** maketi tasdiqlangan — bir qarashda kim qarzdor, kimning ota-onasi ulanmagan koʻrinsin, rangli yorliqlar kamaysin. **Talablar:** FR-STU-5, MS-04, 11-ux §4 · **Bajaruvchi:** Claude
+- **Bajarildi:** «+ Yangi»; bitta qidiruv (ism, kod, telefon — ikkinchi ota-onaniki ham); guruh tugmalari; «Qarzdor», «Ota-onasiz», «Guruhsiz» sonlari bilan; qatorda guruh, eng muhim gap va oʻngda qarz yoki «Ulash». Arxiv, fan va saralash — filtr belgisi ichida. «Orqaga» bosilsa tanlov va joy saqlanadi. API, baza va ruxsatlar oʻzgarmadi.
+- **Qaror:** roʻyxat toʻliq yuklanib, qurilmaning oʻzida ajratiladi — sonlar roʻyxatga doim mos; qarz «Qarzdorlar» bilan bir manbadan. «Ota-onasiz» — botda ota-onasi yoʻq (eski filtr maʼnosi). Qarzi bor oʻquvchida «Ulash» oʻrnida qarz turadi, «Ota-onasiz» tanlansa — hammasida «Ulash». Arxivga oʻtilsa boshqa tanlovlar tozalanadi.
+- Umumiy: `BottomSheet` va `ActionSheet` `body`da chiziladi (yonma-yon koʻrinishda oʻng panel ustiga chiqib qolardi); «Orqaga» avval ochiq oynani yopadi.
+- Testlar: `student-roster.test.ts`, `student-list.test.tsx`, `student-list-flow.test.tsx`, `controls.test.tsx`.

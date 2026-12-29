@@ -13,6 +13,7 @@ import { staffPayrollMessages } from './miniapp-staff-payroll.js';
 import { staffPeopleMessages } from './miniapp-staff-people.js';
 import { staffReportMessages } from './miniapp-staff-reports.js';
 import { staffSettingsMessages } from './miniapp-staff-settings.js';
+import { studentListMessages } from './miniapp-student-list.js';
 import { staffStudentMessages } from './miniapp-staff-students.js';
 import { markMessages } from './miniapp-mark.js';
 import { studentCardMessages } from './miniapp-student-card.js';
@@ -79,6 +80,7 @@ export const miniappMessages = {
   ...staffListMessages,
   ...staffOrgMessages,
   ...staffStudentMessages,
+  ...studentListMessages,
   ...studentCardMessages,
   ...markMessages,
   ...staffPayrollMessages,

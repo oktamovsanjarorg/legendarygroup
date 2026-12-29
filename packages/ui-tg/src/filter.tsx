@@ -84,9 +84,15 @@ export function Pills<T extends string>(p: {
   value: T;
   options: readonly { value: T; label: string }[];
   onChange: (value: T) => void;
+  /** Oynada: sigʻmasa keyingi qatorga oʻtadi (surilmaydi). */
+  wrap?: boolean;
 }) {
   return (
-    <div role="radiogroup" aria-label={p.label} className="flex shrink-0 gap-2">
+    <div
+      role="radiogroup"
+      aria-label={p.label}
+      className={p.wrap ? 'flex flex-wrap gap-2' : 'flex shrink-0 gap-2'}
+    >
       {p.options.map((o) => (
         <button
           key={o.value}

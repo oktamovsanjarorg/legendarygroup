@@ -90,11 +90,43 @@ function useSimpleButton(button: SimpleButton | null, onClick: (() => void) | nu
   }, [button, active, latest]);
 }
 
-/** Orqaga — faqat Telegram `BackButton` (ichki "Orqaga" chizilmaydi). `null` — yashirin. */
+type Handler = () => void;
+/** Tugma → ochilgan ekranlar ketma-ketligi (oxirgisi — eng ustkisi). */
+const backStacks = new WeakMap<SimpleButton, Handler[]>();
+
+/** Tugmada faqat eng ustki ekranning amali; hech kim qolmasa — yashirin. */
+function showTop(button: SimpleButton, stack: readonly Handler[], before: Handler | undefined) {
+  const top = stack.at(-1);
+  if (before === top) return;
+  if (before) button.offClick(before);
+  if (top) button.onClick(top).show();
+  else button.hide();
+}
+
+/**
+ * Orqaga — faqat Telegram `BackButton` (ichki "Orqaga" chizilmaydi). `null` — yashirin.
+ * Oyna sahifa ustida ochilsa — «Orqaga» avval oynani yopadi, sahifadan chiqarib yubormaydi.
+ */
 export function useBackButton(onBack: (() => void) | null): void {
   const wa = useWebApp();
   const passive = useContext(PassiveContext);
-  useSimpleButton(!passive && supports(wa, 'backButton') ? wa.BackButton : null, onBack);
+  const button = !passive && supports(wa, 'backButton') ? wa.BackButton : null;
+  const latest = useLatest(onBack);
+  const active = onBack !== null;
+  useEffect(() => {
+    if (!button || !active) return;
+    const handler = () => latest.current?.();
+    const stack = backStacks.get(button) ?? [];
+    backStacks.set(button, stack);
+    const under = stack.at(-1);
+    stack.push(handler);
+    showTop(button, stack, under);
+    return () => {
+      const top = stack.at(-1);
+      stack.splice(stack.indexOf(handler), 1);
+      showTop(button, stack, top);
+    };
+  }, [button, active, latest]);
 }
 
 /** Telegram menyusidagi "Sozlamalar" bandi (Bot API 7.0+). */
