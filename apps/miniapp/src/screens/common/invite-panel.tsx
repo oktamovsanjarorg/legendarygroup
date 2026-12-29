@@ -68,7 +68,7 @@ export function InvitePanel({ url, ...p }: InvitePanelProps) {
     );
   return (
     <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-      <div className="w-[232px] max-w-full">
+      <div className="flex w-[232px] max-w-full">
         {url ? (
           <QrCode
             value={url}
