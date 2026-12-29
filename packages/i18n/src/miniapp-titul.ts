@@ -1,0 +1,26 @@
+/** Mini App — oʻquvchining titul kodi (T-554, Q-146): forma, guruhga yozish, karta. */
+export const titulMessages = {
+  titul: {
+    label: 'Titul kodi',
+    ready: 'Tayyor turibdi',
+    own: 'Kodi bor',
+    typed: 'Siz yozgan kod',
+    hint: 'Xohlasangiz oʻzgartiring',
+    wait: 'Boʻsh kod qidirilmoqda…',
+    auto: 'Saqlaganda oʻzi beriladi',
+    empty: 'Boʻsh qolsa, {code} beriladi',
+    takenBy: '{code} band: {name}',
+    taken: '{code} band',
+    use: '{code} — boʻsh, shuni qoʻyish',
+    bad: '1 dan 999 gacha son yozing',
+    full: 'Boʻsh kod qolmagan',
+    noTeacher: 'Guruhda hali ustoz yoʻq',
+    noTeacherHint: 'Ustoz tayinlansa, kod oʻzi beriladi',
+    later: 'Titul kodi guruh tanlanganda beriladi.',
+    title: 'Titul kodlari',
+    none: 'kod yoʻq',
+    edit: 'Titul kodini oʻzgartirish',
+    editHint: 'Titul varagʻida shu kod boʻyaladi. Eski varaqlardagi natijalar joyida qoladi.',
+    save: 'Saqlash',
+  },
+} as const;

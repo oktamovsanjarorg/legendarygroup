@@ -67,7 +67,7 @@ export const TeacherCodeTakenDetails = z.object({
 export const StudentTeacherCode = z.object({
   teacherId: z.string(),
   teacherName: z.string(),
-  groups: z.array(z.string()),
+  groups: z.array(z.object({ id: z.string(), name: z.string() })),
   code: TeacherStudentCode.nullable(),
 });
 export const StudentTeacherCodes = z.object({ items: z.array(StudentTeacherCode) });

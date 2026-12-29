@@ -27,6 +27,7 @@ import { teacherMessages } from './miniapp-teacher.js';
 import { teacherHomeMessages } from './miniapp-teacher-home.js';
 import { debtorMessages } from './miniapp-debtors.js';
 import { sideMenuMessages } from './miniapp-side-menu.js';
+import { titulMessages } from './miniapp-titul.js';
 import { todoMessages } from './miniapp-todo.js';
 import { webMessages } from './web.js';
 import { chatUiMessages } from './miniapp-chat.js';
@@ -80,6 +81,7 @@ export const miniappMessages = {
   ...staffOrgMessages,
   ...staffStudentMessages,
   ...studentCardMessages,
+  ...titulMessages,
   ...markMessages,
   ...staffPayrollMessages,
   ...staffPeopleMessages,

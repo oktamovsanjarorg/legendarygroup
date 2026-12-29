@@ -130,6 +130,8 @@ export interface StudentCardProps {
   numbers?: ReactNode;
   /** `student.manage` bo'lsa — guruhdan chiqarish va arxiv (T-144). */
   manage?: StudentManageProps;
+  /** T-554: titul kodi — guruhlari ostida. */
+  titul?: ReactNode;
   /** Oxirgi kelmagan darslari va sababi (BR-31a). */
   absences?: ReactNode;
   /** MS-23: shaxsiy ma'lumotlar (T-152). */
@@ -147,6 +149,7 @@ export function StudentCardView(p: StudentCardProps) {
     <main className="flex flex-col gap-4 px-3.5 pt-4 pb-6">
       {p.numbers}
       {manage ? <ManageGroups {...manage} /> : <GroupNames groups={s.groups} />}
+      {p.titul}
       {p.absences}
       <Guardians
         guardians={p.guardians}

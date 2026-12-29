@@ -14,6 +14,7 @@ import {
   useCreateStudent,
   useOpenGroups,
 } from '../data/staff-new.js';
+import { useTitulCode } from '../data/titul-code.js';
 import { NewStudentView } from '../screens/staff/new-student.js';
 import { DraftNotice, ErrorNotice } from './notice.js';
 import { useExistingStudents } from '../data/student-match.js';
@@ -54,8 +55,10 @@ export function StaffNewPage() {
   const draft = useAssistantDraft('newStudent');
   const [form, setForm] = useState(() => ({ ...emptyNewStudent(today), ...draftFields(draft) }));
   const month = useFirstMonth(form.groupId, form.startDate);
+  const titul = useTitulCode(form.groupId);
+  const extra = { firstMonthFull: month.firstMonthFull, teacherCode: titul.teacherCode };
   const save = (allowDuplicate: boolean) =>
-    create.mutate(newStudentRequest(form, allowDuplicate, month.firstMonthFull), {
+    create.mutate(newStudentRequest(form, allowDuplicate, extra), {
       onSuccess: (s) =>
         void navigate({
           to:
@@ -81,6 +84,7 @@ export function StaffNewPage() {
             onForm={setForm}
             onSave={() => save(false)}
             firstMonth={month.view}
+            titul={titul}
             notice={<Existing fullName={form.fullName} phone={form.phone} />}
           />
           <ActionSheet

@@ -1708,3 +1708,9 @@
 - **Qaror:** 3 va undan koʻp dars kelmagan oʻquvchi sariq; «Belgilanmay qolgan» — oxirgi 3 kun, tahrirlash mumkinligini server aytadi (`canEdit`); kompyuterda yon menyu qoladi.
 - Olib tashlandi: eski «Guruhlarim» va «Profil va oylik» sahifalari, «Bugun»dagi testlar bloki, ishlatilmay qolgan yordamchi funksiyalar.
 - Testlar: `teacher-home-flow.test.tsx`, `teacher-day.test.ts`, `teacher-students.test.ts`, `phone-nav.test.ts`, `teacher-more-flow.test.tsx`; e2e `intro`, `oral`, `question-test`.
+
+### ✅ T-554 · Titul kodi oʻzi beriladi
+
+- **Sabab (egasi, 2026-12-29):** «oʻquvchi kiritilganda u uchun tizim avtomatik titul kod taklif qilsin, oʻzgartirmasa oʻsha qoladi». **Talablar:** FR-GRD-4a, FR-STU-1/3, MS-04a, MS-05, MT-06 · **Qaror:** Q-146 (Q-92 yumshatildi) · **Bajaruvchi:** Claude
+- **Bajarildi:** guruhga yozilganda (forma, qabul soʻrovi, lid, koʻchirish) asosiy ustozning boʻsh kodi shu tranzaksiyada beriladi, ustoz boʻyicha qulf bilan — ikki kishi bir vaqtda qoʻshsa ham takror yoʻq; bor kod oʻzgarmaydi. `GET teacher-codes/suggestion`, `GET/PUT students/:id/teacher-codes`; 409 `STUDENT_CODE_TAKEN` da kimniki va boʻsh kod. Guruh ustozi almashsa — `GroupMainTeacherAssigned`; `students.teacher-codes` soatlik ishi kodi yoʻq qolganlarni toʻldiradi. «Yangi oʻquvchi» formasi tasdiqlangan maketda: guruh tugmachalari, tayyor kod, sana bir qatorda, toʻlov ikki katakda. Migratsiya yoʻq.
+- Testlar: `teacher-codes.policy.test.ts`, `teacher-codes-auto.int.test.ts`, `teacher-codes.int.test.ts`, `titul-code-flow.test.tsx`, `new-student.test.tsx`.

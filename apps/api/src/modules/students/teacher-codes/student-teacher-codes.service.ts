@@ -101,7 +101,7 @@ export class StudentTeacherCodesService {
     return teachers.map((t): StudentTeacherCode => ({
       teacherId: t.teacherId,
       teacherName: names.get(t.teacherId) ?? '—',
-      groups: t.groupIds.map((id) => groupNames.get(id) ?? '—'),
+      groups: t.groupIds.map((id) => ({ id, name: groupNames.get(id) ?? '—' })),
       code: codes.get(t.teacherId) ?? null,
     }));
   }

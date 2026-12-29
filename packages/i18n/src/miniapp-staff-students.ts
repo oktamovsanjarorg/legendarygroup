@@ -12,10 +12,9 @@ export const staffStudentMessages = {
   staffNewForm: {
     fullNamePlaceholder: 'Masalan: Aliyev Vali',
     phonePlaceholder: '+998 90 123 45 67',
-    more: 'Batafsil maʼlumot',
-    moreHint: 'Tugʻilgan sana va ota-ona — hozir yoki keyin kartochkada',
+    more: 'Batafsil',
+    moreHint: 'Tugʻilgan sana, ota-onasi',
     /** T-527: «Qoʻshish» bosilganda nima yetishmasa — oʻsha maydon ostida. */
-    phoneHint: 'Oʻquvchining yoki ota-onasining raqami — bittasi shart.',
     needName: 'Familiya va ismni yozing (kamida 3 harf).',
     needPhone: 'Telefon raqamini toʻliq yozing. Oʻzida boʻlmasa — ota-onasinikini.',
     needGuardianPhone: 'Ota-ona telefonini ham yozing yoki ismini oʻchiring.',
@@ -254,9 +253,7 @@ export const staffStudentMessages = {
   firstMonth: {
     title: '{month} uchun qancha toʻlaydi?',
     full: 'Toʻliq oy',
-    fullHint: 'Oy boshidan hisoblanadi',
-    rest: 'Qolgan darslar',
-    restHint: 'Oy oxirigacha {n} ta dars',
+    rest: 'Qolgan {n} ta dars',
     restNone: 'Oy oxirigacha dars qolmagan',
     next: '{month}dan har oy {sum}.',
   },
