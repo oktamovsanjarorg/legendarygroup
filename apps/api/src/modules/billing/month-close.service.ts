@@ -9,6 +9,8 @@ import { MonthCloseRepository, type PrevTuition } from './month-close.repository
 /** Yangi oy invoice'iga o'tgan oy yopilishidan tushadigan tuzatishlar (BR-2). */
 export interface MonthAdjustment {
   enrollmentId: string;
+  /** Kredit qaysi oydan (o'tgan oy yoki to'xtatishdan oldingi oxirgi hisobli oy). */
+  period: string;
   /** BR-5 + BR-9: shu yozilishning yangi oy o'qish qatoridan ayiriladi (manfiy qator yo'q). */
   credit: bigint;
   creditNote: string | null;
@@ -22,6 +24,13 @@ export const prevPeriodOf = (period: string): string => {
   const m = Number(period.slice(5, 7));
   return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
 };
+
+const nextPeriodOf = (period: string): string => {
+  const [y, m] = [Number(period.slice(0, 4)), Number(period.slice(5, 7))];
+  return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
+};
+
+const sum = (values: Iterable<bigint>) => [...values].reduce((a, b) => a + b, 0n);
 
 const monthRange = (period: string) => {
   const [y, m] = [Number(period.slice(0, 4)), Number(period.slice(5, 7))];
@@ -63,6 +72,53 @@ export class MonthCloseService {
     );
   }
 
+  /**
+   * T-542: `adjustments`, lekin allaqachon berilgan kreditsiz (BR-5 — bir marta). Guruh to'xtab
+   * turganda uning krediti keyingi oyda o'quvchining boshqa guruhi qatoridan ayrilgan bo'ladi:
+   * o'sha oyda boshqalarga yozilgan kreditning ularning o'z haqidan ortig'i — shu a'zoliklarniki.
+   */
+  async unspent(
+    studentId: string,
+    period: string,
+    active: readonly string[],
+    tx?: Transaction,
+  ): Promise<MonthAdjustment[]> {
+    const all = await this.adjustments(studentId, period, active, tx);
+    const own = all.filter((a) => a.credit > 0n && active.includes(a.enrollmentId));
+    const spent = new Map<string, bigint>();
+    for (const month of new Set(own.map((a) => nextPeriodOf(a.period)))) {
+      const ids = own.filter((a) => nextPeriodOf(a.period) === month).map((a) => a.enrollmentId);
+      spent.set(month, await this.spentElsewhere(studentId, month, ids, tx));
+    }
+    return all.map((a) => {
+      const month = nextPeriodOf(a.period);
+      const used = own.includes(a) ? (spent.get(month) ?? 0n) : 0n;
+      if (used === 0n) return a;
+      const take = used < a.credit ? used : a.credit;
+      spent.set(month, used - take);
+      const credit = a.credit - take;
+      return { ...a, credit, creditNote: credit > 0n ? a.creditNote : null };
+    });
+  }
+
+  creditsWritten(studentId: string, period: string, except: readonly string[], tx?: Transaction) {
+    return this.repo.creditsWritten(studentId, period, except, tx);
+  }
+
+  private async spentElsewhere(
+    studentId: string,
+    month: string,
+    ids: readonly string[],
+    tx?: Transaction,
+  ): Promise<bigint> {
+    const written = await this.repo.creditsWritten(studentId, month, ids, tx);
+    if (sum(written.values()) === 0n) return 0n;
+    const due = await this.adjustments(studentId, month, [...written.keys()], tx);
+    const others = due.filter((a) => !ids.includes(a.enrollmentId)).map((a) => a.credit);
+    const over = sum(written.values()) - sum(others);
+    return over > 0n ? over : 0n;
+  }
+
   private async forEnrollment(
     q: { studentId: string; r: PrevTuition; range: { from: string; to: string }; base: unknown },
     tx?: Transaction,
@@ -85,6 +141,7 @@ export class MonthCloseService {
     const penalty = await this.penaltyFor(studentId, r, range, base);
     return {
       enrollmentId: r.enrollmentId,
+      period: r.period,
       credit,
       creditNote: credit > 0n ? notes.join(', ') : null,
       penalty: penalty.amount,

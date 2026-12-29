@@ -278,7 +278,7 @@ export class SubmissionsRepository {
     const openLines = await this.balance.openLines(tx, p.studentId);
     const allocation = allocateFifo(
       p.amount,
-      openLines.map((l) => ({ id: l.id, dueDate: l.dueDate, outstanding: l.outstanding })),
+      openLines.map((l) => ({ id: l.id, period: l.period, outstanding: l.outstanding })),
     );
 
     // BR-40: chekdagi muddat — pul haqiqatda yopadigan oylar.

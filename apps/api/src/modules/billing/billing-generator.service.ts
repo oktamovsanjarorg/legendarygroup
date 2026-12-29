@@ -70,7 +70,8 @@ export class BillingGeneratorService {
       const missing = done ? lines.filter((l) => !done.has(l.enrollmentId)) : lines;
       const scope = done ? 'own' : 'student';
       if (missing.length === 0) studentLinesMap.delete(studentId);
-      else studentLinesMap.set(studentId, await this.adjusted(studentId, period, missing, scope));
+      else
+        studentLinesMap.set(studentId, await this.adjusted(studentId, period, missing, { scope }));
     }
 
     return this.persistInvoices(period, dueDate, studentLinesMap);
@@ -78,16 +79,17 @@ export class BillingGeneratorService {
 
   /**
    * BR-2: o'tgan oy (yoki to'xtatishdan oldingi oxirgi oy, Q-102) tuzatishlari bilan. `own` — oy
-   * hisobi allaqachon bor: boshqa a'zoliklar krediti/jarimasi unda qo'llangan, ikkinchi marta yo'q.
+   * hisobi allaqachon bor: boshqa a'zoliklar krediti/jarimasi unda qo'llangan, ikkinchi marta yo'q;
+   * shu a'zoliklarniki ham boshqa qatorda berilgan bo'lsa — faqat qolgani (T-542).
    */
   async adjusted(
     studentId: string,
     period: string,
     lines: PreparedLine[],
-    scope: 'student' | 'own' = 'student',
+    { scope, tx }: { scope: 'student' | 'own'; tx?: Transaction },
   ) {
     const ids = lines.map((l) => l.enrollmentId);
-    const all = await this.monthClose.adjustments(studentId, period, ids);
+    const all = await this.monthClose.unspent(studentId, period, ids, tx);
     const adj = scope === 'own' ? all.filter((a) => ids.includes(a.enrollmentId)) : all;
     return applyAdjustments(lines, adj);
   }

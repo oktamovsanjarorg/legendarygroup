@@ -127,10 +127,11 @@ export class AbsenceNoticesService {
     if (actor.role === 'guardian' || actor.role === 'student') {
       throw new AppException(HttpStatus.FORBIDDEN, 'FORBIDDEN');
     }
+    const studentId = await this.repo.studentOf(id);
+    if (!studentId) throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
+    await this.scope.assertVisible(actor, studentId); // T-543: ustoz — faqat oʻz oʻquvchisi
     const updated = await this.repo.updateStatus(id, status);
-    if (!updated) {
-      throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
-    }
+    if (!updated) throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
     return this.toItem(updated, await this.findStudentName(updated.studentId), '—');
   }
 

@@ -1612,10 +1612,20 @@
 - **Mini App:** MT-02 qatori (baho katagi ochiq, holat navbat bilan, kelmaganda izoh yoʻq); sabab — MT-02, MT-06, MS-13, MS-05/MS-23 davomat tarixi; MG-08/M-STU-09 «Darsga kelolmayman» bosh ekranda. Web panel (ADR 0008) oʻzgarmadi.
 - Testlar: `absence-reasons.int.test.ts`, `absence.test.ts` (bot), `lesson.test.tsx`, `absence.test.tsx`.
 
+### ✅ T-543 · Ustoz va oila begona maʼlumotni koʻrmasin
+
+- **Sabab (egasi, 2026-12-29):** toʻliq tekshiruv. **Talablar:** 02 §3, Q-63, Q-64, BR-13, BR-32, FR-ATT-7, FR-RPT-2 · **Bajaruvchi:** Claude
+- **Bajarildi:** ota-ona telefoni ustozga suhbat, eʼlon va bogʻlanish uzilganda ham yoʻq; ota-ona xulosasida qarz faqat `billing.view` borga; oʻrinbosar va ketgan ustozga oʻtgan dars yopiq; boshqa guruhdagi ichki izoh va natija ustozga yoʻq, begona guruh `groupId` — 404; «kelolmayman» holatini faqat oʻz oʻquvchisiga; chekka faqat oʻzi yuklagan chek fayli; tasdiqlangan ota-ona asosiy boʻlib belgilanadi; hali boshlanmagan guruh hozirgisini yashirmaydi. Test: `staff-privacy.int.test.ts` (avval qizil). Migratsiya yoʻq.
+
 ### ✅ T-539 · Sana tuzatishda kredit ikki marta berilmasin
 
 - **Sabab (T-537 koʻrigi, 2026-12-26):** ikki guruhda oʻqiydigan oʻquvchi bir guruhdan ketgan boʻlsa, uning BR-5/9 krediti keyingi oyda ikkinchi guruh qatoridan ayriladi. Ketgan sana keyingi oyga surilganda kredit yangi qatorga yana qoʻllanardi. **Talablar:** BR-5, BR-9, BR-51 · **Bajaruvchi:** Claude
 - **Bajarildi:** `correctTuition` boshqa guruhda berilgan qismni ayiradi (`elsewhere`); testlar — `date-correction.int.test.ts` (avval qizil), domen property testi. Migratsiya yoʻq.
+
+### ✅ T-542 · Guruh almashish, toʻxtatish va «Toʻlov holati»da pul xatolari
+
+- **Sabab (egasi, 2026-12-29):** toʻliq tekshiruv. **Talablar:** BR-3, BR-4, BR-5, BR-12, Q-94, Q-96, Q-102, Q-103 · **Bajaruvchi:** Claude
+- **Bajarildi:** «Toʻlov holati» chiqib ketgan guruhning 0 qilingan oyini qarz qilib qaytarmaydi va BR-5 kreditini saqlaydi; toʻxtatilgan guruh krediti bir marta beriladi; toʻxtab turganda keyingi kunga yozilgan oʻquvchi hisobsiz qolmaydi; xato koʻchirish olib tashlansa oʻquvchi eski guruhiga qaytadi; rejalangan koʻchish oyi va toʻxtatilgan guruhdan koʻchgan oy yoʻqolmaydi; bekor qilingan qoplovchi dars krediti beriladi; toʻlov avval eski **oy**ni yopadi; yakunlangan guruhning kelajakdagi qoʻshimcha darslari bekor boʻladi. Testlar: `credit-once.int.test.ts`, `group-change.int.test.ts` (avval qizil). Migratsiya yoʻq.
 
 ### ✅ T-540 · «Testlar» boʻlimi sinovida topilgan xatolar
 
