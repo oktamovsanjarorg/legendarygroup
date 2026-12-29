@@ -7,5 +7,5 @@ const h = t.teacherHome;
 export function lessonNote(l: TeacherLesson): string[] {
   const waiting = l.state === 'mark' || l.missed;
   const role = l.role === 'assistant' || l.role === 'substitute' ? h[l.role] : null;
-  return [waiting ? h.unmarked : null, role, l.room].filter((x) => x != null && x !== '');
+  return [waiting ? h.unmarked : null, role, l.room].filter((x): x is string => Boolean(x));
 }
