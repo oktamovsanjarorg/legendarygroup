@@ -1,11 +1,13 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
 import { pnl } from './screens/staff/work-mock.js';
 import { appWebApp, narrow } from './test-webapp.js';
 import { CLOCK, json } from './teacher-flow-helpers.test-util.js';
 
+// Sahifa kodi oldindan yuklanadi: sekin CI da birinchi test shuni kutib qolmasin
+beforeAll(() => import('./bundles/staff.js'), 30_000);
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
