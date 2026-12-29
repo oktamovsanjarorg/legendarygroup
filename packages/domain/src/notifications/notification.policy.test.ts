@@ -82,6 +82,19 @@ describe('Notification Domain Policy (FR-RPT-4)', () => {
       expect(body(base)).toBe('Ali Valiyev bugun 9-A matematika darsiga kelmadi.');
     });
 
+    it('BR-31b: ustoz izohi — kim, qaysi dars va izoh matni', () => {
+      const rendered = renderNotificationTemplate('grade_recorded', {
+        studentName: 'Ali Valiyev',
+        groupName: '9-A',
+        when: 'kecha',
+        comment: 'Mavzuni takrorlasin',
+      });
+      expect(rendered).toEqual({
+        title: 'Ustoz izohi',
+        body: 'Ali Valiyev, kecha 9-A darsi:\nMavzuni takrorlasin',
+      });
+    });
+
     it('BR-31: oʻquvchining oʻziga tuzatish — «siz» bilan', () => {
       const body = (p: object) =>
         renderNotificationTemplate('attendance_correction', { ...p, self: true }).body;

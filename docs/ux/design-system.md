@@ -109,24 +109,24 @@ ko'rinadi va bosiladi.
 Uslub — 11-ux §6: **sarlavha (emoji + qalin)** → 1–3 qator → tugma(lar). Matnlar `@lg/i18n`
 (`botMessages` + T-109 dagi `notificationTemplates`), shablon kaliti = bildirishnoma turi.
 
-| Kalit                   | Sarlavha                       | Mazmun                                     | Tugma (deep link)                       | Majburiy (o'chirib bo'lmaydi) |
-| ----------------------- | ------------------------------ | ------------------------------------------ | --------------------------------------- | ----------------------------- |
-| `start`                 | 👋 Xush kelibsiz               | qisqa tavsif                               | Ilovani ochish                          | —                             |
-| `attendance.absent`     | ❌ {ism} darsga kelmadi        | kurs · guruh · vaqt                        | Kasal · Oilaviy sabab · Boshqa (BR-31a) | ha (FR-RPT-4)                 |
-| `attendance.late`       | ⏰ {ism} {n} daqiqa kech qoldi | kurs · guruh · vaqt                        | Batafsil (`les_`)                       | ha                            |
-| `attendance.correction` | ✅ Tuzatish: {ism} darsda      | "Uzr, xatolik" (BR-31)                     | —                                       | ha                            |
-| `grade.new`             | 📊 Yangi baho                  | fan · baho (kunlik yig'ma bo'lishi mumkin) | Natijalar (`res_`)                      | yo'q                          |
-| `test.published`        | 📄 Test natijasi               | test · ball/maks                           | Ko'rish (`tst_`)                        | yo'q                          |
-| `payment.receipt`       | 💳 To'lov qabul qilindi        | summa · oy · chek №                        | PDF chek                                | ha                            |
-| `submission.pending`    | ⏳ Chek tekshirilmoqda         | summa (keyin shu xabar tahrirlanadi)       | Holat (`sub_`)                          | ha                            |
-| `submission.confirmed`  | ✅ Chek tasdiqlandi            | summa + PDF                                | PDF chek                                | ha                            |
-| `submission.rejected`   | ❌ Chek rad etildi             | sabab                                      | Qayta yuborish (`pay_`)                 | ha                            |
-| `billing.reminder`      | 💳 To'lov eslatmasi            | qarz · muddat (BR-21)                      | To'lash (`bil_`)                        | ha                            |
-| `report.weekly`         | 📊 Haftalik hisobot            | davomat x/y · o'rtacha baho                | Ochish (`rep_`)                         | yo'q                          |
-| `report.monthly`        | 📊 Oylik hisobot               | + PDF                                      | Ochish (`rep_`)                         | yo'q                          |
-| `ticket.reply`          | 💬 Murojaatingizga javob       | javob matni                                | Ochish (`tik_`)                         | ha                            |
-| `staff.submission_new`  | 💳 Yangi chek navbatda         | o'quvchi · summa                           | Navbat (`pay_q`)                        | —                             |
-| `staff.approval`        | ⚖️ Tasdiqlash so'rovi          | tur · so'rovchi · sabab                    | inline Tasdiqlash / Rad etish           | —                             |
-| `staff.login_confirm`   | 🔐 Web panelga kirish          | qurilma · vaqt                             | inline Tasdiqlash                       | —                             |
-| `staff.session_reuse`   | ⚠️ Xavfsizlik ogohlantirishi   | "Barcha qurilmalardan chiqarildingiz"      | —                                       | —                             |
-| `attendance.reminder`   | ⏰ Davomat belgilanmagan       | guruh · dars vaqti (FR-ATT-5)              | Belgilash (`att_`)                      | —                             |
+| Kalit                   | Sarlavha                       | Mazmun                                  | Tugma (deep link)                       | Majburiy (o'chirib bo'lmaydi) |
+| ----------------------- | ------------------------------ | --------------------------------------- | --------------------------------------- | ----------------------------- |
+| `start`                 | 👋 Xush kelibsiz               | qisqa tavsif                            | Ilovani ochish                          | —                             |
+| `attendance.absent`     | ❌ {ism} darsga kelmadi        | kurs · guruh · vaqt                     | Kasal · Oilaviy sabab · Boshqa (BR-31a) | ha (FR-RPT-4)                 |
+| `attendance.late`       | ⏰ {ism} {n} daqiqa kech qoldi | kurs · guruh · vaqt                     | Batafsil (`les_`)                       | ha                            |
+| `attendance.correction` | ✅ Tuzatish: {ism} darsda      | "Uzr, xatolik" (BR-31)                  | —                                       | ha                            |
+| `grade_recorded`        | Ustoz izohi                    | ism · kun · guruh · izoh matni (BR-31b) | Natijalar (`res_`)                      | yo'q                          |
+| `test.published`        | 📄 Test natijasi               | test · ball/maks                        | Ko'rish (`tst_`)                        | yo'q                          |
+| `payment.receipt`       | 💳 To'lov qabul qilindi        | summa · oy · chek №                     | PDF chek                                | ha                            |
+| `submission.pending`    | ⏳ Chek tekshirilmoqda         | summa (keyin shu xabar tahrirlanadi)    | Holat (`sub_`)                          | ha                            |
+| `submission.confirmed`  | ✅ Chek tasdiqlandi            | summa + PDF                             | PDF chek                                | ha                            |
+| `submission.rejected`   | ❌ Chek rad etildi             | sabab                                   | Qayta yuborish (`pay_`)                 | ha                            |
+| `billing.reminder`      | 💳 To'lov eslatmasi            | qarz · muddat (BR-21)                   | To'lash (`bil_`)                        | ha                            |
+| `report.weekly`         | 📊 Haftalik hisobot            | davomat x/y · o'rtacha baho             | Ochish (`rep_`)                         | yo'q                          |
+| `report.monthly`        | 📊 Oylik hisobot               | + PDF                                   | Ochish (`rep_`)                         | yo'q                          |
+| `ticket.reply`          | 💬 Murojaatingizga javob       | javob matni                             | Ochish (`tik_`)                         | ha                            |
+| `staff.submission_new`  | 💳 Yangi chek navbatda         | o'quvchi · summa                        | Navbat (`pay_q`)                        | —                             |
+| `staff.approval`        | ⚖️ Tasdiqlash so'rovi          | tur · so'rovchi · sabab                 | inline Tasdiqlash / Rad etish           | —                             |
+| `staff.login_confirm`   | 🔐 Web panelga kirish          | qurilma · vaqt                          | inline Tasdiqlash                       | —                             |
+| `staff.session_reuse`   | ⚠️ Xavfsizlik ogohlantirishi   | "Barcha qurilmalardan chiqarildingiz"   | —                                       | —                             |
+| `attendance.reminder`   | ⏰ Davomat belgilanmagan       | guruh · dars vaqti (FR-ATT-5)           | Belgilash (`att_`)                      | —                             |

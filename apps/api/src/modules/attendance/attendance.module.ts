@@ -27,6 +27,7 @@ import { DayAttendanceController } from './day-attendance.controller.js';
 import { DayAttendanceService } from './day-attendance.service.js';
 import { UnmarkedLessonsService } from './unmarked-lessons.service.js';
 import { AttendanceMonthService } from './attendance-month.service.js';
+import { CommentNoticeService } from './comment-notice.service.js';
 import { AttendanceService } from './attendance.service.js';
 
 @Module({
@@ -58,6 +59,7 @@ import { AttendanceService } from './attendance.service.js';
     DayAttendanceService,
     AttendanceNoticeService,
     AttendanceNoticeProcessor,
+    CommentNoticeService,
     AbsenceNoticesRepository,
     AbsenceNoticesService,
     AbsencePeopleRepository,

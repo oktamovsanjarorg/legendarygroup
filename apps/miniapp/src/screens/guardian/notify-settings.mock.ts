@@ -4,7 +4,7 @@ const TITLES: Record<(typeof CHILD_NOTIFICATION_TYPES)[number], string> = {
   attendance_late: 'Darsga kechikdi',
   test_results_published: 'Test natijasi',
   test_result_changed: 'Test natijasi tuzatildi',
-  grade_recorded: 'Yangi baho',
+  grade_recorded: 'Ustoz izohi',
   billing_reminder: 'Toʻlov muddati eslatmasi',
   weekly_parent_report: 'Haftalik xulosa',
   monthly_parent_report: 'Oylik hisobot',

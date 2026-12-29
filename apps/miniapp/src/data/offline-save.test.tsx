@@ -1,6 +1,7 @@
 import { ApiError, type ApiClient } from '@lg/ui-core';
 import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
+import { useNavigate } from '@tanstack/react-router';
+import { act, cleanup, render, renderHook, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CLOCK } from '../teacher-flow-helpers.test-util.js';
@@ -8,8 +9,12 @@ import { useMarkAttendance } from './attendance.js';
 import { attendanceQueue, type QueuedMark } from './attendance-queue.js';
 import { DepsProvider } from './deps.js';
 import { useSaveGrades } from './grades.js';
-import { gradesQueue } from './grades-queue.js';
+import { queuedMarks, toItems } from './attendance-map.js';
+import { gradesQueue, withQueued } from './grades-queue.js';
+import { QueryView } from './query-view.js';
 import { flushQueue } from './queue-flush.js';
+
+vi.mock('@tanstack/react-router', () => ({ useNavigate: vi.fn() }));
 
 /** T-544 (FR-ATT-6): internetsiz saqlash yoʻqolmaydi, eski navbat yangisini bosib ketmaydi. */
 const request = vi.fn();
@@ -98,5 +103,41 @@ describe('baholar', () => {
       }),
     );
     expect(gradesQueue.queued()).toEqual([]);
+  });
+});
+
+describe('navbatdagisi ekranda koʻrinadi (T-556)', () => {
+  it('davomat: kechikkan daqiqasi bilan', () => {
+    const marks = { s1: { kind: 'late', minutes: 20 }, s2: { kind: 'absent' } } as const;
+    expect(queuedMarks(toItems(marks))).toEqual(marks);
+  });
+
+  it('baho va izoh saqlangandek; boshqa darsniki aralashmaydi', () => {
+    const g = {
+      scale: '0_5',
+      kinds: ['homework'],
+      saved: { 's1:homework': 2 },
+      date: 'd',
+    } as const;
+    const comments = [{ studentId: 's1', text: 'Barakalla', visibility: 'guardian' as const }];
+    gradesQueue.enqueue({ lessonId: 'L1', grades: [grade('s1', 5)], comments });
+    expect(withQueued('L1', g)).toMatchObject({
+      saved: { 's1:homework': 5 },
+      comments: { s1: [{ text: 'Barakalla' }] },
+    });
+    expect(withQueued('L2', g)).toBe(g);
+  });
+
+  it('aloqa uzilib yangilanmay qolsa — maʼlumot turadi; server rad etsa — xato', () => {
+    const show = (error: Error) => {
+      const query = { data: 'dars', error, isError: true, isPending: false, refetch: vi.fn() };
+      cleanup();
+      render(<QueryView query={query as never}>{(d: string) => <p>{d}</p>}</QueryView>);
+    };
+    vi.mocked(useNavigate).mockReturnValue(vi.fn());
+    show(new TypeError('Failed to fetch'));
+    expect(screen.queryByText('dars')).toBeTruthy();
+    show(new ApiError(500, 'INTERNAL', 'x'));
+    expect(screen.queryByText('dars')).toBeNull();
   });
 });
