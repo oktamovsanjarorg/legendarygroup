@@ -4,6 +4,7 @@ import { chatMessages as t } from '@lg/i18n';
 import { NotificationsService } from '../notifications/index.js';
 import { StaffDirectoryService } from '../rbac/index.js';
 import { PeopleDirectoryService, type PersonCard } from '../students/index.js';
+import { fileOf } from './chat-content.js';
 
 /** Telegram xabari 4096 belgi; sarlavha va izoh uchun joy qoladi. */
 const BODY_LIMIT = 3000;
@@ -53,6 +54,7 @@ export class ChatAlertService {
       msg.mediaFileId && msg.telegramChatId && msg.telegramMessageId
         ? { fromChatId: String(msg.telegramChatId), messageId: Number(msg.telegramMessageId) }
         : null;
+    const file = fileOf({ ...msg, image: msg.mediaKind === 'photo' });
     for (const userId of await this.recipients(owner.userId))
       await this.notifications.notify({
         userId,
@@ -64,6 +66,7 @@ export class ChatAlertService {
           ownerId: owner.userId,
           messageId: msg.id,
           ...(copy ? { copy } : {}),
+          ...file,
         },
       });
   }

@@ -94,9 +94,9 @@ Har bir talab ID'ga ega (`FR-<modul>-<raqam>`). Vazifalar ([09-tasks.md](09-task
 
 ## MSG — Xabarlar (ADR 0012)
 
-- **FR-MSG-1** Ota-ona va oʻquvchi botga istalgan xabar (matn, rasm, ovoz, video, fayl, audio) yoki Mini App'dan matn yozadi — bitta uzluksiz yozishmaga tushadi; 30 daqiqada bir marta «yetkazildi» tasdigʻi.
-- **FR-MSG-2** Xodimlarga (Director/Admin va bolaning asosiy ustozi) Telegram'da karta keladi; kartaga Reply — javob egasiga boradi.
-- **FR-MSG-3** Mini App «Xabarlar»: suhbatlar roʻyxati — faqat oʻzi yozgan (murojaat qilgan) odamlar, xodim boshlagan javobsiz suhbat roʻyxatda yoʻq (qidiruv; hammasi / javob kutmoqda / muammolar), suhbat, «Javob shart emas», yangi xabar (istalgan ota-ona/oʻquvchiga).
+- **FR-MSG-1** Ota-ona va oʻquvchi botga istalgan xabar (matn, rasm, ovoz, video, fayl, audio) yoki Mini App'dan matn, rasm yoki PDF yozadi — bitta uzluksiz yozishmaga tushadi; 30 daqiqada bir marta «yetkazildi» tasdigʻi. Oʻz yozishmasida bot xabarlari va eʼlonlar ham koʻrinadi (T-561).
+- **FR-MSG-2** Xodimlarga (Director/Admin va bolaning asosiy ustozi) Telegram'da karta keladi; kartaga Reply — javob egasiga boradi. Bir nechta odam tanlansa — har biriga alohida xabar, har biri oʻz yozishmasida (T-561).
+- **FR-MSG-3** Mini App «Xabarlar» — Ustoz platformasidagidek (egasi, 2026-12-29, T-561; 34-band «faqat oʻzi yozganlar» oʻrniga): botga kirgan har bir ota-ona va oʻquvchi, rahbarga ulanmagan oʻquvchilar ham (qatori kartasini ochadi); papkalar, qidiruv, guruh va teg filtri (qarzdor va tekin — faqat `payment.review` bilan), suhbat, «Javob shart emas», yangi xabar.
 - **FR-MSG-4** Xodim suhbatda shu odamga bot yuborgan hamma xabarni (davomat, toʻlov, hisobot, eʼlon) va yetib bormaganlarini koʻradi.
 - **FR-MSG-5** Ustoz faqat hozirgi guruhlaridagi oʻquvchilar va ularning ota-onalari bilan yozisha oladi.
 

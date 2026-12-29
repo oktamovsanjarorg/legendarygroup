@@ -92,6 +92,16 @@ export const FILE_PURPOSES = {
     view: 'settings.manage',
   },
   /**
+   * Yozishmadagi 📎 (T-561): xodim ham, ota-ona va oʻquvchi ham biriktiradi. Koʻrish — yozishma
+   * scope'i bilan `GET /chat/media/:id`; umumiy havola faqat rahbarga.
+   */
+  chat: {
+    mimes: [...IMAGE_MIMES, PDF_MIME],
+    maxBytes: MAX_FILE_BYTES,
+    upload: 'any_user',
+    view: 'chat.handle',
+  },
+  /**
    * Onlayn/qogʻoz test savollari (PDF yoki rasm, T-275). Ustoz yuklaydi; oʻquvchi — faqat urinishni
    * boshlagach, scope bilan `GET /tests/:id/attempt/file` orqali (umumiy `/files/:id/url` — xodim).
    */

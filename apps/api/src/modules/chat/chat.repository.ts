@@ -33,13 +33,21 @@ export class ChatRepository {
     return this.db.transaction(fn);
   }
 
-  /** Xabar + suhbat qatori bitta tranzaksiyada; «kutilmoqda» boshlanishi saqlanadi. */
+  /**
+   * Xabar + suhbat qatori bitta tranzaksiyada; «kutilmoqda» boshlanishi saqlanadi. `id` berilgan va
+   * bunday xabar bor boʻlsa — hech narsa oʻzgarmaydi, bori qaytadi (`isNew: false`).
+   */
   async append(
     tx: Transaction,
     row: NewChatMessageRow & { createdAt: Date },
     waiting: WaitingChange,
-  ): Promise<ChatMessageRow> {
+  ): Promise<{ msg: ChatMessageRow; isNew: boolean }> {
     const at = row.createdAt;
+    if (row.id) {
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${row.id}, 0))`);
+      const [same] = await tx.select().from(chatMessages).where(eq(chatMessages.id, row.id));
+      if (same) return { msg: same, isNew: false };
+    }
     const nextWaiting =
       waiting === 'start'
         ? sql`COALESCE(${chatThreads.waitingSince}, ${at.toISOString()}::timestamptz)`
@@ -62,7 +70,7 @@ export class ChatRepository {
       });
     const [msg] = await tx.insert(chatMessages).values(row).returning();
     if (!msg) throw new Error('chat xabari yozilmadi');
-    return msg;
+    return { msg, isNew: true };
   }
 
   /** «Javob shart emas» — `true`: holat oʻzgardi. */
@@ -182,6 +190,25 @@ export class ChatRepository {
         ),
       );
     return row?.n ?? 0;
+  }
+
+  /** Javob kutayotgan suhbatlar: kutish boshlangandan beri kelgan xabarlar soni (BR-47). */
+  async unreadCounts(userIds: readonly string[]): Promise<Map<string, number>> {
+    if (userIds.length === 0) return new Map();
+    const rows = await this.db
+      .select({ userId: chatThreads.userId, n: count(chatMessages.id) })
+      .from(chatThreads)
+      .leftJoin(
+        chatMessages,
+        and(
+          eq(chatMessages.threadUserId, chatThreads.userId),
+          eq(chatMessages.direction, 'in'),
+          gte(chatMessages.createdAt, chatThreads.waitingSince),
+        ),
+      )
+      .where(and(inArray(chatThreads.userId, [...userIds]), isNotNull(chatThreads.waitingSince)))
+      .groupBy(chatThreads.userId);
+    return new Map(rows.map((r) => [r.userId, Math.max(1, r.n)]));
   }
 
   /** Har suhbatning oxirgi xabari. */

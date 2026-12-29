@@ -57,6 +57,16 @@ export class NotificationHistoryService {
     return new Set(rows.map((r) => r.userId));
   }
 
+  /** Javoblar (`chat_reply`) yetgan-yetmagani — `dedupeKey` boʻyicha (T-561). */
+  async statusesOf(dedupeKeys: readonly string[]): Promise<Map<string, NotificationStatus>> {
+    if (dedupeKeys.length === 0) return new Map();
+    const rows = await this.db
+      .select({ key: notifications.dedupeKey, status: notifications.status })
+      .from(notifications)
+      .where(inArray(notifications.dedupeKey, [...dedupeKeys]));
+    return new Map(rows.flatMap((r) => (r.key ? [[r.key, r.status] as const] : [])));
+  }
+
   /** Xodim Telegram'da Reply qilgan xabar — shu chatga yuborilgan `type` bildirishnomasi. */
   async findByTelegramMessage(chatId: string, messageId: bigint, type: NotificationType) {
     const [row] = await this.db

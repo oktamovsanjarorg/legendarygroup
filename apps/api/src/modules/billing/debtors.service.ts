@@ -68,6 +68,11 @@ export class DebtorsService {
     return (await this.repo.findStudentsWithPositiveLedger(branchId)).map((s) => s.id);
   }
 
+  /** Arxivdagi qarzdorlar bilan — Xabarlar filtridagi «qarzdor» tegi (T-561). */
+  async owingStudentIds(branchId: string): Promise<string[]> {
+    return (await this.repo.findStudentsWithPositiveLedger(branchId, true)).map((s) => s.id);
+  }
+
   /** Barcha qarzdorlarni yig'adi va filtrlarni qo'llaydi. */
   private async buildDebtorItems(
     branchId: string,
