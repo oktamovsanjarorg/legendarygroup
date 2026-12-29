@@ -95,8 +95,10 @@ export function GroupInviteSheet(p: { id: string; name: string; onClose: () => v
     change.mutate(kind, { onSuccess: () => haptic.success(), onError: () => haptic.error() });
   const status = invite.data?.status;
   return (
-    <BottomSheet label={c.group} onClose={p.onClose}>
-      <h2 className="px-1 text-center text-lg font-bold break-words text-text">{p.name}</h2>
+    <BottomSheet cards label={c.group} onClose={p.onClose}>
+      <h2 className="px-1 text-center text-lg font-bold text-balance break-words text-text">
+        {p.name}
+      </h2>
       {change.isError && (
         <p role="alert" className="rounded-xl bg-danger-bg p-3 text-sm text-danger">
           {errorText(change.error)}

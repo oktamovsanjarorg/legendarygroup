@@ -4,6 +4,8 @@ interface Props {
   /** Ekran oʻquvchisi uchun oyna nomi. */
   label: string;
   onClose: () => void;
+  /** Ichida oq kartalar boʻlsa — ekrandagidek kulrang fon. */
+  cards?: boolean;
   children: ReactNode;
 }
 
@@ -11,7 +13,7 @@ interface Props {
  * Pastdan chiqadigan oyna: roʻyxat ustida bitta ish (izoh yozish). Fon yoki Esc — yopiladi.
  * Klaviatura ochilib joy qolmasa, ichi suriladi; kompyuterda — oʻrtada.
  */
-export function BottomSheet({ label, onClose, children }: Props) {
+export function BottomSheet({ label, onClose, cards = false, children }: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
@@ -27,7 +29,7 @@ export function BottomSheet({ label, onClose, children }: Props) {
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className="mx-auto flex min-h-0 w-full max-w-lg flex-col gap-3 overflow-y-auto overscroll-contain rounded-t-3xl bg-bg px-4 pt-2 desk:mx-0 desk:rounded-3xl"
+        className={`mx-auto flex min-h-0 w-full max-w-lg flex-col gap-3 overflow-y-auto overscroll-contain rounded-t-3xl px-4 pt-2 desk:mx-0 desk:rounded-3xl ${cards ? 'bg-surface' : 'bg-bg'}`}
         style={{ paddingBottom: 'calc(var(--lg-safe-bottom, 0px) + 16px)' }}
         onClick={(e) => e.stopPropagation()}
       >

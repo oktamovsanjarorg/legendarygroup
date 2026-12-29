@@ -49,7 +49,11 @@ function AddedSheet(p: {
   onSetup?: (() => void) | undefined;
 }) {
   return (
-    <BottomSheet label={c.added.replace('{name}', p.student.name)} onClose={p.onSetup ?? p.onCard}>
+    <BottomSheet
+      cards
+      label={c.added.replace('{name}', p.student.name)}
+      onClose={p.onSetup ?? p.onCard}
+    >
       <Head student={p.student} />
       <StudentInvite id={p.student.id} name={p.student.name} />
       <Section>

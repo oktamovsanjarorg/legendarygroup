@@ -1,11 +1,8 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import {
-  JOIN_INVITE_TTL_DAYS,
-  type SendInviteSheetRequest,
-  type SendInviteSheetResult,
-} from '@lg/contracts';
+import type { SendInviteSheetRequest, SendInviteSheetResult } from '@lg/contracts';
 import { type Database, enrollments, students } from '@lg/db';
 import type { Clock } from '@lg/domain';
+import { formatDateShort } from '@lg/i18n';
 import { and, eq, gte, inArray, isNull, lte, or } from 'drizzle-orm';
 import { uuidv7 } from 'uuidv7';
 import type { AuditContext } from '../../../common/audit/audit.service.js';
@@ -22,11 +19,13 @@ import { StudentScopeService } from '../student-scope.service.js';
 import { cardsPdf, type InviteCard, posterPdf } from './invite-pdf.js';
 import { assertStaff, JoinInvitesService } from './join-invites.service.js';
 
-const HINTS = {
-  guardian: `Ota-ona: Telegramda skanerlang (${JOIN_INVITE_TTL_DAYS} kun)`,
-  student: `Oʻquvchi: Telegramda skanerlang (${JOIN_INVITE_TTL_DAYS} kun)`,
-  group: `Telefon kamerasini shu rasmga tuting (${JOIN_INVITE_TTL_DAYS} kun ishlaydi)`,
-} as const;
+const until = (expiresAt: string): string => formatDateShort(new Date(expiresAt));
+/** Qogʻozda «7 kun» yetmaydi: qachon chop etilgani koʻrinmaydi, shuning uchun oxirgi kuni yoziladi. */
+export const sheetHint = {
+  guardian: (e: string) => `Ota-ona: Telegramda skanerlang (${until(e)} gacha)`,
+  student: (e: string) => `Oʻquvchi: Telegramda skanerlang (${until(e)} gacha)`,
+  group: (e: string) => `Telefon kamerasini shu rasmga tuting (${until(e)} gacha ishlaydi)`,
+};
 const TITLES = { guardian: 'ota-onalarni ulash', student: 'oʻquvchilarni ulash' } as const;
 
 interface Sheet {
@@ -98,9 +97,13 @@ export class InviteSheetService {
     }
     const title = (await this.groups.namesOf([req.groupId])).get(req.groupId) ?? '';
     if (req.kind === 'group') {
-      const { url } = await this.joins.openGroup(ctx, user, req.groupId, false);
-      if (!url) return null;
-      return { pdf: await posterPdf({ name: title, hint: HINTS.group, url }), count: 1, title };
+      const { url, expiresAt } = await this.joins.openGroup(ctx, user, req.groupId, false);
+      if (!url || !expiresAt) return null;
+      return {
+        pdf: await posterPdf({ name: title, hint: sheetHint.group(expiresAt), url }),
+        count: 1,
+        title,
+      };
     }
     const ids =
       req.kind === 'guardian'
@@ -125,11 +128,11 @@ export class InviteSheetService {
       .where(inArray(students.id, [...ids]));
     const out: InviteCard[] = [];
     for (const r of rows.sort((a, b) => a.name.localeCompare(b.name))) {
-      const { url } =
+      const { url, expiresAt } =
         kind === 'guardian'
           ? await this.guardians.create(ctx, user, r.id)
           : await this.joins.createForStudent(ctx, user, r.id);
-      out.push({ name: r.name, hint: HINTS[kind], url });
+      out.push({ name: r.name, hint: sheetHint[kind](expiresAt), url });
     }
     return out;
   }

@@ -49,7 +49,7 @@ const api = (method: Method, url: string, token: string, payload?: object) =>
     payload,
     headers: { authorization: `Bearer ${token}` },
   });
-const internal = (url: string, payload: object, token = TEST_ENV.INTERNAL_API_TOKEN) =>
+const internal = (url: string, payload: object, token: string = TEST_ENV.INTERNAL_API_TOKEN) =>
   t.app.inject({
     method: 'POST',
     url: `/internal/${url}`,
