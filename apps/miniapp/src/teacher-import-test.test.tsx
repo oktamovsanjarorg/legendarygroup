@@ -47,7 +47,7 @@ describe('Ustoz MT-08 Excel import, fuzzy qaror va tasdiqlash (T-302, BR-35)', (
 
     await openGroupTests();
     await userEvent.click(await screen.findByText('Mock IELTS — Reading'));
-    await screen.findByText(t.testImport.title);
+    await screen.findByText(t.testImport.open);
 
     const input = document.querySelector<HTMLInputElement>('input[type="file"]');
     if (!input) throw new Error('fayl input yoʻq');
@@ -63,7 +63,7 @@ describe('Ustoz MT-08 Excel import, fuzzy qaror va tasdiqlash (T-302, BR-35)', (
     await userEvent.click(screen.getByRole('button', { name: t.testImport.accept }));
 
     await waitFor(() =>
-      expect(wa.MainButton.params.text).toBe(t.testImport.submit.replace('{n}', '2')),
+      expect(wa.MainButton.params.text).toBe(t.testScores.save.replace('{n}', '2')),
     );
     expect(wa.MainButton.params.is_active).toBe(true);
 

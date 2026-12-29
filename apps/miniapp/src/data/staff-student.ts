@@ -2,6 +2,7 @@ import type { EnrollmentDto, StudentDetail } from '@lg/contracts';
 import { formatYmd, miniappMessages as t } from '@lg/i18n';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useApi } from './deps.js';
+import { sinceText } from './student-card.js';
 
 export interface ManageGroup {
   enrollmentId: string;
@@ -30,9 +31,11 @@ export const enrollmentDates = (e: Pick<EnrollmentDto, 'startDate' | 'endDate'>)
     .filter(Boolean)
     .join(' · ');
 
-const manageGroup = (e: EnrollmentDto): ManageGroup => {
+const manageGroup = (e: EnrollmentDto, today: string): ManageGroup => {
+  // Oʻqiyapti va chiqish sanasi yoʻq — «1-oktabrdan beri»; qolganida aniq sanalar.
+  const open = e.endDate === null && e.startDate <= today;
   const dates = [
-    enrollmentDates(e),
+    open ? sinceText(e.startDate, today) : enrollmentDates(e),
     e.state === 'ended' && e.endReason ? t.staffProfile.endReasons[e.endReason] : null,
     e.state === 'frozen' || e.state === 'upcoming' ? t.staffEnroll.states[e.state] : null,
   ];
@@ -59,8 +62,8 @@ export function studentManage(
   today: string,
 ): StudentManage {
   return {
-    groups: enrollments.filter((e) => e.state !== 'ended').map(manageGroup),
-    past: enrollments.filter((e) => e.state === 'ended').map(manageGroup),
+    groups: enrollments.filter((e) => e.state !== 'ended').map((e) => manageGroup(e, today)),
+    past: enrollments.filter((e) => e.state === 'ended').map((e) => manageGroup(e, today)),
     canArchive: !enrollments.some((e) => e.endDate === null || e.endDate > today),
     leaveFrom: archivedAt === null ? leaveFrom(enrollments, today) : null,
     archived: archivedAt !== null,

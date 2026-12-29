@@ -8,6 +8,7 @@ import {
   Section,
   Skeleton,
 } from '@lg/ui-tg';
+import { Fragment } from 'react';
 import type { HomeLesson, HomeLessonState } from '../../data/home-lessons.js';
 import { dayLabel } from './calendar-week.js';
 
@@ -31,8 +32,10 @@ const TEXT: Partial<Record<HomeLessonState, string>> = {
   ended: h.ended,
 };
 
-function After({ l, onMark }: { l: HomeLesson; onMark: () => void }) {
-  if (l.state === 'mark')
+type AfterProps = { l: HomeLesson; markNow: boolean; onMark: () => void };
+
+function After({ l, markNow, onMark }: AfterProps) {
+  if (l.state === 'mark' || (markNow && l.state === 'now'))
     return (
       <RowButton
         label={h.markLabel.replace('{group}', l.group).replace('{time}', l.start)}
@@ -51,31 +54,40 @@ function After({ l, onMark }: { l: HomeLesson; onMark: () => void }) {
   return <>{TEXT[l.state]}</>;
 }
 
-/** «Karimova Nodira · 1-xona»: xona nomi ikki qatorga boʻlinmaydi. */
-const Where = ({ l }: { l: HomeLesson }) => (
-  <>
-    {l.teacher ?? t.staffGroups.noTeacher}
-    {l.room && ' · '}
-    <span className="inline-block max-w-full truncate align-bottom">{l.room}</span>
-  </>
-);
+const where = (l: HomeLesson): string[] => [
+  l.teacher ?? t.staffGroups.noTeacher,
+  ...(l.room ? [l.room] : []),
+];
 
-export interface HomeLessonsProps {
+/** «Karimova Nodira · 1-xona»: har boʻlagi yaxlit — «2-» va «xona» ikki qatorga boʻlinmaydi. */
+const Parts = ({ items }: { items: readonly string[] }) =>
+  items.map((x, i) => (
+    <Fragment key={x}>
+      {i > 0 && ' · '}
+      <span className="inline-block max-w-full truncate align-bottom">{x}</span>
+    </Fragment>
+  ));
+
+export interface HomeLessonsProps<L extends HomeLesson> {
   date: string;
   today: string;
-  lessons: readonly HomeLesson[] | undefined;
+  lessons: readonly L[] | undefined;
   failed: boolean;
   onRetry: () => void;
   /** Davomat sahifasi — «Belgilash». */
   onMark: (id: string) => void;
   /** Dars sahifasi — qatorning oʻzi. */
   onOpen: (id: string) => void;
+  /** Guruh nomi tagidagi qator; standart — ustoz va xona. */
+  note?: (l: L) => readonly string[];
+  /** Ketayotgan darsda ham «Belgilash» (standart — «Hozir»). */
+  markNow?: boolean;
   /** «Jadval» — ruxsati boʻlsa. */
   onSchedule?: (() => void) | undefined;
 }
 
 /** «Bugungi darslar» (T-551): qatorning oʻzida davomat holati va «Belgilash». */
-export function HomeLessons(p: HomeLessonsProps) {
+export function HomeLessons<L extends HomeLesson>(p: HomeLessonsProps<L>) {
   const isToday = p.date === p.today;
   const title = isToday ? h.lessons : h.lessonsOn.replace('{day}', dayLabel(p.date));
   return (
@@ -107,9 +119,9 @@ export function HomeLessons(p: HomeLessonsProps) {
           start={l.start}
           end={l.end}
           title={l.group}
-          subtitle={<Where l={l} />}
+          subtitle={<Parts items={(p.note ?? where)(l)} />}
           tone={TONE[l.state]}
-          after={<After l={l} onMark={() => p.onMark(l.id)} />}
+          after={<After l={l} markNow={p.markNow ?? false} onMark={() => p.onMark(l.id)} />}
           onClick={() => p.onOpen(l.id)}
         />
       ))}

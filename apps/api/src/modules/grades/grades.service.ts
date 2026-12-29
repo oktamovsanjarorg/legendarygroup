@@ -8,12 +8,14 @@ import type {
   TeacherComment,
   TeacherCommentVisibility,
 } from '@lg/contracts';
+import type { Transaction } from '@lg/db';
 import { canWriteGrade, type Clock, validateGradeKind, validateGradeValue } from '@lg/domain';
 import { type AuditContext, AuditService } from '../../common/audit/audit.service.js';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import type { RequestUser } from '../auth/index.js';
 import { GroupScopeService } from '../org/index.js';
+import { OutboxService } from '../outbox/index.js';
 import { StudentScopeService } from '../students/index.js';
 import { TelegramOutbox } from '../telegram/index.js';
 import {
@@ -41,6 +43,7 @@ export class GradesService {
     @Inject(GroupScopeService) private readonly groupScope: GroupScopeService,
     @Inject(StudentScopeService) private readonly studentScope: StudentScopeService,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(OutboxService) private readonly outbox: OutboxService,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Optional() @Inject(TelegramOutbox) private readonly telegramOutbox?: TelegramOutbox,
   ) {}
@@ -103,7 +106,7 @@ export class GradesService {
           createdBy: user.id,
         })),
       );
-      await this.repo.insertCommentsBatch(
+      const added = await this.repo.insertCommentsBatch(
         tx,
         input.comments.map((c) => ({
           studentId: c.studentId,
@@ -114,6 +117,7 @@ export class GradesService {
           createdBy: user.id,
         })),
       );
+      await this.announceComments(added, tx);
       await this.audit.record(
         ctx,
         {
@@ -135,6 +139,16 @@ export class GradesService {
     });
 
     return this.getLessonGrades(user, lessonId);
+  }
+
+  /** BR-31b: ota-ona botiga — faqat yangi yozilgani va ota-onaga atalgani (ichki izoh ketmaydi). */
+  private async announceComments(
+    added: readonly { id: string; visibility: string }[],
+    tx: Transaction,
+  ): Promise<void> {
+    for (const c of added)
+      if (c.visibility === 'guardian')
+        await this.outbox.publish('TeacherCommentAdded', { commentId: c.id }, tx);
   }
 
   /** O'quvchining baholar tarixi va izohlari. */

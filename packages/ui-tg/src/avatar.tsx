@@ -29,8 +29,11 @@ export function Avatar({
   name,
   size = 'md',
   colorKey,
+  text,
 }: {
   name: string;
+  /** Bosh harflar oʻrniga (guruhda «9A»). */
+  text?: string;
   size?: keyof typeof SIZES;
   colorKey?: string;
 }) {
@@ -40,7 +43,7 @@ export function Avatar({
       className={`grid shrink-0 place-items-center rounded-full font-semibold text-white ${SIZES[size]}`}
       style={{ backgroundColor: colorOf(colorKey ?? name) }}
     >
-      {initials(name)}
+      {text ?? initials(name)}
     </span>
   );
 }

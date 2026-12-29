@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { miniappMessages as m } from '@lg/i18n';
 import { fixtures } from '../../src/fixtures.js';
-import { clickMainButton, mainButtonText, openMiniApp, signInitData } from '../../src/telegram.js';
+import { openMiniApp, signInitData } from '../../src/telegram.js';
 
 const a = m.attendance;
 
 test.describe('Mini App: davomat (MT-02, FR-ATT-1, BR-30)', () => {
-  test('Ustoz: bitta “Kelmadi” + baho → bitta MainButton bilan saqlash, xulosa (T-217)', async ({
+  test('Ustoz: bitta “Kelmadi” + baho + izoh → bitta «Saqlash», xulosa (T-217, T-556)', async ({
     page,
   }) => {
     const { attendance, telegramBotToken } = fixtures();
@@ -28,14 +28,20 @@ test.describe('Mini App: davomat (MT-02, FR-ATT-1, BR-30)', () => {
     await expect(page.getByLabel(m.grades.pick.replace('{name}', first))).toHaveCount(0);
     // FR-GRD-1: baho katagi ism yonida ochiq (guruh: 0–100, uy vazifasi).
     await page.getByLabel(m.grades.pick.replace('{name}', second)).fill('87');
-    await expect
-      .poll(() => mainButtonText(page))
-      .toBe(
-        m.lesson.saveWithGrades
-          .replace('{present}', String(rest.length + 1))
-          .replace('{total}', total)
-          .replace('{n}', '1'),
-      );
+    // Ism bosiladi — ota-onaga izoh; kelmagan oʻquvchida ism bosilmaydi.
+    await page
+      .getByRole('button', { name: new RegExp(`^${second}.*${m.grades.addComment}`) })
+      .click();
+    await page.getByRole('button', { name: m.grades.phrases[3] }).click();
+    await page.getByRole('button', { name: m.grades.done }).click();
+    const came = m.lesson.came
+      .replace('{present}', String(rest.length + 1))
+      .replace('{total}', total);
+    const parts = [came, m.lesson.partGrades, m.lesson.partComments].join(', ');
+    const save = page.getByRole('button', {
+      name: m.lesson.save.replace('{parts}', parts.replaceAll('{n}', '1')),
+    });
+    await expect(save).toBeVisible();
 
     const saved = page.waitForResponse(
       (r) =>
@@ -47,13 +53,14 @@ test.describe('Mini App: davomat (MT-02, FR-ATT-1, BR-30)', () => {
         r.url().endsWith(`/grades/lessons/${attendance.lessonId}`) &&
         r.request().method() === 'POST',
     );
-    await clickMainButton(page);
+    await save.click();
     expect((await saved).ok()).toBe(true);
     expect((await graded).ok()).toBe(true);
     const status = page.getByRole('status');
     await expect(status).toContainText(m.lesson.summaryTitle);
     await expect(status).toContainText(m.lesson.absentNames.replace('{names}', first));
     await expect(status).toContainText(m.lesson.grades.replace('{n}', '1'));
+    await expect(status).toContainText(m.lesson.comments.replace('{n}', '1'));
   });
 });
 

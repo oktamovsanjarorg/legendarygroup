@@ -1,10 +1,8 @@
-import type { StudentDetail } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { errorText } from '@lg/ui-core';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useClock } from '../data/deps.js';
-import type { PaidRow } from '../data/paid-months.js';
 import { QueryView } from '../data/query-view.js';
 import {
   type LeaveInput,
@@ -15,17 +13,20 @@ import {
   useLeaveStudent,
   useRemoveEnrollment,
 } from '../data/staff-student.js';
-import { useBillingSetupState } from '../data/staff-setup.js';
 import { useRecentAbsences } from '../data/staff-profile.js';
 import { useStudentCard } from '../data/staff.js';
-import { PaidMonthsRow } from '../screens/common/paid-months.js';
+import { useCardMonths, useCardResults } from '../data/student-card.js';
 import { LeaveView } from '../screens/staff/leave.js';
-import { RecentAbsences } from '../screens/staff/student-access.js';
+import { RecentAbsences } from '../screens/staff/student-attendance.js';
 import { StudentCardView } from '../screens/staff/student-card.js';
-import { GuardianInviteBlock } from './guardian-invite.js';
-import { StudentInfo, StudentLinks } from '../screens/staff/student-edit.js';
+import { StudentInfo } from '../screens/staff/student-edit.js';
+import type { StudentManageProps } from '../screens/staff/student-manage.js';
+import { StudentNumbers, StudentPayments } from '../screens/staff/student-numbers.js';
 import { useMe } from '../session/session.js';
 import { ErrorNotice } from './notice.js';
+import { StudentHeadBar, useStudentTab } from './staff-student-head.js';
+
+type StudentCard = NonNullable<ReturnType<typeof useStudentCard>['data']>;
 
 const Alert = ({ error }: { error: unknown }) => (
   <p role="alert" className="mx-4 mt-3 rounded-xl bg-danger-bg p-3 text-sm text-danger">
@@ -33,32 +34,48 @@ const Alert = ({ error }: { error: unknown }) => (
   </p>
 );
 
-/** MS-23: ma'lumotlar va ichki ekranlar — ruxsatga qarab. */
-function StudentDetails({ s }: { s: StudentDetail }) {
+/** Toʻrtta son va oylar: sonlar «Natijalar» va «Toʻlovlar» boʻlaklari bilan bir xil manbadan. */
+function CardNumbers({ id, card }: { id: string; card: StudentCard }) {
   const { permissions } = useMe();
   const navigate = useNavigate();
-  const params = { id: s.id };
-  const manage = permissions.includes('student.manage') && s.archivedAt === null;
-  const absences = useRecentAbsences(s.id);
+  const onTab = useStudentTab(id);
+  const canBill = permissions.includes('billing.view');
+  const results = useCardResults(id);
+  const months = useCardMonths(id, canBill);
+  const receiptOf = card.paid?.paymentId;
   return (
     <>
-      <RecentAbsences items={absences.data ?? []} />
-      <StudentInfo s={s} />
-      <StudentLinks
-        onFinance={
-          permissions.includes('billing.view')
-            ? () => void navigate({ to: '/staff/student/$id/finance', params })
+      <StudentNumbers
+        debt={card.hit.debt}
+        billingPending={card.billingPending}
+        results={results}
+        onDebt={canBill ? () => onTab('finance') : undefined}
+        onAttendance={() => void navigate({ to: '/staff/student/$id/attendance', params: { id } })}
+        onResults={permissions.includes('results.view') ? () => onTab('results') : undefined}
+      />
+      <StudentPayments
+        months={months.data ?? []}
+        paid={card.paid}
+        onMonth={(invoiceId) =>
+          void navigate({
+            to: '/staff/student/$id/invoice/$invoiceId',
+            params: { id, invoiceId },
+          })
+        }
+        onReceipt={
+          receiptOf
+            ? () => void navigate({ to: '/staff/payments/$id', params: { id: receiptOf } })
             : undefined
         }
-        onAttendance={() => void navigate({ to: '/staff/student/$id/attendance', params })}
-        onAccess={
-          manage ? () => void navigate({ to: '/staff/student/$id/access', params }) : undefined
-        }
-        onEdit={manage ? () => void navigate({ to: '/staff/student/$id/edit', params }) : undefined}
       />
     </>
   );
 }
+
+/** BR-31a: oxirgi kelmagan darslari va sababi. */
+const Absences = ({ id }: { id: string }) => (
+  <RecentAbsences items={useRecentAbsences(id).data ?? []} />
+);
 
 function useManageLinks(id: string) {
   const navigate = useNavigate();
@@ -75,31 +92,6 @@ function useManageLinks(id: string) {
   };
 }
 
-/** Kartochka tepasidagi o'tishlar: hisobni sozlash, to'lov, natijalar (T-214). */
-function cardLinks(
-  navigate: ReturnType<typeof useNavigate>,
-  id: string,
-  f: { open: boolean; needsSetup: boolean; canPay: boolean },
-) {
-  const go = (to: '/staff/student/$id/setup' | '/staff/student/$id/pay') => () =>
-    void navigate({ to, params: { id } });
-  return {
-    onSetup: f.needsSetup && f.open ? go('/staff/student/$id/setup') : undefined,
-    onPay: f.canPay && f.open ? go('/staff/student/$id/pay') : undefined,
-    onResults: () =>
-      void navigate({ to: '/results/student/$studentId', params: { studentId: id } }),
-  };
-}
-
-/** T-529: «Dekabr toʻlangan» — bosilsa toʻlov va cheki (MS-24). */
-function PaidLine({ row }: { row: PaidRow | null }) {
-  const navigate = useNavigate();
-  if (!row) return null;
-  const { paymentId: id } = row;
-  const open = () => void navigate({ to: '/staff/payments/$id', params: { id: id ?? '' } });
-  return <PaidMonthsRow row={row} onOpen={id ? open : undefined} />;
-}
-
 /** Arxivlash, oʻchirish va «Ketdi» (T-530): bitta xato joyi, biri ishlayotganda hammasi band. */
 function useStudentExits(id: string) {
   const archive = useArchiveStudent(id);
@@ -114,64 +106,48 @@ function useStudentExits(id: string) {
   };
 }
 
-/** MS-05 O'quvchi kartochkasi; `student.manage` — guruhdan chiqarish va arxiv (T-144). */
+/** MS-05 oʻquvchi kartasi, «Umumiy» (T-552); `student.manage` — guruh, ota-ona va arxiv (T-144). */
 export function StaffStudentPage() {
   const { id } = useParams({ from: '/staff/student/$id' });
-  const me = useMe();
+  const { permissions } = useMe();
   const navigate = useNavigate();
   const today = useClock().today();
-  const query = useStudentCard(id);
   const { archive, remove, leave, error, busy } = useStudentExits(id);
-  const canDelete = me.permissions.includes('student.delete');
-  const canManage = me.permissions.includes('student.manage');
-  const canPay = me.permissions.includes('payment.create');
-  const setupState = useBillingSetupState(id, canManage);
+  const canManage = permissions.includes('student.manage');
   const open = useManageLinks(id);
-  const needsSetup = setupState.data?.done === false;
+  const onDelete = () =>
+    remove.mutate(undefined, {
+      onSuccess: () => void navigate({ to: '/staff/search', replace: true }),
+    });
+  const manageOf = (d: StudentCard): StudentManageProps => ({
+    m: studentManage(d.enrollments, d.archivedAt, today),
+    busy,
+    ...open,
+    today,
+    onLeave: (endDate) => leave.mutate(endDate),
+    onArchive: () => archive.mutate('archive'),
+    onRestore: () => archive.mutate('restore'),
+    ...(permissions.includes('student.delete') && { onDelete }),
+  });
   return (
-    <QueryView query={query}>
-      {(d) => {
-        const m = studentManage(d.enrollments, d.archivedAt, today);
-        return (
-          <>
-            <ErrorNotice error={error} />
-            <StudentCardView
-              s={d.hit}
-              billingPending={d.billingPending}
-              paid={<PaidLine row={d.paid} />}
-              guardians={d.guardians}
-              details={<StudentDetails s={d.student} />}
-              invite={
-                !m.archived && (
-                  <GuardianInviteBlock studentId={id} hint={t.guardianInvite.staffHint} />
-                )
-              }
-              {...cardLinks(navigate, id, { open: !m.archived, needsSetup, canPay })}
-              onGuardian={!canManage && !m.archived ? open.onGuardian : undefined}
-              manage={
-                canManage
-                  ? {
-                      m,
-                      busy,
-                      ...open,
-                      today,
-                      onLeave: (endDate) => leave.mutate(endDate),
-                      onArchive: () => archive.mutate('archive'),
-                      onRestore: () => archive.mutate('restore'),
-                      ...(canDelete && {
-                        onDelete: () =>
-                          remove.mutate(undefined, {
-                            onSuccess: () => void navigate({ to: '/staff/search', replace: true }),
-                          }),
-                      }),
-                    }
-                  : undefined
-              }
-            />
-          </>
-        );
-      }}
-    </QueryView>
+    <>
+      <ErrorNotice error={error} />
+      <StudentHeadBar id={id} tab="overview" />
+      <QueryView query={useStudentCard(id)}>
+        {(d) => (
+          <StudentCardView
+            s={d.hit}
+            billingPending={d.billingPending}
+            guardians={d.guardians}
+            numbers={<CardNumbers id={id} card={d} />}
+            absences={<Absences id={id} />}
+            info={<StudentInfo s={d.student} />}
+            onGuardian={!canManage && d.archivedAt === null ? open.onGuardian : undefined}
+            manage={canManage ? manageOf(d) : undefined}
+          />
+        )}
+      </QueryView>
+    </>
   );
 }
 

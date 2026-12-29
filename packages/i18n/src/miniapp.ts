@@ -14,6 +14,8 @@ import { staffPeopleMessages } from './miniapp-staff-people.js';
 import { staffReportMessages } from './miniapp-staff-reports.js';
 import { staffSettingsMessages } from './miniapp-staff-settings.js';
 import { staffStudentMessages } from './miniapp-staff-students.js';
+import { markMessages } from './miniapp-mark.js';
+import { studentCardMessages } from './miniapp-student-card.js';
 import { staffWorkMessages } from './miniapp-staff-work.js';
 import { staffViewMessages } from './miniapp-staff-view.js';
 import { onlineTestMessages } from './miniapp-online-test.js';
@@ -22,6 +24,7 @@ import { questionTestMessages } from './miniapp-question-test.js';
 import { testsHubMessages } from './miniapp-tests-hub.js';
 import { studentMessages } from './miniapp-student.js';
 import { teacherMessages } from './miniapp-teacher.js';
+import { teacherHomeMessages } from './miniapp-teacher-home.js';
 import { debtorMessages } from './miniapp-debtors.js';
 import { sideMenuMessages } from './miniapp-side-menu.js';
 import { todoMessages } from './miniapp-todo.js';
@@ -56,15 +59,15 @@ export const miniappMessages = {
   },
   tabs: {
     today: 'Bugun',
-    groups: 'Guruhlarim',
-    schedule: 'Jadval',
     /** 40-band: oʻquvchi pastki menyusi. */
     tests: 'Testlar',
     profile: 'Profil',
-    /** T-218: ustoz — natijalar, oylik, sozlamalar. */
+    attendance: 'Davomat',
+    students: 'Oʻquvchilar',
     more: 'Yana',
   },
   ...teacherMessages,
+  ...teacherHomeMessages,
   ...chatUiMessages,
   ...debtorMessages,
   ...sideMenuMessages,
@@ -76,6 +79,8 @@ export const miniappMessages = {
   ...staffListMessages,
   ...staffOrgMessages,
   ...staffStudentMessages,
+  ...studentCardMessages,
+  ...markMessages,
   ...staffPayrollMessages,
   ...staffPeopleMessages,
   ...staffReportMessages,

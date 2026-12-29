@@ -1,11 +1,5 @@
-import { randomInt } from 'node:crypto';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import type {
-  CreateStudentRequest,
-  StudentAccessCodeResult,
-  StudentDetail,
-  UpdateStudentRequest,
-} from '@lg/contracts';
+import type { CreateStudentRequest, StudentDetail, UpdateStudentRequest } from '@lg/contracts';
 import {
   type Database,
   enrollments,
@@ -26,7 +20,7 @@ import { AppException } from '../../common/errors/app.exception.js';
 import type { RequestUser } from '../auth/index.js';
 import { FilesService } from '../files/index.js';
 import { type ArchiveVerb, assertArchiveTransition } from '../../common/db/archive.js';
-import { dropRole, hashAccessCode } from '../rbac/index.js';
+import { dropRole } from '../rbac/index.js';
 import { assertUniquePhones, findOrCreateGuardian, normalizePrimary } from './guardian-links.js';
 import { StudentScopeService } from './student-scope.service.js';
 import { StudentsQueryService } from './students-query.service.js';
@@ -140,35 +134,6 @@ export class StudentsService {
     if (active) throw new AppException(HttpStatus.CONFLICT, 'STUDENT_HAS_ACTIVE_GROUPS');
   }
 
-  /** Shaxsiy 6 xonali kirish kodi yaratish / yangilash (T-126, D2). */
-  async generateAccessCode(
-    ctx: AuditContext,
-    user: RequestUser,
-    id: string,
-  ): Promise<StudentAccessCodeResult> {
-    await this.scope.assertVisible(user, id);
-    const now = this.clock.now();
-
-    return this.db.transaction(async (tx) => {
-      const current = await this.lock(tx, id);
-      if (current.archivedAt) throw new AppException(HttpStatus.CONFLICT, 'ARCHIVED_READ_ONLY');
-      const { code, hash } = await this.freeAccessCode(tx);
-
-      await tx
-        .update(students)
-        .set({ accessCodeHash: hash, accessCodeUpdatedAt: now })
-        .where(eq(students.id, id));
-
-      await this.audit.record(
-        ctx,
-        { action: 'student.access_code_reset', entity: 'student', entityId: id },
-        tx,
-      );
-
-      return { code, updatedAt: now.toISOString() };
-    });
-  }
-
   /** Oʻquvchini Telegramdan uzish (T-126, D6). */
   async unlinkTelegram(
     ctx: AuditContext,
@@ -190,23 +155,6 @@ export class StudentsService {
 
       return { success: true };
     });
-  }
-
-  /**
-   * Boshqa oʻquvchida yoʻq kod (xesh `students_access_code_hash_uq` boʻyicha noyob): bot kod
-   * orqali aniq bitta oʻquvchini topadi. 1 mln ichida toʻqnashuv — qayta tanlanadi.
-   */
-  private async freeAccessCode(tx: Transaction): Promise<{ code: string; hash: string }> {
-    for (let attempt = 0; attempt < 10; attempt += 1) {
-      const code = randomInt(0, 1_000_000).toString().padStart(6, '0');
-      const hash = hashAccessCode(code);
-      const [taken] = await tx
-        .select({ id: students.id })
-        .from(students)
-        .where(eq(students.accessCodeHash, hash));
-      if (!taken) return { code, hash };
-    }
-    throw new AppException(HttpStatus.CONFLICT, 'CONFLICT');
   }
 
   private async unlinkStudentUser(

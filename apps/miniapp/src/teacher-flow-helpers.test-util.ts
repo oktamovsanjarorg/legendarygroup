@@ -12,6 +12,7 @@ import type {
   TestItem,
   TestListItem,
   TestResultItem,
+  TestScoreSheet,
 } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { screen } from '@testing-library/react';
@@ -42,7 +43,7 @@ function authResponse(path: string): Response | null {
       phone: '+998901112233',
       roles: ['teacher' as RoleCode],
       activeRole: 'teacher',
-      permissions: ['test.manage'],
+      permissions: ['test.manage', 'announcement.send'],
     });
   }
   return null;
@@ -57,7 +58,6 @@ function orgResponse(ctx: {
 }): Response | null {
   if (ctx.path === '/groups') return json(200, [ctx.group]);
   if (ctx.path === '/groups/student-counts') return json(200, ctx.counts);
-  // T-311: test sahifasi ?date= bilan so'raydi
   if (ctx.path.split('?')[0] === '/groups/g1/students') return json(200, ctx.roster);
   if (ctx.path === '/grades/groups/g1/leaderboard') return json(200, ctx.board);
   return null;
@@ -116,6 +116,15 @@ export const AUDIENCE: TestAudienceOptions = {
   ],
 };
 
+/** Ball varagʻi (T-556): bittasi titul kodi bilan, bittasi darsga kelmagan. */
+const SHEET: TestScoreSheet = {
+  groupNames: ['IELTS B2'],
+  students: [
+    { id: 's1', fullName: 'Hasan Valiyev', code: 104, absent: false },
+    { id: 's2', fullName: 'Vali Karimov', code: 10_042, absent: true },
+  ],
+};
+
 type Body = { title?: string; date?: string; maxScore?: number } | null;
 
 function createTest(body: Body, st: TestsState): Response {
@@ -145,6 +154,7 @@ function testListOrDetailResponse(path: string, method: string, body: Body, st: 
     return json(201, baseTest({ status: 'published' }));
   }
   if (method === 'GET' && /^\/tests\/t-[^/]+$/.test(path)) return testDetail(st);
+  if (path.endsWith('/score-sheet')) return json(200, SHEET);
   return null;
 }
 
@@ -304,7 +314,7 @@ export function setupApi(opts: {
 
 /** Guruh sahifasidagi «Testlar» (yon panelda ham shu nomli band bor — sahifadagisi oxirgisi). */
 export async function openGroupTests() {
-  await userEvent.click(await screen.findByRole('button', { name: t.tabs.groups }));
+  await userEvent.click(await screen.findByRole('button', { name: t.tabs.students }));
   await userEvent.click(await screen.findByText('IELTS B2'));
   await screen.findByText(t.groups.journal);
   const entry = screen.getAllByText(t.groups.tests).at(-1);

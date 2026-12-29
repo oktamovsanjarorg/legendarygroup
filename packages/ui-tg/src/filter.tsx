@@ -77,3 +77,32 @@ export function FilterBar({ children, label }: { children: ReactNode; label: str
     </div>
   );
 }
+
+/** Holat tugmalari («Hammasi», «Ochiq 1», «Tugagan 7») — `FilterBar` ichida; bittasi tanlanadi. */
+export function Pills<T extends string>(p: {
+  label: string;
+  value: T;
+  options: readonly { value: T; label: string }[];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div role="radiogroup" aria-label={p.label} className="flex shrink-0 gap-2">
+      {p.options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={o.value === p.value}
+          onClick={() => p.onChange(o.value)}
+          className={`min-h-10 rounded-full px-3 text-[15px] whitespace-nowrap min-[375px]:px-4 ${
+            o.value === p.value
+              ? 'bg-primary font-semibold text-primary-text'
+              : 'bg-bg text-text active:bg-surface-alt'
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}

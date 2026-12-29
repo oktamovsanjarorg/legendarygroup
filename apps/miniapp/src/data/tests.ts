@@ -6,6 +6,7 @@ import type {
   RosterResult,
   TestDetailResponse,
   TestItem,
+  TestScoreSheet,
 } from '@lg/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
@@ -20,6 +21,15 @@ export function useTestDetail(testId: string) {
     queryKey: [...TESTS_KEY, 'detail', testId],
     queryFn: () => api.request<TestDetailResponse>(`/tests/${testId}`),
     enabled: Boolean(testId),
+  });
+}
+
+/** T-556: ball varagʻi — test kuni guruhda boʻlganlar, titul kodi, kelmaganlar. */
+export function useScoreSheet(testId: string) {
+  const api = useApi();
+  return useQuery({
+    queryKey: [...TESTS_KEY, 'sheet', testId],
+    queryFn: () => api.request<TestScoreSheet>(`/tests/${testId}/score-sheet`),
   });
 }
 
@@ -61,9 +71,8 @@ export function useImportConfirm(testId: string) {
         method: 'POST',
         body,
       }),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: TESTS_KEY });
-    },
+    // Kutiladi: tugma yangi ballar kelgach oʻzgarsin (soʻrash oynasida sanoq toʻgʻri boʻladi).
+    onSuccess: () => qc.invalidateQueries({ queryKey: TESTS_KEY }),
   });
 }
 
@@ -83,7 +92,7 @@ export function usePublishTest(testId: string) {
   });
 }
 
-/** T-311: test kuni guruhda bo'lganlar (API natija qabul qiladigan ro'yxat bilan bir xil). */
+/** T-312: dars kuni guruhda bo'lganlar (API natija qabul qiladigan ro'yxat bilan bir xil). */
 export function useTestRoster(groupId: string, date: string | undefined) {
   const api = useApi();
   return useQuery({
@@ -103,9 +112,8 @@ export function useRecordResults(testId: string) {
   return useMutation({
     mutationFn: (body: RecordTestResultsRequest) =>
       api.request<{ success: true }>(`/tests/${testId}/results`, { method: 'POST', body }),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: TESTS_KEY });
-    },
+    // Kutiladi: tugma yangi ballar kelgach oʻzgarsin (soʻrash oynasida sanoq toʻgʻri boʻladi).
+    onSuccess: () => qc.invalidateQueries({ queryKey: TESTS_KEY }),
   });
 }
 

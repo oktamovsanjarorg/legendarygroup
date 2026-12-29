@@ -10,8 +10,8 @@ describe('C-04 ota-ona: farzand boʻyicha xabarlar (T-266)', () => {
   it('Alining oʻchirilgan turi koʻrinadi; bosilsa — yoqish soʻrovi', () => {
     const onChange = vi.fn();
     render(<NotifySettingsView data={NOTIFY_SETTINGS} onChange={onChange} />);
-    expect(row('Yangi baho').textContent).toContain('Oʻchirilgan');
-    fireEvent.click(screen.getByText('Yangi baho'));
+    expect(row('Ustoz izohi').textContent).toContain('Oʻchirilgan');
+    fireEvent.click(screen.getByText('Ustoz izohi'));
     expect(onChange).toHaveBeenCalledWith({
       child: { studentId: 'c1', type: 'grade_recorded', enabled: true },
     });
@@ -21,7 +21,7 @@ describe('C-04 ota-ona: farzand boʻyicha xabarlar (T-266)', () => {
     const onChange = vi.fn();
     render(<NotifySettingsView data={NOTIFY_SETTINGS} onChange={onChange} />);
     fireEvent.click(screen.getByRole('tab', { name: 'Laylo' }));
-    expect(row('Yangi baho').textContent).toContain('Yoqilgan');
+    expect(row('Ustoz izohi').textContent).toContain('Yoqilgan');
     fireEvent.click(screen.getByRole('radio', { name: 'Ch' }));
     expect(onChange).toHaveBeenCalledWith({ weeklyReportDay: 3 });
   });

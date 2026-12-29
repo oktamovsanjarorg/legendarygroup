@@ -25,6 +25,17 @@ const SIZES = {
   lg: { box: 'size-[38px] min-[366px]:size-[42px]', icon: 'size-[21px]' },
 } as const;
 
+/** Rangli doira ichida qisqa yozuv: guruh belgisi («9A», «B1»). Nomi yonida toʻliq yoziladi. */
+export const ToneMark = ({ text, tone }: { text: string; tone: IconTone }) => (
+  <span
+    aria-hidden
+    className={`flex shrink-0 items-center justify-center rounded-full text-base font-semibold text-white ${SIZES.lg.box}`}
+    style={{ backgroundColor: TONE_COLORS[tone] }}
+  >
+    {text}
+  </span>
+);
+
 /** To'la rangli yumaloq ikonka — ro'yxat, menyu va kataklarda. */
 export function ToneIcon({
   icon: Icon,

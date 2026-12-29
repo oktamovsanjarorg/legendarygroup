@@ -43,14 +43,6 @@ export const TelegramOnboardStatus = z.object({
 });
 export type TelegramOnboardStatus = z.infer<typeof TelegramOnboardStatus>;
 
-/** O'quvchi: raqam (o'zi yoki ota-onasi) + Admin bergan 6 xonali kod (T-126). */
-export const TelegramStudentOnboardRequest = z.object({
-  initData: z.string().min(10).max(4096),
-  contact: z.string().min(10).max(4096),
-  code: z.string().regex(/^\d{6}$/),
-});
-export type TelegramStudentOnboardRequest = z.infer<typeof TelegramStudentOnboardRequest>;
-
 export const SwitchRoleRequest = z.object({ role: z.enum(ROLES) });
 
 export const AuthUser = z.object({

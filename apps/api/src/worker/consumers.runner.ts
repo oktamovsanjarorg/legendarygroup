@@ -5,6 +5,7 @@ import { QUEUES, QueueService } from '../common/queue/queue.service.js';
 import {
   AttendanceNoticeProcessor,
   type AttendanceNoticeJobData,
+  type CommentNoticeJobData,
 } from '../modules/attendance/index.js';
 import { EventHandlers } from '../modules/outbox/index.js';
 import { attachDeadLetter } from './dead-letter.js';
@@ -35,7 +36,9 @@ export class ConsumersRunner implements OnApplicationBootstrap {
     attachDeadLetter(events, this.queues, this.logger);
 
     const attNotice = this.queues.worker(QUEUES.attendanceNotice, async (job) => {
-      await this.attNoticeProcessor.process(job.data as AttendanceNoticeJobData);
+      await this.attNoticeProcessor.process(
+        job.data as AttendanceNoticeJobData | CommentNoticeJobData,
+      );
     });
     attachDeadLetter(attNotice, this.queues, this.logger);
 

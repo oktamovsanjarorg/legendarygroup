@@ -27,10 +27,11 @@ export function spanRange(period: string, span: Exclude<Span, 0>): { from: strin
 
 const qs = (o: Record<string, string>) => new URLSearchParams(o).toString();
 
-export function useOverview(by: OverviewBy, p: { from: string; to: string }) {
+export function useOverview(by: OverviewBy, p: { from: string; to: string }, enabled = true) {
   const api = useApi();
   return useQuery({
     queryKey: [...KEY, 'overview', by, p.from, p.to],
+    enabled,
     queryFn: () => api.request<OverviewResponse>(`/results/overview?${qs({ by, ...p })}`),
     placeholderData: keepPreviousData,
   });
@@ -54,10 +55,15 @@ export function useJournal(groupId: string, p: { from: string; to: string }) {
   });
 }
 
-export function useStudentResults(studentId: string, p: { from: string; to: string }) {
+export function useStudentResults(
+  studentId: string,
+  p: { from: string; to: string },
+  enabled = true,
+) {
   const api = useApi();
   return useQuery({
     queryKey: [...KEY, 'student', studentId, p.from, p.to],
+    enabled,
     queryFn: () =>
       api.request<StudentResultsResponse>(`/results/student?${qs({ studentId, ...p })}`),
     placeholderData: keepPreviousData,

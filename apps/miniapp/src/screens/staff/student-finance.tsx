@@ -53,7 +53,6 @@ function Balance({ f }: { f: StudentFinance }) {
 
 /** Oʻquvchi hisobi (T-153): qarz/avans, oylik hisoblar, toʻlovlar. */
 export function StudentFinanceView(p: {
-  student: string;
   f: StudentFinance;
   onInvoice: (id: string) => void;
   onPayment: (id: string) => void;
@@ -61,7 +60,7 @@ export function StudentFinanceView(p: {
 }) {
   const { f } = p;
   return (
-    <Screen title={c.title} subtitle={p.student}>
+    <Screen>
       <Balance f={f} />
       {p.onRefund && BigInt(f.summary.totalAdvance) > 0n && (
         <Section>
@@ -91,12 +90,16 @@ export function StudentFinanceView(p: {
         {f.payments.map((x) => (
           <ListItem
             key={x.id}
-            title={<MoneyText amount={BigInt(x.amount)} />}
+            title={
+              <>
+                <MoneyText amount={BigInt(x.amount)} />{' '}
+                <span className="text-sm font-normal text-text-muted">{x.receiptNumber}</span>
+              </>
+            }
             subtitle={[
               formatDateTime(new Date(x.paidAt)),
               t.staffPay.methods[x.method],
               coverText(x),
-              x.receiptNumber,
             ]
               .filter(Boolean)
               .join(' · ')}

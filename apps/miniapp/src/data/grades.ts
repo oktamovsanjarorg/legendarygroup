@@ -3,7 +3,7 @@ import { ApiError } from '@lg/ui-core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi } from './deps.js';
 import { lessonGrades } from './grades-map.js';
-import { gradesQueue, mergedWithQueue, postGrades } from './grades-queue.js';
+import { gradesQueue, mergedWithQueue, postGrades, withQueued } from './grades-queue.js';
 import { clearNotSaved } from './not-saved.js';
 import { gradesLabel } from './queue-label.js';
 
@@ -19,6 +19,7 @@ export function useLessonGrades(lessonId: string) {
     queryKey: ['grades', lessonId],
     queryFn: async () =>
       lessonGrades(await api.request<LessonGradesResponse>(`/grades/lessons/${lessonId}`)),
+    select: (g) => withQueued(lessonId, g),
   });
 }
 

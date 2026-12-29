@@ -10,6 +10,16 @@ const BAR: Record<LessonTone, string> = {
   idle: 'bg-border',
 };
 
+const BUTTON =
+  'min-h-10 shrink-0 rounded-xl px-3 text-sm font-semibold whitespace-nowrap min-[375px]:px-3.5';
+
+/** Butun qator bitta tugma boʻlganda uning oʻngidagi koʻrinishi: «Ball kiritish», «Yuborish». */
+export const RowAction = ({ children }: { children: ReactNode }) => (
+  <span className={`inline-flex items-center bg-primary text-primary-text ${BUTTON}`}>
+    {children}
+  </span>
+);
+
 /** Qator ichidagi kichik asosiy tugma («Belgilash», «Toʻladi»). */
 export function RowButton(p: {
   /** Ekran o'quvchisi uchun to'liq nomi: «9-A matematika, 09:00: Belgilash». */
@@ -26,7 +36,7 @@ export function RowButton(p: {
       aria-label={p.label}
       disabled={p.disabled}
       onClick={p.onClick}
-      className={`min-h-10 shrink-0 rounded-xl px-3 text-sm font-semibold whitespace-nowrap active:opacity-80 disabled:opacity-50 min-[375px]:px-3.5 ${look}`}
+      className={`active:opacity-80 disabled:opacity-50 ${BUTTON} ${look}`}
     >
       {p.children}
     </button>

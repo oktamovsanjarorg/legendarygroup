@@ -8,7 +8,7 @@ import { useCreateTest } from '../data/tests.js';
 import { TestCreateView } from '../screens/teacher/test-create.js';
 import { useMe } from '../session/session.js';
 import { useOnline } from '../use-online.js';
-import { TestImportScreen } from './teacher-test-import.js';
+import { TestScoresScreen } from './teacher-test-import.js';
 import { GroupTestsScreen } from './teacher-tests.js';
 
 /** MS-25 Testlar (T-154): ustoz MT-07/08 oqimi bilan bir xil; boshqarish — `test.manage`. */
@@ -69,6 +69,6 @@ export function StaffTestCreatePage() {
 }
 
 export function StaffTestPage() {
-  const { id, testId } = useParams({ from: '/staff/groups/$id/tests/$testId' });
-  return <TestImportScreen groupId={id} testId={testId} canManage={useCanManage()} />;
+  const { testId } = useParams({ from: '/staff/groups/$id/tests/$testId' });
+  return <TestScoresScreen testId={testId} />;
 }
