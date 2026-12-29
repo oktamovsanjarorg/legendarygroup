@@ -27,7 +27,7 @@ export function FirstMonthChoice(p: Omit<FirstMonth, 'quote'> & { quote: FirstMo
   }, []);
   const title = c.title.replace('{month}', capitalize(monthName(q.period)));
   return (
-    <section ref={ref} className="flex scroll-mb-4 flex-col gap-2">
+    <section ref={ref} className="flex scroll-mb-28 flex-col gap-2">
       <SectionTitle>{title}</SectionTitle>
       <TileChoice
         label={title}
