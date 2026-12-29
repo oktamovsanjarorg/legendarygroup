@@ -16,6 +16,7 @@ export * from './image-viewer.js';
 export * from './inputs.js';
 export * from './kpi-tile.js';
 export * from './lesson-row.js';
+export * from './mark-dot.js';
 export * from './money-input.js';
 export * from './money-text.js';
 export * from './now-card.js';

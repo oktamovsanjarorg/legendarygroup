@@ -11,12 +11,13 @@ export function SectionTitle({
 }: {
   children: ReactNode;
   action?: SectionAction | undefined;
+  /** Oʻngdagi izoh (oʻlchov birligi): «ming soʻmda». */
   note?: string | undefined;
 }) {
   return (
     <div className="flex items-baseline justify-between gap-3 px-1">
       <h2 className="min-w-0 text-[15px] font-semibold text-text-muted">{children}</h2>
-      {note && <span className="shrink-0 text-[13.5px] text-text-muted">{note}</span>}
+      {note && <span className="shrink-0 text-sm text-text-muted">{note}</span>}
       {action && (
         <button
           type="button"
