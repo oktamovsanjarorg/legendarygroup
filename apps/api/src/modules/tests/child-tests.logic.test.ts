@@ -28,7 +28,7 @@ describe('T-261 childTestResult (MG-03)', () => {
       percent: 25,
       correct: 1,
       wrong: 1,
-      groupAverage: 38,
+      groupAverage: 37.5,
       participants: 2,
     });
     expect(r?.sections).toEqual([{ id: 'A', correct: 1, wrong: 1, blank: 0, percent: 25 }]);

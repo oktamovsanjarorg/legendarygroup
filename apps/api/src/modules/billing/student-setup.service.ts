@@ -99,8 +99,9 @@ export class StudentBillingSetupService {
       if (ids.some((id) => !own.has(id))) throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
       if (input.openingDebts.some((d) => d.period >= period))
         throw new AppException(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', { field: 'period' });
-      for (const e of input.enrollments) await this.correctStart(ctx, tx, e);
-      for (const id of own) await this.billing.rebill(tx, id);
+      const moved = new Set<string | null>();
+      for (const e of input.enrollments) moved.add(await this.correctStart(ctx, tx, e));
+      for (const id of own) await this.billing.rebill(tx, id, moved.has(id));
       await this.openingInvoices(ctx, tx, studentId, input.openingDebts);
       const after = { period, openingDebts: input.openingDebts.length };
       await this.audit.record(
@@ -116,19 +117,21 @@ export class StudentBillingSetupService {
    * T-531, ko'chgan o'quvchi: birinchi guruhga kelgandan kechikmagan sana — haqiqiy kelgan kun,
    * birinchi guruhga yoziladi (ko'chish kuni o'zgarmaydi); undan keyingisi — yangi guruhga kelgan
    * kun. Hali bo'lmagan ko'chirish surilmaydi: aks holda o'sha oy ikkala guruhda yozilardi (Q-103).
+   * Qaytaradi — sanasi o'zgargan a'zolik.
    */
   private async correctStart(
     ctx: AuditContext,
     tx: Transaction,
     e: StudentBillingSetupInput['enrollments'][number],
-  ): Promise<void> {
+  ): Promise<string | null> {
     const first = await firstBeforeTransfer(tx, e.enrollmentId);
     if (first) {
       const { startDate } = await this.enrollments.lock(tx, e.enrollmentId);
-      if (startDate > this.clock.today()) return;
+      if (startDate > this.clock.today()) return null;
     }
     const id = first && e.startDate <= first.startDate ? first.id : e.enrollmentId;
-    await this.enrollments.correctStartDate(ctx, id, e.startDate, tx);
+    const { changed } = await this.enrollments.correctStartDate(ctx, id, e.startDate, tx);
+    return changed ? id : null;
   }
 
   /** Oy bo'yicha bitta invoice (student+period noyob); ledger — `invoice` yozuvlari. */

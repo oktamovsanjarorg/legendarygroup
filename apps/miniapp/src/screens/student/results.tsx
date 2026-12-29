@@ -24,7 +24,7 @@ function fallbackTests(tests: readonly TestResultItem[]): ChartPoint[] {
     .map((x) => ({
       label: formatDate(new Date(x.createdAt), { withYear: false }),
       detail: sp.testFallback,
-      value: Math.round(x.percentage),
+      value: x.percentage,
     }));
 }
 
@@ -55,12 +55,16 @@ function Tile({ label, value }: { label: string; value: string }) {
 const avg = (xs: readonly ChartPoint[]) =>
   xs.length > 0 ? Math.round(xs.reduce((a, x) => a + x.value, 0) / xs.length) : null;
 
+/** Test foizi bir xona aniqlikda — roʻyxatdagi va natija ekranidagi bilan bir xil (BR-41). */
+const testAvg = (xs: readonly ChartPoint[]) =>
+  xs.length > 0 ? Math.round((xs.reduce((a, x) => a + x.value, 0) / xs.length) * 10) / 10 : null;
+
 /** 3–4 aniq raqam: oʻrni, davomat, uy vazifasi, testlar (maʼlumot boʻlmasa — «—»). */
 function Numbers({ c, progress }: { c: ChildCharts; progress: StudentProgressResponse | null }) {
   const pct = (n: number | null) => (n === null ? '—' : `${n}%`);
   const rank = progress?.rank;
   const total = progress?.totalStudents;
-  const tests = avg(c.tests);
+  const tests = testAvg(c.tests);
   return (
     <div className="grid grid-cols-2 gap-2">
       <Tile

@@ -85,7 +85,7 @@ export function useAttachFile(id: string) {
   });
 }
 
-/** T-281: Rasch standart ball va daraja (≥ 15 topshiruvchi bo'lmasa `ready: false`). */
+/** T-281, T-541: Rasch bali va daraja. */
 export function useRasch(id: string) {
   const api = useApi();
   return useQuery({

@@ -55,7 +55,8 @@ export const TestSchema = z.object({
   groupId: z.string().uuid().nullable(),
   title: z.string(),
   date: z.string(),
-  maxScore: z.number().int(),
+  /** BR-41: javobda ball va maksimum aniq — kasrli boʻlishi mumkin (15.5 / 37.2). */
+  maxScore: z.number(),
   sections: z.array(TestSectionSchema),
   status: z.enum(TEST_STATUSES),
   /** T-274: onlayn test (ADR 0013) — ro'yxatdan MT-14 ga; eski klientlar uchun ixtiyoriy. */
@@ -77,7 +78,7 @@ export const TestResultItemSchema = z.object({
   studentId: z.string().uuid(),
   studentName: z.string().optional(),
   studentCode: z.number().int().optional(),
-  score: z.number().int(),
+  score: z.number(),
   percentage: z.number(),
   sectionScores: z.array(TestSectionScoreSchema),
   version: z.number().int(),

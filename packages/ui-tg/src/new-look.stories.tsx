@@ -9,7 +9,7 @@ import { LessonRow, NowTag, RowButton } from './lesson-row.js';
 import { RingRow } from './ring.js';
 import { ListItem, Section } from './section.js';
 
-/** Yangi koʻrinish qismlari (T-544): bosh karta, dars qatori, halqa, chiziqli qator, avatar. */
+/** Yangi koʻrinish qismlari (T-550): bosh karta, dars qatori, halqa, chiziqli qator, avatar. */
 const meta = { title: 'ui-tg/NewLook' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;

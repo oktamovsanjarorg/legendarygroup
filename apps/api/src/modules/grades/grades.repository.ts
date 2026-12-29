@@ -16,7 +16,9 @@ import {
 } from '@lg/db';
 import { and, desc, eq, gte, inArray, isNull, lte, or } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
+import type { StudentGradesQueryInput } from '@lg/contracts';
 import type { Clock } from '@lg/domain';
+import type { GroupScopeService } from '../org/index.js';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 
 export interface EnrichedGradeRow extends GradeRow {
@@ -31,6 +33,8 @@ export interface EnrichedCommentRow extends TeacherCommentRow {
   createdByName: string;
   lessonDate?: string;
 }
+
+type GroupIds = ReturnType<GroupScopeService['activeAssignments']>;
 
 @Injectable()
 export class GradesRepository {
@@ -160,8 +164,11 @@ export class GradesRepository {
     if (fresh.length > 0) await tx.insert(teacherComments).values(fresh);
   }
 
-  async findStudentGrades(studentId: string, groupId?: string, from?: string, to?: string) {
+  /** `within` — faqat shu guruhlardagi (ustozning biriktirishlari). */
+  async findStudentGrades(q: StudentGradesQueryInput, within?: GroupIds) {
+    const { studentId, groupId, from, to } = q;
     const conds = [eq(grades.studentId, studentId)];
+    if (within) conds.push(inArray(lessons.groupId, within));
     if (groupId) conds.push(eq(lessons.groupId, groupId));
     if (from) conds.push(gte(lessons.date, from));
     if (to) conds.push(lte(lessons.date, to));
@@ -183,8 +190,9 @@ export class GradesRepository {
       .orderBy(desc(lessons.date));
   }
 
-  async findStudentComments(studentId: string, isStaff: boolean) {
+  async findStudentComments(studentId: string, isStaff: boolean, within?: GroupIds) {
     const conds = [eq(teacherComments.studentId, studentId)];
+    if (within) conds.push(inArray(teacherComments.groupId, within));
     if (!isStaff) {
       conds.push(eq(teacherComments.visibility, 'guardian'));
     }

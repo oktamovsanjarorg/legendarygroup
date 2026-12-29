@@ -6,6 +6,8 @@ import {
   testResults,
   type TestRow,
   tests,
+  testMaxScoreSql,
+  testScoreSql,
 } from '@lg/db';
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, avg, count, desc, eq, inArray, ne, type SQL, sql } from 'drizzle-orm';
@@ -45,7 +47,7 @@ export class TeacherTestsRepository {
     if (testIds.length === 0) return new Map();
     const ids = [...testIds];
     const percent = sql<string>`coalesce((${testAttempts.result} ->> 'percent')::numeric,
-      ${testResults.score} * 100.0 / nullif(${tests.maxScore}, 0))`;
+      ${testScoreSql}::numeric * 100.0 / nullif(${testMaxScoreSql}::numeric, 0))`;
     const rows = await this.db
       .select({ testId: testResults.testId, n: count(), avg: avg(percent) })
       .from(testResults)
@@ -68,7 +70,10 @@ export class TeacherTestsRepository {
     return new Map(
       rows.map((r) => [
         r.testId,
-        { submitted: r.n, averagePercent: r.avg === null ? null : Math.round(Number(r.avg)) },
+        {
+          submitted: r.n,
+          averagePercent: r.avg === null ? null : Math.round(Number(r.avg) * 10) / 10,
+        },
       ]),
     );
   }

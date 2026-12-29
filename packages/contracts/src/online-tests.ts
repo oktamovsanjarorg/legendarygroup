@@ -336,17 +336,22 @@ export function templateSections(tpl: OnlineTemplate, questionCount: number): On
   return out;
 }
 
-// ---------------- T-281: Rasch va daraja ----------------
+// ---------------- T-281, T-541 (BR-53): Rasch va daraja ----------------
 
-/** Rasch hisobi uchun eng kam topshiruvchi (utest `01`). */
-export const RASCH_MIN_ATTEMPTS = 15;
 export const RASCH_LEVELS = ['A+', 'A', 'B+', 'B', 'C+', 'C'] as const;
 export type RaschLevel = (typeof RASCH_LEVELS)[number];
+
+/**
+ * `ok` — ball chiqadi (yoki topshiruvchi kutilmoqda); `no_subject` — test guruhlarining fani nomaʼlum yoki bir
+ * nechta; `not_applicable` — bu shkala testga toʻgʻri kelmaydi (chet tili, DTM: bir nechta fan).
+ */
+export const RASCH_STATES = ['ok', 'no_subject', 'not_applicable'] as const;
+export type RaschState = (typeof RASCH_STATES)[number];
 
 export interface RaschStudentView {
   studentId: string;
   studentName: string | null;
-  /** Standart ball 0..100 (o'rtacha 50, σ = 10, bir xona). */
+  /** Bir xona; yangi hisobda 0..75, eskisida (`legacy`) 0..100. */
   standardScore: number;
   /** null — daraja chegarasidan past. */
   level: RaschLevel | null;
@@ -354,9 +359,17 @@ export interface RaschStudentView {
 
 export interface TestRaschView {
   testId: string;
+  state: RaschState;
+  /** T-541 gacha tugagan test: oʻsha paytdagi hisobda qoladi. */
+  legacy: boolean;
   attempts: number;
-  /** false — topshiruvchi yetarli emas (`needed` ta kerak), `students` bo'sh. */
+  /** false — topshiruvchi yetarli emas (`needed` ta kerak) yoki `state` ≠ `ok`; `students` boʻsh. */
   ready: boolean;
   needed: number;
+  /** Savollar qiyinligi hali hisobga olinmagan (`calibrateAt` tadan kam topshirgan). */
+  preliminary: boolean;
+  calibrateAt: number;
+  /** Fanda yozma qism bor (kimyo, biologiya, ona tili) — u bu ballga kirmaydi. */
+  testPartOnly: boolean;
   students: RaschStudentView[];
 }

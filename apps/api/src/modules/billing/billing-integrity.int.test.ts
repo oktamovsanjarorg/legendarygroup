@@ -124,6 +124,13 @@ describe('BR-11/12/13: invoice holati, storno va qarz summasi', () => {
     expect(await debtOf()).toBe('400000');
   });
 
+  it('BR-16 (T-544): bekor qilingan toʻlov roʻyxatda hech bir hisobni yopmaydi', async () => {
+    const res = await call('GET', `billing/payments?studentId=${studentId}`, 'admin');
+    const list = res.json<{ id: string; allocations: unknown[] }[]>();
+    const reversed = list.filter((p) => p.id === paymentA || p.id === paymentB);
+    expect(reversed.map((p) => p.allocations)).toEqual([[], []]);
+  });
+
   it('BR-12: parallel toʻlovlar bitta qatorni ortiqcha yopmaydi; ortigʻi avans', async () => {
     const [a, b] = await Promise.all([pay('300000'), pay('300000')]);
     const advances = [a.advance, b.advance].map(BigInt).reduce((x, y) => x + y, 0n);

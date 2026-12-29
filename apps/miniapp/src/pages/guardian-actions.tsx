@@ -21,7 +21,7 @@ export function GuardianPayPage() {
   const navigate = useNavigate();
   const children = useChildren();
   const ids = children.data?.map((c) => c.id) ?? [];
-  const [childId] = useSelectedChild(ids);
+  const [childId, selectChild] = useSelectedChild(ids);
   const card = usePaymentCard();
   const payments = useChildPayments(childId);
   const submit = useSubmitReceipt();
@@ -48,7 +48,8 @@ export function GuardianPayPage() {
             {picker.input}
             <PayView
               childTabs={(children.data ?? []).map((ch) => ({ id: ch.id, name: ch.fullName }))}
-              initialChild={childId ?? ''}
+              childId={childId ?? ''}
+              onChild={selectChild}
               debt={payments.data?.debt ?? 0n}
               card={c}
               file={picker.state}
