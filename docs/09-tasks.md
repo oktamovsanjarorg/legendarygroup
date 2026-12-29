@@ -1596,6 +1596,12 @@
 - **Sabab (egasi, 2026-12-26):** hamma sahifa koʻrigi; koʻrinish oʻzgarmaydi, faqat xato tuzatiladi. **Talablar:** FR-GRD-5, FR-RPT-2, FR-RPT-3, BR-16, BR-17, BR-18, BR-30, BR-33 · **Bajaruvchi:** Claude
 - **Bajarildi:** tasdiqlash soʻrovida (Mini App, veb, roʻyxat) oʻquvchi, guruh, summa va kun (`ApprovalRequest.subject`); «Uy vazifasi» oʻrtachasidan faollik ajratildi (Natijalar, ota-ona xulosasi, `averageActivityGrade`) — reyting bali oʻzgarmadi; veb bosh sahifada «09:00»; `CopyField` uzun qiymatni sindiradi; 320 px da usul filtri sigʻadi. Migratsiya yoʻq.
 
+### ✅ T-546 · Ota-onaga oʻquvchining oʻrni (reyting) umuman koʻrsatilmaydi
+
+- **Sabab (egasi):** «ota-onaga oʻquvchini reytingini koʻrsatmaslik kerak». **Talablar:** FR-RPT-3, Q-42 · **Bajaruvchi:** Claude
+- **Bajarildi:** oylik xulosa shablonidan «Guruhdagi oʻrni» qatori olib tashlandi (payload'da kelsa ham chiqmaydi); ota-ona «Natijalar»idagi fayl izohida oʻrin tilga olinmaydi. API (`progress`, `results/student`), PDF/Excel va test sahifasi avvaldan yashirardi — endi fayl va oylik xabar ham test bilan qoplangan.
+- Testlar: `notification.policy.test.ts`, `guardian-no-rank.test.ts`, `reports.int.test.ts`, `results.int.test.ts`.
+
 ### ✅ T-544 · Sinov nusxasi tekshiruvi: davomat, bot va ota-ona sahifasi
 
 - **Sabab (29.12.2026 tekshiruvi, har biri qizil test bilan isbotlangan).** **Talablar:** FR-ATT-6, BR-16, BR-30, BR-31, BR-31a, FR-PAY-3, FR-RPT-2/3 · **Bajaruvchi:** Claude
