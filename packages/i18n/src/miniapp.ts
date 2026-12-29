@@ -28,6 +28,7 @@ import { teacherHomeMessages } from './miniapp-teacher-home.js';
 import { debtorMessages } from './miniapp-debtors.js';
 import { sideMenuMessages } from './miniapp-side-menu.js';
 import { todoMessages } from './miniapp-todo.js';
+import { bottomNavMessages } from './miniapp-bottom-nav.js';
 import { webMessages } from './web.js';
 import { chatUiMessages } from './miniapp-chat.js';
 import { oralMessages } from './miniapp-oral.js';
@@ -47,6 +48,7 @@ export const miniappMessages = {
     title: 'Qaysi rolda kirasiz?',
     hint: 'Tanlovingiz eslab qolinadi. Keyin sozlamalarda almashtirishingiz mumkin.',
   },
+  bottomNav: bottomNavMessages,
   receiptSent: 'Chek PDF bot chatiga yuborildi.',
   home: {
     greeting: 'Xush kelibsiz, {name}!',

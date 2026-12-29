@@ -1,56 +1,30 @@
 import {
+  DeskActionBar,
   ForbiddenState,
   OfflineBanner,
-  type SideNavGroup,
-  TAB_BAR_SPACE,
-  TabBar,
   type TabItem,
   useBackButton,
   useHaptic,
   useDesktopFullscreen,
   useSettingsButton,
-  useTyping,
   useWebApp,
   useWide,
 } from '@lg/ui-tg';
-import type { CSSProperties } from 'react';
 import { Outlet, useNavigate, useRouter, useRouterState } from '@tanstack/react-router';
 import { useLessonQueueFlush } from './data/queue-flush.js';
+import { BottomNav, bottomSpace, useBottomNav } from './bottom-nav.js';
 import { DeskShell } from './desk/desk-shell.js';
 import { ExpandBanner } from './desk/expand-banner.js';
+import { useLeaveGuard } from './leave-guard.js';
 import { useNavModel } from './nav-model.js';
 import { ParentBar } from './parent-bar.js';
 import { NotSavedBar } from './not-saved-bar.js';
 import { MenuHint } from './menu-hint.js';
-import { activeTab, hasMore } from './phone-nav.js';
+import { hasMore } from './phone-nav.js';
 import { SplitView, useSplit } from './split-view.js';
 import { StaffViewBar } from './staff-view-bar.js';
 import { useMe } from './session/session.js';
 import { useOnline } from './use-online.js';
-
-/** Ochiq suhbat butun ekranda (Telegramdagidek): pastida yozish maydoni bor. */
-const IN_CHAT = /^\/staff\/chat\/(?!new$)/;
-
-/**
- * Qaysi navigatsiya ko'rinadi: keng ekranda — yon panel, telefonda — pastki menyu. «Yana»si bor rolda (xodim, ustoz) u ichki
- * sahifalarda ham turadi (T-545): istalgan joydan boshqa bo'limga o'tiladi.
- */
-function shellFlags(o: {
-  path: string;
-  tabs: readonly TabItem[];
-  side: readonly SideNavGroup[];
-  wide: boolean;
-  typing: boolean;
-}) {
-  const { path, tabs, side, wide, typing } = o;
-  const isRoot = path === '/' || tabs.some((t) => t.to === path);
-  return {
-    // Klaviatura ochiq — menyu yashirinadi (aks holda klaviatura ustiga sakraydi, T-175).
-    showTabs:
-      !wide && !typing && tabs.length > 0 && (isRoot || (hasMore(tabs) && !IN_CHAT.test(path))),
-    showSide: wide && side.some((g) => g.items.length > 0),
-  };
-}
 
 /** Telegram «Orqaga»: bosh sahifadan boshqa hamma ekranda, tablarda ham bor. */
 function useShellBack(path: string) {
@@ -80,15 +54,9 @@ const SAFE = {
   paddingRight: 'var(--lg-safe-right, 0px)',
 };
 
-/** Panel hech narsani yopmaydi: sahifa ostida shuncha joy qoladi. */
-const TAB_SPACE = {
-  '--lg-tab-space': TAB_BAR_SPACE,
-  paddingBottom: 'var(--lg-tab-space)',
-} as CSSProperties;
-
 /**
  * Mini App qobig'i: offline chiziq, xavfsiz zona, Telegram BackButton (ichki ekranlarda),
- * menyudagi "Sozlamalar" (C-04), rolga qarab pastki menyu.
+ * menyudagi "Sozlamalar" (C-04), rolga qarab pastki menyu yoki «Asosiy» + sahifaning tugmasi (T-565).
  * Kompyuterda (T-164, T-174) — pastki menyu o'rniga `DeskShell`: yon panel, qidiruv, yordamchi.
  */
 export function AppLayout() {
@@ -99,13 +67,9 @@ export function AppLayout() {
   const wide = useWide();
   const me = useMe();
   const { tabs, side } = useNavModel();
-  const { showTabs, showSide } = shellFlags({
-    path,
-    tabs,
-    side,
-    wide,
-    typing: useTyping(),
-  });
+  const showSide = wide && side.some((g) => g.items.length > 0);
+  const bottom = useBottomNav(path, tabs, showSide);
+  const { leave, sheet } = useLeaveGuard();
   const split = useSplit(path);
   useDesktopFullscreen(useWebApp(), side.length > 1);
   const go = useTabGo(path, tabs);
@@ -124,20 +88,30 @@ export function AppLayout() {
           {split ? (
             <SplitView split={split.split} detail={split.detail} />
           ) : (
-            <div className="mx-auto w-full max-w-5xl px-4 py-3">
-              <Outlet />
+            <div className="flex min-h-[calc(100vh-3.5rem)] flex-col">
+              <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-3">
+                <Outlet />
+              </div>
+              <DeskActionBar />
             </div>
           )}
         </DeskShell>
       ) : (
-        <div style={showTabs ? TAB_SPACE : undefined}>
-          {showTabs && path === '/' && hasMore(tabs) && (
+        <div style={bottomSpace(bottom)}>
+          {bottom.mode === 'menu' && path === '/' && hasMore(tabs) && (
             <MenuHint kind={me.activeRole === 'teacher' ? 'teacher' : 'staff'} />
           )}
           <Outlet />
         </div>
       )}
-      {showTabs && <TabBar items={tabs} active={activeTab(tabs, path)} onSelect={go} />}
+      <BottomNav
+        {...bottom}
+        path={path}
+        tabs={tabs}
+        onTab={(tab) => (tab.to === path ? go(tab) : leave(() => go(tab)))}
+        onHome={() => leave(() => void navigate({ to: '/' }))}
+      />
+      {sheet}
     </div>
   );
 }

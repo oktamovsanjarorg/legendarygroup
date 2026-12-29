@@ -1,5 +1,5 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { LoadingState, PassiveControls } from '@lg/ui-tg';
+import { DeskActionBar, LoadingState, PassiveControls } from '@lg/ui-tg';
 import { Outlet } from '@tanstack/react-router';
 import { MousePointerClick } from 'lucide-react';
 import { Suspense, useState } from 'react';
@@ -86,19 +86,31 @@ export function SplitView({ split, detail }: { split: Split; detail: boolean }) 
     <div className={`flex min-h-[calc(100vh-3.5rem)] ${full ? 'lg-chat-split' : ''}`}>
       <section
         aria-label={t.split.list}
-        className={`sticky top-14 h-[calc(100vh-3.5rem)] shrink-0 overflow-y-auto border-r border-border ${full ? 'w-[360px]' : 'w-[420px] px-2'}`}
+        className={`sticky top-14 flex h-[calc(100vh-3.5rem)] shrink-0 flex-col overflow-y-auto border-r border-border ${full ? 'w-[360px]' : 'w-[420px]'}`}
       >
-        <PassiveControls active={detail}>
-          <Suspense fallback={<LoadingState />}>
-            <List key={split.list} />
-          </Suspense>
-        </PassiveControls>
+        <div className={full ? 'h-full shrink-0' : 'shrink-0 grow px-2'}>
+          <PassiveControls active={detail}>
+            <Suspense fallback={<LoadingState />}>
+              <List key={split.list} />
+            </Suspense>
+          </PassiveControls>
+        </div>
+        {!detail && <DeskActionBar />}
       </section>
       <div className={`min-w-0 flex-1 ${full ? 'h-[calc(100vh-3.5rem)]' : ''}`}>
         {detail ? (
-          <div className={full ? 'h-full' : 'mx-auto max-w-3xl px-4 py-3'}>
-            <Outlet />
-          </div>
+          full ? (
+            <div className="h-full">
+              <Outlet />
+            </div>
+          ) : (
+            <div className="flex min-h-full flex-col">
+              <div className="mx-auto w-full max-w-3xl flex-1 px-4 py-3">
+                <Outlet />
+              </div>
+              <DeskActionBar />
+            </div>
+          )
         ) : Pick ? (
           <Suspense fallback={<LoadingState />}>
             <Pick />

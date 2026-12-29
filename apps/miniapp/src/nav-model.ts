@@ -50,7 +50,9 @@ export function useNavModel(): {
       : [
           {
             key: 'main',
-            items: teacher ? teacherSide(tabs, me.permissions, chat.data) : withBadge,
+            items: teacher
+              ? teacherSide(tabs, me.permissions, chat.data)
+              : tabs.map((x) => ({ ...x, inner: insideOf(x.to) })),
           },
         ],
   };

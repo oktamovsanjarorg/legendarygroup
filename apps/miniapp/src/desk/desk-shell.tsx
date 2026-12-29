@@ -24,7 +24,12 @@ const StaffAssistantPage = staff('StaffAssistantPage');
 const ASSISTANT_PATH = '/staff/assistant';
 
 /** Buyruqlar: barcha bo'limlar + yozilganga qarab o'quvchilar va yordamchiga savol. */
-function useCommands(side: readonly SideNavGroup[], query: string, openAssistant: () => void) {
+function useCommands(
+  side: readonly SideNavGroup[],
+  query: string,
+  /** `null` — yordamchiga ruxsat yoʻq. */
+  openAssistant: (() => void) | null,
+) {
   const navigate = useNavigate();
   const chat = useAssistantChat();
   const students = useQuickStudents(query);
@@ -49,17 +54,19 @@ function useCommands(side: readonly SideNavGroup[], query: string, openAssistant
       icon: UserRound,
       run: () => void navigate({ to: '/staff/student/$id', params: { id: s.id } }),
     })),
-    after: [
-      {
-        key: 'ask',
-        label: d.ask.replace('{q}', q),
-        icon: Sparkles,
-        run: () => {
-          openAssistant();
-          chat.ask(q);
-        },
-      },
-    ],
+    after: openAssistant
+      ? [
+          {
+            key: 'ask',
+            label: d.ask.replace('{q}', q),
+            icon: Sparkles,
+            run: () => {
+              openAssistant();
+              chat.ask(q);
+            },
+          },
+        ]
+      : [],
   });
   return { commands, dynamic };
 }
@@ -75,6 +82,19 @@ function Assistant({ onClose }: { onClose: () => void }) {
       </PassiveControls>
     </AssistantPanel>
   );
+}
+
+/** Yuqori panel asboblari: yordamchi — ruxsati borga (server ham shuni talab qiladi), qidiruv — xodimga. */
+function useDeskTools(openSearch: () => void, toggleAssistant: () => void) {
+  const { activeRole, permissions } = useMe();
+  const search = activeRole !== 'student' && activeRole !== 'guardian';
+  const assistant = permissions.includes('student.manage');
+  useHotkey('k', openSearch, search);
+  useHotkey('j', toggleAssistant, assistant);
+  return {
+    onSearch: search ? openSearch : undefined,
+    onAssistant: assistant ? toggleAssistant : undefined,
+  };
 }
 
 /**
@@ -97,9 +117,12 @@ export function DeskShell(p: {
   const [query, setQuery] = useState('');
   const openPalette = useCallback(() => setPalette(true), []);
   const toggleAssistant = useCallback(() => setAssistant((a) => !a), []);
-  useHotkey('k', openPalette);
-  useHotkey('j', toggleAssistant);
-  const { commands, dynamic } = useCommands(p.side, palette ? query : '', () => setAssistant(true));
+  const tools = useDeskTools(openPalette, toggleAssistant);
+  const { commands, dynamic } = useCommands(
+    p.side,
+    palette ? query : '',
+    tools.onAssistant ? () => setAssistant(true) : null,
+  );
   // Yordamchi sahifasining o'zida panel kerak emas.
   const panel = assistant && p.path !== ASSISTANT_PATH;
 
@@ -119,13 +142,7 @@ export function DeskShell(p: {
         }
       />
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar
-          onBack={p.onBack}
-          mod={mod}
-          onSearch={openPalette}
-          assistant={panel}
-          onAssistant={toggleAssistant}
-        />
+        <TopBar onBack={p.onBack} mod={mod} assistant={panel} {...tools} />
         <div className="min-w-0 flex-1">{p.children}</div>
       </div>
       {panel && <Assistant onClose={() => setAssistant(false)} />}
