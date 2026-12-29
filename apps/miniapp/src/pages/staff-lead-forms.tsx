@@ -17,7 +17,7 @@ import {
 } from '../data/staff-leads.js';
 import { emptyNewStudent, useOpenGroups } from '../data/staff-new.js';
 import { useCourses, useUpcomingLessons } from '../data/staff-org.js';
-import { useTitulCode } from '../data/titul-code.js';
+import { useHeldCode, useTitulCode } from '../data/titul-code.js';
 import { LeadFormView, LeadTrialView, ReasonView } from '../screens/staff/lead-forms.js';
 import { NewStudentView } from '../screens/staff/new-student.js';
 import { useAddedSheet } from './added-sheet.js';
@@ -137,6 +137,7 @@ function ConvertForm({ lead }: { lead: LeadDto }) {
   const extra = { firstMonthFull: month.firstMonthFull, teacherCode: titul.teacherCode };
   const duplicate = save.error instanceof ApiError && save.error.code === 'POSSIBLE_DUPLICATE';
   const added = useAddedSheet();
+  const shownCode = useHeldCode(titul, save.isPending || added.open);
   const submit = (allowDuplicate: boolean) =>
     save.mutate(
       { path: 'convert', body: convertRequest(form, allowDuplicate, extra) },
@@ -160,7 +161,7 @@ function ConvertForm({ lead }: { lead: LeadDto }) {
             groups={list}
             form={form}
             firstMonth={month.view}
-            titul={titul}
+            titul={shownCode}
             saving={save.isPending || month.loading}
             onForm={setForm}
             onSave={() => submit(false)}

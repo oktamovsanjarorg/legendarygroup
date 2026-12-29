@@ -71,8 +71,18 @@ const suggestion = (q: URLSearchParams): TeacherCodeSuggestion => {
   };
 };
 
+/** Saqlangach yozilgan 230 — endi shu oʻquvchining oʻziniki, server uni band deydi. */
+function checked(q: URLSearchParams, saved: boolean, checks: { before: number; after: number }) {
+  const answer = suggestion(q);
+  if (q.get('code') !== '230') return answer;
+  checks[saved ? 'after' : 'before'] += 1;
+  return saved ? { ...answer, takenBy: 'Normatov Jahongir' } : answer;
+}
+
 function open(permissions: string[] = ['student.manage']) {
   const sent: { path: string; body: unknown }[] = [];
+  /** «230 boʻshmi» soʻrovlari: saqlashdan oldingi va keyingi. */
+  const checks = { before: 0, after: 0 };
   const user = { id: 'u1', fullName: 'Ali Valiyev', roles: ['director'], activeRole: 'director' };
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
     const path = String(url).replace('/api', '');
@@ -84,7 +94,7 @@ function open(permissions: string[] = ['student.manage']) {
     }
     const [name = '', query] = path.split('?');
     if (name === '/teacher-codes/suggestion')
-      return json(200, suggestion(new URLSearchParams(query)));
+      return json(200, checked(new URLSearchParams(query), sent.length > 0, checks));
     if (name === '/billing/first-month') return json(200, QUOTE);
     const body = DATA[name];
     return body ? json(200, body) : json(404, { code: 'NOT_FOUND' });
@@ -92,7 +102,7 @@ function open(permissions: string[] = ['student.manage']) {
   narrow();
   const wa = appWebApp();
   render(<App webApp={wa} clock={CLOCK} />);
-  return { wa, sent };
+  return { wa, sent, checks };
 }
 const press = async (name: string | RegExp) =>
   fireEvent.click(await screen.findByRole('button', { name }));
@@ -142,6 +152,18 @@ describe('T-554: titul kodi formada', () => {
     act(() => wa.MainButton.click());
     await waitFor(() => expect(sent).toHaveLength(1));
     expect(enrollment(sent)).toMatchObject({ groupId: 'g1', teacherCode: 230 });
+  });
+
+  it('T-558: oʻz kodi bilan qoʻshilgach forma shu kodni «band» demaydi', async () => {
+    const { wa, checks } = await newStudent();
+    await type('230');
+    await waitFor(() => expect(checks.before).toBe(1));
+    act(() => wa.MainButton.click());
+    await screen.findByRole('dialog');
+    await waitFor(() => expect(checks.after).toBe(1));
+    await act(() => new Promise((ok) => setTimeout(ok, 50)));
+    expect(screen.queryByText(/230 band/)).toBeNull();
+    expect(screen.getByText(c.typed)).toBeTruthy();
   });
 
   it('T-558: qoʻshildi → QR oynasi (guruhi, titul kodi); «Yana» — guruh qoladi, forma toza', async () => {

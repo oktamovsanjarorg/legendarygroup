@@ -1721,5 +1721,6 @@
 - **Bajarildi — baza:** `join_invites` (0071, faqat yangi jadval).
 - **Bajarildi — server va bot:** `POST students/:id/self-invite`, `GET/POST/DELETE groups/:groupId/invite`, `POST invite-sheets/send` (PDF bot chatiga), ichki `join-invite/peek`; bot `st_` va `g_` havolalari; «Ota-onangizni ulang» xabarida QR. Mavjud ota-ona havolasi (`gi_`) va varaqlari shu tizimga qoʻshildi, ikkinchi yoʻl yoʻq.
 - **Bajarildi — ekranlar:** bitta umumiy panel (QR, kattalashtirish, yuborish, nusxa): oʻquvchi qoʻshilgach, oʻquvchi kartasi, guruh (xodim va ustoz), xodim qoʻshilganda va kartasida, oʻquvchining oʻz ota-onasi, bogʻlanish soʻrovlari, web panel kirish sahifasi.
+- **Bajarildi — kompyuter kengligi (egasi, 2026-12-30, «har bir page kompyuter size da ham chiroyli»):** «Yangi oʻquvchi», QR va taklif oynalari, titul kodi, «Yangi oʻquvchilar» 900 px dan kengda yonma-yon ustunlarda; oynalar oʻrtada, sichqoncha va klaviatura bilan ishlaydi. Bitta sahifa kodi, telefon koʻrinishi oʻzgarmagan.
 - **Yangi paket:** `qrcode` 1.5.4 (`ui-core`, bot) — web panelda bor edi, umumiy joyga koʻchdi.
-- Testlar: `join-invites.int.test.ts`, `join-invite.test.ts`, `invite.test.tsx`, `invite-places.test.ts` (havola bor joyda QR borligini tekshiradi), `qr.test.ts`.
+- Testlar: `join-invites.int.test.ts`, `join-invite.test.ts`, `invite.test.tsx`, `invite-places.test.ts` (havola bor joyda QR borligini tekshiradi), `qr.test.ts`, `dialog-keys.test.tsx`.

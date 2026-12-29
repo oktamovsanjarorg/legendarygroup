@@ -5,7 +5,7 @@ import {
   type TeacherCodeSuggestion,
 } from '@lg/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDebounced } from '../desk/desk-data.js';
 import { useApi } from './deps.js';
 
@@ -104,6 +104,19 @@ export function useTitulCode(groupId: string, studentId?: string) {
     teacherCode: code ?? undefined,
     reset: () => setTyped(null),
   };
+}
+
+/**
+ * Saqlangach kod shu oʻquvchiniki boʻladi va server uni «band» deydi. `hold` (saqlanyapti yoki
+ * qoʻshildi) paytida forma saqlangan kodni koʻrsatib turadi.
+ */
+export function useHeldCode<T extends { view: TitulCode | null }>(titul: T, hold: boolean): T {
+  const { view } = titul;
+  const last = useRef(view);
+  useEffect(() => {
+    if (!hold) last.current = view;
+  });
+  return hold ? { ...titul, view: last.current } : titul;
 }
 
 /** Kartadagi kodlar: oʻquvchining har bir ustozida (ustoz — faqat oʻzinikini koʻradi). */

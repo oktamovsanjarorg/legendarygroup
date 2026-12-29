@@ -5,9 +5,13 @@ import { createFakeWebApp } from '@lg/ui-tg/testing';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { narrow } from '../../test-webapp.js';
 import { JoinGroupView, JoinRequestsView } from './join-requests.js';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 const wrap = (ui: ReactNode) =>
   render(<TelegramProvider webApp={createFakeWebApp()}>{ui}</TelegramProvider>);
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
@@ -61,6 +65,23 @@ describe('T-229 Yangi oʻquvchilar (Mini App)', () => {
       />,
     );
     expect(screen.getByText(j.empty)).toBeTruthy();
+  });
+
+  it('T-558: kompyuterda har soʻrov alohida kartada, telefonda — bitta roʻyxat', () => {
+    const on = { onLink: vi.fn(), onGroup: vi.fn(), onInvited: vi.fn(), onReject: vi.fn() };
+    const items = [req, { ...req, id: 'r2', fullName: 'Aliyev Vali' }];
+    narrow();
+    wrap(<JoinRequestsView items={items} {...on} />);
+    expect(screen.getAllByRole('list')).toHaveLength(1);
+    cleanup();
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: q.includes('min-width'),
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    wrap(<JoinRequestsView items={items} {...on} />);
+    expect(screen.getAllByRole('list')).toHaveLength(2);
+    expect(button(/Aliyev Vali/)).toBeTruthy();
   });
 
   it('guruh tanlash: guruh bosilsa — oʻsha guruh', () => {

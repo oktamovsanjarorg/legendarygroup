@@ -14,7 +14,7 @@ import {
   useCreateStudent,
   useOpenGroups,
 } from '../data/staff-new.js';
-import { useTitulCode } from '../data/titul-code.js';
+import { useHeldCode, useTitulCode } from '../data/titul-code.js';
 import { NewStudentView } from '../screens/staff/new-student.js';
 import { useAddedSheet } from './added-sheet.js';
 import { DraftNotice, ErrorNotice } from './notice.js';
@@ -65,6 +65,7 @@ export function StaffNewPage() {
       titul.reset();
     },
   });
+  const shownCode = useHeldCode(titul, create.isPending || added.open);
   const save = (allowDuplicate: boolean) =>
     create.mutate(newStudentRequest(form, allowDuplicate, extra), {
       onSuccess: (s) => {
@@ -87,7 +88,7 @@ export function StaffNewPage() {
             onForm={setForm}
             onSave={() => save(false)}
             firstMonth={month.view}
-            titul={titul}
+            titul={shownCode}
             done={added.open}
             notice={!added.open && <Existing fullName={form.fullName} phone={form.phone} />}
           />
