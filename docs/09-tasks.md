@@ -1615,6 +1615,11 @@
 - **Sabab (T-537 koʻrigi, 2026-12-26):** ikki guruhda oʻqiydigan oʻquvchi bir guruhdan ketgan boʻlsa, uning BR-5/9 krediti keyingi oyda ikkinchi guruh qatoridan ayriladi. Ketgan sana keyingi oyga surilganda kredit yangi qatorga yana qoʻllanardi. **Talablar:** BR-5, BR-9, BR-51 · **Bajaruvchi:** Claude
 - **Bajarildi:** `correctTuition` boshqa guruhda berilgan qismni ayiradi (`elsewhere`); testlar — `date-correction.int.test.ts` (avval qizil), domen property testi. Migratsiya yoʻq.
 
+### ✅ T-542 · Guruh almashish, toʻxtatish va «Toʻlov holati»da pul xatolari
+
+- **Sabab (egasi, 2026-12-29):** toʻliq tekshiruv. **Talablar:** BR-3, BR-4, BR-5, BR-12, Q-94, Q-96, Q-102, Q-103 · **Bajaruvchi:** Claude
+- **Bajarildi:** «Toʻlov holati» chiqib ketgan guruhning 0 qilingan oyini qarz qilib qaytarmaydi va BR-5 kreditini saqlaydi; toʻxtatilgan guruh krediti bir marta beriladi; toʻxtab turganda keyingi kunga yozilgan oʻquvchi hisobsiz qolmaydi; xato koʻchirish olib tashlansa oʻquvchi eski guruhiga qaytadi; rejalangan koʻchish oyi va toʻxtatilgan guruhdan koʻchgan oy yoʻqolmaydi; bekor qilingan qoplovchi dars krediti beriladi; toʻlov avval eski **oy**ni yopadi; yakunlangan guruhning kelajakdagi qoʻshimcha darslari bekor boʻladi. Testlar: `credit-once.int.test.ts`, `group-change.int.test.ts` (avval qizil). Migratsiya yoʻq.
+
 ### ✅ T-540 · «Testlar» boʻlimi sinovida topilgan xatolar
 
 - **Sabab (egasi, 2026-12-28):** «Testlar» boʻlimini boshidan oxirigacha sinab koʻrish. **Talablar:** FR-TST-1…7, BR-44, BR-45 · **Bajaruvchi:** Claude
