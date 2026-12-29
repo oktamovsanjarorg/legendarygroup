@@ -1,8 +1,8 @@
 import type { ExpenseItem } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
-import { useHaptic } from '@lg/ui-tg';
+import { ForbiddenState, QuickActions, useHaptic } from '@lg/ui-tg';
 import { useNavigate, useParams, useRouter } from '@tanstack/react-router';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useAssistantDraft } from '../data/assistant.js';
 import { useClock } from '../data/deps.js';
 import { QueryView } from '../data/query-view.js';
@@ -17,15 +17,45 @@ import {
   usePnl,
   useSaveExpense,
 } from '../data/staff-finance.js';
+import { type StaffMenuItem, staffMenuFor } from '../data/staff-menu.js';
 import { ExpenseView } from '../screens/staff/expense.js';
-import { FinanceView } from '../screens/staff/finance.js';
+import { FinanceView, MoneyHomeView } from '../screens/staff/finance.js';
+import { MenuRows, quickActions } from '../screens/staff/more.js';
 import { useOpenFile } from '../data/open-file.js';
 import { useMe } from '../session/session.js';
 import { DraftNotice, ErrorNotice } from './notice.js';
 import { useFilePicker } from './use-file-picker.js';
 
-/** MS-27 Moliya (T-143, T-156): `finance.view`; xarajatlar ro'yxati — `expense.manage`. */
+/** «Moliya» tabi (T-545): foyda — `finance.view` bilan, pul ishlari — har birining oʻz ruxsati bilan. */
 export function StaffFinancePage() {
+  const { permissions } = useMe();
+  const navigate = useNavigate();
+  const items = staffMenuFor(permissions).money;
+  const open = (i: StaffMenuItem) => void navigate({ to: i.to });
+  if (permissions.includes('finance.view'))
+    return (
+      <PnlPage
+        links={
+          // Xarajat qoʻshish — shu sahifadagi roʻyxat ustida bor.
+          <QuickActions
+            items={quickActions(
+              items.filter((i) => i.key !== 'addExpense'),
+              open,
+            )}
+          />
+        }
+      />
+    );
+  if (items.length === 0) return <ForbiddenState onHome={() => void navigate({ to: '/' })} />;
+  return (
+    <MoneyHomeView>
+      <MenuRows items={items} onOpen={open} />
+    </MoneyHomeView>
+  );
+}
+
+/** MS-27 Moliya (T-143, T-156): `finance.view`; xarajatlar ro'yxati — `expense.manage`. */
+function PnlPage({ links }: { links: ReactNode }) {
   const navigate = useNavigate();
   const canExpense = useMe().permissions.includes('expense.manage');
   const current = useClock().today().slice(0, 7);
@@ -41,6 +71,7 @@ export function StaffFinancePage() {
             pnl={d}
             period={period}
             current={current}
+            links={links}
             expenses={canExpense ? (expenses.data ?? []) : null}
             onPeriod={(step) => setPeriod(shiftPeriod(period, step))}
             onAdd={() => void navigate({ to: '/staff/expenses/new' })}
@@ -53,7 +84,7 @@ export function StaffFinancePage() {
   );
 }
 
-/** Saqlangach — kelgan ekranga (Ko'proq yoki Moliya). */
+/** Saqlangach — kelgan ekranga (Yana yoki Moliya). */
 function useDone() {
   const haptic = useHaptic();
   const router = useRouter();

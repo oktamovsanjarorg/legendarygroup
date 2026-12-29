@@ -1,4 +1,4 @@
-import { act, cleanup, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { canGoFullscreen, useTyping } from './desk.js';
 import { createFakeWebApp } from './testing.js';
@@ -15,6 +15,8 @@ function Probe() {
   );
 }
 
+const wait = (ms: number) => act(() => new Promise((ok) => setTimeout(ok, ms)));
+
 describe('desk (T-175)', () => {
   it('brauzerdagi Telegram ham kompyuter mijozi; telefon — yoʻq', () => {
     expect(canGoFullscreen(createFakeWebApp({ platform: 'webk', version: '8.0' }))).toBe(true);
@@ -27,7 +29,19 @@ describe('desk (T-175)', () => {
     act(() => r.getByLabelText('matn').focus());
     expect(r.getByText('yozyapti')).toBeTruthy();
     act(() => r.getByLabelText('belgi').focus());
-    await act(() => new Promise((ok) => setTimeout(ok, 5)));
+    await wait(200);
+    expect(r.getByText('yoq')).toBeTruthy();
+  });
+
+  it('T-545: bosish tugamaguncha «yozyapti» turadi — menyu barmoq ostida chiqib qolmaydi', async () => {
+    const r = render(<Probe />);
+    act(() => r.getByLabelText('matn').focus());
+    fireEvent.pointerDown(r.getByLabelText('belgi'));
+    act(() => r.getByLabelText('belgi').focus());
+    await wait(250);
+    expect(r.getByText('yozyapti')).toBeTruthy();
+    fireEvent.pointerUp(r.getByLabelText('belgi'));
+    await wait(200);
     expect(r.getByText('yoq')).toBeTruthy();
   });
 });

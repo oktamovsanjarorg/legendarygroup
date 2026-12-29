@@ -134,9 +134,9 @@ export const staffOrgMessages = {
     restore: 'Arxivdan chiqarish',
     archiveAsk: 'Yangi guruh ochishda koʻrinmaydi. Istalgan payt qaytarish mumkin.',
   },
-  /** MS-22 Darslar kalendari (T-151). */
+  /** MS-22 Dars jadvali (T-151). */
   staffCalendar: {
-    title: 'Darslar',
+    title: 'Dars jadvali',
     prevWeek: 'Oldingi hafta',
     nextWeek: 'Keyingi hafta',
     empty: 'Bu kuni dars yoʻq',

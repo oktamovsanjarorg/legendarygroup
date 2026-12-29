@@ -1,9 +1,9 @@
-/** Yon panel boʻlimlari (T-530): qisqa menyu, kam ishlatiladigani — «Boshqa boʻlimlar» ichida. */
+/** Menyu boʻlimlari (T-545): «Yana» sahifasi va kompyuterdagi yon menyuda bir xil. */
 export const sideMenuMessages = {
   sideMenu: {
-    lessons: 'Kundalik',
+    study: 'Oʻqish',
     money: 'Pul',
     center: 'Markaz',
-    other: 'Boshqa boʻlimlar',
+    other: 'Boshqa imkoniyatlar',
   },
 } as const;

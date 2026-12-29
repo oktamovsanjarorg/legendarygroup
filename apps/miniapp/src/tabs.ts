@@ -9,12 +9,13 @@ import {
   ClipboardCheck,
   Ellipsis,
   House,
-  LayoutGrid,
+  Menu,
   UserCheck,
   UserRound,
   Users,
   Wallet,
 } from 'lucide-react';
+import { MONEY_PERMISSIONS } from './data/staff-menu.js';
 
 const TEACHER_TABS: readonly TabItem[] = [
   { screen: 'MT-01', to: '/', label: t.tabs.today, icon: CalendarCheck },
@@ -40,8 +41,8 @@ export const GUARDIAN_TABS: readonly RoleTab[] = [
   { screen: 'MG-08', to: '/more', label: t.gtabs.more, icon: Ellipsis },
 ];
 
-/** Ildizda ruxsati bo'lmagan tab ko'rsatilmaydi (masalan, `payment.create`siz Admin). */
-export type RoleTab = TabItem & { permission?: string };
+/** Ruxsati bo'lmagan tab ko'rsatilmaydi; bir nechta ruxsat — bittasi yetadi. */
+export type RoleTab = TabItem & { permission?: string | readonly string[] };
 
 /** Davomat (T-246): xodim har kuni belgilaydi. AI yordamchi — menyuda va kompyuterda yuqorida. */
 const ATTENDANCE_TAB: RoleTab = {
@@ -53,25 +54,10 @@ const ATTENDANCE_TAB: RoleTab = {
 };
 
 /**
- * Admin (Q-113): eng ko'p ishlatiladigan — o'quvchi topish va to'lov kiritish. Chek navbati va
- * so'rovlar «Bugun»da kutayotgan ishlar sifatida (son belgisi bilan).
+ * Direktor va administrator bir xil (T-545, Sanjar 2026-12-29): kundalik to'rtta va «Yana».
+ * Chek navbati va so'rovlar «Bugun»da kutayotgan ishlar sifatida (son belgisi bilan).
  */
-const ADMIN_TABS: readonly RoleTab[] = [
-  { screen: 'MS-01', to: '/', label: t.stabs.today, icon: CalendarCheck },
-  { screen: 'MS-04', to: '/staff/search', label: t.stabs.students, icon: Users },
-  ATTENDANCE_TAB,
-  {
-    screen: 'MS-07',
-    to: '/staff/pay',
-    label: t.stabs.pay,
-    icon: Wallet,
-    permission: 'payment.create',
-  },
-  { screen: 'MS-06', to: '/staff/more', label: t.stabs.menu, icon: LayoutGrid },
-];
-
-/** Director (Q-113): bosh sahifa, o'quvchilar, moliya, menyu. */
-const DIRECTOR_TABS: readonly RoleTab[] = [
+const STAFF_TABS: readonly RoleTab[] = [
   { screen: 'MS-01', to: '/', label: t.stabs.today, icon: CalendarCheck },
   { screen: 'MS-04', to: '/staff/search', label: t.stabs.students, icon: Users },
   ATTENDANCE_TAB,
@@ -80,9 +66,9 @@ const DIRECTOR_TABS: readonly RoleTab[] = [
     to: '/staff/finance',
     label: t.stabs.finance,
     icon: ChartLine,
-    permission: 'finance.view',
+    permission: MONEY_PERMISSIONS,
   },
-  { screen: 'MS-06', to: '/staff/more', label: t.stabs.menu, icon: LayoutGrid },
+  { screen: 'MS-06', to: '/staff/more', label: t.stabs.more, icon: Menu },
 ];
 
 const STUDENT_TABS: readonly TabItem[] = [
@@ -95,12 +81,12 @@ const STUDENT_TABS: readonly TabItem[] = [
 
 /**
  * Pastki menyu rolga qarab (11-ux §2, Q-113): Ustoz — Bugun/Guruhlarim/Testlar/Jadval/Yana; Ota-ona —
- * Asosiy/Natijalar/To'lovlar/Ko'proq; Admin — Bugun/O'quvchilar/Davomat/To'lov/Menyu;
- * Director — Bugun/O'quvchilar/Davomat/Moliya/Menyu; O'quvchi — Bugun/Testlar/Natijalar/Profil.
+ * Asosiy/Natijalar/To'lovlar/Ko'proq; Admin va Director — Bugun/O'quvchilar/Davomat/Moliya/Yana;
+ * O'quvchi — Bugun/Testlar/Natijalar/Profil.
  */
 export const TABS: Readonly<Record<RoleCode, readonly RoleTab[]>> = {
-  director: DIRECTOR_TABS,
-  admin: ADMIN_TABS,
+  director: STAFF_TABS,
+  admin: STAFF_TABS,
   teacher: TEACHER_TABS,
   guardian: [],
   student: STUDENT_TABS,
@@ -112,7 +98,7 @@ export const tabsFor = (
   table: Readonly<Record<RoleCode, readonly RoleTab[]>> = TABS,
 ): readonly RoleTab[] => {
   const list = (table[role] ?? []).filter(
-    (x) => !x.permission || permissions.includes(x.permission),
+    (x) => !x.permission || [x.permission].flat().some((p) => permissions.includes(p)),
   );
   return list.length >= 2 ? list : [];
 };

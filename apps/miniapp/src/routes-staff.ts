@@ -61,6 +61,7 @@ export const staffRoutes = [
   route('/staff/payroll/advances', staff('StaffAdvancesPage')),
   route('/staff/payroll/advances/new', staff('StaffAdvanceNewPage')),
   route('/staff/more', staff('StaffMorePage')),
+  route('/staff/more/other', staff('StaffOtherPage')),
   route('/staff/new', staff('StaffNewPage')),
   route('/staff/debtors', staff('StaffDebtorsPage')),
   route('/staff/pay', staff('StaffGroupPayPage')),

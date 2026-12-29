@@ -28,10 +28,10 @@ async function skipIntro(page: Page): Promise<void> {
   }
 }
 
-/** ☰ → «Boshqa boʻlimlar» (T-530: kam ishlatiladigan bandlar yig'ilgan) → panel. */
+/** «Yana» → «Boshqa imkoniyatlar» (T-545) → «Oʻquvchi va ota-ona koʻzi bilan». */
 async function openPanel(page: Page): Promise<void> {
-  await page.getByRole('button', { name: m.stabs.menu }).first().click();
-  await page.getByRole('button', { name: m.sideMenu.other }).click();
+  await page.getByRole('button', { name: m.stabs.more }).click();
+  await page.getByText(m.staffMore.other).click();
   await page.getByText(m.staffView.title).first().click();
 }
 

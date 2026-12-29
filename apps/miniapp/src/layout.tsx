@@ -13,6 +13,7 @@ import {
   useWebApp,
   useWide,
 } from '@lg/ui-tg';
+import type { CSSProperties } from 'react';
 import { Outlet, useNavigate, useRouter, useRouterState } from '@tanstack/react-router';
 import { useLessonQueueFlush } from './data/queue-flush.js';
 import { DeskShell } from './desk/desk-shell.js';
@@ -20,12 +21,19 @@ import { ExpandBanner } from './desk/expand-banner.js';
 import { useNavModel } from './nav-model.js';
 import { ParentBar } from './parent-bar.js';
 import { NotSavedBar } from './not-saved-bar.js';
-import { MenuFrame, navTitle, PhoneDrawer, phoneNav, usePhoneDrawer } from './phone-nav.js';
+import { MenuHint } from './menu-hint.js';
+import { activeTab, hasMore } from './phone-nav.js';
 import { SplitView, useSplit } from './split-view.js';
 import { StaffViewBar } from './staff-view-bar.js';
 import { useOnline } from './use-online.js';
 
-/** Qaysi navigatsiya ko'rinadi: telefonda — tab ildizida pastki menyu; keng ekranda — yon panel. */
+/** Ochiq suhbat butun ekranda (Telegramdagidek): pastida yozish maydoni bor. */
+const IN_CHAT = /^\/staff\/chat\/(?!new$)/;
+
+/**
+ * Qaysi navigatsiya ko'rinadi: keng ekranda — yon panel, telefonda — pastki menyu. Xodimda u ichki
+ * sahifalarda ham turadi (T-545): istalgan joydan boshqa bo'limga o'tiladi.
+ */
 function shellFlags(o: {
   path: string;
   tabs: readonly TabItem[];
@@ -37,22 +45,32 @@ function shellFlags(o: {
   const isRoot = path === '/' || tabs.some((t) => t.to === path);
   return {
     // Klaviatura ochiq — menyu yashirinadi (aks holda klaviatura ustiga sakraydi, T-175).
-    showTabs: !wide && !typing && isRoot && tabs.length > 0,
+    showTabs:
+      !wide && !typing && tabs.length > 0 && (isRoot || (hasMore(tabs) && !IN_CHAT.test(path))),
     showSide: wide && side.some((g) => g.items.length > 0),
   };
 }
 
-/** Telegram «Orqaga»: yon panel ochiq bo'lsa — avval panelni yopadi (bosh sahifada ham). */
+/** Telegram «Orqaga»: bosh sahifadan boshqa hamma ekranda, tablarda ham bor. */
 function useShellBack(path: string) {
   const router = useRouter();
   const navigate = useNavigate();
-  const menu = usePhoneDrawer(path);
   const back = () =>
     router.history.canGoBack() ? router.history.back() : void navigate({ to: '/' });
-  // Faqat bosh sahifada orqaga yo'l yo'q; qolgan hamma ekranda, tablarda ham bor.
-  const onBack = menu.open ? menu.close : path === '/' ? null : back;
+  const onBack = path === '/' ? null : back;
   useBackButton(onBack);
-  return { menu, onBack };
+  return onBack;
+}
+
+/** Tab bosilganda: tabdan tabga o'tish tarixni cho'zmaydi — «Orqaga» «Bugun»ga olib boradi (T-246). */
+function useTabGo(path: string, tabs: readonly TabItem[]) {
+  const navigate = useNavigate();
+  const h = useHaptic();
+  return ({ to }: TabItem) => {
+    if (to === path) return window.scrollTo({ top: 0, behavior: 'smooth' });
+    h.selection();
+    void navigate({ to, replace: path !== '/' && tabs.some((x) => x.to === path) });
+  };
 }
 
 const SAFE = {
@@ -61,19 +79,24 @@ const SAFE = {
   paddingRight: 'var(--lg-safe-right, 0px)',
 };
 
+/** Panel hech narsani yopmaydi: sahifa ostida shuncha joy qoladi. */
+const TAB_SPACE = {
+  '--lg-tab-space': TAB_BAR_SPACE,
+  paddingBottom: 'var(--lg-tab-space)',
+} as CSSProperties;
+
 /**
  * Mini App qobig'i: offline chiziq, xavfsiz zona, Telegram BackButton (ichki ekranlarda),
- * menyudagi "Sozlamalar" (C-04), rolga qarab pastki tablar (faqat tab ildizlarida).
+ * menyudagi "Sozlamalar" (C-04), rolga qarab pastki menyu.
  * Kompyuterda (T-164, T-174) — pastki menyu o'rniga `DeskShell`: yon panel, qidiruv, yordamchi.
  */
 export function AppLayout() {
   const online = useOnline();
   useLessonQueueFlush();
   const navigate = useNavigate();
-  const h = useHaptic();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const wide = useWide();
-  const { tabs, side, phoneSide, drawer } = phoneNav(useNavModel(), wide);
+  const { tabs, side } = useNavModel();
   const { showTabs, showSide } = shellFlags({
     path,
     tabs,
@@ -83,13 +106,8 @@ export function AppLayout() {
   });
   const split = useSplit(path);
   useDesktopFullscreen(useWebApp(), side.length > 1);
-  // Tabdan tabga o'tish tarixni cho'zmaydi: istalgan tabdan «Orqaga» — «Bugun»ga (T-246).
-  const go = (to: string) => {
-    h.selection();
-    void navigate({ to, replace: path !== '/' });
-  };
-  const { menu, onBack } = useShellBack(path);
-  const navName = navTitle(path, phoneSide, tabs);
+  const go = useTabGo(path, tabs);
+  const onBack = useShellBack(path);
   useSettingsButton(path === '/settings' ? null : () => void navigate({ to: '/settings' }));
 
   return (
@@ -110,16 +128,12 @@ export function AppLayout() {
           )}
         </DeskShell>
       ) : (
-        <div style={showTabs ? { paddingBottom: TAB_BAR_SPACE } : undefined}>
-          <MenuFrame onMenu={drawer ? menu.show : undefined} fallbackTitle={navName}>
-            <Outlet />
-          </MenuFrame>
-          {drawer && (
-            <PhoneDrawer side={phoneSide} path={path} open={menu.open} onClose={menu.close} />
-          )}
+        <div style={showTabs ? TAB_SPACE : undefined}>
+          {showTabs && path === '/' && hasMore(tabs) && <MenuHint />}
+          <Outlet />
         </div>
       )}
-      {showTabs && <TabBar items={tabs} active={path} onSelect={(item) => go(item.to)} />}
+      {showTabs && <TabBar items={tabs} active={activeTab(tabs, path)} onSelect={go} />}
     </div>
   );
 }

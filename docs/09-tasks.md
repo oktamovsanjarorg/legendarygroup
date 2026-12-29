@@ -1649,3 +1649,9 @@
 - **Sabab (egasi, 2026-12-29):** «lg uchun yangi kuchliroq tizim hosil qilaylik»; namuna — Ustoz platformasi, maket tasdiqlangan («maqul»). **Talablar:** 11-ux §3 · **Bajaruvchi:** Claude
 - **Bajarildi:** `packages/ui-tg`: boʻlim sarlavhasi va havolasi, qalin nomli qator, toʻla rangli belgi, tezkor tugmalar, son tepada turadigan katak, tanlagich, suzuvchi pastki panel, hafta qatori; yangi — `Avatar`, `LessonRow`, `HeroCard`, `Ring`, `BarRow`. Sahifa cheti hamma joyda 14 px. Mantiq, API va ruxsatlar oʻzgarmadi.
 - Testlar: `new-look.test.tsx`; hamma rolning sahifalari 320, 375 (WebKit), 390, 1280 px da koʻrildi.
+
+### ✅ T-545 · Pastki menyu «Yana» bilan, ☰ oʻrniga
+
+- **Sabab (egasi, 2026-12-29):** yangi koʻrinishda telefonda ☰ va yon panel yoʻq, pastda: Bugun, Oʻquvchilar, Davomat, Moliya, Yana. **Talablar:** 11-ux §2, Q-145 · **Bajaruvchi:** Claude
+- **Bajarildi:** direktor va administratorda bir xil 5 tab, ichki sahifalarda ham; «Yana» (9 bandgacha) va qidiruvli «Boshqa imkoniyatlar»; pul ishlari «Moliya»da — foydani koʻrmaydigan xodimda ham; «Orqaga» roʻyxatning oʻsha joyiga qaytaradi; yordam yoʻllari yangi menyuga moslandi; menyu koʻchgani bir marta aytiladi. Kompyuterda yon menyu qoldi. Ruxsatlar va API oʻzgarmadi.
+- Testlar: `staff-menu.test.ts` (har ruxsatda hamma band bitta joyda), `phone-nav.test.ts`, `split-view.test.tsx`, `help.test.tsx`; e2e `view-mode.spec.ts`.

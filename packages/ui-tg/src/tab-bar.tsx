@@ -29,9 +29,9 @@ const Badge = ({ n }: { n: number }) => (
 );
 
 /**
- * Pastki menyu (11-ux §2): chetdan ajralgan yumaloq suzuvchi panel (egasi, 2026-12-29). Faqat tab
- * ildiz ekranlarida ko'rinadi — ichki ekranlarda `BackButton` va `MainButton` bor. Yozuvi uzun
- * bo'lim qisilmaydi: qolgan joy teng bo'linadi (320 px da 5 tab sig'adi).
+ * Pastki menyu (11-ux §2): chetdan ajralgan yumaloq suzuvchi panel (egasi, 2026-12-29). Ichki
+ * sahifada ham bosiladi: belgilangan tab o'z boshiga qaytaradi. Yozuvi uzun bo'lim qisilmaydi:
+ * qolgan joy teng bo'linadi (320 px da 5 tab sig'adi).
  */
 export function TabBar({ items, active, onSelect }: TabBarProps) {
   return (
@@ -48,7 +48,7 @@ export function TabBar({ items, active, onSelect }: TabBarProps) {
             type="button"
             aria-current={on ? 'page' : undefined}
             aria-label={item.badge ? `${item.label} (${item.badge})` : undefined}
-            onClick={() => !on && onSelect(item)}
+            onClick={() => onSelect(item)}
             className={`flex min-w-max flex-[1_0_0] flex-col items-center justify-between text-[clamp(11px,3.3vw,12.5px)] leading-tight whitespace-nowrap ${on ? 'font-bold text-primary' : 'font-medium text-text-muted'}`}
           >
             <span

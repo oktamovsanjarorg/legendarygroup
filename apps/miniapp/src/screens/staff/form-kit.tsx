@@ -7,7 +7,7 @@ export function Screen(p: { title: ReactNode; subtitle?: ReactNode; children: Re
   return (
     <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
       <header className="flex flex-col gap-1 px-1">
-        <h1 className="text-xl font-semibold text-text">{p.title}</h1>
+        <h1 className="text-2xl font-bold text-text">{p.title}</h1>
         {p.subtitle && <p className="text-sm text-text-muted">{p.subtitle}</p>}
       </header>
       {p.children}

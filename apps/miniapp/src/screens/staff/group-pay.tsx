@@ -121,7 +121,7 @@ function Toolbar(p: GroupPayViewProps & { onPickGroup: () => void }) {
   return (
     <>
       <header className="px-1">
-        <h1 className="text-xl font-semibold text-text">{g.title}</h1>
+        <h1 className="text-2xl font-bold text-text">{g.title}</h1>
         <p className="text-sm text-text-muted">{g.hint}</p>
       </header>
       <Section>

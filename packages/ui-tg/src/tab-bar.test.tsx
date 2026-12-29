@@ -10,14 +10,14 @@ const items: TabItem[] = [
 ];
 
 describe('TabBar', () => {
-  it('faol tab belgilangan; boshqasini bosish — tanlanadi, faolini bosish — hech narsa', async () => {
+  it('faol tab belgilangan; bosilgani xabar qilinadi, faoli ham (ichki sahifadan qaytish)', async () => {
     const onSelect = vi.fn();
     render(<TabBar items={items} active="/" onSelect={onSelect} />);
     expect(screen.getByRole('button', { name: 'Bugun' }).getAttribute('aria-current')).toBe('page');
     await userEvent.click(screen.getByRole('button', { name: 'Bugun' }));
-    expect(onSelect).not.toHaveBeenCalled();
+    expect(onSelect).toHaveBeenLastCalledWith(items[0]);
     await userEvent.click(screen.getByRole('button', { name: 'Jadval' }));
-    expect(onSelect).toHaveBeenCalledWith(items[1]);
+    expect(onSelect).toHaveBeenLastCalledWith(items[1]);
   });
 
   it("badge: ekran o'quvchi uchun nom «Navbat (3)»", () => {

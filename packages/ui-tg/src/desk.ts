@@ -96,20 +96,42 @@ export function useHotkey(key: string, run: () => void, on = true) {
 const TYPING =
   'input:not([type=checkbox]):not([type=radio]):not([type=button]), textarea, select, [contenteditable=true]';
 
+/** Klaviatura yopilgach menyu shuncha kutib qaytadi: bosish (mousedown → click) tugab ulgursin. */
+const RETURN_MS = 150;
+
 /**
  * Telefon klaviaturasi ochiqmi (matn maydonida fokus). Ochiq bo'lsa pastki menyu yashiriladi —
- * aks holda u klaviatura ustiga sakrab chiqib, yozish joyini yopadi (T-175).
+ * aks holda u klaviatura ustiga sakrab chiqib, yozish joyini yopadi (T-175). «Yozyapti» tugashi
+ * bosish tugagandan keyin aytiladi: aks holda menyu barmoq ostida paydo bo'lib, qidiruvdan keyin
+ * pastdagi qatorni bosish yo'qolardi (T-545).
  */
 export function useTyping(): boolean {
   const [typing, setTyping] = useState(false);
   useEffect(() => {
-    const check = () => setTyping(!!document.activeElement?.matches(TYPING));
-    const later = () => setTimeout(check, 0);
-    document.addEventListener('focusin', check);
-    document.addEventListener('focusout', later);
+    let pressed = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const inField = () => !!document.activeElement?.matches(TYPING);
+    const later = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => !pressed && setTyping(inField()), RETURN_MS);
+    };
+    const onFocus = () => (inField() ? setTyping(true) : later());
+    const onDown = () => (pressed = true);
+    const onUp = () => {
+      pressed = false;
+      later();
+    };
+    const events = [
+      ['focusin', onFocus],
+      ['focusout', later],
+      ['pointerdown', onDown],
+      ['pointerup', onUp],
+      ['pointercancel', onUp],
+    ] as const;
+    for (const [name, on] of events) document.addEventListener(name, on, true);
     return () => {
-      document.removeEventListener('focusin', check);
-      document.removeEventListener('focusout', later);
+      clearTimeout(timer);
+      for (const [name, on] of events) document.removeEventListener(name, on, true);
     };
   }, []);
   return typing;
