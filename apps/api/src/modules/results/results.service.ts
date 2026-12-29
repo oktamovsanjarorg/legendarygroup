@@ -19,6 +19,7 @@ import {
   formatDateToYmd,
   mergeSummaries,
   studentPart,
+  exactMaxScore,
 } from '@lg/domain';
 import { resultsMessages as t } from '@lg/i18n';
 import { AppException } from '../../common/errors/app.exception.js';
@@ -105,7 +106,7 @@ export class ResultsService {
       id: test.id,
       title: test.title,
       date: test.date,
-      maxScore: test.maxScore,
+      maxScore: exactMaxScore(test),
       groupId: test.groupId,
       groupName: groups.length ? groups.join(', ') : t.selectedStudents,
       sections: test.sections.map((s) => ({ name: s.name, maxScore: s.maxScore })),

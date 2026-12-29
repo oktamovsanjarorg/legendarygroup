@@ -63,7 +63,7 @@ export function testPoints(results: StudentProgressResponse['testResults']): Cha
   return [...results]
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(-TESTS)
-    .map((r) => ({ label: day(r.date), detail: r.title, value: Math.round(r.percent) }));
+    .map((r) => ({ label: day(r.date), detail: r.title, value: r.percent }));
 }
 
 type Grades = GuardianGradesHistory['grades'];

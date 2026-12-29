@@ -24,11 +24,7 @@ export function OnlineResults({ results }: { results: readonly TestResultItem[] 
               key={r.id}
               title={r.studentName ?? '—'}
               subtitle={m.resultRow.replace('{score}', String(r.score))}
-              after={
-                <span className="font-semibold text-text tabular-nums">
-                  {Math.round(r.percentage)}%
-                </span>
-              }
+              after={<span className="font-semibold text-text tabular-nums">{r.percentage}%</span>}
             />
           ))}
         </>

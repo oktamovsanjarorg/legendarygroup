@@ -6,6 +6,7 @@ import type {
 } from '@lg/contracts';
 import { ATTENTION_REASONS } from '@lg/contracts';
 import { formatYmd, resultsMessages as t } from '@lg/i18n';
+import { cellText } from '../../common/export/export-doc.js';
 import type { Cell, Column, ExportDoc } from '../../common/export/export-doc.js';
 import {
   attendanceCell,
@@ -81,7 +82,7 @@ export function testDoc(r: TestResultsResponse): ExportDoc {
   const sub = t.subtitle.test
     .replace('{group}', x.groupName)
     .replace('{date}', formatYmd(x.date))
-    .replace('{max}', String(x.maxScore));
+    .replace('{max}', cellText(x.maxScore, 'score'));
   return {
     title: `${t.titles.test} — ${x.title}`,
     subtitle: sub,
@@ -105,7 +106,7 @@ export function testDoc(r: TestResultsResponse): ExportDoc {
           { label: c.rank, kind: 'int' },
           { label: c.student },
           { label: c.code, kind: 'int' },
-          { label: c.score, kind: 'int' },
+          { label: c.score, kind: 'score' },
           { label: c.pct, kind: 'percent' },
           ...x.sections.map((s) => ({ label: `${s.name} (${s.maxScore})`, kind: 'int' as const })),
         ],

@@ -1,3 +1,4 @@
+import { exactScore } from '@lg/domain';
 import type { AttemptAnswers, AttemptStatus } from '@lg/contracts';
 import {
   type Database,
@@ -261,7 +262,7 @@ export class AttemptsRepository {
       .where(
         and(eq(testResults.testId, attempt.testId), eq(testResults.studentId, attempt.studentId)),
       );
-    const before = old?.score ?? null;
+    const before = old ? exactScore(old.score, old.scoreMilli) : null;
     if (old && old.scoreMilli === graded.scoreMilli) return { before, changed: false };
     await tx
       .update(testResults)

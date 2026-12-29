@@ -1,3 +1,4 @@
+import { scorePercent } from '@lg/domain';
 import { Inject, Injectable } from '@nestjs/common';
 import {
   attendance,
@@ -10,6 +11,8 @@ import {
   testResults,
   tests,
   testTargets,
+  testMaxScoreSql,
+  testScoreSql,
 } from '@lg/db';
 import { and, desc, eq, gte, isNull, lte, or, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
@@ -146,7 +149,7 @@ export class ProgressRepository {
     const rows = await this.db
       .select({
         studentId: testResults.studentId,
-        avgPercent: sql<number>`round(avg((${testResults.score} * 100.0) / nullif(${tests.maxScore}, 0))::numeric, 1)::float`,
+        avgPercent: sql<number>`round(avg(${testScoreSql}::numeric * 100.0 / nullif(${testMaxScoreSql}::numeric, 0)), 1)::float`,
       })
       .from(testResults)
       .innerJoin(tests, eq(tests.id, testResults.testId))
@@ -201,9 +204,8 @@ export class ProgressRepository {
         testId: tests.id,
         title: tests.title,
         date: tests.date,
-        score: testResults.score,
-        maxScore: tests.maxScore,
-        percent: sql<number>`round((${testResults.score} * 100.0) / nullif(${tests.maxScore}, 0)::numeric, 1)::float`,
+        score: testScoreSql,
+        maxScore: testMaxScoreSql,
       })
       .from(testResults)
       .innerJoin(tests, eq(tests.id, testResults.testId))
@@ -222,7 +224,7 @@ export class ProgressRepository {
       date: r.date,
       score: r.score,
       maxScore: r.maxScore,
-      percent: Number(r.percent),
+      percent: scorePercent(r.score, r.maxScore),
     }));
   }
 

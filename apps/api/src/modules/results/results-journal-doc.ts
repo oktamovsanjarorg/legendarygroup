@@ -1,6 +1,7 @@
 import type { JournalResponse } from '@lg/contracts';
 import { attentionReasons } from '@lg/domain';
 import { formatYmd, resultsMessages as t } from '@lg/i18n';
+import { cellText } from '../../common/export/export-doc.js';
 import type { ExportDoc, Kpi, Sheet } from '../../common/export/export-doc.js';
 import {
   attendanceCell,
@@ -99,7 +100,10 @@ function testsSheet(j: JournalResponse): Sheet {
     columns: [
       { label: c.n, kind: 'int' },
       { label: c.student },
-      ...j.tests.map((x) => ({ label: `${x.title} (${x.maxScore})`, kind: 'int' as const })),
+      ...j.tests.map((x) => ({
+        label: `${x.title} (${cellText(x.maxScore, 'score')})`,
+        kind: 'score' as const,
+      })),
       { label: c.average, kind: 'percent' },
     ],
     rows: j.students.map((s, i) => [

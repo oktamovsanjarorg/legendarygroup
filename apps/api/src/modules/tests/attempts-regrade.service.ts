@@ -1,3 +1,4 @@
+import { exactScore } from '@lg/domain';
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import { type Database, guardians, studentGuardians, students, type TestRow } from '@lg/db';
 import { and, eq, isNotNull } from 'drizzle-orm';
@@ -61,11 +62,15 @@ export class AttemptsRegradeService implements OnModuleInit {
             entity: 'test_attempt',
             entityId: attempt.id,
             before: { score: r.before, keyVersion: attempt.keyVersion },
-            after: { score: graded.score, keyVersion: test.keyVersion },
+            after: {
+              score: exactScore(graded.score, graded.scoreMilli),
+              keyVersion: test.keyVersion,
+            },
           },
           tx,
         );
-        return { studentId: attempt.studentId, before: r.before, after: graded.score };
+        const after = exactScore(graded.score, graded.scoreMilli);
+        return { studentId: attempt.studentId, before: r.before, after };
       });
       if (one) changed.push(one);
     }
