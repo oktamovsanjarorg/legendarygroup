@@ -3,6 +3,7 @@ import { AuditModule } from '../../common/audit/audit.module.js';
 import { DbModule } from '../../common/db/db.module.js';
 import { OralModule } from '../oral/index.js';
 import { OrgModule } from '../org/index.js';
+import { OutboxModule } from '../outbox/index.js';
 import { StudentsModule } from '../students/index.js';
 import { TelegramModule } from '../telegram/index.js';
 import { GradesController } from './grades.controller.js';
@@ -13,7 +14,15 @@ import { ProgressRepository } from './progress.repository.js';
 import { ProgressService } from './progress.service.js';
 
 @Module({
-  imports: [DbModule, AuditModule, OrgModule, OralModule, StudentsModule, TelegramModule],
+  imports: [
+    DbModule,
+    AuditModule,
+    OrgModule,
+    OralModule,
+    OutboxModule,
+    StudentsModule,
+    TelegramModule,
+  ],
   controllers: [GradesController],
   providers: [
     GradesRepository,

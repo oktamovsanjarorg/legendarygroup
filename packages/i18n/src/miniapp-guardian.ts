@@ -63,7 +63,7 @@ export const guardianMessages = {
     cameOf: '{all} darsdan {came} tasiga keldi',
     missedInRow: 'Oxirgi {n} darsga kelmadi',
     noLessons: 'Hali dars boʻlmagan',
-    tapLesson: 'Doirani bosing — oʻsha dars sanasi va bahosi chiqadi.',
+    tapLesson: 'Kunni bossangiz, bahosi chiqadi.',
     weeklyAttendance: 'Haftalik davomat',
     gradesTitle: 'Uy vazifasi baholari',
     activityTitle: 'Faollik baholari',

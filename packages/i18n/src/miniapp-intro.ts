@@ -15,7 +15,7 @@ export const introMessages = {
       },
       {
         title: 'Jadval va eslatmalar',
-        text: 'Haftalik jadvalingiz shu yerda. Dars oldidan bot eslatib turadi.',
+        text: 'Haftalik jadvalingiz «Yana» ichida. Dars oldidan bot eslatib turadi.',
       },
     ],
     guardian: [

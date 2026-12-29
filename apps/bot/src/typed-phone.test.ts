@@ -44,11 +44,6 @@ function fakeApi() {
         ? { status: 'linked', role: 'student', fullName: 'Jasur Bek' }
         : { status: 'not_registered' },
     shareGuardianContact: async (input) => (guardianCalls.push(input), { result: 'not_found' }),
-    linkStudent: async (input) =>
-      input.phone === '+998931234567' && input.code === '123456'
-        ? { result: 'linked', fullName: 'Oʻquvchi Bek' }
-        : { result: 'invalid' },
-    linkStudentByPhone: async () => ({ result: 'not_found' }),
     join: async (input) => {
       joins.push(input);
       if (input.phone === '+998935556677') return { result: 'linked', fullName: 'Malika Karimova' };
@@ -237,7 +232,7 @@ describe('T-229: havolasiz — oʻquvchi: ism → raqam → ustoz', () => {
     await bot.handleUpdate(start(''));
     await bot.handleUpdate(text(NAME));
     await bot.handleUpdate(contact('+998935550000'));
-    expect(lastText(calls)).toBe(botMessages.studentLogin.inUse);
+    expect(lastText(calls)).toBe(botMessages.join.inUse);
   });
 
   it('ustoz kartasi: darhol javob, karta tahrirlanadi (tugmalar yoʻq, «Ilovani ochish» bor); ikkinchi bosish — «Allaqachon bajarilgan»', async () => {

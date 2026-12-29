@@ -4,7 +4,7 @@ import { useClock } from '../data/deps.js';
 import { QueryView } from '../data/query-view.js';
 import { useTeacherGroup } from '../data/teacher.js';
 import { useTeacherTests, useTestAudience } from '../data/teacher-tests.js';
-import { TestsHomeView, TodayTestsSection } from '../screens/teacher/tests-home.js';
+import { TestsHomeView } from '../screens/teacher/tests-home.js';
 import { useMe } from '../session/session.js';
 import { isStaffRole, NewTestEditor } from './new-test-editor.js';
 
@@ -30,12 +30,14 @@ export function TeacherTestsHomePage() {
   const navigate = useNavigate();
   const nowMs = useClock().nowMs();
   const onOpen = useOpenTest();
+  const staff = isStaffRole(useMe().activeRole);
   return (
     <QueryView query={useTeacherTests()}>
       {(tests) => (
         <TestsHomeView
           tests={tests}
           nowMs={nowMs}
+          groupFilter={staff}
           onNew={() => void navigate({ to: '/tests/new' })}
           onOpen={onOpen}
         />
@@ -94,21 +96,5 @@ export function TeacherNewTestPage() {
     <QueryView query={useTestAudience()}>
       {(options) => <NewTestEditor options={options} step={step} groupId={group} />}
     </QueryView>
-  );
-}
-
-/** «Bugun»dagi «Testlar» bloki; yuklanmasa ham «Yangi test» turadi. */
-export function TodayTests() {
-  const navigate = useNavigate();
-  const onOpen = useOpenTest();
-  const allowed = useMe().permissions.includes('test.manage');
-  const tests = useTeacherTests(undefined, allowed).data ?? [];
-  if (!allowed) return null;
-  return (
-    <TodayTestsSection
-      tests={tests.filter((x) => x.state === 'open')}
-      onOpen={onOpen}
-      onNew={() => void navigate({ to: '/tests/new' })}
-    />
   );
 }

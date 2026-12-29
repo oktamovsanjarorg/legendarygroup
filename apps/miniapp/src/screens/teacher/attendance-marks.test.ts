@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  cameCount,
-  initialMarks,
-  isDirty,
-  LATE_DEFAULT_MIN,
-  nextMark,
-} from './attendance-marks.js';
+import { cameCount, initialMarks, isDirty, nextMark } from './attendance-marks.js';
 
 const students = [
   { id: 'a', name: 'Ali' },
@@ -26,22 +20,17 @@ describe('davomat belgilari (FR-ATT-1/2/7)', () => {
     expect(initialMarks(students, { a: { kind: 'absent' } }).a).toEqual({ kind: 'absent' });
   });
 
-  it('teginish: Keldi → Kelmadi → Kechikdi → Keldi; «Sababli» qoʻlda chiqmaydi', () => {
-    const late = { kind: 'late', minutes: LATE_DEFAULT_MIN };
+  it('✓ ↔ ✕; kechikkan ham bosilsa — kelmadi (kechikish ism oynasida qoʻyiladi)', () => {
     expect(nextMark({ kind: 'present' })).toEqual({ kind: 'absent' });
-    expect(nextMark({ kind: 'absent' })).toEqual(late);
-    expect(nextMark({ kind: 'late', minutes: 30 })).toEqual({ kind: 'present' });
+    expect(nextMark({ kind: 'late', minutes: 30 })).toEqual({ kind: 'absent' });
+    expect(nextMark({ kind: 'absent' })).toEqual({ kind: 'present' });
     // Eski «sababli» (oldindan aytilmagan) — bosilsa «keldi», qaytib «sababli» boʻlmaydi.
     expect(nextMark({ kind: 'excused' })).toEqual({ kind: 'present' });
   });
 
-  it('oldindan aytgan (FR-ATT-7): Sababli → Keldi → Kechikdi → Sababli', () => {
+  it('FR-ATT-7: oldindan aytganda ✕ oʻrnida «Sababli»', () => {
     expect(nextMark({ kind: 'excused' }, true)).toEqual({ kind: 'present' });
-    expect(nextMark({ kind: 'present' }, true)).toEqual({
-      kind: 'late',
-      minutes: LATE_DEFAULT_MIN,
-    });
-    expect(nextMark({ kind: 'late', minutes: 10 }, true)).toEqual({ kind: 'excused' });
+    expect(nextMark({ kind: 'present' }, true)).toEqual({ kind: 'excused' });
   });
 
   it('kech qolgan ham "keldi" sanaladi', () => {

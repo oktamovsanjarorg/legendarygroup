@@ -1,7 +1,6 @@
 import type { Marks, RosterStudent } from './attendance-marks.js';
 import type { GroupStudent } from './group.js';
 import type { TeacherGroup } from './groups.js';
-import type { TodayLesson } from './today.js';
 
 /** Maket ma'lumotlari (T-017c) — real ismlarga o'xshash, lekin to'qima. */
 const at = (hhmm: string) => new Date(`2026-11-12T${hhmm}:00+05:00`);
@@ -76,40 +75,6 @@ export const LESSON = {
 };
 
 export const QUIET_UNTIL = at('16:34');
-
-export const TODAY: TodayLesson[] = [
-  {
-    ...LESSON,
-    id: 'L0',
-    groupName: 'Matematika — A1',
-    courseName: 'Matematika',
-    startsAt: at('09:00'),
-    endsAt: at('10:30'),
-    room: '101-xona',
-    state: { kind: 'marked', present: 14, total: 15 },
-  },
-  {
-    ...LESSON,
-    id: 'L2',
-    groupName: 'Matematika — A3',
-    courseName: 'Matematika',
-    startsAt: at('11:00'),
-    endsAt: at('12:30'),
-    room: '101-xona',
-    state: { kind: 'unmarked' },
-  },
-  { ...LESSON, state: { kind: 'now' } },
-  {
-    ...LESSON,
-    id: 'L3',
-    groupName: 'IELTS 6.0 — B1',
-    startsAt: at('17:00'),
-    endsAt: at('18:30'),
-    room: '305-xona',
-    substitute: true,
-    state: { kind: 'upcoming' },
-  },
-];
 
 export const GROUPS: TeacherGroup[] = [
   {

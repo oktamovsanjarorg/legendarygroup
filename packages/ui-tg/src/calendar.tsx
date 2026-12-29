@@ -1,5 +1,6 @@
 import { miniappMessages as t } from '@lg/i18n';
 import type { AttendanceMark } from './attendance-row.js';
+import { MarkDot, markLabel } from './mark-dot.js';
 
 export interface StripDay {
   /** `YYYY-MM-DD` (Toshkent). */
@@ -63,25 +64,6 @@ export function DayStrip({ days, selected, today, onSelect }: StripProps) {
   );
 }
 
-const CELL: Record<AttendanceMark['kind'], string> = {
-  present: 'bg-success-bg text-success',
-  absent: 'bg-danger-bg text-danger',
-  late: 'bg-warning-bg text-warning',
-  excused: 'bg-surface-alt text-text-muted',
-};
-const LABEL: Record<AttendanceMark['kind'], string> = {
-  present: t.attendance.present,
-  absent: t.attendance.absent,
-  late: t.attendance.late,
-  excused: t.attendance.excused,
-};
-const SIGN: Record<AttendanceMark['kind'], string> = {
-  present: '✓',
-  absent: '✕',
-  late: '◷',
-  excused: '–',
-};
-
 interface MonthProps {
   /** Oyning 1-kuni hafta kuni: 0 = Dushanba. */
   offset: number;
@@ -90,7 +72,7 @@ interface MonthProps {
   marks: Readonly<Record<number, AttendanceMark['kind']>>;
 }
 
-/** Oylik davomat kalendari (MT-06, MG-02): rang + belgi (rang yagona belgi emas). */
+/** Oylik davomat kalendari (MT-06, MG-02): dars kuni — dumaloq belgi va ostida kuni. */
 export function AttendanceCalendar({ offset, daysInMonth, marks }: MonthProps) {
   const cells = [
     ...Array<null>(offset).fill(null),
@@ -108,15 +90,11 @@ export function AttendanceCalendar({ offset, daysInMonth, marks }: MonthProps) {
         return (
           <span
             key={i}
-            aria-label={day !== null && kind ? `${day}: ${LABEL[kind]}` : undefined}
-            className={`flex aspect-square flex-col items-center justify-center rounded-lg tabular-nums ${kind ? CELL[kind] : 'text-text-muted'}`}
+            aria-label={day !== null && kind ? `${day}: ${markLabel(kind)}` : undefined}
+            className="flex min-h-12 flex-col items-center justify-center gap-0.5 text-text-muted tabular-nums"
           >
-            {day}
-            {kind && (
-              <span aria-hidden className="text-[10px] leading-none">
-                {SIGN[kind]}
-              </span>
-            )}
+            {kind && <MarkDot kind={kind} size="sm" />}
+            <span className={kind ? 'text-xs leading-none' : ''}>{day}</span>
           </span>
         );
       })}

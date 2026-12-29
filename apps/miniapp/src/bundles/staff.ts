@@ -105,9 +105,9 @@ export {
   StaffPaymentsPage,
   StaffRefundPage,
   StaffReversePage,
-  StaffStudentFinancePage,
   StaffWaivePage,
 } from '../pages/staff-payments.js';
+export { StaffStudentFinancePage, StaffStudentResultsPage } from '../pages/staff-student-tabs.js';
 export { StaffDatesPage } from '../pages/staff-student-dates.js';
 export { StaffSetupPage } from '../pages/staff-setup.js';
 export { StaffLeavePage, StaffStudentPage } from '../pages/staff-student.js';
@@ -120,7 +120,6 @@ export {
 export {
   StaffGuardianEditPage,
   StaffGuardianNewPage,
-  StaffStudentAccessPage,
   StaffStudentAttendancePage,
   StaffStudentEditPage,
 } from '../pages/staff-student-profile.js';

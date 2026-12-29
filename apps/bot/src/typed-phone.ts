@@ -50,7 +50,7 @@ interface Typed {
   openApp: () => InlineKeyboard;
 }
 
-/** Yozilgan raqam keldi: havola → ota-ona; «Men oʻquvchiman» → kod; aks holda — kimsiz? */
+/** Yozilgan raqam keldi: havola → ota-ona; aks holda — oʻquvchi soʻrovi. */
 async function onTypedPhone({ ctx, api, store, phone, openApp }: Typed): Promise<void> {
   if (!ctx.from) return;
   const id = ctx.from.id;
@@ -65,7 +65,7 @@ async function onTypedPhone({ ctx, api, store, phone, openApp }: Typed): Promise
 
 /**
  * T-223 (Q-130): «✍️ Raqamni qoʻlda yozish». SMS yoʻq — yozilgan raqam tasdiqlanmaydi, shuning
- * uchun u faqat havola (isbot) yoki kod (isbot) bilan ulaydi; boshqa holatda — admin soʻrovi.
+ * uchun u faqat havola (isbot) bilan ulaydi; boshqa holatda — xodim qarori.
  */
 export function registerTypedPhone(
   bot: Bot,

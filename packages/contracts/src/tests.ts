@@ -92,6 +92,20 @@ export const TestDetailResponseSchema = TestSchema.extend({
 });
 export type TestDetailResponse = z.infer<typeof TestDetailResponseSchema>;
 
+/** T-556: ball kiritish varagʻi — test kuni guruhda boʻlganlar (natija faqat shularga yoziladi). */
+export interface TestScoreSheet {
+  groupNames: string[];
+  students: TestScoreStudent[];
+}
+export interface TestScoreStudent {
+  id: string;
+  fullName: string;
+  /** Excel shablonidagi kod: test ustozining titul kodi (1–999), berilmagan boʻlsa umumiy raqam (10001+). */
+  code: number;
+  /** Test kuni darsda yoʻq edi (davomat boʻyicha). */
+  absent: boolean;
+}
+
 export const MatchedStudentImportRow = z.object({
   rowNumber: z.number().int(),
   studentId: z.string().uuid(),

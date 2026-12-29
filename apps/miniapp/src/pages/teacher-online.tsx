@@ -60,8 +60,8 @@ export function TeacherOnlineKeyPage() {
   );
 }
 
-/** Savollar fayli: tanlangach `PATCH /tests/:id/online { fileId }`. */
-function TestFile({ testId, attached }: { testId: string; attached: boolean }) {
+/** Savollar fayli: tanlangach `PATCH /tests/:id/online { fileId }`; boʻlim almashsa ham yuklanish davom etadi. */
+function useTestFile(testId: string, attached: boolean) {
   const picker = useFilePicker(
     'test_paper',
     attached ? { kind: 'ready', name: t.newTest.fileSaved } : { kind: 'empty' },
@@ -71,9 +71,8 @@ function TestFile({ testId, attached }: { testId: string; attached: boolean }) {
   useEffect(() => {
     if (picker.fileId) mutate(picker.fileId);
   }, [picker.fileId, mutate]);
-  return (
+  const view = (
     <div className="flex flex-col gap-1.5">
-      {picker.input}
       <FilePicker
         label={m.fileLabel}
         state={picker.state}
@@ -83,15 +82,16 @@ function TestFile({ testId, attached }: { testId: string; attached: boolean }) {
         onPick={picker.open}
       />
       {(attached || attach.isSuccess) && (
-        <p className="px-4 text-sm text-text-muted">{m.fileAttached}</p>
+        <p className="px-1 text-sm text-text-muted">{m.fileAttached}</p>
       )}
       {attach.error && (
-        <p role="alert" className="px-4 text-sm text-danger">
+        <p role="alert" className="px-1 text-sm text-danger">
           {errorText(attach.error)}
         </p>
       )}
     </div>
   );
+  return { input: picker.input, open: picker.open, view };
 }
 
 const useTestParams = () => ({
@@ -171,17 +171,21 @@ function SentTest({
   const detail = useTestDetail(testId);
   const rasch = useRasch(testId);
   const results = useSendResults(testId);
+  const file = useTestFile(testId, test.fileId !== null);
   const go = (to: '/tests/$testId/key' | '/tests/$testId/paper' | '/results/test/$testId') =>
     void navigate({ to, params: { testId } });
   return (
     <>
       <ErrorNotice error={setOpen.error ?? results.error} />
       <OkNotice text={results.isSuccess ? m.resultsSent : null} />
+      {file.input}
       <OnlinePageView
         test={test}
         analysis={analysis}
         nowMs={useClock().nowMs()}
         results={detail.data?.results}
+        resultsFailed={detail.isError}
+        onRetryResults={() => void detail.refetch()}
         rasch={rasch.data}
         busy={setOpen.isPending}
         onOpen={() =>
@@ -196,7 +200,8 @@ function SentTest({
             ? () => results.mutate()
             : undefined
         }
-        file={<TestFile testId={testId} attached={test.fileId !== null} />}
+        file={file.view}
+        onFile={file.open}
         onPaper={() => go('/tests/$testId/paper')}
       />
     </>

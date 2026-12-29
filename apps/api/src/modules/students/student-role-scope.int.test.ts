@@ -1,10 +1,10 @@
-import type { RoleCode, StudentAccessCodeResult } from '@lg/contracts';
+import type { RoleCode } from '@lg/contracts';
 import { closeDb, createDb, type Database, lessons, seed, students, teacherComments } from '@lg/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { joinOnBot } from '../../test/link-student.js';
 import { linkParentOnBot } from '../../test/parent-link.js';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
-import { TEST_ENV } from '../../test/env.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
 
 /**
@@ -104,19 +104,8 @@ beforeAll(async () => {
   ]);
 
   await linkParentOnBot(db, ownId);
-  const code = (
-    await call('POST', `students/${ownId}/access-code`, admin)
-  ).json<StudentAccessCodeResult>().code;
-  const link = await t.app.inject({
-    method: 'POST',
-    url: '/internal/student/link',
-    headers: {
-      'content-type': 'application/json',
-      'x-internal-token': TEST_ENV.INTERNAL_API_TOKEN,
-    },
-    payload: { telegramId: '7712340001', phone: '+998931110001', code },
-  });
-  expect(link.json<{ result: string }>().result).toBe('linked');
+  const link = await joinOnBot(t, 7_712_340_001n, 'Oʻz Bola', '+998931110001');
+  expect(link.result).toBe('linked');
   const [row] = await db
     .select({ userId: students.userId })
     .from(students)
@@ -170,15 +159,5 @@ describe('T-126 D4: oʻquvchi roli — faqat oʻzi', () => {
   it('ota-ona: begona guruh reytingi — 403 (oldingi teshik)', async () => {
     const res = await call('GET', `grades/groups/${groupId}/leaderboard`, tokens.get('guardian')!);
     expect(res.statusCode).toBe(403);
-  });
-
-  it('D2: ikki oʻquvchida bir xil kod xeshi boʻlolmaydi (bot kodni aniq bitta oʻquvchiga olib boradi)', async () => {
-    const [own] = await db
-      .select({ hash: students.accessCodeHash })
-      .from(students)
-      .where(eq(students.id, ownId));
-    await expect(
-      db.update(students).set({ accessCodeHash: own!.hash }).where(eq(students.id, mateId)),
-    ).rejects.toThrow();
   });
 });

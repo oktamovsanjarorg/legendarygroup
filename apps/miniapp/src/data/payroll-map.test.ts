@@ -12,7 +12,9 @@ describe('ustoz oyligi (T-402, BR-26/28)', () => {
   it('oylar: davr nomi, jami bigint', () => {
     expect(
       payrollMonths([{ runId: 'r', period: '2026-10', status: 'paid', totalNet: '7215000' }]),
-    ).toEqual([{ id: 'r', title: 'oktabr, 2026', total: 7_215_000n, state: 'paid' }]);
+    ).toEqual([
+      { id: 'r', period: '2026-10', title: 'oktabr, 2026', total: 7_215_000n, state: 'paid' },
+    ]);
   });
 
   it('qismlar yig‘indisi jamiga teng: jarima, avans, tuzatishlar ishorasi bilan', () => {

@@ -28,7 +28,7 @@ import {
   type PaymentTab,
   ReverseView,
 } from '../screens/staff/payments.js';
-import { InvoiceView, RefundView, StudentFinanceView } from '../screens/staff/student-finance.js';
+import { InvoiceView, RefundView } from '../screens/staff/student-finance.js';
 import { useMe } from '../session/session.js';
 import { ErrorNotice, OkNotice } from './notice.js';
 import { PaySheet } from './pay-sheet.js';
@@ -134,38 +134,6 @@ export function StaffReversePage() {
           </>
         )
       }
-    </QueryView>
-  );
-}
-
-/** Oʻquvchi hisobi (T-153). */
-export function StaffStudentFinancePage() {
-  const { id } = useParams({ from: '/staff/student/$id/finance' });
-  const navigate = useNavigate();
-  const { permissions } = useMe();
-  const card = useStudentCard(id);
-  const canRefund =
-    permissions.includes('payment.refund') || permissions.includes('payment.create');
-  return (
-    <QueryView query={useStudentFinance(id)}>
-      {(d) => (
-        <StudentFinanceView
-          student={card.data?.student.fullName ?? ''}
-          f={d}
-          onInvoice={(invoiceId) =>
-            void navigate({
-              to: '/staff/student/$id/invoice/$invoiceId',
-              params: { id, invoiceId },
-            })
-          }
-          onPayment={(p) => void navigate({ to: '/staff/payments/$id', params: { id: p } })}
-          onRefund={
-            canRefund
-              ? () => void navigate({ to: '/staff/student/$id/refund', params: { id } })
-              : undefined
-          }
-        />
-      )}
     </QueryView>
   );
 }

@@ -97,7 +97,7 @@ describe('Pastki panel (T-545)', () => {
         '/staff/finance',
         '/staff/more',
       ]);
-    expect(tabPaths('teacher')).toEqual(['/', '/groups', '/tests', '/schedule', '/profile']);
+    expect(tabPaths('teacher')).toEqual(['/', '/attendance', '/groups', '/tests', '/profile']);
   });
 
   it('ruxsati yoʻq tab koʻrsatilmaydi', () => {

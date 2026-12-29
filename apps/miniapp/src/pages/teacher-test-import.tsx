@@ -1,4 +1,4 @@
-import type { ImportPreviewResponse, TestDetailResponse } from '@lg/contracts';
+import type { ImportPreviewResponse, TestDetailResponse, TestScoreSheet } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { errorText } from '@lg/ui-core';
 import { useParams } from '@tanstack/react-router';
@@ -7,214 +7,138 @@ import { QueryView } from '../data/query-view.js';
 import {
   confirmImportBody,
   fileBase64,
-  toColumnMaps,
+  scoreStudents,
   toImportRows,
   validateExcelFile,
 } from '../data/tests-map.js';
 import {
   useImportConfirm,
   useImportPreview,
-  useSendTemplate,
   usePublishTest,
   useRecordResults,
+  useScoreSheet,
+  useSendTemplate,
   useTestDetail,
-  useTestRoster,
 } from '../data/tests.js';
-import { type ImportRow, TestImportView } from '../screens/teacher/test-import.js';
-import type { ManualScores } from '../screens/teacher/test-scores.js';
+import { type FileReview, ScoreEntryView } from '../screens/teacher/score-entry.js';
+import type { ScoreItem } from '../screens/teacher/test-scores.js';
 import { useOnline } from '../use-online.js';
 import { OkNotice } from './notice.js';
 
-const FROM = '/group/$id/tests/$testId/import';
+type Decisions = ReadonlyMap<number, 'accept' | 'reject'>;
+interface ReadFile {
+  name: string;
+  preview: ImportPreviewResponse;
+  decisions: Decisions;
+}
 
-function useTestImport(testId: string) {
-  const previewMutation = useImportPreview(testId);
-  const [preview, setPreview] = useState<ImportPreviewResponse | null>(null);
-  const [decisions, setDecisions] = useState<ReadonlyMap<number, 'accept' | 'reject'>>(new Map());
-  const [fileName, setFileName] = useState<string | undefined>();
+/** FR-GRD-4, BR-35: Excel fayli — server o'qiydi, noaniq ismlarni ustoz tasdiqlaydi, keyin bir yo'la saqlanadi. */
+function useExcelFile(testId: string, onSaved: () => void) {
+  const preview = useImportPreview(testId);
+  const confirm = useImportConfirm(testId);
+  const [read, setRead] = useState<ReadFile | null>(null);
   const [fileError, setFileError] = useState<string | undefined>();
 
-  const handleFileSelect = async (file: File) => {
+  const choose = async (file: File) => {
     const valid = validateExcelFile(file);
     if (!valid.ok) return setFileError(valid.error);
     setFileError(undefined);
     try {
       const b64 = await fileBase64(file);
-      previewMutation.mutate(b64, {
-        onSuccess: (res) => {
-          setPreview(res);
-          setFileName(file.name);
-          setDecisions(new Map());
-        },
+      preview.mutate(b64, {
+        onSuccess: (res) => setRead({ name: file.name, preview: res, decisions: new Map() }),
       });
     } catch {
       setFileError(t.testImport.fileUnreadable);
     }
   };
-
-  /** Import saqlangach — ko'rib chiqish yopiladi, ro'yxat serverdagi natijalardan (e'lon qilish ochiladi). */
-  const reset = () => {
-    setPreview(null);
-    setFileName(undefined);
-    setDecisions(new Map());
+  const review: FileReview | null = read && {
+    fileName: read.name,
+    rows: toImportRows(read.preview, read.decisions),
+    onDecide: (row, d) => setRead({ ...read, decisions: new Map(read.decisions).set(row, d) }),
+    onSave: () =>
+      !confirm.isPending &&
+      confirm.mutate(confirmImportBody(read.preview, read.decisions), {
+        onSuccess: () => (setRead(null), onSaved()),
+      }),
   };
-
-  const handleDecide = (row: number, decision: 'accept' | 'reject') => {
-    setDecisions((prev) => new Map(prev).set(row, decision));
-  };
-
   return {
-    preview,
-    decisions,
-    fileName,
+    review,
+    choose: (file: File) => void choose(file),
+    busy: preview.isPending || confirm.isPending,
     fileError,
-    isPending: previewMutation.isPending,
-    handleFileSelect,
-    handleDecide,
-    reset,
+    error: preview.error ?? confirm.error,
   };
 }
 
-/** MT-08 Excel import va ko'rib chiqish (FR-GRD-4, BR-35); yordamchi ustoz ham kiritadi (T-535). */
-export function TeacherTestImportPage() {
-  const { id, testId } = useParams({ from: FROM });
-  return <TestImportScreen groupId={id} testId={testId} canManage />;
-}
-
-/** T-311: ballarni qo'lda kiritish — test kuni guruhda bo'lganlar ro'yxati va saqlash. */
-function useManualScores(o: {
-  groupId: string;
-  testId: string;
-  date?: string;
-  canManage: boolean;
-  online: boolean;
-}) {
-  const record = useRecordResults(o.testId);
-  const roster = useTestRoster(o.groupId, o.date);
-  const scores = (test: TestDetailResponse): ManualScores | undefined =>
-    o.online && roster.data
-      ? {
-          students: roster.data.items.map((x) => ({ id: x.studentId, name: x.fullName })),
-          saved: Object.fromEntries(test.results.map((r) => [r.studentId, r.score])),
-          saving: record.isPending,
-          onSave: (results) => {
-            if (!o.canManage || record.isPending || results.length === 0) return;
-            record.mutate({
-              results: results.map((r) => ({ ...r, sectionScores: [] })),
-              clientMutationId: crypto.randomUUID(),
-            });
-          },
-        }
-      : undefined;
-  return { scores, error: record.error, isSuccess: record.isSuccess };
-}
-
-/** MT-08 / MS-25b: ustoz va xodim uchun bir xil oqim (T-154). */
-export function TestImportScreen(p: { groupId: string; testId: string; canManage: boolean }) {
-  const { groupId: id, testId, canManage } = p;
+/** Sahifadagi amallar: qo'lda saqlash, Excel, namuna fayl, ota-onalarga yuborish. */
+function useScoreActions(testId: string) {
+  const [asking, setAsking] = useState(false);
   const online = useOnline();
-  const detailQuery = useTestDetail(testId);
-  const confirmMutation = useImportConfirm(testId);
-  const publishMutation = usePublishTest(testId);
-  const sendTemplate = useSendTemplate();
-  const imp = useTestImport(testId);
-  const manual = useManualScores({
-    groupId: id,
-    testId,
-    date: detailQuery.data?.date,
-    canManage,
-    online,
-  });
-
-  const handleImport = () => {
-    if (!canManage || !imp.preview || !online || confirmMutation.isPending) return;
-    confirmMutation.mutate(confirmImportBody(imp.preview, imp.decisions), {
-      onSuccess: imp.reset,
-    });
+  const record = useRecordResults(testId);
+  const publish = usePublishTest(testId);
+  const template = useSendTemplate();
+  const excel = useExcelFile(testId, () => setAsking(true));
+  const error = excel.error ?? record.error ?? publish.error ?? template.error;
+  return {
+    notice: template.isSuccess ? t.testImport.templateSent : null,
+    view: {
+      online,
+      asking,
+      onAsk: setAsking,
+      review: excel.review,
+      onFile: excel.choose,
+      busy: excel.busy || record.isPending || publish.isPending,
+      error: excel.fileError ?? (error ? errorText(error) : undefined),
+      onTemplate: () => online && !template.isPending && template.mutate(testId),
+      onSend: () => online && !publish.isPending && publish.mutate(),
+      onSave: (results: ScoreItem[]) =>
+        record.mutate(
+          {
+            results: results.map((r) => ({ ...r, sectionScores: [] })),
+            clientMutationId: crypto.randomUUID(),
+          },
+          { onSuccess: () => setAsking(true) },
+        ),
+    },
   };
-  const handlePublish = () => {
-    if (!canManage || !online || publishMutation.isPending) return;
-    publishMutation.mutate();
-  };
-  const actionError =
-    confirmMutation.error ?? publishMutation.error ?? sendTemplate.error ?? manual.error;
+}
 
-  const notice = sendTemplate.isSuccess
-    ? t.testImport.templateSent
-    : manual.isSuccess
-      ? t.testScores.saved
-      : null;
+function ScoreEntry({ test, sheet }: { test: TestDetailResponse; sheet: TestScoreSheet }) {
+  const { notice, view } = useScoreActions(test.id);
   return (
     <>
       <OkNotice text={notice} />
-      <QueryView query={detailQuery}>
-        {(test) => (
-          <TestImportContent
-            test={test}
-            scores={manual.scores(test)}
-            preview={imp.preview}
-            decisions={imp.decisions}
-            fileName={imp.fileName}
-            fileError={imp.fileError ?? (actionError ? errorText(actionError) : undefined)}
-            online={online}
-            canManage={canManage}
-            isImporting={imp.isPending || confirmMutation.isPending}
-            onFileSelect={imp.handleFileSelect}
-            onDownloadTemplate={() => !sendTemplate.isPending && sendTemplate.mutate(testId)}
-            onDecide={imp.handleDecide}
-            onImport={handleImport}
-            onPublish={handlePublish}
-          />
-        )}
-      </QueryView>
+      <ScoreEntryView
+        title={test.title}
+        groupNames={sheet.groupNames}
+        maxScore={test.maxScore}
+        students={scoreStudents(sheet, test.results)}
+        saved={Object.fromEntries(test.results.map((r) => [r.studentId, r.score]))}
+        sent={test.status === 'published'}
+        {...view}
+      />
     </>
   );
 }
 
-function TestImportContent(p: {
-  test: TestDetailResponse;
-  scores?: ManualScores;
-  preview: ImportPreviewResponse | null;
-  decisions: ReadonlyMap<number, 'accept' | 'reject'>;
-  fileName?: string;
-  fileError?: string;
-  online: boolean;
-  canManage: boolean;
-  isImporting: boolean;
-  onFileSelect: (file: File) => void;
-  onDownloadTemplate: () => void;
-  onDecide: (row: number, decision: 'accept' | 'reject') => void;
-  onImport: () => void;
-  onPublish: () => void;
-}) {
-  const rows: ImportRow[] = p.preview
-    ? toImportRows(p.preview, p.decisions)
-    : p.test.results.map((r, i) => ({
-        row: i + 1,
-        kind: 'matched',
-        name: r.studentName ?? '—',
-        score: r.score,
-      }));
-  const canPublish = p.test.status === 'draft' && p.test.results.length > 0 && !p.preview;
+/** MT-08 / MS-25b: ustoz va xodim uchun bir xil oqim (T-154); ruxsati yo'qqa server 403 beradi. */
+export function TestScoresScreen({ testId }: { testId: string }) {
+  const test = useTestDetail(testId);
+  const sheet = useScoreSheet(testId);
   return (
-    <TestImportView
-      testName={p.test.title}
-      maxScore={p.test.maxScore}
-      columns={toColumnMaps(p.test.sections)}
-      rows={rows}
-      importing={p.isImporting}
-      reviewing={p.preview !== null}
-      canManage={p.canManage}
-      fileName={p.fileName}
-      fileError={p.fileError}
-      isPublished={p.test.status === 'published'}
-      canPublish={canPublish && p.online}
-      onFileSelect={p.onFileSelect}
-      onDownloadTemplate={p.onDownloadTemplate}
-      onDecide={p.onDecide}
-      onImport={p.onImport}
-      onPublish={p.onPublish}
-      scores={p.scores}
-    />
+    <QueryView query={test} rows={8}>
+      {(d) => (
+        <QueryView query={sheet} rows={8}>
+          {(s) => <ScoreEntry test={d} sheet={s} />}
+        </QueryView>
+      )}
+    </QueryView>
   );
+}
+
+/** Ustoz sahifasi; yordamchi ustoz ham kiritadi (T-535). */
+export function TeacherTestImportPage() {
+  const { testId } = useParams({ from: '/group/$id/tests/$testId/import' });
+  return <TestScoresScreen testId={testId} />;
 }

@@ -3,7 +3,8 @@ import { NAMES } from './mock.js';
 import type { PayrollDetail, PayrollMonth } from './payroll.js';
 import type { ScheduleLesson } from './schedule.js';
 import type { StudentProfile } from './student.js';
-import type { ColumnMap, ImportRow } from './test-import.js';
+import type { ImportRow } from './import-review.js';
+import type { ScoreStudent } from './test-scores.js';
 
 /** T-017c 2-qism maket ma'lumotlari (MT-06…MT-11). */
 const d = (iso: string) => new Date(`${iso}+05:00`);
@@ -50,10 +51,12 @@ export const PROFILE: StudentProfile = {
   ],
 };
 
-export const COLUMNS: ColumnMap[] = [
-  { column: 'B', field: 'Oʻquvchi (F.I.Sh)' },
-  { column: 'C', field: 'Ball' },
-];
+export const SCORE_STUDENTS: ScoreStudent[] = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({
+  id: `s${i}`,
+  name: name(i),
+  code: i === 5 ? 10_042 : 104 + i,
+  absent: i === 2,
+}));
 
 export const IMPORT_ROWS: ImportRow[] = [
   ...[0, 2, 3, 4, 5, 7, 8].map((i, k) => ({
@@ -107,13 +110,13 @@ export const SCHEDULE: ScheduleLesson[] = [
 ];
 
 export const MONTHS: PayrollMonth[] = [
-  { id: 'm11', title: 'Noyabr 2026', total: 6_840_000n, state: 'draft' },
-  { id: 'm10', title: 'Oktyabr 2026', total: 7_215_000n, state: 'paid' },
-  { id: 'm09', title: 'Sentyabr 2026', total: 6_480_000n, state: 'paid' },
+  { id: 'm11', period: '2026-11', title: 'Noyabr 2026', total: 6_840_000n, state: 'draft' },
+  { id: 'm10', period: '2026-10', title: 'Oktyabr 2026', total: 7_215_000n, state: 'paid' },
+  { id: 'm09', period: '2026-09', title: 'Sentyabr 2026', total: 6_480_000n, state: 'paid' },
 ];
 
 export const PAYROLL_DETAIL: PayrollDetail = {
-  month: { id: 'm10', title: 'Oktyabr 2026', total: 7_215_000n, state: 'paid' },
+  month: { id: 'm10', period: '2026-10', title: 'Oktyabr 2026', total: 7_215_000n, state: 'paid' },
   fixed: 3_000_000n,
   percent: { rate: 30, amount: 3_915_000n },
   substituteLessons: { count: 3, amount: 450_000n },

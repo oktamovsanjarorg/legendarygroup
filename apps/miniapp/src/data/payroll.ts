@@ -4,10 +4,11 @@ import { useApi } from './deps.js';
 import { payrollDetail, payrollMonths } from './payroll-map.js';
 
 /** MT-11 ustoz oyligi (FR-SAL-4): faqat o'ziniki — server cheklaydi (payroll.view_own). */
-export function useOwnPayroll() {
+export function useOwnPayroll(enabled = true) {
   const api = useApi();
   return useQuery({
     queryKey: ['teacher', 'payroll'],
+    enabled,
     queryFn: async () => payrollMonths(await api.request<OwnPayrollMonth[]>('/payroll/my')),
   });
 }

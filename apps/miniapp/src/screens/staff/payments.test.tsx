@@ -148,7 +148,7 @@ describe('MS-24 Toʻlovlar (T-153)', () => {
 describe('Oʻquvchi hisobi (T-153, BR-8, BR-17)', () => {
   it('avans bor — qaytarish; hisob va toʻlov ochiladi', () => {
     const fns = { onInvoice: vi.fn(), onPayment: vi.fn(), onRefund: vi.fn() };
-    wrap(<StudentFinanceView student="A" f={finance} {...fns} />);
+    wrap(<StudentFinanceView f={finance} {...fns} />);
     fireEvent.click(button(t.staffFinance.refund));
     fireEvent.click(button(/noyabr/i));
     fireEvent.click(button(/LG-2026-000100/));
@@ -157,7 +157,7 @@ describe('Oʻquvchi hisobi (T-153, BR-8, BR-17)', () => {
     expect(fns.onPayment).toHaveBeenCalledWith('p1');
     cleanup();
     const noAdvance = { ...finance, summary: { ...finance.summary, totalAdvance: '0' } };
-    wrap(<StudentFinanceView student="A" f={noAdvance} {...fns} />);
+    wrap(<StudentFinanceView f={noAdvance} {...fns} />);
     expect(screen.queryByText(t.staffFinance.refund)).toBeNull();
     expect(screen.getByText(t.staffFinance.settled)).toBeTruthy();
   });

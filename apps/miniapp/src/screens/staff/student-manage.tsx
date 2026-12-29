@@ -1,10 +1,13 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { ActionSheet, ListItem, Section } from '@lg/ui-tg';
-import { Archive, ArchiveRestore, Plus, Trash2 } from 'lucide-react';
+import { ActionSheet, Avatar, ListItem, Section, ToneIcon } from '@lg/ui-tg';
+import { Archive, ArchiveRestore, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import type { StudentManage } from '../../data/staff-student.js';
+import type { ManageGroup, StudentManage } from '../../data/staff-student.js';
+import { groupMark } from '../../data/student-card.js';
+import { EmptyRow } from './form-kit.js';
 
 const c = t.studentCard;
+const h = t.studentHome;
 
 export interface StudentManageProps {
   m: StudentManage;
@@ -30,39 +33,30 @@ export function ManageGroups({
   onEnroll,
 }: Pick<StudentManageProps, 'm' | 'onOpen' | 'onEnroll'>) {
   const add = m.archived ? undefined : onEnroll;
-  if (m.groups.length === 0 && !add) return null;
+  const empty = m.groups.length === 0;
+  if (empty && !add) return null;
   return (
     <Section
-      title={c.groups}
-      footer={
-        m.groups.length > 0
-          ? `${t.staffProfile.groupsHint} ${t.staffProfile.multiGroupHint}`
-          : undefined
-      }
+      title={m.groups.length > 1 ? h.groups : h.group}
+      action={add && { label: empty ? h.firstGroup : h.addGroup, onClick: add }}
     >
+      {empty && <EmptyRow text={h.noGroup} />}
       {m.groups.map((g) => (
-        <ListItem
-          key={g.enrollmentId}
-          title={g.name}
-          subtitle={g.text}
-          chevron
-          onClick={() => onOpen(g.enrollmentId)}
-        />
+        <GroupRow key={g.enrollmentId} g={g} onOpen={onOpen} />
       ))}
-      {add && (
-        <ListItem
-          before={<Plus className="size-5 text-link" aria-hidden />}
-          title={
-            <span className="font-semibold text-link">
-              {m.groups.length > 0 ? t.staffProfile.addAnotherGroup : t.staffProfile.addGroup}
-            </span>
-          }
-          onClick={add}
-        />
-      )}
     </Section>
   );
 }
+
+const GroupRow = (p: { g: ManageGroup; onOpen: (enrollmentId: string) => void }) => (
+  <ListItem
+    before={<Avatar name={p.g.name} text={groupMark(p.g.name)} />}
+    title={p.g.name}
+    subtitle={p.g.text}
+    chevron
+    onClick={() => p.onOpen(p.g.enrollmentId)}
+  />
+);
 
 /** FR-STU-3: a'zolik tarixi. */
 export function PastGroups({ m, onOpen }: Pick<StudentManageProps, 'm' | 'onOpen'>) {
@@ -70,13 +64,7 @@ export function PastGroups({ m, onOpen }: Pick<StudentManageProps, 'm' | 'onOpen
   return (
     <Section title={t.staffProfile.pastGroups}>
       {m.past.map((g) => (
-        <ListItem
-          key={g.enrollmentId}
-          title={g.name}
-          subtitle={g.text}
-          chevron
-          onClick={() => onOpen(g.enrollmentId)}
-        />
+        <GroupRow key={g.enrollmentId} g={g} onOpen={onOpen} />
       ))}
     </Section>
   );
@@ -88,7 +76,7 @@ function DeleteAction({ busy, onDelete }: { busy: boolean; onDelete: () => void 
   return (
     <>
       <ListItem
-        before={<Trash2 className="size-5 text-danger" aria-hidden />}
+        before={<ToneIcon icon={Trash2} tone="red" />}
         title={<span className="text-danger">{c.delete}</span>}
         onClick={busy ? undefined : () => setConfirm(true)}
       />
@@ -122,7 +110,7 @@ export function ArchiveSection(p: StudentManageProps) {
     return (
       <Section>
         <ListItem
-          before={<ArchiveRestore className="size-5" aria-hidden />}
+          before={<ToneIcon icon={ArchiveRestore} tone="blue" />}
           title={c.restore}
           onClick={busy ? undefined : onRestore}
         />
@@ -135,7 +123,7 @@ export function ArchiveSection(p: StudentManageProps) {
     <>
       <Section footer={m.canArchive ? undefined : c.archiveBlocked}>
         <ListItem
-          before={<Archive className="size-5 text-danger" aria-hidden />}
+          before={<ToneIcon icon={Archive} tone={m.canArchive ? 'red' : 'slate'} />}
           title={
             <span className={m.canArchive ? 'text-danger' : 'text-text-muted'}>{c.archive}</span>
           }
