@@ -103,7 +103,7 @@ describe('«Bugun»dagi «Qabul» bloki (Sanjar, 2026-12-15)', () => {
     const tile = await screen.findByRole('button', { name: `${t.todo.leads}: 2` });
     expect(screen.queryByText(t.todo.allDone)).toBeNull();
     expect(screen.getByRole('button', { name: `${t.joinReq.title}: 1` })).toBeTruthy();
-    // T-546: «Qabul» ishi «Eʼtibor kerak»da takrorlanmaydi
+    // T-551: «Qabul» ishi «Eʼtibor kerak»da takrorlanmaydi
     expect(screen.queryByRole('heading', { name: t.todo.title })).toBeNull();
     fireEvent.click(tile);
     await waitFor(() => expect(calls.some((c) => c.startsWith('/leads/'))).toBe(true));

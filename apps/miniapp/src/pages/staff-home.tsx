@@ -93,7 +93,7 @@ function Home({ k, can }: { k: StaffKpi; can: Can }) {
   );
 }
 
-/** MS-01 xodim bosh sahifasi (T-120, T-546): kun, pul va davomat, darslar, ishlar, tahlil. */
+/** MS-01 xodim bosh sahifasi (T-120, T-551): kun, pul va davomat, darslar, ishlar, tahlil. */
 export function StaffDashboardPage() {
   const me = useMe();
   const query = useStaffKpi(me.activeRole === 'director');

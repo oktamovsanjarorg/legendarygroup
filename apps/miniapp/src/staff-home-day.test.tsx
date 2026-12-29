@@ -7,7 +7,7 @@ import { homeLessons } from './data/home-lessons.js';
 import { CLOCK, json } from './teacher-flow-helpers.test-util.js';
 import { appWebApp } from './test-webapp.js';
 
-/** T-546: «Bugun»dagi hafta qatori, darslar va «Belgilash». Bugun — 2026-11-16, dushanba. */
+/** T-551: «Bugun»dagi hafta qatori, darslar va «Belgilash». Bugun — 2026-11-16, dushanba. */
 const h = t.staffHome;
 const lesson = (id: string, date: string, hours: string, status = 'planned') => ({
   id,

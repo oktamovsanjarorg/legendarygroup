@@ -6,7 +6,7 @@ import { nothingWaits, staffTodos } from './staff-todo.js';
 const zero = { ...KPI, queue: 0, approvals: 0, absentToday: 0, unmarkedList: [] };
 const old = (id: string, date: string) => ({ lessonId: id, groupName: `Guruh ${id}`, date });
 
-describe('staffTodos — «Eʼtibor kerak» (T-220, T-546)', () => {
+describe('staffTodos — «Eʼtibor kerak» (T-220, T-551)', () => {
   it('muhimlik tartibi; darslar roʻyxati koʻrinmasa — belgilanmagan dars alohida qator', () => {
     const items = staffTodos(KPI, () => true, { chatWaiting: 3 });
     expect(items.map((i) => i.key)).toEqual([

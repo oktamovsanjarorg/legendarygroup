@@ -9,7 +9,7 @@ const names = t.staffMore.items;
 /** Menyuda bandi yoʻq ishlar. */
 export type OwnIcon = 'unmarked' | 'oldUnmarked' | 'absent';
 
-/** «Eʼtibor kerak» qatori (T-220, T-546): nomi, qisqa izohi, soni va toʻgʻri havola. */
+/** «Eʼtibor kerak» qatori (T-220, T-551): nomi, qisqa izohi, soni va toʻgʻri havola. */
 export interface TodoItem {
   key: string;
   /** Rangli belgisi — menyudagi oʻsha band bilan bir xil. */
@@ -74,7 +74,7 @@ const lessonTodos = (k: StaffKpi): TodoItem[] =>
 
 /**
  * Muhimlik tartibida: xabarlar (odam kutib turibdi), bugungi darslar, cheklar, soʻrovlar, eski
- * darslar, kelmaganlar. «Qabul» ishlari bu yerda takrorlanmaydi (T-546). Ruxsati yoʻq ish
+ * darslar, kelmaganlar. «Qabul» ishlari bu yerda takrorlanmaydi (T-551). Ruxsati yoʻq ish
  * koʻrinmaydi (`can`). `lessonsShown` — bugungi darslar tepadagi roʻyxatda «Belgilash» bilan turibdi.
  */
 export function staffTodos(

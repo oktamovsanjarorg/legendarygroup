@@ -91,7 +91,7 @@ export interface StaffDashboardProps {
 }
 
 /**
- * MS-01 Bugun (FR-DASH-5, T-546): avval kun va son, keyin ish (darslar, eʼtibor, qabul), oxirida
+ * MS-01 Bugun (FR-DASH-5, T-551): avval kun va son, keyin ish (darslar, eʼtibor, qabul), oxirida
  * tahlil. Keng ekranda ish chapda, tahlil oʻngda.
  */
 export function StaffDashboardView(p: StaffDashboardProps) {

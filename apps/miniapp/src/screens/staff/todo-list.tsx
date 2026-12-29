@@ -28,7 +28,7 @@ export const AllDone = () => (
   </div>
 );
 
-/** «Eʼtibor kerak» (T-220, T-546): belgisi, nomi, qisqa izohi va soni; bosilsa — aynan oʻsha joy. */
+/** «Eʼtibor kerak» (T-220, T-551): belgisi, nomi, qisqa izohi va soni; bosilsa — aynan oʻsha joy. */
 export function TodoList({
   items,
   onOpen,

@@ -74,7 +74,7 @@ export interface HomeLessonsProps {
   onSchedule?: (() => void) | undefined;
 }
 
-/** «Bugungi darslar» (T-546): qatorning oʻzida davomat holati va «Belgilash». */
+/** «Bugungi darslar» (T-551): qatorning oʻzida davomat holati va «Belgilash». */
 export function HomeLessons(p: HomeLessonsProps) {
   const isToday = p.date === p.today;
   const title = isToday ? h.lessons : h.lessonsOn.replace('{day}', dayLabel(p.date));

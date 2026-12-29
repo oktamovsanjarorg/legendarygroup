@@ -6,7 +6,7 @@ import { useWeekLessons } from './staff-calendar.js';
 import { atTashkent, weekDates } from './time.js';
 
 /**
- * «Bugun»dagi dars holati (T-546). `mark` — tugagan, davomati yoʻq: ish kutyapti; `ended` — tugagan,
+ * «Bugun»dagi dars holati (T-551). `mark` — tugagan, davomati yoʻq: ish kutyapti; `ended` — tugagan,
  * davomatini bu xodim koʻrmaydi (ruxsat yoki maʼlumot yoʻq).
  */
 export type HomeLessonState =

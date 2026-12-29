@@ -1,4 +1,4 @@
-/** «Bugun» sahifasi (T-220, T-546): kun, darslar, eʼtibor kerak boʻlgan ishlar va «Qabul». */
+/** «Bugun» sahifasi (T-220, T-551): kun, darslar, eʼtibor kerak boʻlgan ishlar va «Qabul». */
 export const todoMessages = {
   todo: {
     title: 'Eʼtibor kerak',
