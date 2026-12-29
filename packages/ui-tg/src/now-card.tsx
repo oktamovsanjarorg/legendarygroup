@@ -51,7 +51,7 @@ export function NowCard(p: NowCardProps) {
       <button
         type="button"
         onClick={p.onClick}
-        className={`${CARD} text-primary-text active:opacity-90`}
+        className={`${CARD} text-primary-text transition-opacity hover:opacity-95 active:opacity-90`}
       >
         <Body {...p} />
       </button>
@@ -62,7 +62,7 @@ export function NowCard(p: NowCardProps) {
       <button
         type="button"
         onClick={p.onClick}
-        className="mt-3.5 min-h-[46px] w-full rounded-[14px] bg-bg px-3 text-base font-semibold text-link active:opacity-85"
+        className="mt-3.5 min-h-[46px] w-full rounded-[14px] bg-bg px-3 text-base font-semibold text-link transition-opacity hover:opacity-90 active:opacity-85 desk:w-auto desk:px-8"
       >
         {p.action}
       </button>

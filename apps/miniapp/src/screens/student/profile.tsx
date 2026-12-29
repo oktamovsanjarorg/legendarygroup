@@ -4,23 +4,26 @@ import { Avatar, ListItem, Section, StatusChip, ToneIcon, ToneMark } from '@lg/u
 import { QrCode, Settings, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { groupMark } from '../../data/student-card.js';
+import { DeskColumns } from '../common/desk-columns.js';
 
 const sp = t.studentPanel;
 
 function Who({ s }: { s: StudentListRow }) {
   const groups = s.groups.map((g) => g.name).join(', ') || sp.noGroups;
   return (
-    <header className="flex flex-col items-center gap-0.5 px-1 text-center">
+    <header className="flex flex-col items-center gap-0.5 px-1 text-center desk:flex-row desk:gap-4 desk:text-left">
       <Avatar name={s.fullName} size="lg" />
-      <h1 className="mt-1.5 max-w-full text-2xl leading-tight font-bold break-words text-text">
-        {s.fullName}
-      </h1>
-      <p className="max-w-full text-[15px] break-words text-text-muted">
-        {groups} · {sp.code.replace('{n}', String(s.code))}
-      </p>
-      {s.phone && (
-        <p className="text-[15px] text-text-muted tabular-nums">{formatPhone(s.phone)}</p>
-      )}
+      <div className="flex max-w-full min-w-0 flex-col gap-0.5">
+        <h1 className="mt-1.5 max-w-full desk:mt-0 text-2xl leading-tight font-bold break-words text-text">
+          {s.fullName}
+        </h1>
+        <p className="max-w-full text-[15px] break-words text-text-muted">
+          {groups} · {sp.code.replace('{n}', String(s.code))}
+        </p>
+        {s.phone && (
+          <p className="text-[15px] text-text-muted tabular-nums">{formatPhone(s.phone)}</p>
+        )}
+      </div>
     </header>
   );
 }
@@ -86,33 +89,41 @@ function Groups(p: Pick<StudentProfileProps, 'student' | 'teachers' | 'onGroup'>
 /** M-STU-04 Profil (T-564): kimligi, ota-onasi, guruhi, markaz va sozlamalar. */
 export function StudentProfileView(p: StudentProfileProps) {
   return (
-    <main className="flex flex-col gap-5 px-3.5 pt-4 pb-6">
+    <main className="flex flex-col gap-5 px-3.5 pt-4 pb-6 desk:@container">
       <Who s={p.student} />
-      <div id={p.parentSectionId}>
-        <Section
-          title={t.guardianInvite.studentSection}
-          action={{ label: sp.addGuardian, onClick: p.onInvite }}
-        >
-          <GuardianRows guardians={p.guardians} />
-          <ListItem
-            before={<ToneIcon icon={QrCode} tone="violet" />}
-            title={sp.linkGuardian}
-            subtitle={sp.linkGuardianHint}
-            chevron
-            onClick={p.onInvite}
-          />
-        </Section>
-      </div>
-      <Groups student={p.student} teachers={p.teachers} onGroup={p.onGroup} />
-      <Section>
-        {p.contact}
-        <ListItem
-          before={<ToneIcon icon={Settings} tone="slate" />}
-          title={t.settings.title}
-          chevron
-          onClick={p.onSettings}
-        />
-      </Section>
+      <DeskColumns
+        left={
+          <div id={p.parentSectionId}>
+            <Section
+              title={t.guardianInvite.studentSection}
+              action={{ label: sp.addGuardian, onClick: p.onInvite }}
+            >
+              <GuardianRows guardians={p.guardians} />
+              <ListItem
+                before={<ToneIcon icon={QrCode} tone="violet" />}
+                title={sp.linkGuardian}
+                subtitle={sp.linkGuardianHint}
+                chevron
+                onClick={p.onInvite}
+              />
+            </Section>
+          </div>
+        }
+        right={
+          <>
+            <Groups student={p.student} teachers={p.teachers} onGroup={p.onGroup} />
+            <Section>
+              {p.contact}
+              <ListItem
+                before={<ToneIcon icon={Settings} tone="slate" />}
+                title={t.settings.title}
+                chevron
+                onClick={p.onSettings}
+              />
+            </Section>
+          </>
+        }
+      />
     </main>
   );
 }

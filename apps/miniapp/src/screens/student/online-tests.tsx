@@ -18,6 +18,7 @@ import { pctText, testBar } from '../../data/results-format.js';
 import { type DoneTest, type StudentTests } from '../../data/student-tests.js';
 import { deadlineOf } from '../../data/student-today-tests.js';
 import { dayText, untilText, whenText } from '../../data/test-when.js';
+import { DeskColumns } from '../common/desk-columns.js';
 import { correctText } from './today-tests.js';
 
 const m = t.onlineTest;
@@ -144,7 +145,7 @@ export function StudentTestsView({ tests, nowMs, onOpen, onRetry }: StudentTests
   const total = open.length + scheduled.length + done.length;
   const shown = { all: total, open: open.length, done: done.length }[filter];
   return (
-    <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-6">
+    <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-6 desk:gap-5 desk:@container">
       <h1 className="px-1 text-2xl font-bold text-text">{h.title}</h1>
       {total === 0 ? (
         <EmptyState title={m.empty} hint={m.emptyHint} />
@@ -165,19 +166,29 @@ export function StudentTestsView({ tests, nowMs, onOpen, onRetry }: StudentTests
           {shown === 0 && (
             <p className="py-10 text-center text-base text-text-muted">{h.emptyFilter}</p>
           )}
-          {filter !== 'done' && <OpenTests items={open} nowMs={nowMs} onOpen={onOpen} />}
-          {filter === 'all' && <Scheduled items={scheduled} nowMs={nowMs} />}
-          {filter !== 'open' && done.length > 0 && (
-            <Section title={m.previous} note={m.myResult}>
-              {done.map((x) => (
-                <DoneRow
-                  key={'online' in x ? x.online.testId : x.paper.testId}
-                  x={x}
-                  onOpen={onOpen}
-                />
-              ))}
-            </Section>
-          )}
+          <DeskColumns
+            tight
+            left={
+              <>
+                {filter !== 'done' && <OpenTests items={open} nowMs={nowMs} onOpen={onOpen} />}
+                {filter === 'all' && <Scheduled items={scheduled} nowMs={nowMs} />}
+              </>
+            }
+            right={
+              filter !== 'open' &&
+              done.length > 0 && (
+                <Section title={m.previous} note={m.myResult}>
+                  {done.map((x) => (
+                    <DoneRow
+                      key={'online' in x ? x.online.testId : x.paper.testId}
+                      x={x}
+                      onOpen={onOpen}
+                    />
+                  ))}
+                </Section>
+              )
+            }
+          />
         </>
       )}
       {onRetry && (

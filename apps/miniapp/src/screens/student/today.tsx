@@ -21,6 +21,7 @@ import {
 } from '../../data/family-lessons.js';
 import { pctText } from '../../data/results-format.js';
 import type { StudentStats } from '../../data/student-numbers.js';
+import { DeskColumns } from '../common/desk-columns.js';
 import { DayLessons } from '../common/family-lessons.js';
 import { dayLabel, dayName } from '../staff/calendar-week.js';
 
@@ -88,7 +89,7 @@ export function StudentNumbersSection(p: {
   return (
     <section className="flex flex-col gap-2">
       <SectionTitle action={{ label: sp.more, onClick: p.onMore }}>{sp.numbersTitle}</SectionTitle>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2 desk:gap-3">
         {numberTiles(s).map((tile) => (
           <KpiTile key={tile.label} {...tile} />
         ))}
@@ -160,7 +161,7 @@ const actionsOf = (p: StudentTodayProps): QuickAction[] => [
 export function StudentTodayView(p: StudentTodayProps) {
   const card = currentLesson(p.lessons);
   return (
-    <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-6">
+    <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-6 desk:gap-5 desk:@container">
       <header className="px-1">
         <h1 className="text-2xl font-bold break-words text-text">
           {sp.greeting.replace('{name}', firstName(p.studentName))}
@@ -172,17 +173,27 @@ export function StudentTodayView(p: StudentTodayProps) {
       <DayStrip days={p.days} selected={p.selected} today={p.today} onSelect={p.onSelect} />
       {card && <LessonCard l={card} today={p.today} onClick={p.onSchedule} />}
       <QuickActions items={actionsOf(p)} />
-      <div className="flex flex-col gap-5 pt-1">
-        {p.tests}
-        <DayLessons
-          date={p.selected}
-          today={p.today}
-          lessons={p.lessons}
-          emptyToday={sp.noLessonsToday}
+      <div className="pt-1 desk:pt-0">
+        <DeskColumns
+          left={
+            <>
+              {p.tests}
+              <DayLessons
+                date={p.selected}
+                today={p.today}
+                lessons={p.lessons}
+                emptyToday={sp.noLessonsToday}
+              />
+              {p.lastResult}
+            </>
+          }
+          right={
+            <>
+              {p.numbers}
+              <Upcoming lessons={p.lessons} today={p.today} card={card} />
+            </>
+          }
         />
-        {p.lastResult}
-        {p.numbers}
-        <Upcoming lessons={p.lessons} today={p.today} card={card} />
       </div>
     </main>
   );
