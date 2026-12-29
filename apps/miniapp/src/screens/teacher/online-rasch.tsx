@@ -31,8 +31,12 @@ function Waiting({ r }: { r: TestRaschView }) {
   return (
     <ListItem
       before={<ToneIcon icon={Star} tone="indigo" />}
-      title={(r.ready ? m.raschPreliminary : m.raschNotReady).replace('{need}', String(need))}
-      subtitle={m.raschNow.replace('{n}', String(r.attempts))}
+      title={r.ready ? m.raschPreliminary : m.raschNotReady.replace('{need}', String(need))}
+      subtitle={
+        r.ready
+          ? m.raschFinal.replace('{need}', String(need))
+          : m.raschNow.replace('{n}', String(r.attempts))
+      }
       after={
         <b className="text-[17px] text-text tabular-nums">
           {r.attempts}/{need}

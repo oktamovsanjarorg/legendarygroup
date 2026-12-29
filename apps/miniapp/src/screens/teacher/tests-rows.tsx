@@ -2,6 +2,7 @@ import type { TeacherTestItem } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { type IconTone, ListItem, NowCard, RowAction, ToneIcon } from '@lg/ui-tg';
 import { ClipboardCheck, Pencil, Send } from 'lucide-react';
+import { Fragment } from 'react';
 import { pctText, testBar } from '../../data/results-format.js';
 import { targetNames } from '../../data/test-whom.js';
 import { dayText, untilText, whenText } from '../../data/test-when.js';
@@ -19,7 +20,19 @@ const donePercent = (x: TeacherTestItem) =>
   audienceOf(x) === 0 ? 0 : (x.submitted / audienceOf(x)) * 100;
 
 const names = (x: TeacherTestItem) => targetNames(x.groups, x.students);
-const line = (...parts: (string | null | false | undefined)[]) => parts.filter(Boolean).join(' · ');
+
+/** Qisqa maʼlumotlar «·» bilan. Har biri butun koʻchadi: tor ekranda «9-A» yoki «18-dekabr» oʻrtasidan boʻlinmaydi. */
+const line = (...parts: (string | null | false | undefined)[]) =>
+  parts
+    .filter((x) => !!x)
+    .map((x, i, all) => (
+      <Fragment key={i}>
+        <span className="inline-block">
+          {x}
+          {i < all.length - 1 && ' ·'}
+        </span>{' '}
+      </Fragment>
+    ));
 
 export interface TestRowProps {
   test: TeacherTestItem;
@@ -79,7 +92,7 @@ export const NoScoresRow = ({ test: x, onOpen }: TestRowProps) => (
 );
 
 /** Onlayn testda — savollar soni; qogʻoz testda — nechta oʻquvchining balli yozilgani. */
-function unsentFacts(x: TeacherTestItem): string {
+function unsentFacts(x: TeacherTestItem) {
   if (x.mode === 'offline')
     return line(
       h.paper,

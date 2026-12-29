@@ -26,7 +26,8 @@ describe('T-541 BR-53 OnlineRasch', () => {
     show();
     expect(screen.getByText('57,2')).toBeTruthy();
     expect(screen.getByText('B')).toBeTruthy();
-    expect(screen.getByText('Dastlabki ball, 30 kishidan keyin aniqlashadi')).toBeTruthy();
+    expect(screen.getByText('Dastlabki ball')).toBeTruthy();
+    expect(screen.getByText('30 kishidan keyin aniqlashadi')).toBeTruthy();
     expect(screen.getByText('1/30')).toBeTruthy();
     expect(screen.getByText(new RegExp(m.raschTestPart, 'u'))).toBeTruthy();
   });

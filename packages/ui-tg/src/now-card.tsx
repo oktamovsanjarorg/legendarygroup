@@ -1,10 +1,11 @@
+import type { ReactNode } from 'react';
 export interface NowCardProps {
   /** Tepada chapda: «Hozir ishlanyapti». */
   label: string;
   /** Tepada oʻngda: «ertaga 20:00 gacha». */
   when?: string | undefined;
   title: string;
-  subtitle: string;
+  subtitle: ReactNode;
   /** Pastdagi chiziq, 0…100; berilmasa chiziq yoʻq. */
   percent?: number;
   onClick: () => void;

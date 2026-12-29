@@ -9,7 +9,8 @@ export const onlineTestTeacherMessages = {
     raschNow: 'Hozir {n} kishi topshirdi',
     raschHintOld: 'Standart ball: oʻrtacha 50. A+ — 70 va yuqori, C — 46 dan.',
     raschHint: 'Ball 75 gacha. A+ — 70 va yuqori, C — 46 dan.',
-    raschPreliminary: 'Dastlabki ball, {need} kishidan keyin aniqlashadi',
+    raschPreliminary: 'Dastlabki ball',
+    raschFinal: '{need} kishidan keyin aniqlashadi',
     raschTestPart: 'Bu test qismi bali, yozma qism kirmaydi.',
     raschNoSubject:
       'Ball chiqmadi: guruhning fani aniq emas. Fanni guruh sozlamasida Administrator yozadi, masalan: Kimyo.',
