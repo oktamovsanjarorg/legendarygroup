@@ -56,3 +56,8 @@ export function attentionReasons(s: ResultsSummary): AttentionReason[] {
   if (s.tests.avgPct !== null && s.tests.avgPct < ATTENTION_RULES.testPct) out.push('tests');
   return out;
 }
+
+const BAR_TONES = { success: 'green', warning: 'amber', danger: 'red', default: 'slate' } as const;
+
+/** Test foizi chizigʻining rangi — «Natijalar»dagi bilan bir xil chegaralar. */
+export const testBar = (v: number) => BAR_TONES[testTone(v)];

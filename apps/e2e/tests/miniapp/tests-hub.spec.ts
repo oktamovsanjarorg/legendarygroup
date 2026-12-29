@@ -70,9 +70,7 @@ async function teacherSends(page: Page) {
   // 3 oʻquvchi: birinchisi ikkala guruhda ham bor, bir marta sanaladi
   await press(page, t.testWhom.done.replace('{n}', '3'));
   await press(page, n.sendTo.replace('{n}', '3'));
-  await expect(
-    page.getByText(h.submitted.replace('{total}', '3').replace('{done}', '0')),
-  ).toBeVisible();
+  await expect(page.getByText('0/3', { exact: true })).toBeVisible();
 }
 
 async function pupilSolves(page: Page) {
@@ -112,14 +110,16 @@ test.describe('Mini App: «Testlar» (T-535)', () => {
     await page.reload();
     await skipIntro(page, 'teacher');
     await page.getByRole('navigation').getByRole('button', { name: t.tabs.tests }).click();
-    await expect(page.getByRole('button', { name: TITLE })).toContainText(
-      h.submitted.replace('{total}', '3').replace('{done}', '1'),
+    // Ochiq testlar bir nechta boʻlsa, qatorda «1/3», koʻk kartada «3 tadan 1 tasi topshirdi»
+    const row = page.getByRole('button', { name: TITLE });
+    await expect(row).toContainText(
+      new RegExp(`1/3|${h.submitted.replace('{total}', '3').replace('{done}', '1')}`, 'u'),
     );
     // BR-53: birinchi topshiruvchidanoq ball va daraja — 4 tadan 3 ta: 50 + 14·ln(3.5 / 1.5)
-    await page.getByRole('button', { name: TITLE }).click();
+    await row.click();
     const rasch = page.locator('section').filter({ hasText: t.onlineTeacher.raschTitle });
     await expect(rasch).toContainText('Dastlabki ball');
-    await expect(rasch).toContainText('61.9');
+    await expect(rasch).toContainText('61,9');
     await expect(rasch.getByText('B+', { exact: true })).toBeVisible();
   });
 });
