@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.33.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.32.1...legendarygroup-v0.33.0) (2026-12-29)
+
+
+### Features
+
+* **miniapp:** T-545 pastki menyu «Yana» bilan, ☰ oʻrniga ([#380](https://github.com/oktamovsanjarorg/legendarygroup/issues/380)) ([f27696a](https://github.com/oktamovsanjarorg/legendarygroup/commit/f27696aa7c43c7e97b83d1c15b75431ac3626993))
+* **miniapp:** T-551 «Bugun» yangi koʻrinishda ([#383](https://github.com/oktamovsanjarorg/legendarygroup/issues/383)) ([e125917](https://github.com/oktamovsanjarorg/legendarygroup/commit/e1259177e9ffe7a349cb5594fa0c2bfa82c657b7))
+* **ui:** T-544 yangi koʻrinish — umumiy qismlar ([#378](https://github.com/oktamovsanjarorg/legendarygroup/issues/378)) ([4e87add](https://github.com/oktamovsanjarorg/legendarygroup/commit/4e87add8afa7957e606e86c635313d040c710acd))
+
 ## [0.32.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.32.0...legendarygroup-v0.32.1) (2026-12-29)
 
 
