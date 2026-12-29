@@ -13,6 +13,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, desc, eq, inArray, isNull, lt, or, type SQL, sql } from 'drizzle-orm';
 import { studentNotArchived } from '../../common/db/archive.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
+import { OutboxService } from '../outbox/index.js';
 import type { Graded } from './attempts.logic.js';
 import { receives } from './test-targets.repository.js';
 
@@ -29,7 +30,10 @@ export interface FinalizeInput {
 /** T-273: o'quvchi urinishlari. Yozuvchi amallar — qulflangan qatorda (`withLocked`), parallel bosish xavfsiz. */
 @Injectable()
 export class AttemptsRepository {
-  constructor(@Inject(DB_TOKEN) private readonly db: Database) {}
+  constructor(
+    @Inject(DB_TOKEN) private readonly db: Database,
+    @Inject(OutboxService) private readonly outbox: OutboxService,
+  ) {}
 
   /**
    * T-275: o'quvchiga berilgan onlayn testlar (guruhi yoki o'zi tanlangan) va uning urinishlari. Har test bir marta;
@@ -110,6 +114,7 @@ export class AttemptsRepository {
         submittedAt: input.submittedAt,
         keyVersion: input.keyVersion,
         result: graded.resultJson,
+        raschScore: null,
         updatedAt: sql`now()`,
       })
       .where(eq(testAttempts.id, attempt.id))
@@ -132,6 +137,7 @@ export class AttemptsRepository {
         set: { ...result, version: sql`${testResults.version} + 1`, updatedAt: sql`now()` },
       });
     if (!row) throw new Error('test_attempts: qator topilmadi');
+    await this.outbox.publish('OnlineTestAttemptClosed', { testId: attempt.testId }, tx);
     return row;
   }
 
@@ -193,12 +199,15 @@ export class AttemptsRepository {
   async finishedWithNames(
     testId: string,
     limit?: SQL,
-  ): Promise<{ studentId: string; studentName: string | null; result: unknown }[]> {
+  ): Promise<
+    (Pick<TestAttemptRow, 'studentId' | 'result' | 'raschScore'> & { studentName: string | null })[]
+  > {
     return this.db
       .select({
         studentId: testAttempts.studentId,
         studentName: students.fullName,
         result: testAttempts.result,
+        raschScore: testAttempts.raschScore,
       })
       .from(testAttempts)
       .innerJoin(students, eq(students.id, testAttempts.studentId))
@@ -254,7 +263,7 @@ export class AttemptsRepository {
   ): Promise<{ before: number | null; changed: boolean }> {
     await tx
       .update(testAttempts)
-      .set({ keyVersion, result: graded.resultJson, updatedAt: sql`now()` })
+      .set({ keyVersion, result: graded.resultJson, raschScore: null, updatedAt: sql`now()` })
       .where(eq(testAttempts.id, attempt.id));
     const [old] = await tx
       .select({ score: testResults.score, scoreMilli: testResults.scoreMilli })

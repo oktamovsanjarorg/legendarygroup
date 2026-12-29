@@ -1,8 +1,10 @@
 import type { TestTargets, TestTargetsView } from '@lg/contracts';
 import {
+  courses,
   type Database,
   enrollments,
   groups,
+  groupTeachers,
   students,
   testAttempts,
   type TestRow,
@@ -10,6 +12,7 @@ import {
   testTargets,
   type Transaction,
 } from '@lg/db';
+import type { SubjectSource } from '@lg/domain';
 import { Inject, Injectable } from '@nestjs/common';
 import {
   and,
@@ -197,6 +200,35 @@ export class TestTargetsRepository {
         and(eq(testAttempts.testId, testId), receives(testAttempts.testId, testAttempts.studentId)),
       );
     return row?.n ?? 0;
+  }
+
+  /**
+   * T-541: test fanini aniqlash uchun guruhlar — test berilganlari; alohida oʻquvchilarga berilgan boʻlsa — ularning
+   * shu kungi guruhlari (test muallifi dars beradigani boʻlsa, faqat oʻshalar).
+   */
+  async subjectSources(test: Pick<TestRow, 'id' | 'date' | 'createdBy'>): Promise<SubjectSource[]> {
+    const day = { from: test.date, to: test.date };
+    const target = (cond: SQL) =>
+      sql`exists (select 1 from test_targets tt_ where tt_.test_id = ${test.id} and ${cond})`;
+    const viaStudent = this.db
+      .select({ id: enrollments.groupId })
+      .from(enrollments)
+      .where(and(memberIn(day), target(sql`tt_.student_id = ${enrollments.studentId}`)));
+    const rows = await this.db
+      .select({
+        subject: groups.subject,
+        name: groups.name,
+        course: courses.name,
+        direct: sql<boolean>`${target(sql`tt_.group_id = ${groups.id}`)}`,
+        own: sql<boolean>`exists (select 1 from ${groupTeachers} where ${groupTeachers.groupId} = ${groups.id}
+          and ${groupTeachers.teacherId} = ${test.createdBy} and ${groupTeachers.fromDate} <= ${test.date}
+          and (${groupTeachers.toDate} is null or ${groupTeachers.toDate} >= ${test.date}))`,
+      })
+      .from(groups)
+      .innerJoin(courses, eq(courses.id, groups.courseId))
+      .where(or(target(sql`tt_.group_id = ${groups.id}`), inArray(groups.id, viaStudent)));
+    const taught = rows.some((r) => !r.direct && r.own);
+    return rows.filter((r) => r.direct || r.own || !taught);
   }
 
   /** Mavjud va (ustoz uchun) `scope` ichidagi guruhlar. */

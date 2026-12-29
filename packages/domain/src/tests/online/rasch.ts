@@ -1,85 +1,147 @@
+import { levelOf, RASCH_MAX_SCORE, RASCH_MIN_SAMPLE, type RaschLevelName } from './rasch-scale.js';
+
 /**
- * T-281 (utest `01 §8`): Rasch (bir parametrli) modeli bo'yicha qobiliyat va standart ball. Sof va deterministik:
- * qo'shma maksimal ehtimollik (JMLE), qat'iy 60 qadam. Pul emas — float ruxsat.
+ * T-541 (BR-53): milliy sertifikat (test qismi) bali — Ona tili loyihasidagi hisob bilan bir xil; namunasi
+ * `rasch.fixture.json`. Guruh faqat savol qiyinligini aytadi, ball esa o'quvchining o'z javoblaridan chiqadi va
+ * guruh o'rtachasiga bog'liq emas:
+ *   og'irlik = exp(0.25 · clamp(z(qiyinlik), ±2)),  ball = markaz + qiyalik · logit((Σ to'g'ri·og'irlik + 0.5) / (Σ og'irlik + 1))
+ * va teng og'irlikdagi baldan past bo'lmaydi. Sof va deterministik; pul emas — float ruxsat.
  */
-export const RASCH_MIN_ATTEMPTS = 15;
+export type Mark = 0 | 1;
 
-/** Daraja chegaralari (standart ball): A+ ≥ 70, A ≥ 65, B+ ≥ 60, B ≥ 55, C+ ≥ 50, C ≥ 46. */
-export const RASCH_LEVEL_CUTS = [
-  ['A+', 70],
-  ['A', 65],
-  ['B+', 60],
-  ['B', 55],
-  ['C+', 50],
-  ['C', 46],
-] as const;
-
-export type RaschLevelName = (typeof RASCH_LEVEL_CUTS)[number][0];
-
-export function levelOf(score: number): RaschLevelName | null {
-  return RASCH_LEVEL_CUTS.find(([, min]) => score >= min)?.[0] ?? null;
+/** Fanga xos shkala (`rasch-subjects.ts`). */
+export interface RaschScale {
+  center: number;
+  slope: number;
 }
 
 export interface RaschResult {
-  /** Har topshiruvchi uchun (kirish tartibida): qobiliyat, logit. */
-  ability: number[];
-  /** Standart ball 0..100, o'rtacha 50, σ = 10, bir xona. */
-  standardScore: number[];
+  /** Har topshiruvchining bali (kirish tartibida), 0..75, bir xona. */
+  score: number[];
   level: (RaschLevelName | null)[];
+  /** Savol qiyinligi hisobga olindimi; yo'q — ball «dastlabki». */
+  calibrated: boolean;
 }
 
-const STEPS = 60;
-const logistic = (x: number) => 1 / (1 + Math.exp(-x));
-const clamp = (x: number, lim: number) => Math.max(-lim, Math.min(lim, x));
+/** Hammasini to'g'ri yoki xato yechganda cheksiz qiymat o'rniga xom ball shunchaga suriladi. */
+const EXTREME_ADJ = 0.3;
+const MAX_ROUNDS = 300;
+const DIFFICULTY_STRENGTH = 0.25;
+const DIFFICULTY_Z_LIMIT = 2;
+
+const sum = (xs: readonly number[]) => xs.reduce((a, x) => a + x, 0);
+const at = (xs: readonly number[], i: number) => xs[i] ?? 0;
+const probability = (theta: number, b: number) => 1 / (1 + Math.exp(-(theta - b)));
+const clampStep = (x: number) => Math.max(-1, Math.min(1, x));
+
+/** Bitta Nyuton qadami: kuzatilgan va kutilgan yig'indi farqi / ma'lumot miqdori. */
+function newtonStep(observed: number, chances: readonly number[]): number {
+  let expected = 0;
+  let info = 0;
+  for (const p of chances) {
+    expected += p;
+    info += p * (1 - p);
+  }
+  return clampStep((observed - expected) / Math.max(info, 1e-6));
+}
+
+/** Topshiruvchi va savollarni navbat bilan moslaydi (JMLE); `b` joyida o'zgaradi, o'rtachasi 0. */
+function fit(
+  matrix: readonly (readonly Mark[])[],
+  b: number[],
+  items: readonly number[],
+  persons: readonly number[],
+): void {
+  const len = items.length;
+  const total = matrix[0]?.length ?? 0;
+  const raw = persons.map((n) => sum(items.map((i) => at(matrix[n] ?? [], i))));
+  const target = raw.map((r) => (r === 0 ? EXTREME_ADJ : r === len ? len - EXTREME_ADJ : r));
+  const solved = items.map((i) => sum(persons.map((n) => at(matrix[n] ?? [], i))));
+  const theta = persons.map((n) => {
+    const r = sum(matrix[n] ?? []);
+    return Math.log(r / (total - r));
+  });
+  for (let round = 0; round < MAX_ROUNDS; round++) {
+    let change = 0;
+    persons.forEach((_, k) => {
+      const t = at(theta, k);
+      const step = newtonStep(
+        at(target, k),
+        items.map((i) => probability(t, at(b, i))),
+      );
+      theta[k] = t + step;
+      change = Math.max(change, Math.abs(step));
+    });
+    items.forEach((i, k) => {
+      const d = at(b, i);
+      const step = newtonStep(
+        at(solved, k),
+        theta.map((t) => probability(t, d)),
+      );
+      // Kutilgandan ko'p yechilgan savol osonroq, kam yechilgani qiyinroq
+      b[i] = d - step;
+      change = Math.max(change, Math.abs(step));
+    });
+    const mean = sum(items.map((i) => at(b, i))) / len;
+    for (const i of items) b[i] = at(b, i) - mean;
+    if (change < 1e-3) break;
+  }
+}
+
+/** Savol qiyinliklari (logit). Hamma yechgan savol — eng oson, hech kim yechmagan — eng qiyin. */
+export function calibrate(matrix: readonly (readonly Mark[])[]): number[] {
+  const people = matrix.length;
+  const total = matrix[0]?.length ?? 0;
+  const solved = Array.from({ length: total }, (_, i) => sum(matrix.map((row) => at(row, i))));
+  const b = new Array<number>(total).fill(0);
+  const items = [...b.keys()].filter((i) => at(solved, i) > 0 && at(solved, i) < people);
+  const persons = [...matrix.keys()].filter((n) => {
+    const r = sum(matrix[n] ?? []);
+    return r > 0 && r < total;
+  });
+  for (const i of items) b[i] = Math.log((people - at(solved, i)) / at(solved, i));
+  if (items.length >= 2 && persons.length >= 2) {
+    fit(matrix, b, items, persons);
+    // Wright tuzatishi: kichik namunada qiyinliklar kattalashib ketadi
+    for (const i of items) b[i] = (at(b, i) * (items.length - 1)) / items.length;
+  }
+  const known = items.map((i) => at(b, i));
+  const easiest = known.length ? Math.min(...known) - 1 : -1;
+  const hardest = known.length ? Math.max(...known) + 1 : 1;
+  return b.map((d, i) => {
+    if (at(solved, i) === people) return easiest;
+    return at(solved, i) === 0 ? hardest : d;
+  });
+}
+
+/** Qiyinroq savol biroz og'irroq: 0.61..1.65. */
+export function difficultyWeights(b: readonly number[]): number[] {
+  const mean = b.length ? sum(b) / b.length : 0;
+  const sd = b.length > 1 ? Math.sqrt(sum(b.map((x) => (x - mean) ** 2)) / (b.length - 1)) : 0;
+  return b.map((x) => {
+    const z = sd > 1e-9 ? (x - mean) / sd : 0;
+    const limited = Math.max(-DIFFICULTY_Z_LIMIT, Math.min(DIFFICULTY_Z_LIMIT, z));
+    return Math.exp(DIFFICULTY_STRENGTH * limited);
+  });
+}
+
+function abilityScore(row: readonly Mark[], weights: readonly number[], scale: RaschScale): number {
+  const got = sum(row.map((x, i) => x * at(weights, i)));
+  const p = (got + 0.5) / (sum(weights) + 1);
+  const t = scale.center + scale.slope * Math.log(p / (1 - p));
+  return Math.round(Math.max(0, Math.min(RASCH_MAX_SCORE, t)) * 10) / 10;
+}
 
 /**
- * `responses[p][i]`: 1 — to'g'ri, 0 — noto'g'ri/bo'sh. Bekor qilingan va hamma to'g'ri/hamma xato savollar
- * qobiliyatga ma'lumot bermaydi — chiqarib tashlanadi. Topshiruvchi < 15 yoki ishchi savol < 2 bo'lsa — null.
+ * `matrix[p][i]`: 1 — to'g'ri yoki bekor qilingan (BR-42: hammaga to'liq ball), 0 — noto'g'ri yoki bo'sh. Birinchi
+ * topshiruvchidan ball chiqadi; 30 tadan kam bo'lsa hamma savol teng og'irlikda.
  */
-export function raschScores(responses: readonly (readonly (0 | 1)[])[]): RaschResult | null {
-  const n = responses.length;
-  if (n < RASCH_MIN_ATTEMPTS) return null;
-  const total = responses[0]?.length ?? 0;
-  const items = Array.from({ length: total }, (_, i) => i).filter((i) => {
-    const c = responses.reduce((a, r) => a + (r[i] ?? 0), 0);
-    return c > 0 && c < n;
-  });
-  const len = items.length;
-  if (len < 2) return null;
-  const raw = responses.map((r) => items.reduce((a, i) => a + (r[i] ?? 0), 0));
-  const itemRaw = items.map((i) => responses.reduce((a, r) => a + (r[i] ?? 0), 0));
-  // Chekka ballar uchun 0.5 tuzatish (0 va len ball cheksiz logit beradi)
-  const adj = raw.map((s) => Math.min(len - 0.5, Math.max(0.5, s)));
-  const theta = adj.map((s) => Math.log(s / (len - s)));
-  const diff = itemRaw.map((c) => Math.log((n - c) / c));
-  for (let step = 0; step < STEPS; step++) {
-    theta.forEach((t, p) => {
-      let e = 0;
-      let v = 0;
-      for (const d of diff) {
-        const pr = logistic(t - d);
-        e += pr;
-        v += pr * (1 - pr);
-      }
-      theta[p] = t + clamp(((adj[p] as number) - e) / Math.max(v, 1e-6), 1);
-    });
-    diff.forEach((d, k) => {
-      let e = 0;
-      let v = 0;
-      for (const t of theta) {
-        const pr = logistic(t - d);
-        e += pr;
-        v += pr * (1 - pr);
-      }
-      diff[k] = d - clamp(((itemRaw[k] as number) - e) / Math.max(v, 1e-6), 1);
-    });
-    const mean = diff.reduce((a, d) => a + d, 0) / len;
-    for (let k = 0; k < len; k++) diff[k] = (diff[k] as number) - mean;
-  }
-  const mu = theta.reduce((a, t) => a + t, 0) / n;
-  const sd = Math.sqrt(theta.reduce((a, t) => a + (t - mu) ** 2, 0) / n);
-  const standardScore = theta.map((t) =>
-    sd < 1e-9 ? 50 : Math.round(Math.min(100, Math.max(0, 50 + (10 * (t - mu)) / sd)) * 10) / 10,
+export function raschScores(matrix: readonly (readonly Mark[])[], scale: RaschScale): RaschResult {
+  const calibrated = matrix.length >= RASCH_MIN_SAMPLE;
+  const equal = (matrix[0] ?? []).map(() => 1);
+  const weights = calibrated ? difficultyWeights(calibrate(matrix)) : equal;
+  const score = matrix.map((row) =>
+    Math.max(abilityScore(row, weights, scale), abilityScore(row, equal, scale)),
   );
-  return { ability: theta, standardScore, level: standardScore.map(levelOf) };
+  return { score, level: score.map(levelOf), calibrated };
 }

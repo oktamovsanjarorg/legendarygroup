@@ -6,7 +6,13 @@ export const onlineTestTeacherMessages = {
       'Har qatorda bitta savol: 31: 12,5 yoki 32: Navoiy | Navoi. Bir nechta toʻgʻri javob — | bilan.',
     raschTitle: 'Daraja (Rasch)',
     raschNotReady: 'Daraja hisoblash uchun kamida {need} ta topshiruvchi kerak. Hozir: {n}.',
-    raschHint: 'Standart ball: oʻrtacha 50. A+ — 70 va yuqori, C — 46 dan.',
+    raschHintOld: 'Standart ball: oʻrtacha 50. A+ — 70 va yuqori, C — 46 dan.',
+    raschHint: 'Ball 75 gacha. A+ — 70 va yuqori, C — 46 dan.',
+    raschPreliminary:
+      'Dastlabki ball: hozircha {n} kishi topshirdi. {need} kishidan keyin savollar qiyinligi ham hisobga olinadi, ball pasaymaydi.',
+    raschTestPart: 'Bu test qismi bali, yozma qism kirmaydi.',
+    raschNoSubject:
+      'Ball chiqmadi: guruhning fani aniq emas. Fanni guruh sozlamasida Administrator yozadi, masalan: Kimyo.',
     raschNoLevel: 'daraja yoʻq',
     keyTitle: 'Kalit',
     keyLabel: 'Javoblar',

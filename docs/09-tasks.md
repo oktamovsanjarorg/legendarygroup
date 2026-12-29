@@ -1511,8 +1511,6 @@
 - **Talablar:** FR-TST-6, F9 · **Bajaruvchi:** Claude
 - **Bajarildi (2026-12-19):** domen `raschScores` — sof, deterministik JMLE (60 qadam; chekka ballarga 0.5 tuzatish; hamma toʻgʻri/hamma xato savollar chiqariladi); standart ball = 50 + 10·z (0..100). `levelOf`: A+ ≥ 70, A ≥ 65, B+ ≥ 60, B ≥ 55, C+ ≥ 50, C ≥ 46, pastda daraja yoʻq. API `GET /tests/:id/rasch` (`test.manage` + guruh doirasi; faqat yopilgan urinishlar; < 15 ta — `ready: false`, `needed: 15`). Mini App MT-14: «Daraja (Rasch)» boʻlimi. Hisob saqlanmaydi, `test_results` va ota-ona xabariga tegilmaydi. Testlar: domen 5, int (RBAC, 3 va 15 topshiruvchi). **Qaror (Q yoʻq, standart):** daraja chegaralari milliy sertifikat tizimiga moslab olindi; egasi boshqa chegara aytsa — `RASCH_LEVEL_CUTS` bitta joyda.
 
-### ⬜ T-281 · Rasch (≥ 15 topshiruvchi) va daraja
-
 ### ✅ T-524 · Roʻyxatlarda boʻlimlar va son (toʻlovlar ekrani uslubida)
 
 - **Sabab (egasi, 2026-12-21):** «faqat toʻlovlar tarixida emas, oʻquvchilar va boshqa joylarda ham» — roʻyxatdan kerakli odamlarni tez ajratish, ismni oʻqish, son koʻrinishi. Uslub — MS-24 (PR #348): `Segmented`, yorliq yonida son. **Talablar:** FR-STU-5, FR-PAY-7 · **Bajaruvchi:** Claude
@@ -1626,6 +1624,13 @@
 
 - **Sabab (egasi, 2026-12-29):** toʻliq tekshiruv. **Talablar:** BR-3, BR-4, BR-5, BR-12, Q-94, Q-96, Q-102, Q-103 · **Bajaruvchi:** Claude
 - **Bajarildi:** «Toʻlov holati» chiqib ketgan guruhning 0 qilingan oyini qarz qilib qaytarmaydi va BR-5 kreditini saqlaydi; toʻxtatilgan guruh krediti bir marta beriladi; toʻxtab turganda keyingi kunga yozilgan oʻquvchi hisobsiz qolmaydi; xato koʻchirish olib tashlansa oʻquvchi eski guruhiga qaytadi; rejalangan koʻchish oyi va toʻxtatilgan guruhdan koʻchgan oy yoʻqolmaydi; bekor qilingan qoplovchi dars krediti beriladi; toʻlov avval eski **oy**ni yopadi; yakunlangan guruhning kelajakdagi qoʻshimcha darslari bekor boʻladi. Testlar: `credit-once.int.test.ts`, `group-change.int.test.ts` (avval qizil). Migratsiya yoʻq.
+
+### ✅ T-541 · Rasch bali — Ona tili usuli, fanga qarab, birinchi topshiruvchidan
+
+- **Sabab (egasi, 2026-12-29):** «Barcha loyihalarga Sherzod akaning Rasch metodidan qoʻshish kerak»; «hamma fanda har xil, shuni inobatga ol». **Talablar:** FR-TST-6, BR-42, BR-46, BR-53 · **Bogʻliq:** T-281 · **Bajaruvchi:** Claude
+- **Bajarildi:** domen `raschScores` (etalon bilan bir xil — `rasch.fixture.json`), `RASCH_SUBJECTS`, `subjectOfGroups`; topshirgandagi ball `OnlineTestAttemptClosed` eventida saqlanadi (`RaschKeepService`), kalit oʻzgarsa qayta olinadi; eski testlar oldingi hisobda (`legacyRaschScores`). Migratsiya 0069 (faqat qoʻshiladi), 0070 (tugagan testlar — 1-versiya).
+- **Mini App MT-14:** oʻsha boʻlim; 30 kishigacha «Dastlabki ball» izohi, yozma qismi bor fanda «test qismi bali», fan aniq boʻlmasa — sababi.
+- **Keyin:** oʻquvchi va ota-onaga ball/daraja — egasi rozi boʻlsa; eski hisobni olib tashlash.
 
 ### ✅ T-540 · «Testlar» boʻlimi sinovida topilgan xatolar
 

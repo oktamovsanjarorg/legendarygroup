@@ -115,5 +115,11 @@ test.describe('Mini App: «Testlar» (T-535)', () => {
     await expect(page.getByRole('button', { name: TITLE })).toContainText(
       h.submitted.replace('{total}', '3').replace('{done}', '1'),
     );
+    // BR-53: birinchi topshiruvchidanoq ball va daraja — 4 tadan 3 ta: 50 + 14·ln(3.5 / 1.5)
+    await page.getByRole('button', { name: TITLE }).click();
+    const rasch = page.locator('section').filter({ hasText: t.onlineTeacher.raschTitle });
+    await expect(rasch).toContainText('Dastlabki ball');
+    await expect(rasch).toContainText('61.9');
+    await expect(rasch.getByText('B+', { exact: true })).toBeVisible();
   });
 });
