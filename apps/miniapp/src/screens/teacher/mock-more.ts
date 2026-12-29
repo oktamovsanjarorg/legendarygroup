@@ -3,7 +3,8 @@ import { NAMES } from './mock.js';
 import type { PayrollDetail, PayrollMonth } from './payroll.js';
 import type { ScheduleLesson } from './schedule.js';
 import type { StudentProfile } from './student.js';
-import type { ColumnMap, ImportRow } from './test-import.js';
+import type { ImportRow } from './import-review.js';
+import type { ScoreStudent } from './test-scores.js';
 
 /** T-017c 2-qism maket ma'lumotlari (MT-06…MT-11). */
 const d = (iso: string) => new Date(`${iso}+05:00`);
@@ -50,10 +51,12 @@ export const PROFILE: StudentProfile = {
   ],
 };
 
-export const COLUMNS: ColumnMap[] = [
-  { column: 'B', field: 'Oʻquvchi (F.I.Sh)' },
-  { column: 'C', field: 'Ball' },
-];
+export const SCORE_STUDENTS: ScoreStudent[] = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({
+  id: `s${i}`,
+  name: name(i),
+  code: i === 5 ? 10_042 : 104 + i,
+  absent: i === 2,
+}));
 
 export const IMPORT_ROWS: ImportRow[] = [
   ...[0, 2, 3, 4, 5, 7, 8].map((i, k) => ({

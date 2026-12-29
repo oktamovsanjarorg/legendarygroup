@@ -2,6 +2,7 @@ import { NotificationsModule } from '../notifications/index.js';
 import { TestResultsNotifier } from './test-results-notifier.js';
 import { Module } from '@nestjs/common';
 import { AuditModule } from '../../common/audit/audit.module.js';
+import { AttendanceModule } from '../attendance/index.js';
 import { DbModule } from '../../common/db/db.module.js';
 import { FilesModule } from '../files/index.js';
 import { TestTemplateDeliveryService } from './test-template-delivery.service.js';
@@ -35,6 +36,7 @@ import { TeacherTestsService } from './teacher-tests.service.js';
 import { TestAccessService } from './test-access.service.js';
 import { TestKeyService } from './test-key.service.js';
 import { TestPublishService } from './test-publish.service.js';
+import { TestRosterService } from './test-roster.service.js';
 import { TestSendingService } from './test-sending.service.js';
 import { TestTargetsRepository } from './test-targets.repository.js';
 import { TestsRepository } from './tests.repository.js';
@@ -43,6 +45,7 @@ import { TestsService } from './tests.service.js';
 @Module({
   imports: [
     DbModule,
+    AttendanceModule,
     AuditModule,
     OrgModule,
     StudentsModule,
@@ -61,6 +64,7 @@ import { TestsService } from './tests.service.js';
   providers: [
     TestTargetsRepository,
     TestAccessService,
+    TestRosterService,
     TestPublishService,
     TestSendingService,
     TestKeyService,
