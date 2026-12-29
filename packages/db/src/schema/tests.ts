@@ -19,8 +19,10 @@ import {
   index,
   integer,
   jsonb,
+  numeric,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
   uniqueIndex,
@@ -61,6 +63,8 @@ export const tests = pgTable(
     /** F-07: savol matni va variantlari (kalitsiz); to'g'ri javob `test_answer_keys`da. */
     questions: jsonb('questions').$type<StoredQuestion[]>().notNull().default([]),
     keyVersion: integer('key_version').notNull().default(1),
+    /** T-541 (BR-53): Rasch hisobi — 1: 50 + 10Z (0070 gacha tugagan testlar, oʻzgarmaydi), 2: hozirgi. */
+    raschVersion: smallint('rasch_version').notNull().default(2),
     publishedAt: timestamp('published_at', { withTimezone: true }),
     createdBy: uuid('created_by')
       .notNull()
@@ -85,6 +89,7 @@ export const tests = pgTable(
       sql`${t.mode} <> 'online' OR ${t.questionCount} IS NOT NULL`,
     ),
     check('tests_key_version_check', sql`${t.keyVersion} >= 1`),
+    check('tests_rasch_version_check', sql`${t.raschVersion} IN (1, 2)`),
   ],
 );
 
@@ -179,6 +184,8 @@ export const testAttempts = pgTable(
     keyVersion: integer('key_version'),
     /** `gradeAttempt` natijasi (savollar bo'yicha), topshirilgach. */
     result: jsonb('result'),
+    /** T-541 (BR-53): topshirgandagi Rasch bali — keyin kelgan natijalar uni pasaytirmaydi. Kalit oʻzgarsa — qayta. */
+    raschScore: numeric('rasch_score', { precision: 3, scale: 1, mode: 'number' }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -190,6 +197,7 @@ export const testAttempts = pgTable(
       .on(t.deadlineAt)
       .where(sql`${t.status} = 'started'`),
     check('test_attempts_status_check', oneOf(t.status, ATTEMPT_STATUSES)),
+    check('test_attempts_rasch_score_check', sql`${t.raschScore} BETWEEN 0 AND 75`),
     check('test_attempts_client_seq_check', sql`${t.clientSeq} >= 0`),
     check(
       'test_attempts_submitted_check',

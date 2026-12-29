@@ -40,6 +40,15 @@ export function createBot(deps: BotDeps): Bot {
   const url = deps.env.TELEGRAM_MINIAPP_URL;
 
   bot.use(dedupeUpdates(deps.store));
+  // Webhook'da `bot.catch` ishlamaydi: xato 500 bo'lib, Telegram takrorini dedupe jim tashlardi (T-544).
+  bot.use(async (ctx, next) => {
+    try {
+      await next();
+    } catch (err) {
+      deps.log.error({ err, updateId: ctx.update.update_id }, 'Bot update xatosi');
+      await ctx.reply(t.error).catch(() => undefined);
+    }
+  });
   // T-523: /start yoki botni blokdan chiqarish — «botni bloklagan» belgisi olinadi (javobni kutmaydi).
   bot.use(async (ctx, next) => {
     const chat = ctx.myChatMember;
@@ -84,10 +93,9 @@ export function createBot(deps: BotDeps): Bot {
     }),
   );
 
-  // Xato bot'ni to'xtatmaydi; foydalanuvchiga qisqa javob, tafsilot — logga (T-016: Sentry).
-  bot.catch(async (err) => {
+  // Long polling: dedupe (Redis) xatosi bot'ni to'xtatmaydi; qolgan xatolar yuqorida ushlanadi.
+  bot.catch((err) => {
     deps.log.error({ err: err.error, updateId: err.ctx.update.update_id }, 'Bot update xatosi');
-    await err.ctx.reply(t.error).catch(() => undefined);
   });
   return bot;
 }

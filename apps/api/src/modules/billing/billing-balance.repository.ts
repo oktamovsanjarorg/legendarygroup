@@ -29,7 +29,7 @@ export class BillingBalanceRepository {
     await tx.execute(sql`SELECT id FROM students WHERE id = ${studentId} FOR UPDATE`);
   }
 
-  /** Qoldig'i bor qatorlar, eng eski muddatdan (storno qilingan taqsimot hisobga olinmaydi). */
+  /** Qoldig'i bor qatorlar, eng eski oydan (storno qilingan taqsimot hisobga olinmaydi). */
   async openLines(tx: Transaction, studentId: string): Promise<OpenLineInfo[]> {
     const rows = await tx
       .select({
@@ -43,7 +43,7 @@ export class BillingBalanceRepository {
       .from(invoiceLines)
       .innerJoin(invoices, eq(invoices.id, invoiceLines.invoiceId))
       .where(and(eq(invoices.studentId, studentId), ne(invoices.status, 'void')))
-      .orderBy(invoices.dueDate, invoiceLines.id);
+      .orderBy(invoices.period, invoiceLines.id);
     return rows
       .map((r) => {
         const allocated = BigInt(r.allocated);
@@ -64,7 +64,7 @@ export class BillingBalanceRepository {
     for (const p of await this.availablePayments(tx, studentId)) {
       const res = allocateFifo(
         p.remaining,
-        lines.map((l) => ({ id: l.id, dueDate: l.dueDate, outstanding: l.outstanding })),
+        lines.map((l) => ({ id: l.id, period: l.period, outstanding: l.outstanding })),
       );
       for (const part of res.parts) {
         await tx

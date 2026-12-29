@@ -39,9 +39,9 @@ describe('BR-34: Test bali tekshiruvi (validateTestScore & validateSectionScores
     expect(validateSectionScores(unknownSection, sections).valid).toBe(false);
   });
 
-  it('calculatePercentage foizni 2 xonali aniqlikda hisoblaydi', () => {
+  it('calculatePercentage foizni 1 xonali aniqlikda hisoblaydi', () => {
     expect(calculatePercentage(85, 100)).toBe(85);
-    expect(calculatePercentage(25, 30)).toBe(83.33);
+    expect(calculatePercentage(25, 30)).toBe(83.3);
     expect(calculatePercentage(0, 100)).toBe(0);
     expect(calculatePercentage(50, 0)).toBe(0);
   });

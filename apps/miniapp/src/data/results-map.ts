@@ -56,7 +56,7 @@ export function childResults(input: {
       id: r.testId,
       name: r.title,
       date: atTashkent(r.date, '12:00'),
-      percent: Math.round(r.percent),
+      percent: r.percent,
     })),
     progress: weeklyProgress(input.history.grades),
     standing: input.progress ? childStanding(input.progress, input.today) : null,

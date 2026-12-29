@@ -1,11 +1,24 @@
 import type { RoleCode, TestRaschView } from '@lg/contracts';
-import { closeDb, createDb, type Database, seed, students } from '@lg/db';
-import { eq } from 'drizzle-orm';
+import {
+  closeDb,
+  createDb,
+  type Database,
+  groups,
+  seed,
+  students,
+  testAttempts,
+  tests,
+  testTargets,
+} from '@lg/db';
+import { eq, inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { dispatchEvents } from '../../test/dispatch-event.js';
 import { linkParentOnBot } from '../../test/parent-link.js';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
 import { attachPaper } from '../../test/test-paper.js';
+import { AttemptsRegradeService } from './attempts-regrade.service.js';
+import { RaschKeepService } from './rasch-keep.service.js';
 
 let t: TestApp;
 let db: Database;
@@ -107,6 +120,11 @@ async function onlineTest(submitters: number): Promise<string> {
   return id;
 }
 
+const rasch = async (id: string) =>
+  (await call('GET', `tests/${id}/rasch`, teacher)).json<TestRaschView>();
+const attemptsOf = (id: string) =>
+  db.select().from(testAttempts).where(eq(testAttempts.testId, id));
+
 describe('T-280 yozma kalit va T-281 Rasch (F-07, F-08)', () => {
   it('yozma savol raqamli kalit bilan baholanadi (12.5 = 12,5)', async () => {
     const id = await onlineTest(2);
@@ -137,20 +155,91 @@ describe('T-280 yozma kalit va T-281 Rasch (F-07, F-08)', () => {
     expect(JSON.stringify(res.json())).toMatch(/5-savol/u);
   });
 
-  it('15 tadan kam topshiruvchi — tayyor emas; 15 ta — standart ball va daraja', async () => {
-    const few = await onlineTest(3);
-    const f = (await call('GET', `tests/${few}/rasch`, teacher)).json<TestRaschView>();
-    expect(f).toMatchObject({ ready: false, attempts: 3, needed: 15, students: [] });
+  it('BR-53: birinchi topshiruvchidan ball va daraja, «dastlabki»; hech kim topshirmagan — tayyor emas', async () => {
+    const none = await onlineTest(0);
+    expect(await rasch(none)).toMatchObject({ state: 'ok', ready: false, attempts: 0 });
+    const id = await onlineTest(1);
+    // 5 tadan 3 ta toʻgʻri, teng ogʻirlik: 50 + 14·ln(3.5 / 2.5)
+    expect(await rasch(id)).toMatchObject({
+      state: 'ok',
+      legacy: false,
+      ready: true,
+      attempts: 1,
+      preliminary: true,
+      calibrateAt: 30,
+      testPartOnly: true,
+      students: [{ standardScore: 54.7, level: 'C+' }],
+    });
+  });
 
+  it('BR-53: topshirgandagi ball saqlanadi va keyin pasaymaydi; kalit oʻzgarsa qayta hisoblanadi', async () => {
+    const id = await onlineTest(3);
+    await dispatchEvents(t, db, 'OnlineTestAttemptClosed');
+    const kept = await attemptsOf(id);
+    expect(kept.map((a) => a.raschScore)).toEqual(expect.arrayContaining([54.7]));
+    expect(kept.every((a) => a.raschScore !== null)).toBe(true);
+    const keep = t.app.get(RaschKeepService);
+    expect(await keep.keep(id)).toBe(0);
+
+    // Keyingi hisob pastroq chiqsa ham saqlangan ball koʻrinadi
+    const low = kept.reduce((a, b) => ((a.raschScore ?? 0) <= (b.raschScore ?? 0) ? a : b));
+    await db.update(testAttempts).set({ raschScore: 71.5 }).where(eq(testAttempts.id, low.id));
+    const seen = (await rasch(id)).students.find((s) => s.studentId === low.studentId);
+    expect(seen).toMatchObject({ standardScore: 71.5, level: 'A+' });
+
+    // Kalit tuzatildi: eski kalitdagi ball qolmaydi
+    const key = await call('PUT', `tests/${id}/key`, teacher, { text: 'abca', written: '5: 13' });
+    expect(key.statusCode, key.body).toBe(200);
+    expect(await keep.keep(id)).toBe(0);
+    await t.app.get(AttemptsRegradeService).regrade(id);
+    const after = (await attemptsOf(id)).map((a) => a.raschScore);
+    expect(after).not.toContain(71.5);
+    expect(after).not.toContain(null);
+  });
+
+  it('BR-53: eʼlon qilingan eski test oldingi hisobda qoladi (15 kishi, oʻrtacha 50)', async () => {
+    const few = await onlineTest(3);
     const id = await onlineTest(15);
-    const res = await call('GET', `tests/${id}/rasch`, teacher);
-    expect(res.statusCode).toBe(200);
-    const view = res.json<TestRaschView>();
-    expect(view.ready).toBe(true);
-    expect(view.students).toHaveLength(15);
+    await db
+      .update(tests)
+      .set({ raschVersion: 1 })
+      .where(inArray(tests.id, [few, id]));
+    expect(await rasch(few)).toMatchObject({
+      legacy: true,
+      ready: false,
+      needed: 15,
+      students: [],
+    });
+    const view = await rasch(id);
+    expect(view).toMatchObject({ legacy: true, ready: true, preliminary: false });
     const scores = view.students.map((s) => s.standardScore);
     expect(scores).toEqual([...scores].sort((a, b) => b - a));
-    expect(scores.every((s) => s >= 0 && s <= 100)).toBe(true);
+    expect(scores.reduce((a, s) => a + s, 0) / 15).toBeCloseTo(50, 0);
+    expect(await t.app.get(RaschKeepService).keep(id)).toBe(0);
+  });
+
+  it('BR-53: fan nomaʼlum — hisoblanmaydi; chet tili va DTM — koʻrsatilmaydi', async () => {
+    const id = await onlineTest(1);
+    const subject = (value: string | null) =>
+      db.update(groups).set({ subject: value }).where(eq(groups.id, groupId));
+    await subject('Robototexnika');
+    expect(await rasch(id)).toMatchObject({ state: 'no_subject', ready: false, students: [] });
+    expect(await t.app.get(RaschKeepService).keep(id)).toBe(0);
+    await subject('Ingliz tili');
+    expect(await rasch(id)).toMatchObject({ state: 'not_applicable', students: [] });
+    await subject('Matematika');
+    expect(await rasch(id)).toMatchObject({ state: 'ok', ready: true, testPartOnly: false });
+    await subject(null);
+    await db.update(tests).set({ scale: 'dtm189' }).where(eq(tests.id, id));
+    expect((await rasch(id)).state).toBe('not_applicable');
+  });
+
+  it('BR-53: tanlangan oʻquvchiga berilgan test — fani oʻquvchining guruhidan', async () => {
+    const id = await onlineTest(1);
+    const [a] = await attemptsOf(id);
+    await db.delete(testTargets).where(eq(testTargets.testId, id));
+    await db.insert(testTargets).values({ testId: id, studentId: a?.studentId ?? '' });
+    expect(await rasch(id)).toMatchObject({ state: 'ok', testPartOnly: true });
   });
 
   it('RBAC: boshqa guruh ustozi 404, oʻquvchi 403', async () => {

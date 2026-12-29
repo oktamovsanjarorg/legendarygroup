@@ -262,10 +262,13 @@ export const ParentDigestReportSchema = z.object({
   /** Faollik o'rtachasi — alohida. */
   activityGrade: z.number().min(0).max(100).nullable(),
   comments: z.array(z.string()),
-  paymentStatus: z.object({
-    status: z.enum(['paid', 'pending', 'overdue']),
-    debtAmount: z.string(),
-  }),
+  /** `null` — soʻrovchi hisobni koʻra olmaydi (`billing.view` yoʻq, T-543). */
+  paymentStatus: z
+    .object({
+      status: z.enum(['paid', 'pending', 'overdue']),
+      debtAmount: z.string(),
+    })
+    .nullable(),
   testResults: z.array(
     z.object({
       title: z.string(),

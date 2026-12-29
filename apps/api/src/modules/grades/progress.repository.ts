@@ -1,3 +1,4 @@
+import { scorePercent } from '@lg/domain';
 import { Inject, Injectable } from '@nestjs/common';
 import {
   attendance,
@@ -10,9 +11,12 @@ import {
   testResults,
   tests,
   testTargets,
+  testMaxScoreSql,
+  testScoreSql,
 } from '@lg/db';
-import { and, desc, eq, gte, isNull, lte, or, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNull, lte, or, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
+import type { GroupScopeService } from '../org/index.js';
 
 export interface GroupStudentRow {
   studentId: string;
@@ -146,7 +150,7 @@ export class ProgressRepository {
     const rows = await this.db
       .select({
         studentId: testResults.studentId,
-        avgPercent: sql<number>`round(avg((${testResults.score} * 100.0) / nullif(${tests.maxScore}, 0))::numeric, 1)::float`,
+        avgPercent: sql<number>`round(avg(${testScoreSql}::numeric * 100.0 / nullif(${testMaxScoreSql}::numeric, 0)), 1)::float`,
       })
       .from(testResults)
       .innerJoin(tests, eq(tests.id, testResults.testId))
@@ -201,9 +205,8 @@ export class ProgressRepository {
         testId: tests.id,
         title: tests.title,
         date: tests.date,
-        score: testResults.score,
-        maxScore: tests.maxScore,
-        percent: sql<number>`round((${testResults.score} * 100.0) / nullif(${tests.maxScore}, 0)::numeric, 1)::float`,
+        score: testScoreSql,
+        maxScore: testMaxScoreSql,
       })
       .from(testResults)
       .innerJoin(tests, eq(tests.id, testResults.testId))
@@ -222,19 +225,44 @@ export class ProgressRepository {
       date: r.date,
       score: r.score,
       maxScore: r.maxScore,
-      percent: Number(r.percent),
+      percent: scorePercent(r.score, r.maxScore),
     }));
   }
 
-  /** O'quvchining hozirgi guruhi (bo'lmasa — oxirgisi), eski guruh emas. */
-  async findStudentPrimaryGroup(studentId: string) {
+  /**
+   * O'quvchining hozirgi guruhi (bo'lmasa — oxirgisi), eski guruh ham, hali boshlanmagani ham emas
+   * (T-543). `within` — faqat shu guruhlardan (ustozniki).
+   */
+  async findStudentPrimaryGroup(
+    studentId: string,
+    today: string,
+    within?: ReturnType<GroupScopeService['activeAssignments']>,
+  ) {
     const [row] = await this.db
       .select({ groupId: enrollments.groupId, groupName: groups.name })
       .from(enrollments)
       .innerJoin(groups, eq(groups.id, enrollments.groupId))
-      .where(eq(enrollments.studentId, studentId))
-      .orderBy(sql`${enrollments.endDate} desc nulls first`, desc(enrollments.startDate))
+      .where(
+        and(
+          eq(enrollments.studentId, studentId),
+          within ? inArray(enrollments.groupId, within) : undefined,
+        ),
+      )
+      .orderBy(
+        sql`${enrollments.startDate} > ${today}`,
+        sql`${enrollments.endDate} desc nulls first`,
+        desc(enrollments.startDate),
+      )
       .limit(1);
     return row ?? null;
+  }
+
+  async wasEnrolled(studentId: string, groupId: string): Promise<boolean> {
+    const [row] = await this.db
+      .select({ id: enrollments.id })
+      .from(enrollments)
+      .where(and(eq(enrollments.studentId, studentId), eq(enrollments.groupId, groupId)))
+      .limit(1);
+    return row !== undefined;
   }
 }

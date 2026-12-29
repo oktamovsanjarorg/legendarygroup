@@ -146,7 +146,7 @@ export class PaymentsService {
     const openLines = await this.balance.openLines(tx, p.input.studentId);
     const allocation = allocateFifo(
       p.amount,
-      openLines.map((l) => ({ id: l.id, dueDate: l.dueDate, outstanding: l.outstanding })),
+      openLines.map((l) => ({ id: l.id, period: l.period, outstanding: l.outstanding })),
     );
 
     const paymentRow = await this.repo.insertPayment(tx, {

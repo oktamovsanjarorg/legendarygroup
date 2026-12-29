@@ -1,45 +1,102 @@
+import { readFileSync } from 'node:fs';
+import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { levelOf, raschScores } from './rasch.js';
-import { parseWrittenKey, writtenKeyText } from './written.js';
+import { levelOf, RASCH_MAX_SCORE, RASCH_MIN_SAMPLE } from './rasch-scale.js';
+import { calibrate, difficultyWeights, type Mark, raschScores } from './rasch.js';
 
-/** Sintetik: o'quvchi p, savol i — p > i·k bo'lsa to'g'ri (Guttman ga yaqin). */
-function matrix(n: number, items: number): (0 | 1)[][] {
-  return Array.from({ length: n }, (_, p) =>
-    Array.from({ length: items }, (_, i) => ((p * 7 + i * 3) % 11 < (p % 9) + 2 ? 1 : 0) as 0 | 1),
-  );
+const SCALE = { center: 50, slope: 14 };
+
+interface Sample {
+  name: string;
+  calibrated: boolean;
+  responses: string[];
+  b: number[];
+  ball: number[];
 }
+/** Ona tili loyihasining hisobidan olingan to'qima namunalar (haqiqiy o'quvchi yo'q). */
+const samples = JSON.parse(
+  readFileSync(new URL('./rasch.fixture.json', import.meta.url), 'utf8'),
+) as Sample[];
+const rows = (s: Sample) => s.responses.map((r) => [...r].map((c) => (c === '1' ? 1 : 0) as Mark));
 
-describe('T-281 raschScores (F-08)', () => {
-  it('15 tadan kam topshiruvchi — hisoblanmaydi', () => {
-    expect(raschScores(matrix(14, 10))).toBeNull();
+const matrix = (people: number, items: number) =>
+  fc.array(fc.array(fc.constantFrom<Mark>(0, 1), { minLength: items, maxLength: items }), {
+    minLength: people,
+    maxLength: people,
   });
 
-  it('ko‘p to‘g‘ri javob — yuqori standart ball; o‘rtacha 50', () => {
-    const m = matrix(20, 12);
-    const r = raschScores(m);
-    expect(r).not.toBeNull();
-    const raw = m.map((row) => row.reduce<number>((a, v) => a + v, 0));
-    const hi = raw.indexOf(Math.max(...raw));
-    const lo = raw.indexOf(Math.min(...raw));
-    expect(r!.standardScore[hi]).toBeGreaterThan(r!.standardScore[lo] as number);
-    const avg = r!.standardScore.reduce((a, v) => a + v, 0) / 20;
-    expect(avg).toBeGreaterThan(49);
-    expect(avg).toBeLessThan(51);
+describe('T-541 BR-53 raschScores: etalon bilan bir xil', () => {
+  it.each(samples.map((s) => [s.name, s] as const))('%s', (_, s) => {
+    const r = raschScores(rows(s), SCALE);
+    expect(r.calibrated).toBe(s.calibrated);
+    expect(r.score).toEqual(s.ball);
+    if (s.calibrated) {
+      const b = calibrate(rows(s));
+      expect(b).toHaveLength(s.b.length);
+      b.forEach((x, i) => expect(x).toBeCloseTo(s.b[i] as number, 5));
+    }
+  });
+});
+
+describe('T-541 BR-53 raschScores: xossalar', () => {
+  const sum = (r: readonly Mark[]) => r.reduce<number>((a, x) => a + x, 0);
+
+  it('birinchi topshiruvchidan ball; 29 kishida dastlabki, 30 kishida savol qiyinligi bilan', () => {
+    const row: Mark[] = [1, 1, 0, 1, 0];
+    expect(raschScores([row], SCALE)).toEqual({
+      score: [54.7],
+      level: ['C+'],
+      calibrated: false,
+    });
+    const many = (n: number) => Array.from({ length: n }, () => row);
+    expect(raschScores(many(RASCH_MIN_SAMPLE - 1), SCALE).calibrated).toBe(false);
+    expect(raschScores(many(RASCH_MIN_SAMPLE), SCALE).calibrated).toBe(true);
+    expect(raschScores([], SCALE).score).toEqual([]);
   });
 
-  it('deterministik: ikki marta bir xil natija', () => {
-    const m = matrix(18, 10);
-    expect(raschScores(m)).toEqual(raschScores(m));
+  it('30 dan kamda ball guruhga bogʻliq emas: yakka va guruh ichida bir xil', () => {
+    fc.assert(
+      fc.property(matrix(12, 20), (m) => {
+        const all = raschScores(m, SCALE).score;
+        expect(m.map((row) => raschScores([row], SCALE).score[0])).toEqual(all);
+      }),
+    );
   });
 
-  it('hamma bir xil — hamma 50; ma‘lumotsiz savollar tashlanadi', () => {
-    const same = Array.from({ length: 16 }, () => [1, 0, 1, 0] as (0 | 1)[]);
-    expect(raschScores(same)).toBeNull();
+  it('ball 0..75, teng ogʻirlikdagidan past emas (30-kishidan keyin tushib ketmaydi)', () => {
+    fc.assert(
+      fc.property(matrix(35, 15), (m) => {
+        raschScores(m, SCALE).score.forEach((x, p) => {
+          expect(x).toBeGreaterThanOrEqual(raschScores([m[p] as Mark[]], SCALE).score[0] as number);
+          expect(x).toBeLessThanOrEqual(RASCH_MAX_SCORE);
+        });
+      }),
+      { numRuns: 30 },
+    );
+  });
+
+  it('javoblariga yana bitta toʻgʻri javob qoʻshilgan oʻquvchining bali kam emas', () => {
+    fc.assert(
+      fc.property(matrix(1, 20), fc.nat(19), ([row], i) => {
+        const more = (row as Mark[]).map((x, j) => (j === i ? 1 : x));
+        const [a, b] = [row as Mark[], more].map((r) => raschScores([r], SCALE).score[0] as number);
+        expect(b).toBeGreaterThanOrEqual(a as number);
+        expect(sum(more)).toBeGreaterThanOrEqual(sum(row as Mark[]));
+      }),
+    );
+  });
+
+  it('qiyinroq savol ogʻirroq; hammasi bir xil boʻlsa ogʻirlik 1', () => {
+    const [easy, mid, hard] = difficultyWeights([-1, 0, 1]);
+    expect(easy).toBeLessThan(mid as number);
+    expect(mid).toBeLessThan(hard as number);
+    expect(difficultyWeights([0.5, 0.5])).toEqual([1, 1]);
   });
 
   it('daraja chegaralari', () => {
-    expect([72, 65, 60, 55, 50, 46, 45.9].map(levelOf)).toEqual([
+    expect([70, 69.9, 65, 60, 55, 50, 46, 45.9].map(levelOf)).toEqual([
       'A+',
+      'A',
       'A',
       'B+',
       'B',
@@ -47,32 +104,5 @@ describe('T-281 raschScores (F-08)', () => {
       'C',
       null,
     ]);
-  });
-});
-
-describe('T-280 parseWrittenKey', () => {
-  it('raqamli → numeric, matn → text, ketma-ket va raqamlangan', () => {
-    const r = parseWrittenKey('31: 12,5\n32-Navoiy | Navoi', 31, 32);
-    expect(r.errors).toEqual([]);
-    expect(r.answers[0]).toEqual({ t: 'numeric', v: '12,5' });
-    expect(r.answers[1]).toEqual({ t: 'text', any: ['Navoiy', 'Navoi'], norm: 'uz+cyr' });
-    const seq = parseWrittenKey('7\n8', 5, 6);
-    expect(seq.errors).toEqual([]);
-    expect(seq.answers).toEqual([
-      { t: 'numeric', v: '7' },
-      { t: 'numeric', v: '8' },
-    ]);
-  });
-
-  it('xatolar: oraliqdan tashqari, ikki marta, bo‘sh', () => {
-    const r = parseWrittenKey('40: 1\n31: 2\n31: 3', 31, 32);
-    expect(r.errors.join(' ')).toMatch(/40-savol/u);
-    expect(r.errors.join(' ')).toMatch(/ikki marta/u);
-    expect(r.answers[1]).toBeNull();
-  });
-
-  it('qaytarish matni', () => {
-    const r = parseWrittenKey('31: 12\n32: a | b', 31, 32);
-    expect(writtenKeyText(r.answers, 31)).toBe('31: 12\n32: a | b');
   });
 });

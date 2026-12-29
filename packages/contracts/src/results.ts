@@ -113,7 +113,8 @@ export const ResultsTestInfo = z.object({
   id: z.uuid(),
   title: z.string(),
   date: z.string(),
-  maxScore: z.number().int(),
+  /** BR-41: aniq — kasrli boʻlishi mumkin (37.2). */
+  maxScore: z.number(),
 });
 
 /** T-319: o'quvchining bitta savol-javob belgisi; qatnashmagan — `null`. */
@@ -134,7 +135,7 @@ export const JournalResponse = z.object({
       /** Darslar tartibida; guruhda bo'lmagan kuni — `null`. */
       cells: z.array(JournalCell),
       /** Testlar tartibida; natija yo'q — `null`. */
-      scores: z.array(z.number().int().nullable()),
+      scores: z.array(z.number().nullable()),
       /** Savol-javoblar tartibida; qatnashmagan yoki guruhda bo'lmagan — `null`. */
       orals: z.array(OralMark.nullable()),
       summary: ResultsSummary,
@@ -163,7 +164,7 @@ export const StudentResultsResponse = z.object({
       ),
       tests: z.array(
         ResultsTestInfo.extend({
-          score: z.number().int().nullable(),
+          score: z.number().nullable(),
           pct: Pct,
           rank: z.number().int().nullable(),
         }),
@@ -213,7 +214,7 @@ export const TestResultsResponse = z.object({
       studentId: z.uuid(),
       code: z.number().int(),
       fullName: z.string(),
-      score: z.number().int(),
+      score: z.number(),
       pct: z.number(),
       sections: z.array(z.number().int().nullable()),
     }),

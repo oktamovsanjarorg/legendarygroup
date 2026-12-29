@@ -47,6 +47,8 @@ export function useMarkAttendance(lessonId: string) {
   const clock = useClock();
   const qc = useQueryClient();
   return useMutation({
+    // Oflaynda ham chaqiriladi: aks holda so'rov kutib turardi va navbatga tushmasdi (T-544).
+    networkMode: 'always',
     mutationFn: async ({ marks, reason }: MarkInput): Promise<SaveResult> => {
       const item: QueuedMark = {
         lessonId,
@@ -58,6 +60,7 @@ export function useMarkAttendance(lessonId: string) {
       };
       try {
         await postAttendance(api, item);
+        attendanceQueue.remove(lessonId);
         clearNotSaved({ lessonId, kind: 'attendance' });
         return { kind: 'saved', quietUntil: new Date(clock.nowMs() + QUIET_MS) };
       } catch (e) {

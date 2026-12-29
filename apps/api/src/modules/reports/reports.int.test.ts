@@ -15,6 +15,7 @@ import {
   invoices,
   leads,
   ledgerEntries,
+  notifications,
   payments,
   seed,
   studentGuardians,
@@ -328,6 +329,15 @@ describe('T-501: Hisobotlar toʻplami va eksport (FR-DASH-2, 4)', () => {
       expect(res.statusCode).toBe(201);
       const data = res.json<{ dispatchedCount: number }>();
       expect(data.dispatchedCount).toBeGreaterThanOrEqual(1);
+    });
+
+    it('T-544: haftalik xulosada «soʻm» ikki marta chiqmaydi', async () => {
+      const rows = await db
+        .select({ body: notifications.body })
+        .from(notifications)
+        .where(eq(notifications.type, 'weekly_parent_report'));
+      expect(rows.some((r) => r.body.includes('Qarzdorlik'))).toBe(true);
+      for (const r of rows) expect(r.body).not.toMatch(/soʻm\s*soʻm/);
     });
 
     it('T-241: dars va baho yoʻq — null (100% yoki 0 emas); hafta — 7 kun', async () => {

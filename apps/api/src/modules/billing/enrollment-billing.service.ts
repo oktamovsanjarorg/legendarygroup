@@ -8,6 +8,7 @@ import { BillingBalanceRepository } from './billing-balance.repository.js';
 import { BillingGeneratorService, ledgerFor } from './billing-generator.service.js';
 import { BillingRepository } from './billing.repository.js';
 import { ClosedMonthRepository } from './closed-month.repository.js';
+import { DateRebillService } from './date-rebill.service.js';
 import type { ActiveEnrollmentInfo } from './billing.types.js';
 import { billedChains, openEnrollmentIds } from './group-billing.repository.js';
 import type { PreparedLine } from './month-adjustments.js';
@@ -56,6 +57,7 @@ export class EnrollmentBillingService implements OnModuleInit {
     @Inject(BillingGeneratorService) private readonly generator: BillingGeneratorService,
     @Inject(SettingsService) private readonly settings: SettingsService,
     @Inject(ClosedMonthRepository) private readonly closed: ClosedMonthRepository,
+    @Inject(DateRebillService) private readonly dates: DateRebillService,
   ) {}
 
   onModuleInit(): void {
@@ -71,45 +73,36 @@ export class EnrollmentBillingService implements OnModuleInit {
 
   /**
    * T-145 sozlash: kelgan sana tuzatilgandan keyin joriy oy qatorini qayta hisoblash (to'lov
-   * hali yo'q — chaqiruvchi tekshiradi). Qator yo'q bo'lsa — yoziladi.
+   * hali yo'q — chaqiruvchi tekshiradi). Qator yo'q bo'lsa — yoziladi. T-542: bekor qilingan dars
+   * krediti saqlanadi, chiqib ketganining 0 qilingan oyi (BR-4) qaytmaydi; sanasi tegilmagan
+   * qator (`moved` emas) faqat keyin berilgan chegirma bilan yangilanadi — davom ettirilgan
+   * guruhning qisman oyi (Q-102) to'liq bo'lib ketmasin.
    */
-  async rebill(tx: Transaction, enrollmentId: string): Promise<void> {
+  async rebill(tx: Transaction, enrollmentId: string, moved: boolean): Promise<void> {
     const period = this.clock.today().slice(0, 7);
     if (await this.closed.isClosed(period, tx)) return; // BR-39: yopiq oy
     const e = await this.repo.findEnrollmentInfo(tx, enrollmentId);
-    const invoice = e && (await this.repo.findInvoiceByStudentAndPeriod(tx, e.studentId, period));
-    const old = invoice && (await this.repo.findEnrollmentLine(tx, invoice.id, enrollmentId));
-    if (!e || !invoice || !old) return this.billFirstMonth(tx, enrollmentId);
-    const line = await this.generator.calculateEnrollmentLine(
-      e,
-      `${period}-01`,
-      monthEndOf(period),
-      period,
-    );
-    const diff = line.amount - old.amount;
-    if (diff === 0n) return;
-    await this.repo.setLineAmount(tx, old.id, line.amount, line.description);
-    await this.repo.addToInvoiceTotal(tx, invoice.id, diff);
-    await this.repo.insertLedgerEntries(tx, [
-      {
-        studentId: e.studentId,
-        entryType: diff > 0n ? 'invoice' : 'discount',
-        amount: diff,
-        refTable: 'invoice_lines',
-        refId: old.id,
-        occurredAt: this.clock.now(),
-      },
-    ]);
+    const [start, end] = [`${period}-01`, monthEndOf(period)];
+    if (!e || (e.endDate !== null && e.endDate < start)) return;
+    if (!moved && !e.discountPercent) return this.billFirstMonth(tx, enrollmentId);
+    const line = await this.generator.calculateEnrollmentLine(e, start, end, period);
+    const price = { gross: line.amount, description: line.description };
+    if (!(await this.dates.reprice(tx, e, period, price)))
+      await this.billFirstMonth(tx, enrollmentId);
   }
 
   /** Davom ettirilgan guruh: qolgan kunlar ulushi va to'xtatishdan oldingi kredit (BR-5). */
   private async resumed(
+    tx: Transaction,
     base: PreparedLine,
     e: ActiveEnrollmentInfo,
     m: { from: string; monthEnd: string; period: string },
   ): Promise<PreparedLine> {
     const line = m.from > e.startDate ? prorateFrom(base, e, m.from, m.monthEnd) : base;
-    const [adjusted] = await this.generator.adjusted(e.studentId, m.period, [line], 'own');
+    const [adjusted] = await this.generator.adjusted(e.studentId, m.period, [line], {
+      scope: 'own',
+      tx,
+    });
     return adjusted ?? line;
   }
 
@@ -124,7 +117,7 @@ export class EnrollmentBillingService implements OnModuleInit {
     if (!e || !billable(e, monthStart, monthEnd)) return;
     await this.balance.lockStudent(tx, e.studentId);
     const base = await this.generator.calculateEnrollmentLine(e, monthStart, monthEnd, period);
-    const line = from ? await this.resumed(base, e, { from, monthEnd, period }) : base;
+    const line = from ? await this.resumed(tx, base, e, { from, monthEnd, period }) : base;
     if (line.amount <= 0n) return;
     let invoice = await this.repo.findInvoiceByStudentAndPeriod(tx, e.studentId, period);
     // BR-4, Q-103 (T-531): ko'chgan oy boshqa guruhda yozilgan bo'lsa — ikkinchi marta yozilmaydi.

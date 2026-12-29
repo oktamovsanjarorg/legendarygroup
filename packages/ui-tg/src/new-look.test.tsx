@@ -10,7 +10,7 @@ import { LessonRow, RowButton } from './lesson-row.js';
 import { RingRow } from './ring.js';
 import { ListItem, Section } from './section.js';
 
-describe('Yangi koʻrinish qismlari (T-544)', () => {
+describe('Yangi koʻrinish qismlari (T-550)', () => {
   it.each(Object.entries(TONE_COLORS))('%s: oq ikonka kontrasti yetarli', (_, color) => {
     expect(contrastRatio('#ffffff', color)).toBeGreaterThanOrEqual(AA_UI);
   });

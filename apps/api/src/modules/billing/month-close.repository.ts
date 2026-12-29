@@ -10,7 +10,8 @@ import {
   lessons,
   type Transaction,
 } from '@lg/db';
-import { and, eq, gte, inArray, lte, ne, type SQL, sql } from 'drizzle-orm';
+import { and, eq, gte, inArray, lte, ne, notInArray, type SQL, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 
 export interface PrevTuition {
@@ -27,10 +28,16 @@ export interface PrevTuition {
 }
 
 /** Qatorga yozilgan BR-5/9 krediti ledger'da `credit` (manfiy) — qator summasi undan keyingi net. */
-const GROSS_TUITION = sql<string>`${invoiceLines.amount} + coalesce((
+const LINE_CREDIT = sql<string>`coalesce((
   select -sum(le.amount) from ledger_entries le
   where le.ref_table = 'invoice_lines' and le.ref_id = ${invoiceLines.id}
     and le.entry_type = 'credit'), 0)`;
+const GROSS_TUITION = sql<string>`${invoiceLines.amount} + ${LINE_CREDIT}`;
+
+/** Qoplovchi darsi o'zi bekor qilingan (T-542): asl dars qoplanmagan — kredit beriladi. */
+const makeup = alias(lessons, 'makeup');
+const MAKEUP_CANCELLED = sql`exists (select 1 from ${lessons} ${makeup}
+  where ${makeup.makeupForLessonId} = ${lessons.id} and ${makeup.status} = 'cancelled')`;
 
 /** BR-2 oy yopish uchun o'tgan oy ma'lumotlari (o'qish; yozish — generator tranzaksiyasida). */
 @Injectable()
@@ -97,6 +104,31 @@ export class MonthCloseRepository {
     );
   }
 
+  /** Shu oyda `except`dan boshqa a'zoliklar qatorlariga yozilgan BR-5/9 krediti (T-539, T-542). */
+  async creditsWritten(
+    studentId: string,
+    period: string,
+    except: readonly string[],
+    client: Database | Transaction = this.db,
+  ): Promise<Map<string, bigint>> {
+    const rows = await client
+      .select({ enrollmentId: invoiceLines.enrollmentId, credit: LINE_CREDIT })
+      .from(invoiceLines)
+      .innerJoin(invoices, eq(invoices.id, invoiceLines.invoiceId))
+      .where(
+        and(
+          eq(invoices.studentId, studentId),
+          eq(invoices.period, period),
+          ne(invoices.status, 'void'),
+          eq(invoiceLines.kind, 'tuition'),
+          notInArray(invoiceLines.enrollmentId, [...except]),
+        ),
+      );
+    return new Map(
+      rows.flatMap((r) => (r.enrollmentId ? [[r.enrollmentId, BigInt(r.credit)]] : [])),
+    );
+  }
+
   /**
    * Guruhning oydagi oddiy (regular) darslari `from..to`: jami (asl jadval, bekor qilinganlar
    * bilan — BR-3 bilan bir xil maxraj) va `until` gacha markaz bekor qilgan, qo'shimcha dars bilan
@@ -106,7 +138,7 @@ export class MonthCloseRepository {
     const [row] = await this.db
       .select({
         total: sql<number>`count(*)::int`,
-        cancelled: sql<number>`count(*) filter (where ${lessons.status} = 'cancelled' and ${lessons.compensation} is distinct from 'makeup' and ${lessons.date} <= ${until})::int`,
+        cancelled: sql<number>`count(*) filter (where ${lessons.status} = 'cancelled' and (${lessons.compensation} is distinct from 'makeup' or ${MAKEUP_CANCELLED}) and ${lessons.date} <= ${until})::int`,
       })
       .from(lessons)
       .where(
