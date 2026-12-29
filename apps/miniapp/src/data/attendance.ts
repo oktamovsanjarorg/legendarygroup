@@ -3,7 +3,7 @@ import { ApiError } from '@lg/ui-core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Marks } from '../screens/teacher/attendance-marks.js';
 import { attendanceQueue, postAttendance, type QueuedMark } from './attendance-queue.js';
-import { QUIET_MS, roster, savedMarks, toItems } from './attendance-map.js';
+import { QUIET_MS, queuedMarks, roster, savedMarks, toItems } from './attendance-map.js';
 import { useApi, useClock } from './deps.js';
 import { clearNotSaved } from './not-saved.js';
 import { marksLabel } from './queue-label.js';
@@ -30,6 +30,10 @@ export function useLessonAttendance(lessonId: string) {
         /** T-312: tezkor test shu guruhga, dars kuniga yoziladi. */
         groupId: lesson.group.id,
       };
+    },
+    select: (d) => {
+      const queued = attendanceQueue.queued().find((q) => q.lessonId === lessonId);
+      return queued ? { ...d, saved: { ...d.saved, ...queuedMarks(queued.body.items) } } : d;
     },
   });
 }

@@ -6,14 +6,29 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const noop = () => undefined;
-const row = (name: string, mark: AttendanceMark, note?: string) => (
-  <AttendanceRow name={name} mark={mark} note={note} onToggle={noop} />
+const cell = (v: string) => (
+  <span className="grid h-[42px] w-[46px] place-items-center rounded-xl border border-primary font-semibold text-link">
+    {v}
+  </span>
+);
+const row = (name: string, mark: AttendanceMark, note?: string, field?: React.ReactNode) => (
+  <AttendanceRow
+    name={name}
+    mark={mark}
+    note={note}
+    field={field}
+    onToggle={noop}
+    onName={noop}
+    nameHint="izoh yozish"
+  />
 );
 const list = (rows: React.ReactNode) => (
   <ul className="overflow-hidden rounded-xl bg-bg">{rows}</ul>
 );
 
-export const Present: Story = { render: () => list(row('Jasur Normatov', { kind: 'present' })) };
+export const Present: Story = {
+  render: () => list(row('Jasur Normatov', { kind: 'present' }, undefined, cell('90'))),
+};
 export const Absent: Story = {
   render: () => list(row('Malika Ahmedova', { kind: 'absent' }, 'Sababi aytilmagan')),
 };
@@ -24,7 +39,8 @@ export const AbsentWithReason: Story = {
     ),
 };
 export const Late: Story = {
-  render: () => list(row('Bobur Karimov', { kind: 'late', minutes: 10 }, '10 daqiqa')),
+  render: () =>
+    list(row('Bobur Karimov', { kind: 'late', minutes: 10 }, '10 daqiqa kechikdi', cell('75'))),
 };
 export const Excused: Story = {
   render: () =>
@@ -37,5 +53,22 @@ export const Disabled: Story = {
   render: () =>
     list(
       <AttendanceRow name="Malika Ahmedova" mark={{ kind: 'present' }} disabled onToggle={noop} />,
+    ),
+};
+/** BR-30: davomat yopilgan — belgilar och rangda, bosilmaydi. */
+export const Locked: Story = {
+  render: () =>
+    list(
+      <>
+        <AttendanceRow name="Ali Valiyev" mark={{ kind: 'present' }} locked onToggle={noop} />
+        <AttendanceRow name="Vali Aliyev" mark={{ kind: 'absent' }} locked onToggle={noop} />
+        <AttendanceRow
+          name="Malika Ahmedova"
+          mark={{ kind: 'present' }}
+          locked
+          unmarked
+          onToggle={noop}
+        />
+      </>,
     ),
 };

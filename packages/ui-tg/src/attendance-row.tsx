@@ -1,6 +1,7 @@
 import { miniappMessages as t } from '@lg/i18n';
+import { Check, type LucideIcon, Minus, X } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { type ChipTone, StatusChip } from './status-chip.js';
+import { Avatar } from './avatar.js';
 
 /** Davomat holati (FR-ATT-1). Standart — keldi (FR-ATT-2). */
 export type AttendanceMark =
@@ -9,65 +10,109 @@ export type AttendanceMark =
   | { kind: 'late'; minutes: number }
   | { kind: 'excused' };
 
-const CHIPS: Record<AttendanceMark['kind'], { tone: ChipTone; label: string }> = {
-  present: { tone: 'success', label: t.attendance.present },
-  absent: { tone: 'danger', label: t.attendance.absent },
-  late: { tone: 'warning', label: t.attendance.lateShort },
-  excused: { tone: 'muted', label: t.attendance.excused },
-};
+interface Look {
+  icon: LucideIcon;
+  label: string;
+  /** Bosiladigan (toʻliq rang) va yopilgan (och) koʻrinishi. */
+  solid: string;
+  soft: string;
+}
 
-const UNMARKED = { tone: 'muted' as ChipTone, label: t.staffAttendance.unmarked };
+const CAME = { icon: Check, solid: 'bg-success', soft: 'bg-success-bg text-success' };
+const LOOKS: Record<AttendanceMark['kind'], Look> = {
+  present: { ...CAME, label: t.attendance.present },
+  late: { ...CAME, label: t.attendance.lateShort },
+  absent: {
+    icon: X,
+    label: t.attendance.absent,
+    solid: 'bg-danger',
+    soft: 'bg-danger-bg text-danger',
+  },
+  excused: {
+    icon: X,
+    label: t.attendance.excused,
+    solid: 'bg-warning',
+    soft: 'bg-warning-bg text-warning',
+  },
+};
+const UNMARKED: Look = {
+  icon: Minus,
+  label: t.staffAttendance.unmarked,
+  solid: 'bg-text-muted',
+  soft: 'bg-surface-alt text-text-muted',
+};
 
 interface Props {
   name: string;
   mark: AttendanceMark;
-  /** Ism tagidagi kichik matn: kelmaslik sababi, kechikish daqiqasi. */
+  /** Ism tagida: izoh, kelmaslik sababi, kechikish daqiqasi. */
   note?: ReactNode;
-  /** Teginish: holat navbat bilan almashadi. */
+  /** ✓ ↔ ✕. */
   onToggle: () => void;
   disabled?: boolean;
-  /** Davomat yopilgan (BR-30): faqat koʻrish — bosilmaydi, lekin ism xira emas. */
+  /** Davomat yopilgan (BR-30): faqat koʻrish. */
   locked?: boolean;
-  /** Belgi hali qoʻyilmagan (yopilgan darsda «Keldi» deb koʻrinmasin). */
+  /** Belgi hali qoʻyilmagan (yopilgan darsda ✓ boʻlib koʻrinmasin). */
   unmarked?: boolean;
-  /** Ism va holat orasida (baho katagi) — teginishga kirmaydi. */
+  /** Ism bosilganda (izoh oynasi); yoʻq — ism bosilmaydi. */
+  onName?: () => void;
+  /** Ism tugmasining vazifasi (ekran oʻquvchisi uchun). */
+  nameHint?: string;
+  /** Oynasi ochiq qator. */
+  active?: boolean;
+  /** Ism va belgi orasida — baho katagi. */
   field?: ReactNode;
-  /** Holatdan keyin (izoh qalami) — teginishga kirmaydi. */
-  action?: ReactNode;
-  /** Qator ostida (izoh, 0–5 baho tugmalari) — teginishga kirmaydi. */
-  children?: ReactNode;
+}
+
+function MarkButton(p: Props) {
+  const look = p.unmarked ? UNMARKED : LOOKS[p.mark.kind];
+  const Icon = look.icon;
+  return (
+    <button
+      type="button"
+      aria-label={`${p.name}: ${look.label}`}
+      disabled={p.disabled || p.locked}
+      onClick={p.onToggle}
+      className={`grid h-11 w-[46px] shrink-0 place-items-center rounded-[13px] transition-colors active:opacity-70 ${p.locked ? look.soft : `${look.solid} text-primary-text disabled:opacity-60`}`}
+    >
+      <Icon className="size-[22px]" strokeWidth={2.4} aria-hidden />
+    </button>
+  );
 }
 
 /**
- * MT-02 qatori (ustoz-1b maketi): ism | baho katagi | holat | qalam. Holat tugmasi butun qatorni
- * qoplaydi (20 kishi ≤ 20 s, 11-ux §5), katak va qalam uning ustida turadi. Uzun ism kesilmaydi —
- * ikkinchi qatorga oʻtadi (320 px).
+ * MT-02 qatori: odam doirasi, ism (bosilsa — izoh oynasi) | baho katagi | ✓/✕. Roʻyxatdan bir
+ * marta oʻtiladi (egasi, 2026-12-29). Uzun ism kesilmaydi — keyingi qatorga oʻtadi (320 px).
  */
 export function AttendanceRow(p: Props) {
-  const chip = p.unmarked ? UNMARKED : CHIPS[p.mark.kind];
+  const who = (
+    <>
+      <span className="max-[339px]:hidden">
+        <Avatar name={p.name} size="sm" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-base leading-snug font-medium break-words text-text">{p.name}</span>
+        {p.onName && p.nameHint && <span className="sr-only">: {p.nameHint}</span>}
+        {p.note && (
+          <span className="text-sm leading-snug break-words text-text-muted">{p.note}</span>
+        )}
+      </span>
+    </>
+  );
+  const cls = 'flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-left';
   return (
-    <li>
-      <div className="relative flex min-h-13 items-center gap-1.5 py-1 pr-3 pl-3.5 min-[360px]:gap-2">
-        <button
-          type="button"
-          disabled={p.disabled || p.locked}
-          aria-label={`${p.name}: ${chip.label}`}
-          onClick={p.onToggle}
-          className="absolute inset-0 enabled:active:bg-surface"
-        />
-        <div
-          className={`pointer-events-none relative flex min-w-0 flex-1 flex-col ${p.disabled && !p.locked ? 'opacity-60' : ''}`}
-        >
-          <span className="text-base leading-snug break-words text-text">{p.name}</span>
-          {p.note && <span className="text-sm break-words text-text-muted">{p.note}</span>}
-        </div>
-        {p.field && <div className="relative shrink-0">{p.field}</div>}
-        <span className="pointer-events-none relative shrink-0">
-          <StatusChip tone={chip.tone}>{chip.label}</StatusChip>
-        </span>
-        {p.action && <div className="relative -mr-2 shrink-0">{p.action}</div>}
-      </div>
-      {p.children && <div className="px-3.5 pb-3">{p.children}</div>}
+    <li
+      className={`flex min-h-[57px] items-center gap-2 px-3.5 py-1.5 min-[375px]:gap-2.5 ${p.active ? 'bg-primary/10' : ''}`}
+    >
+      {p.onName ? (
+        <button type="button" onClick={p.onName} className={`${cls} active:opacity-60`}>
+          {who}
+        </button>
+      ) : (
+        <div className={cls}>{who}</div>
+      )}
+      {p.field}
+      <MarkButton {...p} />
     </li>
   );
 }

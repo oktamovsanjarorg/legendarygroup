@@ -1678,3 +1678,11 @@
 - **Bajarildi:** 6 xonali kod hamma joydan ketdi (Mini App, web W-06, API, bot, contracts, i18n, testlar, story, qoʻllanma). Bot chaqirmaydigan `internal/student/link-by-phone` ham. Oʻquvchi raqami bilan ulanadi (T-229), «Telegramdan uzish» qoldi. Ruxsatlar va hisob-kitob oʻzgarmadi.
 - **Keyingi bosqich:** `students.access_code_hash`, `students.access_code_updated_at` va `students_access_code_hash_uq` — bazada turibdi, hech kim oʻqimaydi va yozmaydi. Shu PR prodda ishlagach alohida migratsiya bilan olib tashlanadi (expand/contract). Audit yozuvidagi `student.access_code_reset` nomi eski yozuvlar uchun qoladi.
 - Testlar: `student-telegram.int.test.ts` (ulanish → uzish → qayta ulanish), `student-link-takeover.int.test.ts`, `telegram-card.test.tsx`.
+
+### ✅ T-556 · Davomat, baho va izoh bir roʻyxatda
+
+- **Sabab (egasi, 2026-12-29):** «3 marta qayta qayta baholash?» — ustoz roʻyxatdan bir marta oʻtsin; izoh ism bosilganda yozilsin va botga borsin. Maketlar tasdiqlangan. **Talablar:** FR-ATT-1/2/6/7, FR-GRD-1/2, BR-30, BR-31, BR-31a, BR-31b, BR-33, BR-37, MT-02 · **Bajaruvchi:** Claude
+- **Bajarildi:** ✓/✕ va yonida bitta baho (uy vazifasi), ism bosilsa — tayyor iboralar, erkin matn va kechikish daqiqasi; hammasi bitta «Saqlash» bilan. Ilgari qoʻyilgan «Faollik» bahosi ism tagida koʻrinadi. Baholash yoqilmagan guruhda ham izoh yoziladi. Xodim koʻrinishi (MS-13 → dars) ham shu ekran.
+- **Topilgan kamchilik:** oldin izoh botga faqat «kelmadi/kechikdi» xabari ichida borardi, kelgan oʻquvchiniki — hech qachon. Endi `TeacherCommentAdded` hodisasi orqali bir marta boradi. Baza oʻzgarmadi (`grade_recorded` turi oldindan bor, ishlatilmasdi).
+- Olib tashlandi: tur tanlagich, 0–5 tugmalari, qalam, kechikish oynasi, ishlatilmay qolgan alohida «Baholar» sahifasi.
+- Testlar: `comment-notice.int.test.ts`, `lesson.test.tsx`, `comment-text.test.ts`, `attendance-row.test.tsx`; e2e `attendance.spec.ts`.

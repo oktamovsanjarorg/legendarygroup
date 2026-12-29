@@ -4,24 +4,32 @@ import { SummaryCard } from './lesson-parts.js';
 import { LessonView } from './lesson.js';
 import { LESSON, LONG_ROSTER, QUIET_UNTIL, REASON_MARKS, REASON_ROSTER, ROSTER } from './mock.js';
 
+const DAY = '2026-11-12';
 const save = () => Promise.resolve({ quietUntil: QUIET_UNTIL, offline: false });
 const GRADES = {
   scale: '0_5',
   kinds: ['homework'],
   saved: { 's1:homework': 5 },
-  date: '2026-11-12',
+  date: DAY,
 } as const;
-const TWO_KINDS = { ...GRADES, kinds: ['homework', 'activity'] } as const;
+const TWO_KINDS = {
+  ...GRADES,
+  scale: '0_100',
+  kinds: ['homework', 'activity'],
+  saved: { 's1:homework': 90, 's1:activity': 80, 's2:activity': 75 },
+  comments: { s3: [{ id: 'c1', text: '3-misolni qayta ishlasin', visibility: 'guardian' }] },
+} as const;
 const ALL_PRESENT = Object.fromEntries(ROSTER.map((s) => [s.id, { kind: 'present' as const }]));
 const meta: Meta = { title: 'miniapp/Ustoz/MT-02 Dars (davomat + baho)' };
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** T-217: ochilganda hamma «keldi», baho ism ostida; MainButton «Saqlash · 19/20 keldi». */
+/** T-217: ochilganda hamma «keldi», yonida baho katagi; pastda «Saqlash · 19/20 keldi». */
 export const Default: Story = {
   tags: ['primary'],
   render: () => (
     <LessonView
+      today={DAY}
       lesson={LESSON}
       students={ROSTER}
       grades={GRADES}
@@ -35,6 +43,7 @@ export const Hundred: Story = {
   tags: ['primary'],
   render: () => (
     <LessonView
+      today={DAY}
       lesson={LESSON}
       students={REASON_ROSTER}
       saved={REASON_MARKS}
@@ -45,13 +54,23 @@ export const Hundred: Story = {
     />
   ),
 };
-/** Guruhda ikki baho turi — tepada tur tanlovi. */
+/** Ikki baho turi: katakda uy vazifasi, ilgari qoʻyilgan faollik — ism tagida; yozilgan izoh. */
 export const TwoKinds: Story = {
-  render: () => <LessonView lesson={LESSON} students={ROSTER} grades={TWO_KINDS} onSave={save} />,
+  render: () => (
+    <LessonView today={DAY} lesson={LESSON} students={ROSTER} grades={TWO_KINDS} onSave={save} />
+  ),
 };
-/** Baholash yoqilmagan — faqat davomat. */
+/** Baholash yoqilmagan — davomat va izoh. */
 export const AttendanceOnly: Story = {
-  render: () => <LessonView lesson={LESSON} students={ROSTER} grades={null} onSave={save} />,
+  render: () => (
+    <LessonView
+      today={DAY}
+      lesson={LESSON}
+      students={ROSTER}
+      grades={{ ...GRADES, kinds: [] }}
+      onSave={save}
+    />
+  ),
 };
 /** Saqlangach: xulosa kartochkasi. */
 export const Saved: Story = {
@@ -64,12 +83,14 @@ export const Saved: Story = {
             total: 20,
             absent: ['Aliyeva Madina', 'Karimova Zarina'],
             grades: 6,
+            comments: 1,
             quietUntil: QUIET_UNTIL,
             offline: false,
           }}
         />
       </div>
       <LessonView
+        today={DAY}
         lesson={LESSON}
         students={ROSTER}
         saved={ALL_PRESENT}
@@ -88,6 +109,7 @@ export const SavedOffline: Story = {
           total: 20,
           absent: ['Aliyeva Madina'],
           grades: 2,
+          comments: 0,
           quietUntil: null,
           offline: true,
         }}
@@ -99,10 +121,11 @@ export const SavedOffline: Story = {
 export const Yesterday: Story = {
   render: () => (
     <LessonView
+      today={DAY}
       lesson={LESSON}
       students={ROSTER}
       saved={ALL_PRESENT}
-      attendanceNote="Kechagi dars. Davomatni 28-dekabrgacha tuzatsa boʻladi."
+      attendanceNote="Davomatni 28-dekabrgacha tuzatsa boʻladi."
       grades={GRADES}
       onSave={save}
     />
@@ -112,10 +135,11 @@ export const Yesterday: Story = {
 export const Locked: Story = {
   render: () => (
     <LessonView
+      today={DAY}
       lesson={LESSON}
       students={ROSTER}
       saved={ALL_PRESENT}
-      attendanceLocked="20-dekabr darsi · davomat yopilgan"
+      attendanceLocked="Davomat yopilgan"
       grades={GRADES}
       onSave={save}
     />
@@ -123,14 +147,25 @@ export const Locked: Story = {
 };
 export const Saving: Story = {
   render: () => (
-    <LessonView lesson={LESSON} students={ROSTER} grades={GRADES} saving onSave={save} />
+    <LessonView
+      today={DAY}
+      lesson={LESSON}
+      students={ROSTER}
+      grades={GRADES}
+      saving
+      onSave={save}
+    />
   ),
 };
 export const LongNames: Story = {
-  render: () => <LessonView lesson={LESSON} students={LONG_ROSTER} grades={GRADES} onSave={save} />,
+  render: () => (
+    <LessonView today={DAY} lesson={LESSON} students={LONG_ROSTER} grades={GRADES} onSave={save} />
+  ),
 };
 export const Empty: Story = {
-  render: () => <LessonView lesson={LESSON} students={[]} grades={GRADES} onSave={save} />,
+  render: () => (
+    <LessonView today={DAY} lesson={LESSON} students={[]} grades={GRADES} onSave={save} />
+  ),
 };
 // CSF indekseri destrukturlashni tanimaydi — har holat alohida eksport.
 export const Loading: Story = stateStories.Loading;
