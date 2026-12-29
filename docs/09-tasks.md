@@ -1662,3 +1662,11 @@
 - **Bajarildi:** hafta qatori va tanlangan kun darslari («Belgilash» shu yerda), koʻk karta (tushum, davomat), «Eʼtibor kerak» soni bilan, «Qabul» kataklari, natija halqalari, chiziqli tushum; kompyuterda ikki ustun. Oldingi imkoniyatlarning hammasi qoldi, takrorlari olib tashlandi. API, hisob-kitob va ruxsatlar oʻzgarmadi.
 - **Qoʻshimcha (egasi, 2026-12-29):** kim toʻlagan-toʻlamagani sahifasi hamma joyda «Toʻlovlar» (oldin menyuda «Toʻlov kiritish»), oʻtgan toʻlovlar roʻyxati — «Toʻlovlar tarixi». «Yana» maketiga moslandi: «Boshqa imkoniyatlar» yonida jamlangan son yoʻq — ishlar «Eʼtibor kerak»da va bandning oʻzida soni bilan turadi. Bitta oʻquvchidan toʻlov olish formasi (MS-07, W-13) nomi oʻzgarmadi.
 - Testlar: `staff-home-day.test.tsx`, `staff-todo.test.ts`, `home-intake.test.tsx`, `home-results.test.tsx`, `revenue-split.test.tsx`.
+
+### ✅ T-556 · Davomat, baho va izoh bir roʻyxatda
+
+- **Sabab (egasi, 2026-12-29):** «3 marta qayta qayta baholash?» — ustoz roʻyxatdan bir marta oʻtsin; izoh ism bosilganda yozilsin va botga borsin. Maketlar tasdiqlangan. **Talablar:** FR-ATT-1/2/6/7, FR-GRD-1/2, BR-30, BR-31, BR-31a, BR-31b, BR-33, BR-37, MT-02 · **Bajaruvchi:** Claude
+- **Bajarildi:** ✓/✕ va yonida bitta baho (uy vazifasi), ism bosilsa — tayyor iboralar, erkin matn va kechikish daqiqasi; hammasi bitta «Saqlash» bilan. Ilgari qoʻyilgan «Faollik» bahosi ism tagida koʻrinadi. Baholash yoqilmagan guruhda ham izoh yoziladi. Xodim koʻrinishi (MS-13 → dars) ham shu ekran.
+- **Topilgan kamchilik:** oldin izoh botga faqat «kelmadi/kechikdi» xabari ichida borardi, kelgan oʻquvchiniki — hech qachon. Endi `TeacherCommentAdded` hodisasi orqali bir marta boradi. Baza oʻzgarmadi (`grade_recorded` turi oldindan bor, ishlatilmasdi).
+- Olib tashlandi: tur tanlagich, 0–5 tugmalari, qalam, kechikish oynasi, ishlatilmay qolgan alohida «Baholar» sahifasi.
+- Testlar: `comment-notice.int.test.ts`, `lesson.test.tsx`, `comment-text.test.ts`, `attendance-row.test.tsx`; e2e `attendance.spec.ts`.

@@ -36,6 +36,15 @@ export function savedMarks(a: LessonAttendance): Marks | undefined {
   return Object.fromEntries(a.records.map((r) => [r.studentId, toMark(r)]));
 }
 
+/** Internetsiz saqlangan (hali yuborilmagan) belgilar serverdagidan ustun (FR-ATT-6). */
+export const queuedMarks = (items: readonly AttendanceItemInput[]): Marks =>
+  Object.fromEntries(
+    items.map((i) => [
+      i.studentId,
+      i.status === 'late' ? { kind: 'late', minutes: i.lateMinutes ?? 1 } : { kind: i.status },
+    ]),
+  );
+
 export const toItems = (marks: Marks): AttendanceItemInput[] =>
   Object.entries(marks).map(([studentId, m]) =>
     m.kind === 'late'

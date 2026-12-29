@@ -19,8 +19,10 @@ interface Props<T> {
 export function QueryView<T>({ query, empty, rows, children }: Props<T>) {
   const navigate = useNavigate();
   if (query.isPending) return <LoadingState rows={rows} />;
-  if (query.isError) {
-    const e = query.error;
+  const e = query.error;
+  // Aloqa uzilib yangilanmay qolsa, ochiq turgan maʼlumot (va yozilayotgan forma) yoʻqolmaydi.
+  const stale = query.data !== undefined && !(e instanceof ApiError);
+  if (query.isError && !stale) {
     if (e instanceof ApiError && e.status === 403)
       return <ForbiddenState onHome={() => void navigate({ to: '/' })} />;
     return (
@@ -31,7 +33,8 @@ export function QueryView<T>({ query, empty, rows, children }: Props<T>) {
       />
     );
   }
-  if (empty?.when(query.data))
+  const { data } = query as { data: T };
+  if (empty?.when(data))
     return <EmptyState title={empty.title} hint={empty.hint} action={empty.action} />;
-  return <>{children(query.data)}</>;
+  return <>{children(data)}</>;
 }
