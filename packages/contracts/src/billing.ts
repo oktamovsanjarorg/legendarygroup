@@ -40,6 +40,8 @@ export const InvoiceLineSchema = z.object({
   amount: z.string(),
   description: z.string(),
   createdAt: z.string(),
+  /** Shu qatorga taqsimlangan pul (BR-12); faqat hisob ichida keladi. */
+  paid: z.string().optional(),
 });
 export type InvoiceLine = z.infer<typeof InvoiceLineSchema>;
 

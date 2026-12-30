@@ -1,3 +1,4 @@
+import { studentMoneyMessages } from './miniapp-student-money.js';
 import { introMessages } from './miniapp-intro.js';
 import { auditActionMessages } from './miniapp-audit.js';
 import { staffHelpMessages } from './miniapp-help.js';
@@ -80,6 +81,7 @@ export const miniappMessages = {
   ...teacherHomeMessages,
   ...chatUiMessages,
   ...debtorMessages,
+  ...studentMoneyMessages,
   ...deskTableMessages,
   ...deskPageMessages,
   ...sideMenuMessages,

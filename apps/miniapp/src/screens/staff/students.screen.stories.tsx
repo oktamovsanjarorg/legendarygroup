@@ -2,13 +2,16 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { emptyGuardian, studentForm } from '../../data/staff-profile.js';
 import { DiscountFormView, DiscountsView } from './discounts.js';
-import { PaymentDetailView, PaymentsView, ReverseView } from './payments.js';
+import { PaymentDetailView, ReverseView } from './payment-detail.js';
+import { PaymentsView } from './payments.js';
 import { StudentAttendanceView } from './student-attendance.js';
 import { StudentEditView } from './student-edit.js';
 import { DatesView } from './student-dates.js';
 import { EnrollView } from './enroll-form.js';
 import { EnrollmentView, FreezeView, TransferView } from './student-enroll.js';
-import { InvoiceView, RefundView, StudentFinanceView } from './student-finance.js';
+import { InvoiceView } from './invoice.js';
+import { RefundView } from './refund.js';
+import { StudentFinanceView } from './student-finance.js';
 import { GuardianEditView, GuardianNewView } from './student-guardian.js';
 import {
   attendanceItems,
@@ -132,20 +135,30 @@ const list = {
   onMore: noop,
 };
 export const MS24_Payments: Story = {
-  render: () => <PaymentsView {...list} total={600_000n} items={paidItems} />,
+  render: () => <PaymentsView {...list} today={TODAY} total={600_000n} items={paidItems} />,
 };
 export const MS24_Unpaid: Story = {
-  render: () => <PaymentsView {...list} tab="unpaid" total={0n} items={[]} onPay={noop} />,
+  render: () => (
+    <PaymentsView {...list} today={TODAY} tab="unpaid" total={0n} items={[]} onPay={noop} />
+  ),
 };
 export const MS24_Cancelled: Story = {
-  render: () => <PaymentsView {...list} tab="cancelled" total={0n} items={cancelledItems} />,
+  render: () => (
+    <PaymentsView {...list} today={TODAY} tab="cancelled" total={0n} items={cancelledItems} />
+  ),
 };
 export const MS24_Empty: Story = {
-  render: () => <PaymentsView {...list} total={0n} items={[]} />,
+  render: () => <PaymentsView {...list} today={TODAY} total={0n} items={[]} />,
 };
 export const MS24a_Payment: Story = {
   render: () => (
-    <PaymentDetailView v={paymentView} onStudent={noop} onReceipt={noop} onReverse={noop} />
+    <PaymentDetailView
+      v={paymentView}
+      today={TODAY}
+      onStudent={noop}
+      onReceipt={noop}
+      onReverse={noop}
+    />
   ),
 };
 export const MS24a_Reverse: Story = {
@@ -157,7 +170,9 @@ export const MS24b_Finance: Story = {
   ),
 };
 export const MS24b_Invoice: Story = {
-  render: () => <InvoiceView invoice={invoice} onWaive={noop} />,
+  render: () => (
+    <InvoiceView student={A.student} today={TODAY} invoice={invoice} onPay={noop} onWaive={noop} />
+  ),
 };
 export const MS24b_Refund: Story = {
   render: () => <RefundView {...A} advance={120_000n} direct />,

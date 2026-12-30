@@ -1,3 +1,4 @@
+import type { Database } from '@lg/db';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type {
   GenerateInvoicesInput,
@@ -28,6 +29,8 @@ import {
 /** Hisob odatda 1–2 soniyada yoziladi; undan uzoq kutilsa — ekran «hisoblanmoqda»da qolib ketmasin. */
 const PENDING_WINDOW_MS = 10 * 60_000;
 
+import { DB_TOKEN } from '../../common/db/db.tokens.js';
+import { findLinePaid } from './line-paid.js';
 @Injectable()
 export class BillingService {
   constructor(
@@ -38,6 +41,7 @@ export class BillingService {
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(OutboxService) private readonly outbox: OutboxService,
     @Inject(PaymentCoverageService) private readonly coverage: PaymentCoverageService,
+    @Inject(DB_TOKEN) private readonly db: Database,
   ) {}
 
   async getInvoices(user: RequestUser, query: InvoiceListQueryInput): Promise<Invoice[]> {
@@ -55,7 +59,12 @@ export class BillingService {
     await this.studentScope.assertVisible(user, row.studentId);
     const lines = await this.repo.findInvoiceLines(id);
 
-    return serializeInvoice(row, lines) as InvoiceWithLines;
+    const invoice = serializeInvoice(row, lines) as InvoiceWithLines;
+    const paid = await findLinePaid(this.db, id);
+    return {
+      ...invoice,
+      lines: invoice.lines.map((l) => ({ ...l, paid: paid.get(l.id) ?? '0' })),
+    };
   }
 
   async getStudentLedger(

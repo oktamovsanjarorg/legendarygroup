@@ -153,6 +153,7 @@ describe('Billing API (T-202, FR-BIL-1, 2, BR-1, 2, 6, 20)', () => {
       expect(inv.lines.length).toBe(1);
       expect(inv.lines[0]?.amount).toBe('450000');
       expect(inv.lines[0]?.kind).toBe('tuition');
+      expect(inv.lines[0]?.paid).toBe('0');
     });
   });
 

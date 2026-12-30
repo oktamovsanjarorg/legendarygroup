@@ -1,28 +1,9 @@
-import type { Invoice, InvoiceWithLines, PaymentMethod } from '@lg/contracts';
-import {
-  formatDateTime,
-  formatMoney,
-  formatMonthList,
-  formatPeriod,
-  formatYmd,
-  miniappMessages as t,
-} from '@lg/i18n';
-import {
-  type ChipTone,
-  InlineButton,
-  ListItem,
-  MoneyInput,
-  MoneyText,
-  Section,
-  StatusChip,
-  TextArea,
-  useMainButton,
-} from '@lg/ui-tg';
+import type { Invoice } from '@lg/contracts';
+import { formatDateTime, formatMoney, formatPeriod, miniappMessages as t } from '@lg/i18n';
+import { type ChipTone, ListItem, MoneyText, Section, StatusChip } from '@lg/ui-tg';
 import { Undo2 } from 'lucide-react';
-import { useState } from 'react';
 import type { StudentFinance } from '../../data/staff-payments.js';
-import { EmptyRow, Fields, Screen } from './form-kit.js';
-import { ChoiceSection } from './kit.js';
+import { EmptyRow, Screen } from './form-kit.js';
 import { coverText } from './payments.js';
 
 const c = t.staffFinance;
@@ -118,102 +99,6 @@ export function StudentFinanceView(p: {
           </Section>
         </div>
       </div>
-    </Screen>
-  );
-}
-
-/** Qator matni serverdan «… (2026-12)» boʻlib keladi — ekranda oy soʻz bilan. */
-const monthWords = (text: string, period: string): string =>
-  text.replace(/\((\d{4}-\d{2})\)/g, (_, m: string) => `(${formatMonthList([m], period)})`);
-
-/** Oylik hisob qatorlari; jarimani bekor qilish (BR-8). */
-export function InvoiceView(p: {
-  invoice: InvoiceWithLines;
-  /** `penalty.waive`. */
-  onWaive?: (lineId: string) => void;
-}) {
-  const { invoice: i } = p;
-  return (
-    <Screen
-      title={formatPeriod(i.period)}
-      subtitle={c.dueDate.replace('{date}', formatYmd(i.dueDate))}
-    >
-      <span className="-mt-2 self-start px-1">
-        <StatusChip tone={TONES[i.status]}>{c.statuses[i.status]}</StatusChip>
-      </span>
-      <Section title={c.lines}>
-        {i.lines.map((l) => {
-          const waive = p.onWaive && l.kind === 'penalty' && BigInt(l.amount) > 0n;
-          return (
-            <ListItem
-              key={l.id}
-              title={monthWords(l.description, i.period)}
-              subtitle={waive ? <span className="text-link">{c.waive}</span> : undefined}
-              after={<MoneyText amount={BigInt(l.amount)} />}
-              onClick={waive ? () => p.onWaive?.(l.id) : undefined}
-            />
-          );
-        })}
-        <ListItem
-          title={<span className="font-semibold">{c.total}</span>}
-          after={<MoneyText amount={BigInt(i.total)} className="font-semibold" />}
-        />
-      </Section>
-    </Screen>
-  );
-}
-
-const METHODS = ['cash', 'card', 'bank', 'other'] as const satisfies readonly PaymentMethod[];
-
-export interface RefundViewProps {
-  student: string;
-  advance: bigint;
-  /** Director — darhol; aks holda soʻrov. */
-  direct: boolean;
-  saving: boolean;
-  onSave: (v: { amount: bigint; method: PaymentMethod; reason: string }) => void;
-}
-
-/** Avansni qaytarish (BR-17, FR-PAY-6). */
-export function RefundView(p: RefundViewProps) {
-  const [amount, setAmount] = useState<bigint | null>(null);
-  const [method, setMethod] = useState<PaymentMethod>('cash');
-  const [reason, setReason] = useState('');
-  const valid = amount !== null && amount <= p.advance && reason.trim().length >= 3;
-  const direct = amount ? c.refundSave.replace('{amount}', formatMoney(amount)) : c.refundSaveEmpty;
-  useMainButton({
-    text: p.direct ? direct : t.staffPayments.sendRequest,
-    disabled: !valid,
-    loading: p.saving,
-    onClick: () => amount && p.onSave({ amount, method, reason: reason.trim() }),
-  });
-  const max = formatMoney(p.advance);
-  return (
-    <Screen title={c.refund} subtitle={p.student}>
-      <MoneyInput
-        label={c.refundAmount}
-        value={amount}
-        hint={c.refundMax.replace('{amount}', max)}
-        onChange={setAmount}
-      />
-      <InlineButton onClick={() => setAmount(p.advance)}>
-        {c.refundAll.replace('{amount}', max)}
-      </InlineButton>
-      <ChoiceSection
-        title={c.refundMethod}
-        value={method}
-        options={METHODS.map((m) => ({ value: m, label: t.staffPay.methods[m] }))}
-        onChange={setMethod}
-      />
-      <Fields footer={p.direct ? undefined : c.refundRequestHint}>
-        <TextArea
-          label={t.staffPayments.reason}
-          rows={3}
-          maxLength={500}
-          value={reason}
-          onChange={(e) => setReason(e.target.value)}
-        />
-      </Fields>
     </Screen>
   );
 }
