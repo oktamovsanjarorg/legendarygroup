@@ -84,7 +84,7 @@ async function pupilSolves(page: Page) {
   await expect.poll(() => mainButtonText(page)).toBe(t.onlineTest.submit);
   await clickMainButton(page);
   await page.getByRole('dialog').getByRole('button', { name: t.onlineTest.submit }).click();
-  await expect(page.getByText(t.onlineTest.myAnswers).first()).toBeVisible();
+  await expect(page.getByText(t.onlineTest.reviewAfterClose)).toBeVisible();
   await shot(page, '5-oquvchi-natija');
 }
 
