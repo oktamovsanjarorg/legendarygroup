@@ -88,6 +88,7 @@ export const staffRoutes = [
   route('/staff/parentless', staff('StaffParentlessPage')),
   route('/staff/parentless/$id', staff('StaffParentConnectPage')),
   route('/staff/bot-blocked', staff('StaffBotBlockedPage')),
+  route('/staff/archive', staff('StaffArchivePage')),
   route('/staff/join-requests', staff('StaffJoinRequestsPage')),
   route('/staff/join-requests/$id/group', staff('StaffJoinGroupPage')),
   route('/staff/link-requests/$id/link', staff('StaffLinkApprovePage')),

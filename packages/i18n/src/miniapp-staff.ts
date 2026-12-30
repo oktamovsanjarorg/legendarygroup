@@ -63,6 +63,7 @@ export const staffMessages = {
       announcements: 'Eʼlonlar',
       undelivered: 'Yetib bormagan xabarlar',
       botBlocked: 'Botni bloklaganlar',
+      archive: 'Arxiv',
       groups: 'Guruhlar',
       calendar: 'Dars jadvali',
       attendance: 'Davomat',
@@ -236,7 +237,8 @@ export const staffMessages = {
     note: 'Izoh (ixtiyoriy)',
     save: 'Guruhdan chiqarish',
     remove: 'Xato kiritilgan — butunlay olib tashlash',
-    removeHint: 'Notoʻgʻri guruhga yoki xato yozilgan boʻlsa. Bu guruh boʻyicha hisob ham oʻchadi.',
+    removeHint:
+      'Notoʻgʻri guruhga yoki xato yozilgan boʻlsa. Bu guruh boʻyicha hisob ham olib tashlanadi. Arxivdan qaytarsa boʻladi.',
     removeTitle: 'Guruhdan butunlay olib tashlansinmi?',
     removeText: 'Faqat toʻlov qilinmagan boʻlsa. Toʻlov boʻlsa — avval toʻlovni bekor qiling.',
     cancel: 'Bekor qilish',

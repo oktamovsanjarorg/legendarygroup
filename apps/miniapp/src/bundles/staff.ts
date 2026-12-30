@@ -87,6 +87,7 @@ export {
   StaffLinkRequestsPage,
 } from '../pages/staff-links.js';
 export { StaffJoinGroupPage, StaffJoinRequestsPage } from '../pages/staff-joins.js';
+export { StaffArchivePage } from '../pages/staff-archive.js';
 export { StaffBotBlockedPage } from '../pages/staff-bot-blocked.js';
 export { StaffParentlessPage } from '../pages/staff-parentless.js';
 export { StaffParentConnectPage } from '../pages/staff-parent-connect.js';

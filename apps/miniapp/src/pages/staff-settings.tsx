@@ -44,6 +44,7 @@ function useSave(then: () => void) {
 
 const MENU_PATHS: Partial<Record<SettingsTarget, string>> = {
   holidays: '/staff/holidays',
+  archive: '/staff/archive',
   debtReset: '/staff/debt-reset',
 };
 
