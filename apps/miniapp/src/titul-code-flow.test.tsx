@@ -1,7 +1,6 @@
 import type { TeacherCodeSuggestion } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
 import { CLOCK, json } from './teacher-flow-helpers.test-util.js';
@@ -136,13 +135,10 @@ describe('T-554: titul kodi formada', () => {
     const button = (name: string) => screen.queryByRole('button', { name });
     expect(button(t.staffNew.save)).toBeTruthy();
     expect(button(t.stabs.more)).toBeNull();
-    const name = screen.getByLabelText(t.staffNew.fullName);
-    await userEvent.type(name, 's');
-    act(() => name.blur());
     await press(m.home);
     expect(await screen.findByRole('dialog', { name: m.leaveTitle })).toBeTruthy();
     await press(m.stay);
-    expect(screen.getByDisplayValue('Normatov Jahongirs')).toBeTruthy();
+    expect(screen.getByDisplayValue('Normatov Jahongir')).toBeTruthy();
     await press(m.home);
     await press(m.leave);
     await waitFor(() => expect(button(t.stabs.more)).toBeTruthy());

@@ -1853,5 +1853,5 @@
 ### ✅ T-578 · Tugmali sahifada menyu chiqmasin: tekshiruv va toʻlov sahifasi
 
 - **Sabab (egasi, 2026-12-30):** «Yangi oʻquvchi»da menyu ham, tugma ham bor edi. **Talablar:** 11-ux §4.1, FR-PAY-2 · **Bogʻliqlik:** T-565 · **Bajaruvchi:** Claude
-- **Bajarildi:** hamma rolda hamma sahifa telefon va kompyuterda aylanib chiqildi. «Yangi oʻquvchi» — «Asosiy» va «Qoʻshish», yozilgani boʻlsa avval soʻraladi. Alohida ochiladigan toʻlov sahifasida tugma mazmun ichida qolgan edi — endi pastda, «Asosiy» yonida (`PanelButton`, `PanelPage`); oynada — oldingidek mazmun ostida.
+- **Bajarildi:** hamma rolda hamma sahifa telefon va kompyuterda aylanib chiqildi. «Yangi oʻquvchi» — «Asosiy» va «Qoʻshish», yozilgani boʻlsa avval soʻraladi (guruh tanlangach soʻramay chiqib ketardi — tuzatildi). Alohida ochiladigan toʻlov sahifasida tugma mazmun ichida qolgan edi — endi pastda, «Asosiy» yonida (`PanelButton`, `PanelPage`); oynada — oldingidek mazmun ostida.
 - Testlar: `titul-code-flow.test.tsx`, `group-pay-flow.test.tsx`.
