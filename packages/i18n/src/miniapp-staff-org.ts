@@ -105,13 +105,15 @@ export const staffOrgMessages = {
   },
   /** MS-21 Kurslar va xonalar (T-150). */
   staffCourses: {
-    title: 'Kurslar',
+    title: 'Kurslar va xonalar',
+    courses: 'Kurslar',
     roomsTitle: 'Xonalar',
     filterLabel: 'Holat',
     filters: { active: 'Faol', archived: 'Arxiv' },
     empty: 'Kurs yoʻq',
     emptyRooms: 'Xona yoʻq',
-    emptyHint: 'Pastdagi tugma bilan qoʻshing.',
+    create: '+ Qoʻshish',
+    holidaysHint: 'Dars boʻlmaydigan kunlar',
     add: 'Yangi kurs',
     addRoom: 'Yangi xona',
     editCourse: 'Kurs',
