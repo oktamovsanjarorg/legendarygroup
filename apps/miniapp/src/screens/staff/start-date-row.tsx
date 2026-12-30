@@ -27,7 +27,6 @@ export function StartDateRow(p: {
   error?: string | null;
   /** Kun hali tanlanmagan boʻlsa: yozuv va oʻngdagi amal nomi. */
   empty?: { text: string; action: string } | undefined;
-  min?: string;
   onPick: (ymd: string) => void;
 }) {
   const label = p.label ?? c.startDate;
@@ -54,7 +53,6 @@ export function StartDateRow(p: {
         value={p.value}
         min={p.min}
         max={p.max}
-        min={p.min}
         onChange={(e) => p.onPick(e.target.value)}
         onClick={(e) => e.currentTarget.showPicker?.()}
         className="absolute inset-0 size-full cursor-pointer opacity-0"
