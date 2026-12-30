@@ -1,15 +1,10 @@
-import type {
-  AttendanceMonthItem,
-  LessonDto,
-  StudentListResult,
-  StudentListRow,
-  TeacherCodesResult,
-} from '@lg/contracts';
+import type { LessonDto, TeacherCodesResult } from '@lg/contracts';
 import { compareUz, normalizeUz, tidyLabel } from '@lg/i18n';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import type { TeacherGroup } from '../screens/teacher/groups.js';
 import { useMe } from '../session/session.js';
 import { useApi, useClock } from './deps.js';
+import { absences, allStudents, shortNames } from './student-pages.js';
 import { teacherCodesQuery } from './teacher-codes.js';
 import { useTeacherGroups } from './teacher.js';
 import { activeLessons } from './teacher-map.js';
@@ -36,10 +31,6 @@ export interface TeacherStudent {
   code: number | null;
 }
 
-/** «9-A matematika» → «9-A», «Kimyo (1-guruh)» → «1-guruh»; raqamli boʻlagi yoʻq — toʻliq nomi. */
-const shortName = (name: string): string =>
-  name.split(/[\s(),—–]+/).find((w) => /\d/.test(w) && /\p{L}/u.test(w)) ?? name;
-
 export function groupRows(
   groups: readonly TeacherGroup[],
   lessons: readonly LessonDto[],
@@ -47,14 +38,13 @@ export function groupRows(
   const rows = [...groups]
     .map((g) => ({ ...g, name: tidyLabel(g.name) }))
     .sort((a, b) => compareUz(a.name, b.name));
-  const shorts = rows.map((g) => shortName(g.name));
+  const shorts = shortNames(rows.map((g) => g.name));
   const soon = activeLessons(lessons);
   return rows.map((g, i) => {
-    const short = shorts[i] ?? g.name;
     const next = soon.find((l) => l.group.id === g.id);
     return {
       ...g,
-      short: shorts.filter((s) => s === short).length > 1 ? g.name : short,
+      short: shorts[i] ?? g.name,
       next: next ? { date: next.date, time: next.startTime } : null,
     };
   });
@@ -74,43 +64,6 @@ export function matches(s: TeacherStudent, q: string): boolean {
   if (!text) return true;
   if (/^\d+$/.test(text)) return s.code !== null && s.code === Number(text);
   return normalizeUz(s.name).includes(text);
-}
-
-type Api = ReturnType<typeof useApi>;
-const PAGE = 100;
-
-/** Ustozning hamma oʻquvchilari: server faqat oʻz guruhlarinikini beradi. */
-async function allStudents(api: Api): Promise<StudentListRow[]> {
-  const out: StudentListRow[] = [];
-  let cursor: string | null = null;
-  do {
-    const p: URLSearchParams = new URLSearchParams({
-      limit: String(PAGE),
-      sort: 'name',
-      status: 'active',
-      ...(cursor ? { cursor } : {}),
-    });
-    const r: StudentListResult = await api.request<StudentListResult>(`/students?${p}`);
-    out.push(...r.items);
-    cursor = r.nextCursor;
-  } while (cursor);
-  return out;
-}
-
-/** Oy davomati 100 tadan; olinmasa — son yozilmaydi, roʻyxat ishlayveradi. */
-async function absences(api: Api, ids: readonly string[]): Promise<Map<string, number>> {
-  const chunks = Array.from({ length: Math.ceil(ids.length / PAGE) }, (_, i) =>
-    ids.slice(i * PAGE, (i + 1) * PAGE),
-  );
-  const lists = await Promise.all(
-    chunks.map((c) =>
-      api
-        .request<{ items: AttendanceMonthItem[] }>(`/attendance/month-summary?ids=${c.join(',')}`)
-        .then((r) => r.items)
-        .catch(() => []),
-    ),
-  );
-  return new Map(lists.flat().map((i) => [i.studentId, i.absent]));
 }
 
 function useCodes(groupIds: readonly string[], enabled: boolean): Map<string, number> {
@@ -139,7 +92,7 @@ export function useTeacherStudents() {
   const students = useQuery({
     queryKey: ['teacher', 'students', today],
     queryFn: async () => {
-      const rows = await allStudents(api);
+      const rows = await allStudents(api, { sort: 'name', status: 'active' });
       const absent = await absences(
         api,
         rows.map((s) => s.id),

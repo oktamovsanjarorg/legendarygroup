@@ -37,3 +37,7 @@ body {
   }
 }
 
+/* T-565: fokusdagi maydon pastda turgan tugma ostida qolmaydi. */
+html:has([data-action-bar]) {
+  scroll-padding-bottom: 104px;
+}

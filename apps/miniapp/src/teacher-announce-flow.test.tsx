@@ -1,6 +1,6 @@
 import { appWebApp } from './test-webapp.js';
 import { miniappMessages as t } from '@lg/i18n';
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
@@ -19,16 +19,20 @@ describe('Ustoz MT-10 e‘lon va yordamchi ustoz cheklovlari (T-305, Q-62)', () 
 
     await userEvent.click(await screen.findByRole('button', { name: t.tabs.students }));
     await userEvent.click(await screen.findByText('IELTS B2'));
-    await userEvent.click(await screen.findByText(t.groups.announce));
+    // Yon menyuda ham shu nom bor — guruh sahifasidagisi kerak.
+    await userEvent.click(
+      await within(await screen.findByRole('main')).findByText(t.groups.announce),
+    );
 
-    await screen.findByText(t.announce.title);
+    await within(await screen.findByRole('main')).findByText(t.announce.title);
     const textarea = screen.getByPlaceholderText(t.announce.placeholder);
     await userEvent.type(textarea, 'Ertaga dars 15:00 da boshlanadi.');
 
     await waitFor(() => expect(wa.MainButton.params.is_active).toBe(true));
     act(() => wa.MainButton.click());
 
-    const confirmBtn = await screen.findByRole('button', { name: t.announce.confirm });
+    const sheet = within(await screen.findByRole('dialog'));
+    const confirmBtn = sheet.getByRole('button', { name: t.announce.confirm });
     await userEvent.click(confirmBtn);
 
     await waitFor(() =>
@@ -53,7 +57,9 @@ describe('Ustoz MT-10 e‘lon va yordamchi ustoz cheklovlari (T-305, Q-62)', () 
     await userEvent.click(await screen.findByRole('button', { name: t.tabs.students }));
     await userEvent.click(await screen.findByText('IELTS B2'));
 
-    expect(screen.queryByText(t.groups.announce)).toBeNull();
+    const page = within(await screen.findByRole('main'));
+    expect(await page.findByText(t.groups.tests)).toBeTruthy();
+    expect(page.queryByText(t.groups.announce)).toBeNull();
 
     await userEvent.click(screen.getAllByText(t.groups.tests).at(-1)!);
     expect(await screen.findByRole('button', { name: t.testsHub.new })).toBeTruthy();

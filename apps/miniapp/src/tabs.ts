@@ -6,15 +6,13 @@ import {
   CalendarCheck,
   ChartLine,
   ClipboardCheck,
-  Ellipsis,
-  House,
   Menu,
   UserCheck,
   UserRound,
   Users,
-  Wallet,
 } from 'lucide-react';
 import { MONEY_PERMISSIONS } from './data/staff-menu.js';
+import { GUARDIAN_NAV } from './guardian-nav.js';
 
 /**
  * Ustoz (T-557, Sanjar 2026-12-29): kundalik toʻrtta ish va «Yana». Guruhlar — «Oʻquvchilar» ichida,
@@ -26,21 +24,6 @@ const TEACHER_TABS: readonly TabItem[] = [
   { screen: 'MT-04', to: '/groups', label: t.tabs.students, icon: Users },
   { screen: 'MT-07', to: '/tests', label: t.tabs.tests, icon: ClipboardCheck },
   { screen: 'MT-11', to: '/profile', label: t.tabs.more, icon: Menu },
-];
-
-/** 42-band (Sanjar): ota-onada tab yoʻq — bitta ekran. Roʻyxat saqlanadi (yoʻllar ishlaydi). */
-export const GUARDIAN_TABS: readonly RoleTab[] = [
-  { screen: 'MG-01', to: '/', label: t.gtabs.home, icon: House },
-  { screen: 'MG-03', to: '/results', label: t.gtabs.results, icon: BarChart3 },
-  // Xodim ota-ona panelini koʻrganda moliyasiz (ustoz) — toʻlovlar yoʻq (skd T-373 kabi).
-  {
-    screen: 'MG-04',
-    to: '/payments',
-    label: t.gtabs.payments,
-    icon: Wallet,
-    permission: 'billing.view',
-  },
-  { screen: 'MG-08', to: '/more', label: t.gtabs.more, icon: Ellipsis },
 ];
 
 /** Ruxsati bo'lmagan tab ko'rsatilmaydi; bir nechta ruxsat — bittasi yetadi. */
@@ -90,7 +73,7 @@ export const TABS: Readonly<Record<RoleCode, readonly RoleTab[]>> = {
   director: STAFF_TABS,
   admin: STAFF_TABS,
   teacher: TEACHER_TABS,
-  guardian: [],
+  guardian: GUARDIAN_NAV,
   student: STUDENT_TABS,
 };
 

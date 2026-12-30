@@ -78,6 +78,17 @@ describe('T-311 ballarni qoʻlda kiritish (FR-GRD-3)', () => {
     expect(document.activeElement).toBe(screen.getByLabelText(label));
   });
 
+  it('T-573: kompyuterda Enter — keyingi oʻquvchining katagiga', async () => {
+    setupApi({ tests: [{ ...baseTest(), resultsCount: 0 }] });
+    await openTest();
+    const cell = (name: string) => screen.getByLabelText(s.input.replace('{name}', name));
+    await userEvent.click(
+      screen.getByRole('button', { name: s.absentOpen.replace('{name}', 'Vali Karimov') }),
+    );
+    await userEvent.type(cell('Hasan Valiyev'), '37{Enter}');
+    expect(document.activeElement).toBe(cell('Vali Karimov'));
+  });
+
   it('yordamchi ustoz ham ball kiritadi (T-535)', async () => {
     setupApi({ isAssistant: true, tests: [{ ...baseTest(), resultsCount: 0 }] });
     await openTest();
