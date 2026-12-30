@@ -1,28 +1,13 @@
 import type { PayrollRunDetail, TeacherPayrollSummary } from '@lg/contracts';
-import {
-  formatDateTime,
-  formatMoney,
-  formatPeriod,
-  formatTime,
-  formatYmd,
-  miniappMessages as t,
-} from '@lg/i18n';
-import {
-  HeroCard,
-  MoneyInput,
-  type QuickAction,
-  QuickActions,
-  Section,
-  TextArea,
-  useMainButton,
-} from '@lg/ui-tg';
+import { formatDateTime, formatMoney, formatTime, formatYmd, miniappMessages as t } from '@lg/i18n';
+import { HeroCard, type QuickAction, QuickActions, Section, useMainButton } from '@lg/ui-tg';
 import { FileText, HandCoins, Star } from 'lucide-react';
 import { useState } from 'react';
 import { dayText } from '../../data/day-text.js';
 import { shiftPeriod } from '../../data/staff-finance.js';
 import type { RunPhase } from '../../data/staff-payroll.js';
-import { EmptyRow, Fields, Pair, Screen } from './form-kit.js';
-import { ChoiceSection, ConfirmSheet } from './kit.js';
+import { EmptyRow, Pair } from './form-kit.js';
+import { ConfirmSheet } from './kit.js';
 import { MonthHead } from './month-head.js';
 import { PayrollDeskView } from './payroll-desk.js';
 import { PersonRow, SoftButton } from './person-row.js';
@@ -219,68 +204,5 @@ function PayrollPhone({
         }
       />
     </main>
-  );
-}
-
-export interface AdjustBody {
-  teacherId: string;
-  kind: 'bonus' | 'penalty';
-  amount: string;
-  note: string;
-}
-
-/** BR-26 Bonus/jarima — sabab bilan. */
-export function PayrollAdjustView(p: {
-  period: string;
-  staff: readonly { id: string; fullName: string }[];
-  /** Xodim kartochkasidan kelinganda — tanlangan. */
-  teacherId: string | null;
-  saving: boolean;
-  onSave: (b: AdjustBody) => void;
-}) {
-  const [teacherId, setTeacher] = useState(p.teacherId);
-  const [kind, setKind] = useState<'bonus' | 'penalty'>('bonus');
-  const [amount, setAmount] = useState<bigint | null>(null);
-  const [text, setText] = useState('');
-  const note = text.trim();
-  useMainButton({
-    text: c.save,
-    disabled: !teacherId || amount === null || note.length < 3,
-    loading: p.saving,
-    onClick: () =>
-      teacherId &&
-      amount !== null &&
-      p.onSave({ teacherId, kind, amount: amount.toString(), note }),
-  });
-  return (
-    <Screen narrow title={c.adjustTitle} subtitle={formatPeriod(p.period)}>
-      <ChoiceSection
-        title={c.kind}
-        value={kind}
-        options={[
-          { value: 'bonus', label: c.kinds.bonus },
-          { value: 'penalty', label: c.kinds.penalty },
-        ]}
-        onChange={setKind}
-      />
-      <Fields>
-        <MoneyInput label={c.amount} value={amount} onChange={setAmount} />
-        <TextArea
-          label={c.note}
-          rows={2}
-          maxLength={255}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-        />
-      </Fields>
-      {p.teacherId === null && (
-        <ChoiceSection
-          title={c.who}
-          value={teacherId}
-          options={p.staff.map((s) => ({ value: s.id, label: s.fullName }))}
-          onChange={setTeacher}
-        />
-      )}
-    </Screen>
   );
 }

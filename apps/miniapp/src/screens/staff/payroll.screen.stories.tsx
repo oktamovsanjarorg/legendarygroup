@@ -3,9 +3,11 @@ import { useState } from 'react';
 import { emptyContract, type RunPhase } from '../../data/staff-payroll.js';
 import { AdvanceNewView, AdvancesView } from './advances.js';
 import { advances, contracts, payrollRun, payrollStaff } from './payroll-mock.js';
-import { ContractNewView, ContractsView, ContractView } from './payroll-terms.js';
+import { ContractNewView } from './contract-new.js';
+import { ContractsView, ContractView } from './payroll-terms.js';
 import { PayrollTeacherView } from './payroll-teacher.js';
-import { PayrollAdjustView, PayrollView } from './payroll.js';
+import { PayrollAdjustView } from './payroll-adjust.js';
+import { PayrollView } from './payroll.js';
 
 const noop = () => undefined;
 const TODAY = '2026-11-03';
@@ -102,6 +104,7 @@ function NewContract() {
       form={form}
       staff={payrollStaff}
       groups={[{ id: 'g1', name: 'MATH-01' }]}
+      today={TODAY}
       saving={false}
       onForm={setForm}
       onSave={noop}
@@ -111,7 +114,7 @@ function NewContract() {
 export const MS28_ContractNew: Story = { render: () => <NewContract /> };
 
 export const MS28_Advances: Story = {
-  render: () => <AdvancesView items={advances} onAdd={noop} onRemove={noop} />,
+  render: () => <AdvancesView items={advances} today="2026-11-03" onAdd={noop} onRemove={noop} />,
 };
 
 function NewAdvance() {
