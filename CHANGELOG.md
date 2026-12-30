@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.41.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.40.0...legendarygroup-v0.41.0) (2026-12-30)
+
+
+### Features
+
+* **tests:** T-586 botga tashlangan Excel fayldan test natijasi va Rasch ([#436](https://github.com/oktamovsanjarorg/legendarygroup/issues/436)) ([ad3b3c7](https://github.com/oktamovsanjarorg/legendarygroup/commit/ad3b3c76f578064db02658579078a2e1157817a2))
+
 ## [0.40.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.39.0...legendarygroup-v0.40.0) (2026-12-30)
 
 
