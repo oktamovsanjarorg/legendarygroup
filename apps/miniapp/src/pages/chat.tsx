@@ -1,5 +1,5 @@
 import type { ChatInboxRow } from '@lg/contracts';
-import { miniappMessages as t } from '@lg/i18n';
+import { spacePhones, miniappMessages as t } from '@lg/i18n';
 import { errorText } from '@lg/ui-core';
 import { useNavigate, useParams, useRouterState } from '@tanstack/react-router';
 import { useLayoutEffect, useState } from 'react';
@@ -70,7 +70,9 @@ function usePinned(onOpen: (() => void) | null): PinnedAnnouncements | null {
   const last = list.data?.find((a) => a.sentAt !== null);
   return {
     onOpen,
-    last: last ? { text: last.title || last.body, at: last.sentAt ?? last.createdAt } : null,
+    last: last
+      ? { text: spacePhones(last.title || last.body), at: last.sentAt ?? last.createdAt }
+      : null,
   };
 }
 

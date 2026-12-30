@@ -59,7 +59,8 @@ export const errorMessages = {
   ASSISTANT_TOO_COMPLEX: 'Savol juda murakkab chiqdi. Uni qisqaroq, bitta ishga boʻlib soʻrang.',
   TELEGRAM_NOT_LINKED:
     'Telegram akkauntingiz hali tizimda yoʻq. Ilovada «📱 Raqamni ulashish»ni bosing.',
-  NON_DELEGABLE_PERMISSION: 'Bu ruxsat faqat Direktorga tegishli, uni Adminga berib boʻlmaydi.',
+  NON_DELEGABLE_PERMISSION:
+    'Bu ruxsat faqat Direktorga tegishli, uni Administratorga berib boʻlmaydi.',
   OVERRIDE_NOT_ALLOWED: 'Bu ruxsatni ushbu xodimga berib yoki olib boʻlmaydi.',
   OWN_ACCESS: 'Oʻz raqamingiz va ruxsatlaringizni oʻzgartirib, oʻzingizni bloklab boʻlmaydi.',
   PHONE_TAKEN: 'Bu telefon raqam boshqa foydalanuvchida bor.',
@@ -218,7 +219,7 @@ export const errorMessages = {
   ADVANCE_IN_FUTURE: 'Avans sanasi kelajakda boʻlmaydi.',
   ADVANCE_IN_USE: 'Avans tasdiqlangan oylikda ushlangan — oʻchirib boʻlmaydi.',
   REVERSAL_OF_REVERSAL: 'Bekor qilingan toʻlovni yana bekor qilib boʻlmaydi.',
-  REVERSAL_NEEDS_APPROVAL: 'Oldingi kun toʻlovini bekor qilish uchun Director tasdigʻi kerak.',
+  REVERSAL_NEEDS_APPROVAL: 'Oldingi kun toʻlovini bekor qilish uchun Direktor tasdigʻi kerak.',
   ALREADY_REVERSED: 'Bu toʻlov allaqachon bekor qilingan.',
   REVERSAL_REFUNDED: 'Oldindan toʻlangan pul oʻquvchiga qaytarilgan — uni bekor qilib boʻlmaydi.',
   REFUND_EXCEEDS_ADVANCE: 'Qaytariladigan summa oldindan toʻlanganidan koʻp.',

@@ -40,7 +40,7 @@ export const webMessages = {
   },
   roles: {
     director: 'Direktor',
-    admin: 'Admin',
+    admin: 'Administrator',
     teacher: 'Ustoz',
     guardian: 'Ota-ona',
     student: 'Oʻquvchi',

@@ -219,14 +219,14 @@ export const helpSectionsOrg: readonly HelpSection[] = [
         permission: 'discount.grant',
         q: 'Oʻquvchiga qanday chegirma beriladi?',
         steps: ['Oʻquvchi kartasi → «Chegirma berish» yoki menyu → «Chegirmalar».'],
-        note: 'Admin oʻz limitidan oshirsa, Direktorga tasdiqlash soʻrovi ketadi.',
+        note: 'Administrator oʻz limitidan oshirsa, Direktorga tasdiqlash soʻrovi ketadi.',
       },
       {
         id: 'storno-qaytarish',
         permission: 'payment.reverse',
         q: 'Toʻlovni qanday bekor qilaman yoki pulni qaytaraman?',
         steps: ['Toʻlov sahifasi → «Bekor qilish» yoki qaytarish.'],
-        note: 'Admin buni qilsa, Direktorga tasdiqlash soʻrovi ketadi.',
+        note: 'Administrator buni qilsa, Direktorga tasdiqlash soʻrovi ketadi.',
       },
       {
         id: 'kassa-yopish',

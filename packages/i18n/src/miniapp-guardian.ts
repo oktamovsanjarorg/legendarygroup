@@ -25,7 +25,7 @@ export const guardianMessages = {
       absence: 'Kelolmaydi',
       chat: 'Ustozga yozish',
       results: 'Natijalar',
-      schedule: 'Jadval',
+      schedule: 'Dars jadvali',
     },
     monthAttendance: '{month} davomati',
     attended: '{all} darsdan {came} tasida qatnashdi',

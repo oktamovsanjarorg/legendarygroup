@@ -1,5 +1,5 @@
 import type { PaperRosterItem } from '@lg/contracts';
-import { miniappMessages as t } from '@lg/i18n';
+import { scoreText as numText, miniappMessages as t } from '@lg/i18n';
 import { EmptyState, ListItem, Section, StatusChip, TextArea, useMainButton } from '@lg/ui-tg';
 import { type ReactNode, useState } from 'react';
 import { keyCells } from '../../data/teacher-online-map.js';
@@ -28,7 +28,7 @@ function scoreText(r: PaperRosterItem, total: number): string {
   return m.paperScore
     .replace('{correct}', String(r.score.correct))
     .replace('{total}', String(total))
-    .replace('{percent}', String(r.score.percent));
+    .replace('{percent}', numText(r.score.percent));
 }
 
 interface EditorProps {
@@ -114,7 +114,9 @@ export function PaperAnswersView(p: Props) {
               key={r.studentId}
               title={r.fullName}
               subtitle={`#${r.code} · ${scoreText(r, p.questionCount)}`}
-              after={r.score ? <StatusChip tone="success">{r.score.percent}%</StatusChip> : null}
+              after={
+                r.score ? <StatusChip tone="success">{numText(r.score.percent)}%</StatusChip> : null
+              }
               onClick={() => p.onSelect(r.studentId)}
             />
           ))}

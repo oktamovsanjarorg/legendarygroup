@@ -1,5 +1,5 @@
 import type { DiscountListItem } from '@lg/contracts';
-import { miniappMessages as t } from '@lg/i18n';
+import { scoreText, miniappMessages as t } from '@lg/i18n';
 import { Avatar, ListItem, Section, TextArea, TextField, useMainButton } from '@lg/ui-tg';
 import { useState } from 'react';
 import { parsePercent } from '../../data/staff-payments.js';
@@ -25,7 +25,7 @@ export function DiscountsView(p: {
               .filter(Boolean)
               .join(' · ')}
             after={
-              <span className="text-base font-bold text-text tabular-nums">{`${d.percent}%`}</span>
+              <span className="text-base font-bold text-text tabular-nums">{`${scoreText(d.percent)}%`}</span>
             }
             onClick={() => p.onOpen(d)}
           />

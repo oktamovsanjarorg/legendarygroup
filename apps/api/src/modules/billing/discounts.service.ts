@@ -45,7 +45,7 @@ export class DiscountsService {
       throw new AppException(
         HttpStatus.FORBIDDEN,
         'FORBIDDEN',
-        `Chegirma Admin limitidan (${limit}%) yuqori. Director tasdigʻi soʻrovi talab qilinadi`,
+        `Chegirma Administrator limitidan (${limit}%) yuqori. Direktor tasdigʻi soʻrovi talab qilinadi`,
       );
     }
 

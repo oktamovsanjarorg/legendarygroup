@@ -16,7 +16,7 @@ export const studentCardMessages = {
     balance: 'Hisobi',
     attendance: 'Davomat',
     lastTest: 'Oxirgi test',
-    homework: 'Uyga vazifa',
+    homework: 'Uy vazifasi',
     payments: 'Toʻlovlari',
     thousands: 'ming soʻmda',
     invoiceStatus: {

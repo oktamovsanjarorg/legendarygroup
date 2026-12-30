@@ -115,7 +115,7 @@ export class ReceiptPdfService {
       .where(eq(students.id, payment.studentId));
     if (!student) throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
 
-    let staffName = 'Admin';
+    let staffName = 'Administrator';
     if (payment.receivedBy) {
       const [u] = await this.db
         .select({ fullName: users.fullName })

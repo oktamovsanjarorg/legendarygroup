@@ -20,7 +20,7 @@ export const studentMessages = {
   },
   studentPanel: {
     greeting: 'Salom, {name}',
-    actions: { schedule: 'Jadval', absence: 'Kelolmayman', chat: 'Ustozga yozish' },
+    actions: { schedule: 'Dars jadvali', absence: 'Kelolmayman', chat: 'Ustozga yozish' },
     noLessonsToday: 'Bugun darsingiz yoʻq',
     /** T-263: «Bugun»dagi ochiq testlar va oxirgi natija. */
     openTests: 'Ochiq testlar',
@@ -49,7 +49,8 @@ export const studentMessages = {
     groupsTitle: 'Guruhlarim',
     noGroups: 'Hozircha guruh yoʻq',
     notLinked: 'Oʻquvchi profili topilmadi',
-    notLinkedHint: 'Telegram akkauntingiz oʻquvchiga bogʻlanmagan. Admindan yangi kod soʻrang.',
+    notLinkedHint:
+      'Telegram akkauntingiz oʻquvchiga bogʻlanmagan. Administratordan yangi kod soʻrang.',
     /** T-265: profildagi ota-onalar. */
     addGuardian: '+ Qoʻshish',
     relations: { father: 'Otam', mother: 'Onam', guardian: 'Vasiyim', other: 'Yaqinim' },

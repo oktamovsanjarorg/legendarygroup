@@ -42,7 +42,7 @@ export const staffPeopleMessages = {
     permissions: 'Ruxsatlar',
     permissionsHint: 'Bosilsa — almashadi. Oʻzgarish keyingi amaldan kuchga kiradi.',
     byRole: 'Rol boʻyicha',
-    extra: 'Qoʻshimcha (faqat Admin)',
+    extra: 'Qoʻshimcha (faqat Administrator)',
     on: 'Bor',
     off: 'Yoʻq',
     restricted: 'Cheklangan',
