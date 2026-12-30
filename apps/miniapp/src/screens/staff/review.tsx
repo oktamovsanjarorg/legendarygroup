@@ -62,10 +62,13 @@ function ReviewHeader({
           <p className="text-sm text-text-muted">
             {[
               item.studentName,
+              item.groupName,
               r.sentBy
                 .replace('{name}', item.guardianName)
                 .replace('{time}', formatTime(item.sentAt)),
-            ].join(' · ')}
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </p>
         </span>
         <span className="shrink-0 rounded-[10px] bg-bg px-2.5 py-1 text-sm font-semibold tabular-nums text-text-muted">

@@ -92,7 +92,7 @@ export class SubmissionsRepository {
       ...row.submission,
       studentName: row.studentName,
       studentCode: Number(row.studentCode),
-      groupName: enroll?.groupName ?? '—',
+      groupName: enroll?.groupName ?? '',
       guardianName: row.guardianName,
       receiptNumber,
     };
@@ -116,7 +116,7 @@ export class SubmissionsRepository {
       ...r.submission,
       studentName: r.studentName,
       studentCode: Number(r.studentCode),
-      groupName: '—',
+      groupName: '',
       guardianName: r.guardianName,
     }));
   }
@@ -140,7 +140,7 @@ export class SubmissionsRepository {
       ...r.submission,
       studentName: r.studentName,
       studentCode: Number(r.studentCode),
-      groupName: '—',
+      groupName: '',
       guardianName: r.guardianName,
     }));
   }

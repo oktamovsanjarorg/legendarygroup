@@ -224,6 +224,7 @@ export const staffStudentMessages = {
     refundAll: 'Hammasi: {amount}',
     refundMethod: 'Qanday qaytariladi',
     refundSave: 'Qaytarish · {amount}',
+    refundSaveEmpty: 'Qaytarish',
     refundRequestHint: 'Pul qaytarishni Director tasdiqlaydi — soʻrov yuboriladi.',
     requestSent: 'Soʻrov Directorga yuborildi.',
   },
