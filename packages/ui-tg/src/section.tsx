@@ -22,7 +22,7 @@ export function SectionTitle({
         <button
           type="button"
           onClick={action.onClick}
-          className="-my-2.5 shrink-0 py-2.5 pl-2 text-[15px] font-semibold text-link active:opacity-60"
+          className="-my-2.5 shrink-0 py-2.5 pl-2 text-[15px] font-semibold text-link hover:underline active:opacity-60"
         >
           {action.label}
         </button>
@@ -40,12 +40,17 @@ export interface SectionAction {
 const DIVIDERS =
   '[&>li]:relative [&>li+li]:before:pointer-events-none [&>li+li]:before:absolute [&>li+li]:before:inset-x-3.5 [&>li+li]:before:top-0 [&>li+li]:before:h-px [&>li+li]:before:bg-border/70';
 
+/** Ikkinchi ustun boshidagi qatorning chizigʻi karta tepasida qolib ketmasin — `after` uni yopadi. */
+const COLUMNS =
+  'relative @2xl:columns-2 @2xl:gap-0 @2xl:[column-rule:1px_solid_var(--color-border)] @2xl:[&>li]:break-inside-avoid @2xl:after:absolute @2xl:after:inset-x-0 @2xl:after:top-0 @2xl:after:h-px @2xl:after:bg-bg';
+
 /** Guruhlangan blok: sarlavha (oʻngida havola), oq karta ichida roʻyxat, izoh. */
 export function Section({
   title,
   action,
   note,
   footer,
+  columns = false,
   children,
 }: {
   title?: string;
@@ -53,17 +58,19 @@ export function Section({
   /** Sarlavha oʻngidagi izoh: qatorlardagi son nimaligi. */
   note?: string | undefined;
   footer?: ReactNode;
+  /** Kompyuterda karta keng boʻlsa roʻyxat ikki ustunda: avval chap ustun, keyin oʻng. */
+  columns?: boolean;
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-2">
+    <section className={`flex flex-col gap-2 ${columns ? 'desk:@container' : ''}`}>
       {title && (
         <SectionTitle action={action} note={note}>
           {title}
         </SectionTitle>
       )}
       <ul
-        className={`overflow-hidden rounded-[18px] bg-bg desk:border desk:border-border ${DIVIDERS}`}
+        className={`overflow-hidden rounded-[18px] bg-bg desk:border desk:border-border ${DIVIDERS} ${columns ? COLUMNS : ''}`}
       >
         {children}
       </ul>
@@ -71,6 +78,10 @@ export function Section({
     </section>
   );
 }
+
+const Chevron = () => (
+  <ChevronRight className="-mr-1 size-5 shrink-0 text-text-muted/70 desk:hidden" aria-hidden />
+);
 
 export interface ListItemProps {
   title: ReactNode;
@@ -86,6 +97,8 @@ export interface ListItemProps {
   /** O'ngdagi katta son: nechta ish kutyapti; «3/11» — nechtadan nechtasi. */
   count?: number | string;
   chevron?: boolean;
+  /** Kompyuterda oʻngda ochilib turgan qator. */
+  selected?: boolean;
   onClick?: () => void;
   disabled?: boolean;
 }
@@ -100,6 +113,7 @@ export function ListItem({
   after,
   count,
   chevron,
+  selected = false,
   onClick,
   disabled,
 }: ListItemProps) {
@@ -125,12 +139,7 @@ export function ListItem({
       {count !== undefined && (
         <span className="shrink-0 text-lg font-bold text-text tabular-nums">{count}</span>
       )}
-      {chevron && (
-        <ChevronRight
-          className="-mr-1 size-5 shrink-0 text-text-muted/70 desk:hidden"
-          aria-hidden
-        />
-      )}
+      {chevron && <Chevron />}
     </>
   );
   const cls = 'flex min-h-14 w-full items-center gap-3 px-3.5 py-2 text-left desk:min-h-12';
@@ -141,7 +150,8 @@ export function ListItem({
           type="button"
           onClick={onClick}
           disabled={disabled}
-          className={`${cls} transition-colors hover:bg-surface active:bg-surface disabled:opacity-50`}
+          aria-current={selected || undefined}
+          className={`${cls} transition-colors active:bg-surface disabled:opacity-50 ${selected ? 'bg-primary/10' : 'hover:bg-surface'}`}
         >
           {body}
         </button>

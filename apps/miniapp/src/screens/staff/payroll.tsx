@@ -21,7 +21,7 @@ import { useState } from 'react';
 import { dayText } from '../../data/day-text.js';
 import { shiftPeriod } from '../../data/staff-finance.js';
 import type { RunPhase } from '../../data/staff-payroll.js';
-import { EmptyRow, Fields, Screen } from './form-kit.js';
+import { EmptyRow, Fields, Pair, Screen } from './form-kit.js';
 import { ChoiceSection, ConfirmSheet } from './kit.js';
 import { MonthHead } from './month-head.js';
 import { PersonRow, SoftButton } from './person-row.js';
@@ -177,10 +177,22 @@ export function PayrollView(p: PayrollViewProps) {
         current={p.today.slice(0, 7)}
         onStep={p.onStep}
       />
-      {run && run.teachers.length > 0 && <RunHero run={run} phase={p.phase} />}
-      <Teachers p={p} />
-      <QuickActions items={tiles(p)} />
-      {run?.status === 'draft' && <Recount p={p} run={run} />}
+      <Pair
+        left={
+          <>
+            {run && run.teachers.length > 0 && <RunHero run={run} phase={p.phase} />}
+            <Teachers p={p} />
+          </>
+        }
+        right={
+          <>
+            <div className="desk:[&>div]:grid-cols-3">
+              <QuickActions fill items={tiles(p)} />
+            </div>
+            {run?.status === 'draft' && <Recount p={p} run={run} />}
+          </>
+        }
+      />
       <ConfirmSheet
         open={ask !== null}
         title={ask === 'pay' ? payTitle(run) : c.approveTitle}
@@ -223,7 +235,7 @@ export function PayrollAdjustView(p: {
       p.onSave({ teacherId, kind, amount: amount.toString(), note }),
   });
   return (
-    <Screen title={c.adjustTitle} subtitle={formatPeriod(p.period)}>
+    <Screen narrow title={c.adjustTitle} subtitle={formatPeriod(p.period)}>
       <ChoiceSection
         title={c.kind}
         value={kind}

@@ -1,7 +1,7 @@
 import type { DebtorItem } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
-import { useHaptic } from '@lg/ui-tg';
-import { useNavigate } from '@tanstack/react-router';
+import { useHaptic, useWide } from '@lg/ui-tg';
+import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { QueryView } from '../data/query-view.js';
 import {
@@ -23,6 +23,8 @@ export function StaffDebtorsPage() {
   const me = useMe();
   const navigate = useNavigate();
   const haptic = useHaptic();
+  const wide = useWide();
+  const { id: openId } = useParams({ strict: false });
   const [filter, setFilter] = useState<DebtorFilter>(ALL_DEBTORS);
   const [target, setTarget] = useState<PayTarget | null>(null);
   const [reminding, setReminding] = useState(false);
@@ -50,6 +52,7 @@ export function StaffDebtorsPage() {
                 ? { count: preview.data.items.length, already: preview.data.remindedToday }
                 : null
             }
+            desk={wide ? { openId } : undefined}
             onFilter={setFilter}
             onCard={(s) => void navigate({ to: '/staff/student/$id', params: { id: s.id } })}
             onPay={(s) => setTarget({ id: s.id, name: s.name })}

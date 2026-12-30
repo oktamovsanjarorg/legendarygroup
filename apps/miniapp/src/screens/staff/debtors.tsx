@@ -15,6 +15,7 @@ import { Phone } from 'lucide-react';
 import { useState } from 'react';
 import type { DebtorFilter, DebtorsData } from '../../data/staff-debtors.js';
 import { CallRow, DebtorRow, overdueText, plain } from './debtor-row.js';
+import { Pair } from './form-kit.js';
 import { SoftButton } from './person-row.js';
 
 const c = t.debtors;
@@ -54,6 +55,8 @@ export interface DebtorsViewProps {
   onPay: (d: DebtorItem) => void;
   onRemind: (d: DebtorItem) => void;
   onRemindAll: () => void;
+  /** Kompyuterda: qator kartani yonida ochadi, eslatma — qatorning oʻzida (tor panelda ismga joy qoladi). */
+  desk?: { openId: string | undefined } | undefined;
   /** Yana bor bo'lsa. */
   onMore?: (() => void) | undefined;
 }
@@ -90,35 +93,38 @@ function RemindAll({ p }: { p: DebtorsViewProps }) {
   );
 }
 
-function Lists({ p, onOpen }: { p: DebtorsViewProps; onOpen: (id: string) => void }) {
-  const { items, unreachable, count: all } = p.data;
-  const inBot = items.filter((d) => d.canRemind);
-  const toCall = items.filter((d) => !d.canRemind);
-  return (
-    <>
-      {inBot.length > 0 && (
-        <Section title={count(c.inBot, all - unreachable)}>
-          {inBot.map((d) => (
-            <DebtorRow
-              key={d.id}
-              d={d}
-              onOpen={() => onOpen(d.id)}
-              onPay={p.canPay ? () => p.onPay(d) : undefined}
-            />
-          ))}
-        </Section>
-      )}
-      {toCall.length > 0 && (
-        <Section title={count(c.notInBot, unreachable)}>
-          {toCall.map((d) => (
-            <CallRow key={d.id} d={d} onOpen={() => onOpen(d.id)} />
-          ))}
-        </Section>
-      )}
-      {p.onMore && <InlineButton onClick={p.onMore}>{c.more}</InlineButton>}
-    </>
-  );
+const mayRemind = (d: DebtorItem) => d.canRemind && !d.remindedToday && !d.archived;
+
+interface ListProps {
+  p: DebtorsViewProps;
+  items: readonly DebtorItem[];
+  onOpen: (d: DebtorItem) => void;
 }
+
+const InBot = ({ p, items, onOpen }: ListProps) =>
+  items.length > 0 && (
+    <Section title={count(c.inBot, p.data.count - p.data.unreachable)}>
+      {items.map((d) => (
+        <DebtorRow
+          key={d.id}
+          d={d}
+          selected={d.id === p.desk?.openId}
+          onOpen={() => onOpen(d)}
+          onPay={p.canPay ? () => p.onPay(d) : undefined}
+          onRemind={p.desk && !p.desk.openId && mayRemind(d) ? () => p.onRemind(d) : undefined}
+        />
+      ))}
+    </Section>
+  );
+
+const ToCall = ({ p, items, onOpen }: ListProps) =>
+  items.length > 0 && (
+    <Section title={count(c.notInBot, p.data.unreachable)}>
+      {items.map((d) => (
+        <CallRow key={d.id} d={d} selected={d.id === p.desk?.openId} onOpen={() => onOpen(d)} />
+      ))}
+    </Section>
+  );
 
 /** Qator bosilganda: qoʻngʻiroq, toʻlov, bitta eslatma, kartochka. */
 function DebtorSheet(v: { d: DebtorItem | undefined; p: DebtorsViewProps; onClose: () => void }) {
@@ -130,10 +136,9 @@ function DebtorSheet(v: { d: DebtorItem | undefined; p: DebtorsViewProps; onClos
       if (d) run(d);
     },
   });
-  const canRemind = d?.canRemind && !d.remindedToday && !d.archived;
   const actions = [
     ...(p.canPay ? [act(c.pay, p.onPay)] : []),
-    ...(canRemind ? [act(c.remind, p.onRemind)] : []),
+    ...(d && mayRemind(d) ? [act(c.remind, p.onRemind)] : []),
     act(c.card, p.onCard),
   ];
   return (
@@ -149,21 +154,18 @@ function DebtorSheet(v: { d: DebtorItem | undefined; p: DebtorsViewProps; onClos
   );
 }
 
-/** MS-08 Qarzdorlar (T-132, T-561): jami, muddat, «N kishiga eslatish», botda borlar va yoʻqlar. */
-export function DebtorsView(p: DebtorsViewProps) {
-  const [openId, setOpenId] = useState<string | null>(null);
+/** Jami, qidiruv va muddat. */
+function Head({ p }: { p: DebtorsViewProps }) {
   const { data, filter } = p;
-  const searching = filter.search !== '';
   return (
-    <main className="flex flex-col gap-3 px-3.5 pt-3 pb-6">
-      <h1 className="px-1 text-2xl font-bold text-text">{c.title}</h1>
+    <>
       <HeroCard
         cells={[
           { key: 'sum', value: plain(data.total), label: c.owed },
           { key: 'n', value: String(data.count), label: c.people },
         ]}
       />
-      {(searching || data.buckets.all > SEARCH_FROM) && (
+      {(filter.search !== '' || data.buckets.all > SEARCH_FROM) && (
         <SearchField
           value={filter.search}
           placeholder={c.search}
@@ -172,19 +174,44 @@ export function DebtorsView(p: DebtorsViewProps) {
         />
       )}
       <BucketPills p={p} />
-      {data.items.length === 0 ? (
-        <EmptyState title={c.empty} hint={c.emptyHint} />
-      ) : (
+    </>
+  );
+}
+
+/**
+ * MS-08 Qarzdorlar (T-132, T-561): jami, muddat, «N kishiga eslatish», botda borlar va yoʻqlar.
+ * Kompyuterda botda yoʻqlar — oʻng ustunda; qator bosilsa oʻquvchi kartasi yonida ochiladi.
+ */
+export function DebtorsView(p: DebtorsViewProps) {
+  const [openId, setOpenId] = useState<string | null>(null);
+  const { items } = p.data;
+  const inBot = items.filter((d) => d.canRemind);
+  const toCall = items.filter((d) => !d.canRemind);
+  const onOpen = p.desk ? p.onCard : (d: DebtorItem) => setOpenId(d.id);
+  const rows = { p, onOpen };
+  return (
+    <main className="flex flex-col gap-3 px-3.5 pt-3 pb-6">
+      <h1 className="px-1 text-2xl font-bold text-text">{c.title}</h1>
+      {items.length === 0 ? (
         <>
-          <RemindAll p={p} />
-          <Lists p={p} onOpen={setOpenId} />
+          <Head p={p} />
+          <EmptyState title={c.empty} hint={c.emptyHint} />
         </>
+      ) : (
+        <Pair
+          tight
+          left={
+            <>
+              <Head p={p} />
+              <RemindAll p={p} />
+              <InBot {...rows} items={inBot} />
+            </>
+          }
+          right={<ToCall {...rows} items={toCall} />}
+        />
       )}
-      <DebtorSheet
-        d={data.items.find((d) => d.id === openId)}
-        p={p}
-        onClose={() => setOpenId(null)}
-      />
+      {p.onMore && <InlineButton onClick={p.onMore}>{c.more}</InlineButton>}
+      <DebtorSheet d={items.find((d) => d.id === openId)} p={p} onClose={() => setOpenId(null)} />
     </main>
   );
 }

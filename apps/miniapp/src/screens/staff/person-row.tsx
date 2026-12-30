@@ -10,11 +10,16 @@ export const PersonRow = (p: {
   /** Izoh rangi: qarzdorda ogohlantiruvchi. */
   tone?: 'muted' | 'warning';
   end?: ReactNode;
+  /** Kompyuterda oʻngda ochilib turgan qator. */
+  selected?: boolean | undefined;
   onOpen: () => void;
 }) => (
-  <li className="flex items-center gap-2 pr-3.5">
+  <li
+    className={`flex items-center gap-2 pr-3.5 transition-colors ${p.selected ? 'bg-primary/10' : 'hover:bg-surface'}`}
+  >
     <button
       type="button"
+      aria-current={p.selected || undefined}
       onClick={p.onOpen}
       className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2 pl-3.5 text-left active:opacity-70"
     >
@@ -47,7 +52,7 @@ export const SoftButton = (p: {
     aria-label={p.aria}
     disabled={p.disabled}
     onClick={p.onClick}
-    className={`font-semibold text-link active:opacity-70 disabled:opacity-50 ${
+    className={`font-semibold text-link transition-colors hover:bg-primary/20 active:opacity-70 disabled:opacity-50 disabled:hover:bg-primary/10 ${
       p.wide
         ? 'min-h-13 w-full rounded-2xl bg-primary/10 px-4 text-base'
         : 'min-h-11 rounded-xl bg-primary/10 px-3.5 text-[15px]'

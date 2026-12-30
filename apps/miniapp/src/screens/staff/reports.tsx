@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import type { ReportGroupBy, ReportView } from '../../data/staff-reports.js';
 import { type FileProps, FileMenu } from '../results/kit.js';
-import { EmptyRow, Screen } from './form-kit.js';
+import { EmptyRow, Pair, Screen } from './form-kit.js';
 import { PeriodBar } from './kit.js';
 import { RevenueScopeBar, type RevenueScopeProps } from './revenue-scope.js';
 
@@ -41,16 +41,18 @@ const LOOK: Record<MenuKey, { icon: LucideIcon; tone: IconTone }> = {
   forecasts: { icon: TrendingUp, tone: 'teal' },
 };
 /** Koʻp ochiladigan uchtasi birinchi. */
-const GROUPS: readonly (readonly MenuKey[])[] = [
-  ['revenue', 'debt-aging', 'attendance'],
-  ['cohort', 'teacher-performance', 'leads', 'forecasts'],
-];
+const GROUPS = {
+  daily: ['revenue', 'debt-aging', 'attendance'],
+  rare: ['cohort', 'teacher-performance', 'leads', 'forecasts'],
+} as const satisfies Record<string, readonly MenuKey[]>;
 
 /** MS-29 Hisobotlar ro'yxati (T-158, T-561): Prognozlar ham shu yerda. */
 export function ReportsMenuView(p: {
   types: readonly ReportType[];
   /** Tushum prognozi — faqat `finance.view` bilan. */
   money: boolean;
+  /** Kompyuterda yonida ochiq turgani. */
+  current?: ReportType | 'forecasts' | undefined;
   onOpen: (type: ReportType) => void;
   onForecasts: () => void;
 }) {
@@ -64,15 +66,17 @@ export function ReportsMenuView(p: {
         title={isForecast ? t.staffForecasts.title : r.titles[x]}
         subtitle={isForecast && !p.money ? c.hints.forecastsNoMoney : c.hints[x]}
         chevron
+        selected={x === p.current}
         onClick={() => (isForecast ? p.onForecasts() : p.onOpen(x))}
       />
     );
   };
   return (
     <Screen title={c.title}>
-      {GROUPS.map((keys) => (
-        <Section key={keys[0]}>{keys.flatMap(row)}</Section>
-      ))}
+      <Pair
+        left={<Section>{GROUPS.daily.flatMap(row)}</Section>}
+        right={<Section>{GROUPS.rare.flatMap(row)}</Section>}
+      />
     </Screen>
   );
 }

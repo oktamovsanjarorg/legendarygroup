@@ -86,7 +86,11 @@ export function Pills<T extends string>(p: {
   onChange: (value: T) => void;
 }) {
   return (
-    <div role="radiogroup" aria-label={p.label} className="flex shrink-0 gap-2">
+    <div
+      role="radiogroup"
+      aria-label={p.label}
+      className="flex shrink-0 gap-2 desk:shrink desk:flex-wrap"
+    >
       {p.options.map((o) => (
         <button
           key={o.value}
@@ -97,7 +101,7 @@ export function Pills<T extends string>(p: {
           className={`min-h-10 rounded-full px-3 text-[15px] whitespace-nowrap min-[375px]:px-4 ${
             o.value === p.value
               ? 'bg-primary font-semibold text-primary-text'
-              : 'bg-bg text-text active:bg-surface-alt'
+              : 'bg-bg text-text hover:bg-surface-alt active:bg-surface-alt'
           }`}
         >
           {o.label}

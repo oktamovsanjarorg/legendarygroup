@@ -23,7 +23,7 @@ import { ParentBar } from './parent-bar.js';
 import { NotSavedBar } from './not-saved-bar.js';
 import { MenuHint } from './menu-hint.js';
 import { activeTab, hasMore } from './phone-nav.js';
-import { SplitView, useSplit } from './split-view.js';
+import { sidePath, SplitView, useSplit } from './split-view.js';
 import { StaffViewBar } from './staff-view-bar.js';
 import { useMe } from './session/session.js';
 import { useOnline } from './use-online.js';
@@ -120,7 +120,7 @@ export function AppLayout() {
       <ParentBar />
       <ExpandBanner on={!wide && side.length > 1} />
       {showSide ? (
-        <DeskShell path={path} side={side} onBack={onBack}>
+        <DeskShell path={sidePath(path, split)} side={side} onBack={onBack}>
           {split ? (
             <SplitView split={split.split} detail={split.detail} />
           ) : (

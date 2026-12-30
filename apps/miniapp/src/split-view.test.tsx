@@ -3,7 +3,7 @@ import { miniappMessages as t } from '@lg/i18n';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
-import { resolveSplit, SPLITS } from './split-view.js';
+import { resolveSplit, sidePath, SPLITS } from './split-view.js';
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -75,6 +75,16 @@ describe('Keng ekran: roʻyxat + tafsilot (T-164)', () => {
     expect(resolveSplit(`/staff/student/${SID}`, null)?.split.list).toBe('/staff/search');
     expect(resolveSplit('/staff/leads/x', debtors)?.split.list).toBe('/staff/leads');
     expect(resolveSplit('/staff/cash', debtors)).toBeNull();
+  });
+
+  it('T-561: yon menyuda kelgan roʻyxat belgilanadi; hisobot va prognoz «Hisobotlar» yonida ochiladi', () => {
+    const debtors = SPLITS.find((s) => s.list === '/staff/debtors') ?? null;
+    const card = `/staff/student/${SID}`;
+    expect(sidePath(card, resolveSplit(card, debtors))).toMatch(/^\/staff\/debtors\//);
+    expect(sidePath('/staff/debtors', resolveSplit('/staff/debtors', null))).toBe('/staff/debtors');
+    expect(sidePath('/staff/cash', null)).toBe('/staff/cash');
+    for (const path of ['/staff/reports/revenue', '/staff/forecasts'])
+      expect(resolveSplit(path, null)?.split).toMatchObject({ list: '/staff/reports', wide: true });
   });
 
   it('qidiruv → oʻquvchi: roʻyxat va qidiruv matni chapda qoladi, kartochka oʻngda', async () => {

@@ -109,7 +109,7 @@ export function TopBar(p: {
         type="button"
         onClick={p.onAssistant}
         aria-pressed={p.assistant}
-        className={`flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors ${
+        className={`flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-semibold whitespace-nowrap transition-colors ${
           p.assistant
             ? 'bg-primary/15 text-primary ring-1 ring-primary/40'
             : 'bg-primary/10 text-primary hover:bg-primary/15'

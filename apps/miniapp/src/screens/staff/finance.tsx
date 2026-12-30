@@ -27,7 +27,7 @@ import type { ReactNode } from 'react';
 import { dayText } from '../../data/day-text.js';
 import { sharePercents } from '../../data/share.js';
 import { DebtorRow } from './debtor-row.js';
-import { EmptyRow } from './form-kit.js';
+import { EmptyRow, Pair } from './form-kit.js';
 import { MonthHead } from './month-head.js';
 import { SoftButton } from './person-row.js';
 
@@ -40,6 +40,13 @@ const Sum = ({ v }: { v: string }) => (
 /** Bazis punkt → foiz (bitta kasr): 2850 → «tushumning 28,5%». */
 export const marginText = (bp: number): string =>
   c.margin.replace('{n}', String(Math.round(bp / 10) / 10).replace('.', ','));
+
+const revenueCell = (pnl: MonthlyPnLSummary) => ({
+  key: 'sum',
+  value: plain(BigInt(pnl.revenue)),
+  label: c.revenue,
+  note: pnl.payerCount > 0 ? c.payers.replace('{n}', String(pnl.payerCount)) : undefined,
+});
 
 /** Foyda: oylik tasdiqlanmagan boʻlsa — «oyliklarsiz»; zarar — alohida soʻz bilan. */
 function profitCell(pnl: MonthlyPnLSummary) {
@@ -173,21 +180,21 @@ export function FinanceView(p: FinanceViewProps) {
         current={p.today.slice(0, 7)}
         onStep={p.onPeriod}
       />
-      <HeroCard
-        cells={[
-          {
-            key: 'sum',
-            value: plain(BigInt(pnl.revenue)),
-            label: c.revenue,
-            note: pnl.payerCount > 0 ? c.payers.replace('{n}', String(pnl.payerCount)) : undefined,
-          },
-          profitCell(pnl),
-        ]}
+      <Pair
+        left={
+          <>
+            <HeroCard cells={[revenueCell(pnl), profitCell(pnl)]} />
+            <QuickActions oneRow fill items={p.links} />
+            {p.debtors}
+          </>
+        }
+        right={
+          <>
+            <Methods byMethod={pnl.revenueByMethod} />
+            <Expenses {...p} />
+          </>
+        }
       />
-      <QuickActions oneRow items={p.links} />
-      {p.debtors}
-      <Methods byMethod={pnl.revenueByMethod} />
-      <Expenses {...p} />
     </main>
   );
 }
@@ -233,9 +240,17 @@ export function MoneyHomeView(p: {
   return (
     <main className="flex flex-col gap-4 px-3.5 pt-3 pb-3">
       <h1 className="px-1 text-2xl font-bold text-text">{c.title}</h1>
-      <QuickActions oneRow items={p.links} />
-      {p.debtors}
-      {p.children}
+      <div className="desk:@container">
+        <div className="flex flex-col gap-4 @xl:grid @xl:grid-cols-2 @xl:grid-rows-[auto_1fr] @xl:items-start @xl:gap-5">
+          <QuickActions oneRow fill items={p.links} />
+          {p.debtors && (
+            <div className="flex min-w-0 flex-col gap-4 @xl:col-start-2 @xl:row-span-2 @xl:row-start-1">
+              {p.debtors}
+            </div>
+          )}
+          {p.children}
+        </div>
+      </div>
     </main>
   );
 }

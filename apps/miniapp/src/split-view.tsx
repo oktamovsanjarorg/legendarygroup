@@ -10,6 +10,8 @@ interface Split {
   List: () => React.JSX.Element;
   /** Shu prefiks bilan boshlanadigan ekranlar o'ng panelda ochiladi. */
   details: readonly string[];
+  /** Hech narsa tanlanmaganda roʻyxat butun kenglikda: oʻng tomon boʻsh turmaydi. */
+  wide?: boolean;
   /** Telegram kabi butun balandlikdagi ekranlar (Xabarlar): chekkasiz, tanlanmaganda — o'z ko'rsatmasi. */
   Pick?: () => React.JSX.Element;
 }
@@ -17,11 +19,23 @@ interface Split {
 /** Keng ekranda ro'yxat + tafsilot (T-164): qaysi ro'yxat qaysi ekranlar bilan yonma-yon. */
 export const SPLITS: readonly Split[] = [
   { list: '/staff/search', List: staff('StaffSearchPage'), details: ['/staff/student/'] },
-  { list: '/staff/debtors', List: staff('StaffDebtorsPage'), details: ['/staff/student/'] },
+  {
+    list: '/staff/debtors',
+    List: staff('StaffDebtorsPage'),
+    details: ['/staff/student/'],
+    wide: true,
+  },
   {
     list: '/staff/payments',
     List: staff('StaffPaymentsPage'),
     details: ['/staff/payments/', '/staff/student/'],
+    wide: true,
+  },
+  {
+    list: '/staff/reports',
+    List: staff('StaffReportsPage'),
+    details: ['/staff/reports/', '/staff/forecasts'],
+    wide: true,
   },
   { list: '/staff/leads', List: staff('StaffLeadsPage'), details: ['/staff/leads/'] },
   { list: '/staff/approvals', List: staff('StaffApprovalsPage'), details: ['/staff/approvals/'] },
@@ -57,6 +71,11 @@ export function resolveSplit(
   return first ? { split: first, detail: true } : null;
 }
 
+/** Yon menyuda belgilanadigan yoʻl: qarzdorlardan ochilgan karta — «Oʻquvchilar» emas, «Qarzdorlar».
+ * Roʻyxatning ichki yoʻli: boʻlim belgilanadi, bosilsa esa tafsilotdan roʻyxatga qaytaradi. */
+export const sidePath = (path: string, r: ReturnType<typeof resolveSplit>) =>
+  r?.detail ? `${r.split.list}/detail` : path;
+
 export function useSplit(path: string) {
   const [last, setLast] = useState<Split | null>(null);
   const r = resolveSplit(path, last);
@@ -77,36 +96,47 @@ function PickHint() {
   );
 }
 
+const PANE = 'sticky top-14 h-[calc(100vh-3.5rem)] shrink-0 overflow-y-auto border-r border-border';
+
+function listLook(split: Split, detail: boolean) {
+  if (split.Pick) return { box: `${PANE} w-[360px]`, body: 'h-full' };
+  if (split.wide && !detail)
+    return { box: 'min-w-0 flex-1', body: 'mx-auto w-full max-w-5xl px-4 py-3' };
+  return { box: `${PANE} w-[340px] xl:w-[380px] min-[1400px]:w-[420px]`, body: 'px-2 pt-2' };
+}
+
 /** Chapda ro'yxat (tafsilotda — Telegram tugmalari passiv), o'ngda tafsilot yoki ko'rsatma. */
 export function SplitView({ split, detail }: { split: Split; detail: boolean }) {
   const { List, Pick } = split;
   // Xabarlar (Pick bor) — Telegram kabi: 360 px ro'yxat, o'ngda chekkasiz butun balandlikdagi suhbat.
   const full = Boolean(Pick);
+  const look = listLook(split, detail);
   return (
     <div className={`flex min-h-[calc(100vh-3.5rem)] ${full ? 'lg-chat-split' : ''}`}>
-      <section
-        aria-label={t.split.list}
-        className={`sticky top-14 h-[calc(100vh-3.5rem)] shrink-0 overflow-y-auto border-r border-border ${full ? 'w-[360px]' : 'w-[420px] px-2'}`}
-      >
-        <PassiveControls active={detail}>
-          <Suspense fallback={<LoadingState />}>
-            <List key={split.list} />
-          </Suspense>
-        </PassiveControls>
+      <section aria-label={t.split.list} className={look.box}>
+        <div className={look.body}>
+          <PassiveControls active={detail}>
+            <Suspense fallback={<LoadingState />}>
+              <List key={split.list} />
+            </Suspense>
+          </PassiveControls>
+        </div>
       </section>
-      <div className={`min-w-0 flex-1 ${full ? 'h-[calc(100vh-3.5rem)]' : ''}`}>
-        {detail ? (
-          <div className={full ? 'h-full' : 'mx-auto max-w-3xl px-4 py-3'}>
-            <Outlet />
-          </div>
-        ) : Pick ? (
-          <Suspense fallback={<LoadingState />}>
-            <Pick />
-          </Suspense>
-        ) : (
-          <PickHint />
-        )}
-      </div>
+      {(detail || !split.wide) && (
+        <div className={`min-w-0 flex-1 ${full ? 'h-[calc(100vh-3.5rem)]' : ''}`}>
+          {detail ? (
+            <div className={full ? 'h-full' : 'mx-auto max-w-3xl px-4 py-3'}>
+              <Outlet />
+            </div>
+          ) : Pick ? (
+            <Suspense fallback={<LoadingState />}>
+              <Pick />
+            </Suspense>
+          ) : (
+            <PickHint />
+          )}
+        </div>
+      )}
     </div>
   );
 }

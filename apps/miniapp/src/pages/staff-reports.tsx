@@ -1,6 +1,6 @@
 import { REPORT_TYPES, type ReportType } from '@lg/contracts';
 import { ForbiddenState } from '@lg/ui-tg';
-import { useNavigate, useParams } from '@tanstack/react-router';
+import { useNavigate, useParams, useRouterState } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useClock } from '../data/deps.js';
 import { QueryView } from '../data/query-view.js';
@@ -34,8 +34,10 @@ function useOpenStudent() {
 export function StaffReportsPage() {
   const navigate = useNavigate();
   const { permissions } = useMe();
+  const path = useRouterState({ select: (s) => s.location.pathname });
   return (
     <ReportsMenuView
+      current={[...REPORT_TYPES, 'forecasts' as const].find((x) => path.endsWith(`/${x}`))}
       types={reportTypesFor(permissions)}
       money={permissions.includes('finance.view')}
       onForecasts={() => void navigate({ to: '/staff/forecasts' })}

@@ -1,7 +1,7 @@
 import type { DebtorItem } from '@lg/contracts';
-import { formatMoney, miniappMessages as t, tidyLabel } from '@lg/i18n';
+import { formatMoney, formatPhone, miniappMessages as t, tidyLabel } from '@lg/i18n';
 import { ToneIcon } from '@lg/ui-tg';
-import { Phone } from 'lucide-react';
+import { Bell, Phone } from 'lucide-react';
 import { PersonRow, SoftButton } from './person-row.js';
 
 const c = t.debtors;
@@ -26,9 +26,13 @@ export const DebtorRow = (p: {
   onOpen: () => void;
   /** Toʻlov olish ruxsati yoʻq boʻlsa — berilmaydi. */
   onPay?: (() => void) | undefined;
+  /** Bitta eslatma: kompyuterda qatorning oʻzida (telefonda — qator bosilganda). */
+  onRemind?: (() => void) | undefined;
+  selected?: boolean;
 }) => (
   <PersonRow
     name={p.d.name}
+    selected={p.selected}
     subtitle={lineOf(p.d)}
     tone="warning"
     onOpen={p.onOpen}
@@ -37,16 +41,38 @@ export const DebtorRow = (p: {
         <span className="text-base font-bold text-danger tabular-nums">
           {plain(BigInt(p.d.debt))}
         </span>
-        {p.onPay && <SoftButton label={c.pay} aria={`${c.pay}: ${p.d.name}`} onClick={p.onPay} />}
+        <span className="flex gap-1.5 empty:hidden">
+          {p.onRemind && (
+            <button
+              type="button"
+              title={c.remind}
+              aria-label={`${c.remind}: ${p.d.name}`}
+              onClick={p.onRemind}
+              className="grid size-11 place-items-center rounded-xl text-link transition-colors hover:bg-primary/10 active:opacity-70"
+            >
+              <Bell className="size-5" aria-hidden />
+            </button>
+          )}
+          {p.onPay && <SoftButton label={c.pay} aria={`${c.pay}: ${p.d.name}`} onClick={p.onPay} />}
+        </span>
       </>
     }
   />
 );
 
 /** Eslatma yetib bormaydi — yonida qoʻngʻiroq tugmasi (`tel:`). */
-export const CallRow = ({ d, onOpen }: { d: DebtorItem; onOpen: () => void }) => (
+export const CallRow = ({
+  d,
+  onOpen,
+  selected,
+}: {
+  d: DebtorItem;
+  onOpen: () => void;
+  selected?: boolean;
+}) => (
   <PersonRow
     name={d.name}
+    selected={selected}
     subtitle={
       <>
         {[d.group && tidyLabel(d.group), d.archived && c.archived].filter(Boolean).join(' · ')}
@@ -54,6 +80,13 @@ export const CallRow = ({ d, onOpen }: { d: DebtorItem; onOpen: () => void }) =>
         <span className="font-bold whitespace-nowrap text-danger tabular-nums">
           {plain(BigInt(d.debt))}
         </span>
+        {/* Kompyuterdan qoʻngʻiroq qilinmaydi — raqam koʻrinib tursin */}
+        {d.guardian && (
+          <span className="hidden whitespace-nowrap desk:inline">
+            {' · '}
+            {formatPhone(d.guardian.phone)}
+          </span>
+        )}
       </>
     }
     onOpen={onOpen}

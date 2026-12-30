@@ -6,7 +6,7 @@ afterEach(cleanup);
 
 describe('ActionSheet (11-ux §4.5)', () => {
   it('open=false boʻlganda hech narsa chizilmaydi', () => {
-    const { container } = render(
+    render(
       <ActionSheet
         open={false}
         title="Amallar"
@@ -15,7 +15,7 @@ describe('ActionSheet (11-ux §4.5)', () => {
         onClose={vi.fn()}
       />,
     );
-    expect(container.firstChild).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('open=true boʻlganda dialog va amallar chiqadi, amal bosilsa onSelect chaqiriladi', () => {
@@ -49,11 +49,9 @@ describe('ActionSheet (11-ux §4.5)', () => {
 
   it('fon (backdrop) bosilsa onClose chaqiriladi', () => {
     const onClose = vi.fn();
-    const { container } = render(
-      <ActionSheet open actions={[]} cancelLabel="Bekor qilish" onClose={onClose} />,
-    );
+    render(<ActionSheet open actions={[]} cancelLabel="Bekor qilish" onClose={onClose} />);
 
-    const backdrop = container.firstElementChild;
+    const backdrop = screen.getByRole('dialog').parentElement;
     if (!backdrop) throw new Error('fon chizilmadi');
     fireEvent.click(backdrop);
     expect(onClose).toHaveBeenCalledOnce();

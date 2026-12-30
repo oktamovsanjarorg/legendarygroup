@@ -40,6 +40,7 @@ export function StaffPaymentsPage() {
   const navigate = useNavigate();
   const canPay = useMe().permissions.includes('payment.create');
   const current = useClock().today().slice(0, 7);
+  const { id: openId } = useParams({ strict: false });
   const [period, setPeriod] = useState(current);
   const [method, setMethod] = useState<PaymentMethod | null>(null);
   const [tab, setTab] = useState<PaymentTab>('paid');
@@ -55,6 +56,7 @@ export function StaffPaymentsPage() {
             current={current}
             method={method}
             tab={tab}
+            openId={openId}
             counts={{ ...d.counts, unpaid: unpaid.data?.items.length ?? 0 }}
             total={d.total}
             items={d.items}

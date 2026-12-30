@@ -40,7 +40,7 @@ const ITEMS: DebtorItem[] = [
   { ...base, id: 'd3', name: 'Toʻrayev Bek', overdueDays: 0, critical: false, canRemind: false },
 ];
 
-function Flow({ items }: { items: DebtorItem[] }) {
+function Flow({ items, desk }: { desk?: { openId: string | undefined }; items: DebtorItem[] }) {
   const [filter, setFilter] = useState<DebtorFilter>(ALL_DEBTORS);
   return (
     <DebtorsView
@@ -54,6 +54,7 @@ function Flow({ items }: { items: DebtorItem[] }) {
       filter={filter}
       canPay
       remind={{ count: 1, already: 1 }}
+      desk={desk}
       onFilter={setFilter}
       onCard={noop}
       onPay={noop}
@@ -90,6 +91,10 @@ export const MS08_RemindDone: Story = {
 };
 
 export const MS08_List: Story = { tags: ['primary'], render: () => <Flow items={ITEMS} /> };
+/** Kompyuter (≥ 900 px): botda yoʻqlar oʻng ustunda, eslatma — qatorning oʻzida. */
+export const MS08_Desk: Story = {
+  render: () => <Flow items={ITEMS} desk={{ openId: undefined }} />,
+};
 export const MS08_Empty: Story = { render: () => <Flow items={[]} /> };
 export const Loading: Story = stateStories.Loading;
 export const Error: Story = stateStories.Error;

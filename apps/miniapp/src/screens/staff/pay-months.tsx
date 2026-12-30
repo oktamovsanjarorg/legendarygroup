@@ -23,11 +23,11 @@ function reachOf(m: PayMonth, amount: bigint | null): Reach {
 }
 
 const PILL =
-  'min-h-11 rounded-full px-3.5 text-[15px] whitespace-nowrap transition-colors active:opacity-80';
+  'min-h-11 rounded-full px-3.5 text-[15px] desk:px-3 whitespace-nowrap transition-colors hover:opacity-90 active:opacity-80';
 const TONE: Record<Reach, string> = {
   full: 'bg-primary font-semibold text-primary-text',
   partial: 'bg-warning-bg font-semibold text-warning',
-  none: 'bg-bg text-text',
+  none: 'bg-bg text-text hover:bg-surface-alt',
 };
 const PRESSED = { full: true, partial: 'mixed', none: false } as const;
 

@@ -89,6 +89,22 @@ describe('MS-08 Qarzdorlar (T-132, T-561)', () => {
     }
   });
 
+  it('T-561: kompyuterda qator kartani yonida ochadi, eslatma — qoʻngʻiroqcha; karta ochiq — ismga joy', () => {
+    const fns = show({}, { desk: { openId: undefined } });
+    openRow();
+    expect(fns.onCard).toHaveBeenCalledWith(item);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: `${c.remind}: Aliyev Jasur` }));
+    expect(fns.onRemind).toHaveBeenCalledWith(item);
+    cleanup();
+    show({}, { desk: { openId: 'd1' } });
+    expect(document.querySelector('[aria-current]')?.textContent).toContain('Aliyev Jasur');
+    expect(screen.queryByRole('button', { name: `${c.remind}: Aliyev Jasur` })).toBeNull();
+    cleanup();
+    show({ remindedToday: true }, { desk: { openId: undefined } });
+    expect(screen.queryByRole('button', { name: `${c.remind}: Aliyev Jasur` })).toBeNull();
+  });
+
   it('toʻlov ruxsati yoʻq — «Toʻladi» yoʻq', () => {
     show({}, { canPay: false });
     openRow();
