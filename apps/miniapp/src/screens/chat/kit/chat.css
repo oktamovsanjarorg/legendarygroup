@@ -1,0 +1,276 @@
+/* Yozishma — Ustoz platformasidan 1 ga 1 (T-562): sarlavha, pufakchalar, yozish joyi. */
+.u-chatp {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--card);
+}
+.u-chath {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 58px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.u-inp svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.u-chath-b {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+/* Doira va ism — butun qator bitta tugma */
+button.u-chath-b {
+  align-self: stretch;
+  margin: 0 -14px;
+  padding: 0 14px;
+  cursor: pointer;
+}
+button.u-chath-b:active {
+  background: var(--soft);
+}
+button.u-chath-b:focus-visible {
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  button.u-chath-b:hover {
+    background: var(--tint);
+  }
+}
+.u-chath-g {
+  min-width: 0;
+}
+.u-chath h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.u-chath p {
+  margin: 0;
+  color: var(--mut);
+  font-size: 13px;
+}
+.u-chath h1,
+.u-chath p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.u-chat {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--chat);
+}
+/* Kam xabar pastda turadi; `justify-content: flex-end` bo'lsa tepasiga aylantirib bo'lmasdi */
+.u-chat > :first-child {
+  margin-top: auto;
+}
+.u-bub {
+  align-self: flex-start;
+  max-width: 80%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 16px 16px 16px 5px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+button.u-bub {
+  cursor: pointer;
+}
+.u-bub-me {
+  align-self: flex-end;
+  border-radius: 16px 16px 5px;
+  background: var(--bub);
+}
+/* Shu odamning ketma-ket xabari */
+.u-bub-next {
+  margin-top: -3px;
+}
+.u-bub-from {
+  display: block;
+  color: var(--acc);
+  font-size: 13px;
+  font-weight: 600;
+}
+.u-bub time {
+  float: right;
+  margin: 6px 0 0 10px;
+  color: var(--mut);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.u-bub-bad {
+  display: block;
+  clear: both;
+  padding-top: 3px;
+  color: var(--bad);
+  font-size: 13px;
+}
+.u-bub-act {
+  display: block;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--acc);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.u-sys {
+  align-self: center;
+  margin-block: 4px;
+  color: var(--mut);
+  font-size: 13px;
+  text-align: center;
+  white-space: pre-line;
+}
+.u-sys-day {
+  padding: 3px 11px;
+  border-radius: 12px;
+  background: var(--card);
+}
+.u-chatf {
+  flex: none;
+  background: var(--card);
+  padding: 8px 10px calc(10px + var(--lg-safe-bottom, 0px));
+}
+.u-chatf-note {
+  margin: 0;
+  padding: 6px;
+  color: var(--mut);
+  font-size: 14px;
+  text-align: center;
+}
+.u-inp {
+  display: flex;
+  align-items: flex-end;
+  min-height: 44px;
+  border-radius: 22px;
+  background: var(--bg);
+}
+.u-inp:focus-within {
+  outline: 1px solid var(--acc);
+}
+.u-inp textarea {
+  flex: 1;
+  min-width: 0;
+  max-height: 132px;
+  margin: 0;
+  padding: 11px 2px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px; /* iOS: 16 px dan kichikda maydon yaqinlashib ketadi */
+  line-height: 22px;
+}
+.u-inp textarea:first-child {
+  padding-left: 16px;
+}
+.u-inp textarea::placeholder {
+  color: var(--mut);
+}
+.u-inp button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--acc);
+  cursor: pointer;
+}
+.u-inp .u-inp-clip {
+  color: var(--mut);
+}
+.u-inp .u-inp-send svg {
+  fill: currentColor;
+  stroke: none;
+}
+.u-inp button:disabled {
+  color: var(--mut);
+  opacity: 0.6;
+}
+.u-inp-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 0 4px 8px;
+  font-size: 15px;
+}
+.u-inp-file span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.u-inp-file button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mut);
+  cursor: pointer;
+}
+.u-inp-file b {
+  color: var(--mut);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.u-inp-file .u-inp-again {
+  width: auto;
+  padding: 0 8px;
+  color: var(--acc);
+  font: inherit;
+  white-space: nowrap;
+}
+.u-inp-file svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}

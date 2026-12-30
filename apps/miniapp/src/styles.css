@@ -37,15 +37,6 @@ body {
   }
 }
 
-/* Xabarlar (ADR 0012): chat ekrani butun balandlikda — Telegram kabi; keng ekranda — panel balandligida. */
-.lg-chat-full {
-  /* Pastki panel turgan sahifada roʻyxat uning ustida tugaydi (T-545). */
-  height: calc(100dvh - var(--lg-safe-top, 0px) - var(--lg-tab-space, 0px));
-}
-.lg-chat-split .lg-chat-full {
-  height: 100%;
-}
-
 /* T-565: fokusdagi maydon pastda turgan tugma ostida qolmaydi. */
 html:has([data-action-bar]) {
   scroll-padding-bottom: 104px;

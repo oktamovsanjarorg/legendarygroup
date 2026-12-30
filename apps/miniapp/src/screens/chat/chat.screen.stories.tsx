@@ -1,58 +1,69 @@
+import type { ChatInbox } from '@lg/contracts';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { stateStories } from '../story-kit.js';
-import { thread, threadRows } from './chat-mock.js';
-import { ChatNewView } from './new.js';
+import { draftOf, fullInbox, inbox, ME, richThread, thread, TODAY } from './chat-mock.js';
+import { InboxView } from './inbox.js';
+import { EMPTY_FILTER, type InboxFilter } from './inbox-model.js';
+import { ChatWaiting } from './state.js';
 import { ChatPick, ChatThreadView } from './thread.js';
-import { ChatThreadsView } from './threads.js';
 
-const meta: Meta = { title: 'miniapp/Xabarlar (ADR 0012)' };
+const meta: Meta = { title: 'miniapp/Xabarlar (T-562)' };
 export default meta;
 type Story = StoryObj<typeof meta>;
 const noop = () => undefined;
-const TODAY = '2026-12-12';
+const NOBODY = new Set<string>();
 
-function List({ empty = false }: { empty?: boolean }) {
+function List({ data, start = EMPTY_FILTER }: { data: ChatInbox; start?: InboxFilter }) {
+  const [filter, setFilter] = useState(start);
+  const [query, setQuery] = useState('');
   return (
-    <ChatThreadsView
-      items={empty ? [] : threadRows}
-      filter={empty ? 'waiting' : 'all'}
-      q=""
+    <InboxView
+      data={data}
       today={TODAY}
-      onFilter={noop}
-      onQ={noop}
+      filter={filter}
+      onFilter={setFilter}
+      search={{ query, onQuery: setQuery, found: NOBODY, loading: false }}
+      announcements={{ last: null, onOpen: noop }}
+      links={[
+        { key: 'undelivered', onOpen: noop },
+        { key: 'botBlocked', onOpen: noop },
+      ]}
       onOpen={noop}
-      onNew={noop}
+      sendMany={(b) => Promise.resolve({ sent: b.userIds.length, missed: 0 })}
     />
   );
 }
 
-function Thread({ reachable = true }: { reachable?: boolean }) {
+function Thread({ rich = false, reachable = true }: { rich?: boolean; reachable?: boolean }) {
   const [text, setText] = useState('');
+  const t = rich ? richThread : thread;
   return (
     <ChatThreadView
-      thread={{ ...thread, person: { ...thread.person, reachable } }}
-      text={text}
-      busy={false}
+      thread={{ ...t, person: { ...t.person, reachable } }}
+      me={ME}
       today={TODAY}
-      onText={setText}
-      onSend={() => setText('')}
+      draft={draftOf({ text, change: setText })}
       onHandled={noop}
       onCard={noop}
     />
   );
 }
 
-export const MS37_List: Story = { tags: ['primary'], render: () => <List /> };
-export const MS37_Empty: Story = { render: () => <List empty /> };
-export const MS37_New: Story = {
-  render: () => (
-    <ChatNewView q="ali" people={threadRows} loading={false} onQ={noop} onPick={noop} />
-  ),
+export const MS37_List: Story = { tags: ['primary'], render: () => <List data={inbox} /> };
+export const MS37_Full: Story = { render: () => <List data={fullInbox} /> };
+export const MS37_Undelivered: Story = {
+  render: () => <List data={fullInbox} start={{ ...EMPTY_FILTER, folder: 'undelivered' }} />,
+};
+export const MS37_Empty: Story = {
+  render: () => <List data={{ items: [], groups: [], tags: [] }} />,
 };
 export const MS38_Thread: Story = { tags: ['primary'], render: () => <Thread /> };
+export const MS38_Rich: Story = { render: () => <Thread rich /> };
 export const MS38_Unreachable: Story = { render: () => <Thread reachable={false} /> };
 export const MS38_Pick: Story = { render: () => <ChatPick /> };
-export const Loading: Story = stateStories.Loading;
+export const Loading: Story = {
+  render: () => <ChatWaiting error={null} title="" onRetry={noop} />,
+};
 export const Error: Story = stateStories.Error;
 export const Forbidden: Story = stateStories.Forbidden;

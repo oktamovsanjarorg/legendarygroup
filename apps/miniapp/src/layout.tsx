@@ -21,6 +21,7 @@ import { ParentBar } from './parent-bar.js';
 import { NotSavedBar } from './not-saved-bar.js';
 import { MenuHint } from './menu-hint.js';
 import { hasMore } from './phone-nav.js';
+import { closeTopSheet } from './sheet-back.js';
 import { sidePath, SplitView, useSplit } from './split-view.js';
 import { StaffViewBar } from './staff-view-bar.js';
 import { useMe } from './session/session.js';
@@ -30,8 +31,11 @@ import { useOnline } from './use-online.js';
 function useShellBack(path: string) {
   const router = useRouter();
   const navigate = useNavigate();
-  const back = () =>
-    router.history.canGoBack() ? router.history.back() : void navigate({ to: '/' });
+  const back = () => {
+    if (closeTopSheet()) return;
+    if (router.history.canGoBack()) router.history.back();
+    else void navigate({ to: '/' });
+  };
   const onBack = path === '/' ? null : back;
   useBackButton(onBack);
   return onBack;
@@ -77,7 +81,7 @@ export function AppLayout() {
   useSettingsButton(path === '/settings' ? null : () => void navigate({ to: '/settings' }));
 
   return (
-    <div className="min-h-screen" style={SAFE}>
+    <div className="min-h-screen" style={SAFE} data-app-shell>
       {!online && <OfflineBanner />}
       <NotSavedBar />
       <StaffViewBar />

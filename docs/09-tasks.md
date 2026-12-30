@@ -1831,3 +1831,11 @@
 - **Sabab (egasi, 2026-12-29):** «ustozplatform bilan 1ga1 qil» — roʻyxatda botga kirgan har kim, filtr, yetkazilgan belgisi, 📎. **Talablar:** FR-MSG-1…5, BR-47, Q-148 · **Bogʻliqlik:** T-560 · **Bajaruvchi:** Claude
 - **Bajarildi:** `GET /chat/inbox` (odam, guruh, teg, oxirgi xabar, yetgani), `POST /chat/messages` (tanlanganlarga), yuborishda `key` (takrorsiz) va `fileId`; `GET /chat/me` bot xabarlari va eʼlonlar bilan, ota-onaga oʻrin qatorisiz; `GET /chat/threads` eski klient uchun oʻzgarmagan.
 - Testlar: `chat-roster.int.test.ts`, `people/tags.test.ts`.
+
+### ✅ T-562 · Xabarlar: Ustoz platformasidagi koʻrinish
+
+- **Sabab (egasi, 2026-12-29):** «ustozplatform bilan 1ga1 qil». **Talablar:** FR-MSG-1…5, BR-47, 11-ux §8, MS-37/38, MG-12, M-STU-05 · **Bogʻliqlik:** T-561 · **Bajaruvchi:** Claude
+- **Bajarildi:** roʻyxat, papkalar, qidiruv, filtr, yangi chat, bir nechtasiga yozish, suhbat, yozish qatori; ota-ona va oʻquvchining oʻz yozishmasi ham. LG dagi imkoniyatlar qoldi: «Yetib bormagan» papkasi, «Javob shart emas», qoʻngʻiroq, oʻquvchi sahifasi. Pastki menyu — LG niki. Alohida `/staff/chat/new` sahifasi oʻrniga oyna.
+- **Kompyuter (egasi, 2026-12-30):** «har bir page ni birdan kompyuter size da ham chiroyli chiqadigan qilib yarataverda» — bitta sahifa kodi, farqi `desk.css` va `kit/keys.ts` da. Umumiy qobiq (yon menyu, yuqori panel) — T-573 da.
+- **Qaror:** «Oʻqilmagan» — javob kutayotganlar (ochish bilan yoʻqolmaydi, Q-148). LG da maʼlumoti yoʻqlar koʻrsatilmaydi: Telegram rasmi va @username, «Soʻrovlar»/«Yangi» papkalari, suhbat ichidagi «test topshirdi / botga kirdi» qatorlari.
+- Testlar: `chat.test.tsx`, `desk.test.tsx`, `inbox-model.test.ts`, `use-draft.test.tsx`; e2e `chat.spec.ts`.
