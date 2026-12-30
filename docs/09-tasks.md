@@ -1732,3 +1732,12 @@
 - «Oʻzgartirish sababi» katagi oʻrniga — «Saqlash» ustida bitta qator; faqat avval saqlangan oʻtgan kun oʻzgarganda. Kim va qachon oʻzgartirgani audit'ga avvalgidek yoziladi. BR-30 muddatlari va xabar qoidalari oʻzgarmagan.
 - Pastki menyu va «Saqlash» orqasidan roʻyxat koʻrinmaydi (`TabBar`, `SaveBar`).
 - **Tekshirildi:** `group-days.int.test.ts`, `lesson-days.test.ts`, `lesson-days-flow.test.tsx`, `lesson.test.tsx`; WebKit 375/390/393/430, Chromium 320/360/412/1024/1280.
+
+### ✅ T-567 · Direktor va administrator «Davomat» sahifasi yangi koʻrinishda
+
+- **Talab:** FR-ATT-4/5 (egasi, 2026-12-29; maket — `davomat-kuni`). MS-13; boʻlaklari ustozning «Davomat»i (MT-17) bilan umumiy: `DayStrip`, `HomeLessons`, `RowButton`.
+- Tepada hafta qatori (nuqta — darslar soni), koʻk kartada nechta darsda olingani va shu oy davomati. Dars qatorida «Belgilash» (tugagan va ketayotgan), «9/11 keldi» yoki «Keyinroq».
+- «Belgilanmay qolgan» — bugungi koʻrinishda, yangisidan eskisiga, oxirgi 5 tasi; koʻproq boʻlsa «Hammasi». «Kelmaganlar» — dumaloq belgi (✕, K, S) va sababi bilan.
+- Eski kunlar: sana bosilsa kalendar (dars bor kunlar, belgilanmagani qizil) — oldingi sana tanlash oʻrniga. Guruh chiplari olib tashlandi: maketda yoʻq, bir guruhning kunlari dars ichidagi sana qatorida (T-566).
+- «Oylik» — `/results/overview`, joriy oy, guruhlar kesimida.
+- **Tekshirildi:** `attendance-day.test.ts`, `staff-attendance-flow.test.tsx`; WebKit 375/390/393/430, Chromium 320/360/412/1024/1280.

@@ -32,6 +32,7 @@ import { bottomNavMessages } from './miniapp-bottom-nav.js';
 import { webMessages } from './web.js';
 import { chatUiMessages } from './miniapp-chat.js';
 import { lessonDayMessages } from './miniapp-lesson-days.js';
+import { staffDayMessages } from './miniapp-staff-day.js';
 import { oralMessages } from './miniapp-oral.js';
 
 /** Telegram Mini App matnlari (C-*, MT-*, MG-*, MS-* — docs/ux/screens.md). */
@@ -102,6 +103,7 @@ export const miniappMessages = {
   ...introMessages,
   ...oralMessages,
   ...lessonDayMessages,
+  ...staffDayMessages,
   feedback: {
     title: 'Taklif yoki xato haqida',
     hint: 'Nima yaxshi ishlamayapti yoki nimani yaxshilash kerak? Biz har bir xabarni oʻqiymiz.',
