@@ -4,6 +4,7 @@ import { ChildSwitcher, EmptyState, type QuickAction, QuickActions } from '@lg/u
 import { CalendarDays, CalendarX2, ChartColumn, MessageCircle, Settings2 } from 'lucide-react';
 import type { MonthMarks } from '../../data/child-charts.js';
 import { type ChildSummary, monthText, todayLesson } from '../../data/child-home.js';
+import { DeskColumns } from '../common/desk-columns.js';
 import { AttendanceSection } from '../common/progress-cards.js';
 import { TeacherComments } from '../common/teacher-comments.js';
 import { StudentPayments } from '../staff/student-numbers.js';
@@ -50,7 +51,7 @@ function Header({ child, onSettings }: { child: ChildSummary; onSettings: () => 
         type="button"
         aria-label={t.settings.title}
         onClick={onSettings}
-        className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-bg text-text active:bg-surface-alt"
+        className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-bg text-text transition-colors hover:bg-surface-alt active:bg-surface-alt"
       >
         <Settings2 className="size-5" aria-hidden />
       </button>
@@ -111,24 +112,39 @@ function Sections(p: GuardianHomeProps & { child: ChildSummary }) {
   // Yangi natija yuqorida aytilgan boʻlsa, «Test» boʻlimida takrorlanmaydi.
   const isNew = news.some((x) => x.kind === 'new_result' && x.testId === home?.lastTest?.testId);
   return (
-    <div className="flex flex-col gap-5 pt-1">
-      <NewsSection items={news} onAbsence={p.onResults} onResult={p.onTest} onChat={p.onChat} />
-      {r && p.month && <MonthAttendance month={p.month} missedInRow={r.charts.missedInRow} />}
-      {r && <GradesSection c={r.charts} tests={r.tests} />}
-      {home && (
-        <TestsSection
-          assigned={home.assignedTests ?? []}
-          last={isNew ? null : home.lastTest}
-          nowMs={p.nowMs}
-          onResult={p.onTest}
-        />
-      )}
-      {r && <TeacherComments comments={r.comments.slice(0, 1)} />}
-      <StudentPayments
-        months={child.months}
-        paid={child.paid}
-        onMonth={p.onPayments}
-        onReceipt={receipt ? () => p.onReceipt(receipt) : undefined}
+    <div className="pt-1 desk:pt-0">
+      <DeskColumns
+        left={
+          <>
+            <NewsSection
+              items={news}
+              onAbsence={p.onResults}
+              onResult={p.onTest}
+              onChat={p.onChat}
+            />
+            {r && p.month && <MonthAttendance month={p.month} missedInRow={r.charts.missedInRow} />}
+            {r && <GradesSection c={r.charts} tests={r.tests} />}
+          </>
+        }
+        right={
+          <>
+            {home && (
+              <TestsSection
+                assigned={home.assignedTests ?? []}
+                last={isNew ? null : home.lastTest}
+                nowMs={p.nowMs}
+                onResult={p.onTest}
+              />
+            )}
+            {r && <TeacherComments comments={r.comments.slice(0, 1)} />}
+            <StudentPayments
+              months={child.months}
+              paid={child.paid}
+              onMonth={p.onPayments}
+              onReceipt={receipt ? () => p.onReceipt(receipt) : undefined}
+            />
+          </>
+        }
       />
     </div>
   );
@@ -144,13 +160,15 @@ export function GuardianHomeView(p: GuardianHomeProps) {
   // Boshqa farzand tanlanib, yangisi hali yuklanmagan boʻlsa — eski farzandniki chiqmaydi.
   const home = p.home?.studentId === child.id ? p.home : undefined;
   return (
-    <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-8">
+    <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-8 desk:gap-5 desk:@container">
       <ChildSwitcher items={p.items} selected={child.id} onSelect={p.onSelect} label={h.children} />
       <Header child={child} onSettings={p.onSettings} />
-      <TodayCard lessons={child.lessons} today={p.today} onClick={p.onSchedule} />
-      {child.debt !== null && child.debt > 0n && (
-        <DebtCard debt={child.debt} owed={child.owed} today={p.today} onPay={p.onPay} />
-      )}
+      <div className="flex flex-col gap-3.5 @2xl:grid @2xl:auto-cols-fr @2xl:grid-flow-col desk:gap-5">
+        <TodayCard lessons={child.lessons} today={p.today} onClick={p.onSchedule} />
+        {child.debt !== null && child.debt > 0n && (
+          <DebtCard debt={child.debt} owed={child.owed} today={p.today} onPay={p.onPay} />
+        )}
+      </div>
       <QuickActions items={actionsOf(p)} oneRow />
       <Sections {...p} child={child} home={home} />
     </main>

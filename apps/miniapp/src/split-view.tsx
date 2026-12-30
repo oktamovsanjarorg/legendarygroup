@@ -4,7 +4,7 @@ import { Outlet } from '@tanstack/react-router';
 import { MousePointerClick } from 'lucide-react';
 import type { RoleCode } from '@lg/contracts';
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { chat, staff, teacher } from './role-bundles.js';
+import { chat, family, staff, teacher } from './role-bundles.js';
 
 interface Split {
   list: string;
@@ -72,6 +72,14 @@ export const SPLITS: readonly Split[] = [
     details: ['/lesson/'],
     roles: ['teacher'],
     roomy: true,
+  },
+  // Ota-ona: toʻlovlar va bosilganining cheki yonma-yon (T-564).
+  {
+    list: '/payments',
+    List: family('GuardianPaymentsPage'),
+    details: ['/receipt/'],
+    roles: ['guardian'],
+    wide: true,
   },
 ];
 

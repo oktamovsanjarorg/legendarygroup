@@ -20,7 +20,7 @@ export function MoneyAmount(p: {
   const id = useId();
   const shown = p.value === null ? '' : formatMoney(p.value, { withCurrency: false });
   return (
-    <div className="flex flex-col items-center gap-1 text-center">
+    <div className="flex flex-col items-center gap-1 text-center desk:rounded-[18px] desk:border desk:border-border desk:bg-bg desk:px-4 desk:py-5">
       <label
         htmlFor={id}
         className={`flex max-w-full cursor-text items-baseline justify-center gap-2 rounded-2xl px-3 leading-tight font-bold text-text tabular-nums ${sizeOf(shown.length)}`}

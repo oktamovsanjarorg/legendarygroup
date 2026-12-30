@@ -28,7 +28,7 @@ export function CopyField(p: Props) {
     <button
       type="button"
       onClick={() => void run()}
-      className={`flex min-h-14 w-full items-center text-left active:bg-surface ${strong ? 'gap-2 rounded-[18px] bg-bg px-3.5 py-3.5' : 'gap-3 rounded-xl bg-bg px-4 py-2'}`}
+      className={`flex min-h-14 w-full items-center text-left transition-colors hover:bg-surface active:bg-surface ${strong ? 'gap-2 rounded-[18px] bg-bg px-3.5 py-3.5 desk:border desk:border-border' : 'gap-3 rounded-xl bg-bg px-4 py-2'}`}
     >
       <span className="flex min-w-0 flex-1 flex-col">
         {/* Uzun havola (boʻshliqsiz) oʻz ustunida sinadi — «Nusxalash» ustiga chiqmaydi. */}

@@ -32,7 +32,7 @@ export function SettingsPage() {
     }
   };
   return (
-    <main className="flex flex-col gap-2 px-3.5 py-4">
+    <main className="flex flex-col gap-2 px-3.5 py-4 desk:max-w-2xl">
       <h1 className="px-1 pb-2 text-xl font-semibold text-text">{t.settings.title}</h1>
       <h2 className="px-1 text-sm text-text-muted">{t.settings.role}</h2>
       <RoleList

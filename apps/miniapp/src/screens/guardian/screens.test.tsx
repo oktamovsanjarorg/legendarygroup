@@ -1,7 +1,7 @@
 import { miniappMessages, NBSP } from '@lg/i18n';
 import { TelegramProvider } from '@lg/ui-tg';
 import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CARD, CHILD_TABS } from './mock.js';
@@ -15,7 +15,8 @@ const wrap = (wa: FakeWebApp, ui: ReactNode) =>
 const noop = () => undefined;
 const m = miniappMessages.pay;
 
-const send = () => screen.getByRole('button', { name: m.send }) as HTMLButtonElement;
+const active = (wa: FakeWebApp, on: boolean) =>
+  waitFor(() => expect(wa.MainButton.params.is_active).toBe(on));
 const amount = () => screen.getByLabelText(m.amount) as HTMLInputElement;
 const openComment = () => fireEvent.click(screen.getByRole('button', { name: /^Izoh yozish/ }));
 
@@ -34,11 +35,12 @@ describe('MG-06 Toʻlash (FR-PAY-3)', () => {
     />
   );
 
-  it('summa qarz bilan toʻldiriladi; chek tanlanmaguncha «Yuborish» oʻchiq va sababi yozilgan', () => {
+  it('summa qarz bilan toʻldiriladi; chek tanlanmaguncha «Yuborish» oʻchiq va sababi yozilgan', async () => {
     const wa = createFakeWebApp();
     const r = wrap(wa, pay());
     expect(amount().value).toBe(`650${NBSP}000`);
-    expect(send().disabled).toBe(true);
+    await active(wa, false);
+    expect(wa.MainButton.params.text).toBe(m.send);
     expect(screen.getByText(m.required)).toBeTruthy();
     expect(screen.getByText(m.waitReceipt)).toBeTruthy();
     r.rerender(
@@ -46,16 +48,17 @@ describe('MG-06 Toʻlash (FR-PAY-3)', () => {
         {pay({ file: { kind: 'uploading', name: 'chek.jpg', percent: 40 } })}
       </TelegramProvider>,
     );
-    expect(send().disabled).toBe(true);
+    await active(wa, false);
     r.rerender(
       <TelegramProvider webApp={wa}>
         {pay({ file: { kind: 'ready', name: 'chek.jpg' } })}
       </TelegramProvider>,
     );
-    expect(send().disabled).toBe(false);
+    await active(wa, true);
     expect(screen.getByText(m.picked)).toBeTruthy();
     expect(screen.queryByText(m.waitReceipt)).toBeNull();
-    expect(wa.MainButton.params.is_visible).toBeFalsy(); // tugma sahifaning oʻzida
+    // Tugma bitta: qobiq chizadi, sahifa ichida takrorlanmaydi.
+    expect(screen.queryByRole('button', { name: m.send })).toBeNull();
   });
 
   it('T-544: qarz keyin yuklansa yoki farzand almashsa — summa shu farzand qarzi, yozilgan izoh qoladi', () => {
@@ -82,30 +85,35 @@ describe('MG-06 Toʻlash (FR-PAY-3)', () => {
     expect(screen.getByRole('button', { name: /^Izoh yozish/ }).textContent).toContain('yanvar');
   });
 
-  it('oldindan toʻlagan (qarzi manfiy) — summa boʻsh, summasiz yuborilmaydi', () => {
-    wrap(createFakeWebApp(), pay({ debt: -150_000n, file: { kind: 'ready', name: 'a.pdf' } }));
+  it('oldindan toʻlagan (qarzi manfiy) — summa boʻsh, summasiz yuborilmaydi', async () => {
+    const wa = createFakeWebApp();
+    wrap(wa, pay({ debt: -150_000n, file: { kind: 'ready', name: 'a.pdf' } }));
     expect(amount().value).toBe('');
-    expect(send().disabled).toBe(true);
+    await active(wa, false);
   });
 
-  it('chek tayyor → summani oʻzgartirib, izohsiz yuborish: bigint va farzand uzatiladi', () => {
+  it('chek tayyor → summani oʻzgartirib, izohsiz yuborish: bigint va farzand uzatiladi', async () => {
     const onSubmit = vi.fn();
-    wrap(createFakeWebApp(), pay({ file: { kind: 'ready', name: 'chek.jpg' }, onSubmit }));
+    const wa = createFakeWebApp();
+    wrap(wa, pay({ file: { kind: 'ready', name: 'chek.jpg' }, onSubmit }));
     fireEvent.change(amount(), { target: { value: '1300000' } });
-    fireEvent.click(send());
+    await active(wa, true);
+    act(() => wa.MainButton.click());
     expect(onSubmit).toHaveBeenCalledWith({ childId: 'c1', amount: 1_300_000n, comment: '' });
   });
 
-  it('yuborilyapti — ikkinchi marta bosilmaydi; yuborilmadi — sababi tugma yonida', () => {
+  it('yuborilyapti — ikkinchi marta bosilmaydi; yuborilmadi — sababi tugma tepasida', async () => {
     const file = { kind: 'ready' as const, name: 'chek.jpg' };
-    wrap(createFakeWebApp(), pay({ file, sending: true }));
-    expect((screen.getByRole('button', { name: m.sending }) as HTMLButtonElement).disabled).toBe(
-      true,
-    );
+    const busy = createFakeWebApp();
+    const onSubmit = vi.fn();
+    wrap(busy, pay({ file, sending: true, onSubmit }));
+    await active(busy, false);
+    expect(busy.MainButton.params.text).toBe(m.sending);
     cleanup();
-    wrap(createFakeWebApp(), pay({ file, error: 'Internet yoʻq' }));
+    const failed = createFakeWebApp();
+    wrap(failed, pay({ file, error: 'Internet yoʻq' }));
     expect(screen.getByRole('alert').textContent).toBe('Internet yoʻq');
-    expect(send().disabled).toBe(false);
+    await active(failed, true);
   });
 
   it('karta raqami 4 talab boʻlinadi, nusxa — boʻshliqsiz', () => {

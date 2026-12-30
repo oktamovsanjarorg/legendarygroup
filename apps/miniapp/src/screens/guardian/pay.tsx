@@ -14,10 +14,12 @@ import {
   ToneIcon,
   useClosingConfirmation,
   useHaptic,
+  useMainButton,
 } from '@lg/ui-tg';
 import { ImageIcon, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { type Owed, owedMonths } from '../../data/child-home.js';
+import { DeskColumns } from '../common/desk-columns.js';
 
 const m = t.pay;
 
@@ -38,7 +40,7 @@ interface Props {
   card: { number: string; holder: string };
   file: FilePickState;
   sending?: boolean;
-  /** Yuborilmadi: tugma ostida aytiladi. */
+  /** Yuborilmadi: tugma tepasida aytiladi. */
   error?: string | null | undefined;
   onPickFile: () => void;
   onSubmit: (form: PayForm) => void;
@@ -136,28 +138,21 @@ function CardSection({ card }: { card: Props['card'] }) {
   );
 }
 
-function SendBox(
-  p: { ready: boolean; hint: string | null; onSend: () => void } & Pick<Props, 'sending' | 'error'>,
-) {
-  return (
-    <div className="flex flex-col gap-2.5">
-      {p.error && (
-        <p role="alert" className="rounded-xl bg-danger-bg p-3 text-[15px] text-danger">
-          {p.error}
-        </p>
-      )}
-      <PrimaryButton onClick={p.onSend} disabled={!p.ready || p.sending === true}>
-        {p.sending ? m.sending : m.send}
-      </PrimaryButton>
-      {p.hint && <p className="text-center text-[15px] text-text-muted">{p.hint}</p>}
-    </div>
-  );
+/** Tugma tepasida: nega oʻchiqligi yoki nega yuborilmagani. */
+function SendNote({ error, hint }: { error: string | null | undefined; hint: string | null }) {
+  if (error)
+    return (
+      <p role="alert" className="rounded-xl bg-danger-bg p-3 text-[15px] text-danger">
+        {error}
+      </p>
+    );
+  return hint && <p className="text-center text-[15px] text-text-muted">{hint}</p>;
 }
 
 /**
  * MG-06 «Toʻlash» (FR-PAY-3, T-564): summa (qarz bilan toʻldirilgan) → 1. karta → 2. chek va izoh →
- * «Yuborish» sahifaning oʻzida. Chek majburiy: tanlanmaguncha tugma oʻchiq. Bot orqali yuborilgan
- * chek ham shu ekranga keladi (11-ux §1 — bitta oqim).
+ * «Yuborish» (asosiy tugma). Chek majburiy: tanlanmaguncha tugma oʻchiq. Bot orqali yuborilgan chek
+ * ham shu ekranga keladi (11-ux §1 — bitta oqim).
  */
 export function PayView(p: Props) {
   const { childId } = p;
@@ -168,9 +163,15 @@ export function PayView(p: Props) {
   const [writing, setWriting] = useState(false);
   const hasFile = p.file.kind === 'ready';
   useClosingConfirmation(p.file.kind !== 'empty' || comment.length > 0);
+  useMainButton({
+    text: p.sending ? m.sending : m.send,
+    onClick: () => amount !== null && p.onSubmit({ childId, amount, comment: comment.trim() }),
+    disabled: !hasFile || amount === null,
+    loading: p.sending,
+  });
   const name = p.childTabs.find((c) => c.id === childId)?.name;
   return (
-    <main className="flex flex-col gap-5 px-3.5 pt-3 pb-8">
+    <main className="flex flex-col gap-5 px-3.5 pt-3 pb-8 desk:@container">
       <ChildSwitcher items={p.childTabs} selected={childId} onSelect={p.onChild} label={m.child} />
       <header className="px-1">
         <h1 className="text-2xl font-bold text-text">{m.title}</h1>
@@ -178,25 +179,29 @@ export function PayView(p: Props) {
           {[name, p.owed && owedMonths(p.owed)].filter(Boolean).join(' · ')}
         </p>
       </header>
-      <MoneyAmount
-        label={m.amount}
-        value={amount}
-        onChange={(value) => setTyped({ childId, amount: value })}
-        hint={amount === null ? m.noAmount : m.otherAmount}
-      />
-      <CardSection card={p.card} />
-      <ReceiptSection
-        file={p.file}
-        comment={comment}
-        onPick={p.onPickFile}
-        onComment={() => setWriting(true)}
-      />
-      <SendBox
-        ready={hasFile && amount !== null}
-        hint={hasFile ? null : m.waitReceipt}
-        sending={p.sending}
-        error={p.error}
-        onSend={() => amount !== null && p.onSubmit({ childId, amount, comment: comment.trim() })}
+      <DeskColumns
+        left={
+          <>
+            <MoneyAmount
+              label={m.amount}
+              value={amount}
+              onChange={(value) => setTyped({ childId, amount: value })}
+              hint={amount === null ? m.noAmount : m.otherAmount}
+            />
+            <CardSection card={p.card} />
+          </>
+        }
+        right={
+          <>
+            <ReceiptSection
+              file={p.file}
+              comment={comment}
+              onPick={p.onPickFile}
+              onComment={() => setWriting(true)}
+            />
+            <SendNote error={p.error} hint={hasFile ? null : m.waitReceipt} />
+          </>
+        }
       />
       {writing && (
         <CommentSheet text={comment} onText={setComment} onClose={() => setWriting(false)} />

@@ -78,7 +78,7 @@ export function DebtCard(p: { debt: bigint; owed: Owed | null; today: string; on
       <button
         type="button"
         onClick={p.onPay}
-        className="min-h-11 shrink-0 rounded-[14px] bg-danger px-4 text-base font-semibold text-bg active:opacity-85"
+        className="min-h-11 shrink-0 rounded-[14px] bg-danger px-4 text-base font-semibold text-bg transition-opacity hover:opacity-90 active:opacity-85"
       >
         {h.pay}
       </button>

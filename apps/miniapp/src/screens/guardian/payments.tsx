@@ -52,6 +52,57 @@ function BalanceCard({ debt }: { debt: bigint }) {
   );
 }
 
+function Invoices({ invoices }: { invoices: readonly Invoice[] }) {
+  return (
+    <Section title={t.payments.invoices}>
+      {invoices.length === 0 ? (
+        <ListItem title={<span className="text-text-muted">{t.payments.empty}</span>} />
+      ) : (
+        invoices.map((i) => (
+          <ListItem
+            key={i.id}
+            title={i.month}
+            subtitle={<InvoiceChip i={i} />}
+            after={<MoneyText amount={i.amount} />}
+          />
+        ))
+      )}
+    </Section>
+  );
+}
+
+type HistoryProps = Pick<Props, 'payments' | 'onReceipt' | 'openNo'>;
+
+function History({ payments, onReceipt, openNo }: HistoryProps) {
+  return (
+    <Section title={t.payments.history}>
+      {payments.map((p) => (
+        <ListItem
+          key={p.id}
+          before={<FileText className="size-5" aria-hidden />}
+          title={<MoneyText amount={p.amount} />}
+          subtitle={
+            <span className="flex flex-col">
+              <span>
+                {formatDateShort(p.date)} · {t.payments.methods[p.method]}
+              </span>
+              {p.receiptNo && (
+                <span className="tabular-nums">
+                  {t.payments.receipt.replace('{no}', p.receiptNo)}
+                </span>
+              )}
+            </span>
+          }
+          // Storno va qaytarishda chek yoʻq — ochiladigan narsa ham yoʻq
+          chevron={Boolean(p.receiptNo)}
+          selected={Boolean(p.receiptNo) && p.receiptNo === openNo}
+          onClick={p.receiptNo ? () => onReceipt(p) : undefined}
+        />
+      ))}
+    </Section>
+  );
+}
+
 interface Props {
   childName: string;
   /** BR-20: > 0 — qarz. */
@@ -60,58 +111,32 @@ interface Props {
   payments: readonly PaymentRow[];
   onPay: () => void;
   onReceipt: (p: PaymentRow) => void;
+  /** Kompyuterda oʻngda ochilib turgan chek raqami. */
+  openNo?: string;
 }
 
+/** Kompyuterda hisoblar chapda, tarix oʻngda (11-ux §4.11); chek ochilganda roʻyxat bir ustun. */
+const COLUMNS =
+  'flex flex-col gap-4 @2xl:grid @2xl:auto-cols-fr @2xl:grid-flow-col @2xl:items-start @2xl:gap-5 @2xl:has-[>:only-child]:max-w-2xl';
+
 /** MG-05 To'lovlar (FR-PAY-7): balans, hisoblar, tarix + PDF cheklar. */
-export function PaymentsView({ childName, debt, invoices, payments, onPay, onReceipt }: Props) {
+export function PaymentsView(p: Props) {
   return (
-    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6 desk:@container">
       <header className="px-1">
         <h1 className="text-2xl font-bold text-text">{t.payments.title}</h1>
-        <p className="text-sm text-text-muted">{childName}</p>
+        <p className="text-sm text-text-muted">{p.childName}</p>
       </header>
-      <BalanceCard debt={debt} />
-      <PrimaryButton onClick={onPay}>{t.payments.makePayment}</PrimaryButton>
-      <Section title={t.payments.invoices}>
-        {invoices.length === 0 ? (
-          <ListItem title={<span className="text-text-muted">{t.payments.empty}</span>} />
-        ) : (
-          invoices.map((i) => (
-            <ListItem
-              key={i.id}
-              title={i.month}
-              subtitle={<InvoiceChip i={i} />}
-              after={<MoneyText amount={i.amount} />}
-            />
-          ))
+      <div className={COLUMNS}>
+        <div className="flex min-w-0 flex-col gap-4">
+          <BalanceCard debt={p.debt} />
+          <PrimaryButton onClick={p.onPay}>{t.payments.makePayment}</PrimaryButton>
+          <Invoices invoices={p.invoices} />
+        </div>
+        {p.payments.length > 0 && (
+          <History payments={p.payments} onReceipt={p.onReceipt} openNo={p.openNo} />
         )}
-      </Section>
-      {payments.length > 0 && (
-        <Section title={t.payments.history}>
-          {payments.map((p) => (
-            <ListItem
-              key={p.id}
-              before={<FileText className="size-5" aria-hidden />}
-              title={<MoneyText amount={p.amount} />}
-              subtitle={
-                <span className="flex flex-col">
-                  <span>
-                    {formatDateShort(p.date)} · {t.payments.methods[p.method]}
-                  </span>
-                  {p.receiptNo && (
-                    <span className="tabular-nums">
-                      {t.payments.receipt.replace('{no}', p.receiptNo)}
-                    </span>
-                  )}
-                </span>
-              }
-              // Storno va qaytarishda chek yoʻq — ochiladigan narsa ham yoʻq
-              chevron={Boolean(p.receiptNo)}
-              onClick={p.receiptNo ? () => onReceipt(p) : undefined}
-            />
-          ))}
-        </Section>
-      )}
+      </div>
     </main>
   );
 }

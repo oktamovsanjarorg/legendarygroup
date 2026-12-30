@@ -2,7 +2,7 @@ import { miniappMessages as t, monthName } from '@lg/i18n';
 import { ChildSwitcher, type ChildTab, HeroCard } from '@lg/ui-tg';
 import { cameRate, type ChildCharts, type MonthMarks } from '../../data/child-charts.js';
 import { pctText } from '../../data/results-format.js';
-import { AttendanceSection, ChartSection } from '../common/progress-cards.js';
+import { AttendanceSection, ChartSection, ResultsGrid } from '../common/progress-cards.js';
 import { type TeacherComment, TeacherComments } from '../common/teacher-comments.js';
 import { OralCard } from './oral-card.js';
 
@@ -51,7 +51,7 @@ export function ResultsView(p: Props) {
   const { data, month } = p;
   const name = p.childTabs.find((c) => c.id === p.selected)?.name;
   return (
-    <main className="flex flex-col gap-5 px-3.5 pt-3 pb-6">
+    <main className="flex flex-col gap-5 px-3.5 pt-3 pb-6 desk:@container">
       <div className="flex flex-col gap-3.5">
         <ChildSwitcher
           items={p.childTabs}
@@ -65,15 +65,23 @@ export function ResultsView(p: Props) {
         </header>
         <Hero data={data} />
       </div>
-      <AttendanceSection
-        title={r.attendanceTitle}
-        note={month ? monthName(month.month) : undefined}
-        month={month}
-        missedInRow={data.charts.missedInRow}
+      <ResultsGrid
+        attendance={
+          <AttendanceSection
+            title={r.attendanceTitle}
+            note={month ? monthName(month.month) : undefined}
+            month={month}
+            missedInRow={data.charts.missedInRow}
+          />
+        }
+        chart={<ChartSection c={data.charts} />}
+        rest={
+          <>
+            <OralCard items={data.charts.oral} />
+            <TeacherComments comments={data.comments} />
+          </>
+        }
       />
-      <ChartSection c={data.charts} />
-      <OralCard items={data.charts.oral} />
-      <TeacherComments comments={data.comments} />
     </main>
   );
 }

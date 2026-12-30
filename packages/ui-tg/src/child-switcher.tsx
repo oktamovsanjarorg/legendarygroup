@@ -30,7 +30,7 @@ export function ChildSwitcher({ items, selected, onSelect, label }: Props) {
             role="tab"
             aria-selected={on}
             onClick={() => onSelect(c.id)}
-            className={`flex min-h-12 shrink-0 items-center gap-2 rounded-full py-1.5 pr-4 pl-1.5 text-base ${on ? 'bg-primary/15 font-semibold text-primary' : 'bg-bg font-medium text-text'}`}
+            className={`flex min-h-12 shrink-0 items-center gap-2 rounded-full py-1.5 pr-4 pl-1.5 text-base ${on ? 'bg-primary/15 font-semibold text-primary' : 'bg-bg font-medium text-text hover:bg-surface-alt'}`}
           >
             <Avatar name={c.name} size="sm" />
             {firstName(c.name)}

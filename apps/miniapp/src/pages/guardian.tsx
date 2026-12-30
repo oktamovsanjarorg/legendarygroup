@@ -1,6 +1,6 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { ErrorNotice, OkNotice } from './notice.js';
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useParams } from '@tanstack/react-router';
 import {
   useChildPayments,
   useReceipt,
@@ -98,6 +98,7 @@ export function GuardianSchedulePage() {
 
 export function GuardianPaymentsPage() {
   const navigate = useNavigate();
+  const { number: openNo } = useParams({ strict: false });
   const children = useChildren();
   const [childId] = useSelectedChild(children.data?.map((c) => c.id) ?? []);
   const payments = useChildPayments(childId);
@@ -112,6 +113,7 @@ export function GuardianPaymentsPage() {
               debt={d.debt}
               invoices={d.invoices}
               payments={d.payments}
+              openNo={openNo}
               onPay={() => void navigate({ to: '/pay' })}
               onReceipt={(p) =>
                 void navigate({ to: '/receipt/$number', params: { number: p.receiptNo } })
