@@ -231,6 +231,8 @@ export const staffStudentMessages = {
   /** MS-17 Chegirmalar (T-141, BR-18). */
   staffDiscounts: {
     title: 'Chegirmalar',
+    subtitle: 'Kimga qancha berilgan',
+    footer: 'Chegirma berish yoki oʻzgartirish — oʻquvchi kartasida, guruhi bosilganda.',
     empty: 'Amaldagi chegirma yoʻq.',
     by: 'Bergan: {name}',
     formTitle: 'Doimiy chegirma',
