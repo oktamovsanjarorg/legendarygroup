@@ -25,7 +25,7 @@ async function login(page: Page, id: string, startParam: string | null = null) {
 
 /** Birinchi kirishdagi tanishtiruv (boʻlsa) — oxirigacha. */
 async function openHome(page: Page, entry: string) {
-  const button = page.getByRole('button', { name: entry });
+  const button = page.getByRole('button', { name: entry, exact: true });
   await expect(async () => {
     if (await button.isVisible()) return;
     const text = await mainButtonText(page);
@@ -56,9 +56,9 @@ test.describe('Mini App: «Darsga kelolmayman» (MG-08, M-STU-09, FR-ATT-7)', ()
   }) => {
     const { view } = fixtures();
     await login(page, view.guardianTelegramId);
-    await openHome(page, m.simpleHome.absence);
+    await openHome(page, m.childHome.actions.absence);
     await shot(page, 'ota-ona-bosh');
-    await page.getByRole('button', { name: m.simpleHome.absence }).click();
+    await page.getByRole('button', { name: m.childHome.actions.absence }).click();
     await expect(page.getByRole('radio', { name: /^Ertaga/ })).toContainText(
       view.absence.groupName,
     );
@@ -77,9 +77,9 @@ test.describe('Mini App: «Darsga kelolmayman» (MG-08, M-STU-09, FR-ATT-7)', ()
   test('oʻquvchining oʻzi indingi darsni oʻz soʻzi bilan aytadi', async ({ page, browser }) => {
     const { view } = fixtures();
     await login(page, view.studentTelegramId);
-    await openHome(page, a.titleSelf);
+    await openHome(page, m.studentPanel.actions.absence);
     await shot(page, 'oquvchi-bosh');
-    await page.getByRole('button', { name: a.titleSelf }).click();
+    await page.getByRole('button', { name: m.studentPanel.actions.absence, exact: true }).click();
     await page.getByRole('radio', { name: absenceMessages.kinds.other }).click();
     await page.getByLabel(a.otherReason).fill('Musobaqaga boraman');
     await shot(page, 'oquvchi-kelolmayman');

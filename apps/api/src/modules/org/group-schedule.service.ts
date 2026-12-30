@@ -12,6 +12,7 @@ import { and, eq, gte, inArray, isNull, lt, or } from 'drizzle-orm';
 import { type AuditContext, AuditService } from '../../common/audit/audit.service.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
+import { OutboxService } from '../outbox/index.js';
 import { StaffDirectoryService } from '../rbac/index.js';
 import { assertSlotsDisjoint } from './group-validation.js';
 import { GroupsQueryService } from './groups-query.service.js';
@@ -41,6 +42,7 @@ export class GroupScheduleService {
     @Inject(GroupsService) private readonly groups: GroupsService,
     @Inject(GroupsQueryService) private readonly query: GroupsQueryService,
     @Inject(LessonSyncService) private readonly lessons: LessonSyncService,
+    @Inject(OutboxService) private readonly outbox: OutboxService,
   ) {}
 
   async replaceSchedule(
@@ -88,6 +90,12 @@ export class GroupScheduleService {
         role: input.role,
         fromDate: input.from,
       });
+      if (input.role === 'main')
+        await this.outbox.publish(
+          'GroupMainTeacherAssigned',
+          { groupId: id, teacherId: input.teacherId },
+          tx,
+        );
       return input;
     });
   }

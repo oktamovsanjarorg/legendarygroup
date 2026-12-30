@@ -52,7 +52,7 @@ export function ConfirmSheet(p: {
 export function ChoiceSection<T extends string>(p: {
   title: string;
   value: T | null;
-  options: readonly { value: T; label: string; hint?: string }[];
+  options: readonly { value: T; label: string; hint?: string | undefined }[];
   footer?: ReactNode;
   onChange: (v: T) => void;
 }) {

@@ -24,6 +24,7 @@ import type { StudentManageProps } from '../screens/staff/student-manage.js';
 import { StudentNumbers, StudentPayments } from '../screens/staff/student-numbers.js';
 import { useMe } from '../session/session.js';
 import { ErrorNotice } from './notice.js';
+import { StudentTitulCodes } from './titul-codes.js';
 import { StudentHeadBar, useStudentTab } from './staff-student-head.js';
 
 type StudentCard = NonNullable<ReturnType<typeof useStudentCard>['data']>;
@@ -140,6 +141,7 @@ export function StaffStudentPage() {
             billingPending={d.billingPending}
             guardians={d.guardians}
             numbers={<CardNumbers id={id} card={d} />}
+            titul={<StudentTitulCodes id={id} canEdit={canManage && d.archivedAt === null} />}
             absences={<Absences id={id} />}
             info={<StudentInfo s={d.student} />}
             onGuardian={!canManage && d.archivedAt === null ? open.onGuardian : undefined}

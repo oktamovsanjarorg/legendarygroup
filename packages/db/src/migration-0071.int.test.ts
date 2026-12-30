@@ -3,19 +3,36 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { loadRootEnv } from './env.js';
 import { createTempDb, type TempDb } from './testing.js';
 
-/** T-560 migratsiya (expand): yozishmadagi 📎 — `chat_messages.file_id`, `file_name`. */
+/** T-558 migratsiya 0071 (expand): `join_invites` va `student_join_requests.invite_id`. */
 let tmp: TempDb;
 let sql: postgres.Sql;
-let owner: string;
+let user: string;
+let group: string;
+let student: string;
+
+const one = async (q: Promise<postgres.RowList<postgres.Row[]>>) => (await q)[0]!['id'] as string;
+const invite = (v: { kind: string; studentId?: string; groupId?: string; hash: string }) =>
+  one(sql`
+    INSERT INTO join_invites (id, kind, student_id, group_id, token_hash, created_by, expires_at)
+    VALUES (uuidv7(), ${v.kind}, ${v.studentId ?? null}, ${v.groupId ?? null}, ${v.hash}, ${user}, now())
+    RETURNING id`);
 
 beforeAll(async () => {
   loadRootEnv();
   tmp = await createTempDb();
   sql = postgres(tmp.url, { max: 1, onnotice: () => undefined });
-  const [u] = await sql<{ id: string }[]>`
-    INSERT INTO users (id, full_name, phone) VALUES (uuidv7(), 'Ota', '+998901112233') RETURNING id`;
-  owner = u!.id;
-  await sql`INSERT INTO chat_threads (user_id, last_message_at) VALUES (${owner}, now())`;
+  user = await one(
+    sql`INSERT INTO users (id, full_name, phone) VALUES (uuidv7(), 'Ustoz', '+998901112233') RETURNING id`,
+  );
+  const course = await one(sql`
+    INSERT INTO courses (id, name, default_monthly_price, lesson_duration_min)
+    VALUES (uuidv7(), 'Kurs', 500000, 90) RETURNING id`);
+  group = await one(sql`
+    INSERT INTO groups (id, course_id, name, monthly_price, max_students, start_date, status, grading_config)
+    VALUES (uuidv7(), ${course}, 'G', 500000, 20, '2026-11-01', 'active', '{}') RETURNING id`);
+  student = await one(
+    sql`INSERT INTO students (id, full_name, search_name) VALUES (uuidv7(), 'Ali Vali', 'ali vali') RETURNING id`,
+  );
 });
 
 afterAll(async () => {
@@ -23,36 +40,40 @@ afterAll(async () => {
   await tmp.drop();
 });
 
-const message = (over: { text?: string; fileId?: string }) => sql<{ id: string }[]>`
-  INSERT INTO chat_messages (id, thread_user_id, direction, author_id, text, file_id, file_name, channel)
-  VALUES (uuidv7(), ${owner}, 'in', ${owner}, ${over.text ?? null}, ${over.fileId ?? null},
-    ${over.fileId ? 'vazifa.pdf' : null}, 'app') RETURNING id`;
-
-const file = async () => {
-  const [f] = await sql<{ id: string }[]>`
-    INSERT INTO files (id, s3_key, mime, size, sha256, uploaded_by, purpose)
-    VALUES (uuidv7(), ${`files/${Math.random()}`}, 'application/pdf', 10, ${'a'.repeat(64)}, ${owner}, 'chat')
-    RETURNING id`;
-  return f!.id;
-};
-
-describe('T-560 migratsiya: yozishmaga biriktirilgan fayl', () => {
-  it('oldingi kod yozgan matnli xabar avvalgidek; izohsiz fayl ham yoziladi', async () => {
-    await expect(message({ text: 'Salom' })).resolves.toHaveLength(1);
-    await expect(message({ fileId: await file() })).resolves.toHaveLength(1);
+describe('T-558 migratsiya 0071: join_invites', () => {
+  it('oldingi kod: soʻrov `invite_id`siz yoziladi', async () => {
+    const [r] = await sql`
+      INSERT INTO student_join_requests (id, telegram_id, full_name, phone, phone_verified)
+      VALUES (uuidv7(), 1, 'Ali', '+998901112234', true) RETURNING invite_id`;
+    expect(r).toEqual({ invite_id: null });
   });
 
-  it('matnsiz va faylsiz xabar yozilmaydi; biriktirilgan fayl oʻchirilmaydi', async () => {
-    await expect(message({})).rejects.toThrow(/chat_messages_content_check/);
-    const id = await file();
-    await message({ fileId: id });
-    await expect(sql`DELETE FROM files WHERE id = ${id}`).rejects.toThrow(/file_id/);
-  });
-
-  it('BR-47: xabar oʻzgarmasligi saqlangan', async () => {
-    const [m] = await message({ fileId: await file() });
+  it('turi va egasi mos boʻlishi shart; token takrorlanmaydi', async () => {
+    await invite({ kind: 'student', studentId: student, hash: 'a' });
+    await expect(invite({ kind: 'student', groupId: group, hash: 'b' })).rejects.toThrow(/target/);
     await expect(
-      sql`UPDATE chat_messages SET file_name = 'x' WHERE id = ${m!.id}`,
-    ).rejects.toThrow();
+      invite({ kind: 'group', groupId: group, studentId: student, hash: 'b' }),
+    ).rejects.toThrow(/target/);
+    await expect(invite({ kind: 'guardian', studentId: student, hash: 'b' })).rejects.toThrow();
+    await expect(invite({ kind: 'student', studentId: student, hash: 'a' })).rejects.toThrow(
+      /token_hash/,
+    );
+  });
+
+  it('guruhda bitta amaldagi havola; oʻchirilsa — yangisi mumkin', async () => {
+    const first = await invite({ kind: 'group', groupId: group, hash: 'g1' });
+    await expect(invite({ kind: 'group', groupId: group, hash: 'g2' })).rejects.toThrow(/active/);
+    await sql`UPDATE join_invites SET disabled_at = now() WHERE id = ${first}`;
+    await invite({ kind: 'group', groupId: group, hash: 'g2' });
+  });
+
+  it('oʻquvchi oʻchirilsa havola ham oʻchadi, soʻrov qoladi', async () => {
+    const id = await invite({ kind: 'student', studentId: student, hash: 'c' });
+    await sql`
+      INSERT INTO student_join_requests (id, telegram_id, full_name, phone, phone_verified, invite_id)
+      VALUES (uuidv7(), 2, 'Vali', '+998901112235', true, ${id})`;
+    await sql`DELETE FROM students WHERE id = ${student}`;
+    const rows = await sql`SELECT invite_id FROM student_join_requests WHERE telegram_id = 2`;
+    expect([...rows]).toEqual([{ invite_id: null }]);
   });
 });

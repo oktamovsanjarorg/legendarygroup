@@ -6,7 +6,29 @@ import {
   type ResultsSummary,
   type ResultsToneKind,
 } from '@lg/contracts';
-import { resultsMessages as t } from '@lg/i18n';
+import { capitalize, monthName, monthShort, resultsMessages as t } from '@lg/i18n';
+import type { Span } from './results.js';
+import { shiftPeriod } from './staff-finance.js';
+
+/**
+ * Davr nomi sarlavha yonida: «26-dek», «Dekabr», «Okt–dek»; joriy yildan tashqarisi — yili bilan
+ * («Dekabr 2025», «Mar 2025 – fev 2026»).
+ */
+export function spanLabel(span: Span, v: { period: string; current: string; day: string }): string {
+  const year = v.current.slice(0, 4);
+  const tail = (ym: string) => (ym.startsWith(year) ? '' : ` ${ym.slice(0, 4)}`);
+  if (span === 0) return `${Number(v.day.slice(8))}-${monthShort(v.day)}${tail(v.day)}`;
+  if (span === 1) return `${capitalize(monthName(v.period))}${tail(v.period)}`;
+  const first = shiftPeriod(v.period, -(span - 1));
+  const [a, b] = [capitalize(monthShort(first)), monthShort(v.period)];
+  return first.slice(0, 4) === v.period.slice(0, 4)
+    ? `${a}–${b}${tail(v.period)}`
+    : `${a} ${first.slice(0, 4)} – ${b} ${v.period.slice(0, 4)}`;
+}
+
+/** Davomati yuqorisidan pastiga; maʼlumoti yoʻgʻi — oxirida. */
+export const byAttendance = <R extends { attendancePct: number | null }>(rows: readonly R[]): R[] =>
+  [...rows].sort((a, b) => (b.attendancePct ?? -1) - (a.attendancePct ?? -1));
 
 /** «Natijalar» ekranlari uchun matn va rang (T-214) — fayldagi bilan bir xil qoida. */
 

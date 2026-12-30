@@ -1,5 +1,5 @@
 {
-  "id": "8f266fd7-0f81-4f78-957f-8f16c04a1531",
+  "id": "edf7f488-15b9-4d01-8c3a-cb269c5819e6",
   "prevId": "2c65fd08-18cc-4c85-b961-0f1df9192c28",
   "version": "7",
   "dialect": "postgresql",
@@ -2859,6 +2859,12 @@
           "notNull": true,
           "default": "'pending'"
         },
+        "invite_id": {
+          "name": "invite_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
         "student_id": {
           "name": "student_id",
           "type": "uuid",
@@ -2919,6 +2925,19 @@
         }
       },
       "foreignKeys": {
+        "student_join_requests_invite_id_join_invites_id_fk": {
+          "name": "student_join_requests_invite_id_join_invites_id_fk",
+          "tableFrom": "student_join_requests",
+          "tableTo": "join_invites",
+          "columnsFrom": [
+            "invite_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
         "student_join_requests_student_id_students_id_fk": {
           "name": "student_join_requests_student_id_students_id_fk",
           "tableFrom": "student_join_requests",
@@ -3596,6 +3615,176 @@
         "schedule_slots_dates_check": {
           "name": "schedule_slots_dates_check",
           "value": "\"schedule_slots\".\"valid_to\" IS NULL OR \"schedule_slots\".\"valid_to\" >= \"schedule_slots\".\"valid_from\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.join_invites": {
+      "name": "join_invites",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "student_id": {
+          "name": "student_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "group_id": {
+          "name": "group_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "used_at": {
+          "name": "used_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "disabled_at": {
+          "name": "disabled_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "join_invites_token_hash_uq": {
+          "name": "join_invites_token_hash_uq",
+          "columns": [
+            {
+              "expression": "token_hash",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "join_invites_group_active_uq": {
+          "name": "join_invites_group_active_uq",
+          "columns": [
+            {
+              "expression": "group_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"join_invites\".\"disabled_at\" IS NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "join_invites_student_id_idx": {
+          "name": "join_invites_student_id_idx",
+          "columns": [
+            {
+              "expression": "student_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "join_invites_student_id_students_id_fk": {
+          "name": "join_invites_student_id_students_id_fk",
+          "tableFrom": "join_invites",
+          "tableTo": "students",
+          "columnsFrom": [
+            "student_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "join_invites_group_id_groups_id_fk": {
+          "name": "join_invites_group_id_groups_id_fk",
+          "tableFrom": "join_invites",
+          "tableTo": "groups",
+          "columnsFrom": [
+            "group_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "join_invites_created_by_users_id_fk": {
+          "name": "join_invites_created_by_users_id_fk",
+          "tableFrom": "join_invites",
+          "tableTo": "users",
+          "columnsFrom": [
+            "created_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "join_invites_kind_check": {
+          "name": "join_invites_kind_check",
+          "value": "\"join_invites\".\"kind\" IN ('student', 'group')"
+        },
+        "join_invites_target_check": {
+          "name": "join_invites_target_check",
+          "value": "(\"join_invites\".\"kind\" = 'student') = (\"join_invites\".\"student_id\" IS NOT NULL) AND (\"join_invites\".\"kind\" = 'group') = (\"join_invites\".\"group_id\" IS NOT NULL)"
         }
       },
       "isRLSEnabled": false
@@ -10307,18 +10496,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "file_id": {
-          "name": "file_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "file_name": {
-          "name": "file_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "channel": {
           "name": "channel",
           "type": "text",
@@ -10407,19 +10584,6 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
-        },
-        "chat_messages_file_id_files_id_fk": {
-          "name": "chat_messages_file_id_files_id_fk",
-          "tableFrom": "chat_messages",
-          "tableTo": "files",
-          "columnsFrom": [
-            "file_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -10440,7 +10604,7 @@
         },
         "chat_messages_content_check": {
           "name": "chat_messages_content_check",
-          "value": "\"chat_messages\".\"text\" IS NOT NULL OR \"chat_messages\".\"media_file_id\" IS NOT NULL OR \"chat_messages\".\"file_id\" IS NOT NULL"
+          "value": "\"chat_messages\".\"text\" IS NOT NULL OR \"chat_messages\".\"media_file_id\" IS NOT NULL"
         }
       },
       "isRLSEnabled": false

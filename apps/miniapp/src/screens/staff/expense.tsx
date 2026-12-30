@@ -13,6 +13,7 @@ import {
 } from '@lg/ui-tg';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { NARROW } from './form-kit.js';
 import { type ExpenseForm, expenseReady } from '../../data/staff-finance.js';
 import { ChoiceSection, ConfirmSheet } from './kit.js';
 
@@ -61,7 +62,7 @@ export function ExpenseView(p: ExpenseViewProps) {
     onClick: p.onSave,
   });
   return (
-    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+    <main className={`flex flex-col gap-4 px-3.5 pt-3 pb-6 ${NARROW}`}>
       <h1 className="px-1 text-2xl font-bold text-text">{p.title}</h1>
       <MoneyInput
         label={c.amount}

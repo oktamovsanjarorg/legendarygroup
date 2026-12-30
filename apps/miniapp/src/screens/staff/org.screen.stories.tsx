@@ -1,5 +1,7 @@
+import type { LessonDto } from '@lg/contracts';
 import { DayStrip } from '@lg/ui-tg';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { QrCode } from 'lucide-react';
 import { dayLessons, daySummary } from '../../data/attendance-day.js';
 import { lessonActions } from '../../data/staff-calendar.js';
 import { courseForm } from '../../data/staff-catalog.js';
@@ -10,19 +12,18 @@ import { AttendanceDayView, OldUnmarked } from './attendance-day.js';
 import { GroupMonthView } from './attendance.js';
 import { DayAbsentees } from './day-absentees.js';
 import { HomeLessons } from './home-lessons.js';
-import { CalendarView, LessonView } from './calendar.js';
+import { CalendarView } from './calendar.js';
+import { type LessonActionsProps, LessonSheet, LessonView } from './lesson-card.js';
+import { LessonCancelView } from './lesson-cancel.js';
 import { CatalogView, CourseFormView, courseRows, RoomFormView } from './catalog.js';
 import { GroupFormView, GroupScheduleView, GroupTeacherView } from './group-forms.js';
 import { GroupGradingView } from './group-grading.js';
-import { GroupsView, GroupView } from './groups.js';
+import type { HomeLesson } from '../../data/home-lessons.js';
+import { GroupView, type GroupViewProps } from './group-view.js';
+import { GroupsView } from './groups.js';
 import { HolidaysView } from './holidays.js';
 import { lesson } from './lists-mock.js';
-import {
-  ExtraLessonView,
-  LessonCancelView,
-  LessonReplaceView,
-  LessonWhenView,
-} from './lesson-forms.js';
+import { ExtraLessonView, LessonReplaceView, LessonWhenView } from './lesson-forms.js';
 import { cancelledLesson, course, day, group, groupItem, oldUnmarked, roster } from './org-mock.js';
 
 const meta: Meta = { title: 'miniapp/Xodim/Guruh va darslar (MS-12, 13, 20, 21, 22)' };
@@ -33,6 +34,18 @@ const today = '2026-11-24';
 const rooms = [{ id: 'r1', name: '2-xona', capacity: 16 }];
 const teachers = [{ id: 't1', name: 'Karimov Anvar' }];
 const when = { date: today, startTime: '15:00', endTime: '16:30' };
+
+const now: HomeLesson = {
+  id: 'les1',
+  group: group.name,
+  teacher: 'Karimov Anvar',
+  room: null,
+  start: '15:00',
+  end: '16:30',
+  state: 'mark',
+  came: 0,
+  expected: 11,
+};
 
 const hit = (id: string, name: string, debt: bigint, absent: number) => ({
   id,
@@ -73,6 +86,7 @@ const groups = (items: (typeof groupItem)[]) => (
   <GroupsView
     items={items}
     counts={{ g1: 9 }}
+    tones={new Map([['g1', 'blue']])}
     tabCounts={{ current: items.length, finished: 3 }}
     filter="current"
     query=""
@@ -84,32 +98,56 @@ const groups = (items: (typeof groupItem)[]) => (
   />
 );
 export const MS12_List: Story = { tags: ['primary'], render: () => groups([groupItem]) };
-export const MS12_Empty: Story = { render: () => groups([]) };
-export const MS12_Card: Story = {
-  render: () => (
-    <GroupView
-      group={group}
-      today={today}
-      roster={rosterMore}
-      tags={rosterTags}
-      lessons={[lesson]}
-      canManage
-      canEditPast
-      busy={false}
-      onEdit={noop}
-      onSchedule={noop}
-      onTeacher={noop}
-      onGrading={noop}
-      onEndTeacher={noop}
-      onStatus={noop}
-      onStudent={noop}
-      onLesson={noop}
-      onAttendance={noop}
-      onJournal={noop}
-      onTests={noop}
-    />
-  ),
+const forming = {
+  ...groupItem,
+  id: 'g2',
+  name: 'Ingliz tili A1',
+  status: 'forming' as const,
+  mainTeacher: null,
+  slots: [],
 };
+export const MS12_Forming: Story = { render: () => groups([groupItem, forming]) };
+export const MS12_Empty: Story = { render: () => groups([]) };
+const card = (over: Partial<GroupViewProps>) => (
+  <GroupView
+    group={group}
+    today={today}
+    tab="students"
+    onTab={noop}
+    now={now}
+    onNow={noop}
+    numbers={{ attendance: 87.6, homework: 77.6, tests: 76.7 }}
+    month="Noyabr"
+    roster={rosterMore}
+    tags={rosterTags}
+    lessons={[lesson]}
+    tests={null}
+    canManage
+    busy={false}
+    invite={{ key: 'invite', label: 'Taklif va QR', icon: QrCode, onClick: noop }}
+    onAnnounce={noop}
+    onEdit={noop}
+    onSchedule={noop}
+    onTeacher={noop}
+    onGrading={noop}
+    onEndTeacher={noop}
+    onStatus={noop}
+    onStudent={noop}
+    onLesson={noop}
+    onAttendance={noop}
+    onJournal={noop}
+    {...over}
+  />
+);
+export const MS12_Card: Story = { render: () => card({}) };
+export const MS12_CardMarked: Story = {
+  render: () => card({ now: { ...now, state: 'marked', came: 9 } }),
+};
+export const MS12_CardLoading: Story = {
+  render: () => card({ now: 'loading', roster: undefined, numbers: undefined }),
+};
+export const MS12_Setup: Story = { render: () => card({ tab: 'setup' }) };
+export const MS12_SetupReadOnly: Story = { render: () => card({ tab: 'setup', canManage: false }) };
 export const MS20_New: Story = {
   render: () => (
     <GroupFormView
@@ -184,7 +222,9 @@ export const MS21_Room: Story = {
 export const MS22_Week: Story = {
   render: () => (
     <CalendarView
-      title="noyabr, 2026"
+      range="23–29-noy"
+      tones={new Map([['g1', 'teal']])}
+      now={(l) => l.id === 'les3'}
       week={weekDates(today).map((d, i) => ({
         date: d,
         day: Number(d.slice(8)),
@@ -216,7 +256,9 @@ export const MS22_Week: Story = {
 export const MS22_Empty: Story = {
   render: () => (
     <CalendarView
-      title="noyabr, 2026"
+      range="23–29-noy"
+      tones={new Map([['g1', 'teal']])}
+      now={(l) => l.id === 'les3'}
       week={weekDates(today).map((d) => ({ date: d, day: Number(d.slice(8)) }))}
       selected={today}
       today={today}
@@ -228,25 +270,34 @@ export const MS22_Empty: Story = {
     />
   ),
 };
-export const MS22_Lesson: Story = {
-  render: () => (
-    <LessonView
-      lesson={lesson}
-      can={lessonActions(lesson, today)}
-      busy={false}
-      onAttendance={noop}
-      onGrades={noop}
-      onGroup={noop}
-      onCancel={noop}
-      onMove={noop}
-      onMakeup={noop}
-      onReplace={noop}
-      onRestore={noop}
-    />
-  ),
+const actions = (l: LessonDto): LessonActionsProps => ({
+  lesson: l,
+  can: lessonActions(l, '2026-11-26'),
+  tells: true,
+  busy: false,
+  onAttendance: noop,
+  onGrades: noop,
+  onGroup: noop,
+  onCancel: noop,
+  onMove: noop,
+  onMakeup: noop,
+  onReplace: noop,
+  onRestore: noop,
+});
+export const MS22_Lesson: Story = { render: () => <LessonView {...actions(lesson)} /> };
+/** T-569: telefonda dars bosilganda chiqadigan oyna. */
+export const MS22_Sheet: Story = {
+  render: () => <LessonSheet {...actions(lesson)} today="2026-11-26" onClose={noop} />,
 };
+export const MS22_SheetCancelled: Story = {
+  render: () => <LessonSheet {...actions(cancelledLesson)} today="2026-11-24" onClose={noop} />,
+};
+const cancel = { lesson, saving: false, unsent: false, onSave: noop, onResend: noop };
 export const MS22_Cancel: Story = {
-  render: () => <LessonCancelView saving={false} onSave={noop} />,
+  render: () => <LessonCancelView {...cancel} audience={{ count: 14, failed: false }} />,
+};
+export const MS22_CancelUnsent: Story = {
+  render: () => <LessonCancelView {...cancel} unsent audience={{ count: 14, failed: false }} />,
 };
 export const MS22_Move: Story = {
   render: () => (

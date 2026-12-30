@@ -46,6 +46,8 @@ export const EVENT_TYPES = [
   // T-149 (Q-102): guruh yakunlandi → a'zoliklar yopiladi; davom etdi → joriy oy hisobi.
   'GroupFinished',
   'GroupResumed',
+  // T-554: asosiy ustoz biriktirildi — kodi yoʻq oʻquvchilarga titul kodi beriladi.
+  'GroupMainTeacherAssigned',
 ] as const;
 
 export type EventType = (typeof EVENT_TYPES)[number];
@@ -70,6 +72,7 @@ export interface EventPayloads {
   TicketMessageCreated: { ticketId: string; messageId: string };
   GroupFinished: { groupId: string; date: string };
   GroupResumed: { groupId: string; date: string };
+  GroupMainTeacherAssigned: { groupId: string; teacherId: string };
   LeadSubmitted: { leadId: string };
   AnnouncementCreated: { announcementId: string };
   PaymentSubmissionCreated: { submissionId: string };

@@ -11,10 +11,8 @@ import {
 } from '@lg/ui-tg';
 import { ArrowRightLeft, CalendarDays, LogOut, Percent, Snowflake } from 'lucide-react';
 import { useState } from 'react';
-import type { FirstMonth } from '../../data/first-month.js';
 import { freezeAction } from '../../data/staff-profile.js';
 import { enrollmentDates } from '../../data/staff-student.js';
-import { FirstMonthChoice } from './first-month-choice.js';
 import { EmptyRow, Fields, Screen } from './form-kit.js';
 import { ChoiceSection, ConfirmSheet } from './kit.js';
 
@@ -158,51 +156,6 @@ function GroupChoice(p: {
       options={options(p.groups)}
       onChange={p.onChange}
     />
-  );
-}
-
-export interface EnrollForm {
-  /** Bo'sh — tanlanmagan. */
-  groupId: string;
-  startDate: string;
-}
-
-/** Guruhga yozish (FR-STU-3) — yana bitta guruh yoki qaytgan o'quvchi. */
-export function EnrollView(p: {
-  student: string;
-  groups: readonly GroupOption[];
-  saving: boolean;
-  form: EnrollForm;
-  onForm: (f: EnrollForm) => void;
-  firstMonth?: FirstMonth;
-  onSave: () => void;
-}) {
-  const { groupId, startDate } = p.form;
-  const quote = p.firstMonth?.quote;
-  const ask = quote?.askFullMonth === true;
-  useMainButton({
-    text: c.save,
-    disabled: groupId === '' || startDate === '',
-    loading: p.saving,
-    onClick: p.onSave,
-  });
-  return (
-    <Screen title={c.title} subtitle={p.student}>
-      <GroupChoice
-        groups={p.groups}
-        value={groupId || null}
-        onChange={(id) => p.onForm({ ...p.form, groupId: id })}
-      />
-      <Fields footer={ask ? undefined : c.startHint}>
-        <TextField
-          label={c.startDate}
-          type="date"
-          value={startDate}
-          onChange={(e) => p.onForm({ ...p.form, startDate: e.target.value })}
-        />
-      </Fields>
-      {ask && p.firstMonth && <FirstMonthChoice {...p.firstMonth} quote={quote} />}
-    </Screen>
   );
 }
 

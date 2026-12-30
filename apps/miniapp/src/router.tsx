@@ -1,4 +1,4 @@
-import { createMemoryHistory, createRoute, createRouter } from '@tanstack/react-router';
+import { createMemoryHistory, createRoute, createRouter, redirect } from '@tanstack/react-router';
 import { ForbiddenPage } from './layout.js';
 import { root } from './route-root.js';
 import { resultsRoutes } from './routes-results.js';
@@ -12,6 +12,7 @@ import { family, teacher } from './role-bundles.js';
 import { useMe } from './session/session.js';
 
 const StudentSchedulePage = family('StudentSchedulePage');
+const GuardianSchedulePage = family('GuardianSchedulePage');
 const TeacherSchedulePage = teacher('TeacherSchedulePage');
 const StudentResultsPage = family('StudentResultsPage');
 const GuardianResultsPage = family('GuardianResultsPage');
@@ -37,6 +38,7 @@ const forbidden = createRoute({
 function ScheduleRoute() {
   const me = useMe();
   if (me.activeRole === 'student') return <StudentSchedulePage />;
+  if (me.activeRole === 'guardian') return <GuardianSchedulePage />;
   return <TeacherSchedulePage />;
 }
 
@@ -202,10 +204,20 @@ const guardianTestResult = createRoute({
     return <GuardianTestResultPage testId={testId} />;
   },
 });
-const guardianMore = createRoute({
+// Eski manzillar (T-564): «Koʻproq» sahifasi va xabar sozlamalari yoʻq — ochiq qolgan havola yiqilmaydi.
+const oldMore = createRoute({
   getParentRoute: () => root,
   path: '/more',
-  component: family('GuardianMorePage'),
+  beforeLoad: () => {
+    throw redirect({ to: '/', replace: true });
+  },
+});
+const oldNotifications = createRoute({
+  getParentRoute: () => root,
+  path: '/notifications',
+  beforeLoad: () => {
+    throw redirect({ to: '/settings', replace: true });
+  },
 });
 
 // Xodim (staff - admin/director)
@@ -225,12 +237,6 @@ const guardianAbsence = createRoute({
   path: '/absence',
   component: AbsenceRoute,
 });
-const guardianNotifySettings = createRoute({
-  getParentRoute: () => root,
-  path: '/notifications',
-  component: family('GuardianNotifySettingsPage'),
-});
-
 const routeTree = root.addChildren([
   home,
   settings,
@@ -261,11 +267,11 @@ const routeTree = root.addChildren([
   guardianPayments,
   guardianReceipt,
   guardianTestResult,
-  guardianMore,
+  oldMore,
   guardianPay,
   guardianSubmission,
   guardianAbsence,
-  guardianNotifySettings,
+  oldNotifications,
   ...staffRoutes,
   ...chatRoutes,
   ...resultsRoutes,

@@ -18,27 +18,39 @@ import {
   useStartAttempt,
 } from '../data/online-tests.js';
 import { QueryView } from '../data/query-view.js';
-import { useCurrentStudent } from '../data/student-panel.js';
+import { useCurrentStudent, useStudentResults } from '../data/student-panel.js';
+import { studentTests } from '../data/student-tests.js';
 import { AttemptSheetView } from '../screens/student/attempt-sheet.js';
-import { OnlineTestsView } from '../screens/student/online-tests.js';
+import { StudentTestsView } from '../screens/student/online-tests.js';
 import { TestResultView } from '../screens/student/test-result.js';
 import { useOnline } from '../use-online.js';
-import { ResultsLocked } from './results-locked.js';
+import { isParentRequired, ResultsLocked } from './results-locked.js';
 
 const m = t.onlineTest;
 
-/** M-STU-06 */
+/** M-STU-06: onlayn va qogʻoz testlar; qogʻozlari kelmasa ham onlaynlari ishlayveradi. */
 export function StudentOnlineTestsPage() {
   const query = useMyTests();
+  const nowMs = useClock().nowMs();
   const navigate = useNavigate();
+  const student = useCurrentStudent().data;
+  const results = useStudentResults(student?.id, student?.guardianTelegram !== false);
   const open = (i: MyOnlineTestItem) =>
     void navigate({
       to: actionOf(i) === 'result' ? '/tests/$testId/result' : '/tests/$testId',
       params: { testId: i.testId },
     });
+  const failed = results.isError && !results.data && !isParentRequired(results.error);
   return (
     <QueryView query={query}>
-      {(items) => <OnlineTestsView items={items} onOpen={open} />}
+      {(items) => (
+        <StudentTestsView
+          tests={studentTests(items, results.data?.progress.testResults)}
+          nowMs={nowMs}
+          onOpen={open}
+          onRetry={failed ? () => void results.refetch() : undefined}
+        />
+      )}
     </QueryView>
   );
 }

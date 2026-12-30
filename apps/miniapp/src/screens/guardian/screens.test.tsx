@@ -1,11 +1,10 @@
-import { NBSP } from '@lg/i18n';
+import { miniappMessages, NBSP } from '@lg/i18n';
 import { TelegramProvider } from '@lg/ui-tg';
 import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { GuardianHomeView } from './home.js';
-import { CARD, CHILD_TABS, CHILDREN } from './mock.js';
+import { CARD, CHILD_TABS } from './mock.js';
 import { PayView } from './pay.js';
 import { PaymentsView } from './payments.js';
 import { SubmissionView } from './submission.js';
@@ -14,120 +13,120 @@ afterEach(cleanup);
 const wrap = (wa: FakeWebApp, ui: ReactNode) =>
   render(<TelegramProvider webApp={wa}>{ui}</TelegramProvider>);
 const noop = () => undefined;
+const m = miniappMessages.pay;
 
-describe('MG-06 Toʻlov qilish (FR-PAY-3)', () => {
-  it("summa qarz bilan to'ldiriladi; chek tayyor bo'lmaguncha Yuborish yopiq", async () => {
+const active = (wa: FakeWebApp, on: boolean) =>
+  waitFor(() => expect(wa.MainButton.params.is_active).toBe(on));
+const amount = () => screen.getByLabelText(m.amount) as HTMLInputElement;
+const openComment = () => fireEvent.click(screen.getByRole('button', { name: /^Izoh yozish/ }));
+
+describe('MG-06 Toʻlash (FR-PAY-3)', () => {
+  const pay = (over: Partial<Parameters<typeof PayView>[0]> = {}) => (
+    <PayView
+      childTabs={CHILD_TABS}
+      childId="c1"
+      onChild={noop}
+      debt={650_000n}
+      card={CARD}
+      file={{ kind: 'empty' }}
+      onPickFile={noop}
+      onSubmit={noop}
+      {...over}
+    />
+  );
+
+  it('summa qarz bilan toʻldiriladi; chek tanlanmaguncha «Yuborish» oʻchiq va sababi yozilgan', async () => {
     const wa = createFakeWebApp();
-    wrap(
-      wa,
-      <PayView
-        childTabs={CHILD_TABS}
-        childId="c1"
-        onChild={noop}
-        debt={650_000n}
-        card={CARD}
-        file={{ kind: 'empty' }}
-        onPickFile={noop}
-        onSubmit={vi.fn()}
-      />,
+    const r = wrap(wa, pay());
+    expect(amount().value).toBe(`650${NBSP}000`);
+    await active(wa, false);
+    expect(wa.MainButton.params.text).toBe(m.send);
+    expect(screen.getByText(m.required)).toBeTruthy();
+    expect(screen.getByText(m.waitReceipt)).toBeTruthy();
+    r.rerender(
+      <TelegramProvider webApp={wa}>
+        {pay({ file: { kind: 'uploading', name: 'chek.jpg', percent: 40 } })}
+      </TelegramProvider>,
     );
-    expect((screen.getByLabelText('Summa') as HTMLInputElement).value).toBe(`650${NBSP}000`);
-    await waitFor(() => expect(wa.MainButton.params.is_active).toBe(false));
+    await active(wa, false);
+    r.rerender(
+      <TelegramProvider webApp={wa}>
+        {pay({ file: { kind: 'ready', name: 'chek.jpg' } })}
+      </TelegramProvider>,
+    );
+    await active(wa, true);
+    expect(screen.getByText(m.picked)).toBeTruthy();
+    expect(screen.queryByText(m.waitReceipt)).toBeNull();
+    // Tugma bitta: qobiq chizadi, sahifa ichida takrorlanmaydi.
+    expect(screen.queryByRole('button', { name: m.send })).toBeNull();
   });
 
-  it('T-544: qarz keyin yuklansa yoki farzand almashsa — summa shu farzand qarzi, yozilgan izoh qoladi', async () => {
+  it('T-544: qarz keyin yuklansa yoki farzand almashsa — summa shu farzand qarzi, yozilgan izoh qoladi', () => {
     const wa = createFakeWebApp();
     const onChild = vi.fn();
     const view = (childId: string, debt: bigint) => (
-      <TelegramProvider webApp={wa}>
-        <PayView
-          childTabs={CHILD_TABS}
-          childId={childId}
-          onChild={onChild}
-          debt={debt}
-          card={CARD}
-          file={{ kind: 'empty' }}
-          onPickFile={noop}
-          onSubmit={noop}
-        />
-      </TelegramProvider>
+      <TelegramProvider webApp={wa}>{pay({ childId, debt, onChild })}</TelegramProvider>
     );
-    const amount = () => (screen.getByLabelText('Summa') as HTMLInputElement).value;
     const r = render(view('c1', 0n));
-    expect(amount()).toBe('');
+    expect(amount().value).toBe('');
+    expect(screen.getByText(m.noAmount)).toBeTruthy();
     r.rerender(view('c1', 650_000n));
-    expect(amount()).toBe(`650${NBSP}000`);
-    fireEvent.change(screen.getByLabelText('Summa'), { target: { value: '100000' } });
-    fireEvent.change(screen.getByLabelText('Izoh (ixtiyoriy)'), { target: { value: 'yanvar' } });
+    expect(amount().value).toBe(`650${NBSP}000`);
+    fireEvent.change(amount(), { target: { value: '100000' } });
+    openComment();
+    fireEvent.change(screen.getByRole('textbox', { name: m.comment }), {
+      target: { value: 'yanvar' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: m.commentDone }));
     fireEvent.click(screen.getByRole('tab', { name: 'Sardor' }));
     expect(onChild).toHaveBeenCalledWith('c2');
     r.rerender(view('c2', 400_000n));
-    expect(amount()).toBe(`400${NBSP}000`);
-    expect((screen.getByLabelText('Izoh (ixtiyoriy)') as HTMLTextAreaElement).value).toBe('yanvar');
+    expect(amount().value).toBe(`400${NBSP}000`);
+    expect(screen.getByRole('button', { name: /^Izoh yozish/ }).textContent).toContain('yanvar');
   });
 
-  it('chek tayyor → summani oʻzgartirib yuborish: bigint va farzand uzatiladi', async () => {
+  it('oldindan toʻlagan (qarzi manfiy) — summa boʻsh, summasiz yuborilmaydi', async () => {
     const wa = createFakeWebApp();
+    wrap(wa, pay({ debt: -150_000n, file: { kind: 'ready', name: 'a.pdf' } }));
+    expect(amount().value).toBe('');
+    await active(wa, false);
+  });
+
+  it('chek tayyor → summani oʻzgartirib, izohsiz yuborish: bigint va farzand uzatiladi', async () => {
     const onSubmit = vi.fn();
-    wrap(
-      wa,
-      <PayView
-        childTabs={CHILD_TABS}
-        childId="c1"
-        onChild={noop}
-        debt={650_000n}
-        card={CARD}
-        file={{ kind: 'ready', name: 'chek.jpg' }}
-        onPickFile={noop}
-        onSubmit={onSubmit}
-      />,
-    );
-    fireEvent.change(screen.getByLabelText('Summa'), { target: { value: '1300000' } });
-    await waitFor(() => expect(wa.MainButton.params.is_active).toBe(true));
+    const wa = createFakeWebApp();
+    wrap(wa, pay({ file: { kind: 'ready', name: 'chek.jpg' }, onSubmit }));
+    fireEvent.change(amount(), { target: { value: '1300000' } });
+    await active(wa, true);
     act(() => wa.MainButton.click());
     expect(onSubmit).toHaveBeenCalledWith({ childId: 'c1', amount: 1_300_000n, comment: '' });
   });
+
+  it('yuborilyapti — ikkinchi marta bosilmaydi; yuborilmadi — sababi tugma tepasida', async () => {
+    const file = { kind: 'ready' as const, name: 'chek.jpg' };
+    const busy = createFakeWebApp();
+    const onSubmit = vi.fn();
+    wrap(busy, pay({ file, sending: true, onSubmit }));
+    await active(busy, false);
+    expect(busy.MainButton.params.text).toBe(m.sending);
+    cleanup();
+    const failed = createFakeWebApp();
+    wrap(failed, pay({ file, error: 'Internet yoʻq' }));
+    expect(screen.getByRole('alert').textContent).toBe('Internet yoʻq');
+    await active(failed, true);
+  });
+
+  it('karta raqami 4 talab boʻlinadi, nusxa — boʻshliqsiz', () => {
+    const writeText = vi.fn(async () => undefined);
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+    wrap(createFakeWebApp(), pay({ card: { number: '8600123456789012', holder: 'X' } }));
+    fireEvent.click(screen.getByText('8600 1234 5678 9012'));
+    expect(writeText).toHaveBeenCalledWith('8600123456789012');
+    vi.unstubAllGlobals();
+  });
 });
 
-describe('MG-01 / MG-07 MainButton', () => {
-  it("qarz bo'lsa — «To'lash», avansda — yo'q", async () => {
-    const wa = createFakeWebApp();
-    const r = wrap(
-      wa,
-      <GuardianHomeView items={CHILDREN} selected="c1" onSelect={noop} onPay={noop} />,
-    );
-    // Tab ildizi (Q-113): MainButton emas — kontentdagi tugma, pastki menyu siljimaydi.
-    expect(screen.getByRole('button', { name: 'Toʻlash' })).toBeTruthy();
-    expect(wa.MainButton.params.is_visible).toBeFalsy();
-    r.rerender(
-      <TelegramProvider webApp={wa}>
-        <GuardianHomeView items={CHILDREN} selected="c2" onSelect={noop} onPay={noop} />
-      </TelegramProvider>,
-    );
-    expect(screen.queryByRole('button', { name: 'Toʻlash' })).toBeNull();
-  });
-
-  it('T-227: «Oxirgi natija» → Natijalar; natija boʻlmasa blok yoʻq', () => {
-    const onResults = vi.fn();
-    const last = { title: 'Unit 5', date: new Date(0), value: '76%' };
-    const view = (p: { last?: typeof last }) => (
-      <GuardianHomeView
-        items={CHILDREN}
-        selected="c1"
-        onSelect={noop}
-        onPay={noop}
-        onResults={onResults}
-        {...p}
-      />
-    );
-    const wa = createFakeWebApp();
-    const r = wrap(wa, view({ last }));
-    fireEvent.click(screen.getByRole('button', { name: /Unit 5/ }));
-    expect(onResults).toHaveBeenCalledOnce();
-    r.rerender(<TelegramProvider webApp={wa}>{view({})}</TelegramProvider>);
-    expect(screen.queryByText('Oxirgi natija')).toBeNull();
-  });
-
+describe('MG-07 MainButton', () => {
   it('«Qayta yuborish» faqat rad etilgan chekda (BR-13)', async () => {
     const wa = createFakeWebApp();
     const s = { childName: 'A', amount: 1n, sentAt: new Date(0) };

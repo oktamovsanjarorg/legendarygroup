@@ -1,9 +1,12 @@
+import type { StudentProgressResponse } from '@lg/contracts';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { studentStats } from '../../data/student-numbers.js';
 import { OfflineFrame, STUDENT_TABS, stateStories, TabRoot } from '../story-kit.js';
-import { NO_TESTS, PROGRESS } from './mock.js';
+import { LESSON, PROGRESS, TODAY } from './mock.js';
 import { StudentResultsView } from './results.js';
 
-const noop = () => undefined;
+const stats = (progress: StudentProgressResponse | null) =>
+  studentStats({ progress, tests: [], lessons: progress ? [LESSON] : [] }, TODAY);
 
 const meta: Meta = {
   title: 'miniapp/Oʻquvchi/M-STU-03 Natijalar',
@@ -18,18 +21,30 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Guruhdagi oʻrin, baholar dinamikasi va testlar (D4). */
+/** Guruhdagi oʻrin, oy kunlari va bitta grafik. */
 export const Default: Story = {
   tags: ['primary'],
-  render: () => <StudentResultsView onReport={noop} tests={NO_TESTS} progress={PROGRESS} />,
+  render: () => <StudentResultsView stats={stats(PROGRESS)} />,
 };
-export const Empty: Story = {
-  render: () => <StudentResultsView onReport={noop} tests={NO_TESTS} progress={null} />,
+/** Hali bitta dars va bitta baho. */
+export const OneGrade: Story = {
+  render: () => (
+    <StudentResultsView
+      stats={stats({
+        ...PROGRESS,
+        rank: null,
+        gradesTrend: PROGRESS.gradesTrend.slice(0, 1),
+        attendanceTrend: PROGRESS.attendanceTrend.slice(0, 1),
+        testResults: [],
+      })}
+    />
+  ),
 };
+export const Empty: Story = { render: () => <StudentResultsView stats={stats(null)} /> };
 export const Offline: Story = {
   render: () => (
     <OfflineFrame>
-      <StudentResultsView onReport={noop} tests={NO_TESTS} progress={PROGRESS} />
+      <StudentResultsView stats={stats(PROGRESS)} />
     </OfflineFrame>
   ),
 };

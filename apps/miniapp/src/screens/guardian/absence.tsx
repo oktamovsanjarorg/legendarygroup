@@ -27,7 +27,7 @@ export function absenceDayTitle(date: string, today: string): string {
 
 const DAY_CLASS = {
   on: 'border-primary bg-bg',
-  off: 'border-transparent bg-bg active:bg-surface-alt',
+  off: 'border-transparent bg-bg transition-colors active:bg-surface-alt desk:border-border desk:hover:border-primary/40',
 } as const;
 
 function DayOption(p: { day: AbsenceDay; today: string; on: boolean; onPick: () => void }) {
@@ -197,7 +197,7 @@ export function AbsenceView(p: Props) {
   });
   if (p.sent) return <Sent sent={p.sent} today={p.today} onAgain={p.onAgain} />;
   return (
-    <main className="flex flex-col gap-4 p-3 pb-8">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-8 desk:@container">
       <header className="px-1">
         <h1 className="text-2xl font-bold text-text">{p.self ? a.titleSelf : a.title}</h1>
         <p className="text-base text-text-muted">{a.hint}</p>
@@ -206,10 +206,10 @@ export function AbsenceView(p: Props) {
       {p.days.length === 0 ? (
         <p className="rounded-xl bg-bg p-4 text-center text-lg text-text-muted">{a.noDays}</p>
       ) : (
-        <>
+        <div className="flex flex-col gap-4 @2xl:grid @2xl:grid-cols-2 @2xl:items-start @2xl:gap-5">
           <Days days={p.days} today={p.today} date={date} onPick={setPicked} />
           <Reasons kind={kind} text={text} onKind={setKind} onText={setText} />
-        </>
+        </div>
       )}
     </main>
   );
