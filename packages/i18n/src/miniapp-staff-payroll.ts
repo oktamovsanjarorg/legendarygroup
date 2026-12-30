@@ -47,7 +47,7 @@ export const staffPayrollMessages = {
       per_lesson: 'Oʻrinbosar darslari',
       bonus: 'Bonus',
       penalty: 'Jarima',
-      advance: 'Avans ushlandi',
+      advance: 'Avans',
       adjustment: 'Tuzatish',
     },
     days: '{days}/{total} kun uchun',

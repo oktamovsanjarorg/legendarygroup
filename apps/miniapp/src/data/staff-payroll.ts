@@ -9,7 +9,7 @@ import type {
   TeacherContract,
   TeacherContractType,
 } from '@lg/contracts';
-import { capitalize, formatMoney, miniappMessages as t } from '@lg/i18n';
+import { capitalize, formatDate, formatMoney, miniappMessages as t } from '@lg/i18n';
 import { useQuery } from '@tanstack/react-query';
 import { useApi } from './deps.js';
 import { shiftPeriod } from './staff-finance.js';
@@ -54,6 +54,14 @@ function fixedHint(d: Record<string, unknown>): string {
     .join(' · ');
 }
 
+/** «15-dekabr»; ustidan izoh yozilgan boʻlsa — u ham (serverning standart yozuvi takrorlanmaydi). */
+function advanceHint(i: PayrollItem): string {
+  const given = i.details['givenAt'];
+  const date = typeof given === 'string' ? formatDate(atTashkent(given, '12:00')) : '';
+  const note = i.note === 'Avans ushlab qolindi' ? '' : (i.note ?? '');
+  return [date, note].filter(Boolean).join(' · ');
+}
+
 /** Qator izohi: qanday hisoblangani (FR-SAL-2). Qo'lda yozilganida — sabab. */
 export function itemHint(i: PayrollItem): string {
   const d = i.details;
@@ -63,6 +71,7 @@ export function itemHint(i: PayrollItem): string {
     return c.subLessons
       .replace('{n}', String(num(d['substituteLessons'])))
       .replace('{sum}', sum(d['rate']));
+  if (i.kind === 'advance') return advanceHint(i);
   return i.note ?? '';
 }
 
