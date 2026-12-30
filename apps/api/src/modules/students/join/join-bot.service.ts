@@ -7,7 +7,6 @@ import { CLOCK_TOKEN } from '../../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../../common/db/db.tokens.js';
 import { NotificationCardService } from '../../notifications/index.js';
 import { GuardianInvitesService } from '../guardian-invites.service.js';
-import { ParentInviteNoticeService } from '../parent-invite-notice.service.js';
 import { FamilyFixService } from './family-fix.service.js';
 import { type FamilyFix, familyData, parseFamilyData, parseJoinData } from './join-codec.js';
 import { JoinAlreadyDone, JoinQueryService } from './join-query.service.js';
@@ -27,7 +26,6 @@ export class JoinBotService {
     @Inject(JoinQueryService) private readonly query: JoinQueryService,
     @Inject(NotificationCardService) private readonly cards: NotificationCardService,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
-    @Inject(ParentInviteNoticeService) private readonly parent: ParentInviteNoticeService,
   ) {}
 
   async decide(telegramId: bigint, data: string): Promise<BotJoinDecideResult> {
@@ -63,7 +61,6 @@ export class JoinBotService {
   /** T-232 tuzatish + kartani hamma xodimda yopish (karta kaliti — `join-linked-<bekor tugmasi>-`). */
   private async applyFix(actor: JoinActor, telegramId: bigint, fix: FamilyFix): Promise<string> {
     const text = await this.fixes.apply(actor, fix);
-    if (fix.op === 'guardianIsStudent') await this.parent.afterLink(fix.studentId);
     const line = withWho(text, await this.query.userName(actor.userId), this.clock.now());
     const undo =
       'guardianId' in fix

@@ -3,65 +3,61 @@ import { miniappMessages as t } from '@lg/i18n';
 import { TelegramProvider } from '@lg/ui-tg';
 import { createFakeWebApp } from '@lg/ui-tg/testing';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { liveList, visitOf } from '../../data/parent-connect.js';
+import { ParentConnectView } from './parent-connect.js';
 import { ParentlessView } from './parentless.js';
 
 afterEach(cleanup);
 const p = t.parentless;
+const wrap = (ui: ReactNode) =>
+  render(<TelegramProvider webApp={createFakeWebApp()}>{ui}</TelegramProvider>);
 const data: GuardianCoverage = {
   total: 12,
-  withoutParent: 5,
-  onBot: { count: 2, ready: 2, lastSentAt: null },
-  offBot: 3,
+  withoutParent: 1,
   groups: [{ groupId: 'g1', name: 'IELTS B1', offBot: 3 }],
-};
-const wrap = (d: GuardianCoverage) => {
-  const on = { onRemind: vi.fn(), onGroup: vi.fn() };
-  render(
-    <TelegramProvider webApp={createFakeWebApp()}>
-      <ParentlessView data={d} busy={false} note={null} {...on} />
-    </TelegramProvider>,
-  );
-  return on;
+  students: [{ studentId: 's1', fullName: 'Aliyev Sardor', groups: ['IELTS B1'] }],
 };
 
 describe('F-01 «Ota-onasi botda yoʻq» (Q-9 a)', () => {
-  it('yuborish faqat tasdiqdan keyin; guruh bosilsa — QR oynasi', () => {
-    const on = wrap(data);
-    fireEvent.click(screen.getByRole('button', { name: p.remind.replace('{n}', '2') }));
-    expect(on.onRemind).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: p.remindAction }));
-    expect(on.onRemind).toHaveBeenCalledOnce();
-    fireEvent.click(screen.getByRole('button', { name: /IELTS B1/ }));
+  it('guruh bosilsa — QR sahifasi, oʻquvchi bosilsa — profili', () => {
+    const on = { onGroup: vi.fn(), onStudent: vi.fn() };
+    wrap(<ParentlessView data={data} {...on} />);
+    fireEvent.click(screen.getByRole('button', { name: /3 bola/ }));
     expect(on.onGroup).toHaveBeenCalledWith('g1');
-  });
-
-  it('hammasiga yaqinda yuborilgan boʻlsa — tugma yopiq, sana koʻrinadi', () => {
-    wrap({ ...data, onBot: { count: 2, ready: 0, lastSentAt: '2026-12-29T10:00:00.000Z' } });
-    expect(screen.getByRole('button', { name: p.allSent })).toHaveProperty('disabled', true);
-    expect(screen.getByText(/Oxirgi yuborilgan/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Aliyev Sardor/ }));
+    expect(on.onStudent).toHaveBeenCalledWith('s1');
   });
 
   it('hamma ulangan boʻlsa — boʻsh holat', () => {
-    wrap({ ...data, withoutParent: 0, offBot: 0, groups: [], onBot: { ...data.onBot, count: 0 } });
+    const none = { ...data, withoutParent: 0, groups: [], students: [] };
+    wrap(<ParentlessView data={none} onGroup={vi.fn()} onStudent={vi.fn()} />);
     expect(screen.getByText(p.empty)).toBeTruthy();
   });
 
-  it('QR oynasi: oldin botda boʻlgan sanalmaydi; yangi kirgan tepada, holati oʻzgaradi', () => {
-    const kid = (studentId: string, onBot = false, parentOnBot = false) => ({
+  it('QR sahifasi: son va faqat botga kirganlar; bosilsa — profili', () => {
+    const onStudent = vi.fn();
+    const kid = (studentId: string, onBot: boolean) => ({
       studentId,
       fullName: studentId,
       onBot,
-      parentOnBot,
+      parentOnBot: false,
     });
-    const visit = visitOf('live-1', [kid('a', true), kid('b'), kid('c')]);
-    const one = liveList(visit, [kid('a', true), kid('b', true), kid('c')], 1000);
-    expect([one.total, one.joined.map((x) => x.state)]).toEqual([2, ['justNow']]);
-    const two = liveList(visit, [kid('a', true), kid('b', true), kid('c', true, true)], 20_000);
-    expect(two.joined.map((x) => [x.studentId, x.state])).toEqual([
-      ['c', 'done'],
-      ['b', 'waiting'],
-    ]);
+    wrap(
+      <ParentConnectView
+        name="IELTS B1"
+        qr={null}
+        students={[kid('Kirgan', true), kid('Kirmagan', false)]}
+        unknown={[]}
+        busy={false}
+        onAdd={vi.fn()}
+        onWho={vi.fn()}
+        onStudent={onStudent}
+      />,
+    );
+    expect(screen.getByText('2 tadan 1 tasi kirdi')).toBeTruthy();
+    expect(screen.queryByText('Kirmagan')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Kirgan/ }));
+    expect(onStudent).toHaveBeenCalledWith('Kirgan');
   });
 });

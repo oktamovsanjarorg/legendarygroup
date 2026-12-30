@@ -13,42 +13,23 @@ export const staffWorkMessages = {
     uploading: 'Yuklanmoqda…',
   },
   /** MS-11 Bogʻlanish soʻrovlari (T-135, FR-AUTH-1). */
-  /** F-01 (Q-9 a): ota-onasi botda yoʻq oʻquvchilar: soʻrov yuborish va guruh QR oynasi. */
+  /** F-01 (Q-9 a): ota-onasi botda yoʻq oʻquvchilar va guruh QR sahifasi. */
   parentless: {
     title: 'Ota-onasi botda yoʻq',
-    summary: '{n} bolaning ota-onasiga xabar bormayapti',
-    selfOn: 'bola botda bor.',
-    selfOnHint: 'Ota-onasini oʻzi ulaydi.',
-    selfOff: 'bola botga kirmagan.',
-    selfOffHint: 'Darsda QR koʻrsating.',
-    remind: '{n} bolaga yuborish',
-    remindHint: 'Botda «Ota-onangizni ulang» degan xabar boradi.',
-    remindAsk: '{n} bolaga yuborilsinmi?',
-    remindRule: 'Bir bolaga 3 kunda bir martadan koʻp bormaydi.',
-    remindAction: 'Yuborish',
-    reminded: '{n} bolaga yuborildi',
-    lastSent: 'Oxirgi yuborilgan: {date}',
-    allSent: 'Yuborilgan',
+    groups: 'Guruh QR',
+    students: 'Oʻquvchilar',
     group: '{n} bola',
     empty: 'Hamma oʻquvchining ota-onasi ulangan',
     emptyHint: 'Yangi oʻquvchi qoʻshilganda, ota-onasi ulanmagan boʻlsa, shu yerda chiqadi.',
   },
-  /** Guruhning umumiy QR oynasi: kirganlar jonli koʻrinadi. */
+  /** Guruh QR sahifasi: kirganlar jonli koʻrinadi. */
   parentConnect: {
     count: '{total} tadan {n} tasi kirdi',
-    allOn: 'Hamma botda',
-    scan: 'Hamma bir yoʻla kamerasini tutadi',
-    justNow: 'Hozirgina kirdi',
-    waiting: 'Ota-onasi kutilmoqda',
-    done: 'Ota-onasi ham ulandi',
-    parentOnly: 'Ota-onasi ulandi',
-    unknown: 'Roʻyxatda topilmadi',
+    parentOn: 'Ota-onasi ulangan',
     add: 'Qoʻshish',
     who: 'Bu kim?',
     addNew: 'Yangi oʻquvchi qilib qoʻshish',
     stranger: 'Begona',
-    close: 'Yopish',
-    list: 'Kirganlar',
   },
   linkReq: {
     title: 'Bogʻlanish soʻrovlari',

@@ -1955,3 +1955,9 @@
 - **Bajarildi:** hamma faol oʻquvchi bitta qidiruvda; yozilish farqlari (`names.ts`); kod + oʻxshash ism va bitta harf xato (`name-distance.ts`); «Faylda: …» izohi va «bu bola emas» (`reject`); soʻrash sababi aniq. Migratsiya yoʻq, eslab qolingan javoblar kaliti oʻzgarmadi.
 - **Tekshirildi:** 300 ta oʻylab topilgan ismda xato bolaga biriktirish — 0; egasining haqiqiy fayli sinov bazasida: 38 qatordan 37 tasi oʻzi topildi, 0 ta soʻraldi, 1 tasi arxivda.
 - Testlar: `student-match*.test.ts`, `test-import.int.test.ts`, `excel-import.int.test.ts`, `teacher-excel-import.test.tsx`.
+
+### ✅ T-594 · «Ota-onasi botda yoʻq» soddalashtirildi (T-592 oʻrniga)
+
+- **Sabab (egasi, 2026-12-30):** koʻk ekran, tushuntirish matnlari va ommaviy xabar kerak emas; ota-onaga havola oʻquvchi profilidan beriladi. **Bajaruvchi:** Claude
+- **Qilindi:** guruh QR — oddiy sahifa (QR, «N tadan M tasi kirdi», kirganlar); asosiy sahifa — guruhlar va oʻquvchilar roʻyxati (bosilsa profil). «N bolaga yuborish», 3 kunlik qoida, `parent_invite` xabari olib tashlandi; botdagi «Ota-onangizni ulang» tugmasi avvalgidek. Migratsiya 0075 xabar turini roʻyxatdan chiqaradi (0074 prodga chiqib boʻlgan edi).
+- Testlar: `guardian-coverage.int.test.ts`, `parentless.test.tsx`.

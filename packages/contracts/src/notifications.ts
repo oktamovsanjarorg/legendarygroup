@@ -24,8 +24,6 @@ export const NOTIFICATION_TYPES = [
   'report_file',
   // T-229: oʻquvchini ustoz qabul qildi — oʻquvchiga («Ota-onangizni ulang» tugmasi bilan).
   'student_accepted',
-  // Botda bor, ota-onasi yoʻq oʻquvchiga: ota-onasini ulashni soʻrash.
-  'parent_invite',
   // ADR 0012: ota-ona/oʻquvchi yozdi — xodimga karta (Reply — javob).
   'chat_message',
   // ADR 0012: markaz javobi — ota-ona/oʻquvchiga.

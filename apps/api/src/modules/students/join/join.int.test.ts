@@ -169,7 +169,7 @@ describe('T-229: bot soʻrovi', () => {
     expect(cards[0]?.body).not.toContain(formatPhone('+998934440155'));
   });
 
-  it('ustoz «Bogʻlash» (oʻz guruhidagi) → ulanadi, oʻquvchiga «qabul qilindi» va ota-onani ulash soʻrovi', async () => {
+  it('ustoz «Bogʻlash» (oʻz guruhidagi) → ulanadi, oʻquvchiga «qabul qilindi» + «Ota-onangizni ulang»', async () => {
     const card = (await cardsFor(teacherId)).find((c) => c.title?.includes('Dilnura'));
     const link = actionsOf(card?.payload).find((b) => b.text.startsWith('🔗'))!;
     const r = await press(TEACHER_TG, link.data);
@@ -178,12 +178,13 @@ describe('T-229: bot soʻrovi', () => {
     const [s] = await db.select().from(students).where(eq(students.id, knownId));
     const [u] = await db.select().from(users).where(eq(users.id, s!.userId!));
     expect(u?.telegramId).toBe(TG + 2n);
-    const sent = await db.select().from(notifications).where(eq(notifications.userId, u!.id));
-    const invite = sent.find((n) => n.type === 'parent_invite');
-    expect(actionsOf(invite?.payload)).toEqual([
-      { text: '📤 Ota-onamga yuborish', data: 'inv:me' },
+    const [welcome] = await db
+      .select()
+      .from(notifications)
+      .where(and(eq(notifications.userId, u!.id), eq(notifications.type, 'student_accepted')));
+    expect(actionsOf(welcome?.payload)).toEqual([
+      { text: '👨‍👩‍👧 Ota-onangizni ulang', data: 'inv:me' },
     ]);
-    expect(sent.some((n) => n.type === 'student_accepted')).toBe(true);
     const again = await press(ADMIN_TG, link.data);
     expect(again.toast).toMatch(/^Allaqachon bajarilgan: .+/);
     expect(again.result).toBe(`ℹ️ ${again.toast}`);
