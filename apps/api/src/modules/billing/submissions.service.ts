@@ -14,7 +14,7 @@ import { type Clock, canReviewSubmission } from '@lg/domain';
 import { type AuditContext, AuditService } from '../../common/audit/audit.service.js';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
-import { botMessages } from '@lg/i18n';
+import { botMessages, formatMoney } from '@lg/i18n';
 import type { RequestUser } from '../auth/index.js';
 import { FilesService } from '../files/index.js';
 import { OutboxService } from '../outbox/index.js';
@@ -191,7 +191,7 @@ export class SubmissionsService {
 
     await notifyGuardian(this.db, this.telegramOutbox, {
       guardianId: row.guardianId,
-      text: botMessages.submission.confirmed.replace('{number}', result.receiptNumber),
+      text: await this.noticeText(row, finalAmount, 'confirmed', result.receiptNumber),
       dedupeKey: `sub:confirmed:${id}`,
     });
 
@@ -236,11 +236,25 @@ export class SubmissionsService {
 
     await notifyGuardian(this.db, this.telegramOutbox, {
       guardianId: row.guardianId,
-      text: botMessages.submission.rejected.replace('{reason}', input.reason),
+      text: await this.noticeText(row, row.amountClaimed, 'rejected', input.reason),
       dedupeKey: `sub:rejected:${id}`,
     });
 
     return { success: true };
+  }
+
+  /** Kim uchun va qancha: ikki farzandli ota-ona, yoki xodim summani tuzatgan boʻlsa ham aniq. */
+  private async noticeText(
+    row: PaymentSubmissionRow,
+    amount: bigint,
+    kind: 'confirmed' | 'rejected',
+    detail: string,
+  ): Promise<string> {
+    const student = (await this.repo.findEnrichedById(row.id))?.studentName ?? '';
+    return botMessages.submission[kind]
+      .replace('{student}', () => student)
+      .replace('{amount}', formatMoney(amount))
+      .replace(/\{(number|reason)\}/, () => detail);
   }
 
   private serializeSingle(row: PaymentSubmissionRow, duplicateWarning?: string): PaymentSubmission {

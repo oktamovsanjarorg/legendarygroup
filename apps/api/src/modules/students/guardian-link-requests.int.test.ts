@@ -299,6 +299,7 @@ describe('Ota-ona onboarding va bogʻlanish soʻrovlari (T-110 / FR-AUTH-1)', ()
       const mine = tasks.filter((n) => n.dedupeKey === `link-request-${id}-${managerId}`);
       expect(mine.map((n) => n.type)).toEqual(['staff_task']);
       expect(mine[0]?.body).toContain('Yangi Ota');
+      expect(mine[0]?.payload).toMatchObject({ appLink: 'lnk' }); // T-580
 
       expect((await approve(id, { studentId, relation: 'father' })).statusCode).toBe(200);
       await dispatchEvents(t, db, 'GuardianLinkApproved');

@@ -116,7 +116,7 @@ describe('T-222: ota-ona taklif havolasi', () => {
     expect(accepted).toHaveLength(1);
     expect(guardianCalls).toHaveLength(0);
     const texts = calls.map((c) => String(c['text']));
-    expect(texts.some((x) => x.includes('ota-ona sifatida ulandingiz'))).toBe(true);
+    expect(texts.some((x) => x.includes('ota-onasi sifatida ulandingiz'))).toBe(true);
     expect(JSON.stringify(calls.at(-1)?.['reply_markup'])).toContain('web_app');
 
     // Token bir marta ishlatiladi: keyingi kontakt — oddiy oqim

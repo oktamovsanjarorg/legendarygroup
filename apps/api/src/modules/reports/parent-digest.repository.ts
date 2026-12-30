@@ -18,7 +18,7 @@ import {
   testScoreSql,
 } from '@lg/db';
 import { tashkentDayRange, scorePercent } from '@lg/domain';
-import { and, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 
 export interface GuardianStudentLink {
@@ -157,12 +157,18 @@ export class ParentDigestRepository {
   async getStudentBillingStatus(
     studentId: string,
     today: string,
-  ): Promise<{ status: 'paid' | 'pending' | 'overdue'; debtAmount: bigint }> {
-    const openInvoices = await this.db
+  ): Promise<{
+    status: 'paid' | 'pending' | 'overdue';
+    debtAmount: bigint;
+    /** Muddati oʻtgan qismi; qolgani — hali toʻlash vaqti kelmagan hisob. */
+    overdueAmount: bigint;
+    /** Muddati oʻtmaganlardan eng yaqini. */
+    nextDueDate: string | null;
+  }> {
+    const rows = await this.db
       .select({
         total: invoiceOutstandingSql(invoices.id, invoices.total),
         dueDate: invoices.dueDate,
-        status: invoices.status,
       })
       .from(invoices)
       .where(
@@ -170,22 +176,18 @@ export class ParentDigestRepository {
           eq(invoices.studentId, studentId),
           inArray(invoices.status, ['open', 'partially_paid']),
         ),
-      );
-
-    if (openInvoices.length === 0) {
-      return { status: 'paid', debtAmount: 0n };
-    }
-
-    let debt = 0n;
-    let hasOverdue = false;
-    for (const inv of openInvoices) {
-      debt += BigInt(inv.total);
-      if (inv.dueDate < today) hasOverdue = true;
-    }
-
+      )
+      .orderBy(asc(invoices.dueDate));
+    const open = rows
+      .map((r) => ({ dueDate: r.dueDate, total: BigInt(r.total) }))
+      .filter((r) => r.total > 0n);
+    const sum = (list: typeof open) => list.reduce((acc, r) => acc + r.total, 0n);
+    const overdue = open.filter((r) => r.dueDate < today);
     return {
-      status: hasOverdue ? 'overdue' : 'pending',
-      debtAmount: debt,
+      status: overdue.length > 0 ? 'overdue' : open.length > 0 ? 'pending' : 'paid',
+      debtAmount: sum(open),
+      overdueAmount: sum(overdue),
+      nextDueDate: open.find((r) => r.dueDate >= today)?.dueDate ?? null,
     };
   }
 

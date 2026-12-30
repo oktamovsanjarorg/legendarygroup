@@ -7,7 +7,7 @@ import type {
   TeacherTestItem,
   TestResultsResponse,
 } from '@lg/contracts';
-import { closeDb, enrollments, notifications, outboxEvents, tests } from '@lg/db';
+import { closeDb, enrollments, notifications, outboxEvents, studentGuardians, tests } from '@lg/db';
 import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CronJobs } from '../../common/scheduler/cron-jobs.js';
@@ -105,6 +105,20 @@ describe('T-535 onlayn natija oʻzi yetib boradi (2-xato, FR-GRD-5/6)', () => {
         ),
       );
     expect(events).toHaveLength(1);
+  });
+
+  it('T-580: «Xabar oladi» oʻchirilgan ota-onaga natija xabari bormaydi', async () => {
+    const mute = (notify: boolean) =>
+      w.db.update(studentGuardians).set({ notify }).where(eq(studentGuardians.studentId, both.id));
+    const id = await give({ groupIds: [w.g1], studentIds: [] });
+    await w.solve(id, both.token, 'abcdc');
+    await mute(false);
+    try {
+      await close(id);
+      expect(await parentMessages(id)).toHaveLength(0);
+    } finally {
+      await mute(true);
+    }
   });
 
   it('kimdir hali yechayotgan boʻlsa kutadi; natija boʻlmasa eʼlon qilinmaydi', async () => {

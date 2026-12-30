@@ -252,7 +252,7 @@ describe('T-113: "Kelmadi/kech qoldi" xabari ota-onaga (FR-ATT-3, BR-31, BR-10)'
       );
 
     expect(correctionNotifs.length).toBe(1);
-    expect(correctionNotifs[0]?.title).toContain('Farzandingiz darsda');
+    expect(correctionNotifs[0]?.title).toBe('Davomat tuzatildi');
     expect(correctionNotifs[0]?.body).toContain('Uzr, xatolik yuz bergan');
   });
 
@@ -345,8 +345,8 @@ describe('T-113: "Kelmadi/kech qoldi" xabari ota-onaga (FR-ATT-3, BR-31, BR-10)'
         ),
       );
     expect(corr.map((n) => n.type)).toEqual(['attendance_correction']);
-    expect(corr[0]?.title).toContain('kechikib keldi');
-    expect(corr[0]?.body).toContain('20 daqiqa kechikib keldi');
+    expect(corr[0]?.title).toBe('Davomat tuzatildi');
+    expect(corr[0]?.body).toContain('20 daqiqa kechikib kelgan');
   });
 
   it('8. Oyna ichida "kelmadi" → "kechikdi": tuzatish emas, oyna oxirida oddiy "kechikdi" xabari', async () => {
@@ -454,7 +454,7 @@ describe('BR-30, BR-31: dars kunidan keyin tuzatilgan davomat xabari', () => {
     at(`${addDays(TODAY, 1)}T08:00:00+05:00`);
     await noticeProcessor.process(delayed!.data as { lessonId: string; studentId: string });
     const corr = (await sent(id)).find((n) => n.type === 'attendance_correction');
-    expect(corr?.body).toContain(' kuni');
+    expect(corr?.body).toContain(' kecha ');
     expect(corr?.body).not.toContain('bugun');
   });
 

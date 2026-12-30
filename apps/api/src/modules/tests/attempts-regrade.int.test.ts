@@ -8,6 +8,7 @@ import {
   createDb,
   type Database,
   seed,
+  studentGuardians,
   students,
   testAttempts,
 } from '@lg/db';
@@ -194,6 +195,22 @@ describe('T-277 qayta baholash (BR-46)', () => {
     // Oʻquvchining oʻzi va ulangan ota-onasi
     expect(sent).toHaveLength(2);
     expect(sent[0]?.body).toContain('4 → 5 ball');
+  });
+
+  it('T-580: «Xabar oladi» oʻchirilgan ota-onaga ball xabari bormaydi, oʻquvchiga boradi', async () => {
+    const id = await submitted();
+    const { studentId } = (await result(id))!;
+    const mute = (notify: boolean) =>
+      db.update(studentGuardians).set({ notify }).where(eq(studentGuardians.studentId, studentId));
+    await mute(false);
+    try {
+      await call('POST', `tests/${id}/publish`, teacher);
+      await call('POST', `tests/${id}/questions/5/void`, teacher);
+      await deliverKeyChanged(id);
+      expect(await changedSent(id)).toHaveLength(1);
+    } finally {
+      await mute(true);
+    }
   });
 
   it("ball o'zgarmasa: test_results versiyasi oshmaydi, audit va xabar yo'q; noto'g'ri savol raqami 400", async () => {

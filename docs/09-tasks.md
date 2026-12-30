@@ -1860,3 +1860,13 @@
 
 - **Sabab (egasi, 2026-12-30):** haftalik xulosada «Oʻrtacha baho: 0» ketgan (haftada bitta, qiymati 0 boʻlgan uy vazifasi). **Talablar:** FR-RPT-2, FR-RPT-3 · **Bajaruvchi:** Claude
 - **Bajarildi:** maʼlumoti yoʻq qator (uy vazifasi/faollik oʻrtachasi yoʻq yoki 0, dars yoʻq, test yoʻq) haftalik va oylik xabarda hamda PDF'da chiqmaydi; ilovada oʻrtacha va oxirgi baho 0 oʻrniga «—». Bazadagi baholar, reyting va xodim sahifalari oʻzgarmagan.
+
+### ✅ T-580 · Botdan ketadigan hamma xabar koʻrib chiqildi, aniq xatolar tuzatildi
+
+- **Sabab (egasi, 2026-12-30):** «Telegramdan kelayotgan xabarlarni har birini koʻrib chiq». **Talablar:** BR-13, BR-31, FR-RPT-2, FR-RPT-3, FR-ATT-5 · **Bogʻliqlik:** T-579 · **Bajaruvchi:** Claude
+- **Hisobotlar:** muddati kelmagan toʻlov «Qarzdorlik» emas — summa va «… gacha»; oylikda oy nomi, «11/12 dars», hamma test; maʼlumoti yoʻq farzand uchun oylik ketmaydi; matndagi xom havola olib tashlandi (tugma bor); PDF — sana dd.mm.yyyy, test va savol-javob qatorlari, uzun izoh boʻlinadi.
+- **Davomat:** tuzatish sarlavhasi bitta («Davomat tuzatildi»), oʻylab topilgan 15/0 daqiqa yoʻq, xom sana va «guruh guruh» yoʻq; kechagi dars — «kecha».
+- **Toʻlov cheki:** tasdiq va radda kim uchun, qancha; radda qayta yuborish yoʻli.
+- **Kimga:** test natijasi va ball oʻzgarishi «Xabar oladi» oʻchirilgan ota-onaga bormaydi. Xodim xabarlaridagi tugma kerakli ekranni ochadi (davomat, cheklar, ulanish soʻrovlari).
+- **Bot:** boʻsh «Sabab:», xom `<i>`/`&amp;` yoʻq; «-ga/-ka» xatosi yoʻq; kunlik xulosada «—» qatori chiqmaydi.
+- Testlar: `notification.policy.test.ts`, `parent-digest-text.test.ts`, `reports.int.test.ts`, `submissions.int.test.ts`, `test-publish.int.test.ts`, `attempts-regrade.int.test.ts`, `typed-phone.test.ts`.

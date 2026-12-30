@@ -69,7 +69,11 @@ async function onNormalStart(
 
   if (status.status === 'rejected') {
     await ctx.reply(
-      t.parentOnboarding.rejectedBody.replace('{reason}', escapeHtml(status.rejectReason ?? '')),
+      t.parentOnboarding.rejectedBody.replace('{reason}', () =>
+        status.rejectReason
+          ? t.parentOnboarding.rejectedReason.replace('{reason}', () => status.rejectReason ?? '')
+          : '',
+      ),
       { reply_markup: shareKeyboard() },
     );
     return;
@@ -221,7 +225,10 @@ export function registerStaffOnboarding(
     await ctx.answerCallbackQuery();
     const phone = await store.get(contactKey(ctx.from.id));
     if (!phone) {
-      await ctx.reply(t.parentOnboarding.welcomeBody, { reply_markup: shareKeyboard() });
+      await ctx.reply(t.parentOnboarding.welcomeBody, {
+        parse_mode: 'HTML',
+        reply_markup: shareKeyboard(),
+      });
       return;
     }
     // T-223: yozilgan raqam — bazadagi ota-onaga avtomatik ulanmaydi, faqat admin soʻrovi

@@ -267,6 +267,9 @@ export const ParentDigestReportSchema = z.object({
     .object({
       status: z.enum(['paid', 'pending', 'overdue']),
       debtAmount: z.string(),
+      /** Muddati oʻtgan qismi (T-580): qolgani — hali toʻlash vaqti kelmagan. */
+      overdueAmount: z.string(),
+      nextDueDate: z.string().nullable(),
     })
     .nullable(),
   testResults: z.array(

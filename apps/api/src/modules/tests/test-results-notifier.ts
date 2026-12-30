@@ -42,6 +42,7 @@ export class TestResultsNotifier implements OnModuleInit {
             results.map((r) => r.studentId),
           ),
           isNotNull(guardians.userId),
+          eq(studentGuardians.notify, true), // «Xabar oladi» (T-191)
         ),
       );
     let sent = 0;
