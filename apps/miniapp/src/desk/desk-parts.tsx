@@ -103,7 +103,7 @@ export function TopBar(p: {
         >
           <Search className="size-4 shrink-0" aria-hidden />
           <span className="min-w-0 flex-1 truncate text-left">{d.search}</span>
-          <kbd className="rounded border border-border bg-bg @max-2xl:hidden px-1.5 font-sans text-[11px] leading-5">
+          <kbd className="shrink-0 rounded border border-border bg-bg @max-2xl:hidden px-1.5 font-sans text-[11px] leading-5">
             {p.mod} K
           </kbd>
         </button>

@@ -19,6 +19,12 @@ describe('Pastki panel ichki sahifalarda (T-545)', () => {
       ['/staff/groups/1', MORE_PATH],
       ['/tests/1', MORE_PATH],
       ['/settings', MORE_PATH],
+      ['/staff/link-requests', '/'],
+      ['/staff/approvals/1', '/'],
+      ['/staff/queue', '/'],
+      ['/staff/forecasts', '/staff/finance'],
+      ['/staff/parentless', '/staff/search'],
+      ['/staff/holidays', MORE_PATH],
     ] as const)
       expect([path, activeTab(tabs, path)]).toEqual([path, tab]);
   });

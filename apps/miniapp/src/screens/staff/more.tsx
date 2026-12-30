@@ -67,10 +67,10 @@ export const quickActions = (
     onClick: () => onOpen(i),
   }));
 
-/** «Xodimlar, kassa, kurslar va yana 13 ta» — ichida nima borligi bir qarashda. */
-const PREVIEW: readonly StaffMenuKey[] = ['people', 'cash', 'courses'];
+/** «Qiziqqanlar, xodimlar, kassa va yana 5 ta» — ichida nima borligi bir qarashda. */
+const PREVIEW: readonly StaffMenuKey[] = ['leads', 'people', 'cash'];
 export function otherPreview(other: StaffMenu['other']): string {
-  const all = other.flatMap((g) => g.items);
+  const all = other.flat();
   const first = all.filter((i) => PREVIEW.includes(i.key));
   const rest = all.filter((i) => !first.includes(i));
   const shown = [...PREVIEW.flatMap((key) => first.filter((i) => i.key === key)), ...rest].slice(
@@ -140,7 +140,7 @@ export interface StaffOtherViewProps {
   onOpen: (item: StaffMenuItem) => void;
 }
 
-/** Kam ishlatiladigan bandlar (T-545). Qidiruv hamma ruxsat etilgan banddan topadi. */
+/** Kam ishlatiladigan bandlar (T-545, T-572). Qidiruv hamma ruxsat etilgan banddan topadi. */
 export function StaffOtherView({ menu, counts, onOpen }: StaffOtherViewProps) {
   const [query, setQuery] = useState('');
   const q = normalizeUz(query.trim());
@@ -158,14 +158,8 @@ export function StaffOtherView({ menu, counts, onOpen }: StaffOtherViewProps) {
       </div>
       {q === '' && (
         <div className={`${GRID} @4xl:grid-cols-3`}>
-          {menu.other.map((g) => (
-            <MenuRows
-              key={g.section}
-              title={m.sections[g.section]}
-              items={g.items}
-              counts={counts}
-              onOpen={onOpen}
-            />
+          {menu.other.map((items) => (
+            <MenuRows key={items[0]?.key} items={items} counts={counts} onOpen={onOpen} />
           ))}
         </div>
       )}

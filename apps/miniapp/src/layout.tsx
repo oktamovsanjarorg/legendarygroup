@@ -66,7 +66,7 @@ export function AppLayout() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const wide = useWide();
   const me = useMe();
-  const { tabs, side } = useNavModel();
+  const { tabs, side, hidden } = useNavModel();
   const showSide = wide && side.some((g) => g.items.length > 0);
   const bottom = useBottomNav(path, tabs, showSide);
   const { leave, sheet } = useLeaveGuard();
@@ -84,7 +84,7 @@ export function AppLayout() {
       <ParentBar />
       <ExpandBanner on={!wide && side.length > 1} />
       {showSide ? (
-        <DeskShell path={sidePath(path, split)} side={side} onBack={onBack}>
+        <DeskShell path={sidePath(path, split)} side={side} hidden={hidden} onBack={onBack}>
           {split ? (
             <SplitView {...split} path={path} />
           ) : (

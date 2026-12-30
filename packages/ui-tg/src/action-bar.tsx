@@ -75,7 +75,7 @@ export function DeskActionBar() {
   const { buttons } = useActions();
   if (!buttons) return null;
   return (
-    <div className="sticky bottom-0 z-10 border-t border-border bg-surface/95 px-4 py-3 backdrop-blur">
+    <div className="sticky bottom-0 z-10 border-t border-border bg-surface px-4 py-3">
       <div className="mx-auto flex w-full max-w-md gap-2">{buttons}</div>
     </div>
   );
