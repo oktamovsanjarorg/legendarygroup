@@ -99,6 +99,8 @@ export interface Haptic {
   error(): void;
   warning(): void;
   selection(): void;
+  /** Yengil zarba: chegaraga yetildi. */
+  tap(): void;
 }
 
 /** Haptic (11-ux §4.2): muvaffaqiyat/xato/holat almashtirish. Qo'llanmasa — jim. */
@@ -110,6 +112,7 @@ export function haptic(wa: WebApp): Haptic {
     error: () => on && h.notificationOccurred('error'),
     warning: () => on && h.notificationOccurred('warning'),
     selection: () => on && h.selectionChanged(),
+    tap: () => on && h.impactOccurred?.('light'),
   };
 }
 
