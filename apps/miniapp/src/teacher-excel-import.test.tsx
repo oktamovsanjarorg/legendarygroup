@@ -136,7 +136,8 @@ describe('T-586 Excel fayldagi natijalarni koʻrib chiqish', () => {
     const date = screen.getByLabelText<HTMLInputElement>(m.date);
     fireEvent.change(date, { target: { value: '2027-01-05' } });
     fireEvent.blur(date);
-    expect(date.value).toBe('2026-11-10');
+    // Kompyuterda sana ilovaning oʻz yozuvida (kk.oo.yyyy).
+    expect(date.value).toBe('10.11.2026');
     expect(bodies(calls, 'PATCH')).toHaveLength(1);
   });
 

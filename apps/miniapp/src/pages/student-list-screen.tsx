@@ -1,7 +1,8 @@
 import { errorText } from '@lg/ui-core';
 import { miniappMessages as t } from '@lg/i18n';
-import { ErrorState, ListItem, Section } from '@lg/ui-tg';
+import { ErrorState, ListItem, Section, useWide } from '@lg/ui-tg';
 import { useState } from 'react';
+import { useNarrowList } from '../desk/pane.js';
 import { useStudentCounts } from '../data/staff-students.js';
 import { type RosterStudent, rosterView } from '../data/student-roster.js';
 import { useRosterFilters, useStudentRoster } from '../data/use-student-roster.js';
@@ -41,6 +42,8 @@ export function StudentListScreen(p: {
   invite?: boolean;
 }) {
   const [filters, setFilters] = useRosterFilters();
+  const wide = useWide();
+  const table = !useNarrowList() && wide;
   const [invited, setInvited] = useState<RosterStudent | null>(null);
   const roster = useStudentRoster(filters);
   const { counts, found } = useStudentCounts(filters.q);
@@ -67,6 +70,7 @@ export function StudentListScreen(p: {
         onOpen={p.onOpen}
         onNew={p.onNew}
         onInvite={p.invite ? setInvited : undefined}
+        table={table}
       />
       {invited && (
         <StudentInviteSheet id={invited.id} name={invited.name} onClose={() => setInvited(null)} />

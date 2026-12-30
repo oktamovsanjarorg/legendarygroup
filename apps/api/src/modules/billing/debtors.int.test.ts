@@ -174,6 +174,22 @@ describe('Qarzdorlik va Eslatmalar (T-208, FR-PAY-7, BR-20, 21, 22)', () => {
     expect(data.totalDebt).toBe('90000000'); // 600,000 + 300,000
   });
 
+  it('BR-21 jadval tartibi serverda: qarz, ism, kechikish; sahifalar bitta tartibni davom ettiradi', async () => {
+    const list = async (q: string) =>
+      (await call('GET', `billing/debtors?${q}`, 'admin')).json<DebtorListResponse>();
+    const debts = async (q: string) => (await list(q)).items.map((d) => Number(d.debt));
+    const asc = await debts('sort=debt&dir=asc');
+    expect(asc).toEqual([...asc].sort((a, b) => a - b));
+    expect(await debts('sort=debt&dir=desc')).toEqual([...asc].reverse());
+    const names = (await list('sort=name&dir=asc')).items.map((d) => d.name);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'uz')));
+    const first = await list('sort=name&dir=desc&limit=1');
+    const second = await list(`sort=name&dir=desc&limit=1&cursor=${first.nextCursor ?? ''}`);
+    expect([first.items[0]?.name, second.items[0]?.name]).toEqual([...names].reverse().slice(0, 2));
+    expect(first.totalDebt).toBe(second.totalDebt);
+    expect((await call('GET', 'billing/debtors?sort=phone', 'admin')).statusCode).toBe(400);
+  });
+
   it('BR-22 kritik qarz tekshiruvi toʻgʻri ishlaydi', async () => {
     const res = await call('GET', 'billing/debtors', 'director');
     const data = res.json<DebtorListResponse>();

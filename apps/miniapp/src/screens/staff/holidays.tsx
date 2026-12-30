@@ -1,6 +1,6 @@
 import type { HolidayDto } from '@lg/contracts';
 import { formatYmd, miniappMessages as t } from '@lg/i18n';
-import { EmptyState, ListItem, Section, TextField, useMainButton } from '@lg/ui-tg';
+import { EmptyState, ListItem, Section, TextField, useMainButton, useWide } from '@lg/ui-tg';
 import { useState } from 'react';
 import { Fields, Screen } from './form-kit.js';
 import { ConfirmSheet, StepBar } from './kit.js';
@@ -20,16 +20,15 @@ export interface HolidaysViewProps {
 function AddHoliday(p: Pick<HolidaysViewProps, 'today' | 'saving' | 'onAdd'>) {
   const [date, setDate] = useState('');
   const [name, setName] = useState('');
-  useMainButton({
-    text: c.addHoliday,
-    visible: date >= p.today && name.trim().length >= 2,
-    loading: p.saving,
-    onClick: () => {
-      p.onAdd({ date, name: name.trim() });
-      setDate('');
-      setName('');
-    },
-  });
+  const wide = useWide();
+  const ready = date >= p.today && name.trim().length >= 2;
+  const add = () => {
+    p.onAdd({ date, name: name.trim() });
+    setDate('');
+    setName('');
+  };
+  // Kompyuterda tugma maydonlarning ostida, telefonda — pastda.
+  useMainButton({ text: c.addHoliday, visible: ready && !wide, loading: p.saving, onClick: add });
   return (
     <Fields title={c.addHoliday} footer={c.holidayHint}>
       <TextField
@@ -45,6 +44,16 @@ function AddHoliday(p: Pick<HolidaysViewProps, 'today' | 'saving' | 'onAdd'>) {
         value={name}
         onChange={(e) => setName(e.target.value)}
       />
+      {wide && (
+        <button
+          type="button"
+          disabled={!ready || p.saving}
+          onClick={add}
+          className="h-11 self-start rounded-[14px] bg-primary px-4 text-[15px] font-semibold text-primary-text disabled:opacity-50"
+        >
+          {c.addHoliday}
+        </button>
+      )}
     </Fields>
   );
 }
@@ -52,16 +61,22 @@ function AddHoliday(p: Pick<HolidaysViewProps, 'today' | 'saving' | 'onAdd'>) {
 /** MS-22 Bayramlar: shu kuni dars yo'q (BR-3/BR-5); o'tgani o'zgarmaydi. */
 export function HolidaysView(p: HolidaysViewProps) {
   const [removing, setRemoving] = useState<HolidayDto | null>(null);
+  const wide = useWide();
   return (
-    <Screen title={c.holidays}>
+    <Screen title={c.holidays} narrow>
       <StepBar
         label={c.year.replace('{y}', String(p.year))}
         prevLabel={c.prevYear}
         nextLabel={c.nextYear}
         onStep={p.onYear}
       />
+      {wide && <AddHoliday today={p.today} saving={p.saving} onAdd={p.onAdd} />}
       {p.items.length === 0 ? (
-        <EmptyState title={c.noHolidays} />
+        wide ? (
+          <p className="px-1 text-[15px] text-text-muted">{c.noHolidays}</p>
+        ) : (
+          <EmptyState title={c.noHolidays} />
+        )
       ) : (
         <Section>
           {p.items.map((h) => {
@@ -80,7 +95,7 @@ export function HolidaysView(p: HolidaysViewProps) {
           })}
         </Section>
       )}
-      <AddHoliday today={p.today} saving={p.saving} onAdd={p.onAdd} />
+      {!wide && <AddHoliday today={p.today} saving={p.saving} onAdd={p.onAdd} />}
       <ConfirmSheet
         open={removing !== null}
         title={c.deleteHoliday}

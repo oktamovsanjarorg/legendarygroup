@@ -92,6 +92,42 @@ describe('GET /billing/payments/history (T-153, MS-24)', () => {
     }
   });
 
+  it('tartib serverda: summa va ism boʻyicha, sahifalab ham; usul boʻyicha jami', async () => {
+    const make = async (fullName: string, amount: string, method: string) => {
+      const studentId = (await call('POST', 'students', 'admin', { fullName })).json<{
+        id: string;
+      }>().id;
+      await call('POST', 'billing/payments', 'admin', { studentId, amount, method });
+    };
+    await make('Oʻrin Aliyev', '900000', 'bank');
+    await make('Anvar Karimov', '10000', 'bank');
+
+    const byAmount = await history('&view=paid&sort=amount&dir=asc');
+    const amounts = byAmount.items.map((x) => Number(x.amount));
+    expect(amounts).toEqual([...amounts].sort((a, b) => a - b));
+
+    const byName = await history('&view=paid&sort=name&dir=asc');
+    expect(byName.items[0]?.student).toBe('Anvar Karimov');
+    for (const sort of ['name&dir=asc', 'name&dir=desc', 'amount&dir=desc', 'date&dir=asc']) {
+      const whole = await history(`&sort=${sort}`);
+      const ids: string[] = [];
+      let cursor = '';
+      do {
+        const page = await history(`&sort=${sort}&limit=2${cursor}`);
+        ids.push(...page.items.map((x) => x.id));
+        cursor = page.nextCursor ? `&cursor=${page.nextCursor}` : '';
+      } while (cursor);
+      expect(ids).toEqual(whole.items.map((x) => x.id));
+    }
+
+    // Usul filtri jami summaga taʼsir qiladi, usullar boʻyicha taqsimotga — yoʻq.
+    const all = await history();
+    const filtered = await history('&method=bank');
+    expect(filtered.total).toBe('910000');
+    expect(filtered.byMethod).toEqual(all.byMethod);
+    expect(all.byMethod.bank).toBe('910000');
+  });
+
   it('forbidden: ustoz (403), ota-ona (403); kelishmagan davr — 400', async () => {
     for (const role of ['teacher', 'guardian'] as const) {
       const res = await call('GET', `billing/payments/history?from=${today}&to=${today}`, role);

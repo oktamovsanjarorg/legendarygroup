@@ -1,4 +1,6 @@
 import { type InputHTMLAttributes, type ReactNode, useId } from 'react';
+import { DateField } from './date-field.js';
+import { useWide } from './desk.js';
 
 interface RowFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'children'> {
   label: string;
@@ -10,7 +12,20 @@ interface RowFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'chi
  * Karta ichidagi ramkasiz maydon: tepada kichik yorliq, ostida yozuv. Butun qator bosiladi.
  * Xato — shu qatorning oʻzida (11-ux §4.8).
  */
-export function RowField({ label, hint, error, id, className = '', ...props }: RowFieldProps) {
+export function RowField(p: RowFieldProps) {
+  const wide = useWide();
+  if (wide && p.type === 'date') {
+    const { type: _type, ...date } = p;
+    return (
+      <li className="px-3.5 py-2.5">
+        <DateField {...date} />
+      </li>
+    );
+  }
+  return <PlainRow {...p} />;
+}
+
+function PlainRow({ label, hint, error, id, className = '', ...props }: RowFieldProps) {
   const auto = useId();
   const inputId = id ?? auto;
   const note = error ?? hint;

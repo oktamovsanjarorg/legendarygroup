@@ -1,4 +1,6 @@
 import { type InputHTMLAttributes, type TextareaHTMLAttributes, useId } from 'react';
+import { DateField } from './date-field.js';
+import { useWide } from './desk.js';
 import { FIELD_BOX, FIELD_LABEL } from './field-style.js';
 
 interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
@@ -70,7 +72,13 @@ interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 /** Bir qatorli maydon (nom, sana, son) — yorliq ko'rinadi, xato maydon ostida (11-ux §4.8). */
-export function TextField({ label, hint, error, id, className = '', ...props }: TextFieldProps) {
+export function TextField(p: TextFieldProps) {
+  const wide = useWide();
+  // Kompyuterda sana — ilovaning o'z taqvimi; telefonda tizimniki qoladi.
+  return wide && p.type === 'date' ? <DateField {...p} /> : <PlainField {...p} />;
+}
+
+function PlainField({ label, hint, error, id, className = '', ...props }: TextFieldProps) {
   const auto = useId();
   const inputId = id ?? auto;
   return (

@@ -2,13 +2,14 @@ import { miniappMessages as t } from '@lg/i18n';
 import {
   BottomSheet,
   FilterBar,
+  FilterSelect,
   Pills,
   PrimaryButton,
   SectionTitle,
   Segmented,
   useBackButton,
 } from '@lg/ui-tg';
-import { SlidersHorizontal } from 'lucide-react';
+import { SlidersHorizontal, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import {
   type FanOption,
@@ -28,7 +29,7 @@ const c = t.students;
 const ALL = 'all';
 const fill = (tpl: string, n: number | string) => tpl.replace('{n}', String(n));
 
-interface FilterProps {
+export interface FilterProps {
   filters: RosterFilters;
   view: RosterView;
   /** Koʻrinadigan belgilar: qarz ruxsati boʻlmasa «Qarzdor» yoʻq. */
@@ -45,7 +46,7 @@ const TONE: Record<RosterMark, string> = {
 };
 
 /** Hech kim boʻlmasa tugma ham yoʻq; tanlangani va hali sanalmagani turadi. */
-const visibleMarks = ({ marks, filters, view, debtsReady }: FilterProps): RosterMark[] =>
+export const visibleMarks = ({ marks, filters, view, debtsReady }: FilterProps): RosterMark[] =>
   marks.filter(
     (m) => view.marks[m] > 0 || filters.marks.includes(m) || (m === 'debt' && !debtsReady),
   );
@@ -103,6 +104,30 @@ export function GroupPills({ filters: f, view, onFilters }: FilterProps) {
         ]}
       />
     </FilterBar>
+  );
+}
+
+/** Kompyuterda guruhlar bitta roʻyxatdan tanlanadi. */
+export function GroupSelect({ filters: f, view, onFilters }: FilterProps) {
+  const groups = view.groups.filter((g) => g.count > 0 || g.id === f.groupId);
+  if (groups.length < 2 && f.groupId === null) return null;
+  return (
+    <span className="self-start [&>label]:h-11 [&>label]:text-[15px]">
+      <FilterSelect
+        label={c.groups}
+        icon={Users}
+        value={f.groupId ?? ALL}
+        defaultValue={ALL}
+        options={[
+          { value: ALL, label: t.deskTables.allGroups },
+          ...groups.map((g) => ({
+            value: g.id,
+            label: fill(c.group, g.count).replace('{group}', g.short),
+          })),
+        ]}
+        onChange={(v) => onFilters(pickGroup(f, v === ALL ? null : v))}
+      />
+    </span>
   );
 }
 

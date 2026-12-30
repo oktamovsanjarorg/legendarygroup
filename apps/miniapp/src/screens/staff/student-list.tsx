@@ -1,5 +1,14 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { EmptyState, ListItem, RowButton, SearchField, Section, Skeleton } from '@lg/ui-tg';
+import {
+  EmptyState,
+  ListItem,
+  RowButton,
+  SearchField,
+  Section,
+  Skeleton,
+  type SortState,
+  useWide,
+} from '@lg/ui-tg';
 import { type ReactNode, useState } from 'react';
 import {
   type Debts,
@@ -12,7 +21,14 @@ import {
   type RosterView,
 } from '../../data/student-roster.js';
 import { NewButton } from './form-kit.js';
-import { FilterButton, FilterSheet, GroupPills, MarkPills } from './student-filters.js';
+import {
+  FilterButton,
+  FilterSheet,
+  GroupPills,
+  GroupSelect,
+  MarkPills,
+} from './student-filters.js';
+import { sortStudents, StudentsTable } from './students-table.js';
 import { type RowContext, StudentRow } from './student-row.js';
 
 const c = t.students;
@@ -38,6 +54,8 @@ export interface StudentListViewProps {
   onOpen: (s: RosterStudent) => void;
   onNew?: (() => void) | undefined;
   onInvite?: ((s: RosterStudent) => void) | undefined;
+  /** Kompyuterda roʻyxat butun enda — jadval. */
+  table?: boolean;
 }
 
 const Header = (p: { title: string; onNew: (() => void) | undefined }) => (
@@ -47,7 +65,7 @@ const Header = (p: { title: string; onNew: (() => void) | undefined }) => (
   </header>
 );
 
-const Loading = () => (
+export const Loading = () => (
   <Section>
     <li role="status" aria-label={t.states.loading} className="flex flex-col gap-3 p-3.5">
       {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -98,7 +116,7 @@ function Rows(p: StudentListViewProps & { view: RosterView }) {
 }
 
 /** Boʻsh roʻyxat: qidiruvda imlo haqida, filtrda — boshqasini tanlash haqida. */
-function Empty({ searching }: { searching: boolean }) {
+export function Empty({ searching }: { searching: boolean }) {
   return searching ? (
     <EmptyState title={t.search.notFound} hint={t.search.notFoundHint} />
   ) : (
@@ -149,9 +167,36 @@ const EMPTY_VIEW: RosterView = {
   shorts: new Map(),
 };
 
+/** Jadvalda tanlangan ustun tartibi; filtr oynasida tartib almashsa — bekor boʻladi. */
+function useColumnSort(p: StudentListViewProps) {
+  const base = p.filters.sort;
+  const [own, setOwn] = useState<{ sort: SortState; base: string } | null>(null);
+  const sort = own?.base === base ? own.sort : null;
+  const view = p.view && sort ? { ...p.view, shown: sortStudents(p.view, sort, p) } : p.view;
+  return { sort, setSort: (s: SortState) => setOwn({ sort: s, base }), view };
+}
+
+function DebtsFailed({ onRetry }: { onRetry: StudentListViewProps['onDebts'] }) {
+  return (
+    <Section>
+      <ListItem
+        title={c.debtsFailed}
+        after={
+          <RowButton tone="soft" onClick={onRetry}>
+            {t.states.retry}
+          </RowButton>
+        }
+      />
+    </Section>
+  );
+}
+
 /** MS-04 Oʻquvchilar (T-566): qidiruv, bir bosishda guruh va eʼtibor kerak boʻlganlar. */
 export function StudentListView(p: StudentListViewProps) {
   const { filters: f } = p;
+  const wide = useWide();
+  // Ustun tartibi jadvaldan yuqorida turadi: karta yonida ochilganda ham oʻsha tartib qoladi.
+  const { sort, setSort, view } = useColumnSort(p);
   const [open, setOpen] = useState(false);
   const canDebt = p.debts !== 'denied';
   const bar = {
@@ -161,6 +206,23 @@ export function StudentListView(p: StudentListViewProps) {
     debtsReady: typeof p.debts !== 'string',
     onFilters: p.onFilters,
   };
+  const sheet = open && (
+    <FilterSheet {...bar} fans={p.fans} counts={p.counts} onClose={() => setOpen(false)} />
+  );
+  if (p.table)
+    return (
+      <>
+        <StudentsTable
+          {...p}
+          view={view}
+          bar={bar}
+          sort={sort}
+          onSort={setSort}
+          onFilter={() => setOpen(true)}
+        />
+        {sheet}
+      </>
+    );
   return (
     <main className="flex flex-col gap-3 px-3.5 pt-3 pb-3">
       <Header title={f.archived ? c.archiveTitle : c.title} onNew={p.onNew} />
@@ -173,26 +235,14 @@ export function StudentListView(p: StudentListViewProps) {
       />
       {p.view && (
         <>
-          <GroupPills {...bar} />
+          {/* Kompyuterda (tor panelda ham) guruh — bitta tanlov: chiplar kesilib qolmaydi. */}
+          {wide ? <GroupSelect {...bar} /> : <GroupPills {...bar} />}
           <MarkPills {...bar} />
         </>
       )}
-      {p.debts === 'failed' && (
-        <Section>
-          <ListItem
-            title={c.debtsFailed}
-            after={
-              <RowButton tone="soft" onClick={p.onDebts}>
-                {t.states.retry}
-              </RowButton>
-            }
-          />
-        </Section>
-      )}
-      <List {...p} />
-      {open && (
-        <FilterSheet {...bar} fans={p.fans} counts={p.counts} onClose={() => setOpen(false)} />
-      )}
+      {p.debts === 'failed' && <DebtsFailed onRetry={p.onDebts} />}
+      <List {...p} view={view} />
+      {sheet}
     </main>
   );
 }

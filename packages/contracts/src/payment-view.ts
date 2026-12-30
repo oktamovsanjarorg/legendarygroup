@@ -84,6 +84,8 @@ export const PaymentHistoryQuery = z
     method: z.enum(PAYMENT_METHODS).optional(),
     /** `paid` — faqat qabul qilingan toʻlovlar; `cancelled` — faqat bekor qilinganlar; yoʻq — hammasi. */
     view: z.enum(['paid', 'cancelled']).optional(),
+    sort: z.enum(['date', 'name', 'amount']).default('date'),
+    dir: z.enum(['asc', 'desc']).default('desc'),
     limit: z.coerce.number().int().min(1).max(100).default(50),
     /** Oldingi sahifaning oxirgi to'lovi. */
     cursor: z.uuid().optional(),
@@ -115,6 +117,8 @@ export const PaymentHistorySchema = z.object({
   items: z.array(PaymentHistoryItemSchema),
   /** Davrdagi sof tushum (storno va qaytarishlar ayirilgan), filtr bilan. */
   total: z.string(),
+  /** Davrdagi sof tushum usul boʻyicha — usul filtridan qatʼi nazar. */
+  byMethod: z.object({ cash: z.string(), card: z.string(), bank: z.string(), other: z.string() }),
   /** Davrdagi (usul filtri bilan) qabul qilingan va bekor qilingan toʻlovlar soni. */
   counts: z.object({ paid: z.number().int(), cancelled: z.number().int() }),
   nextCursor: z.string().nullable(),

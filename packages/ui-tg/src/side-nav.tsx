@@ -1,5 +1,5 @@
 import { ChevronDown, type LucideIcon, Search } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { CountBadge } from './count-badge.js';
 import { type IconTone, ToneIcon } from './icon-tone.js';
 
@@ -139,8 +139,15 @@ function Group(p: GroupProps) {
   const { group, current } = p;
   const hasActive = group.items.some((i) => i.to === current);
   const expanded = !group.title || p.open || hasActive;
+  const box = useRef<HTMLDivElement>(null);
+  const shown = useRef(expanded);
+  // Endi ochilgan bo'lim pastda qolib ketmasin — o'zi ko'rinadigan joyga suriladi.
+  useEffect(() => {
+    if (expanded && !shown.current) box.current?.scrollIntoView?.({ block: 'nearest' });
+    shown.current = expanded;
+  }, [expanded]);
   return (
-    <div className="flex flex-col gap-0.5">
+    <div ref={box} className="flex scroll-mb-8 flex-col gap-0.5">
       {group.title && (
         <GroupHead {...p} title={group.title} expanded={expanded} locked={hasActive} />
       )}
@@ -181,7 +188,8 @@ export function SideNav({ groups, active, onSelect, brand, footer, search }: Sid
           )}
         </button>
       )}
-      <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-2 py-2">
+      {/* `min-h-0`: ro'yxat o'zi suriladi; pastki joy — oxirgi band chetga yopishib kesilmasin. */}
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-2 pt-2 pb-8">
         {groups.map((g) => (
           <Group
             key={g.key}

@@ -22,7 +22,7 @@ import { NotSavedBar } from './not-saved-bar.js';
 import { MenuHint } from './menu-hint.js';
 import { hasMore } from './phone-nav.js';
 import { closeTopSheet } from './sheet-back.js';
-import { sidePath, SplitView, useSplit } from './split-view.js';
+import { PAGE_WIDTH, sidePath, SplitView, useSplit } from './split-view.js';
 import { StaffViewBar } from './staff-view-bar.js';
 import { useMe } from './session/session.js';
 import { useOnline } from './use-online.js';
@@ -93,7 +93,7 @@ export function AppLayout() {
             <SplitView {...split} path={path} />
           ) : (
             <div className="flex min-h-[calc(100vh-3.5rem)] flex-col">
-              <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-3">
+              <div className={PAGE_WIDTH}>
                 <Outlet />
               </div>
               <DeskActionBar />
