@@ -1,6 +1,7 @@
 import { studentFormMessages } from './miniapp-student-forms.js';
 import { studentMoneyMessages } from './miniapp-student-money.js';
 import { introMessages } from './miniapp-intro.js';
+import { archiveMessages } from './miniapp-archive.js';
 import { auditActionMessages } from './miniapp-audit.js';
 import { staffHelpMessages } from './miniapp-help.js';
 import { onboardingMessages } from './miniapp-onboarding.js';
@@ -105,6 +106,7 @@ export const miniappMessages = {
   ...staffReportMessages,
   ...staffSettingsMessages,
   ...staffHelpMessages,
+  ...archiveMessages,
   ...debtResetMessages,
   ...onboardingMessages,
   ...groupPayMessages,

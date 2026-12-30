@@ -36,6 +36,7 @@ export type StaffMenuKey =
   | 'people'
   | 'settings'
   | 'audit'
+  | 'archive'
   | 'assistant'
   | 'studentView'
   | 'help';
@@ -131,6 +132,8 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
     within: 'stats.operational',
   },
   { key: 'audit', permission: 'audit.view', to: '/staff/audit' },
+  // Sozlamalar ichida (T-605); sozlamaga ruxsati yoʻq xodimda menyuda qoladi
+  { key: 'archive', permission: 'student.manage', to: '/staff/archive', within: 'settings.manage' },
   { key: 'people', permission: 'staff.manage', to: '/staff/people' },
   { key: 'courses', permission: 'course.manage', to: '/staff/courses' },
   // «Kurslar va xonalar» ichida
