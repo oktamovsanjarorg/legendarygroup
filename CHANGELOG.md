@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.36.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.35.0...legendarygroup-v0.36.0) (2026-12-30)
+
+
+### Features
+
+* **api:** T-561 Xabarlar — odamlar roʻyxati, bir nechtasiga yozish, fayl ([#401](https://github.com/oktamovsanjarorg/legendarygroup/issues/401)) ([136467b](https://github.com/oktamovsanjarorg/legendarygroup/commit/136467bd6e58d2fad2512455fff03468e612cc14))
+* **db:** T-558 oʻquvchi va guruh havolalari uchun jadval ([#392](https://github.com/oktamovsanjarorg/legendarygroup/issues/392)) ([e2c168e](https://github.com/oktamovsanjarorg/legendarygroup/commit/e2c168e33da4109260226853be66239ed3925f99))
+* **db:** T-560 yozishmaga biriktirilgan fayl uchun ustun ([#393](https://github.com/oktamovsanjarorg/legendarygroup/issues/393)) ([878b672](https://github.com/oktamovsanjarorg/legendarygroup/commit/878b672a28c5e22a0d8f2657be0e9676c258588d))
+* **miniapp:** T-560 «Toʻlovlar» va bitta toʻlov oynasi ([#400](https://github.com/oktamovsanjarorg/legendarygroup/issues/400)) ([dbccc43](https://github.com/oktamovsanjarorg/legendarygroup/commit/dbccc438fc70946beea300c4d4207e5ff50ad54b))
+* **miniapp:** T-561 Moliya, Qarzdorlar, Oyliklar va Hisobotlar yangi koʻrinishda ([#408](https://github.com/oktamovsanjarorg/legendarygroup/issues/408)) ([a6d95ea](https://github.com/oktamovsanjarorg/legendarygroup/commit/a6d95ea136ebd5b6ea1c1f5a0858981b50161089))
+* **miniapp:** T-562 Xabarlar Ustoz platformasidagidek ([#405](https://github.com/oktamovsanjarorg/legendarygroup/issues/405)) ([784eb97](https://github.com/oktamovsanjarorg/legendarygroup/commit/784eb9732d47498ec2ac859ba89abe2ad0ec895d))
+* **miniapp:** T-564 oʻquvchi sahifalari yangi koʻrinishda ([#403](https://github.com/oktamovsanjarorg/legendarygroup/issues/403)) ([08dc74a](https://github.com/oktamovsanjarorg/legendarygroup/commit/08dc74ab0d6b0fd7e71f8eb64c7aebc70c8acd14))
+* **miniapp:** T-564 ota-ona sahifalari yangi koʻrinishda ([#404](https://github.com/oktamovsanjarorg/legendarygroup/issues/404)) ([14c3e30](https://github.com/oktamovsanjarorg/legendarygroup/commit/14c3e30e4e156cd74c86598f77118c11c8aa59a0))
+* **miniapp:** T-569 «Dars jadvali» va «Natijalar» yangi koʻrinishda ([#417](https://github.com/oktamovsanjarorg/legendarygroup/issues/417)) ([db150cc](https://github.com/oktamovsanjarorg/legendarygroup/commit/db150ccdf5f04cb575673076afdbf43e82440151))
+* **miniapp:** T-570 «Guruhlar» va guruh ichi yangi koʻrinishda ([#418](https://github.com/oktamovsanjarorg/legendarygroup/issues/418)) ([0890885](https://github.com/oktamovsanjarorg/legendarygroup/commit/08908850fa788c0e778500fcf2a8ade64c0af574))
+* **settings:** T-568 kimga qanday xabar boradi — markaz boʻyicha bitta sozlama ([#416](https://github.com/oktamovsanjarorg/legendarygroup/issues/416)) ([9611e76](https://github.com/oktamovsanjarorg/legendarygroup/commit/9611e7650a5e28c9dedbd7e5b7946f47ed3d3453))
+* **students:** T-554 titul kodi oʻzi beriladi ([#391](https://github.com/oktamovsanjarorg/legendarygroup/issues/391)) ([36658c4](https://github.com/oktamovsanjarorg/legendarygroup/commit/36658c4c4669c8bf2c6e3aa0d35cd60fc9e9d79a))
+* **students:** T-558 QR va taklif havolalari ([#406](https://github.com/oktamovsanjarorg/legendarygroup/issues/406)) ([7202f06](https://github.com/oktamovsanjarorg/legendarygroup/commit/7202f06a13af1a6e1f71c4e8d1c2c450e75042f4))
+
+
+### Bug Fixes
+
+* **miniapp:** T-578 tugmali sahifada menyu chiqmaydi, yozilgani boʻlsa soʻraladi ([#419](https://github.com/oktamovsanjarorg/legendarygroup/issues/419)) ([c70a802](https://github.com/oktamovsanjarorg/legendarygroup/commit/c70a802c150a388b2a21bd3433de3a540949ea5b))
+
 ## [0.35.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.34.0...legendarygroup-v0.35.0) (2026-12-30)
 
 
