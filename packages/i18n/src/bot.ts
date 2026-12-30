@@ -32,9 +32,9 @@ export const botMessages = {
     typeButton: '✍️ Boshqa raqamni yozish',
     linkedTitle: '✅ Profilingiz muvaffaqiyatli bogʻlandi, {name}!',
     linkedChildren:
-      'Farzand(lar)ingiz:\n{children}\n\nIlovani ochish uchun pastdagi tugmani bosing.',
+      'Ulangan farzandlar:\n{children}\n\nIlovani ochish uchun pastdagi tugmani bosing.',
     alreadyLinked:
-      '✅ Profilingiz allaqachon bogʻlangan, {name}.\n\nFarzand(lar)ingiz:\n{children}',
+      '✅ Profilingiz allaqachon bogʻlangan, {name}.\n\nUlangan farzandlar:\n{children}',
     staffGreeting: '👋 Assalomu alaykum, {name}!\n\nIlovani ochish uchun pastdagi tugmani bosing.',
     pendingTitle: '⏳ Bogʻlanish soʻrovingiz koʻrib chiqilmoqda',
     pendingBody: 'Administrator arizangizni tasdiqlashi bilanoq sizga xabar yuboriladi.',
@@ -47,7 +47,8 @@ export const botMessages = {
     requestCreatedBody:
       'Telefon raqamingiz ({phone}) oʻquv markaz bazasida topilmadi.\n\nAdministratorga bogʻlanish soʻrovi yuborildi. Administrator tasdiqlashi bilanoq sizga xabar beramiz yoki markaz maʼmuriyatiga murojaat qiling.',
     rejectedBody:
-      'Sizning soʻrovingiz rad etilgan.\nSabab: {reason}\nSavollar boʻlsa, markaz administratoriga murojaat qiling.',
+      'Sizning soʻrovingiz rad etilgan.{reason}\n\nSavollar boʻlsa, markaz administratoriga murojaat qiling.',
+    rejectedReason: '\nSabab: {reason}',
   },
   /** T-229 (Q-131): havolasiz kelgan — oʻquvchi; ism → raqam → ustoz tasdigʻi. */
   join: {
@@ -99,8 +100,8 @@ export const botMessages = {
     invalid:
       'Bu taklif havolasi eskirgan yoki allaqachon ishlatilgan. Farzandingizdan yoki markazdan yangi havola soʻrang.',
     linked:
-      '✅ Siz <b>{student}</b>ga ota-ona sifatida ulandingiz!\n\nDavomat, baholar va toʻlovlarni ilovada koʻrasiz.',
-    alreadyLinked: 'Siz <b>{student}</b>ga allaqachon ulangansiz.',
+      '✅ Siz <b>{student}</b>ning ota-onasi sifatida ulandingiz!\n\nDavomat, baholar va toʻlovlarni ilovada koʻrasiz.',
+    alreadyLinked: 'Siz <b>{student}</b>ning ota-onasi sifatida allaqachon ulangansiz.',
     ownPhone:
       'Bu raqam oʻquvchining oʻziniki. Havolani ota-onangizga yuboring — ular oʻz raqami bilan ulanadi.',
   },
@@ -108,11 +109,11 @@ export const botMessages = {
   /** FR-ATT-5: davomat belgilanmagan eslatmasi. */
   attendanceReminder: {
     teacherTitle: '⏰ Davomat belgilanmagan',
-    teacherBody:
-      '{group} guruhida dars boshlanganiga {min} daqiqa boʻldi. Iltimos, davomatni belgilang.',
-    adminTitle: '⏰ Davomat belgilanmagan (ogohlantirish)',
-    adminBody: '{teacher} ({group}) dars boshlanganidan 2 soat oʻtsa ham davomat belgilanmadi.',
-    noTeacher: 'Ustoz biriktirilmagan',
+    teacherBody: '{group}: dars boshlanganiga {min} daqiqa boʻldi. Iltimos, davomatni belgilang.',
+    adminTitle: '⏰ 2 soatdan beri davomat belgilanmagan',
+    adminBody:
+      '{group}: dars boshlanganiga 2 soatdan oshdi, davomat hali belgilanmagan.\nUstoz: {teacher}',
+    noTeacher: 'biriktirilmagan',
   },
   lessonReasons: { groupPaused: 'Guruh toʻxtatildi' },
   staffTask: {
@@ -128,8 +129,9 @@ export const botMessages = {
     linkBody: '{name} botga ulanmoqchi. Ilovada «Bogʻlanish soʻrovlari»ni oching.',
   },
   submission: {
-    confirmed: 'Toʻlovingiz tasdiqlandi. Chek raqami: {number}',
-    rejected: 'Toʻlov chekingiz rad etildi. Sabab: {reason}',
+    confirmed: '✅ Toʻlovingiz tasdiqlandi\n{student}: {amount}\nChek raqami: {number}',
+    rejected:
+      '❌ Toʻlov chekingiz rad etildi\n{student}: {amount}\nSabab: {reason}\n\nChekni ilovadagi «Toʻlash» orqali qayta yuboring. Savolingiz boʻlsa, shu chatga yozing.',
   },
   paymentReceipt: {
     text: '✅ Toʻlov qabul qilindi\n{student}: {amount}\nChek raqami: {number}',

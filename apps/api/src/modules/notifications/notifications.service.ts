@@ -49,6 +49,8 @@ export interface StaffTask {
   title: string;
   body: string;
   dedupeKey: string;
+  /** «Ilovani ochish» shu ekranni ochadi (`startapp`, miniapp `deep-link.ts`); yoʻq — bosh sahifa. */
+  appLink?: string;
   /** Standart — Admin va Director; pulli xulosa — faqat Director. */
   roles?: readonly ManagerRole[];
 }
@@ -265,7 +267,11 @@ export class NotificationsService {
         userId,
         type: 'staff_task',
         dedupeKey: `${task.dedupeKey}-${userId}`,
-        payload: { title: task.title, body: task.body },
+        payload: {
+          title: task.title,
+          body: task.body,
+          ...(task.appLink ? { appLink: task.appLink } : {}),
+        },
       });
   }
 

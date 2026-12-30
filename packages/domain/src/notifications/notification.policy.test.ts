@@ -8,22 +8,41 @@ describe('Notification Domain Policy (xabar matnlari)', () => {
       const body = (type: 'attendance_absent' | 'attendance_late' | 'attendance_correction') =>
         renderNotificationTemplate(type, { ...p, minutes: 20 }).body;
       expect(body('attendance_absent')).toBe('Ali 20.12.2026 kuni 9-A darsiga kelmadi.');
-      expect(body('attendance_late')).toContain('20.12.2026 kuni 9-A guruh darsiga 20 daqiqa');
-      expect(body('attendance_correction')).toContain('20.12.2026 kuni darsda qatnashgan.');
+      expect(body('attendance_late')).toBe(
+        'Ali 20.12.2026 kuni 9-A darsiga 20 daqiqa kechikib keldi.',
+      );
+      expect(body('attendance_correction')).toBe(
+        'Uzr, xatolik yuz bergan: Ali 20.12.2026 kuni 9-A darsiga kelgan.',
+      );
     });
 
-    it('davomat tuzatish: "kechikdi"ga tuzatilsa necha daqiqa kechikkani yoziladi, aks holda "darsda"', () => {
-      const late = renderNotificationTemplate('attendance_correction', {
-        studentName: 'Ali Valiyev',
-        lateMinutes: 20,
+    it('BR-31: tuzatish — kechikkan boʻlsa necha daqiqa; dars tugagach ham toʻgʻri («qatnashmoqda» emas)', () => {
+      const p = { studentName: 'Ali Valiyev', groupName: '9-A', when: 'bugun' };
+      const fix = (x: object) =>
+        renderNotificationTemplate('attendance_correction', { ...p, ...x });
+      expect(fix({ lateMinutes: 20 })).toEqual({
+        title: 'Davomat tuzatildi',
+        body: 'Uzr, xatolik yuz bergan: Ali Valiyev bugun 9-A darsiga 20 daqiqa kechikib kelgan.',
       });
-      expect(late.title).toContain('kechikib keldi');
-      expect(late.body).toBe(
-        'Uzr, xatolik yuz bergan: Ali Valiyev darsga kelgan, 20 daqiqa kechikib keldi.',
+      const present = 'Uzr, xatolik yuz bergan: Ali Valiyev bugun 9-A darsiga kelgan.';
+      expect(fix({}).body).toBe(present);
+      // Daqiqasi nomaʼlum boʻlsa «0 daqiqa kechikib» deyilmaydi.
+      expect(fix({ lateMinutes: null }).body).toBe(present);
+    });
+
+    it('BR-31: kechikdi — kuni aytiladi, «guruh» takrorlanmaydi, daqiqa oʻylab topilmaydi', () => {
+      const p = { studentName: 'Ali', groupName: 'Kimyo (1-guruh)', when: 'bugun' };
+      const body = (minutes: number | null) =>
+        renderNotificationTemplate('attendance_late', { ...p, minutes }).body;
+      expect(body(20)).toBe('Ali bugun Kimyo (1-guruh) darsiga 20 daqiqa kechikib keldi.');
+      expect(body(null)).toBe('Ali bugun Kimyo (1-guruh) darsiga kechikib keldi.');
+    });
+
+    it('eski yozuv (`when`siz) — sana xom koʻrinishda chiqmaydi', () => {
+      const p = { studentName: 'Ali', groupName: '9-A', date: '2026-12-17' };
+      expect(renderNotificationTemplate('attendance_absent', p).body).toBe(
+        'Ali bugun (17.12.2026) 9-A darsiga kelmadi.',
       );
-      expect(
-        renderNotificationTemplate('attendance_correction', { studentName: 'Ali' }).body,
-      ).toContain('bugun darsda qatnashmoqda');
     });
 
     it('kelmadi shablonini toʻgʻri formatlaydi', () => {
@@ -47,6 +66,9 @@ describe('Notification Domain Policy (xabar matnlari)', () => {
       expect(body({ ...base, self: true, ask: 'first' })).toBe(
         'Siz bugun 9-A matematika darsiga kelmadingiz. Nega?',
       );
+      expect(renderNotificationTemplate('attendance_absent', { ...base, self: true }).title).toBe(
+        'Davomat: Darsga kelmadingiz',
+      );
       expect(body({ ...base, when: 'kecha', ask: 'again' })).toBe(
         'Ali Valiyev kecha 9-A matematika darsiga kelmadi. Sababi hali aytilmagan. Nega kelmadi?',
       );
@@ -69,9 +91,16 @@ describe('Notification Domain Policy (xabar matnlari)', () => {
 
     it('BR-31: oʻquvchining oʻziga tuzatish — «siz» bilan', () => {
       const body = (p: object) =>
-        renderNotificationTemplate('attendance_correction', { ...p, self: true }).body;
-      expect(body({})).toContain('siz darsda qatnashgansiz');
-      expect(body({ lateMinutes: 20 })).toContain('siz darsga 20 daqiqa kechikib kelgansiz');
+        renderNotificationTemplate('attendance_correction', {
+          ...p,
+          groupName: '9-A',
+          when: 'kecha',
+          self: true,
+        }).body;
+      expect(body({})).toContain('siz kecha 9-A darsiga kelgansiz');
+      expect(body({ lateMinutes: 20 })).toContain(
+        'siz kecha 9-A darsiga 20 daqiqa kechikib kelgansiz',
+      );
     });
 
     it('kelmadi xabari ostida ustoz izohi (boʻsh izoh — qoʻshilmaydi)', () => {
@@ -154,7 +183,6 @@ describe('FR-RPT-2/3: ota-ona xulosasida maʼnosiz 0 va boʻsh qator yoʻq', () 
   const base = {
     studentName: 'Aziza',
     paymentStatus: '✅ Toʻlangan',
-    miniAppUrl: 'https://t.me/x',
   };
   const weekly = (p: Record<string, unknown>) =>
     renderNotificationTemplate('weekly_parent_report', { ...base, ...p }).body;
@@ -164,21 +192,29 @@ describe('FR-RPT-2/3: ota-ona xulosasida maʼnosiz 0 va boʻsh qator yoʻq', () 
   it.each([null, 0])('baho %s, dars va test yoʻq — qatorlar chiqmaydi', (grade) => {
     const empty = { averageGrade: grade, activityGrade: grade, oral: '', comments: '' };
     expect(weekly({ ...empty, attendedLessons: 0, totalLessons: 0 })).toBe(
-      '💳 Toʻlov holati: ✅ Toʻlangan\n\nBatafsil: https://t.me/x',
+      '💳 Toʻlov holati: ✅ Toʻlangan',
     );
-    expect(monthly({ ...empty, attendance: null, testScore: null })).toBe(
-      'Batafsil: https://t.me/x',
-    );
+    expect(monthly({ ...empty, attendance: null, testScore: null })).toBe('');
   });
 
   it('hammasi bor — hamma qator; 0 ta kelgan dars va 0 balli test — haqiqiy natija', () => {
     const full = { averageGrade: 50, activityGrade: 4.5 };
     expect(weekly({ ...full, attendedLessons: 0, totalLessons: 3, comments: 'Yaxshi' })).toBe(
-      '📅 Davomat: 0/3 dars\n⭐️ Uy vazifasi (oʻrtacha): 50\n🙋 Faollik (oʻrtacha): 4.5\n💳 Toʻlov holati: ✅ Toʻlangan\n📝 Ustoz izohi: Yaxshi\n\nBatafsil: https://t.me/x',
+      '📅 Davomat: 0/3 dars\n⭐️ Uy vazifasi (oʻrtacha): 50\n🙋 Faollik (oʻrtacha): 4,5\n💳 Toʻlov holati: ✅ Toʻlangan\n📝 Ustoz izohi: Yaxshi',
     );
-    expect(monthly({ ...full, attendance: '0%', testScore: 'Algebra: 0/30' })).toBe(
-      '📊 Davomat: 0%\n⭐️ Uy vazifasi (oʻrtacha): 50\n🙋 Faollik (oʻrtacha): 4.5\n📝 Test natijalari: Algebra: 0/30\n\nBatafsil: https://t.me/x',
+    expect(monthly({ ...full, attendance: '0%', testScore: 'Algebra — 0/30' })).toBe(
+      '📊 Davomat: 0%\n⭐️ Uy vazifasi (oʻrtacha): 50\n🙋 Faollik (oʻrtacha): 4,5\n📝 Test natijalari: Algebra — 0/30',
     );
+  });
+
+  it('T-580: havola matnda yoʻq (tugma ochadi), oylikda oy nomi, bir nechta test — roʻyxat', () => {
+    const p = { miniAppUrl: 'https://t.me/x', month: 'Dekabr', attendance: '3/3 dars (100%)' };
+    expect(weekly(p)).not.toContain('http');
+    expect(monthly({ ...p, testScore: '\n• A — 1/2\n• B — 2/2' })).toBe(
+      '📊 Davomat: 3/3 dars (100%)\n📝 Test natijalari:\n• A — 1/2\n• B — 2/2',
+    );
+    const { title } = renderNotificationTemplate('monthly_parent_report', { ...base, ...p });
+    expect(title).toBe('Dekabr oyi hisoboti: Aziza');
   });
 
   it('aralash: uy vazifasi 0, faollik bor — faqat faollik', () => {

@@ -42,7 +42,11 @@ function fakeApi() {
     checkStatus: async (id) =>
       id === 55
         ? { status: 'linked', role: 'student', fullName: 'Jasur Bek' }
-        : { status: 'not_registered' },
+        : id === 66
+          ? { status: 'rejected' }
+          : id === 67
+            ? { status: 'rejected', rejectReason: 'Raqam & ism mos emas' }
+            : { status: 'not_registered' },
     shareGuardianContact: async (input) => (guardianCalls.push(input), { result: 'not_found' }),
     join: async (input) => {
       joins.push(input);
@@ -173,6 +177,14 @@ describe('T-229: havolasiz — oʻquvchi: ism → raqam → ustoz', () => {
     const markup = JSON.stringify(calls.at(-1)?.['reply_markup']);
     expect(markup).toContain('request_contact');
     expect(markup).not.toContain(TYPE);
+  });
+
+  it('T-580: rad etilgan soʻrov — sababi boʻlsa yoziladi, boʻlmasa boʻsh «Sabab:» chiqmaydi', async () => {
+    const { bot, calls } = setup();
+    await bot.handleUpdate(start('', 66));
+    expect(lastText(calls)).not.toMatch(/Sabab|[{}]/);
+    await bot.handleUpdate(start('', 67));
+    expect(lastText(calls)).toContain('Raqam & ism mos emas');
   });
 
   it('raqam topilmadi → ustozga soʻrov (Telegram raqami) + «Boshqa raqamni yozish»', async () => {

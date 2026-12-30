@@ -52,6 +52,7 @@ import { ZodBody, ZodQuery } from '../../common/decorators/zod.decorators.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { PermissionsService } from '../rbac/index.js';
 import { StudentScopeService } from '../students/index.js';
+import { digestPdf } from './parent-digest-pdf.js';
 import { ParentDigestService } from './parent-digest.service.js';
 import { ReportsDeliveryService } from './reports-delivery.service.js';
 import { ReportsService } from './reports.service.js';
@@ -238,7 +239,7 @@ export class ReportsController {
   ): Promise<void> {
     await this.studentScope.assertVisible(user, studentId);
     const report = await this.digestFor(user, studentId, period);
-    const pdfBuffer = await this.parentDigest.generateDigestPdf(report);
+    const pdfBuffer = await digestPdf(report);
     res.header('Content-Type', 'application/pdf');
     res.header('Content-Disposition', `attachment; filename="parent-report-${studentId}.pdf"`);
     res.send(Buffer.from(pdfBuffer));

@@ -114,7 +114,7 @@ export function studentDoc(r: StudentResultsResponse): ExportDoc {
   const hasComments = r.groups.some((p) => p.comments.length > 0);
   return {
     title: `${t.titles.student} — ${r.student.fullName}`,
-    subtitle: `${t.subtitle.student.replace('{code}', String(r.student.code))} · ${periodText(r)} · ${t.kpi.tests}: ${pctText(o.tests.avgPct)}`,
+    subtitle: `${t.subtitle.student.replace('{code}', String(r.student.code))} · ${periodText(r)}${o.tests.avgPct === null ? '' : ` · ${t.kpi.tests}: ${pctText(o.tests.avgPct)}`}`,
     kpis,
     sheets: [
       groupsSheet(r),

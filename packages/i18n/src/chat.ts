@@ -9,7 +9,7 @@ export const chatMessages = {
     guardianAbout: 'Farzandi: {about}',
     studentAbout: 'Guruh: {about}',
     footer: '↩️ Javob berish: shu xabarga «Reply» (Ответить) qiling yoki ilovada «Xabarlar».',
-    fromApp: 'ilovadan yozilgan',
+    fromApp: '📱 Ilovadan yozilgan',
   },
   reply: {
     title: '💬 Markaz javobi',
@@ -30,7 +30,7 @@ export const chatMessages = {
     receiptHint:
       'Toʻlov cheki boʻlsa — ilovadagi «Toʻlash» orqali yuboring, shunda tez tasdiqlanadi.',
     unsupported: 'Bu turdagi xabar qabul qilinmaydi. Matn, rasm, ovozli xabar yoki fayl yuboring.',
-    sent: '✅ {name} ga yuborildi.',
+    sent: '✅ Yuborildi: {name}',
     replyGone: 'Bu suhbat topilmadi — ilovadagi «Xabarlar»dan yozing.',
     unreachable: '⚠️ Bu odam botni bloklagan yoki ulanmagan — javob yetib bormaydi.',
   },

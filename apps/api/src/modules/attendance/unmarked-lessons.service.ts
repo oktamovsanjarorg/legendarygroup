@@ -92,6 +92,7 @@ export class UnmarkedLessonsService {
               group: lesson.groupName,
               min: String(minutesPassed),
             }),
+            appLink: `att_${lesson.lessonId}`,
           },
           dedupeKey: `att_rem_teacher_${lesson.lessonId}_${lesson.date}`,
         });

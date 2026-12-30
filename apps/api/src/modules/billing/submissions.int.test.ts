@@ -15,11 +15,12 @@ import {
   users,
 } from '@lg/db';
 import { eq, inArray } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { dispatchEvents } from '../../test/dispatch-event.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
 import { expectMoneyInvariants } from '../../test/money-invariants.js';
+import { type TelegramMessage, TelegramOutbox } from '../telegram/index.js';
 import { SubmissionStaffNotifier } from './submission-staff-notifier.js';
 
 let t: TestApp;
@@ -33,6 +34,8 @@ let ownStudentId: string;
 let foreignStudentId: string;
 let fileId: string;
 let fileId2: string;
+/** Ota-onaga ketgan chek natijasi matnlari (BR-13). */
+const sentTexts: unknown[] = [];
 
 const call = (method: 'GET' | 'POST', url: string, token: string, payload?: object) =>
   t.app.inject({
@@ -70,7 +73,12 @@ beforeAll(async () => {
     .update(guardians)
     .set({ userId: parentUserId })
     .where(eq(guardians.id, s1.guardians[0]!.guardianId));
+  await db.update(users).set({ telegramId: 990555n }).where(eq(users.id, parentUserId));
   parentToken = await tokenFor(t, db, parentUserId, 'guardian');
+  vi.spyOn(t.app.get(TelegramOutbox), 'enqueue').mockImplementation(async (m: TelegramMessage) => {
+    if (m.chatId === '990555') sentTexts.push((m.payload as { text?: unknown }).text);
+    return 'j';
+  });
 
   const shaA = randomBytes(32).toString('hex');
   const [f1] = await db
@@ -137,6 +145,8 @@ describe('T-206 & T-207 Toʻlov cheki yuborish va Admin tasdiqlash oqimi (BR-13,
     expect(sent.map((n) => [n.type, n.dedupeKey])).toEqual([
       ['staff_task', `submission-${createdSubmissionId}-${managerId}`],
     ]);
+    // T-580: tugma bosh sahifani emas, cheklar navbatini ochadi.
+    expect(sent[0]?.payload).toMatchObject({ appLink: 'pay_q' });
   });
 
   it('ota-ona begona oʻquvchi uchun chek yubora olmaydi (IDOR himoyasi — 404)', async () => {
@@ -235,6 +245,9 @@ describe('T-206 & T-207 Toʻlov cheki yuborish va Admin tasdiqlash oqimi (BR-13,
       .where(eq(ledgerEntries.refId, body.paymentId));
     expect(ledger).toBeDefined();
     expect(ledger?.amount).toBe(-480000n);
+    // T-580: kim uchun va xodim tuzatgan (ota-ona yozgan emas) summa.
+    expect(sentTexts.at(-1)).toMatch(/^Alisher Navoiy: 480\s000\ssoʻm$/m);
+    expect(sentTexts.at(-1)).toContain(body.receiptNumber);
   });
 
   it('tasdiqlangan chekni qayta tasdiqlash yoki rad etish mumkin emas (ALREADY_REVIEWED)', async () => {
@@ -262,6 +275,9 @@ describe('T-206 & T-207 Toʻlov cheki yuborish va Admin tasdiqlash oqimi (BR-13,
       .where(eq(paymentSubmissions.id, secondSubmissionId));
     expect(sub?.status).toBe('rejected');
     expect(sub?.rejectReason).toContain('koʻrinmayapti');
+    expect(sentTexts.at(-1)).toMatch(/^❌ Toʻlov chekingiz rad etildi\nAlisher Navoiy: /);
+    expect(sentTexts.at(-1)).toContain('Sabab: Chekda oʻquvchi ismi');
+    expect(sentTexts.at(-1)).not.toMatch(/[{}]/);
   });
 
   it('BR-15: tasdiqlangan chek rasmi qayta yuklansa (yangi fayl, bir xil hash) — ogohlantirish', async () => {

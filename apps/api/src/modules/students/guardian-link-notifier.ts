@@ -28,6 +28,7 @@ export class GuardianLinkNotifier implements OnModuleInit {
         title: m.linkTitle,
         body: m.linkBody.replace('{name}', req.fullName),
         dedupeKey: `link-request-${payload.requestId}`,
+        appLink: 'lnk',
       });
     });
     this.events.on('GuardianLinkApproved', 'students.link-approved', async ({ payload }) => {

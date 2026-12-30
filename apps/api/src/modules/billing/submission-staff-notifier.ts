@@ -26,6 +26,7 @@ export class SubmissionStaffNotifier implements OnModuleInit {
         title: botMessages.staffTask.submissionTitle,
         body: botMessages.staffTask.submissionBody,
         dedupeKey: `submission-${payload.submissionId}`,
+        appLink: 'pay_q',
       });
     });
     this.cron.register({
@@ -43,6 +44,7 @@ export class SubmissionStaffNotifier implements OnModuleInit {
         title: botMessages.staffTask.submissionOverdueTitle,
         body: botMessages.staffTask.submissionOverdueBody,
         dedupeKey: `submission-overdue-${id}`,
+        appLink: 'pay_q',
         roles: ['director'],
       });
   }

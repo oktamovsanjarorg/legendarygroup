@@ -12,6 +12,7 @@ import {
   students,
   teacherComments,
 } from '@lg/db';
+import { absenceDayLabel } from '@lg/i18n';
 import { and, desc, eq, inArray, like } from 'drizzle-orm';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
@@ -105,7 +106,9 @@ export class AttendanceNoticeProcessor {
       .innerJoin(students, eq(students.id, attendance.studentId))
       .where(and(eq(attendance.lessonId, lessonId), eq(attendance.studentId, studentId)));
     // Xabar dars kunidan keyin ketsa (kech belgilangan BR-30, sokin soat) — «bugun» emas, sana.
-    return row ? { ...row, past: row.date < this.clock.today() } : null;
+    if (!row) return null;
+    const when = absenceDayLabel(row.date, this.clock.today());
+    return { ...row, past: row.date < this.clock.today(), when };
   }
 
   /** Ketgan (yoki navbatdagi) "kelmadi/kechikdi" xabarlari: ota-onaga va o'quvchining o'ziga. */
@@ -150,8 +153,9 @@ export class AttendanceNoticeProcessor {
           groupName: current.groupName,
           date: current.date,
           past: current.past,
+          when: current.when,
           ...(sent.payload['self'] === true ? { self: true } : {}),
-          ...(late ? { lateMinutes: current.lateMinutes ?? 0 } : {}),
+          ...(late ? { lateMinutes: current.lateMinutes } : {}),
         },
         dedupeKey: `att:corr:${lessonId}:${studentId}:${sent.userId}`,
         branchId: current.branchId,
@@ -182,7 +186,8 @@ export class AttendanceNoticeProcessor {
           groupName: current.groupName,
           date: current.date,
           past: current.past,
-          minutes: current.lateMinutes ?? 15,
+          when: current.when,
+          minutes: current.lateMinutes,
           ...(comment ? { comment } : {}),
         },
         // «Kelmadi» kaliti alohida: keyin «kelmadi»ga oʻzgarsa u ham yetib borsin (T-544).

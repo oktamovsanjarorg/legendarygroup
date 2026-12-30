@@ -119,13 +119,14 @@ export class AttemptsRegradeService implements OnModuleInit {
       .where(eq(students.id, studentId));
     if (!student) return [];
     const parents = await this.db
-      .select({ userId: guardians.userId })
+      .select({ userId: guardians.userId, notify: studentGuardians.notify })
       .from(studentGuardians)
       .innerJoin(guardians, eq(guardians.id, studentGuardians.guardianId))
       .where(and(eq(studentGuardians.studentId, studentId), isNotNull(guardians.userId)));
     if (parents.length === 0) return [];
+    const told = parents.filter((p) => p.notify); // «Xabar oladi» (T-191)
     const of = (userId: string | null, audience: NoticeAudience): Recipient[] =>
       userId ? [{ userId, name: student.name, audience }] : [];
-    return [...of(student.userId, 'student'), ...parents.flatMap((p) => of(p.userId, 'guardian'))];
+    return [...of(student.userId, 'student'), ...told.flatMap((p) => of(p.userId, 'guardian'))];
   }
 }

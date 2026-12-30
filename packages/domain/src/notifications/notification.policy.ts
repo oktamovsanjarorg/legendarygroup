@@ -8,23 +8,27 @@ const withComment = (body: string, p: Record<string, unknown>) =>
     ? `${body}\nUstoz izohi: ${p.comment.trim()}`
     : body;
 
-/** Oʻtgan kun davomati (BR-30, `past`) — «20.12.2026 kuni», shu kunniki — «bugun (…)». */
+/**
+ * Dars kuni: `when` — «bugun», «kecha», «24-dekabr kuni» (API tayyorlaydi). `when`siz — eski
+ * yozuvlar (qayta yuborilsa): oʻtgan kun (BR-30, `past`) — «20.12.2026 kuni».
+ */
 const lessonDay = (p: Record<string, unknown>): string => {
-  const date = typeof p.date === 'string' ? p.date : '';
-  return p.past ? `${date.split('-').reverse().join('.')} kuni` : `bugun (${date})`;
+  if (typeof p.when === 'string') return p.when;
+  const date = typeof p.date === 'string' ? p.date.split('-').reverse().join('.') : '';
+  if (p.past) return `${date} kuni`;
+  return date ? `bugun (${date})` : 'bugun';
 };
 
-/**
- * BR-31a: `self` — oʻquvchining oʻziga («Siz …»); `when` — «bugun», «kecha» yoki sana (API
- * tayyorlaydi). `when`siz (eski yozuvlar) — `lessonDay`.
- */
+/** «bugun 9-A darsiga» — hamma davomat xabarida bir xil. */
+const toLesson = (p: Record<string, unknown>): string =>
+  `${lessonDay(p)} ${p.groupName ?? 'guruh'} darsiga`;
+
+/** BR-31a: `self` — oʻquvchining oʻziga («Siz …»). */
 function absentLine(p: Record<string, unknown>): string {
-  const when = p.when ?? lessonDay(p);
-  const lesson = `${when} ${p.groupName ?? 'Guruh'} darsiga`;
   const line =
     p.self === true
-      ? `Siz ${lesson} kelmadingiz.`
-      : `${p.studentName ?? 'Oʻquvchi'} ${lesson} kelmadi.`;
+      ? `Siz ${toLesson(p)} kelmadingiz.`
+      : `${p.studentName ?? 'Oʻquvchi'} ${toLesson(p)} kelmadi.`;
   return line + absentQuestion(p);
 }
 
@@ -35,27 +39,15 @@ function absentQuestion(p: Record<string, unknown>): string {
   return p.ask === 'again' ? ` Sababi hali aytilmagan. ${question}` : ` ${question}`;
 }
 
-/** BR-31: xato xabar tuzatildi; `past` — oʻtgan kun darsi (BR-30), sanasi bilan. */
-function correction(p: Record<string, unknown>): { title: string; body: string } {
-  const late = typeof p.lateMinutes === 'number';
-  const day = p.past ? `${lessonDay(p)} ` : '';
-  if (p.self === true)
-    return {
-      title: 'Davomat tuzatildi',
-      body: late
-        ? `Uzr, xatolik yuz bergan: siz ${day}darsga ${p.lateMinutes} daqiqa kechikib kelgansiz.`
-        : `Uzr, xatolik yuz bergan: siz ${day}darsda qatnashgansiz.`,
-    };
-  const name = p.studentName ?? 'Farzandingiz';
-  return late
-    ? {
-        title: 'Davomat: Farzandingiz darsda (kechikib keldi)',
-        body: `Uzr, xatolik yuz bergan: ${name} ${day}darsga kelgan, ${p.lateMinutes} daqiqa kechikib keldi.`,
-      }
-    : {
-        title: `Davomat: Farzandingiz darsda${p.past ? ' boʻlgan' : ''}`,
-        body: `Uzr, xatolik yuz bergan: ${name} ${p.past ? `${day}darsda qatnashgan` : 'bugun darsda qatnashmoqda'}.`,
-      };
+/** BR-31: xato xabar tuzatildi. Dars tugagach ham ketadi — shuning uchun «qatnashmoqda» emas. */
+function correction(p: Record<string, unknown>): string {
+  const self = p.self === true;
+  const who = self ? 'siz' : String(p.studentName ?? 'farzandingiz');
+  const late =
+    typeof p.lateMinutes === 'number' && p.lateMinutes > 0
+      ? ` ${p.lateMinutes} daqiqa kechikib`
+      : '';
+  return `Uzr, xatolik yuz bergan: ${who} ${toLesson(p)}${late} ${self ? 'kelgansiz' : 'kelgan'}.`;
 }
 
 /** Maʼlumot yoʻq (`null`, «—») yoki oʻrtacha 0 — ota-onaga qator chiqmaydi. */
@@ -63,56 +55,50 @@ const hasValue = (v: unknown): boolean =>
   v !== undefined && v !== null && v !== '' && v !== '—' && v !== 0;
 
 const line = (label: string, v: unknown): string | null =>
-  hasValue(v) ? `${label}: ${String(v)}` : null;
+  hasValue(v) ? `${label}:${String(v).startsWith('\n') ? '' : ' '}${String(v)}` : null;
 
-/** Qatorlar boʻsh qolmasdan yigʻiladi; havola — bitta boʻsh qatordan keyin. */
-function reportBody(lines: readonly (string | null)[], url: unknown): string {
-  const text = lines.filter(Boolean).join('\n');
-  const link = url ? `Batafsil: ${String(url)}` : '';
-  return [text, link].filter(Boolean).join('\n\n');
-}
+/** Oʻrtacha: ilovadagidek vergul bilan («97,5»). */
+const average = (label: string, v: unknown): string | null =>
+  line(label, hasValue(v) ? String(v).replace('.', ',') : null);
+
+/** Boʻsh qatorsiz. Havola yoʻq: xabar ostidagi tugma xuddi shu hisobotni ochadi. */
+const reportBody = (lines: readonly (string | null)[]): string => lines.filter(Boolean).join('\n');
 
 /** Uy vazifasi, faollik va savol-javob — ikkala xulosada bir xil. */
 const markLines = (p: Record<string, unknown>) => [
-  line('⭐️ Uy vazifasi (oʻrtacha)', p.averageGrade),
-  line('🙋 Faollik (oʻrtacha)', p.activityGrade),
+  average('⭐️ Uy vazifasi (oʻrtacha)', p.averageGrade),
+  average('🙋 Faollik (oʻrtacha)', p.activityGrade),
   line('🗣 Savol-javob', p.oral),
 ];
 
-function weeklyReportBody(p: Record<string, unknown>): string {
-  return reportBody(
-    [
-      p.totalLessons
-        ? `📅 Davomat: ${p.attendedLessons ?? 0}/${String(p.totalLessons)} dars`
-        : null,
-      ...markLines(p),
-      `💳 Toʻlov holati: ${p.paymentStatus ?? 'Toʻlangan'}`,
-      line('📝 Ustoz izohi', p.comments),
-    ],
-    p.miniAppUrl,
-  );
-}
+const weeklyReportBody = (p: Record<string, unknown>): string =>
+  reportBody([
+    p.totalLessons ? `📅 Davomat: ${p.attendedLessons ?? 0}/${String(p.totalLessons)} dars` : null,
+    ...markLines(p),
+    line('💳 Toʻlov holati', p.paymentStatus),
+    line('📝 Ustoz izohi', p.comments),
+  ]);
 
-function monthlyReportBody(p: Record<string, unknown>): string {
-  return reportBody(
-    [line('📊 Davomat', p.attendance), ...markLines(p), line('📝 Test natijalari', p.testScore)],
-    p.miniAppUrl,
-  );
-}
+const monthlyReportBody = (p: Record<string, unknown>): string =>
+  reportBody([
+    line('📊 Davomat', p.attendance),
+    ...markLines(p),
+    line('📝 Test natijalari', p.testScore),
+  ]);
 
 const TEMPLATE_RENDERERS: Record<NotificationType, TemplateRenderer> = {
   attendance_absent: (p) => ({
-    title: 'Davomat: Darsga kelmadi',
+    title: p.self === true ? 'Davomat: Darsga kelmadingiz' : 'Davomat: Darsga kelmadi',
     body: withComment(absentLine(p), p),
   }),
   attendance_late: (p) => ({
     title: 'Davomat: Darsga kechikish',
     body: withComment(
-      `${p.studentName ?? 'Oʻquvchi'} ${p.past ? `${lessonDay(p)} ` : ''}${p.groupName ?? 'Guruh'} guruh darsiga ${p.minutes ?? 15} daqiqa kechikib keldi.`,
+      `${p.studentName ?? 'Oʻquvchi'} ${toLesson(p)}${typeof p.minutes === 'number' ? ` ${p.minutes} daqiqa` : ''} kechikib keldi.`,
       p,
     ),
   }),
-  attendance_correction: (p) => correction(p),
+  attendance_correction: (p) => ({ title: 'Davomat tuzatildi', body: correction(p) }),
   billing_invoice_created: (p) => ({
     title: 'Toʻlov hisob-fakturasi',
     body: `${p.studentName ?? 'Oʻquvchi'} uchun ${p.period ?? ''} davri toʻlovi yaratildi: ${p.amount ?? ''} soʻm. Muddat: ${p.dueDate ?? ''}.`,
@@ -132,7 +118,7 @@ const TEMPLATE_RENDERERS: Record<NotificationType, TemplateRenderer> = {
   }),
   test_results_published: (p) => ({
     title: 'Test natijasi',
-    body: `${p.studentName ?? 'Oʻquvchi'} qatnashgan "${p.testTitle ?? ''}" testi natijalari eʼlon qilindi: ${p.score ?? ''} ball.`,
+    body: `${p.studentName ?? 'Oʻquvchi'} qatnashgan «${p.testTitle ?? ''}» testi natijalari eʼlon qilindi: ${p.score ?? ''} ball.`,
   }),
   weekly_parent_report: (p) => ({
     title: `Haftalik xulosa: ${p.studentName ?? 'Farzandingiz'}`,
@@ -140,7 +126,7 @@ const TEMPLATE_RENDERERS: Record<NotificationType, TemplateRenderer> = {
   }),
   // Q-42: ota-onaga guruhdagi oʻrni (reyting) koʻrsatilmaydi — payload'da kelsa ham.
   monthly_parent_report: (p) => ({
-    title: `Oylik hisobot: ${p.studentName ?? 'Farzandingiz'}`,
+    title: `${p.month ? `${String(p.month)} oyi hisoboti` : 'Oylik hisobot'}: ${p.studentName ?? 'Farzandingiz'}`,
     body: monthlyReportBody(p),
   }),
   announcement: (p) => ({

@@ -349,6 +349,18 @@ describe('T-501: Hisobotlar toʻplami va eksport (FR-DASH-2, 4)', () => {
       expect((Date.parse(r.periodTo) - Date.parse(r.periodFrom)) / 86_400_000).toBe(6);
     });
 
+    /** Oʻtilgan dars va uy vazifasi bahosi — hisobotda yoziladigan maʼlumot. */
+    const addGrade = async (date: string, value: number, createdBy: string) => {
+      const [group] = await db.select().from(groups).limit(1);
+      const [lesson] = await db
+        .insert(lessons)
+        .values({ groupId: group!.id, date, startTime: '10:00', endTime: '11:20' })
+        .returning();
+      await db
+        .insert(grades)
+        .values({ lessonId: lesson!.id, studentId, value, kind: 'homework', createdBy });
+    };
+
     it('FR-RPT-3: oylik hisobot faqat oyning oxirgi kuni; arxivdagi farzandga yoʻq', async () => {
       const digest = t.app.get(ParentDigestService);
       const today = vi.spyOn(t.app.get<Clock>(CLOCK_TOKEN), 'today');
@@ -356,13 +368,22 @@ describe('T-501: Hisobotlar toʻplami va eksport (FR-DASH-2, 4)', () => {
         today.mockReturnValue('2026-12-28');
         expect(await digest.dispatchMonthEnd()).toBe(0);
         today.mockReturnValue('2026-12-31');
+        expect(await digest.dispatchMonthEnd()).toBe(0); // T-580: maʼlumot yoʻq — xabar yoʻq
+        await addGrade('2026-12-10', 80, await createUserWithRole(db, 'teacher', '+998907771144'));
         expect(await digest.dispatchMonthEnd()).toBe(1);
         // T-546 (Q-42): ota-onaga oʻrin (reyting) ketmaydi — matnda ham, payload'da ham.
         const monthly = await db
-          .select({ body: notifications.body, payload: notifications.payload })
+          .select({
+            title: notifications.title,
+            body: notifications.body,
+            payload: notifications.payload,
+          })
           .from(notifications)
           .where(eq(notifications.type, 'monthly_parent_report'));
         expect(monthly).toHaveLength(1);
+        expect(monthly[0]?.title).toContain('Dekabr oyi hisoboti');
+        expect(monthly[0]?.body).toContain('80');
+        expect(monthly[0]?.body).not.toMatch(/https?:|—|undefined|null/);
         expect(JSON.stringify(monthly)).not.toMatch(/🏆|oʻrni|oʻrin|rank|totalStudents/u);
         await db.update(students).set({ archivedAt: new Date() }).where(eq(students.id, studentId));
         expect(await digest.dispatchMonthEnd()).toBe(0);
@@ -375,17 +396,7 @@ describe('T-501: Hisobotlar toʻplami va eksport (FR-DASH-2, 4)', () => {
     it('FR-RPT-2, 3: faqat 0 baho — xabarda qator yoʻq; 0 va 100 — oʻrtacha 50', async () => {
       const digest = t.app.get(ParentDigestService);
       const today = vi.spyOn(t.app.get<Clock>(CLOCK_TOKEN), 'today').mockReturnValue('2027-02-28');
-      const [group] = await db.select().from(groups).limit(1);
       const createdBy = await createUserWithRole(db, 'teacher', '+998907771133');
-      const addGrade = async (date: string, value: number) => {
-        const [lesson] = await db
-          .insert(lessons)
-          .values({ groupId: group!.id, date, startTime: '10:00', endTime: '11:20' })
-          .returning();
-        await db
-          .insert(grades)
-          .values({ lessonId: lesson!.id, studentId, value, kind: 'homework', createdBy });
-      };
       const bodies = async () => {
         await digest.dispatchWeeklyDigest();
         await digest.dispatchMonthlyDigest();
@@ -395,11 +406,12 @@ describe('T-501: Hisobotlar toʻplami va eksport (FR-DASH-2, 4)', () => {
         return rows.filter((r) => /^(weekly:2027-02-22|monthly:2027-02-01):/.test(r.key ?? ''));
       };
       try {
-        await addGrade('2027-02-25', 0);
+        await addGrade('2027-02-25', 0, createdBy);
         const zero = await bodies();
-        expect(zero).toHaveLength(2);
+        // T-580: oylikda aytadigan narsa yoʻq — boʻsh xabar yuborilmaydi.
+        expect(zero.map((r) => r.key?.split(':')[0])).toEqual(['weekly']);
         for (const r of zero) expect(r.body).not.toMatch(/Uy vazifasi|Davomat|Test natijalari|—/);
-        await addGrade('2027-02-26', 100);
+        await addGrade('2027-02-26', 100, createdBy);
         const report = await digest.getDigestReport(studentId, 'weekly');
         expect(report.averageGrade).toBe(50);
       } finally {
