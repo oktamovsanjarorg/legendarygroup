@@ -1,6 +1,6 @@
 import { appWebApp } from './test-webapp.js';
 import { miniappMessages as t } from '@lg/i18n';
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
@@ -28,7 +28,8 @@ describe('Ustoz MT-10 e‘lon va yordamchi ustoz cheklovlari (T-305, Q-62)', () 
     await waitFor(() => expect(wa.MainButton.params.is_active).toBe(true));
     act(() => wa.MainButton.click());
 
-    const confirmBtn = await screen.findByRole('button', { name: t.announce.confirm });
+    const sheet = within(await screen.findByRole('dialog'));
+    const confirmBtn = sheet.getByRole('button', { name: t.announce.confirm });
     await userEvent.click(confirmBtn);
 
     await waitFor(() =>

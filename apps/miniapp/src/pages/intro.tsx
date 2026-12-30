@@ -1,5 +1,5 @@
 import type { RoleCode } from '@lg/contracts';
-import { LoadingState, useWebApp } from '@lg/ui-tg';
+import { LoadingState, useWebApp, WithActionBar } from '@lg/ui-tg';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { IntroView, introKindOf } from '../screens/common/intro.js';
 import { cloudIntroStore, type IntroStore } from '../session/intro-store.js';
@@ -38,7 +38,7 @@ export function IntroGate({
   if (phase === 'checking') return <LoadingState />;
   if (phase === 'done' || !kind) return <>{children}</>;
   return (
-    <>
+    <WithActionBar>
       <SplashEnd />
       <IntroView
         kind={kind}
@@ -49,6 +49,6 @@ export function IntroGate({
           void s.markSeen(kind);
         }}
       />
-    </>
+    </WithActionBar>
   );
 }

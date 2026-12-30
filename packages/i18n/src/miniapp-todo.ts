@@ -9,6 +9,17 @@ export const todoMessages = {
     chatHint: 'Javob kutyapti',
     queueHint: 'Tasdiqlash kerak',
     approvalsHint: 'Qaroringizni kutyapti',
+    /** Bitta soʻrov — nima soʻralgani va kim soʻragani. */
+    approvalTitles: {
+      discount: 'Chegirmaga ruxsat',
+      reversal: 'Toʻlovni bekor qilish',
+      refund: 'Pulni qaytarish',
+      attendance_edit: 'Oʻtgan oy davomati',
+    },
+    asks: '{name} soʻrayapti',
+    links: 'Ota-ona ulanmoqchi',
+    linksMore: '{name} va yana {n} kishi',
+    view: 'Koʻrish',
     oldUnmarked: 'Belgilanmagan davomat',
     /** «Kimyo 11-sinf, 24-dekabr va yana 2 ta dars». */
     oldUnmarkedHint: '{group}, {day}',
@@ -16,8 +27,8 @@ export const todoMessages = {
     absent: 'Sababsiz kelmaganlar',
     absentHint: 'Bugun. Ota-onasiga xabar ketgan',
     /** «Qabul» kataklari (Sanjar, 2026-12-15): ish boʻlsagina koʻrinadi. */
+    intake: 'Qabul',
     leads: 'Yangi qiziqqanlar',
-    links: 'Bogʻlanish soʻrovi',
     blocked: 'Botni bloklagan ota-ona',
   },
   staffHome: {

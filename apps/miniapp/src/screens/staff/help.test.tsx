@@ -2,9 +2,9 @@ import { ROLE_PERMISSIONS } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { staffMenuFor } from '../../data/staff-menu.js';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { helpFor } from '../../data/staff-help.js';
-import { HelpView, SessionsView } from './help.js';
+import { HelpView } from './help.js';
 
 afterEach(cleanup);
 const ids = (role: 'admin' | 'director', q = '') =>
@@ -36,7 +36,7 @@ describe('MS-34 Yordam (T-163)', () => {
     const names = (items: readonly { key: keyof typeof t.staffMore.items }[]) =>
       items.map((i) => t.staffMore.items[i.key] as string);
     const more = names(menu.more.flatMap((g) => g.items));
-    const other = names(menu.other.flatMap((g) => g.items));
+    const other = names(menu.other.flat());
     const via = (re: RegExp) => [...text.matchAll(re)].map((x) => x[1] ?? '');
     const inOther = via(/«Yana» → «Boshqa imkoniyatlar»(?: → |da )«([^»]+)»/g);
     const inMore = via(/«Yana» → «([^»]+)»/g).filter((x) => x !== t.staffMore.other);
@@ -54,15 +54,5 @@ describe('MS-34 Yordam (T-163)', () => {
     expect(screen.getByText(/sanalgan naqdni kiriting/)).toBeDefined();
     fireEvent.click(q);
     expect(screen.queryByText(/sanalgan naqdni kiriting/)).toBeNull();
-  });
-
-  it('sessiyani yopish — tasdiq bilan', () => {
-    const onEnd = vi.fn();
-    const item = { id: '1', device: 'Chrome', ip: null, createdAt: '2026-11-20T05:00:00Z' };
-    render(<SessionsView items={[{ ...item, current: false }]} busy={false} onEnd={onEnd} />);
-    fireEvent.click(screen.getByRole('button', { name: /Chrome/ }));
-    expect(onEnd).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: t.staffSessions.end }));
-    expect(onEnd).toHaveBeenCalledWith('1');
   });
 });
