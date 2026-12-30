@@ -103,11 +103,12 @@ export function useStudentResults(id: string | undefined, enabled = true) {
 }
 
 /** Shu oy darslari: davomati hali olinmagani oy kunlarida boʻsh doira boʻlib turadi. */
-export function useMonthLessons(id: string) {
+export function useMonthLessons(id: string | undefined) {
   const api = useApi();
   const today = useClock().today();
   return useQuery({
     queryKey: ['student', 'month-lessons', id, today],
+    enabled: id !== undefined,
     queryFn: () =>
       api.request<LessonDto[]>(`/students/${id}/lessons?from=${monthStart(today)}&to=${today}`),
   });

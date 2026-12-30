@@ -40,7 +40,7 @@ function PickedDay({ l }: { l: LessonMark }) {
   );
 }
 
-function MarkDays({ days }: { days: readonly LessonMark[] }) {
+function MarkDays({ days, quiet }: { days: readonly LessonMark[]; quiet: boolean }) {
   const [picked, setPicked] = useState<string | null>(null);
   const current = days.find((l) => l.id === picked);
   const letters = LETTERS.filter((k) => days.some((l) => l.status === k));
@@ -57,9 +57,11 @@ function MarkDays({ days }: { days: readonly LessonMark[] }) {
         onPick={setPicked}
       />
       {current && <PickedDay l={current} />}
-      <p className="text-center text-sm text-balance text-text-muted">
-        {[...letters.map((k) => t.attendanceMark.legend[k]), r.tapLesson].join(' ')}
-      </p>
+      {!quiet && (
+        <p className="text-center text-sm text-balance text-text-muted">
+          {[...letters.map((k) => t.attendanceMark.legend[k]), r.tapLesson].join(' ')}
+        </p>
+      )}
     </>
   );
 }
@@ -76,6 +78,8 @@ export function AttendanceSection(p: {
   hint?: string | undefined;
   /** Oxirida ketma-ket sababsiz kelmagan darslar. */
   missedInRow: number;
+  /** Harflar izohi `hint`da aytilgan boʻlsa — ostida takrorlanmaydi. */
+  quiet?: boolean;
 }) {
   if (!p.month)
     return (
@@ -97,7 +101,7 @@ export function AttendanceSection(p: {
             {r.missedInRow.replace('{n}', String(p.missedInRow))}
           </p>
         )}
-        <MarkDays days={p.month.days} />
+        <MarkDays days={p.month.days} quiet={p.quiet ?? false} />
       </li>
     </Section>
   );

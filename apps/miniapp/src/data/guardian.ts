@@ -15,12 +15,12 @@ import type { Receipt } from '../screens/guardian/receipt.js';
 import { useApi, useClock } from './deps.js';
 import {
   type AttendanceRow,
-  childSummary,
   invoiceRows,
   METHOD,
   paidAmount,
   paymentRows,
 } from './guardian-map.js';
+import { childSummary, lessonsUntil, owedOf } from './child-home.js';
 import { childResults, type GuardianGradesHistory } from './results-map.js';
 import { monthStart } from './student-map.js';
 import { addDays } from './time.js';
@@ -62,7 +62,7 @@ export function useChildSummaries(children: readonly StudentListRow[] | undefine
         (children ?? []).map(async (c) => {
           const [lessons, attendance, [ledger, invoices]] = await Promise.all([
             api.request<LessonDto[]>(
-              `/students/${c.id}/lessons?from=${today}&to=${addDays(today, 14)}`,
+              `/students/${c.id}/lessons?from=${today}&to=${lessonsUntil(today)}`,
             ),
             api.request<AttendanceRow[]>(
               `/attendance/history?studentId=${c.id}&from=${today}&to=${today}`,
@@ -70,9 +70,7 @@ export function useChildSummaries(children: readonly StudentListRow[] | undefine
             money ? billing(api, c.id) : NO_BILLING,
           ]);
           return childSummary({
-            id: c.id,
-            name: c.fullName,
-            today,
+            child: c,
             now: clock.now(),
             lessons,
             attendance,
@@ -105,6 +103,7 @@ export function useChildPayments(studentId: string | undefined) {
       const detail = new Map(partial.map((d) => [d.id, d]));
       return {
         debt: -BigInt(ledger.balance),
+        owed: owedOf(invoices),
         invoices: invoiceRows(invoices, (i) => paidAmount(i, detail.get(i.id), payments), today),
         payments: paymentRows(payments),
       };
@@ -112,7 +111,7 @@ export function useChildPayments(studentId: string | undefined) {
   });
 }
 
-/** MG-02 natijalar: shu oy davomati, baholar, izohlar (faqat ota-onaga), testlar, progress. */
+/** MG-01/02 natijalar: davomat, baholar, testlar, izohlar (faqat ota-onaga). */
 export function useChildResults(studentId: string | undefined) {
   const api = useApi();
   const today = useClock().today();
@@ -122,17 +121,14 @@ export function useChildResults(studentId: string | undefined) {
     queryFn: async () => {
       const id = studentId ?? '';
       const from = monthStart(addDays(today, -62));
-      const [attendance, history, progress] = await Promise.all([
-        api.request<AttendanceRow[]>(
-          `/attendance/history?studentId=${id}&from=${monthStart(today)}&to=${today}`,
-        ),
+      const [history, progress] = await Promise.all([
         api.request<GuardianGradesHistory>(
           `/grades/history?studentId=${id}&from=${from}&to=${today}`,
         ),
         // Guruhga yozilmagan bo'lsa server 404 beradi — natijalar baribir ko'rsatiladi.
         api.request<StudentProgressResponse>(`/grades/students/${id}/progress`).catch(() => null),
       ]);
-      return childResults({ today, attendance, history, progress });
+      return childResults({ history, progress });
     },
   });
 }

@@ -91,7 +91,7 @@ async function pupilSolves(page: Page) {
 }
 
 /** Ota-onadagi shu test qatori (parallel e2e boshqa test ham bergan boʻlishi mumkin). */
-const parentRow = (page: Page) => page.locator('section > div').filter({ hasText: TITLE });
+const parentRow = (page: Page) => page.getByRole('listitem').filter({ hasText: TITLE });
 
 test.describe('Mini App: «Testlar» (T-535)', () => {
   test('ustoz ikki guruhga beradi → oʻquvchida bitta test → ota-ona koʻradi', async ({

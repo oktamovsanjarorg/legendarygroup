@@ -6,8 +6,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
 import { paidRow } from './data/paid-months.js';
-import { CHILDREN } from './screens/guardian/mock.js';
-import { SimpleHomeView } from './screens/guardian/simple-home.js';
+import { CHILDREN, TODAY } from './screens/guardian/mock.js';
+import { GuardianHomeView } from './screens/guardian/home.js';
 import { json } from './teacher-flow-helpers.test-util.js';
 import { appWebApp, narrow } from './test-webapp.js';
 
@@ -27,17 +27,23 @@ const DTO: PaidMonthsDto = {
 };
 const noop = () => undefined;
 const guardian = (paid: PaidMonthsDto | null, onReceipt = vi.fn()) => {
-  const child = { ...CHILDREN[0]!, debt: 0n, paid: paidRow(paid) };
+  const child = { ...CHILDREN[0]!, debt: 0n, months: [], paid: paidRow(paid) };
   render(
     <TelegramProvider webApp={createFakeWebApp()}>
-      <SimpleHomeView
+      <GuardianHomeView
         items={[child]}
         selected={child.id}
+        today={TODAY}
         nowMs={0}
         onSelect={noop}
         onPay={noop}
         onChat={noop}
         onAbsence={noop}
+        onPayments={noop}
+        onResults={noop}
+        onSchedule={noop}
+        onSettings={noop}
+        onTest={noop}
         onReceipt={onReceipt}
       />
     </TelegramProvider>,
@@ -50,13 +56,13 @@ describe('«Dekabr toʻlangan» (T-529)', () => {
     expect(paidRow(DTO)).toMatchObject({
       tone: 'success',
       title: 'Dekabr toʻlangan',
-      hint: '31.12.2026 gacha · chekni koʻrish',
+      state: '31-dekabrgacha',
     });
     const ahead = paidRow({ ...DTO, to: '2027-02', until: '2027-02-28', receiptNumber: null });
-    expect(ahead).toMatchObject({ title: 'Dekabr — fevral toʻlangan', hint: '28.02.2027 gacha' });
+    expect(ahead).toMatchObject({ title: 'Dekabr — fevral toʻlangan', state: '28-fevralgacha' });
     const part = paidRow({ ...DTO, status: 'partial', until: null, paid: '300000' });
     expect([part?.tone, part?.title]).toEqual(['warning', 'Dekabr qisman toʻlangan']);
-    expect(part?.hint).toMatch(/^300.000 \/ 650.000/);
+    expect(part?.state).toMatch(/^300.000 \/ 650.000/);
     expect(paidRow(null)).toBeNull();
   });
 

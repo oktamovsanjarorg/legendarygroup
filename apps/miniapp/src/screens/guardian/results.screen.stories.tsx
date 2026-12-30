@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { GUARDIAN_TABS, stateStories, TabRoot } from '../story-kit.js';
-import { CHILD_TABS, MONTHLY, RESULTS, TEST_RESULT, WEEKLY } from './mock.js';
+import { stateStories } from '../story-kit.js';
+import { CHILD_TABS, MONTH, MONTHLY, RESULTS, RESULTS_EMPTY, TEST_RESULT, WEEKLY } from './mock.js';
 import { ReportView } from './report.js';
 import { ResultsView } from './results.js';
 import { TestResultView } from './test-result.js';
@@ -13,43 +13,24 @@ type Story = StoryObj<typeof meta>;
 export const MG02_Results: Story = {
   tags: ['primary'],
   render: () => (
-    <TabRoot active="/results" tabs={GUARDIAN_TABS}>
-      <ResultsView
-        childTabs={CHILD_TABS}
-        selected="c1"
-        onSelect={noop}
-        onReport={noop}
-        data={RESULTS}
-      />
-    </TabRoot>
+    <ResultsView
+      childTabs={CHILD_TABS}
+      selected="c1"
+      onSelect={noop}
+      data={RESULTS}
+      month={MONTH}
+    />
   ),
 };
-/** Yangi o'quvchi: grafik uchun baho yetarli emas. */
+/** Yangi oʻquvchi: hali dars ham, baho ham yoʻq. */
 export const MG02_NewStudent: Story = {
   render: () => (
     <ResultsView
       childTabs={CHILD_TABS}
       selected="c2"
       onSelect={noop}
-      data={{
-        ...RESULTS,
-        progress: [],
-        tests: [],
-        comments: [],
-        grades: [],
-        month: { ...RESULTS.month, marks: {} },
-        charts: {
-          lessons: [],
-          came: 0,
-          counted: 0,
-          missedInRow: 0,
-          attendance: [],
-          grades: [],
-          activity: [],
-          tests: [],
-          testCount: 0,
-        },
-      }}
+      data={RESULTS_EMPTY}
+      month={null}
     />
   ),
 };

@@ -2,6 +2,13 @@ import { CURRENCY, formatMoney, parseMoney } from '@lg/i18n';
 import { useId } from 'react';
 import { FIELD_LABEL, FIELD_WRAP } from './field-style.js';
 
+/** Yozilganidan summa: faqat raqamlar, eng koʻpi 12 ta; boʻsh yoki (ruxsatsiz) nol — `null`. */
+export function readMoney(text: string, allowZero = false): bigint | null {
+  const digits = text.replace(/\D/g, '').slice(0, 12);
+  const v = digits === '' ? null : parseMoney(digits);
+  return v !== null && (v > 0n || allowZero) ? v : null;
+}
+
 interface Props {
   label: string;
   /** `null` — bo'sh yoki noto'g'ri. */
