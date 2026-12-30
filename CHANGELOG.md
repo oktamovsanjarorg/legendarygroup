@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.38.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.37.0...legendarygroup-v0.38.0) (2026-12-30)
+
+
+### Features
+
+* **tests:** T-583 test ballari ustozning oʻz Excel faylidan ([#429](https://github.com/oktamovsanjarorg/legendarygroup/issues/429)) ([322ee26](https://github.com/oktamovsanjarorg/legendarygroup/commit/322ee267c4c54ff9a760dfb1eaa92f45b69e9416))
+
+
+### Bug Fixes
+
+* **tests:** T-582 qogʻoz test bali kasri bilan saqlanadi ([#425](https://github.com/oktamovsanjarorg/legendarygroup/issues/425)) ([0c0b092](https://github.com/oktamovsanjarorg/legendarygroup/commit/0c0b09298cc84faf1b464338946a598e9ab4609a))
+
 ## [0.37.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.36.2...legendarygroup-v0.37.0) (2026-12-30)
 
 

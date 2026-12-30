@@ -9,12 +9,19 @@ export type ImportRow =
       row: number;
       kind: 'fuzzy';
       raw: string;
+      /** Tayyor gap: kim taklif qilinyapti va nega soʻralyapti. */
       suggestion: string;
       score: number;
       decision?: 'accept' | 'reject';
     }
-  | { row: number; kind: 'not_found'; raw: string }
-  | { row: number; kind: 'bad_score'; raw: string; value: string };
+  | { row: number; kind: 'not_found'; raw: string; place: string; why: string }
+  | { row: number; kind: 'bad_score'; raw: string; place: string; value: string };
+
+/** Boʻlim ostidagi izohlar: arxivdagilar, boshqa guruhning fayli, sana farqi. */
+export interface ImportNotes {
+  errors?: string | undefined;
+  matched?: string | undefined;
+}
 
 export type Decide = (row: number, decision: 'accept' | 'reject') => void;
 
@@ -38,17 +45,22 @@ export function reviewCounts(rows: readonly ImportRow[]) {
 export function ImportReview(p: {
   rows: readonly ImportRow[];
   maxScore: number;
+  notes?: ImportNotes | undefined;
   onDecide: Decide;
 }) {
   const matched = p.rows.filter(of('matched'));
   return (
     <>
       <ReviewSection rows={p.rows.filter(of('fuzzy'))} onDecide={p.onDecide} />
-      <ErrorsSection rows={p.rows.filter(of('not_found', 'bad_score'))} maxScore={p.maxScore} />
+      <ErrorsSection
+        rows={p.rows.filter(of('not_found', 'bad_score'))}
+        maxScore={p.maxScore}
+        note={p.notes?.errors}
+      />
       {matched.length > 0 && (
         <Section
           title={`${t.testImport.matched} · ${matched.length}`}
-          footer={t.testImport.updates}
+          footer={[p.notes?.matched, t.testImport.updates].filter(Boolean).join(' ')}
         >
           {matched.map((r) => (
             <ListItem
@@ -83,20 +95,25 @@ function ReviewSection({
 
 type Errored = Extract<ImportRow, { kind: 'not_found' | 'bad_score' }>;
 
-function ErrorsSection({ rows, maxScore }: { rows: readonly Errored[]; maxScore: number }) {
+function ErrorsSection(p: {
+  rows: readonly Errored[];
+  maxScore: number;
+  note: string | undefined;
+}) {
+  const { rows, maxScore } = p;
   if (rows.length === 0) return null;
   const why = (r: Errored) =>
     r.kind === 'bad_score'
       ? t.testImport.badScore.replace('{value}', r.value).replace('{max}', scoreText(maxScore))
-      : t.testImport.notFound;
+      : r.why;
   return (
-    <Section title={`${t.testImport.errors} · ${rows.length}`}>
+    <Section title={`${t.testImport.errors} · ${rows.length}`} footer={p.note}>
       {rows.map((r) => (
         <ListItem
           key={r.row}
           before={<AlertTriangle className={`${icon} text-danger`} aria-hidden />}
           title={r.raw}
-          subtitle={`${t.testImport.row.replace('{n}', String(r.row))} · ${why(r)}`}
+          subtitle={`${r.place} · ${why(r)}`}
         />
       ))}
     </Section>
@@ -114,9 +131,7 @@ function FuzzyRow({ r, onDecide }: { r: Fuzzy; onDecide: Decide }) {
           <span className="text-base text-text">
             «{r.raw}» · {scoreText(r.score)}
           </span>
-          <span className="text-sm text-text-muted">
-            {t.testImport.suggestion.replace('{name}', r.suggestion)}
-          </span>
+          <span className="text-sm text-text-muted">{r.suggestion}</span>
         </span>
         {r.decision && (
           <StatusChip tone={r.decision === 'accept' ? 'success' : 'muted'}>

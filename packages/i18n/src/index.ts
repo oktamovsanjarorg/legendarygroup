@@ -12,6 +12,7 @@ export * from './chat.js';
 export * from './invite-sheet.js';
 export * from './errors.js';
 export * from './format.js';
+export * from './test-import.js';
 export * from './month-list.js';
 export * from './miniapp.js';
 export * from './normalize.js';

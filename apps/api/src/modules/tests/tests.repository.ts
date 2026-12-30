@@ -139,10 +139,11 @@ export class TestsRepository {
       sectionScores: unknown;
       clientMutationId?: string;
     }>,
+    exec: Database | Transaction = this.db,
   ): Promise<TestResultRow[]> {
     if (items.length === 0) return [];
 
-    return this.db.transaction(async (tx) => {
+    return exec.transaction(async (tx) => {
       const saved: TestResultRow[] = [];
       for (const item of items) {
         const exact = scoreColumns(item.score);

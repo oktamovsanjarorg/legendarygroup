@@ -7,6 +7,7 @@ import { QueryView } from '../data/query-view.js';
 import {
   confirmImportBody,
   fileBase64,
+  importNotes,
   scoreStudents,
   toImportRows,
   validateExcelFile,
@@ -33,9 +34,9 @@ interface ReadFile {
 }
 
 /** FR-GRD-4, BR-35: Excel fayli — server o'qiydi, noaniq ismlarni ustoz tasdiqlaydi, keyin bir yo'la saqlanadi. */
-function useExcelFile(testId: string, onSaved: () => void) {
-  const preview = useImportPreview(testId);
-  const confirm = useImportConfirm(testId);
+function useExcelFile(test: Pick<TestDetailResponse, 'id' | 'date'>, onSaved: () => void) {
+  const preview = useImportPreview(test.id);
+  const confirm = useImportConfirm(test.id);
   const [read, setRead] = useState<ReadFile | null>(null);
   const [fileError, setFileError] = useState<string | undefined>();
 
@@ -55,6 +56,7 @@ function useExcelFile(testId: string, onSaved: () => void) {
   const review: FileReview | null = read && {
     fileName: read.name,
     rows: toImportRows(read.preview, read.decisions),
+    notes: importNotes(read.preview, test.date),
     onDecide: (row, d) => setRead({ ...read, decisions: new Map(read.decisions).set(row, d) }),
     onSave: () =>
       !confirm.isPending &&
@@ -72,13 +74,14 @@ function useExcelFile(testId: string, onSaved: () => void) {
 }
 
 /** Sahifadagi amallar: qo'lda saqlash, Excel, namuna fayl, ota-onalarga yuborish. */
-function useScoreActions(testId: string) {
+function useScoreActions(test: Pick<TestDetailResponse, 'id' | 'date'>) {
+  const testId = test.id;
   const [asking, setAsking] = useState(false);
   const online = useOnline();
   const record = useRecordResults(testId);
   const publish = usePublishTest(testId);
   const template = useSendTemplate();
-  const excel = useExcelFile(testId, () => setAsking(true));
+  const excel = useExcelFile(test, () => setAsking(true));
   const error = excel.error ?? record.error ?? publish.error ?? template.error;
   return {
     notice: template.isSuccess ? t.testImport.templateSent : null,
@@ -87,7 +90,7 @@ function useScoreActions(testId: string) {
       asking,
       onAsk: setAsking,
       review: excel.review,
-      onFile: excel.choose,
+      onFile: (file: File) => (template.reset(), excel.choose(file)),
       busy: excel.busy || record.isPending || publish.isPending,
       error: excel.fileError ?? (error ? errorText(error) : undefined),
       onTemplate: () => online && !template.isPending && template.mutate(testId),
@@ -105,7 +108,7 @@ function useScoreActions(testId: string) {
 }
 
 function ScoreEntry({ test, sheet }: { test: TestDetailResponse; sheet: TestScoreSheet }) {
-  const { notice, view } = useScoreActions(test.id);
+  const { notice, view } = useScoreActions(test);
   return (
     <>
       <OkNotice text={notice} />
