@@ -1,6 +1,6 @@
 import type { ImportPreviewResponse, TestDetailResponse, TestItem } from '@lg/contracts';
 import { closeDb, students, teacherStudentCodes, testResults, testTargets } from '@lg/db';
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { type Rows, type ScannedPupil, scannerRows, xlsx } from '../../test/score-files.js';
 import { createTestsWorld, dayAt, type TestsWorld } from '../../test/tests-fixture.js';
@@ -27,8 +27,12 @@ beforeAll(async () => {
   twin = await w.student('Karimova Nilufar', [w.g1]);
   other = await w.student('Boshqa Bekzod', [w.g2]);
   gone = await w.student('Ketgan Kamola', [w.g1]);
+  const farGone = await w.student('Ketgan Begona', [w.g3]);
   foreign = await w.student('Begona Botir', [w.g3]);
-  await w.db.update(students).set({ archivedAt: new Date() }).where(eq(students.id, gone.id));
+  await w.db
+    .update(students)
+    .set({ archivedAt: new Date() })
+    .where(inArray(students.id, [gone.id, farGone.id]));
   const codes = { ...CODES, twin: 304 };
   for (const [k, code] of Object.entries(codes)) {
     const studentId = k === 'twin' ? twin.id : (g1[k]?.id ?? '');
@@ -151,11 +155,16 @@ describe('FR-GRD-4: ustoz roli', () => {
       [2, 'Boshqa Bekzod', 20],
       [3, 'Begona Botir', 10],
       [4, 'Ketgan Kamola', 9],
+      [5, 'Ketgan Begona', 8],
     ];
     const p = await preview(w.teacher.token, rows, own);
     expect(p.matched.map((m) => m.score)).toEqual([25.5]);
     expect(p.suggested.map((s) => s.suggestedStudentId)).toEqual([other.id]);
-    expect(p.unmatched.map((u) => u.reason)).toEqual(['STUDENT_NOT_FOUND', 'STUDENT_NOT_FOUND']);
+    expect(p.unmatched.map((u) => u.reason)).toEqual([
+      'STUDENT_NOT_FOUND',
+      'ARCHIVED',
+      'STUDENT_NOT_FOUND',
+    ]);
     const steal = [{ studentId: foreign.id, score: 10, addToTest: true }];
     expect((await confirm(w.teacher.token, steal, own)).statusCode).toBe(404);
   });

@@ -1,8 +1,10 @@
 import type { ExcelImportConfirmRequest, ImportPreviewResponse, TestTargets } from '@lg/contracts';
 import { type Clock, exactMaxScore } from '@lg/domain';
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import { or, type SQL } from 'drizzle-orm';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import type { RequestUser } from '../auth/index.js';
+import { GroupScopeService } from '../org/index.js';
 import { StudentScopeService, TeacherCodesService } from '../students/index.js';
 import { ImportStudentsRepository } from './import-students.repository.js';
 import { readScoreFile, ScoreFileProblem } from './score-file/read.js';
@@ -25,6 +27,7 @@ export class TestImportService {
     @Inject(ImportStudentsRepository) private readonly directory: ImportStudentsRepository,
     @Inject(TeacherCodesService) private readonly codes: TeacherCodesService,
     @Inject(StudentScopeService) private readonly scope: StudentScopeService,
+    @Inject(GroupScopeService) private readonly groups: GroupScopeService,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
   ) {}
 
@@ -35,14 +38,9 @@ export class TestImportService {
   ): Promise<ImportPreviewResponse> {
     const access = await this.open(actor, testId);
     const { test } = access;
-    const scope = this.scope.scopeFor(actor);
     const [list, all, codes] = await Promise.all([
       this.roster.withCodes(access),
-      this.directory.directory(
-        test,
-        this.clock.today(),
-        scope.kind === 'all' ? undefined : scope.where,
-      ),
+      this.directory.directory(test, this.clock.today(), this.knownTo(actor)),
       this.directory.codeOwners(test).then((ids) => this.codes.codesOfTeachers(ids)),
     ]);
     const general = new Map(all.map((s) => [s.id, s.code]));
@@ -119,6 +117,13 @@ export class TestImportService {
   /** Alohida oʻquvchini testga qoʻshish: Direktor/Administrator yoki testni oʻzi yaratgan ustoz (Q-62). */
   private canAdd(actor: RequestUser, access: TestAccess): boolean {
     return access.limit === undefined || access.test.createdBy === actor.id;
+  }
+
+  /** Koʻrish doirasi va oʻz guruhidan arxivga oʻtganlar; cheklovsiz boʻlsa — `undefined`. */
+  private knownTo(actor: RequestUser): SQL | undefined {
+    const scope = this.scope.scopeFor(actor);
+    if (scope.kind === 'all') return undefined;
+    return or(scope.where, this.directory.archivedOf(this.groups.activeAssignments(actor.id)));
   }
 
   /** Ruxsat (oʻz oʻquvchisi, arxivda emas) — `resolveTargets` da; begona boʻlsa 404. */

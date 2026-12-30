@@ -90,7 +90,7 @@ function useScoreActions(test: Pick<TestDetailResponse, 'id' | 'date'>) {
       asking,
       onAsk: setAsking,
       review: excel.review,
-      onFile: excel.choose,
+      onFile: (file: File) => (template.reset(), excel.choose(file)),
       busy: excel.busy || record.isPending || publish.isPending,
       error: excel.fileError ?? (error ? errorText(error) : undefined),
       onTemplate: () => online && !template.isPending && template.mutate(testId),

@@ -2,6 +2,7 @@ import { type Database, enrollments, groups, groupTeachers, students, type TestR
 import { Inject, Injectable } from '@nestjs/common';
 import { and, eq, gte, inArray, isNull, lte, or, type SQL, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
+import type { GroupScopeService } from '../org/index.js';
 import { receives } from './test-targets.repository.js';
 
 export interface DirectoryStudent {
@@ -43,6 +44,15 @@ export class ImportStudentsRepository {
         ),
       );
     return [test.createdBy, ...rows.map((r) => r.id)];
+  }
+
+  /** Shu guruhlarda oʻqib, arxivga oʻtganlar: ustoz faylidagi eski oʻquvchisini «Arxivda» deb koʻradi. */
+  archivedOf(groupIds: ReturnType<GroupScopeService['activeAssignments']>): SQL {
+    const once = this.db
+      .select({ id: enrollments.studentId })
+      .from(enrollments)
+      .where(inArray(enrollments.groupId, groupIds));
+    return sql`(${students.archivedAt} is not null and ${inArray(students.id, once)})`;
   }
 
   /** Xodim koʻra oladigan hamma oʻquvchi (`scope` yoʻq — arxivdagilar ham), guruhlari bilan. */
