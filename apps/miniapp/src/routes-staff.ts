@@ -48,6 +48,7 @@ export const staffRoutes = [
   route('/staff/settings/start', staff('StaffStartPage')),
   route('/staff/settings/cards', staff('StaffCardsPage')),
   route('/staff/settings/cards/$id', staff('StaffCardPage')),
+  route('/staff/settings/notices', staff('StaffNoticesPage')),
   route('/staff/settings/$section', staff('StaffSettingsSectionPage')),
   route('/staff/people', staff('StaffPeoplePage')),
   route('/staff/people/new', staff('StaffPersonNewPage')),

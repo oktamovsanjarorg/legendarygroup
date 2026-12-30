@@ -52,6 +52,7 @@ export class DebtRemindersService {
     const debtors = await this.repo.findStudentsWithPositiveLedger(DEFAULT_BRANCH_ID);
     const student = debtors.find((s) => s.id === studentId);
     if (!student) throw new AppException(HttpStatus.BAD_REQUEST, 'BAD_REQUEST');
+    await this.assertEnabled();
     const guardian = (await this.repo.findGuardians([studentId])).get(studentId)?.find(remindable);
     if (!guardian?.userId)
       throw new AppException(HttpStatus.CONFLICT, 'GUARDIAN_TELEGRAM_NOT_LINKED');
@@ -75,6 +76,7 @@ export class DebtRemindersService {
     const queued = await this.notifications.notify({
       userId: guardian.userId,
       type: 'billing_reminder',
+      audience: 'guardian',
       payload: manualPayload(student),
       dedupeKey: `remind:manual:${student.id}:${this.clock.today()}`,
       branchId: student.branchId,
@@ -94,8 +96,19 @@ export class DebtRemindersService {
     return sentAt;
   }
 
+  /** T-568: markaz sozlamasida «Toʻlov eslatmasi» yoqilganmi (oʻchiq boʻlsa yuborildi deb yozilmaydi). */
+  private enabled(): Promise<boolean> {
+    return this.notifications.isAllowed('guardian', 'billing_reminder');
+  }
+
+  /** Xodim yuborayotgan eslatma (bitta yoki koʻpchilikka): oʻchirilgan boʻlsa sababi aytiladi. */
+  async assertEnabled(): Promise<void> {
+    if (!(await this.enabled())) throw new AppException(HttpStatus.CONFLICT, 'REMINDER_OFF');
+  }
+
   /** BR-21: -3 kun, muddat kuni, +3, +7, keyin haftalik. Bir o'quvchi — bitta xabar. */
   async processScheduledReminders(): Promise<{ sentCount: number }> {
+    if (!(await this.enabled())) return { sentCount: 0 };
     const byStudent = new Map<string, OpenInvoice[]>();
     for (const inv of await this.repo.findAllOpenInvoicesWithDetails())
       byStudent.set(inv.studentId, [...(byStudent.get(inv.studentId) ?? []), inv]);
@@ -140,6 +153,7 @@ export class DebtRemindersService {
     await this.notifications.notify({
       userId: guardian.userId,
       type: 'billing_reminder',
+      audience: 'guardian',
       payload: {
         studentId: oldest.studentId,
         studentName: oldest.studentName,

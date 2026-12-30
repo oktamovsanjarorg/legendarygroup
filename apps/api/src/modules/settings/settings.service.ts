@@ -16,7 +16,12 @@ import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { FilesService } from '../files/index.js';
 import { SettingsRepository } from './settings.repository.js';
-import { SETTINGS_AUDIT_KEYS, toPublicSettings } from './settings.serializer.js';
+import {
+  auditView,
+  NOTICE_AUDIT_KEYS,
+  SETTINGS_AUDIT_KEYS,
+  toPublicSettings,
+} from './settings.serializer.js';
 
 const SYSTEM_SETTINGS_KEY = 'system';
 
@@ -27,6 +32,12 @@ function merge(current: SystemSettings, patch: UpdateSystemSettings): SystemSett
     centerInfo: { ...current.centerInfo, ...patch.centerInfo },
     penaltyConfig: { ...current.penaltyConfig, ...patch.penaltyConfig },
     notificationTimes: { ...current.notificationTimes, ...patch.notificationTimes },
+    notices: {
+      ...current.notices,
+      ...patch.notices,
+      student: { ...current.notices.student, ...patch.notices?.student },
+      guardian: { ...current.notices.guardian, ...patch.notices?.guardian },
+    },
   };
 }
 
@@ -67,7 +78,11 @@ export class SettingsService {
       const current = await this.getSettings(tx);
       const next = SystemSettingsSchema.parse(merge(current, patch));
       const value = this.toPlain(next);
-      const diff = changedFields(this.toPlain(current), value, SETTINGS_AUDIT_KEYS);
+      const diff = changedFields(
+        auditView(this.toPlain(current), current),
+        auditView(value, next),
+        [...SETTINGS_AUDIT_KEYS, ...NOTICE_AUDIT_KEYS],
+      );
       await this.audit.record(
         ctx,
         {

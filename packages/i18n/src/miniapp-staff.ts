@@ -157,11 +157,6 @@ export const staffMessages = {
       'Oʻquvchi roʻyxatlardan yashiriladi, Telegram kirishi uziladi. Toʻlov va davomat tarixi saqlanadi.',
     archived: 'Arxivda',
     restore: 'Arxivdan chiqarish',
-    delete: 'Butunlay oʻchirish',
-    deleteTitle: 'Oʻquvchi butunlay oʻchirilsinmi?',
-    deleteText:
-      'Oʻquvchi, uning guruh tarixi, davomati va baholari oʻchadi. Qaytarib boʻlmaydi. Toʻlov tarixi boʻlsa — oʻchirilmaydi, arxivda qoladi.',
-    deleteConfirm: 'Ha, oʻchirish',
     cancel: 'Bekor qilish',
   },
   /** MS-04a Yangi oʻquvchi (Q-97): bitta ekran — oʻquvchi, ota-ona, guruh, kelgan sana. */
@@ -235,6 +230,7 @@ export const staffMessages = {
     methods: { cash: 'Naqd', card: 'Karta', bank: 'Bank', other: 'Boshqa' },
     done: 'Toʻlov saqlandi',
     receipt: 'Chek {no} ota-onaga yuborildi.',
+    receiptSaved: 'Chek {no} yozildi.',
     receiptNoParent:
       'Chek {no} saqlandi. Ota-ona botga ulanmagan — xabar bormadi; PDF chekni oʻzingizga olib, uzating.',
     openReceipt: 'Chek PDF — bot chatimga',

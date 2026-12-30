@@ -1,5 +1,5 @@
 import type { AuditLogItem, StaffActivityItem, SuspiciousActivityItem } from '@lg/contracts';
-import type { miniappMessages as t } from '@lg/i18n';
+import { miniappMessages as t } from '@lg/i18n';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useApi } from './deps.js';
 
@@ -20,9 +20,10 @@ const PREFIX: Record<AuditFilter, string> = {
   settings: 'settings.',
 };
 
-/** Diff qiymati matni: `null` — tire, obyekt — JSON. */
+/** Diff qiymati matni: `null` — tire, ha/yoʻq, obyekt — JSON. */
 export function diffText(v: unknown): string {
   if (v === null || v === undefined || v === '') return '—';
+  if (typeof v === 'boolean') return v ? t.audit.yes : t.audit.no;
   return typeof v === 'object' ? JSON.stringify(v) : String(v);
 }
 

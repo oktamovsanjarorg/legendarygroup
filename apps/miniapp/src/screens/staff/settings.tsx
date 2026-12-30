@@ -19,7 +19,6 @@ import {
   cardText,
   cardValid,
   sectionPatch,
-  SETTINGS_SECTIONS,
   type SettingsForm,
   type SettingsSection,
   START_STEPS,
@@ -31,34 +30,6 @@ import { ConfirmSheet } from './kit.js';
 
 const c = t.staffSettings;
 const s = t.staffStart;
-
-export type SettingsTarget = SettingsSection | 'cards' | 'holidays' | 'start' | 'debtReset';
-
-/** MS-32 Sozlamalar (T-161, FR-SYS-1). */
-export function SettingsMenuView(p: {
-  onOpen: (x: SettingsTarget) => void;
-  /** «Hisobni noldan boshlash» — faqat `debt.write_off` (BR-39, T-527). */
-  debtReset?: boolean;
-}) {
-  const [center, ...rest] = SETTINGS_SECTIONS;
-  const item = (key: SettingsTarget, title: string, subtitle?: string) => (
-    <ListItem key={key} title={title} subtitle={subtitle} chevron onClick={() => p.onOpen(key)} />
-  );
-  return (
-    <Screen title={c.title}>
-      <Section>{item('start', c.start, c.startHint)}</Section>
-      <Section>
-        {item(center, c.sections[center])}
-        {item('cards', c.sections.cards)}
-        {rest.map((x) => item(x, c.sections[x]))}
-        {item('holidays', c.holidays)}
-      </Section>
-      {p.debtReset && (
-        <Section>{item('debtReset', t.debtReset.title, t.debtReset.menuHint)}</Section>
-      )}
-    </Screen>
-  );
-}
 
 export interface SettingsSectionProps {
   section: SettingsSection;

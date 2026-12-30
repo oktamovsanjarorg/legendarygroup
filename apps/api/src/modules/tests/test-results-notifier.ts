@@ -51,6 +51,7 @@ export class TestResultsNotifier implements OnModuleInit {
         await this.notifications.notify({
           userId: p.userId,
           type: 'test_results_published',
+          audience: 'guardian',
           branchId: test.branchId,
           dedupeKey: `test-result-${testId}-${r.studentId}-${p.userId}`,
           payload: {

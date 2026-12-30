@@ -144,6 +144,7 @@ export class AttendanceNoticeProcessor {
       await this.notifications.notify({
         userId: sent.userId,
         type: 'attendance_correction',
+        audience: sent.payload['self'] === true ? 'student' : 'guardian',
         payload: {
           studentName: current.studentName,
           groupName: current.groupName,
@@ -174,6 +175,7 @@ export class AttendanceNoticeProcessor {
       await this.notifications.notify({
         userId,
         type: 'attendance_late',
+        audience: 'guardian',
         payload: {
           studentId,
           studentName: current.studentName,

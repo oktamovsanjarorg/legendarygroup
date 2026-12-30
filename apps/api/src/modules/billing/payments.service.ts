@@ -7,13 +7,14 @@ import type {
   PublicReceipt,
 } from '@lg/contracts';
 import type { Database, PaymentRow, Transaction } from '@lg/db';
-import { allocateFifo, type Clock } from '@lg/domain';
+import { allocateFifo, type Clock, noticeAllowed } from '@lg/domain';
 import { type AuditContext, AuditService } from '../../common/audit/audit.service.js';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { EnvService } from '../../config/env.service.js';
 import type { RequestUser } from '../auth/index.js';
+import { SettingsService } from '../settings/index.js';
 import { StudentScopeService } from '../students/index.js';
 import { TelegramOutbox } from '../telegram/index.js';
 import { BillingBalanceRepository } from './billing-balance.repository.js';
@@ -52,6 +53,7 @@ export class PaymentsService {
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(EnvService) private readonly env: EnvService,
     @Inject(PaymentCoverageService) private readonly coverage: PaymentCoverageService,
+    @Inject(SettingsService) private readonly settings: SettingsService,
     @Optional() @Inject(TelegramOutbox) private readonly telegramOutbox?: TelegramOutbox,
   ) {}
 
@@ -62,7 +64,12 @@ export class PaymentsService {
     return at;
   }
 
-  private notifyReceipt(n: Omit<PaymentReceiptNotice, 'verifyUrl'> & { verifyToken: string }) {
+  /** `null` — sozlamada «Toʻlov qabul qilindi» oʻchirilgan (T-568): xabar yuborilmaydi. */
+  private async notifyReceipt(
+    n: Omit<PaymentReceiptNotice, 'verifyUrl'> & { verifyToken: string },
+  ): Promise<number | null> {
+    const { notices } = await this.settings.getSettings();
+    if (!noticeAllowed(notices, 'guardian', 'billing_payment_confirmed')) return null;
     const { verifyToken, ...rest } = n;
     return notifyPaymentReceipt(this.db, this.telegramOutbox, {
       ...rest,

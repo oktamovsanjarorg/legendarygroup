@@ -20,7 +20,7 @@ let tokens: Map<RoleCode, string>;
 let studentId: string;
 let receiptNumber: string;
 
-type Method = 'GET' | 'POST';
+type Method = 'GET' | 'POST' | 'PATCH';
 const call = (method: Method, url: string, role?: RoleCode, payload?: Record<string, unknown>) => {
   const headers: Record<string, string> = {};
   if (role) {
@@ -84,6 +84,28 @@ afterAll(async () => {
 
 describe('Payments API (T-204, FR-PAY-2, 6, BR-11, 12, 19)', () => {
   describe('Ruxsatlar va cheklovlar', () => {
+    it('BR-54: «Toʻlov qabul qilindi» oʻchirilgan — toʻlov yoziladi, ota-onaga xabar bormaydi', async () => {
+      const set = (billing_payment_confirmed: boolean) =>
+        call('PATCH', 'settings', 'director', {
+          notices: { guardian: { billing_payment_confirmed } },
+        });
+      const st = await call('POST', 'students', 'admin', {
+        fullName: 'Xabarsiz Oʻquvchi',
+        phone: '+998901112244',
+      });
+      expect((await set(false)).statusCode).toBe(200);
+      const res = await call('POST', 'billing/payments', 'admin', {
+        studentId: st.json<{ id: string }>().id,
+        amount: '100000',
+        method: 'cash',
+        idempotencyKey: 'idem_test_key_br54',
+      });
+      expect(res.statusCode).toBe(201);
+      expect(res.json<PaymentDetail>().receiptNumber).toBeTruthy();
+      expect(res.json<PaymentDetail>().guardiansNotified).toBeUndefined();
+      expect((await set(true)).statusCode).toBe(200);
+    });
+
     it('BR-11 & Idempotency: Idempotency-Key majburiy (yoʻq boʻlsa 400), takroriy soʻrovda oʻsha toʻlov qaytadi', async () => {
       const sepStudent = await call('POST', 'students', 'admin', {
         fullName: 'Idempotency Oʻquvchi',
@@ -110,6 +132,7 @@ describe('Payments API (T-204, FR-PAY-2, 6, BR-11, 12, 19)', () => {
       expect(firstRes.statusCode).toBe(201);
       const firstData = firstRes.json<PaymentDetail>();
       expect(firstData.id).toBeDefined();
+      expect(firstData.guardiansNotified).toBe(0);
 
       const [dbPmt] = await db.select().from(payments).where(eq(payments.id, firstData.id));
       expect(dbPmt?.idempotencyKey).toBe(idemKey);

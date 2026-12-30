@@ -62,6 +62,7 @@ export class OnlineTestNotifier implements OnModuleInit {
       await this.notifications.notify({
         userId: u.userId,
         type: 'online_test_opened',
+        audience: 'student',
         branchId: test.branchId,
         dedupeKey: `online-test-opened-${test.id}-${u.studentId}`,
         payload: {
@@ -109,6 +110,7 @@ export class OnlineTestNotifier implements OnModuleInit {
       await this.notifications.notify({
         userId: u.userId,
         type: 'online_test_reminder',
+        audience: 'student',
         branchId: test.branchId,
         dedupeKey: `online-test-reminder-${test.id}-${u.studentId}`,
         payload: {

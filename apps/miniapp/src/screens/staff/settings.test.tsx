@@ -14,7 +14,8 @@ import {
   withoutCard,
   withPrimary,
 } from '../../data/staff-settings.js';
-import { CardView, SettingsMenuView, SettingsSectionView, StartView } from './settings.js';
+import { SettingsMenuView } from './settings-menu.js';
+import { CardView, SettingsSectionView, StartView } from './settings.js';
 import { cards, settings, start } from './settings-mock.js';
 
 afterEach(cleanup);

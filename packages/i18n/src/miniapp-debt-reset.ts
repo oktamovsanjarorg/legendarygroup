@@ -3,7 +3,7 @@ export const debtResetMessages = {
   debtReset: {
     title: 'Hisobni noldan boshlash',
     subtitle: 'Tanlangan oygacha barcha qarzlar hisobdan chiqariladi',
-    menuHint: 'Eski qarzlarni hisobdan chiqarish. Faqat Direktor.',
+    menuHint: 'Eski qarzlar kechiladi',
     through: 'Qaysi oygacha (shu oy ham)',
     explain:
       'Qarzlar oʻchirilmaydi — kechirilgani tarixda qoladi. Toʻlovlar, oldindan toʻlangan pul va keyingi oylar oʻzgarmaydi. Kassa, daromad va ustoz oyligiga taʼsir qilmaydi.',

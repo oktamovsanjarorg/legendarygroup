@@ -11,9 +11,10 @@ import type { Database } from '@lg/db';
 import { AppException } from '../../common/errors/app.exception.js';
 import { formatMoney } from '@lg/i18n';
 import { EnvService } from '../../config/env.service.js';
-import { ChildNotificationSettingsService, NotificationsService } from '../notifications/index.js';
+import { NotificationsService } from '../notifications/index.js';
+import { SettingsService } from '../settings/index.js';
 import { ParentDigestRepository } from './parent-digest.repository.js';
-import { dueToday, isoWeekday } from './weekly-day.js';
+import { isoWeekday } from './weekly-day.js';
 
 /** To'liq hisobot: kimga qarz ko'rinishini chaqiruvchi hal qiladi (T-543). */
 type FullDigest = ParentDigestReport & {
@@ -38,8 +39,7 @@ export class ParentDigestService {
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(DB_TOKEN) private readonly db: Database,
     @Inject(EnvService) private readonly env: EnvService,
-    @Inject(ChildNotificationSettingsService)
-    private readonly childSettings: ChildNotificationSettingsService,
+    @Inject(SettingsService) private readonly settings: SettingsService,
   ) {}
 
   /** Haftalik yoki oylik ota-ona hisoboti (FR-RPT-2, 3) */
@@ -173,24 +173,17 @@ export class ParentDigestService {
     }
   }
 
-  /** Har kuni 19:00 (cron): hisobot kuni bugun boʻlgan ota-onalarga (T-266, standart — yakshanba). */
+  /** Har kuni 19:00 (cron): bugun markazning haftalik hisobot kuni boʻlsa (T-568, standart — yakshanba). */
   async dispatchWeeklyDue(): Promise<number> {
-    return this.dispatchWeeklyDigest(isoWeekday(this.clock.today()));
+    const { notices } = await this.settings.getSettings();
+    if (notices.weeklyReportDay !== isoWeekday(this.clock.today())) return 0;
+    return this.dispatchWeeklyDigest();
   }
 
-  /** Haftalik hisobotlarni ota-onalarga yuborish (FR-RPT-2); `onlyDay` — T-266 kun filtri. */
-  async dispatchWeeklyDigest(onlyDay?: number): Promise<number> {
-    const all = await this.repo.findAllGuardianStudents();
-    const links =
-      onlyDay === undefined
-        ? all
-        : dueToday(
-            all,
-            await this.childSettings.weeklyReportDays([
-              ...new Set(all.map((l) => l.guardianUserId)),
-            ]),
-            onlyDay,
-          );
+  /** Haftalik hisobotlarni ota-onalarga yuborish (FR-RPT-2). */
+  async dispatchWeeklyDigest(): Promise<number> {
+    if (!(await this.notifications.isAllowed('guardian', 'weekly_parent_report'))) return 0;
+    const links = await this.repo.findAllGuardianStudents();
     let dispatched = 0;
 
     for (const link of links) {
@@ -204,6 +197,7 @@ export class ParentDigestService {
         await this.notifications.notify({
           userId: link.guardianUserId,
           type: 'weekly_parent_report',
+          audience: 'guardian',
           payload: {
             studentId: link.studentId,
             studentName: report.studentName,
@@ -238,6 +232,7 @@ export class ParentDigestService {
 
   /** Oylik hisobotlarni yuborish (FR-RPT-3) */
   async dispatchMonthlyDigest(): Promise<number> {
+    if (!(await this.notifications.isAllowed('guardian', 'monthly_parent_report'))) return 0;
     const links = await this.repo.findAllGuardianStudents();
     let dispatched = 0;
 
@@ -252,6 +247,7 @@ export class ParentDigestService {
         await this.notifications.notify({
           userId: link.guardianUserId,
           type: 'monthly_parent_report',
+          audience: 'guardian',
           payload: {
             studentId: link.studentId,
             studentName: report.studentName,
