@@ -74,6 +74,7 @@ function fakeApi() {
     absenceOptions: async () => ({ students: [] }),
     sendAbsence: async () => ({ status: 'gone' }),
     confirmTelegramLogin: async () => false,
+    peekJoinInvite: async () => ({ kind: null }),
     peekGuardianInvite: async (token) =>
       token === VALID ? { result: 'valid', studentName: 'Ali <Valiyev>' } : { result: 'invalid' },
     acceptGuardianInvite: async (input) => {
@@ -153,7 +154,8 @@ const callback = (data: string, id = 42): Update => ({
 });
 const T = botMessages.typedPhone;
 const TYPE = botMessages.parentOnboarding.typeButton;
-const lastText = (calls: Record<string, unknown>[]) => String(calls.at(-1)?.['text']);
+const lastText = (calls: Record<string, unknown>[]) =>
+  String(calls.at(-1)?.['text'] ?? calls.at(-1)?.['caption']);
 
 const TYPE_CB = 'typed:start';
 const J = botMessages.join;

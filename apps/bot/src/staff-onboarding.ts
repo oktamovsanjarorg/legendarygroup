@@ -7,6 +7,7 @@ import { askName, inviteButton, submitJoin } from './join.js';
 import { clearTypedPhone, isTypedPhone, requestTypedGuardian } from './typed-phone.js';
 import { acceptPendingInvite, inviteTokenOf, startGuardianInvite } from './guardian-invite.js';
 import type { InternalApi } from './internal-api.js';
+import { joinInviteTokenOf, startJoinInvite } from './join-invite.js';
 
 /** Ulashilgan raqam 10 daqiqa turadi — «Ota-ona sifatida soʻrov yuborish» uchun. */
 const CONTACT_TTL_S = 10 * 60;
@@ -186,6 +187,13 @@ export function registerStaffOnboarding(
     // T-222: ota-ona taklif havolasi — `/start gi_<token>`
     const invite = inviteTokenOf(ctx.match);
     if (invite !== null) return startGuardianInvite(ctx, api, store, invite);
+    // T-558: oʻquvchi yoki guruh havolasi — ulangan odamga oddiy salom
+    const join = joinInviteTokenOf(ctx.match);
+    if (join !== null && ctx.from) {
+      const status = await api.checkStatus(ctx.from.id);
+      if (status.status === 'linked') return handleLinkedStatus(ctx, status, openApp);
+      return startJoinInvite(ctx, api, store, join);
+    }
     return onNormalStart(ctx, api, openApp, store);
   });
 

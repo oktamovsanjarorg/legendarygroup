@@ -13,6 +13,8 @@ export const webMessages = {
   /** Ruxsat nomlari (02 §4) — W-28 override ro'yxati. */
   permissions: permissionLabels,
   appTitle: 'Legendary Group — boshqaruv paneli',
+  /** Havola yonidagi QR (T-558). */
+  qr: { alt: 'Havolaning QR kodi', hint: 'Telefon kamerasini shu rasmga tuting.' },
   login: {
     title: 'Boshqaruv paneliga kirish',
     hint: 'Telefon raqamingizni kiriting — Telegramda tasdiqlash tugmasi keladi. Parol kerak emas.',

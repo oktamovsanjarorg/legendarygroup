@@ -198,7 +198,6 @@ export const webF1Messages = {
       group: 'Guruhlar sahifasi',
       student: 'Oʻquvchi qoʻshish',
     },
-    qrAlt: 'Bot havolasi QR kodi',
     banner: 'Markazni sozlashni tugating',
     bannerHint: 'Birinchi ishga tushirish ustasi — markaz, kurs, ustoz, guruh va oʻquvchilar.',
     bannerAction: 'Ustani ochish',

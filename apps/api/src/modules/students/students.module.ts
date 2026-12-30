@@ -19,11 +19,18 @@ import { GuardianCoverageController } from './guardian-coverage.controller.js';
 import { GuardianCoverageService } from './guardian-coverage.service.js';
 import { GuardianSheetService } from './guardian-sheet.service.js';
 import { GuardianInvitesService } from './guardian-invites.service.js';
+import { InviteSheetService } from './invites/invite-sheet.service.js';
+import {
+  InternalJoinInvitesController,
+  JoinInvitesController,
+} from './invites/join-invites.controller.js';
+import { JoinInvitesService } from './invites/join-invites.service.js';
 import { MiniAppJoinController } from './join/miniapp-join.controller.js';
 import { FamilyFixService } from './join/family-fix.service.js';
 import { FamilyPhoneService } from './join/family-phone.service.js';
 import { JoinBotService } from './join/join-bot.service.js';
 import { InternalJoinController, JoinRequestsController } from './join/join.controller.js';
+import { JoinNoticesService } from './join/join-notices.service.js';
 import { JoinQueryService } from './join/join-query.service.js';
 import { JoinRequestsService } from './join/join-requests.service.js';
 import { GuardianLinkRequestsController } from './guardian-link-requests.controller.js';
@@ -72,6 +79,8 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     GuardianLinkRequestsController,
     GuardianInvitesController,
     InternalGuardianInvitesController,
+    JoinInvitesController,
+    InternalJoinInvitesController,
     JoinRequestsController,
     InternalJoinController,
     MiniAppJoinController,
@@ -100,6 +109,9 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     GuardianCoverageService,
     GuardianSheetService,
     GuardianInvitesService,
+    JoinInvitesService,
+    InviteSheetService,
+    JoinNoticesService,
     JoinQueryService,
     JoinRequestsService,
     JoinBotService,

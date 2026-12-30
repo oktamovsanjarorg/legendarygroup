@@ -47,7 +47,7 @@ export function TitulCodeRow(p: TitulCode) {
           <button
             type="button"
             onClick={() => p.onText(String(p.code))}
-            className="-mb-2 min-h-11 self-start text-left text-[15px] font-semibold text-link active:opacity-60"
+            className="-mb-2 min-h-11 self-start text-left text-[15px] font-semibold text-link hover:underline active:opacity-60"
           >
             {withCode(c.use, p.code)}
           </button>
@@ -65,7 +65,7 @@ export function TitulCodeRow(p: TitulCode) {
           aria-invalid={wrong || undefined}
           onChange={(e) => p.onText(e.target.value)}
           onFocus={(e) => e.currentTarget.select()}
-          className="h-12 w-[84px] shrink-0 appearance-none rounded-xl border-[1.5px] border-primary bg-bg text-center text-xl font-bold text-link tabular-nums outline-none focus:ring-2 focus:ring-primary/25 aria-invalid:border-danger aria-invalid:text-danger"
+          className="h-12 w-[84px] shrink-0 appearance-none rounded-xl border-[1.5px] border-primary bg-bg text-center text-xl font-bold text-link tabular-nums outline-none hover:bg-primary/5 focus:ring-2 focus:ring-primary/25 aria-invalid:border-danger aria-invalid:text-danger"
         />
       )}
     </li>

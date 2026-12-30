@@ -122,6 +122,8 @@ export interface GroupViewProps {
   onGrading: () => void;
   /** MS-25 Testlar — `test.manage` bo'lsa. */
   onTests?: () => void;
+  /** T-558: guruh havolasi va QR (yakunlangan guruhda yoʻq). */
+  invite?: QuickAction | undefined;
   /** T-214: jurnal — davomat, uyga vazifa, testlar; PDF/Excel/bot. */
   onJournal?: () => void;
 }
@@ -207,6 +209,7 @@ function GroupQuickActions({ p }: { p: GroupViewProps }) {
       icon: CalendarCheck,
       onClick: p.onAttendance,
     },
+    !!p.invite && open && p.invite,
     !!p.onJournal && {
       key: 'journal',
       label: c.journal,
