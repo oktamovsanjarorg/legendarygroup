@@ -1,10 +1,5 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import {
-  CHAT_ACK_GAP_MINUTES,
-  CHAT_HOURLY_ALERT_LIMIT,
-  type ChatChannel,
-  type ChatMediaKind,
-} from '@lg/contracts';
+import { CHAT_ACK_GAP_MINUTES, CHAT_HOURLY_ALERT_LIMIT, type ChatChannel } from '@lg/contracts';
 import type { Clock } from '@lg/domain';
 import { chatMessages as t } from '@lg/i18n';
 import { type AuditContext, AuditService } from '../../common/audit/audit.service.js';
@@ -15,14 +10,18 @@ import { NotificationsService } from '../notifications/index.js';
 import { PermissionsService } from '../rbac/index.js';
 import { PeopleDirectoryService, type PersonCard } from '../students/index.js';
 import { ChatAlertService } from './chat-alert.service.js';
-import { ChatRepository } from './chat.repository.js';
-
-export interface ChatContent {
-  text: string | null;
-  media: { kind: ChatMediaKind; fileId: string } | null;
-  /** Botga kelgan asl xabar — xodimga nusxa (media) uchun. */
-  telegram?: { chatId: bigint; messageId: bigint };
-}
+import {
+  type ChatContent,
+  clean,
+  contentColumns,
+  copyOf,
+  fileOf,
+  isEmpty,
+  mediaKindOf,
+  messageIdOf,
+  replyDedupeKey,
+} from './chat-content.js';
+import { ChatRepository, type WaitingChange } from './chat.repository.js';
 
 export interface ChatActor {
   id: string;
@@ -31,27 +30,6 @@ export interface ChatActor {
 }
 
 const HOUR_MS = 3_600_000;
-const TEXT_LIMIT = 4000;
-
-const clean = (c: ChatContent): ChatContent => ({
-  ...c,
-  text: c.text?.trim().slice(0, TEXT_LIMIT) || null,
-});
-
-/** Xabar qatori: matn, media va (botdan boʻlsa) Telegram manzili. */
-const contentColumns = (c: ChatContent) => ({
-  text: c.text,
-  mediaKind: c.media?.kind ?? null,
-  mediaFileId: c.media?.fileId ?? null,
-  telegramChatId: c.telegram?.chatId ?? null,
-  telegramMessageId: c.telegram?.messageId ?? null,
-});
-
-/** Media javob Telegram'dan kelgan boʻlsa — egasiga asl xabar nusxasi (worker `copyMessage`). */
-const copyOf = (c: ChatContent) =>
-  c.media && c.telegram
-    ? { copy: { fromChatId: String(c.telegram.chatId), messageId: Number(c.telegram.messageId) } }
-    : {};
 
 export interface ReplyInput {
   ctx: AuditContext;
@@ -59,6 +37,14 @@ export interface ReplyInput {
   ownerId: string;
   content: ChatContent;
   channel: ChatChannel;
+  /** Mijoz kaliti: takror yuborish — bitta xabar. */
+  key?: string | undefined;
+}
+
+/** `owner` — scope'i tekshirilgan suhbat egasi. */
+export interface DeliverInput extends Omit<ReplyInput, 'ownerId'> {
+  owner: PersonCard;
+  waiting: WaitingChange;
 }
 
 /**
@@ -99,18 +85,20 @@ export class ChatService {
     owner: PersonCard,
     content: ChatContent,
     channel: Exclude<ChatChannel, 'web'>,
+    key?: string,
   ): Promise<{ ack: boolean }> {
     const c = clean(content);
-    if (!c.text && !c.media) throw new AppException(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR');
+    if (isEmpty(c)) throw new AppException(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR');
     const now = this.clock.now();
     const [recent, last] = await Promise.all([
       this.repo.inboundSince(owner.userId, new Date(now.getTime() - HOUR_MS)),
       this.repo.lastInbound(owner.userId, channel),
     ]);
-    const msg = await this.repo.transaction((tx) =>
+    const { msg } = await this.repo.transaction((tx) =>
       this.repo.append(
         tx,
         {
+          ...(key ? { id: messageIdOf(owner.userId, owner.userId, key) } : {}),
           threadUserId: owner.userId,
           direction: 'in',
           authorId: owner.userId,
@@ -128,45 +116,66 @@ export class ChatService {
   }
 
   /** Xodim javobi (Mini App, web yoki Telegram Reply). */
-  async reply({ ctx, actor, ownerId, content, channel }: ReplyInput): Promise<string> {
-    const owner = await this.visibleOwner(actor, ownerId);
+  async reply({ ownerId, ...input }: ReplyInput): Promise<string> {
+    const owner = await this.visibleOwner(input.actor, ownerId);
     if (!owner.reachable) throw new AppException(HttpStatus.CONFLICT, 'CHAT_UNREACHABLE');
-    const c = clean(content);
-    if (!c.text && !c.media) throw new AppException(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR');
-    const now = this.clock.now();
+    return this.deliver({ ...input, owner, waiting: 'clear' });
+  }
+
+  /** Yozish va bot orqali yuborish; scope va ulanganlik — chaqiruvchida tekshirilgan. */
+  async deliver(input: DeliverInput): Promise<string> {
+    const { ctx, actor, owner, channel, key } = input;
+    const c = clean(input.content);
+    if (isEmpty(c)) throw new AppException(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR');
+    const ownerId = owner.userId;
     const msg = await this.repo.transaction(async (tx) => {
-      const row = await this.repo.append(
+      const { msg: row, isNew } = await this.repo.append(
         tx,
         {
+          ...(key ? { id: messageIdOf(actor.id, ownerId, key) } : {}),
           threadUserId: ownerId,
           direction: 'out',
           authorId: actor.id,
           ...contentColumns(c),
           channel,
-          createdAt: now,
+          createdAt: this.clock.now(),
         },
-        'clear',
+        input.waiting,
       );
-      const after = { ownerId, channel };
-      await this.audit.record(
-        ctx,
-        { action: 'chat.reply', entity: 'chat_message', entityId: row.id, after },
-        tx,
-      );
+      if (isNew)
+        await this.audit.record(
+          ctx,
+          {
+            action: 'chat.reply',
+            entity: 'chat_message',
+            entityId: row.id,
+            after: { ownerId, channel },
+          },
+          tx,
+        );
       return row;
     });
-    const media = c.media ? t.media[c.media.kind] : null;
+    // Takrorda ham chaqiriladi: birinchi urinish navbatgacha yetmagan boʻlsa shu yerda ketadi
+    // (yetgan boʻlsa — `dedupeKey` ikkinchisini oʻtkazmaydi).
+    await this.notifyOwner(actor, ownerId, msg.id, c);
+    return msg.id;
+  }
+
+  private async notifyOwner(actor: ChatActor, userId: string, messageId: string, c: ChatContent) {
+    const kind = mediaKindOf(c);
     await this.notifications.notify({
-      userId: ownerId,
+      userId,
       type: 'chat_reply',
-      dedupeKey: `chat-reply-${msg.id}`,
+      dedupeKey: replyDedupeKey(messageId),
       payload: {
         title: actor.role === 'teacher' ? t.reply.teacherTitle : t.reply.title,
-        body: [c.text ?? media, t.reply.footer].filter(Boolean).join('\n\n'),
+        body: [c.text ?? (kind && t.media[kind]), t.reply.footer].filter(Boolean).join('\n\n'),
         ...copyOf(c),
+        ...(c.file
+          ? fileOf({ fileId: c.file.id, fileName: c.file.name, image: c.file.kind === 'photo' })
+          : {}),
       },
     });
-    return msg.id;
   }
 
   /** «Javob shart emas» (FR-MSG-3). */

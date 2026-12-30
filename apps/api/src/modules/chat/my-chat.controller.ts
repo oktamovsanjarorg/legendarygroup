@@ -7,6 +7,7 @@ import { ZodBody } from '../../common/decorators/zod.decorators.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { CurrentUser, type RequestUser } from '../auth/index.js';
 import { PeopleDirectoryService } from '../students/index.js';
+import { ChatFileService } from './chat-file.service.js';
 import { ChatViewService } from './chat-view.service.js';
 import { ChatService } from './chat.service.js';
 
@@ -18,6 +19,7 @@ export class MyChatController {
   constructor(
     @Inject(ChatService) private readonly chat: ChatService,
     @Inject(ChatViewService) private readonly view: ChatViewService,
+    @Inject(ChatFileService) private readonly files: ChatFileService,
     @Inject(PeopleDirectoryService) private readonly people: PeopleDirectoryService,
   ) {}
 
@@ -26,7 +28,7 @@ export class MyChatController {
   @NoAudit('GET')
   @ApiOperation({ summary: 'FR-MSG-1: oʻz yozishmam' })
   mine(@CurrentUser() user: RequestUser): Promise<MyChat> {
-    return this.view.mine(user.id);
+    return this.view.mineWithBot(user.id, user.role);
   }
 
   @Post('messages')
@@ -40,7 +42,7 @@ export class MyChatController {
   ): Promise<MyChat> {
     const owner = (await this.people.describe([user.id])).get(user.id);
     if (!owner) throw new AppException(HttpStatus.FORBIDDEN, 'FORBIDDEN');
-    await this.chat.receive(owner, { text: body.text, media: null }, 'app');
-    return this.view.mine(user.id);
+    await this.chat.receive(owner, await this.files.contentOf(user.id, body), 'app', body.key);
+    return this.view.mineWithBot(user.id, user.role);
   }
 }

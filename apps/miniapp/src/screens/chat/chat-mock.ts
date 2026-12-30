@@ -8,6 +8,9 @@ const item = (over: Partial<ChatItem> & Pick<ChatItem, 'id'>): ChatItem => ({
   mediaKind: null,
   authorName: null,
   channel: 'bot',
+  fileName: null,
+  delivery: null,
+  announcement: false,
   createdAt: '2026-12-12T05:00:00Z',
   ...over,
 });

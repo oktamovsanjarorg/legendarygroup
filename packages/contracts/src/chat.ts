@@ -28,10 +28,40 @@ export type ChatItemKind = (typeof CHAT_ITEM_KINDS)[number];
 export const CHAT_PERSON_ROLES = ['guardian', 'student'] as const;
 export type ChatPersonRole = (typeof CHAT_PERSON_ROLES)[number];
 
-export const ChatSendSchema = z.object({
-  text: z.string().trim().min(1).max(CHAT_TEXT_MAX),
-});
+/** Roʻyxat filtridagi belgilar (T-561); qarz va tekinlik — faqat pul ruxsati borlarga. */
+export const CHAT_TAGS = ['debtor', 'unlinked', 'noParent', 'free', 'fresh', 'left'] as const;
+export type ChatTag = (typeof CHAT_TAGS)[number];
+
+/** Xodim yozganining yoki bot xabarining holati: navbatda, yetdi, yetmadi, bot toʻxtatilgan. */
+export const CHAT_DELIVERIES = ['pending', 'sent', 'failed', 'blocked'] as const;
+export type ChatDelivery = (typeof CHAT_DELIVERIES)[number];
+
+/** Matn, `chat` maqsadli yuklangan fayl yoki ikkalasi. */
+export const ChatSendSchema = z
+  .object({
+    text: z.string().trim().max(CHAT_TEXT_MAX).default(''),
+    fileId: z.string().uuid().optional(),
+    fileName: z.string().trim().min(1).max(200).optional(),
+    /** Takroriy bosish yoki qayta urinish — bitta xabar. */
+    key: z.string().uuid().optional(),
+  })
+  .refine((v) => v.text !== '' || v.fileId !== undefined, { path: ['text'] });
 export type ChatSendRequest = z.infer<typeof ChatSendSchema>;
+
+export const CHAT_MANY_MAX = 500;
+/** «Bir nechtasini tanlash»: tanlanganlarning har biriga alohida xabar. */
+export const ChatSendManySchema = z.object({
+  userIds: z.array(z.string().uuid()).min(1).max(CHAT_MANY_MAX),
+  text: z.string().trim().min(1).max(CHAT_TEXT_MAX),
+  key: z.string().uuid(),
+});
+export type ChatSendManyRequest = z.infer<typeof ChatSendManySchema>;
+export const ChatSendManyResultSchema = z.object({
+  sent: z.number().int().nonnegative(),
+  /** Botni toʻxtatgan yoki ulanmagan — yetmaydi. */
+  missed: z.number().int().nonnegative(),
+});
+export type ChatSendManyResult = z.infer<typeof ChatSendManyResultSchema>;
 
 export const ChatListQuerySchema = z.object({
   q: z.string().trim().max(100).optional(),
@@ -53,6 +83,12 @@ export const ChatItemSchema = z.object({
   /** `out` xabarda: xodim ismi (ota-onaga — «Markaz»). */
   authorName: z.string().nullable(),
   channel: z.enum(CHAT_CHANNELS).nullable(),
+  /** Ilovadan biriktirilgan fayl nomi. */
+  fileName: z.string().nullable(),
+  /** Faqat xodimga; egasi yozganida — `null`. */
+  delivery: z.enum(CHAT_DELIVERIES).nullable(),
+  /** Bot xabari — eʼlon. */
+  announcement: z.boolean(),
   createdAt: z.string(),
 });
 export type ChatItem = z.infer<typeof ChatItemSchema>;
@@ -85,6 +121,45 @@ export const ChatThreadListSchema = z.object({
   waitingCount: z.number().int().nonnegative(),
 });
 export type ChatThreadList = z.infer<typeof ChatThreadListSchema>;
+
+/** «Xabarlar» roʻyxatidagi odam (T-561): botga kirgan har kim va (xodimga) ulanmagan oʻquvchilar. */
+export const ChatInboxRowSchema = z.object({
+  /** Ulanmagan oʻquvchida — `null`: yozib boʻlmaydi, kartasi ochiladi. */
+  userId: z.string().uuid().nullable(),
+  /** Oʻquvchining oʻzi; ota-onada — `null`. */
+  studentId: z.string().uuid().nullable(),
+  name: z.string(),
+  role: z.enum(CHAT_PERSON_ROLES),
+  /** Ota-onaning farzandlari (toʻliq ismi). */
+  children: z.array(z.string()),
+  groupIds: z.array(z.string().uuid()),
+  tags: z.array(z.enum(CHAT_TAGS)),
+  /** Oxirgi xabar; hali yozishma boʻlmasa — `null`. */
+  last: z
+    .object({
+      text: z.string(),
+      mediaKind: z.enum(CHAT_MEDIA_KINDS).nullable(),
+      direction: z.enum(CHAT_DIRECTIONS),
+      /** Xodim yozgani egasiga yetgan. */
+      delivered: z.boolean(),
+      at: z.string(),
+    })
+    .nullable(),
+  /** Javob kutayotgan xabarlar soni (BR-47). */
+  unread: z.number().int().nonnegative(),
+  /** Oxirgi 7 kunda bot xabari yetib bormagan. */
+  problem: z.boolean(),
+});
+export type ChatInboxRow = z.infer<typeof ChatInboxRowSchema>;
+
+export const ChatInboxSchema = z.object({
+  items: z.array(ChatInboxRowSchema),
+  /** Filtr uchun: xodim koʻradigan hozirgi guruhlar. */
+  groups: z.array(z.object({ id: z.string().uuid(), name: z.string() })),
+  /** Shu xodimga maʼnoli teglar (ustozda qarz, tekinlik, ulanmagan yoʻq). */
+  tags: z.array(z.enum(CHAT_TAGS)),
+});
+export type ChatInbox = z.infer<typeof ChatInboxSchema>;
 
 export const ChatThreadSchema = z.object({
   person: ChatPersonSchema.extend({
