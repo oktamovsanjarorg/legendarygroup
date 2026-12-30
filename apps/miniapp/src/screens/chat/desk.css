@@ -71,6 +71,9 @@
     outline: 0;
     box-shadow: 0 24px 64px rgb(15 23 42 / 0.28);
   }
+  .msg-new .u-find {
+    background: var(--card);
+  }
   .msg-new-list {
     height: min(60vh, 520px);
   }

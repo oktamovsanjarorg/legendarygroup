@@ -39,7 +39,8 @@
   margin-top: 8px;
   border-radius: 12px;
 }
-.msg-list .u-find {
+.msg-list .u-find,
+.msg-new .u-find {
   background: var(--bg);
 }
 .msg-list .u-strip {
