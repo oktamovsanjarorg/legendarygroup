@@ -62,24 +62,20 @@ export type BotGuardianInviteAcceptResult = z.infer<typeof BotGuardianInviteAcce
 export const GuardianCoverageGroup = z.object({
   groupId: z.string(),
   name: z.string(),
-  /** Ota-onasi ham, oʻzi ham botda yoʻq — guruh QR'i shular uchun. */
+  /** Ota-onasi ham, oʻzi ham botda yoʻq. */
   offBot: z.number().int(),
 });
 export const GuardianCoverage = z.object({
   total: z.number().int(),
   withoutParent: z.number().int(),
-  /** Oʻzi botda bor, ota-onasi yoʻq: ota-onasini ulashni oʻzidan soʻrash mumkin. */
-  onBot: z.object({
-    count: z.number().int(),
-    /** Oxirgi 3 kunda soʻralmaganlar — hozir yuboriladiganlar. */
-    ready: z.number().int(),
-    lastSentAt: z.string().nullable(),
-  }),
-  /** Oʻzi ham botda yoʻq. */
-  offBot: z.number().int(),
+  /** Oʻzi botda yoʻq oʻquvchisi bor guruhlar — QR shular uchun. */
   groups: z.array(GuardianCoverageGroup),
+  /** Ota-onasi botda yoʻqlar. */
+  students: z.array(
+    z.object({ studentId: z.string(), fullName: z.string(), groups: z.array(z.string()) }),
+  ),
 });
-/** Guruh QR oynasi: kim botga kirdi, kimning ota-onasi ulandi. */
+/** Guruh QR sahifasi: kim botga kirgan (oxirgi kirgan birinchi), kimning ota-onasi ulangan. */
 export const ParentConnectStudent = z.object({
   studentId: z.string(),
   fullName: z.string(),
@@ -87,6 +83,4 @@ export const ParentConnectStudent = z.object({
   parentOnBot: z.boolean(),
 });
 export type ParentConnectStudent = z.infer<typeof ParentConnectStudent>;
-/** Ota-onasini ulashni soʻrash xabari bir oʻquvchiga shundan tez-tez bormaydi. */
-export const PARENT_INVITE_GAP_DAYS = 3;
 export type GuardianCoverage = z.infer<typeof GuardianCoverage>;

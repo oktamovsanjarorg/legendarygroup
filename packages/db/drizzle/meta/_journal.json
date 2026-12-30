@@ -526,6 +526,13 @@
       "when": 1798647954233,
       "tag": "0074_notification_parent_invite",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1798652337340,
+      "tag": "0075_drop_parent_invite",
+      "breakpoints": true
     }
   ]
 }

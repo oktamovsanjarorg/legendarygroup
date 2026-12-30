@@ -166,13 +166,9 @@ const TEMPLATE_RENDERERS: Record<NotificationType, TemplateRenderer> = {
     title: `Natija tuzatildi: ${String(p.testTitle ?? '')}`,
     body: `Ustoz test kalitidagi xatoni tuzatdi, natijalar qayta hisoblandi. ${String(p.studentName ?? 'Oʻquvchi')}: ${String(p.before ?? '')} → ${String(p.after ?? '')} ball.`,
   }),
-  parent_invite: () => ({
-    title: '',
-    body: '👨‍👩‍👧 Endi ota-onangizni ulang. Davomatingiz va baholaringizni ular ham koʻradi.',
-  }),
   student_accepted: (p) => ({
     title: 'Ustoz sizni qabul qildi ✅',
-    body: `${p.groupName ? `Guruh: ${String(p.groupName)}\n\n` : ''}Darslar, davomat va natijalaringiz ilovada.`,
+    body: `${p.groupName ? `Guruh: ${String(p.groupName)}\n\n` : ''}Darslar, davomat va natijalaringiz ilovada. Endi ota-onangizni ham ulang — ular davomat va toʻlovlarni koʻradi.`,
   }),
 };
 

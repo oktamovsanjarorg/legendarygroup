@@ -9,6 +9,8 @@ import { JoinQueryService } from './join-query.service.js';
 
 type JoinRow = typeof studentJoinRequests.$inferSelect;
 
+const INVITE_ACTION = [[{ text: '👨‍👩‍👧 Ota-onangizni ulang', data: 'inv:me' }]];
+
 /** Qoʻshilish soʻrovi haqidagi xabarlar: xodimga karta, avtomatik ulanish, oʻquvchiga «qabul». */
 @Injectable()
 export class JoinNoticesService {
@@ -79,7 +81,7 @@ export class JoinNoticesService {
     );
   }
 
-  /** Qabul qilingan oʻquvchiga: «Ustoz sizni qabul qildi». Ota-ona haqida — alohida xabar. */
+  /** Qabul qilingan oʻquvchiga: «Ustoz sizni qabul qildi» + «Ota-onangizni ulang». */
   async welcome(telegramId: bigint, groupName: string | null): Promise<void> {
     const [u] = await this.db
       .select({ id: users.id })
@@ -89,7 +91,7 @@ export class JoinNoticesService {
     await this.notifications.notify({
       userId: u.id,
       type: 'student_accepted',
-      payload: { groupName },
+      payload: { groupName, actions: INVITE_ACTION },
     });
   }
 }

@@ -1,5 +1,5 @@
 import type { GuardianCoverage, GuardianInviteResult, RoleCode } from '@lg/contracts';
-import { closeDb, createDb, type Database, notifications, seed, students, users } from '@lg/db';
+import { closeDb, createDb, type Database, seed, students, users } from '@lg/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { TEST_ENV } from '../../test/env.js';
@@ -75,7 +75,7 @@ describe('F-01: ota-onasi botda yoʻq', () => {
     ).json<GuardianCoverage>();
     expect(before.withoutParent).toBe(2);
     expect(before.groups).toEqual([{ groupId, name: 'QAM-1', offBot: 2 }]);
-    expect(before.onBot).toEqual({ count: 0, ready: 0, lastSentAt: null });
+    expect(before.students.map((s) => s.studentId)).toEqual([linkedId, lonelyId]);
 
     const inv = (
       await call('POST', `students/${linkedId}/guardian-invite`, admin)
@@ -94,7 +94,7 @@ describe('F-01: ota-onasi botda yoʻq', () => {
     expect(after.groups[0]?.offBot).toBe(1);
   });
 
-  it('botdagi oʻquvchidan ota-onasini soʻrash: bir marta, 3 kun ichida takrorlanmaydi', async () => {
+  it('botdagi oʻquvchi: guruhdan chiqadi, roʻyxatda qoladi; QR sahifasida tepada', async () => {
     const admin = tokens.get('admin')!;
     const userId = await createUserWithRole(db, 'student');
     await db
@@ -103,35 +103,24 @@ describe('F-01: ota-onasi botda yoʻq', () => {
       .where(eq(users.id, userId));
     await db.update(students).set({ userId }).where(eq(students.id, lonelyId));
 
-    const get = async () =>
-      (await call('GET', 'students/guardian-coverage', admin)).json<GuardianCoverage>();
-    const before = await get();
-    expect([before.onBot.count, before.onBot.ready, before.offBot]).toEqual([1, 1, 0]);
-    const send = () => call('POST', 'students/guardian-coverage/remind', admin);
-    expect((await send()).json()).toEqual({ count: 1 });
-    expect((await send()).json()).toEqual({ count: 0 });
-    const after = await get();
-    expect([after.onBot.ready, after.onBot.lastSentAt !== null]).toEqual([0, true]);
-    const rows = await db.select().from(notifications).where(eq(notifications.userId, userId));
-    expect(rows.map((r) => r.type)).toEqual(['parent_invite']);
-    expect(rows[0]?.payload).toMatchObject({ actions: [[{ data: 'inv:me' }]] });
+    const data = (await call('GET', 'students/guardian-coverage', admin)).json<GuardianCoverage>();
+    expect([data.withoutParent, data.groups]).toEqual([1, []]);
+    expect(data.students).toEqual([
+      { studentId: lonelyId, fullName: 'Yolgiz Bola', groups: ['QAM-1'] },
+    ]);
 
     const list = await call('GET', `groups/${groupId}/parent-connect`, admin);
     expect(list.json()).toEqual([
-      { studentId: linkedId, fullName: 'Ulangan Bola', onBot: false, parentOnBot: true },
       { studentId: lonelyId, fullName: 'Yolgiz Bola', onBot: true, parentOnBot: false },
+      { studentId: linkedId, fullName: 'Ulangan Bola', onBot: false, parentOnBot: true },
     ]);
   });
 
   it('RBAC (BR yoʻq): ustoz va ota-ona uchun 403', async () => {
     for (const role of ['teacher', 'guardian'] as const) {
       const token = role === 'teacher' ? teacherToken : tokens.get(role)!;
-      for (const [method, url] of [
-        ['GET', 'students/guardian-coverage'],
-        ['POST', 'students/guardian-coverage/remind'],
-        ['GET', `groups/${groupId}/parent-connect`],
-      ] as const)
-        expect((await call(method, url, token)).statusCode).toBe(403);
+      for (const url of ['students/guardian-coverage', `groups/${groupId}/parent-connect`])
+        expect((await call('GET', url, token)).statusCode).toBe(403);
     }
   });
 });

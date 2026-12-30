@@ -17,7 +17,6 @@ import {
 } from './guardian-invites.controller.js';
 import { GuardianCoverageController } from './guardian-coverage.controller.js';
 import { GuardianCoverageService } from './guardian-coverage.service.js';
-import { ParentInviteNoticeService } from './parent-invite-notice.service.js';
 import { GuardianInvitesService } from './guardian-invites.service.js';
 import { InviteSheetService } from './invites/invite-sheet.service.js';
 import {
@@ -104,7 +103,6 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     StudentGuardiansService,
     GuardianLinkRequestsService,
     GuardianCoverageService,
-    ParentInviteNoticeService,
     GuardianInvitesService,
     JoinInvitesService,
     InviteSheetService,

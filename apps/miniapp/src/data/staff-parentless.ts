@@ -1,9 +1,9 @@
 import type { GuardianCoverage, ParentConnectStudent } from '@lg/contracts';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useApi } from './deps.js';
 
 const KEY = ['staff', 'guardian-coverage'] as const;
-/** QR oynasi ochiq turganda kim kirganini shu oraliqda soʻraydi. */
+/** QR sahifasi ochiq turganda kim kirganini shu oraliqda soʻraydi. */
 export const LIVE_MS = 3000;
 
 /** F-01: ota-onasi botda yoʻq oʻquvchilar — sonlar va guruhlar. */
@@ -13,17 +13,6 @@ export function useGuardianCoverage(enabled = true) {
     queryKey: KEY,
     queryFn: () => api.request<GuardianCoverage>('/students/guardian-coverage'),
     enabled,
-  });
-}
-
-/** Botdagi oʻquvchilardan ota-onasini ulashni soʻrash. */
-export function useRemindParents() {
-  const api = useApi();
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: () =>
-      api.request<{ count: number }>('/students/guardian-coverage/remind', { method: 'POST' }),
-    onSettled: () => qc.invalidateQueries({ queryKey: KEY }),
   });
 }
 

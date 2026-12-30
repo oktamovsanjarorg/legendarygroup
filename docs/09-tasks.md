@@ -1948,3 +1948,9 @@
 - **Qilindi:** «Ota-onasiz» soʻzi olib tashlandi; sahifa ikki ishga boʻlindi (botdagi bolaga soʻrov — 3 kunda bir; qolganiga guruh QR oynasi, kirganlar jonli); ulangan zahoti `parent_invite` xabari; har bolaga PDF varaq botga yuborilishi shu sahifadan olindi. Migratsiya 0074 (xabar turi roʻyxati, faqat kengaytiradi).
 - **Cheklov:** QR oynasidagi sanoq ilova qayta ochilsa noldan boshlanadi.
 - Testlar: `guardian-coverage.int.test.ts`, `parentless.test.tsx`, `join.int.test.ts`.
+
+### ✅ T-594 · «Ota-onasi botda yoʻq» soddalashtirildi (T-592 oʻrniga)
+
+- **Sabab (egasi, 2026-12-30):** koʻk ekran, tushuntirish matnlari va ommaviy xabar kerak emas; ota-onaga havola oʻquvchi profilidan beriladi. **Bajaruvchi:** Claude
+- **Qilindi:** guruh QR — oddiy sahifa (QR, «N tadan M tasi kirdi», kirganlar); asosiy sahifa — guruhlar va oʻquvchilar roʻyxati (bosilsa profil). «N bolaga yuborish», 3 kunlik qoida, `parent_invite` xabari olib tashlandi; botdagi «Ota-onangizni ulang» tugmasi avvalgidek. Migratsiya 0075 xabar turini roʻyxatdan chiqaradi (0074 prodga chiqib boʻlgan edi).
+- Testlar: `guardian-coverage.int.test.ts`, `parentless.test.tsx`.

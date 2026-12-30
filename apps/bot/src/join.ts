@@ -77,8 +77,7 @@ export async function submitJoin(s: Submit): Promise<void> {
       parse_mode: 'HTML',
       reply_markup: hide,
     });
-    // «Ota-onangizni ulang» xabari API'dan alohida keladi (ota-onasi ulangan boʻlsa — kelmaydi)
-    await ctx.reply(t.openApp, { reply_markup: s.openApp() });
+    await ctx.reply(t.openApp, { reply_markup: inviteButton(s.openApp()) });
     return;
   }
   if (res.result === 'guardian_linked') {
