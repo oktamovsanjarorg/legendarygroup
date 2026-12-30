@@ -16,7 +16,8 @@ export const staffStudentMessages = {
   /** MS-07 «Qaysi oy uchun» (T-529, BR-40, BR-12): oy tugmalari. */
   payMonths: {
     title: 'Qaysi oy uchun',
-    partial: 'qisman',
+    partial: '{month} (qisman)',
+    ahead: '+ {month}',
     more: 'Yana oylar',
     and: ' va ',
     order: 'Avval {first} yopiladi, keyin {target}.',
@@ -25,10 +26,10 @@ export const staffStudentMessages = {
     over: 'Summa koʻproq: {target} toʻliq yopilishi uchun {amount} yetarli.',
     setAmount: 'Summani {amount} qilish',
     range: '{from} — {until}',
-    cover: 'Chekda yoziladi: {range}',
     covered: 'Chekda: {range}',
     coverWait: 'Hisoblanmoqda…',
-    coverNone: 'Chekda muddat yozilmaydi: summa bir kunga ham yetmaydi yoki oylik narx topilmadi.',
+    coverNoneTitle: 'Muddat yozilmaydi',
+    coverNone: 'Summa bir kunga ham yetmaydi yoki oylik narx topilmadi',
   },
   /** «Dekabr toʻlangan» qatori: ota-ona ekrani va oʻquvchi kartochkasi (T-529). */
   paidMonths: {

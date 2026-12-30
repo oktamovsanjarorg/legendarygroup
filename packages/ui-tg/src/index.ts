@@ -12,6 +12,7 @@ export * from './child-switcher.js';
 export * from './controls.js';
 export * from './choice.js';
 export * from './copy-field.js';
+export * from './date-picker.js';
 export * from './file-picker.js';
 export * from './filter.js';
 export * from './hero-card.js';
