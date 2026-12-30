@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.40.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.39.0...legendarygroup-v0.40.0) (2026-12-30)
+
+
+### Features
+
+* **billing:** T-585 toʻlov eslatmasi: matn, chek tekshiruvda, 4 haftadan keyin direktor ([#434](https://github.com/oktamovsanjarorg/legendarygroup/issues/434)) ([e473a9a](https://github.com/oktamovsanjarorg/legendarygroup/commit/e473a9a030eba07e2ffa235fca9768dfe10934bb))
+
 ## [0.39.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.38.1...legendarygroup-v0.39.0) (2026-12-30)
 
 
