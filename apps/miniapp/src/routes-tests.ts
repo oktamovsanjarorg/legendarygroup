@@ -33,6 +33,8 @@ export const testRoutes = [
     validateSearch: testSearch,
     component: TestAttemptRoute,
   }),
+  // T-584: Excel fayldagi natijalar — botdan (`imp_<id>`) yoki «Excel fayldan yuklash»dan
+  route('/tests/import/$importId', teacher('TeacherExcelImportPage')),
   route('/tests/$testId/result', family('StudentTestResultPage')),
   route('/tests/$testId/key', teacher('TeacherOnlineKeyPage')),
   route('/tests/$testId/paper', teacher('TeacherPaperAnswersPage')),

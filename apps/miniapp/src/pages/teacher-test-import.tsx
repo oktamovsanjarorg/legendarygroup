@@ -1,7 +1,7 @@
 import type { ImportPreviewResponse, TestDetailResponse, TestScoreSheet } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { errorText } from '@lg/ui-core';
-import { useParams } from '@tanstack/react-router';
+import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { QueryView } from '../data/query-view.js';
 import {
@@ -37,6 +37,7 @@ interface ReadFile {
 function useExcelFile(test: Pick<TestDetailResponse, 'id' | 'date'>, onSaved: () => void) {
   const preview = useImportPreview(test.id);
   const confirm = useImportConfirm(test.id);
+  const navigate = useNavigate();
   const [read, setRead] = useState<ReadFile | null>(null);
   const [fileError, setFileError] = useState<string | undefined>();
 
@@ -47,7 +48,14 @@ function useExcelFile(test: Pick<TestDetailResponse, 'id' | 'date'>, onSaved: ()
     try {
       const b64 = await fileBase64(file);
       preview.mutate(b64, {
-        onSuccess: (res) => setRead({ name: file.name, preview: res, decisions: new Map() }),
+        // T-584: faylda har savol natijasi bor — davomi Rasch va savollar tahlili bilan oʻz sahifasida
+        onSuccess: (res) =>
+          res.importId
+            ? void navigate({
+                to: '/tests/import/$importId',
+                params: { importId: res.importId },
+              })
+            : setRead({ name: file.name, preview: res, decisions: new Map() }),
       });
     } catch {
       setFileError(t.testImport.fileUnreadable);

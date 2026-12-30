@@ -62,6 +62,8 @@ function setup(result: Awaited<ReturnType<Join>> = { result: 'pending' }, linked
     sendAbsence: async () => ({ status: 'gone' }),
     confirmTelegramLogin: async () => false,
     peekGuardianInvite: async () => ({ result: 'invalid' }),
+    excelFile: async () => ({ status: 'skip', texts: [], buttons: [] }),
+    excelAction: async () => ({ status: 'skip', texts: [], buttons: [] }),
     acceptGuardianInvite: async () => ({ result: 'invalid' }),
   };
   const bot = createBot({

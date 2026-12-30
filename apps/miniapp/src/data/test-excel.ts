@@ -1,0 +1,44 @@
+import type { ExcelImportView, UpdateExcelImportRequest } from '@lg/contracts';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useApi } from './deps.js';
+import { useRefreshTests } from './teacher-online.js';
+
+const key = (id: string) => ['test-excel', id] as const;
+
+/** T-584: Excel fayldagi natijalar — faqat faylni yuborgan xodimga. */
+export function useExcelImport(id: string) {
+  const api = useApi();
+  return useQuery({
+    queryKey: key(id),
+    queryFn: () => api.request<ExcelImportView>(`/tests/excel/${id}`),
+  });
+}
+
+/** Guruh, nom, sana, eng yuqori ball yoki kalit: server qayta solishtirib, yangi holatni qaytaradi. */
+export function useUpdateExcelImport(id: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: UpdateExcelImportRequest) =>
+      api.request<ExcelImportView>(`/tests/excel/${id}`, { method: 'PATCH', body }),
+    onSuccess: (view) => qc.setQueryData(key(id), view),
+  });
+}
+
+/** Saqlash; `accept` — xodim «Ha, shu» degan qatorlar. */
+export function useConfirmExcelImport(id: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  const refresh = useRefreshTests();
+  return useMutation({
+    mutationFn: (accept: number[]) =>
+      api.request<ExcelImportView>(`/tests/excel/${id}/confirm`, {
+        method: 'POST',
+        body: { accept },
+      }),
+    onSuccess: (view) => {
+      qc.setQueryData(key(id), view);
+      refresh();
+    },
+  });
+}

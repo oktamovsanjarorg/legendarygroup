@@ -25,6 +25,7 @@ import { useMe } from '../session/session.js';
 import { errorLines } from './error-lines.js';
 import { isStaffRole, NewTestEditor, type TestStep } from './new-test-editor.js';
 import { ErrorNotice, OkNotice } from './notice.js';
+import { PaperTest } from './teacher-excel-import.js';
 import { useFilePicker } from './use-file-picker.js';
 
 const m = t.onlineTeacher;
@@ -48,7 +49,7 @@ export function TeacherOnlineKeyPage() {
             key,
             test.questionCount - (test.settings.writtenCount ?? 0) + 1,
           )}
-          isDraft={test.state === 'draft'}
+          isDraft={test.state === 'draft' && !test.settings.paper}
           saving={save.isPending}
           errors={errorLines(save.error)}
           onSave={(text, written) =>
@@ -106,6 +107,7 @@ export function TeacherOnlineTestPage() {
   return (
     <QueryView query={query}>
       {({ test, analysis }) => {
+        if (test.settings.paper) return <PaperTest {...{ test, analysis }} />;
         if (test.state === 'draft' && !test.hasQuestions) return <DraftTest step={step} />;
         return step ? (
           <SentTargets test={test} step={step} />

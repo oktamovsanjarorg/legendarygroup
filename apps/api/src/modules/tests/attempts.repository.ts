@@ -58,8 +58,12 @@ export class AttemptsRepository {
       .limit(100);
   }
 
-  async find(testId: string, studentId: string): Promise<TestAttemptRow | undefined> {
-    const [row] = await this.db
+  async find(
+    testId: string,
+    studentId: string,
+    exec: Database | Transaction = this.db,
+  ): Promise<TestAttemptRow | undefined> {
+    const [row] = await exec
       .select()
       .from(testAttempts)
       .where(and(eq(testAttempts.testId, testId), eq(testAttempts.studentId, studentId)));
@@ -69,9 +73,10 @@ export class AttemptsRepository {
   /** BR-45: bir o'quvchi — bir urinish. Qayta bosilsa mavjudi qaytadi (vaqt qayta boshlanmaydi). */
   async start(
     row: Pick<TestAttemptRow, 'testId' | 'studentId' | 'startedAt' | 'deadlineAt'>,
+    exec: Database | Transaction = this.db,
   ): Promise<TestAttemptRow> {
-    await this.db.insert(testAttempts).values(row).onConflictDoNothing();
-    const found = await this.find(row.testId, row.studentId);
+    await exec.insert(testAttempts).values(row).onConflictDoNothing();
+    const found = await this.find(row.testId, row.studentId, exec);
     if (!found) throw new Error('test_attempts: qator topilmadi');
     return found;
   }
@@ -141,7 +146,10 @@ export class AttemptsRepository {
     return row;
   }
 
-  /** T-260: oʻquvchining eng soʻnggi topshirgan onlayn testi (ota-ona «Asosiy»). */
+  /**
+   * T-260: oʻquvchining eng soʻnggi topshirgan onlayn testi (ota-ona «Asosiy»). Exceldan kelgan qogʻoz test — faqat
+   * xodim yuborgandan keyin (T-584).
+   */
   async lastFinished(studentId: string) {
     const [row] = await this.db
       .select({ test: tests, attempt: testAttempts })
@@ -151,6 +159,7 @@ export class AttemptsRepository {
         and(
           eq(testAttempts.studentId, studentId),
           inArray(testAttempts.status, ['submitted', 'expired']),
+          or(sql`${tests.settings} ->> 'paper' is null`, eq(tests.status, 'published')),
         ),
       )
       .orderBy(desc(testAttempts.submittedAt))

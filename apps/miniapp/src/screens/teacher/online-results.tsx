@@ -21,14 +21,15 @@ interface Props {
   results: readonly TestResultItem[] | undefined;
   failed: boolean;
   onRetry: () => void;
+  title?: string;
 }
 
 /** «Topshirganlar» (F-07, T-555): oʻrni, ismi, bali va foizi — yuqoridan pastga. */
-export function OnlineResults({ results, failed, onRetry }: Props) {
+export function OnlineResults({ results, failed, onRetry, title = m.resultsTitle }: Props) {
   const rows = [...(results ?? [])].sort((a, b) => b.percentage - a.percentage);
   const ranks = ranksOf(rows.map((r) => r.percentage));
   return (
-    <Section title={m.resultsTitle}>
+    <Section title={title}>
       {failed && (
         <ListItem
           title={m.resultsFailed}

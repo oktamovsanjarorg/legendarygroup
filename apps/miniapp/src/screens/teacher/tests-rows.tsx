@@ -105,7 +105,11 @@ function unsentFacts(x: TeacherTestItem) {
     );
   // Javoblari yozilmagan qoralamada son shartli 1 — koʻrsatilmaydi.
   const n = x.questionCount ?? 0;
-  return line(n > 1 && h.questions.replace('{n}', String(n)), names(x) || h.toNobody);
+  return line(
+    x.paper && h.paper,
+    n > 1 && h.questions.replace('{n}', String(n)),
+    names(x) || h.toNobody,
+  );
 }
 
 export const UnsentRow = ({ test: x, tone, onOpen, openId }: TestRowProps) => (

@@ -162,8 +162,8 @@ export class OnlineTestsService {
 
   /** Yuborilgan testning boshlanish vaqti va xabar belgisi tahrirda yoʻqolmaydi. */
   private mergedSettings(test: TestRow, next: OnlineTestSettings): StoredTestSettings {
-    const { opensAt, notifiedAt, closesAt } = test.settings;
-    if (!opensAt) return draftSettings(next);
+    const { opensAt, notifiedAt, closesAt, paper } = test.settings;
+    if (!opensAt) return { ...draftSettings(next), ...(paper ? { paper } : {}) };
     return {
       ...next,
       opensAt,

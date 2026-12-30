@@ -42,7 +42,7 @@ describe("deep link prefikslari to'g'ri ekranga olib boradi", () => {
     [`pay_${ID}`, '/pay'],
     [`sub_${ID}`, `/submission/${ID}`],
     [`tik_${ID}`, '/tickets'],
-    [`imp_${ID}`, '/'],
+    [`imp_${ID}`, `/tests/import/${ID}`],
     ['pay_q', '/staff/queue'],
     [`apr_${ID}`, `/staff/approvals/${ID}`],
     [`stu_${ID}`, `/staff/student/${ID}`],

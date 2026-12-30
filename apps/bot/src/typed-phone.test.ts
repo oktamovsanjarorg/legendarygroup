@@ -81,6 +81,8 @@ function fakeApi() {
     peekJoinInvite: async () => ({ kind: null }),
     peekGuardianInvite: async (token) =>
       token === VALID ? { result: 'valid', studentName: 'Ali <Valiyev>' } : { result: 'invalid' },
+    excelFile: async () => ({ status: 'skip', texts: [], buttons: [] }),
+    excelAction: async () => ({ status: 'skip', texts: [], buttons: [] }),
     acceptGuardianInvite: async (input) => {
       accepted.push(input);
       if (input.phone === '+998901110000') return { result: 'own_phone' };

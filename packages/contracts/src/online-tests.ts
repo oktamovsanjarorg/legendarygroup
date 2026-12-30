@@ -55,6 +55,11 @@ export type OnlineTestSettings = z.infer<typeof OnlineTestSettingsSchema>;
 export type StoredTestSettings = Partial<OnlineTestSettings> & {
   /** Yuborilmagan testning rejalangan boshlanishi; yuborilganda `opensAt`ga oʻtadi. */
   plannedAt?: string;
+  /**
+   * T-584: natijalar Exceldan kelgan qogʻoz test (`ExcelImportKind`). Onlayn ochilmaydi (`opensAt` yoʻq), shuning
+   * uchun oʻzi eʼlon ham qilinmaydi — ota-onaga faqat xodim yuboradi.
+   */
+  paper?: 'scores' | 'marks' | 'answers';
   /** «Test ochildi» eventi yozilgan vaqt — rejalangan test bir marta xabar qiladi. */
   notifiedAt?: string;
 };
@@ -236,6 +241,8 @@ export interface TeacherTestItem {
   opensAt: string | null;
   closesAt: string | null;
   questionCount: number | null;
+  /** Natijalari Exceldan kelgan qogʻoz test. */
+  paper?: boolean;
   groups: { id: string; name: string }[];
   /** Alohida tanlangan oʻquvchilar soni. */
   students: number;

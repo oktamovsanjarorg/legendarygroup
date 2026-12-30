@@ -101,8 +101,8 @@ describe('FR-GRD-4, BR-35: titul skaneri fayli', () => {
     ]);
     // Ball ham koʻrinadi: natija yoʻqolib qolmasin
     expect(p.unmatched.map((u) => [u.rawIdentifier, u.reason, u.value])).toEqual([
-      ['Ketgan Kamola', 'ARCHIVED', '9.0'],
-      ['Umuman Yoʻq', 'STUDENT_NOT_FOUND', '7.0'],
+      ['Ketgan Kamola', 'ARCHIVED', '9'],
+      ['Umuman Yoʻq', 'STUDENT_NOT_FOUND', '7'],
     ]);
     expect(p.exam?.title).toContain('blok');
   });

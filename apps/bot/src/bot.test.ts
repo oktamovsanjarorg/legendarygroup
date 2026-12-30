@@ -88,6 +88,8 @@ function fakeApi(): InternalApi & { shared: unknown[] } {
     requestGuardianByTypedPhone: async () => ({ result: 'request_created' }),
     peekJoinInvite: async () => ({ kind: null }),
     peekGuardianInvite: async () => ({ result: 'invalid' }),
+    excelFile: async () => ({ status: 'skip', texts: [], buttons: [] }),
+    excelAction: async () => ({ status: 'skip', texts: [], buttons: [] }),
     acceptGuardianInvite: async () => ({ result: 'invalid' }),
   };
 }

@@ -36,7 +36,7 @@ export const DEEP_LINK_RULES: readonly Rule[] = [
   { key: 'myres', screen: 'MG-02', roles: FAMILY, exact: true },
   { key: 'stk', screen: 'MS-14', roles: STAFF },
   { key: 'att', screen: 'MT-02', roles: ['teacher'] },
-  { key: 'imp', screen: 'MT-08', roles: ['teacher'] },
+  { key: 'imp', screen: 'MT-08', roles: RESULTS },
   { key: 'les', screen: 'MG-01', roles: ['guardian'] },
   { key: 'res', screen: 'MG-02', roles: ['guardian'] },
   { key: 'tst', screen: 'MG-03', roles: ['guardian'] },
@@ -94,8 +94,8 @@ export const SCREEN_PATHS: Readonly<Record<string, (id?: string) => string>> = {
   'MT-01': () => '/',
   'MT-02': (id) => (id ? `/lesson/${id}` : '/'),
   'MT-04': () => '/groups',
-  // MT-08 (import ko'rib chiqish) yo'li guruh va test id'sini talab qiladi — link'da faqat import id.
-  'MT-08': () => '/',
+  // T-584: botga tashlangan Excel fayl — koʻrib chiqish va tasdiqlash.
+  'MT-08': (id) => (id ? `/tests/import/${id}` : '/tests'),
   'MT-09': () => '/schedule',
   'MG-01': () => '/',
   'MG-02': () => '/results',

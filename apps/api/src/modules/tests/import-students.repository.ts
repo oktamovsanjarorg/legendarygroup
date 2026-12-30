@@ -11,7 +11,7 @@ export interface DirectoryStudent {
   fullName: string;
   archived: boolean;
   /** Test kuni yoki bugun oʻqiydigan guruhlari; `ofTest` — test shu guruhga berilgan. */
-  groups: { name: string; ofTest: boolean }[];
+  groups: { id: string; name: string; ofTest: boolean }[];
 }
 
 /** Excel importi (FR-GRD-4): fayldagi oʻquvchi test roʻyxatida boʻlmasa, u kim va qayerda. */
@@ -74,6 +74,7 @@ export class ImportStudentsRepository {
         code: students.code,
         fullName: students.fullName,
         archivedAt: students.archivedAt,
+        groupId: groups.id,
         group: groups.name,
         ofTest,
       })
@@ -93,7 +94,8 @@ export class ImportStudentsRepository {
         archived: r.archivedAt !== null,
         groups: [],
       };
-      if (r.group !== null) one.groups.push({ name: r.group, ofTest: r.ofTest });
+      if (r.groupId !== null && r.group !== null)
+        one.groups.push({ id: r.groupId, name: r.group, ofTest: r.ofTest });
       out.set(r.id, one);
     }
     return [...out.values()];

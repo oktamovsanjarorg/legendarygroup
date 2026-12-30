@@ -1,6 +1,8 @@
 import { latinText } from '@lg/domain';
 import { parseExamDate } from './exam.js';
-import { at, type Grid, type Role, roleOf } from './grid.js';
+import { at, type Grid, type GridCell, type Role, roleOf } from './grid.js';
+import { keyLabel } from './questions/key.js';
+import { findLayout, layoutColumns, type QuestionLayout } from './questions/layout.js';
 
 /** Bazadagi roʻyxat bilan solishtirish: ustun haqiqatan ism yoki koddan iboratmi. */
 export interface Known {
@@ -17,13 +19,17 @@ export interface Columns {
   /** Ism bitta ustunda yoki familiya + ism + otasining ismi. */
   name: number[];
   code: number | null;
-  score: number;
+  /** `null` — faylda umumiy ball yoʻq, faqat har savol natijasi (`questions`). */
+  score: number | null;
   /** Test boʻlimi → ustun. */
   sections: Map<string, number>;
   exam: number | null;
+  variant: number | null;
+  questions: QuestionLayout | null;
 }
 
-export type ColumnsError = 'NO_NAMES' | 'NO_SCORE' | 'MANY_SCORES';
+type ScoreError = 'NO_SCORE' | 'MANY_SCORES';
+export type ColumnsError = 'NO_NAMES' | ScoreError;
 
 interface Header {
   from: number;
@@ -55,7 +61,7 @@ function headerOf(grid: Grid): Header {
 function withSubHeader(grid: Grid, h: Header): Header {
   const next = grid.rows[h.from];
   const who = h.roles.findIndex((r) => r && IDENTITY.includes(r));
-  if (!next || who < 0) return h;
+  if (!next || who < 0 || keyLabel(next) !== null) return h;
   const same = at(next, who).text === '' || at(next, who).text === h.texts[who];
   const words = next.filter((c, i) => c.text && c.text !== h.texts[i]);
   if (!same || words.length === 0 || next.some((c) => c.num !== null)) return h;
@@ -72,7 +78,7 @@ export function isSequence(nums: readonly number[]): boolean {
   return nums.length >= 2 && (nums[0] ?? 0) <= 1 && steps >= (nums.length - 1) * 0.8;
 }
 
-export const nameText = (row: Grid['rows'][number] | undefined, cols: readonly number[]): string =>
+export const nameText = (row: readonly GridCell[] | undefined, cols: readonly number[]): string =>
   cols
     .map((c) => at(row, c))
     .filter((c) => c.num === null)
@@ -124,7 +130,7 @@ function scoreColumn(
   grid: Grid,
   h: Header,
   taken: readonly (number | null)[],
-): number | ColumnsError {
+): number | ScoreError {
   const totals = all(h.roles, 'total');
   const strong = totals.filter((c) => /\bball?|score|mark|point/.test(latinText(h.texts[c] ?? '')));
   for (const list of [strong, totals, all(h.roles, 'ball')]) {
@@ -141,6 +147,21 @@ function scoreColumn(
   });
   if (free.length > 1) return 'MANY_SCORES';
   return free[0] ?? 'NO_SCORE';
+}
+
+/** Savollar ustunlari ball ustuni deb olinmasin; savollar boʻlsa, «Jami» faqat aniq sarlavhasi bilan olinadi. */
+function scoreWith(
+  grid: Grid,
+  h: Header,
+  taken: readonly number[],
+  questions: QuestionLayout | null,
+): number | null | ScoreError {
+  if (!questions) return scoreColumn(grid, h, taken);
+  const cols = layoutColumns(questions);
+  for (const c of cols) h.roles[c] = 'other';
+  const everything = Array.from({ length: grid.width }, (_, i) => i);
+  const score = scoreColumn(grid, h, everything);
+  return typeof score === 'number' ? score : null;
 }
 
 /** Varaqdagi ustunlar; ishonch boʻlmasa — taxmin emas, xato. `sections` — testdagi boʻlim nomlari. */
@@ -163,14 +184,17 @@ export function findColumns(
   const code = codeColumn(grid, h, name, known);
   if (name.length === 0 && code === null) return 'NO_NAMES';
   const taken = [...name, ...all(h.roles, 'code'), ...all(h.roles, 'ordinal'), ...found.values()];
-  const score = scoreColumn(grid, h, taken);
-  if (typeof score !== 'number') return score;
+  const questions = findLayout(grid, h, name);
+  const score = scoreWith(grid, h, taken, questions);
+  if (typeof score === 'string') return score;
   return {
-    from: h.from,
+    from: questions?.from ?? h.from,
     name,
     code,
     score,
     sections: found,
     exam: all(h.roles, 'exam')[0] ?? null,
+    variant: all(h.roles, 'variant')[0] ?? null,
+    questions,
   };
 }

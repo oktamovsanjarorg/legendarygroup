@@ -108,6 +108,8 @@ export function testDoc(r: TestResultsResponse): ExportDoc {
           { label: c.code, kind: 'int' },
           { label: c.score, kind: 'score' },
           { label: c.pct, kind: 'percent' },
+          ...(x.questionCount ? [{ label: c.correct, kind: 'int' as const }] : []),
+          ...(x.rasch ? [{ label: c.rasch, kind: 'score' as const }, { label: c.level }] : []),
           ...x.sections.map((s) => ({ label: `${s.name} (${s.maxScore})`, kind: 'int' as const })),
         ],
         rows: r.rows.map((row) => [
@@ -116,6 +118,8 @@ export function testDoc(r: TestResultsResponse): ExportDoc {
           row.code,
           row.score,
           pctCell(row.pct, 'tests'),
+          ...(x.questionCount ? [row.correct ?? 0] : []),
+          ...(x.rasch ? [row.rasch ?? null, row.level ?? null] : []),
           ...row.sections,
         ]),
       },

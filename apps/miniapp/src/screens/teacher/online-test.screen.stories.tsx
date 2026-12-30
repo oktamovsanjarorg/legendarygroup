@@ -4,6 +4,7 @@ import { stateStories } from '../story-kit.js';
 import { OnlineKeyView } from './online-key.js';
 import { OnlinePageView } from './online-page.js';
 import { OnlineRasch } from './online-rasch.js';
+import { PaperPageView } from './paper-page.js';
 import { TESTS_NOW } from './tests-mock.js';
 
 const noop = () => undefined;
@@ -153,6 +154,23 @@ export const PageNobodyDone: Story = {
 };
 export const PageResultsFailed: Story = {
   render: () => <OnlinePageView {...page} results={undefined} resultsFailed />,
+};
+/** T-584: natijasi Exceldan kelgan qogʻoz test. */
+export const PaperFromExcel: Story = {
+  render: () => (
+    <PaperPageView
+      test={{ ...sent, state: 'draft', fileId: null, settings: { paper: 'marks' } }}
+      analysis={analysis}
+      results={results}
+      resultsFailed={false}
+      onRetryResults={noop}
+      rasch={page.rasch}
+      onTable={noop}
+      onEditKey={noop}
+      sending={false}
+      onSend={noop}
+    />
+  ),
 };
 export const Loading: Story = stateStories.Loading;
 export const Error: Story = stateStories.Error;
