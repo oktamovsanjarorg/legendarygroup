@@ -44,12 +44,17 @@ export class GroupScopeService {
       );
   }
 
-  /** Scope'dan tashqari — 404 (mavjudligi oshkor qilinmaydi). */
-  async assertVisible(user: RequestUser, groupId: string): Promise<void> {
+  async isVisible(user: RequestUser, groupId: string): Promise<boolean> {
     const scope = this.scopeFor(user);
     const where =
       scope.kind === 'all' ? eq(groups.id, groupId) : and(eq(groups.id, groupId), scope.where);
     const [row] = await this.db.select({ id: groups.id }).from(groups).where(where);
-    if (!row) throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
+    return row !== undefined;
+  }
+
+  /** Scope'dan tashqari — 404 (mavjudligi oshkor qilinmaydi). */
+  async assertVisible(user: RequestUser, groupId: string): Promise<void> {
+    if (!(await this.isVisible(user, groupId)))
+      throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
   }
 }

@@ -7,6 +7,7 @@ import { QUIET_MS, queuedMarks, roster, savedMarks, toItems } from './attendance
 import { useApi, useClock } from './deps.js';
 import { clearNotSaved } from './not-saved.js';
 import { marksLabel } from './queue-label.js';
+import { LESSON_DAYS_KEY } from './lesson-days.js';
 import { courseNames, lessonInfo } from './teacher-map.js';
 
 /** MT-02 davomat (T-111): dars + ro'yxat + saqlangan belgilar. */
@@ -27,6 +28,13 @@ export function useLessonAttendance(lessonId: string) {
         canEdit: att.canEdit,
         editUntil: att.editUntil ?? null,
         date: att.date,
+        /** Sana qatori uchun (T-566). */
+        day: {
+          id: lesson.id,
+          date: lesson.date,
+          startTime: lesson.startTime,
+          endTime: lesson.endTime,
+        },
         /** T-312: tezkor test shu guruhga, dars kuniga yoziladi. */
         groupId: lesson.group.id,
       };
@@ -78,6 +86,7 @@ export function useMarkAttendance(lessonId: string) {
     },
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ['attendance', lessonId] });
+      void qc.invalidateQueries({ queryKey: LESSON_DAYS_KEY });
       await qc.invalidateQueries({ queryKey: ['teacher', 'marks'] });
       await qc.invalidateQueries({ queryKey: ['staff'] });
     },
