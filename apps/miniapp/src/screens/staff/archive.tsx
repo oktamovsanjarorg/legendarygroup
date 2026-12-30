@@ -19,17 +19,20 @@ function title(kind: ArchiveKind, x: ArchivedItem): string {
   return x.title || t.fin.categories[x.category as ExpenseCategory];
 }
 
-function subtitle(x: ArchivedItem): string {
-  return [
+const about = (x: ArchivedItem): string =>
+  [
     x.detail,
     x.amount && formatMoney(BigInt(x.amount)),
     x.date && formatDate(new Date(x.date), { withYear: true }),
-    c.deleted.replace('{date}', formatDate(new Date(x.archivedAt))),
-    x.archivedBy,
   ]
     .filter(Boolean)
     .join(', ');
-}
+
+/** Qachon va kim — toʻliq koʻrinsin (`meta` qisqartirilmaydi). */
+const removed = (x: ArchivedItem): string =>
+  [c.deleted.replace('{date}', formatDate(new Date(x.archivedAt))), x.archivedBy]
+    .filter(Boolean)
+    .join(', ');
 
 /** T-605 «Arxiv»: oʻchirilganlar turi boʻyicha; bosilsa — qaytarish soʻraladi. */
 export function ArchiveView(p: {
@@ -54,8 +57,9 @@ export function ArchiveView(p: {
             <ListItem
               key={item.id}
               title={title(g.kind, item)}
-              subtitle={<span className="whitespace-normal">{subtitle(item)}</span>}
-              after={<span className="text-base font-semibold text-accent">{c.restore}</span>}
+              subtitle={about(item)}
+              meta={<span className="text-sm text-text-muted">{removed(item)}</span>}
+              after={<span className="text-base font-semibold text-primary">{c.restore}</span>}
               onClick={p.busy ? undefined : () => setAsked({ kind: g.kind, item })}
             />
           ))}
@@ -68,7 +72,11 @@ export function ArchiveView(p: {
         onClose={() => setAsked(undefined)}
         onConfirm={() => asked && p.onRestore(asked.kind, asked.item.id)}
       >
-        {asked && <p className="px-1 text-base text-text">{title(asked.kind, asked.item)}</p>}
+        {asked && (
+          <p className="px-4 pb-2 text-center text-base text-text">
+            {title(asked.kind, asked.item)}
+          </p>
+        )}
       </ConfirmSheet>
     </Screen>
   );
