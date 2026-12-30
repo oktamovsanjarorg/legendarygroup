@@ -1757,3 +1757,11 @@
 - **Bajarildi:** direktor «Bugun», «Yana», «Boshqa imkoniyatlar», oʻquvchi kartasi (uch boʻlagi), «Testlar», test ichi, ball kiritish, dars davomati; ustozning Bugun, Davomat, Oʻquvchilar, oʻquvchi sahifasi, Yana, Oyligim. «Testlar», ustozning «Oʻquvchilar»i va «Davomat»i — roʻyxat + tafsilot. Telefon koʻrinishi oʻzgarmadi, API va ruxsatlar ham.
 - **Qaror:** ustozning yon menyusi telefondagi «Yana» bilan bir xil boʻldi (rangli ikonkalar, «Eʼlon yuborish»). «Testlar»dan ochilgan qogʻoz test «Testlar» yonida ochiladi, guruhdan ochilgani — guruhlar yonida. Direktorning kunlik «Davomat» sahifasi T-566 ishida, bu yerda tegilmadi.
 - Testlar: `split-view.test.tsx`, `teacher-home-flow.test.tsx`, `teacher-test-scores.test.tsx`, `action-sheet.test.tsx`, `new-look.test.tsx`.
+
+### ✅ T-569 · «Dars jadvali» va «Natijalar» yangi koʻrinishda
+
+- **Sabab (egasi, 2026-12-29):** maketlari tasdiqlangan (`jadval`, `natijalar`). **Talablar:** FR-ORG-5/6, FR-RPT-5, BR-5, MS-22, MR-01, 11-ux §4 · **Bajaruvchi:** Claude
+- **Jadval:** hafta almashtirgich sarlavha yonida, «+ Qoʻshimcha» kun ustida, qatorda guruh rangi va «Hozir». Dars bosilsa — oynada davomat, koʻchirish, oʻrniga ustoz, bekor qilish (qoplash va qaytarish ham), baho va guruh. Kompyuterda dars sahifasi va shakllari jadval yonida. Tanlangan kun «Orqaga»da saqlanadi.
+- **Bekor qilishda xabar (Q-151):** kimga va qanday xabar borishi bekor qilishdan oldin koʻrinadi, «Hech kimga» tanlansa bormaydi. Xabar — mavjud guruh eʼloni (`POST /announcements`), API va baza oʻzgarmadi.
+- **Natijalar:** uch halqa, «Eʼtibor kerak», guruh/ustoz/kurs chiziqlari davomat boʻyicha, fayl — sahifa ichidagi tugma. Sonlar oʻsha soʻrovdan. Ustozniki ham shu koʻrinishda (`TeacherOverviewView` olib tashlandi), kesimsiz.
+- Testlar: `calendar-flow.test.tsx`, `calendar-week.test.tsx`, `lessons.test.tsx`, `results.test.tsx`, `teacher-overview.test.tsx`, `group-tones.test.ts`.

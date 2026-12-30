@@ -124,4 +124,10 @@ export function monthName(period: string): string {
   return MONTHS[Number(period.slice(5, 7)) - 1] ?? period;
 }
 
+/** Qisqa oy nomi: `dek`, `iyun` va `iyul` — toʻliq (ikkisi ham «iyu» boʻlib qolmasin). */
+export const monthShort = (period: string): string => {
+  const name = monthName(period);
+  return name.startsWith('iy') ? name : name.slice(0, 3);
+};
+
 export const capitalize = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);

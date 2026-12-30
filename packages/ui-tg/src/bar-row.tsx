@@ -26,25 +26,52 @@ export function BarRow({
   tone = 'blue',
   note,
   hint,
+  alert,
+  onClick,
 }: {
   title: string;
   value: ReactNode;
   /** Chiziq to'lishi, 0…100 (eng katta qator — 100). */
   percent: number;
-  tone?: IconTone;
+  tone?: IconTone | undefined;
   note?: ReactNode;
   /** Oddiy (kulrang) izoh: «javobsiz 10%». */
   hint?: ReactNode;
+  /** Oʻngda, izoh yonida: eʼtibor kerakligi («Eʼtibor: 3»). */
+  alert?: ReactNode;
+  /** Bor boʻlsa — butun qator bosiladi. */
+  onClick?: (() => void) | undefined;
 }) {
-  return (
-    <li className="flex flex-col gap-1.5 px-3.5 py-2.5">
+  const body = (
+    <>
       <span className="flex items-baseline justify-between gap-3 text-[15.5px] text-text">
         <span className="min-w-0 font-semibold break-words">{title}</span>
         <span className="shrink-0 font-bold tabular-nums">{value}</span>
       </span>
       <Bar percent={percent} tone={tone} />
       {note && <span className="text-[13.5px] font-semibold text-success">{note}</span>}
-      {hint && <span className="text-[13.5px] text-text-muted">{hint}</span>}
+      {(hint || alert) && (
+        <span className="flex flex-wrap items-baseline justify-between gap-x-3 text-[13.5px] text-text-muted">
+          <span>{hint}</span>
+          {alert && <span className="font-semibold text-danger">{alert}</span>}
+        </span>
+      )}
+    </>
+  );
+  const cls = 'flex w-full flex-col gap-1.5 px-3.5 py-2.5 text-left';
+  return (
+    <li>
+      {onClick ? (
+        <button
+          type="button"
+          onClick={onClick}
+          className={`${cls} transition-colors hover:bg-surface active:bg-surface`}
+        >
+          {body}
+        </button>
+      ) : (
+        <div className={cls}>{body}</div>
+      )}
     </li>
   );
 }
