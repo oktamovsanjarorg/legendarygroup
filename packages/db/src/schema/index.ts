@@ -32,3 +32,4 @@ export * from './teacher-codes.js';
 export * from './oral.js';
 export * from './relations.js';
 export * from './excel-names.js';
+export * from './archive.js';

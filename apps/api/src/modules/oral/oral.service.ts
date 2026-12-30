@@ -7,12 +7,14 @@ import type {
   OralResultItem,
   UpdateOralCheckInput,
 } from '@lg/contracts';
-import { canWriteOral, type Clock } from '@lg/domain';
+import type { Clock } from '@lg/domain';
 import { type AuditContext, AuditService } from '../../common/audit/audit.service.js';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import type { RequestUser } from '../auth/index.js';
 import { GroupScopeService } from '../org/index.js';
+import { assertWindow, canWrite } from './oral-window.js';
+import { OralArchive } from './oral.archive.js';
 import { type OralMarkRecord, OralRepository } from './oral.repository.js';
 
 const notFound = () => new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
@@ -32,6 +34,7 @@ export class OralService {
     @Inject(GroupScopeService) private readonly groupScope: GroupScopeService,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
+    @Inject(OralArchive) private readonly archived: OralArchive,
   ) {}
 
   async list(user: RequestUser, groupId: string): Promise<OralChecksResponse> {
@@ -44,7 +47,7 @@ export class OralService {
     await this.groupScope.assertVisible(user, groupId);
     const rows = await this.repo.roster(groupId, date);
     return {
-      editable: this.canWrite(user, date),
+      editable: canWrite(user, date, this.clock.now()),
       roster: rows.map((r) => ({ ...r, passed: null, note: null })),
     };
   }
@@ -69,7 +72,7 @@ export class OralService {
       passed,
       failed: marks.length - passed,
       students: rows.length,
-      editable: this.canWrite(user, check.date),
+      editable: canWrite(user, check.date, this.clock.now()),
       roster,
     };
   }
@@ -82,7 +85,7 @@ export class OralService {
     await this.groupScope.assertVisible(user, input.groupId);
     const group = await this.repo.group(input.groupId);
     if (!group) throw notFound();
-    this.assertWindow(user, input.date);
+    assertWindow(user, input.date, this.clock.now());
     await this.assertEnrolled(input.groupId, input.date, input.marks);
     const id = await this.repo.transaction(async (tx) => {
       const newId = await this.repo.insert(tx, {
@@ -112,8 +115,8 @@ export class OralService {
     const check = await this.repo.check(id);
     if (!check) throw notFound();
     await this.groupScope.assertVisible(user, check.groupId);
-    this.assertWindow(user, check.date);
-    this.assertWindow(user, input.date);
+    assertWindow(user, check.date, this.clock.now());
+    assertWindow(user, input.date, this.clock.now());
     await this.assertEnrolled(check.groupId, input.date, input.marks);
     const before = { topic: check.topic, date: check.date, marks: await this.repo.marks(id) };
     await this.repo.transaction(async (tx) => {
@@ -138,9 +141,12 @@ export class OralService {
     const check = await this.repo.check(id);
     if (!check) throw notFound();
     await this.groupScope.assertVisible(user, check.groupId);
-    this.assertWindow(user, check.date);
+    assertWindow(user, check.date, this.clock.now());
     const before = { topic: check.topic, date: check.date, marks: await this.repo.marks(id) };
     await this.repo.transaction(async (tx) => {
+      const rows = await this.repo.rows(tx, id);
+      if (!rows) throw notFound();
+      await this.archived.put(tx, ctx.actorId, rows, check.groupName);
       await this.repo.remove(tx, id);
       await this.audit.record(
         ctx,
@@ -156,20 +162,6 @@ export class OralService {
    */
   resultsOf(studentId: string, groupId: string): Promise<OralResultItem[]> {
     return this.repo.studentResults(studentId, [groupId]);
-  }
-
-  private canWrite(user: RequestUser, date: string): boolean {
-    const role = user.role === 'teacher' ? 'teacher' : 'admin';
-    return canWriteOral({ role, date }, this.clock.now()).allowed;
-  }
-
-  private assertWindow(user: RequestUser, date: string): void {
-    const role = user.role === 'teacher' ? 'teacher' : 'admin';
-    const r = canWriteOral({ role, date }, this.clock.now());
-    if (r.allowed) return;
-    if (r.reason === 'ORAL_DATE_IN_FUTURE')
-      throw new AppException(HttpStatus.BAD_REQUEST, 'ORAL_DATE_IN_FUTURE');
-    throw new AppException(HttpStatus.FORBIDDEN, 'ORAL_WINDOW_CLOSED');
   }
 
   private async assertEnrolled(groupId: string, date: string, marks: readonly OralMarkInput[]) {

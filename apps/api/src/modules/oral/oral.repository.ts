@@ -122,6 +122,13 @@ export class OralRepository {
     await tx.insert(oralCheckMarks).values(marks.map((m) => ({ checkId, ...m })));
   }
 
+  /** T-605: arxivga koʻchirish uchun toʻliq qatorlar. */
+  async rows(tx: Transaction, id: string) {
+    const [check] = await tx.select().from(oralChecks).where(eq(oralChecks.id, id)).for('update');
+    const marks = await tx.select().from(oralCheckMarks).where(eq(oralCheckMarks.checkId, id));
+    return check ? { check, marks } : null;
+  }
+
   async remove(tx: Transaction, id: string): Promise<void> {
     await tx.delete(oralChecks).where(eq(oralChecks.id, id));
   }

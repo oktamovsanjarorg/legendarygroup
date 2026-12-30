@@ -1,6 +1,8 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import {
   DEFAULT_SYSTEM_SETTINGS,
+  type PaymentCard,
+  PAYMENT_CARDS_MAX,
   type PublicSettings,
   type SystemSettings,
   SystemSettingsSchema,
@@ -14,7 +16,9 @@ import { type AuditContext, AuditService } from '../../common/audit/audit.servic
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
+import { archiveConflict, ArchiveService } from '../archive/index.js';
 import { FilesService } from '../files/index.js';
+import { archiveRemovedCards } from './card-removal.js';
 import { SettingsRepository } from './settings.repository.js';
 import {
   auditView,
@@ -49,6 +53,7 @@ export class SettingsService {
     @Inject(SettingsRepository) private readonly repo: SettingsRepository,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(ArchiveService) private readonly archive: ArchiveService,
   ) {}
 
   async getSettings(tx?: Transaction): Promise<SystemSettings> {
@@ -73,35 +78,62 @@ export class SettingsService {
   async updateSettings(ctx: AuditContext, patch: UpdateSystemSettings): Promise<SystemSettings> {
     if (patch.centerInfo?.logoFileId) await this.assertLogo(patch.centerInfo.logoFileId);
     return this.db.transaction(async (tx) => {
-      // Ikki bo'lim bir vaqtda saqlansa, biri ikkinchisini bekor qilmasin.
-      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('settings.system'))`);
-      const current = await this.getSettings(tx);
+      const current = await this.locked(tx);
       const next = SystemSettingsSchema.parse(merge(current, patch));
-      const value = this.toPlain(next);
-      const diff = changedFields(
-        auditView(this.toPlain(current), current),
-        auditView(value, next),
-        [...SETTINGS_AUDIT_KEYS, ...NOTICE_AUDIT_KEYS],
-      );
-      await this.audit.record(
-        ctx,
-        {
-          action: 'settings.update',
-          entity: 'settings',
-          entityId: SYSTEM_SETTINGS_KEY,
-          before: diff.before,
-          after: diff.after,
-        },
-        tx,
-      );
-      await this.repo.upsertRaw({
-        key: SYSTEM_SETTINGS_KEY,
-        value,
-        updatedBy: ctx.actorId,
-        updatedAt: this.clock.now(),
-        tx,
-      });
+      const cards = { before: current.paymentCards, after: next.paymentCards };
+      await archiveRemovedCards(this.archive, tx, ctx.actorId, cards);
+      await this.save(tx, ctx, current, next);
       return next;
+    });
+  }
+
+  /** T-605: arxivdagi kartani qaytarish; asosiy karta yoʻq boʻlsa — shu asosiy boʻladi. */
+  async restoreCard(tx: Transaction, ctx: AuditContext, card: PaymentCard): Promise<void> {
+    const current = await this.locked(tx);
+    const cards = current.paymentCards;
+    const taken = cards.some((c) => c.id === card.id || c.cardNumber === card.cardNumber);
+    if (taken || cards.length >= PAYMENT_CARDS_MAX) throw archiveConflict();
+    const isPrimary = !cards.some((c) => c.isPrimary);
+    await this.save(tx, ctx, current, {
+      ...current,
+      paymentCards: [...cards, { ...card, isPrimary }],
+    });
+  }
+
+  /** Ikki bo'lim bir vaqtda saqlansa, biri ikkinchisini bekor qilmasin. */
+  private async locked(tx: Transaction): Promise<SystemSettings> {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('settings.system'))`);
+    return this.getSettings(tx);
+  }
+
+  private async save(
+    tx: Transaction,
+    ctx: AuditContext,
+    current: SystemSettings,
+    next: SystemSettings,
+  ): Promise<void> {
+    const value = this.toPlain(next);
+    const diff = changedFields(auditView(this.toPlain(current), current), auditView(value, next), [
+      ...SETTINGS_AUDIT_KEYS,
+      ...NOTICE_AUDIT_KEYS,
+    ]);
+    await this.audit.record(
+      ctx,
+      {
+        action: 'settings.update',
+        entity: 'settings',
+        entityId: SYSTEM_SETTINGS_KEY,
+        before: diff.before,
+        after: diff.after,
+      },
+      tx,
+    );
+    await this.repo.upsertRaw({
+      key: SYSTEM_SETTINGS_KEY,
+      value,
+      updatedBy: ctx.actorId,
+      updatedAt: this.clock.now(),
+      tx,
     });
   }
 

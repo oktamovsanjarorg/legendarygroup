@@ -55,6 +55,7 @@ import { DateCorrectionRepository } from './date-correction.repository.js';
 import { DateCorrectionService } from './date-correction.service.js';
 import { DateRebillService } from './date-rebill.service.js';
 import { EnrollmentRemoveController } from './enrollment-remove.controller.js';
+import { EnrollmentArchive } from './enrollment.archive.js';
 import { EnrollmentRemoveService } from './enrollment-remove.service.js';
 import { StudentDeleteController } from './student-delete.controller.js';
 import { DebtWriteOffController } from './debt-write-off.controller.js';
@@ -136,6 +137,7 @@ import { StudentBalancesService } from './student-balances.service.js';
     StudentBillingSetupService,
     EnrollmentBillingService,
     EnrollmentRemoveService,
+    EnrollmentArchive,
     DateCorrectionRepository,
     DateRebillService,
     DateCorrectionService,

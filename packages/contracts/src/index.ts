@@ -35,6 +35,7 @@ export * from './online-questions.js';
 export * from './teacher-codes.js';
 export * from './payroll.js';
 export * from './approvals.js';
+export * from './archive.js';
 export * from './expenses.js';
 export * from './audit.js';
 export * from './dashboard.js';

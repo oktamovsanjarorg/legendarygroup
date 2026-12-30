@@ -10,6 +10,7 @@ import { SchedulerModule } from './common/scheduler/scheduler.module.js';
 import { StorageModule } from './common/storage/storage.module.js';
 import { ConfigModule } from './config/config.module.js';
 import type { EnvService } from './config/env.service.js';
+import { ArchiveModule } from './modules/archive/index.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { FilesModule } from './modules/files/files.module.js';
 import { HealthModule } from './modules/health/health.module.js';
@@ -69,6 +70,7 @@ export class AppModule {
         RateLimitModule,
         StorageModule,
         IdempotencyModule,
+        ArchiveModule,
         AuthModule,
         RbacModule, // AuthModule'dan keyin: guard tartibi
         FilesModule,

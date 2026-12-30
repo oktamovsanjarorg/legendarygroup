@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AuditModule } from '../../common/audit/audit.module.js';
 import { DbModule } from '../../common/db/db.module.js';
+import { ContractArchive } from './contract.archive.js';
 import { PayrollController } from './payroll.controller.js';
 import { PayrollGenerator } from './payroll-generator.js';
 import { PayrollMetricsRepository } from './payroll-metrics.repository.js';
@@ -23,6 +24,7 @@ import { PayrollService } from './payroll.service.js';
     PayrollGenerator,
     PayrollService,
     PayrollTermsService,
+    ContractArchive,
     PayrollPayoutsRepository,
     PayrollPayoutsService,
     PayrollCron,

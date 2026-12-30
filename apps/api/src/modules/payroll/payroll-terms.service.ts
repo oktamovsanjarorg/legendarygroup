@@ -17,6 +17,8 @@ import {
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import type { RequestUser } from '../auth/index.js';
 import { PayrollTermsRepository } from './payroll-terms.repository.js';
+import { ContractArchive } from './contract.archive.js';
+import { overlaps } from './contract-overlap.js';
 import { mapContractRow } from './payroll.mappers.js';
 
 const ADVANCES_SHOWN = 100;
@@ -29,15 +31,13 @@ function hasAmounts(r: CreateTeacherContractRequest): boolean {
   return r.type === 'fixed' ? fixed : percent;
 }
 
-const overlaps = (c: TeacherContractRow, from: string, to: string | null) =>
-  (to === null || c.validFrom <= to) && (c.validTo === null || c.validTo >= from);
-
 /** FR-SAL-1, BR-28: ustoz shartnomalari va avanslar. */
 @Injectable()
 export class PayrollTermsService {
   constructor(
     @Inject(PayrollTermsRepository) private readonly repo: PayrollTermsRepository,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
+    @Inject(ContractArchive) private readonly archived: ContractArchive,
   ) {}
 
   /**
@@ -98,12 +98,13 @@ export class PayrollTermsService {
   }
 
   /** Xato kiritilgani — tasdiqlangan oylikda ishlatilmagan bo'lsa. */
-  async deleteContract(id: string): Promise<void> {
+  async deleteContract(id: string, actorId: string): Promise<void> {
     await this.repo.transaction(async (tx) => {
-      await this.contract(tx, id);
+      const contract = await this.contract(tx, id);
       if (await this.repo.usedInApproved(tx, 'contractId', id))
         throw new ConflictException({ code: 'CONTRACT_IN_USE' });
       await this.repo.invalidateDrafts(tx);
+      await this.archived.put(tx, actorId, contract);
       await this.repo.deleteContract(tx, id);
     });
   }

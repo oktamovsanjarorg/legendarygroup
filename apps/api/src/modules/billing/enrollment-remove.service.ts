@@ -16,6 +16,7 @@ import { EventHandlers } from '../outbox/index.js';
 import { EnrollmentsService } from '../students/index.js';
 import { BillingBalanceRepository } from './billing-balance.repository.js';
 import { DiscountsRepository } from './discounts.repository.js';
+import { EnrollmentArchive } from './enrollment.archive.js';
 
 /**
  * Q-96: xato yozilgan a'zolikni butunlay olib tashlash (noto'g'ri guruh/o'quvchi). Shart — uning
@@ -31,6 +32,7 @@ export class EnrollmentRemoveService implements OnModuleInit {
     @Inject(DiscountsRepository) private readonly repo: DiscountsRepository,
     @Inject(EventHandlers) private readonly events: EventHandlers,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(EnrollmentArchive) private readonly archived: EnrollmentArchive,
   ) {}
 
   onModuleInit(): void {
@@ -88,8 +90,10 @@ export class EnrollmentRemoveService implements OnModuleInit {
       const lines = await this.linesOf(tx, enrollmentId);
       if (lines.some((l) => BigInt(l.allocated) > 0n))
         throw new AppException(HttpStatus.CONFLICT, 'ENROLLMENT_HAS_PAYMENTS');
+      const lineIds = await this.archived.lineIds(tx, enrollmentId);
       for (const l of lines) await this.zeroLine(tx, e.studentId, l);
-      await this.enrollments.removeMistaken(ctx, enrollmentId, tx);
+      const removed = await this.enrollments.removeMistaken(ctx, enrollmentId, tx);
+      await this.archived.put(tx, ctx.actorId, { removed, lineIds, lines });
       await this.balance.applyAdvance(tx, e.studentId);
       await this.balance.refreshInvoiceStatuses(tx, e.studentId);
     });

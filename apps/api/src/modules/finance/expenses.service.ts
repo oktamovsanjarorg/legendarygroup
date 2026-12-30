@@ -14,6 +14,7 @@ import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import type { RequestUser } from '../auth/index.js';
+import { ExpenseArchive } from './expense.archive.js';
 import { buildMonthlyPnLSummary, mapExpenseRow } from './expenses.mappers.js';
 import { ExpensesRepository } from './expenses.repository.js';
 
@@ -32,6 +33,7 @@ export class ExpensesService {
     @Inject(DB_TOKEN) private readonly db: Database,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(ExpenseArchive) private readonly archived: ExpenseArchive,
   ) {}
 
   async createExpense(
@@ -85,6 +87,7 @@ export class ExpensesService {
   async deleteExpense(id: string, ctx: AuditContext): Promise<void> {
     await this.db.transaction(async (tx) => {
       const before = await this.locked(tx, id);
+      await this.archived.put(tx, ctx.actorId, before);
       await this.repo.deleteExpense(tx, id);
       await this.record(tx, ctx, 'expense.delete', { before });
     });
