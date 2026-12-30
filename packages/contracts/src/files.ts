@@ -69,7 +69,7 @@ export const FILE_PURPOSES = {
   },
   /** Hisobot fayli: server yaratadi, so'ragan xodim chatiga yuboriladi (T-158). */
   report_export: {
-    mimes: [PDF_MIME, XLSX_MIME],
+    mimes: [PDF_MIME, XLSX_MIME, 'image/png'],
     maxBytes: MAX_FILE_BYTES,
     upload: 'stats.operational',
     view: 'finance.view',

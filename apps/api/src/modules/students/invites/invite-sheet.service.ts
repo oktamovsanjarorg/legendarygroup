@@ -2,9 +2,8 @@ import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type { SendInviteSheetRequest, SendInviteSheetResult } from '@lg/contracts';
 import { type Database, enrollments, students } from '@lg/db';
 import type { Clock } from '@lg/domain';
-import { formatDateShort } from '@lg/i18n';
+import { formatDateShort, inviteSheetMessages as m } from '@lg/i18n';
 import { and, eq, gte, inArray, isNull, lte, or } from 'drizzle-orm';
-import { uuidv7 } from 'uuidv7';
 import type { AuditContext } from '../../../common/audit/audit.service.js';
 import { CLOCK_TOKEN } from '../../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../../common/db/db.tokens.js';
@@ -16,8 +15,10 @@ import { GroupScopeService, GroupsQueryService } from '../../org/index.js';
 import { GuardianCoverageService } from '../guardian-coverage.service.js';
 import { GuardianInvitesService } from '../guardian-invites.service.js';
 import { StudentScopeService } from '../student-scope.service.js';
-import { cardsPdf, type InviteCard, posterPdf } from './invite-pdf.js';
+import { qrImage } from './invite-image.js';
+import { cardsPdf, type InviteCard } from './invite-pdf.js';
 import { assertStaff, JoinInvitesService } from './join-invites.service.js';
+import { cardsFile, posterFile, type QrFile, sendQrFile } from './qr-delivery.js';
 
 const until = (expiresAt: string): string => formatDateShort(new Date(expiresAt));
 /** Qogʻozda «7 kun» yetmaydi: qachon chop etilgani koʻrinmaydi, shuning uchun oxirgi kuni yoziladi. */
@@ -29,13 +30,29 @@ export const sheetHint = {
 const TITLES = { guardian: 'ota-onalarni ulash', student: 'oʻquvchilarni ulash' } as const;
 
 interface Sheet {
-  pdf: Buffer;
+  file: QrFile;
   count: number;
-  title: string;
+}
+
+/** Bitta QR → rasm: nomi, QR, yoʻriqnoma; tagida — kimga va qachongacha. */
+async function poster(
+  kind: 'guardian' | 'student' | 'group',
+  card: { name: string; url: string; expiresAt: string },
+): Promise<Sheet> {
+  const png = await qrImage({
+    name: card.name,
+    url: card.url,
+    hint: sheetHint[kind](card.expiresAt),
+  });
+  const caption = m.poster
+    .replace('{name}', card.name)
+    .replace('{who}', m.who[kind])
+    .replace('{date}', until(card.expiresAt));
+  return { file: posterFile(png, caption), count: 1 };
 }
 
 /**
- * Chop etish (F-01, T-558): QR varaq soʻragan xodimning bot chatiga PDF boʻlib boradi — Telegram
+ * Chop etish (F-01, T-558): bitta QR soʻragan xodimning bot chatiga rasm, koʻp kartali varaq PDF boʻlib boradi — Telegram
  * ichidagi sahifadan toʻgʻridan-toʻgʻri chop etib boʻlmaydi.
  */
 @Injectable()
@@ -65,23 +82,11 @@ export class InviteSheetService {
       throw new AppException(HttpStatus.CONFLICT, 'NO_TELEGRAM');
     const sheet = await this.build(ctx, user, req);
     if (!sheet) throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
-    const stored = await this.files.ingest(
-      sheet.pdf,
-      { purpose: 'report_export', declaredMime: 'application/pdf', uploadedBy: user.id },
-      ctx,
+    await sendQrFile(
+      { files: this.files, notifications: this.notifications },
+      { ctx, userId: user.id },
+      sheet.file,
     );
-    await this.notifications.notify({
-      userId: user.id,
-      type: 'report_file',
-      dedupeKey: `invite-sheet-${uuidv7()}`,
-      payload: {
-        title: `QR varaq: ${sheet.title}`,
-        body: '',
-        fileId: stored.id,
-        fileName: 'qr-varaq.pdf',
-        fileType: 'document',
-      },
-    });
     return { status: 'queued', count: sheet.count };
   }
 
@@ -93,17 +98,13 @@ export class InviteSheetService {
   ): Promise<Sheet | null> {
     if (!('groupId' in req)) {
       const [card] = await this.cards(ctx, user, [req.studentId], req.kind);
-      return card ? { pdf: await posterPdf(card), count: 1, title: card.name } : null;
+      return card ? poster(req.kind, card) : null;
     }
     const title = (await this.groups.namesOf([req.groupId])).get(req.groupId) ?? '';
     if (req.kind === 'group') {
       const { url, expiresAt } = await this.joins.openGroup(ctx, user, req.groupId, false);
       if (!url || !expiresAt) return null;
-      return {
-        pdf: await posterPdf({ name: title, hint: sheetHint.group(expiresAt), url }),
-        count: 1,
-        title,
-      };
+      return poster('group', { name: title, url, expiresAt });
     }
     const ids =
       req.kind === 'guardian'
@@ -112,7 +113,7 @@ export class InviteSheetService {
     const cards = await this.cards(ctx, user, ids, req.kind);
     if (cards.length === 0) return null;
     const pdf = await cardsPdf(`${title} - ${TITLES[req.kind]}`, cards);
-    return { pdf, count: cards.length, title };
+    return { file: cardsFile(pdf, title, cards.length), count: cards.length };
   }
 
   private async cards(
@@ -120,19 +121,19 @@ export class InviteSheetService {
     user: RequestUser,
     ids: readonly string[],
     kind: 'guardian' | 'student',
-  ): Promise<InviteCard[]> {
+  ): Promise<(InviteCard & { expiresAt: string })[]> {
     if (ids.length === 0) return [];
     const rows = await this.db
       .select({ id: students.id, name: students.fullName })
       .from(students)
       .where(inArray(students.id, [...ids]));
-    const out: InviteCard[] = [];
+    const out: (InviteCard & { expiresAt: string })[] = [];
     for (const r of rows.sort((a, b) => a.name.localeCompare(b.name))) {
       const { url, expiresAt } =
         kind === 'guardian'
           ? await this.guardians.create(ctx, user, r.id)
           : await this.joins.createForStudent(ctx, user, r.id);
-      out.push({ name: r.name, hint: sheetHint[kind](expiresAt), url });
+      out.push({ name: r.name, hint: sheetHint[kind](expiresAt), url, expiresAt });
     }
     return out;
   }
