@@ -2,13 +2,17 @@ import { miniappMessages as t } from '@lg/i18n';
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
 import { haptic } from './controls.js';
 import { listenPull, PULL_THRESHOLD } from './pull-gesture.js';
-import { fillRing, PullSpinner } from './pull-spinner.js';
+import { fillRing, type PullPhase, PullSpinner } from './pull-spinner.js';
 import { useWebApp } from './provider.js';
 import { supports, type WebApp } from './telegram.js';
 
 export const PULL_MIN_MS = 500;
 export const PULL_MAX_MS = 10_000;
-const HOLD = 56;
+/** Yangilangach yashil ✓ shuncha turadi. */
+export const PULL_DONE_MS = 400;
+const HOLD = 68;
+/** Doiracha tepadan shu joygacha tushadi: 62 px tortilganda chetidan 13 px pastda. */
+const BADGE_HIDDEN = 49;
 const EASE = '0.28s cubic-bezier(0.2, 0.7, 0.3, 1)';
 
 interface Props {
@@ -40,18 +44,21 @@ function paint({ content, badge, ring }: Parts, distance: number, smooth: boolea
   b.style.transition = smooth ? `transform ${EASE}, opacity ${EASE}` : '';
   // Tinch holatda `transform` yoʻq: ichidagi qotirilgan qismlar joyida qoladi
   c.style.transform = distance > 0 && !still() ? `translate3d(0, ${distance}px, 0)` : '';
-  b.style.transform = `translateY(${Math.min(distance, 100) - 46}px)`;
+  b.style.transform = `translateY(${Math.min(distance, PULL_THRESHOLD) - BADGE_HIDDEN}px)`;
   b.style.opacity = String(Math.min(1, distance / 40));
-  const progress = distance / PULL_THRESHOLD;
-  fillRing(r, progress * 0.9);
-  r.style.transform = `rotate(${progress * 200}deg)`;
+  // Chegarada (62 px) halqaning uchdan ikkisi, oxirigacha tortilsa — toʻla
+  fillRing(r, (distance / PULL_THRESHOLD) * 0.65);
+}
+
+function phase({ badge }: Parts, value: PullPhase) {
+  if (badge.current) badge.current.dataset['phase'] = value;
 }
 
 function spin({ ring }: Parts, on: boolean) {
   const r = ring.current;
   if (!r) return;
   r.classList.toggle('animate-spin', on);
-  if (on) fillRing(r, 0.75);
+  if (on) fillRing(r, 0.3);
 }
 
 const wait = <T,>(ms: number, value: T) => new Promise<T>((ok) => setTimeout(ok, ms, value));
@@ -66,6 +73,13 @@ async function run(refresh: () => Promise<string | null>): Promise<string | null
   return notice;
 }
 
+/** Faqat yangilanganda: yashil ✓. Yangilanmasa chaqirilmaydi — ekran darrov qaytadi. */
+async function showDone(parts: Parts) {
+  spin(parts, false);
+  phase(parts, 'done');
+  await wait(PULL_DONE_MS, null);
+}
+
 function usePull(p: Props, parts: Parts) {
   const wa = useWebApp();
   const [notice, setNotice] = useState<string | null>(null);
@@ -75,7 +89,6 @@ function usePull(p: Props, parts: Parts) {
   const on = canPullIn(wa) && (p.enabled ?? true);
   useEffect(() => {
     if (!on) return;
-    let armed = false;
     let loading = false;
     let turn = 0;
     const close = () => {
@@ -90,22 +103,22 @@ function usePull(p: Props, parts: Parts) {
       const mine = ++turn;
       setBusy(true);
       setNotice(null);
+      haptic(wa).tap();
+      phase(parts, 'spin');
       paint(parts, HOLD, true);
       spin(parts, true);
       const text = await run(latest.current.onRefresh);
+      if (mine === turn && text === null) await showDone(parts);
       if (mine !== turn) return;
       setNotice(text);
       close();
     };
     const stop = listenPull(() => !loading, {
       move: (distance) => {
-        const next = distance >= PULL_THRESHOLD;
-        if (next && !armed) haptic(wa).tap();
-        armed = next;
+        phase(parts, 'pull');
         paint(parts, distance, false);
       },
       end: (distance) => {
-        armed = false;
         if (distance >= PULL_THRESHOLD) void release();
         else paint(parts, 0, true);
       },

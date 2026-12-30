@@ -66,7 +66,7 @@ test.describe('Mini App: pastga tortib yangilash (T-590)', () => {
     for (let i = 0; i < 2; i++) {
       seen.length = 0;
       await pull(cdp, 300);
-      await expect(spinner(page)).toHaveCSS('opacity', '1');
+      await expect(spinner(page)).toHaveAttribute('data-phase', 'done');
       await expect(spinner(page)).toHaveCSS('opacity', '0');
       expect(seen.length).toBeGreaterThan(0);
     }

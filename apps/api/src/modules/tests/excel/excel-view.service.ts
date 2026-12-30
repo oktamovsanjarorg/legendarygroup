@@ -55,9 +55,9 @@ export class ExcelViewService {
     const { mapping } = row;
     const names = await this.groups.namesOf(d.groupIds);
     const pending = row.status === 'pending';
-    const [duplicate, updates, keyTests] = await Promise.all([
-      pending ? this.duplicate(actor, mapping.hash) : null,
-      pending && !mapping.intoTestId ? this.updatable(actor, d) : undefined,
+    const own = mapping.intoTestId ?? d.append;
+    const [updates, keyTests] = await Promise.all([
+      pending && !own && !d.duplicate ? this.updatable(actor, d) : undefined,
       d.needs === 'key' ? this.keyTests(actor, file.questions?.count ?? 0) : [],
     ]);
     return {
@@ -70,27 +70,25 @@ export class ExcelViewService {
       date: d.date,
       questionCount: file.questions?.count ?? null,
       maxScore: maxScore.value,
-      groups: d.groupIds.map((id) => ({ id, name: names.get(id) ?? '' })),
+      groups: d.groups.map((g) => ({ ...g, name: names.get(g.id) ?? g.name })),
       groupOptions: d.votes,
       needs: d.needs,
       keyTests,
-      notes: notesOf(file, { guessed: maxScore.guessed, updates: updates !== undefined }),
+      notes: notesOf(file, {
+        guessed: maxScore.guessed,
+        updates: updates !== undefined,
+        adds: d.append !== null && !d.duplicate,
+      }),
       ...percents(preview, maxScore.value),
       preview: withoutSaved(preview, new Set(mapping.savedRows)),
       testId: mapping.testId ?? null,
-      duplicateOf: duplicate && { testId: duplicate.id, title: duplicate.title },
+      duplicateOf: d.duplicate,
     };
   }
 
-  /** Shu fayldan ochilgan va xodim koʻra oladigan test. */
-  async duplicate(actor: RequestUser, hash: string): Promise<TestRow | null> {
-    for (const t of await this.repo.savedTests(hash)) if (await this.sees(actor, t.id)) return t;
-    return null;
-  }
-
   /**
-   * Tuzatilgan fayl qayta yuborildi: oʻsha guruh(lar), nom, sana va tuzilishdagi, hali ota-onaga yuborilmagan
-   * Excel testi — yangisi ochilmaydi, natijalari yangilanadi.
+   * Tuzatilgan fayl qayta yuborildi: oʻsha guruhlar (biri ikkinchisining qismi), nom, sana va tuzilishdagi, hali
+   * ota-onaga yuborilmagan Excel testi — yangisi ochilmaydi, natijalari yangilanadi.
    */
   async updatable(actor: RequestUser, d: ExcelDraft): Promise<TestRow | undefined> {
     const kind = kindOfFile(d.file);
@@ -99,12 +97,8 @@ export class ExcelViewService {
       if (t.settings.paper !== kind || (t.questionCount ?? null) !== count) continue;
       const found = await this.access.load(actor, t.id).catch(() => null);
       const ids = found?.visible.flatMap((x) => x.groupId ?? []) ?? [];
-      if (
-        ids.length > 0 &&
-        ids.length === d.groupIds.length &&
-        ids.every((g) => d.groupIds.includes(g))
-      )
-        return t;
+      const [small, big] = ids.length < d.groupIds.length ? [ids, d.groupIds] : [d.groupIds, ids];
+      if (small.length > 0 && small.every((g) => big.includes(g))) return t;
     }
     return undefined;
   }
@@ -129,12 +123,5 @@ export class ExcelViewService {
     const key = await this.keys.findKey(t.id);
     const letters = key.flatMap(({ expected: e }) => (e.t === 'choice' && 'v' in e ? [e.v] : []));
     return letters.length > 0 && letters.length === t.questionCount ? letters : null;
-  }
-
-  private sees(actor: RequestUser, testId: string): Promise<boolean> {
-    return this.access.load(actor, testId).then(
-      () => true,
-      () => false,
-    );
   }
 }

@@ -1,18 +1,14 @@
 import type { ExcelImportConfirmRequest, ImportPreviewResponse, TestTargets } from '@lg/contracts';
-import { exactMaxScore } from '@lg/domain';
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type { RequestUser } from '../auth/index.js';
-import { TeacherCodesService } from '../students/index.js';
 import { ExcelDraftService } from './excel/excel-draft.service.js';
-import { ImportDirectoryService } from './excel/import-directory.service.js';
+import { cover } from './excel/assign-groups.js';
 import { NameMemoryService } from './excel/name-memory.service.js';
 import type { AuditContext } from '../../common/audit/audit.service.js';
-import { ImportStudentsRepository } from './import-students.repository.js';
 import { fileProblem } from './excel/file-problem.js';
-import { gridsOf, readGrids } from './score-file/read.js';
+import { gridsOf } from './score-file/read.js';
 import { type TestAccess, TestAccessService } from './test-access.service.js';
-import { buildPreview, knownStudents } from './test-import.logic.js';
-import { TestRosterService } from './test-roster.service.js';
+import { TestImportReader } from './test-import.reader.js';
 import { TestTargetsRepository } from './test-targets.repository.js';
 import { TestsRepository } from './tests.repository.js';
 import { TestsService } from './tests.service.js';
@@ -26,11 +22,8 @@ export class TestImportService {
     @Inject(TestsRepository) private readonly repo: TestsRepository,
     @Inject(TestsService) private readonly tests: TestsService,
     @Inject(TestAccessService) private readonly access: TestAccessService,
-    @Inject(TestRosterService) private readonly roster: TestRosterService,
     @Inject(TestTargetsRepository) private readonly targets: TestTargetsRepository,
-    @Inject(ImportStudentsRepository) private readonly directory: ImportStudentsRepository,
-    @Inject(TeacherCodesService) private readonly codes: TeacherCodesService,
-    @Inject(ImportDirectoryService) private readonly students: ImportDirectoryService,
+    @Inject(TestImportReader) private readonly reader: TestImportReader,
     @Inject(ExcelDraftService) private readonly drafts: ExcelDraftService,
     @Inject(NameMemoryService) private readonly memory: NameMemoryService,
   ) {}
@@ -42,42 +35,8 @@ export class TestImportService {
   ): Promise<ImportPreviewResponse> {
     const access = await this.open(actor, testId);
     const { test } = access;
-    const [list, all, codes] = await Promise.all([
-      this.roster.withCodes(access),
-      this.students.load(actor, test),
-      this.directory.codeOwners(test).then((ids) => this.codes.codesOfTeachers(ids)),
-    ]);
-    const general = new Map(all.map((s) => [s.id, s.code]));
-    const codesOf = (id: string, shown: number) => [
-      ...new Set([shown, general.get(id) ?? shown, ...(codes.get(id) ?? [])]),
-    ];
-    const students = list.map(({ id, fullName, code }) => ({
-      id,
-      fullName,
-      code,
-      codes: codesOf(id, code),
-    }));
-    const inTest = new Set(list.map((s) => s.id));
-    const canAdd = this.canAdd(actor, access);
-    const outside = all
-      .filter((s) => !inTest.has(s.id))
-      .map((s) => ({
-        ...s,
-        codes: codesOf(s.id, s.code),
-        groups: s.groups.filter((g) => !g.ofTest).map((g) => g.name),
-        canAdd: canAdd && !s.archived,
-      }));
-    const known = knownStudents([...students, ...outside]);
-    const sections = test.sections.map((s) => s.name);
     const grids = await fileProblem(() => gridsOf(buffer));
-    const file = await fileProblem(() => readGrids(grids, { sections, title: test.title, known }));
-    const remembered = await this.memory.recall({ actor, groupIds: groupsOf(access) });
-    const preview = buildPreview(
-      file,
-      { date: test.date, maxScore: exactMaxScore(test), sections: test.sections, remembered },
-      students,
-      outside,
-    );
+    const { preview, file } = await this.reader.read(actor, access, grids);
     if (!file.questions || !(await this.drafts.canHold(test))) return preview;
     const importId = await this.drafts.open(actor, { grids, fileName: test.title, into: test.id });
     return { ...preview, importId };
@@ -94,10 +53,8 @@ export class TestImportService {
     const ids = req.results.map((r) => r.studentId);
     if (new Set(ids).size < ids.length)
       throw new BadRequestException({ code: 'DUPLICATE_STUDENT' });
-    const added = this.canAdd(actor, access)
-      ? req.results.filter((r) => r.addToTest).map((r) => r.studentId)
-      : [];
-    const next = added.length > 0 ? await this.withAdded(actor, access, added) : null;
+    const asked = req.results.filter((r) => r.addToTest).map((r) => r.studentId);
+    const { next, added } = await this.withAdded(actor, access, asked);
     await this.tests.assertResults(access, req.results, added);
     const payload = req.results.map((r) => ({
       testId,
@@ -111,7 +68,8 @@ export class TestImportService {
       const answers = req.results.flatMap((r) =>
         r.remember ? [{ file: r.remember, studentId: r.studentId }] : [],
       );
-      await this.memory.remember(tx, { actor, groupIds: groupsOf(access) }, answers, ctx);
+      const groupIds = next?.groupIds ?? groupsOf(access);
+      await this.memory.remember(tx, { actor, groupIds }, answers, ctx);
     });
     await this.repo.recordImport({
       branchId: access.test.branchId,
@@ -130,23 +88,30 @@ export class TestImportService {
     return access;
   }
 
-  /** Alohida oʻquvchini testga qoʻshish: Direktor/Administrator yoki testni oʻzi yaratgan ustoz (Q-62). */
-  private canAdd(actor: RequestUser, access: TestAccess): boolean {
-    return access.limit === undefined || access.test.createdBy === actor.id;
-  }
-
-  /** Ruxsat (oʻz oʻquvchisi, arxivda emas) — `resolveTargets` da; begona boʻlsa 404. */
-  private withAdded(
+  /**
+   * Testda yoʻq oʻquvchi guruhi bilan qoʻshiladi (ustoz — faqat oʻz guruhi, begonasi 404). Guruhsizini alohida
+   * qoʻshish: Direktor/Administrator yoki testni oʻzi yaratgan ustoz (Q-62).
+   */
+  private async withAdded(
     actor: RequestUser,
     access: TestAccess,
-    added: readonly string[],
-  ): Promise<TestTargets> {
-    const groupIds = access.visible.flatMap((t) => t.groupId ?? []);
+    asked: readonly string[],
+  ): Promise<{ next: TestTargets | null; added: string[] }> {
+    if (asked.length === 0) return { next: null, added: [] };
+    const { people } = await this.reader.people(actor, access.test);
+    const groupsById = new Map(people.all.filter((s) => !s.archived).map((s) => [s.id, s.groups]));
+    // Arxivdagi va begona oʻquvchi guruhi orqali ham qoʻshilmaydi.
+    if (asked.some((id) => !groupsById.has(id))) throw new NotFoundException({ code: 'NOT_FOUND' });
+    const old = groupsOf(access);
+    const { groupIds, of } = cover(asked, { groupsOf: groupsById, base: old });
+    const alone = access.limit === undefined || access.test.createdBy === actor.id;
+    const added = asked.filter((id) => of.has(id) || alone);
     const studentIds = access.visible.flatMap((t) => t.studentId ?? []);
-    return this.access.resolveTargets(
+    const next = await this.access.resolveTargets(
       actor,
-      { groupIds, studentIds: [...studentIds, ...added] },
+      { groupIds, studentIds: [...studentIds, ...added.filter((id) => !of.has(id))] },
       access,
     );
+    return { next, added };
   }
 }

@@ -5,18 +5,18 @@ import {
   type ImportPreviewResponse,
 } from '@lg/contracts';
 import type { TestRow } from '@lg/db';
+import type { OutsideStudent } from '@lg/domain';
 import type { Clock } from '@lg/domain';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { CLOCK_TOKEN } from '../../../common/clock/clock.tokens.js';
 import { AppException } from '../../../common/errors/app.exception.js';
 import type { RequestUser } from '../../auth/index.js';
-import { GroupScopeService, GroupsQueryService } from '../../org/index.js';
-import { TeacherCodesService } from '../../students/index.js';
 import { TestAccessService } from '../test-access.service.js';
-import { TestTargetsRepository } from '../test-targets.repository.js';
 import { buildPreview, knownStudents } from '../test-import.logic.js';
+import { assignGroups } from './assign-groups.js';
 import { TestsRepository } from '../tests.repository.js';
 import { type Grid, readGrids, type ScoreFile } from '../score-file/index.js';
+import type { Remembered } from '../name-memory.logic.js';
 import {
   type CodedStudent,
   type GroupVote,
@@ -30,8 +30,9 @@ import {
   ExcelImportRepository,
   type ExcelRow,
 } from './excel-import.repository.js';
+import { type People, ExcelPeopleService } from './excel-people.service.js';
 import { fileProblem } from './file-problem.js';
-import { ImportDirectoryService } from './import-directory.service.js';
+import type { GroupRef } from './group-cover.js';
 import { NameMemoryService } from './name-memory.service.js';
 import { contentHash, packGrids, unpackGrids } from './packed-grid.js';
 
@@ -45,16 +46,27 @@ export interface ExcelDraft {
   title: string;
   date: string;
   maxScore: { value: number; guessed: boolean };
+  /** Natija tushadigan guruhlar (aniq qatorlar boʻyicha). */
   groupIds: string[];
+  groups: ExcelImportView['groups'];
   /** `intoTestId`: test guruhsiz, tanlangan oʻquvchilarga berilgan boʻlsa. */
   studentIds: string[];
+  /** Avval testda bor yoki xodim tanlagan guruhlar — olib tashlanmaydi. */
+  seeds: string[];
+  groupsOf: ReadonlyMap<string, readonly GroupRef[]>;
+  /** Ismsiz faylda: tanlash uchun guruhlar. */
   votes: GroupVote[];
   preview: ImportPreviewResponse;
   needs: ExcelImportView['needs'];
+  /** Shu fayl saqlangan test: yetishmaganlar unga qoʻshiladi. */
+  append: string | null;
+  /** Shu fayl saqlangan va qoʻshadigan hech kim yoʻq. */
+  duplicate: { testId: string; title: string } | null;
 }
 
-interface Into extends Pick<ExcelDraft, 'title' | 'date' | 'groupIds' | 'studentIds'> {
+interface Into extends Pick<ExcelDraft, 'title' | 'date' | 'studentIds'> {
   id: string;
+  groupIds: string[];
   maxScore: number | undefined;
 }
 
@@ -68,16 +80,30 @@ const readAs = (mapping: ExcelMapping, coded: CodedStudent[], title: string): Pr
     }),
   );
 
+interface Reading {
+  people: People;
+  first: ScoreFile;
+  everyone: CodedStudent[];
+  title: string;
+  date: string;
+}
+
+/** Kimga yoziladi: guruhlar oʻquvchilardan aniqlanadi; ismsiz faylda — koʻpchilikdan yoki xodimdan. */
+function scopeOf(mapping: ExcelMapping, into: Into | null, r: Reading) {
+  const votes = voteGroups(r.first.rows, r.everyone);
+  const nameless = r.first.rows.every((row) => !row.name);
+  const chosen = into?.groupIds ?? mapping.choice.groupIds;
+  const seeds = chosen ?? (nameless ? majority(votes) : []);
+  const core = new Set(nameless ? seeds : [...seeds, ...votes.map((v) => v.id)]);
+  return { votes: nameless ? votes : [], seeds, core };
+}
+
 /** T-586: Excel fayldan qoralama — bot ham, ilova ham shu yerdan oʻqiydi. Har safar qayta hisoblanadi. */
 @Injectable()
 export class ExcelDraftService {
   constructor(
     @Inject(ExcelImportRepository) private readonly repo: ExcelImportRepository,
-    @Inject(ImportDirectoryService) private readonly students: ImportDirectoryService,
-    @Inject(TeacherCodesService) private readonly codes: TeacherCodesService,
-    @Inject(GroupsQueryService) private readonly groups: GroupsQueryService,
-    @Inject(GroupScopeService) private readonly scope: GroupScopeService,
-    @Inject(TestTargetsRepository) private readonly targets: TestTargetsRepository,
+    @Inject(ExcelPeopleService) private readonly people: ExcelPeopleService,
     @Inject(TestAccessService) private readonly access: TestAccessService,
     @Inject(TestsRepository) private readonly tests: TestsRepository,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
@@ -125,29 +151,90 @@ export class ExcelDraftService {
 
   async compute(actor: RequestUser, row: ExcelRow): Promise<ExcelDraft> {
     const { mapping } = row;
-    const { choice } = mapping;
-    const into = await this.intoTest(actor, mapping.testId ?? mapping.intoTestId);
-    const { people, first, named } = await this.recognise(actor, mapping, into);
-    const votes = voteGroups(first.rows, people.everyone);
-    const groupIds = into?.groupIds ?? choice.groupIds ?? majority(votes);
+    const before = await this.savedBefore(row);
+    const own = mapping.testId ?? mapping.intoTestId;
+    const append = own || !before ? null : before.id;
+    const into = await this.intoTest(actor, own ?? append ?? undefined, append !== null);
+    const reading = await this.recognise(actor, mapping, into);
+    const scope = scopeOf(mapping, into, reading);
     const studentIds = into?.studentIds ?? [];
-    // Titul kodi har ustozda oʻziniki: solishtirishda faqat shu guruh ustozining (va yuborganning) kodlari.
-    const coded = await this.withCodes(people.all, [
-      ...groupIds.flatMap((g) => people.mains.get(g) ?? []),
-      ...(actor.role === 'teacher' ? [actor.id] : []),
-    ]);
-    const file = await readAs(mapping, coded, named.title);
-    const maxScore = maxScoreFor(file, into?.maxScore ?? choice.maxScore);
-    const { roster, outside } = split(coded, new Set(groupIds), new Set(studentIds));
-    const remembered = await this.memory.recall({ actor, groupIds });
-    const test = { date: named.date, maxScore: maxScore.value, sections: [], remembered };
-    const { exam: _exam, ...preview } = buildPreview(file, test, roster, outside);
-    const draft = { row, file, ...named, maxScore, groupIds, studentIds, votes, preview };
+    const read = await this.match(actor, mapping, {
+      ...reading,
+      ...scope,
+      studentIds,
+      maxScore: into?.maxScore,
+    });
+    const fresh = append ? await this.unsaved(append, read.preview) : read.preview;
+    const assigned = assignGroups(fresh, {
+      groupsOf: read.groupsOf,
+      base: scope.seeds,
+      inTest: inTestOf(into, read.groupsOf),
+    });
+    const draft = {
+      row,
+      file: read.file,
+      title: reading.title,
+      date: reading.date,
+      maxScore: read.maxScore,
+      studentIds,
+      seeds: scope.seeds,
+      groupsOf: read.groupsOf,
+      votes: scope.votes,
+      ...assigned,
+      append,
+      duplicate: repeatOf(before, append, { all: read.preview, fresh }),
+    };
     return { ...draft, needs: needsOf(draft) };
   }
 
+  /** Shu mazmundagi fayldan saqlangan (boshqa) test. */
+  private async savedBefore(row: ExcelRow): Promise<TestRow | null> {
+    if (row.status !== 'pending' || row.mapping.testId) return null;
+    const saved = await this.repo.savedTests(row.mapping.hash);
+    return saved.find((t) => t.id !== row.mapping.intoTestId) ?? null;
+  }
+
+  /** Shu testda natijasi bor oʻquvchilar qayta yozilmaydi. */
+  private async unsaved(testId: string, p: ImportPreviewResponse): Promise<ImportPreviewResponse> {
+    const results = await this.tests.findTestResultsWithStudents(testId);
+    const has = new Set(results.map((r) => r.studentId));
+    return {
+      ...p,
+      matched: p.matched.filter((m) => !has.has(m.studentId)),
+      suggested: p.suggested.filter((s) => !has.has(s.suggestedStudentId)),
+      unmatched: p.unmatched.filter((u) => !u.candidates?.every((c) => has.has(c.studentId))),
+    };
+  }
+
+  /** Ikkinchi oʻqish: fayldagi guruhlarning titul kodlari bilan solishtirish. */
+  private async match(
+    actor: RequestUser,
+    mapping: ExcelMapping,
+    o: Reading & {
+      core: Set<string>;
+      seeds: string[];
+      studentIds: string[];
+      maxScore: number | undefined;
+    },
+  ) {
+    const coded = await this.people.coded(o.people, o.core, teacherSelf(actor));
+    const file = await readAs(mapping, coded, o.title);
+    const maxScore = maxScoreFor(file, o.maxScore ?? mapping.choice.maxScore);
+    const { roster, outside } = split(coded, o.core, new Set(o.studentIds));
+    const remembered: Remembered = await this.memory.recall({ actor, groupIds: [...o.core] });
+    const test = { date: o.date, maxScore: maxScore.value, sections: [], remembered };
+    const all = [...outside, ...o.people.foreign];
+    const { exam: _exam, ...preview } = buildPreview(file, test, roster, all);
+    const groupsOf = new Map(coded.map((s) => [s.id, s.groups]));
+    return { file, maxScore, preview, groupsOf };
+  }
+
   /** Birinchi oʻqish: hamma koʻrinadigan oʻquvchi bilan — guruh, nom va sana shundan bilinadi. */
-  private async recognise(actor: RequestUser, mapping: ExcelMapping, into: Into | null) {
+  private async recognise(
+    actor: RequestUser,
+    mapping: ExcelMapping,
+    into: Into | null,
+  ): Promise<Reading> {
     // Ilovada ochiq turgan testning nomi va sanasi — oʻziniki, xodim tanlagani — undan keyin.
     const fixed: { id: string; title?: string; date?: string } = {
       id: NO_TEST,
@@ -156,27 +243,30 @@ export class ExcelDraftService {
     };
     const today = this.clock.today();
     const day = fixed.date ?? today;
-    const people = await this.people(actor, { id: fixed.id, date: day });
-    const first = await readAs(mapping, people.everyone, fixed.title ?? '');
+    const load = async (date: string) => {
+      const people = await this.people.load(actor, { id: fixed.id, date });
+      const groups = people.all.flatMap((s) => s.groups.map((g) => g.id));
+      const everyone = await this.people.coded(people, new Set(groups), teacherSelf(actor));
+      return { people, everyone };
+    };
+    const now = await load(day);
+    const first = await readAs(mapping, now.everyone, fixed.title ?? '');
     const own = nameOf(first, mapping.fileName, today);
     const named = { title: fixed.title ?? own.title, date: fixed.date ?? own.date };
     // Test kuni oʻqigan, keyin guruhdan ketganlar ham topilsin.
-    const onDay =
-      named.date === day ? people : await this.people(actor, { id: fixed.id, date: named.date });
-    return { people: onDay, first, named };
+    return { ...(named.date === day ? now : await load(named.date)), first, ...named };
   }
 
-  private async people(actor: RequestUser, test: { id: string; date: string }) {
-    const all = await this.visibleOnly(actor, await this.students.load(actor, test));
-    const mains = await this.groups.mainTeachers();
-    const ids = new Set(all.flatMap((s) => s.groups.map((g) => g.id)));
-    const teachers = [...ids].flatMap((g) => mains.get(g) ?? []);
-    return { all, mains, everyone: await this.withCodes(all, teachers) };
-  }
-
-  private async intoTest(actor: RequestUser, id: string | undefined): Promise<Into | null> {
+  /** `shared` — boshqa xodim shu fayldan ochgan test; aks holda odatdagi koʻrish ruxsati. */
+  private async intoTest(
+    actor: RequestUser,
+    id: string | undefined,
+    shared: boolean,
+  ): Promise<Into | null> {
     if (!id) return null;
-    const { test, visible } = await this.access.load(actor, id);
+    const { test, visible } = await (shared
+      ? this.access.shared(actor, id)
+      : this.access.load(actor, id));
     return {
       id,
       title: test.title,
@@ -187,46 +277,55 @@ export class ExcelDraftService {
       maxScore: test.mode === 'offline' ? test.maxScore : undefined,
     };
   }
-
-  /** Ustozga oʻquvchining boshqa ustozdagi guruhi koʻrsatilmaydi. */
-  private async visibleOnly(
-    actor: RequestUser,
-    list: Awaited<ReturnType<ImportDirectoryService['load']>>,
-  ) {
-    const scope = this.scope.scopeFor(actor);
-    if (scope.kind === 'all') return list;
-    const ids = [...new Set(list.flatMap((s) => s.groups.map((g) => g.id)))];
-    const mine = new Set(await this.targets.visibleGroupIds(ids, scope.where));
-    return list.map((s) => ({ ...s, groups: s.groups.filter((g) => mine.has(g.id)) }));
-  }
-
-  private async withCodes(
-    list: Awaited<ReturnType<ImportDirectoryService['load']>>,
-    teacherIds: readonly string[],
-  ): Promise<CodedStudent[]> {
-    const own = await this.codes.codesOfTeachers(teacherIds);
-    return list.map((s) => {
-      const extra = own.get(s.id) ?? [];
-      return { ...s, code: extra[0] ?? s.code, codes: [...new Set([...extra, s.code])] };
-    });
-  }
 }
 
+const teacherSelf = (actor: RequestUser): string[] => (actor.role === 'teacher' ? [actor.id] : []);
+
+/** Kimdir topilgan yoki taklif qilingan qatorlar soni. */
+const people = (p: ImportPreviewResponse): number =>
+  p.matched.length + p.suggested.length + p.unmatched.filter((u) => u.candidates).length;
+
+/** Testga hozir berilgan oʻquvchi: oʻzi tanlangan yoki guruhi testda. */
+const inTestOf =
+  (into: Into | null, groupsOf: ReadonlyMap<string, readonly GroupRef[]>) => (id: string) =>
+    into !== null &&
+    (into.studentIds.includes(id) ||
+      (groupsOf.get(id) ?? []).some((g) => into.groupIds.includes(g.id)));
+
+/**
+ * Takror fayl: ilovada boshqa test ochiq turgan boʻlsa — har doim; saqlangan testga qoʻshishda — faylda topilgan,
+ * lekin natijasi yozilmagan hech kim qolmagan boʻlsa.
+ */
+function repeatOf(
+  before: TestRow | null,
+  append: string | null,
+  p: { all: ImportPreviewResponse; fresh: ImportPreviewResponse },
+): ExcelDraft['duplicate'] {
+  if (!before) return null;
+  const left = append !== null && people(p.all) > 0 && people(p.fresh) === 0;
+  return append === null || left ? { testId: before.id, title: before.title } : null;
+}
+
+/** Saqlasa boʻladiganlar — test guruhlari (va tanlangan) oʻquvchilari; qolgani — tashqarida. */
 function split(list: CodedStudent[], groupIds: Set<string>, studentIds: Set<string>) {
-  const inTest = (s: CodedStudent) =>
+  const inside = (s: CodedStudent) =>
     !s.archived && (studentIds.has(s.id) || s.groups.some((g) => groupIds.has(g.id)));
   return {
-    roster: list.filter(inTest),
+    roster: list.filter(inside),
     outside: list
-      .filter((s) => !inTest(s))
-      .map((s) => ({ ...s, groups: s.groups.map((g) => g.name), canAdd: !s.archived })),
+      .filter((s) => !inside(s))
+      .map((s): OutsideStudent & { code: number } => ({
+        ...s,
+        groups: s.groups.map((g) => g.name),
+        canAdd: !s.archived,
+      })),
   };
 }
 
 function needsOf(d: Omit<ExcelDraft, 'needs'>): ExcelImportView['needs'] {
-  const { groupIds, studentIds, votes, preview, file } = d;
-  if (groupIds.length + studentIds.length === 0) return votes.length > 0 ? 'group' : 'students';
-  if (preview.matched.length + preview.suggested.length === 0) return 'students';
+  const { seeds, studentIds, votes, preview, file } = d;
+  if (seeds.length + studentIds.length === 0 && votes.length > 0) return 'group';
+  if (people(preview) === 0 && !d.duplicate) return 'students';
   return file.questions?.kind === 'answers' && !file.questions.key ? 'key' : null;
 }
 

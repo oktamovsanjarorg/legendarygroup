@@ -107,14 +107,19 @@ describe('T-586 titul skaneri fayli: oʻqish → saqlash → Rasch', () => {
       maxScore: 30,
       title: `Sinov ${day}`,
       date: dayAt(-3),
-      groups: [{ id: w.g1, name: 'Kimyo 1' }],
+      groups: [
+        { id: w.g1, name: 'Kimyo 1', count: 4 },
+        { id: w.g2, name: 'Kimyo 2', count: 1 },
+      ],
       needs: null,
       notes: [],
       duplicateOf: null,
     });
-    expect(v.preview.matched.map((m) => m.studentName)).toEqual(NAMES.slice(0, 4));
+    expect(v.preview.matched.map((m) => m.studentName)).toEqual([
+      ...NAMES.slice(0, 4),
+      'Boshqa Bekzod',
+    ]);
     expect(v.preview.suggested.map((s) => [s.rawIdentifier, s.why])).toEqual([
-      ['Boshqa Bekzod', 'group'],
       ['Noma Lumov', 'code'],
     ]);
     expect(v.preview.unmatched.map((u) => [u.rawIdentifier, u.reason])).toEqual([
@@ -131,16 +136,17 @@ describe('T-586 titul skaneri fayli: oʻqish → saqlash → Rasch', () => {
     expect(saved.status).toBe('saved');
     // Yozilmaganlar yoʻqolmaydi — keyin tasdiqlash mumkin
     expect(saved.preview.matched).toEqual([]);
-    expect(saved.preview.suggested).toHaveLength(2);
+    expect(saved.preview.suggested).toHaveLength(1);
     const own = (
       await w.call('GET', `tests/${testId}/rasch`, w.teacher.token)
     ).json<TestRaschView>();
-    expect(own).toMatchObject({ ready: true, state: 'ok', attempts: 4, preliminary: true });
+    // Rasch hamma saqlanganlar boʻyicha — ikkala guruh birga
+    expect(own).toMatchObject({ ready: true, state: 'ok', attempts: 5, preliminary: true });
 
     // Xuddi shu natijalar onlayn topshirilsa
-    const right = scanned(four());
+    const right = [...scanned(four()), ...scanned([[777, 'Boshqa Bekzod']])];
     const online = await w.give(w.teacher.token, {
-      targets: { groupIds: [w.g1], studentIds: [] },
+      targets: { groupIds: [w.g1, w.g2], studentIds: [] },
       questionCount: 30,
       key: { text: 'a'.repeat(30) },
     });
@@ -148,7 +154,7 @@ describe('T-586 titul skaneri fayli: oʻqish → saqlash → Rasch', () => {
     for (const [i, p] of right.entries())
       await w.solve(
         onlineId,
-        g1[i]?.token ?? '',
+        [...g1.slice(0, 4), other][i]?.token ?? '',
         p.marks.map((m) => (m === '+' ? 'a' : 'b')).join(''),
       );
     const theirs = (
@@ -167,16 +173,15 @@ describe('T-586 titul skaneri fayli: oʻqish → saqlash → Rasch', () => {
     expect(audit).toHaveLength(1);
   });
 
-  it('keyin tasdiqlangan qator shu testga qoʻshiladi, boshqa guruhdagi oʻquvchi ham', async () => {
+  it('keyin tasdiqlangan qator shu testga qoʻshiladi; ikkala guruh testda', async () => {
     const v = await upload(w.teacher, messy());
     await save(w.teacher.token, v.id);
-    const row = v.preview.suggested.find((s) => s.why === 'group')?.rowNumber ?? 0;
+    const row = v.preview.suggested[0]?.rowNumber ?? 0;
     const after = await save(w.teacher.token, v.id, [row]);
-    expect(after.preview.suggested.map((s) => s.rawIdentifier)).toEqual(['Noma Lumov']);
-    const attempts = await w.db.select().from(testAttempts);
-    expect(attempts).toHaveLength(5);
+    expect(after.preview.suggested).toEqual([]);
+    expect(await w.db.select().from(testAttempts)).toHaveLength(6);
     const targets = await w.db.select().from(testTargets);
-    expect(targets.map((t) => t.groupId ?? t.studentId).sort()).toEqual([w.g1, other.id].sort());
+    expect(targets.map((t) => t.groupId).sort()).toEqual([w.g1, w.g2].sort());
     expect(await w.db.select().from(tests)).toHaveLength(1);
   });
 });
@@ -312,16 +317,17 @@ describe('T-586 ruxsat', () => {
 
   it('ustoz begona guruh oʻquvchisini ham, guruhini ham koʻrmaydi; direktor — koʻradi', async () => {
     const mine = await upload(w.teacher, mixed());
-    expect(mine.groupOptions.map((g) => g.id)).toEqual([w.g1]);
-    expect(mine.preview.unmatched.map((u) => [u.rawIdentifier, u.reason])).toEqual([
-      ['Begona Botir', 'STUDENT_NOT_FOUND'],
+    expect(mine.groups.map((g) => g.id)).toEqual([w.g1]);
+    expect(mine.preview.unmatched.map((u) => [u.rawIdentifier, u.reason, u.groupName])).toEqual([
+      ['Begona Botir', 'OTHER_TEACHER', undefined],
     ]);
     const theirs = await patch(w.teacher.token, mine.id, { groupIds: [w.g3] });
     expect(theirs.statusCode).toBe(404);
     const nobody = await upload(w.stranger, scannerRows('Ruxsat', scanned(five())));
-    expect(nobody).toMatchObject({ needs: 'students', groupOptions: [] });
+    expect(nobody).toMatchObject({ needs: 'students', groups: [], duplicateOf: null });
     const all = await upload(director, mixed());
-    expect(all.preview.suggested.map((s) => s.suggestedStudentId)).toEqual([foreign.id]);
+    expect(all.preview.matched.map((m) => m.studentId)).toContain(foreign.id);
+    expect(all.groups.map((g) => g.id).sort()).toEqual([w.g1, w.g3].sort());
   });
 
   it('boshqa xodimning fayli — 404; ota-ona, oʻquvchi va moliyachi — 403', async () => {
@@ -342,11 +348,16 @@ describe('T-586 ruxsat', () => {
     }
   });
 
-  it('ikki guruh teng boʻlsa — qaysi biri ekani soʻraladi', async () => {
+  it('ismsiz faylda guruhlar teng boʻlsa — qaysi biri ekani soʻraladi', async () => {
+    // Titul kodlari: 301 — Kimyo 1, «Boshqa Bekzod»niki — Kimyo 2
+    await w.db
+      .update(teacherStudentCodes)
+      .set({ code: 350 })
+      .where(eq(teacherStudentCodes.studentId, other.id));
     const list: Rows = [
-      ['F.I.Sh', 'Ball'],
-      [NAMES[0] ?? '', 5],
-      ['Boshqa Bekzod', 7],
+      ['Kod', 'Ball'],
+      [301, 5],
+      [350, 7],
     ];
     const v = await upload(w.teacher, list);
     expect(v).toMatchObject({ needs: 'group', groups: [] });

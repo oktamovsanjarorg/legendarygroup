@@ -94,10 +94,12 @@ describe('FR-GRD-4, BR-35: titul skaneri fayli', () => {
       [g1['ali']!.id, 'code', 30],
       [g1['vali']!.id, 'exact_name', 21],
       [twin.id, 'code', 15],
+      [other.id, 'exact_name', 12],
     ]);
+    // T-591: boshqa guruhdagi soʻralmaydi — oʻz guruhi bilan qoʻshiladi
+    expect(p.matched.at(-1)).toMatchObject({ groupName: 'Kimyo 2', addToTest: true });
     expect(p.suggested.map((s) => [s.suggestedStudentId, s.why, s.score, s.groupName])).toEqual([
-      [g1['sami']!.id, 'code', 18, undefined],
-      [other.id, 'group', 12, 'Kimyo 2'],
+      [g1['sami']!.id, 'code', 18, 'Kimyo 1'],
     ]);
     // Ball ham koʻrinadi: natija yoʻqolib qolmasin
     expect(p.unmatched.map((u) => [u.rawIdentifier, u.reason, u.value])).toEqual([
@@ -107,7 +109,7 @@ describe('FR-GRD-4, BR-35: titul skaneri fayli', () => {
     expect(p.exam?.title).toContain('blok');
   });
 
-  it('boshqa guruhdagi oʻquvchi faqat tasdiqlansa yoziladi va testga qoʻshiladi; qayta yuklash — yangilash', async () => {
+  it('boshqa guruhdagi oʻquvchining guruhi testga qoʻshiladi; qayta yuklash — yangilash', async () => {
     const add = { studentId: other.id, score: 12.5, addToTest: true };
     const refused = await confirm(director, [{ ...add, addToTest: undefined }]);
     expect(refused.json<{ code: string }>().code).toBe('TEST_STUDENT_NOT_IN_GROUP');
@@ -128,7 +130,7 @@ describe('FR-GRD-4, BR-35: titul skaneri fayli', () => {
     const detail = (await w.call('GET', `tests/${testId}`, director)).json<TestDetailResponse>();
     expect(detail.results).toHaveLength(2);
     const targets = await w.db.select().from(testTargets).where(eq(testTargets.testId, testId));
-    expect(targets.map((t) => t.groupId ?? t.studentId).sort()).toEqual([w.g1, other.id].sort());
+    expect(targets.map((t) => t.groupId ?? t.studentId).sort()).toEqual([w.g1, w.g2].sort());
   });
 
   it('arxivdagi oʻquvchi testga qoʻshilmaydi; takror oʻquvchi va yarim yozish yoʻq', async () => {
@@ -158,29 +160,33 @@ describe('FR-GRD-4: ustoz roli', () => {
       [5, 'Ketgan Begona', 8],
     ];
     const p = await preview(w.teacher.token, rows, own);
-    expect(p.matched.map((m) => m.score)).toEqual([25.5]);
-    expect(p.suggested.map((s) => s.suggestedStudentId)).toEqual([other.id]);
-    expect(p.unmatched.map((u) => u.reason)).toEqual([
-      'STUDENT_NOT_FOUND',
-      'ARCHIVED',
-      'STUDENT_NOT_FOUND',
+    expect(p.matched.map((m) => [m.score, m.groupName])).toEqual([
+      [25.5, 'Kimyo 1'],
+      [20, 'Kimyo 2'],
+    ]);
+    expect(p.suggested).toEqual([]);
+    expect(p.unmatched.map((u) => [u.reason, u.groupName])).toEqual([
+      ['OTHER_TEACHER', undefined],
+      ['ARCHIVED', 'Kimyo 1'],
+      ['STUDENT_NOT_FOUND', undefined],
     ]);
     const steal = [{ studentId: foreign.id, score: 10, addToTest: true }];
     expect((await confirm(w.teacher.token, steal, own)).statusCode).toBe(404);
   });
 
-  it('testni oʻzi ochmagan ustoz boshqa guruhdagini qoʻsha olmaydi — qayerda ekani aytiladi', async () => {
+  it('testni oʻzi ochmagan ustoz ham oʻzining boshqa guruhini qoʻsha oladi', async () => {
     const rows: Rows = [
       ['F.I.Sh', 'Ball'],
       ['Boshqa Bekzod', 20],
     ];
     const p = await preview(w.teacher.token, rows);
-    expect(p.suggested).toEqual([]);
-    expect(p.unmatched[0]).toMatchObject({ reason: 'OTHER_GROUP', groupName: 'Kimyo 2' });
+    expect(p.matched[0]).toMatchObject({ groupName: 'Kimyo 2', addToTest: true });
     const res = await confirm(w.teacher.token, [
       { studentId: other.id, score: 20, addToTest: true },
     ]);
-    expect(res.json<{ code: string }>().code).toBe('TEST_STUDENT_NOT_IN_GROUP');
+    expect(res.statusCode, res.body).toBe(201);
+    const targets = await w.db.select().from(testTargets).where(eq(testTargets.testId, testId));
+    expect(targets.map((t) => t.groupId).sort()).toEqual([w.g1, w.g2].sort());
   });
 
   it('forbidden: oʻquvchi — 403, begona ustoz — 404', async () => {
@@ -220,13 +226,15 @@ describe('BR-34, BR-35: fayldagi xato qatorlar', () => {
     ]);
   });
 
-  it('boshqa guruhning fayli tanlangan — qaysi guruhniki ekani aytiladi, bittalab soʻralmaydi', async () => {
+  it('boshqa guruh oʻquvchilari oʻz guruhi bilan qoʻshiladi; saqlashdan oldin guruhi aytiladi', async () => {
     const more = ['Birinchi Bola', 'Ikkinchi Bola'];
     for (const name of more) await w.student(name, [w.g2]);
     const rows: Rows = [['F.I.Sh', 'Ball'], ...['Boshqa Bekzod', ...more].map((n) => [n, 5])];
     const p = await preview(director, rows);
-    expect(p).toMatchObject({ matched: [], suggested: [], mostlyGroup: 'Kimyo 2' });
-    expect(p.unmatched.map((u) => u.reason)).toEqual(Array(3).fill('OTHER_GROUP'));
+    expect(p.unmatched).toEqual([]);
+    expect(p.matched.map((m) => [m.groupName, m.addToTest])).toEqual(
+      Array(3).fill(['Kimyo 2', true]),
+    );
   });
 
   it('ustun topilmasa — 400 va tushunarli matn (500 emas)', async () => {

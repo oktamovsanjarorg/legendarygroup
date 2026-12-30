@@ -29,7 +29,7 @@ export interface ImportTest {
   remembered?: Remembered;
 }
 
-/** Test roʻyxatidagi oʻquvchi: `code` — ekranda koʻrinadigan kodi. */
+/** Saqlash mumkin boʻlgan oʻquvchi: `code` — ekranda koʻrinadigan kodi. */
 export type RosterStudent = MatchStudent & { code: number };
 
 type Unmatched = UnmatchedStudentImportRow;
@@ -85,10 +85,34 @@ function scoresOf(r: ScoreRow, test: ImportTest, byQuestion: boolean): TestSecti
 
 const groupsText = (s: OutsideStudent) => s.groups.join(', ') || undefined;
 
+/** Bir xil ismlilar: xodim tanlaydi — ball va yozuv qator bilan birga ketadi. */
+function choice(
+  r: ScoreRow,
+  list: readonly MatchStudent[],
+  sectionScores: TestSectionScore[],
+): Unmatched {
+  return {
+    ...failed(r, 'AMBIGUOUS_NAME'),
+    candidates: (list as readonly RosterStudent[]).map((s) => ({
+      studentId: s.id,
+      studentName: s.fullName,
+      studentCode: s.code,
+    })),
+    score: r.score.num ?? 0,
+    sectionScores,
+    file: fileIdentity(r),
+  };
+}
+
 /** Bitta qator natijasi — qaysi roʻyxatga tushishi. */
 function route(out: ImportPreviewResponse, r: ScoreRow, m: RowMatch, sections: TestSectionScore[]) {
   const score = r.score.num ?? 0;
-  if (m.type === 'unmatched') return void out.unmatched.push(failed(r, m.reason));
+  if (m.type === 'unmatched')
+    return void out.unmatched.push(
+      m.candidates ? choice(r, m.candidates, sections) : failed(r, m.reason),
+    );
+  if (m.type === 'outside' && m.student.foreign)
+    return void out.unmatched.push(failed(r, 'OTHER_TEACHER'));
   if (m.type === 'outside' && !m.student.canAdd) {
     const reason = m.student.archived ? 'ARCHIVED' : 'OTHER_GROUP';
     return void out.unmatched.push(failed(r, reason, groupsText(m.student)));
@@ -115,7 +139,6 @@ function route(out: ImportPreviewResponse, r: ScoreRow, m: RowMatch, sections: T
     file: fileIdentity(r),
     similarity: m.type === 'suggested' ? m.similarity : 1,
     why: m.type === 'suggested' ? m.why : 'group',
-    ...(m.type === 'outside' ? { groupName: groupsText(m.student) } : {}),
   });
 }
 
@@ -157,28 +180,6 @@ function withoutRepeats(p: ImportPreviewResponse, file: ScoreFile): ImportPrevie
   };
 }
 
-const MOSTLY_MIN = 3;
-
-/** Fayldagilarning koʻpi boshqa guruhda boʻlsa — bittalab taklif qilinmaydi, qaysi guruh ekani aytiladi. */
-function mostlyElsewhere(p: ImportPreviewResponse): ImportPreviewResponse {
-  const count = new Map<string, number>();
-  const away = [...p.suggested.filter((s) => s.why === 'group'), ...p.unmatched];
-  for (const r of away) if (r.groupName) count.set(r.groupName, (count.get(r.groupName) ?? 0) + 1);
-  const [top] = [...count].sort((a, b) => b[1] - a[1]);
-  const own = p.matched.filter((m) => !m.addToTest).length;
-  const here = own + p.suggested.filter((s) => s.why !== 'group').length;
-  if (!top || top[1] < MOSTLY_MIN || top[1] <= here) return p;
-  return {
-    matched: p.matched,
-    suggested: p.suggested.filter((s) => s.why !== 'group'),
-    unmatched: [
-      ...p.unmatched,
-      ...p.suggested.filter((s) => s.why === 'group').map((s) => demote(s, 'OTHER_GROUP')),
-    ],
-    mostlyGroup: top[0],
-  };
-}
-
 /** Koʻrib chiqish (BR-35): kim topildi, kim noaniq, kim yoʻq — hech bir qator jimgina tushib qolmaydi. */
 export function buildPreview(
   file: ScoreFile,
@@ -194,7 +195,7 @@ export function buildPreview(
     else route(out, r, match(r), scores);
   }
   const recalled = applyRemembered(out, test.remembered ?? new Map(), [...roster, ...outside]);
-  const preview = mostlyElsewhere(withoutRepeats(recalled, file));
+  const preview = withoutRepeats(recalled, file);
   return file.exam
     ? {
         ...preview,

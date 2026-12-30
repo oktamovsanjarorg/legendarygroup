@@ -96,7 +96,7 @@ export const kindOfFile = (file: ScoreFile): ExcelImportKind => file.questions?.
 
 export function notesOf(
   file: ScoreFile,
-  o: { guessed: boolean; updates: boolean },
+  o: { guessed: boolean; updates: boolean; adds: boolean },
 ): ExcelImportNote[] {
   const unknown = file.questions?.variants === 'unknown';
   return [
@@ -105,5 +105,6 @@ export function notesOf(
     ...(file.totalMismatch > 0 ? (['TOTAL_MISMATCH'] as const) : []),
     ...(o.guessed ? (['MAX_GUESSED'] as const) : []),
     ...(o.updates ? (['UPDATES_TEST'] as const) : []),
+    ...(o.adds ? (['ADDS_TO_TEST'] as const) : []),
   ];
 }
