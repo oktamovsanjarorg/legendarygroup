@@ -1,12 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
+import { applyNotice } from '../../data/staff-notices.js';
 import { emptyCard, type SettingsSection, toForm } from '../../data/staff-settings.js';
-import {
-  CardsView,
-  CardView,
-  SettingsMenuView,
-  SettingsSectionView,
-  StartView,
-} from './settings.js';
+import { SettingsMenuView } from './settings-menu.js';
+import { NoticesView } from './notices.js';
+import { CardsView, CardView, SettingsSectionView, StartView } from './settings.js';
 import { cards, settings, start } from './settings-mock.js';
 
 const noop = () => undefined;
@@ -28,7 +26,30 @@ const section = (x: SettingsSection): Story => ({
   ),
 });
 
-export const MS32_Menu: Story = { render: () => <SettingsMenuView onOpen={noop} /> };
+export const MS32_Menu: Story = {
+  tags: ['primary'],
+  render: () => (
+    <SettingsMenuView
+      onOpen={noop}
+      debtReset
+      summary={{ cards: cards.length, center: settings.centerInfo.name }}
+    />
+  ),
+};
+function Notices() {
+  const [s, setS] = useState(settings);
+  return (
+    <NoticesView
+      value={s.notices}
+      onToggle={(c) => setS((x) => applyNotice(x, c))}
+      onDay={(weeklyReportDay) =>
+        setS((x) => applyNotice(x, { weeklyReportDay, previous: x.notices.weeklyReportDay }))
+      }
+    />
+  );
+}
+/** T-568: xabar turi × oʻquvchi / ota-ona. */
+export const MS32d_Notices: Story = { tags: ['primary'], render: () => <Notices /> };
 export const MS32a_Center: Story = section('center');
 export const MS32a_Billing: Story = section('billing');
 export const MS32a_Penalty: Story = section('penalty');

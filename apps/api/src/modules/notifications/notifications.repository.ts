@@ -1,11 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  type Database,
-  type NewNotificationRow,
-  notificationPreferences,
-  notifications,
-  users,
-} from '@lg/db';
+import { type Database, type NewNotificationRow, notifications, users } from '@lg/db';
 import type { NotificationChannel, NotificationStatus, NotificationType } from '@lg/contracts';
 import { and, desc, eq, inArray, isNotNull, isNull, lt, or, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
@@ -93,25 +87,6 @@ export class NotificationsRepository {
       .update(notifications)
       .set({ ...c, updatedAt: sql`now()` })
       .where(eq(notifications.id, id));
-  }
-
-  /** Foydalanuvchi sozlamalarini oladi */
-  async getUserPreferences(userId: string) {
-    return this.db
-      .select()
-      .from(notificationPreferences)
-      .where(eq(notificationPreferences.userId, userId));
-  }
-
-  /** Foydalanuvchi sozlamasini yangilaydi (upsert) */
-  async upsertUserPreference(userId: string, type: NotificationType, enabled: boolean) {
-    await this.db
-      .insert(notificationPreferences)
-      .values({ userId, type, enabled })
-      .onConflictDoUpdate({
-        target: [notificationPreferences.userId, notificationPreferences.type],
-        set: { enabled, updatedAt: sql`now()` },
-      });
   }
 
   /** Yetib bormagan (failed/blocked) bildirishnomalar ro'yxati */

@@ -42,9 +42,19 @@ export class AbsenceAskService {
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
   ) {}
 
+  /** Sozlamada «Darsga kelmadi» yoqilganlar (T-568): oʻchirilgan tomondan sabab ham soʻralmaydi. */
+  private async recipientsOf(studentId: string): Promise<AbsenceRecipient[]> {
+    const on = {
+      student: await this.notifications.isAllowed('student', 'attendance_absent'),
+      guardian: await this.notifications.isAllowed('guardian', 'attendance_absent'),
+    };
+    const all = await this.people.recipientsOf(studentId);
+    return all.filter((r) => (r.self ? on.student : on.guardian));
+  }
+
   /** Birinchi soʻrov (tuzatish oynasidan keyin). Botda hech kim boʻlmasa — soʻrov ochilmaydi. */
   async askFirst(target: AskTarget): Promise<void> {
-    const recipients = await this.people.recipientsOf(target.studentId);
+    const recipients = await this.recipientsOf(target.studentId);
     const askId = recipients.some((r) => r.onTelegram)
       ? await this.repo.openAsk(target.lessonId, target.studentId)
       : null;
@@ -58,7 +68,7 @@ export class AbsenceAskService {
   async reaskDue(): Promise<number> {
     const due = await this.repo.dueForReask();
     for (const ask of due) {
-      const recipients = await this.people.recipientsOf(ask.studentId);
+      const recipients = await this.recipientsOf(ask.studentId);
       await this.send(ask, ask.id, recipients, 'again');
       await this.repo.markReasked(ask.id);
     }
@@ -82,6 +92,7 @@ export class AbsenceAskService {
       await this.notifications.notify({
         userId: r.userId,
         type: 'attendance_absent',
+        audience: r.self ? 'student' : 'guardian',
         payload: {
           studentId: target.studentId,
           ...lesson,

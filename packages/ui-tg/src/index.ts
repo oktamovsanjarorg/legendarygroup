@@ -36,6 +36,7 @@ export * from './row-field.js';
 export * from './search-field.js';
 export * from './section.js';
 export * from './share-card.js';
+export * from './switch.js';
 export * from './check-item.js';
 export * from './command-palette.js';
 export * from './date-bar.js';

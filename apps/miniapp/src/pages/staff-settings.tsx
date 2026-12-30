@@ -21,13 +21,8 @@ import {
   withoutCard,
   withPrimary,
 } from '../data/staff-settings.js';
-import {
-  CardsView,
-  CardView,
-  SettingsMenuView,
-  SettingsSectionView,
-  StartView,
-} from '../screens/staff/settings.js';
+import { SettingsMenuView, type SettingsTarget } from '../screens/staff/settings-menu.js';
+import { CardsView, CardView, SettingsSectionView, StartView } from '../screens/staff/settings.js';
 import { useMe } from '../session/session.js';
 import { ErrorNotice } from './notice.js';
 import { useFilePicker } from './use-file-picker.js';
@@ -47,19 +42,22 @@ function useSave(then: () => void) {
   return { save, run };
 }
 
-/** MS-32 Sozlamalar (T-161). */
+const MENU_PATHS: Partial<Record<SettingsTarget, string>> = {
+  holidays: '/staff/holidays',
+  debtReset: '/staff/debt-reset',
+};
+
+/** MS-32 Sozlamalar (T-161, T-568). */
 export function StaffSettingsPage() {
   const navigate = useNavigate();
+  const settings = useSettings().data;
   return (
     <SettingsMenuView
       debtReset={useMe().permissions.includes('debt.write_off')}
-      onOpen={(x) => {
-        if (x === 'holidays') void navigate({ to: '/staff/holidays' });
-        else if (x === 'cards') void navigate({ to: '/staff/settings/cards' });
-        else if (x === 'debtReset') void navigate({ to: '/staff/debt-reset' });
-        else if (x === 'start') void navigate({ to: '/staff/settings/start' });
-        else void navigate({ to: '/staff/settings/$section', params: { section: x } });
-      }}
+      summary={
+        settings && { cards: settings.paymentCards.length, center: settings.centerInfo.name }
+      }
+      onOpen={(x) => void navigate({ to: MENU_PATHS[x] ?? `/staff/settings/${x}` })}
     />
   );
 }

@@ -33,6 +33,7 @@ describe('T-314 SMS kanali (log)', () => {
     const id = await t.ctx.get(NotificationsService).notify({
       userId,
       type: 'attendance_absent',
+      audience: 'guardian',
       payload: { studentName: 'Oʻktam', lessonDate: '2026-12-13', groupName: 'MATH-1' },
       dedupeKey: 'sms-int-1',
     });
@@ -50,6 +51,7 @@ describe('T-314 SMS kanali (log)', () => {
     const id = await t.ctx.get(NotificationsService).notify({
       userId,
       type: 'announcement',
+      audience: 'guardian',
       payload: { title: 'Eʼlon', body: 'Ertaga dars yoʻq' },
     });
     expect(await rowOf(id!)).toMatchObject({

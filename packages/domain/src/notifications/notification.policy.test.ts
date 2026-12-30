@@ -1,35 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-  isNotificationMandatory,
-  renderNotificationTemplate,
-  validatePreferenceUpdate,
-  telegramMessage,
-} from './notification.policy.js';
+import { renderNotificationTemplate, telegramMessage } from './notification.policy.js';
 
-describe('Notification Domain Policy (FR-RPT-4)', () => {
-  describe('isNotificationMandatory & validatePreferenceUpdate', () => {
-    it('kelmadi va toʻlov bildirishnomalari majburiy (oʻchirib boʻlmaydi)', () => {
-      expect(isNotificationMandatory('attendance_absent')).toBe(true);
-      expect(isNotificationMandatory('billing_invoice_created')).toBe(true);
-      expect(isNotificationMandatory('billing_payment_confirmed')).toBe(true);
-
-      const res = validatePreferenceUpdate('attendance_absent', false);
-      expect(res.valid).toBe(false);
-      expect(res.reason).toContain('oʻchirib boʻlmaydi');
-    });
-
-    it('ixtiyoriy bildirishnomalarni yoqish/oʻchirish mumkin', () => {
-      expect(isNotificationMandatory('grade_recorded')).toBe(false);
-      expect(isNotificationMandatory('announcement')).toBe(false);
-
-      const resOff = validatePreferenceUpdate('grade_recorded', false);
-      expect(resOff.valid).toBe(true);
-
-      const resOn = validatePreferenceUpdate('grade_recorded', true);
-      expect(resOn.valid).toBe(true);
-    });
-  });
-
+describe('Notification Domain Policy (xabar matnlari)', () => {
   describe('renderNotificationTemplate', () => {
     it('BR-30: oʻtgan kun davomati — «bugun» emas, dars sanasi', () => {
       const p = { studentName: 'Ali', groupName: '9-A', date: '2026-12-20', past: true };

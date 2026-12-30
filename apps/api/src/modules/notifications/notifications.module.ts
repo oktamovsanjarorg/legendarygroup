@@ -1,8 +1,8 @@
-import { ChildNotificationSettingsService } from './child-settings.service.js';
 import { NotificationCardService } from './notification-card.service.js';
 import { NotificationDeliveryService } from './notification-delivery.service.js';
 import { Module } from '@nestjs/common';
 import { BotBlocksModule } from '../bot-blocks/index.js';
+import { SettingsModule } from '../settings/index.js';
 import { SmsModule } from '../sms/index.js';
 import { TelegramModule } from '../telegram/index.js';
 import { NotificationsCron } from './notifications.cron.js';
@@ -12,7 +12,7 @@ import { NotificationsService } from './notifications.service.js';
 import { NotificationHistoryService } from './notification-history.service.js';
 
 @Module({
-  imports: [TelegramModule, SmsModule, BotBlocksModule],
+  imports: [TelegramModule, SmsModule, BotBlocksModule, SettingsModule],
   controllers: [NotificationsController],
   providers: [
     NotificationsRepository,
@@ -21,14 +21,12 @@ import { NotificationHistoryService } from './notification-history.service.js';
     NotificationDeliveryService,
     NotificationHistoryService,
     NotificationCardService,
-    ChildNotificationSettingsService,
   ],
   exports: [
     NotificationsService,
     NotificationsRepository,
     NotificationHistoryService,
     NotificationCardService,
-    ChildNotificationSettingsService,
   ],
 })
 export class NotificationsModule {}

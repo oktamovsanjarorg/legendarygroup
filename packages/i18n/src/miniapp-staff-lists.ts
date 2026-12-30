@@ -185,6 +185,8 @@ export const staffListMessages = {
     who: 'Kim',
     device: 'Qurilma',
     changes: 'Oʻzgarishlar',
+    yes: 'Ha',
+    no: 'Yoʻq',
     noChanges: 'Maydon oʻzgarishi yozilmagan',
     high: 'Yuqori xavf',
     medium: 'Oʻrtacha',

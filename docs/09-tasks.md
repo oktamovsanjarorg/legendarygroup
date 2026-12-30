@@ -1733,6 +1733,13 @@
 - **Qaror:** qarzdorlar Moliyada faqat joriy oyda (qarz — bugungi holat); foyda manfiy boʻlsa «zarar» soʻzi bilan; foizlar yigʻindisi doim 100.
 - Testlar: `money-flow.test.tsx`, `debtors.test.tsx`, `payroll.test.tsx`, `reports.test.tsx`, `share.test.ts`, `share-card.test.tsx`; `bulk-reminders.int.test.ts`.
 
+### ✅ T-568 · Kimga qanday xabar boradi va Sozlamalar menyusi
+
+- **Sabab (egasi, 2026-12-29):** «har bitta oʻquvchi uchun qanday xabar borishini alohida belgilab chiqmaydi, buni umumiy boʻlim qilib qoʻshish kerak»; «hech narsa butunlay oʻchmaydi, faqat arxivga». Maketlar tasdiqlangan. **Talablar:** FR-RPT-1/2/4, FR-SYS-1, FR-STU-6, BR-54, MS-32, MS-32d · **Bajaruvchi:** Claude
+- **Bajarildi:** markaz boʻyicha bitta sozlama (`settings.notices`, `PATCH /settings`), `NotificationsService.notify` har yuborishda kimga ekanini (`audience`) talab qiladi va shu qoidaga qaraydi; haftalik hisobot kuni bitta. «Sozlamalar» maʼnosi boʻyicha uch boʻlim, xavflisi pastda. Kompyuterda ikki ustun.
+- **Olib tashlandi:** oʻquvchi va ota-onaning shaxsiy xabar sozlamalari (`/notifications/preferences`, `/guardian/notification-settings` va ekranlari; jadvallar qoladi), oʻquvchi kartasidagi «Butunlay oʻchirish» tugmasi (maʼlumotga tegilmadi).
+- **Qaror:** Q-150. Testlar: `notice-settings.int.test.ts`, `notice-rules.test.ts`, `notices.test.tsx`, `debtors.int.test.ts`, `payments.int.test.ts`.
+
 ### ✅ T-565 · Pastki qism bir xil: «Asosiy» va tugma yoki menyu
 
 - **Sabab (egasi, 2026-12-29):** ichki sahifada Telegramning pastki tugmasi menyuni yopib qoʻyardi, ‹ belgisini bilmagan odam sahifadan chiqa olmasdi: «ortga tugmasini topib olaman, lekin … uni oddiy odamlar ishlatadi». **Talablar:** 11-ux §2, §4.1, FR-PAY-2, FR-RPT-5 · **Bajaruvchi:** Claude

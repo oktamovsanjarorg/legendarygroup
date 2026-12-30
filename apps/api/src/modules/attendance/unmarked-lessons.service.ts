@@ -85,6 +85,7 @@ export class UnmarkedLessonsService {
         await this.notifications.notify({
           userId: lesson.teacherId,
           type: 'announcement',
+          audience: 'staff',
           payload: {
             title: texts.teacherTitle,
             message: fill(texts.teacherBody, {
@@ -102,6 +103,7 @@ export class UnmarkedLessonsService {
           await this.notifications.notify({
             userId: admin.id,
             type: 'announcement',
+            audience: 'staff',
             payload: {
               title: texts.adminTitle,
               message: fill(texts.adminBody, {

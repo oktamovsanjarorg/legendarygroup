@@ -1,6 +1,6 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { ActionSheet, Avatar, ListItem, Section, ToneIcon } from '@lg/ui-tg';
-import { Archive, ArchiveRestore, Trash2 } from 'lucide-react';
+import { Archive, ArchiveRestore } from 'lucide-react';
 import { useState } from 'react';
 import type { ManageGroup, StudentManage } from '../../data/staff-student.js';
 import { groupMark } from '../../data/student-card.js';
@@ -22,8 +22,6 @@ export interface StudentManageProps {
   today?: string;
   onArchive: () => void;
   onRestore: () => void;
-  /** Q-124: faqat `student.delete` (Director) — arxivdagi o'quvchini butunlay o'chirish. */
-  onDelete?: () => void;
 }
 
 /** MS-05 guruhlar (`student.manage` bo'lsa): guruhni bosish — a'zolik amallari. */
@@ -70,41 +68,9 @@ export function PastGroups({ m, onOpen }: Pick<StudentManageProps, 'm' | 'onOpen
   );
 }
 
-/** Q-124: arxivdagi o'quvchini butunlay o'chirish — qaytarib bo'lmaydi, shuning uchun ogohlantirish. */
-function DeleteAction({ busy, onDelete }: { busy: boolean; onDelete: () => void }) {
-  const [confirm, setConfirm] = useState(false);
-  return (
-    <>
-      <ListItem
-        before={<ToneIcon icon={Trash2} tone="red" />}
-        title={<span className="text-danger">{c.delete}</span>}
-        onClick={busy ? undefined : () => setConfirm(true)}
-      />
-      <ActionSheet
-        open={confirm}
-        title={c.deleteTitle}
-        cancelLabel={c.cancel}
-        onClose={() => setConfirm(false)}
-        actions={[
-          {
-            label: c.deleteConfirm,
-            tone: 'danger',
-            onSelect: () => {
-              setConfirm(false);
-              onDelete();
-            },
-          },
-        ]}
-      >
-        <p className="px-4 pb-2 text-sm text-text-muted">{c.deleteText}</p>
-      </ActionSheet>
-    </>
-  );
-}
-
-/** FR-STU-6: arxivlash (tasdiq — ActionSheet) yoki arxivdan chiqarish / butunlay o'chirish (Q-124). */
+/** FR-STU-6: arxivlash (tasdiq — ActionSheet) yoki arxivdan chiqarish. Butunlay o'chirish yo'q (T-568). */
 export function ArchiveSection(p: StudentManageProps) {
-  const { m, busy, onArchive, onRestore, onDelete } = p;
+  const { m, busy, onArchive, onRestore } = p;
   const [confirm, setConfirm] = useState(false);
   if (m.archived)
     return (
@@ -114,7 +80,6 @@ export function ArchiveSection(p: StudentManageProps) {
           title={c.restore}
           onClick={busy ? undefined : onRestore}
         />
-        {onDelete && <DeleteAction busy={busy} onDelete={onDelete} />}
       </Section>
     );
   // T-530: guruhda oʻqiyapti — «Ketdi» chiqarib arxivlaydi, bloklangan qator kerak emas.

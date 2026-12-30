@@ -35,6 +35,7 @@ export class BulkRemindersService {
   ) {}
 
   async preview(user: RequestUser, query: DebtorListQueryInput): Promise<BulkReminderPreview> {
+    await this.reminders.assertEnabled();
     const matched = await this.debtors.matching(user, query);
     const { targets, reminded } = await this.targets(matched.map((d) => d.id));
     return {
@@ -52,6 +53,7 @@ export class BulkRemindersService {
   /** Faqat koʻrilganlar; har biri qayta tekshiriladi (orada toʻlagan yoki eslatma olgan boʻlsa). */
   async send(user: RequestUser, studentIds: readonly string[]): Promise<BulkReminderResponse> {
     this.studentScope.assertUnrestricted(user);
+    await this.reminders.assertEnabled();
     const asked = [...new Set(studentIds)];
     const { targets } = await this.targets(asked);
     let sent = 0;
