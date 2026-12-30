@@ -16,14 +16,15 @@ export type RosterFilter = 'all' | 'debt' | 'absent';
 const FILTERS = ['all', 'debt', 'absent'] as const satisfies readonly RosterFilter[];
 
 /** Bo'lim sharti — faqat mavjud teglardan (qarz, oy davomati); yangi hisob yo'q. */
-const PICK: Record<RosterFilter, (hit: StudentHit | undefined) => boolean> = {
+export const PICK_ROSTER: Record<RosterFilter, (hit: StudentHit | undefined) => boolean> = {
   all: () => true,
   debt: (h) => h !== undefined && h.debt > 0n,
   absent: (h) => (h?.month?.absent ?? 0) >= MANY_ABSENT,
 };
 
 /** Oʻzi ham, ota-onasi ham botda emas: hech qanday xabar bormaydi. */
-const offBot = (h: StudentHit): boolean => h.telegram === false && h.guardianTelegram !== true;
+export const offBot = (h: StudentHit): boolean =>
+  h.telegram === false && h.guardianTelegram !== true;
 
 interface Fact {
   text: string;
@@ -157,8 +158,8 @@ export function Roster(p: RosterProps) {
     .filter((s) => s.state !== 'ended')
     .sort((a, b) => compareUz(a.fullName, b.fullName));
   const hit = (s: RosterItem) => p.tags?.get(s.studentId);
-  const count = (f: RosterFilter) => list.filter((s) => PICK[f](hit(s))).length;
-  const shown = list.filter((s) => PICK[filter](hit(s)));
+  const count = (f: RosterFilter) => list.filter((s) => PICK_ROSTER[f](hit(s))).length;
+  const shown = list.filter((s) => PICK_ROSTER[filter](hit(s)));
   return (
     <>
       {p.tags && list.length > 0 && (

@@ -1,5 +1,6 @@
 import type { GroupDetail } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
+import { useWide } from '@lg/ui-tg';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useClock } from '../data/deps.js';
@@ -74,10 +75,12 @@ export function StaffGroupsPage() {
   const counts = useGroupCounts();
   const lists = { current: useGroups('current'), finished: useGroups('finished') };
   const found = (f: GroupsFilter) => (lists[f].data ?? []).filter((g) => matches(g, q)).length;
+  const wide = useWide();
   return (
     <QueryView query={lists[filter]}>
       {(items) => (
         <GroupsView
+          table={wide}
           items={items.filter((g) => matches(g, q))}
           tabCounts={{ current: found('current'), finished: found('finished') }}
           counts={counts.data?.counts ?? {}}

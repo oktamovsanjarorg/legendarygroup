@@ -13,6 +13,8 @@ export type ColumnFrom = 'sm' | 'md' | 'lg' | 'xl';
 export interface DeskColumn<T> {
   key: string;
   head: string;
+  /** Sarlavha matn boʻlmasa (kunlar qatori). */
+  headNode?: ReactNode;
   cell: (row: T) => ReactNode;
   align?: 'right' | 'center';
   /** Ustun nomi bosilsa tartiblanadi; birinchi bosishdagi yo'nalish. */
@@ -68,7 +70,7 @@ function Head<T>(p: {
   if (!first || !p.onSort)
     return (
       <th scope="col" className={box}>
-        {c.head}
+        {c.headNode ?? c.head}
       </th>
     );
   return (
@@ -97,6 +99,10 @@ interface TableProps<T> {
   selectedKey?: string | undefined;
   /** Qator ostidagi butun en (bo'sh holat). */
   empty?: ReactNode;
+  /** Birinchi ustunda rasm yoʻq — ustun ostidagi maʼlumot surilmaydi. */
+  flush?: boolean;
+  /** «Jami» qatori: ustun kaliti → qiymat; birinchi ustunniki — yozuv. */
+  foot?: Readonly<Record<string, ReactNode>> | undefined;
 }
 
 function Lead<T>(p: {
@@ -104,6 +110,7 @@ function Lead<T>(p: {
   hidden: readonly DeskColumn<T>[];
   row: T;
   clickable: boolean;
+  flush: boolean | undefined;
 }) {
   const main = p.c.cell(p.row);
   return (
@@ -119,12 +126,33 @@ function Lead<T>(p: {
       {p.hidden.map((c) => {
         const extra = c.below?.(p.row);
         return extra && c.from ? (
-          <span key={c.key} className={`pl-12 text-sm text-text-muted ${HIDE[c.from]}`}>
+          <span
+            key={c.key}
+            className={`text-sm text-text-muted ${p.flush ? '' : 'pl-12'} ${HIDE[c.from]}`}
+          >
             {extra}
           </span>
         ) : null;
       })}
     </span>
+  );
+}
+
+function Foot<T>({ p }: { p: TableProps<T> }) {
+  if (!p.foot || p.rows.length === 0) return null;
+  return (
+    <tfoot>
+      <tr className="border-t border-border bg-surface/60">
+        {p.columns.map((c) => (
+          <td
+            key={c.key}
+            className={`h-12 text-[15px] font-bold text-text tabular-nums ${PAD} ${ALIGN[c.align ?? 'left']} ${c.from ? SHOW[c.from] : ''}`}
+          >
+            {p.foot?.[c.key]}
+          </td>
+        ))}
+      </tr>
+    </tfoot>
   );
 }
 
@@ -144,7 +172,11 @@ function Row<T>({ p, row }: { p: TableProps<T>; row: T }) {
           onClick={c.action ? (e) => e.stopPropagation() : undefined}
           className={`h-14 py-1.5 text-[15px] text-text ${PAD} ${ALIGN[c.align ?? 'left']} ${c.from ? SHOW[c.from] : ''} ${i === 0 || c.wrap ? '[overflow-wrap:anywhere]' : 'whitespace-nowrap'}`}
         >
-          {i === 0 ? <Lead c={c} hidden={hidden} row={row} clickable={!!open} /> : c.cell(row)}
+          {i === 0 ? (
+            <Lead c={c} hidden={hidden} row={row} clickable={!!open} flush={p.flush} />
+          ) : (
+            c.cell(row)
+          )}
         </td>
       ))}
     </tr>
@@ -172,6 +204,7 @@ export function DataTable<T>(p: TableProps<T>) {
             <Row key={p.rowKey(row)} p={p} row={row} />
           ))}
         </tbody>
+        <Foot p={p} />
       </table>
       {p.rows.length === 0 && p.empty}
     </div>

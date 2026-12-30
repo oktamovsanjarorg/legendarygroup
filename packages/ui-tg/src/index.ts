@@ -15,6 +15,8 @@ export * from './copy-field.js';
 export * from './date-picker.js';
 export * from './date-field.js';
 export * from './desk-page.js';
+export * from './desk-sort.js';
+export * from './desk-tiles.js';
 export * from './desk-table.js';
 export * from './file-picker.js';
 export * from './filter.js';

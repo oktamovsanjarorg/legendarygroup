@@ -1986,7 +1986,8 @@
 - **1-toʻplam (2, 12, 13, 15, 20, 21, 22-qatorlar):** oylik hisob belgisi sarlavha tagida va oy soʻz bilan; «Qaytarish ·» → «Qaytarish»; chek navbatida boʻsh guruh chiqmaydi; guruh jurnalida bitta «Botga yuborish»; baho tugmasi dars boshlanganda; tezkor testda oʻquvchilar darrov chiqadi, ortiqcha xato soʻrov yoʻq; «Bayramlar» eng yaqin bayram yilida ochiladi.
 - **2-toʻplam (17, 18, 19-qatorlar):** foizlar vergul bilan; «Uy vazifasi», «Administrator», «Direktor», «Dars jadvali» — bitta narsa bitta nom; eʼlon va suhbat matnidagi telefon raqami oraliq bilan (saqlangan matn oʻzgarmaydi). Karta raqami oldinroq tuzatilgan.
 
-### 🚧 T-595 · Ichki sahifalar 1/6: oʻquvchi amallari, ota-onasi, puli
+### ✅ T-606 · Kompyuter koʻrinishi, 2-qism: dars jadvali, guruh ichi, oyliklar, hisobotlar
 
-- **Sabab (egasi, 2026-12-30):** qolgan ichki sahifalar yangi koʻrinishga oʻtsin. **Maket:** `lg-audit/yangi/qolgan/` 01–03 · **Bajaruvchi:** Claude
-- **1-qism (pul):** hisob ichi (qolgan summa, «Toʻlov olish»), jarimani kechish, pul qaytarish, toʻlov ichi, bekor qilish (qarz oldindan koʻrinadi), toʻlovlar tarixi (kunlarga ajratilgan). `InvoiceWithLines.lines[].paid` qoʻshildi (faqat oʻqish).
+- **Sabab (egasi, 2026-12-30):** «Kompyuterda dasturni koʻrinishi bazi joylarda didimdagidek emas»; maketlar tasdiqlangan. **Talablar:** FR-ORG-6, BR-33, BR-50 · **Bajaruvchi:** Claude
+- **Qilindi:** faqat ≥ 900 px — haftalik jadval toʻri; guruh ichi (xodim va ustoz) jadvalda; guruhlar roʻyxati jadvalda; oyliklar; barcha hisobotlar va prognozlar (`docs/11-ux.md` §4, 12-band). Telefon koʻrinishi va ruxsatlar oʻzgarmagan. 100 dan katta guruhda qarz va bot belgisi endi hamma oʻquvchida chiqadi.
+- Testlar: `desk-pages.test.tsx`, `calendar-flow.test.tsx`.
