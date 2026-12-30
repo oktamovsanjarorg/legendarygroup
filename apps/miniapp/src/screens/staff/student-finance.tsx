@@ -2,6 +2,7 @@ import type { Invoice, InvoiceWithLines, PaymentMethod } from '@lg/contracts';
 import {
   formatDateTime,
   formatMoney,
+  formatMonthList,
   formatPeriod,
   formatYmd,
   miniappMessages as t,
@@ -121,6 +122,10 @@ export function StudentFinanceView(p: {
   );
 }
 
+/** Qator matni serverdan «… (2026-12)» boʻlib keladi — ekranda oy soʻz bilan. */
+const monthWords = (text: string, period: string): string =>
+  text.replace(/\((\d{4}-\d{2})\)/g, (_, m: string) => `(${formatMonthList([m], period)})`);
+
 /** Oylik hisob qatorlari; jarimani bekor qilish (BR-8). */
 export function InvoiceView(p: {
   invoice: InvoiceWithLines;
@@ -133,13 +138,16 @@ export function InvoiceView(p: {
       title={formatPeriod(i.period)}
       subtitle={c.dueDate.replace('{date}', formatYmd(i.dueDate))}
     >
+      <span className="-mt-2 self-start px-1">
+        <StatusChip tone={TONES[i.status]}>{c.statuses[i.status]}</StatusChip>
+      </span>
       <Section title={c.lines}>
         {i.lines.map((l) => {
           const waive = p.onWaive && l.kind === 'penalty' && BigInt(l.amount) > 0n;
           return (
             <ListItem
               key={l.id}
-              title={l.description}
+              title={monthWords(l.description, i.period)}
               subtitle={waive ? <span className="text-link">{c.waive}</span> : undefined}
               after={<MoneyText amount={BigInt(l.amount)} />}
               onClick={waive ? () => p.onWaive?.(l.id) : undefined}
@@ -148,12 +156,7 @@ export function InvoiceView(p: {
         })}
         <ListItem
           title={<span className="font-semibold">{c.total}</span>}
-          after={
-            <span className="flex items-center gap-2">
-              <MoneyText amount={BigInt(i.total)} className="font-semibold" />
-              <StatusChip tone={TONES[i.status]}>{c.statuses[i.status]}</StatusChip>
-            </span>
-          }
+          after={<MoneyText amount={BigInt(i.total)} className="font-semibold" />}
         />
       </Section>
     </Screen>
@@ -177,7 +180,7 @@ export function RefundView(p: RefundViewProps) {
   const [method, setMethod] = useState<PaymentMethod>('cash');
   const [reason, setReason] = useState('');
   const valid = amount !== null && amount <= p.advance && reason.trim().length >= 3;
-  const direct = c.refundSave.replace('{amount}', amount ? formatMoney(amount) : '');
+  const direct = amount ? c.refundSave.replace('{amount}', formatMoney(amount)) : c.refundSaveEmpty;
   useMainButton({
     text: p.direct ? direct : t.staffPayments.sendRequest,
     disabled: !valid,

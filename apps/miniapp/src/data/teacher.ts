@@ -62,6 +62,7 @@ export function useTeacherGroup(groupId: string, meId: string) {
   const api = useApi();
   return useQuery({
     queryKey: ['teacher', 'group', groupId],
+    enabled: Boolean(groupId),
     queryFn: async () => {
       const [groups, counts, roster, board] = await Promise.all([
         api.request<GroupListItem[]>('/groups'),

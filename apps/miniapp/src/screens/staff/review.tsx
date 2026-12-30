@@ -109,10 +109,14 @@ function ReviewHeader({
         </span>
       </header>
       <p className="-mt-2 px-1 text-sm text-text-muted">
-        {item.groupName} ·{' '}
-        {t.review.sentBy
-          .replace('{name}', item.guardianName)
-          .replace('{time}', formatTime(item.sentAt))}
+        {[
+          item.groupName,
+          t.review.sentBy
+            .replace('{name}', item.guardianName)
+            .replace('{time}', formatTime(item.sentAt)),
+        ]
+          .filter(Boolean)
+          .join(' · ')}
       </p>
       {item.lockedBy && (
         <Note
