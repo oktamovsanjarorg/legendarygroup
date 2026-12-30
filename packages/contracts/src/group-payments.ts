@@ -37,6 +37,10 @@ export const GroupPaymentRow = z.object({
   debtPeriods: z.array(PeriodSchema),
   /** Hozirgi avans: toʻlangan, lekin hali hech bir hisobga oʻtmagan pul (keyingi oyga oʻtadi). */
   advance: Money,
+  /** Qaysi kungacha toʻlangan (BR-40, puldan hisoblanadi); toʻlamagan yoki qarzi borda — `null`. */
+  paidUntil: z.iso.date().nullable(),
+  /** `toClose` ichidagi eng eski hisob muddatidan necha kun oʻtgan (BR-20); qarzi yoʻq — `0`. */
+  overdueDays: z.number().int().min(0),
 });
 
 export const GroupPaymentsResponse = z.object({

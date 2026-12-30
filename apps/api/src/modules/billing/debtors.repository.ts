@@ -247,6 +247,20 @@ export class DebtorsRepository {
     return new Set(rows.map((r) => r.studentId));
   }
 
+  /** Shu paytdan beri eslatma olgan ota-onalar; `type` berilmasa — avtomatik ham (T-561). */
+  async findRemindedGuardians(since: Date, type?: string): Promise<Set<string>> {
+    const rows = await this.db
+      .selectDistinct({ guardianId: paymentReminders.guardianId })
+      .from(paymentReminders)
+      .where(
+        and(
+          gte(paymentReminders.sentAt, since),
+          type ? eq(paymentReminders.type, type) : undefined,
+        ),
+      );
+    return new Set(rows.flatMap((r) => r.guardianId ?? []));
+  }
+
   /** Eslatma yozuvini saqlaydi. */
   async createReminders(rows: NewPaymentReminderRow[]): Promise<void> {
     if (rows.length > 0) await this.db.insert(paymentReminders).values(rows);

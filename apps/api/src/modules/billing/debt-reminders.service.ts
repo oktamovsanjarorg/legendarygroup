@@ -1,13 +1,17 @@
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { DEFAULT_BRANCH_ID, type SendReminderResponse } from '@lg/contracts';
-import type { Clock } from '@lg/domain';
+import { type Clock, tashkentDayRange } from '@lg/domain';
 import { formatDateShort, formatMoney } from '@lg/i18n';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import type { RequestUser } from '../auth/index.js';
 import { NotificationsService } from '../notifications/index.js';
 import { StudentScopeService } from '../students/index.js';
-import { type DebtorGuardian, DebtorsRepository } from './debtors.repository.js';
+import {
+  type DebtorGuardian,
+  DebtorsRepository,
+  type RawDebtorStudent,
+} from './debtors.repository.js';
 import { diffInDays } from './debtors.service.js';
 
 type OpenInvoice = Awaited<ReturnType<DebtorsRepository['findAllOpenInvoicesWithDetails']>>[number];
@@ -20,8 +24,15 @@ interface DueReminder {
  * Qarz eslatmalari (BR-21, Q-100): o'quvchi bo'yicha kuniga bitta xabar, faqat yetib boradigan
  * ota-onaga. Yuborilmagan xabar `payment_reminders`ga yozilmaydi.
  */
-/** BR-21: Telegram ulangan va «Xabar oladi» yoqilgan ota-ona (asosiysi birinchi), T-191. */
-const remindable = (g: DebtorGuardian): boolean => g.linked && g.notify;
+/** BR-21: Telegram ulangan, «Xabar oladi» yoqilgan va botni bloklamagan ota-ona (T-191, T-530). */
+export const remindable = (g: DebtorGuardian): boolean => g.linked && g.notify && !g.blocked;
+
+/** Xodim yuboradigan eslatma matniga kiradiganlar — koʻrib chiqishda ham, yuborishda ham shu. */
+export const manualPayload = (s: Pick<RawDebtorStudent, 'id' | 'fullName' | 'debt'>) => ({
+  studentId: s.id,
+  studentName: s.fullName,
+  amount: formatMoney(s.debt),
+});
 
 @Injectable()
 export class DebtRemindersService {
@@ -45,32 +56,42 @@ export class DebtRemindersService {
     if (!guardian?.userId)
       throw new AppException(HttpStatus.CONFLICT, 'GUARDIAN_TELEGRAM_NOT_LINKED');
 
-    const now = this.clock.now();
-    const sent = await this.notifications.notify({
-      userId: guardian.userId,
-      type: 'billing_reminder',
-      payload: { studentId, studentName: student.fullName, amount: formatMoney(student.debt) },
-      dedupeKey: `remind:manual:${studentId}:${this.clock.today()}`,
-      branchId: student.branchId,
-    });
-    if (!sent) throw new AppException(HttpStatus.CONFLICT, 'REMINDER_ALREADY_SENT');
-    await this.repo.createReminders([
-      {
-        branchId: student.branchId,
-        studentId,
-        guardianId: guardian.guardianId,
-        invoiceId: null,
-        type: 'manual',
-        debtAmount: student.debt,
-        sentAt: now,
-      },
-    ]);
+    const sentAt = await this.deliverManual(student, { ...guardian, userId: guardian.userId });
+    if (!sentAt) throw new AppException(HttpStatus.CONFLICT, 'REMINDER_ALREADY_SENT');
     const counts = await this.repo.countRemindersForStudents([studentId]);
     return {
       success: true,
       reminderCount: counts.get(studentId) ?? 1,
-      sentAt: now.toISOString(),
+      sentAt: sentAt.toISOString(),
     };
+  }
+
+  /** Navbatga qoʻyadi va yozib qoʻyadi; bugun shu oʻquvchi boʻyicha ketgan boʻlsa — `null`. */
+  async deliverManual(
+    student: RawDebtorStudent,
+    guardian: { guardianId: string; userId: string },
+  ): Promise<Date | null> {
+    const sentAt = this.clock.now();
+    const queued = await this.notifications.notify({
+      userId: guardian.userId,
+      type: 'billing_reminder',
+      payload: manualPayload(student),
+      dedupeKey: `remind:manual:${student.id}:${this.clock.today()}`,
+      branchId: student.branchId,
+    });
+    if (!queued) return null;
+    await this.repo.createReminders([
+      {
+        branchId: student.branchId,
+        studentId: student.id,
+        guardianId: guardian.guardianId,
+        invoiceId: null,
+        type: 'manual',
+        debtAmount: student.debt,
+        sentAt,
+      },
+    ]);
+    return sentAt;
   }
 
   /** BR-21: -3 kun, muddat kuni, +3, +7, keyin haftalik. Bir o'quvchi — bitta xabar. */
@@ -79,11 +100,14 @@ export class DebtRemindersService {
     for (const inv of await this.repo.findAllOpenInvoicesWithDetails())
       byStudent.set(inv.studentId, [...(byStudent.get(inv.studentId) ?? []), inv]);
     const guardians = await this.repo.findGuardians([...byStudent.keys()]);
+    // Bugun xodimdan eslatma olgan — avtomatigi ertaga (bosqich oraligʻi yoʻqolmaydi)
+    const { start } = tashkentDayRange(this.clock.today());
+    const reminded = await this.repo.findRemindedGuardians(start, 'manual');
 
     let sentCount = 0;
     for (const [studentId, open] of byStudent) {
       const guardian = guardians.get(studentId)?.find(remindable);
-      if (!guardian?.userId) continue;
+      if (!guardian?.userId || reminded.has(guardian.guardianId)) continue;
       const due = await this.dueReminders(open);
       if (due.length === 0) continue;
       await this.sendScheduled({ ...guardian, userId: guardian.userId }, open, due);

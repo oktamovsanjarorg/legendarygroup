@@ -28,6 +28,7 @@ export function buildMonthlyPnLSummary(params: {
   expenses: ExpenseRow[];
   payrollTotal: bigint;
   payrollApproved: boolean;
+  payerCount: number;
 }): MonthlyPnLSummary {
   const revByMethod = aggregateRevenueByMethod(params.payments);
   let totalRevenue = 0n;
@@ -61,5 +62,6 @@ export function buildMonthlyPnLSummary(params: {
     profitMarginBp: marginBp,
     expensesByCategory: expensesByCategoryStr,
     revenueByMethod: revenueByMethodStr,
+    payerCount: params.payerCount,
   };
 }

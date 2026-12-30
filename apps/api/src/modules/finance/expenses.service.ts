@@ -136,10 +136,11 @@ export class ExpensesService {
   }
 
   async getMonthlyPnL(period: string): Promise<MonthlyPnLSummary> {
-    const [payments, expenses, payroll] = await Promise.all([
+    const [payments, expenses, payroll, payerCount] = await Promise.all([
       this.repo.findPeriodPayments(DEFAULT_BRANCH_ID, period),
       this.repo.findExpensesForPeriod(DEFAULT_BRANCH_ID, period),
       this.repo.findApprovedPayroll(DEFAULT_BRANCH_ID, period),
+      this.repo.countPayers(DEFAULT_BRANCH_ID, period),
     ]);
 
     return buildMonthlyPnLSummary({
@@ -148,6 +149,7 @@ export class ExpensesService {
       expenses,
       payrollTotal: payroll.total,
       payrollApproved: payroll.approved,
+      payerCount,
     });
   }
 }

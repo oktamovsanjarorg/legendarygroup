@@ -143,18 +143,22 @@ const Hint = ({ title, text }: { title: string; text?: string }) => (
   </div>
 );
 
+export const NewTestButton = ({ onNew }: Pick<Props, 'onNew'>) => (
+  <RowButton onClick={onNew}>
+    <span className="flex items-center gap-1.5 text-[15px]">
+      <Plus className="size-5" aria-hidden />
+      {h.new}
+    </span>
+  </RowButton>
+);
+
 const Header = ({ groupName, onNew }: Pick<Props, 'groupName' | 'onNew'>) => (
   <header className="flex items-center justify-between gap-3 pl-1">
     <div className="min-w-0">
       <h1 className="text-2xl font-bold text-text">{h.title}</h1>
       {groupName && <p className="text-[15px] break-words text-text-muted">{groupName}</p>}
     </div>
-    <RowButton onClick={onNew}>
-      <span className="flex items-center gap-1.5 text-[15px]">
-        <Plus className="size-5" aria-hidden />
-        {h.new}
-      </span>
-    </RowButton>
+    <NewTestButton onNew={onNew} />
   </header>
 );
 
@@ -202,8 +206,8 @@ function Filters(p: {
   );
 }
 
-/** MT-07 «Testlar» (T-535, T-555): hamma guruhlar bitta roʻyxatda; guruh sahifasida — shu guruhniki. */
-export function TestsHomeView(p: Props) {
+/** Sarlavhasiz roʻyxat: «Testlar» sahifasida va guruhning «Testlar» boʻlimida bir xil. */
+export function TestsBody(p: Omit<Props, 'onNew' | 'groupName'>) {
   const [filter, setFilter] = useState<Filter>('all');
   const [group, setGroup] = useState(ALL_GROUPS);
   const shown =
@@ -213,8 +217,7 @@ export function TestsHomeView(p: Props) {
   const { nowMs, onOpen, openId } = p;
   const lists = { tests: shown, nowMs, onOpen, openId, tone: testTones(p.tests) };
   return (
-    <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-6 desk:@container">
-      <Header groupName={p.groupName} onNew={p.onNew} />
+    <>
       {p.tests.length === 0 ? (
         <Hint title={h.empty} text={h.emptyHint} />
       ) : (
@@ -239,6 +242,14 @@ export function TestsHomeView(p: Props) {
         </>
       )}
       <OtherWays onWriteQuestions={p.onWriteQuestions} onPaperScores={p.onPaperScores} />
-    </main>
+    </>
   );
 }
+
+/** MT-07 «Testlar» (T-535, T-555): hamma guruhlar bitta roʻyxatda; guruh sahifasida — shu guruhniki. */
+export const TestsHomeView = ({ groupName, onNew, ...p }: Props) => (
+  <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-6 desk:@container">
+    <Header groupName={groupName} onNew={onNew} />
+    <TestsBody {...p} />
+  </main>
+);

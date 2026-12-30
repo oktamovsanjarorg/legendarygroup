@@ -3,6 +3,7 @@ import { miniappMessages as t } from '@lg/i18n';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useClock } from '../data/deps.js';
+import { groupTones } from '../data/group-tones.js';
 import { QueryView } from '../data/query-view.js';
 import { useStaffCall } from '../data/staff-call.js';
 import {
@@ -15,24 +16,22 @@ import {
   updateGroupBody,
   useGroup,
   useGroupCounts,
-  useRoster,
   useTeachers,
 } from '../data/staff-groups.js';
-import { useCourses, useGroups, useRooms, useUpcomingLessons } from '../data/staff-org.js';
+import { useCourses, useGroups, useRooms } from '../data/staff-org.js';
 import {
   GroupFormView,
   GroupScheduleView,
   GroupTeacherView,
 } from '../screens/staff/group-forms.js';
-import { type GroupsFilter, GroupsView, GroupView } from '../screens/staff/groups.js';
+import { type GroupsFilter, GroupsView } from '../screens/staff/groups.js';
 import { useMe } from '../session/session.js';
 import { ErrorNotice } from './notice.js';
-import { useGroupTags } from '../data/staff-students.js';
 
 const c = t.staffGroups;
 
 /** Jadval to'qnashuvi — qaysi guruh bilan; boshqa xato — umumiy matn. */
-const GroupError = ({ error }: { error: unknown }) => {
+export const GroupError = ({ error }: { error: unknown }) => {
   const text = conflictText(error);
   return text ? (
     <p role="alert" className="mx-4 mt-3 rounded-xl bg-danger-bg p-3 text-sm text-danger">
@@ -48,17 +47,26 @@ function useLabels() {
   return { place: knownLabels(all, 'place'), subject: knownLabels(all, 'subject') };
 }
 
+/** Saqlangach — oʻzgartirish boshlangan «Sozlash» boʻlimiga. */
 function useToGroup() {
   const navigate = useNavigate();
-  return (id: string) => void navigate({ to: '/staff/groups/$id', params: { id }, replace: true });
+  return (id: string) =>
+    void navigate({
+      to: '/staff/groups/$id',
+      params: { id },
+      search: { tab: 'setup' },
+      replace: true,
+    });
 }
 
 const later = (a: string, b: string) => (a > b ? a : b);
 
-/** MS-12 Guruhlar (T-136). */
+/** MS-12 Guruhlar (T-136, T-570). */
 export function StaffGroupsPage() {
   const navigate = useNavigate();
   const canManage = useMe().permissions.includes('group.manage');
+  // Kompyuterda oʻngda ochiq guruh (`/staff/groups/$id…`).
+  const { id: openId } = useParams({ strict: false });
   const [filter, setFilter] = useState<GroupsFilter>('current');
   const [q, setQ] = useState('');
   const counts = useGroupCounts();
@@ -71,64 +79,22 @@ export function StaffGroupsPage() {
           items={items.filter((g) => matches(g, q))}
           tabCounts={{ current: found('current'), finished: found('finished') }}
           counts={counts.data?.counts ?? {}}
+          tones={groupTones(items.filter((g) => g.status !== 'forming'))}
           filter={filter}
           query={q}
           canManage={canManage}
+          openId={openId}
           onFilter={setFilter}
           onQuery={setQ}
-          onOpen={(id) => void navigate({ to: '/staff/groups/$id', params: { id } })}
+          onOpen={(id, setup) =>
+            void navigate({
+              to: '/staff/groups/$id',
+              params: { id },
+              search: setup ? { tab: 'setup' } : {},
+            })
+          }
           onAdd={() => void navigate({ to: '/staff/groups/new' })}
         />
-      )}
-    </QueryView>
-  );
-}
-
-export function StaffGroupPage() {
-  const { id } = useParams({ from: '/staff/groups/$id' });
-  const navigate = useNavigate();
-  const { permissions } = useMe();
-  const today = useClock().today();
-  const roster = useRoster(id);
-  const tags = useGroupTags(id);
-  const lessons = useUpcomingLessons(id);
-  const call = useStaffCall<GroupDetail>();
-  const params = { id };
-  return (
-    <QueryView query={useGroup(id)}>
-      {(group) => (
-        <>
-          <GroupError error={call.error ?? roster.error ?? lessons.error} />
-          <GroupView
-            group={group}
-            today={today}
-            roster={roster.data?.items ?? []}
-            tags={tags.data}
-            lessons={lessons.data ?? []}
-            canManage={permissions.includes('group.manage')}
-            canEditPast={permissions.includes('attendance.edit_past')}
-            busy={call.isPending}
-            onEdit={() => void navigate({ to: '/staff/groups/$id/edit', params })}
-            onSchedule={() => void navigate({ to: '/staff/groups/$id/schedule', params })}
-            onTeacher={() => void navigate({ to: '/staff/groups/$id/teacher', params })}
-            onGrading={() => void navigate({ to: '/staff/groups/$id/grading', params })}
-            onEndTeacher={(a) =>
-              call.mutate({ path: `/groups/${id}/teachers/${a}/end`, body: { to: today } })
-            }
-            onStatus={(status) => call.mutate({ path: `/groups/${id}/status`, body: { status } })}
-            onStudent={(s) => void navigate({ to: '/staff/student/$id', params: { id: s } })}
-            onLesson={(l) => void navigate({ to: '/staff/lessons/$id', params: { id: l } })}
-            onAttendance={() => void navigate({ to: '/staff/groups/$id/attendance', params })}
-            onJournal={() =>
-              void navigate({ to: '/results/journal/$groupId', params: { groupId: id } })
-            }
-            onTests={
-              permissions.includes('test.manage')
-                ? () => void navigate({ to: '/staff/groups/$id/tests', params })
-                : undefined
-            }
-          />
-        </>
       )}
     </QueryView>
   );

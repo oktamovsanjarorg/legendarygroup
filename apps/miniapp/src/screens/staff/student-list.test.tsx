@@ -185,8 +185,8 @@ describe('MS-04 holatlar', () => {
     expect(document.querySelector('[aria-busy="true"]')).not.toBeNull();
   });
 
-  it('toʻlov uchun tanlash: «Yangi» va «Ulash» yoʻq', () => {
-    open({ title: t.staffPay.searchTitle, onNew: undefined, onInvite: undefined });
+  it('ruxsati yoʻq xodimda «Yangi» va «Ulash» yoʻq', () => {
+    open({ onNew: undefined, onInvite: undefined });
     expect(screen.queryByRole('button', { name: c.addLabel })).toBeNull();
     expect(screen.queryByText(c.invite)).toBeNull();
   });

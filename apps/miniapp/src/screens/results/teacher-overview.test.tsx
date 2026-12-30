@@ -4,8 +4,8 @@ import { createFakeWebApp } from '@lg/ui-tg/testing';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PeriodProps } from './kit.js';
+import { OverviewView } from './overview.js';
 import { attentionMock, overviewMock } from './results-mock.js';
-import { TeacherOverviewView } from './teacher-overview.js';
 
 afterEach(cleanup);
 const noop = () => undefined;
@@ -23,7 +23,8 @@ const period: PeriodProps = {
 const view = (o: { onGroup?: (id: string) => void; onAttention?: () => void } = {}) =>
   render(
     <TelegramProvider webApp={createFakeWebApp()}>
-      <TeacherOverviewView
+      <OverviewView
+        by="group"
         data={overviewMock}
         attention={attentionMock}
         period={period}
@@ -43,12 +44,11 @@ describe('T-219 ustoz «Natijalar»: oʻz guruhlari va 3 raqam', () => {
     const row = screen.getByRole('button', { name: /Ingliz tili B1/ });
     const w = within(row);
     expect(w.getByText('88,5%')).toBeTruthy();
-    expect(w.getByText('82%')).toBeTruthy();
-    expect(w.getByText('76%')).toBeTruthy();
+    expect(w.getByText('Vazifa 82% · test 76%')).toBeTruthy();
     expect(w.getByText(r.ui.teacherAttention.replace('{n}', '1'))).toBeTruthy();
     // Testsiz guruh — «—».
     expect(
-      within(screen.getByRole('button', { name: /Matematika 9/ })).getByText('—'),
+      within(screen.getByRole('button', { name: /Matematika 9/ })).getByText(/test —$/),
     ).toBeTruthy();
   });
 

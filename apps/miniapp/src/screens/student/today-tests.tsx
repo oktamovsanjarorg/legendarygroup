@@ -1,8 +1,9 @@
 import type { MyOnlineTestItem } from '@lg/contracts';
 import { formatDateTime, miniappMessages as t } from '@lg/i18n';
-import { ListItem, Section, StatusChip } from '@lg/ui-tg';
-import { ClipboardCheck, Trophy } from 'lucide-react';
+import { ListItem, RingMark, RowAction, Section, StatusChip, ToneIcon } from '@lg/ui-tg';
+import { ClipboardCheck } from 'lucide-react';
 import { actionOf } from '../../data/attempt-map.js';
+import { pctText, testTone } from '../../data/results-format.js';
 import { deadlineOf, timeLeft } from '../../data/student-today-tests.js';
 
 const sp = t.studentPanel;
@@ -42,16 +43,11 @@ export function OpenTestsSection(p: {
       {p.items.map((i) => (
         <ListItem
           key={i.testId}
-          before={<ClipboardCheck className="size-5 text-accent" aria-hidden />}
+          before={<ToneIcon icon={ClipboardCheck} tone="violet" />}
           title={i.title}
           subtitle={subtitle(i)}
           meta={<Left text={leftText(deadlineOf(i), p.nowMs)} />}
-          after={
-            <span className="font-semibold text-link">
-              {actionOf(i) === 'continue' ? m.continue : m.start}
-            </span>
-          }
-          chevron
+          after={<RowAction>{actionOf(i) === 'continue' ? m.continue : m.start}</RowAction>}
           onClick={() => p.onOpen(i)}
         />
       ))}
@@ -59,22 +55,32 @@ export function OpenTestsSection(p: {
   );
 }
 
-/** T-263: oxirgi natija — natija ekraniga. */
+/** «5 savoldan 5 tasi toʻgʻri». */
+export const correctText = (i: MyOnlineTestItem): string =>
+  sp.correctOf
+    .replace('{total}', String(i.questionCount))
+    .replace('{done}', String(i.attempt?.score?.correct ?? 0));
+
+/** T-263: oxirgi natija — natija ekraniga; hamma testlar — «Testlar»da. */
 export function LastResultSection(p: {
   item: MyOnlineTestItem;
   onOpen: (i: MyOnlineTestItem) => void;
+  onAll: () => void;
 }) {
   const score = p.item.attempt?.score;
   if (!score) return null;
   return (
-    <Section title={sp.lastResult}>
+    <Section title={sp.lastResult} action={{ label: t.tabs.tests, onClick: p.onAll }}>
       <ListItem
-        before={<Trophy className="size-5 text-warning" aria-hidden />}
+        before={
+          <RingMark
+            percent={score.percent}
+            text={pctText(score.percent)}
+            tone={testTone(score.percent)}
+          />
+        }
         title={p.item.title}
-        subtitle={sp.lastResultHint
-          .replace('{done}', String(score.correct))
-          .replace('{total}', String(p.item.questionCount))}
-        after={<span className="font-semibold text-text tabular-nums">{score.percent}%</span>}
+        subtitle={correctText(p.item)}
         chevron
         onClick={() => p.onOpen(p.item)}
       />

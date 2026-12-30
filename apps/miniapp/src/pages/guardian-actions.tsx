@@ -10,12 +10,6 @@ import { PayView } from '../screens/guardian/pay.js';
 import { SubmissionView } from '../screens/guardian/submission.js';
 import { useFilePicker } from './use-file-picker.js';
 
-const Alert = ({ error }: { error: unknown }) => (
-  <p role="alert" className="mx-4 mt-3 rounded-xl bg-danger-bg p-3 text-sm text-danger">
-    {errorText(error)}
-  </p>
-);
-
 /** MG-03 o'tkazma cheki (FR-PAY-3, T-206): karta → fayl (S3) → yuborish → holat. */
 export function GuardianPayPage() {
   const navigate = useNavigate();
@@ -44,16 +38,17 @@ export function GuardianPayPage() {
       {(c) =>
         c && (
           <>
-            {submit.isError && <Alert error={submit.error} />}
             {picker.input}
             <PayView
               childTabs={(children.data ?? []).map((ch) => ({ id: ch.id, name: ch.fullName }))}
               childId={childId ?? ''}
               onChild={selectChild}
               debt={payments.data?.debt ?? 0n}
+              owed={payments.data?.owed}
               card={c}
               file={picker.state}
               sending={submit.isPending}
+              error={submit.isError ? errorText(submit.error) : null}
               onPickFile={picker.open}
               onSubmit={(form) =>
                 picker.fileId &&

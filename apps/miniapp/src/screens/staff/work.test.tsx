@@ -26,6 +26,7 @@ const wrap = (ui: ReactNode): FakeWebApp => {
 };
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 const noop = () => undefined;
+const money = (v: bigint) => formatMoney(v, { withCurrency: false }).replace(/\s/g, ' ');
 
 describe('MS-11 Bogʻlanish soʻrovlari (T-135)', () => {
   it('qator → qoʻngʻiroq havolasi, bogʻlash va rad etish', () => {
@@ -152,13 +153,14 @@ describe('MS-18 / MS-27 Moliya (T-142, T-143, T-156)', () => {
     expect(wa.MainButton.params.is_active).toBe(false);
   });
 
-  it('rentabellik foizda; xarajat ruxsati boʻlmasa roʻyxat va tugma yoʻq', () => {
+  it('rentabellik foizda; xarajat ruxsati boʻlmasa qoʻshish tugmasi va yozuvlar yoʻq', () => {
     expect(marginText(2850)).toContain('28,5');
     const view = (list: (typeof expense)[] | null) => (
       <FinanceView
         pnl={pnl}
         period="2026-11"
-        current="2026-11"
+        today="2026-11-24"
+        links={[]}
         expenses={list}
         onPeriod={noop}
         onAdd={noop}
@@ -168,11 +170,29 @@ describe('MS-18 / MS-27 Moliya (T-142, T-143, T-156)', () => {
     const wa = wrap(view(null));
     expect(wa.MainButton.params.is_visible).toBeFalsy();
     expect(screen.queryByRole('button', { name: t.fin.add })).toBeNull();
-    expect(screen.queryByText(t.fin.list)).toBeNull();
+    expect(screen.queryByText(t.fin.categories.rent)).toBeNull();
+    expect(screen.getByText(t.fin.list.replace('{sum}', money(3_200_000n)))).toBeTruthy();
     expect(button(t.staffKit.nextMonth)).toHaveProperty('disabled', true);
     cleanup();
     wrap(view([expense]));
     expect(screen.getByRole('button', { name: t.fin.add })).toBeTruthy();
+  });
+
+  it('T-561: sonlar soʻmigacha serverdagidek; usullar ulushi bilan; zarar — soʻz bilan', () => {
+    const props = { period: '2026-11', today: '2026-11-24', links: [], expenses: [] };
+    const fns = { onPeriod: noop, onAdd: noop, onExpense: noop };
+    wrap(<FinanceView pnl={pnl} {...props} {...fns} />);
+    for (const n of [10_000_000n, 2_800_000n, 4_000_000n])
+      expect(screen.getAllByText(money(n)).length).toBeGreaterThan(0);
+    expect(screen.getByText('26 kishi toʻladi')).toBeTruthy();
+    expect(screen.getByText(marginText(2850))).toBeTruthy();
+    expect(screen.getByText('60%')).toBeTruthy();
+    cleanup();
+    const loss = { ...pnl, netProfit: '-500000', profitMarginBp: -500 };
+    wrap(<FinanceView pnl={loss} {...props} {...fns} />);
+    expect(screen.getByText(money(500_000n))).toBeTruthy();
+    expect(screen.getByText(t.fin.loss)).toBeTruthy();
+    expect(screen.queryByText(/tushumning/)).toBeNull();
   });
 
   it('T-403 review: oylik tasdiqlanmagan — foyda oyliksiz ekani yoziladi', () => {
@@ -180,7 +200,8 @@ describe('MS-18 / MS-27 Moliya (T-142, T-143, T-156)', () => {
       <FinanceView
         pnl={{ ...pnl, payroll: '0', payrollPending: true }}
         period="2026-11"
-        current="2026-11"
+        today="2026-11-24"
+        links={[]}
         expenses={null}
         onPeriod={noop}
         onAdd={noop}

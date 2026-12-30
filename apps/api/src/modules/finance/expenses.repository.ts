@@ -128,6 +128,20 @@ export class ExpensesRepository {
     return rows.map((r) => ({ method: r.method, amount: BigInt(r.total) }));
   }
 
+  /** Shu oyda toʻlagan oʻquvchilar: bekor qilingan yoki toʻliq qaytarilgani sanalmaydi. */
+  async countPayers(branchId: string, period: string): Promise<number> {
+    const { start, end } = tashkentMonthRange(period);
+    const rows = await this.db
+      .select({ studentId: payments.studentId })
+      .from(payments)
+      .where(
+        and(eq(payments.branchId, branchId), gte(payments.paidAt, start), lt(payments.paidAt, end)),
+      )
+      .groupBy(payments.studentId)
+      .having(sql`sum(${payments.amount}) > 0`);
+    return rows.length;
+  }
+
   /** Oylik xarajati — ishlangan summa: ushlangan avans ham (pul oldin berilgan) xarajat (Q-104). */
   async findApprovedPayroll(
     branchId: string,

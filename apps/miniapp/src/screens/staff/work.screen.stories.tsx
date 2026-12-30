@@ -84,7 +84,8 @@ export const MS27_Finance: Story = {
     <FinanceView
       pnl={pnl}
       period="2026-11"
-      current="2026-11"
+      today="2026-11-24"
+      links={[]}
       expenses={[expense]}
       onPeriod={noop}
       onAdd={noop}

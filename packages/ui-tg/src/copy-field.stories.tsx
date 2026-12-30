@@ -34,3 +34,19 @@ export const WithCaption: Story = {
     </div>
   ),
 };
+
+/** Toʻlash sahifasidagi karta (MG-06). */
+export const Strong: Story = {
+  render: () => (
+    <div className="bg-surface p-3.5">
+      <CopyField
+        strong
+        value="8600 1234 5678 9012"
+        caption="LEGENDARY GROUP MCHJ"
+        copyLabel="Nusxalash"
+        copiedLabel="Nusxalandi"
+        copy={async () => undefined}
+      />
+    </div>
+  ),
+};

@@ -1,4 +1,9 @@
-import type { GroupPaymentRow, GroupPaymentsResponse, RoleCode } from '@lg/contracts';
+import type {
+  DebtorListResponse,
+  GroupPaymentRow,
+  GroupPaymentsResponse,
+  RoleCode,
+} from '@lg/contracts';
 import { closeDb, createDb, type Database, seed } from '@lg/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { tokensForAllRoles } from '../../test/role-tokens.js';
@@ -28,6 +33,10 @@ const list = (period: string, role: RoleCode = 'admin') =>
   call('GET', `billing/group-payments?groupId=${groupId}&period=${period}`, role);
 const row = (r: GroupPaymentsResponse, name: string): GroupPaymentRow =>
   r.rows.find((x) => x.fullName === name)!;
+const debtorDays = async (name: string): Promise<number | undefined> =>
+  (await call('GET', 'billing/debtors', 'admin'))
+    .json<DebtorListResponse>()
+    .items.find((x) => x.name === name)?.overdueDays;
 
 beforeAll(async () => {
   t = await createRealTestApp();
@@ -90,6 +99,15 @@ describe('GET billing/group-payments (T-225)', () => {
       debtPeriods: ['2026-10', '2026-11'],
     });
     expect(row(r, 'Bek Qisman')).toMatchObject({ olderDebt: '0', debtPeriods: ['2026-11'] });
+    // BR-40: «30-noyabrgacha» — puldan; qarzi borda muddat koʻrsatilmaydi
+    expect(row(r, 'Aziz Toʻlagan').paidUntil).toBe('2026-11-30');
+    expect(row(r, 'Bek Qisman').paidUntil).toBeNull();
+    expect(row(r, 'Vali Qarzdor').paidUntil).toBeNull();
+    // BR-20: eng eski ochiq hisob muddatidan — «Qarzdorlar»dagi kun bilan bir xil
+    expect(row(r, 'Aziz Toʻlagan').overdueDays).toBe(0);
+    const overdue = await debtorDays('Vali Qarzdor');
+    expect(overdue).toBeGreaterThan(0);
+    expect(row(r, 'Vali Qarzdor').overdueDays).toBe(overdue);
     expect(row(r, 'Aziz Toʻlagan').debtPeriods).toEqual([]);
     expect(r.totals).toEqual({
       paidCount: 1,
