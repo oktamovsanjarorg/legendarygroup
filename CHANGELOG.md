@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.52.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.51.0...legendarygroup-v0.52.0) (2026-12-30)
+
+
+### Features
+
+* **miniapp:** T-606 kompyuterda dars jadvali, guruh ichi, oyliklar va hisobotlar ([#466](https://github.com/oktamovsanjarorg/legendarygroup/issues/466)) ([eca419e](https://github.com/oktamovsanjarorg/legendarygroup/commit/eca419e6f0d509cda7e304a36886b03e3f9dc94d))
+
 ## [0.51.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.50.0...legendarygroup-v0.51.0) (2026-12-30)
 
 
