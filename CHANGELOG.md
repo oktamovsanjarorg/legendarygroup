@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.36.2](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.36.1...legendarygroup-v0.36.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* **notifications:** T-580 bot xabarlaridagi aniq xatolar tuzatildi ([#423](https://github.com/oktamovsanjarorg/legendarygroup/issues/423)) ([8c0d4e1](https://github.com/oktamovsanjarorg/legendarygroup/commit/8c0d4e195a2b87fa27a431c789e2474a3a0c7126))
+
 ## [0.36.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.36.0...legendarygroup-v0.36.1) (2026-12-30)
 
 
