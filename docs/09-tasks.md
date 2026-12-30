@@ -1665,6 +1665,13 @@
 - **Qoʻshimcha (egasi, 2026-12-29):** kim toʻlagan-toʻlamagani sahifasi hamma joyda «Toʻlovlar» (oldin menyuda «Toʻlov kiritish»), oʻtgan toʻlovlar roʻyxati — «Toʻlovlar tarixi». «Yana» maketiga moslandi: «Boshqa imkoniyatlar» yonida jamlangan son yoʻq — ishlar «Eʼtibor kerak»da va bandning oʻzida soni bilan turadi. Bitta oʻquvchidan toʻlov olish formasi (MS-07, W-13) nomi oʻzgarmadi.
 - Testlar: `staff-home-day.test.tsx`, `staff-todo.test.ts`, `home-intake.test.tsx`, `home-results.test.tsx`, `revenue-split.test.tsx`.
 
+### ✅ T-572 · «Boshqa imkoniyatlar» — 16 oʻrniga 8 band
+
+- **Sabab (egasi, 2026-12-30):** «Kompyuterdagi kirishlar kerak emas», soʻrovlar uchun doimiy tugma ortiqcha. **Talablar:** 11-ux §2, MS-01, MS-06, MS-21, MS-29 · **Bajaruvchi:** Claude
+- **Bajarildi:** 8 band uch guruhda; bogʻlanish soʻrovi, tasdiqlash soʻrovi va cheklar kelganda «Eʼtibor kerak»da «Koʻrish» bilan (bittasida ismi yoki nima soʻralgani), «Bugun» soniga bogʻlanish soʻrovi ham qoʻshildi; «Kurslar va xonalar» bitta sahifada, Bayramlar shu yerda; Prognozlar Hisobotlar ichida. Hammasi qidiruvda (telefon va Ctrl K) va eski yoʻllarda bor. «Kompyuterdagi kirishlar» ekrani kodi bilan olib tashlandi; seanslar API va himoyasi oʻzgarmadi.
+- **Qaror:** «Bugun»ni koʻrish ruxsati (`stats.operational`) olib qoʻyilgan xodimda soʻrovlar menyuda qoladi. Tasdiqlash soʻrovi rolga emas, `approval.decide` ruxsatiga qarab chiqadi. Arxiv filtri kurs va xonaga umumiy.
+- Testlar: `staff-requests.test.tsx`, `staff-menu.test.ts`, `staff-todo.test.ts`, `phone-nav.test.ts`, `help.test.tsx`.
+
 ### ✅ T-552 · Oʻquvchi kartasi yangi koʻrinishda
 
 - **Sabab (egasi, 2026-12-29):** tasdiqlangan maket; «mini app ga kirish degani kerak emas». **Talablar:** FR-STU-1/2/3, 11-ux §2, MS-05, MS-23 · **Bajaruvchi:** Claude
@@ -1708,6 +1715,32 @@
 - **Qaror:** 3 va undan koʻp dars kelmagan oʻquvchi sariq; «Belgilanmay qolgan» — oxirgi 3 kun, tahrirlash mumkinligini server aytadi (`canEdit`); kompyuterda yon menyu qoladi.
 - Olib tashlandi: eski «Guruhlarim» va «Profil va oylik» sahifalari, «Bugun»dagi testlar bloki, ishlatilmay qolgan yordamchi funksiyalar.
 - Testlar: `teacher-home-flow.test.tsx`, `teacher-day.test.ts`, `teacher-students.test.ts`, `phone-nav.test.ts`, `teacher-more-flow.test.tsx`; e2e `intro`, `oral`, `question-test`.
+
+### ✅ T-565 · Pastki qism bir xil: «Asosiy» va tugma yoki menyu
+
+- **Sabab (egasi, 2026-12-29):** ichki sahifada Telegramning pastki tugmasi menyuni yopib qoʻyardi, ‹ belgisini bilmagan odam sahifadan chiqa olmasdi: «ortga tugmasini topib olaman, lekin … uni oddiy odamlar ishlatadi». **Talablar:** 11-ux §2, §4.1, FR-PAY-2, FR-RPT-5 · **Bajaruvchi:** Claude
+- **Bajarildi:** hamma rolda bitta qoida. Asosiy tugmasi bor sahifada pastda «Asosiy» (20%) va tugma (80%), tugmasi yoʻq sahifada menyu — ota-ona va oʻquvchida ham. Tugma endi ilovaniki (`ActionBar`), sahifalar oldingidek `useMainButton` / `useSecondaryButton` chaqiradi. Saqlanmagan maʼlumot boʻlsa, chiqishdan oldin soʻraladi. Kompyuterda yon menyu, tugma mazmun ustunining pastida.
+- **Qaror:** ota-ona menyusi — Asosiy, Natijalar, Toʻlovlar (`billing.view`), Koʻproq. Ochiq suhbatda va test ishlayotganda «Asosiy» yoʻq (adashib chiqib ketmasin). Kompyuterda «AI yordamchi» faqat unga ruxsati borlarga koʻrinadi.
+- Testlar: `action-bar.test.tsx`, `controls.test.tsx`, `bottom-nav.test.ts`, `bottom-nav-flow.test.tsx`, `phone-nav.test.ts`; e2e yordamchisi (`telegram.ts`) endi sahifadagi tugmani bosadi.
+
+### ✅ T-566 · Dars davomatida sana tanlash
+
+- **Talab:** FR-ATT-1/4/6, BR-30 (egasi, 2026-12-29; maket — `davomat-sana`). MT-02, hamma rolda bir xil.
+- Sarlavha tagida sana qatori: ‹ › shu guruhning oldingi/keyingi darsiga olib boradi, sana bosilsa — kalendar (dars kunlari belgilangan, davomati olinmagani qizil). Bir kunda ikki dars boʻlsa, ikkalasiga vaqti bilan oʻtiladi. Bekor qilingan va keyingi kunlardagi darslar tanlanmaydi; bugungi dars boshlanmagan boʻlsa ham tanlanadi (bugunga qaytish uchun).
+- Roʻyxat: `GET /attendance/groups/:groupId/days` (`attendance.mark`; koʻrinish doirasi dars davomati bilan bir xil, oʻrinbosar — faqat oʻz darsi).
+- Saqlanmagan belgi boʻlsa, kun almashishidan oldin soʻraladi. Kunlar tarixga yozilmaydi: «Orqaga» avvalgi sahifaga qaytaradi. Yangi kun toʻliq kelguncha eskisi turadi — sahifa sakramaydi.
+- «Oʻzgartirish sababi» katagi oʻrniga — «Saqlash» ustida bitta qator; faqat avval saqlangan oʻtgan kun oʻzgarganda. Kim va qachon oʻzgartirgani audit'ga avvalgidek yoziladi. BR-30 muddatlari va xabar qoidalari oʻzgarmagan.
+- Pastki menyu va «Saqlash» orqasidan roʻyxat koʻrinmaydi (`TabBar`, `SaveBar`).
+- **Tekshirildi:** `group-days.int.test.ts`, `lesson-days.test.ts`, `lesson-days-flow.test.tsx`, `lesson.test.tsx`; WebKit 375/390/393/430, Chromium 320/360/412/1024/1280.
+
+### ✅ T-567 · Direktor va administrator «Davomat» sahifasi yangi koʻrinishda
+
+- **Talab:** FR-ATT-4/5 (egasi, 2026-12-29; maket — `davomat-kuni`). MS-13; boʻlaklari ustozning «Davomat»i (MT-17) bilan umumiy: `DayStrip`, `HomeLessons`, `RowButton`.
+- Tepada hafta qatori (nuqta — darslar soni), koʻk kartada nechta darsda olingani va shu oy davomati. Dars qatorida «Belgilash» (tugagan va ketayotgan), «9/11 keldi» yoki «Keyinroq».
+- «Belgilanmay qolgan» — bugungi koʻrinishda, yangisidan eskisiga, oxirgi 5 tasi; koʻproq boʻlsa «Hammasi». «Kelmaganlar» — dumaloq belgi (✕, K, S) va sababi bilan.
+- Eski kunlar: sana bosilsa kalendar (dars bor kunlar, belgilanmagani qizil) — oldingi sana tanlash oʻrniga. Guruh chiplari olib tashlandi: maketda yoʻq, bir guruhning kunlari dars ichidagi sana qatorida (T-566).
+- «Oylik» — `/results/overview`, joriy oy, guruhlar kesimida.
+- **Tekshirildi:** `attendance-day.test.ts`, `staff-attendance-flow.test.tsx`; WebKit 375/390/393/430, Chromium 320/360/412/1024/1280.
 
 ### ✅ T-566 · «Oʻquvchilar» roʻyxati yangi koʻrinishda
 

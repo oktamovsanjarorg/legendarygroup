@@ -12,8 +12,8 @@ describe('staffTodos — «Eʼtibor kerak» (T-220, T-551)', () => {
     expect(items.map((i) => i.key)).toEqual([
       'chat',
       'unmarked:l1',
-      'queue',
       'approvals',
+      'queue',
       'absent',
     ]);
     expect(items[1]).toMatchObject({
@@ -26,7 +26,7 @@ describe('staffTodos — «Eʼtibor kerak» (T-220, T-551)', () => {
 
   it('darslar tepada «Belgilash» bilan turgan boʻlsa — bu yerda takrorlanmaydi', () => {
     const items = staffTodos(KPI, () => true, {}, true);
-    expect(items.map((i) => i.key)).toEqual(['queue', 'approvals', 'absent']);
+    expect(items.map((i) => i.key)).toEqual(['approvals', 'queue', 'absent']);
   });
 
   it('ruxsat yoʻq ish koʻrinmaydi; nol boʻlsa — band yoʻq', () => {
@@ -36,10 +36,40 @@ describe('staffTodos — «Eʼtibor kerak» (T-220, T-551)', () => {
       { oldUnmarked: [old('1', '2026-12-24')] },
     );
     expect(items).toEqual([]);
-    expect(staffTodos(KPI, () => false, { chatWaiting: 2 }).map((i) => i.key)).toEqual([
-      'approvals',
-      'absent',
-    ]);
+    expect(
+      staffTodos(KPI, () => false, { chatWaiting: 2, links: ['A'] }).map((i) => i.key),
+    ).toEqual(['absent']);
+  });
+
+  it('T-572: bogʻlanish soʻrovi — ismi bilan; koʻp boʻlsa — qolganlar soni', () => {
+    const [one] = staffTodos(zero, () => true, { links: ['Rahimova Zulfiya'] });
+    expect(one).toMatchObject({
+      title: t.todo.links,
+      hint: 'Rahimova Zulfiya',
+      count: 1,
+      request: true,
+      to: '/staff/link-requests',
+    });
+    const [many] = staffTodos(zero, () => true, { links: ['Rahimova Zulfiya', 'B', 'C'] });
+    expect(many).toMatchObject({ hint: 'Rahimova Zulfiya va yana 2 kishi', count: 3 });
+  });
+
+  it('T-572: yagona tasdiqlash soʻrovi — nima va kim soʻragani, toʻgʻri oʻziga; koʻpi — roʻyxatga', () => {
+    const approval = { id: 'a1', type: 'discount', requestedBy: 'Karimov Aziz' } as const;
+    const [one] = staffTodos({ ...zero, approvals: 1 }, () => true, { approval });
+    expect(one).toMatchObject({
+      title: 'Chegirmaga ruxsat',
+      hint: 'Karimov Aziz soʻrayapti',
+      to: '/staff/approvals/$id',
+      params: { id: 'a1' },
+    });
+    // Tafsiloti kelmasa ham soʻrov koʻrinadi
+    for (const n of [1, 2])
+      expect(staffTodos({ ...zero, approvals: n }, () => true)[0]).toMatchObject({
+        title: t.staffMore.items.approvals,
+        count: n,
+        to: '/staff/approvals',
+      });
   });
 
   it('eski davomat: bitta boʻlsa — toʻgʻri oʻsha dars; koʻp boʻlsa — soni va roʻyxat', () => {
@@ -61,7 +91,7 @@ describe('staffTodos — «Eʼtibor kerak» (T-220, T-551)', () => {
   });
 
   it('T-527: «Hammasi joyida» — «Qabul» ham, bugungi darslar ham boʻsh boʻlsagina', () => {
-    const none = { joins: 0, leads: 0, links: 0 };
+    const none = { joins: 0, leads: 0 };
     expect(nothingWaits(zero, [], none)).toBe(true);
     expect(nothingWaits(zero, [], { ...none, leads: 1 })).toBe(false);
     expect(nothingWaits({ ...zero, unmarkedList: KPI.unmarkedList }, [], none)).toBe(false);

@@ -44,9 +44,12 @@ export const cameCount = (marks: Marks): number => Object.values(marks).filter(c
 const same = (a: AttendanceMark | undefined, b: AttendanceMark | undefined): boolean =>
   a?.kind === b?.kind && (a?.kind !== 'late' || b?.kind !== 'late' || a.minutes === b.minutes);
 
+/** Nechta oʻquvchining belgisi oʻzgargan. */
+export const changedCount = (base: Marks, current: Marks): number =>
+  Object.keys(current).filter((id) => !same(base[id], current[id])).length;
+
 /** Saqlanmagan o'zgarish bormi (closing confirmation, 11-ux §4.3). */
-export const isDirty = (base: Marks, current: Marks): boolean =>
-  Object.keys(current).some((id) => !same(base[id], current[id]));
+export const isDirty = (base: Marks, current: Marks): boolean => changedCount(base, current) > 0;
 
 /** Kech qolish uchun tez tanlov (klaviaturasiz) — daqiqa. */
 export const LATE_CHOICES = [5, 10, 15, 20, 30, 45] as const;

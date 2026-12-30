@@ -21,17 +21,20 @@ interface Props {
  * Pastdan chiquvchi menyu (uzoq bosish amallari, 11-ux §4.5 tasdiqlash oynasi asosi).
  * Klaviatura ochilib joy qolmasa — ichi suriladi, «Yopish» doim koʻrinadi (T-530).
  * `body`da chiziladi — sahifa ichidagi qatlamlar ustiga chiqib qolmaydi (T-566).
- * Amal nomi tugmada ("Rad etish", "OK" emas). Fon bosilsa — yopiladi.
+ * Kompyuterda — oʻrtada. Amal nomi tugmada ("Rad etish", "OK" emas). Fon bosilsa — yopiladi.
  */
 export function ActionSheet({ open, title, actions, cancelLabel, onClose, children }: Props) {
   if (!open) return null;
   return createPortal(
-    <div className="fixed inset-0 z-40 flex flex-col justify-end bg-black/40" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-40 flex flex-col justify-end bg-black/40 desk:items-center desk:justify-center"
+      onClick={onClose}
+    >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="flex max-h-full flex-col gap-2 p-3"
+        className="flex max-h-full flex-col gap-2 p-3 desk:w-full desk:max-w-md"
         style={{
           paddingTop: 'calc(var(--lg-safe-top, 0px) + 12px)',
           paddingBottom: 'calc(var(--lg-safe-bottom, 0px) + 12px)',

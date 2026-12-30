@@ -1,10 +1,12 @@
 // UI Telegram: Mini App komponentlari va native boshqaruvlar (11-ux §3–4)
+export * from './action-bar.js';
 export * from './action-sheet.js';
 export * from './action-tile.js';
 export * from './attendance-row.js';
 export * from './avatar.js';
 export * from './bottom-sheet.js';
 export * from './bar-row.js';
+export { type BottomState, useBottomState } from './bottom-buttons.js';
 export * from './calendar.js';
 export * from './child-switcher.js';
 export * from './controls.js';
@@ -18,6 +20,7 @@ export * from './kpi-tile.js';
 export * from './lesson-row.js';
 export * from './mark-dot.js';
 export * from './money-input.js';
+export * from './month-picker.js';
 export * from './money-text.js';
 export * from './now-card.js';
 export * from './progress-chart.js';
@@ -28,6 +31,7 @@ export * from './search-field.js';
 export * from './section.js';
 export * from './check-item.js';
 export * from './command-palette.js';
+export * from './date-bar.js';
 export * from './desk.js';
 export * from './count-badge.js';
 export * from './count-tile.js';
