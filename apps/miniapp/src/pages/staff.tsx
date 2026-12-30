@@ -11,6 +11,7 @@ import {
 } from '../data/staff.js';
 import { ApprovalDecisionView, ApprovalsView } from '../screens/staff/approvals.js';
 import { ReviewView } from '../screens/staff/review.js';
+import { AfterRow } from './review-after.js';
 import { useMe } from '../session/session.js';
 import { StudentListScreen } from './student-list-screen.js';
 
@@ -34,6 +35,7 @@ export function StaffQueuePage() {
         <>
           {decide.isError && <Alert error={decide.error} />}
           <ReviewView
+            after={(studentId, amount) => <AfterRow studentId={studentId} amount={amount} />}
             item={d.item}
             position={d.position}
             total={d.total}

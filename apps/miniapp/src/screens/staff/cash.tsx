@@ -1,21 +1,28 @@
 import type { CashClosing, CashDay } from '@lg/contracts';
 import { formatDateTime, formatMoney, formatTime, formatYmd, miniappMessages as t } from '@lg/i18n';
 import {
+  Avatar,
   InlineButton,
   ListItem,
-  MoneyInput,
   MoneyText,
+  readMoney,
+  RowArea,
+  RowField,
   Section,
   StatusChip,
-  TextArea,
-  TextField,
+  ToneIcon,
   useMainButton,
 } from '@lg/ui-tg';
+import { Banknote, Check, ChevronDown, CircleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { type CashForm, cashReady } from '../../data/staff-cash.js';
+import { NARROW } from './form-kit.js';
 import { ConfirmSheet } from './kit.js';
+import { startDateText } from './start-date-row.js';
 
 const c = t.cash;
+
+const sum = (v: bigint) => formatMoney(v, { withCurrency: false });
 
 const DiffChip = ({ diff }: { diff: bigint }) =>
   diff === 0n ? (
@@ -23,6 +30,29 @@ const DiffChip = ({ diff }: { diff: bigint }) =>
   ) : (
     <StatusChip tone="danger">{`${diff > 0n ? '+' : ''}${formatMoney(diff)}`}</StatusChip>
   );
+
+const Amount = ({ value }: { value: bigint }) => (
+  <span className="text-base font-bold text-text tabular-nums">{sum(value)}</span>
+);
+
+/** «Bugun, 26-dekabr» — bosilsa tizim taqvimi: boshqa kunning kassasi. */
+function DayPick(p: { date: string; today: string; onDate: (d: string) => void }) {
+  return (
+    <span className="relative inline-flex min-h-8 items-center gap-1 self-start text-sm text-text-muted">
+      {startDateText(p.date, p.today)}
+      <ChevronDown className="size-4" aria-hidden />
+      <input
+        type="date"
+        aria-label={c.date}
+        value={p.date}
+        max={p.today}
+        onChange={(e) => e.target.value && p.onDate(e.target.value)}
+        onClick={(e) => e.currentTarget.showPicker?.()}
+        className="absolute inset-0 size-full cursor-pointer opacity-0"
+      />
+    </span>
+  );
+}
 
 function ClosedDay({ day, closed }: { day: CashDay; closed: NonNullable<CashDay['closed']> }) {
   const late = BigInt(day.expectedCash) - BigInt(closed.expectedCash);
@@ -52,6 +82,25 @@ function ClosedDay({ day, closed }: { day: CashDay; closed: NonNullable<CashDay[
   );
 }
 
+/** Farq oʻzi hisoblanadi: kam yoki koʻp boʻlsa sababi soʻraladi. */
+function Difference({ diff }: { diff: bigint }) {
+  const text =
+    diff === 0n
+      ? c.noDiff
+      : (diff > 0n ? c.over : c.short).replace('{sum}', formatMoney(diff > 0n ? diff : -diff));
+  return (
+    <Section>
+      <ListItem
+        before={
+          <ToneIcon icon={diff === 0n ? Check : CircleAlert} tone={diff === 0n ? 'green' : 'red'} />
+        }
+        title={text}
+        subtitle={diff === 0n ? undefined : <span className="text-danger">{c.why}</span>}
+      />
+    </Section>
+  );
+}
+
 function CountForm({
   expected,
   form,
@@ -64,42 +113,42 @@ function CountForm({
   const diff = form.counted === null ? null : form.counted - expected;
   return (
     <>
-      <MoneyInput
-        label={c.counted}
-        allowZero
-        value={form.counted}
-        onChange={(counted) => onForm({ ...form, counted })}
-      />
-      {diff !== null && (
-        <p className="flex items-center justify-between px-4 text-text-muted">
-          <span>{c.diff}</span>
-          <DiffChip diff={diff} />
-        </p>
-      )}
-      {diff !== null && diff !== 0n && (
-        <TextArea
-          label={c.note}
-          placeholder={c.noteHint}
-          rows={2}
-          maxLength={500}
-          value={form.note}
-          onChange={(e) => onForm({ ...form, note: e.target.value })}
+      <Section title={c.countTitle}>
+        <RowField
+          label={c.counted}
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder="0"
+          value={form.counted === null ? '' : sum(form.counted)}
+          onChange={(e) => onForm({ ...form, counted: readMoney(e.target.value, true) })}
         />
+      </Section>
+      {diff !== null && <Difference diff={diff} />}
+      {diff !== null && diff !== 0n && (
+        <Section>
+          <RowArea
+            label={c.reason}
+            maxLength={500}
+            value={form.note}
+            onChange={(e) => onForm({ ...form, note: e.target.value })}
+          />
+        </Section>
       )}
     </>
   );
 }
 
-function Payments({ day }: { day: CashDay }) {
+function Payments({ day, today }: { day: CashDay; today: string }) {
   return (
-    <Section title={c.payments}>
+    <Section title={day.date === today ? c.paymentsToday : c.payments}>
       {day.payments.length === 0 && <ListItem title={c.noPayments} />}
       {day.payments.map((p) => (
         <ListItem
           key={p.id}
+          before={<Avatar name={p.student} />}
           title={p.student}
           subtitle={[formatTime(new Date(p.paidAt)), p.receiptNumber].filter(Boolean).join(' · ')}
-          after={<MoneyText amount={BigInt(p.amount)} />}
+          after={<Amount value={BigInt(p.amount)} />}
         />
       ))}
     </Section>
@@ -131,24 +180,25 @@ export function CashView(p: CashViewProps) {
     onClick: () => setConfirm(true),
   });
   return (
-    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
-      <h1 className="px-1 text-2xl font-bold text-text">{c.title}</h1>
-      <TextField
-        label={c.date}
-        type="date"
-        max={p.today}
-        value={day.date}
-        onChange={(e) => e.target.value && p.onDate(e.target.value)}
-      />
+    <main className={`flex flex-col gap-4 px-3.5 pt-3 pb-6 ${NARROW}`}>
+      <header className="flex flex-col px-1">
+        <h1 className="text-2xl font-bold text-text">{c.title}</h1>
+        <DayPick date={day.date} today={p.today} onDate={p.onDate} />
+      </header>
       <Section>
-        <ListItem title={c.expected} after={<MoneyText amount={expected} />} />
+        <ListItem
+          before={<ToneIcon icon={Banknote} tone="green" />}
+          title={c.expected}
+          subtitle={c.count.replace('{n}', String(day.payments.length))}
+          after={<Amount value={expected} />}
+        />
       </Section>
       {day.closed ? (
         <ClosedDay day={day} closed={day.closed} />
       ) : (
         <CountForm expected={expected} form={form} onForm={p.onForm} />
       )}
-      <Payments day={day} />
+      <Payments day={day} today={p.today} />
       {p.history.length > 0 && (
         <Section title={c.history}>
           {p.history.map((h) => (

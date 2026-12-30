@@ -1,4 +1,11 @@
-import { type InputHTMLAttributes, type ReactNode, useId } from 'react';
+import {
+  type InputHTMLAttributes,
+  type ReactNode,
+  type TextareaHTMLAttributes,
+  useId,
+  useLayoutEffect,
+  useRef,
+} from 'react';
 import { DateField } from './date-field.js';
 import { useWide } from './desk.js';
 
@@ -72,5 +79,34 @@ export function RowValue(p: {
       </span>
       {p.after && <span className="shrink-0">{p.after}</span>}
     </div>
+  );
+}
+
+/** `RowField` koʻrinishidagi koʻp qatorli yozuv: matn oʻrami bilan pastga oʻsadi, yonga surilmaydi. */
+export function RowArea(p: TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string }) {
+  const { label, id, value, ...props } = p;
+  const auto = useId();
+  const inputId = id ?? auto;
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    if (el.scrollHeight > 0) el.style.height = `${el.scrollHeight}px`;
+  }, [value]);
+  return (
+    <li className="transition-colors focus-within:bg-primary/5">
+      <label htmlFor={inputId} className="flex cursor-text flex-col px-3.5 pt-2.5 pb-2">
+        <span className="text-sm text-text-muted">{label}</span>
+        <textarea
+          ref={ref}
+          id={inputId}
+          rows={1}
+          value={value}
+          className="min-h-8 w-full min-w-0 resize-none appearance-none overflow-hidden bg-transparent py-1 text-[17px] leading-snug font-semibold text-text outline-none placeholder:font-normal placeholder:text-text-muted/70"
+          {...props}
+        />
+      </label>
+    </li>
   );
 }

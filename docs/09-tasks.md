@@ -1962,6 +1962,17 @@
 - **Qilindi:** guruh QR — oddiy sahifa (QR, «N tadan M tasi kirdi», kirganlar); asosiy sahifa — guruhlar va oʻquvchilar roʻyxati (bosilsa profil). «N bolaga yuborish», 3 kunlik qoida, `parent_invite` xabari olib tashlandi; botdagi «Ota-onangizni ulang» tugmasi avvalgidek. Migratsiya 0075 xabar turini roʻyxatdan chiqaradi (0074 prodga chiqib boʻlgan edi).
 - Testlar: `guardian-coverage.int.test.ts`, `parentless.test.tsx`.
 
+### ✅ T-600 · Pul sahifalari yangi koʻrinishda: kassa, toʻlov cheki, xarajat, chegirmalar
+
+- **Sabab (egasi, 2026-12-30):** «120 ta mayda sahifa ham bor … ularni ham yangi designga moslashtirish kerak». **Talablar:** FR-PAY-4, FR-PAY-10, FR-FIN-1 · **Bajaruvchi:** Claude
+- **Qilindi:** kassada farq oʻzi hisoblanadi va sababi soʻraladi; chekda «Shundan keyin» (server taqsimoti, BR-12) va tayyor rad sabablari; xarajat turi bitta bosishda; chegirmalar roʻyxati. Hisob-kitob va ruxsatlar oʻzgarmagan.
+- Testlar: `work.test.tsx`, `staff.test.tsx`, `review-after.test.ts`.
+
+### 🔄 T-605 · Ichki sahifalardagi 23 aniq xato (maketsiz)
+
+- **Sabab (egasi, 2026-12-30):** ichki sahifalarni koʻrib, xatolarini tuzatish soʻraldi. **Talablar:** FR-PAY-4, FR-GRD-3, BR-5 · **Bajaruvchi:** Claude
+- **1-toʻplam (2, 12, 13, 15, 20, 21, 22-qatorlar):** oylik hisob belgisi sarlavha tagida va oy soʻz bilan; «Qaytarish ·» → «Qaytarish»; chek navbatida boʻsh guruh chiqmaydi; guruh jurnalida bitta «Botga yuborish»; baho tugmasi dars boshlanganda; tezkor testda oʻquvchilar darrov chiqadi, ortiqcha xato soʻrov yoʻq; «Bayramlar» eng yaqin bayram yilida ochiladi.
+
 ### 🚧 T-595 · Ichki sahifalar 1/6: oʻquvchi amallari, ota-onasi, puli
 
 - **Sabab (egasi, 2026-12-30):** qolgan ichki sahifalar yangi koʻrinishga oʻtsin. **Maket:** `lg-audit/yangi/qolgan/` 01–03 · **Bajaruvchi:** Claude
