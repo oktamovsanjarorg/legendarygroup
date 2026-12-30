@@ -29,6 +29,8 @@ export interface AnnFormViewProps {
   count: number | null;
   /** Shulardan nechtasi botni bloklagan (ularga bormaydi). */
   blocked?: number;
+  /** Hozir tun — «Hozir» yuborilsa ertalab 08:00 da boradi. */
+  night?: boolean;
   /** Filial va fan filtrlari (guruhlarda bo'lsa). */
   places?: readonly string[];
   subjects?: readonly string[];
@@ -188,6 +190,11 @@ const countText = (n: number, blocked: number) =>
       ? c.countBlocked.replace('{n}', String(n - blocked)).replace('{m}', String(blocked))
       : c.count.replace('{n}', String(n));
 
+const confirmTitle = (scheduleAt: string, reach: number, night: boolean): string =>
+  scheduleAt !== ''
+    ? c.confirmLater.replace('{at}', scheduleAt.replace('T', ' ')).replace('{n}', String(reach))
+    : [c.confirm.replace('{n}', String(reach)), ...(night ? [c.night] : [])].join(' ');
+
 /** MS-15 Yangi eʼlon: kimga → qachon → matn → ko'rib chiqish → tasdiq. */
 export function AnnFormView(p: AnnFormViewProps) {
   const { form, onForm } = p;
@@ -201,15 +208,16 @@ export function AnnFormView(p: AnnFormViewProps) {
     loading: p.sending,
     onClick: () => setConfirm(true),
   });
-  const confirmTitle = later
-    ? c.confirmLater
-        .replace('{at}', form.scheduleAt.replace('T', ' '))
-        .replace('{n}', String(reach))
-    : c.confirm.replace('{n}', String(reach));
+  const night = !later && p.night === true;
   return (
     <Screen title={c.addAll}>
       <Who p={p} />
       <When p={p} />
+      {night && (
+        <p role="note" className="px-1 text-sm font-medium text-text">
+          {c.night}
+        </p>
+      )}
       <Fields
         footer={annTargetReady(form) && p.count !== null ? countText(p.count, blocked) : undefined}
       >
@@ -238,7 +246,7 @@ export function AnnFormView(p: AnnFormViewProps) {
       <Preview form={form} />
       <ConfirmSheet
         open={confirm}
-        title={confirmTitle}
+        title={confirmTitle(form.scheduleAt, reach, night)}
         action={later ? c.scheduleAction : c.send}
         onClose={() => setConfirm(false)}
         onConfirm={p.onSend}

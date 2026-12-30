@@ -1,4 +1,4 @@
-import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import {
   type CashClosing,
   type CashClosingListQueryInput,
@@ -26,6 +26,7 @@ import { PermissionsService } from '../rbac/index.js';
 import { StudentScopeService } from '../students/index.js';
 import { BillingBalanceRepository } from './billing-balance.repository.js';
 import { ClosedMonthRepository } from './closed-month.repository.js';
+import { PaymentReceiptsService } from './payment-receipts.service.js';
 import { ClosedMonthStornoService } from './closed-month-storno.service.js';
 import { StornoCashRepository } from './storno-cash.repository.js';
 import { serializeCashClosing } from './storno-cash.serializer.js';
@@ -50,7 +51,25 @@ export class StornoCashService {
     @Inject(StudentScopeService) private readonly studentScope: StudentScopeService,
     @Inject(ClosedMonthRepository) private readonly closed: ClosedMonthRepository,
     @Inject(ClosedMonthStornoService) private readonly closedStorno: ClosedMonthStornoService,
+    @Inject(PaymentReceiptsService) private readonly receipts: PaymentReceiptsService,
   ) {}
+
+  private readonly logger = new Logger(StornoCashService.name);
+
+  /** Bekor qilish yozilgan — xabar ketmasa ham amal muvaffaqiyatli (jurnalga tushadi). */
+  private async tellCancelled(payment: PaymentRow, receiptNumber: string): Promise<void> {
+    try {
+      await this.receipts.sendCancelled({
+        paymentId: payment.id,
+        studentId: payment.studentId,
+        amount: payment.amount,
+        receiptNumber,
+        submissionId: payment.submissionId,
+      });
+    } catch (err) {
+      this.logger.error({ err, paymentId: payment.id }, 'Bekor qilish xabari yuborilmadi');
+    }
+  }
 
   async reversePayment(
     paymentId: string,
@@ -72,9 +91,11 @@ export class StornoCashService {
     }
 
     try {
-      return await this.db.transaction((tx) =>
+      const done = await this.db.transaction((tx) =>
         this.executeReversalTx(tx, { payment, receipt, input, user, ctx }),
       );
+      await this.tellCancelled(payment, receipt.number);
+      return done;
     } catch (err) {
       if (isUniqueViolation(err)) throw new AppException(HttpStatus.CONFLICT, 'ALREADY_REVERSED');
       throw err;

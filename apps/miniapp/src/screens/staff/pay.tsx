@@ -164,8 +164,11 @@ export function PayView(v: PayViewProps) {
   );
 }
 
-const receiptText = (notified: number | undefined): string =>
-  notified === undefined ? p.receiptSaved : notified === 0 ? p.receiptNoParent : p.receipt;
+const receiptText = (notified: number | undefined, toStudent: boolean | undefined): string => {
+  if (notified === undefined) return p.receiptSaved;
+  if (notified > 0) return p.receipt;
+  return toStudent ? p.receiptStudent : p.receiptNoParent;
+};
 
 /** Saqlangandan keyin: chek raqami, muddat, PDF, «Tayyor». */
 export function PayDoneView(v: {
@@ -175,6 +178,8 @@ export function PayDoneView(v: {
   cover?: string | null;
   /** Chek botda yetgan ota-onalar soni (`0` — hech kimga; yoʻq — xabar yuborilmagan, T-568). */
   notified?: number | undefined;
+  /** Ota-ona ulanmagan — chek oʻquvchining oʻziga ketdi. */
+  toStudent?: boolean | undefined;
   onReceipt: () => void;
   onFinish: () => void;
 }) {
@@ -186,7 +191,7 @@ export function PayDoneView(v: {
       <p className="text-[15px] text-text-muted">
         {[
           v.cover && t.payMonths.covered.replace('{range}', v.cover),
-          receiptText(v.notified).replace('{no}', v.receipt),
+          receiptText(v.notified, v.toStudent).replace('{no}', v.receipt),
         ]
           .filter(Boolean)
           .join('. ')}

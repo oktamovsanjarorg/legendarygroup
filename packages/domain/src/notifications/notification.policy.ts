@@ -85,6 +85,7 @@ const monthlyReportBody = (p: Record<string, unknown>): string =>
     line('📊 Davomat', p.attendance),
     ...markLines(p),
     line('📝 Test natijalari', p.testScore),
+    line('📝 Ustoz izohi', p.comments),
   ]);
 
 const TEMPLATE_RENDERERS: Record<NotificationType, TemplateRenderer> = {
@@ -104,10 +105,14 @@ const TEMPLATE_RENDERERS: Record<NotificationType, TemplateRenderer> = {
     title: 'Toʻlov hisob-fakturasi',
     body: `${p.studentName ?? 'Oʻquvchi'} uchun ${p.period ?? ''} davri toʻlovi yaratildi: ${p.amount ?? ''} soʻm. Muddat: ${p.dueDate ?? ''}.`,
   }),
-  billing_payment_confirmed: (p) => ({
-    title: 'Toʻlov tasdiqlandi',
-    body: `${p.studentName ?? 'Oʻquvchi'} uchun ${p.amount ?? ''} soʻm toʻlov muvaffaqiyatli qabul qilindi. Rahmat!`,
-  }),
+  // Chek/bekor xabarining tayyor matni (`@lg/i18n`, API) — sarlavhasiz.
+  billing_payment_confirmed: (p) =>
+    typeof p.text === 'string'
+      ? { title: '', body: p.text }
+      : {
+          title: 'Toʻlov tasdiqlandi',
+          body: `${p.studentName ?? 'Oʻquvchi'} uchun ${p.amount ?? ''} soʻm toʻlov muvaffaqiyatli qabul qilindi. Rahmat!`,
+        },
   billing_reminder: (p) => ({ title: 'Toʻlov eslatmasi', body: billingReminderBody(p) }),
   // BR-31b: kunlik baho uchun alohida xabar yoʻq — tur ustoz izohini olib boradi.
   grade_recorded: (p) => ({

@@ -1,6 +1,8 @@
 import { Inject, Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
 import { DelayedError, type Job, UnrecoverableError, Worker } from 'bullmq';
 import type { Redis } from 'ioredis';
+import { type Clock, isQuietHour } from '@lg/domain';
+import { CLOCK_TOKEN } from '../common/clock/clock.tokens.js';
 import { QUEUES, QueueService } from '../common/queue/queue.service.js';
 import { REDIS_TOKEN } from '../common/redis/redis.tokens.js';
 import { EnvService } from '../config/env.service.js';
@@ -44,6 +46,7 @@ export class TelegramSender implements OnApplicationBootstrap {
     @Inject(OutboxService) private readonly outbox: OutboxService,
     @Inject(NotificationsService) private readonly notifications: NotificationsService,
     @Inject(FilesService) private readonly files: FilesService,
+    @Inject(CLOCK_TOKEN) private readonly clock: Clock,
   ) {
     this.apiBase = `${env.get('TELEGRAM_API_URL')}/bot${env.get('TELEGRAM_BOT_TOKEN')}`;
   }
@@ -77,7 +80,7 @@ export class TelegramSender implements OnApplicationBootstrap {
       throw new DelayedError();
     }
 
-    const { res, body } = await this.call(method, await this.requestBody(job.data));
+    const { res, body } = await this.call(method, await this.requestBody(this.hushed(job.data)));
     if (body.ok || isNotModified(res.status, body)) {
       // Karta (matn) ID'si — Reply shu xabarga; nusxa/fayl ID'si yozilmaydi.
       const cardId = method === 'sendMessage' ? messageIdOf(body) : undefined;
@@ -88,6 +91,12 @@ export class TelegramSender implements OnApplicationBootstrap {
     if (method === 'sendRichMessage' && res.status === 400 && job.data.fallback)
       return this.fallback(job.data);
     return this.handleError(res.status, body, chatId);
+  }
+
+  /** Ovozsizlik yuborish paytida hal qilinadi: kechikkan yoki qayta urinilgan xabar ham toʻgʻri. */
+  private hushed(m: TelegramMessage): TelegramMessage {
+    if (!m.silentAtNight || !isQuietHour(this.clock.now())) return m;
+    return { ...m, payload: { ...m.payload, disable_notification: true } };
   }
 
   private async call(
@@ -115,7 +124,8 @@ export class TelegramSender implements OnApplicationBootstrap {
       })),
     ];
     for (const step of steps) {
-      const { res, body } = await this.call(step.method, await this.requestBody(step));
+      const quiet = this.hushed({ ...step, silentAtNight: m.silentAtNight });
+      const { res, body } = await this.call(step.method, await this.requestBody(quiet));
       if (!body.ok && !isNotModified(res.status, body))
         return this.handleError(res.status, body, m.chatId);
     }

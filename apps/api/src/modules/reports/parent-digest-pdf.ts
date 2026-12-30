@@ -69,7 +69,7 @@ class Writer {
   }
 }
 
-const metrics = (r: ParentDigestReport): [string, string | null][] => [
+export const metrics = (r: ParentDigestReport): [string, string | null][] => [
   ['Davomat:', attendanceText(r)],
   // Baho yo'q yoki o'rtacha 0 — qator chiqmaydi (ota-onaga «0 ball» ketmaydi).
   ['Uy vazifasi:', r.averageGrade ? `${decimalText(r.averageGrade)} ball` : null],
@@ -79,8 +79,18 @@ const metrics = (r: ParentDigestReport): [string, string | null][] => [
     'Test:',
     `${t.title} — ${scoreText(t.score)}/${scoreText(t.maxScore)}`,
   ]),
-  ['Toʻlov holati:', r.paymentStatus ? paymentText(r.paymentStatus) : null],
+  // Oylik hisobotda toʻlov yoʻq (ota-onaga xabardagidek).
+  [
+    'Toʻlov holati:',
+    r.periodType === 'weekly' && r.paymentStatus ? paymentText(r.paymentStatus) : null,
+  ],
 ];
+
+/** Oylikda — faqat oxirgi izoh (`comments` yangisidan boshlanadi), haftalikda — hammasi. */
+export const commentLines = (r: ParentDigestReport): { title: string; lines: string[] } =>
+  r.periodType === 'monthly'
+    ? { title: 'Ustoz izohi:', lines: r.comments.slice(0, 1) }
+    : { title: 'Ustoz izohlari:', lines: r.comments.map((c) => `- ${c}`) };
 
 /** Haftalik/oylik hisobot PDF'i (FR-RPT-3). */
 export async function digestPdf(report: ParentDigestReport): Promise<Uint8Array> {
@@ -99,7 +109,8 @@ export async function digestPdf(report: ParentDigestReport): Promise<Uint8Array>
   });
   for (const [label, value] of metrics(report)) if (value) w.row(label, value, fonts);
   // Maʼlumoti yoʻq qator chiqmaydi (FR-RPT-2) — izoh ham.
-  if (report.comments.length > 0) w.text('Ustoz izohlari:', { font: fonts.bold, size: 12, gap: 6 });
-  for (const c of report.comments) w.text(`- ${c}`, { font: fonts.regular, size: 10, gap: 4 });
+  const notes = commentLines(report);
+  if (notes.lines.length > 0) w.text(notes.title, { font: fonts.bold, size: 12, gap: 6 });
+  for (const c of notes.lines) w.text(c, { font: fonts.regular, size: 10, gap: 4 });
   return doc.save();
 }

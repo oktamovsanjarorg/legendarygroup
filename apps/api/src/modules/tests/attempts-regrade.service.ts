@@ -98,6 +98,7 @@ export class AttemptsRegradeService implements OnModuleInit {
           branchId: test.branchId,
           dedupeKey: `test-regrade-${test.id}-${test.keyVersion}-${c.studentId}-${to.userId}`,
           payload: {
+            night: 'defer',
             // Havola — `myres` (oʻquvchiga ham boradi, T-262).
             studentId: c.studentId,
             appLink: 'myres',

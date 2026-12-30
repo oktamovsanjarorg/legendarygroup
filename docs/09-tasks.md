@@ -1906,3 +1906,9 @@
 - **Bajarildi:** `score-file/questions/` — savolli fayllar (skaner eksporti, har variantning oʻz kaliti, kalit qatori yoki varagʻi, bitta katakdagi javoblar). `tests/excel/` — qoralama → koʻrib chiqish → saqlash (`GET/PATCH /tests/excel/:id`, `POST …/confirm`); bot — `test-excel/` va `apps/bot/src/test-excel.ts`. Savolli fayl `mode = online`, `settings.paper` li test boʻlib yoziladi — baholash, Rasch va savollar tahlili onlayn testniki; onlayn ochilmaydi va oʻzi eʼlon qilinmaydi. Migratsiya yoʻq.
 - **Ilova:** MT-08 `/tests/import/:id` (botdagi «Ilovada koʻrish», `imp_`), Exceldan kelgan test sahifasi; «Excel fayldan yuklash» va qogʻoz javoblari ham shu turlarni tushunadi. PDF/Excel jadvalda toʻgʻri javob, Rasch bali va daraja ustunlari.
 - Testlar: `questions.test.ts`, `variants.test.ts`, `excel-import.int.test.ts`, `test-excel-bot.int.test.ts`, `test-excel.test.ts` (bot), `teacher-excel-import.test.tsx`.
+
+### ✅ T-587 · Bot xabarlari: tungi qoida, chek va bekor xabari, ustoz izohi
+
+- **Sabab (egasi, 2026-12-30, «Ha, hammasini»):** bot xabarlari tekshiruvidagi 5, 6, 7, 8, 10, 11, 12, 13-savollar. **Talablar:** FR-RPT-2, FR-RPT-3, FR-ATT-5, FR-PAY-2, BR-16, BR-31c · **Bajaruvchi:** Claude
+- **Bajarildi:** maʼlumotsiz haftalik xulosa yuborilmaydi; oylik hisobot va PDF'da oxirgi ochiq ustoz izohi, toʻlov yoʻq; chek ota-ona ulanmagan boʻlsa oʻquvchiga; bekor qilinganda uzr xabari (ketmagan chek qaytarib olinadi, darhol qayta kiritilsa — bitta «toʻgʻrilandi»); test natijasi va eʼlon tunda 08:00 gacha kutadi, chek/javob/«Yangi oʻquvchi» kartasi ovozsiz; «Begona» rad xabari; 2 soatlik ogohlantirish dars ustozining oʻziga bormaydi. Migratsiya yoʻq (`notifications.payload.night/sendAt`).
+- Testlar: `payment-receipts.int.test.ts`, `night.test.ts`, `night.int.test.ts`, `join-rejected.int.test.ts`, `unmarked-escalation.int.test.ts`, `reports.int.test.ts`, `telegram.sender.int.test.ts`.

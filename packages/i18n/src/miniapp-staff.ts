@@ -231,6 +231,7 @@ export const staffMessages = {
     done: 'Toʻlov saqlandi',
     receipt: 'Chek {no} ota-onaga yuborildi.',
     receiptSaved: 'Chek {no} yozildi.',
+    receiptStudent: 'Chek {no} oʻquvchining oʻziga yuborildi: ota-ona botga ulanmagan.',
     receiptNoParent:
       'Chek {no} saqlandi. Ota-ona botga ulanmagan — xabar bormadi; PDF chekni oʻzingizga olib, uzating.',
     openReceipt: 'Chek PDF — bot chatimga',

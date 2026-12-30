@@ -27,6 +27,19 @@ export const Default: Story = {
     />
   ),
 };
+/** Tunda: eʼlon ertalab 08:00 da boradi. */
+export const Night: Story = {
+  render: () => (
+    <AnnounceView
+      groupName={group}
+      recipients={20}
+      draft={DRAFT}
+      night
+      onAttach={noop}
+      onSend={noop}
+    />
+  ),
+};
 export const Sending: Story = {
   render: () => (
     <AnnounceView

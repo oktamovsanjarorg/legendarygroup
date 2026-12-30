@@ -21,6 +21,8 @@ import { SmsOutbox, smsText } from '../sms/index.js';
 import { TelegramOutbox } from '../telegram/index.js';
 import { EnvService } from '../../config/env.service.js';
 import { BotBlocksService } from '../bot-blocks/index.js';
+import { isHushed, sendAtOf } from './night.js';
+import { captionedFile, copyOf, isRich, type RichPayload } from './notification-parts.js';
 import { NotificationsRepository } from './notifications.repository.js';
 import { parseActions, primaryButton } from './notify-actions.js';
 
@@ -55,34 +57,7 @@ export interface StaffTask {
   roles?: readonly ManagerRole[];
 }
 
-/** Rich Message bildirishnomasi: `rich` — `InputRichMessage`, fayllar `attach://f<i>` (T-213). */
-interface RichPayload {
-  rich: Record<string, unknown>;
-  files: { fileId: string; fileName: string }[];
-}
-
-/** ADR 0012: `payload.copy` — Telegram'dagi asl xabar (rasm/ovoz) nusxasi kartadan keyin. */
-function copyOf(p: Record<string, unknown>): { from_chat_id: string; message_id: number } | null {
-  const c = p.copy as { fromChatId?: unknown; messageId?: unknown } | undefined;
-  return c && typeof c.fromChatId === 'string' && typeof c.messageId === 'number'
-    ? { from_chat_id: c.fromChatId, message_id: c.messageId }
-    : null;
-}
-
-/** `payload.caption` — matn alohida yuborilmaydi: fayl tagidagi yozuv bilan bitta xabar. */
-function captionedFile(p: Record<string, unknown>) {
-  if (typeof p.fileId !== 'string' || typeof p.caption !== 'string') return null;
-  return {
-    method: p.fileType === 'image' ? ('sendPhoto' as const) : ('sendDocument' as const),
-    payload: { caption: p.caption },
-    file: { id: p.fileId, name: String(p.fileName ?? 'fayl') },
-  };
-}
-
 const SMS_TYPES: ReadonlySet<NotificationType> = new Set(SMS_NOTIFICATION_TYPES);
-
-const isRich = (p: Record<string, unknown>): p is Record<string, unknown> & RichPayload =>
-  typeof p.rich === 'object' && p.rich !== null && Array.isArray(p.files);
 
 @Injectable()
 export class NotificationsService {
@@ -112,7 +87,9 @@ export class NotificationsService {
 
     const recipient = user.telegramId ? user.telegramId.toString() : user.phone;
     const branchId = params.branchId ?? DEFAULT_BRANCH_ID;
-    const rendered = renderNotificationTemplate(params.type, params.payload);
+    const at = sendAtOf(params.payload, this.clock.now());
+    const payload = at ? { ...params.payload, sendAt: at.toISOString() } : params.payload;
+    const rendered = renderNotificationTemplate(params.type, payload);
     // T-314: Telegram'i yo'q — SMS (kanal yoqilgan va tur ruxsat etilgan bo'lsa), aks holda avvalgidek.
     const viaSms = !user.telegramId && this.sms.enabled() && SMS_TYPES.has(params.type);
 
@@ -124,7 +101,7 @@ export class NotificationsService {
       recipient,
       title: rendered.title,
       body: rendered.body,
-      payload: params.payload,
+      payload,
       status: 'queued',
       dedupeKey: params.dedupeKey,
     });
@@ -155,11 +132,16 @@ export class NotificationsService {
     message: T,
     payload: Record<string, unknown> = {},
     type?: NotificationType,
-  ) {
+  ): T & { reply_markup?: { inline_keyboard: unknown[][] } } {
     const button = primaryButton(this.env.get('TELEGRAM_MINIAPP_URL'), type, payload);
     const rows = parseActions(payload['actions']).map((row) =>
       row.map((b) => ({ text: b.text, callback_data: b.data })),
     );
+    // Chek xabari: ilova tugmasi oʻrniga tekshirish havolasi (yoki tugmasiz).
+    if (payload['plain'] === true) {
+      const link = payload['urlButton'];
+      return link ? { ...message, reply_markup: { inline_keyboard: [[link]] } } : { ...message };
+    }
     const app = payload['appButton'] === false && rows.length > 0 ? [] : [[button]];
     return { ...message, reply_markup: { inline_keyboard: [...rows, ...app] } };
   }
@@ -171,20 +153,26 @@ export class NotificationsService {
   async enqueue(notif: NotificationRow, chatId: string, dedupeKey?: string): Promise<void> {
     const payload = notif.payload;
     const rendered = renderNotificationTemplate(notif.type, payload);
-    const base = { chatId, notificationId: notif.id };
+    const base = {
+      chatId,
+      notificationId: notif.id,
+      ...(isHushed(payload) ? { silentAtNight: true } : {}),
+    };
     try {
+      const delayMs = await this.delayOf(notif);
+      const opts = (key: string | undefined) => ({ dedupeKey: key, delayMs });
       if (isRich(payload)) {
         await this.enqueueRich(
           { base, type: notif.type },
           payload,
           telegramMessage(rendered),
-          dedupeKey,
+          opts(dedupeKey),
         );
         return;
       }
       const captioned = captionedFile(payload);
       if (captioned) {
-        await this.telegramOutbox.enqueue({ ...base, ...captioned }, { dedupeKey });
+        await this.telegramOutbox.enqueue({ ...base, ...captioned }, opts(dedupeKey));
         return;
       }
       await this.telegramOutbox.enqueue(
@@ -193,13 +181,13 @@ export class NotificationsService {
           method: 'sendMessage',
           payload: this.withAppButton(telegramMessage(rendered), payload, notif.type),
         },
-        { dedupeKey },
+        opts(dedupeKey),
       );
       const copy = copyOf(payload);
       if (copy)
         await this.telegramOutbox.enqueue(
           { ...base, method: 'copyMessage', payload: copy },
-          { dedupeKey: dedupeKey && `${dedupeKey}-copy` },
+          opts(dedupeKey && `${dedupeKey}-copy`),
         );
       if (typeof payload.fileId === 'string')
         await this.telegramOutbox.enqueue(
@@ -209,7 +197,7 @@ export class NotificationsService {
             payload: {},
             file: { id: payload.fileId, name: String(payload.fileName ?? 'fayl') },
           },
-          { dedupeKey: dedupeKey && `${dedupeKey}-file` },
+          opts(dedupeKey && `${dedupeKey}-file`),
         );
     } catch (err) {
       await this.repo.updateStatus(notif.id, 'failed', { failedReason: ENQUEUE_FAILED });
@@ -233,10 +221,13 @@ export class NotificationsService {
    * `attach://f<i>` bilan; rad etilsa worker oddiy matn + hujjatlarga o'tadi (`fallback`).
    */
   private async enqueueRich(
-    job: { base: { chatId: string; notificationId: string }; type: NotificationType },
+    job: {
+      base: { chatId: string; notificationId: string; silentAtNight?: boolean };
+      type: NotificationType;
+    },
     payload: RichPayload,
-    text: object,
-    dedupeKey: string | undefined,
+    text: Record<string, unknown>,
+    opts: { dedupeKey: string | undefined; delayMs: number },
   ): Promise<void> {
     const { base, type } = job;
     const files = payload.files.map((f, i) => ({
@@ -252,6 +243,24 @@ export class NotificationsService {
         files,
         fallback: this.withAppButton(text, { ...payload }, type),
       },
+      opts,
+    );
+  }
+
+  /** Kutish (ms). Qayta yuborishda ham hisoblanadi; `sendAt` yangilanadi — tozalovchi tegmasin. */
+  private async delayOf(notif: NotificationRow): Promise<number> {
+    const now = this.clock.now();
+    const at = sendAtOf(notif.payload, now);
+    if (!at) return 0;
+    if (notif.payload.sendAt !== at.toISOString())
+      await this.repo.setSendAt(notif.id, at.toISOString());
+    return at.getTime() - now.getTime();
+  }
+
+  /** Botda hali hisobi yoʻq odamga (rad etilgan soʻrov) — kalit boʻyicha bir marta. */
+  async toUnregistered(chatId: bigint, text: string, dedupeKey: string): Promise<void> {
+    await this.telegramOutbox.enqueue(
+      { method: 'sendMessage', chatId: chatId.toString(), payload: { text } },
       { dedupeKey },
     );
   }

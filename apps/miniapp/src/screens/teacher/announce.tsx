@@ -14,6 +14,8 @@ interface Props {
   groupName: string;
   recipients: number;
   sending?: boolean;
+  /** Hozir tun — eʼlon ertalab 08:00 da boradi. */
+  night?: boolean;
   /** Tanlangan fayl nomi (FilePicker — T-019 oqimi, T-305). */
   fileName?: string;
   /** Saqlanmagan qoralama (ilova qayta ochilganda). */
@@ -49,6 +51,7 @@ export function AnnounceView({
   groupName,
   recipients,
   sending,
+  night,
   fileName,
   draft,
   onAttach,
@@ -72,6 +75,11 @@ export function AnnounceView({
         <p className="text-sm text-text-muted">
           {t.announce.to.replace('{group}', groupName).replace('{n}', String(recipients))}
         </p>
+        {night && (
+          <p role="note" className="pt-1 text-sm font-medium text-text">
+            {t.announce.night}
+          </p>
+        )}
       </header>
       <TextArea
         label={t.announce.text}

@@ -1,7 +1,9 @@
 import { closeDb, createDb, type Database, notifications, outboxEvents, users } from '@lg/db';
 import { eq } from 'drizzle-orm';
+import type { Clock } from '@lg/domain';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { CLOCK_TOKEN } from '../common/clock/clock.tokens.js';
 import { QUEUES, QueueService } from '../common/queue/queue.service.js';
 import { FilesService } from '../modules/files/index.js';
 import { TelegramOutbox } from '../modules/telegram/index.js';
@@ -19,6 +21,7 @@ interface Hit {
 const hits: Hit[] = [];
 const uploads: string[] = [];
 const calls: { chatId: string; method: string }[] = [];
+const bodies: Record<string, unknown>[] = [];
 const rateLimitedOnce = new Set<string>();
 let fake: FastifyInstance;
 
@@ -32,6 +35,7 @@ async function startFakeTelegram(): Promise<string> {
   fake.post('/bot:token/:method', async (req, reply) => {
     const { chat_id: chatId } = req.body as { chat_id: string };
     const { method } = req.params as { method: string };
+    bodies.push(req.body as Record<string, unknown>);
     hits.push({ chatId, at: Date.now() });
     calls.push({ chatId, method });
     // T-213: eski Telegram — kartochkani tanimaydi.
@@ -115,6 +119,26 @@ describe('Telegram yuboruvchi (T-010, FR-RPT-6)', () => {
     expect(uploads[0]).toContain('PDF-MAZMUN');
     expect(uploads[0]).toContain('filename="jadval.pdf"');
     expect(uploads[0]).toContain('name="document"');
+  });
+
+  it('tunda `silentAtNight` — ovozsiz, kunduzi va belgisiz — odatdagidek (yuborish paytida)', async () => {
+    const clock = vi.spyOn(t.ctx.get<Clock>(CLOCK_TOKEN), 'now');
+    const sentAt = async (chatId: string, when: string, silentAtNight?: boolean) => {
+      clock.mockReturnValue(new Date(`${when}+05:00`));
+      await t.ctx.get(TelegramOutbox).enqueue({
+        method: 'sendMessage',
+        chatId,
+        payload: { text: 'salom' },
+        ...(silentAtNight ? { silentAtNight } : {}),
+      });
+      await waitFor(() => hitsOf(chatId).length >= 1);
+      return bodies.find((b) => b['chat_id'] === chatId)?.['disable_notification'];
+    };
+    expect(await sentAt('901', '2026-12-31T23:30:00', true)).toBe(true);
+    expect(await sentAt('902', '2027-01-01T07:59:00', true)).toBe(true);
+    expect(await sentAt('903', '2027-01-01T08:00:00', true)).toBeUndefined();
+    expect(await sentAt('904', '2026-12-31T23:30:00')).toBeUndefined();
+    clock.mockRestore();
   });
 
   it('429 retry_after — kutib qayta yuboriladi (urinish sanalmaydi), oxiri yetkaziladi', async () => {

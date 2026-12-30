@@ -43,10 +43,14 @@ export function paymentText(p: NonNullable<ParentDigestReport['paymentStatus']>)
   return next ? `⏳ ${next}` : '✅ Toʻlangan';
 }
 
-/** Oylik hisobotda aytadigan narsa bormi — boʻlmasa boʻsh xabar yuborilmaydi (T-580). */
-export const hasMonthlyContent = (r: ParentDigestReport): boolean =>
+/**
+ * Bola haqida aytadigan narsa bormi (dars, baho, test, izoh) — boʻlmasa haftalik ham, oylik ham
+ * yuborilmaydi: faqat toʻlov qolgan «xulosa» ketmaydi (T-580).
+ */
+export const hasDigestContent = (r: ParentDigestReport): boolean =>
   r.totalLessons > 0 ||
   Boolean(r.averageGrade) ||
   Boolean(r.activityGrade) ||
   oralText(r) !== '' ||
-  r.testResults.length > 0;
+  r.testResults.length > 0 ||
+  r.comments.length > 0;

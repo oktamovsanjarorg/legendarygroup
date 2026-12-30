@@ -37,6 +37,7 @@ import { UnpaidListService } from './unpaid-list.service.js';
 import { PaymentHistoryService } from './payment-history.service.js';
 import { PaymentViewService } from './payment-view.service.js';
 import { PaymentSubjectService } from './payment-subject.service.js';
+import { PaymentReceiptsService } from './payment-receipts.service.js';
 import { PaymentsService } from './payments.service.js';
 import { ReceiptPdfService } from './receipt-pdf.service.js';
 import { StornoCashRepository } from './storno-cash.repository.js';
@@ -110,6 +111,7 @@ import { StudentBalancesService } from './student-balances.service.js';
     BillingService,
     BillingCron,
     PaymentsService,
+    PaymentReceiptsService,
     PaymentPreviewService,
     FirstMonthQuoteService,
     DiscountListService,

@@ -72,6 +72,9 @@ export function afterQuietHours(at: Date): Date {
   return tashkentInstant(hour < QUIET_TO_HOUR ? day : addDays(day, 1), morning);
 }
 
+/** `at` sokin soat (22:00–08:00, Toshkent) ichidami. */
+export const isQuietHour = (at: Date): boolean => afterQuietHours(at).getTime() !== at.getTime();
+
 /**
  * BR-31a: eski darsning davomati qoʻlda tuzatilsa hech kimga xabar ketmaydi — faqat bugungi va
  * kechagi dars (kechqurun belgilangani ertalab yetadi).

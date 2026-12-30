@@ -57,6 +57,7 @@ export class TestResultsNotifier implements OnModuleInit {
           branchId: test.branchId,
           dedupeKey: `test-result-${testId}-${r.studentId}-${p.userId}`,
           payload: {
+            night: 'defer',
             studentId: r.studentId,
             studentName: r.studentName,
             testTitle: test.title,

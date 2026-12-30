@@ -19,6 +19,8 @@ export interface FormProps {
   groups: readonly Option[];
   /** Tanlangan auditoriyadagi qabul qiluvchilar soni (server preview); `null` — yuklanmoqda. */
   recipients: number | null;
+  /** Hozir tun — eʼlon ertalab 08:00 da boradi. */
+  night?: boolean;
   onAudience: (target: AnnouncementTargetType, targetId: string | null) => void;
   onSend: (d: AnnouncementDraft) => void;
   onClose: () => void;
@@ -34,10 +36,12 @@ function Preview({
   title,
   body,
   recipients,
+  night,
 }: {
   title: string;
   body: string;
   recipients: number | null;
+  night?: boolean | undefined;
 }) {
   return (
     <div className="rounded-lg border border-border bg-surface-alt/50 p-3">
@@ -52,6 +56,11 @@ function Preview({
       {recipients !== null && (
         <p className="mt-2 text-xs text-text-muted">
           {recipients > 0 ? f.recipients.replace('{n}', String(recipients)) : f.noRecipients}
+        </p>
+      )}
+      {night && (
+        <p role="note" className="mt-2 text-xs font-medium text-text">
+          {f.night}
         </p>
       )}
     </div>
@@ -128,7 +137,7 @@ export function AnnouncementFormDrawer(p: FormProps) {
           />
           {errors.body && <span className="text-xs text-danger">{errors.body}</span>}
         </div>
-        <Preview title={d.title} body={d.body} recipients={p.recipients} />
+        <Preview title={d.title} body={d.body} recipients={p.recipients} night={p.night} />
         {p.error && (
           <p role="alert" className="text-danger">
             {p.error}

@@ -87,6 +87,7 @@ export function StaffAnnouncementNewPage() {
             courses={courses.data ?? []}
             count={audience.data?.recipientCount ?? null}
             blocked={audience.data?.blockedCount}
+            night={!!audience.data?.deliverAt}
             places={distinct(list.map((g) => g.place))}
             subjects={distinct(list.map((g) => g.subject))}
             saturday={nextSaturdayAt9(today)}

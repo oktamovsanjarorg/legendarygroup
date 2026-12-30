@@ -23,6 +23,7 @@ import { NotificationHistoryService } from './notification-history.service.js';
     NotificationCardService,
   ],
   exports: [
+    NotificationDeliveryService,
     NotificationsService,
     NotificationsRepository,
     NotificationHistoryService,

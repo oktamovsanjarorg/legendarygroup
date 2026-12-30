@@ -64,6 +64,7 @@ export const webF3CommMessages = {
       titleLabel: 'Sarlavha',
       bodyLabel: 'Xabar matni',
       bodyPlaceholder: 'Xabar matnini kiriting…',
+      night: 'Hozir tun: eʼlon ertalab 08:00 da boradi.',
       previewTelegram: 'Telegram koʻrinishi',
       previewTitle: 'Eʼlon sarlavhasi',
       previewBody: 'Xabar matni bu yerda koʻrinadi…',

@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { HttpStatus, Inject, Injectable, Optional } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type {
   CreatePaymentInput,
   PaymentDetail,
@@ -16,10 +16,9 @@ import { EnvService } from '../../config/env.service.js';
 import type { RequestUser } from '../auth/index.js';
 import { SettingsService } from '../settings/index.js';
 import { StudentScopeService } from '../students/index.js';
-import { TelegramOutbox } from '../telegram/index.js';
 import { BillingBalanceRepository } from './billing-balance.repository.js';
 import { BillingRepository } from './billing.repository.js';
-import { notifyPaymentReceipt, type PaymentReceiptNotice } from './payment-notify.js';
+import { type PaymentReceiptNotice, PaymentReceiptsService } from './payment-receipts.service.js';
 import { receiptYear } from './receipt-year.js';
 import { serializePayment } from './billing.serializer.js';
 import { PaymentCoverageService } from './payment-coverage.service.js';
@@ -54,7 +53,7 @@ export class PaymentsService {
     @Inject(EnvService) private readonly env: EnvService,
     @Inject(PaymentCoverageService) private readonly coverage: PaymentCoverageService,
     @Inject(SettingsService) private readonly settings: SettingsService,
-    @Optional() @Inject(TelegramOutbox) private readonly telegramOutbox?: TelegramOutbox,
+    @Inject(PaymentReceiptsService) private readonly receipts: PaymentReceiptsService,
   ) {}
 
   private paidAt(value: string | undefined): Date {
@@ -67,11 +66,11 @@ export class PaymentsService {
   /** `null` — sozlamada «Toʻlov qabul qilindi» oʻchirilgan (T-568): xabar yuborilmaydi. */
   private async notifyReceipt(
     n: Omit<PaymentReceiptNotice, 'verifyUrl'> & { verifyToken: string },
-  ): Promise<number | null> {
+  ): Promise<{ guardians: number; student: boolean } | null> {
     const { notices } = await this.settings.getSettings();
     if (!noticeAllowed(notices, 'guardian', 'billing_payment_confirmed')) return null;
     const { verifyToken, ...rest } = n;
-    return notifyPaymentReceipt(this.db, this.telegramOutbox, {
+    return this.receipts.sendReceipt({
       ...rest,
       verifyUrl: `${this.env.get('PUBLIC_APP_URL')}/verify/${verifyToken}`,
     });
@@ -143,7 +142,9 @@ export class PaymentsService {
 
     return {
       ...serializePayment(payment, receiptNumber, allocs, advance),
-      ...(notified === null ? {} : { guardiansNotified: notified }),
+      ...(notified === null
+        ? {}
+        : { guardiansNotified: notified.guardians, studentNotified: notified.student }),
     };
   }
 

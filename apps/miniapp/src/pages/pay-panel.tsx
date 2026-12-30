@@ -36,6 +36,7 @@ function Done(p: { payment: PaymentDetail; receipt: string; name: string; onFini
         receipt={p.receipt}
         cover={coverText(p.payment)}
         notified={p.payment.guardiansNotified}
+        toStudent={p.payment.studentNotified}
         onReceipt={() => pdf.mutate(p.receipt)}
         onFinish={p.onFinish}
       />

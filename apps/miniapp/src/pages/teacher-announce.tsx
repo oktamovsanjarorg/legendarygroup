@@ -55,6 +55,7 @@ export function TeacherAnnouncePage() {
           <AnnounceView
             groupName={groupQuery.data?.group.name ?? ''}
             recipients={preview.recipientCount}
+            night={!!preview.deliverAt}
             sending={sendMutation.isPending || picker.state.kind === 'uploading'}
             fileName={picker.state.kind === 'ready' ? picker.state.name : undefined}
             onAttach={picker.open}

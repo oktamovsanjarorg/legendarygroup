@@ -67,6 +67,7 @@ export class AnnouncementDispatcher implements OnModuleInit {
       branchId: a.branchId,
       dedupeKey: `announcement-${a.id}-${r.userId}`,
       payload: {
+        night: 'defer',
         title: a.title,
         body: a.body,
         ...(a.fileId ? { fileId: a.fileId, fileType: a.fileType, fileName: a.title } : {}),

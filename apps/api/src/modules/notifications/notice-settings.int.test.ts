@@ -8,11 +8,14 @@ import {
 import {
   auditLogs,
   closeDb,
+  courses,
   createDb,
   type Database,
+  groups,
   notifications,
   seed,
   students,
+  teacherComments,
   users,
 } from '@lg/db';
 import { formatDateToYmd } from '@lg/domain';
@@ -163,6 +166,28 @@ describe('BR-54: sozlash, haftalik kun va eʼlon', () => {
   it('haftalik hisobot faqat belgilangan kuni, hammaga; oʻchirilsa — umuman yoʻq', async () => {
     const digest = t.app.get(ParentDigestService);
     const today = isoWeekday(formatDateToYmd(new Date()));
+    // Maʼlumotsiz hafta yuborilmaydi — ustoz izohi yoziladi.
+    const [course] = await db
+      .insert(courses)
+      .values({ name: 'Kimyo', defaultMonthlyPrice: 1n, lessonDurationMin: 60 })
+      .returning();
+    const [group] = await db
+      .insert(groups)
+      .values({
+        courseId: course!.id,
+        name: 'K1',
+        monthlyPrice: 1n,
+        maxStudents: 5,
+        startDate: '2026-09-01',
+        gradingConfig: { scale: '0_5', kinds: ['homework'] },
+      })
+      .returning();
+    await db.insert(teacherComments).values({
+      studentId,
+      groupId: group!.id,
+      text: 'Faol',
+      createdBy: userOf.guardian,
+    });
     await patch({ weeklyReportDay: (today % 7) + 1 });
     expect(await digest.dispatchWeeklyDue()).toBe(0);
     await patch({ weeklyReportDay: today, guardian: { weekly_parent_report: false } });
