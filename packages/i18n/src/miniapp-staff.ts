@@ -58,7 +58,7 @@ export const staffMessages = {
       joinRequests: 'Yangi oʻquvchilar',
       leads: 'Qiziqqanlar',
       linkRequests: 'Bogʻlanish soʻrovlari',
-      parentless: 'Ota-onasiz oʻquvchilar',
+      parentless: 'Ota-onasi botda yoʻq',
       chat: 'Xabarlar',
       announcements: 'Eʼlonlar',
       undelivered: 'Yetib bormagan xabarlar',

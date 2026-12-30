@@ -14,7 +14,7 @@ export const studentListMessages = {
     all: 'Hammasi {n}',
     group: '{group} {n}',
     marksLabel: 'Eʼtibor kerak',
-    marks: { debt: 'Qarzdor', noParent: 'Ota-onasiz', noGroup: 'Guruhsiz' },
+    marks: { debt: 'Qarzdor', noParent: 'Botda yoʻq', noGroup: 'Guruhsiz' },
     /** Qatordagi gaplar. */
     noGroup: 'guruhsiz',
     frozen: 'muzlatilgan',

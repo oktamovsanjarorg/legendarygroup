@@ -55,7 +55,7 @@ export const chatUiMessages = {
     tags: {
       debtor: 'qarzdor',
       unlinked: 'ulanmagan',
-      noParent: 'ota-onasi yoʻq',
+      noParent: 'ota-onasi botda yoʻq',
       free: 'tekin',
       fresh: 'yangi',
       left: 'ketgan',

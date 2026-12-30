@@ -3,43 +3,40 @@ import { useHaptic } from '@lg/ui-tg';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { QueryView } from '../data/query-view.js';
-import { useGuardianCoverage, useSendGuardianSheet } from '../data/staff-parentless.js';
+import { useGuardianCoverage, useRemindParents } from '../data/staff-parentless.js';
 import { ParentlessView } from '../screens/staff/parentless.js';
 import { ErrorNotice } from './notice.js';
 
-/** F-01 «Ota-onasiz oʻquvchilar» (Q-9 a): guruhlar boʻyicha son va QR varaq. */
+/** F-01 «Ota-onasi botda yoʻq» (Q-9 a). */
 export function StaffParentlessPage() {
   const navigate = useNavigate();
   const haptic = useHaptic();
   const query = useGuardianCoverage();
-  const send = useSendGuardianSheet();
-  const [busy, setBusy] = useState<string | null>(null);
+  const remind = useRemindParents();
   const [note, setNote] = useState<string | null>(null);
-  const sheet = (groupId: string) => {
-    setBusy(groupId);
+  const send = () => {
     setNote(null);
-    send.mutate(groupId, {
+    remind.mutate(undefined, {
       onSuccess: (r) => {
         haptic.success();
-        setNote(t.parentless.sent.replace('{n}', String(r.count)));
+        setNote(t.parentless.reminded.replace('{n}', String(r.count)));
       },
-      onSettled: () => setBusy(null),
     });
   };
   return (
     <>
+      <ErrorNotice error={remind.error} />
       <QueryView query={query}>
         {(data) => (
           <ParentlessView
             data={data}
-            busyGroupId={busy}
+            busy={remind.isPending}
             note={note}
-            onSheet={sheet}
-            onList={() => void navigate({ to: '/staff/search' })}
+            onRemind={send}
+            onGroup={(id) => void navigate({ to: '/staff/parentless/$id', params: { id } })}
           />
         )}
       </QueryView>
-      <ErrorNotice error={send.error} />
     </>
   );
 }
