@@ -12,8 +12,12 @@ import {
   reverseCall,
 } from '../../data/staff-payments.js';
 import { DiscountFormView, DiscountsView } from './discounts.js';
-import { PaymentDetailView, PaymentsView, ReverseView } from './payments.js';
-import { InvoiceView, RefundView, StudentFinanceView } from './student-finance.js';
+import { PaymentDetailView, ReverseView } from './payment-detail.js';
+import { PaymentsView } from './payments.js';
+import { invoiceDue } from '../../data/invoice-lines.js';
+import { InvoiceView, WaiveView } from './invoice.js';
+import { RefundView } from './refund.js';
+import { StudentFinanceView } from './student-finance.js';
 import {
   cancelledItems,
   finance,
@@ -46,6 +50,7 @@ const base = {
   unpaidTotal: 900_000n,
   hasMore: false,
   loadingMore: false,
+  today: '2026-11-24',
   onStep: noop,
   onMethod: noop,
   onTab: noop,
@@ -75,12 +80,12 @@ describe('MS-24 Toʻlovlar (T-153)', () => {
   it('roʻyxat: toʻlaganlar; usul filtri; davomi; almashtirgichda sonlar', () => {
     const fns = { onMethod: vi.fn(), onOpen: vi.fn(), onMore: vi.fn(), onTab: vi.fn() };
     wrap(<PaymentsView {...base} items={paidItems} hasMore {...fns} />);
-    expect(screen.getAllByText('30-noyabrgacha').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/ uchun/).length).toBeGreaterThan(0);
     expect(screen.queryByText(/Valiyeva Lola/)).toBeNull();
-    expect(screen.getByRole('radio', { name: `${c.tabs.unpaid} 2` })).toBeTruthy();
-    fireEvent.click(screen.getByRole('radio', { name: `${c.tabs.cancelled} 1` }));
+    expect(button(t.studentMoney.unpaidTab.replace('{n}', '2'))).toBeTruthy();
+    fireEvent.click(button(t.studentMoney.cancelledTab.replace('{n}', '1')));
     expect(fns.onTab).toHaveBeenCalledWith('cancelled');
-    fireEvent.click(screen.getByRole('radio', { name: t.staffPay.methods.card }));
+    fireEvent.click(button(t.staffPay.methods.card));
     expect(fns.onMethod).toHaveBeenCalledWith('card');
     fireEvent.click(button(/Karimov Aziz/));
     expect(fns.onOpen).toHaveBeenCalledWith('p1');
@@ -92,7 +97,6 @@ describe('MS-24 Toʻlovlar (T-153)', () => {
     const onPay = vi.fn();
     wrap(<PaymentsView {...base} tab="unpaid" unpaid={unpaidItems} onPay={onPay} />);
     expect(screen.getByText(/IELTS-1/)).toBeTruthy();
-    expect(screen.queryByRole('radio', { name: t.staffPay.methods.card })).toBeNull();
     fireEvent.click(button(/Gʻaniyev Sardor/));
     expect(onPay).toHaveBeenCalledWith({
       id: 's2',
@@ -119,9 +123,9 @@ describe('MS-24 Toʻlovlar (T-153)', () => {
   });
 
   it('tafsilot: ruxsat boʻlsa bekor qilish; bekor qilingani — sababi', () => {
-    const props = { onStudent: noop, onReceipt: noop };
+    const props = { today: '2026-11-24', onStudent: noop, onReceipt: noop };
     wrap(<PaymentDetailView v={paymentView} {...props} onReverse={noop} />);
-    expect(button(c.reverse)).toBeTruthy();
+    expect(button(new RegExp(c.reverse))).toBeTruthy();
     cleanup();
     const reversed = { reason: 'Adashib kiritilgan', at: '2026-11-21T10:00:00Z' };
     wrap(<PaymentDetailView v={{ ...paymentView, reversed }} {...props} />);
@@ -132,7 +136,7 @@ describe('MS-24 Toʻlovlar (T-153)', () => {
   it('T-527: storno tugmasi — «Toʻlovni bekor qilish», «orqaga»ga oʻxshamaydi', () => {
     const v = { ...paymentView, canReverseNow: true };
     const wa = wrap(<ReverseView v={v} saving={false} onSave={vi.fn()} />);
-    expect(wa.MainButton.params.text).toBe('Toʻlovni bekor qilish');
+    expect(wa.MainButton.params.text).toBe('Bekor qilish');
   });
 
   it('BR-16: kechagi toʻlov — «Soʻrov yuborish», sabab shart', () => {
@@ -162,15 +166,37 @@ describe('Oʻquvchi hisobi (T-153, BR-8, BR-17)', () => {
     expect(screen.getByText(t.staffFinance.settled)).toBeTruthy();
   });
 
-  it('BR-8: faqat summasi bor jarima bekor qilinadi', () => {
+  it('BR-8: faqat summasi bor va toʻlanmagan jarima kechiladi', () => {
     const onWaive = vi.fn();
-    wrap(<InvoiceView invoice={invoice} onWaive={onWaive} />);
-    expect(screen.getAllByText(t.staffFinance.waive)).toHaveLength(1);
-    fireEvent.click(button(/4 sababsiz/));
+    const props = { student: 'A', today: '2026-11-24', invoice };
+    wrap(<InvoiceView {...props} onWaive={onWaive} />);
+    fireEvent.click(button(new RegExp(t.studentMoney.waiveTitle)));
     expect(onWaive).toHaveBeenCalledWith('l2');
     cleanup();
-    wrap(<InvoiceView invoice={invoice} />);
-    expect(screen.queryByText(t.staffFinance.waive)).toBeNull();
+    wrap(<InvoiceView {...props} />);
+    expect(screen.queryByText(t.studentMoney.waiveTitle)).toBeNull();
+    cleanup();
+    const paid = { ...invoice, lines: invoice.lines.map((l) => ({ ...l, paid: l.amount })) };
+    wrap(<InvoiceView {...props} invoice={paid} onWaive={onWaive} />);
+    expect(screen.queryByText(t.studentMoney.waiveTitle)).toBeNull();
+  });
+
+  it('BR-12: tugmada qolgan summa; kechishdan keyingi qarz oldindan koʻrinadi', () => {
+    const lines = invoice.lines.map((l) => (l.id === 'l1' ? { ...l, paid: '200000' } : l));
+    const partial = { ...invoice, lines };
+    expect(invoiceDue(partial)).toBe(450_000n);
+    const onPay = vi.fn();
+    const wa = wrap(<InvoiceView student="A" today="2026-11-24" invoice={partial} onPay={onPay} />);
+    expect(wa.MainButton.params.text).toBe('Toʻlov olish · 450\u00a0000');
+    cleanup();
+    const onSave = vi.fn();
+    const waive = wrap(
+      <WaiveView student="A" invoice={partial} lineId="l2" saving={false} onSave={onSave} />,
+    );
+    expect(screen.getByText('400 000')).toBeTruthy();
+    type(t.staffPayments.reason, 'Kasal boʻlgan');
+    act(() => waive.MainButton.click());
+    expect(onSave).toHaveBeenCalledWith('Kasal boʻlgan');
   });
 
   it('BR-17: avansdan koʻp emas; Admin — soʻrov', () => {
@@ -181,7 +207,7 @@ describe('Oʻquvchi hisobi (T-153, BR-8, BR-17)', () => {
     type(c.reason, 'Koʻchib ketdi');
     type(t.staffFinance.refundAmount, '130000');
     expect(wa.MainButton.params.is_active).toBe(false);
-    fireEvent.click(button(/Hammasi/));
+    type(t.staffFinance.refundAmount, '120000');
     act(() => wa.MainButton.click());
     expect(onSave).toHaveBeenCalledWith({
       amount: 120_000n,

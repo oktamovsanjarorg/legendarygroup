@@ -14,6 +14,8 @@ export interface BottomButtonOptions {
   visible?: boolean;
   /** Yonida «Asosiy» chiqmaydi: test ishlayotgan oʻquvchi bilmasdan chiqib ketmasin. */
   alone?: boolean;
+  /** Qaytarib boʻlmas amal («Bekor qilish», «Ketdi»): tugma qizil. */
+  danger?: boolean;
 }
 
 export type BottomSlot = 'main' | 'secondary';
@@ -25,6 +27,7 @@ export interface BottomButtonState {
   loading: boolean;
   visible: boolean;
   alone: boolean;
+  danger: boolean;
   /** Oʻchiq yoki yuklanayotgan boʻlsa — hech narsa qilmaydi. */
   press: () => void;
 }
@@ -105,7 +108,8 @@ export function useBottomState(): BottomState {
  * boʻsh joy koʻrinmaydi. Passiv hududdagi (chap roʻyxat) ekran tugma koʻrsatmaydi.
  */
 export function useBottomButton(slot: BottomSlot, opts: BottomButtonOptions): void {
-  const { text, disabled = false, loading = false, visible = true, alone = false } = opts;
+  const { text, disabled = false, loading = false, visible = true } = opts;
+  const { alone = false, danger = false } = opts;
   const store = bottomButtonsOf(useWebApp());
   const passive = useContext(PassiveContext);
   const owner = useRef({}).current;
@@ -116,8 +120,8 @@ export function useBottomButton(slot: BottomSlot, opts: BottomButtonOptions): vo
     const press = () => {
       if (!loading && !disabled) latest.current();
     };
-    store.put(slot, owner, { text, disabled, loading, visible, alone, press });
-  }, [store, slot, owner, passive, text, disabled, loading, visible, alone]);
+    store.put(slot, owner, { text, disabled, loading, visible, alone, danger, press });
+  }, [store, slot, owner, passive, text, disabled, loading, visible, alone, danger]);
   useLayoutEffect(() => {
     if (passive) return;
     return () => store.put(slot, owner, null);

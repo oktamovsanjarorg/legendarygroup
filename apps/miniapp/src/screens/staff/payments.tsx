@@ -1,32 +1,25 @@
-import type {
-  PaymentHistory,
-  PaymentHistoryItem,
-  PaymentMethod,
-  PaymentView,
-  UnpaidItem,
-} from '@lg/contracts';
-import { formatDateTime, formatMoney, formatPeriod, miniappMessages as t, toYmd } from '@lg/i18n';
+import type { PaymentHistory, PaymentHistoryItem, PaymentMethod, UnpaidItem } from '@lg/contracts';
+import { capitalize, formatDateTime, miniappMessages as t, monthName, toYmd } from '@lg/i18n';
 import {
+  Avatar,
+  HeroCard,
   InlineButton,
   ListItem,
-  MoneyText,
+  MonthSwitch,
+  PillChoice,
   Section,
-  Segmented,
   type SortState,
-  StatusChip,
-  TextArea,
-  useMainButton,
 } from '@lg/ui-tg';
-import { FileText, Undo2, UserRound } from 'lucide-react';
 import { useState } from 'react';
-import { untilText } from '../../data/day-text.js';
+import { dayText } from '../../data/day-text.js';
 import type { PaymentSort } from '../../data/staff-payments.js';
-import { EmptyRow, Fields, InfoSection, Pair, Screen } from './form-kit.js';
-import { PeriodBar } from './kit.js';
+import { EmptyRow, Screen } from './form-kit.js';
+import { Amount, sum } from './money-kit.js';
 import { rangeText } from './pay-months.js';
 import { PaymentsTable } from './payments-table.js';
 
 const c = t.staffPayments;
+const m = t.studentMoney;
 const ALL = 'all';
 export const METHODS = [
   'cash',
@@ -39,25 +32,14 @@ export const METHODS = [
 export const coverText = (x: { coversFrom: string | null; coversUntil: string | null }) =>
   x.coversFrom && x.coversUntil ? rangeText({ from: x.coversFrom, until: x.coversUntil }) : null;
 
-/** Qisqa: toʻliq davr va chek raqami — toʻlov ichida (telefonda kesilib qolardi). */
-function RowText({ i, prefix }: { i: PaymentHistoryItem; prefix: string }) {
-  const paidAt = new Date(i.paidAt);
-  const kind = i.kind === 'payment' ? t.staffPay.methods[i.method] : c.kinds[i.kind];
-  return (
-    <>
-      {`${prefix}${formatDateTime(paidAt)} · ${kind}`}
-      {i.coversUntil && (
-        <>
-          {' · '}
-          <span className="whitespace-nowrap">{untilText(i.coversUntil, toYmd(paidAt))}</span>
-        </>
-      )}
-    </>
-  );
+/** «yanvar uchun», «dekabr–yanvar uchun». */
+function monthsText(i: PaymentHistoryItem): string | null {
+  if (!i.coversFrom || !i.coversUntil) return null;
+  const [from, to] = [monthName(i.coversFrom), monthName(i.coversUntil)];
+  return m.forPeriod.replace('{months}', from === to ? from : `${from}–${to}`);
 }
 
 export type PaymentTab = 'paid' | 'unpaid' | 'cancelled';
-const TABS = ['paid', 'unpaid', 'cancelled'] as const satisfies readonly PaymentTab[];
 
 export interface PaymentsViewProps {
   period: string;
@@ -73,6 +55,8 @@ export interface PaymentsViewProps {
   unpaidTotal: bigint;
   hasMore: boolean;
   loadingMore: boolean;
+  /** Bugun (`YYYY-MM-DD`) — kun sarlavhalari uchun. */
+  today: string;
   onStep: (step: -1 | 1) => void;
   onMethod: (m: PaymentMethod | null) => void;
   onTab: (tab: PaymentTab) => void;
@@ -98,12 +82,10 @@ export const cancelledRow = (i: PaymentHistoryItem) =>
     .filter(Boolean)
     .join(' · ');
 
-const SumCard = (p: { label: string; amount: bigint }) => (
-  <div className="flex items-center justify-between rounded-xl bg-bg p-4 desk:border desk:border-border">
-    <span className="text-sm text-text-muted">{p.label}</span>
-    <MoneyText amount={p.amount} className="text-xl font-bold" />
-  </div>
-);
+function rowText(i: PaymentHistoryItem, cancelledTab: boolean): string {
+  const kind = i.kind === 'payment' ? t.staffPay.methods[i.method] : c.kinds[i.kind];
+  return [cancelledTab ? cancelledRow(i) : null, kind, monthsText(i)].filter(Boolean).join(' · ');
+}
 
 function UnpaidRows(p: Pick<PaymentsViewProps, 'unpaid' | 'onPay'>) {
   if (p.unpaid.length === 0) return <EmptyRow text={c.emptyUnpaid} />;
@@ -112,9 +94,10 @@ function UnpaidRows(p: Pick<PaymentsViewProps, 'unpaid' | 'onPay'>) {
       {p.unpaid.map((i) => (
         <ListItem
           key={`${i.studentId}-${i.group}`}
-          title={<span className="text-lg font-semibold leading-snug">{i.student}</span>}
+          before={<Avatar name={i.student} />}
+          title={i.student}
           subtitle={i.group}
-          after={<MoneyText amount={BigInt(i.remaining)} className="font-semibold" />}
+          after={<Amount value={BigInt(i.remaining)} />}
           chevron={p.onPay !== undefined}
           onClick={p.onPay ? () => p.onPay?.({ id: i.studentId, name: i.student }) : undefined}
         />
@@ -123,183 +106,118 @@ function UnpaidRows(p: Pick<PaymentsViewProps, 'unpaid' | 'onPay'>) {
   );
 }
 
+/** Ketma-ket kelgan bir kunlik yozuvlar; boshqa tartibda (summa, ism) — bitta roʻyxat. */
+function byDay(items: readonly PaymentHistoryItem[], grouped: boolean) {
+  const days: { day: string; items: PaymentHistoryItem[] }[] = [];
+  for (const i of items) {
+    const day = grouped ? toYmd(new Date(i.paidAt)) : '';
+    const last = days.at(-1);
+    if (last?.day === day) last.items.push(i);
+    else days.push({ day, items: [i] });
+  }
+  return days;
+}
+
+function dayTitle(day: string, today: string): string {
+  if (day === today) return m.today;
+  return capitalize(dayText(day, today));
+}
+
 function HistoryRows(p: PaymentsViewProps) {
   const cancelledTab = p.tab === 'cancelled';
   if (p.items.length === 0) return <EmptyRow text={cancelledTab ? c.emptyCancelled : c.empty} />;
-  return (
-    <Section columns>
-      {p.items.map((i) => (
+  const grouped = (p.sort?.key ?? 'date') === 'date';
+  return byDay(p.items, grouped).map(({ day, items }) => (
+    <Section key={day || items[0]?.id} title={day ? dayTitle(day, p.today) : undefined} columns>
+      {items.map((i) => (
         <ListItem
           key={i.id}
           selected={i.id === p.openId}
+          before={<Avatar name={i.student} />}
           title={i.student}
-          subtitle={<RowText i={i} prefix={cancelledTab ? `${cancelledRow(i)} · ` : ''} />}
-          after={<MoneyText amount={BigInt(i.amount)} />}
+          subtitle={rowText(i, cancelledTab)}
+          after={<Amount value={BigInt(i.amount)} />}
           onClick={() => p.onOpen(i.id)}
         />
       ))}
     </Section>
+  ));
+}
+
+/** Oy jami: tushgani (usul tanlansa — shu usulda) yoki toʻlamaganlarda qolgan qarz. */
+function Totals(p: PaymentsViewProps) {
+  if (p.tab === 'cancelled') return null;
+  const unpaid = p.tab === 'unpaid';
+  return (
+    <HeroCard
+      cells={[
+        {
+          key: 'sum',
+          value: sum(unpaid ? p.unpaidTotal : p.total),
+          label: unpaid ? m.remaining : m.income,
+        },
+        {
+          key: 'count',
+          value: String(unpaid ? p.counts.unpaid : p.counts.paid),
+          label: unpaid ? m.students : m.payments,
+        },
+      ]}
+    />
   );
 }
 
-/** MS-24 Toʻlovlar tarixi: toʻlaganlar · toʻlamaganlar · bekor qilinganlar (oy boʻyicha). */
+type Filter = typeof ALL | PaymentMethod | 'unpaid' | 'cancelled';
+
+function Filters(p: PaymentsViewProps) {
+  const value: Filter = p.tab === 'paid' ? (p.method ?? ALL) : p.tab;
+  const options: { value: Filter; label: string }[] = [
+    { value: ALL, label: c.allMethods },
+    // «Boshqa» — faqat shu oyda shunday toʻlov boʻlsa.
+    ...METHODS.filter(
+      (v) => v !== 'other' || value === v || (p.byMethod?.other ?? '0') !== '0',
+    ).map((v) => ({ value: v, label: t.staffPay.methods[v] })),
+    { value: 'unpaid', label: m.unpaidTab.replace('{n}', String(p.counts.unpaid)) },
+    { value: 'cancelled', label: m.cancelledTab.replace('{n}', String(p.counts.cancelled)) },
+  ];
+  const pick = (v: Filter | null) => {
+    // Tanlangani qayta bosilsa — «Hammasi».
+    const next = v ?? ALL;
+    if (next === 'unpaid' || next === 'cancelled') return p.onTab(next);
+    p.onTab('paid');
+    p.onMethod(next === ALL ? null : next);
+  };
+  return <PillChoice label={c.tabsLabel} value={value} options={options} onChange={pick} />;
+}
+
+/** MS-24 Toʻlovlar tarixi: oy, jami, filtr, kunlarga ajratilgan roʻyxat. */
 export function PaymentsView(p: PaymentsViewProps) {
   // Jadvaldan yuqorida: toʻlov yonida ochilib yopilganda ham tartib qoladi.
   const [unpaidSort, setUnpaidSort] = useState<SortState>({ key: 'name', dir: 'asc' });
   if (p.table) return <PaymentsTable {...p} unpaidSort={unpaidSort} onUnpaidSort={setUnpaidSort} />;
+  const month = capitalize(monthName(p.period));
   return (
-    <Screen title={c.title}>
-      <Pair
-        left={
-          <>
-            <PeriodBar period={p.period} current={p.current} onStep={p.onStep} />
-            <Segmented<PaymentTab>
-              label={c.tabsLabel}
-              value={p.tab}
-              options={TABS.map((v) => ({ value: v, label: `${c.tabs[v]} ${p.counts[v]}` }))}
-              onChange={p.onTab}
-            />
-          </>
-        }
-        right={<Totals {...p} />}
-      />
+    <Screen
+      title={c.title}
+      action={
+        <MonthSwitch
+          label={
+            p.period.slice(0, 4) === p.current.slice(0, 4)
+              ? month
+              : `${month} ${p.period.slice(0, 4)}`
+          }
+          prevLabel={t.staffKit.prevMonth}
+          nextLabel={t.staffKit.nextMonth}
+          nextDisabled={p.period >= p.current}
+          onStep={p.onStep}
+        />
+      }
+    >
+      <Totals {...p} />
+      <Filters {...p} />
       {p.tab === 'unpaid' ? <UnpaidRows {...p} /> : <HistoryRows {...p} />}
       {p.tab !== 'unpaid' && p.hasMore && (
         <InlineButton onClick={() => !p.loadingMore && p.onMore()}>{c.more}</InlineButton>
       )}
-    </Screen>
-  );
-}
-
-/** Usul va jami tushum; «Toʻlamaganlar»da — qolgan qarz; bekor qilinganlarda yoʻq. */
-function Totals(p: PaymentsViewProps) {
-  if (p.tab === 'unpaid')
-    return p.unpaid.length > 0 && <SumCard label={c.remaining} amount={p.unpaidTotal} />;
-  if (p.tab === 'cancelled') return null;
-  return (
-    <>
-      <Segmented
-        label={c.method}
-        value={p.method ?? ALL}
-        options={[
-          { value: ALL, label: c.allMethods },
-          ...METHODS.map((m) => ({ value: m, label: t.staffPay.methods[m] })),
-        ]}
-        onChange={(v) => p.onMethod(v === ALL ? null : (v as PaymentMethod))}
-      />
-      <SumCard label={c.net} amount={p.total} />
-    </>
-  );
-}
-
-function Actions(p: Pick<PaymentViewProps, 'v' | 'onReceipt' | 'onReverse' | 'onStudent'>) {
-  return (
-    <Section>
-      <ListItem
-        before={<UserRound className="size-5" aria-hidden />}
-        title={p.v.studentName}
-        subtitle={c.student}
-        chevron
-        onClick={p.onStudent}
-      />
-      {p.v.receiptNumber && (
-        <ListItem
-          before={<FileText className="size-5" aria-hidden />}
-          title={c.openReceipt}
-          onClick={p.onReceipt}
-        />
-      )}
-      {p.onReverse && (
-        <ListItem
-          before={<Undo2 className="size-5 text-danger" aria-hidden />}
-          title={<span className="text-danger">{c.reverse}</span>}
-          chevron
-          onClick={p.onReverse}
-        />
-      )}
-    </Section>
-  );
-}
-
-export interface PaymentViewProps {
-  v: PaymentView;
-  onStudent: () => void;
-  onReceipt: () => void;
-  /** Musbat, bekor qilinmagan toʻlov va ruxsat bor. */
-  onReverse?: () => void;
-}
-
-/** MS-24a Toʻlov tafsiloti (FR-PAY-6/8/9). */
-export function PaymentDetailView(p: PaymentViewProps) {
-  const { v } = p;
-  return (
-    <Screen title={c.kinds[v.kind]} subtitle={formatDateTime(new Date(v.paidAt))}>
-      <div className="flex items-center justify-between rounded-xl bg-bg p-4">
-        <MoneyText amount={BigInt(v.amount)} className="text-2xl font-bold" />
-        {v.reversed && <StatusChip tone="danger">{c.cancelled}</StatusChip>}
-      </div>
-      {v.reversed && (
-        <p className="rounded-xl bg-danger-bg p-4 text-sm text-danger">
-          {c.reversedAt.replace('{time}', formatDateTime(new Date(v.reversed.at)))}
-          <br />
-          {v.reversed.reason}
-        </p>
-      )}
-      <InfoSection
-        items={[
-          { label: c.coverage, value: coverText(v) },
-          { label: c.method, value: t.staffPay.methods[v.method] },
-          { label: c.receipt, value: v.receiptNumber },
-          {
-            label: c.by,
-            value: [v.createdBy, v.viaSubmission && c.viaSubmission].filter(Boolean).join(' · '),
-          },
-        ]}
-      />
-      {v.allocations.length > 0 && (
-        <Section title={c.allocation}>
-          {v.allocations.map((a) => (
-            <ListItem
-              key={a.period}
-              title={formatPeriod(a.period)}
-              after={<MoneyText amount={BigInt(a.amount)} />}
-            />
-          ))}
-        </Section>
-      )}
-      <Actions {...p} />
-    </Screen>
-  );
-}
-
-/** Storno: sabab majburiy; bugungi boʻlmasa — Directorga soʻrov. */
-export function ReverseView(p: {
-  v: Pick<PaymentView, 'amount' | 'studentName' | 'canReverseNow'>;
-  saving: boolean;
-  onSave: (reason: string) => void;
-}) {
-  const [text, setText] = useState('');
-  const reason = text.trim();
-  useMainButton({
-    text: p.v.canReverseNow ? c.doReverse : c.sendRequest,
-    disabled: reason.length < 3,
-    loading: p.saving,
-    onClick: () => p.onSave(reason),
-  });
-  return (
-    <Screen
-      title={c.reverseTitle}
-      subtitle={`${p.v.studentName} · ${formatMoney(BigInt(p.v.amount))}`}
-    >
-      <Fields footer={p.v.canReverseNow ? c.reverseHint : c.reverseRequestHint}>
-        <TextArea
-          label={c.reason}
-          rows={3}
-          maxLength={500}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-        />
-      </Fields>
     </Screen>
   );
 }

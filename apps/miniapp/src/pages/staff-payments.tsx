@@ -1,4 +1,4 @@
-import type { PaymentMethod } from '@lg/contracts';
+import type { PaymentMethod, PaymentView } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { useWide } from '@lg/ui-tg';
 import { useNavigate, useParams } from '@tanstack/react-router';
@@ -25,14 +25,10 @@ import {
 import { useStudentCard } from '../data/staff.js';
 import type { PayTarget } from '../data/use-pay-form.js';
 import { DiscountFormView, DiscountsView } from '../screens/staff/discounts.js';
-import { ReasonView } from '../screens/staff/lead-forms.js';
-import {
-  PaymentDetailView,
-  PaymentsView,
-  type PaymentTab,
-  ReverseView,
-} from '../screens/staff/payments.js';
-import { InvoiceView, RefundView } from '../screens/staff/student-finance.js';
+import { InvoiceView, WaiveView } from '../screens/staff/invoice.js';
+import { PaymentDetailView, ReverseView } from '../screens/staff/payment-detail.js';
+import { PaymentsView, type PaymentTab } from '../screens/staff/payments.js';
+import { RefundView } from '../screens/staff/refund.js';
 import { useMe } from '../session/session.js';
 import { ErrorNotice, OkNotice } from './notice.js';
 import { PaySheet } from './pay-sheet.js';
@@ -43,7 +39,8 @@ const f = t.staffFinance;
 export function StaffPaymentsPage() {
   const navigate = useNavigate();
   const canPay = useMe().permissions.includes('payment.create');
-  const current = useClock().today().slice(0, 7);
+  const today = useClock().today();
+  const current = today.slice(0, 7);
   const { id: openId } = useParams({ strict: false });
   const wide = useWide();
   const table = !useNarrowList() && wide;
@@ -62,6 +59,7 @@ export function StaffPaymentsPage() {
           <PaymentsView
             period={period}
             current={current}
+            today={today}
             method={method}
             tab={tab}
             openId={openId}
@@ -97,6 +95,7 @@ export function StaffPaymentPage() {
   const navigate = useNavigate();
   const { permissions } = useMe();
   const pdf = useReceiptPdf();
+  const today = useClock().today();
   // Bugungi emas — Adminda soʻrov yoʻli (02 §5); soʻrov `payment.create` bilan yuboriladi.
   const canAsk = permissions.includes('payment.reverse') && permissions.includes('payment.create');
   return (
@@ -107,6 +106,8 @@ export function StaffPaymentPage() {
           <OkNotice text={pdf.isSuccess ? t.receiptSent : null} />
           <PaymentDetailView
             v={v}
+            today={today}
+            sending={pdf.isPending}
             onStudent={() =>
               void navigate({ to: '/staff/student/$id', params: { id: v.studentId } })
             }
@@ -123,47 +124,58 @@ export function StaffPaymentPage() {
   );
 }
 
-export function StaffReversePage() {
-  const { id } = useParams({ from: '/staff/payments/$id/reverse' });
+function ReverseForm({ v }: { v: PaymentView }) {
   const navigate = useNavigate();
   const call = useStaffCall();
   const [sent, setSent] = useState(false);
-  const back = () => void navigate({ to: '/staff/payments/$id', params: { id }, replace: true });
+  const summary = useStudentFinance(v.studentId).data?.summary;
+  const back = () =>
+    void navigate({ to: '/staff/payments/$id', params: { id: v.id }, replace: true });
+  if (sent) return <OkNotice text={t.staffPayments.requestSent} />;
   return (
-    <QueryView query={usePaymentView(id)}>
-      {(v) =>
-        sent ? (
-          <OkNotice text={t.staffPayments.requestSent} />
-        ) : (
-          <>
-            <ErrorNotice error={call.error} />
-            <ReverseView
-              v={v}
-              saving={call.isPending}
-              onSave={(reason) =>
-                call.mutate(reverseCall(id, reason, v.canReverseNow), {
-                  onSuccess: () => (v.canReverseNow ? back() : setSent(true)),
-                })
-              }
-            />
-          </>
-        )
-      }
-    </QueryView>
+    <>
+      <ErrorNotice error={call.error} />
+      <ReverseView
+        v={v}
+        balance={
+          summary && { debt: BigInt(summary.totalDebt), advance: BigInt(summary.totalAdvance) }
+        }
+        saving={call.isPending}
+        onSave={(reason) =>
+          call.mutate(reverseCall(v.id, reason, v.canReverseNow), {
+            onSuccess: () => (v.canReverseNow ? back() : setSent(true)),
+          })
+        }
+      />
+    </>
   );
+}
+
+export function StaffReversePage() {
+  const { id } = useParams({ from: '/staff/payments/$id/reverse' });
+  return <QueryView query={usePaymentView(id)}>{(v) => <ReverseForm v={v} />}</QueryView>;
 }
 
 export function StaffInvoicePage() {
   const { id, invoiceId } = useParams({ from: '/staff/student/$id/invoice/$invoiceId' });
   const navigate = useNavigate();
-  const canWaive = useMe().permissions.includes('penalty.waive');
+  const { permissions } = useMe();
+  const today = useClock().today();
+  const student = useStudentCard(id).data?.student.fullName ?? '';
   return (
     <QueryView query={useInvoice(invoiceId)}>
       {(invoice) => (
         <InvoiceView
+          student={student}
+          today={today}
           invoice={invoice}
+          onPay={
+            permissions.includes('payment.create')
+              ? () => void navigate({ to: '/staff/student/$id/pay', params: { id } })
+              : undefined
+          }
           onWaive={
-            canWaive
+            permissions.includes('penalty.waive')
               ? (lineId) =>
                   void navigate({
                     to: '/staff/student/$id/invoice/$invoiceId/waive/$lineId',
@@ -181,21 +193,25 @@ export function StaffWaivePage() {
   const params = useParams({ from: '/staff/student/$id/invoice/$invoiceId/waive/$lineId' });
   const navigate = useNavigate();
   const call = useStaffCall();
+  const student = useStudentCard(params.id).data?.student.fullName ?? '';
   const path = `/billing/invoices/${params.invoiceId}/lines/${params.lineId}/waive`;
   const back = () =>
     void navigate({ to: '/staff/student/$id/invoice/$invoiceId', params, replace: true });
   return (
-    <>
-      <ErrorNotice error={call.error} />
-      <ReasonView
-        title={f.waive}
-        label={t.staffPayments.reason}
-        action={f.waive}
-        hint={f.waiveHint}
-        saving={call.isPending}
-        onSave={(reason) => call.mutate({ path, body: { reason } }, { onSuccess: back })}
-      />
-    </>
+    <QueryView query={useInvoice(params.invoiceId)}>
+      {(invoice) => (
+        <>
+          <ErrorNotice error={call.error} />
+          <WaiveView
+            student={student}
+            invoice={invoice}
+            lineId={params.lineId}
+            saving={call.isPending}
+            onSave={(reason) => call.mutate({ path, body: { reason } }, { onSuccess: back })}
+          />
+        </>
+      )}
+    </QueryView>
   );
 }
 

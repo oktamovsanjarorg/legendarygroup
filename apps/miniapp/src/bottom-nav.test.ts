@@ -11,6 +11,7 @@ const button = {
   loading: false,
   visible: true,
   alone: false,
+  danger: false,
   press: () => undefined,
 };
 const INNER: Record<RoleCode, readonly string[]> = {

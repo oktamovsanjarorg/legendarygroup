@@ -1961,3 +1961,8 @@
 - **Sabab (egasi, 2026-12-30):** koʻk ekran, tushuntirish matnlari va ommaviy xabar kerak emas; ota-onaga havola oʻquvchi profilidan beriladi. **Bajaruvchi:** Claude
 - **Qilindi:** guruh QR — oddiy sahifa (QR, «N tadan M tasi kirdi», kirganlar); asosiy sahifa — guruhlar va oʻquvchilar roʻyxati (bosilsa profil). «N bolaga yuborish», 3 kunlik qoida, `parent_invite` xabari olib tashlandi; botdagi «Ota-onangizni ulang» tugmasi avvalgidek. Migratsiya 0075 xabar turini roʻyxatdan chiqaradi (0074 prodga chiqib boʻlgan edi).
 - Testlar: `guardian-coverage.int.test.ts`, `parentless.test.tsx`.
+
+### 🚧 T-595 · Ichki sahifalar 1/6: oʻquvchi amallari, ota-onasi, puli
+
+- **Sabab (egasi, 2026-12-30):** qolgan ichki sahifalar yangi koʻrinishga oʻtsin. **Maket:** `lg-audit/yangi/qolgan/` 01–03 · **Bajaruvchi:** Claude
+- **1-qism (pul):** hisob ichi (qolgan summa, «Toʻlov olish»), jarimani kechish, pul qaytarish, toʻlov ichi, bekor qilish (qarz oldindan koʻrinadi), toʻlovlar tarixi (kunlarga ajratilgan). `InvoiceWithLines.lines[].paid` qoʻshildi (faqat oʻqish).
