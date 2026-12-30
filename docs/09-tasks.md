@@ -1741,3 +1741,11 @@
 - Eski kunlar: sana bosilsa kalendar (dars bor kunlar, belgilanmagani qizil) — oldingi sana tanlash oʻrniga. Guruh chiplari olib tashlandi: maketda yoʻq, bir guruhning kunlari dars ichidagi sana qatorida (T-566).
 - «Oylik» — `/results/overview`, joriy oy, guruhlar kesimida.
 - **Tekshirildi:** `attendance-day.test.ts`, `staff-attendance-flow.test.tsx`; WebKit 375/390/393/430, Chromium 320/360/412/1024/1280.
+
+### ✅ T-566 · «Oʻquvchilar» roʻyxati yangi koʻrinishda
+
+- **Sabab (egasi, 2026-12-29):** maketi tasdiqlangan — bir qarashda kim qarzdor, kimning ota-onasi ulanmagan koʻrinsin, rangli yorliqlar kamaysin. **Talablar:** FR-STU-5, MS-04, 11-ux §4 · **Bajaruvchi:** Claude
+- **Bajarildi:** «+ Yangi»; bitta qidiruv (ism, kod, telefon — ikkinchi ota-onaniki ham); guruh tugmalari; «Qarzdor», «Ota-onasiz», «Guruhsiz» sonlari bilan; qatorda guruh, eng muhim gap va oʻngda qarz yoki «Ulash». Arxiv, fan va saralash — filtr belgisi ichida. «Orqaga» bosilsa tanlov va joy saqlanadi. API, baza va ruxsatlar oʻzgarmadi.
+- **Qaror:** roʻyxat toʻliq yuklanib, qurilmaning oʻzida ajratiladi — sonlar roʻyxatga doim mos; qarz «Qarzdorlar» bilan bir manbadan. «Ota-onasiz» — botda ota-onasi yoʻq (eski filtr maʼnosi). Qarzi bor oʻquvchida «Ulash» oʻrnida qarz turadi, «Ota-onasiz» tanlansa — hammasida «Ulash». Arxivga oʻtilsa boshqa tanlovlar tozalanadi.
+- Umumiy: `BottomSheet` va `ActionSheet` `body`da chiziladi (yonma-yon koʻrinishda oʻng panel ustiga chiqib qolardi); «Orqaga» avval ochiq oynani yopadi.
+- Testlar: `student-roster.test.ts`, `student-list.test.tsx`, `student-list-flow.test.tsx`, `controls.test.tsx`.

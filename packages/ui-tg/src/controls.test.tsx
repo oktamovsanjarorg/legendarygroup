@@ -99,6 +99,35 @@ describe('BackButton, SettingsButton, closing confirmation, SecondaryButton', ()
     expect(wa.closingConfirmation).toBe(false);
   });
 
+  it('sahifa ustida oyna: «Orqaga» avval oynani yopadi, keyin yana sahifaniki', () => {
+    const wa = createFakeWebApp();
+    const page = vi.fn();
+    const sheet = vi.fn();
+    const Page = ({ open }: { open: boolean }) => {
+      useBackButton(page);
+      return open ? <Sheet /> : null;
+    };
+    const Sheet = () => {
+      useBackButton(sheet);
+      return null;
+    };
+    const ui = (open: boolean) => (
+      <TelegramProvider webApp={wa}>
+        <Page open={open} />
+      </TelegramProvider>
+    );
+    const r = render(ui(false));
+    r.rerender(ui(true));
+    act(() => wa.BackButton.click());
+    expect(sheet).toHaveBeenCalledOnce();
+    expect(page).not.toHaveBeenCalled();
+    r.rerender(ui(false));
+    expect(wa.BackButton.visible).toBe(true);
+    act(() => wa.BackButton.click());
+    expect(page).toHaveBeenCalledOnce();
+    expect(sheet).toHaveBeenCalledOnce();
+  });
+
   it('eski klientda ham ikkinchi amal bor: tugma ilovaniki (T-565)', () => {
     const wa = createFakeWebApp({ version: '6.0' });
     wrap(wa, <Others dirty={false} />);

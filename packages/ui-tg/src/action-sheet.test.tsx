@@ -49,11 +49,10 @@ describe('ActionSheet (11-ux §4.5)', () => {
 
   it('fon (backdrop) bosilsa onClose chaqiriladi', () => {
     const onClose = vi.fn();
-    const { container } = render(
-      <ActionSheet open actions={[]} cancelLabel="Bekor qilish" onClose={onClose} />,
-    );
+    render(<ActionSheet open actions={[]} cancelLabel="Bekor qilish" onClose={onClose} />);
 
-    const backdrop = container.firstElementChild;
+    // Oyna `body`da chiziladi (T-566) — fon oynaning ota elementi.
+    const backdrop = screen.getByRole('dialog').parentElement;
     if (!backdrop) throw new Error('fon chizilmadi');
     fireEvent.click(backdrop);
     expect(onClose).toHaveBeenCalledOnce();

@@ -143,33 +143,6 @@ export const staffMessages = {
       absent: 'Kelmadi',
     },
   },
-  search: {
-    title: 'Qidiruv',
-    placeholder: 'Ism, telefon yoki ID',
-    hint: 'Kamida 2 ta harf kiriting',
-    notFound: 'Hech narsa topilmadi',
-    notFoundHint: 'Imloni tekshiring: oʻ, gʻ va tutuq belgisi farq qilmaydi.',
-  },
-  /** MS-04 Oʻquvchilar roʻyxati (T-177): filtr va tartib. */
-  students: {
-    title: 'Oʻquvchilar',
-    course: 'Fan',
-    allCourses: 'Barcha fanlar',
-    sort: 'Tartib',
-    sorts: {
-      name: 'Ism (A–Z)',
-      course: 'Fan boʻyicha',
-      code: 'Kod boʻyicha',
-      newest: 'Yangi qoʻshilgan',
-    },
-    noCourse: 'Hech qaysi fanda emas',
-    refreshing: 'Yangilanmoqda…',
-    filters: 'Filtrlar',
-    archived: 'Arxiv',
-    more: 'Yana koʻrsatish',
-    empty: 'Oʻquvchi yoʻq',
-    emptyHint: 'Filtrni oʻzgartiring yoki yangi oʻquvchi qoʻshing.',
-  },
   studentCard: {
     groups: 'Guruhlar',
     debt: 'Qarz',
