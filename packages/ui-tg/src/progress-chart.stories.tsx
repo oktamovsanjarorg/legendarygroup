@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { ProgressChart, type ChartPoint } from './progress-chart.js';
+import type { ChartPoint } from './line-chart.js';
+import { ProgressChart } from './progress-chart.js';
 
 const meta = {
   title: 'ui-tg/ProgressChart',

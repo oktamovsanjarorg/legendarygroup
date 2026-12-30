@@ -1,6 +1,7 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
 import { miniappMessages as t } from '@lg/i18n';
 import { fixtures } from '../../src/fixtures.js';
+import { openStudentTest } from '../../src/student-tests.js';
 import { clickMainButton, mainButtonText, openMiniApp, signInitData } from '../../src/telegram.js';
 
 const n = t.newTest;
@@ -78,7 +79,7 @@ async function pupilSolves(page: Page) {
   await login(page, a.pupilTelegramId, a.pupilFirstName);
   await page.getByRole('navigation').getByRole('button', { name: t.tabs.tests }).click();
   await expect(page.getByText(TITLE)).toHaveCount(1);
-  await page.getByText(TITLE).click();
+  await openStudentTest(page, TITLE);
   await press(page, t.onlineTest.start);
   // Kalit 1a 2b 3c 4d — uchtasi toʻgʻri
   for (const answer of ['1. A', '2. B', '3. C', '4. A'])

@@ -1,6 +1,7 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { studentStats } from '../../data/student-numbers.js';
 import { StudentResultsView } from '../student/results.js';
 import { OralCard } from './oral-card.js';
 
@@ -40,23 +41,29 @@ describe("T-319 savol-javob natijasi (o'quvchi va ota-ona)", () => {
     cleanup();
     render(
       <StudentResultsView
-        tests={[]}
-        progress={{
-          studentId: '01900000-0000-7000-8000-0000000000b1',
-          studentName: 'Aziza',
-          groupId: '01900000-0000-7000-8000-0000000000a1',
-          groupName: 'B1',
-          rank: null,
-          totalStudents: null,
-          averageGrade: 0,
-          attendanceRatePercent: 0,
-          averageTestScorePercent: 0,
-          compositeScore: 0,
-          attendanceTrend: [],
-          gradesTrend: [],
-          testResults: [],
-          oralResults: items,
-        }}
+        stats={studentStats(
+          {
+            tests: [],
+            lessons: [],
+            progress: {
+              studentId: '01900000-0000-7000-8000-0000000000b1',
+              studentName: 'Aziza',
+              groupId: '01900000-0000-7000-8000-0000000000a1',
+              groupName: 'B1',
+              rank: null,
+              totalStudents: null,
+              averageGrade: 0,
+              attendanceRatePercent: 0,
+              averageTestScorePercent: 0,
+              compositeScore: 0,
+              attendanceTrend: [],
+              gradesTrend: [],
+              testResults: [],
+              oralResults: items,
+            },
+          },
+          '2026-12-10',
+        )}
       />,
     );
     expect(screen.getByText(t.oral.resultsTitle)).toBeTruthy();

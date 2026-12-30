@@ -24,7 +24,7 @@ describe('T-275 oʻquvchi onlayn testi: roʻyxat → boshlash → avtosaqlash �
     // 40/41-band: testlar — pastki menyudagi «Testlar» tabida.
     fireEvent.click(await screen.findByRole('button', { name: t.tabs.tests }));
 
-    fireEvent.click(await screen.findByText('Mock test 1'));
+    fireEvent.click(await screen.findByRole('button', { name: m.start }));
     await waitFor(() => expect(wa.MainButton.params.text).toBe(m.start));
     expect(screen.getByText(m.startConfirm)).toBeTruthy();
     act(() => wa.MainButton.click());

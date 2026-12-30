@@ -93,9 +93,12 @@ describe('T-263: oʻquvchi «Bugun» — ochiq testlar va oxirgi natija', () => 
   });
 
   it('oxirgi natija kartasi: foiz va toʻgʻri javoblar', () => {
-    wrap(<LastResultSection item={ITEMS[3]!} onOpen={vi.fn()} />);
+    const onAll = vi.fn();
+    wrap(<LastResultSection item={ITEMS[3]!} onOpen={vi.fn()} onAll={onAll} />);
     expect(screen.getByText('Oxirgi natija')).toBeDefined();
     expect(screen.getByText('80%')).toBeDefined();
-    expect(screen.getByText('24 / 30 toʻgʻri')).toBeDefined();
+    expect(screen.getByText('30 savoldan 24 tasi toʻgʻri')).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Testlar' }));
+    expect(onAll).toHaveBeenCalledOnce();
   });
 });

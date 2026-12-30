@@ -6,16 +6,10 @@ import type {
 } from '@lg/contracts';
 import { type QueryClient, useQuery } from '@tanstack/react-query';
 import type { ApiClient } from '@lg/ui-core';
-import { type AttendanceRow, childToday } from './guardian-map.js';
+import type { AttendanceRow } from './guardian-map.js';
 import { useApi, useClock } from './deps.js';
-import { activeLessons, lessonInfo } from './teacher-map.js';
+import { monthStart } from './student-map.js';
 import { addDays, weekDates } from './time.js';
-import type { StripDay } from '@lg/ui-tg';
-import type { ChildToday } from '../screens/guardian/home.js';
-import type { ScheduleLesson } from '../screens/teacher/schedule.js';
-
-/** Oʻquvchida `group.view` yoʻq — kurs nomi dars kartasida koʻrsatilmaydi. */
-const NO_COURSES: ReadonlyMap<string, string> = new Map();
 
 /** Joriy oʻquvchi (server scope — faqat oʻzi; koʻrish rejimida ham — oʻquvchi tokeni bilan). */
 export function useCurrentStudent(enabled = true) {
@@ -39,30 +33,10 @@ async function fetchOwnStudent(api: ApiClient): Promise<StudentListRow | null> {
   return res.items[0] ?? null;
 }
 
+/** «Bugun» uchun: shu hafta dushanbasidan ikki hafta oldingacha darslar va bugungacha davomat. */
 export interface StudentTodayData {
-  todayStatus: ChildToday;
-  todayLessons: LessonDto[];
-  nextLesson?: LessonDto;
-  /** 39-band: «Jadval»ning qisqa statistikasi — bu hafta darslari va keyingi 3 dars. */
-  week: StudentWeek;
-}
-
-export interface StudentWeek {
-  total: number;
-  left: number;
-  upcoming: LessonDto[];
-}
-
-/** Bu hafta (dushanba–yakshanba) darslari soni, qolgani va bugundan keyingi 3 ta dars. */
-export function studentWeek(today: string, lessons: readonly LessonDto[]): StudentWeek {
-  const days = weekDates(today);
-  const active = activeLessons(lessons);
-  const inWeek = active.filter((l) => days.includes(l.date));
-  return {
-    total: inWeek.length,
-    left: inWeek.filter((l) => l.date >= today).length,
-    upcoming: active.filter((l) => l.date > today).slice(0, 3),
-  };
+  lessons: LessonDto[];
+  attendance: AttendanceRow[];
 }
 
 /** Bugungi darslar va davomat (M-STU-01). */
@@ -82,21 +56,12 @@ async function fetchStudentToday(
   id: string,
   today: string,
 ): Promise<StudentTodayData> {
+  const monday = weekDates(today)[0] ?? today;
   const [lessons, attendance] = await Promise.all([
-    api.request<LessonDto[]>(
-      `/students/${id}/lessons?from=${weekDates(today)[0] ?? today}&to=${addDays(today, 14)}`,
-    ),
-    api.request<AttendanceRow[]>(`/attendance/history?studentId=${id}&from=${today}&to=${today}`),
+    api.request<LessonDto[]>(`/students/${id}/lessons?from=${monday}&to=${addDays(today, 14)}`),
+    api.request<AttendanceRow[]>(`/attendance/history?studentId=${id}&from=${monday}&to=${today}`),
   ]);
-
-  const active = activeLessons(lessons);
-  const todayLessons = active.filter((l) => l.date === today);
-  const todayStatus = childToday(today, lessons, attendance);
-
-  const futureLessons = active.filter((l) => l.date > today);
-  const nextLesson = todayLessons.length > 0 ? todayLessons[0] : futureLessons[0];
-
-  return { todayStatus, todayLessons, nextLesson, week: studentWeek(today, lessons) };
+  return { lessons, attendance };
 }
 
 /**
@@ -120,38 +85,12 @@ export async function prefetchStudentHome(
   });
 }
 
-/** Haftalik dars jadvali (M-STU-02): kunlar Toshkent sanasi (`l.date`) boʻyicha. */
-export function useStudentSchedule(id: string | undefined, selectedDate: string) {
-  const api = useApi();
-  const days = weekDates(selectedDate);
-  const from = days[0] ?? selectedDate;
-  const to = days[days.length - 1] ?? selectedDate;
-
-  return useQuery({
-    queryKey: ['student', 'schedule', id, from],
-    enabled: Boolean(id),
-    queryFn: async () => {
-      const lessons = activeLessons(
-        await api.request<LessonDto[]>(`/students/${id}/lessons?from=${from}&to=${to}`),
-      );
-      const week: StripDay[] = days.map((date) => ({
-        date,
-        day: Number(date.slice(8, 10)),
-        busy: lessons.some((l) => l.date === date),
-      }));
-      const byDay = (date: string): ScheduleLesson[] =>
-        lessons.filter((l) => l.date === date).map((l) => lessonInfo(l, NO_COURSES));
-      return { days: week, byDay };
-    },
-  });
-}
-
 /** Test natijalari va progress (M-STU-03). */
-export function useStudentResults(id: string | undefined) {
+export function useStudentResults(id: string | undefined, enabled = true) {
   const api = useApi();
   return useQuery({
     queryKey: ['student', 'results', id],
-    enabled: Boolean(id),
+    enabled: Boolean(id) && enabled,
     queryFn: async () => {
       // Xato yutilmaydi — QueryView xato/ruxsat yoʻq holatini koʻrsatadi (5 holat)
       const [tests, progress] = await Promise.all([
@@ -160,5 +99,16 @@ export function useStudentResults(id: string | undefined) {
       ]);
       return { tests, progress };
     },
+  });
+}
+
+/** Shu oy darslari: davomati hali olinmagani oy kunlarida boʻsh doira boʻlib turadi. */
+export function useMonthLessons(id: string) {
+  const api = useApi();
+  const today = useClock().today();
+  return useQuery({
+    queryKey: ['student', 'month-lessons', id, today],
+    queryFn: () =>
+      api.request<LessonDto[]>(`/students/${id}/lessons?from=${monthStart(today)}&to=${today}`),
   });
 }
