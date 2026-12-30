@@ -1,6 +1,4 @@
 import { formatTime, miniappMessages as t } from '@lg/i18n';
-import { Lock } from 'lucide-react';
-import { dayLabel } from '../staff/calendar-week.js';
 
 export interface LessonInfo {
   id: string;
@@ -13,18 +11,10 @@ export interface LessonInfo {
   substitute?: boolean;
 }
 
-/** Dars sarlavhasi (MT-02): guruh, kuni, vaqti va xonasi. */
-export function LessonHeader(p: {
-  lesson: LessonInfo;
-  /** Dars kuni va bugun (`YYYY-MM-DD`). */
-  date: string;
-  today: string;
-  locked?: string;
-}) {
-  const { lesson } = p;
-  const day = p.date === p.today ? t.staffCalendar.today : dayLabel(p.date);
+/** Dars sarlavhasi (MT-02): guruh, vaqti va xonasi. Kuni — ostidagi sana qatorida (T-566). */
+export function LessonHeader({ lesson }: { lesson: LessonInfo }) {
   const line = [
-    `${day}, ${formatTime(lesson.startsAt)}–${formatTime(lesson.endsAt)}`,
+    `${formatTime(lesson.startsAt)}–${formatTime(lesson.endsAt)}`,
     lesson.room,
     lesson.substitute && t.teacherHome.substitute,
   ];
@@ -34,12 +24,6 @@ export function LessonHeader(p: {
         {lesson.groupName}
       </h1>
       <p className="text-[15px] text-text-muted tabular-nums">{line.filter(Boolean).join(' · ')}</p>
-      {p.locked && (
-        <p className="flex items-center gap-1 text-sm text-text-muted">
-          <Lock className="size-4 shrink-0" aria-hidden />
-          {p.locked}
-        </p>
-      )}
     </header>
   );
 }

@@ -3,7 +3,6 @@ import type {
   StudentBalanceItem,
   StudentCounts,
   StudentListRow,
-  StudentSort,
 } from '@lg/contracts';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useDebounced } from '../desk/desk-data.js';
@@ -14,74 +13,35 @@ import { studentHit } from './staff-map.js';
 /** Sahifa — 20 ta. */
 const PAGE = 20;
 
-export type StudentTab = 'active' | 'noGroup' | 'archived';
-export const STUDENT_TABS = ['active', 'noGroup', 'archived'] as const satisfies StudentTab[];
-
+/** Server qidiruvi (≥ 2 belgi): ism, kod yoki toʻliq telefon. */
 export interface StudentFilters {
   q: string;
-  /** `null` — barcha kurslar. */
-  courseId: string | null;
-  /** T-524: fan — guruh «Fan» yorligʻi (`null` — hammasi). */
-  subject: string | null;
-  /** T-524: bitta guruh (`null` — hammasi). */
-  groupId: string | null;
-  sort: StudentSort;
-  /** Boʻlim: faol, guruhsiz (faol, lekin hech bir guruhda emas), arxiv. */
-  status: StudentTab;
-  /** T-318: faqat ota-onasi botda boʻlmaganlar (xabar bormaydi — taklif qilish uchun). */
-  noParentBot: boolean;
 }
-
-export const DEFAULT_FILTERS: StudentFilters = {
-  q: '',
-  courseId: null,
-  subject: null,
-  groupId: null,
-  sort: 'name',
-  status: 'active',
-  noParentBot: false,
-};
-
-/** Qidiruv, fan, ota-ona boti — roʻyxat va boʻlimlar soni uchun umumiy. */
-type FilterKeys = 'q' | 'courseId' | 'subject' | 'groupId' | 'noParentBot';
-function filterParams(f: Pick<StudentFilters, FilterKeys>) {
-  const p = new URLSearchParams();
-  const q = f.q.trim();
-  if (q.length >= 2) p.set('q', q);
-  if (f.courseId) p.set('courseId', f.courseId);
-  if (f.subject) p.set('subject', f.subject);
-  if (f.groupId) p.set('groupId', f.groupId);
-  if (f.noParentBot) p.set('parentBot', 'missing');
-  return p;
-}
+export const DEFAULT_FILTERS: StudentFilters = { q: '' };
 
 export function studentListUrl(f: StudentFilters, cursor: string | null): string {
-  const p = new URLSearchParams({
-    limit: String(PAGE),
-    sort: f.sort,
-    status: f.status === 'archived' ? 'archived' : 'active',
-  });
-  if (f.status === 'noGroup') p.set('group', 'none');
-  for (const [k, v] of filterParams(f)) p.set(k, v);
+  const p = new URLSearchParams({ limit: String(PAGE), sort: 'name', status: 'active' });
+  const q = f.q.trim();
+  if (q.length >= 2) p.set('q', q);
   if (cursor) p.set('cursor', cursor);
   return `/students?${p.toString()}`;
 }
 
-export const studentCountsUrl = (f: StudentFilters): string => {
-  const p = filterParams(f).toString();
-  return p ? `/students/counts?${p}` : '/students/counts';
-};
-
-/** Boʻlimlar soni (faol · guruhsiz · arxiv) — qidiruv va filtr bilan. */
-export function useStudentCounts(f: StudentFilters) {
+/**
+ * Faol va arxivdagilar soni; ikki va undan koʻp belgi yozilsa — shu qidiruvga mosi. `found` —
+ * son aynan yozib boʻlingan qidiruvniki (yozish davom etayotganda eski son chiqmasin).
+ */
+export function useStudentCounts(search: string) {
   const api = useApi();
-  const q = useDebounced(f.q.trim());
-  const url = studentCountsUrl({ ...f, q });
-  return useQuery({
+  const text = search.trim();
+  const q = useDebounced(text);
+  const url = q.length >= 2 ? `/students/counts?${new URLSearchParams({ q })}` : '/students/counts';
+  const { data, isPlaceholderData } = useQuery({
     queryKey: ['staff', 'students', 'counts', url],
     queryFn: () => api.request<StudentCounts>(url),
     placeholderData: keepPreviousData,
   });
+  return { counts: data, found: text.length >= 2 && q === text && !isPlaceholderData };
 }
 
 type Api = ReturnType<typeof useApi>;
@@ -129,8 +89,7 @@ export function useGroupTags(groupId: string) {
 }
 
 /**
- * MS-04 O'quvchilar (T-177): ro'yxat — qidiruv (≥ 2 belgi), kurs (fan), tartib va holat bo'yicha;
- * sahifalab («Yana ko'rsatish»). O'quvchilar ko'payganda ham tez topiladi.
+ * Server qidiruvi, sahifalab (toʻlov uchun). «Oʻquvchilar» roʻyxatining oʻzi — `student-roster.ts`.
  */
 export function useStudentList(f: StudentFilters) {
   const api = useApi();

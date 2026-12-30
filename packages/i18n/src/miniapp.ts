@@ -13,6 +13,7 @@ import { staffPayrollMessages } from './miniapp-staff-payroll.js';
 import { staffPeopleMessages } from './miniapp-staff-people.js';
 import { staffReportMessages } from './miniapp-staff-reports.js';
 import { staffSettingsMessages } from './miniapp-staff-settings.js';
+import { studentListMessages } from './miniapp-student-list.js';
 import { staffStudentMessages } from './miniapp-staff-students.js';
 import { markMessages } from './miniapp-mark.js';
 import { studentCardMessages } from './miniapp-student-card.js';
@@ -29,8 +30,11 @@ import { debtorMessages } from './miniapp-debtors.js';
 import { sideMenuMessages } from './miniapp-side-menu.js';
 import { titulMessages } from './miniapp-titul.js';
 import { todoMessages } from './miniapp-todo.js';
+import { bottomNavMessages } from './miniapp-bottom-nav.js';
 import { webMessages } from './web.js';
 import { chatUiMessages } from './miniapp-chat.js';
+import { lessonDayMessages } from './miniapp-lesson-days.js';
+import { staffDayMessages } from './miniapp-staff-day.js';
 import { oralMessages } from './miniapp-oral.js';
 
 /** Telegram Mini App matnlari (C-*, MT-*, MG-*, MS-* — docs/ux/screens.md). */
@@ -48,6 +52,7 @@ export const miniappMessages = {
     title: 'Qaysi rolda kirasiz?',
     hint: 'Tanlovingiz eslab qolinadi. Keyin sozlamalarda almashtirishingiz mumkin.',
   },
+  bottomNav: bottomNavMessages,
   receiptSent: 'Chek PDF bot chatiga yuborildi.',
   home: {
     greeting: 'Xush kelibsiz, {name}!',
@@ -80,6 +85,7 @@ export const miniappMessages = {
   ...staffListMessages,
   ...staffOrgMessages,
   ...staffStudentMessages,
+  ...studentListMessages,
   ...studentCardMessages,
   ...titulMessages,
   ...markMessages,
@@ -100,6 +106,8 @@ export const miniappMessages = {
   ...questionTestMessages,
   ...introMessages,
   ...oralMessages,
+  ...lessonDayMessages,
+  ...staffDayMessages,
   feedback: {
     title: 'Taklif yoki xato haqida',
     hint: 'Nima yaxshi ishlamayapti yoki nimani yaxshilash kerak? Biz har bir xabarni oʻqiymiz.',

@@ -29,7 +29,7 @@ export function QuestionsTab(p: {
           onClick={p.onEditKey}
         />
       </Section>
-      <Section title={m.allQuestions} note={m.correctNote}>
+      <Section title={m.allQuestions} note={m.correctNote} columns>
         {analysis.attempts === 0 ? (
           <Note>{m.nobodyDone}</Note>
         ) : (

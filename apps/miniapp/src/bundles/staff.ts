@@ -19,13 +19,13 @@ export { StaffAuditItemPage, StaffAuditPage } from '../pages/staff-audit.js';
 export {
   StaffCalendarPage,
   StaffHolidaysPage,
-  StaffLessonCancelPage,
   StaffLessonMakeupPage,
   StaffLessonMovePage,
   StaffLessonNewPage,
   StaffLessonPage,
   StaffLessonReplacePage,
 } from '../pages/staff-calendar.js';
+export { StaffLessonCancelPage } from '../pages/staff-lesson-cancel.js';
 export { StaffCashPage } from '../pages/staff-cash.js';
 export {
   StaffCourseNewPage,
@@ -33,7 +33,6 @@ export {
   StaffCoursesPage,
   StaffRoomNewPage,
   StaffRoomPage,
-  StaffRoomsPage,
 } from '../pages/staff-catalog.js';
 export {
   StaffAdvanceNewPage,
@@ -55,7 +54,7 @@ export {
   StaffPersonPermissionsPage,
 } from '../pages/staff-people.js';
 export { StaffTestCreatePage, StaffTestPage, StaffTestsPage } from '../pages/staff-tests.js';
-export { StaffHelpPage, StaffSessionsPage } from '../pages/staff-help.js';
+export { StaffHelpPage } from '../pages/staff-help.js';
 export {
   StaffCardPage,
   StaffCardsPage,

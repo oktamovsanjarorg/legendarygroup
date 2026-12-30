@@ -8,10 +8,12 @@ import { spanRange } from '../../data/results.js';
 import {
   attendanceTone,
   attentionReasons,
+  byAttendance,
   gradesText,
   missingTone,
   pctText,
   pctTone,
+  spanLabel,
   testTone,
 } from '../../data/results-format.js';
 import { JournalView } from './journal.js';
@@ -51,6 +53,24 @@ describe('T-214 natijalar: yordamchilar', () => {
     expect(spanRange('2026-12', 12)).toEqual({ from: '2026-01-01', to: '2026-12-31' });
   });
 
+  it('davr yozuvi: kun, oy, chorak, yil; joriy yildan tashqarisi — yili bilan', () => {
+    const v = { period: '2026-12', current: '2026-12', day: '2026-12-26' };
+    expect(([0, 1, 3, 12] as const).map((s) => spanLabel(s, v))).toEqual([
+      '26-dek',
+      'Dekabr',
+      'Okt–dek',
+      'Yan–dek',
+    ]);
+    const old = { ...v, period: '2026-02', current: '2027-01' };
+    expect(spanLabel(1, old)).toBe('Fevral 2026');
+    expect(spanLabel(3, old)).toBe('Dek 2025 – fev 2026');
+  });
+
+  it('guruhlar davomati boʻyicha tartibda, maʼlumotsizi oxirida', () => {
+    const rows = [{ attendancePct: null }, { attendancePct: 64 }, { attendancePct: 88.5 }];
+    expect(byAttendance(rows).map((x) => x.attendancePct)).toEqual([88.5, 64, null]);
+  });
+
   it('dars baholari va foiz', () => {
     expect(gradesText({ att: 'present', lateMin: null, hw: 5, act: 4 })).toBe('5 (4)');
     expect(gradesText({ att: null, lateMin: null, hw: null, act: 0 })).toBe('(0)');
@@ -82,7 +102,8 @@ describe('T-214 natijalar: yordamchilar', () => {
 });
 
 describe('T-214 natijalar ekranlari', () => {
-  it('bosh ekran: KPI, guruhga oʻtish, eʼtibor plitkasi, kesim', () => {
+  it('bosh ekran: KPI, guruhga oʻtish, eʼtibor qatori, kesim, fayl', () => {
+    const onSend = vi.fn();
     const onGroup = vi.fn();
     const onAttention = vi.fn();
     const onBy = vi.fn();
@@ -93,7 +114,7 @@ describe('T-214 natijalar ekranlari', () => {
         by="group"
         onBy={onBy}
         period={period()}
-        file={file()}
+        file={file({ onSend })}
         onGroup={onGroup}
         onAttention={onAttention}
       />,
@@ -102,9 +123,11 @@ describe('T-214 natijalar ekranlari', () => {
     expect(onGroup).toHaveBeenCalledWith(overviewMock.rows[0]!.id);
     fireEvent.click(screen.getByRole('button', { name: new RegExp(r.kpi.attention) }));
     expect(onAttention).toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('radio', { name: r.by.teacher }));
+    fireEvent.click(screen.getByRole('radio', { name: r.byShort.teacher }));
     expect(onBy).toHaveBeenCalledWith('teacher');
     expect(screen.getByText('78,2%')).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: r.ui.botSoft }));
+    expect(onSend).toHaveBeenCalledOnce();
   });
 
   it('fayl (T-224): MainButton → darhol botga, menyusiz', () => {
