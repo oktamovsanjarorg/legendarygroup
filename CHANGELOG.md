@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.44.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.43.0...legendarygroup-v0.44.0) (2026-12-30)
+
+
+### Features
+
+* **miniapp:** T-589 kompyuterda Qarzdorlar, Oʻquvchilar va Toʻlovlar tarixi — umumiy jadval ([#442](https://github.com/oktamovsanjarorg/legendarygroup/issues/442)) ([6452795](https://github.com/oktamovsanjarorg/legendarygroup/commit/6452795a7b51d0708f372344204a82243e021fad))
+
 ## [0.43.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.42.0...legendarygroup-v0.43.0) (2026-12-30)
 
 
