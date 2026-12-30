@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { type Database, type NewNotificationRow, notifications, users } from '@lg/db';
 import type { NotificationChannel, NotificationStatus, NotificationType } from '@lg/contracts';
-import { and, desc, eq, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNotNull, isNull, max, or, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 
 /** Tranzaksiya ichida ham (event handler) ishlashi uchun. */
@@ -53,6 +53,20 @@ export class NotificationsRepository {
       .onConflictDoNothing()
       .returning();
     return created;
+  }
+
+  /** Shu turdagi oxirgi xabar qachon yozilgan (`userId` → vaqt). */
+  async lastCreated(
+    type: NotificationType,
+    userIds: readonly string[],
+  ): Promise<Map<string, Date>> {
+    if (userIds.length === 0) return new Map();
+    const rows = await this.db
+      .select({ userId: notifications.userId, at: max(notifications.createdAt) })
+      .from(notifications)
+      .where(and(eq(notifications.type, type), inArray(notifications.userId, [...userIds])))
+      .groupBy(notifications.userId);
+    return new Map(rows.flatMap((r) => (r.at ? [[r.userId, r.at] as const] : [])));
   }
 
   /** Bir hodisaning kartasi (dedupe kaliti bo'yicha) — qayta yubormay yangilash uchun. */

@@ -15,7 +15,7 @@ import { ErrorNotice } from './notice.js';
 type Decision = Parameters<ReturnType<typeof useDecideJoin>['mutate']>[0];
 
 /** Qaror: muvaffaqiyat — roʻyxatga (`replace`: orqaga bosilsa guruh tanlashga qaytmaydi). */
-function useDecision() {
+function useDecision(done?: () => void) {
   const haptic = useHaptic();
   const navigate = useNavigate();
   const decide = useDecideJoin();
@@ -23,7 +23,8 @@ function useDecision() {
     decide.mutate(d, {
       onSuccess: () => {
         haptic.success();
-        void navigate({ to: '/staff/join-requests', replace: true });
+        if (done) done();
+        else void navigate({ to: '/staff/join-requests', replace: true });
       },
       onError: () => haptic.error(),
     });
@@ -36,32 +37,32 @@ type Target = Pick<GroupListItem, 'id' | 'name'> & Partial<GroupListItem>;
  * Guruh bosildi. Direktor/Admin oy oʻrtasida qabul qilsa — avval «qancha toʻlaydi?» (T-532);
  * savol kerak boʻlmasa yoki ustoz qabul qilsa — bosilgan zahoti qoʻshiladi (qolgan darslar).
  */
-function useJoinGroup(confirmNew: boolean) {
+export function useJoinGroup(confirmNew: boolean, done?: () => void) {
   const today = useClock().today();
   const canAsk = useMe().permissions.includes('student.manage');
   const ask = useAskFirstMonth();
   const [step, setStep] = useState<{ id: string; group: Target; quote: FirstMonthQuote } | null>(
     null,
   );
-  const { decide, run } = useDecision();
+  const { decide, run } = useDecision(done);
   /** 47-band: `confirmNew` — ogohlantirish koʻrsatilgan sahifadan, «boshqa bola» tasdigʻi. */
-  const accept = (id: string, groupId: string, firstMonthFull = false) =>
+  const accept = (id: string, groupId: string, firstMonthFull = false, sure = confirmNew) =>
     run({
       id,
       decision: {
         action: 'group',
         groupId,
-        ...(confirmNew ? { confirmNew } : {}),
+        ...(sure ? { confirmNew: sure } : {}),
         ...(firstMonthFull ? { firstMonthFull } : {}),
       },
     });
-  const pick = (id: string, group: Target) => {
-    if (!canAsk) return accept(id, group.id);
+  const pick = (id: string, group: Target, sure = confirmNew) => {
+    const add = () => accept(id, group.id, false, sure);
+    if (!canAsk) return add();
     ask.mutate(
       { groupId: group.id, startDate: today },
       {
-        onSuccess: (quote) =>
-          quote.askFullMonth ? setStep({ id, group, quote }) : accept(id, group.id),
+        onSuccess: (quote) => (quote.askFullMonth ? setStep({ id, group, quote }) : add()),
       },
     );
   };
@@ -69,6 +70,7 @@ function useJoinGroup(confirmNew: boolean) {
     step,
     pick,
     accept,
+    decide: run,
     back: () => setStep(null),
     busy: decide.isPending || ask.isPending,
     error: decide.error ?? ask.error,

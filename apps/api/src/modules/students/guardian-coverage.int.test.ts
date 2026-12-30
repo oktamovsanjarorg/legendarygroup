@@ -1,10 +1,10 @@
 import type { GuardianCoverage, GuardianInviteResult, RoleCode } from '@lg/contracts';
-import { closeDb, createDb, type Database, seed } from '@lg/db';
+import { closeDb, createDb, type Database, notifications, seed, students, users } from '@lg/db';
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { TEST_ENV } from '../../test/env.js';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
-import { GuardianSheetService } from './guardian-sheet.service.js';
 
 let t: TestApp;
 let db: Database;
@@ -67,14 +67,15 @@ afterAll(async () => {
   await t.close();
 });
 
-describe('F-01: ota-onasiz oʻquvchilar', () => {
+describe('F-01: ota-onasi botda yoʻq', () => {
   it('admin: guruh boʻyicha son; ota-ona ulangach kamayadi', async () => {
     const admin = tokens.get('admin')!;
     const before = (
       await call('GET', 'students/guardian-coverage', admin)
     ).json<GuardianCoverage>();
     expect(before.withoutParent).toBe(2);
-    expect(before.groups).toEqual([{ groupId, name: 'QAM-1', total: 2, withoutParent: 2 }]);
+    expect(before.groups).toEqual([{ groupId, name: 'QAM-1', offBot: 2 }]);
+    expect(before.onBot).toEqual({ count: 0, ready: 0, lastSentAt: null });
 
     const inv = (
       await call('POST', `students/${linkedId}/guardian-invite`, admin)
@@ -90,33 +91,47 @@ describe('F-01: ota-onasiz oʻquvchilar', () => {
 
     const after = (await call('GET', 'students/guardian-coverage', admin)).json<GuardianCoverage>();
     expect(after.withoutParent).toBe(1);
-    expect(after.groups[0]?.withoutParent).toBe(1);
+    expect(after.groups[0]?.offBot).toBe(1);
   });
 
-  it('QR varaq: faqat ota-onasiz oʻquvchilar uchun yangi havola, PDF qaytadi', async () => {
-    const sheet = t.app.get(GuardianSheetService);
-    const ctx = {
-      actorId: null,
-      actorRole: 'admin' as const,
-      ip: null,
-      userAgent: null,
-      requestId: null,
-    };
-    const user = { id: await createUserWithRole(db, 'admin'), role: 'admin' } as never;
-    const built = await sheet.build(ctx, user, groupId);
-    expect(built?.count).toBe(1);
-    expect(built?.pdf.subarray(0, 4).toString()).toBe('%PDF');
+  it('botdagi oʻquvchidan ota-onasini soʻrash: bir marta, 3 kun ichida takrorlanmaydi', async () => {
+    const admin = tokens.get('admin')!;
+    const userId = await createUserWithRole(db, 'student');
+    await db
+      .update(users)
+      .set({ telegramId: tg + 1n })
+      .where(eq(users.id, userId));
+    await db.update(students).set({ userId }).where(eq(students.id, lonelyId));
+
+    const get = async () =>
+      (await call('GET', 'students/guardian-coverage', admin)).json<GuardianCoverage>();
+    const before = await get();
+    expect([before.onBot.count, before.onBot.ready, before.offBot]).toEqual([1, 1, 0]);
+    const send = () => call('POST', 'students/guardian-coverage/remind', admin);
+    expect((await send()).json()).toEqual({ count: 1 });
+    expect((await send()).json()).toEqual({ count: 0 });
+    const after = await get();
+    expect([after.onBot.ready, after.onBot.lastSentAt !== null]).toEqual([0, true]);
+    const rows = await db.select().from(notifications).where(eq(notifications.userId, userId));
+    expect(rows.map((r) => r.type)).toEqual(['parent_invite']);
+    expect(rows[0]?.payload).toMatchObject({ actions: [[{ data: 'inv:me' }]] });
+
+    const list = await call('GET', `groups/${groupId}/parent-connect`, admin);
+    expect(list.json()).toEqual([
+      { studentId: linkedId, fullName: 'Ulangan Bola', onBot: false, parentOnBot: true },
+      { studentId: lonelyId, fullName: 'Yolgiz Bola', onBot: true, parentOnBot: false },
+    ]);
   });
 
-  it('RBAC (BR yoʻq): ustoz va ota-ona uchun 403; Telegramsiz xodimga varaq 409', async () => {
+  it('RBAC (BR yoʻq): ustoz va ota-ona uchun 403', async () => {
     for (const role of ['teacher', 'guardian'] as const) {
       const token = role === 'teacher' ? teacherToken : tokens.get(role)!;
-      expect((await call('GET', 'students/guardian-coverage', token)).statusCode).toBe(403);
-      expect((await call('POST', `groups/${groupId}/guardian-sheet/send`, token)).statusCode).toBe(
-        403,
-      );
+      for (const [method, url] of [
+        ['GET', 'students/guardian-coverage'],
+        ['POST', 'students/guardian-coverage/remind'],
+        ['GET', `groups/${groupId}/parent-connect`],
+      ] as const)
+        expect((await call(method, url, token)).statusCode).toBe(403);
     }
-    const noTg = await call('POST', `groups/${groupId}/guardian-sheet/send`, tokens.get('admin')!);
-    expect(noTg.statusCode).toBe(409);
   });
 });

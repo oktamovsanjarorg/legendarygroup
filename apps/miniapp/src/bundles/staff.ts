@@ -91,6 +91,7 @@ export {
 export { StaffJoinGroupPage, StaffJoinRequestsPage } from '../pages/staff-joins.js';
 export { StaffBotBlockedPage } from '../pages/staff-bot-blocked.js';
 export { StaffParentlessPage } from '../pages/staff-parentless.js';
+export { StaffParentConnectPage } from '../pages/staff-parent-connect.js';
 export { StaffMorePage, StaffOtherPage } from '../pages/staff-more.js';
 export { StaffNewPage } from '../pages/staff-new.js';
 export { StaffPayPage } from '../pages/staff-pay.js';

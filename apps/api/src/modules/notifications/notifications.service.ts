@@ -314,6 +314,11 @@ export class NotificationsService {
       : false;
   }
 
+  /** Har kimga shu turdagi xabar oxirgi marta qachon yozilgan — takror yubormaslik uchun. */
+  lastCreated(type: NotificationType, userIds: readonly string[]): Promise<Map<string, Date>> {
+    return this.repo.lastCreated(type, userIds);
+  }
+
   /** Admin uchun "yetib bormagan xabarlar" ro'yxati */
   async getUndelivered(
     branchId: string,

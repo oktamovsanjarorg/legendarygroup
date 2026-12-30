@@ -18,6 +18,7 @@ import { NotificationCardService } from '../../notifications/index.js';
 import { StudentLinkService } from '../../rbac/index.js';
 import { EnrollmentsService } from '../enrollments.service.js';
 import { JoinInvitesService } from '../invites/index.js';
+import { ParentInviteNoticeService } from '../parent-invite-notice.service.js';
 import { StudentsService } from '../students.service.js';
 import { familyData } from './join-codec.js';
 import { JoinNoticesService } from './join-notices.service.js';
@@ -52,6 +53,7 @@ export class JoinRequestsService {
     @Inject(JoinQueryService) private readonly query: JoinQueryService,
     @Inject(FamilyPhoneService) private readonly family: FamilyPhoneService,
     @Inject(JoinInvitesService) private readonly invites: JoinInvitesService,
+    @Inject(ParentInviteNoticeService) private readonly parent: ParentInviteNoticeService,
   ) {}
 
   async submit(input: BotJoinRequest): Promise<BotJoinResult> {
@@ -117,7 +119,8 @@ export class JoinRequestsService {
       if (res.result === 'linked') await this.invites.consume(tx, studentId);
       return res;
     });
-    if (r.result === 'linked')
+    if (r.result === 'linked') {
+      await this.parent.afterLink(studentId);
       await this.notices.linked({
         title: `✅ ${r.fullName ?? input.fullName} botga ulandi`,
         body: '📞 Raqami bazadagiga mos.\n\nBu ota-onasi yoki xato boʻlsa — tugmani bosing.',
@@ -127,6 +130,7 @@ export class JoinRequestsService {
           [{ text: '↩️ Bekor qilish', data: familyData.undoStudent(studentId) }],
         ],
       });
+    }
     return { result: r.result, fullName: r.fullName };
   }
 
@@ -189,10 +193,13 @@ export class JoinRequestsService {
         { action, entity: 'student_join_request', entityId: req.id, after: { ...d, studentId } },
         tx,
       );
-      return { req, text, groupName };
+      return { req, text, groupName, studentId };
     });
     if (d.action === 'reject') await this.notices.rejected(done.req);
-    else await this.notices.welcome(done.req.telegramId, done.groupName);
+    else {
+      await this.notices.welcome(done.req.telegramId, done.groupName);
+      if (done.studentId) await this.parent.afterLink(done.studentId);
+    }
     const line = withWho(done.text, await this.query.userName(actor.userId), this.clock.now());
     await this.cards.settle(`join-${done.req.id}-`, line, fromTelegramId?.toString());
     return line;

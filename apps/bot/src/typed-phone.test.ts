@@ -231,7 +231,8 @@ describe('T-229: havolasiz — oʻquvchi: ism → raqam → ustoz', () => {
       expect.objectContaining({ phone: '+998935556677', phoneVerified: true }),
     ]);
     expect(calls.some((c) => String(c['text']).includes('Malika Karimova'))).toBe(true);
-    expect(JSON.stringify(calls.at(-1)?.['reply_markup'])).toContain('inv:me');
+    // Ota-onani ulash xabari API'dan alohida keladi (ulangan boʻlsa — kelmaydi)
+    expect(JSON.stringify(calls.at(-1)?.['reply_markup'])).not.toContain('inv:me');
   });
 
   it('T-231: raqam farzandlarniki, ism boshqa → ota-ona sifatida ulandi, farzandlar roʻyxati', async () => {

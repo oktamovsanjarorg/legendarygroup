@@ -44,13 +44,15 @@ interface QrCodeProps {
   closeLabel: string;
   /** QR chizilmadi (internet uzildi) — havola tugmalari baribir ishlaydi. */
   failedText: string;
+  /** Sinfga koʻrsatiladigan katta QR (standart — oyna ichidagi kichigi). */
+  large?: boolean;
 }
 
 /** Havolaning QR'i; bosilsa — butun ekranga (uzoqdan, sinfga koʻrsatish uchun). */
-export function QrCode({ value, label, title, closeLabel, failedText }: QrCodeProps) {
+export function QrCode({ value, label, title, closeLabel, failedText, large }: QrCodeProps) {
   const qr = useQr(value);
   const [full, setFull] = useState(false);
-  const box = 'mx-auto w-full max-w-[232px] overflow-hidden rounded-[18px] bg-white';
+  const box = `mx-auto w-full ${large ? 'max-w-none' : 'max-w-[232px]'} overflow-hidden rounded-[18px] bg-white`;
   if (!qr) return <div className={`${box} aspect-square animate-pulse`} aria-hidden />;
   if (!qr.shape)
     return (

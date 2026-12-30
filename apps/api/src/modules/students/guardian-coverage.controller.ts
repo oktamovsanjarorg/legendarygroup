@@ -1,6 +1,7 @@
 import {
   Controller,
   Get,
+  HttpCode,
   HttpStatus,
   Inject,
   Param,
@@ -9,61 +10,63 @@ import {
   Req,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { GuardianCoverage } from '@lg/contracts';
+import type { GuardianCoverage, ParentConnectStudent } from '@lg/contracts';
 import type { FastifyRequest } from 'fastify';
-import { Audit } from '../../common/audit/audit.decorator.js';
+import { NoAudit } from '../../common/audit/audit.decorator.js';
+import { AuditService } from '../../common/audit/audit.service.js';
 import { auditContext } from '../../common/audit/request-context.js';
 import { RequirePermission } from '../../common/decorators/access.decorators.js';
-import { AppException } from '../../common/errors/app.exception.js';
 import { CurrentUser, type RequestUser } from '../auth/index.js';
-import { FilesService } from '../files/index.js';
-import { NotificationsService } from '../notifications/index.js';
 import { GuardianCoverageService } from './guardian-coverage.service.js';
-import { GuardianSheetService } from './guardian-sheet.service.js';
-import { cardsFile, sendQrFile } from './invites/qr-delivery.js';
 import { StudentScopeService } from './student-scope.service.js';
 
-/** F-01 (Q-9 a): «Ota-onasiz oʻquvchilar» sahifasi va guruh QR varaqi — markaz xodimi uchun. */
+/** F-01 (Q-9 a): «Ota-onasi botda yoʻq» sahifasi — markaz xodimi uchun. */
 @ApiTags('Students')
 @ApiBearerAuth()
 @Controller()
 export class GuardianCoverageController {
   constructor(
     @Inject(GuardianCoverageService) private readonly coverage: GuardianCoverageService,
-    @Inject(GuardianSheetService) private readonly sheet: GuardianSheetService,
     @Inject(StudentScopeService) private readonly scope: StudentScopeService,
-    @Inject(FilesService) private readonly files: FilesService,
-    @Inject(NotificationsService) private readonly notifications: NotificationsService,
+    @Inject(AuditService) private readonly audit: AuditService,
   ) {}
 
   @Get('students/guardian-coverage')
   @RequirePermission('student.manage')
-  @ApiOperation({ summary: "Ota-onasi botda yo'q o'quvchilar soni — guruhlar bo'yicha (F-01)" })
+  @ApiOperation({ summary: "Ota-onasi botda yo'q o'quvchilar soni (F-01)" })
   get(@CurrentUser() user: RequestUser): Promise<GuardianCoverage> {
     this.scope.assertUnrestricted(user);
     return this.coverage.coverage(user);
   }
 
-  @Post('groups/:groupId/guardian-sheet/send')
+  @Post('students/guardian-coverage/remind')
+  @HttpCode(HttpStatus.OK)
   @RequirePermission('student.manage')
-  @Audit({ action: 'guardian_sheet.send', entity: 'group' })
-  @ApiOperation({ summary: "Guruh QR varaqi (PDF) — so'ragan xodimning bot chatiga (F-01)" })
-  async send(
-    @Param('groupId', ParseUUIDPipe) groupId: string,
+  @NoAudit('Ichida yoziladi — nechta yuborilgani bilan')
+  @ApiOperation({ summary: "Botdagi o'quvchilardan ota-onasini ulashni so'rash (3 kunda bir)" })
+  async remind(
     @CurrentUser() user: RequestUser,
     @Req() req: FastifyRequest,
-  ): Promise<{ status: 'queued'; count: number }> {
+  ): Promise<{ count: number }> {
     this.scope.assertUnrestricted(user);
-    if (!(await this.notifications.hasTelegram(user.id)))
-      throw new AppException(HttpStatus.CONFLICT, 'NO_TELEGRAM');
-    const ctx = auditContext(req);
-    const built = await this.sheet.build(ctx, user, groupId);
-    if (!built) throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
-    await sendQrFile(
-      { files: this.files, notifications: this.notifications },
-      { ctx, userId: user.id },
-      cardsFile(built.pdf, built.groupName, built.count),
-    );
-    return { status: 'queued', count: built.count };
+    const count = await this.coverage.remind(user);
+    await this.audit.record(auditContext(req), {
+      action: 'parent_invite.reminded',
+      entity: 'student',
+      entityId: null,
+      after: { count },
+    });
+    return { count };
+  }
+
+  @Get('groups/:groupId/parent-connect')
+  @RequirePermission('student.manage')
+  @ApiOperation({ summary: 'Guruhda kim botga kirgan, kimning ota-onasi ulangan (F-01)' })
+  students(
+    @Param('groupId', ParseUUIDPipe) groupId: string,
+    @CurrentUser() user: RequestUser,
+  ): Promise<ParentConnectStudent[]> {
+    this.scope.assertUnrestricted(user);
+    return this.coverage.groupStudents(groupId);
   }
 }

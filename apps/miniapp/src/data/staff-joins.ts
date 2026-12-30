@@ -5,12 +5,13 @@ import { useApi } from './deps.js';
 const KEY = ['staff', 'join-requests'] as const;
 
 /** T-229: botga havolasiz kelgan, ustoz/admin qarorini kutayotganlar (eng eskisi birinchi). */
-export function useJoinRequests(enabled = true) {
+export function useJoinRequests(enabled = true, refetchInterval: number | false = false) {
   const api = useApi();
   return useQuery({
     queryKey: KEY,
     queryFn: () => api.request<StudentJoinRequestItem[]>('/students/join-requests'),
     enabled,
+    refetchInterval,
   });
 }
 
