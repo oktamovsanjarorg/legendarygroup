@@ -63,7 +63,7 @@ function LessonActions(p: LessonActionsProps) {
     },
   ]);
   const more = menuRows([
-    p.lesson.status !== 'cancelled' && {
+    can.grades && {
       icon: Star,
       tone: 'amber',
       text: t.grades.open,

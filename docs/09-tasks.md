@@ -1967,3 +1967,8 @@
 - **Sabab (egasi, 2026-12-30):** ichki sahifalar ham yangi dizaynga moslansin. **Talablar:** FR-ORG-5/6, BR-5 · **Bajaruvchi:** Claude
 - **1-qism (dars):** koʻchirish, oʻrniga dars, qoʻshimcha dars — kalendar va tugmachalar; oʻrniga ustoz; bekor qilish; bekor boʻlgan dars sahifasi. Telefonda dars havolasi jadvaldagi oynani ochadi (alohida dars sahifasi yoʻq; kompyuterda — yon panel). Xabar kimga borishi tanlovi (Q-151) va pul qoidasi oʻzgarmagan.
 - **2-qism (guruh):** yangi guruh bitta sahifada (kurs, ustoz, kun, xona tugmachalarda; fan kursdan olinadi), dars kunlari («har kuni boshqa vaqtda»), guruh ustozi (yordamchi chiqarish shu yerga koʻchdi), baholash, oylik davomat (chiziqli), «Sozlash» boʻlimi.
+
+### 🔄 T-605 · Ichki sahifalardagi 23 aniq xato (maketsiz)
+
+- **Sabab (egasi, 2026-12-30):** ichki sahifalarni koʻrib, xatolarini tuzatish soʻraldi. **Talablar:** FR-PAY-4, FR-GRD-3, BR-5 · **Bajaruvchi:** Claude
+- **1-toʻplam (2, 12, 13, 15, 20, 21, 22-qatorlar):** oylik hisob belgisi sarlavha tagida va oy soʻz bilan; «Qaytarish ·» → «Qaytarish»; chek navbatida boʻsh guruh chiqmaydi; guruh jurnalida bitta «Botga yuborish»; baho tugmasi dars boshlanganda; tezkor testda oʻquvchilar darrov chiqadi, ortiqcha xato soʻrov yoʻq; «Bayramlar» eng yaqin bayram yilida ochiladi.
