@@ -1,4 +1,5 @@
 import type { ImportPreviewResponse, TestDetailResponse, TestItem as ApiTest } from '@lg/contracts';
+import { importProblemText } from '@lg/i18n';
 import type { ImportRow, TestItem, TestResultRow } from '../../screens/f3/types.js';
 
 export const toTest = (x: ApiTest): TestItem => ({
@@ -39,7 +40,7 @@ export const toImportRows = (p: ImportPreviewResponse): ImportRow[] =>
       studentId: s.suggestedStudentId,
       studentName: s.suggestedStudentName,
       score: s.score,
-      note: `${Math.round(s.similarity * 100)}%`,
+      note: s.why === 'group' ? (s.groupName ?? null) : `${Math.round(s.similarity * 100)}%`,
     })),
     ...p.unmatched.map((u) => ({
       key: `u${u.rowNumber}`,
@@ -49,7 +50,7 @@ export const toImportRows = (p: ImportPreviewResponse): ImportRow[] =>
       studentId: null,
       studentName: null,
       score: null,
-      note: u.reason,
+      note: importProblemText(u),
     })),
   ].sort((a, b) => a.rowNumber - b.rowNumber);
 
@@ -68,6 +69,7 @@ export function confirmBody(p: ImportPreviewResponse, accepted: ReadonlySet<stri
           studentId: s.suggestedStudentId,
           score: s.score,
           sectionScores: s.sectionScores,
+          ...(s.why === 'group' ? { addToTest: true } : {}),
         })),
     ],
   };

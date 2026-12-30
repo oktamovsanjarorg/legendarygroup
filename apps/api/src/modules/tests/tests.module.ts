@@ -40,6 +40,8 @@ import { TestRosterService } from './test-roster.service.js';
 import { TestSendingService } from './test-sending.service.js';
 import { TestTargetsRepository } from './test-targets.repository.js';
 import { TestsRepository } from './tests.repository.js';
+import { ImportStudentsRepository } from './import-students.repository.js';
+import { TestImportService } from './test-import.service.js';
 import { TestsService } from './tests.service.js';
 
 @Module({
@@ -73,6 +75,8 @@ import { TestsService } from './tests.service.js';
     TeacherTestsService,
     TestsRepository,
     ExcelTestService,
+    ImportStudentsRepository,
+    TestImportService,
     TestsService,
     TestResultsNotifier,
     TestTemplateDeliveryService,

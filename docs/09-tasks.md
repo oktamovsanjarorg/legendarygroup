@@ -1876,3 +1876,10 @@
 - **Sabab (egasi, 2026-12-30):** DTM ballari kasrli; Exceldagi 56,5 jimgina 56 boʻlib saqlanardi, qoʻlda esa yozib boʻlmasdi. **Talablar:** FR-GRD-3, FR-GRD-4, BR-34, BR-41 · **Bajaruvchi:** Claude
 - **Bajarildi:** «56,5» va «56.5» (boʻlim bali ham) aynan saqlanadi va ball kiritish, natijalar, oʻquvchi, ota-ona, bot xabari, PDF, Excelda aynan koʻrinadi; foiz va oʻrtacha ham aniq balldan. Baza oʻzgarmadi: `test_results.score_milli` bor edi, qogʻoz test uni yozmasdi.
 - Testlar: `paper-score-exact.int.test.ts`, `tests.test.ts` (contracts), `score.test.ts`, `teacher-test-scores.test.tsx`.
+
+### ✅ T-583 · Test ballari ustozning oʻz Excel faylidan
+
+- **Sabab (egasi, 2026-12-30):** «Test natijasini excel tashasak boʻladimi» — fayl faqat namunadagidek boʻlsa oʻqilardi, birinchi ustun doim kod deb olinardi. **Talablar:** FR-GRD-4, FR-GRD-4a, BR-34, BR-35 · **Bogʻliqlik:** T-582 · **Qaror:** Q-153 · **Bajaruvchi:** Claude
+- **Bajarildi:** `score-file/` (`readScoreFile`) — sarlavha istalgan qatorda (ikki qavatli ham), ortiqcha va almashgan ustunlar, familiya/ism alohida, kirill, formula, bir nechta varaq, sarlavhasiz jadval, titul skaneri eksporti («Reports»). Tartib raqami kod deb olinmaydi. Ustun aniq boʻlmasa — `TEST_FILE_…` (400) tushunarli matn bilan. Bot orqali yuborilgan fayl ham shu funksiyadan foydalanadi.
+- **Koʻrib chiqish:** sahifa oʻzgarmagan, yozuvlar aniqroq: nega soʻralyapti (kod zid / boshqa guruhda), nega saqlanmaydi (arxivda, boshqa guruhda, ikki marta…) va fayldagi ball; fayldagi sana test sanasidan farq qilsa — aytiladi.
+- Testlar: `student-match.test.ts`, `read.test.ts`, `test-import.int.test.ts`, `tests-map.test.ts`.

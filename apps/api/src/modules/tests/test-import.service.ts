@@ -1,0 +1,148 @@
+import type { ExcelImportConfirmRequest, ImportPreviewResponse, TestTargets } from '@lg/contracts';
+import { type Clock, exactMaxScore } from '@lg/domain';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
+import type { RequestUser } from '../auth/index.js';
+import { StudentScopeService, TeacherCodesService } from '../students/index.js';
+import { ImportStudentsRepository } from './import-students.repository.js';
+import { readScoreFile, ScoreFileProblem } from './score-file/read.js';
+import { type TestAccess, TestAccessService } from './test-access.service.js';
+import { buildPreview, knownStudents } from './test-import.logic.js';
+import { TestRosterService } from './test-roster.service.js';
+import { TestTargetsRepository } from './test-targets.repository.js';
+import { TestsRepository } from './tests.repository.js';
+import { TestsService } from './tests.service.js';
+
+/** FR-GRD-4: qogʻoz test ballari Excel fayldan — koʻrib chiqish va tasdiqlash. */
+@Injectable()
+export class TestImportService {
+  constructor(
+    @Inject(TestsRepository) private readonly repo: TestsRepository,
+    @Inject(TestsService) private readonly tests: TestsService,
+    @Inject(TestAccessService) private readonly access: TestAccessService,
+    @Inject(TestRosterService) private readonly roster: TestRosterService,
+    @Inject(TestTargetsRepository) private readonly targets: TestTargetsRepository,
+    @Inject(ImportStudentsRepository) private readonly directory: ImportStudentsRepository,
+    @Inject(TeacherCodesService) private readonly codes: TeacherCodesService,
+    @Inject(StudentScopeService) private readonly scope: StudentScopeService,
+    @Inject(CLOCK_TOKEN) private readonly clock: Clock,
+  ) {}
+
+  async preview(
+    actor: RequestUser,
+    testId: string,
+    buffer: Buffer,
+  ): Promise<ImportPreviewResponse> {
+    const access = await this.open(actor, testId);
+    const { test } = access;
+    const scope = this.scope.scopeFor(actor);
+    const [list, all, codes] = await Promise.all([
+      this.roster.withCodes(access),
+      this.directory.directory(
+        test,
+        this.clock.today(),
+        scope.kind === 'all' ? undefined : scope.where,
+      ),
+      this.directory.codeOwners(test).then((ids) => this.codes.codesOfTeachers(ids)),
+    ]);
+    const general = new Map(all.map((s) => [s.id, s.code]));
+    const codesOf = (id: string, shown: number) => [
+      ...new Set([shown, general.get(id) ?? shown, ...(codes.get(id) ?? [])]),
+    ];
+    const students = list.map(({ id, fullName, code }) => ({
+      id,
+      fullName,
+      code,
+      codes: codesOf(id, code),
+    }));
+    const inTest = new Set(list.map((s) => s.id));
+    const canAdd = this.canAdd(actor, access);
+    const outside = all
+      .filter((s) => !inTest.has(s.id))
+      .map((s) => ({
+        ...s,
+        codes: codesOf(s.id, s.code),
+        groups: s.groups.filter((g) => !g.ofTest).map((g) => g.name),
+        canAdd: canAdd && !s.archived,
+      }));
+    const file = await this.read(buffer, {
+      sections: test.sections.map((s) => s.name),
+      title: test.title,
+      known: knownStudents([...students, ...outside]),
+    });
+    return buildPreview(
+      file,
+      { date: test.date, maxScore: exactMaxScore(test), sections: test.sections },
+      students,
+      outside,
+    );
+  }
+
+  /** Hammasi yoki hech biri (BR-35); `addToTest` — xodim tasdiqlagan oʻquvchi avval oluvchilarga qoʻshiladi. */
+  async confirm(actor: RequestUser, testId: string, req: ExcelImportConfirmRequest): Promise<void> {
+    const access = await this.open(actor, testId);
+    const ids = req.results.map((r) => r.studentId);
+    if (new Set(ids).size < ids.length)
+      throw new BadRequestException({ code: 'DUPLICATE_STUDENT' });
+    const added = this.canAdd(actor, access)
+      ? req.results.filter((r) => r.addToTest).map((r) => r.studentId)
+      : [];
+    const next = added.length > 0 ? await this.withAdded(actor, access, added) : null;
+    await this.tests.assertResults(access, req.results, added);
+    const payload = req.results.map((r) => ({
+      testId,
+      studentId: r.studentId,
+      score: r.score,
+      sectionScores: r.sectionScores ?? [],
+    }));
+    await this.repo.transaction(async (tx) => {
+      if (next) await this.targets.replace(tx, testId, next);
+      await this.repo.upsertResultsBatch(payload, tx);
+    });
+    await this.repo.recordImport({
+      branchId: access.test.branchId,
+      kind: 'test_results',
+      mapping: { testId, importedCount: payload.length, addedCount: added.length },
+      status: 'completed',
+      report: { importedStudentsCount: payload.length },
+      createdBy: actor.id,
+    });
+  }
+
+  private async open(actor: RequestUser, testId: string): Promise<TestAccess> {
+    const access = await this.access.load(actor, testId);
+    if (access.test.status === 'published')
+      throw new BadRequestException({ code: 'TEST_ALREADY_PUBLISHED' });
+    return access;
+  }
+
+  /** Alohida oʻquvchini testga qoʻshish: Direktor/Administrator yoki testni oʻzi yaratgan ustoz (Q-62). */
+  private canAdd(actor: RequestUser, access: TestAccess): boolean {
+    return access.limit === undefined || access.test.createdBy === actor.id;
+  }
+
+  /** Ruxsat (oʻz oʻquvchisi, arxivda emas) — `resolveTargets` da; begona boʻlsa 404. */
+  private withAdded(
+    actor: RequestUser,
+    access: TestAccess,
+    added: readonly string[],
+  ): Promise<TestTargets> {
+    const groupIds = access.visible.flatMap((t) => t.groupId ?? []);
+    const studentIds = access.visible.flatMap((t) => t.studentId ?? []);
+    return this.access.resolveTargets(
+      actor,
+      { groupIds, studentIds: [...studentIds, ...added] },
+      access,
+    );
+  }
+
+  private async read(buffer: Buffer, o: Parameters<typeof readScoreFile>[1]) {
+    try {
+      return await readScoreFile(buffer, o);
+    } catch (e) {
+      if (e instanceof ScoreFileProblem)
+        throw new BadRequestException({ code: `TEST_FILE_${e.code}` });
+      throw e;
+    }
+  }
+}

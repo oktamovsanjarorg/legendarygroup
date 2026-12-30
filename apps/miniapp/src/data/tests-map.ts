@@ -1,14 +1,62 @@
-import type {
-  ExcelImportConfirmRequest,
-  ImportPreviewResponse,
-  TestResultItem,
-  TestScoreSheet,
+import {
+  type ExcelImportConfirmRequest,
+  type ImportPreviewResponse,
+  parseScoreText,
+  type SuggestedStudentImportRow,
+  type TestResultItem,
+  type TestScoreSheet,
+  type UnmatchedStudentImportRow,
 } from '@lg/contracts';
-import { miniappMessages as t } from '@lg/i18n';
-import type { ImportRow } from '../screens/teacher/import-review.js';
+import { formatYmd, importProblemText, miniappMessages as t, scoreText } from '@lg/i18n';
+import type { ImportNotes, ImportRow } from '../screens/teacher/import-review.js';
 import type { ScoreStudent } from '../screens/teacher/test-scores.js';
 
 export const MAX_EXCEL_BYTES = 5 * 1024 * 1024; // 5 MB (A-5)
+
+/** «5-qator»; bir nechta varaq birga oʻqilgan boʻlsa — «2-guruh, 5-qator». */
+const placeText = (u: UnmatchedStudentImportRow): string => {
+  const row = t.testImport.row.replace('{n}', String(u.sheetRow ?? u.rowNumber));
+  return u.sheet ? `${u.sheet}, ${row}` : row;
+};
+
+/** Sababi va (bor boʻlsa) fayldagi balli: natija yoʻqolib qolmasin. */
+function problemText(u: UnmatchedStudentImportRow): string {
+  const score = parseScoreText(u.value ?? '');
+  const ball = score === null ? null : t.testImport.scoreOf.replace('{n}', scoreText(score));
+  return [importProblemText(u), ball].filter(Boolean).join(' · ');
+}
+
+function suggestionText(s: SuggestedStudentImportRow): string {
+  const x = t.testImport;
+  const text =
+    s.why === 'code'
+      ? x.suggestionCode
+      : s.why !== 'group'
+        ? x.suggestion
+        : s.groupName
+          ? x.suggestionGroup
+          : x.suggestionDay;
+  return text.replace('{name}', s.suggestedStudentName).replace('{group}', s.groupName ?? '');
+}
+
+/** Boʻlim ostidagi izohlar; `testDate` — test sanasi (`YYYY-MM-DD`). */
+export function importNotes(p: ImportPreviewResponse, testDate: string): ImportNotes {
+  const x = t.testImport;
+  const fileDate = p.exam?.date;
+  return {
+    errors: p.mostlyGroup
+      ? x.mostlyGroup.replace('{group}', p.mostlyGroup)
+      : p.unmatched.some((u) => u.reason === 'ARCHIVED')
+        ? x.archivedHint
+        : undefined,
+    matched:
+      fileDate && fileDate !== testDate
+        ? x.dateDiffers
+            .replace('{file}', formatYmd(fileDate))
+            .replace('{test}', formatYmd(testDate))
+        : undefined,
+  };
+}
 
 /** BR-35: API preview javobini MT-08 ko'rib chiqish qatorlariga o'tkazish. */
 export function toImportRows(
@@ -26,25 +74,16 @@ export function toImportRows(
     row: s.rowNumber,
     kind: 'fuzzy',
     raw: s.rawIdentifier,
-    suggestion: s.suggestedStudentName,
+    suggestion: suggestionText(s),
     score: s.score,
     decision: decisions?.get(s.rowNumber),
   }));
 
-  const errors: ImportRow[] = p.unmatched.map((u) => {
-    if (u.reason === 'INVALID_SCORE' || u.reason.startsWith('INVALID_SCORE')) {
-      return {
-        row: u.rowNumber,
-        kind: 'bad_score',
-        raw: u.rawIdentifier,
-        value: '—',
-      };
-    }
-    return {
-      row: u.rowNumber,
-      kind: 'not_found',
-      raw: u.rawIdentifier,
-    };
+  const errors = p.unmatched.map((u): ImportRow => {
+    const at = { row: u.rowNumber, raw: u.rawIdentifier, place: placeText(u) };
+    return u.reason === 'INVALID_SCORE'
+      ? { ...at, kind: 'bad_score', value: u.value ?? '—' }
+      : { ...at, kind: 'not_found', why: problemText(u) };
   });
 
   return [...matched, ...fuzzy, ...errors].sort((a, b) => a.row - b.row);
@@ -81,6 +120,7 @@ export function confirmImportBody(
         studentId: s.suggestedStudentId,
         score: s.score,
         sectionScores: s.sectionScores,
+        ...(s.why === 'group' ? { addToTest: true } : {}),
       })),
   ];
   return { results };

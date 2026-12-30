@@ -65,10 +65,16 @@ export const IMPORT_ROWS: ImportRow[] = [
     name: name(i),
     score: 25 + ((i * 7) % 15),
   })),
-  { row: 9, kind: 'fuzzy', raw: 'Aliyeva Madinaxon', suggestion: name(1), score: 33 },
-  { row: 10, kind: 'fuzzy', raw: 'Hasanov Otabek A.', suggestion: name(6), score: 29 },
-  { row: 11, kind: 'not_found', raw: 'Rustamov Anvar' },
-  { row: 12, kind: 'bad_score', raw: name(9), value: '45' },
+  { row: 9, kind: 'fuzzy', raw: 'Aliyeva Madinaxon', suggestion: `Taklif: ${name(1)}`, score: 33 },
+  { row: 10, kind: 'fuzzy', raw: 'Hasanov Otabek A.', suggestion: `Taklif: ${name(6)}`, score: 29 },
+  {
+    row: 11,
+    kind: 'not_found',
+    raw: 'Rustamov Anvar',
+    place: '11-qator',
+    why: 'Guruhda topilmadi · 31 ball',
+  },
+  { row: 12, kind: 'bad_score', raw: name(9), place: '12-qator', value: '45' },
 ];
 
 export const IMPORT_RESOLVED: ImportRow[] = IMPORT_ROWS.map((r) =>

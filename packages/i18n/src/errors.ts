@@ -160,6 +160,13 @@ export const errorMessages = {
   TEST_SCORE_INVALID: 'Test bali 0 va maksimal ball oraligʻida boʻlishi kerak.',
   TEST_SECTION_SCORE_INVALID: 'Boʻlim bali ruxsat etilgan maksimal balldan oshib ketdi.',
   TEST_STUDENT_NOT_IN_GROUP: 'Bu oʻquvchi test kuni guruhda emas — natija yozilmaydi.',
+  TEST_FILE_UNREADABLE: 'Faylni oʻqib boʻlmadi. Excelda ochib, .xlsx qilib qayta saqlang.',
+  TEST_FILE_NO_NAMES: 'Oʻquvchilar ismi ustuni topilmadi, namuna fayldan foydalaning.',
+  TEST_FILE_NO_SCORE: 'Ball ustuni topilmadi, namuna fayldan foydalaning.',
+  TEST_FILE_MANY_SCORES:
+    'Faylda bir nechta ball ustuni bor. Umumiy ball ustuniga «Jami ball» deb yozing yoki namuna fayldan foydalaning.',
+  TEST_FILE_MANY_SHEETS:
+    'Faylning bir nechta varagʻida ball bor. Kerakli varaqni qoldirib, qayta yuklang.',
   TEST_HAS_RESULTS: 'Natijalar kiritilgan — maks. ball va boʻlimlarni oʻzgartirib boʻlmaydi.',
   SECTIONS_INVALID: 'Boʻlimlar savollarni toʻliq va ustma-ust tushmasdan qamrasin.',
   KEY_INVALID: 'Kalit notoʻgʻri: qaysi savolda xato ekani pastda yozilgan.',

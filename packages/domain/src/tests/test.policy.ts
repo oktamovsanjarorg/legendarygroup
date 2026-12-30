@@ -1,3 +1,4 @@
+import { nameSimilarity } from './names.js';
 import { isExactScore, scorePercent } from './score.js';
 
 export interface StudentCandidate {
@@ -61,34 +62,6 @@ function cleanText(text: string): string {
     .trim();
 }
 
-function calculateBigramSimilarity(str1: string, str2: string): number {
-  const s1 = cleanText(str1);
-  const s2 = cleanText(str2);
-  if (s1 === s2) return 1.0;
-  if (s1.length < 2 || s2.length < 2) return 0.0;
-
-  const getBigrams = (str: string): Map<string, number> => {
-    const map = new Map<string, number>();
-    for (let i = 0; i < str.length - 1; i++) {
-      const bigram = str.substring(i, i + 2);
-      map.set(bigram, (map.get(bigram) ?? 0) + 1);
-    }
-    return map;
-  };
-
-  const b1 = getBigrams(s1);
-  const b2 = getBigrams(s2);
-  let intersection = 0;
-
-  for (const [bigram, count1] of b1.entries()) {
-    const count2 = b2.get(bigram) ?? 0;
-    intersection += Math.min(count1, count2);
-  }
-
-  const total = s1.length - 1 + (s2.length - 1);
-  return (2.0 * intersection) / total;
-}
-
 /**
  * BR-35: Excel importida o'quvchini moslashtirish zanjiri.
  * 1) code bo'yicha aniq moslik
@@ -126,7 +99,7 @@ export function matchStudent(
   let highestSimilarity = 0;
 
   for (const st of students) {
-    const sim = calculateBigramSimilarity(cleanedRaw, st.fullName);
+    const sim = nameSimilarity(cleanedRaw, cleanText(st.fullName));
     if (sim > highestSimilarity) {
       highestSimilarity = sim;
       bestMatch = st;

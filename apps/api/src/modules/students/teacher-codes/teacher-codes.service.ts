@@ -123,6 +123,15 @@ export class TeacherCodesService {
     return new Map(rows.map((r) => [r.studentId, r.code]));
   }
 
+  /** Test importi uchun: shu ustozlar bergan hamma kod (oʻquvchi → kodlari), testda yoʻq oʻquvchilarniki ham. */
+  async codesOfTeachers(teacherIds: readonly string[]): Promise<Map<string, number[]>> {
+    const out = new Map<string, number[]>();
+    for (const id of new Set(teacherIds))
+      for (const [studentId, code] of await codesOf(this.db, id))
+        out.set(studentId, [...(out.get(studentId) ?? []), code]);
+    return out;
+  }
+
   /** Almashtirish (A:1↔B:2) bir soʻrovda ishlashi uchun — avval oʻchiriladi, keyin yoziladi. */
   private async replace(
     tx: Transaction,
