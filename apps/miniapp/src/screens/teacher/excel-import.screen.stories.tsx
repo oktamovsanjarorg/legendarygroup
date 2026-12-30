@@ -16,6 +16,7 @@ const story = (over: Partial<ExcelImportView> = {}, errors: string[] = []): Stor
       today="2026-12-30"
       decisions={new Map()}
       onDecide={noop}
+      onReplace={noop}
       online
       busy={false}
       errors={errors}

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.43.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.42.0...legendarygroup-v0.43.0) (2026-12-30)
+
+
+### Features
+
+* **tests:** T-588 Excel natijalari sahifasi yangi koʻrinishda, «Shu bolami?» javobi eslab qolinadi ([#440](https://github.com/oktamovsanjarorg/legendarygroup/issues/440)) ([6032bce](https://github.com/oktamovsanjarorg/legendarygroup/commit/6032bcee63e767553a60db331741657f4f18a47c))
+
 ## [0.42.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.41.0...legendarygroup-v0.42.0) (2026-12-30)
 
 

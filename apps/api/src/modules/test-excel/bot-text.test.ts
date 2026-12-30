@@ -15,6 +15,7 @@ const view = (over: Partial<ExcelImportView> = {}): ExcelImportView => ({
   status: 'pending',
   kind: 'marks',
   fileName: 'a.xlsx',
+  rowCount: 6,
   title: 'Kimyo <b>blok</b>',
   date: '2026-12-21',
   questionCount: 30,

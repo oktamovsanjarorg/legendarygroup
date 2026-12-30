@@ -5,6 +5,8 @@ import type { RequestUser } from '../auth/index.js';
 import { TeacherCodesService } from '../students/index.js';
 import { ExcelDraftService } from './excel/excel-draft.service.js';
 import { ImportDirectoryService } from './excel/import-directory.service.js';
+import { NameMemoryService } from './excel/name-memory.service.js';
+import type { AuditContext } from '../../common/audit/audit.service.js';
 import { ImportStudentsRepository } from './import-students.repository.js';
 import { fileProblem } from './excel/file-problem.js';
 import { gridsOf, readGrids } from './score-file/read.js';
@@ -14,6 +16,8 @@ import { TestRosterService } from './test-roster.service.js';
 import { TestTargetsRepository } from './test-targets.repository.js';
 import { TestsRepository } from './tests.repository.js';
 import { TestsService } from './tests.service.js';
+
+const groupsOf = (a: TestAccess): string[] => a.visible.flatMap((t) => t.groupId ?? []);
 
 /** FR-GRD-4: qogʻoz test ballari Excel fayldan — koʻrib chiqish va tasdiqlash. */
 @Injectable()
@@ -28,6 +32,7 @@ export class TestImportService {
     @Inject(TeacherCodesService) private readonly codes: TeacherCodesService,
     @Inject(ImportDirectoryService) private readonly students: ImportDirectoryService,
     @Inject(ExcelDraftService) private readonly drafts: ExcelDraftService,
+    @Inject(NameMemoryService) private readonly memory: NameMemoryService,
   ) {}
 
   async preview(
@@ -66,9 +71,10 @@ export class TestImportService {
     const sections = test.sections.map((s) => s.name);
     const grids = await fileProblem(() => gridsOf(buffer));
     const file = await fileProblem(() => readGrids(grids, { sections, title: test.title, known }));
+    const remembered = await this.memory.recall({ actor, groupIds: groupsOf(access) });
     const preview = buildPreview(
       file,
-      { date: test.date, maxScore: exactMaxScore(test), sections: test.sections },
+      { date: test.date, maxScore: exactMaxScore(test), sections: test.sections, remembered },
       students,
       outside,
     );
@@ -78,7 +84,12 @@ export class TestImportService {
   }
 
   /** Hammasi yoki hech biri (BR-35); `addToTest` — xodim tasdiqlagan oʻquvchi avval oluvchilarga qoʻshiladi. */
-  async confirm(actor: RequestUser, testId: string, req: ExcelImportConfirmRequest): Promise<void> {
+  async confirm(
+    actor: RequestUser,
+    testId: string,
+    req: ExcelImportConfirmRequest,
+    ctx: AuditContext,
+  ): Promise<void> {
     const access = await this.open(actor, testId);
     const ids = req.results.map((r) => r.studentId);
     if (new Set(ids).size < ids.length)
@@ -97,6 +108,10 @@ export class TestImportService {
     await this.repo.transaction(async (tx) => {
       if (next) await this.targets.replace(tx, testId, next);
       await this.repo.upsertResultsBatch(payload, tx);
+      const answers = req.results.flatMap((r) =>
+        r.remember ? [{ file: r.remember, studentId: r.studentId }] : [],
+      );
+      await this.memory.remember(tx, { actor, groupIds: groupsOf(access) }, answers, ctx);
     });
     await this.repo.recordImport({
       branchId: access.test.branchId,

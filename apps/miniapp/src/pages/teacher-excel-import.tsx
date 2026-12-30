@@ -6,7 +6,14 @@ import { useClock } from '../data/deps.js';
 import { QueryView } from '../data/query-view.js';
 import { useRasch } from '../data/teacher-online.js';
 import { useSendResults } from '../data/teacher-tests.js';
-import { useConfirmExcelImport, useExcelImport, useUpdateExcelImport } from '../data/test-excel.js';
+import {
+  useConfirmExcelImport,
+  useExcelImport,
+  useReplaceExcelImport,
+  useUpdateExcelImport,
+} from '../data/test-excel.js';
+import { fileBase64, validateExcelFile } from '../data/tests-map.js';
+import { useDecisions } from '../data/use-decisions.js';
 import { useTestDetail } from '../data/tests.js';
 import { ExcelImportPageView } from '../screens/teacher/excel-import.js';
 import { PaperPageView } from '../screens/teacher/paper-page.js';
@@ -29,18 +36,53 @@ function useOpenSaved(view: ExcelImportView) {
 /** Xodim koʻrib chiqadigan qator qoldimi: kimdir tasdiqlanmagan yoki saqlanmagan. */
 const leftIn = ({ preview: p }: ExcelImportView) => p.suggested.length + p.unmatched.length > 0;
 
+/** «Almashtirish»: yangi fayl shu sahifa oʻrnida ochiladi. */
+function useReplaceFile(id: string) {
+  const replace = useReplaceExcelImport(id);
+  const navigate = useNavigate();
+  const [fileError, setFileError] = useState<string | undefined>();
+  const choose = async (file: File) => {
+    const valid = validateExcelFile(file);
+    if (!valid.ok) return setFileError(valid.error);
+    setFileError(undefined);
+    try {
+      replace.mutate(
+        { fileBase64: await fileBase64(file), fileName: file.name },
+        {
+          onSuccess: (next) =>
+            void navigate({
+              to: '/tests/import/$importId',
+              params: { importId: next.id },
+              replace: true,
+            }),
+        },
+      );
+    } catch {
+      setFileError(t.testImport.fileUnreadable);
+    }
+  };
+  return {
+    choose: (file: File) => void choose(file),
+    busy: replace.isPending,
+    fileError,
+    error: replace.error,
+  };
+}
+
 function ExcelImport({ view }: { view: ExcelImportView }) {
   const update = useUpdateExcelImport(view.id);
   const confirm = useConfirmExcelImport(view.id);
   const openTest = useOpenSaved(view);
-  const [decisions, setDecisions] = useState<ReadonlyMap<number, 'accept' | 'reject'>>(new Map());
+  const answers = useDecisions();
+  const file = useReplaceFile(view.id);
+  const { decisions } = answers;
   const save = () => {
-    if (confirm.isPending) return;
+    if (confirm.isPending || answers.forgetting) return;
     const accept = [...decisions].flatMap(([row, d]) => (d === 'accept' ? [row] : []));
     update.reset();
     confirm.mutate(accept, {
       onSuccess: (saved) => {
-        setDecisions(new Map());
+        answers.reset();
         if (saved.testId && !leftIn(saved)) openTest(saved.testId);
       },
     });
@@ -50,14 +92,18 @@ function ExcelImport({ view }: { view: ExcelImportView }) {
       view={view}
       today={useClock().today()}
       decisions={decisions}
-      onDecide={(row, d) => setDecisions(new Map(decisions).set(row, d))}
+      onDecide={(row, d) => answers.decide(view.preview, row, d)}
+      onReplace={file.choose}
       online={useOnline()}
-      busy={update.isPending || confirm.isPending}
-      errors={errorLines(update.error ?? confirm.error)}
+      busy={update.isPending || confirm.isPending || file.busy || answers.forgetting}
+      errors={[
+        ...(file.fileError ? [file.fileError] : []),
+        ...errorLines(update.error ?? confirm.error ?? file.error ?? answers.error),
+      ]}
       onUpdate={(change) => {
         confirm.reset();
         // Guruh yoki kalit oʻzgarsa takliflar ham oʻzgaradi — eski qarorlar oʻtmaydi.
-        if (change.groupIds) setDecisions(new Map());
+        if (change.groupIds) answers.reset();
         update.mutate(change);
       }}
       onSave={save}

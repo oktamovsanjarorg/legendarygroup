@@ -76,6 +76,33 @@ export class ExcelImportService {
     return this.saver.save(actor, id, req.accept, ctx);
   }
 
+  /** «Almashtirish»: yangi fayl oʻqilgach, eski qoralama yopiladi; ilovadagi test bogʻlanishi oʻtadi. */
+  async replace(
+    actor: RequestUser,
+    id: string,
+    file: { buffer: Buffer; fileName: string },
+  ): Promise<ExcelImportView> {
+    const old = await this.drafts.own(actor, id);
+    if (old.status !== 'pending')
+      throw new AppException(HttpStatus.CONFLICT, 'EXCEL_IMPORT_CLOSED');
+    const into = old.mapping.intoTestId;
+    const grids = await fileProblem(() => gridsOf(file.buffer));
+    const next = await this.drafts.open(actor, {
+      grids,
+      fileName: file.fileName,
+      ...(into ? { into } : {}),
+    });
+    let view: ExcelImportView;
+    try {
+      view = await this.views.get(actor, next);
+    } catch (e) {
+      if (e instanceof BadRequestException) await this.repo.discard(next);
+      throw e;
+    }
+    if (next !== id) await this.cancel(actor, id);
+    return view;
+  }
+
   /** Bekor qilingan fayl jadvali saqlanmaydi. */
   async cancel(actor: RequestUser, id: string): Promise<void> {
     const row = await this.drafts.own(actor, id);

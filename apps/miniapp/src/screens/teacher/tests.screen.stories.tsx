@@ -26,7 +26,7 @@ const base: ScoreEntryProps = {
   onSend: noop,
 };
 const saved = { s0: 86, s1: 72, s3: 91 };
-const file = { fileName: 'natija.xlsx', onDecide: noop, onSave: noop };
+const file = { fileName: 'natija.xlsx', rowCount: 11, onDecide: noop, onSave: noop };
 
 export const MT08_Empty: Story = {
   tags: ['primary'],

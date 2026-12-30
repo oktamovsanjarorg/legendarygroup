@@ -122,6 +122,16 @@ const ImportRowPlace = z.object({
   sheetRow: z.number().int().optional(),
 });
 
+/** Nega tasdiqlash kerak: ism noaniq; kod va ism ikki xil odamniki; oʻquvchi test berilgan guruhda emas. */
+export const IMPORT_SUGGEST_REASONS = ['name', 'code', 'group'] as const;
+
+/** Fayl qatoridagi ism va kod — «Ha, shu bola» shu juftlik uchun eslab qolinadi (BR-35, T-588). */
+export const ImportFileIdentity = z.object({
+  name: z.string().max(200),
+  code: z.number().int().min(0).max(2_147_483_647).nullable(),
+});
+export type ImportFileIdentity = z.infer<typeof ImportFileIdentity>;
+
 export const MatchedStudentImportRow = ImportRowPlace.extend({
   studentId: z.string().uuid(),
   studentName: z.string(),
@@ -129,6 +139,18 @@ export const MatchedStudentImportRow = ImportRowPlace.extend({
   matchType: z.enum(['code', 'exact_name', 'fuzzy']),
   score: ScoreValue,
   sectionScores: z.array(TestSectionScoreSchema),
+  /** Test guruhida emas, lekin avval tasdiqlangan: saqlashda oluvchilarga qoʻshiladi. */
+  addToTest: z.boolean().optional(),
+  /** Avval «Ha, shu bola» deyilgani uchun soʻralmadi; xato boʻlsa `ids` bilan unutiladi. */
+  remembered: z
+    .object({
+      ids: z.array(z.string().uuid()),
+      rawIdentifier: z.string(),
+      file: ImportFileIdentity,
+      why: z.enum(IMPORT_SUGGEST_REASONS),
+      groupName: z.string().optional(),
+    })
+    .optional(),
 });
 export type MatchedStudentImportRow = z.infer<typeof MatchedStudentImportRow>;
 
@@ -143,9 +165,6 @@ export const UnmatchedStudentImportRow = ImportRowPlace.extend({
 });
 export type UnmatchedStudentImportRow = z.infer<typeof UnmatchedStudentImportRow>;
 
-/** Nega tasdiqlash kerak: ism noaniq; kod va ism ikki xil odamniki; oʻquvchi test berilgan guruhda emas. */
-export const IMPORT_SUGGEST_REASONS = ['name', 'code', 'group'] as const;
-
 export const SuggestedStudentImportRow = ImportRowPlace.extend({
   rawIdentifier: z.string(),
   score: ScoreValue,
@@ -155,6 +174,7 @@ export const SuggestedStudentImportRow = ImportRowPlace.extend({
   suggestedStudentCode: z.number().int(),
   similarity: z.number(),
   why: z.enum(IMPORT_SUGGEST_REASONS).optional(),
+  file: ImportFileIdentity.optional(),
   /** `group`: oʻquvchi oʻqiydigan guruh(lar). */
   groupName: z.string().optional(),
 });
@@ -182,6 +202,8 @@ export const ExcelImportConfirmRequest = z.object({
         sectionScores: z.array(TestSectionScoreSchema).optional().default([]),
         /** Xodim tasdiqladi: test berilgan guruhda emas — oluvchilarga qoʻshib yoziladi. */
         addToTest: z.boolean().optional(),
+        /** Xodim «Ha, shu bola» degan qator: fayldagi ism va kod eslab qolinadi. */
+        remember: ImportFileIdentity.optional(),
       }),
     )
     .min(1),

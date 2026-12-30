@@ -9,6 +9,7 @@ import {
   paymentSubmissions,
   students,
   users,
+  excelNameMatches,
 } from './schema/index.js';
 
 const FIRST_NAMES = [
@@ -212,6 +213,8 @@ export async function anonymizeDatabase(
     const gCount = await anonymizeGuardians(tx, anon);
     const lCount = await anonymizeLeads(tx, anon);
     await anonymizeRequestsAndSubmissions(tx, anon);
+    // Fayldagi haqiqiy ismlar (T-588) sinov bazasida qolmasin.
+    await tx.delete(excelNameMatches);
     return { users: uCount, students: sCount, guardians: gCount, leads: lCount };
   });
 }

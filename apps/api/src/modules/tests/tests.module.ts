@@ -48,6 +48,7 @@ import { ExcelImportService } from './excel/excel-import.service.js';
 import { ExcelSaveService } from './excel/excel-save.service.js';
 import { ExcelViewService } from './excel/excel-view.service.js';
 import { ImportDirectoryService } from './excel/import-directory.service.js';
+import { NameMemoryService } from './excel/name-memory.service.js';
 import { ImportStudentsRepository } from './import-students.repository.js';
 import { TestImportService } from './test-import.service.js';
 import { TestsService } from './tests.service.js';
@@ -86,6 +87,7 @@ import { TestsService } from './tests.service.js';
     ExcelTestService,
     ImportStudentsRepository,
     ImportDirectoryService,
+    NameMemoryService,
     ExcelImportRepository,
     ExcelDraftService,
     ExcelViewService,

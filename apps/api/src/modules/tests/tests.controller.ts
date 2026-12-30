@@ -180,8 +180,9 @@ export class TestsController {
     @CurrentUser() actor: RequestUser,
     @Param('id', ParseUUIDPipe) id: string,
     @ZodBody(ExcelImportConfirmRequest) req: ExcelImportConfirmRequest,
+    @Req() httpReq: FastifyRequest,
   ): Promise<{ success: true }> {
-    await this.imports.confirm(actor, id, req);
+    await this.imports.confirm(actor, id, req, auditContext(httpReq));
     return { success: true };
   }
 

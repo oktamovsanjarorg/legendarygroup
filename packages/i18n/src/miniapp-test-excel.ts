@@ -12,7 +12,7 @@ export const testExcelAppMessages = {
     keyHint: 'Faylda kalit yoʻq. Javoblarni yozing: abcd… yoki 1a 2b 3c. Kerak: {n} ta.',
     keyFrom: 'Yoki kaliti bor testdan olish',
     saveKey: 'Kalitni saqlash',
-    save: 'Saqlash · {n} oʻquvchi',
+    change: 'Oʻzgartirish',
     savedLeft: 'Test saqlangan. Quyidagilar hali yozilmagan.',
     openTest: 'Testni koʻrish',
     duplicate: 'Bu fayl oldin saqlangan: {title}.',
