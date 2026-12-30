@@ -17,6 +17,7 @@ import { DeskShell } from './desk/desk-shell.js';
 import { ExpandBanner } from './desk/expand-banner.js';
 import { useLeaveGuard } from './leave-guard.js';
 import { useNavModel } from './nav-model.js';
+import { PagePull } from './page-pull.js';
 import { ParentBar } from './parent-bar.js';
 import { NotSavedBar } from './not-saved-bar.js';
 import { MenuHint } from './menu-hint.js';
@@ -102,10 +103,12 @@ export function AppLayout() {
         </DeskShell>
       ) : (
         <div style={bottomSpace(bottom)}>
-          {bottom.mode === 'menu' && path === '/' && hasMore(tabs) && (
-            <MenuHint kind={me.activeRole === 'teacher' ? 'teacher' : 'staff'} />
-          )}
-          <Outlet />
+          <PagePull path={path}>
+            {bottom.mode === 'menu' && path === '/' && hasMore(tabs) && (
+              <MenuHint kind={me.activeRole === 'teacher' ? 'teacher' : 'staff'} />
+            )}
+            <Outlet />
+          </PagePull>
         </div>
       )}
       <BottomNav

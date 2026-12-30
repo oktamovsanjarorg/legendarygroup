@@ -1919,3 +1919,10 @@
 - **Bajarildi:** koʻk karta (tayyor / aniqlash kerak yoki oʻrtacha ball / saqlanmaydi), fayl qatori va «Almashtirish» (`POST /tests/excel/:id/replace`), «Shu bolami?», natijalar ball boʻyicha. Migratsiya 0073 (`excel_name_matches`, faqat qoʻshadi), `POST /tests/excel/forget`. Nom, sana, guruh «Oʻzgartirish» ostida.
 - **Cheklov:** saqlab boʻlingan ballni boshqa oʻquvchiga koʻchirish bu vazifaga kirmaydi.
 - Testlar: `name-memory.int.test.ts`, `tests-map.test.ts`, `teacher-excel-import.test.tsx`.
+
+### ✅ T-589 · Mini App: pastga tortib yangilash
+
+- **Sabab (egasi, 2026-12-30):** «Ekranni pastga tortganda yangilanish effectlarini qoʻsh». **Talablar:** 11-ux §4.12 · **Bajaruvchi:** Claude
+- **Bajarildi:** `packages/ui-tg/pull-refresh*` (imo-ishora, doiracha, tebranish), `page-pull.tsx` (qaysi sahifada), `data/refresh-page.ts` (faol soʻrovlarni qayta olish, xatoda eski maʼlumot qoladi).
+- **Tekshirilmagan:** haqiqiy telefon (brauzer emulyatsiyasida sinalgan).
+- Testlar: `pull-refresh.test.tsx`, `refresh-page.test.ts`, e2e `miniapp/pull-refresh.spec.ts`.

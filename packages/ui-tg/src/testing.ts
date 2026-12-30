@@ -139,6 +139,7 @@ export function createFakeWebApp(o: FakeOptions = {}): FakeWebApp {
     HapticFeedback: {
       notificationOccurred: (t) => void wa.haptics.push(t),
       selectionChanged: () => void wa.haptics.push('selection'),
+      impactOccurred: (style) => void wa.haptics.push(style),
     },
     CloudStorage: {
       getItem: (k, cb) => cb(null, wa.storage.get(k) ?? ''),
