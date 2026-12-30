@@ -87,10 +87,11 @@ const teacherLessonGrades = createRoute({
   path: '/lesson/$id/grades',
   component: teacher('LessonGradesPage'),
 });
+// Eski manzillar (T-612): test yaratishning hamma yoʻli — bitta «Yangi test» sahifasi.
 const teacherQuickTest = createRoute({
   getParentRoute: () => root,
   path: '/lesson/$id/quick-test',
-  component: teacher('TeacherQuickTestPage'),
+  component: teacher('QuickTestRedirect'),
 });
 const teacherGroup = createRoute({
   getParentRoute: () => root,
@@ -105,12 +106,24 @@ const teacherTests = createRoute({
 const teacherTestCreate = createRoute({
   getParentRoute: () => root,
   path: '/group/$id/tests/new',
-  component: teacher('TeacherTestCreatePage'),
+  beforeLoad: ({ params }) => {
+    throw redirect({
+      to: '/tests/new',
+      search: { mode: 'paper', group: params.id },
+      replace: true,
+    });
+  },
 });
 const teacherQuestionImport = createRoute({
   getParentRoute: () => root,
   path: '/group/$id/tests/import-questions',
-  component: teacher('TeacherQuestionImportPage'),
+  beforeLoad: ({ params }) => {
+    throw redirect({
+      to: '/tests/new',
+      search: { mode: 'write', group: params.id },
+      replace: true,
+    });
+  },
 });
 const teacherTestImport = createRoute({
   getParentRoute: () => root,

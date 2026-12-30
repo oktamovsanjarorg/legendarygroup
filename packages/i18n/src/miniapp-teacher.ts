@@ -102,7 +102,9 @@ export const teacherMessages = {
     maxScore: 'Maks. ball',
     maxScoreHint: '1 dan {max} gacha butun son',
     maxScoreError: 'Maks. ball 1 dan {max} gacha boʻlsin',
-    submit: 'Test yaratish',
+    submit: 'Saqlash va ball kiritish',
+    group: 'Guruh',
+    afterSave: 'Saqlansa, ball kiritish roʻyxati darrov ochiladi.',
   },
   /** T-556 (BR-35): Excel fayldan ball yuklash va koʻrib chiqish. */
   testImport: {
@@ -178,10 +180,6 @@ export const teacherMessages = {
   /** T-312: dars ichidan tezkor test — nom, maks. ball va ballar bitta ekranda. */
   quickTest: {
     open: 'Test natijasi',
-    title: 'Tezkor test',
-    defaultName: 'Test {date}',
-    save: 'Saqlash · {n} ta ball',
-    fillFirst: 'Nom, maks. ball va kamida bitta ball kiriting',
   },
   /** MT-02: bitta roʻyxat — davomat, baho va izoh. */
   lesson: {

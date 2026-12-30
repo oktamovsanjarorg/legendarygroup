@@ -1,14 +1,11 @@
 import type { CreateQuestionTestRequest } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { errorText } from '@lg/ui-core';
-import { useParams } from '@tanstack/react-router';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useClock } from '../data/deps.js';
 import { checkDrafts, type DraftQuestion, emptyQuestion } from '../data/question-draft.js';
 import { useCreateQuestionTest, useSendQuestionTemplate } from '../data/question-tests.js';
-import { useTeacherGroup, useTeacherGroups } from '../data/teacher.js';
 import { type CreateForm, QuestionCreateView } from '../screens/teacher/question-create.js';
-import { useMe } from '../session/session.js';
 import { isBlank, useAfterCreate, useFileImport, useImageUpload } from './question-test-hooks.js';
 
 const BLANK_FORM: CreateForm = {
@@ -37,20 +34,27 @@ const requestOf = (
   questions,
 });
 
+/** Guruhdan ochilgan yoki bitta boʻlsa — oldindan belgilangan. */
+function startForm(groups: readonly { id: string }[], groupId: string | undefined): CreateForm {
+  const only = groups.length === 1 ? groups[0]?.id : undefined;
+  const start = groups.find((g) => g.id === groupId)?.id ?? only;
+  return { ...BLANK_FORM, groupIds: start ? [start] : [] };
+}
+
 /** Savollar bilan test: yozish yoki fayldan yuklash → tekshirish → saqlash → (ixtiyoriy) ochish. */
-export function TeacherQuestionImportPage() {
-  const { id } = useParams({ from: '/group/$id/tests/import-questions' });
-  const me = useMe();
+export function WriteTest(p: {
+  groups: readonly { id: string; name: string }[];
+  groupId?: string | undefined;
+  tabs: ReactNode;
+}) {
   const clock = useClock();
-  const groupName = useTeacherGroup(id, me.id).data?.group.name ?? '';
-  const groups = useTeacherGroups(me.id);
-  const [form, setForm] = useState<CreateForm>({ ...BLANK_FORM, groupIds: [id] });
+  const [form, setForm] = useState<CreateForm>(() => startForm(p.groups, p.groupId));
   const [drafts, setDrafts] = useState<DraftQuestion[]>([emptyQuestion()]);
   const [localProblems, setLocalProblems] = useState<string[]>([]);
   const file = useFileImport(setDrafts, setForm);
   const image = useImageUpload(setDrafts);
   const create = useCreateQuestionTest();
-  const { open, afterCreate } = useAfterCreate(id);
+  const { open, afterCreate } = useAfterCreate(form.groupIds[0] ?? '');
   const template = useSendQuestionTemplate();
   const failure = file.error ?? create.error ?? open.error ?? template.error;
   const save = () => {
@@ -67,8 +71,8 @@ export function TeacherQuestionImportPage() {
   };
   return (
     <QuestionCreateView
-      groupName={groupName}
-      groups={groups.data ?? []}
+      tabs={p.tabs}
+      groups={p.groups}
       form={form}
       onForm={(patch) => setForm((p) => ({ ...p, ...patch }))}
       editor={{

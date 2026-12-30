@@ -1,7 +1,7 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { TextField, useMainButton } from '@lg/ui-tg';
+import { ListItem, Section, TextField, ToneIcon, useMainButton } from '@lg/ui-tg';
 import { FileUp, Send } from 'lucide-react';
-import { useRef } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { QuestionEditor, type EditorProps } from './question-editor.js';
 
 const m = t.questionTest;
@@ -16,7 +16,7 @@ export interface CreateForm {
 }
 
 export interface QuestionCreateProps {
-  groupName: string;
+  tabs?: ReactNode;
   groups: readonly { id: string; name: string }[];
   form: CreateForm;
   onForm: (patch: Partial<CreateForm>) => void;
@@ -34,11 +34,11 @@ export interface QuestionCreateProps {
   onSave: () => void;
 }
 
+/** Tayyor savollar faylidan yuklash va namuna shablon. */
 function Pickers(p: QuestionCreateProps) {
   const input = useRef<HTMLInputElement>(null);
   return (
-    <div className="flex flex-col gap-1 px-1">
-      <p className="text-sm text-text-muted">{t.questionTest.importHint}</p>
+    <div className="flex flex-col gap-1.5">
       <input
         ref={input}
         type="file"
@@ -50,23 +50,22 @@ function Pickers(p: QuestionCreateProps) {
           e.target.value = '';
         }}
       />
-      <button
-        type="button"
-        onClick={() => input.current?.click()}
-        className="flex min-h-11 items-center gap-2 rounded-xl bg-surface-alt px-4 font-semibold text-link"
-      >
-        <FileUp className="size-5 shrink-0" aria-hidden />
-        <span className="min-w-0 truncate">{p.fileName ?? m.fromFile}</span>
-      </button>
-      <button
-        type="button"
-        onClick={p.onSendTemplate}
-        className="flex min-h-11 items-center gap-2 px-4 font-semibold text-link"
-      >
-        <Send className="size-5 shrink-0" aria-hidden />
-        {m.sendTemplate}
-      </button>
-      {p.loading && <p className="px-1 text-sm text-text-muted">{m.reading}</p>}
+      <Section>
+        <ListItem
+          before={<ToneIcon icon={FileUp} tone="violet" />}
+          title={p.fileName ?? m.fromWord}
+          subtitle={p.loading ? m.reading : undefined}
+          chevron
+          onClick={() => input.current?.click()}
+        />
+        <ListItem
+          before={<ToneIcon icon={Send} tone="slate" />}
+          title={m.sendTemplate}
+          subtitle={m.templateHint}
+          onClick={p.onSendTemplate}
+        />
+      </Section>
+      <p className="px-2 text-sm text-text-muted">{t.questionTest.importHint}</p>
     </div>
   );
 }
@@ -87,6 +86,16 @@ function Problems({ items }: { items: readonly string[] }) {
   );
 }
 
+const Name = ({ p }: { p: QuestionCreateProps }) => (
+  <TextField
+    label={m.name}
+    placeholder={m.namePlaceholder}
+    value={p.form.title}
+    maxLength={120}
+    onChange={(e) => p.onForm({ title: e.target.value })}
+  />
+);
+
 function Settings({ p }: { p: QuestionCreateProps }) {
   const { form, onForm } = p;
   const toggle = (id: string) =>
@@ -97,13 +106,6 @@ function Settings({ p }: { p: QuestionCreateProps }) {
     });
   return (
     <div className="flex flex-col gap-3">
-      <TextField
-        label={m.name}
-        placeholder={m.namePlaceholder}
-        value={form.title}
-        maxLength={120}
-        onChange={(e) => onForm({ title: e.target.value })}
-      />
       <TextField
         label={m.timeLimit}
         inputMode="numeric"
@@ -116,7 +118,7 @@ function Settings({ p }: { p: QuestionCreateProps }) {
         value={form.closesAt}
         onChange={(e) => onForm({ closesAt: e.target.value })}
       />
-      {p.groups.length > 1 && (
+      {p.groups.length > 0 && (
         <fieldset className="flex flex-col gap-1 px-1">
           <legend className="mb-1 text-sm font-semibold text-text">{m.groups}</legend>
           {p.groups.map((g) => (
@@ -156,20 +158,19 @@ export function QuestionCreateView(p: QuestionCreateProps) {
   });
   return (
     <main className="flex flex-col gap-4 px-3.5 pt-3 pb-24">
-      <header className="px-1">
-        <h1 className="text-xl font-semibold text-text">{m.importTitle}</h1>
-        <p className="text-sm text-text-muted">{p.groupName}</p>
-      </header>
+      <h1 className="px-1 text-2xl font-bold text-text">{t.newTest.title}</h1>
+      {p.tabs}
       {p.error && (
         <p role="alert" className="mx-2 rounded-xl bg-danger-bg p-3 text-sm text-danger">
           {p.error}
         </p>
       )}
       {p.notice && <p className="mx-2 rounded-xl bg-surface-alt p-3 text-sm">{p.notice}</p>}
-      <Settings p={p} />
-      <Pickers {...p} />
+      <Name p={p} />
       <Problems items={p.problems} />
       <QuestionEditor {...p.editor} />
+      <Settings p={p} />
+      <Pickers {...p} />
     </main>
   );
 }

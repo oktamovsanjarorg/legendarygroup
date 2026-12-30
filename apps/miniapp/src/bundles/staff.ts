@@ -51,7 +51,7 @@ export {
   StaffPersonPage,
   StaffPersonPermissionsPage,
 } from '../pages/staff-people.js';
-export { StaffTestCreatePage, StaffTestPage, StaffTestsPage } from '../pages/staff-tests.js';
+export { StaffTestPage, StaffTestsPage } from '../pages/staff-tests.js';
 export { StaffHelpPage } from '../pages/staff-help.js';
 export {
   StaffCardPage,

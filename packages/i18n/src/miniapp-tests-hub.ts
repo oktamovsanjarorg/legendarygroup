@@ -42,6 +42,8 @@ export const testsHubMessages = {
   },
   newTest: {
     title: 'Yangi test',
+    mode: 'Test turi',
+    modes: { file: 'Fayldan', write: 'Yozaman', paper: 'Qogʻozda' },
     name: 'Test nomi',
     namePlaceholder: 'Masalan: 5-mavzu, kasrlar',
     file: 'Savollar fayli',

@@ -1,6 +1,6 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { TextField, useClosingConfirmation, useMainButton } from '@lg/ui-tg';
-import { useState } from 'react';
+import { PillChoice, TextField, useClosingConfirmation, useMainButton } from '@lg/ui-tg';
+import { type ReactNode, useState } from 'react';
 
 export interface NewTest {
   title: string;
@@ -13,7 +13,11 @@ export interface NewTest {
 export const MAX_TEST_SCORE = 1000;
 
 interface Props {
-  groupName: string;
+  /** Guruhni shu yerda tanlash (yoki bitta boʻlsa — nomi). */
+  groups: readonly { id: string; name: string }[];
+  groupId: string | null;
+  onGroup: (id: string) => void;
+  tabs?: ReactNode;
   defaultDate: string;
   creating?: boolean;
   error?: string;
@@ -31,7 +35,8 @@ export function parseNewTest(title: string, date: string, maxScore: string): New
 }
 
 /** MT-07a Test yaratish (FR-GRD-3, asosiy ustoz — Q-62): nom, sana, maks. ball. */
-export function TestCreateView({ groupName, defaultDate, creating, error, onSubmit }: Props) {
+export function TestCreateView(p: Props) {
+  const { defaultDate, creating, error, onSubmit } = p;
   const [title, setTitle] = useState('');
   const [date, setDate] = useState(defaultDate);
   const [maxScore, setMaxScore] = useState('');
@@ -41,15 +46,13 @@ export function TestCreateView({ groupName, defaultDate, creating, error, onSubm
   useMainButton({
     text: t.testCreate.submit,
     onClick: () => parsed && onSubmit(parsed),
-    disabled: parsed === null,
+    disabled: parsed === null || p.groupId === null,
     loading: creating,
   });
   return (
     <main className="flex flex-col gap-4 px-3.5 pt-3 pb-3">
-      <header className="px-1">
-        <h1 className="text-xl font-semibold text-text">{t.testCreate.title}</h1>
-        <p className="text-sm text-text-muted">{groupName}</p>
-      </header>
+      <h1 className="px-1 text-2xl font-bold text-text">{t.testCreate.title}</h1>
+      {p.tabs}
       {error && (
         <p role="alert" className="mx-2 rounded-xl bg-danger-bg p-3 text-sm text-danger">
           {error}
@@ -76,6 +79,16 @@ export function TestCreateView({ groupName, defaultDate, creating, error, onSubm
         error={badMax ? t.testCreate.maxScoreError.replace('{max}', String(MAX_TEST_SCORE)) : null}
         onChange={(e) => setMaxScore(e.target.value.replace(/\D/g, '').slice(0, 4))}
       />
+      <section className="flex flex-col gap-2">
+        <h2 className="px-1 text-sm font-semibold text-text-muted">{t.testCreate.group}</h2>
+        <PillChoice
+          label={t.testCreate.group}
+          value={p.groupId}
+          options={p.groups.map((g) => ({ value: g.id, label: g.name }))}
+          onChange={(id) => id && p.onGroup(id)}
+        />
+        <p className="px-1 text-sm text-text-muted">{t.testCreate.afterSave}</p>
+      </section>
     </main>
   );
 }
