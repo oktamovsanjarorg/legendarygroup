@@ -7,7 +7,7 @@ import { contractPay, contractState, contractTerms } from '../../data/staff-payr
 import { EmptyRow, Screen } from './form-kit.js';
 import { ConfirmSheet } from './kit.js';
 import { PersonRow } from './person-row.js';
-import { StartDateRow, startDateText } from './start-date-row.js';
+import { dayText, StartDateRow } from './start-date-row.js';
 
 const c = t.staffContracts;
 const TONE = { active: 'success', upcoming: 'info', ended: 'muted' } as const;
@@ -16,9 +16,9 @@ const TONE = { active: 'success', upcoming: 'info', ended: 'muted' } as const;
 const validity = (k: TeacherContract, today: string): string =>
   k.validTo
     ? c.period
-        .replace('{from}', startDateText(k.validFrom, today))
-        .replace('{to}', startDateText(k.validTo, today))
-    : `${startDateText(k.validFrom, today)}, ${c.openEnd}`;
+        .replace('{from}', dayText(k.validFrom, today))
+        .replace('{to}', dayText(k.validTo, today))
+    : `${dayText(k.validFrom, today)}, ${c.openEnd}`;
 
 /** MS-28b Shartnomalar (FR-SAL-1): amaldagisida belgi yoʻq — faqat boshqacha holatlar ajraladi. */
 export function ContractsView(p: {

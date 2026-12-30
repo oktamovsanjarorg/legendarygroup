@@ -57,7 +57,8 @@ function fixedHint(d: Record<string, unknown>): string {
 /** «15-dekabr»; ustidan izoh yozilgan boʻlsa — u ham (serverning standart yozuvi takrorlanmaydi). */
 function advanceHint(i: PayrollItem): string {
   const given = i.details['givenAt'];
-  const date = typeof given === 'string' ? formatDate(atTashkent(given, '12:00')) : '';
+  const date =
+    typeof given === 'string' ? formatDate(atTashkent(given, '12:00'), { withYear: false }) : '';
   const note = i.note === 'Avans ushlab qolindi' ? '' : (i.note ?? '');
   return [date, note].filter(Boolean).join(' · ');
 }
