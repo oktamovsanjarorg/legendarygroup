@@ -1966,3 +1966,4 @@
 
 - **Sabab (egasi, 2026-12-30):** ichki sahifalar ham yangi dizaynga moslansin. **Talablar:** FR-ORG-5/6, BR-5 · **Bajaruvchi:** Claude
 - **1-qism (dars):** koʻchirish, oʻrniga dars, qoʻshimcha dars — kalendar va tugmachalar; oʻrniga ustoz; bekor qilish; bekor boʻlgan dars sahifasi. Telefonda dars havolasi jadvaldagi oynani ochadi (alohida dars sahifasi yoʻq; kompyuterda — yon panel). Xabar kimga borishi tanlovi (Q-151) va pul qoidasi oʻzgarmagan.
+- **2-qism (guruh):** yangi guruh bitta sahifada (kurs, ustoz, kun, xona tugmachalarda; fan kursdan olinadi), dars kunlari («har kuni boshqa vaqtda»), guruh ustozi (yordamchi chiqarish shu yerga koʻchdi), baholash, oylik davomat (chiziqli), «Sozlash» boʻlimi.

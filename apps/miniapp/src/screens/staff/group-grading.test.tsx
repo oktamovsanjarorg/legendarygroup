@@ -31,24 +31,24 @@ describe('MS-12a Baholash sozlamasi (T-183, BR-33, BR-33a)', () => {
 
   it('oʻzgarmasa saqlash tugmasi yoʻq; 100 ballikka oʻtkazilsa — ogohlantirish va saqlash', () => {
     const { wa, onSave } = view();
-    expect(wa.MainButton.params.is_visible).toBe(false);
+    expect(wa.MainButton.params.is_active).toBe(false);
     fireEvent.click(screen.getByRole('radio', { name: '100 balli' }));
     expect(screen.getByRole('status').textContent).toBe(c.rescaleUp);
-    expect(wa.MainButton.params.is_visible).toBe(true);
+    expect(wa.MainButton.params.is_active).toBe(true);
     act(() => wa.MainButton.click());
     expect(onSave).toHaveBeenCalledWith({ scale: '0_100', kinds: ['homework', 'activity'] });
   });
 
   it('turni oʻchirib-yoqish: tartib saqlanadi; hammasi oʻchsa — izoh', () => {
     const { wa, onSave } = view();
-    const hw = screen.getByRole('checkbox', { name: 'Uy vazifasi' });
+    const hw = screen.getByRole('switch', { name: 'Uy vazifasi' });
     fireEvent.click(hw);
     expect(hw.getAttribute('aria-checked')).toBe('false');
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Faollik' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Faollik' }));
     expect(screen.getByText(c.gradingOffHint)).toBeTruthy();
     fireEvent.click(hw);
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Faollik' }));
-    expect(wa.MainButton.params.is_visible).toBe(false);
+    fireEvent.click(screen.getByRole('switch', { name: 'Faollik' }));
+    expect(wa.MainButton.params.is_active).toBe(false);
     fireEvent.click(screen.getByRole('radio', { name: '5 balli' }));
     expect(onSave).not.toHaveBeenCalled();
   });

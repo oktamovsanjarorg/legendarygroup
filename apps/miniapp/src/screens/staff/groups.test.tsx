@@ -17,7 +17,8 @@ import {
   updateGroupBody,
 } from '../../data/staff-groups.js';
 import type { HomeLesson } from '../../data/home-lessons.js';
-import { GroupScheduleView, GroupTeacherView } from './group-forms.js';
+import { GroupScheduleView } from './group-forms.js';
+import { GroupTeacherView } from './group-teacher.js';
 import { GroupView, type GroupViewProps } from './group-view.js';
 import { GroupsView } from './groups.js';
 import { group, groupItem, roster } from './org-mock.js';
@@ -123,7 +124,6 @@ describe('MS-12/MS-20 Guruhlar (T-136, T-149)', () => {
       onSchedule={noop}
       onTeacher={noop}
       onGrading={noop}
-      onEndTeacher={noop}
       onStatus={noop}
       onStudent={noop}
       onLesson={noop}
@@ -227,33 +227,26 @@ describe('MS-12/MS-20 Guruhlar (T-136, T-149)', () => {
     expect(onStatus).toHaveBeenCalledWith('finished');
   });
 
-  it('yordamchi ustoz chiqariladi; ruxsatsiz amallar yoʻq', () => {
-    const onEndTeacher = vi.fn();
-    wrap(groupView({ tab: 'setup', onEndTeacher }));
-    fireEvent.click(button(/Sodiqova Lola/));
-    fireEvent.click(button(c.endAssistant));
-    expect(onEndTeacher).toHaveBeenCalledWith('a2');
-    cleanup();
+  it('ruxsatsiz oʻzgartirish qatorlari yoʻq, maʼlumot koʻrinadi', () => {
     wrap(groupView({ tab: 'setup', canManage: false }));
     expect(screen.queryByText(c.statusActions)).toBeNull();
-    for (const name of [c.changeSchedule, c.addTeacher, c.grading, c.edit])
+    for (const name of [c.priceRoom, c.lessonDays, c.teacherRow, c.grading])
       expect(screen.queryByRole('button', { name: new RegExp(name) })).toBeNull();
-    // Maʼlumotning oʻzi esa koʻrinadi.
     for (const label of [c.course, c.place, c.schedule, c.room, c.grading, c.price, c.dates])
       expect(screen.getByText(label)).toBeTruthy();
   });
 
-  it('T-570: «Sozlash» — jadval, ustoz, baholash, tahrirlash; tugagan guruhda faqat baholash', () => {
+  it('T-570: «Sozlash» — nomi, kunlari, ustozi, baholash; tugagan guruhda faqat baholash', () => {
     const on = { onGrading: vi.fn(), onSchedule: vi.fn(), onTeacher: vi.fn(), onEdit: vi.fn() };
     wrap(groupView({ tab: 'setup', ...on }));
-    for (const name of [c.grading, c.changeSchedule, c.addTeacher, c.edit])
+    for (const name of [c.grading, c.lessonDays, c.teacherRow, c.priceRoom])
       fireEvent.click(button(new RegExp(name)));
     for (const fn of Object.values(on)) expect(fn).toHaveBeenCalledOnce();
     expect(screen.getByText('12 tadan 2 tasi band')).toBeTruthy();
     cleanup();
     wrap(groupView({ tab: 'setup', group: { ...group, status: 'finished' } }));
     expect(button(new RegExp(c.grading))).toBeTruthy();
-    for (const name of [c.changeSchedule, c.addTeacher, c.edit])
+    for (const name of [c.lessonDays, c.teacherRow, c.priceRoom])
       expect(screen.queryByRole('button', { name: new RegExp(name) })).toBeNull();
   });
 
@@ -317,21 +310,28 @@ describe('MS-12/MS-20 Guruhlar (T-136, T-149)', () => {
     expect(screen.queryByText(c.numbers.homework)).toBeNull();
   });
 
-  it('jadval: kun + vaqt qoʻshiladi, tugash kurs davomiyligidan', () => {
+  const schedule = (initial: Parameters<typeof GroupScheduleView>[0]['initial'] = []) => {
     const onSave = vi.fn();
     const wa = wrap(
       <GroupScheduleView
-        initial={[]}
+        groupName="ENG-1"
+        initial={initial}
         from="2026-11-24"
+        today="2026-11-24"
         durationMin={90}
         saving={false}
         onSave={onSave}
       />,
     );
+    return { wa, onSave };
+  };
+
+  it('jadval: kunlar va bitta vaqt, tugash kurs davomiyligidan', () => {
+    const { wa, onSave } = schedule();
     fireEvent.click(button('Du'));
     fireEvent.click(button('Ch'));
+    expect(wa.MainButton.params.is_active).toBe(false);
     fireEvent.change(screen.getByLabelText(c.start), { target: { value: '15:00' } });
-    fireEvent.click(button(c.addSlot));
     act(() => wa.MainButton.click());
     expect(onSave).toHaveBeenCalledWith('2026-11-24', [
       { weekday: 1, startTime: '15:00', endTime: '16:30' },
@@ -339,19 +339,62 @@ describe('MS-12/MS-20 Guruhlar (T-136, T-149)', () => {
     ]);
   });
 
+  it('jadval: har kuni boshqa vaqt — saqlanadi, bitta kun oʻzgarsa qolgani joyida', () => {
+    const { wa, onSave } = schedule([
+      { weekday: 1, startTime: '09:00', endTime: '10:30' },
+      { weekday: 6, startTime: '11:00', endTime: '12:30' },
+    ]);
+    expect(screen.getByRole('switch', { name: c.perDay }).getAttribute('aria-checked')).toBe(
+      'true',
+    );
+    fireEvent.change(screen.getAllByLabelText(c.start)[1]!, { target: { value: '14:00' } });
+    act(() => wa.MainButton.click());
+    expect(onSave).toHaveBeenCalledWith('2026-11-24', [
+      { weekday: 1, startTime: '09:00', endTime: '10:30' },
+      { weekday: 6, startTime: '14:00', endTime: '15:30' },
+    ]);
+  });
+
   it('ustoz biriktirish: ustoz tanlanmasa yopiq', () => {
     const onSave = vi.fn();
     const wa = wrap(
       <GroupTeacherView
-        teachers={[{ id: 't1', name: 'Karimov Anvar' }]}
+        groupName="ENG-1"
+        teachers={[{ id: 't1', name: 'Karimov Anvar', groups: 2 }]}
+        mainTeacherId={null}
+        assistants={[]}
         from="2026-11-24"
+        today="2026-11-24"
         saving={false}
         onSave={onSave}
+        onEndAssistant={noop}
       />,
     );
     expect(wa.MainButton.params.is_active).toBe(false);
-    fireEvent.click(button('Karimov Anvar'));
+    fireEvent.click(screen.getByRole('radio', { name: /Karimov Anvar/ }));
+    expect(wa.MainButton.params.text).toBe(c.moveTo.replace('{name}', 'Karimov Anvar'));
     act(() => wa.MainButton.click());
     expect(onSave).toHaveBeenCalledWith({ teacherId: 't1', role: 'main', from: '2026-11-24' });
+  });
+
+  it('yordamchi ustoz «Guruh ustozi» sahifasidan chiqariladi', () => {
+    const onEndAssistant = vi.fn();
+    wrap(
+      <GroupTeacherView
+        groupName="ENG-1"
+        teachers={[]}
+        mainTeacherId={null}
+        assistants={group.teachers.filter((x) => x.role === 'assistant')}
+        from="2026-11-24"
+        today="2026-11-24"
+        saving={false}
+        onSave={noop}
+        onEndAssistant={onEndAssistant}
+      />,
+    );
+    fireEvent.click(screen.getByRole('radio', { name: c.assistant }));
+    fireEvent.click(button(/Sodiqova Lola/));
+    fireEvent.click(button(c.endAssistant));
+    expect(onEndAssistant).toHaveBeenCalledWith('a2');
   });
 });
