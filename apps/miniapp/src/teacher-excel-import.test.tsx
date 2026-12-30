@@ -106,7 +106,9 @@ describe('T-586 Excel fayldagi natijalarni koʻrib chiqish', () => {
 
     // Exceldan kelgan test: ochish/yopish yoʻq, faqat ota-onalarga yuborish — soʻrab
     await mainText(wa, t.paperTest.send);
-    expect(bodies(calls, 'POST', '/confirm').map((c) => c.body)).toEqual([{ accept: [9] }]);
+    expect(bodies(calls, 'POST', '/confirm').map((c) => c.body)).toEqual([
+      { accept: [9], picks: [] },
+    ]);
     expect(await screen.findByText(t.paperTest.unsent)).toBeTruthy();
     expect(screen.queryByText(t.onlineTeacher.fileLabel)).toBeNull();
     act(() => wa.MainButton.click());

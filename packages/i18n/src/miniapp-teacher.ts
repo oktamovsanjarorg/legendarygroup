@@ -116,7 +116,6 @@ export const teacherMessages = {
     fromFile: 'Faylda: {raw}',
     whyName: 'Ismi biroz boshqacha yozilgan',
     whyCode: 'Titul kodi mos emas',
-    whyGroup: 'Boshqa guruhda: {group}',
     whyDay: 'Test kuni guruhda boʻlmagan',
     accept: 'Ha, shu bola',
     reject: 'Yoʻq',
@@ -126,8 +125,12 @@ export const teacherMessages = {
     archivedRow: 'arxivdan qaytarsangiz yoziladi',
     badScore: 'Ball notoʻgʻri: {value} (0–{max})',
     scoreOf: '{n} ball',
-    mostlyGroup:
-      'Fayldagi oʻquvchilarning koʻpi boshqa guruhda: {group}. Test toʻgʻri tanlanganmi?',
+    /** T-591: saqlashdan oldin — nechtasi qaysi guruhga tushadi. */
+    intoGroups: 'Qaysi guruhga tushadi',
+    groupTotal: '{n} oʻquvchi',
+    whySame: 'Shu ismli bir nechta. Qaysi biri?',
+    noneOfThem: 'Hech biri',
+    manyGroups: '{n} guruh',
     dateDiffers: 'Faylda sana {file}, testda esa {test}.',
     row: '{n}-qator',
     resolveFirst: 'Avval {n} tasini aniqlang',

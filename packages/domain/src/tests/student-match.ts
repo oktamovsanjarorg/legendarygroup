@@ -13,6 +13,8 @@ export interface OutsideStudent extends MatchStudent {
   archived: boolean;
   /** Xodim tasdiqlasa, testga qoʻshib yozish mumkin. */
   canAdd: boolean;
+  /** Boshqa ustozning oʻquvchisi: ustoz saqlay olmaydi, guruhi ham aytilmaydi. */
+  foreign?: boolean;
 }
 
 /** Nega tasdiqlash kerak: ism noaniq; kod va ism ikki xil odamniki; oʻquvchi test berilgan guruhda emas. */
@@ -22,7 +24,12 @@ export type RowMatch =
   | { type: 'matched'; by: 'code' | 'exact_name'; student: MatchStudent }
   | { type: 'suggested'; why: 'name' | 'code'; student: MatchStudent; similarity: number }
   | { type: 'outside'; student: OutsideStudent }
-  | { type: 'unmatched'; reason: 'STUDENT_NOT_FOUND' | 'AMBIGUOUS_NAME' };
+  | {
+      type: 'unmatched';
+      reason: 'STUDENT_NOT_FOUND' | 'AMBIGUOUS_NAME';
+      /** Bir xil ismli oʻquvchilar: kod ajratmadi — xodimdan soʻraladi. */
+      candidates?: MatchStudent[];
+    };
 
 export interface RowIdentity {
   code: number | null;
@@ -38,9 +45,13 @@ const keyed = <T extends MatchStudent>(list: readonly T[]): Keyed<T>[] =>
 const has = (code: number | null) => (x: Keyed<MatchStudent>) =>
   code !== null && x.s.codes.includes(code);
 
-const unmatched = (reason: 'STUDENT_NOT_FOUND' | 'AMBIGUOUS_NAME'): RowMatch => ({
+const unmatched = (
+  reason: 'STUDENT_NOT_FOUND' | 'AMBIGUOUS_NAME',
+  candidates?: readonly Keyed<MatchStudent>[],
+): RowMatch => ({
   type: 'unmatched',
   reason,
+  ...(candidates ? { candidates: candidates.map((x) => x.s) } : {}),
 });
 
 const suggest = (student: MatchStudent, why: 'name' | 'code', sim: number): RowMatch => ({
@@ -98,7 +109,7 @@ export function createStudentMatcher(
     const [agreed, ...more] = exact.filter(has(code));
     if (agreed && more.length === 0) return { type: 'matched', by: 'code', student: agreed.s };
     const [only] = exact;
-    if (exact.length !== 1 || !only) return unmatched('AMBIGUOUS_NAME');
+    if (exact.length !== 1 || !only) return unmatched('AMBIGUOUS_NAME', exact);
     const owners = [...inside, ...others].filter(has(code));
     return owners.length > 0 && !owners.some((o) => sameName(o.key, key))
       ? suggest(only.s, 'code', 1)

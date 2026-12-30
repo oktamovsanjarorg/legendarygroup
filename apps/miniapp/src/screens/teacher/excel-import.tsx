@@ -1,7 +1,6 @@
 import type { ExcelImportView, UpdateExcelImportRequest } from '@lg/contracts';
 import { miniappMessages as t, scoreText, testExcelMessages } from '@lg/i18n';
 import {
-  ActionSheet,
   EmptyState,
   ListItem,
   RowField,
@@ -35,11 +34,14 @@ export interface ExcelImportProps {
   onOpenTest: (testId: string) => void;
 }
 
+/** Uchtadan koʻp guruh sarlavhaga sigʻmaydi — soni yoziladi; roʻyxati pastda. */
+const groupsText = ({ groups }: ExcelImportView) =>
+  groups.length > 3
+    ? t.testImport.manyGroups.replace('{n}', String(groups.length))
+    : groups.map((g) => g.name).join(', ');
+
 const facts = (v: ExcelImportView) =>
-  [
-    v.groups.map((g) => g.name).join(', '),
-    v.needs === null && t.testScores.max.replace('{n}', scoreText(v.maxScore)),
-  ]
+  [groupsText(v), v.needs === null && t.testScores.max.replace('{n}', scoreText(v.maxScore))]
     .filter(Boolean)
     .join(' · ');
 
@@ -147,59 +149,37 @@ function Field(p: {
   );
 }
 
-/** Test nomi, sanasi, guruhi: fayldan olingan, saqlashdan oldin oʻzgartirsa boʻladi. */
+/** Test nomi va sanasi: fayldan olingan, saqlashdan oldin oʻzgartirsa boʻladi. */
 function Details({ view: v, today, onUpdate }: ExcelImportProps) {
-  const [picking, setPicking] = useState(false);
-  const choices = groupChoices(v);
   return (
-    <>
-      <Section>
-        <Field
-          key={`t${v.title}`}
-          label={m.name}
-          value={v.title}
-          ok={(x) => x.length > 0}
-          onCommit={(title) => onUpdate({ title })}
-        />
-        <Field
-          key={`d${v.date}`}
-          label={m.date}
-          type="date"
-          value={v.date}
-          max={today}
-          ok={(x) => x !== '' && x <= today}
-          onCommit={(date) => onUpdate({ date })}
-        />
-        {v.kind === 'scores' && (
-          <Field
-            key={`m${v.maxScore}`}
-            label={m.max}
-            value={scoreText(v.maxScore)}
-            numeric
-            ok={(x) => /^\d+$/.test(x) && Number(x) >= 1 && Number(x) <= MAX_SCORE}
-            onCommit={(x) => onUpdate({ maxScore: Number(x) })}
-          />
-        )}
-        {choices.length > 1 && (
-          <ListItem
-            title={m.group}
-            subtitle={v.groups.map((g) => g.name).join(', ')}
-            chevron
-            onClick={() => setPicking(true)}
-          />
-        )}
-      </Section>
-      <ActionSheet
-        open={picking}
-        title={m.pickGroup}
-        cancelLabel={t.attendance.cancel}
-        onClose={() => setPicking(false)}
-        actions={choices.map((g) => ({
-          label: g.count === null ? g.name : `${g.name} · ${g.count}`,
-          onSelect: () => (setPicking(false), onUpdate({ groupIds: g.ids })),
-        }))}
+    <Section>
+      <Field
+        key={`t${v.title}`}
+        label={m.name}
+        value={v.title}
+        ok={(x) => x.length > 0}
+        onCommit={(title) => onUpdate({ title })}
       />
-    </>
+      <Field
+        key={`d${v.date}`}
+        label={m.date}
+        type="date"
+        value={v.date}
+        max={today}
+        ok={(x) => x !== '' && x <= today}
+        onCommit={(date) => onUpdate({ date })}
+      />
+      {v.kind === 'scores' && (
+        <Field
+          key={`m${v.maxScore}`}
+          label={m.max}
+          value={scoreText(v.maxScore)}
+          numeric
+          ok={(x) => /^\d+$/.test(x) && Number(x) >= 1 && Number(x) <= MAX_SCORE}
+          onCommit={(x) => onUpdate({ maxScore: Number(x) })}
+        />
+      )}
+    </Section>
   );
 }
 
@@ -221,7 +201,7 @@ function useReviewButton(p: ExcelImportProps) {
   });
 }
 
-/** Nom, sana, guruh: odatda yopiq; tizim taxmin qilgan yoki ogohlantirgan boʻlsa — ochiq. */
+/** Nom, sana: odatda yopiq; tizim taxmin qilgan yoki ogohlantirgan boʻlsa — ochiq. */
 function EditDetails(p: ExcelImportProps) {
   const [open, setOpen] = useState(p.view.notes.length > 0);
   if (open) return <Details {...p} />;
@@ -243,7 +223,11 @@ function Review(p: ExcelImportProps) {
   useReviewButton(p);
   return (
     <>
-      {v.testId ? <Warn>{m.savedLeft}</Warn> : <EditDetails {...p} />}
+      {v.testId ? (
+        <Warn>{m.savedLeft}</Warn>
+      ) : (
+        !v.notes.includes('ADDS_TO_TEST') && <EditDetails {...p} />
+      )}
       {!v.testId &&
         v.notes.map((n) => (
           <Warn key={n}>{testExcelMessages.notes[n].replace('{max}', scoreText(v.maxScore))}</Warn>

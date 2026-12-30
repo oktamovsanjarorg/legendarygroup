@@ -142,12 +142,13 @@ describe('BR-35 (T-588) «Ha, shu bola» eslab qolinadi', () => {
     expect(other.preview.suggested.map((s) => s.suggestedStudentId)).toEqual([twinB.id]);
   });
 
-  it('BR-35 boshqa guruhdagi oʻquvchi: ikkinchi safar soʻralmaydi, testga qoʻshib yoziladi', async () => {
-    await teach([['Boshqa Bekzod', '']], director as Person);
+  it('BR-35 boshqa guruhdagi oʻquvchi soʻralmaydi — oʻz guruhi bilan yoziladi', async () => {
     const next = await upload(director, file([['Boshqa Bekzod', '']]));
-    expect(recalled(next).map((m) => [m.studentId, m.addToTest])).toEqual([[visitor.id, true]]);
-    const saved = await save(director.token, next);
-    expect(saved.preview.matched).toEqual([]);
+    expect(asked(next)).toEqual([]);
+    expect(next.preview.matched.at(-1)).toMatchObject({
+      studentId: visitor.id,
+      groupName: 'Kimyo 2',
+    });
   });
 
   it('BR-35 xato tuzatiladi: unutilgach yana soʻraladi', async () => {

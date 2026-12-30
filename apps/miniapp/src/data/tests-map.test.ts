@@ -8,7 +8,8 @@ import {
   scoreStudents,
   validateExcelFile,
 } from './tests-map.js';
-import { confirmImportBody, toImportRows } from './import-rows.js';
+import { confirmImportBody, excelConfirmBody, toImportRows } from './import-rows.js';
+import { groupCounts } from '../screens/teacher/import-review.js';
 
 describe('tests-map (T-302, BR-35)', () => {
   const preview: ImportPreviewResponse = {
@@ -89,7 +90,7 @@ describe('tests-map (T-302, BR-35)', () => {
     expect(body2.results[0]?.studentId).toBe('st-1');
   });
 
-  it('nega soʻralyapti: kod zid yoki boshqa guruhda; tasdiqlansa testga qoʻshib yoziladi', () => {
+  it('nega soʻralyapti: kod zid yoki guruhsiz; testda yoʻq boʻlsa qoʻshib yoziladi', () => {
     const [base] = preview.suggested;
     if (!base) throw new Error('taklif yoʻq');
     const ask = (x: Partial<typeof base>) => {
@@ -99,8 +100,8 @@ describe('tests-map (T-302, BR-35)', () => {
       return [row?.kind === 'fuzzy' ? row.why : '', body.results[0]?.addToTest];
     };
     expect(ask({ why: 'code' })).toEqual([t.testImport.whyCode, undefined]);
-    expect(ask({ why: 'group', groupName: 'Kimyo 1' })).toEqual(['Boshqa guruhda: Kimyo 1', true]);
-    expect(ask({ why: 'group' })).toEqual([t.testImport.whyDay, true]);
+    expect(ask({ why: 'name', addToTest: true })).toEqual([t.testImport.whyName, true]);
+    expect(ask({ why: 'group', addToTest: true })).toEqual([t.testImport.whyDay, true]);
   });
 
   it('BR-35 eslab qolingan qator tayyor; ochilsa savol boʻladi va «Ha»siz yozilmaydi', () => {
@@ -120,7 +121,7 @@ describe('tests-map (T-302, BR-35)', () => {
     expect(results('accept')[0]?.remember).toEqual(file);
   });
 
-  it('izohlar: sana farqi, arxiv, boshqa guruhning fayli; bir nechta varaqda — varaq nomi', () => {
+  it('izohlar: sana farqi va arxiv; bir nechta varaqda — varaq nomi', () => {
     const away = { rowNumber: 100_005, sheet: 'G2', sheetRow: 5, rawIdentifier: 'Ali' };
     const p: ImportPreviewResponse = {
       ...preview,
@@ -128,12 +129,7 @@ describe('tests-map (T-302, BR-35)', () => {
       exam: { title: '21-dekabr', date: '2026-12-21' },
     };
     expect(importNotes(p, '2026-12-30')).toEqual({
-      errors: undefined,
       matched: 'Faylda sana 21.12.2026, testda esa 30.12.2026.',
-    });
-    expect(importNotes({ ...p, mostlyGroup: 'Kimyo 2' }, '2026-12-21')).toEqual({
-      errors: t.testImport.mostlyGroup.replace('{group}', 'Kimyo 2'),
-      matched: undefined,
     });
     const row = toImportRows(p).find((r) => r.kind === 'not_found');
     expect(row).toMatchObject({ place: 'G2, 5-qator', why: 'Arxivda', archived: true });
@@ -161,5 +157,42 @@ describe('tests-map (T-302, BR-35)', () => {
     const file = new File([blob], 'test.txt');
     const b64 = await fileBase64(file);
     expect(btoa(text)).toBe(b64);
+  });
+});
+
+describe('T-591 bir xil ismli va guruhlar', () => {
+  const file = { name: 'Adashev Adham', code: null };
+  const candidate = (studentId: string, groupName: string) => ({
+    studentId,
+    studentName: 'Adashev Adham',
+    studentCode: 101,
+    groupName,
+  });
+  const p: ImportPreviewResponse = {
+    matched: [],
+    suggested: [],
+    unmatched: [
+      {
+        rowNumber: 3,
+        rawIdentifier: 'Adashev Adham',
+        reason: 'AMBIGUOUS_NAME',
+        score: 7,
+        file,
+        candidates: [candidate('s1', 'Kimyo 1'), candidate('s2', 'Kimyo 2')],
+      },
+    ],
+  };
+
+  it('tanlanmaguncha hech narsa ketmaydi; tanlangani guruhi va yozuvi bilan', () => {
+    expect(excelConfirmBody(p, new Map())).toEqual({ accept: [], picks: [] });
+    const picked = new Map([[3, 'pick:s2' as const]]);
+    expect(excelConfirmBody(p, picked)).toEqual({
+      accept: [],
+      picks: [{ rowNumber: 3, studentId: 's2' }],
+    });
+    expect(confirmImportBody(p, picked).results).toEqual([
+      { studentId: 's2', score: 7, sectionScores: [], remember: file },
+    ]);
+    expect(groupCounts(toImportRows(p, picked))).toEqual([{ name: 'Kimyo 2', n: 1 }]);
   });
 });

@@ -20,7 +20,7 @@ export const EXCEL_VIEW: ExcelImportView = {
   date: '2026-12-21',
   questionCount: 30,
   maxScore: 30,
-  groups: [{ id: 'g1', name: '9-A kimyo' }],
+  groups: [{ id: 'g1', name: '9-A kimyo', count: 6 }],
   groupOptions: [
     { id: 'g1', name: '9-A kimyo', count: 6 },
     { id: 'g2', name: '9-B kimyo', count: 1 },
@@ -62,7 +62,6 @@ export const EXCEL_VIEW: ExcelImportView = {
         suggestedStudentCode: 110,
         similarity: 1,
         why: 'group',
-        groupName: '9-B kimyo',
       },
     ],
     unmatched: [

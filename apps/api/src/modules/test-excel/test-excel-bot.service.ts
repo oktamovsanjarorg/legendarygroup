@@ -114,7 +114,8 @@ export class TestExcelBotService {
         await this.imports.cancel(actor, v.id);
         return reply(t.cancelled);
       case 'save': {
-        const saved = await this.imports.confirm(actor, v.id, { accept: [] }, this.audit(actor));
+        const confirm = { accept: [], picks: [] };
+        const saved = await this.imports.confirm(actor, v.id, confirm, this.audit(actor));
         return this.saved(actor, saved, true);
       }
       case 'group':
@@ -133,7 +134,6 @@ export class TestExcelBotService {
   }
 
   private group(actor: RequestUser, v: ExcelImportView, arg = ''): Promise<BotExcelReply> {
-    if (arg === 'menu') return Promise.resolve(this.askGroup(v));
     const options = v.groupOptions.slice(0, MAX_GROUPS);
     const chosen = arg === 'all' ? options : options.filter((_, i) => String(i) === arg);
     if (chosen.length === 0) return Promise.resolve(this.show(v));
@@ -218,7 +218,7 @@ export class TestExcelBotService {
       this.paper.of(actor, test),
     ]);
     const left = leftovers(v.preview);
-    const texts = savedTexts(results, report, left.unknown.length + left.elsewhere.length);
+    const texts = savedTexts(results, report, left.unknown.length);
     const files = withFiles ? [await this.sendFiles(actor, testId)] : [];
     const last = texts.at(-1) ?? '';
     return reply(

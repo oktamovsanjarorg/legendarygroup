@@ -1,4 +1,4 @@
-import type { ExcelImportView, StoredTestSettings } from '@lg/contracts';
+import type { ConfirmExcelImportRequest, ExcelImportView, StoredTestSettings } from '@lg/contracts';
 import type { NewTestRow, Transaction } from '@lg/db';
 import { type Clock, sectionsFromPoints } from '@lg/domain';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
@@ -12,10 +12,11 @@ import { maxScoreOf } from '../online-tests.logic.js';
 import { OnlineTestsRepository } from '../online-tests.repository.js';
 import { rowAnswers } from '../paper-answers.service.js';
 import type { FileQuestions } from '../score-file/index.js';
-import { TestAccessService } from '../test-access.service.js';
+import { type TestAccess, TestAccessService } from '../test-access.service.js';
 import { TestTargetsRepository } from '../test-targets.repository.js';
 import { TestsRepository } from '../tests.repository.js';
 import { fileIdentity } from '../name-memory.logic.js';
+import { cover } from './assign-groups.js';
 import { type ExcelDraft, ExcelDraftService, expectedOf } from './excel-draft.service.js';
 import { kindOfFile } from './excel-import.logic.js';
 import { ExcelImportRepository, type ExcelRow } from './excel-import.repository.js';
@@ -27,8 +28,6 @@ interface SaveRow {
   studentId: string;
   score: number;
   answers: (string | null)[];
-  /** Test guruhida emas — xodim tasdiqladi, oluvchilarga qoʻshiladi. */
-  added: boolean;
   /** Xodim «Ha, shu bola» dedi — fayldagi ism va kod eslab qolinadi. */
   confirmed: boolean;
 }
@@ -70,28 +69,49 @@ function columnsOf(d: ExcelDraft): TestColumns {
 const variantsIn = (q: FileQuestions): number =>
   Math.max(4, ...(q.key ?? []).map((l) => 'abcdef'.indexOf(l) + 1));
 
-function rowsToSave(d: ExcelDraft, accept: ReadonlySet<number>): SaveRow[] {
+/** Bir xil ismlidan tanlangan: faqat oʻsha qatorning nomzodi qabul qilinadi. */
+function picked(d: ExcelDraft, picks: ExcelConfirm['picks']) {
+  return picks.flatMap((x) => {
+    const row = d.preview.unmatched.find((u) => u.rowNumber === x.rowNumber);
+    return row?.candidates?.some((c) => c.studentId === x.studentId)
+      ? [{ ...x, score: row.score ?? 0 }]
+      : [];
+  });
+}
+
+/** Aniq, tasdiqlangan va tanlangan qatorlar; bitta oʻquvchiga — bitta. */
+function rowsToSave(d: ExcelDraft, confirm: ExcelConfirm): SaveRow[] {
   const done = new Set(d.row.mapping.savedRows ?? []);
+  const accept = new Set(confirm.accept);
   const answers = new Map(d.file.rows.map((r) => [r.id, r.answers ?? []]));
   const row = (
     from: { rowNumber: number; studentId: string; score: number },
-    added: boolean,
-    confirmed = false,
-  ): SaveRow => ({ ...from, answers: answers.get(from.rowNumber) ?? [], added, confirmed });
-  return [
+    confirmed: boolean,
+  ): SaveRow => ({ ...from, answers: answers.get(from.rowNumber) ?? [], confirmed });
+  const rows = [
     ...d.preview.matched.map((m) =>
-      row({ rowNumber: m.rowNumber, studentId: m.studentId, score: m.score }, m.addToTest === true),
+      row({ rowNumber: m.rowNumber, studentId: m.studentId, score: m.score }, false),
     ),
     ...d.preview.suggested
       .filter((s) => accept.has(s.rowNumber))
       .map((s) =>
-        row(
-          { rowNumber: s.rowNumber, studentId: s.suggestedStudentId, score: s.score },
-          s.why === 'group',
-          true,
-        ),
+        row({ rowNumber: s.rowNumber, studentId: s.suggestedStudentId, score: s.score }, true),
       ),
+    ...picked(d, confirm.picks).map((x) => row(x, true)),
   ].filter((r) => !done.has(r.rowNumber));
+  const first = new Map(rows.map((r) => [r.studentId, r.rowNumber] as const).reverse());
+  return rows.filter((r) => first.get(r.studentId) === r.rowNumber);
+}
+
+type ExcelConfirm = Required<ConfirmExcelImportRequest>;
+type AnswerKey = Awaited<ReturnType<OnlineTestsRepository['findKey']>>;
+
+/** Yoziladigan hamma qator boʻyicha guruhlar; guruhsiz oʻquvchi testga oʻzi qoʻshiladi. */
+function audienceOf(d: ExcelDraft, rows: readonly SaveRow[], access: TestAccess | undefined) {
+  const old = access?.visible.flatMap((t) => t.groupId ?? []) ?? [];
+  const ids = rows.map((r) => r.studentId);
+  const { groupIds, of } = cover(ids, { groupsOf: d.groupsOf, base: [...d.seeds, ...old] });
+  return { groupIds, alone: ids.filter((id) => !of.has(id)) };
 }
 
 /** Tasdiqlangan qatorlarning fayldagi ismi va kodi. */
@@ -127,14 +147,15 @@ export class ExcelSaveService {
   async save(
     actor: RequestUser,
     id: string,
-    accept: readonly number[],
+    confirm: ExcelConfirm,
     ctx: AuditContext,
   ): Promise<ExcelImportView> {
     const row = await this.drafts.own(actor, id);
     const draft = await this.drafts.compute(actor, row);
     if (draft.needs === 'key' || draft.needs === 'group')
       throw new AppException(HttpStatus.CONFLICT, 'EXCEL_IMPORT_NOT_READY');
-    const rows = rowsToSave(draft, new Set(accept));
+    if (draft.duplicate) throw new AppException(HttpStatus.CONFLICT, 'EXCEL_IMPORT_DUPLICATE');
+    const rows = rowsToSave(draft, confirm);
     if (rows.length > 0) await this.write(actor, { draft, rows, ctx });
     else if (row.status === 'pending')
       throw new AppException(HttpStatus.CONFLICT, 'EXCEL_IMPORT_EMPTY');
@@ -147,25 +168,29 @@ export class ExcelSaveService {
   ): Promise<void> {
     const { id, mapping } = draft.row;
     const target = await this.targetTest(actor, draft);
-    const added = rows.filter((r) => r.added).map((r) => r.studentId);
-    const access = target ? await this.access.load(actor, target) : undefined;
+    // Boshqa xodim shu fayldan ochgan testga ham qoʻshiladi (T-591).
+    const access = target
+      ? await (draft.append ? this.access.shared(actor, target) : this.access.load(actor, target))
+      : undefined;
+    const { groupIds, alone } = audienceOf(draft, rows, access);
     const targets = await this.access.resolveTargets(
       actor,
-      { groupIds: draft.groupIds, studentIds: [...draft.studentIds, ...added] },
+      { groupIds, studentIds: [...draft.studentIds, ...alone] },
       access,
     );
+    const stored = draft.append ? await this.keys.findKey(draft.append) : [];
     if (access?.test.status === 'published' && access.test.mode === 'offline')
       throw new AppException(HttpStatus.BAD_REQUEST, 'TEST_ALREADY_PUBLISHED');
     await this.tests.transaction(async (tx) => {
       const fresh = await this.repo.lock(tx, id, mapping.hash);
       // Shu orada boshqa bosish (yoki shu faylning ikkinchi nusxasi) saqlab boʻldi.
       if (!fresh || String(fresh.mapping.savedRows) !== String(mapping.savedRows)) return;
-      if (fresh.status === 'pending' && (await this.savedMeanwhile(tx, draft, access?.test.id)))
+      if (fresh.status === 'pending' && (await this.savedMeanwhile(tx, draft, target)))
         throw new AppException(HttpStatus.CONFLICT, 'EXCEL_IMPORT_DUPLICATE');
       const testId = await this.writeTest(tx, actor, { draft, target, targets });
-      await this.writeResults(tx, testId, { draft, rows });
+      await this.writeResults(tx, testId, { draft, rows, stored });
       await this.close(tx, { draft, testId, rows });
-      const scope = { actor, groupIds: draft.groupIds };
+      const scope = { actor, groupIds };
       await this.memory.remember(tx, scope, answersOf(draft, rows), ctx);
       await this.audit.record(
         ctx,
@@ -173,7 +198,7 @@ export class ExcelSaveService {
           action: 'test.excel_import',
           entity: 'test',
           entityId: testId,
-          after: { rows: rows.length, added: added.length, kind: kindOfFile(draft.file) },
+          after: { rows: rows.length, groups: groupIds.length, kind: kindOfFile(draft.file) },
         },
         tx,
       );
@@ -190,17 +215,13 @@ export class ExcelSaveService {
         throw new AppException(HttpStatus.CONFLICT, 'TEST_HAS_RESULTS');
       return intoTestId;
     }
-    if (await this.views.duplicate(actor, d.row.mapping.hash))
-      throw new AppException(HttpStatus.CONFLICT, 'EXCEL_IMPORT_DUPLICATE');
-    return (await this.views.updatable(actor, d))?.id;
+    return d.append ?? (await this.views.updatable(actor, d))?.id;
   }
 
-  /** Qulf ichida qayta: shu fayl boshqa qoralamadan aynan shu guruhlarga hozirgina saqlanganmi. */
+  /** Qulf ichida qayta: shu fayl boshqa qoralamadan hozirgina yangi testga saqlanganmi. */
   private async savedMeanwhile(tx: Transaction, d: ExcelDraft, target?: string): Promise<boolean> {
     const saved = await this.repo.savedTests(d.row.mapping.hash, tx);
-    const others = saved.filter((t) => t.id !== target).map((t) => t.id);
-    const rows = await this.targets.list(others, tx);
-    return rows.some((r) => r.groupId !== null && d.groupIds.includes(r.groupId));
+    return saved.length > 0 && !saved.some((t) => t.id === target);
   }
 
   private async writeTest(
@@ -215,7 +236,8 @@ export class ExcelSaveService {
     const { draft, target, targets } = o;
     const { row, file } = draft;
     const columns = columnsOf(draft);
-    if (row.status === 'saved' && target) {
+    // Saqlangan testga qoʻshishda faqat oluvchilar oʻzgaradi — nomi, shkalasi va kaliti oʻsha-oʻsha.
+    if ((row.status === 'saved' || draft.append) && target) {
       await this.targets.replace(tx, target, targets);
       return target;
     }
@@ -237,7 +259,7 @@ export class ExcelSaveService {
   private async writeResults(
     tx: Transaction,
     testId: string,
-    { draft, rows }: { draft: ExcelDraft; rows: SaveRow[] },
+    { draft, rows, stored }: { draft: ExcelDraft; rows: SaveRow[]; stored: AnswerKey },
   ): Promise<void> {
     const q = draft.file.questions;
     if (!q) {
@@ -247,7 +269,9 @@ export class ExcelSaveService {
     }
     const test = await this.tests.lockTest(tx, testId);
     if (!test) throw new AppException(HttpStatus.NOT_FOUND, 'TEST_NOT_FOUND');
-    const key = expectedOf(q).map((expected, i) => ({ q: i + 1, expected }));
+    const key = stored.length
+      ? stored
+      : expectedOf(q).map((expected, i) => ({ q: i + 1, expected }));
     const now = this.clock.now();
     for (const r of rows) {
       const answers = rowAnswers(r.answers);

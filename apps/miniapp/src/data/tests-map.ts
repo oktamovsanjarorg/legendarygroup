@@ -14,7 +14,6 @@ export function importNotes(p: ImportPreviewResponse, testDate: string): ImportN
   const x = t.testImport;
   const fileDate = p.exam?.date;
   return {
-    errors: p.mostlyGroup ? x.mostlyGroup.replace('{group}', p.mostlyGroup) : undefined,
     matched:
       fileDate && fileDate !== testDate
         ? x.dateDiffers

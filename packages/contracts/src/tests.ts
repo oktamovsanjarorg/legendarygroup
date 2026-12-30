@@ -139,8 +139,10 @@ export const MatchedStudentImportRow = ImportRowPlace.extend({
   matchType: z.enum(['code', 'exact_name', 'fuzzy']),
   score: ScoreValue,
   sectionScores: z.array(TestSectionScoreSchema),
-  /** Test guruhida emas, lekin avval tasdiqlangan: saqlashda oluvchilarga qoʻshiladi. */
+  /** Test hali shu oʻquvchiga berilmagan: saqlashda guruhi (guruhsiz boʻlsa — oʻzi) qoʻshiladi. */
   addToTest: z.boolean().optional(),
+  /** Natija qaysi guruhga tushadi. */
+  groupName: z.string().optional(),
   /** Avval «Ha, shu bola» deyilgani uchun soʻralmadi; xato boʻlsa `ids` bilan unutiladi. */
   remembered: z
     .object({
@@ -162,6 +164,22 @@ export const UnmatchedStudentImportRow = ImportRowPlace.extend({
   value: z.string().optional(),
   /** `OTHER_GROUP`: oʻquvchi oʻqiydigan guruh(lar). */
   groupName: z.string().optional(),
+  /** `AMBIGUOUS_NAME`: bir xil ismli oʻquvchilar — xodim bittasini tanlaydi. */
+  candidates: z
+    .array(
+      z.object({
+        studentId: z.string().uuid(),
+        studentName: z.string(),
+        studentCode: z.number().int(),
+        groupName: z.string().optional(),
+        addToTest: z.boolean().optional(),
+      }),
+    )
+    .optional(),
+  /** `candidates`: tanlangan bolaga yoziladigan ball va eslab qolinadigan yozuv. */
+  score: ScoreValue.optional(),
+  sectionScores: z.array(TestSectionScoreSchema).optional(),
+  file: ImportFileIdentity.optional(),
 });
 export type UnmatchedStudentImportRow = z.infer<typeof UnmatchedStudentImportRow>;
 
@@ -175,8 +193,10 @@ export const SuggestedStudentImportRow = ImportRowPlace.extend({
   similarity: z.number(),
   why: z.enum(IMPORT_SUGGEST_REASONS).optional(),
   file: ImportFileIdentity.optional(),
-  /** `group`: oʻquvchi oʻqiydigan guruh(lar). */
+  /** Natija qaysi guruhga tushadi (guruhsiz oʻquvchida — yoʻq). */
   groupName: z.string().optional(),
+  /** Test hali shu oʻquvchiga berilmagan. */
+  addToTest: z.boolean().optional(),
 });
 export type SuggestedStudentImportRow = z.infer<typeof SuggestedStudentImportRow>;
 
@@ -186,8 +206,6 @@ export const ImportPreviewResponseSchema = z.object({
   suggested: z.array(SuggestedStudentImportRow),
   /** Fayldagi test nomi va undan oʻqilgan sana (`YYYY-MM-DD`). */
   exam: z.object({ title: z.string(), date: z.string().nullable() }).optional(),
-  /** Fayldagilarning koʻpi shu guruhda — boshqa guruhning fayli tanlangan boʻlishi mumkin. */
-  mostlyGroup: z.string().optional(),
   /** T-586: faylda har savol natijasi bor — davomi `/tests/excel/:id` (Rasch va savollar tahlili bilan). */
   importId: z.string().uuid().optional(),
 });

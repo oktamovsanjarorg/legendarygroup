@@ -28,7 +28,38 @@ const story = (over: Partial<ExcelImportView> = {}, errors: string[] = []): Stor
 });
 const NOBODY = { matched: [], suggested: [], unmatched: [] };
 
+/** T-591: ikki guruh bitta faylda, bir xil ismli ikkitadan biri soʻraladi, begona ustozniki. */
+const G1 = 'Kimyo (1-guruh)';
+const G2 = 'Kimyo (2-guruh)';
+const TWO_GROUPS: Partial<ExcelImportView> = {
+  rowCount: 9,
+  groups: [
+    { id: 'g2', name: G2, count: 4 },
+    { id: 'g1', name: G1, count: 2 },
+  ],
+  groupOptions: [],
+  preview: {
+    matched: EXCEL_VIEW.preview.matched.map((m, i) => ({ ...m, groupName: i % 3 ? G2 : G1 })),
+    suggested: [],
+    unmatched: [
+      {
+        rowNumber: 9,
+        rawIdentifier: 'Salimov Ozodbek',
+        reason: 'AMBIGUOUS_NAME',
+        score: 18,
+        sectionScores: [],
+        candidates: [
+          { studentId: 's8', studentName: 'Salimov Ozodbek', studentCode: 108, groupName: G1 },
+          { studentId: 's9', studentName: 'Salimov Ozodbek', studentCode: 209, groupName: G2 },
+        ],
+      },
+      { rowNumber: 10, rawIdentifier: 'Hakimova Lola', reason: 'OTHER_TEACHER', value: '22' },
+    ],
+  },
+};
+
 export const Review: Story = { tags: ['primary'], ...story() };
+export const TwoGroups: Story = story(TWO_GROUPS);
 export const Scores: Story = story({
   kind: 'scores',
   questionCount: null,
