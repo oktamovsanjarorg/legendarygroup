@@ -258,8 +258,8 @@ describe('T-557 «Yana» va «Oyligim» (MT-11, MT-18)', () => {
     await waitFor(() => expect(chat?.textContent).toContain('3'));
     expect(await screen.findByText('Noyabr, hisoblanyapti')).toBeTruthy();
     fireEvent.click(screen.getByText(t.teacherMore.payroll));
-    expect(await screen.findByText('Oktabr, 2026')).toBeTruthy();
-    expect(screen.getByText(t.payroll.approved)).toBeTruthy();
+    expect(await screen.findByText('noyabr, hisoblanyapti')).toBeTruthy();
+    expect(screen.getByText('Tasdiqlangan')).toBeTruthy();
     expect(await screen.findByText(/Guruhlarim tushumi/)).toBeTruthy();
   });
 

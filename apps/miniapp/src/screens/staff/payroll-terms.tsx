@@ -1,32 +1,26 @@
-import {
-  PAYROLL_BASES,
-  type PayrollStaffOption,
-  TEACHER_CONTRACT_TYPES,
-  type TeacherContract,
-} from '@lg/contracts';
-import { formatMoney, formatYmd, miniappMessages as t } from '@lg/i18n';
-import { ListItem, MoneyInput, Section, StatusChip, TextField, useMainButton } from '@lg/ui-tg';
+import type { TeacherContract } from '@lg/contracts';
+import { formatMoney, miniappMessages as t } from '@lg/i18n';
+import { ListItem, RowValue, Section, StatusChip, ToneIcon, useMainButton } from '@lg/ui-tg';
+import { Archive } from 'lucide-react';
 import { useState } from 'react';
-import {
-  contractBody,
-  type ContractForm,
-  contractState,
-  contractTerms,
-  staffOptions,
-} from '../../data/staff-payroll.js';
-import { EmptyRow, Fields, InfoSection, Screen } from './form-kit.js';
-import { ChoiceSection, ConfirmSheet } from './kit.js';
+import { contractPay, contractState, contractTerms } from '../../data/staff-payroll.js';
+import { EmptyRow, Screen } from './form-kit.js';
+import { ConfirmSheet } from './kit.js';
+import { PersonRow } from './person-row.js';
+import { dayText, StartDateRow } from './start-date-row.js';
 
 const c = t.staffContracts;
 const TONE = { active: 'success', upcoming: 'info', ended: 'muted' } as const;
-const ALL = '';
 
-const validity = (k: TeacherContract): string =>
-  c.period
-    .replace('{from}', formatYmd(k.validFrom))
-    .replace('{to}', k.validTo ? c.until.replace('{date}', formatYmd(k.validTo)) : c.openEnd);
+/** «1-oktabr 2026, muddatsiz» yoki «1-oktabr — 31-dekabr». */
+const validity = (k: TeacherContract, today: string): string =>
+  k.validTo
+    ? c.period
+        .replace('{from}', dayText(k.validFrom, today))
+        .replace('{to}', dayText(k.validTo, today))
+    : `${dayText(k.validFrom, today)}, ${c.openEnd}`;
 
-/** MS-28b Shartnomalar (FR-SAL-1). */
+/** MS-28b Shartnomalar (FR-SAL-1): amaldagisida belgi yoʻq — faqat boshqacha holatlar ajraladi. */
 export function ContractsView(p: {
   items: readonly TeacherContract[];
   today: string;
@@ -41,12 +35,12 @@ export function ContractsView(p: {
         {p.items.map((k) => {
           const state = contractState(k, p.today);
           return (
-            <ListItem
+            <PersonRow
               key={k.id}
-              title={k.teacherName}
-              subtitle={[contractTerms(k), k.groupName, validity(k)].filter(Boolean).join(' · ')}
-              after={<StatusChip tone={TONE[state]}>{c[state]}</StatusChip>}
-              onClick={() => p.onOpen(k.id)}
+              name={k.teacherName ?? c.title}
+              subtitle={[contractTerms(k), k.groupName ?? c.allGroups].join(' · ')}
+              onOpen={() => p.onOpen(k.id)}
+              end={state !== 'active' && <StatusChip tone={TONE[state]}>{c[state]}</StatusChip>}
             />
           );
         })}
@@ -55,7 +49,26 @@ export function ContractsView(p: {
   );
 }
 
-/** Shartnoma: tugatish yoki xatosini oʻchirish. */
+function Terms({ k, today }: { k: TeacherContract; today: string }) {
+  const rate = BigInt(k.perLessonRate);
+  const rows = [
+    { label: c.pay, value: contractPay(k) },
+    { label: c.groups, value: k.groupName ?? c.all },
+    { label: c.from, value: validity(k, today) },
+    ...(rate > 0n ? [{ label: c.perLesson, value: formatMoney(rate) }] : []),
+  ];
+  return (
+    <Section>
+      {rows.map((r) => (
+        <li key={r.label}>
+          <RowValue label={r.label} value={r.value} />
+        </li>
+      ))}
+    </Section>
+  );
+}
+
+/** Shartnoma: oxirgi ish kunini belgilash yoki xato yozilganini olib tashlash. */
 export function ContractView(p: {
   contract: TeacherContract;
   today: string;
@@ -65,153 +78,50 @@ export function ContractView(p: {
 }) {
   const k = p.contract;
   const [confirm, setConfirm] = useState(false);
-  const [date, setDate] = useState(k.validTo ?? p.today);
+  const [date, setDate] = useState(k.validTo ?? '');
+  const state = contractState(k, p.today);
   useMainButton({
     text: c.endAction,
-    disabled: date === '' || date === k.validTo || date < k.validFrom,
+    visible: date !== '' && date !== k.validTo,
+    disabled: date < k.validFrom,
     loading: p.busy,
     onClick: () => p.onEnd(date),
   });
-  const rate = BigInt(k.perLessonRate);
   return (
-    <Screen narrow title={k.teacherName ?? c.title} subtitle={contractTerms(k)}>
-      <InfoSection
-        items={[
-          { label: c.type, value: c.types[k.type] },
-          { label: c.group, value: k.groupName ?? c.allGroups },
-          k.type === 'fixed' ? null : { label: c.base, value: c.bases[k.base] },
-          rate > 0n ? { label: c.perLesson, value: formatMoney(rate) } : null,
-          { label: c.from, value: validity(k) },
-        ]}
-      />
-      <Fields footer={c.endHint}>
-        <TextField
+    <Screen
+      narrow
+      title={k.teacherName ?? c.title}
+      subtitle={c.one}
+      action={<StatusChip tone={TONE[state]}>{c[state]}</StatusChip>}
+    >
+      <Terms k={k} today={p.today} />
+      <Section title={c.leaving} footer={c.endHint}>
+        <StartDateRow
           label={c.lastDay}
-          type="date"
-          min={k.validFrom}
           value={date}
-          onChange={(e) => setDate(e.target.value)}
+          today={p.today}
+          min={k.validFrom}
+          empty={{ text: c.pick, action: c.pickAction }}
+          onPick={setDate}
         />
-      </Fields>
+      </Section>
       <Section>
         <ListItem
+          before={<ToneIcon icon={Archive} tone="red" />}
           title={<span className="text-danger">{c.remove}</span>}
+          subtitle={c.removeHint}
+          chevron
           onClick={() => setConfirm(true)}
         />
       </Section>
       <ConfirmSheet
         open={confirm}
         title={c.removeTitle}
-        action={c.remove}
+        action={c.removeAction}
         danger
         onClose={() => setConfirm(false)}
         onConfirm={p.onRemove}
       />
-    </Screen>
-  );
-}
-
-export interface ContractNewProps {
-  form: ContractForm;
-  staff: readonly PayrollStaffOption[];
-  groups: readonly { id: string; name: string }[];
-  saving: boolean;
-  onForm: (f: ContractForm) => void;
-  onSave: () => void;
-}
-
-function Amounts({ form, onForm }: Pick<ContractNewProps, 'form' | 'onForm'>) {
-  return (
-    <Fields>
-      {form.type !== 'percent' && (
-        <MoneyInput
-          label={c.fixed}
-          value={form.fixed}
-          onChange={(fixed) => onForm({ ...form, fixed })}
-        />
-      )}
-      {form.type !== 'fixed' && (
-        <TextField
-          label={c.percent}
-          inputMode="decimal"
-          maxLength={6}
-          value={form.percent}
-          onChange={(e) => onForm({ ...form, percent: e.target.value })}
-        />
-      )}
-      <MoneyInput
-        label={c.perLesson}
-        value={form.perLesson}
-        onChange={(perLesson) => onForm({ ...form, perLesson })}
-      />
-    </Fields>
-  );
-}
-
-function Scope({ form, groups, onForm }: Pick<ContractNewProps, 'form' | 'groups' | 'onForm'>) {
-  return (
-    <>
-      {form.type !== 'fixed' && (
-        <ChoiceSection
-          title={c.base}
-          value={form.base}
-          options={PAYROLL_BASES.map((value) => ({ value, label: c.bases[value] }))}
-          onChange={(base) => onForm({ ...form, base })}
-        />
-      )}
-      <Fields footer={c.replaceHint}>
-        <TextField
-          label={c.from}
-          type="date"
-          value={form.from}
-          onChange={(e) => onForm({ ...form, from: e.target.value })}
-        />
-        <TextField
-          label={c.to}
-          type="date"
-          min={form.from}
-          value={form.to}
-          onChange={(e) => onForm({ ...form, to: e.target.value })}
-        />
-      </Fields>
-      <ChoiceSection
-        title={c.group}
-        value={form.groupId ?? ALL}
-        options={[
-          { value: ALL, label: c.allGroups },
-          ...groups.map((g) => ({ value: g.id, label: g.name })),
-        ]}
-        onChange={(v) => onForm({ ...form, groupId: v || null })}
-      />
-    </>
-  );
-}
-
-/** Yangi shartnoma: xodim → turi → summa/foiz → muddat. */
-export function ContractNewView(p: ContractNewProps) {
-  const { form, onForm } = p;
-  useMainButton({
-    text: c.save,
-    disabled: contractBody(form) === null,
-    loading: p.saving,
-    onClick: p.onSave,
-  });
-  return (
-    <Screen narrow title={c.add}>
-      <ChoiceSection
-        title={c.who}
-        value={form.teacherId}
-        options={staffOptions(p.staff)}
-        onChange={(teacherId) => onForm({ ...form, teacherId })}
-      />
-      <ChoiceSection
-        title={c.type}
-        value={form.type}
-        options={TEACHER_CONTRACT_TYPES.map((value) => ({ value, label: c.types[value] }))}
-        onChange={(type) => onForm({ ...form, type })}
-      />
-      <Amounts form={form} onForm={onForm} />
-      <Scope form={form} groups={p.groups} onForm={onForm} />
     </Screen>
   );
 }

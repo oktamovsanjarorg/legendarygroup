@@ -1,5 +1,5 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { useNavigate, useParams } from '@tanstack/react-router';
+import { useNavigate, useParams, useRouter, useRouterState } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useClock } from '../data/deps.js';
 import { QueryView } from '../data/query-view.js';
@@ -18,8 +18,10 @@ import {
   usePayrollStaff,
 } from '../data/staff-payroll.js';
 import { AdvanceNewView, AdvancesView } from '../screens/staff/advances.js';
-import { PayrollAdjustView, PayrollView } from '../screens/staff/payroll.js';
-import { ContractNewView, ContractsView, ContractView } from '../screens/staff/payroll-terms.js';
+import { PayrollAdjustView } from '../screens/staff/payroll-adjust.js';
+import { PayrollView } from '../screens/staff/payroll.js';
+import { ContractNewView } from '../screens/staff/contract-new.js';
+import { ContractsView, ContractView } from '../screens/staff/payroll-terms.js';
 import { useMe } from '../session/session.js';
 import { ErrorNotice } from './notice.js';
 import { useCallThen } from './use-call-then.js';
@@ -105,6 +107,9 @@ function Adjust({ period, teacherId }: { period: string; teacherId: string | nul
             period={period}
             staff={staff.data ?? []}
             teacherId={teacherId}
+            balances={Object.fromEntries(
+              (run?.teachers ?? []).map((x) => [x.teacherId, BigInt(x.balance.left)]),
+            )}
             saving={call.isPending}
             onSave={(body) => run && send({ path: `/payroll/runs/${run.id}/adjustments`, body })}
           />
@@ -188,6 +193,7 @@ export function StaffContractNewPage() {
             form={form}
             staff={staff}
             groups={groups.data ?? []}
+            today={today}
             saving={call.isPending}
             onForm={setForm}
             onSave={() => {
@@ -203,6 +209,7 @@ export function StaffContractNewPage() {
 
 export function StaffAdvancesPage() {
   const navigate = useNavigate();
+  const today = useClock().today();
   const { call, run: send } = useCallThen(() => undefined);
   return (
     <>
@@ -211,6 +218,7 @@ export function StaffAdvancesPage() {
         {(items) => (
           <AdvancesView
             items={items}
+            today={today}
             onAdd={() => void navigate({ to: '/staff/payroll/advances/new' })}
             onRemove={(id) => send({ path: `/payroll/advances/${id}`, method: 'DELETE' })}
           />
@@ -220,17 +228,24 @@ export function StaffAdvancesPage() {
   );
 }
 
+/** Xodim oyligidan kelinsa — ismi tayyor, saqlagach oʻsha yerga qaytadi. */
 export function StaffAdvanceNewPage() {
   const navigate = useNavigate();
+  const router = useRouter();
   const today = useClock().today();
+  const from = useRouterState({
+    select: (s) => (s.location.search as { teacherId?: string }).teacherId,
+  });
   const [form, setForm] = useState<AdvanceForm>({
-    teacherId: null,
+    teacherId: from ?? null,
     amount: null,
     date: today,
     note: '',
   });
-  const { call, run: send } = useCallThen(
-    () => void navigate({ to: '/staff/payroll/advances', replace: true }),
+  const { call, run: send } = useCallThen(() =>
+    from && router.history.canGoBack()
+      ? router.history.back()
+      : void navigate({ to: '/staff/payroll/advances', replace: true }),
   );
   return (
     <QueryView query={usePayrollStaff()}>

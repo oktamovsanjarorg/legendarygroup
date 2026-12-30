@@ -1974,6 +1974,12 @@
 - **Qilindi:** kassada farq oʻzi hisoblanadi va sababi soʻraladi; chekda «Shundan keyin» (server taqsimoti, BR-12) va tayyor rad sabablari; xarajat turi bitta bosishda; chegirmalar roʻyxati. Hisob-kitob va ruxsatlar oʻzgarmagan.
 - Testlar: `work.test.tsx`, `staff.test.tsx`, `review-after.test.ts`.
 
+### ✅ T-601 · Oylik sahifalari yangi koʻrinishda: xodim oyligi, bonus, avans, shartnomalar, «Oyligim»
+
+- **Sabab (egasi, 2026-12-30):** ichki sahifalarni ham yangi dizaynga oʻtkazish. **Talablar:** FR-SAL-1…4, BR-28, BR-50 · **Bajaruvchi:** Claude
+- **Qilindi:** ustoz oyligida berish kerak boʻlgan summa tepada; bonus/jarima — bitta forma (ustoz tanlanadi); avans va shartnoma formalari soddalashdi; «Oyligim»da bir oy tafsiloti shu sahifa ichida ochiladi (eski `/payroll/$id` havolasi ishlaydi). Hisob-kitob va ruxsatlar oʻzgarmagan.
+- Testlar: `payroll.test.tsx`, `teacher-home-flow.test.tsx`.
+
 ### 🔄 T-605 · Ichki sahifalardagi 23 aniq xato (maketsiz)
 
 - **Sabab (egasi, 2026-12-30):** ichki sahifalarni koʻrib, xatolarini tuzatish soʻraldi. **Talablar:** FR-PAY-4, FR-GRD-3, BR-5 · **Bajaruvchi:** Claude
