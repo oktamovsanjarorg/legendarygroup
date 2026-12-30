@@ -7,6 +7,7 @@ import {
   SectionTitle,
   ToneIcon,
   useHaptic,
+  useClosingConfirmation,
   useMainButton,
 } from '@lg/ui-tg';
 import { ChevronDown, Plus } from 'lucide-react';
@@ -212,6 +213,14 @@ function useSubmit(p: NewStudentViewProps) {
   return { shown, ref: useFocusProblem(tried) };
 }
 
+const TYPED = ['fullName', 'phone', 'birthDate', 'guardianName', 'guardianPhone'] as const;
+
+/** Yozilgan, hali saqlanmagan maʼlumot: chiqishdan oldin soʻraladi (T-578). */
+function useUnsaved({ form, done }: NewStudentViewProps) {
+  const [first] = useState(form);
+  useClosingConfirmation(!done && TYPED.some((k) => form[k].trim() !== '' && form[k] !== first[k]));
+}
+
 const Person = ({ field }: { field: Field }) => (
   <Section>
     <RowField
@@ -241,6 +250,7 @@ const COLUMNS =
 export function NewStudentView(p: NewStudentViewProps) {
   const { today, groups, form, onForm } = p;
   const { shown, ref } = useSubmit(p);
+  useUnsaved(p);
   const field: Field = (key) => ({
     value: form[key],
     error: (key in shown && shown[key as keyof NewStudentProblems]) || null,

@@ -3,6 +3,7 @@ import { useNavigate, useParams } from '@tanstack/react-router';
 import { useAssistantDraft } from '../data/assistant.js';
 import { QueryView } from '../data/query-view.js';
 import { useStudentCard } from '../data/staff.js';
+import { PanelPage } from '../screens/common/panel-button.js';
 import { DraftNotice } from './notice.js';
 import { PayPanel } from './pay-panel.js';
 
@@ -19,7 +20,9 @@ export function StaffPayPage() {
         <>
           <DraftNotice on={draft !== null} text={t.assistant.draftNote} />
           <main className="mx-auto flex w-full max-w-lg flex-col gap-3 px-3.5 pt-3 pb-6">
-            <PayPanel target={{ id, name: d.hit.name, draft: amount }} onClose={back} />
+            <PanelPage>
+              <PayPanel target={{ id, name: d.hit.name, draft: amount }} onClose={back} />
+            </PanelPage>
           </main>
         </>
       )}

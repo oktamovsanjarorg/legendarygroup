@@ -20,13 +20,6 @@ interface Props {
   allowZero?: boolean;
 }
 
-/** Yozilgan matn → butun soʻm; boʻsh (yoki nol mumkin boʻlmasa nol) — `null`. */
-function readMoney(text: string, allowZero: boolean): bigint | null {
-  const digits = text.replace(/\D/g, '').slice(0, 12);
-  const v = digits === '' ? null : parseMoney(digits);
-  return v !== null && (v > 0n || allowZero) ? v : null;
-}
-
 /**
  * Summa maydoni (11-ux §4.8): raqamli klaviatura, yozish paytida guruhlash (U+00A0),
  * faqat musbat butun so'm (`bigint`, float yo'q — CLAUDE.md "Pul").
@@ -88,7 +81,7 @@ export function BigMoneyInput(p: {
             autoComplete="off"
             placeholder="0"
             value={shown}
-            onChange={(e) => p.onChange(readMoney(e.target.value, false))}
+            onChange={(e) => p.onChange(readMoney(e.target.value))}
             className="absolute inset-0 w-full bg-transparent text-center text-text outline-none placeholder:text-text-muted/50"
           />
         </span>

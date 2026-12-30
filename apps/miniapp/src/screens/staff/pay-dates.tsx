@@ -1,9 +1,10 @@
 import type { EnrollmentDatesResult } from '@lg/contracts';
 import { formatMoney, miniappMessages as t } from '@lg/i18n';
-import { DatePicker, PrimaryButton, Section } from '@lg/ui-tg';
+import { DatePicker, Section } from '@lg/ui-tg';
 import { type ReactNode, useState } from 'react';
 import { dayText } from '../../data/day-text.js';
 import { type DatesRow, datesRows } from '../../data/staff-dates.js';
+import { PanelButton } from '../common/panel-button.js';
 import { EmptyRow } from './form-kit.js';
 import { PersonHead } from './pay-parts.js';
 
@@ -22,7 +23,7 @@ export function PaidDayView(p: {
     <>
       <PersonHead name={p.name} title={c.whenPaid} subtitle={p.name} />
       <DatePicker value={day} mark={p.value} min={p.min} max={p.today} onChange={setDay} />
-      <PrimaryButton onClick={() => p.onPick(day)}>{c.pickDay}</PrimaryButton>
+      <PanelButton text={c.pickDay} onClick={() => p.onPick(day)} />
     </>
   );
 }
@@ -118,9 +119,12 @@ export function StartDayView(p: StartDayViewProps) {
         <Result {...p} />
       </Section>
       <div className="empty:hidden [&>p]:mx-0 [&>p]:mt-0">{p.notice}</div>
-      <PrimaryButton onClick={p.onSave} disabled={p.result === null || p.saving}>
-        {saveText(p.result)}
-      </PrimaryButton>
+      <PanelButton
+        text={saveText(p.result)}
+        onClick={p.onSave}
+        disabled={p.result === null}
+        loading={p.saving}
+      />
     </>
   );
 }

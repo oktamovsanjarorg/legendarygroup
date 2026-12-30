@@ -1,6 +1,4 @@
 import type { StudentListRow } from '@lg/contracts';
-import { miniappMessages as t } from '@lg/i18n';
-import { ListItem, Section } from '@lg/ui-tg';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { groupTeachers } from '../data/family-lessons.js';
