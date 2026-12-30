@@ -68,6 +68,7 @@ export interface WebApp {
   HapticFeedback: {
     notificationOccurred(type: 'error' | 'success' | 'warning'): void;
     selectionChanged(): void;
+    impactOccurred?(style: 'light' | 'medium'): void;
   };
   CloudStorage: CloudStorage;
   enableClosingConfirmation(): void;

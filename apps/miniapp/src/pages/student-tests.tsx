@@ -180,6 +180,8 @@ function Runner({ attempt }: { attempt: AttemptView }) {
   });
   return (
     <>
+      {/* Test ishlanayotganda pastga tortib yangilash yoʻq */}
+      <span data-no-pull hidden />
       <AttemptSheetView
         title={attempt.title}
         questionCount={attempt.questionCount}
