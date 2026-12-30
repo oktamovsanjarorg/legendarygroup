@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.46.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.45.0...legendarygroup-v0.46.0) (2026-12-30)
+
+
+### Features
+
+* **tests:** T-591 Excel faylda bir nechta guruh boʻlsa, har oʻquvchi oʻz guruhiga saqlanadi ([#446](https://github.com/oktamovsanjarorg/legendarygroup/issues/446)) ([b0ee902](https://github.com/oktamovsanjarorg/legendarygroup/commit/b0ee9027d1772bb0a6227b2d42fa1872c430cf35))
+
 ## [0.45.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.44.0...legendarygroup-v0.45.0) (2026-12-30)
 
 
