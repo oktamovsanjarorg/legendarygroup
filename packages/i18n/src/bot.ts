@@ -42,7 +42,7 @@ export const botMessages = {
     unknownPhoneBody:
       'Telefon raqamingiz ({phone}) oʻquv markaz bazasida yoʻq.\n\nSiz ota-onamisiz yoki oʻquvchimisiz? Markazga boshqa raqam berilgan boʻlsa — «Boshqa raqamni yozish».',
     requestButton: '👨‍👩‍👧 Ota-ona sifatida soʻrov yuborish',
-    childrenFallback: 'Roʻyxatga olingan farzandlar mavjud',
+    childrenFallback: 'hozircha yoʻq',
     requestCreatedTitle: 'ℹ️ Soʻrov qabul qilindi',
     requestCreatedBody:
       'Telefon raqamingiz ({phone}) oʻquv markaz bazasida topilmadi.\n\nAdministratorga bogʻlanish soʻrovi yuborildi. Administrator tasdiqlashi bilanoq sizga xabar beramiz yoki markaz maʼmuriyatiga murojaat qiling.',
