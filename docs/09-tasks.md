@@ -1962,6 +1962,12 @@
 - **Qilindi:** guruh QR — oddiy sahifa (QR, «N tadan M tasi kirdi», kirganlar); asosiy sahifa — guruhlar va oʻquvchilar roʻyxati (bosilsa profil). «N bolaga yuborish», 3 kunlik qoida, `parent_invite` xabari olib tashlandi; botdagi «Ota-onangizni ulang» tugmasi avvalgidek. Migratsiya 0075 xabar turini roʻyxatdan chiqaradi (0074 prodga chiqib boʻlgan edi).
 - Testlar: `guardian-coverage.int.test.ts`, `parentless.test.tsx`.
 
+### 🔄 T-597 · Ichki sahifalar yangi koʻrinishda: dars, guruh, ustoz
+
+- **Sabab (egasi, 2026-12-30):** ichki sahifalar ham yangi dizaynga moslansin. **Talablar:** FR-ORG-5/6, BR-5 · **Bajaruvchi:** Claude
+- **1-qism (dars):** koʻchirish, oʻrniga dars, qoʻshimcha dars — kalendar va tugmachalar; oʻrniga ustoz; bekor qilish; bekor boʻlgan dars sahifasi. Telefonda dars havolasi jadvaldagi oynani ochadi (alohida dars sahifasi yoʻq; kompyuterda — yon panel). Xabar kimga borishi tanlovi (Q-151) va pul qoidasi oʻzgarmagan.
+- **2-qism (guruh):** yangi guruh bitta sahifada (kurs, ustoz, kun, xona tugmachalarda; fan kursdan olinadi), dars kunlari («har kuni boshqa vaqtda»), guruh ustozi (yordamchi chiqarish shu yerga koʻchdi), baholash, oylik davomat (chiziqli), «Sozlash» boʻlimi.
+
 ### ✅ T-600 · Pul sahifalari yangi koʻrinishda: kassa, toʻlov cheki, xarajat, chegirmalar
 
 - **Sabab (egasi, 2026-12-30):** «120 ta mayda sahifa ham bor … ularni ham yangi designga moslashtirish kerak». **Talablar:** FR-PAY-4, FR-PAY-10, FR-FIN-1 · **Bajaruvchi:** Claude

@@ -1,10 +1,12 @@
 import type { LessonDto } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
-import { Section, TextArea, useMainButton } from '@lg/ui-tg';
+import { RowField, Section, ToneIcon, useMainButton } from '@lg/ui-tg';
+import { Clock, Coins } from 'lucide-react';
 import { useState } from 'react';
 import { dayLabel, dayName } from './calendar-week.js';
-import { EmptyRow, Fields, Screen } from './form-kit.js';
+import { EmptyRow, Pair, Screen } from './form-kit.js';
 import { ChoiceSection } from './kit.js';
+import { RadioRows } from './pick-kit.js';
 
 const c = t.staffCalendar;
 const n = c.notify;
@@ -19,6 +21,10 @@ export const cancelText = (l: LessonDto): string =>
     .replace('{day}', `${dayName(l.date)?.toLowerCase()}, ${dayLabel(l.date)}`)
     .replace('{start}', l.startTime)
     .replace('{end}', l.endTime);
+
+/** «9-A matematika · seshanba, 29-dekabr, 09:00» — qaysi dars ustida ish qilinyapti. */
+export const lessonTitle = (l: LessonDto): string =>
+  `${l.group.name} · ${dayName(l.date)?.toLowerCase()}, ${dayLabel(l.date)}, ${l.startTime}`;
 
 /** `off` — xabar yuborib boʻlmaydi (`why` — nega); `count: null` — hali maʼlum emas. */
 export type CancelAudience =
@@ -67,6 +73,21 @@ export interface LessonCancelProps {
   onResend: () => void;
 }
 
+const COMPENSATIONS = [
+  {
+    value: 'none' as const,
+    title: c.decideLater,
+    hint: c.compensationLater,
+    before: <ToneIcon icon={Clock} tone="slate" />,
+  },
+  {
+    value: 'credit' as const,
+    title: c.takeMoney,
+    hint: c.nextBill,
+    before: <ToneIcon icon={Coins} tone="green" />,
+  },
+];
+
 /** Bekor qilish (BR-5): sabab majburiy; kredit hozir yoki keyin; xabar kimga borishi koʻrinadi. */
 export function LessonCancelView(p: LessonCancelProps) {
   const [reason, setReason] = useState('');
@@ -74,6 +95,7 @@ export function LessonCancelView(p: LessonCancelProps) {
   const [who, setWho] = useState<Who>('everyone');
   useMainButton({
     text: p.unsent ? n.resend : c.cancel,
+    danger: !p.unsent,
     disabled: !p.unsent && reason.trim().length < 3,
     loading: p.saving,
     onClick: () =>
@@ -87,33 +109,35 @@ export function LessonCancelView(p: LessonCancelProps) {
   });
   if (p.unsent)
     return (
-      <Screen title={c.cancel} subtitle={p.lesson.group.name}>
+      <Screen title={c.cancel} subtitle={lessonTitle(p.lesson)} narrow>
         <Section>
           <EmptyRow text={n.unsent} />
         </Section>
       </Screen>
     );
   return (
-    <Screen title={c.cancel} subtitle={p.lesson.group.name}>
-      <Fields footer={c.cancelHint}>
-        <TextArea
-          label={c.reason}
-          rows={3}
-          maxLength={300}
-          value={reason}
-          onChange={(e) => setReason(e.target.value)}
-        />
-      </Fields>
-      <Notify lesson={p.lesson} audience={p.audience} who={who} onWho={setWho} />
-      <ChoiceSection<Comp>
-        title={c.compensation}
-        value={comp}
-        options={(['none', 'credit'] as const).map((value) => ({
-          value,
-          label: c.compensations[value],
-          hint: value === 'none' ? c.compensationLater : undefined,
-        }))}
-        onChange={setComp}
+    <Screen title={c.cancel} subtitle={lessonTitle(p.lesson)}>
+      <Pair
+        left={
+          <>
+            <Section>
+              <RowField
+                label={c.reasonLabel}
+                maxLength={300}
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
+            </Section>
+            <RadioRows<Comp>
+              title={c.studentWhat}
+              label={c.studentWhat}
+              value={comp}
+              options={COMPENSATIONS}
+              onChange={setComp}
+            />
+          </>
+        }
+        right={<Notify lesson={p.lesson} audience={p.audience} who={who} onWho={setWho} />}
       />
     </Screen>
   );

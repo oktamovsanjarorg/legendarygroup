@@ -162,9 +162,6 @@ export function StaffGroupPage() {
             onSchedule={open.schedule}
             onTeacher={open.teacher}
             onGrading={open.grading}
-            onEndTeacher={(a) =>
-              call.mutate({ path: `/groups/${id}/teachers/${a}/end`, body: { to: today } })
-            }
             onStatus={(status) => call.mutate({ path: `/groups/${id}/status`, body: { status } })}
             onStudent={open.student}
             onLesson={open.lesson}

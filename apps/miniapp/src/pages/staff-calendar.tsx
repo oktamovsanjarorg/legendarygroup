@@ -1,5 +1,4 @@
 import type { LessonDto } from '@lg/contracts';
-import { miniappMessages as t } from '@lg/i18n';
 import { useWide } from '@lg/ui-tg';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
@@ -10,30 +9,21 @@ import {
   type CalendarDay,
   lessonActions,
   lessonNow,
-  type LessonWhen,
   useCalendarDay,
   useHolidays,
   useLesson,
   useWeekLessons,
 } from '../data/staff-calendar.js';
 import { useStaffCall } from '../data/staff-call.js';
-import { useTeachers } from '../data/staff-groups.js';
-import { useGroups, useRooms } from '../data/staff-org.js';
 import { addDays, weekDates } from '../data/time.js';
 import { CalendarView } from '../screens/staff/calendar.js';
 import { weekRange } from '../screens/staff/calendar-week.js';
 import { HolidaysView } from '../screens/staff/holidays.js';
 import { type LessonActionsProps, LessonSheet, LessonView } from '../screens/staff/lesson-card.js';
-import {
-  ExtraLessonView,
-  LessonReplaceView,
-  LessonWhenView,
-} from '../screens/staff/lesson-forms.js';
 import { useMe } from '../session/session.js';
 import { ErrorNotice } from './notice.js';
 
-const c = t.staffCalendar;
-const names = (list: readonly { id: string; fullName: string }[] = []) =>
+export const names = (list: readonly { id: string; fullName: string }[] = []) =>
   list.map((x) => ({ id: x.id, name: x.fullName }));
 
 export function useToLesson() {
@@ -76,12 +66,23 @@ function OpenLesson({ lesson, onClose }: { lesson: LessonDto; onClose: () => voi
   );
 }
 
-function CalendarLoaded({ list, day }: { list: readonly LessonDto[]; day: CalendarDay }) {
+function CalendarLoaded({
+  list,
+  day,
+  openSheet = null,
+  onSheetClose,
+}: {
+  list: readonly LessonDto[];
+  day: CalendarDay;
+  /** Telefonda dars havolasidan kirilganda ochiq turadigan oyna. */
+  openSheet?: string | null;
+  onSheetClose?: () => void;
+}) {
   const navigate = useNavigate();
   const wide = useWide();
   const clock = useClock();
   const { id: openId } = useParams({ strict: false });
-  const [sheetId, setSheetId] = useState<string | null>(null);
+  const [sheetId, setSheetId] = useState<string | null>(openSheet);
   const { date, setDate, today } = day;
   const week = weekDates(date);
   const sheet = wide ? undefined : list.find((l) => l.id === sheetId);
@@ -105,13 +106,22 @@ function CalendarLoaded({ list, day }: { list: readonly LessonDto[]; day: Calend
         onSelect={setDate}
         onWeek={(step) => setDate(addDays(date, step * 7))}
         onOpen={(l) =>
-          wide
+          // Bekor boʻlgan darsning oʻz sahifasi bor; qolganlari telefonda oynada.
+          wide || l.status === 'cancelled'
             ? void navigate({ to: '/staff/lessons/$id', params: { id: l.id } })
             : setSheetId(l.id)
         }
         onExtra={() => void navigate({ to: '/staff/calendar/new' })}
       />
-      {sheet && <OpenLesson lesson={sheet} onClose={() => setSheetId(null)} />}
+      {sheet && (
+        <OpenLesson
+          lesson={sheet}
+          onClose={() => {
+            setSheetId(null);
+            onSheetClose?.();
+          }}
+        />
+      )}
     </>
   );
 }
@@ -136,111 +146,38 @@ function LessonLoaded({ lesson }: { lesson: LessonDto }) {
   );
 }
 
-export function StaffLessonPage() {
-  const { id } = useParams({ from: '/staff/lessons/$id' });
-  return <QueryView query={useLesson(id)}>{(l) => <LessonLoaded lesson={l} />}</QueryView>;
-}
-
-const later = (a: string, b: string) => (a > b ? a : b);
-const initialWhen = (l: LessonDto, today: string): LessonWhen => ({
-  date: later(l.date, today),
-  startTime: l.startTime,
-  endTime: l.endTime,
-});
-
-function WhenForm({ lesson, mode }: { lesson: LessonDto; mode: 'move' | 'makeup' }) {
-  const toLesson = useToLesson();
+/** Telefonda dars havolasi: shu kunning jadvali va darsning oynasi (alohida sahifa yoʻq). */
+function LessonInCalendar({ lesson }: { lesson: LessonDto }) {
+  const navigate = useNavigate();
   const today = useClock().today();
-  const rooms = useRooms();
-  const call = useStaffCall<LessonDto>();
+  const [date, setDate] = useState(lesson.date);
   return (
-    <>
-      <ErrorNotice error={call.error ?? rooms.error} />
-      <LessonWhenView
-        title={c[mode]}
-        initial={initialWhen(lesson, today)}
-        today={today}
-        rooms={rooms.data ?? []}
-        withReason={mode === 'move'}
-        saving={call.isPending}
-        onSave={(when, reason) =>
-          call.mutate(
-            {
-              path: `/lessons/${lesson.id}/${mode}`,
-              body: mode === 'move' ? { ...when, reason } : when,
-            },
-            { onSuccess: (l) => toLesson(l.makeupLessonId ?? l.id) },
-          )
-        }
-      />
-    </>
-  );
-}
-
-export function StaffLessonMovePage() {
-  const { id } = useParams({ from: '/staff/lessons/$id/move' });
-  return <QueryView query={useLesson(id)}>{(l) => <WhenForm lesson={l} mode="move" />}</QueryView>;
-}
-
-export function StaffLessonMakeupPage() {
-  const { id } = useParams({ from: '/staff/lessons/$id/makeup' });
-  return (
-    <QueryView query={useLesson(id)}>{(l) => <WhenForm lesson={l} mode="makeup" />}</QueryView>
-  );
-}
-
-export function StaffLessonReplacePage() {
-  const { id } = useParams({ from: '/staff/lessons/$id/replace' });
-  const toLesson = useToLesson();
-  const rooms = useRooms();
-  const teachers = useTeachers();
-  const call = useStaffCall();
-  return (
-    <QueryView query={useLesson(id)}>
-      {(l) => (
-        <>
-          <ErrorNotice error={call.error ?? rooms.error ?? teachers.error} />
-          <LessonReplaceView
-            teachers={names(teachers.data)}
-            rooms={rooms.data ?? []}
-            teacherId={l.isSubstitute ? (l.teacher?.id ?? null) : null}
-            roomId={l.roomOverridden ? (l.room?.id ?? null) : null}
-            saving={call.isPending}
-            onSave={(body) =>
-              call.mutate(
-                { path: `/lessons/${id}`, method: 'PATCH', body },
-                { onSuccess: () => toLesson(id) },
-              )
-            }
-          />
-        </>
+    <QueryView query={useWeekLessons(date)} rows={6}>
+      {(list) => (
+        <CalendarLoaded
+          key={lesson.id}
+          list={list}
+          day={{ date, setDate, today }}
+          openSheet={lesson.id}
+          onSheetClose={() => void navigate({ to: '/staff/calendar', replace: true })}
+        />
       )}
     </QueryView>
   );
 }
 
-export function StaffLessonNewPage() {
-  const toLesson = useToLesson();
-  const today = useClock().today();
-  const rooms = useRooms();
-  const call = useStaffCall<LessonDto>();
+export function StaffLessonPage() {
+  const { id } = useParams({ from: '/staff/lessons/$id' });
+  const wide = useWide();
   return (
-    <QueryView query={useGroups()}>
-      {(groups) => (
-        <>
-          <ErrorNotice error={call.error ?? rooms.error} />
-          <ExtraLessonView
-            groups={groups}
-            rooms={rooms.data ?? []}
-            initial={{ date: today, startTime: '', endTime: '' }}
-            today={today}
-            saving={call.isPending}
-            onSave={(body) =>
-              call.mutate({ path: '/lessons', body }, { onSuccess: (l) => toLesson(l.id) })
-            }
-          />
-        </>
-      )}
+    <QueryView query={useLesson(id)}>
+      {(l) =>
+        wide || l.status === 'cancelled' ? (
+          <LessonLoaded lesson={l} />
+        ) : (
+          <LessonInCalendar lesson={l} />
+        )
+      }
     </QueryView>
   );
 }

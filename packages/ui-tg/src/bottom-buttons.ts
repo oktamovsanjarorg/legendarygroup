@@ -14,7 +14,7 @@ export interface BottomButtonOptions {
   visible?: boolean;
   /** Yonida «Asosiy» chiqmaydi: test ishlayotgan oʻquvchi bilmasdan chiqib ketmasin. */
   alone?: boolean;
-  /** Qaytarib boʻlmas amal («Bekor qilish», «Ketdi»): tugma qizil. */
+  /** Qaytmas yoki xavfli ish: tugma qizil. */
   danger?: boolean;
 }
 
@@ -27,7 +27,7 @@ export interface BottomButtonState {
   loading: boolean;
   visible: boolean;
   alone: boolean;
-  danger: boolean;
+  danger?: boolean;
   /** Oʻchiq yoki yuklanayotgan boʻlsa — hech narsa qilmaydi. */
   press: () => void;
 }
@@ -108,8 +108,8 @@ export function useBottomState(): BottomState {
  * boʻsh joy koʻrinmaydi. Passiv hududdagi (chap roʻyxat) ekran tugma koʻrsatmaydi.
  */
 export function useBottomButton(slot: BottomSlot, opts: BottomButtonOptions): void {
-  const { text, disabled = false, loading = false, visible = true } = opts;
-  const { alone = false, danger = false } = opts;
+  const { text, disabled = false, loading = false, visible = true, alone = false } = opts;
+  const danger = opts.danger ?? false;
   const store = bottomButtonsOf(useWebApp());
   const passive = useContext(PassiveContext);
   const owner = useRef({}).current;

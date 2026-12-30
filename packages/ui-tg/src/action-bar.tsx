@@ -21,9 +21,10 @@ function press(button: BottomButtonState) {
 }
 
 function Action({ button, main }: { button: BottomButtonState; main: boolean }) {
-  const tone = button.danger ? 'bg-[#b91c1c] text-white' : 'bg-primary text-primary-text';
   const color = main
-    ? `${tone}  enabled:hover:brightness-95 enabled:active:brightness-90`
+    ? button.danger
+      ? 'bg-danger text-white enabled:hover:brightness-95 enabled:active:brightness-90'
+      : 'bg-primary text-primary-text enabled:hover:brightness-95 enabled:active:brightness-90'
     : 'border border-border bg-bg text-text enabled:hover:bg-surface enabled:active:bg-surface';
   return (
     <button
