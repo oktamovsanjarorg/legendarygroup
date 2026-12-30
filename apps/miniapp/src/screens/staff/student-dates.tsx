@@ -1,21 +1,26 @@
-import type { EnrollmentDatesInput, EnrollmentDatesResult } from '@lg/contracts';
-import { miniappMessages as t } from '@lg/i18n';
-import { Section, TextField, useMainButton } from '@lg/ui-tg';
+import { DATES_MIN, type EnrollmentDatesInput, type EnrollmentDatesResult } from '@lg/contracts';
+import { capitalize, formatPeriod, miniappMessages as t, monthName } from '@lg/i18n';
+import { DatePicker, ListItem, Section, Segmented, ToneIcon, useMainButton } from '@lg/ui-tg';
+import { CalendarDays, ReceiptText, Wallet } from 'lucide-react';
 import { useState } from 'react';
-import { datesLines } from '../../data/staff-dates.js';
-import { Fields, Screen } from './form-kit.js';
-import { ConfirmSheet } from './kit.js';
+import { dayText } from '../../data/day-text.js';
+import { addDays } from '../../data/time.js';
+import { Screen } from './form-kit.js';
+import { Change, sum } from './money-kit.js';
 
 const c = t.staffDates;
+const s = t.studentForms;
 
 export interface DatesViewProps {
   student: string;
   group: string;
   today: string;
   value: EnrollmentDatesInput;
+  /** Hozir yozilgan sanalar. */
+  now: EnrollmentDatesInput;
   /** Guruh almashgan — chegara ikkala guruhda siljiydi. */
   transferred: boolean;
-  /** `null` — sana hali o'zgarmagan yoki xato. */
+  /** `null` — sana hali oʻzgarmagan yoki xato. */
   result: EnrollmentDatesResult | null;
   counting: boolean;
   saving: boolean;
@@ -23,65 +28,112 @@ export interface DatesViewProps {
   onSave: () => void;
 }
 
-const Lines = ({ items }: { items: readonly string[] }) =>
-  items.map((text, i) => (
-    <li key={text} className={`px-3.5 py-3 text-base text-text ${i === 0 ? 'font-semibold' : ''}`}>
-      {text}
-    </li>
-  ));
+type Sum = { before: string; after: string };
 
-/** MS-23b Kelgan/ketgan sana (T-537): yangi hisob saqlashdan oldin ko'rinadi, keyin tasdiq. */
-export function DatesView(p: DatesViewProps) {
-  const { value, result } = p;
-  const [confirm, setConfirm] = useState(false);
-  const lines = result ? datesLines(result, p.today) : [];
-  useMainButton({
-    text: c.save,
-    disabled: result === null,
-    loading: p.saving,
-    onClick: () => setConfirm(true),
-  });
-  const footer = result?.repriced ? `${c.billHint} ${c.repriced}` : c.billHint;
+const ChangeRow = (p: { title: string; subtitle?: string | undefined; v: Sum }) => (
+  <ListItem
+    before={<ToneIcon icon={ReceiptText} tone="violet" />}
+    title={p.title}
+    subtitle={p.subtitle}
+    after={<Change from={BigInt(p.v.before)} to={BigInt(p.v.after)} />}
+  />
+);
+
+function useNames(today: string) {
+  return (period: string) =>
+    capitalize(period.slice(0, 4) === today.slice(0, 4) ? monthName(period) : formatPeriod(period));
+}
+
+/** Qarz va ortiqcha pul — faqat oʻzgarsa; qilingan toʻlovlar joyida qoladi. */
+function Totals({ r }: { r: EnrollmentDatesResult }) {
+  const moved = (v: Sum) => v.before !== v.after;
   return (
-    <Screen title={c.title} subtitle={`${p.student} · ${p.group}`}>
-      <Fields footer={p.transferred ? c.transferHint : undefined}>
-        <TextField
-          label={c.start}
-          type="date"
-          value={value.startDate}
-          onChange={(e) => p.onChange({ ...value, startDate: e.target.value })}
+    <>
+      {moved(r.debt) && <ChangeRow title={t.payPanel.totalDebt} v={r.debt} />}
+      {moved(r.advance) && <ChangeRow title={t.payPanel.extra} v={r.advance} />}
+      <ListItem
+        before={<ToneIcon icon={Wallet} tone="green" />}
+        title={s.paymentsKept}
+        subtitle={s.unchanged}
+      />
+    </>
+  );
+}
+
+function Bill(p: DatesViewProps) {
+  const name = useNames(p.today);
+  const r = p.result;
+  const day = (period: string) =>
+    p.value.startDate.startsWith(period) && !p.value.startDate.endsWith('-01')
+      ? s.fromDay.replace('{day}', String(Number(p.value.startDate.slice(8))))
+      : undefined;
+  return (
+    <Section title={s.howBill} footer={r?.repriced ? c.repriced : undefined}>
+      {!r && (
+        <li className="px-3.5 py-3 text-sm text-text-muted" aria-live="polite">
+          {p.counting ? c.counting : c.pick}
+        </li>
+      )}
+      {r && r.months.length === 0 && <li className="px-3.5 py-3 text-base text-text">{c.same}</li>}
+      {r?.months.map((m) => (
+        <ChangeRow key={m.period} title={name(m.period)} subtitle={day(m.period)} v={m} />
+      ))}
+      {r && <Totals r={r} />}
+    </Section>
+  );
+}
+
+/** Tugmada natija: bitta oy boʻlsa — «Saqlash · oktabr 457 000». */
+function saveText(r: EnrollmentDatesResult | null): string {
+  const [only, ...rest] = r?.months ?? [];
+  if (!only || rest.length > 0) return c.save;
+  return s.saveWith.replace('{what}', `${monthName(only.period)} ${sum(BigInt(only.after))}`);
+}
+
+type Edge = 'startDate' | 'endDate';
+
+/** MS-23b Kelgan/ketgan sana (T-537): yangi hisob saqlashdan oldin koʻrinadi. */
+export function DatesView(p: DatesViewProps) {
+  const [edge, setEdge] = useState<Edge>('startDate');
+  const value = p.value[edge] ?? p.value.startDate;
+  const was = p.now[edge];
+  useMainButton({
+    text: saveText(p.result),
+    disabled: p.result === null,
+    loading: p.saving,
+    onClick: p.onSave,
+  });
+  return (
+    <Screen title={c.title} subtitle={`${p.student} · ${p.group}`} narrow>
+      {p.value.endDate !== null && (
+        <Segmented<Edge>
+          label={c.title}
+          value={edge}
+          options={[
+            { value: 'startDate', label: c.start },
+            { value: 'endDate', label: c.end },
+          ]}
+          onChange={setEdge}
         />
-        {value.endDate !== null && (
-          <TextField
-            label={c.end}
-            type="date"
-            value={value.endDate}
-            onChange={(e) => p.onChange({ ...value, endDate: e.target.value })}
+      )}
+      <DatePicker
+        key={edge}
+        value={value}
+        mark={was ?? undefined}
+        min={DATES_MIN}
+        max={addDays(p.today, 365)}
+        onChange={(ymd) => p.onChange({ ...p.value, [edge]: ymd })}
+      />
+      {was !== null && value !== was && (
+        <Section footer={p.transferred ? c.transferHint : undefined}>
+          <ListItem
+            before={<ToneIcon icon={CalendarDays} tone="blue" />}
+            title={dayText(value, p.today)}
+            subtitle={s.was.replace('{date}', dayText(was, p.today))}
           />
-        )}
-      </Fields>
-      <Section title={c.bill} footer={footer}>
-        {result ? (
-          <Lines items={lines} />
-        ) : (
-          <li className="px-3.5 py-3 text-sm text-text-muted" aria-live="polite">
-            {p.counting ? c.counting : c.pick}
-          </li>
-        )}
-      </Section>
-      <ConfirmSheet
-        open={confirm && result !== null}
-        title={c.confirmTitle}
-        action={c.confirm}
-        onClose={() => setConfirm(false)}
-        onConfirm={p.onSave}
-      >
-        <div className="flex flex-col gap-1 px-4 pb-2 text-base text-text">
-          {lines.map((text) => (
-            <p key={text}>{text}</p>
-          ))}
-        </div>
-      </ConfirmSheet>
+        </Section>
+      )}
+      <Bill {...p} />
     </Screen>
   );
 }

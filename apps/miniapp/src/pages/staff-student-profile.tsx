@@ -13,6 +13,7 @@ import {
   updateStudentBody,
   useAttendanceHistory,
   useGuardianLookup,
+  useLessonGrades,
 } from '../data/staff-profile.js';
 import { useStudentCard } from '../data/staff.js';
 import { StudentAttendanceView } from '../screens/staff/student-attendance.js';
@@ -23,6 +24,7 @@ import {
   GuardianUnlinkView,
 } from '../screens/staff/student-guardian.js';
 import { useMe } from '../session/session.js';
+import { StudentInviteSheet } from './invite.js';
 import { ErrorNotice } from './notice.js';
 
 export function useToStudent() {
@@ -73,6 +75,7 @@ export function StaffGuardianNewPage() {
   const { id } = useParams({ from: '/staff/student/$id/guardian-new' });
   const toStudent = useToStudent();
   const call = useStaffCall();
+  const card = useStudentCard(id).data;
   const [form, setForm] = useState(emptyGuardian);
   const found = useGuardianLookup(form.phone).data?.guardian ?? null;
   const body = guardianBody(form, found?.fullName ?? null);
@@ -80,6 +83,7 @@ export function StaffGuardianNewPage() {
     <>
       <ErrorNotice error={call.error} />
       <GuardianNewView
+        student={card?.student.fullName ?? ''}
         form={form}
         found={found}
         saving={call.isPending}
@@ -103,7 +107,12 @@ const guardianForm = (g: StudentGuardian): GuardianForm => ({
   notify: g.notify,
 });
 
-function GuardianEditor({ studentId, g }: { studentId: string; g: StudentGuardian }) {
+function GuardianEditor(p: { studentId: string; student: string; g: StudentGuardian }) {
+  const { studentId, g } = p;
+  const navigate = useNavigate();
+  const canWrite = useMe().permissions.includes('chat.handle');
+  const [invite, setInvite] = useState(false);
+  const { userId } = g;
   const toStudent = useToStudent();
   const rename = useStaffCall();
   const link = useStaffCall();
@@ -130,12 +139,24 @@ function GuardianEditor({ studentId, g }: { studentId: string; g: StudentGuardia
     <>
       <ErrorNotice error={rename.error ?? link.error} />
       <GuardianEditView
+        student={p.student}
+        name={g.fullName}
+        linked={g.linked}
+        onWrite={
+          canWrite && userId
+            ? () => void navigate({ to: '/staff/chat/$userId', params: { userId } })
+            : undefined
+        }
+        onInvite={g.linked ? undefined : () => setInvite(true)}
         form={form}
         saving={rename.isPending || link.isPending}
         onForm={setForm}
         onSave={() => void save()}
         onUnlink={() => link.mutate({ path, method: 'DELETE' }, { onSuccess: back })}
       />
+      {invite && (
+        <StudentInviteSheet id={studentId} name={p.student} onClose={() => setInvite(false)} />
+      )}
     </>
   );
 }
@@ -169,7 +190,7 @@ export function StaffGuardianEditPage() {
         const g = d.student.guardians.find((x) => x.guardianId === guardianId);
         if (!g) return null;
         return canManage ? (
-          <GuardianEditor studentId={id} g={g} />
+          <GuardianEditor studentId={id} student={d.student.fullName} g={g} />
         ) : (
           <GuardianUnlinker studentId={id} g={g} />
         );
@@ -180,15 +201,22 @@ export function StaffGuardianEditPage() {
 
 export function StaffStudentAttendancePage() {
   const { id } = useParams({ from: '/staff/student/$id/attendance' });
-  const current = useClock().today().slice(0, 7);
+  const today = useClock().today();
+  const current = today.slice(0, 7);
   const [period, setPeriod] = useState(current);
+  const student = useStudentCard(id).data?.student.fullName ?? '';
+  const results = useMe().permissions.includes('results.view');
+  const grades = useLessonGrades(id, period, results).data ?? [];
   return (
     <QueryView query={useAttendanceHistory(id, period)}>
       {(items) => (
         <StudentAttendanceView
+          student={student}
+          today={today}
           period={period}
           current={current}
           items={items}
+          grades={grades}
           onStep={(s) => setPeriod((x) => shiftPeriod(x, s))}
         />
       )}

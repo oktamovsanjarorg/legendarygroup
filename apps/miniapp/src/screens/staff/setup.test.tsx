@@ -1,13 +1,15 @@
-import { formatPeriod, miniappMessages as t } from '@lg/i18n';
+import { miniappMessages as t } from '@lg/i18n';
 import { TelegramProvider } from '@lg/ui-tg';
 import { createFakeWebApp } from '@lg/ui-tg/testing';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type SetupRow, setupRequest } from '../../data/staff-setup.js';
 import { SetupView } from './setup.js';
 
 afterEach(cleanup);
 const G = [{ enrollmentId: 'e1', groupId: 'g1', name: '1-guruh', price: 600000n }];
+
+const toggle = (month: string) => `${month}: ${t.staffSetup.paid}`;
 
 describe('MS-05b boshlangʻich holat (T-145, Q-94)', () => {
   it('kelgan oydan oʻtgan oygacha oylar; «Toʻlanmagan» — guruh narxi bilan; MainButton', () => {
@@ -27,15 +29,9 @@ describe('MS-05b boshlangʻich holat (T-145, Q-94)', () => {
         />
       </TelegramProvider>,
     );
-    expect(screen.getByRole('radiogroup', { name: formatPeriod('2026-09') })).toBeTruthy();
-    expect(screen.getByRole('radiogroup', { name: formatPeriod('2026-10') })).toBeTruthy();
-    expect(screen.queryByRole('radiogroup', { name: formatPeriod('2026-11') })).toBeNull();
-    const oct = screen.getByRole('radiogroup', { name: formatPeriod('2026-10') });
-    fireEvent.click(
-      [...oct.querySelectorAll('[role=radio]')].find(
-        (el) => el.textContent === t.staffSetup.unpaid,
-      ) as HTMLElement,
-    );
+    expect(screen.getByRole('button', { name: toggle('Sentabr') })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: toggle('Noyabr') })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: toggle('Oktabr') }));
     expect(onRow).toHaveBeenCalledWith('e1', {
       startDate: '2026-09-15',
       unpaid: { '2026-10': 600000n },
@@ -61,13 +57,11 @@ describe('MS-05b boshlangʻich holat (T-145, Q-94)', () => {
       </TelegramProvider>
     );
     render(view());
-    const items = screen.getAllByRole('radiogroup').map((g) => g.closest('li') as HTMLElement);
-    expect(items.map((li) => li.firstElementChild?.textContent)).toEqual([
-      formatPeriod('2026-10'),
-      formatPeriod('2026-11'),
-    ]);
-    const nov = screen.getByText(formatPeriod('2026-11')).closest('li') as HTMLElement;
-    fireEvent.click(within(nov).getByRole('radio', { name: t.staffSetup.unpaid }));
+    const names = screen
+      .getAllByRole('button', { pressed: true })
+      .map((b) => b.getAttribute('aria-label'));
+    expect(names).toEqual([toggle('Oktabr'), toggle('Noyabr')]);
+    fireEvent.click(screen.getByRole('button', { name: toggle('Noyabr') }));
     expect(setupRequest(G, rows, '2026-12-25').openingDebts).toEqual([
       { enrollmentId: 'e1', period: '2026-11', amount: '600000' },
     ]);

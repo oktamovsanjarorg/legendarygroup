@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { emptyGuardian, studentForm } from '../../data/staff-profile.js';
-import { DiscountFormView, DiscountsView } from './discounts.js';
+import { DiscountFormView } from './discount-form.js';
+import { DiscountsView } from './discounts.js';
 import { PaymentDetailView, ReverseView } from './payment-detail.js';
 import { PaymentsView } from './payments.js';
 import { StudentAttendanceView } from './student-attendance.js';
@@ -54,8 +55,9 @@ function Guardian({ edit }: { edit: boolean }) {
     phone: '+998901234567',
     fullName: edit ? 'Karimova Zuhra' : '',
   });
-  const props = { form: f, saving: false, onForm: setF, onSave: noop };
-  if (edit) return <GuardianEditView {...props} onUnlink={noop} />;
+  const props = { student: A.student, form: f, saving: false, onForm: setF, onSave: noop };
+  if (edit)
+    return <GuardianEditView {...props} name="Karimova Zuhra" linked={false} onUnlink={noop} />;
   const found = { id: 'g1', fullName: 'Karimova Zuhra', phone: f.phone, children: [] };
   return <GuardianNewView {...props} found={found} />;
 }
@@ -65,6 +67,9 @@ export const MS23_GuardianEdit: Story = { render: () => <Guardian edit /> };
 export const MS23_Attendance: Story = {
   render: () => (
     <StudentAttendanceView
+      student={A.student}
+      today={TODAY}
+      grades={[]}
       period="2026-11"
       current="2026-11"
       items={attendanceItems}
@@ -196,7 +201,9 @@ export const MS17_Discounts: Story = {
   ),
 };
 export const MS17_Form: Story = {
-  render: () => <DiscountFormView {...A} group="IELTS-1" initial={10} limit={10} />,
+  render: () => (
+    <DiscountFormView {...A} group="IELTS-1" initial={10} limit={10} onPercent={noop} />
+  ),
 };
 
 const DATES = {
@@ -208,6 +215,7 @@ const DATES = {
   saving: false,
   onChange: noop,
   onSave: noop,
+  now: { startDate: '2026-12-15', endDate: null },
 };
 /** T-537: yangi hisob saqlashdan oldin koʻrinadi. */
 export const MS23b_Dates: Story = {
@@ -230,6 +238,7 @@ export const MS23b_DatesPaid: Story = {
       {...DATES}
       transferred
       value={{ startDate: '2026-11-15', endDate: '2026-12-20' }}
+      now={{ startDate: '2026-11-01', endDate: '2026-12-31' }}
       result={{
         months: [
           { period: '2026-11', before: '1200000', after: '1050000' },

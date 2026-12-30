@@ -32,6 +32,7 @@ import { DiscountsService } from './discounts.service.js';
 import { PaymentPreviewController } from './payment-preview.controller.js';
 import { CashDayService } from './cash-day.service.js';
 import { DiscountListService } from './discount-list.service.js';
+import { DiscountPreviewService } from './discount-preview.service.js';
 import { PaymentPreviewService } from './payment-preview.service.js';
 import { UnpaidListService } from './unpaid-list.service.js';
 import { PaymentHistoryService } from './payment-history.service.js';
@@ -116,6 +117,7 @@ import { StudentBalancesService } from './student-balances.service.js';
     PaymentPreviewService,
     FirstMonthQuoteService,
     DiscountListService,
+    DiscountPreviewService,
     CashDayService,
     PaymentHistoryService,
     UnpaidListService,
