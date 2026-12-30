@@ -29,6 +29,8 @@ const FAMILY: readonly RoleCode[] = ['guardian', 'student'];
 export const DEEP_LINK_RULES: readonly Rule[] = [
   { key: 'pay_q', screen: 'MS-02', roles: STAFF, exact: true },
   { key: 'lnk', screen: 'MS-11', roles: STAFF, exact: true },
+  // BR-21: «Qoʻngʻiroq qiling» roʻyxati → Qarzdorlar
+  { key: 'debt', screen: 'MS-08', roles: STAFF, exact: true },
   // T-262: bildirishnoma tugmalari — «Javob yozish» (yozishma) va «Natijani koʻrish» (oʻz natijalari)
   { key: 'msg', screen: 'MG-12', roles: FAMILY, exact: true },
   { key: 'myres', screen: 'MG-02', roles: FAMILY, exact: true },

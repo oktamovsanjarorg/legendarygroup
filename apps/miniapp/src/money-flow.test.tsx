@@ -26,6 +26,7 @@ const debtor = (n: number, over = {}) => ({
   guardian: { name: `Ona ${n}`, phone: '+998901234567' },
   canRemind: true,
   remindedToday: false,
+  receiptPending: false,
   archived: false,
   ...over,
 });
@@ -44,6 +45,7 @@ const PREVIEW = {
     name: `Qarzdor ${i + 1}`,
     guardian: `Ona ${i + 1}`,
     debt: '800000',
+    receiptPending: false,
     text: `Hurmatli ota-ona! Qarzdor ${i + 1} boʻyicha toʻlanmagan summa: 800 000 soʻm.`,
   })),
   remindedToday: 2,

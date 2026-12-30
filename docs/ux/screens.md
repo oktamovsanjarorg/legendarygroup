@@ -270,6 +270,7 @@ Bot xabaridagi `web_app` tugmasi `start_param` bermaydi — havola tugma URL'ida
 | `apr_`  | MS-03    | Director                        | tasdiqlash so'rovi                |
 | `stu_`  | MS-05    | Admin/Director                  | o'quvchi bo'yicha xabar           |
 | `lnk`   | MS-11    | Admin/Director                  | yangi bog'lanish so'rovi          |
+| `debt`  | MS-08    | Admin/Director                  | 4 haftalik qarzlar roʻyxati       |
 | `stk_`  | MS-14    | Admin/Director                  | ota-ona murojaati                 |
 | `nat`   | MR-01    | Admin/Director/Ustoz            | «Natijalar» bosh ekrani           |
 | `jrn_`  | MR-02    | Admin/Director/Ustoz            | guruh jurnali (havola)            |

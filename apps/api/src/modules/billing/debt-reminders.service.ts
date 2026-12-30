@@ -1,12 +1,13 @@
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { DEFAULT_BRANCH_ID, type SendReminderResponse } from '@lg/contracts';
-import { type Clock, tashkentDayRange } from '@lg/domain';
-import { formatDateShort, formatMoney } from '@lg/i18n';
+import { CALL_AFTER_DAYS, type Clock, splitReminder, tashkentDayRange } from '@lg/domain';
+import { formatDate, formatMoney } from '@lg/i18n';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import type { RequestUser } from '../auth/index.js';
 import { NotificationsService } from '../notifications/index.js';
 import { StudentScopeService } from '../students/index.js';
+import { DebtCallsService } from './debt-calls.service.js';
 import {
   type DebtorGuardian,
   DebtorsRepository,
@@ -27,12 +28,28 @@ interface DueReminder {
 /** BR-21: Telegram ulangan, «Xabar oladi» yoqilgan va botni bloklamagan ota-ona (T-191, T-530). */
 export const remindable = (g: DebtorGuardian): boolean => g.linked && g.notify && !g.blocked;
 
-/** Xodim yuboradigan eslatma matniga kiradiganlar — koʻrib chiqishda ham, yuborishda ham shu. */
-export const manualPayload = (s: Pick<RawDebtorStudent, 'id' | 'fullName' | 'debt'>) => ({
-  studentId: s.id,
-  studentName: s.fullName,
-  amount: formatMoney(s.debt),
-});
+const dayOf = (ymd: string) => formatDate(new Date(`${ymd}T00:00:00+05:00`), { withYear: false });
+
+/**
+ * Eslatma matniga kiradiganlar — qoʻlda, koʻrib chiqishda va avtomatikda bir xil.
+ * `debt` — ochiq hisobsiz qarz uchun zaxira.
+ */
+const reminderPayload = (
+  s: { id: string; fullName: string; debt: bigint },
+  open: readonly { dueDate: string; outstanding: bigint }[],
+  today: string,
+) => {
+  const { overdue, next } = splitReminder(open, today);
+  return {
+    studentId: s.id,
+    studentName: s.fullName,
+    amount: formatMoney(s.debt),
+    ...(overdue
+      ? { overdueAmount: formatMoney(overdue.amount), overdueDate: dayOf(overdue.dueDate) }
+      : {}),
+    ...(next ? { nextAmount: formatMoney(next.amount), nextDate: dayOf(next.dueDate) } : {}),
+  };
+};
 
 @Injectable()
 export class DebtRemindersService {
@@ -43,7 +60,20 @@ export class DebtRemindersService {
     @Inject(StudentScopeService) private readonly studentScope: StudentScopeService,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(NotificationsService) private readonly notifications: NotificationsService,
+    @Inject(DebtCallsService) private readonly calls: DebtCallsService,
   ) {}
+
+  /** Xodim yuboradigan matn maʼlumoti: ochiq hisoblar bir marta oʻqiladi. */
+  async manualPayloader(students: readonly RawDebtorStudent[]) {
+    const invoices = await this.repo.findOpenInvoicesForStudents(students.map((s) => s.id));
+    const today = this.clock.today();
+    return (s: RawDebtorStudent) =>
+      reminderPayload(
+        s,
+        invoices.filter((i) => i.studentId === s.id),
+        today,
+      );
+  }
 
   /** Xodim qo'lda: kuniga bitta; takror — dedupe kaliti (parallel bosish ham bitta xabar). */
   async sendManual(user: RequestUser, studentId: string): Promise<SendReminderResponse> {
@@ -77,7 +107,7 @@ export class DebtRemindersService {
       userId: guardian.userId,
       type: 'billing_reminder',
       audience: 'guardian',
-      payload: manualPayload(student),
+      payload: (await this.manualPayloader([student]))(student),
       dedupeKey: `remind:manual:${student.id}:${this.clock.today()}`,
       branchId: student.branchId,
     });
@@ -106,12 +136,18 @@ export class DebtRemindersService {
     if (!(await this.enabled())) throw new AppException(HttpStatus.CONFLICT, 'REMINDER_OFF');
   }
 
-  /** BR-21: -3 kun, muddat kuni, +3, +7, keyin haftalik. Bir o'quvchi — bitta xabar. */
+  /**
+   * BR-21: -3 kun, muddat kuni, +3, +7, keyin haftalik — 4 haftagacha; soʻng direktorga qoʻngʻiroq.
+   * Bir o'quvchi — bitta xabar. Cheki tekshiruvda boʻlsa — kutiladi.
+   */
   async processScheduledReminders(): Promise<{ sentCount: number }> {
-    if (!(await this.enabled())) return { sentCount: 0 };
     const byStudent = new Map<string, OpenInvoice[]>();
     for (const inv of await this.repo.findAllOpenInvoicesWithDetails())
       byStudent.set(inv.studentId, [...(byStudent.get(inv.studentId) ?? []), inv]);
+    for (const id of await this.repo.findPendingReceipts([...byStudent.keys()]))
+      byStudent.delete(id);
+    await this.calls.askDirector(byStudent);
+    if (!(await this.enabled())) return { sentCount: 0 };
     const guardians = await this.repo.findGuardians([...byStudent.keys()]);
     // Bugun xodimdan eslatma olgan — avtomatigi ertaga (bosqich oraligʻi yoʻqolmaydi)
     const { start } = tashkentDayRange(this.clock.today());
@@ -148,20 +184,20 @@ export class DebtRemindersService {
   ): Promise<void> {
     const today = this.clock.today();
     const now = this.clock.now();
-    const oldest = open.reduce((a, b) => (b.dueDate < a.dueDate ? b : a));
-    const total = open.reduce((sum, i) => sum + i.outstanding, 0n);
+    const first = due[0]?.invoice;
+    if (!first) return;
+    const student = {
+      id: first.studentId,
+      fullName: first.studentName,
+      debt: open.reduce((sum, i) => sum + i.outstanding, 0n),
+    };
     await this.notifications.notify({
       userId: guardian.userId,
       type: 'billing_reminder',
       audience: 'guardian',
-      payload: {
-        studentId: oldest.studentId,
-        studentName: oldest.studentName,
-        amount: formatMoney(total),
-        dueDate: formatDateShort(new Date(`${oldest.dueDate}T00:00:00+05:00`)),
-      },
-      dedupeKey: `remind:sched:${oldest.studentId}:${today}`,
-      branchId: oldest.branchId,
+      payload: reminderPayload(student, open, today),
+      dedupeKey: `remind:sched:${student.id}:${today}`,
+      branchId: first.branchId,
     });
     await this.repo.createReminders(
       due.map(({ invoice, type }) => ({
@@ -180,6 +216,7 @@ export class DebtRemindersService {
   /** Kechikkan kunlar: musbat — muddat o'tgan. Cron kechiksa oraliq eslatma yo'qolmaydi. */
   determineMilestoneType(dueDate: string, today: string): string | null {
     const days = diffInDays(today, dueDate);
+    if (days >= CALL_AFTER_DAYS) return null;
     if (days >= 14) return `weekly_${Math.floor((days - 7) / 7)}`;
     if (days >= 7) return 'overdue_7';
     if (days >= 3) return 'overdue_3';

@@ -16,6 +16,7 @@ export const debtorMessages = {
     notDue: 'muddati oʻtmagan',
     archived: 'arxivda',
     reminded: 'bugun eslatildi',
+    receiptPending: 'cheki tekshiruvda',
     call: 'Qoʻngʻiroq qilish',
     pay: 'Toʻladi',
     remind: 'Eslatma yuborish',

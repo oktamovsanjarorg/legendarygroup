@@ -48,7 +48,7 @@ export function RemindAllView(p: {
           <ListItem
             key={x.studentId}
             title={x.name}
-            subtitle={x.guardian}
+            subtitle={x.receiptPending ? `${x.guardian} · ${c.receiptPending}` : x.guardian}
             after={
               <span className="text-base font-bold text-text tabular-nums">
                 {plain(BigInt(x.debt))}

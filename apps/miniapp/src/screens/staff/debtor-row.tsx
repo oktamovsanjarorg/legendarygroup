@@ -12,6 +12,7 @@ export const overdueText = (d: DebtorItem) =>
 
 const lineOf = (d: DebtorItem) =>
   [
+    d.receiptPending && c.receiptPending,
     d.group && tidyLabel(d.group),
     d.overdueDays > 0 ? c.days.replace('{n}', String(d.overdueDays)) : c.notDue,
     d.archived && c.archived,

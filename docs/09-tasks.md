@@ -1893,3 +1893,9 @@
 
 - **Sabab (egasi, 2026-12-30):** administrator Moliyasini telefonda koʻrib chiqish; maket tasdiqlandi. **Talablar:** FR-FIN-3, MS-08, MS-27 · **Bajaruvchi:** Claude
 - **Qilindi:** `finance.view` yoʻq xodimda koʻk karta (jami qarz, nechta kishi) va 6 tagacha qarzdor (direktorda 3); qarzdor qatori ikki qatorli — Moliya va Qarzdorlarda bir xil; 3 va 5 ta tezkor tugma tor telefonda ham boʻsh katak qoldirmaydi; koʻk kartadagi katta son tor telefonda qirqilmaydi.
+
+### ✅ T-585 · Ota-onaga toʻlov eslatmasi: matn, chek tekshiruvda, 4 hafta
+
+- **Sabab (egasi, 2026-12-30, uch savolga «Ha»):** muddati kelmagan toʻlov «toʻlanmagan» deyilardi; chek yuborgan ota-onaga ham eslatma borardi; eslatma cheksiz takrorlanardi. **Talablar:** BR-21, BR-9, FR-PAY-7 · **Bajaruvchi:** Claude
+- **Bajarildi:** matn muddatga qarab ikki xil (bir nechta hisobda alohida summa va muddat), qoʻlda va «Boradigan xabar»da ham; cheki tekshiruvdagiga avtomatik eslatma kutadi, qoʻlda «cheki tekshiruvda» koʻrinadi; 28-kundan ota-onaga emas, direktorga bitta roʻyxat (`debt-calls.service.ts`). Migratsiya yoʻq: `payment_reminders.type = call_director`.
+- Testlar: `billing-reminder.test.ts`, `debt-calls.int.test.ts`.

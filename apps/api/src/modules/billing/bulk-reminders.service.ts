@@ -9,7 +9,7 @@ import { type Clock, renderNotificationTemplate, tashkentDayRange } from '@lg/do
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import type { RequestUser } from '../auth/index.js';
 import { StudentScopeService } from '../students/index.js';
-import { DebtRemindersService, manualPayload, remindable } from './debt-reminders.service.js';
+import { DebtRemindersService, remindable } from './debt-reminders.service.js';
 import { DebtorsRepository, type RawDebtorStudent } from './debtors.repository.js';
 import { DebtorsService } from './debtors.service.js';
 
@@ -38,13 +38,17 @@ export class BulkRemindersService {
     await this.reminders.assertEnabled();
     const matched = await this.debtors.matching(user, query);
     const { targets, reminded } = await this.targets(matched.map((d) => d.id));
+    const students = targets.map((x) => x.student);
+    const payloadOf = await this.reminders.manualPayloader(students);
+    const pending = await this.repo.findPendingReceipts(students.map((s) => s.id));
     return {
       items: targets.map(({ student, guardian }) => ({
         studentId: student.id,
         name: student.fullName,
         guardian: guardian.fullName,
         debt: student.debt.toString(),
-        text: renderNotificationTemplate('billing_reminder', manualPayload(student)).body,
+        receiptPending: pending.has(student.id),
+        text: renderNotificationTemplate('billing_reminder', payloadOf(student)).body,
       })),
       remindedToday: reminded,
     };

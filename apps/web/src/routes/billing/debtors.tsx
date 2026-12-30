@@ -19,6 +19,7 @@ export const toDebtorRow = (d: DebtorItem): DebtorRow => ({
   lastPayment: d.lastPayment ? new Date(d.lastPayment) : undefined,
   reminders: d.reminders,
   critical: d.critical,
+  receiptPending: d.receiptPending,
 });
 
 const useDebtors = (bucket: DebtorBucket) =>

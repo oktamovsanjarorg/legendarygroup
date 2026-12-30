@@ -37,6 +37,7 @@ export const webF2Messages = {
     },
     days: '{n} kun',
     critical: 'Kritik',
+    receiptPending: 'Cheki tekshiruvda',
     buckets: { all: 'Hammasi', d0_7: '0–7 kun', d8_30: '8–30 kun', d30: '30+ kun' },
     total: 'Jami qarz: {amount}',
     remindNow: 'Hozir eslatish',
