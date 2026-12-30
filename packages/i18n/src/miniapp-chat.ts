@@ -22,10 +22,8 @@ export const chatUiMessages = {
     },
     undelivered: {
       badge: 'Bot xabari yetib bormagan',
-      list: 'Yetib bormagan xabarlar',
-      listSub: 'Kimga va nega yetmagani, qayta yuborish',
-      blocked: 'Botni bloklaganlar',
-      blockedSub: 'Bot ularga yoza olmaydi',
+      list: 'Xabar bormayapti',
+      listSub: 'Botni bloklaganlar va yetmagan xabarlar',
       nothing: 'Hammasi yetib borgan',
       nothingText: 'Oxirgi 7 kunda bot xabarlari hammaga yetdi.',
     },

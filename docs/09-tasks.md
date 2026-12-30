@@ -2046,3 +2046,9 @@
 - **Sabab (egasi, 2026-12-30):** ichki sahifalarni ham yangi dizaynga oʻtkazish (maket `05-qabul`). **Talablar:** FR-AUTH-1, FR-STU-1, BR-3 · **Bajaruvchi:** Claude
 - **Qilindi:** bogʻlanish soʻrovlari «Yangi oʻquvchilar» ichida; odam bosilganda oynada guruh tanlanadi (oy oʻrtasida summa shu yerda); rad etish — oyna; eski havolalar yangi joyni ochadi. Ruxsat va hisob-kitob oʻzgarmagan.
 - Testlar: `join-requests.test.tsx`, `work.test.tsx`, `first-month-flow.test.tsx`.
+
+### ✅ T-621 · «Xabar bormayapti»: botni bloklaganlar va yetmagan xabarlar bitta sahifada
+
+- **Sabab (egasi, 2026-12-30):** ichki sahifalarni yangi dizaynga oʻtkazish (maket `05-qabul`). **Talablar:** FR-RPT-6 · **Bajaruvchi:** Claude
+- **Qilindi:** bir odam — bitta qator, qoʻngʻiroq qatorda; xabar matni va qayta yuborish bosilganda oynada; `/staff/bot-blocked` eski havolasi shu sahifani «Bloklagan» bilan ochadi. Ruxsat oʻzgarmagan.
+- Testlar: `lists.test.tsx`, `chat.test.tsx`, `staff-menu.test.ts`.

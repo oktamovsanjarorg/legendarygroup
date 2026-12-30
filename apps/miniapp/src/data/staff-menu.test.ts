@@ -84,7 +84,7 @@ describe('MS-06 Yana (T-545, Sanjar 2026-12-29)', () => {
 
   it('Eʼlonlar va Yetib bormagan — Xabarlar ichida; Xabarlarsiz — menyuda qoladi (egasi, 2026-12-14)', () => {
     const inChat = (p: readonly string[]) => keysOf(chatLinksFor(p));
-    const links = ['announcements', 'undelivered', 'botBlocked'];
+    const links = ['announcements', 'undelivered'];
     expect(inChat(ROLE_PERMISSIONS.admin)).toEqual(links);
     expect(inChat(ROLE_PERMISSIONS.director)).toEqual(links);
     const noChat = ['announcement.send', 'student.manage'];

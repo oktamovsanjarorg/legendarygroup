@@ -88,7 +88,6 @@ export {
   StaffLinkRequestsPage,
 } from '../pages/staff-joins.js';
 export { StaffArchivePage } from '../pages/staff-archive.js';
-export { StaffBotBlockedPage } from '../pages/staff-bot-blocked.js';
 export { StaffParentlessPage } from '../pages/staff-parentless.js';
 export { StaffParentConnectPage } from '../pages/staff-parent-connect.js';
 export { StaffMorePage, StaffOtherPage } from '../pages/staff-more.js';
@@ -122,6 +121,6 @@ export {
   StaffStudentAttendancePage,
   StaffStudentEditPage,
 } from '../pages/staff-student-profile.js';
-export { StaffUndeliveredPage } from '../pages/staff-undelivered.js';
+export { StaffBotBlockedPage, StaffUndeliveredPage } from '../pages/staff-undelivered.js';
 export { StaffViewPage } from '../pages/staff-view.js';
 export { StaffGroupPage } from '../pages/staff-group.js';
