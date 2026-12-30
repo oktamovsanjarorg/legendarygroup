@@ -10,11 +10,13 @@ import {
   createDb,
   type Database,
   enrollments,
+  grades,
   groups,
   guardians,
   invoices,
   leads,
   ledgerEntries,
+  lessons,
   notifications,
   payments,
   seed,
@@ -367,6 +369,41 @@ describe('T-501: Hisobotlar toʻplami va eksport (FR-DASH-2, 4)', () => {
       } finally {
         today.mockRestore();
         await db.update(students).set({ archivedAt: null }).where(eq(students.id, studentId));
+      }
+    });
+
+    it('FR-RPT-2, 3: faqat 0 baho — xabarda qator yoʻq; 0 va 100 — oʻrtacha 50', async () => {
+      const digest = t.app.get(ParentDigestService);
+      const today = vi.spyOn(t.app.get<Clock>(CLOCK_TOKEN), 'today').mockReturnValue('2027-02-28');
+      const [group] = await db.select().from(groups).limit(1);
+      const createdBy = await createUserWithRole(db, 'teacher', '+998907771133');
+      const addGrade = async (date: string, value: number) => {
+        const [lesson] = await db
+          .insert(lessons)
+          .values({ groupId: group!.id, date, startTime: '10:00', endTime: '11:20' })
+          .returning();
+        await db
+          .insert(grades)
+          .values({ lessonId: lesson!.id, studentId, value, kind: 'homework', createdBy });
+      };
+      const bodies = async () => {
+        await digest.dispatchWeeklyDigest();
+        await digest.dispatchMonthlyDigest();
+        const rows = await db
+          .select({ body: notifications.body, key: notifications.dedupeKey })
+          .from(notifications);
+        return rows.filter((r) => /^(weekly:2027-02-22|monthly:2027-02-01):/.test(r.key ?? ''));
+      };
+      try {
+        await addGrade('2027-02-25', 0);
+        const zero = await bodies();
+        expect(zero).toHaveLength(2);
+        for (const r of zero) expect(r.body).not.toMatch(/Uy vazifasi|Davomat|Test natijalari|—/);
+        await addGrade('2027-02-26', 100);
+        const report = await digest.getDigestReport(studentId, 'weekly');
+        expect(report.averageGrade).toBe(50);
+      } finally {
+        today.mockRestore();
       }
     });
   });

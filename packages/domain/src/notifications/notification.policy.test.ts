@@ -149,3 +149,41 @@ describe('O-01 yanvar hisobi: qarz eslatmasi matni (BR-BILL, FR-RPT-4)', () => {
     expect(r.body).not.toMatch(/soʻm\s+soʻm/);
   });
 });
+
+describe('FR-RPT-2/3: ota-ona xulosasida maʼnosiz 0 va boʻsh qator yoʻq', () => {
+  const base = {
+    studentName: 'Aziza',
+    paymentStatus: '✅ Toʻlangan',
+    miniAppUrl: 'https://t.me/x',
+  };
+  const weekly = (p: Record<string, unknown>) =>
+    renderNotificationTemplate('weekly_parent_report', { ...base, ...p }).body;
+  const monthly = (p: Record<string, unknown>) =>
+    renderNotificationTemplate('monthly_parent_report', { ...base, ...p }).body;
+
+  it.each([null, 0])('baho %s, dars va test yoʻq — qatorlar chiqmaydi', (grade) => {
+    const empty = { averageGrade: grade, activityGrade: grade, oral: '', comments: '' };
+    expect(weekly({ ...empty, attendedLessons: 0, totalLessons: 0 })).toBe(
+      '💳 Toʻlov holati: ✅ Toʻlangan\n\nBatafsil: https://t.me/x',
+    );
+    expect(monthly({ ...empty, attendance: null, testScore: null })).toBe(
+      'Batafsil: https://t.me/x',
+    );
+  });
+
+  it('hammasi bor — hamma qator; 0 ta kelgan dars va 0 balli test — haqiqiy natija', () => {
+    const full = { averageGrade: 50, activityGrade: 4.5 };
+    expect(weekly({ ...full, attendedLessons: 0, totalLessons: 3, comments: 'Yaxshi' })).toBe(
+      '📅 Davomat: 0/3 dars\n⭐️ Uy vazifasi (oʻrtacha): 50\n🙋 Faollik (oʻrtacha): 4.5\n💳 Toʻlov holati: ✅ Toʻlangan\n📝 Ustoz izohi: Yaxshi\n\nBatafsil: https://t.me/x',
+    );
+    expect(monthly({ ...full, attendance: '0%', testScore: 'Algebra: 0/30' })).toBe(
+      '📊 Davomat: 0%\n⭐️ Uy vazifasi (oʻrtacha): 50\n🙋 Faollik (oʻrtacha): 4.5\n📝 Test natijalari: Algebra: 0/30\n\nBatafsil: https://t.me/x',
+    );
+  });
+
+  it('aralash: uy vazifasi 0, faollik bor — faqat faollik', () => {
+    const body = weekly({ averageGrade: 0, activityGrade: 5, totalLessons: 2, attendedLessons: 2 });
+    expect(body).not.toContain('Uy vazifasi');
+    expect(body).toContain('🙋 Faollik (oʻrtacha): 5');
+  });
+});

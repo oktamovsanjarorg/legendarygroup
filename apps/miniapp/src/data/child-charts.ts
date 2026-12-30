@@ -189,10 +189,10 @@ export function axisPoints(points: readonly DayPoint[]): ChartPoint[] {
 const mean = (points: readonly ChartPoint[]) =>
   points.length > 0 ? points.reduce((a, x) => a + x.value, 0) / points.length : null;
 
-/** Baholar oʻrtachasi — butun son. */
+/** Baholar oʻrtachasi — butun son; baho yoʻq yoki oʻrtacha 0 — `null` («—»). */
 export const gradeAverage = (points: readonly ChartPoint[]): number | null => {
   const v = mean(points);
-  return v === null ? null : Math.round(v);
+  return v === null ? null : Math.round(v) || null;
 };
 
 /** Test foizi bir xona aniqlikda — roʻyxatdagi va natija ekranidagi bilan bir xil (BR-41). */

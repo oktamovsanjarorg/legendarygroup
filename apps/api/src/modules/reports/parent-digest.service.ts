@@ -25,9 +25,9 @@ type FullDigest = ParentDigestReport & {
 const oralText = (r: ParentDigestReport) =>
   r.oral && r.oral.total > 0 ? `${r.oral.passed}/${r.oral.total} oʻtdi` : '';
 
-/** Davrda belgilangan dars bo'lmasa — «—» (100% emas). */
+/** Davrda belgilangan dars bo'lmasa — `null`: qator chiqmaydi (100% emas). */
 const percentText = (r: ParentDigestReport) =>
-  r.attendanceRatePercent === null ? '—' : `${r.attendanceRatePercent}%`;
+  r.attendanceRatePercent === null ? null : `${r.attendanceRatePercent}%`;
 
 @Injectable()
 export class ParentDigestService {
@@ -146,12 +146,14 @@ export class ParentDigestService {
       y -= 25;
     };
 
-    drawRow(
-      'Davomat:',
-      `${report.attendedLessons} / ${report.totalLessons} dars (${percentText(report)})`,
-    );
-    drawRow('Uy vazifasi:', report.averageGrade === null ? '—' : `${report.averageGrade} ball`);
-    if (report.activityGrade !== null) drawRow('Faollik:', `${report.activityGrade} ball`);
+    if (report.totalLessons > 0)
+      drawRow(
+        'Davomat:',
+        `${report.attendedLessons} / ${report.totalLessons} dars (${percentText(report)})`,
+      );
+    // Baho yo'q yoki o'rtacha 0 — qator chiqmaydi (ota-onaga «0 ball» ketmaydi).
+    if (report.averageGrade) drawRow('Uy vazifasi:', `${report.averageGrade} ball`);
+    if (report.activityGrade) drawRow('Faollik:', `${report.activityGrade} ball`);
     if (report.paymentStatus)
       drawRow(
         "To'lov holati:",
@@ -242,7 +244,7 @@ export class ParentDigestService {
         const firstTest = report.testResults[0];
         const testText = firstTest
           ? `${firstTest.title}: ${firstTest.score}/${firstTest.maxScore}`
-          : '—';
+          : null;
 
         await this.notifications.notify({
           userId: link.guardianUserId,
