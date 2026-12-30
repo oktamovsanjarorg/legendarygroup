@@ -1968,6 +1968,12 @@
 - **1-qism (dars):** koʻchirish, oʻrniga dars, qoʻshimcha dars — kalendar va tugmachalar; oʻrniga ustoz; bekor qilish; bekor boʻlgan dars sahifasi. Telefonda dars havolasi jadvaldagi oynani ochadi (alohida dars sahifasi yoʻq; kompyuterda — yon panel). Xabar kimga borishi tanlovi (Q-151) va pul qoidasi oʻzgarmagan.
 - **2-qism (guruh):** yangi guruh bitta sahifada (kurs, ustoz, kun, xona tugmachalarda; fan kursdan olinadi), dars kunlari («har kuni boshqa vaqtda»), guruh ustozi (yordamchi chiqarish shu yerga koʻchdi), baholash, oylik davomat (chiziqli), «Sozlash» boʻlimi.
 
+### ✅ T-600 · Pul sahifalari yangi koʻrinishda: kassa, toʻlov cheki, xarajat, chegirmalar
+
+- **Sabab (egasi, 2026-12-30):** «120 ta mayda sahifa ham bor … ularni ham yangi designga moslashtirish kerak». **Talablar:** FR-PAY-4, FR-PAY-10, FR-FIN-1 · **Bajaruvchi:** Claude
+- **Qilindi:** kassada farq oʻzi hisoblanadi va sababi soʻraladi; chekda «Shundan keyin» (server taqsimoti, BR-12) va tayyor rad sabablari; xarajat turi bitta bosishda; chegirmalar roʻyxati. Hisob-kitob va ruxsatlar oʻzgarmagan.
+- Testlar: `work.test.tsx`, `staff.test.tsx`, `review-after.test.ts`.
+
 ### 🔄 T-605 · Ichki sahifalardagi 23 aniq xato (maketsiz)
 
 - **Sabab (egasi, 2026-12-30):** ichki sahifalarni koʻrib, xatolarini tuzatish soʻraldi. **Talablar:** FR-PAY-4, FR-GRD-3, BR-5 · **Bajaruvchi:** Claude

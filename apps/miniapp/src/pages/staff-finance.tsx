@@ -4,6 +4,7 @@ import { ForbiddenState, type QuickAction, useHaptic } from '@lg/ui-tg';
 import { useNavigate, useParams, useRouter } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useAssistantDraft } from '../data/assistant.js';
+import { startDateText } from '../screens/staff/start-date-row.js';
 import { useClock } from '../data/deps.js';
 import { QueryView } from '../data/query-view.js';
 import {
@@ -207,6 +208,7 @@ function ExpenseEdit({ item }: { item: ExpenseItem }) {
       {file.input}
       <ExpenseView
         title={t.fin.editTitle}
+        subtitle={`${t.fin.categories[item.category]} · ${startDateText(item.date, today)}`}
         today={today}
         form={form}
         saving={save.isPending || del.isPending}
