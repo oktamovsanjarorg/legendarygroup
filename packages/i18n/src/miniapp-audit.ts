@@ -19,6 +19,7 @@ export const auditActionMessages = {
     'student.access_code_reset': 'Kirish kodi yangilandi',
     'grade.write': 'Baho qoʻyildi',
     'oral.write': 'Savol-javob natijasi kiritildi',
+    'archive.restore': 'Arxivdan qaytarildi',
     'oral.delete': 'Savol-javob oʻchirildi',
     'file.upload': 'Fayl yuklandi',
     'course.create': 'Kurs ochildi',
