@@ -14,21 +14,11 @@ import {
   byAttendance,
   fill,
   pctText,
-  reasonsText,
   pctTone,
   testTone,
 } from '../../data/results-format.js';
 import { EmptyRow, Screen } from '../staff/form-kit.js';
-import {
-  FileMenu,
-  type FileProps,
-  PctChip,
-  PeriodControls,
-  type PeriodProps,
-  PeriodSwitch,
-  SendFile,
-  SpanTabs,
-} from './kit.js';
+import { type FileProps, type PeriodProps, PeriodSwitch, SendFile, SpanTabs } from './kit.js';
 
 const u = t.ui;
 
@@ -130,41 +120,6 @@ export function OverviewView(p: OverviewViewProps) {
           <Bars rows={p.data.rows} by={p.by} alerts={!p.onBy} onGroup={p.onGroup} />
         </div>
       </div>
-    </Screen>
-  );
-}
-
-export interface AttentionViewProps {
-  data: AttentionResponse;
-  period: PeriodProps;
-  file: FileProps;
-  onStudent: (studentId: string) => void;
-}
-
-/** E'tibor talab qiladiganlar: sababi va asosiy raqamlari bilan. */
-export function AttentionView(p: AttentionViewProps) {
-  return (
-    <Screen title={t.titles.attention} subtitle={fill(u.attentionHint, { n: p.data.rows.length })}>
-      <PeriodControls {...p.period} />
-      <Section footer={t.notes.attention}>
-        {p.data.rows.length === 0 && <EmptyRow text={u.attentionNone} />}
-        {p.data.rows.map((r) => (
-          <ListItem
-            key={`${r.groupId}:${r.studentId}`}
-            title={r.fullName}
-            subtitle={`${r.groupName} · ${reasonsText(r.reasons)}`}
-            after={
-              <PctChip
-                value={r.summary.attendancePct}
-                tone={attendanceTone(r.summary.attendancePct)}
-              />
-            }
-            chevron
-            onClick={() => p.onStudent(r.studentId)}
-          />
-        ))}
-      </Section>
-      <FileMenu {...p.file} />
     </Screen>
   );
 }

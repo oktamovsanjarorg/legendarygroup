@@ -37,7 +37,7 @@ export const Offline: Story = {
   ),
 };
 export const CommentComposerScreen: Story = {
-  render: () => <CommentComposer studentName={PROFILE.name} onSave={noop} />,
+  render: () => <CommentComposer studentName={PROFILE.name} onSave={noop} onClose={noop} />,
 };
 export const Loading: Story = stateStories.Loading;
 export const Error: Story = stateStories.Error;

@@ -5,9 +5,11 @@ import type { Span } from '../../data/results.js';
 import { stateStories } from '../story-kit.js';
 import { JournalView } from './journal.js';
 import type { FileProps, PeriodProps } from './kit.js';
-import { AttentionView, OverviewView } from './overview.js';
+import { OverviewView } from './overview.js';
+import { AttentionView } from './attention.js';
+import { TestResultsView } from './test-results.js';
 import { attentionMock, journalMock, overviewMock, studentMock, testMock } from './results-mock.js';
-import { StudentResultsView, TestResultsView } from './student.js';
+import { StudentResultsView } from './student.js';
 
 const meta: Meta = { title: 'miniapp/Natijalar/MR-01…05 (T-214)' };
 export default meta;

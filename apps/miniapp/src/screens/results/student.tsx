@@ -1,4 +1,4 @@
-import type { StudentResultsResponse, TestResultsResponse } from '@lg/contracts';
+import type { StudentResultsResponse } from '@lg/contracts';
 import { formatYmd, resultsMessages as t, scoreText } from '@lg/i18n';
 import { ListItem, MarkDot, markLabel, Section } from '@lg/ui-tg';
 import {
@@ -161,64 +161,6 @@ export function StudentResultsView(p: StudentViewProps) {
       {p.data.groups.map((g) => (
         <GroupPart key={g.group.id} part={g} />
       ))}
-      <FileMenu {...p.file} />
-    </Screen>
-  );
-}
-
-export interface TestViewProps {
-  data: TestResultsResponse;
-  file: FileProps;
-  onStudent: (id: string) => void;
-}
-
-/** Test natijalari (T-214): statistika, o'rinlar, yozmaganlar. */
-export function TestResultsView(p: TestViewProps) {
-  const { test, stats } = p.data;
-  return (
-    <Screen
-      title={test.title}
-      subtitle={t.subtitle.test
-        .replace('{group}', test.groupName)
-        .replace('{date}', formatYmd(test.date))
-        .replace('{max}', String(test.maxScore))}
-    >
-      <KpiGrid
-        items={[
-          { label: t.kpi.wrote, value: String(stats.count) },
-          { label: t.cols.average, value: pctText(stats.avgPct), tone: testTone(stats.avgPct) },
-          { label: t.kpi.median, value: pctText(stats.medianPct) },
-          {
-            label: t.kpi.missing,
-            value: String(p.data.missing.length),
-            tone: p.data.missing.length ? 'warning' : 'default',
-          },
-        ]}
-      />
-      <Section title={t.sheets.results}>
-        {p.data.rows.length === 0 && <EmptyRow text={u.empty} />}
-        {p.data.rows.map((r) => (
-          <ListItem
-            key={r.studentId}
-            before={<span className="w-6 text-center font-semibold tabular-nums">{r.rank}</span>}
-            title={r.fullName}
-            subtitle={`${scoreText(r.score)}/${scoreText(test.maxScore)}`}
-            after={<PctChip value={r.pct} tone={testTone(r.pct)} />}
-            onClick={() => p.onStudent(r.studentId)}
-          />
-        ))}
-      </Section>
-      {p.data.missing.length > 0 && (
-        <Section title={t.sheets.missing}>
-          {p.data.missing.map((m) => (
-            <ListItem
-              key={m.studentId}
-              title={m.fullName}
-              onClick={() => p.onStudent(m.studentId)}
-            />
-          ))}
-        </Section>
-      )}
       <FileMenu {...p.file} />
     </Screen>
   );
