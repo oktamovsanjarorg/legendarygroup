@@ -1,7 +1,9 @@
 import type { PaymentMethod } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
+import { useWide } from '@lg/ui-tg';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
+import { useNarrowList } from '../desk/pane.js';
 import { useClock } from '../data/deps.js';
 import { useReceiptPdf } from '../data/guardian.js';
 import { QueryView } from '../data/query-view.js';
@@ -9,6 +11,8 @@ import { useStaffCall } from '../data/staff-call.js';
 import { shiftPeriod } from '../data/staff-finance.js';
 import {
   discountCall,
+  NEWEST,
+  type PaymentSort,
   refundCall,
   reverseCall,
   useDiscounts,
@@ -41,10 +45,14 @@ export function StaffPaymentsPage() {
   const canPay = useMe().permissions.includes('payment.create');
   const current = useClock().today().slice(0, 7);
   const { id: openId } = useParams({ strict: false });
+  const wide = useWide();
+  const table = !useNarrowList() && wide;
+  const [sort, setSort] = useState<PaymentSort>(NEWEST);
   const [period, setPeriod] = useState(current);
   const [method, setMethod] = useState<PaymentMethod | null>(null);
   const [tab, setTab] = useState<PaymentTab>('paid');
-  const query = usePaymentHistory(period, method, tab === 'cancelled' ? 'cancelled' : 'paid');
+  const view = tab === 'cancelled' ? 'cancelled' : 'paid';
+  const query = usePaymentHistory(period, method, view, sort);
   const unpaid = useUnpaid(period);
   const [target, setTarget] = useState<PayTarget | null>(null);
   return (
@@ -57,6 +65,11 @@ export function StaffPaymentsPage() {
             method={method}
             tab={tab}
             openId={openId}
+            table={table}
+            sort={sort}
+            onSort={setSort}
+            byMethod={d.byMethod}
+            onNew={canPay ? () => void navigate({ to: '/staff/pay' }) : undefined}
             counts={{ ...d.counts, unpaid: unpaid.data?.items.length ?? 0 }}
             total={d.total}
             items={d.items}

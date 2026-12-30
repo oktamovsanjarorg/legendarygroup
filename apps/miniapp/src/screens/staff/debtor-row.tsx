@@ -7,6 +7,9 @@ import type { ReactNode } from 'react';
 const c = t.debtors;
 export const plain = (v: bigint) => formatMoney(v, { withCurrency: false });
 
+/** Bitta eslatma: botga yetib boradi, bugun hali yuborilmagan, arxivda emas. */
+export const mayRemind = (d: DebtorItem) => d.canRemind && !d.remindedToday && !d.archived;
+
 export const overdueText = (d: DebtorItem) =>
   d.overdueDays > 0 ? c.overdue.replace('{n}', String(d.overdueDays)) : c.notDue;
 

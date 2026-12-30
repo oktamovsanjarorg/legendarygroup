@@ -1,7 +1,7 @@
 import type { AttemptView, MyOnlineTestItem } from '@lg/contracts';
 import { formatDateTime, miniappMessages as t } from '@lg/i18n';
 import { ApiError } from '@lg/ui-core';
-import { EmptyState, useClosingConfirmation, useMainButton } from '@lg/ui-tg';
+import { EmptyState, useClosingConfirmation, useMainButton, useWide } from '@lg/ui-tg';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -100,19 +100,32 @@ function StartScreen({ testId }: { testId: string }) {
   const start = useStartAttempt(testId);
   const item = useMyTests().data?.find((x) => x.testId === testId);
   const blocked = item !== undefined && item.state !== 'open';
+  const wide = useWide();
   useMainButton({
     text: m.start,
     onClick: () => start.mutate(),
     loading: start.isPending,
     visible: !blocked,
   });
-  if (blocked) return <NotOpen item={item} />;
+  const heading = wide && (
+    <h1 className="px-4.5 pt-3 text-2xl font-bold text-text">{t.testsHub.title}</h1>
+  );
+  if (blocked)
+    return (
+      <>
+        {heading}
+        <NotOpen item={item} />
+      </>
+    );
   return (
-    <EmptyState
-      title={item?.title ?? m.start}
-      hint={start.error instanceof ApiError ? start.error.message : m.startConfirm}
-      action={item && <p className="font-semibold text-text">{factsOf(item)}</p>}
-    />
+    <>
+      {heading}
+      <EmptyState
+        title={item?.title ?? m.start}
+        hint={start.error instanceof ApiError ? start.error.message : m.startConfirm}
+        action={item && <p className="font-semibold text-text">{factsOf(item)}</p>}
+      />
+    </>
   );
 }
 

@@ -3,6 +3,7 @@ import { miniappMessages as t } from '@lg/i18n';
 import { useHaptic, useWide } from '@lg/ui-tg';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
+import { useNarrowList } from '../desk/pane.js';
 import { QueryView } from '../data/query-view.js';
 import {
   ALL_DEBTORS,
@@ -13,6 +14,7 @@ import {
 } from '../data/staff-debtors.js';
 import type { PayTarget } from '../data/use-pay-form.js';
 import { DebtorsView } from '../screens/staff/debtors.js';
+import { DEBT_FIRST } from '../screens/staff/debtors-table.js';
 import { useMe } from '../session/session.js';
 import { ErrorNotice, OkNotice } from './notice.js';
 import { PaySheet } from './pay-sheet.js';
@@ -25,7 +27,11 @@ export function StaffDebtorsPage() {
   const haptic = useHaptic();
   const wide = useWide();
   const { id: openId } = useParams({ strict: false });
-  const [filter, setFilter] = useState<DebtorFilter>(ALL_DEBTORS);
+  const table = !useNarrowList() && wide;
+  // Kompyuter jadvalida eng katta qarz birinchi; telefonda — server tartibi (oʻzgarmagan).
+  const [filter, setFilter] = useState<DebtorFilter>(() =>
+    wide ? { ...ALL_DEBTORS, sort: DEBT_FIRST } : ALL_DEBTORS,
+  );
   const [target, setTarget] = useState<PayTarget | null>(null);
   const [reminding, setReminding] = useState(false);
   const query = useDebtors(filter);
@@ -53,6 +59,7 @@ export function StaffDebtorsPage() {
                 : null
             }
             desk={wide ? { openId } : undefined}
+            table={table}
             onFilter={setFilter}
             onCard={(s) => void navigate({ to: '/staff/student/$id', params: { id: s.id } })}
             onPay={(s) => setTarget({ id: s.id, name: s.name })}

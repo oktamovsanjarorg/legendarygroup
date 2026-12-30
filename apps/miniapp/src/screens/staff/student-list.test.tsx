@@ -3,13 +3,26 @@ import { TelegramProvider } from '@lg/ui-tg';
 import { createFakeWebApp } from '@lg/ui-tg/testing';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest';
 import { studentListUrl } from '../../data/staff-students.js';
 import { ROSTER_START, type RosterFilters, rosterView } from '../../data/student-roster.js';
 import { ROSTER, ROSTER_ABSENT, ROSTER_DEBTS, ROSTER_FANS } from './roster-mock.js';
 import { type StudentListViewProps, StudentListView } from './student-list.js';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+/** Telefon koʻrinishi; jadval — `students-table.test.tsx`. */
+beforeEach(() => {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+});
+
 const c = t.students;
 
 /** Tanlov haqiqiy sahifadagidek: bosilsa roʻyxat shu zahoti oʻzgaradi. */

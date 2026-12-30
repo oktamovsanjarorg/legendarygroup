@@ -28,6 +28,7 @@ import { studentMessages } from './miniapp-student.js';
 import { teacherMessages } from './miniapp-teacher.js';
 import { teacherHomeMessages } from './miniapp-teacher-home.js';
 import { debtorMessages } from './miniapp-debtors.js';
+import { deskTableMessages } from './miniapp-desk-table.js';
 import { sideMenuMessages } from './miniapp-side-menu.js';
 import { inviteMessages } from './miniapp-invites.js';
 import { titulMessages } from './miniapp-titul.js';
@@ -78,6 +79,7 @@ export const miniappMessages = {
   ...teacherHomeMessages,
   ...chatUiMessages,
   ...debtorMessages,
+  ...deskTableMessages,
   ...sideMenuMessages,
   ...todoMessages,
   ...guardianMessages,

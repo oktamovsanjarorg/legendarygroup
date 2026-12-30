@@ -28,8 +28,8 @@ export function Pair(p: {
   );
 }
 
-/** Kompyuterda shakl oʻqiladigan kenglikda, oʻrtada. */
-export const NARROW = 'desk:mx-auto desk:w-full desk:max-w-2xl';
+/** Kompyuterda shakl oʻqiladigan kenglikda, boshqa sahifalar bilan bir xil chapdan. */
+export const NARROW = 'desk:w-full desk:max-w-2xl';
 
 export function Screen(p: {
   /** Yoʻq boʻlsa — sarlavha sahifaning oʻzida (oʻquvchi kartasi boʻlaklari). */

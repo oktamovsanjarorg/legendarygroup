@@ -295,6 +295,9 @@ export const DebtorListQuery = z.object({
   /** Faqat eslatma yetib bormaydiganlar — ularga qo'ng'iroq qilinadi (T-530). */
   unreachable: z.stringbool().optional(),
   search: z.string().trim().max(100).optional(),
+  /** Kompyuter jadvalidagi tartib; yoʻq — eng koʻp kechikkan birinchi. */
+  sort: z.enum(['overdue', 'debt', 'name', 'group']).optional(),
+  dir: z.enum(['asc', 'desc']).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
   cursor: z.string().optional(),
 });

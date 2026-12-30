@@ -3,6 +3,7 @@ import type {
   BulkReminderResponse,
   DebtorBucket,
   DebtorItem,
+  DebtorListQueryInput,
   DebtorListResponse,
 } from '@lg/contracts';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -10,9 +11,17 @@ import { useApi } from './deps.js';
 
 const KEY = ['staff', 'debtors'] as const;
 
+export type DebtorSortKey = NonNullable<DebtorListQueryInput['sort']>;
+export interface DebtorSort {
+  key: DebtorSortKey;
+  dir: 'asc' | 'desc';
+}
+
 export interface DebtorFilter {
   bucket: DebtorBucket;
   search: string;
+  /** Kompyuter jadvalidagi tartib; yoʻq — server tartibi (eng koʻp kechikkan birinchi). */
+  sort?: DebtorSort | undefined;
 }
 export const ALL_DEBTORS: DebtorFilter = { bucket: 'all', search: '' };
 
@@ -21,6 +30,10 @@ function filterQuery(f: DebtorFilter): URLSearchParams {
   const q = new URLSearchParams({ bucket: f.bucket });
   const search = f.search.trim();
   if (search.length >= 2) q.set('search', search);
+  if (f.sort) {
+    q.set('sort', f.sort.key);
+    q.set('dir', f.sort.dir);
+  }
   return q;
 }
 

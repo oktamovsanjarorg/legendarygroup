@@ -172,7 +172,7 @@ const groupLine = (g: GroupLine) =>
   [g.course?.name, g.mainTeacher?.fullName].filter(Boolean).join(' · ');
 
 /** Bitta tanlov: kompyuterda qatorlar choʻzilib ketmaydi. */
-const NARROW = 'flex flex-col px-3.5 pt-3 pb-6 desk:mx-auto desk:w-full desk:max-w-2xl';
+const NARROW = 'flex flex-col px-3.5 pt-3 pb-6 desk:w-full desk:max-w-2xl';
 
 /** Guruhga yangi oʻquvchi qilib qoʻshish: joriy guruhlar (ustozga — server oʻz guruhlari bilan cheklaydi). */
 export function JoinGroupView({

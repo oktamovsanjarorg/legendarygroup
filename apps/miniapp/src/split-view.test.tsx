@@ -114,12 +114,14 @@ describe('Keng ekran: roʻyxat + tafsilot (T-164)', () => {
     fireEvent.click(
       [...side.querySelectorAll('button')].find((b) => b.textContent === t.stabs.students) ?? side,
     );
-    expect(await screen.findByText(t.split.pick)).toBeTruthy();
+    // Tanlanmaguncha roʻyxat butun enda — jadval; boʻsh yarim ekran yoʻq.
+    expect(await screen.findByRole('table')).toBeTruthy();
+    expect(screen.queryByText(t.split.pick)).toBeNull();
     const input = (await screen.findByPlaceholderText(t.search.placeholder)) as HTMLInputElement;
     fireEvent.change(input, { target: { value: 'Ali' } });
     fireEvent.click(await screen.findByText('Ali Valiyev'));
     await waitFor(() => expect(paths).toContain(`/students/${SID}`));
-    expect(screen.queryByText(t.split.pick)).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('table')).toBeNull());
     expect((screen.getByPlaceholderText(t.search.placeholder) as HTMLInputElement).value).toBe(
       'Ali',
     );
@@ -135,16 +137,16 @@ describe('Keng ekran: roʻyxat + tafsilot (T-164)', () => {
     expect(screen.queryByRole('button', { name: t.desk.back })).toBeNull();
     fireEvent.click(item(t.stabs.students));
     fireEvent.click(await screen.findByText('Ali Valiyev'));
-    await waitFor(() => expect(screen.queryByText(t.split.pick)).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('table')).toBeNull());
     expect(item(t.stabs.students).getAttribute('aria-current')).toBe('page');
 
     fireEvent.click(item(t.stabs.students)); // faol boʻlim ham roʻyxatga qaytaradi
-    expect(await screen.findByText(t.split.pick)).toBeTruthy();
+    expect(await screen.findByRole('table')).toBeTruthy();
     const back = () => fireEvent.click(screen.getByRole('button', { name: t.desk.back }));
     back();
-    await waitFor(() => expect(screen.queryByText(t.split.pick)).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('table')).toBeNull());
     back();
-    expect(await screen.findByText(t.split.pick)).toBeTruthy();
+    expect(await screen.findByRole('table')).toBeTruthy();
     back();
     await waitFor(() => expect(screen.queryByRole('button', { name: t.desk.back })).toBeNull());
     expect(item(t.stabs.today).getAttribute('aria-current')).toBe('page');

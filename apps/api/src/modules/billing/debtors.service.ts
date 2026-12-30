@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { normalizeUz } from '@lg/i18n';
+import { compareUz, normalizeUz } from '@lg/i18n';
 import {
   DEFAULT_BRANCH_ID,
   type DebtorBucket,
@@ -50,6 +50,31 @@ function matchesFilters(
   if (query.criticalOnly && !item.critical) return false;
   if (query.groupId && !studentGroups.some((g) => g.groupId === query.groupId)) return false;
   return !query.search || matchesSearch(item, query.search);
+}
+
+const byDebt = (a: DebtorItem, b: DebtorItem) => {
+  const diff = BigInt(a.debt) - BigInt(b.debt);
+  return diff > 0n ? 1 : diff < 0n ? -1 : 0;
+};
+
+const BY: Record<
+  NonNullable<DebtorListQueryInput['sort']>,
+  (a: DebtorItem, b: DebtorItem) => number
+> = {
+  overdue: (a, b) => a.overdueDays - b.overdueDays,
+  debt: byDebt,
+  name: (a, b) => compareUz(a.name, b.name),
+  group: (a, b) => compareUz(a.group, b.group),
+};
+
+/** Sukut: eng koʻp kechikkan, teng boʻlsa qarzi koʻp birinchi. Tanlangan tartibda ham shu — ikkinchi kalit. */
+function sortDebtors(items: DebtorItem[], query: DebtorListQueryInput): DebtorItem[] {
+  const fallback = (a: DebtorItem, b: DebtorItem) =>
+    b.overdueDays - a.overdueDays || byDebt(b, a) || a.id.localeCompare(b.id);
+  const { sort } = query;
+  if (!sort) return items.sort(fallback);
+  const sign = query.dir === 'asc' ? 1 : -1;
+  return items.sort((a, b) => sign * BY[sort](a, b) || fallback(a, b));
 }
 
 /** «Xabar bormaydi» tanlovi (T-530): eslatma yetib bormaydiganlar — ularga qo'ng'iroq qilinadi. */
@@ -123,9 +148,7 @@ export class DebtorsService {
       }
     }
 
-    return items.sort(
-      (a, b) => b.overdueDays - a.overdueDays || Number(BigInt(b.debt) - BigInt(a.debt)),
-    );
+    return sortDebtors(items, query);
   }
 
   private groupByStudent(groups: DebtorGroupInfo[]): Map<string, DebtorGroupInfo[]> {
