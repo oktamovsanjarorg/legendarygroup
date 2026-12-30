@@ -1,17 +1,14 @@
 import type { TelegramThemeParams } from '@lg/ui-core';
-import type {
-  BottomButton,
-  BottomButtonParams,
-  Insets,
-  SimpleButton,
-  TelegramEvent,
-  WebApp,
-} from './telegram.js';
+import { bottomButtonsOf, type BottomSlot } from './bottom-buttons.js';
+import type { Insets, SimpleButton, TelegramEvent, WebApp } from './telegram.js';
 
-/** Fake tugma holati — testda tekshiriladi. */
-export interface FakeBottomButton extends BottomButton {
-  params: BottomButtonParams;
-  progress: boolean;
+/**
+ * Sahifaning pastki tugmasi testda: holati va bosish. Nomi eski (`wa.MainButton`), lekin bu endi
+ * Telegram tugmasi emas — `useMainButton` koʻrsatayotgan ilova tugmasi (`ActionBar`).
+ */
+export interface FakeBottomButton {
+  readonly params: { text?: string; is_active?: boolean; is_visible: boolean };
+  readonly progress: boolean;
   click(): void;
 }
 
@@ -20,19 +17,20 @@ export interface FakeSimpleButton extends SimpleButton {
   click(): void;
 }
 
-function bottomButton(): FakeBottomButton {
-  const handlers = new Set<() => void>();
-  const b: FakeBottomButton = {
-    params: { is_visible: false },
-    progress: false,
-    setParams: (p) => ((b.params = { ...b.params, ...p }), b),
-    onClick: (cb) => (handlers.add(cb), b),
-    offClick: (cb) => (handlers.delete(cb), b),
-    showProgress: () => ((b.progress = true), b),
-    hideProgress: () => ((b.progress = false), b),
-    click: () => handlers.forEach((h) => h()),
+function bottomButton(wa: () => WebApp, slot: BottomSlot): FakeBottomButton {
+  const now = () => bottomButtonsOf(wa()).get()[slot];
+  return {
+    get params() {
+      const b = now();
+      return b
+        ? { text: b.text, is_active: !b.disabled && !b.loading, is_visible: b.visible }
+        : { is_visible: false };
+    },
+    get progress() {
+      return now()?.loading ?? false;
+    },
+    click: () => now()?.press(),
   };
-  return b;
 }
 
 function simpleButton(): FakeSimpleButton {
@@ -134,8 +132,8 @@ export function createFakeWebApp(o: FakeOptions = {}): FakeWebApp {
       wa.contactRequests += 1;
       cb?.(wa.contactAnswer, wa.contactAnswer ? { response: wa.contactResponse } : undefined);
     },
-    MainButton: bottomButton(),
-    SecondaryButton: bottomButton(),
+    MainButton: bottomButton(() => wa, 'main'),
+    SecondaryButton: bottomButton(() => wa, 'secondary'),
     BackButton: simpleButton(),
     SettingsButton: simpleButton(),
     HapticFeedback: {

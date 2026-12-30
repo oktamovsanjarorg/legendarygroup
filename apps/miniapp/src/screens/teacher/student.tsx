@@ -91,41 +91,47 @@ function Comments({ items }: { items: readonly StudentComment[] }) {
 export function StudentView({ profile, canComment, onAddComment, onReport, invite }: Props) {
   useMainButton({ text: t.student.addComment, onClick: onAddComment, visible: canComment });
   return (
-    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6 desk:@container">
       <header className="px-1">
         <h1 className="text-xl font-semibold text-text">{profile.name}</h1>
         <p className="text-sm text-text-muted">{profile.groupName}</p>
       </header>
-      {onReport && (
-        <Section>
-          <ListItem title={t.student.report} chevron onClick={onReport} />
-        </Section>
-      )}
-      {invite}
-      <section className="flex flex-col gap-1.5">
-        <h2 className="px-1 text-[15px] font-semibold text-text-muted">
-          {t.student.attendance} · {profile.month.title}
-        </h2>
-        <AttendanceCalendar {...profile.month} />
-      </section>
-      <Absences items={profile.absences} />
-      <Section title={t.student.grades}>
-        {profile.grades.length === 0 ? (
-          <ListItem title={<span className="text-text-muted">{t.student.noGrades}</span>} />
-        ) : (
-          profile.grades.map((g) => (
-            <ListItem
-              key={g.id}
-              title={t.student.gradeKinds[g.kind]}
-              subtitle={formatDateShort(g.date)}
-              after={
-                <span className="text-lg font-semibold tabular-nums text-text">{g.value}</span>
-              }
-            />
-          ))
-        )}
-      </Section>
-      <Comments items={profile.comments} />
+      <div className="flex flex-col gap-4 @xl:grid @xl:grid-cols-2 @xl:items-start @xl:gap-5">
+        <div className="flex min-w-0 flex-col gap-4 desk:gap-5">
+          {onReport && (
+            <Section>
+              <ListItem title={t.student.report} chevron onClick={onReport} />
+            </Section>
+          )}
+          {invite}
+          <section className="flex flex-col gap-1.5">
+            <h2 className="px-1 text-[15px] font-semibold text-text-muted">
+              {t.student.attendance} · {profile.month.title}
+            </h2>
+            <AttendanceCalendar {...profile.month} />
+          </section>
+          <Absences items={profile.absences} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-4 desk:gap-5">
+          <Section title={t.student.grades}>
+            {profile.grades.length === 0 ? (
+              <ListItem title={<span className="text-text-muted">{t.student.noGrades}</span>} />
+            ) : (
+              profile.grades.map((g) => (
+                <ListItem
+                  key={g.id}
+                  title={t.student.gradeKinds[g.kind]}
+                  subtitle={formatDateShort(g.date)}
+                  after={
+                    <span className="text-lg font-semibold tabular-nums text-text">{g.value}</span>
+                  }
+                />
+              ))
+            )}
+          </Section>
+          <Comments items={profile.comments} />
+        </div>
+      </div>
     </main>
   );
 }

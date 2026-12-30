@@ -1,9 +1,9 @@
-import { appWebApp, narrow } from './test-webapp.js';
+import { appWebApp, narrow, wide } from './test-webapp.js';
 import { miniappMessages as t } from '@lg/i18n';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
-import { resolveSplit, SPLITS } from './split-view.js';
+import { resolveSplit, sidePath, SPLITS } from './split-view.js';
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -26,14 +26,6 @@ const row = {
   frozen: false,
   guardian: null,
 };
-
-function wide() {
-  vi.stubGlobal('matchMedia', (q: string) => ({
-    matches: q.includes('min-width'),
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-  }));
-}
 
 function fakeApi() {
   const paths: string[] = [];
@@ -75,6 +67,28 @@ describe('Keng ekran: roʻyxat + tafsilot (T-164)', () => {
     expect(resolveSplit(`/staff/student/${SID}`, null)?.split.list).toBe('/staff/search');
     expect(resolveSplit('/staff/leads/x', debtors)?.split.list).toBe('/staff/leads');
     expect(resolveSplit('/staff/cash', debtors)).toBeNull();
+  });
+
+  it('T-573: «Testlar»dan ochilgan qogʻoz test shu roʻyxat yonida, menyuda ham «Testlar»', () => {
+    const tests = SPLITS.find((s) => s.list === '/tests') ?? null;
+    const paper = '/staff/groups/g1/tests/t1';
+    expect(resolveSplit('/tests/t1', null)).toMatchObject({ detail: true, split: { wide: true } });
+    expect(resolveSplit(paper, tests)?.split.list).toBe('/tests');
+    expect(sidePath(paper, resolveSplit(paper, tests))).toBe('/tests');
+    // Guruh ichidan ochilsa — guruhlar roʻyxati bilan.
+    expect(resolveSplit(paper, null)?.split.list).toBe('/staff/groups');
+    expect(sidePath(paper, resolveSplit(paper, null))).toBe(paper);
+    // Yangi test — yolgʻiz sahifa.
+    expect(resolveSplit('/tests/new', tests)).toBeNull();
+    expect(resolveSplit('/staff/groups/g1/tests/new', tests)?.split.list).toBe('/staff/groups');
+  });
+
+  it('T-573: oʻquvchining `/tests` sahifasi roʻyxat + tafsilotga boʻlinmaydi', () => {
+    const at = (path: string) =>
+      SPLITS.filter((s) => s.list === path).flatMap((s) => s.roles ?? []);
+    expect(at('/tests')).toEqual(['director', 'admin', 'teacher']);
+    expect(at('/groups')).toEqual(['teacher']);
+    expect(at('/attendance')).toEqual(['teacher']);
   });
 
   it('qidiruv → oʻquvchi: roʻyxat va qidiruv matni chapda qoladi, kartochka oʻngda', async () => {
@@ -144,14 +158,14 @@ describe('Keng ekran: roʻyxat + tafsilot (T-164)', () => {
     await screen.findByText(t.staffMore.items.joinRequests);
     expect(screen.queryByText(t.staffMore.items.linkRequests)).toBeNull();
     fireEvent.click(await screen.findByText(t.staffMore.other));
-    for (const key of ['linkRequests', 'parentless', 'sessions'] as const)
+    for (const key of ['studentView', 'assistant'] as const)
       await screen.findByText(t.staffMore.items[key]);
     fireEvent.click(screen.getByText(t.staffMore.items.assistant));
-    await waitFor(() => expect(screen.queryByText(t.staffMore.items.sessions)).toBeNull());
+    await waitFor(() => expect(screen.queryByText(t.staffMore.items.studentView)).toBeNull());
     // Ichki sahifada ham panel bor, «Yana» belgilangan.
     expect(tab(t.stabs.more).getAttribute('aria-current')).toBe('page');
     act(() => wa.BackButton.click());
-    await screen.findByText(t.staffMore.items.sessions);
+    await screen.findByText(t.staffMore.items.studentView);
     act(() => wa.BackButton.click());
     expect(await screen.findByText(t.staffMore.other)).toBeTruthy();
     fireEvent.click(tab(t.stabs.today));
@@ -167,7 +181,10 @@ describe('Keng ekran: roʻyxat + tafsilot (T-164)', () => {
     const input = await screen.findByPlaceholderText(t.staffMore.search);
     fireEvent.change(input, { target: { value: "yangi o'quvchi" } });
     expect(screen.getByText(t.staffMore.items.newStudent)).toBeTruthy();
-    expect(screen.queryByText(t.staffMore.items.sessions)).toBeNull();
+    expect(screen.queryByText(t.staffMore.items.studentView)).toBeNull();
+    // Menyuda turmaydigani ham topiladi.
+    fireEvent.change(input, { target: { value: "bog'lanish" } });
+    expect(screen.getByText(t.staffMore.items.linkRequests)).toBeTruthy();
     // Ruxsati yoʻq boʻlim nomi bilan ham chiqmaydi.
     fireEvent.change(input, { target: { value: t.staffMore.items.payroll } });
     expect(screen.getByText(t.staffMore.empty)).toBeTruthy();

@@ -19,6 +19,20 @@ const TWO_KINDS = {
   saved: { 's1:homework': 90, 's1:activity': 80, 's2:activity': 75 },
   comments: { s3: [{ id: 'c1', text: '3-misolni qayta ishlasin', visibility: 'guardian' }] },
 } as const;
+/** Sana qatori (T-566): kechagi dars ochiq, bugungisi oldinda. */
+const day = (id: string, date: string, state: 'marked' | 'unmarked') => ({
+  id,
+  date,
+  startTime: '14:00',
+  endTime: '15:30',
+  state,
+});
+const PAST = day('l3', '2026-11-10', 'marked');
+const DATES = {
+  lessons: [day('l1', '2026-11-05', 'marked'), day('l2', '2026-11-07', 'unmarked'), PAST],
+  open: PAST,
+  onOpen: () => undefined,
+};
 const ALL_PRESENT = Object.fromEntries(ROSTER.map((s) => [s.id, { kind: 'present' as const }]));
 const meta: Meta = { title: 'miniapp/Ustoz/MT-02 Dars (davomat + baho)' };
 export default meta;
@@ -127,6 +141,21 @@ export const Yesterday: Story = {
       saved={ALL_PRESENT}
       attendanceNote="Davomatni 28-dekabrgacha tuzatsa boʻladi."
       grades={GRADES}
+      onSave={save}
+    />
+  ),
+};
+/** T-566: sana qatori bilan oʻtgan kun; belgi oʻzgarsa «Saqlash» ustida sabab qatori chiqadi. */
+export const PastDay: Story = {
+  tags: ['primary'],
+  render: () => (
+    <LessonView
+      today={DAY}
+      lesson={LESSON}
+      students={ROSTER}
+      saved={ALL_PRESENT}
+      grades={GRADES}
+      dates={DATES}
       onSave={save}
     />
   ),

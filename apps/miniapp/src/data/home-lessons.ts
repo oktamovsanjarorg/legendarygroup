@@ -25,8 +25,19 @@ export interface HomeLesson {
   expected: number;
 }
 
-function stateOf(l: LessonDto, day: LessonCounts | undefined, now: Date): HomeLessonState {
-  if (l.status === 'cancelled') return 'cancelled';
+interface LessonTime {
+  date: string;
+  startTime: string;
+  endTime: string;
+  cancelled: boolean;
+}
+
+export function lessonState(
+  l: LessonTime,
+  day: LessonCounts | undefined,
+  now: Date,
+): HomeLessonState {
+  if (l.cancelled) return 'cancelled';
   const start = atTashkent(l.date, l.startTime);
   const attendance = day && markState(day, start, now);
   if (attendance === 'marked' || attendance === 'noStudents') return attendance;
@@ -55,7 +66,7 @@ export function homeLessons(
         room: l.room?.name ?? null,
         start: l.startTime,
         end: l.endTime,
-        state: stateOf(l, day, now),
+        state: lessonState({ ...l, cancelled: l.status === 'cancelled' }, day, now),
         came: day?.came ?? 0,
         expected: day?.expected ?? 0,
       };
