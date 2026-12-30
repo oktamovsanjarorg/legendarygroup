@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.55.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.54.0...legendarygroup-v0.55.0) (2026-12-30)
+
+
+### Features
+
+* **miniapp:** T-602 hisobotlar ichi va prognozlar yangi koʻrinishda, «Qarzdorlik» → «Qarzdorlar» ([#473](https://github.com/oktamovsanjarorg/legendarygroup/issues/473)) ([4dce013](https://github.com/oktamovsanjarorg/legendarygroup/commit/4dce013f211735973d52a313e1875bb9625c0ff3))
+
 ## [0.54.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.53.0...legendarygroup-v0.54.0) (2026-12-30)
 
 
