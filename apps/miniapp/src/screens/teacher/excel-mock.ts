@@ -15,6 +15,7 @@ export const EXCEL_VIEW: ExcelImportView = {
   status: 'pending',
   kind: 'marks',
   fileName: 'natija.xlsx',
+  rowCount: 9,
   title: 'Kimyo 21-dekabr',
   date: '2026-12-21',
   questionCount: 30,

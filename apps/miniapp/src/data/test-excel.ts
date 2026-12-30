@@ -1,4 +1,8 @@
-import type { ExcelImportView, UpdateExcelImportRequest } from '@lg/contracts';
+import type {
+  ExcelImportView,
+  ReplaceExcelImportRequest,
+  UpdateExcelImportRequest,
+} from '@lg/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi } from './deps.js';
 import { useRefreshTests } from './teacher-online.js';
@@ -40,5 +44,16 @@ export function useConfirmExcelImport(id: string) {
       qc.setQueryData(key(id), view);
       refresh();
     },
+  });
+}
+
+/** «Almashtirish»: shu koʻrib chiqish oʻrniga yangi fayl. */
+export function useReplaceExcelImport(id: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ReplaceExcelImportRequest) =>
+      api.request<ExcelImportView>(`/tests/excel/${id}/replace`, { method: 'POST', body }),
+    onSuccess: (view) => qc.setQueryData(key(view.id), view),
   });
 }

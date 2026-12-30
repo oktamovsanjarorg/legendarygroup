@@ -30,18 +30,21 @@ export function Avatar({
   size = 'md',
   colorKey,
   text,
+  muted = false,
 }: {
   name: string;
   /** Bosh harflar oʻrniga (guruhda «9A»). */
   text?: string;
   size?: keyof typeof SIZES;
   colorKey?: string;
+  /** Kulrang: hisobga kirmaydigan odam (saqlanmaydigan qator). */
+  muted?: boolean;
 }) {
   return (
     <span
       aria-hidden
       className={`grid shrink-0 place-items-center rounded-full font-semibold text-white ${SIZES[size]}`}
-      style={{ backgroundColor: colorOf(colorKey ?? name) }}
+      style={{ backgroundColor: muted ? '#94a3b8' : colorOf(colorKey ?? name) }}
     >
       {text ?? initials(name)}
     </span>

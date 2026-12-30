@@ -2,14 +2,13 @@ import type { ImportPreviewResponse, TestResultItem } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { describe, expect, it } from 'vitest';
 import {
-  confirmImportBody,
   fileBase64,
   importNotes,
   MAX_EXCEL_BYTES,
   scoreStudents,
-  toImportRows,
   validateExcelFile,
 } from './tests-map.js';
+import { confirmImportBody, toImportRows } from './import-rows.js';
 
 describe('tests-map (T-302, BR-35)', () => {
   const preview: ImportPreviewResponse = {
@@ -48,18 +47,19 @@ describe('tests-map (T-302, BR-35)', () => {
 
     expect(rows).toHaveLength(4);
     expect(rows[0]).toMatchObject({ row: 2, kind: 'matched', name: 'Ali Valiyev', score: 35 });
-    expect(rows[1]).toMatchObject({ row: 3, kind: 'not_found', raw: 'Nomaʼlum' });
+    expect(rows[1]).toMatchObject({ row: 3, kind: 'not_found', name: 'Nomaʼlum', score: 21 });
     // Topilmagan oʻquvchining balli ham koʻrinadi — natija yoʻqolmasin
-    expect(rows[1]).toMatchObject({ place: '3-qator', why: 'Guruhda topilmadi · 21 ball' });
+    expect(rows[1]).toMatchObject({ place: '3-qator', why: 'Guruhda topilmadi' });
     expect(rows[2]).toMatchObject({
       row: 4,
       kind: 'fuzzy',
+      name: 'Madina Aliyeva',
       raw: 'Madina A.',
-      suggestion: 'Taklif: Madina Aliyeva',
+      why: t.testImport.whyName,
       score: 32,
       decision: 'accept',
     });
-    expect(rows[3]).toMatchObject({ row: 5, kind: 'bad_score', raw: 'Xato ball', value: '101' });
+    expect(rows[3]).toMatchObject({ row: 5, kind: 'bad_score', name: 'Xato ball', value: '101' });
   });
 
   it('T-556 scoreStudents: roʻyxatda yoʻq oʻquvchining eski balli qulflangan qatorda qoladi', () => {
@@ -96,20 +96,28 @@ describe('tests-map (T-302, BR-35)', () => {
       const p = { ...preview, matched: [], unmatched: [], suggested: [{ ...base, ...x }] };
       const [row] = toImportRows(p);
       const body = confirmImportBody(p, new Map([[4, 'accept']]));
-      return [row?.kind === 'fuzzy' ? row.suggestion : '', body.results[0]?.addToTest];
+      return [row?.kind === 'fuzzy' ? row.why : '', body.results[0]?.addToTest];
     };
-    expect(ask({ why: 'code' })).toEqual([
-      'Kodi va ismi mos emas. Taklif: Madina Aliyeva',
-      undefined,
-    ]);
-    expect(ask({ why: 'group', groupName: 'Kimyo 1' })).toEqual([
-      'Madina Aliyeva bu guruhda emas, Kimyo 1 guruhida. Balli yozilsinmi?',
-      true,
-    ]);
-    expect(ask({ why: 'group' })).toEqual([
-      'Madina Aliyeva test kuni guruhda boʻlmagan. Balli yozilsinmi?',
-      true,
-    ]);
+    expect(ask({ why: 'code' })).toEqual([t.testImport.whyCode, undefined]);
+    expect(ask({ why: 'group', groupName: 'Kimyo 1' })).toEqual(['Boshqa guruhda: Kimyo 1', true]);
+    expect(ask({ why: 'group' })).toEqual([t.testImport.whyDay, true]);
+  });
+
+  it('BR-35 eslab qolingan qator tayyor; ochilsa savol boʻladi va «Ha»siz yozilmaydi', () => {
+    const [first] = preview.matched;
+    if (!first) throw new Error('mos qator yoʻq');
+    const file = { name: 'Ali V', code: 101 };
+    const remembered = { ids: ['m1'], rawIdentifier: 'Ali V', file, why: 'name' as const };
+    const p = { ...preview, suggested: [], unmatched: [], matched: [{ ...first, remembered }] };
+    const rows = (d?: 'ask' | 'accept') => toImportRows(p, new Map(d ? [[2, d]] : []));
+    const results = (d?: 'ask' | 'accept') =>
+      confirmImportBody(p, new Map(d ? [[2, d]] : [])).results;
+    expect(rows()[0]).toMatchObject({ kind: 'matched', remembered: true });
+    expect(rows('ask')[0]).toMatchObject({ kind: 'fuzzy', raw: 'Ali V, 101' });
+    expect(results()).toHaveLength(1);
+    expect(results()[0]).not.toHaveProperty('remember');
+    expect(results('ask')).toEqual([]);
+    expect(results('accept')[0]?.remember).toEqual(file);
   });
 
   it('izohlar: sana farqi, arxiv, boshqa guruhning fayli; bir nechta varaqda — varaq nomi', () => {
@@ -120,7 +128,7 @@ describe('tests-map (T-302, BR-35)', () => {
       exam: { title: '21-dekabr', date: '2026-12-21' },
     };
     expect(importNotes(p, '2026-12-30')).toEqual({
-      errors: t.testImport.archivedHint,
+      errors: undefined,
       matched: 'Faylda sana 21.12.2026, testda esa 30.12.2026.',
     });
     expect(importNotes({ ...p, mostlyGroup: 'Kimyo 2' }, '2026-12-21')).toEqual({
@@ -128,7 +136,7 @@ describe('tests-map (T-302, BR-35)', () => {
       matched: undefined,
     });
     const row = toImportRows(p).find((r) => r.kind === 'not_found');
-    expect(row).toMatchObject({ place: 'G2, 5-qator', why: 'Arxivda' });
+    expect(row).toMatchObject({ place: 'G2, 5-qator', why: 'Arxivda', archived: true });
   });
 
   it('validateExcelFile: 5 MB cheklovi va faqat .xlsx', () => {

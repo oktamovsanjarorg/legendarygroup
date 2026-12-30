@@ -70,7 +70,7 @@ describe('T-279 qogʻoz test: Excel Mini App orqali (BR-35)', () => {
     const { rerender } = render(ui(new Map()));
     await waitFor(() =>
       expect(wa.MainButton.params).toMatchObject({
-        text: t.testImport.resolveFirst,
+        text: t.testImport.resolveSuggested,
         is_active: false,
       }),
     );

@@ -65,6 +65,7 @@ export class ExcelViewService {
       status: row.status,
       kind: kindOfFile(file),
       fileName: mapping.fileName,
+      rowCount: file.rows.length,
       title: d.title,
       date: d.date,
       questionCount: file.questions?.count ?? null,

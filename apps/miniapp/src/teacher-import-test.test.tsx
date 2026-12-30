@@ -57,7 +57,9 @@ describe('Ustoz MT-08 Excel import, fuzzy qaror va tasdiqlash (T-302, BR-35)', (
     fireEvent.change(input, { target: { files: [file] } });
 
     await screen.findByText(/Valiyev Olim/);
-    await waitFor(() => expect(wa.MainButton.params.text).toBe(t.testImport.resolveFirst));
+    await waitFor(() =>
+      expect(wa.MainButton.params.text).toBe(t.testImport.resolveFirst.replace('{n}', '1')),
+    );
     expect(wa.MainButton.params.is_active).toBe(false);
 
     await userEvent.click(screen.getByRole('button', { name: t.testImport.accept }));

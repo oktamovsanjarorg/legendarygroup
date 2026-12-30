@@ -4,14 +4,9 @@ import { errorText } from '@lg/ui-core';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { QueryView } from '../data/query-view.js';
-import {
-  confirmImportBody,
-  fileBase64,
-  importNotes,
-  scoreStudents,
-  toImportRows,
-  validateExcelFile,
-} from '../data/tests-map.js';
+import { fileBase64, importNotes, scoreStudents, validateExcelFile } from '../data/tests-map.js';
+import { confirmImportBody, toImportRows } from '../data/import-rows.js';
+import { useDecisions } from '../data/use-decisions.js';
 import {
   useImportConfirm,
   useImportPreview,
@@ -26,11 +21,9 @@ import type { ScoreItem } from '../screens/teacher/test-scores.js';
 import { useOnline } from '../use-online.js';
 import { OkNotice } from './notice.js';
 
-type Decisions = ReadonlyMap<number, 'accept' | 'reject'>;
 interface ReadFile {
   name: string;
   preview: ImportPreviewResponse;
-  decisions: Decisions;
 }
 
 /** FR-GRD-4, BR-35: Excel fayli — server o'qiydi, noaniq ismlarni ustoz tasdiqlaydi, keyin bir yo'la saqlanadi. */
@@ -39,6 +32,7 @@ function useExcelFile(test: Pick<TestDetailResponse, 'id' | 'date'>, onSaved: ()
   const confirm = useImportConfirm(test.id);
   const navigate = useNavigate();
   const [read, setRead] = useState<ReadFile | null>(null);
+  const answers = useDecisions();
   const [fileError, setFileError] = useState<string | undefined>();
 
   const choose = async (file: File) => {
@@ -55,7 +49,7 @@ function useExcelFile(test: Pick<TestDetailResponse, 'id' | 'date'>, onSaved: ()
                 to: '/tests/import/$importId',
                 params: { importId: res.importId },
               })
-            : setRead({ name: file.name, preview: res, decisions: new Map() }),
+            : (answers.reset(), setRead({ name: file.name, preview: res })),
       });
     } catch {
       setFileError(t.testImport.fileUnreadable);
@@ -63,21 +57,24 @@ function useExcelFile(test: Pick<TestDetailResponse, 'id' | 'date'>, onSaved: ()
   };
   const review: FileReview | null = read && {
     fileName: read.name,
-    rows: toImportRows(read.preview, read.decisions),
+    rowCount:
+      read.preview.matched.length + read.preview.suggested.length + read.preview.unmatched.length,
+    rows: toImportRows(read.preview, answers.decisions),
     notes: importNotes(read.preview, test.date),
-    onDecide: (row, d) => setRead({ ...read, decisions: new Map(read.decisions).set(row, d) }),
+    onDecide: (row, d) => answers.decide(read.preview, row, d),
     onSave: () =>
       !confirm.isPending &&
-      confirm.mutate(confirmImportBody(read.preview, read.decisions), {
+      !answers.forgetting &&
+      confirm.mutate(confirmImportBody(read.preview, answers.decisions), {
         onSuccess: () => (setRead(null), onSaved()),
       }),
   };
   return {
     review,
     choose: (file: File) => void choose(file),
-    busy: preview.isPending || confirm.isPending,
+    busy: preview.isPending || confirm.isPending || answers.forgetting,
     fileError,
-    error: preview.error ?? confirm.error,
+    error: preview.error ?? confirm.error ?? answers.error,
   };
 }
 
