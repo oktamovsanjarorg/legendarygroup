@@ -107,7 +107,7 @@ describe('T-586 Excel fayldagi natijalarni koʻrib chiqish', () => {
     // Exceldan kelgan test: ochish/yopish yoʻq, faqat ota-onalarga yuborish — soʻrab
     await mainText(wa, t.paperTest.send);
     expect(bodies(calls, 'POST', '/confirm').map((c) => c.body)).toEqual([
-      { accept: [9], picks: [] },
+      { accept: [9], picks: [], reject: [] },
     ]);
     expect(await screen.findByText(t.paperTest.unsent)).toBeTruthy();
     expect(screen.queryByText(t.onlineTeacher.fileLabel)).toBeNull();
@@ -147,6 +147,31 @@ describe('T-586 Excel fayldagi natijalarni koʻrib chiqish', () => {
     await userEvent.click(screen.getByRole('button', { name: t.testImport.reject }));
     await mainText(wa, t.testScores.save.replace('{n}', '5'));
     expect(screen.getByText(new RegExp(t.testImport.rejected))).toBeTruthy();
+  });
+
+  it('BR-35 faylda boshqacha yozilgan: izohi koʻrinadi, bosib «Yoʻq» deyilsa yozilmaydi', async () => {
+    const [first, ...rest] = EXCEL_VIEW.preview.matched;
+    const check = { rawIdentifier: 'Faylcha Yozuv', code: 101, why: 'name' as const };
+    const preview = {
+      ...EXCEL_VIEW.preview,
+      suggested: [],
+      matched: [{ ...first!, check }, ...rest],
+    };
+    const { calls, wa } = openFromBot({ preview });
+    await mainText(wa, t.testScores.save.replace('{n}', '6'));
+    const note = t.testImport.fromFile.replace('{raw}', 'Faylcha Yozuv, 101');
+    expect(screen.getByText(note, { exact: false })).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: new RegExp(first!.studentName) }));
+    expect(await screen.findByText(t.testImport.whyName)).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: t.testImport.reject }));
+    await mainText(wa, t.testScores.save.replace('{n}', '5'));
+    act(() => wa.MainButton.click());
+    await waitFor(() =>
+      expect(bodies(calls, 'POST', '/confirm').map((c) => c.body)).toEqual([
+        { accept: [], picks: [], reject: [first!.rowNumber] },
+      ]),
+    );
+    expect(calls.some((c) => c.path === '/tests/excel/forget')).toBe(false);
   });
 
   it('nomi maydondan chiqilganda saqlanadi; kelajakdagi sana qabul qilinmaydi', async () => {

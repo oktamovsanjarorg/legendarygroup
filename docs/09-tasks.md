@@ -1948,3 +1948,10 @@
 - **Qilindi:** «Ota-onasiz» soʻzi olib tashlandi; sahifa ikki ishga boʻlindi (botdagi bolaga soʻrov — 3 kunda bir; qolganiga guruh QR oynasi, kirganlar jonli); ulangan zahoti `parent_invite` xabari; har bolaga PDF varaq botga yuborilishi shu sahifadan olindi. Migratsiya 0074 (xabar turi roʻyxati, faqat kengaytiradi).
 - **Cheklov:** QR oynasidagi sanoq ilova qayta ochilsa noldan boshlanadi.
 - Testlar: `guardian-coverage.int.test.ts`, `parentless.test.tsx`, `join.int.test.ts`.
+
+### ✅ T-593 · Excel: aniq oʻquvchi soʻralmaydi (moslashtirish qoidalari)
+
+- **Sabab (egasi, 2026-12-30):** «Mana bularni nega surab turibdi aniq ku, aniqlash mexanizmini yaxshila». **Talablar:** FR-GRD-4, BR-35 · **Bogʻliqlik:** T-591 · **Bajaruvchi:** Claude
+- **Bajarildi:** hamma faol oʻquvchi bitta qidiruvda; yozilish farqlari (`names.ts`); kod + oʻxshash ism va bitta harf xato (`name-distance.ts`); «Faylda: …» izohi va «bu bola emas» (`reject`); soʻrash sababi aniq. Migratsiya yoʻq, eslab qolingan javoblar kaliti oʻzgarmadi.
+- **Tekshirildi:** 300 ta oʻylab topilgan ismda xato bolaga biriktirish — 0; egasining haqiqiy fayli sinov bazasida: 38 qatordan 37 tasi oʻzi topildi, 0 ta soʻraldi, 1 tasi arxivda.
+- Testlar: `student-match*.test.ts`, `test-import.int.test.ts`, `excel-import.int.test.ts`, `teacher-excel-import.test.tsx`.

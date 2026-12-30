@@ -48,21 +48,30 @@ const question = (q: Question, decision: Decision | undefined): ImportRow => ({
   decision: decision === 'accept' || decision === 'reject' ? decision : undefined,
 });
 
-/** Eslab qolingan qator ustoz bosmaguncha tayyor; bosilsa — yana savol. */
+/** Oʻzi topilgan, lekin ustoz bosib tekshirsa boʻladigan qator: eslab qolingan yoki faylda boshqacha. */
+function doubtOf(m: MatchedStudentImportRow) {
+  const { remembered: r, check: c } = m;
+  if (r) return { raw: rawText(r.rawIdentifier, r.file.code), why: whyText(r.why) };
+  if (!c) return null;
+  return {
+    raw: rawText(c.rawIdentifier, c.code),
+    why: c.why === 'code' ? x.whyCodeOff : whyText(c.why),
+  };
+}
+
+/** Bunday qator ustoz bosmaguncha tayyor; bosilsa — savol. */
 function fromMatched(m: MatchedStudentImportRow, decision: Decision | undefined): ImportRow {
-  const r = m.remembered;
-  if (!r || decision === undefined)
+  const doubt = doubtOf(m);
+  const at = { row: m.rowNumber, name: m.studentName, score: m.score, group: m.groupName };
+  if (!doubt || decision === undefined)
     return {
-      row: m.rowNumber,
+      ...at,
       kind: 'matched',
-      name: m.studentName,
-      score: m.score,
-      group: m.groupName,
-      remembered: r !== undefined,
+      remembered: m.remembered !== undefined,
+      ...(m.check ? { raw: doubt?.raw } : {}),
     };
-  const q = { rowNumber: m.rowNumber, name: m.studentName, score: m.score };
-  const raw = rawText(r.rawIdentifier, r.file.code);
-  return question({ ...q, raw, why: r.why, group: m.groupName }, decision);
+  const settled = decision === 'accept' || decision === 'reject' ? decision : undefined;
+  return { ...at, kind: 'fuzzy', ...doubt, decision: settled };
 }
 
 const fromSuggested = (s: SuggestedStudentImportRow, decision: Decision | undefined) =>
@@ -116,8 +125,9 @@ export function toImportRows(
 function toResult(m: MatchedStudentImportRow, decision: Decision | undefined) {
   const base = { studentId: m.studentId, score: m.score, sectionScores: m.sectionScores };
   const add = m.addToTest ? { addToTest: true } : {};
-  if (!m.remembered || decision === undefined) return [{ ...base, ...add }];
-  return decision === 'accept' ? [{ ...base, ...add, remember: m.remembered.file }] : [];
+  if (decision === undefined) return [{ ...base, ...add }];
+  if (decision !== 'accept') return [];
+  return [{ ...base, ...add, ...(m.remembered ? { remember: m.remembered.file } : {}) }];
 }
 
 /** «Qaysi biri?» ga javob berilgan qatorlar. */
@@ -136,6 +146,9 @@ export function excelConfirmBody(
 ): ConfirmExcelImportRequest {
   return {
     accept: [...decisions].flatMap(([row, d]) => (d === 'accept' ? [row] : [])),
+    reject: p.matched.flatMap((m) =>
+      decisions.get(m.rowNumber) === 'reject' ? [m.rowNumber] : [],
+    ),
     picks: picks(p, decisions).map(({ row, candidate }) => ({
       rowNumber: row.rowNumber,
       studentId: candidate.studentId,

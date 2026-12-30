@@ -120,7 +120,7 @@ describe('T-586 titul skaneri fayli: oʻqish → saqlash → Rasch', () => {
       'Boshqa Bekzod',
     ]);
     expect(v.preview.suggested.map((s) => [s.rawIdentifier, s.why])).toEqual([
-      ['Noma Lumov', 'code'],
+      ['Noma Lumov', 'name'],
     ]);
     expect(v.preview.unmatched.map((u) => [u.rawIdentifier, u.reason])).toEqual([
       ['Ketgan Kamola', 'ARCHIVED'],
