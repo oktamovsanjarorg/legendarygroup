@@ -1870,3 +1870,8 @@
 - **Kimga:** test natijasi va ball oʻzgarishi «Xabar oladi» oʻchirilgan ota-onaga bormaydi. Xodim xabarlaridagi tugma kerakli ekranni ochadi (davomat, cheklar, ulanish soʻrovlari).
 - **Bot:** boʻsh «Sabab:», xom `<i>`/`&amp;` yoʻq; «-ga/-ka» xatosi yoʻq; kunlik xulosada «—» qatori chiqmaydi.
 - Testlar: `notification.policy.test.ts`, `parent-digest-text.test.ts`, `reports.int.test.ts`, `submissions.int.test.ts`, `test-publish.int.test.ts`, `attempts-regrade.int.test.ts`, `typed-phone.test.ts`.
+
+### ✅ T-581 · QR varaq botga rasm boʻlib keladi
+
+- **Sabab (egasi, 2026-12-30):** «qr varoqni file va uni yuklab olish … gʻalati emasmi?» — taklif tasdiqlandi. **Talablar:** F-01, T-558 · **Bajaruvchi:** Claude
+- **Qilindi:** bitta QR (oʻquvchi, ota-ona, guruh) — PNG rasm, tagida qisqa yozuv; koʻp kartali varaq — PDF, «9-A matematika, QR kartalar.pdf». Ruxsat, muddat va bir martalik qoidalar oʻzgarmadi.
