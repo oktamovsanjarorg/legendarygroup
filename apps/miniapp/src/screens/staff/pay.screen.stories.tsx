@@ -106,6 +106,20 @@ export const MS07_Done: Story = {
       />,
     ),
 };
+/** Ota-ona ulanmagan — chek oʻquvchining oʻziga. */
+export const MS07_DoneStudent: Story = {
+  render: () =>
+    sheet(
+      <PayDoneView
+        title={STUDENT.name}
+        receipt="LG-2026-000123"
+        notified={0}
+        toStudent
+        onReceipt={noop}
+        onFinish={noop}
+      />,
+    ),
+};
 export const Offline: Story = { render: () => <OfflineFrame>{sheet(<Pay />)}</OfflineFrame> };
 export const Loading: Story = stateStories.Loading;
 export const Error: Story = stateStories.Error;

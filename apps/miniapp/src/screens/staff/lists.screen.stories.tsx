@@ -32,8 +32,9 @@ export const MS15_List: Story = {
 export const MS15_Empty: Story = {
   render: () => <AnnouncementsView items={[]} onOpen={noop} onAdd={noop} />,
 };
-const annForm = (over: object = {}) => (
+const annForm = (over: object = {}, night = false) => (
   <AnnFormView
+    night={night}
     form={{
       ...emptyAnn,
       title: 'Umumiy yigʻilish',
@@ -58,6 +59,7 @@ const annForm = (over: object = {}) => (
   />
 );
 export const MS15_New: Story = { render: () => annForm({ scheduleAt: '2026-12-26T09:00' }) };
+export const MS15_NewNight: Story = { render: () => annForm({}, true) };
 export const MS15_NewGroups: Story = {
   render: () => annForm({ targetType: 'group', groupIds: ['g1', 'g2'], recipients: 'guardians' }),
 };
