@@ -18,6 +18,7 @@ const payments = (debt: bigint, invoices = INVOICES) => (
     debt={debt}
     invoices={invoices}
     payments={PAYMENTS}
+    now={at}
     onPay={noop}
     onReceipt={noop}
   />
@@ -31,6 +32,7 @@ export const MG05_Empty: Story = {
       debt={0n}
       invoices={[]}
       payments={[]}
+      now={at}
       onPay={noop}
       onReceipt={noop}
     />
@@ -82,6 +84,7 @@ const sub = (status: Parameters<typeof SubmissionView>[0]['s']['status']) => (
     s={{ childName: 'Aliyeva Madina', amount: 650_000n, sentAt: at, status }}
     onResend={noop}
     onReceipt={noop}
+    onWrite={noop}
   />
 );
 export const MG07_Pending: Story = {

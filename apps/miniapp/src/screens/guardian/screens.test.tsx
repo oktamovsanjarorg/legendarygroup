@@ -136,6 +136,7 @@ describe('MG-07 MainButton', () => {
         s={{ ...s, status: { kind: 'pending_review' } }}
         onResend={noop}
         onReceipt={noop}
+        onWrite={noop}
       />,
     );
     await waitFor(() => expect(wa.MainButton.params.is_visible).toBe(false));
@@ -145,6 +146,7 @@ describe('MG-07 MainButton', () => {
           s={{ ...s, status: { kind: 'rejected', reason: 'x' } }}
           onResend={noop}
           onReceipt={noop}
+          onWrite={noop}
         />
       </TelegramProvider>,
     );
@@ -164,6 +166,7 @@ it('MG-05 (T-544): cheki yoʻq qator (storno) — raqamsiz «Chek» yoʻq va och
         { ...row, id: 'p1', amount: 800_000n, receiptNo: 'LG-1' },
         { ...row, id: 'p2', amount: -800_000n, receiptNo: '' },
       ]}
+      now={new Date('2026-12-26T10:00:00+05:00')}
       onPay={noop}
       onReceipt={onReceipt}
     />,
