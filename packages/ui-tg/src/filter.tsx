@@ -65,13 +65,16 @@ export function FilterToggle(p: { label: string; on: boolean; onChange: (on: boo
   );
 }
 
-/** Filtrlar qatori: telefonda gorizontal suriladi, kompyuterda o'raladi. */
+/**
+ * Filtrlar qatori: telefonda gorizontal suriladi, kompyuterda o'raladi. Tor ustunda guruh ko'p
+ * bo'lsa — uch qatordan keyin o'zi suriladi, ro'yxatni pastga surib yubormaydi.
+ */
 export function FilterBar({ children, label }: { children: ReactNode; label: string }) {
   return (
     <div
       role="toolbar"
       aria-label={label}
-      className="-mx-3.5 flex gap-2 overflow-x-auto px-3.5 pb-0.5 desk:mx-0 desk:flex-wrap desk:px-0"
+      className="-mx-3.5 flex gap-2 overflow-x-auto px-3.5 pb-0.5 desk:mx-0 desk:max-h-[156px] desk:flex-wrap desk:px-0"
     >
       {children}
     </div>
@@ -91,7 +94,7 @@ export function Pills<T extends string>(p: {
     <div
       role="radiogroup"
       aria-label={p.label}
-      className={p.wrap ? 'flex flex-wrap gap-2' : 'flex shrink-0 gap-2'}
+      className={p.wrap ? 'flex flex-wrap gap-2' : 'flex shrink-0 gap-2 desk:shrink desk:flex-wrap'}
     >
       {p.options.map((o) => (
         <button

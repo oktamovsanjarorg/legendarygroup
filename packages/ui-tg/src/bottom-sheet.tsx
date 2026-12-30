@@ -1,5 +1,6 @@
-import { type ReactNode, useEffect } from 'react';
+import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { useEscape } from './use-escape.js';
 
 interface Props {
   /** Ekran oʻquvchisi uchun oyna nomi. */
@@ -17,13 +18,13 @@ interface Props {
  * Klaviatura ochilib joy qolmasa, ichi suriladi; kompyuterda — oʻrtada.
  * `body`da chiziladi: yonma-yon koʻrinishda oʻng paneldagi belgilar ustiga chiqib qolmaydi (T-566).
  */
-export function BottomSheet({ label, onClose, top = false, cards = false, children }: Props) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-  return createPortal(
+export function BottomSheet(p: Props) {
+  return createPortal(<Sheet {...p} />, document.body);
+}
+
+function Sheet({ label, onClose, top = false, cards = false, children }: Props) {
+  useEscape(onClose);
+  return (
     <div
       className={`fixed inset-0 z-40 flex flex-col bg-black/45 ${top ? 'px-3.5' : 'justify-end'} desk:items-center desk:justify-center desk:pt-3!`}
       style={{ paddingTop: `calc(var(--lg-safe-top, 0px) + ${top ? 'min(84px, 12vh)' : '12px'})` }}
@@ -42,7 +43,6 @@ export function BottomSheet({ label, onClose, top = false, cards = false, childr
         )}
         {children}
       </div>
-    </div>,
-    document.body,
+    </div>
   );
 }

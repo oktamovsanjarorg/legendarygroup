@@ -97,7 +97,7 @@ export interface StaffDashboardProps {
 export function StaffDashboardView(p: StaffDashboardProps) {
   const count = p.k.lessons === 0 ? h.subtitleFree : h.subtitle;
   return (
-    <main className="flex flex-col gap-3 px-3.5 pt-3 pb-3 desk:gap-5">
+    <main className="flex flex-col gap-3 px-3.5 desk:@container pt-3 pb-3 desk:gap-5">
       <header className="px-1 desk:px-0">
         <h1 className="text-2xl font-bold text-text">
           {dayName(p.today)}, {dayLabel(p.today)}
@@ -107,9 +107,11 @@ export function StaffDashboardView(p: StaffDashboardProps) {
         </p>
       </header>
       {p.week}
-      <HeroCard cells={heroCells(p.k, p.onOpen ?? {})} />
-      <QuickActions items={p.actions ?? []} oneRow />
-      <div className="grid grid-cols-1 gap-5 pt-2 desk:grid-cols-2 desk:items-start">
+      <div className="flex flex-col gap-3 @xl:grid @xl:grid-cols-2 @xl:gap-5 @xl:[&>:only-child]:col-span-2">
+        <HeroCard cells={heroCells(p.k, p.onOpen ?? {})} />
+        <QuickActions items={p.actions ?? []} oneRow fill />
+      </div>
+      <div className="grid grid-cols-1 gap-5 pt-2 @xl:grid-cols-2 @xl:items-start">
         <div className="flex min-w-0 flex-col gap-5">
           {p.lessons}
           {p.allDone ? (

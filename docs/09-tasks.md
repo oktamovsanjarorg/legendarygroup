@@ -1742,10 +1742,18 @@
 - «Oylik» — `/results/overview`, joriy oy, guruhlar kesimida.
 - **Tekshirildi:** `attendance-day.test.ts`, `staff-attendance-flow.test.tsx`; WebKit 375/390/393/430, Chromium 320/360/412/1024/1280.
 
-### ✅ T-566 · «Oʻquvchilar» roʻyxati yangi koʻrinishda
+### ✅ T-574 · «Oʻquvchilar» roʻyxati yangi koʻrinishda
 
+- Kodda va PR #411 da T-566 deb yozilgan (raqam «Dars davomatida sana tanlash» bilan toʻqnashgan).
 - **Sabab (egasi, 2026-12-29):** maketi tasdiqlangan — bir qarashda kim qarzdor, kimning ota-onasi ulanmagan koʻrinsin, rangli yorliqlar kamaysin. **Talablar:** FR-STU-5, MS-04, 11-ux §4 · **Bajaruvchi:** Claude
 - **Bajarildi:** «+ Yangi»; bitta qidiruv (ism, kod, telefon — ikkinchi ota-onaniki ham); guruh tugmalari; «Qarzdor», «Ota-onasiz», «Guruhsiz» sonlari bilan; qatorda guruh, eng muhim gap va oʻngda qarz yoki «Ulash». Arxiv, fan va saralash — filtr belgisi ichida. «Orqaga» bosilsa tanlov va joy saqlanadi. API, baza va ruxsatlar oʻzgarmadi.
 - **Qaror:** roʻyxat toʻliq yuklanib, qurilmaning oʻzida ajratiladi — sonlar roʻyxatga doim mos; qarz «Qarzdorlar» bilan bir manbadan. «Ota-onasiz» — botda ota-onasi yoʻq (eski filtr maʼnosi). Qarzi bor oʻquvchida «Ulash» oʻrnida qarz turadi, «Ota-onasiz» tanlansa — hammasida «Ulash». Arxivga oʻtilsa boshqa tanlovlar tozalanadi.
 - Umumiy: `BottomSheet` va `ActionSheet` `body`da chiziladi (yonma-yon koʻrinishda oʻng panel ustiga chiqib qolardi); «Orqaga» avval ochiq oynani yopadi.
 - Testlar: `student-roster.test.ts`, `student-list.test.tsx`, `student-list-flow.test.tsx`, `controls.test.tsx`.
+
+### ✅ T-573 · Tayyor sahifalar kompyuter oʻlchamida
+
+- **Sabab (egasi, 2026-12-30):** «har bir page ni birdan kompyuter size da ham chiroyli chiqadigan qilib yarataverda». 1280 px da roʻyxatlar bir ustunda choʻzilib, nom va qiymat orasi 900 px gacha uzoqlashardi. **Talablar:** 11-ux §4.11 · **Bajaruvchi:** Claude
+- **Bajarildi:** direktor «Bugun», «Yana», «Boshqa imkoniyatlar», oʻquvchi kartasi (uch boʻlagi), «Testlar», test ichi, ball kiritish, dars davomati; ustozning Bugun, Davomat, Oʻquvchilar, oʻquvchi sahifasi, Yana, Oyligim. «Testlar», ustozning «Oʻquvchilar»i va «Davomat»i — roʻyxat + tafsilot. Telefon koʻrinishi oʻzgarmadi, API va ruxsatlar ham.
+- **Qaror:** ustozning yon menyusi telefondagi «Yana» bilan bir xil boʻldi (rangli ikonkalar, «Eʼlon yuborish»). «Testlar»dan ochilgan qogʻoz test «Testlar» yonida ochiladi, guruhdan ochilgani — guruhlar yonida. Direktorning kunlik «Davomat» sahifasi T-566 ishida, bu yerda tegilmadi.
+- Testlar: `split-view.test.tsx`, `teacher-home-flow.test.tsx`, `teacher-test-scores.test.tsx`, `action-sheet.test.tsx`, `new-look.test.tsx`.

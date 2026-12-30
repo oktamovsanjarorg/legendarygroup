@@ -121,7 +121,7 @@ function Roster({
   onOpen: (id: string) => void;
 }) {
   return (
-    <Section>
+    <Section columns>
       {p.students.map((s) => (
         <LessonRow
           key={s.id}

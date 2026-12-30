@@ -2,14 +2,23 @@ import { miniappMessages as t } from '@lg/i18n';
 import { DeskActionBar, LoadingState, PassiveControls } from '@lg/ui-tg';
 import { Outlet } from '@tanstack/react-router';
 import { MousePointerClick } from 'lucide-react';
-import { Suspense, useState } from 'react';
-import { chat, staff } from './role-bundles.js';
+import type { RoleCode } from '@lg/contracts';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { chat, staff, teacher } from './role-bundles.js';
 
 interface Split {
   list: string;
   List: () => React.JSX.Element;
-  /** Shu prefiks bilan boshlanadigan ekranlar o'ng panelda ochiladi. */
-  details: readonly string[];
+  /** Shu prefiks bilan boshlanadigan (yoki mos keladigan) ekranlar o'ng panelda ochiladi. */
+  details: readonly (string | RegExp)[];
+  /** Boshqa roʻyxatlarda ham bor ekranlar: faqat shu roʻyxatdan kelinganda oʻngda ochiladi. */
+  shared?: readonly RegExp[];
+  /** Faqat shu rollarda; yoʻq — hammada (oʻquvchining `/tests`i — boshqa sahifa). */
+  roles?: readonly RoleCode[];
+  /** Hech narsa tanlanmaganda roʻyxat butun kenglikda: oʻng tomon boʻsh turmaydi. */
+  wide?: boolean;
+  /** Tafsilotga bitta ustun yetadi — roʻyxatga koʻproq joy. */
+  roomy?: boolean;
   /** Telegram kabi butun balandlikdagi ekranlar (Xabarlar): chekkasiz, tanlanmaganda — o'z ko'rsatmasi. */
   Pick?: () => React.JSX.Element;
 }
@@ -38,9 +47,39 @@ export const SPLITS: readonly Split[] = [
     List: staff('StaffAnnouncementsPage'),
     details: ['/staff/announcements/'],
   },
+  {
+    list: '/tests',
+    List: teacher('TeacherTestsHomePage'),
+    details: [/^\/tests\/(?!new$)[^/]+/],
+    shared: [
+      /^\/results\/test\//,
+      /^\/staff\/groups\/[^/]+\/tests\/(?!new$)/,
+      /^\/group\/[^/]+\/tests\/[^/]+\/import$/,
+    ],
+    roles: ['director', 'admin', 'teacher'],
+    wide: true,
+  },
+  {
+    list: '/groups',
+    List: teacher('TeacherStudentsPage'),
+    details: [/^\/group\/[^/]+\/student\//],
+    roles: ['teacher'],
+    wide: true,
+  },
+  {
+    list: '/attendance',
+    List: teacher('TeacherAttendancePage'),
+    details: ['/lesson/'],
+    roles: ['teacher'],
+    roomy: true,
+  },
 ];
 
-const opens = (s: Split, path: string) => s.details.some((d) => path.startsWith(d));
+const hit = (d: string | RegExp, path: string) =>
+  typeof d === 'string' ? path.startsWith(d) : d.test(path);
+const opens = (s: Split, path: string) => s.details.some((d) => hit(d, path));
+const keeps = (s: Split, path: string) =>
+  opens(s, path) || (s.shared ?? []).some((d) => hit(d, path));
 
 /**
  * Joriy yo'l uchun split: ro'yxatning o'zi yoki uning tafsiloti. Tafsilotda chap panel — oxirgi
@@ -49,17 +88,23 @@ const opens = (s: Split, path: string) => s.details.some((d) => path.startsWith(
 export function resolveSplit(
   path: string,
   last: Split | null,
+  splits: readonly Split[] = SPLITS,
 ): { split: Split; detail: boolean } | null {
-  const own = SPLITS.find((s) => s.list === path);
+  const own = splits.find((s) => s.list === path);
   if (own) return { split: own, detail: false };
-  if (last && opens(last, path)) return { split: last, detail: true };
-  const first = SPLITS.find((s) => opens(s, path));
+  if (last && keeps(last, path)) return { split: last, detail: true };
+  const first = splits.find((s) => opens(s, path));
   return first ? { split: first, detail: true } : null;
 }
 
-export function useSplit(path: string) {
+/** Yon menyuda belgilanadigan yoʻl: «Testlar»dan ochilgan qogʻoz test — «Guruhlar» emas, «Testlar». */
+export const sidePath = (path: string, r: ReturnType<typeof resolveSplit>) =>
+  r?.detail && !opens(r.split, path) ? r.split.list : path;
+
+export function useSplit(path: string, role: RoleCode) {
   const [last, setLast] = useState<Split | null>(null);
-  const r = resolveSplit(path, last);
+  const splits = SPLITS.filter((s) => !s.roles || s.roles.includes(role));
+  const r = resolveSplit(path, last && splits.includes(last) ? last : null, splits);
   if (r && r.split !== last) setLast(r.split);
   return r;
 }
@@ -77,18 +122,72 @@ function PickHint() {
   );
 }
 
+const Unpicked = ({ Pick }: Pick<Split, 'Pick'>) =>
+  Pick ? (
+    <Suspense fallback={<LoadingState />}>
+      <Pick />
+    </Suspense>
+  ) : (
+    <PickHint />
+  );
+
+const Detail = ({ full }: { full: boolean }) =>
+  full ? (
+    <div className="h-full">
+      <Outlet />
+    </div>
+  ) : (
+    <div className="flex min-h-full flex-col">
+      <div className="mx-auto w-full max-w-3xl flex-1 px-4 py-3">
+        <Outlet />
+      </div>
+      <DeskActionBar />
+    </div>
+  );
+
+/** Roʻyxat torayib chapga oʻtganda (yoki tafsilot almashganda) tanlangan qator koʻrinib tursin. */
+function useShowSelected(path: string | null) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const box = ref.current;
+    const row = box?.querySelector('li [aria-current=true]');
+    if (!path || !box || !row) return;
+    const [a, b] = [box.getBoundingClientRect(), row.getBoundingClientRect()];
+    if (b.top < a.top || b.bottom > a.bottom)
+      box.scrollTop += b.top - a.top - (a.height - b.height) / 2;
+  }, [path]);
+  return ref;
+}
+
+const PANE = 'sticky top-14 h-[calc(100vh-3.5rem)] shrink-0 overflow-y-auto border-r border-border';
+/** Roʻyxat kengligi ekranga qarab: 1024 px da tafsilotga ham joy qoladi. */
+const LIST = 'w-[340px] xl:w-[360px] min-[1400px]:w-[400px]';
+const ROOMY = 'w-[380px] xl:w-[420px]';
+/** Yordamchi paneli ochiq va joy tor — tafsilot yolgʻiz qoladi, roʻyxatga «Orqaga» qaytaradi. */
+const YIELD = 'group-data-[panel]/desk:max-2xl:hidden';
+
+function listLook(split: Split, detail: boolean) {
+  if (split.Pick) return { box: `${PANE} w-[360px]`, body: 'h-full shrink-0' };
+  if (split.wide && !detail)
+    return { box: 'min-w-0 flex-1', body: 'mx-auto w-full max-w-5xl grow px-4 py-3' };
+  return {
+    box: `${PANE} ${split.roomy ? ROOMY : LIST} ${detail ? YIELD : ''}`,
+    body: 'shrink-0 grow px-2',
+  };
+}
+
 /** Chapda ro'yxat (tafsilotda — Telegram tugmalari passiv), o'ngda tafsilot yoki ko'rsatma. */
-export function SplitView({ split, detail }: { split: Split; detail: boolean }) {
+export function SplitView(p: { split: Split; detail: boolean; path: string }) {
+  const { split, detail } = p;
   const { List, Pick } = split;
   // Xabarlar (Pick bor) — Telegram kabi: 360 px ro'yxat, o'ngda chekkasiz butun balandlikdagi suhbat.
   const full = Boolean(Pick);
+  const look = listLook(split, detail);
+  const list = useShowSelected(detail ? p.path : null);
   return (
     <div className={`flex min-h-[calc(100vh-3.5rem)] ${full ? 'lg-chat-split' : ''}`}>
-      <section
-        aria-label={t.split.list}
-        className={`sticky top-14 flex h-[calc(100vh-3.5rem)] shrink-0 flex-col overflow-y-auto border-r border-border ${full ? 'w-[360px]' : 'w-[420px]'}`}
-      >
-        <div className={full ? 'h-full shrink-0' : 'shrink-0 grow px-2'}>
+      <section ref={list} aria-label={t.split.list} className={`flex flex-col ${look.box}`}>
+        <div className={look.body}>
           <PassiveControls active={detail}>
             <Suspense fallback={<LoadingState />}>
               <List key={split.list} />
@@ -97,28 +196,11 @@ export function SplitView({ split, detail }: { split: Split; detail: boolean }) 
         </div>
         {!detail && <DeskActionBar />}
       </section>
-      <div className={`min-w-0 flex-1 ${full ? 'h-[calc(100vh-3.5rem)]' : ''}`}>
-        {detail ? (
-          full ? (
-            <div className="h-full">
-              <Outlet />
-            </div>
-          ) : (
-            <div className="flex min-h-full flex-col">
-              <div className="mx-auto w-full max-w-3xl flex-1 px-4 py-3">
-                <Outlet />
-              </div>
-              <DeskActionBar />
-            </div>
-          )
-        ) : Pick ? (
-          <Suspense fallback={<LoadingState />}>
-            <Pick />
-          </Suspense>
-        ) : (
-          <PickHint />
-        )}
-      </div>
+      {(detail || !split.wide) && (
+        <div className={`min-w-0 flex-1 ${full ? 'h-[calc(100vh-3.5rem)]' : ''}`}>
+          {detail ? <Detail full={full} /> : <Unpicked Pick={Pick} />}
+        </div>
+      )}
     </div>
   );
 }
