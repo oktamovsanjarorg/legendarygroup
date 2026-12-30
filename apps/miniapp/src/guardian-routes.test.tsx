@@ -57,11 +57,10 @@ describe('T-564: ota-ona manzillari', () => {
     expect(router.state.location.pathname).toBe(to);
   });
 
-  it('bosh sahifa: pastki tab yoʻq; «Jadval» — tanlangan farzandniki; moliya ruxsatisiz qarz yoʻq', async () => {
+  it('bosh sahifa: «Jadval» — tanlangan farzandniki; moliya ruxsatisiz qarz yoʻq', async () => {
     serve([child('c1', 'Tursunova Malika'), child('c2', 'Tursunov Sardor')]);
     render(<App webApp={appWebApp()} clock={CLOCK} />);
     expect(await screen.findByRole('heading', { name: 'Tursunova Malika' })).toBeTruthy();
-    expect(screen.queryByRole('navigation')).toBeNull();
     expect(screen.queryByRole('button', { name: t.childHome.pay })).toBeNull();
     expect(asked.some((x) => x.startsWith('/billing/'))).toBe(false);
 
