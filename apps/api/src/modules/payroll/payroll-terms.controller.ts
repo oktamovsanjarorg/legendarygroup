@@ -74,8 +74,11 @@ export class PayrollTermsController {
   @RequirePermission('payroll.manage')
   @Audit({ action: 'contract.delete', entity: 'teacher_contract' })
   @ApiOperation({ summary: 'Xato kiritilgan shartnomani oʻchirish (oylikda ishlatilmagan)' })
-  async deleteContract(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
-    await this.service.deleteContract(id);
+  async deleteContract(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() actor: RequestUser,
+  ): Promise<void> {
+    await this.service.deleteContract(id, actor.id);
   }
 
   @Post('advances')

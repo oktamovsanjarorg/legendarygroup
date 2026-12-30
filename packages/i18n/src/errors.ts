@@ -39,6 +39,7 @@ export const errorMessages = {
   FILE_NOT_ALLOWED: 'Bu faylni biriktirib boʻlmaydi. Rasmni qaytadan yuklang.',
   ENROLLMENT_HAS_PAYMENTS:
     'Bu guruh hisobiga toʻlov qilingan. Avval toʻlovni bekor qiling, keyin guruhdan olib tashlang.',
+  ARCHIVE_CONFLICT: 'Qaytarib boʻlmaydi: oʻrniga yangisi kiritilgan yoki bogʻliq yozuv oʻzgargan.',
   BILLING_ALREADY_SET:
     'Bu oʻquvchining hisobi allaqachon boshlangan. Tuzatish — toʻlovni bekor qilish yoki qarzni kechirish orqali.',
   WRITE_OFF_CHANGED:

@@ -41,10 +41,12 @@ export const PaymentCardSchema = z.object({
   isPrimary: z.boolean(),
 });
 
+export const PAYMENT_CARDS_MAX = 10;
+
 /** Ota-onaga bitta karta ko'rinadi: ro'yxat bo'sh bo'lmasa, asosiysi aynan bitta. */
 const PaymentCardsSchema = z
   .array(PaymentCardSchema)
-  .max(10)
+  .max(PAYMENT_CARDS_MAX)
   .refine((list) => list.length === 0 || list.filter((c) => c.isPrimary).length === 1, {
     message: 'PRIMARY_CARD',
   });

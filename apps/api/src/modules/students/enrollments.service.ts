@@ -19,6 +19,7 @@ import { GroupsQueryService } from '../org/index.js';
 import { OutboxService } from '../outbox/index.js';
 import { closeEnrollment, startPatch } from './enrollment-dates.js';
 import { reopenTransferred } from './enrollment-reopen.js';
+import { type Removed, removedNames, restoreRows } from './enrollment-restore.js';
 import { enrollmentAudit, enrollmentSpan, toEnrollment } from './enrollments.serializer.js';
 import { TeacherCodeAssigner } from './teacher-codes/teacher-code-assigner.service.js';
 
@@ -106,8 +107,12 @@ export class EnrollmentsService {
    * to'lov tegmaganini tekshirib, hisob qatorlarini 0 qilgandan keyin. Xato ko'chirish bo'lsa —
    * eski guruhdagi a'zolik qaytadi (T-542).
    */
-  async removeMistaken(ctx: AuditContext, id: string, tx: Transaction): Promise<void> {
+  async removeMistaken(ctx: AuditContext, id: string, tx: Transaction): Promise<Removed> {
     const e = await this.lock(tx, id);
+    const freezes = await tx
+      .select()
+      .from(enrollmentFreezes)
+      .where(eq(enrollmentFreezes.enrollmentId, id));
     await tx.delete(enrollmentFreezes).where(eq(enrollmentFreezes.enrollmentId, id));
     await tx.delete(enrollments).where(eq(enrollments.id, id));
     const before = { studentId: e.studentId, groupId: e.groupId, startDate: e.startDate };
@@ -117,7 +122,9 @@ export class EnrollmentsService {
       tx,
     );
     const reopened = await reopenTransferred(tx, e);
-    if (!reopened) return;
+    const names = await removedNames(tx, e);
+    const removed = { enrollment: e, freezes, reopened: reopened?.before ?? null, ...names };
+    if (!reopened) return removed;
     await this.audit.record(
       ctx,
       {
@@ -130,6 +137,13 @@ export class EnrollmentsService {
       tx,
     );
     await this.created(tx, reopened.after);
+    return removed;
+  }
+
+  /** T-605: olib tashlangan aʼzolikni arxivdan qaytarish. */
+  async restoreRemoved(tx: Transaction, removed: Removed): Promise<void> {
+    await restoreRows(tx, removed);
+    if (removed.enrollment.endDate === null) await this.created(tx, removed.enrollment);
   }
 
   /** Chiqarish (ketdi/tugatdi); kelajakdagi sana — rejalashtirilgan chiqish. `outer` — «Ketdi» (T-530). */

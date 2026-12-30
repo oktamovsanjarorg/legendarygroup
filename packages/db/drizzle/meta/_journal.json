@@ -533,6 +533,13 @@
       "when": 1798652337340,
       "tag": "0075_drop_parent_invite",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1798669307250,
+      "tag": "0076_archived_records",
+      "breakpoints": true
     }
   ]
 }
