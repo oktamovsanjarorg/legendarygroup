@@ -371,6 +371,8 @@ describe('T-501: Hisobotlar toʻplami va eksport (FR-DASH-2, 4)', () => {
         expect(await digest.dispatchMonthEnd()).toBe(0); // T-580: maʼlumot yoʻq — xabar yoʻq
         await addGrade('2026-12-10', 80, await createUserWithRole(db, 'teacher', '+998907771144'));
         expect(await digest.dispatchMonthEnd()).toBe(1);
+        // Qayta ishga tushsa (worker restarti, ikkinchi ish) — `monthly:…` kaliti takrorni toʻsadi.
+        await digest.dispatchMonthEnd();
         // T-546 (Q-42): ota-onaga oʻrin (reyting) ketmaydi — matnda ham, payload'da ham.
         const monthly = await db
           .select({

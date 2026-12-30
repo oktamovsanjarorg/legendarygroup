@@ -18,6 +18,7 @@ import { BoardServer } from './board.server.js';
 
 const seen: string[] = [];
 let cronRuns = 0;
+const MONTHLY = 'reports.parent-digest-monthly';
 
 /** Haqiqiy modul kabi: handler va cron'ni onModuleInit'da ro'yxatdan o'tkazadi. */
 @Module({})
@@ -53,6 +54,12 @@ beforeAll(async () => {
     });
     const q = new Queue(QUEUES.cron, { connection, prefix });
     await q.upsertJobScheduler('old.removed', { pattern: '0 0 * * *' }, { name: 'old.removed' });
+    // Oldingi relizdagi oylik hisobot vaqti (20:00) — yangisi uning oʻrnini egallashi kerak.
+    await q.upsertJobScheduler(
+      MONTHLY,
+      { pattern: '0 20 28-31 * *', tz: 'Asia/Tashkent' },
+      { name: MONTHLY },
+    );
     await q.close();
     await connection.quit();
   });
@@ -150,6 +157,16 @@ describe('Cron (T-005)', () => {
     expect(keys).toContain('org.lessons-generate');
     expect(keys).not.toContain('old.removed');
     expect(schedulers.every((s) => s.tz === 'Asia/Tashkent')).toBe(true);
+  });
+
+  it('FR-RPT-3: oylik hisobot 20:00 → 18:00 — eski ish Redisʼda qolmaydi', async () => {
+    const queue = svc(QueueService).queue(QUEUES.cron);
+    const mine = (await queue.getJobSchedulers()).filter((s) => s.key === MONTHLY);
+    expect(mine.map((s) => s.pattern)).toEqual(['0 18 28-31 * *']);
+    const delayed = (await queue.getDelayed()).filter((j) => j.name === MONTHLY);
+    expect(delayed).toHaveLength(1);
+    const at = new Date(delayed[0]!.timestamp + delayed[0]!.delay + 5 * 3_600_000);
+    expect(at.getUTCHours()).toBe(18); // Toshkent = UTC+5
   });
 });
 

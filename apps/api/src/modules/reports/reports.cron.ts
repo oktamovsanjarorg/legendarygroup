@@ -41,7 +41,7 @@ export class ReportsCron implements OnModuleInit {
 
     this.cron.register({
       id: 'reports.parent-digest-monthly',
-      pattern: '0 20 28-31 * *', // FR-RPT-3: oyning oxirgi kuni 20:00 da oylik batafsil hisobot
+      pattern: '0 18 28-31 * *', // FR-RPT-3: oyning oxirgi kuni 18:00 da oylik batafsil hisobot
       run: async () => {
         this.logger.log('Ota-onalarga oylik hisobot yuborilmoqda...');
         const count = await this.parentDigest.dispatchMonthEnd();
