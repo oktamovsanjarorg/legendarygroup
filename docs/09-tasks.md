@@ -2052,3 +2052,9 @@
 - **Sabab (egasi, 2026-12-30):** ichki sahifalarni yangi dizaynga oʻtkazish (maket `05-qabul`). **Talablar:** FR-RPT-6 · **Bajaruvchi:** Claude
 - **Qilindi:** bir odam — bitta qator, qoʻngʻiroq qatorda; xabar matni va qayta yuborish bosilganda oynada; `/staff/bot-blocked` eski havolasi shu sahifani «Bloklagan» bilan ochadi. Ruxsat oʻzgarmagan.
 - Testlar: `lists.test.tsx`, `chat.test.tsx`, `staff-menu.test.ts`.
+
+### ✅ T-622 · Qiziqqanlar sahifalari yangi koʻrinishda
+
+- **Sabab (egasi, 2026-12-30):** ichki sahifalarni yangi dizaynga oʻtkazish (maket `06-qiziqqanlar`). **Talablar:** FR-STU-4 · **Bajaruvchi:** Claude
+- **Qilindi:** roʻyxatda qoʻngʻiroq tugmasi va «Yangi»; bosqich kartochkada bir bosishda; sinov darsi va rad etish — oyna (eski havolalar ishlaydi); shaklda tugmachalar. Ruxsat va oqim (Q-87) oʻzgarmagan.
+- Testlar: `leads.test.tsx`.

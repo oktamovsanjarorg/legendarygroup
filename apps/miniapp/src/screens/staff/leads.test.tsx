@@ -1,3 +1,4 @@
+import type { GroupListItem } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { ApiError } from '@lg/ui-core';
 import { TelegramProvider } from '@lg/ui-tg';
@@ -7,7 +8,7 @@ import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { convertRequest, existingLeadId, leadForm, leadReady } from '../../data/staff-leads.js';
 import { emptyNewStudent } from '../../data/staff-new.js';
-import { LeadTrialView, ReasonView } from './lead-forms.js';
+import { LostSheet, TrialSheet } from './lead-sheets.js';
 import { LeadsView, LeadView } from './leads.js';
 import { lead, lesson } from './lists-mock.js';
 
@@ -24,6 +25,7 @@ describe('MS-09 Lidlar (T-133, Q-87)', () => {
   const view = (over: object) => (
     <LeadView
       lead={lead}
+      today="2026-11-24"
       busy={false}
       onStatus={noop}
       onLost={noop}
@@ -43,21 +45,22 @@ describe('MS-09 Lidlar (T-133, Q-87)', () => {
         counts={{ new: 3, contacted: 1, trial: 0, won: 7, lost: 2 }}
         query=""
         summary={null}
+        today="2026-11-24"
         onStatus={noop}
         onQuery={noop}
         onOpen={noop}
         onAdd={noop}
       />,
     );
-    expect(screen.getByRole('radio', { name: `${t.leads.tabs.new} 3` })).toBeTruthy();
-    expect(screen.getByRole('radio', { name: `${t.leads.tabs.won} 7` })).toBeTruthy();
+    expect(button(`${t.leads.tabs.new} 3`)).toBeTruthy();
+    expect(button(`${t.leads.tabs.won} 7`)).toBeTruthy();
   });
 
   it('keyingi qadamlar — Q-87 oqimidan; rad etish alohida (sabab bilan)', () => {
     const onStatus = vi.fn();
     const onLost = vi.fn();
     wrap(view({ onStatus, onLost }));
-    fireEvent.click(button(t.leads.to.contacted));
+    fireEvent.click(screen.getByRole('radio', { name: new RegExp(t.leads.stages.contacted) }));
     expect(onStatus).toHaveBeenCalledWith('contacted');
     fireEvent.click(button(t.leads.to.lost));
     expect(onLost).toHaveBeenCalledOnce();
@@ -98,34 +101,35 @@ describe('MS-09 Lidlar (T-133, Q-87)', () => {
     expect(existingLeadId(new Error('x'))).toBeNull();
   });
 
-  it('sabab 3 belgidan kam boʻlsa saqlanmaydi', () => {
+  it('rad etdi: sabab 3 belgidan kam boʻlsa saqlanmaydi', () => {
     const onSave = vi.fn();
-    const wa = wrap(
-      <ReasonView title="x" label="Sabab" action="OK" saving={false} onSave={onSave} />,
-    );
+    wrap(<LostSheet name="Ali" saving={false} onClose={noop} onSave={onSave} />);
     fireEvent.change(screen.getByRole('textbox'), { target: { value: ' a ' } });
-    expect(wa.MainButton.params.is_active).toBe(false);
+    expect(button(t.leads.lostSave).hasAttribute('disabled')).toBe(true);
     fireEvent.change(screen.getByRole('textbox'), { target: { value: ' Uzoq ' } });
-    act(() => wa.MainButton.click());
+    fireEvent.click(button(t.leads.lostSave));
     expect(onSave).toHaveBeenCalledWith('Uzoq');
   });
 
-  it('sinov: dars tanlanmaguncha saqlanmaydi', () => {
-    const onLesson = vi.fn();
-    const wa = wrap(
-      <LeadTrialView
-        groups={[{ id: 'g1', name: 'IELTS A1' }]}
-        groupId="g1"
-        lessons={[lesson]}
-        lessonId={null}
+  it('sinov: guruh tanlansa eng yaqin dars tayyor — bir bosishda', () => {
+    const onSave = vi.fn();
+    const sheet = (groupId: string | null) => (
+      <TrialSheet
+        name="Ali"
+        groups={[{ id: 'g1', name: 'IELTS A1', slots: [] } as unknown as GroupListItem]}
+        groupId={groupId}
+        lessons={groupId ? [lesson] : []}
         saving={false}
+        onClose={noop}
         onGroup={noop}
-        onLesson={onLesson}
-        onSave={noop}
-      />,
+        onSave={onSave}
+      />
     );
-    expect(wa.MainButton.params.is_active).toBe(false);
-    fireEvent.click(button(/26\.11\.2026/));
-    expect(onLesson).toHaveBeenCalledWith('les1');
+    wrap(sheet(null));
+    expect(button(t.leads.trialSave).hasAttribute('disabled')).toBe(true);
+    cleanup();
+    wrap(sheet('g1'));
+    fireEvent.click(button(t.leads.trialTo.replace('{group}', 'IELTS A1')));
+    expect(onSave).toHaveBeenCalledWith('les1');
   });
 });
