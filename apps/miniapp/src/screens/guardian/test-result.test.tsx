@@ -18,7 +18,7 @@ const view = (r = TEST_RESULT) =>
 describe('T-261 MG-03 onlayn test natijasi', () => {
   it('ball, toʻgʻri/xato/boʻsh, boʻlimlar, guruh oʻrtachasi; Q-42 — oʻrin yoʻq', () => {
     view();
-    expect(screen.getByText('82.5%')).toBeTruthy();
+    expect(screen.getByText('82,5%')).toBeTruthy();
     expect(screen.getByText(m.score.replace('{score}', '33').replace('{max}', '40'))).toBeTruthy();
     expect(screen.getByText('33')).toBeTruthy();
     expect(screen.getByText(m.wrong)).toBeTruthy();
