@@ -2,7 +2,8 @@ import { miniappMessages as t } from '@lg/i18n';
 
 export interface PickDay {
   /** `alert` — ish qolgan (davomati olinmagan). */
-  tone: 'default' | 'alert';
+  /** `plain` — kunni erkin tanlash: fonsiz. */
+  tone: 'default' | 'alert' | 'plain';
   /** Ekran oʻquvchisi uchun: «22-dekabr, belgilanmagan». */
   label: string;
   /** Shu kunda bir nechta (2 va undan koʻp) — ostida nuqtalar. */
@@ -20,6 +21,7 @@ interface Props {
 
 const TONE = {
   default: 'bg-primary/10 text-text active:bg-primary/25',
+  plain: 'text-text active:bg-primary/25',
   alert: 'bg-danger-bg text-danger active:opacity-70',
   on: 'bg-primary text-primary-text',
 } as const;
