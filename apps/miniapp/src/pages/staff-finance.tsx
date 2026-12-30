@@ -21,7 +21,7 @@ import { ALL_DEBTORS, useDebtors } from '../data/staff-debtors.js';
 import { type StaffMenuItem, staffMenuFor } from '../data/staff-menu.js';
 import type { PayTarget } from '../data/use-pay-form.js';
 import { ExpenseView } from '../screens/staff/expense.js';
-import { FinanceView, MoneyDebtors, MoneyHomeView } from '../screens/staff/finance.js';
+import { DebtHero, FinanceView, MoneyDebtors, MoneyHomeView } from '../screens/staff/finance.js';
 import { MenuRows, quickActions } from '../screens/staff/more.js';
 import { useOpenFile } from '../data/open-file.js';
 import { useMe } from '../session/session.js';
@@ -29,8 +29,25 @@ import { DraftNotice, ErrorNotice } from './notice.js';
 import { PaySheet } from './pay-sheet.js';
 import { useFilePicker } from './use-file-picker.js';
 
-/** Birinchi uch qarzdor va toʻlov oynasi (T-561): oʻsha oyna, oʻsha takrorlanmaslik himoyasi. */
-function Debtors() {
+/** Administratorda pastda boshqa boʻlim yoʻq — koʻproq qarzdor koʻrinadi (T-582). */
+const SHOWN = { short: 3, long: 6 };
+
+/** Koʻk karta: roʻyxat bilan bitta soʻrov (keshdan). */
+function DebtorsHero() {
+  const navigate = useNavigate();
+  const { data } = useDebtors(ALL_DEBTORS);
+  if (!data) return null;
+  return (
+    <DebtHero
+      total={data.total}
+      count={data.count}
+      onAll={() => void navigate({ to: '/staff/debtors' })}
+    />
+  );
+}
+
+/** Birinchi qarzdorlar va toʻlov oynasi (T-561): oʻsha oyna, oʻsha takrorlanmaslik himoyasi. */
+function Debtors({ home = false }: { home?: boolean }) {
   const navigate = useNavigate();
   const canPay = useMe().permissions.includes('payment.create');
   const [target, setTarget] = useState<PayTarget | null>(null);
@@ -45,6 +62,8 @@ function Debtors() {
           items={query.data.items}
           total={query.data.total}
           count={query.data.count}
+          limit={home ? SHOWN.long : SHOWN.short}
+          inHero={home}
           onAll={() => void navigate({ to: '/staff/debtors' })}
           onOpen={canPay ? pay : card}
           onPay={canPay ? pay : undefined}
@@ -72,7 +91,11 @@ export function StaffFinancePage() {
   if (items.length === 0) return <ForbiddenState onHome={() => void navigate({ to: '/' })} />;
   const expense = items.filter((i) => i.key === 'addExpense');
   return (
-    <MoneyHomeView links={links} debtors={has('debtors') && <Debtors />}>
+    <MoneyHomeView
+      hero={has('debtors') && <DebtorsHero />}
+      links={links}
+      debtors={has('debtors') && <Debtors home />}
+    >
       {expense.length > 0 && <MenuRows items={expense} onOpen={open} />}
     </MoneyHomeView>
   );

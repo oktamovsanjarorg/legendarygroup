@@ -24,10 +24,11 @@ const DESK_PILL = 'desk:flex-row desk:gap-2 desk:py-1.5 desk:pl-2 desk:pr-4 desk
 /** Yonidagi balandroq karta bilan teng choʻzilganda ikonka va yozuv oʻrtada. */
 const DESK_FILL = 'desk:justify-center!';
 /** Toʻrttadan kam boʻlsa — qatorni toʻldiradi, oʻng tomonda boʻsh joy qolmaydi. */
-const FEW: Record<number, string> = {
-  1: 'grid-cols-1',
-  2: 'grid-cols-2',
-  3: 'grid-cols-2 min-[375px]:grid-cols-3',
+const FEW: Record<number, string> = { 1: 'grid-cols-1', 2: 'grid-cols-2' };
+/** Uchta va beshta — tor telefonda ham ikonka tepada, boʻsh katak qolmaydi: 3 · 3 + 2. */
+const ODD: Record<number, string> = {
+  3: 'grid-cols-3',
+  5: 'grid-cols-6 [&>*]:col-span-2 [&>*:nth-child(n+4)]:col-span-3',
 };
 const MANY = {
   grid: 'grid-cols-3 sm:grid-cols-4',
@@ -49,8 +50,9 @@ export function QuickActions({
   fill?: boolean;
 }) {
   if (items.length === 0) return null;
-  const look = oneRow ? ONE_ROW : MANY;
-  const grid = (oneRow && FEW[items.length]) || look.grid;
+  const odd = ODD[items.length];
+  const look = oneRow && !odd ? ONE_ROW : MANY;
+  const grid = odd ?? ((oneRow && FEW[items.length]) || look.grid);
   return (
     <div className={`grid gap-2 ${fill ? '' : 'desk:flex desk:flex-wrap'} ${grid}`}>
       {items.map((a) => (

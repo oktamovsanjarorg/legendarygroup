@@ -1,8 +1,8 @@
 import type { DebtorItem } from '@lg/contracts';
 import { formatMoney, formatPhone, miniappMessages as t, tidyLabel } from '@lg/i18n';
-import { ToneIcon } from '@lg/ui-tg';
+import { Avatar, ToneIcon } from '@lg/ui-tg';
 import { Bell, Phone } from 'lucide-react';
-import { PersonRow, SoftButton } from './person-row.js';
+import type { ReactNode } from 'react';
 
 const c = t.debtors;
 export const plain = (v: bigint) => formatMoney(v, { withCurrency: false });
@@ -13,14 +13,72 @@ export const overdueText = (d: DebtorItem) =>
 const lineOf = (d: DebtorItem) =>
   [
     d.group && tidyLabel(d.group),
-    overdueText(d),
+    d.overdueDays > 0 ? c.days.replace('{n}', String(d.overdueDays)) : c.notDue,
     d.archived && c.archived,
     d.remindedToday && c.reminded,
   ]
     .filter(Boolean)
     .join(' · ');
 
-/** «Gʻaniyeva Shahzoda · 46 kun oʻtdi — 1 600 000 [Toʻladi]». Moliya va Qarzdorlarda bir xil. */
+const PILL = 'rounded-[10px] bg-primary/10 px-3 py-1.5 text-sm font-semibold leading-5';
+
+/**
+ * Qarzdor qatori — Moliya va Qarzdorlarda bir xil: 1-qatorda ism va summa, 2-qatorda izoh va amal.
+ * Qatorning oʻzi bitta tugma; amallar uning ustida (tugma ichida tugma boʻlmaydi), ularning joyini
+ * 2-qatordagi koʻrinmas nusxa (`space`) egallab turadi — yozuv kattalashsa ham ustma-ust tushmaydi.
+ */
+function Row(p: {
+  d: DebtorItem;
+  line: ReactNode;
+  onOpen: () => void;
+  selected?: boolean | undefined;
+  actions?: ReactNode;
+  space?: ReactNode;
+}) {
+  return (
+    <li
+      className={`relative transition-colors ${p.selected ? 'bg-primary/10' : 'hover:bg-surface'}`}
+    >
+      <button
+        type="button"
+        aria-current={p.selected || undefined}
+        onClick={p.onOpen}
+        className="flex min-h-16 w-full items-center gap-3 px-3.5 py-2 text-left active:opacity-70"
+      >
+        <Avatar name={p.d.name} />
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          {/* Familiya sigʻmasa summa pastga tushadi — soʻz oʻrtasidan uzilmaydi */}
+          <span className="flex flex-wrap items-start gap-x-2">
+            {/* `line-clamp` ichkarida: tashqaridagining eng kichik eni — eng uzun soʻz */}
+            <span className="max-w-full grow basis-0">
+              <span className="line-clamp-2 text-base leading-snug font-semibold break-words text-text">
+                {p.d.name}
+              </span>
+            </span>
+            <span className="ml-auto shrink-0 text-base leading-snug font-bold text-danger tabular-nums">
+              {plain(BigInt(p.d.debt))}
+            </span>
+          </span>
+          <span className="flex min-h-8 flex-wrap items-center gap-x-2">
+            <span className="min-w-0 grow basis-[8em] text-sm break-words text-warning">
+              {p.line}
+            </span>
+            {p.space && (
+              <span
+                aria-hidden
+                className="invisible ml-auto flex min-h-8 shrink-0 items-center gap-1.5"
+              >
+                {p.space}
+              </span>
+            )}
+          </span>
+        </span>
+      </button>
+      {p.actions && <span className="absolute right-3.5 bottom-0.5 flex gap-1.5">{p.actions}</span>}
+    </li>
+  );
+}
+
 export const DebtorRow = (p: {
   d: DebtorItem;
   onOpen: () => void;
@@ -30,18 +88,22 @@ export const DebtorRow = (p: {
   onRemind?: (() => void) | undefined;
   selected?: boolean;
 }) => (
-  <PersonRow
-    name={p.d.name}
+  <Row
+    d={p.d}
+    line={lineOf(p.d)}
     selected={p.selected}
-    subtitle={lineOf(p.d)}
-    tone="warning"
     onOpen={p.onOpen}
-    end={
-      <>
-        <span className="text-base font-bold text-danger tabular-nums">
-          {plain(BigInt(p.d.debt))}
-        </span>
-        <span className="flex gap-1.5 empty:hidden">
+    space={
+      (p.onRemind || p.onPay) && (
+        <>
+          {p.onRemind && <span className="w-11" />}
+          {p.onPay && <span className={PILL}>{c.pay}</span>}
+        </>
+      )
+    }
+    actions={
+      (p.onRemind || p.onPay) && (
+        <>
           {p.onRemind && (
             <button
               type="button"
@@ -53,14 +115,24 @@ export const DebtorRow = (p: {
               <Bell className="size-5" aria-hidden />
             </button>
           )}
-          {p.onPay && <SoftButton label={c.pay} aria={`${c.pay}: ${p.d.name}`} onClick={p.onPay} />}
-        </span>
-      </>
+          {p.onPay && (
+            // Koʻrinishi ixcham, bosiladigan joy — 44 px
+            <button
+              type="button"
+              aria-label={`${c.pay}: ${p.d.name}`}
+              onClick={p.onPay}
+              className="flex min-h-11 items-center text-link active:opacity-70"
+            >
+              <span className={`${PILL} transition-colors hover:bg-primary/20`}>{c.pay}</span>
+            </button>
+          )}
+        </>
+      )
     }
   />
 );
 
-/** Eslatma yetib bormaydi — yonida qoʻngʻiroq tugmasi (`tel:`). */
+/** Eslatma yetib bormaydi — amal oʻrnida qoʻngʻiroq tugmasi (`tel:`). */
 export const CallRow = ({
   d,
   onOpen,
@@ -70,16 +142,13 @@ export const CallRow = ({
   onOpen: () => void;
   selected?: boolean;
 }) => (
-  <PersonRow
-    name={d.name}
+  <Row
+    d={d}
     selected={selected}
-    subtitle={
+    onOpen={onOpen}
+    line={
       <>
-        {[d.group && tidyLabel(d.group), d.archived && c.archived].filter(Boolean).join(' · ')}
-        {' · '}
-        <span className="font-bold whitespace-nowrap text-danger tabular-nums">
-          {plain(BigInt(d.debt))}
-        </span>
+        {lineOf(d)}
         {/* Kompyuterdan qoʻngʻiroq qilinmaydi — raqam koʻrinib tursin */}
         {d.guardian && (
           <span className="hidden whitespace-nowrap desk:inline">
@@ -89,13 +158,13 @@ export const CallRow = ({
         )}
       </>
     }
-    onOpen={onOpen}
-    end={
+    space={d.guardian && <span className="w-11" />}
+    actions={
       d.guardian && (
         <a
           href={`tel:${d.guardian.phone}`}
           aria-label={`${c.call}: ${d.name}`}
-          className="active:opacity-70"
+          className="grid size-11 place-items-center active:opacity-70"
         >
           <ToneIcon icon={Phone} tone="green" />
         </a>

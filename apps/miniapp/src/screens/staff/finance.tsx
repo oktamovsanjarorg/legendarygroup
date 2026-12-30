@@ -199,11 +199,25 @@ export function FinanceView(p: FinanceViewProps) {
   );
 }
 
-/** Moliyadagi qarzdorlar: birinchi uchtasi, «Toʻladi» qatorning oʻzida; qolgani — «Hammasi N». */
+/** Koʻk karta — `finance.view` yoʻq xodimga: faqat qarz, tushum va foydasiz. */
+export const DebtHero = (p: { total: bigint; count: number; onAll: () => void }) => (
+  <HeroCard
+    cells={[
+      { key: 'sum', value: plain(p.total), label: t.debtors.owed, onClick: p.onAll },
+      { key: 'n', value: String(p.count), label: t.debtors.people, onClick: p.onAll },
+    ]}
+  />
+);
+
+/** Moliyadagi qarzdorlar: birinchi bir nechtasi, «Toʻladi» qatorning oʻzida; qolgani — «Hammasi N». */
 export function MoneyDebtors(p: {
   items: readonly DebtorItem[];
   total: bigint;
   count: number;
+  /** Nechtasi koʻrinadi. */
+  limit: number;
+  /** Jami summa sarlavhada emas, tepadagi kartada (`DebtHero`). */
+  inHero?: boolean;
   onAll: () => void;
   onOpen: (d: DebtorItem) => void;
   onPay?: ((d: DebtorItem) => void) | undefined;
@@ -216,10 +230,10 @@ export function MoneyDebtors(p: {
     );
   return (
     <Section
-      title={c.debtors.replace('{sum}', plain(p.total))}
+      title={p.inHero ? t.debtors.title : c.debtors.replace('{sum}', plain(p.total))}
       action={{ label: c.allDebtors.replace('{n}', String(p.count)), onClick: p.onAll }}
     >
-      {p.items.slice(0, 3).map((d) => (
+      {p.items.slice(0, p.limit).map((d) => (
         <DebtorRow
           key={d.id}
           d={d}
@@ -233,6 +247,7 @@ export function MoneyDebtors(p: {
 
 /** Foydani koʻrish ruxsati yoʻq xodimda «Moliya»: tushum va foydasiz, faqat pul ishlari (T-545). */
 export function MoneyHomeView(p: {
+  hero?: ReactNode;
   links: readonly QuickAction[];
   debtors?: ReactNode;
   children?: ReactNode;
@@ -240,6 +255,7 @@ export function MoneyHomeView(p: {
   return (
     <main className="flex flex-col gap-4 px-3.5 pt-3 pb-3">
       <h1 className="px-1 text-2xl font-bold text-text">{c.title}</h1>
+      {p.hero}
       <div className="desk:@container">
         <div className="flex flex-col gap-4 @2xl:grid @2xl:grid-cols-2 @2xl:grid-rows-[auto_1fr] @2xl:items-start @2xl:gap-5">
           <QuickActions oneRow fill items={p.links} />
