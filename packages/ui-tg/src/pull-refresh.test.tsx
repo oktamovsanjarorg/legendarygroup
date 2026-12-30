@@ -1,11 +1,12 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { canStartPull, PULL_THRESHOLD, pullDistance } from './pull-gesture.js';
-import { PULL_MAX_MS, PULL_MIN_MS, PullToRefresh } from './pull-refresh.js';
+import { canStartPull, PULL_MAX, PULL_THRESHOLD, pullDistance } from './pull-gesture.js';
+import { PULL_DONE_MS, PULL_MAX_MS, PULL_MIN_MS, PullToRefresh } from './pull-refresh.js';
 import { TelegramProvider } from './provider.js';
 import { createFakeWebApp, type FakeWebApp } from './testing.js';
 
+const badge = () => document.querySelector<HTMLElement>('[data-pull-spinner]')!;
 const send = (type: string, y: number, x = 100) => {
   const e = new Event(type, { bubbles: true, cancelable: true });
   Object.defineProperty(e, 'touches', {
@@ -40,7 +41,7 @@ afterEach(() => {
 });
 
 describe('PullToRefresh (T-590)', () => {
-  it('chegaradan oʻtsa bir marta yangilaydi va tebranadi; yarmida — yoʻq', async () => {
+  it('chegaradan oʻtib qoʻyilsa yangilaydi va tebranadi, ✓ chiqadi; yarmida — yoʻq', async () => {
     const refresh = vi.fn(async () => null);
     const wa = view(refresh);
     pull(60);
@@ -52,10 +53,22 @@ describe('PullToRefresh (T-590)', () => {
     // yangilanayotganda ikkinchi tortish hisobga olinmaydi
     pull(400);
     expect(refresh).toHaveBeenCalledTimes(1);
+    expect(badge().dataset['phase']).toBe('spin');
     await act(() => vi.advanceTimersByTimeAsync(PULL_MIN_MS));
+    expect(badge().dataset['phase']).toBe('done');
+    await act(() => vi.advanceTimersByTimeAsync(PULL_DONE_MS));
     expect(screen.queryByRole('status')).toBeNull();
     act(() => void pull(400));
     expect(refresh).toHaveBeenCalledTimes(2);
+  });
+
+  it('yangilanmasa ✓ chiqmaydi', async () => {
+    view(async () => t.states.refreshOffline);
+    act(() => void pull(400));
+    await act(() => vi.advanceTimersByTimeAsync(PULL_MIN_MS));
+    expect(badge().dataset['phase']).toBe('spin');
+    expect(screen.getByRole('status').textContent).toBe(t.states.refreshOffline);
+    expect(badge().style.opacity).toBe('0');
   });
 
   it('javob kelmasa 10 soniyada yopiladi va aytadi', async () => {
@@ -102,6 +115,6 @@ describe('PullToRefresh (T-590)', () => {
   it('qarshilik: masofa barmoqdan sekin oʻsadi', () => {
     expect(pullDistance(3)).toBe(0);
     expect(pullDistance(100)).toBeLessThan(PULL_THRESHOLD);
-    expect(pullDistance(1000)).toBeLessThanOrEqual(120);
+    expect(pullDistance(1000)).toBeLessThanOrEqual(PULL_MAX);
   });
 });

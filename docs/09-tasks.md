@@ -1930,5 +1930,6 @@
 
 - **Sabab (egasi, 2026-12-30):** «Ekranni pastga tortganda yangilanish effectlarini qoʻsh». **Talablar:** 11-ux §4.13 · **Bajaruvchi:** Claude
 - **Bajarildi:** `packages/ui-tg/pull-refresh*` (imo-ishora, doiracha, tebranish), `page-pull.tsx` (qaysi sahifada), `data/refresh-page.ts` (faol soʻrovlarni qayta olish, xatoda eski maʼlumot qoladi).
+- **Koʻrinish (egasi tanlagan 1-variant):** oq doira (46 px), toʻladigan halqa va strelka → aylanish → yashil ✓; tebranish qoʻyib yuborilganda; yangilanmasa ✓ chiqmaydi.
 - **Tekshirilmagan:** haqiqiy telefon (brauzer emulyatsiyasida sinalgan).
 - Testlar: `pull-refresh.test.tsx`, `refresh-page.test.ts`, e2e `miniapp/pull-refresh.spec.ts`.
