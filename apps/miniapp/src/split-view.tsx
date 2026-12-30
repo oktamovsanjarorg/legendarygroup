@@ -4,6 +4,7 @@ import { Outlet } from '@tanstack/react-router';
 import { MousePointerClick } from 'lucide-react';
 import type { RoleCode } from '@lg/contracts';
 import { Suspense, useEffect, useRef, useState } from 'react';
+import { NarrowList } from './desk/pane.js';
 import { chat, family, staff, teacher } from './role-bundles.js';
 
 interface Split {
@@ -25,7 +26,12 @@ interface Split {
 
 /** Keng ekranda ro'yxat + tafsilot (T-164): qaysi ro'yxat qaysi ekranlar bilan yonma-yon. */
 export const SPLITS: readonly Split[] = [
-  { list: '/staff/search', List: staff('StaffSearchPage'), details: ['/staff/student/'] },
+  {
+    list: '/staff/search',
+    List: staff('StaffSearchPage'),
+    details: ['/staff/student/'],
+    wide: true,
+  },
   {
     list: '/staff/debtors',
     List: staff('StaffDebtorsPage'),
@@ -190,6 +196,9 @@ function useShowSelected(path: string | null) {
   return ref;
 }
 
+/** Kompyuterda sahifa eni: hamma joyda chapdan boshlanadi, eng ko'pi 1440 px. */
+export const PAGE_WIDTH = 'w-full max-w-[1440px] grow px-4 py-3';
+
 const PANE = 'sticky top-14 h-[calc(100vh-3.5rem)] shrink-0 overflow-y-auto border-r border-border';
 /** Roʻyxat kengligi ekranga qarab: 1024 px da tafsilotga ham joy qoladi. */
 const LIST = 'w-[340px] xl:w-[360px] min-[1400px]:w-[400px]';
@@ -199,8 +208,7 @@ const YIELD = 'group-data-[panel]/desk:max-2xl:hidden';
 
 function listLook(split: Split, detail: boolean) {
   if (split.Pick) return { box: `${PANE} w-[360px]`, body: 'h-full shrink-0' };
-  if (split.wide && !detail)
-    return { box: 'min-w-0 flex-1', body: 'mx-auto w-full max-w-5xl grow px-4 py-3' };
+  if (split.wide && !detail) return { box: 'min-w-0 flex-1', body: PAGE_WIDTH };
   return {
     box: `${PANE} ${split.roomy ? ROOMY : LIST} ${detail ? YIELD : ''}`,
     body: 'shrink-0 grow px-2',
@@ -220,9 +228,11 @@ export function SplitView(p: { split: Split; detail: boolean; path: string }) {
       <section ref={list} aria-label={t.split.list} className={`flex flex-col ${look.box}`}>
         <div className={look.body}>
           <PassiveControls active={detail}>
-            <Suspense fallback={<LoadingState />}>
-              <List key={split.list} />
-            </Suspense>
+            <NarrowList.Provider value={detail}>
+              <Suspense fallback={<LoadingState />}>
+                <List key={split.list} />
+              </Suspense>
+            </NarrowList.Provider>
           </PassiveControls>
         </div>
         {!detail && <DeskActionBar />}

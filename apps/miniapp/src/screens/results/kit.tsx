@@ -6,6 +6,7 @@ import {
   Segmented,
   StatusChip,
   useMainButton,
+  useWide,
 } from '@lg/ui-tg';
 import { CalendarDays } from 'lucide-react';
 import type { Span } from '../../data/results.js';
@@ -149,10 +150,12 @@ export interface FileProps {
  * `inline` — sahifa ichida ham koʻrinadigan tugma va izoh (egasi MainButton'ni topa olmadi).
  */
 export function FileMenu(p: FileProps & { inline?: boolean }) {
-  useMainButton({ text: u.bot, loading: p.busy, onClick: p.onSend });
+  // Kompyuterda sahifa ichidagi tugma bor — pastda ikkinchi marta chiqmaydi.
+  const twice = useWide() && !!p.inline;
+  useMainButton({ text: u.bot, loading: p.busy, onClick: p.onSend, visible: !twice });
   if (!p.inline) return null;
   return (
-    <div className="flex flex-col gap-1 px-1">
+    <div className="flex flex-col gap-1 px-1 desk:max-w-sm">
       <PrimaryButton onClick={p.onSend} disabled={p.busy}>
         {u.bot}
       </PrimaryButton>

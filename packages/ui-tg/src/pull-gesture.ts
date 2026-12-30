@@ -1,5 +1,5 @@
 /**
- * «Pastga tortib yangilash» imo-ishorasi (T-589). Faqat teginish (`touch*`) — sichqoncha bilan
+ * «Pastga tortib yangilash» imo-ishorasi (T-590). Faqat teginish (`touch*`) — sichqoncha bilan
  * ishlamaydi. `touchmove` passiv emas, lekin u faqat sahifa tepasida boshlangan teginishga, shu
  * teginish davomida ulanadi: oddiy surilish sekinlashmaydi.
  */

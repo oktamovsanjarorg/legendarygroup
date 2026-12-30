@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { refreshPage } from './data/refresh-page.js';
 
 /**
- * Pastga tortish ishlamaydigan sahifalar (T-589): yozishma va yordamchi, davomat/baho/ball
+ * Pastga tortish ishlamaydigan sahifalar (T-590): yozishma va yordamchi, davomat/baho/ball
  * kiritish, yangi va tahrirlash shakllari — yozilgani yoʻqolmasin.
  */
 const NO_PULL = [

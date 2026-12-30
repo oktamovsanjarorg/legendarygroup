@@ -19,7 +19,7 @@ async function watched(next: () => Promise<string>) {
 
 afterEach(() => void vi.unstubAllGlobals());
 
-describe('refreshPage (T-589)', () => {
+describe('refreshPage (T-590)', () => {
   it('ochiq soʻrovni qayta oladi', async () => {
     const { client, observer } = await watched(async () => 'yangi');
     expect(await refreshPage(client)).toBeNull();

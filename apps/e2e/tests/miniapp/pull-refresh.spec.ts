@@ -55,7 +55,7 @@ const countApi = (page: Page) => {
   return seen;
 };
 
-test.describe('Mini App: pastga tortib yangilash (T-589)', () => {
+test.describe('Mini App: pastga tortib yangilash (T-590)', () => {
   test('tortilsa maʼlumot qayta olinadi, ilova qayta yuklanmaydi; ketma-ket ikki marta', async ({
     page,
   }) => {

@@ -1,5 +1,16 @@
+import { Users } from 'lucide-react';
 import { formatMoney, formatMonthList, miniappMessages as t } from '@lg/i18n';
-import { FilterBar, HeroCard, ListItem, Pills, SearchField, Section, StatusChip } from '@lg/ui-tg';
+import {
+  FilterBar,
+  FilterSelect,
+  HeroCard,
+  ListItem,
+  Pills,
+  SearchField,
+  Section,
+  StatusChip,
+  useWide,
+} from '@lg/ui-tg';
 import { untilText } from '../../data/day-text.js';
 import type { GroupPay, GroupPayRow } from '../../data/group-pay.js';
 import { EmptyRow, Pair } from './form-kit.js';
@@ -174,6 +185,29 @@ const Found = ({ items, p }: { items: readonly StudentHit[]; p: GroupPayViewProp
   </Section>
 );
 
+/** Telefonda — chiplar; kompyuterda koʻp guruh kesilib qolmasligi uchun bitta roʻyxat. */
+function GroupPick({ p }: { p: GroupPayViewProps }) {
+  const options = p.groups.map((x) => ({ value: x.id, label: x.name }));
+  if (useWide())
+    return (
+      <span className="self-start [&>label]:h-11 [&>label]:text-[15px]">
+        <FilterSelect
+          label={g.group}
+          icon={Users}
+          value={p.groupId ?? ''}
+          defaultValue=""
+          options={options}
+          onChange={p.onGroup}
+        />
+      </span>
+    );
+  return (
+    <FilterBar label={g.group}>
+      <Pills label={g.group} value={p.groupId ?? ''} options={options} onChange={p.onGroup} />
+    </FilterBar>
+  );
+}
+
 /**
  * T-560 Toʻlovlar (T-225 asosida): oy va guruh → kim toʻlagan, kim qarzdor. «Toʻladi» ham, ism ham
  * bir xil toʻlov oynasini ochadi; toʻlagan oʻquvchida — qaysi kungacha toʻlangani.
@@ -201,14 +235,7 @@ export function GroupPayView(p: GroupPayViewProps) {
         </div>
       ) : (
         <>
-          <FilterBar label={g.group}>
-            <Pills
-              label={g.group}
-              value={p.groupId ?? ''}
-              options={p.groups.map((x) => ({ value: x.id, label: x.name }))}
-              onChange={p.onGroup}
-            />
-          </FilterBar>
+          <GroupPick p={p} />
           {p.data && <GroupList d={p.data} p={p} />}
         </>
       )}

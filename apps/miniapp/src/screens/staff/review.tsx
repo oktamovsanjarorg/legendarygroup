@@ -7,6 +7,7 @@ import {
   useHaptic,
   useMainButton,
   useSecondaryButton,
+  useWide,
 } from '@lg/ui-tg';
 import { AlertTriangle, Info, Lock } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
@@ -95,10 +96,14 @@ function ReviewHeader({
   position: number;
   total: number;
 }) {
+  const wide = useWide();
+  // Kompyuterda sahifa sarlavhasi bor — ism ikkinchi darajali sarlavha.
+  const Name = wide ? 'h2' : 'h1';
   return (
     <>
+      {wide && <h1 className="px-1 text-2xl font-bold text-text">{t.review.title}</h1>}
       <header className="flex items-baseline justify-between px-1">
-        <h1 className="text-2xl font-bold text-text">{item.studentName}</h1>
+        <Name className="text-2xl font-bold text-text">{item.studentName}</Name>
         <span className="text-sm tabular-nums text-text-muted">
           {t.review.position.replace('{i}', String(position)).replace('{n}', String(total))}
         </span>
@@ -148,6 +153,7 @@ function ReviewScreen({ item, position, total, busy, onApprove, onReject }: Prop
   const [amount, setAmount] = useState<bigint | null>(item?.amount ?? null);
   const [rejecting, setRejecting] = useState(false);
   const h = useHaptic();
+  const wide = useWide();
   const locked = Boolean(item?.lockedBy);
   useMainButton({
     text: t.review.approve,
@@ -162,7 +168,13 @@ function ReviewScreen({ item, position, total, busy, onApprove, onReject }: Prop
     disabled: locked || busy,
     visible: item !== null,
   });
-  if (!item) return <EmptyState title={t.review.empty} hint={t.review.emptyHint} />;
+  if (!item)
+    return (
+      <>
+        {wide && <h1 className="px-4.5 pt-3 text-2xl font-bold text-text">{t.review.title}</h1>}
+        <EmptyState title={t.review.empty} hint={t.review.emptyHint} />
+      </>
+    );
   const reject = (reason: string) => {
     setRejecting(false);
     h.warning();

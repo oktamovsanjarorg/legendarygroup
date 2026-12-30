@@ -41,3 +41,22 @@ body {
 html:has([data-action-bar]) {
   scroll-padding-bottom: 104px;
 }
+
+/* Kompyuter (900 px dan keng): bitta o'lcham va bitta shrift; telefonda hech narsa o'zgarmaydi. */
+@media (min-width: 900px) {
+  main > h1,
+  main > header h1 {
+    font-size: 26px;
+    line-height: 1.25;
+    font-weight: 700;
+  }
+  /* Klaviatura (Tab) hoshiyasi hamma joyda ko'k 2 px. */
+  :focus-visible:not([tabindex='-1']) {
+    outline: 2px solid var(--lg-primary);
+    outline-offset: 2px;
+  }
+  /* Xabarlar ham ilovaning shriftida. */
+  .msg-fon {
+    font-family: var(--font-sans);
+  }
+}

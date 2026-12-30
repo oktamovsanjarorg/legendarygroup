@@ -126,7 +126,7 @@ function usePull(p: Props, parts: Parts) {
 }
 
 /**
- * Sahifa tepasida pastga tortilsa — yangilanadi (T-589). Butun ilova qayta yuklanmaydi: nima
+ * Sahifa tepasida pastga tortilsa — yangilanadi (T-590). Butun ilova qayta yuklanmaydi: nima
  * yangilanishini `onRefresh` hal qiladi, mazmun joyida turadi.
  */
 export function PullToRefresh(p: Props) {

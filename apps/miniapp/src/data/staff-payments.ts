@@ -4,6 +4,7 @@ import type {
   InvoiceWithLines,
   PaymentDetail,
   PaymentHistory,
+  PaymentHistoryQueryInput,
   PaymentMethod,
   PaymentView,
   StudentLedgerSummary,
@@ -21,20 +22,32 @@ export const monthEnd = (period: string): string =>
     .toISOString()
     .slice(0, 10);
 
+export interface PaymentSort {
+  key: NonNullable<PaymentHistoryQueryInput['sort']>;
+  dir: 'asc' | 'desc';
+}
+/** Eng yangisi birinchi — server sukuti. */
+export const NEWEST: PaymentSort = { key: 'date', dir: 'desc' };
+
 /** MS-24 markaz to'lovlari — oy bo'yicha. */
 export function usePaymentHistory(
   period: string,
   method: PaymentMethod | null,
   view: 'paid' | 'cancelled',
+  sort: PaymentSort = NEWEST,
 ) {
   const api = useApi();
   return useInfiniteQuery({
-    queryKey: [...KEY, 'history', period, method, view],
+    queryKey: [...KEY, 'history', period, method, view, sort.key, sort.dir],
     initialPageParam: '',
     queryFn: ({ pageParam }) => {
       const q = new URLSearchParams({ from: `${period}-01`, to: monthEnd(period) });
       q.set('view', view);
       if (method) q.set('method', method);
+      if (sort.key !== NEWEST.key || sort.dir !== NEWEST.dir) {
+        q.set('sort', sort.key);
+        q.set('dir', sort.dir);
+      }
       if (pageParam) q.set('cursor', pageParam);
       return api.request<PaymentHistory>(`/billing/payments/history?${q.toString()}`);
     },
@@ -43,6 +56,7 @@ export function usePaymentHistory(
       items: d.pages.flatMap((p) => p.items),
       total: BigInt(d.pages[0]?.total ?? '0'),
       counts: d.pages[0]?.counts ?? { paid: 0, cancelled: 0 },
+      byMethod: d.pages[0]?.byMethod,
     }),
     placeholderData: keepPreviousData,
   });

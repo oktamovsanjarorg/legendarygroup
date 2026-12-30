@@ -1920,9 +1920,15 @@
 - **Cheklov:** saqlab boʻlingan ballni boshqa oʻquvchiga koʻchirish bu vazifaga kirmaydi.
 - Testlar: `name-memory.int.test.ts`, `tests-map.test.ts`, `teacher-excel-import.test.tsx`.
 
-### ✅ T-589 · Mini App: pastga tortib yangilash
+### ✅ T-589 · Kompyuter koʻrinishi, 1-qism: umumiy jadval, Qarzdorlar, Oʻquvchilar, Toʻlovlar tarixi
 
-- **Sabab (egasi, 2026-12-30):** «Ekranni pastga tortganda yangilanish effectlarini qoʻsh». **Talablar:** 11-ux §4.12 · **Bajaruvchi:** Claude
+- **Sabab (egasi, 2026-12-30):** kompyuterda dastur koʻrinishi ayrim joylarda yoqmaydi; 01–08 maketlar tasdiqlandi. **Talablar:** 11-ux §4.11–12 · **Bajaruvchi:** Claude
+- **Bajarildi:** umumiy sahifa qismlari va `DataTable` (`packages/ui-tg`), uch sahifa jadvalda, qarzdorlar va toʻlovlar tarixida server tartibi (`sort`, `dir`; toʻlovlarda usul boʻyicha jami `byMethod`), sana maydoni, yon menyu, fokus chizigʻi va boshqa aniq kamchiliklar. Telefon koʻrinishi oʻzgarmadi. Migratsiya yoʻq.
+- **Qoldi:** qolgan maketlardagi sahifalar — keyingi qismlarda.
+
+### ✅ T-590 · Mini App: pastga tortib yangilash
+
+- **Sabab (egasi, 2026-12-30):** «Ekranni pastga tortganda yangilanish effectlarini qoʻsh». **Talablar:** 11-ux §4.13 · **Bajaruvchi:** Claude
 - **Bajarildi:** `packages/ui-tg/pull-refresh*` (imo-ishora, doiracha, tebranish), `page-pull.tsx` (qaysi sahifada), `data/refresh-page.ts` (faol soʻrovlarni qayta olish, xatoda eski maʼlumot qoladi).
 - **Tekshirilmagan:** haqiqiy telefon (brauzer emulyatsiyasida sinalgan).
 - Testlar: `pull-refresh.test.tsx`, `refresh-page.test.ts`, e2e `miniapp/pull-refresh.spec.ts`.

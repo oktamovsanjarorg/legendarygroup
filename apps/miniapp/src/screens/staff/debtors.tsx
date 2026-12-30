@@ -14,7 +14,8 @@ import {
 import { Phone } from 'lucide-react';
 import { useState } from 'react';
 import type { DebtorFilter, DebtorsData } from '../../data/staff-debtors.js';
-import { CallRow, DebtorRow, overdueText, plain } from './debtor-row.js';
+import { CallRow, DebtorRow, mayRemind, overdueText, plain } from './debtor-row.js';
+import { DebtorsTable } from './debtors-table.js';
 import { Pair } from './form-kit.js';
 import { SoftButton } from './person-row.js';
 
@@ -62,6 +63,8 @@ export interface DebtorsViewProps {
   desk?: { openId: string | undefined } | undefined;
   /** Yana bor bo'lsa. */
   onMore?: (() => void) | undefined;
+  /** Kompyuterda roʻyxat butun enda — jadval (tafsilot ochilsa — ixcham qatorlar). */
+  table?: boolean;
 }
 
 /** Muddatlar soni bilan; boʻshi chiqmaydi (tanlangani qoladi). */
@@ -95,8 +98,6 @@ function RemindAll({ p }: { p: DebtorsViewProps }) {
     </>
   );
 }
-
-const mayRemind = (d: DebtorItem) => d.canRemind && !d.remindedToday && !d.archived;
 
 interface ListProps {
   p: DebtorsViewProps;
@@ -186,6 +187,10 @@ function Head({ p }: { p: DebtorsViewProps }) {
  * Kompyuterda botda yoʻqlar — oʻng ustunda; qator bosilsa oʻquvchi kartasi yonida ochiladi.
  */
 export function DebtorsView(p: DebtorsViewProps) {
+  return p.table ? <DebtorsTable {...p} /> : <DebtorsList {...p} />;
+}
+
+function DebtorsList(p: DebtorsViewProps) {
   const [openId, setOpenId] = useState<string | null>(null);
   const { items } = p.data;
   const inBot = items.filter((d) => d.canRemind);

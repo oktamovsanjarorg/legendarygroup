@@ -39,7 +39,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('PullToRefresh (T-589)', () => {
+describe('PullToRefresh (T-590)', () => {
   it('chegaradan oʻtsa bir marta yangilaydi va tebranadi; yarmida — yoʻq', async () => {
     const refresh = vi.fn(async () => null);
     const wa = view(refresh);

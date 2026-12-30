@@ -1,4 +1,10 @@
-import type { PaymentHistoryItem, PaymentMethod, PaymentView, UnpaidItem } from '@lg/contracts';
+import type {
+  PaymentHistory,
+  PaymentHistoryItem,
+  PaymentMethod,
+  PaymentView,
+  UnpaidItem,
+} from '@lg/contracts';
 import { formatDateTime, formatMoney, formatPeriod, miniappMessages as t, toYmd } from '@lg/i18n';
 import {
   InlineButton,
@@ -6,6 +12,7 @@ import {
   MoneyText,
   Section,
   Segmented,
+  type SortState,
   StatusChip,
   TextArea,
   useMainButton,
@@ -13,13 +20,20 @@ import {
 import { FileText, Undo2, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { untilText } from '../../data/day-text.js';
+import type { PaymentSort } from '../../data/staff-payments.js';
 import { EmptyRow, Fields, InfoSection, Pair, Screen } from './form-kit.js';
 import { PeriodBar } from './kit.js';
 import { rangeText } from './pay-months.js';
+import { PaymentsTable } from './payments-table.js';
 
 const c = t.staffPayments;
 const ALL = 'all';
-const METHODS = ['cash', 'card', 'bank', 'other'] as const satisfies readonly PaymentMethod[];
+export const METHODS = [
+  'cash',
+  'card',
+  'bank',
+  'other',
+] as const satisfies readonly PaymentMethod[];
 
 /** BR-40: «01.12.2026 — 31.12.2026»; eski to'lovlarda — yo'q. */
 export const coverText = (x: { coversFrom: string | null; coversUntil: string | null }) =>
@@ -66,9 +80,17 @@ export interface PaymentsViewProps {
   /** Toʻlov oynasi (ruxsat boʻlsa). */
   onPay?: ((who: { id: string; name: string }) => void) | undefined;
   onMore: () => void;
+  /** Kompyuterda roʻyxat butun enda — jadval. */
+  table?: boolean;
+  sort?: PaymentSort | undefined;
+  onSort?: ((s: PaymentSort) => void) | undefined;
+  /** Usul boʻyicha jami (shu oy, usul tanlovidan qatʼi nazar). */
+  byMethod?: PaymentHistory['byMethod'] | undefined;
+  /** «Toʻlov kiritish» (ruxsat boʻlsa). */
+  onNew?: (() => void) | undefined;
 }
 
-const cancelledRow = (i: PaymentHistoryItem) =>
+export const cancelledRow = (i: PaymentHistoryItem) =>
   [
     i.cancelledAt && c.cancelledOn.replace('{time}', formatDateTime(new Date(i.cancelledAt))),
     i.cancelReason,
@@ -122,6 +144,9 @@ function HistoryRows(p: PaymentsViewProps) {
 
 /** MS-24 Toʻlovlar tarixi: toʻlaganlar · toʻlamaganlar · bekor qilinganlar (oy boʻyicha). */
 export function PaymentsView(p: PaymentsViewProps) {
+  // Jadvaldan yuqorida: toʻlov yonida ochilib yopilganda ham tartib qoladi.
+  const [unpaidSort, setUnpaidSort] = useState<SortState>({ key: 'name', dir: 'asc' });
+  if (p.table) return <PaymentsTable {...p} unpaidSort={unpaidSort} onUnpaidSort={setUnpaidSort} />;
   return (
     <Screen title={c.title}>
       <Pair
