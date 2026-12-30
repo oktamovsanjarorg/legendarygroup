@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ActionSheet } from './action-sheet.js';
 import { BottomSheet } from './bottom-sheet.js';
+import { QrCode } from './qr-code.js';
 
 function screenIs(wide: boolean) {
   vi.stubGlobal('matchMedia', (q: string) => ({
@@ -65,6 +66,28 @@ describe('T-558: kompyuterda oyna klaviatura bilan', () => {
   it('amallar oynasi ham fokusni oladi', () => {
     render(<ActionSheet open actions={[]} cancelLabel="Bekor qilish" onClose={vi.fn()} />);
     expect(document.activeElement).toBe(screen.getByRole('dialog'));
+  });
+
+  it('kattalashtirilgan QR ustida Esc — faqat QR yopiladi, ostidagi oyna qoladi', async () => {
+    const onClose = vi.fn();
+    render(
+      <BottomSheet label="Taklif" onClose={onClose}>
+        <QrCode
+          value="https://t.me/x"
+          label="QR"
+          title="QR"
+          closeLabel="Yopish"
+          failedText="Xato"
+        />
+      </BottomSheet>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'QR' }));
+    expect(screen.getAllByRole('dialog')).toHaveLength(2);
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledOnce();
   });
 });
 

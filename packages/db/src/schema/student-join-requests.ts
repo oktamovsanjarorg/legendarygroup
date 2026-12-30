@@ -10,6 +10,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import { createdAt, oneOf, primaryUuid, tstz } from './common.js';
+import { joinInvites } from './join-invites.js';
 import { students } from './students.js';
 import { users } from './users.js';
 
@@ -31,6 +32,8 @@ export const studentJoinRequests = pgTable(
     /** `false` — raqam qoʻlda yozilgan (Telegram tasdiqlamagan, Q-130). */
     phoneVerified: boolean('phone_verified').notNull(),
     status: text('status', { enum: STUDENT_JOIN_STATUSES }).notNull().default('pending'),
+    /** T-558: qaysi havola (QR) orqali kelgan — xodimga oʻsha oʻquvchi yoki guruh taklif qilinadi. */
+    inviteId: uuid('invite_id').references(() => joinInvites.id, { onDelete: 'set null' }),
     studentId: uuid('student_id').references(() => students.id, { onDelete: 'set null' }),
     resolvedBy: uuid('resolved_by').references(() => users.id, { onDelete: 'restrict' }),
     resolvedAt: tstz('resolved_at'),

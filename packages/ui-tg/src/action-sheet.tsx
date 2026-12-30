@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { useDialogFocus } from './dialog-keys.js';
-import { useEscape } from './use-escape.js';
+import { useDialogFocus, useTopEscape } from './dialog-keys.js';
 
 export interface SheetAction {
   label: string;
@@ -31,7 +30,7 @@ export function ActionSheet({ open, ...p }: Props) {
 
 function Sheet({ title, actions, cancelLabel, onClose, children }: Omit<Props, 'open'>) {
   const ref = useDialogFocus();
-  useEscape(onClose);
+  useTopEscape(true, onClose);
   return (
     <div
       className="fixed inset-0 z-40 flex flex-col justify-end bg-black/40 desk:items-center desk:justify-center"

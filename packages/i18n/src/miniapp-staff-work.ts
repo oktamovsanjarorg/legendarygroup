@@ -45,7 +45,7 @@ export const staffWorkMessages = {
   /** T-229: botga havolasiz kelgan oʻquvchilar — «Bugun» → «Qabul». */
   joinReq: {
     title: 'Yangi oʻquvchilar',
-    hint: 'Botga havolasiz kelib, ism va raqamini qoldirgan. Bazadagi oʻquvchiga bogʻlang yoki guruhga qoʻshing.',
+    hint: 'Botga kirib, ism va raqamini qoldirgan. Bazadagi oʻquvchiga bogʻlang yoki guruhga qoʻshing.',
     empty: 'Yangi soʻrov yoʻq',
     emptyHint: 'Kimdir botga havolasiz kirib raqam qoldirsa, shu yerda chiqadi.',
     typed: 'raqam qoʻlda yozilgan',

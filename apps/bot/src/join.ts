@@ -1,9 +1,11 @@
 import { JoinFullName } from '@lg/contracts';
 import { botMessages as t } from '@lg/i18n';
-import { type Bot, type Context, InlineKeyboard } from 'grammy';
+import { type Bot, type Context, InlineKeyboard, InputFile } from 'grammy';
+import QRCode from 'qrcode';
 import type { BotStore } from './dedupe.js';
 import { escapeHtml, shareKeyboard, TYPE_PHONE_CB } from './keyboards.js';
 import type { InternalApi } from './internal-api.js';
+import { joinInviteOf, rememberJoinInvite } from './join-invite-store.js';
 
 const DAY_S = 24 * 60 * 60;
 /** Yozilgan ism-familiya (raqam kelguncha). */
@@ -14,6 +16,12 @@ const awaitKey = (tg: number): string => `join:await:${tg}`;
 export const INVITE_CB = 'inv:me';
 export const inviteButton = (kb: InlineKeyboard): InlineKeyboard =>
   kb.row().text(t.join.inviteButton, INVITE_CB);
+
+/** Ismi havoladan maʼlum (T-558) — soʻralmaydi. */
+export async function rememberName(store: BotStore, tg: number, name: string): Promise<void> {
+  await store.del(awaitKey(tg));
+  await store.set(nameKey(tg), name, 'EX', DAY_S);
+}
 
 interface PendingPhone {
   phone: string;
@@ -36,19 +44,32 @@ interface Submit {
   openApp: () => InlineKeyboard;
 }
 
+/** Soʻrov havolasi bilan ketadi (T-558); hal boʻlgach havola unutiladi. */
+async function sendJoin(
+  { api, store, phone, verified }: Submit,
+  from: { id: number; username?: string },
+  fullName: string,
+) {
+  const inviteToken = await joinInviteOf(store, from.id);
+  const res = await api.join({
+    telegramId: from.id,
+    username: from.username,
+    fullName,
+    phone,
+    phoneVerified: verified,
+    ...(inviteToken ? { inviteToken } : {}),
+  });
+  if (res.result !== 'pending') await rememberJoinInvite(store, from.id, null);
+  return res;
+}
+
 /** Raqam bazada ota-ona/xodimniki emas — oʻquvchi soʻrovi (T-229). Ism yoʻq — avval ism. */
 export async function submitJoin(s: Submit): Promise<void> {
-  const { ctx, api, store } = s;
+  const { ctx, store } = s;
   if (!ctx.from) return;
   const fullName = await store.get(nameKey(ctx.from.id));
   if (!fullName) return askName(ctx, store, { phone: s.phone, verified: s.verified });
-  const res = await api.join({
-    telegramId: ctx.from.id,
-    username: ctx.from.username,
-    fullName,
-    phone: s.phone,
-    phoneVerified: s.verified,
-  });
+  const res = await sendJoin(s, ctx.from, fullName);
   const hide = { remove_keyboard: true } as const;
   if (res.result === 'linked' || res.result === 'already_linked') {
     const name = escapeHtml(res.fullName ?? fullName);
@@ -144,7 +165,10 @@ async function onInvite(ctx: Context, api: InternalApi) {
     return;
   }
   const share = `https://t.me/share/url?url=${encodeURIComponent(r.url)}&text=${encodeURIComponent(t.join.shareText)}`;
-  await ctx.reply(t.join.inviteText.replace('{url}', r.url), {
+  // Ota-onasi yonida boʻlsa — havola yubormasdan, ekrandagi QR'ni koʻrsatadi
+  const qr = await QRCode.toBuffer(r.url, { type: 'png', width: 720, margin: 3 });
+  await ctx.replyWithPhoto(new InputFile(qr, 'qr.png'), {
+    caption: t.join.inviteText.replace('{url}', r.url),
     reply_markup: new InlineKeyboard().url(t.join.inviteShare, share),
   });
 }

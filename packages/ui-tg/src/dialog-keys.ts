@@ -41,3 +41,17 @@ export function useDialogFocus(open = true): RefObject<HTMLDivElement | null> {
   }, [open]);
   return ref;
 }
+
+/** Esc faqat eng ustki qatlamni yopadi, ostidagi oynani emas. */
+export function useTopEscape(open: boolean, onClose: () => void) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopImmediatePropagation();
+      onClose();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [open, onClose]);
+}

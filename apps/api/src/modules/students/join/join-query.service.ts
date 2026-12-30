@@ -1,18 +1,24 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { JoinSuggestion } from '@lg/contracts';
-import { type Database, type Transaction, users } from '@lg/db';
+import { type Database, joinInvites, type Transaction, users } from '@lg/db';
 import type { Clock } from '@lg/domain';
 import { normalizeUz } from '@lg/i18n';
 import { eq, sql } from 'drizzle-orm';
 import { CLOCK_TOKEN } from '../../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../../common/db/db.tokens.js';
+import { GroupsQueryService } from '../../org/index.js';
 import { StaffDirectoryService } from '../../rbac/index.js';
+
+export interface JoinGroup {
+  id: string;
+  name: string;
+}
 
 /** Kartani oladigan xodim: Director/Admin — hamma tugma; ustoz — faqat oʻz guruhlari. */
 export interface JoinRecipient {
   userId: string;
   manager: boolean;
-  groups: { id: string; name: string }[];
+  groups: JoinGroup[];
 }
 
 /** Qaror qiluvchi xodim: Director/Admin — hammasi; ustoz — oʻz guruhlari doirasida. */
@@ -33,6 +39,13 @@ export const STRONG_SIMILARITY = 0.6;
 /** Ustoz kartasida koʻp guruh tugmasi chat ekranini toʻldirmasin. */
 const MAX_GROUP_BUTTONS = 6;
 
+/** Havolasi bilan kelingan guruh birinchi tugma boʻladi (bir bosishda qoʻshish). */
+function invitedFirst(all: readonly JoinGroup[], invited: JoinGroup | null): JoinGroup[] {
+  const mine = invited && all.find((g) => g.id === invited.id);
+  const rest = all.filter((g) => g.id !== mine?.id);
+  return mine ? [mine, ...rest] : rest;
+}
+
 /**
  * T-229: soʻrov uchun oʻxshash oʻquvchilar (raqam aynan yoki ism oʻxshash — `pg_trgm`) va kartani
  * oluvchi xodimlar. Faqat oʻqish.
@@ -43,6 +56,7 @@ export class JoinQueryService {
     @Inject(DB_TOKEN) private readonly db: Database,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(StaffDirectoryService) private readonly staff: StaffDirectoryService,
+    @Inject(GroupsQueryService) private readonly groups: GroupsQueryService,
   ) {}
 
   /** Xodimning ismi — karta ostidagi «kim bajardi» qatori uchun. */
@@ -56,6 +70,8 @@ export class JoinQueryService {
     fullName: string,
     phone: string,
     db: Database | Transaction = this.db,
+    /** T-558: havolasi bilan kelgan oʻquvchi — ismi oʻxshamasa ham birinchi. */
+    invitedId: string | null = null,
   ): Promise<JoinSuggestion[]> {
     const name = normalizeUz(fullName);
     const today = this.clock.today();
@@ -78,8 +94,8 @@ export class JoinQueryService {
           AND (e.end_date IS NULL OR e.end_date >= ${today})
         ORDER BY e.start_date DESC LIMIT 1) cur ON true
       WHERE s.archived_at IS NULL AND s.user_id IS NULL
-        AND (s.phone = ${phone} OR similarity(s.search_name, ${name}) > 0.35)
-      ORDER BY (s.phone = ${phone}) DESC, similarity(s.search_name, ${name}) DESC
+        AND (s.id = ${invitedId} OR s.phone = ${phone} OR similarity(s.search_name, ${name}) > 0.35)
+      ORDER BY (s.id IS NOT DISTINCT FROM ${invitedId}) DESC, (s.phone = ${phone}) DESC, similarity(s.search_name, ${name}) DESC
       LIMIT 3
     `);
     return rows.map((r) => ({
@@ -88,8 +104,35 @@ export class JoinQueryService {
       groupId: r.group_id,
       groupName: r.group_name,
       byPhone: r.by_phone,
-      strong: r.by_phone || Number(r.sim) >= STRONG_SIMILARITY,
+      strong: r.id === invitedId || r.by_phone || Number(r.sim) >= STRONG_SIMILARITY,
+      ...(r.id === invitedId ? { invited: true } : {}),
     }));
+  }
+
+  /** Soʻrov kartasi uchun hammasi: havolasi boʻlsa — oʻsha oʻquvchi yoki guruh birinchi (T-558). */
+  async cardFor(req: {
+    fullName: string;
+    phone: string;
+    inviteId: string | null;
+  }): Promise<{ suggestions: JoinSuggestion[]; invitedGroup: JoinGroup | null }> {
+    const target = req.inviteId ? await this.inviteTarget(req.inviteId) : null;
+    return {
+      suggestions: await this.suggestions(
+        req.fullName,
+        req.phone,
+        this.db,
+        target?.studentId ?? null,
+      ),
+      invitedGroup: target?.group ?? null,
+    };
+  }
+
+  private async inviteTarget(id: string) {
+    const [i] = await this.db.select().from(joinInvites).where(eq(joinInvites.id, id));
+    if (!i) return null;
+    const group = i.groupId ? await this.groups.info(this.db, i.groupId) : null;
+    const open = group && group.status !== 'finished';
+    return { studentId: i.studentId, group: open ? { id: group.id, name: group.name } : null };
   }
 
   /**
@@ -109,18 +152,25 @@ export class JoinQueryService {
    * Kartani kim oladi: Director/Admin (botga ulangan) va ustozlar — oʻxshash oʻquvchi boʻlsa
    * uning guruhi ustozlari, boʻlmasa guruhi bor barcha ustozlar.
    */
-  async recipients(suggested: readonly string[]): Promise<JoinRecipient[]> {
+  async recipients(
+    suggested: readonly string[],
+    invited: JoinGroup | null = null,
+  ): Promise<JoinRecipient[]> {
     const managers = await this.staff.linkedManagerIds(['admin', 'director']);
     const allGroups = await this.currentGroups();
     const out = new Map<string, JoinRecipient>(
       managers.map((id) => [
         id,
-        { userId: id, manager: true, groups: allGroups.slice(0, MAX_GROUP_BUTTONS) },
+        {
+          userId: id,
+          manager: true,
+          groups: invitedFirst(allGroups, invited).slice(0, MAX_GROUP_BUTTONS),
+        },
       ]),
     );
-    for (const t of await this.teachers(suggested)) {
+    for (const t of await this.teachers(suggested, invited)) {
       if (out.has(t.userId)) continue;
-      out.set(t.userId, { ...t, manager: false });
+      out.set(t.userId, { ...t, groups: invitedFirst(t.groups, invited), manager: false });
     }
     return [...out.values()];
   }
@@ -157,16 +207,20 @@ export class JoinQueryService {
       WHERE g.status NOT IN ('finished', 'paused') ORDER BY g.name`);
   }
 
-  private async teachers(suggested: readonly string[]) {
+  private async teachers(suggested: readonly string[], invited: JoinGroup | null) {
     const today = this.clock.today();
-    const onlyFor = suggested.length
-      ? sql`AND g.id IN (SELECT e.group_id FROM enrollments e
+    const onlyFor = invited
+      ? sql`AND gt.teacher_id IN (SELECT x.teacher_id FROM group_teachers x
+          WHERE x.group_id = ${invited.id} AND x.from_date <= ${today}
+            AND (x.to_date IS NULL OR x.to_date >= ${today}))`
+      : suggested.length
+        ? sql`AND g.id IN (SELECT e.group_id FROM enrollments e
           WHERE e.student_id IN (${sql.join(
             suggested.map((s) => sql`${s}`),
             sql`, `,
           )})
             AND e.start_date <= ${today} AND (e.end_date IS NULL OR e.end_date >= ${today}))`
-      : sql``;
+        : sql``;
     const rows = await this.db.execute<{
       user_id: string;
       group_id: string;

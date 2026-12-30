@@ -69,7 +69,7 @@ export const botMessages = {
     pendingTyped: '⏳ Soʻrovingiz ustozga yuborildi. Ustoz tasdiqlagach shu yerga xabar keladi.',
     inviteButton: '👨‍👩‍👧 Ota-onangizni ulang',
     inviteText:
-      '👨‍👩‍👧 Bu havolani ota-onangizga yuboring — ular bosib, raqamini ulashadi va davomat, baholar, toʻlovlarni koʻradi. Havola 7 kun amal qiladi, bir marta.\n\n{url}',
+      '👨‍👩‍👧 Bu havolani ota-onangizga yuboring yoki shu QR rasmni koʻrsating: telefon kamerasini tutishadi, raqamini ulashadi va davomat, baholar, toʻlovlarni koʻradi. Havola 7 kun amal qiladi, bir marta.\n\n{url}',
     inviteShare: '📤 Ota-onamga yuborish',
     shareText:
       'Legendary Group: davomatim, baholarim va toʻlovlarni koʻrish uchun shu havolani bosing.',
@@ -83,6 +83,14 @@ export const botMessages = {
       'Bu raqam markaz bazasida boshqa akkauntga tegishli. Shu raqam bilan Telegram raqamini ulashing yoki markazga murojaat qiling.',
     requestCreated:
       'ℹ️ Soʻrov administratorga yuborildi ({phone}). Tasdiqlangach xabar beramiz.\n\nTezroq ulanish uchun: farzandingizdan yoki ustozdan ilovadagi «Ota-onani taklif qilish» havolasini soʻrang.',
+  },
+  /** T-558: oʻquvchining oʻzi yoki guruh uchun havola (`st_…`, `g_…`). */
+  joinInvite: {
+    student:
+      '🎓 Assalomu alaykum! Bu havola <b>{name}</b> uchun.\n\nShu siz boʻlsangiz, pastdagi tugma bilan telefon raqamingizni ulashing 👇\n\n<i>Ota-onasi boʻlsangiz, farzandingizdan yoki ustozdan ota-onalar havolasini soʻrang.</i>',
+    group: '🎓 Assalomu alaykum! Siz <b>{group}</b> guruhiga taklif qilindingiz.',
+    invalid:
+      'Bu havola eskirgan yoki almashtirilgan. Yangisini ustozingizdan soʻrang yoki shu yerda davom eting:',
   },
   /** T-222: ota-ona taklif havolasi (`/start gi_<token>`). */
   guardianInvite: {

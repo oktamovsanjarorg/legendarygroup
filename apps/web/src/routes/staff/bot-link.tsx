@@ -2,6 +2,7 @@ import { webMessages as t } from '@lg/i18n';
 import { Button } from '@lg/ui-web';
 import { Check, Copy } from 'lucide-react';
 import { useState } from 'react';
+import { LinkQr } from '../../components/link-qr.js';
 
 const m = t.staff.botLink;
 
@@ -21,6 +22,7 @@ export function BotLink({ url }: { url: string | null }) {
           <li key={s}>{s}</li>
         ))}
       </ol>
+      <LinkQr url={url} />
       <code className="break-all rounded-md bg-bg p-3 text-xs text-text">{url}</code>
       <Button variant="secondary" size="sm" onClick={() => void copy()}>
         {copied ? (

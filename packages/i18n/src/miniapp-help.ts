@@ -139,7 +139,7 @@ const helpSections: readonly HelpSection[] = [
         q: 'Guruh qanday ochiladi?',
         steps: [
           'Avval «Yana» → «Boshqa imkoniyatlar» → «Kurslar va xonalar»ni toʻldiring.',
-          '«Yana» → «Guruhlar» → yangi guruh: kurs, xona, jadval, ustoz.',
+          '«Yana» → «Guruhlar» → «+ Yangi»: kurs, xona, jadval, ustoz.',
         ],
         note: 'Xona yoki ustoz band boʻlsa, ilova ogohlantiradi.',
       },
@@ -154,7 +154,7 @@ const helpSections: readonly HelpSection[] = [
         permission: 'test.manage',
         q: 'Test natijalarini qanday kiritaman?',
         steps: [
-          '«Guruhlar» → guruh → «Testlar va natijalar» → «Qogʻoz test ballarini kiritish».',
+          '«Guruhlar» → guruh → «Testlar» → «Qogʻoz test ballarini kiritish».',
           'Har oʻquvchi yoniga ballini yozing yoki «Excel fayldan yuklash»ni bosing → «Saqlash».',
           '«Ota-onalarga yuborish»ni bosing. Keyinroq yuborsangiz ham boʻladi.',
         ],

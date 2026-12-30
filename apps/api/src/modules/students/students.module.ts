@@ -19,11 +19,18 @@ import { GuardianCoverageController } from './guardian-coverage.controller.js';
 import { GuardianCoverageService } from './guardian-coverage.service.js';
 import { GuardianSheetService } from './guardian-sheet.service.js';
 import { GuardianInvitesService } from './guardian-invites.service.js';
+import { InviteSheetService } from './invites/invite-sheet.service.js';
+import {
+  InternalJoinInvitesController,
+  JoinInvitesController,
+} from './invites/join-invites.controller.js';
+import { JoinInvitesService } from './invites/join-invites.service.js';
 import { MiniAppJoinController } from './join/miniapp-join.controller.js';
 import { FamilyFixService } from './join/family-fix.service.js';
 import { FamilyPhoneService } from './join/family-phone.service.js';
 import { JoinBotService } from './join/join-bot.service.js';
 import { InternalJoinController, JoinRequestsController } from './join/join.controller.js';
+import { JoinNoticesService } from './join/join-notices.service.js';
 import { JoinQueryService } from './join/join-query.service.js';
 import { JoinRequestsService } from './join/join-requests.service.js';
 import { GuardianLinkRequestsController } from './guardian-link-requests.controller.js';
@@ -50,6 +57,10 @@ import { StudentLeaveService } from './student-leave.service.js';
 import { StudentPurgeService } from './student-purge.service.js';
 import { GuardianNotificationSettingsController } from './notification-settings/child-notification-settings.controller.js';
 import { GuardianNotificationSettingsService } from './notification-settings/child-notification-settings.service.js';
+import { StudentTeacherCodesController } from './teacher-codes/student-teacher-codes.controller.js';
+import { StudentTeacherCodesService } from './teacher-codes/student-teacher-codes.service.js';
+import { TeacherCodeAssigner } from './teacher-codes/teacher-code-assigner.service.js';
+import { TeacherCodeKeeper } from './teacher-codes/teacher-code-keeper.js';
 import { TeacherCodesController } from './teacher-codes/teacher-codes.controller.js';
 import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
 
@@ -68,6 +79,8 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     GuardianLinkRequestsController,
     GuardianInvitesController,
     InternalGuardianInvitesController,
+    JoinInvitesController,
+    InternalJoinInvitesController,
     JoinRequestsController,
     InternalJoinController,
     MiniAppJoinController,
@@ -76,6 +89,7 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     LeadsController,
     PublicLeadsController,
     TeacherCodesController,
+    StudentTeacherCodesController,
     GuardianNotificationSettingsController,
   ],
   providers: [
@@ -95,6 +109,9 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     GuardianCoverageService,
     GuardianSheetService,
     GuardianInvitesService,
+    JoinInvitesService,
+    InviteSheetService,
+    JoinNoticesService,
     JoinQueryService,
     JoinRequestsService,
     JoinBotService,
@@ -110,6 +127,9 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     LeadsService,
     LeadConvertService,
     TeacherCodesService,
+    TeacherCodeAssigner,
+    TeacherCodeKeeper,
+    StudentTeacherCodesService,
   ],
   exports: [
     StudentScopeService,

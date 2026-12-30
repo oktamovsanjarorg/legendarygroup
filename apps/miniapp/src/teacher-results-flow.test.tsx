@@ -39,7 +39,7 @@ describe('T-219 «Natijalar» rolga qarab', () => {
     render(<App webApp={appWebApp({ startParam: 'nat' })} clock={CLOCK} />);
     expect(await screen.findByRole('heading', { name: r.ui.teacherTitle })).toBeTruthy();
     expect(await screen.findByText('Ingliz tili B1')).toBeTruthy();
-    expect(screen.queryByRole('radio', { name: r.by.course })).toBeNull();
+    expect(screen.queryByRole('radio', { name: r.byShort.course })).toBeNull();
     const overview = calls.filter((c) => c.startsWith('/results/overview?'));
     expect(overview.every((c) => c.includes('by=group'))).toBe(true);
   });
@@ -47,7 +47,7 @@ describe('T-219 «Natijalar» rolga qarab', () => {
   it('director: avvalgidek kesim tanlovi bor', async () => {
     stubApi('director');
     render(<App webApp={appWebApp({ startParam: 'nat' })} clock={CLOCK} />);
-    expect(await screen.findByRole('radio', { name: r.by.course })).toBeTruthy();
+    expect(await screen.findByRole('radio', { name: r.byShort.course })).toBeTruthy();
     expect(screen.queryByText(r.ui.teacherTitle)).toBeNull();
   });
 });

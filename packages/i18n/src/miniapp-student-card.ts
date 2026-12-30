@@ -4,7 +4,7 @@ export const studentCardMessages = {
     actions: {
       pay: 'Toʻlov olish',
       call: 'Qoʻngʻiroq',
-      invite: 'Taklif havolasi',
+      invite: 'QR va havola',
       edit: 'Tahrirlash',
     },
     tabsLabel: 'Boʻlaklar',
@@ -37,9 +37,6 @@ export const studentCardMessages = {
     notInBot: 'botda yoʻq',
     info: 'Maʼlumotlari',
     phone: 'Telefoni',
-    inviteTitle: 'Ota-onani taklif qilish',
-    inviteWait: 'Havola tayyorlanmoqda…',
-    inviteShare: 'Telegramda yuborish',
     telegram: 'Oʻquvchining Telegrami',
     telegramOn: 'Ulangan',
     telegramOff: 'Ulanmagan',

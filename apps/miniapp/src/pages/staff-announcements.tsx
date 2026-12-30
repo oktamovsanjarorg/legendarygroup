@@ -1,6 +1,6 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { useHaptic } from '@lg/ui-tg';
-import { useNavigate, useParams } from '@tanstack/react-router';
+import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useClock } from '../data/deps.js';
 import { useAssistantDraft } from '../data/assistant.js';
@@ -62,8 +62,11 @@ export function StaffAnnouncementNewPage() {
   const groups = useOpenGroups();
   const courses = useCourses();
   const draft = useAssistantDraft('newAnnouncement');
+  // Guruh sahifasidan ochilsa — shu guruh tanlangan.
+  const { group } = useSearch({ from: '/staff/announcements/new' });
   const [form, setForm] = useState(() => ({
     ...emptyAnn,
+    ...(group ? { targetType: 'group' as const, groupIds: [group] } : {}),
     title: draft?.title ?? '',
     body: draft?.body ?? '',
   }));

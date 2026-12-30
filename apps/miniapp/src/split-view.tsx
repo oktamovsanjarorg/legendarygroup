@@ -48,6 +48,13 @@ export const SPLITS: readonly Split[] = [
   { list: '/staff/approvals', List: staff('StaffApprovalsPage'), details: ['/staff/approvals/'] },
   { list: '/staff/groups', List: staff('StaffGroupsPage'), details: ['/staff/groups/'] },
   {
+    list: '/staff/calendar',
+    List: staff('StaffCalendarPage'),
+    // Davomat — butun kenglikda; dars sahifasi va shakllari — jadval yonida.
+    details: ['/staff/calendar/new', /^\/staff\/lessons\/[^/]+(\/(cancel|move|makeup|replace))?$/],
+    roomy: true,
+  },
+  {
     list: '/staff/chat',
     List: chat('ChatThreadsPage'),
     details: ['/staff/chat/'],

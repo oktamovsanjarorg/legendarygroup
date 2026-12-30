@@ -73,12 +73,13 @@ export const errorMessages = {
   ROOM_NAME_TAKEN: 'Bu nomdagi faol xona allaqachon bor. Boshqa nom tanlang.',
   ALREADY_ARCHIVED: 'Bu yozuv allaqachon arxivda.',
   NOT_ARCHIVED: 'Bu yozuv arxivda emas.',
-  STUDENT_CODE_TAKEN: 'Bu raqam boshqa oʻquvchiga berilgan. Boshqa raqam kiriting.',
+  STUDENT_CODE_TAKEN: 'Bu kod boshqa oʻquvchida bor. Boshqa kod yozing.',
   POSSIBLE_DUPLICATE:
     'Shu ism va tugʻilgan sanali oʻquvchi allaqachon bor. Tekshiring yoki baribir qoʻshing.',
   INVALID_FILE: 'Fayl topilmadi yoki bu maqsad uchun yaroqsiz. Qayta yuklang.',
   MULTIPLE_PRIMARY_GUARDIANS: 'Faqat bitta ota-ona asosiy boʻlishi mumkin.',
   DUPLICATE_GUARDIAN_PHONE: 'Bir telefon raqam ikki marta kiritilgan.',
+  STUDENT_TELEGRAM_LINKED: 'Bu oʻquvchi botga allaqachon ulangan — havola kerak emas.',
   GUARDIAN_ALREADY_LINKED: 'Bu ota-ona oʻquvchiga allaqachon bogʻlangan.',
   SCHEDULE_CONFLICT:
     'Jadval toʻqnashuvi: xona yoki ustoz shu vaqtda boshqa guruhda band. Vaqt yoki xonani oʻzgartiring.',
