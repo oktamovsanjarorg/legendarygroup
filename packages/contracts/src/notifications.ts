@@ -37,45 +37,6 @@ export const NOTIFICATION_TYPES = [
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
-export const MANDATORY_NOTIFICATION_TYPES = [
-  'attendance_absent',
-  'attendance_correction',
-  'billing_invoice_created',
-  'billing_payment_confirmed',
-  'approval_decided',
-  'link_approved',
-  'ticket_reply',
-  'report_file',
-  'student_accepted',
-  // ADR 0012: markaz javobi — ota-ona/oʻquvchiga.
-  'chat_reply',
-] as const;
-export type MandatoryNotificationType = (typeof MANDATORY_NOTIFICATION_TYPES)[number];
-
-/** Faqat xodimga tegishli turlar — ota-ona sozlamalarida koʻrsatilmaydi. */
-export const STAFF_NOTIFICATION_TYPES = [
-  'approval_decided',
-  'staff_task',
-  'report_file',
-  'chat_message',
-] as const satisfies readonly NotificationType[];
-
-/**
- * T-265: oʻquvchiga boradigan turlar — oʻquvchi sozlamalarida faqat shular koʻrsatiladi
- * (toʻlov va hisobotlar ota-onaga boradi). BR-31a: «kelmadingiz, nega?» oʻquvchining oʻziga ham.
- */
-export const STUDENT_NOTIFICATION_TYPES = [
-  'attendance_absent',
-  'attendance_correction',
-  'online_test_opened',
-  'online_test_reminder',
-  'test_results_published',
-  'test_result_changed',
-  'announcement',
-  'chat_reply',
-  'student_accepted',
-] as const satisfies readonly NotificationType[];
-
 export const NOTIFICATION_STATUSES = ['queued', 'sent', 'failed', 'blocked'] as const;
 export type NotificationStatus = (typeof NOTIFICATION_STATUSES)[number];
 
@@ -91,22 +52,6 @@ export const SMS_NOTIFICATION_TYPES = [
   'billing_reminder',
 ] as const satisfies readonly NotificationType[];
 export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];
-
-// Preferences
-export const NotificationPreferenceSchema = z.object({
-  type: z.enum(NOTIFICATION_TYPES),
-  enabled: z.boolean(),
-  isMandatory: z.boolean(),
-  titleUz: z.string(),
-});
-export type NotificationPreference = z.infer<typeof NotificationPreferenceSchema>;
-
-export const UpdateNotificationPreferencesRequestSchema = z.object({
-  preferences: z.partialRecord(z.enum(NOTIFICATION_TYPES), z.boolean()),
-});
-export type UpdateNotificationPreferencesRequest = z.infer<
-  typeof UpdateNotificationPreferencesRequestSchema
->;
 
 // Notification Item
 export const NotificationItemSchema = z.object({

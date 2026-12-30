@@ -8,7 +8,6 @@ import {
   type LeaveInput,
   studentManage,
   useArchiveStudent,
-  useDeleteStudent,
   useEndEnrollment,
   useLeaveStudent,
   useRemoveEnrollment,
@@ -92,17 +91,15 @@ function useManageLinks(id: string) {
   };
 }
 
-/** Arxivlash, oʻchirish va «Ketdi» (T-530): bitta xato joyi, biri ishlayotganda hammasi band. */
+/** Arxivlash va «Ketdi» (T-530): bitta xato joyi, biri ishlayotganda hammasi band. */
 function useStudentExits(id: string) {
   const archive = useArchiveStudent(id);
-  const remove = useDeleteStudent(id);
   const leave = useLeaveStudent(id);
   return {
     archive,
-    remove,
     leave,
-    error: archive.error ?? remove.error ?? leave.error,
-    busy: archive.isPending || remove.isPending || leave.isPending,
+    error: archive.error ?? leave.error,
+    busy: archive.isPending || leave.isPending,
   };
 }
 
@@ -110,15 +107,10 @@ function useStudentExits(id: string) {
 export function StaffStudentPage() {
   const { id } = useParams({ from: '/staff/student/$id' });
   const { permissions } = useMe();
-  const navigate = useNavigate();
   const today = useClock().today();
-  const { archive, remove, leave, error, busy } = useStudentExits(id);
+  const { archive, leave, error, busy } = useStudentExits(id);
   const canManage = permissions.includes('student.manage');
   const open = useManageLinks(id);
-  const onDelete = () =>
-    remove.mutate(undefined, {
-      onSuccess: () => void navigate({ to: '/staff/search', replace: true }),
-    });
   const manageOf = (d: StudentCard): StudentManageProps => ({
     m: studentManage(d.enrollments, d.archivedAt, today),
     busy,
@@ -127,7 +119,6 @@ export function StaffStudentPage() {
     onLeave: (endDate) => leave.mutate(endDate),
     onArchive: () => archive.mutate('archive'),
     onRestore: () => archive.mutate('restore'),
-    ...(permissions.includes('student.delete') && { onDelete }),
   });
   return (
     <>

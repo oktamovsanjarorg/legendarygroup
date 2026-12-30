@@ -1,14 +1,13 @@
 import type { RoleCode } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { errorText } from '@lg/ui-core';
-import { ListItem, Section, useHaptic } from '@lg/ui-tg';
-import { Bell } from 'lucide-react';
+import { useHaptic } from '@lg/ui-tg';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useMe, useSession } from '../session/session.js';
 import { RoleList } from './role-list.js';
 
-/** C-04: sozlamalar — rol almashtirish (FR-AUTH-5); ota-onaga — farzand boʻyicha xabarlar (T-266). */
+/** C-04: sozlamalar — rol almashtirish (FR-AUTH-5). */
 export function SettingsPage() {
   const me = useMe();
   const { selectRole } = useSession();
@@ -42,16 +41,6 @@ export function SettingsPage() {
         onSelect={(r) => void change(r)}
       />
       {error && <p className="px-1 text-sm text-danger">{error}</p>}
-      {me.activeRole === 'guardian' && (
-        <Section>
-          <ListItem
-            before={<Bell className="size-5" aria-hidden />}
-            title={t.notifySettings.title}
-            chevron
-            onClick={() => void navigate({ to: '/notifications' })}
-          />
-        </Section>
-      )}
     </main>
   );
 }

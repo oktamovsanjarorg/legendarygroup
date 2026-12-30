@@ -1,17 +1,17 @@
 import { TelegramProvider } from '@lg/ui-tg';
 import { createFakeWebApp } from '@lg/ui-tg/testing';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { GuardianRows, NotificationPrefsSection } from './profile-parts.js';
-import { GUARDIANS, PREFS } from './mock.js';
+import { afterEach, describe, expect, it } from 'vitest';
+import { GuardianRows } from './profile-parts.js';
+import { GUARDIANS } from './mock.js';
 
 afterEach(cleanup);
 
 const wrap = (ui: ReactNode) =>
   render(<TelegramProvider webApp={createFakeWebApp()}>{ui}</TelegramProvider>);
 
-describe('T-265: oʻquvchi profili — ota-onalar va bildirishnomalar', () => {
+describe('T-265: oʻquvchi profili — ota-onalar', () => {
   it('ulangan ota-onalar: ism, kimi va botga ulanganmi', () => {
     wrap(
       <ul>
@@ -31,15 +31,5 @@ describe('T-265: oʻquvchi profili — ota-onalar va bildirishnomalar', () => {
       </ul>,
     );
     expect(screen.getByText('Hali ota-ona ulanmagan')).toBeDefined();
-  });
-
-  it('ixtiyoriy tur oʻchiriladi; majburiysi bosilmaydi', () => {
-    const onToggle = vi.fn();
-    wrap(<NotificationPrefsSection prefs={PREFS} onToggle={onToggle} />);
-    fireEvent.click(screen.getByRole('switch', { name: /Onlayn test eslatmasi/ }));
-    expect(onToggle).toHaveBeenCalledWith('online_test_reminder', false);
-    const mandatory = screen.getByRole('switch', { name: /Markaz javobi/ });
-    expect(mandatory.hasAttribute('disabled')).toBe(true);
-    expect(mandatory.getAttribute('aria-checked')).toBe('true');
   });
 });

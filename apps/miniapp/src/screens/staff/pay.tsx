@@ -169,6 +169,9 @@ export function PayView(props: PayViewProps) {
   );
 }
 
+const receiptText = (notified: number | undefined): string =>
+  notified === undefined ? p.receiptSaved : notified === 0 ? p.receiptNoParent : p.receipt;
+
 /** Saqlangandan keyin: chek raqami, PDF, MainButton «Tayyor» (kartochkaga qaytadi). */
 export function PayDoneView({
   receipt,
@@ -180,7 +183,7 @@ export function PayDoneView({
   receipt: string;
   /** Chekdagi muddat. */
   cover?: string | null;
-  /** Chek botda yetgan ota-onalar soni (`0` — hech kimga). */
+  /** Chek botda yetgan ota-onalar soni (`0` — hech kimga; yoʻq — xabar yuborilmagan, T-568). */
   notified?: number;
   onReceipt: () => void;
   onFinish: () => void;
@@ -192,7 +195,7 @@ export function PayDoneView({
       title={p.done}
       hint={[
         cover && m.covered.replace('{range}', cover),
-        (notified === 0 ? p.receiptNoParent : p.receipt).replace('{no}', receipt),
+        receiptText(notified).replace('{no}', receipt),
       ]
         .filter(Boolean)
         .join('. ')}

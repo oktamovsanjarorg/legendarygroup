@@ -26,6 +26,7 @@ export * from './ring.js';
 export * from './save-bar.js';
 export * from './search-field.js';
 export * from './section.js';
+export * from './switch.js';
 export * from './check-item.js';
 export * from './command-palette.js';
 export * from './desk.js';

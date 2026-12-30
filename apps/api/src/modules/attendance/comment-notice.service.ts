@@ -39,6 +39,7 @@ export class CommentNoticeService {
       await this.notifications.notify({
         userId,
         type: 'grade_recorded',
+        audience: 'guardian',
         payload: {
           studentId,
           studentName: lesson.studentName,

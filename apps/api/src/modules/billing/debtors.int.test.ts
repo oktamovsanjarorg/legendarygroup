@@ -32,7 +32,7 @@ let student1Id: string;
 let student2Id: string;
 let groupId: string;
 
-type Method = 'GET' | 'POST';
+type Method = 'GET' | 'POST' | 'PATCH';
 const call = (method: Method, url: string, role?: RoleCode, payload?: object) => {
   const headers: Record<string, string> = {};
   if (role) {
@@ -231,6 +231,16 @@ describe('Qarzdorlik va Eslatmalar (T-208, FR-PAY-7, BR-20, 21, 22)', () => {
     expect(res.headers['content-disposition']).toContain('debtors.csv');
     expect(res.body).toContain('Oʻquvchi,Kod,Guruh,Qarz (soʻm)');
     expect(res.body).toContain('Anvar Qodirov');
+  });
+
+  it('BR-54: «Toʻlov eslatmasi» oʻchirilgan — avtomatik yuborilmaydi, qoʻlda aniq xabar (409)', async () => {
+    const set = (billing_reminder: boolean) =>
+      call('PATCH', 'settings', 'director', { notices: { guardian: { billing_reminder } } });
+    expect((await set(false)).statusCode).toBe(200);
+    expect(await reminders.processScheduledReminders()).toEqual({ sentCount: 0 });
+    const res = await call('POST', `billing/debtors/${student1Id}/remind`, 'admin');
+    expect([res.statusCode, res.json<{ code: string }>().code]).toEqual([409, 'REMINDER_OFF']);
+    expect((await set(true)).statusCode).toBe(200);
   });
 
   it('BR-21 avtomatik eslatmalar jadvali ishlaydi va takrorlanmaydi', async () => {

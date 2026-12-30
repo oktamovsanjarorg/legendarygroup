@@ -1,35 +1,27 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import {
   DEFAULT_BRANCH_ID,
-  NOTIFICATION_TYPES,
+  type NoticeAudience,
+  type NoticeFollower,
+  type NoticeType,
   SMS_NOTIFICATION_TYPES,
-  type NotificationPreference,
   type NotificationStatus,
   type NotificationType,
-  type RoleCode,
   type UndeliveredNotificationItem,
 } from '@lg/contracts';
 import { type Database, type NotificationRow, users } from '@lg/db';
-import {
-  type Clock,
-  isNotificationMandatory,
-  NOTIFICATION_TITLES_UZ,
-  renderNotificationTemplate,
-  telegramMessage,
-  validatePreferenceUpdate,
-} from '@lg/domain';
+import { type Clock, noticeAllowed, renderNotificationTemplate, telegramMessage } from '@lg/domain';
 import { eq } from 'drizzle-orm';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { type ManagerRole, StaffDirectoryService } from '../rbac/index.js';
+import { SettingsService } from '../settings/index.js';
 import { SmsOutbox, smsText } from '../sms/index.js';
 import { TelegramOutbox } from '../telegram/index.js';
 import { EnvService } from '../../config/env.service.js';
 import { BotBlocksService } from '../bot-blocks/index.js';
 import { NotificationsRepository } from './notifications.repository.js';
-import { shownFor } from './preference-audience.js';
-import { ChildNotificationSettingsService } from './child-settings.service.js';
 import { parseActions, primaryButton } from './notify-actions.js';
 
 /** `failedReason`: foydalanuvchida Telegram yo'q. */
@@ -37,13 +29,21 @@ export const NO_TELEGRAM = 'NO_TELEGRAM';
 /** `failedReason`: navbatga (Redis) qo'yib bo'lmadi — W-22 dan qayta yuboriladi. */
 export const ENQUEUE_FAILED = 'ENQUEUE_FAILED';
 
-export interface NotifyParams {
+type RuledType = NoticeType | NoticeFollower;
+
+export type NotifyParams = {
   userId: string;
-  type: NotificationType;
   payload: Record<string, unknown>;
   dedupeKey?: string;
   branchId?: string;
-}
+} & (
+  | {
+      type: RuledType;
+      /** Kimga: markaz sozlamasi (T-568) shunga qarab tekshiriladi; `staff` — sozlamadan tashqari. */
+      audience: NoticeAudience | 'staff';
+    }
+  | { type: Exclude<NotificationType, RuledType>; audience?: undefined }
+);
 
 export interface StaffTask {
   title: string;
@@ -67,8 +67,6 @@ function copyOf(p: Record<string, unknown>): { from_chat_id: string; message_id:
     : null;
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 const SMS_TYPES: ReadonlySet<NotificationType> = new Set(SMS_NOTIFICATION_TYPES);
 
 const isRich = (p: Record<string, unknown>): p is Record<string, unknown> & RichPayload =>
@@ -84,18 +82,16 @@ export class NotificationsService {
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(EnvService) private readonly env: EnvService,
     @Inject(SmsOutbox) private readonly sms: SmsOutbox,
-    @Inject(ChildNotificationSettingsService)
-    private readonly childSettings: ChildNotificationSettingsService,
+    @Inject(SettingsService) private readonly settings: SettingsService,
     @Inject(BotBlocksService) private readonly botBlocks: BotBlocksService,
   ) {}
 
   /**
    * Bildirishnoma yuborish (AC: T-109 notify API). Qaytaradi: bildirishnoma ID'si (BullMQ job
-   * ID'si emas); turi o'chirilgan yoki dedupe — `null`.
+   * ID'si emas); turi sozlamada o'chirilgan (T-568) yoki dedupe — `null`.
    */
   async notify(params: NotifyParams): Promise<string | null> {
-    const enabled = await this.isTypeEnabled(params.userId, params.type);
-    if (!enabled || !(await this.isChildEnabled(params))) return null;
+    if (await this.isMuted(params)) return null;
 
     const [user] = await this.db.select().from(users).where(eq(users.id, params.userId));
     if (!user) {
@@ -273,54 +269,15 @@ export class NotificationsService {
       });
   }
 
-  /** T-266: ota-ona shu farzand uchun bu turni oʻchirgan boʻlsa — yuborilmaydi (`payload.studentId`). */
-  private async isChildEnabled(params: NotifyParams): Promise<boolean> {
-    const sid = params.payload['studentId'];
-    if (typeof sid !== 'string' || !UUID.test(sid)) return true;
-    return this.childSettings.isEnabled(params.userId, sid, params.type);
+  /** T-568: markaz sozlamasida shu tur shu odamga yoqilganmi; xodimga — doim. */
+  async isAllowed(audience: NoticeAudience, type: NoticeType | NoticeFollower): Promise<boolean> {
+    return noticeAllowed((await this.settings.getSettings()).notices, audience, type);
   }
 
-  private async isTypeEnabled(userId: string, type: NotificationType): Promise<boolean> {
-    if (isNotificationMandatory(type)) return true;
-    const prefs = await this.repo.getUserPreferences(userId);
-    const userPref = prefs.find((p) => p.type === type);
-    return userPref ? userPref.enabled : true;
-  }
-
-  /** Foydalanuvchi bildirishnoma sozlamalarini oladi */
-  async getUserPreferences(userId: string, role?: RoleCode): Promise<NotificationPreference[]> {
-    const stored = await this.repo.getUserPreferences(userId);
-    const storedMap = new Map(stored.map((s) => [s.type, s.enabled]));
-
-    const shown = NOTIFICATION_TYPES.filter((x) => shownFor(x, role));
-    return shown.map((type) => {
-      const isMandatory = isNotificationMandatory(type);
-      const enabled = isMandatory ? true : (storedMap.get(type) ?? true);
-      return {
-        type,
-        enabled,
-        isMandatory,
-        titleUz: NOTIFICATION_TITLES_UZ[type] ?? type,
-      };
-    });
-  }
-
-  /** Foydalanuvchi sozlamalarini yangilaydi (FR-RPT-4) */
-  async updateUserPreferences(
-    userId: string,
-    updates: Partial<Record<NotificationType, boolean>>,
-    role?: RoleCode,
-  ): Promise<NotificationPreference[]> {
-    for (const type of NOTIFICATION_TYPES) {
-      const enabled = updates[type];
-      if (enabled === undefined) continue;
-      const validation = validatePreferenceUpdate(type, enabled);
-      if (!validation.valid) {
-        throw new AppException(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', validation.reason);
-      }
-      await this.repo.upsertUserPreference(userId, type, enabled);
-    }
-    return this.getUserPreferences(userId, role);
+  private async isMuted(p: NotifyParams): Promise<boolean> {
+    return p.audience !== undefined && p.audience !== 'staff'
+      ? !(await this.isAllowed(p.audience, p.type))
+      : false;
   }
 
   /** Admin uchun "yetib bormagan xabarlar" ro'yxati */

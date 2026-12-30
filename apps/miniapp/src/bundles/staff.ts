@@ -63,6 +63,7 @@ export {
   StaffSettingsSectionPage,
   StaffStartPage,
 } from '../pages/staff-settings.js';
+export { StaffNoticesPage } from '../pages/staff-notices.js';
 export { StaffGroupGradingPage } from '../pages/staff-group-grading.js';
 export { StaffDebtResetPage } from '../pages/staff-debt-reset.js';
 export { StaffForecastsPage, StaffReportPage, StaffReportsPage } from '../pages/staff-reports.js';

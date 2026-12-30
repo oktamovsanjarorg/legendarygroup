@@ -96,6 +96,16 @@ export class AnnouncementAudienceRepository {
     );
   }
 
+  /** Shu foydalanuvchilardan qaysilari — o'quvchining o'zi (qolgani ota-ona). */
+  async studentUsersAmong(userIds: string[]): Promise<Set<string>> {
+    if (userIds.length === 0) return new Set();
+    const rows = await this.db
+      .select({ userId: students.userId })
+      .from(students)
+      .where(inArray(students.userId, userIds));
+    return new Set(rows.flatMap((r) => r.userId ?? []));
+  }
+
   /** Hali chiqmagan (chiqish kuni bugundan oldin emas) a'zolar; `any` — filial/fan bo'yicha. */
   async enrolledStudentIds(
     by: { groupIds: string[] } | { courseId: string } | { any: true },

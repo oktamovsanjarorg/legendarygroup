@@ -2,12 +2,8 @@ import { miniappMessages as t } from '@lg/i18n';
 import { useNavigate } from '@tanstack/react-router';
 import { QueryView } from '../data/query-view.js';
 import { useCurrentStudent } from '../data/student-panel.js';
-import {
-  useNotificationPrefs,
-  useStudentGuardians,
-  useToggleNotificationPref,
-} from '../data/student-profile.js';
-import { GuardianRows, NotificationPrefsSection } from '../screens/student/profile-parts.js';
+import { useStudentGuardians } from '../data/student-profile.js';
+import { GuardianRows } from '../screens/student/profile-parts.js';
 import { StudentProfileView } from '../screens/student/profile.js';
 import { PARENT_SECTION_ID } from '../parent-bar.js';
 import { GuardianInviteBlock } from './guardian-invite.js';
@@ -25,19 +21,6 @@ function StudentGuardians({ studentId }: { studentId: string }) {
     >
       {guardians.data && <GuardianRows guardians={guardians.data} />}
     </GuardianInviteBlock>
-  );
-}
-
-/** T-265: oʻz bildirishnomalari. Xodim «Oʻquvchi koʻrinishi»da — koʻrsatilmaydi (oʻziniki emas). */
-function StudentNotifications() {
-  const prefs = useNotificationPrefs(true);
-  const toggle = useToggleNotificationPref();
-  if (!prefs.data || prefs.data.length === 0) return null;
-  return (
-    <NotificationPrefsSection
-      prefs={prefs.data}
-      onToggle={(type, enabled) => toggle.mutate({ type, enabled })}
-    />
   );
 }
 
@@ -60,7 +43,6 @@ export function StudentProfilePage() {
                 <StudentGuardians studentId={student.id} />
               </div>
             }
-            notifications={<StudentNotifications />}
           />
         )
       }

@@ -1,4 +1,9 @@
 import { z } from 'zod';
+import {
+  DEFAULT_NOTICE_SETTINGS,
+  NoticeSettingsSchema,
+  UpdateNoticeSettingsSchema,
+} from './notice-settings.js';
 import { normalizePhone } from './phone.js';
 
 /**
@@ -72,6 +77,8 @@ export const SystemSettingsSchema = z.object({
   notificationTimes: NotificationTimesSchema,
   absenceNoticeWindowMinutes: z.number().int().min(1).max(30),
   adminDiscountLimitPercent: z.number().int().min(0).max(100),
+  /** T-568; eski yozuvda kalit yoʻq — hammasi yoqilgan. */
+  notices: NoticeSettingsSchema.default(DEFAULT_NOTICE_SETTINGS),
 });
 
 export type SystemSettings = z.infer<typeof SystemSettingsSchema>;
@@ -85,6 +92,7 @@ export const UpdateSystemSettingsSchema = z
     notificationTimes: NotificationTimesSchema.partial().optional(),
     absenceNoticeWindowMinutes: z.number().int().min(1).max(30).optional(),
     adminDiscountLimitPercent: z.number().int().min(0).max(100).optional(),
+    notices: UpdateNoticeSettingsSchema.optional(),
   })
   .refine((v) => Object.keys(v).length > 0, { message: 'EMPTY_PATCH' });
 
@@ -125,4 +133,5 @@ export const DEFAULT_SYSTEM_SETTINGS: SystemSettings = {
   },
   absenceNoticeWindowMinutes: 3, // Q-19, BR-31: 3 daqiqa
   adminDiscountLimitPercent: 10, // Q-18, BR-18: 10%
+  notices: DEFAULT_NOTICE_SETTINGS,
 };

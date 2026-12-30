@@ -48,8 +48,6 @@ import { StudentsService } from './students.service.js';
 import { StudentLeaveController } from './student-leave.controller.js';
 import { StudentLeaveService } from './student-leave.service.js';
 import { StudentPurgeService } from './student-purge.service.js';
-import { GuardianNotificationSettingsController } from './notification-settings/child-notification-settings.controller.js';
-import { GuardianNotificationSettingsService } from './notification-settings/child-notification-settings.service.js';
 import { TeacherCodesController } from './teacher-codes/teacher-codes.controller.js';
 import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
 
@@ -76,10 +74,8 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     LeadsController,
     PublicLeadsController,
     TeacherCodesController,
-    GuardianNotificationSettingsController,
   ],
   providers: [
-    GuardianNotificationSettingsService,
     EnrollmentsService,
     EnrollmentDatesService,
     EnrollmentsQueryService,

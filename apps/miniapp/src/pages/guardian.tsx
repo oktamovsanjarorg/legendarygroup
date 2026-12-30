@@ -20,15 +20,11 @@ import { ReceiptView } from '../screens/guardian/receipt.js';
 import { ResultsView } from '../screens/guardian/results.js';
 import { TestResultView } from '../screens/guardian/test-result.js';
 
-/** "Ko'proq" menyusi → ekran (jadval va bildirishnomalar — sozlamalarda). */
-const MORE_ROUTES: Partial<
-  Record<MoreTarget, '/absence' | '/chat' | '/settings' | '/notifications'>
-> = {
+/** "Ko'proq" menyusi → ekran (jadval — sozlamalarda). */
+const MORE_ROUTES: Partial<Record<MoreTarget, '/absence' | '/chat' | '/settings'>> = {
   absence: '/absence',
   // ADR 0012: «Murojaatlar» oʻrniga markaz bilan yozishma (MG-12)
   tickets: '/chat',
-  // T-266: farzand boʻyicha xabarlar (C-04)
-  notifications: '/notifications',
   settings: '/settings',
 };
 

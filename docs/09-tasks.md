@@ -1708,3 +1708,10 @@
 - **Qaror:** 3 va undan koʻp dars kelmagan oʻquvchi sariq; «Belgilanmay qolgan» — oxirgi 3 kun, tahrirlash mumkinligini server aytadi (`canEdit`); kompyuterda yon menyu qoladi.
 - Olib tashlandi: eski «Guruhlarim» va «Profil va oylik» sahifalari, «Bugun»dagi testlar bloki, ishlatilmay qolgan yordamchi funksiyalar.
 - Testlar: `teacher-home-flow.test.tsx`, `teacher-day.test.ts`, `teacher-students.test.ts`, `phone-nav.test.ts`, `teacher-more-flow.test.tsx`; e2e `intro`, `oral`, `question-test`.
+
+### ✅ T-568 · Kimga qanday xabar boradi va Sozlamalar menyusi
+
+- **Sabab (egasi, 2026-12-29):** «har bitta oʻquvchi uchun qanday xabar borishini alohida belgilab chiqmaydi, buni umumiy boʻlim qilib qoʻshish kerak»; «hech narsa butunlay oʻchmaydi, faqat arxivga». Maketlar tasdiqlangan. **Talablar:** FR-RPT-1/2/4, FR-SYS-1, FR-STU-6, BR-54, MS-32, MS-32d · **Bajaruvchi:** Claude
+- **Bajarildi:** markaz boʻyicha bitta sozlama (`settings.notices`, `PATCH /settings`), `NotificationsService.notify` har yuborishda kimga ekanini (`audience`) talab qiladi va shu qoidaga qaraydi; haftalik hisobot kuni bitta. «Sozlamalar» maʼnosi boʻyicha uch boʻlim, xavflisi pastda. Kompyuterda ikki ustun.
+- **Olib tashlandi:** oʻquvchi va ota-onaning shaxsiy xabar sozlamalari (`/notifications/preferences`, `/guardian/notification-settings` va ekranlari; jadvallar qoladi), oʻquvchi kartasidagi «Butunlay oʻchirish» tugmasi (maʼlumotga tegilmadi).
+- **Qaror:** Q-150. Testlar: `notice-settings.int.test.ts`, `notice-rules.test.ts`, `notices.test.tsx`, `debtors.int.test.ts`, `payments.int.test.ts`.

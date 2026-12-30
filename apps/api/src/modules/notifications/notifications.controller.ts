@@ -1,19 +1,15 @@
-import { Controller, Get, Inject, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
+import { Controller, Get, Inject, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   DEFAULT_BRANCH_ID,
   type ListUndeliveredQuery,
   ListUndeliveredQuerySchema,
-  type NotificationPreference,
   type UndeliveredNotificationItem,
-  type UpdateNotificationPreferencesRequest,
-  UpdateNotificationPreferencesRequestSchema,
 } from '@lg/contracts';
 import { Audit } from '../../common/audit/audit.decorator.js';
 import { NoAudit } from '../../common/audit/audit.decorator.js';
 import { RequirePermission } from '../../common/decorators/access.decorators.js';
-import { Authenticated } from '../../common/decorators/access.decorators.js';
-import { ZodBody, ZodQuery } from '../../common/decorators/zod.decorators.js';
+import { ZodQuery } from '../../common/decorators/zod.decorators.js';
 import { CurrentUser, type RequestUser } from '../auth/index.js';
 import { NotificationDeliveryService } from './notification-delivery.service.js';
 import { NotificationsService } from './notifications.service.js';
@@ -26,27 +22,6 @@ export class NotificationsController {
     @Inject(NotificationsService) private readonly service: NotificationsService,
     @Inject(NotificationDeliveryService) private readonly delivery: NotificationDeliveryService,
   ) {}
-
-  @Get('preferences')
-  @Authenticated()
-  @NoAudit('Bildirishnoma sozlamalari')
-  @ApiOperation({ summary: 'FR-RPT-4: Foydalanuvchining bildirishnoma sozlamalarini olish' })
-  async getPreferences(@CurrentUser() actor: RequestUser): Promise<NotificationPreference[]> {
-    return this.service.getUserPreferences(actor.id, actor.role);
-  }
-
-  @Patch('preferences')
-  @Authenticated()
-  @Audit({ action: 'notification_preferences.update', entity: 'notification_preferences' })
-  @ApiOperation({
-    summary: 'FR-RPT-4: Bildirishnoma sozlamalarini yangilash (majburiy turlar oʻchirilmaydi)',
-  })
-  async updatePreferences(
-    @CurrentUser() actor: RequestUser,
-    @ZodBody(UpdateNotificationPreferencesRequestSchema) body: UpdateNotificationPreferencesRequest,
-  ): Promise<NotificationPreference[]> {
-    return this.service.updateUserPreferences(actor.id, body.preferences, actor.role);
-  }
 
   @Get('undelivered')
   @RequirePermission('student.manage')

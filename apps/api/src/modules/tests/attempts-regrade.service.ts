@@ -1,3 +1,4 @@
+import type { NoticeAudience } from '@lg/contracts';
 import { exactScore } from '@lg/domain';
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import { type Database, guardians, studentGuardians, students, type TestRow } from '@lg/db';
@@ -11,6 +12,12 @@ import { AttemptsRepository } from './attempts.repository.js';
 import { RaschKeepService } from './rasch-keep.service.js';
 import { OnlineTestsRepository } from './online-tests.repository.js';
 import { TestsRepository } from './tests.repository.js';
+
+interface Recipient {
+  userId: string;
+  name: string;
+  audience: NoticeAudience;
+}
 
 interface Changed {
   studentId: string;
@@ -83,18 +90,19 @@ export class AttemptsRegradeService implements OnModuleInit {
 
   private async notify(test: TestRow, changed: readonly Changed[]): Promise<void> {
     for (const c of changed) {
-      for (const userId of await this.recipients(c.studentId)) {
+      for (const to of await this.recipients(c.studentId)) {
         await this.notifications.notify({
-          userId: userId.userId,
+          userId: to.userId,
           type: 'test_result_changed',
+          audience: to.audience,
           branchId: test.branchId,
-          dedupeKey: `test-regrade-${test.id}-${test.keyVersion}-${c.studentId}-${userId.userId}`,
+          dedupeKey: `test-regrade-${test.id}-${test.keyVersion}-${c.studentId}-${to.userId}`,
           payload: {
-            // T-266: farzand boʻyicha filtr; havola — `myres` (oʻquvchiga ham boradi, T-262).
+            // Havola — `myres` (oʻquvchiga ham boradi, T-262).
             studentId: c.studentId,
             appLink: 'myres',
             testTitle: test.title,
-            studentName: userId.name,
+            studentName: to.name,
             before: c.before ?? 0,
             after: c.after,
           },
@@ -104,7 +112,7 @@ export class AttemptsRegradeService implements OnModuleInit {
   }
 
   /** Botga ulangan ota-onalar va o'quvchining o'zi; ota-onasi ulanmagan bo'lsa ball unga ham ketmaydi (BR-52). */
-  private async recipients(studentId: string): Promise<{ userId: string; name: string }[]> {
+  private async recipients(studentId: string): Promise<Recipient[]> {
     const [student] = await this.db
       .select({ userId: students.userId, name: students.fullName })
       .from(students)
@@ -116,8 +124,8 @@ export class AttemptsRegradeService implements OnModuleInit {
       .innerJoin(guardians, eq(guardians.id, studentGuardians.guardianId))
       .where(and(eq(studentGuardians.studentId, studentId), isNotNull(guardians.userId)));
     if (parents.length === 0) return [];
-    return [student.userId, ...parents.map((p) => p.userId)].flatMap((u) =>
-      u ? [{ userId: u, name: student.name }] : [],
-    );
+    const of = (userId: string | null, audience: NoticeAudience): Recipient[] =>
+      userId ? [{ userId, name: student.name, audience }] : [];
+    return [...of(student.userId, 'student'), ...parents.flatMap((p) => of(p.userId, 'guardian'))];
   }
 }

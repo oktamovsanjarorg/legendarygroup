@@ -162,6 +162,7 @@ describe('Ommaviy xabar va botni bloklaganlar (T-523)', () => {
     const id = await t.app.get(NotificationsService).notify({
       userId: guardianUsers[1]!,
       type: 'announcement',
+      audience: 'guardian',
       dedupeKey: 'blk-1',
       payload: { title: 'T', body: 'Sinov xabari' },
     });

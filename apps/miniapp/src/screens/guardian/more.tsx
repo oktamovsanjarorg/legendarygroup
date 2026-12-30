@@ -1,29 +1,20 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { ListItem, Section } from '@lg/ui-tg';
-import {
-  Bell,
-  CalendarDays,
-  CalendarX,
-  MessageCircle,
-  MessageSquareHeart,
-  Settings,
-} from 'lucide-react';
+import { CalendarDays, CalendarX, MessageCircle, MessageSquareHeart, Settings } from 'lucide-react';
 
-export type MoreTarget =
-  'absence' | 'tickets' | 'schedule' | 'notifications' | 'settings' | 'feedback';
+export type MoreTarget = 'absence' | 'tickets' | 'schedule' | 'settings' | 'feedback';
 
-const ITEMS: { key: MoreTarget; label: string; icon: typeof Bell }[] = [
+const ITEMS: { key: MoreTarget; label: string; icon: typeof Settings }[] = [
   { key: 'absence', label: t.more.absence, icon: CalendarX },
   { key: 'tickets', label: t.more.tickets, icon: MessageCircle },
   { key: 'schedule', label: t.more.schedule, icon: CalendarDays },
 ];
 const SETTINGS: typeof ITEMS = [
-  { key: 'notifications', label: t.more.notifications, icon: Bell },
   { key: 'settings', label: t.more.settings, icon: Settings },
   { key: 'feedback', label: t.more.feedback, icon: MessageSquareHeart },
 ];
 
-/** MG-11 Ko'proq (4-tab, 11-ux §2): MG-08, MG-09, MG-10, bildirishnomalar (C-04), C-05. */
+/** MG-11 Ko'proq (4-tab, 11-ux §2): MG-08, MG-09, MG-10, C-05. */
 export function MoreView({
   onOpen,
   openTickets,

@@ -13,7 +13,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi } from './deps.js';
 
-const KEY = ['staff', 'settings'] as const;
+export const SETTINGS_KEY = ['staff', 'settings'] as const;
 
 /** Javobda jarima — matn (JSON'da `bigint` yo'q). */
 export type Settings = Omit<SystemSettings, 'penaltyConfig'> & {
@@ -152,7 +152,7 @@ export const withPrimary = (list: readonly PaymentCard[], id: string) =>
 
 export function useSettings() {
   const api = useApi();
-  return useQuery({ queryKey: KEY, queryFn: () => api.request<Settings>('/settings') });
+  return useQuery({ queryKey: SETTINGS_KEY, queryFn: () => api.request<Settings>('/settings') });
 }
 
 export function useSaveSettings() {
@@ -160,7 +160,7 @@ export function useSaveSettings() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (body: object) => api.request<Settings>('/settings', { method: 'PATCH', body }),
-    onSuccess: (next) => qc.setQueryData(KEY, next),
+    onSuccess: (next) => qc.setQueryData(SETTINGS_KEY, next),
     onSettled: () => qc.invalidateQueries({ queryKey: ['settings'] }),
   });
 }

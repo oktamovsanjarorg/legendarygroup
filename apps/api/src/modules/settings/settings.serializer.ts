@@ -1,4 +1,9 @@
-import type { PublicSettings, SystemSettings } from '@lg/contracts';
+import {
+  GUARDIAN_NOTICE_TYPES,
+  type PublicSettings,
+  STUDENT_NOTICE_TYPES,
+  type SystemSettings,
+} from '@lg/contracts';
 
 export interface SystemSettingsResponse extends Omit<SystemSettings, 'penaltyConfig'> {
   penaltyConfig: Omit<SystemSettings['penaltyConfig'], 'penaltyPerLesson'> & {
@@ -33,3 +38,26 @@ export const SETTINGS_AUDIT_KEYS = [
   'absenceNoticeWindowMinutes',
   'adminDiscountLimitPercent',
 ] as const;
+
+/** «Kim nima qildi»da har xabar turi alohida qator: `notice.guardian.attendance_late: true → false`. */
+export const NOTICE_AUDIT_KEYS = [
+  ...STUDENT_NOTICE_TYPES.map((x) => `notice.student.${x}`),
+  ...GUARDIAN_NOTICE_TYPES.map((x) => `notice.guardian.${x}`),
+  'notice.weeklyReportDay',
+];
+
+export function auditView(
+  plain: Record<string, unknown>,
+  { notices: n }: SystemSettings,
+): Record<string, unknown> {
+  return {
+    ...plain,
+    ...Object.fromEntries(
+      STUDENT_NOTICE_TYPES.map((x) => [`notice.student.${x}`, n.student[x] ?? true]),
+    ),
+    ...Object.fromEntries(
+      GUARDIAN_NOTICE_TYPES.map((x) => [`notice.guardian.${x}`, n.guardian[x] ?? true]),
+    ),
+    'notice.weeklyReportDay': n.weeklyReportDay,
+  };
+}

@@ -14,6 +14,23 @@ const when = (iso: string) => formatDateTime(new Date(iso));
 export const actionLabel = (code: string): string =>
   (t.auditActions as Record<string, string>)[code] ?? code;
 
+/** T-568: `notice.guardian.attendance_late` → «Kechikdi: ota-ona»; qolgan maydonlar — oʻz kodi. */
+export function fieldLabel(field: string): string {
+  const [head, who, type] = field.split('.');
+  if (head !== 'notice') return field;
+  const n = t.staffNotices;
+  if (!type) return n.weekly;
+  const name = (n.types as Record<string, string>)[type] ?? type;
+  const people = (n.audience as Record<string, string>)[who ?? ''] ?? '';
+  return `${name.replace(', {day}', '')}: ${people.toLowerCase()}`;
+}
+
+/** Haftalik hisobot kuni raqam bilan saqlanadi — jurnalda kun nomi. */
+const valueText = (field: string, v: unknown): string =>
+  field === 'notice.weeklyReportDay' && typeof v === 'number'
+    ? (t.staffNotices.days[v - 1] ?? String(v))
+    : diffText(v);
+
 /** MS-33 Audit (T-162): uch bo'lim — jurnal, shubhali, xodimlar. */
 export function AuditScreen(p: {
   tab: AuditTab;
@@ -143,10 +160,11 @@ export function AuditItemView({ item: x }: { item: AuditLogItem }) {
             key={d.field}
             title={
               <span className="break-words">
-                <s className="text-text-muted">{diffText(d.before)}</s> → {diffText(d.after)}
+                <s className="text-text-muted">{valueText(d.field, d.before)}</s> →{' '}
+                {valueText(d.field, d.after)}
               </span>
             }
-            subtitle={d.field}
+            subtitle={fieldLabel(d.field)}
           />
         ))}
       </Section>

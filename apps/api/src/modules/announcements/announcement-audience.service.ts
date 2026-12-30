@@ -10,6 +10,7 @@ import { AppException } from '../../common/errors/app.exception.js';
 import type { RequestUser } from '../auth/index.js';
 import { BotBlocksService } from '../bot-blocks/index.js';
 import { DebtorsService } from '../billing/index.js';
+import { NotificationsService } from '../notifications/index.js';
 import {
   type AudienceRecipient,
   AnnouncementAudienceRepository,
@@ -39,6 +40,7 @@ export class AnnouncementAudienceService {
     @Inject(DebtorsService) private readonly debtors: DebtorsService,
     @Inject(BotBlocksService) private readonly botBlocks: BotBlocksService,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
+    @Inject(NotificationsService) private readonly notifications: NotificationsService,
   ) {}
 
   private groupsOf(spec: Pick<AudienceSpec, 'targetId' | 'groupIds'>): string[] {
@@ -60,8 +62,17 @@ export class AnnouncementAudienceService {
   async resolve(spec: AudienceSpec): Promise<Audience> {
     const studentIds = await this.studentIds(spec);
     const list: AudienceRecipient[] = [];
-    if (spec.recipients !== 'students') list.push(...(await this.repo.guardiansOf(studentIds)));
-    if (spec.recipients !== 'guardians') list.push(...(await this.repo.studentsOf(studentIds)));
+    // T-568: sozlamada «Markaz eʼlonlari» oʻchirilgan tomon qabul qiluvchi hisoblanmaydi.
+    if (
+      spec.recipients !== 'students' &&
+      (await this.notifications.isAllowed('guardian', 'announcement'))
+    )
+      list.push(...(await this.repo.guardiansOf(studentIds)));
+    if (
+      spec.recipients !== 'guardians' &&
+      (await this.notifications.isAllowed('student', 'announcement'))
+    )
+      list.push(...(await this.repo.studentsOf(studentIds)));
     const recipients = [...new Map(list.map((r) => [r.userId, r])).values()];
     const blocked = await this.botBlocks.blockedAmong(recipients.map((r) => r.userId));
     return { recipients, blocked };
