@@ -1,154 +1,207 @@
 import { miniappMessages as t, scoreText } from '@lg/i18n';
-import { InlineButton, ListItem, Section, StatusChip } from '@lg/ui-tg';
-import { AlertTriangle, CheckCircle2, HelpCircle } from 'lucide-react';
+import { Avatar, Section, StatusChip } from '@lg/ui-tg';
+import { FileCard, type ReadFileInfo, ReviewHero, ReviewLine, Score } from './import-parts.js';
 
-/** BR-35 moslashtirish natijasi: ID/aniq ism — mos; noaniq — taklif (inson tasdiqlaydi); xato — import qilinmaydi. */
+const x = t.testImport;
+
+/** `ask` — qaror qaytarildi yoki eslab qolingan javob ochildi: yana soʻraladi. */
+export type Decision = 'accept' | 'reject' | 'ask';
+
+/** BR-35 moslashtirish natijasi: aniq — mos; noaniq — savol (inson tasdiqlaydi); xato — import qilinmaydi. */
 export type ImportRow =
-  | { row: number; kind: 'matched'; name: string; score: number }
+  | {
+      row: number;
+      kind: 'matched';
+      name: string;
+      score: number;
+      group?: string | undefined;
+      /** Avval «Ha, shu bola» deyilgan: bosib tuzatsa boʻladi. */
+      remembered?: boolean | undefined;
+    }
   | {
       row: number;
       kind: 'fuzzy';
+      /** Bazadagi ism. */
+      name: string;
+      /** Fayldagi ism va kod. */
       raw: string;
-      /** Tayyor gap: kim taklif qilinyapti va nega soʻralyapti. */
-      suggestion: string;
+      why: string;
+      group?: string | undefined;
       score: number;
-      decision?: 'accept' | 'reject';
+      decision?: 'accept' | 'reject' | undefined;
     }
-  | { row: number; kind: 'not_found'; raw: string; place: string; why: string }
-  | { row: number; kind: 'bad_score'; raw: string; place: string; value: string };
+  | {
+      row: number;
+      kind: 'not_found';
+      name: string;
+      place: string;
+      why: string;
+      score: number | null;
+      archived: boolean;
+    }
+  | { row: number; kind: 'bad_score'; name: string; place: string; value: string };
 
-/** Boʻlim ostidagi izohlar: arxivdagilar, boshqa guruhning fayli, sana farqi. */
+/** Boʻlim ostidagi izohlar: boshqa guruhning fayli, sana farqi. */
 export interface ImportNotes {
   errors?: string | undefined;
   matched?: string | undefined;
 }
 
-export type Decide = (row: number, decision: 'accept' | 'reject') => void;
+export type Decide = (row: number, decision: Decision) => void;
 
-const icon = 'size-5';
-type Kind = ImportRow['kind'];
-const of =
-  <K extends Kind>(...kinds: K[]) =>
-  (r: ImportRow): r is Extract<ImportRow, { kind: K }> =>
-    (kinds as Kind[]).includes(r.kind);
+type Fuzzy = Extract<ImportRow, { kind: 'fuzzy' }>;
+type Ready = Extract<ImportRow, { kind: 'matched' }> | Fuzzy;
+type Skipped = Exclude<ImportRow, { kind: 'matched' }>;
 
-/** Hal qilinmagan taklif bormi va nechta ball saqlanadi. */
+const isPending = (r: ImportRow): r is Fuzzy => r.kind === 'fuzzy' && !r.decision;
+const isReady = (r: ImportRow): r is Ready =>
+  r.kind === 'matched' || (r.kind === 'fuzzy' && r.decision === 'accept');
+const isSkipped = (r: ImportRow): r is Skipped =>
+  r.kind === 'not_found' ||
+  r.kind === 'bad_score' ||
+  (r.kind === 'fuzzy' && r.decision === 'reject');
+
+/** Nechta savol hal qilinmagan va nechta ball saqlanadi. */
 export function reviewCounts(rows: readonly ImportRow[]) {
-  const fuzzy = rows.filter(of('fuzzy'));
-  return {
-    pending: fuzzy.some((r) => !r.decision),
-    count: rows.filter(of('matched')).length + fuzzy.filter((r) => r.decision === 'accept').length,
-  };
+  return { pending: rows.filter(isPending).length, count: rows.filter(isReady).length };
 }
 
-/** Excel fayli o'qilgach (FR-GRD-4, BR-35): taklif, saqlanmaydigan va mos kelgan qatorlar. */
+const oneDigit = (n: number) => scoreText(Math.round(n * 10) / 10);
+
+function heroCells(rows: readonly ImportRow[]) {
+  const ready = rows.filter(isReady);
+  const pending = rows.filter(isPending).length;
+  const average = ready.reduce((sum, r) => sum + r.score, 0) / (ready.length || 1);
+  return [
+    { value: String(ready.length), label: x.ready },
+    pending > 0
+      ? { value: String(pending), label: x.toResolve }
+      : { value: ready.length ? oneDigit(average) : '—', label: x.average },
+    { value: String(rows.filter(isSkipped).length), label: x.skipped },
+  ];
+}
+
+/** Excel fayli o'qilgach (FR-GRD-4, BR-35): koʻk karta, fayl, savollar, natijalar va saqlanmaydiganlar. */
 export function ImportReview(p: {
   rows: readonly ImportRow[];
   maxScore: number;
+  file: ReadFileInfo;
   notes?: ImportNotes | undefined;
   onDecide: Decide;
 }) {
-  const matched = p.rows.filter(of('matched'));
+  const parts = { maxScore: p.maxScore, onDecide: p.onDecide };
   return (
     <>
-      <ReviewSection rows={p.rows.filter(of('fuzzy'))} onDecide={p.onDecide} />
-      <ErrorsSection
-        rows={p.rows.filter(of('not_found', 'bad_score'))}
-        maxScore={p.maxScore}
-        note={p.notes?.errors}
-      />
-      {matched.length > 0 && (
-        <Section
-          title={`${t.testImport.matched} · ${matched.length}`}
-          footer={[p.notes?.matched, t.testImport.updates].filter(Boolean).join(' ')}
-        >
-          {matched.map((r) => (
-            <ListItem
-              key={r.row}
-              before={<CheckCircle2 className={`${icon} text-success`} aria-hidden />}
-              title={r.name}
-              after={<b className="text-[17px] text-text tabular-nums">{scoreText(r.score)}</b>}
-            />
-          ))}
-        </Section>
-      )}
+      <ReviewHero cells={heroCells(p.rows)} />
+      <FileCard {...p.file} />
+      <Questions rows={p.rows.filter(isPending)} {...parts} />
+      <Results rows={p.rows.filter(isReady)} note={p.notes?.matched} {...parts} />
+      <Errors rows={p.rows.filter(isSkipped)} note={p.notes?.errors} {...parts} />
     </>
   );
 }
 
-function ReviewSection({
-  rows,
-  onDecide,
-}: {
-  rows: readonly Extract<ImportRow, { kind: 'fuzzy' }>[];
-  onDecide: Decide;
-}) {
-  if (rows.length === 0) return null;
-  return (
-    <Section title={`${t.testImport.review} · ${rows.length}`} footer={t.testImport.reviewHint}>
-      {rows.map((r) => (
-        <FuzzyRow key={r.row} r={r} onDecide={onDecide} />
-      ))}
-    </Section>
-  );
-}
-
-type Errored = Extract<ImportRow, { kind: 'not_found' | 'bad_score' }>;
-
-function ErrorsSection(p: {
-  rows: readonly Errored[];
+interface Parts {
   maxScore: number;
-  note: string | undefined;
-}) {
-  const { rows, maxScore } = p;
+  onDecide: Decide;
+}
+
+function Questions({ rows, maxScore, onDecide }: Parts & { rows: readonly Fuzzy[] }) {
   if (rows.length === 0) return null;
-  const why = (r: Errored) =>
-    r.kind === 'bad_score'
-      ? t.testImport.badScore.replace('{value}', r.value).replace('{max}', scoreText(maxScore))
-      : r.why;
+  const button = 'min-h-11 rounded-xl px-2 text-[15px] font-semibold active:opacity-70';
   return (
-    <Section title={`${t.testImport.errors} · ${rows.length}`} footer={p.note}>
+    <Section title={`${x.review} · ${rows.length}`}>
       {rows.map((r) => (
-        <ListItem
-          key={r.row}
-          before={<AlertTriangle className={`${icon} text-danger`} aria-hidden />}
-          title={r.raw}
-          subtitle={`${r.place} · ${why(r)}`}
-        />
+        <li key={r.row} className="flex flex-col gap-2.5 px-3.5 py-3">
+          <span className="flex items-center gap-3">
+            <Avatar name={r.name} />
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="text-base leading-snug font-semibold break-words text-text">
+                {r.name}
+              </span>
+              <span className="text-sm break-words text-text-muted">
+                {x.fromFile.replace('{raw}', r.raw)}
+              </span>
+              <span className="text-sm font-medium break-words text-warning">{r.why}</span>
+            </span>
+            <Score value={r.score} max={maxScore} />
+          </span>
+          <span className="flex gap-2 pl-14 desk:max-w-md">
+            <button
+              type="button"
+              onClick={() => onDecide(r.row, 'reject')}
+              className={`${button} flex-1 bg-surface-alt text-text-muted`}
+            >
+              {x.reject}
+            </button>
+            <button
+              type="button"
+              onClick={() => onDecide(r.row, 'accept')}
+              className={`${button} flex-[2] bg-primary/12 text-link`}
+            >
+              {x.accept}
+            </button>
+          </span>
+        </li>
       ))}
     </Section>
   );
 }
 
-type Fuzzy = Extract<ImportRow, { kind: 'fuzzy' }>;
+const Name = ({ name, hint }: { name: string; hint?: string | undefined }) => (
+  <span className="flex min-w-0 flex-1 flex-col">
+    <span className="text-base leading-snug font-semibold break-words text-text">{name}</span>
+    {hint && <span className="text-sm break-words text-text-muted">{hint}</span>}
+  </span>
+);
 
-function FuzzyRow({ r, onDecide }: { r: Fuzzy; onDecide: Decide }) {
+const canUndo = (r: Ready) => r.kind === 'fuzzy' || r.remembered === true;
+
+function Results(p: Parts & { rows: readonly Ready[]; note: string | undefined }) {
+  if (p.rows.length === 0) return null;
+  const rows = [...p.rows].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+  const footer = [p.note, x.updates, rows.some(canUndo) && x.fixHint].filter(Boolean).join(' ');
   return (
-    <li className="flex flex-col gap-2 px-3.5 py-3">
-      <span className="flex items-start gap-3">
-        <HelpCircle className={`${icon} shrink-0 text-warning`} aria-hidden />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-base text-text">
-            «{r.raw}» · {scoreText(r.score)}
-          </span>
-          <span className="text-sm text-text-muted">{r.suggestion}</span>
-        </span>
-        {r.decision && (
-          <StatusChip tone={r.decision === 'accept' ? 'success' : 'muted'}>
-            {r.decision === 'accept' ? t.testImport.accept : t.testImport.reject}
-          </StatusChip>
-        )}
-      </span>
-      {!r.decision && (
-        <span className="flex justify-end gap-2">
-          <InlineButton onClick={() => onDecide(r.row, 'reject')}>
-            {t.testImport.reject}
-          </InlineButton>
-          <InlineButton onClick={() => onDecide(r.row, 'accept')}>
-            {t.testImport.accept}
-          </InlineButton>
-        </span>
-      )}
-    </li>
+    <Section title={`${x.results} · ${rows.length}`} note={x.byScore} footer={footer} columns>
+      {rows.map((r) => (
+        <ReviewLine key={r.row} onClick={canUndo(r) ? () => p.onDecide(r.row, 'ask') : undefined}>
+          <Avatar name={r.name} />
+          <Name name={r.name} hint={r.group} />
+          <Score value={r.score} max={p.maxScore} />
+        </ReviewLine>
+      ))}
+    </Section>
+  );
+}
+
+const ball = (n: number) => x.scoreOf.replace('{n}', scoreText(n));
+
+function skippedHint(r: Skipped, maxScore: number): string {
+  if (r.kind === 'fuzzy') return `${ball(r.score)} · ${x.rejected}`;
+  if (r.kind === 'bad_score') {
+    const why = x.badScore.replace('{value}', r.value).replace('{max}', scoreText(maxScore));
+    return `${why} · ${r.place}`;
+  }
+  const why = r.archived ? x.archivedRow : `${r.why} · ${r.place}`;
+  return r.score === null ? why : `${ball(r.score)} · ${why}`;
+}
+
+function Errors(p: Parts & { rows: readonly Skipped[]; note: string | undefined }) {
+  if (p.rows.length === 0) return null;
+  return (
+    <Section title={`${x.errors} · ${p.rows.length}`} footer={p.note}>
+      {p.rows.map((r) => (
+        <ReviewLine
+          key={r.row}
+          onClick={r.kind === 'fuzzy' ? () => p.onDecide(r.row, 'ask') : undefined}
+        >
+          <Avatar name={r.name} muted />
+          <Name name={r.name} hint={skippedHint(r, p.maxScore)} />
+          {r.kind === 'not_found' && r.archived && (
+            <StatusChip tone="muted">{x.archived}</StatusChip>
+          )}
+        </ReviewLine>
+      ))}
+    </Section>
   );
 }

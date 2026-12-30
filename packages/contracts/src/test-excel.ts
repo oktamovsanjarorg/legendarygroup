@@ -34,6 +34,8 @@ export interface ExcelImportView {
   status: ExcelImportStatus;
   kind: ExcelImportKind;
   fileName: string;
+  /** Fayldan oʻqilgan oʻquvchi qatorlari. */
+  rowCount: number;
   title: string;
   date: string;
   questionCount: number | null;
@@ -78,6 +80,18 @@ export const ConfirmExcelImportRequest = z
   .object({ accept: z.array(z.number().int()).max(5000).default([]) })
   .strict();
 export type ConfirmExcelImportRequest = z.infer<typeof ConfirmExcelImportRequest>;
+
+/** Eslab qolingan «Ha, shu bola» javobini oʻchirish (T-588). */
+export const ForgetNameMatchRequest = z
+  .object({ ids: z.array(z.string().uuid()).min(1).max(20) })
+  .strict();
+export type ForgetNameMatchRequest = z.infer<typeof ForgetNameMatchRequest>;
+
+/** «Almashtirish»: shu koʻrib chiqish oʻrniga boshqa fayl. */
+export const ReplaceExcelImportRequest = z
+  .object({ fileBase64: z.string().min(1), fileName: z.string().min(1).max(300) })
+  .strict();
+export type ReplaceExcelImportRequest = z.infer<typeof ReplaceExcelImportRequest>;
 
 // ---------------- Bot (ichki API) ----------------
 

@@ -1912,3 +1912,10 @@
 - **Sabab (egasi, 2026-12-30, «Ha, hammasini»):** bot xabarlari tekshiruvidagi 5, 6, 7, 8, 10, 11, 12, 13-savollar. **Talablar:** FR-RPT-2, FR-RPT-3, FR-ATT-5, FR-PAY-2, BR-16, BR-31c · **Bajaruvchi:** Claude
 - **Bajarildi:** maʼlumotsiz haftalik xulosa yuborilmaydi; oylik hisobot va PDF'da oxirgi ochiq ustoz izohi, toʻlov yoʻq; chek ota-ona ulanmagan boʻlsa oʻquvchiga; bekor qilinganda uzr xabari (ketmagan chek qaytarib olinadi, darhol qayta kiritilsa — bitta «toʻgʻrilandi»); test natijasi va eʼlon tunda 08:00 gacha kutadi, chek/javob/«Yangi oʻquvchi» kartasi ovozsiz; «Begona» rad xabari; 2 soatlik ogohlantirish dars ustozining oʻziga bormaydi. Migratsiya yoʻq (`notifications.payload.night/sendAt`).
 - Testlar: `payment-receipts.int.test.ts`, `night.test.ts`, `night.int.test.ts`, `join-rejected.int.test.ts`, `unmarked-escalation.int.test.ts`, `reports.int.test.ts`, `telegram.sender.int.test.ts`.
+
+### ✅ T-588 · Excel natijalari sahifasining yangi koʻrinishi va «Shu bolami?» javobini eslab qolish
+
+- **Sabab (egasi, 2026-12-30):** «Tasdiqlash kerak» tushunarsiz; bir xil savol har faylda qayta berilmasin. **Talablar:** FR-GRD-4, BR-35 · **Bogʻliqlik:** T-586 · **Bajaruvchi:** Claude
+- **Bajarildi:** koʻk karta (tayyor / aniqlash kerak yoki oʻrtacha ball / saqlanmaydi), fayl qatori va «Almashtirish» (`POST /tests/excel/:id/replace`), «Shu bolami?», natijalar ball boʻyicha. Migratsiya 0073 (`excel_name_matches`, faqat qoʻshadi), `POST /tests/excel/forget`. Nom, sana, guruh «Oʻzgartirish» ostida.
+- **Cheklov:** saqlab boʻlingan ballni boshqa oʻquvchiga koʻchirish bu vazifaga kirmaydi.
+- Testlar: `name-memory.int.test.ts`, `tests-map.test.ts`, `teacher-excel-import.test.tsx`.

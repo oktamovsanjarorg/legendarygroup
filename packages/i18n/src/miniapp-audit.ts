@@ -75,6 +75,8 @@ export const auditActionMessages = {
     'test.attempt.submit': 'Oʻquvchi onlayn testni topshirdi',
     'test.paper.enter': 'Qogʻozdagi javoblar kiritildi',
     'test.excel_import': 'Test natijalari Exceldan yozildi',
+    'test.name_match_remember': 'Exceldagi ism oʻquvchiga biriktirib eslab qolindi',
+    'test.name_match_forget': 'Eslab qolingan ism oʻchirildi',
     'settings.update': 'Sozlamalar oʻzgardi',
     'reports.parent_digest_dispatch': 'Ota-ona hisobotlari yuborildi',
     'payroll.pay': 'Oylik hammaga berildi',

@@ -11,9 +11,9 @@ import {
   useMainButton,
 } from '@lg/ui-tg';
 import { ClipboardCheck, Users } from 'lucide-react';
-import { useState } from 'react';
-import { toImportRows } from '../../data/tests-map.js';
-import { type Decide, ImportReview, reviewCounts } from './import-review.js';
+import { useRef, useState } from 'react';
+import { toImportRows } from '../../data/import-rows.js';
+import { type Decide, type Decision, ImportReview, reviewCounts } from './import-review.js';
 
 const m = t.excelImport;
 const MAX_SCORE = 1000;
@@ -22,8 +22,10 @@ export interface ExcelImportProps {
   view: ExcelImportView;
   /** Bugun (`YYYY-MM-DD`): test sanasi bundan keyin boʻlmaydi. */
   today: string;
-  decisions: ReadonlyMap<number, 'accept' | 'reject'>;
+  decisions: ReadonlyMap<number, Decision>;
   onDecide: Decide;
+  /** «Almashtirish» — boshqa fayl tanlandi. */
+  onReplace: (file: File) => void;
   online: boolean;
   busy: boolean;
   errors: readonly string[];
@@ -36,7 +38,7 @@ export interface ExcelImportProps {
 const facts = (v: ExcelImportView) =>
   [
     v.groups.map((g) => g.name).join(', '),
-    v.questionCount && t.testsHub.questions.replace('{n}', String(v.questionCount)),
+    v.needs === null && t.testScores.max.replace('{n}', scoreText(v.maxScore)),
   ]
     .filter(Boolean)
     .join(' · ');
@@ -207,28 +209,66 @@ const reviewRows = ({ view, decisions }: ExcelImportProps) => toImportRows(view.
 function useReviewButton(p: ExcelImportProps) {
   const { pending, count } = reviewCounts(reviewRows(p));
   const { testId } = p.view;
-  const done = testId !== null && !pending && count === 0;
-  const save = pending ? t.testImport.resolveFirst : m.save.replace('{n}', String(count));
+  const done = testId !== null && pending === 0 && count === 0;
+  const save = pending
+    ? t.testImport.resolveFirst.replace('{n}', String(pending))
+    : t.testScores.save.replace('{n}', String(count));
   useMainButton({
     text: done ? m.openTest : save,
     onClick: () => (done ? p.onOpenTest(testId) : p.onSave()),
-    disabled: !p.online || (!done && (pending || count === 0)),
+    disabled: !p.online || (!done && (pending > 0 || count === 0)),
     loading: p.busy,
   });
+}
+
+/** Nom, sana, guruh: odatda yopiq; tizim taxmin qilgan yoki ogohlantirgan boʻlsa — ochiq. */
+function EditDetails(p: ExcelImportProps) {
+  const [open, setOpen] = useState(p.view.notes.length > 0);
+  if (open) return <Details {...p} />;
+  return (
+    <button
+      type="button"
+      onClick={() => setOpen(true)}
+      className="-mt-3 -mb-2 min-h-10 self-start px-1 text-[15px] font-semibold text-link hover:underline active:opacity-60"
+    >
+      {m.change}
+    </button>
+  );
 }
 
 function Review(p: ExcelImportProps) {
   const { view: v } = p;
   const rows = reviewRows(p);
+  const input = useRef<HTMLInputElement>(null);
   useReviewButton(p);
   return (
     <>
-      {v.testId ? <Warn>{m.savedLeft}</Warn> : <Details {...p} />}
+      {v.testId ? <Warn>{m.savedLeft}</Warn> : <EditDetails {...p} />}
       {!v.testId &&
         v.notes.map((n) => (
           <Warn key={n}>{testExcelMessages.notes[n].replace('{max}', scoreText(v.maxScore))}</Warn>
         ))}
-      <ImportReview rows={rows} maxScore={v.maxScore} onDecide={p.onDecide} />
+      <input
+        ref={input}
+        type="file"
+        accept=".xlsx"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) p.onReplace(file);
+          e.target.value = '';
+        }}
+      />
+      <ImportReview
+        rows={rows}
+        maxScore={v.maxScore}
+        file={{
+          name: v.fileName,
+          count: v.rowCount,
+          onReplace: v.status === 'pending' ? () => input.current?.click() : undefined,
+        }}
+        onDecide={p.onDecide}
+      />
     </>
   );
 }

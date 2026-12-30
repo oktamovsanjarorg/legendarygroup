@@ -66,6 +66,7 @@ function stub(first: Partial<ExcelImportView>, after: Partial<ExcelImportView> =
     'GET /tests/px/online': () => paper,
     'GET /tests/px/analysis': () => analysis,
     'POST /tests/px/publish': () => ({}),
+    'POST /tests/excel/forget': () => ({}),
   };
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
     const path = String(url).replace('/api', '');
@@ -95,12 +96,12 @@ describe('T-586 Excel fayldagi natijalarni koʻrib chiqish', () => {
     const none = { matched: [], suggested: [], unmatched: [] };
     const { calls, wa } = openFromBot({}, { preview: none });
     expect(await screen.findByText(`${t.testImport.review} · 2`)).toBeTruthy();
-    await mainText(wa, t.testImport.resolveFirst);
+    await mainText(wa, t.testImport.resolveFirst.replace('{n}', '2'));
     expect(wa.MainButton.params.is_active).toBe(false);
     const yes = () => screen.getAllByRole('button', { name: t.testImport.accept });
     await userEvent.click(yes()[0]!);
     await userEvent.click(screen.getByRole('button', { name: t.testImport.reject }));
-    await mainText(wa, m.save.replace('{n}', '7'));
+    await mainText(wa, t.testScores.save.replace('{n}', '7'));
     act(() => wa.MainButton.click());
 
     // Exceldan kelgan test: ochish/yopish yoʻq, faqat ota-onalarga yuborish — soʻrab
@@ -118,16 +119,38 @@ describe('T-586 Excel fayldagi natijalarni koʻrib chiqish', () => {
   it('saqlangach qolgan qatorlar yoʻqolmaydi: shu sahifada koʻrinadi', async () => {
     const preview = { ...EXCEL_VIEW.preview, suggested: [] };
     const { wa } = openFromBot({ preview }, { preview: { ...preview, matched: [] } });
-    await mainText(wa, m.save.replace('{n}', '6'));
+    await mainText(wa, t.testScores.save.replace('{n}', '6'));
     act(() => wa.MainButton.click());
     expect(await screen.findByText(m.savedLeft)).toBeTruthy();
     expect(screen.getByText('Ketmonov Anvar')).toBeTruthy();
     await mainText(wa, m.openTest);
   });
 
+  it('BR-35 eslab qolingan qator: bosilsa unutiladi va yana soʻraladi; «Yoʻq» — yozilmaydi', async () => {
+    const [first, ...rest] = EXCEL_VIEW.preview.matched;
+    const file = { name: 'Eski Yozuv', code: 101 };
+    const remembered = { ids: [ID], rawIdentifier: file.name, file, why: 'name' as const };
+    const preview = {
+      ...EXCEL_VIEW.preview,
+      suggested: [],
+      matched: [{ ...first!, remembered }, ...rest],
+    };
+    const { calls, wa } = openFromBot({ preview });
+    await mainText(wa, t.testScores.save.replace('{n}', '6'));
+    await userEvent.click(screen.getByRole('button', { name: new RegExp(first!.studentName) }));
+    expect(await screen.findByText(`${t.testImport.review} · 1`)).toBeTruthy();
+    await mainText(wa, t.testImport.resolveFirst.replace('{n}', '1'));
+    const forgot = () => calls.filter((c) => c.path === '/tests/excel/forget').map((c) => c.body);
+    await waitFor(() => expect(forgot()).toEqual([{ ids: [ID] }]));
+    await userEvent.click(screen.getByRole('button', { name: t.testImport.reject }));
+    await mainText(wa, t.testScores.save.replace('{n}', '5'));
+    expect(screen.getByText(new RegExp(t.testImport.rejected))).toBeTruthy();
+  });
+
   it('nomi maydondan chiqilganda saqlanadi; kelajakdagi sana qabul qilinmaydi', async () => {
     const { calls } = openFromBot({});
-    const name = await screen.findByLabelText(m.name);
+    await userEvent.click(await screen.findByRole('button', { name: m.change }));
+    const name = screen.getByLabelText(m.name);
     fireEvent.change(name, { target: { value: 'Alkanlar' } });
     fireEvent.blur(name);
     await waitFor(() =>

@@ -29,6 +29,8 @@ const x = t.testImport;
 /** O'qilgan Excel fayli: hali saqlanmagan. */
 export interface FileReview {
   fileName: string;
+  /** Fayldan oʻqilgan qatorlar. */
+  rowCount: number;
   rows: readonly ImportRow[];
   notes?: ImportNotes;
   onDecide: Decide;
@@ -68,9 +70,9 @@ function useEntryButton(p: ScoreEntryProps, draft: ScoreDraft) {
       const { pending, count } = reviewCounts(p.review.rows);
       return {
         ...base,
-        text: pending ? x.resolveFirst : save(count),
+        text: pending ? x.resolveFirst.replace('{n}', String(pending)) : save(count),
         onClick: p.review.onSave,
-        disabled: base.disabled || pending || count === 0,
+        disabled: base.disabled || pending > 0 || count === 0,
       };
     }
     if (draft.invalid.size > 0)
@@ -103,31 +105,36 @@ function SendSheet(p: ScoreEntryProps) {
   );
 }
 
-function ExcelButton(
-  p: { fileName?: string | undefined } & Pick<ScoreEntryProps, 'onFile' | 'onTemplate'>,
-) {
+/** Yashirin fayl maydoni: `open` — tanlash oynasi. */
+function useFileInput(onFile: (file: File) => void) {
   const input = useRef<HTMLInputElement>(null);
-  const [open, setOpen] = useState(false);
   const onChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) p.onFile(file);
+    if (file) onFile(file);
     e.target.value = '';
   };
+  return {
+    open: () => input.current?.click(),
+    field: <input ref={input} type="file" accept=".xlsx" className="hidden" onChange={onChange} />,
+  };
+}
+
+function ExcelButton(p: { onChoose: () => void } & Pick<ScoreEntryProps, 'onTemplate'>) {
+  const [open, setOpen] = useState(false);
   const act = (run: () => void) => () => (setOpen(false), run());
   const actions: SheetAction[] = [
-    { label: x.chooseFile, onSelect: act(() => input.current?.click()) },
+    { label: x.chooseFile, onSelect: act(p.onChoose) },
     { label: x.template, onSelect: act(p.onTemplate) },
   ];
   return (
     <>
-      <input ref={input} type="file" accept=".xlsx" className="hidden" onChange={onChange} />
       <button
         type="button"
         onClick={() => setOpen(true)}
         className="flex min-h-12 items-center justify-center gap-2.5 rounded-[18px] bg-bg px-3.5 py-2 text-base font-semibold text-link transition-colors active:bg-surface-alt desk:border desk:hover:border-primary/40 desk:border-border"
       >
         <FileSpreadsheet className="size-5 shrink-0" aria-hidden />
-        <span className="min-w-0 break-words">{p.fileName ?? x.open}</span>
+        <span className="min-w-0 break-words">{x.open}</span>
       </button>
       <ActionSheet
         open={open}
@@ -148,6 +155,7 @@ export function ScoreEntryView(p: ScoreEntryProps) {
   const draft = useScoreDraft(p.saved, p.maxScore);
   useClosingConfirmation(draft.items.length > 0 || p.review !== null);
   useEntryButton(p, draft);
+  const file = useFileInput(p.onFile);
   const facts = [p.groupNames.join(', '), s.max.replace('{n}', scoreText(p.maxScore))];
   return (
     <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-6 desk:@container">
@@ -172,14 +180,14 @@ export function ScoreEntryView(p: ScoreEntryProps) {
             {p.error}
           </p>
         )}
-        {!p.sent && (
-          <ExcelButton fileName={p.review?.fileName} onFile={p.onFile} onTemplate={p.onTemplate} />
-        )}
+        {!p.sent && !p.review && <ExcelButton onChoose={file.open} onTemplate={p.onTemplate} />}
+        {file.field}
       </div>
       {p.review ? (
         <ImportReview
           rows={p.review.rows}
           maxScore={p.maxScore}
+          file={{ name: p.review.fileName, count: p.review.rowCount, onReplace: file.open }}
           notes={p.review.notes}
           onDecide={p.review.onDecide}
         />

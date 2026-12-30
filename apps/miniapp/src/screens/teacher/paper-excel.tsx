@@ -64,7 +64,7 @@ export function PaperExcelReview(p: ReviewProps) {
   const count = paperBatchRows(p.preview, p.decisions).length;
   const pending = hasPendingSuggestions(p.preview, p.decisions);
   useMainButton({
-    text: pending ? ti.resolveFirst : m.paperSaveAll.replace('{n}', String(count)),
+    text: pending ? ti.resolveSuggested : m.paperSaveAll.replace('{n}', String(count)),
     onClick: p.onSave,
     disabled: pending || count === 0,
     loading: p.saving,

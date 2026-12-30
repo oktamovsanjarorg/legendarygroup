@@ -19,11 +19,14 @@ import {
 import type { Known } from './score-file/columns.js';
 import { parseExamDate } from './score-file/exam.js';
 import type { ScoreFile, ScoreRow } from './score-file/read.js';
+import { applyRemembered, type Remembered, fileIdentity } from './name-memory.logic.js';
 
 export interface ImportTest {
   date: string;
   maxScore: number;
   sections: TestSection[];
+  /** Avval «Ha, shu bola» deyilgan juftliklar (BR-35). */
+  remembered?: Remembered;
 }
 
 /** Test roʻyxatidagi oʻquvchi: `code` — ekranda koʻrinadigan kodi. */
@@ -109,6 +112,7 @@ function route(out: ImportPreviewResponse, r: ScoreRow, m: RowMatch, sections: T
     suggestedStudentId: s.id,
     suggestedStudentName: s.fullName,
     suggestedStudentCode: s.code,
+    file: fileIdentity(r),
     similarity: m.type === 'suggested' ? m.similarity : 1,
     why: m.type === 'suggested' ? m.why : 'group',
     ...(m.type === 'outside' ? { groupName: groupsText(m.student) } : {}),
@@ -161,7 +165,8 @@ function mostlyElsewhere(p: ImportPreviewResponse): ImportPreviewResponse {
   const away = [...p.suggested.filter((s) => s.why === 'group'), ...p.unmatched];
   for (const r of away) if (r.groupName) count.set(r.groupName, (count.get(r.groupName) ?? 0) + 1);
   const [top] = [...count].sort((a, b) => b[1] - a[1]);
-  const here = p.matched.length + p.suggested.filter((s) => s.why !== 'group').length;
+  const own = p.matched.filter((m) => !m.addToTest).length;
+  const here = own + p.suggested.filter((s) => s.why !== 'group').length;
   if (!top || top[1] < MOSTLY_MIN || top[1] <= here) return p;
   return {
     matched: p.matched,
@@ -188,7 +193,8 @@ export function buildPreview(
     if (typeof scores === 'string') out.unmatched.push(failed(r, scores));
     else route(out, r, match(r), scores);
   }
-  const preview = mostlyElsewhere(withoutRepeats(out, file));
+  const recalled = applyRemembered(out, test.remembered ?? new Map(), [...roster, ...outside]);
+  const preview = mostlyElsewhere(withoutRepeats(recalled, file));
   return file.exam
     ? {
         ...preview,

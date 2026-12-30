@@ -31,3 +31,4 @@ export * from './absence-reasons.js';
 export * from './teacher-codes.js';
 export * from './oral.js';
 export * from './relations.js';
+export * from './excel-names.js';

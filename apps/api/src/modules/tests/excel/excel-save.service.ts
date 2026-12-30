@@ -15,10 +15,12 @@ import type { FileQuestions } from '../score-file/index.js';
 import { TestAccessService } from '../test-access.service.js';
 import { TestTargetsRepository } from '../test-targets.repository.js';
 import { TestsRepository } from '../tests.repository.js';
+import { fileIdentity } from '../name-memory.logic.js';
 import { type ExcelDraft, ExcelDraftService, expectedOf } from './excel-draft.service.js';
 import { kindOfFile } from './excel-import.logic.js';
 import { ExcelImportRepository, type ExcelRow } from './excel-import.repository.js';
 import { ExcelViewService } from './excel-view.service.js';
+import { type NameAnswer, NameMemoryService } from './name-memory.service.js';
 
 interface SaveRow {
   rowNumber: number;
@@ -27,6 +29,8 @@ interface SaveRow {
   answers: (string | null)[];
   /** Test guruhida emas — xodim tasdiqladi, oluvchilarga qoʻshiladi. */
   added: boolean;
+  /** Xodim «Ha, shu bola» dedi — fayldagi ism va kod eslab qolinadi. */
+  confirmed: boolean;
 }
 
 /** DTM: 90 savol, 189 ball — shkala ham shu (Rasch hisoblanmaydi, BR-53). */
@@ -69,19 +73,34 @@ const variantsIn = (q: FileQuestions): number =>
 function rowsToSave(d: ExcelDraft, accept: ReadonlySet<number>): SaveRow[] {
   const done = new Set(d.row.mapping.savedRows ?? []);
   const answers = new Map(d.file.rows.map((r) => [r.id, r.answers ?? []]));
-  const row = (rowNumber: number, studentId: string, score: number, added = false): SaveRow => ({
-    rowNumber,
-    studentId,
-    score,
-    answers: answers.get(rowNumber) ?? [],
-    added,
-  });
+  const row = (
+    from: { rowNumber: number; studentId: string; score: number },
+    added: boolean,
+    confirmed = false,
+  ): SaveRow => ({ ...from, answers: answers.get(from.rowNumber) ?? [], added, confirmed });
   return [
-    ...d.preview.matched.map((m) => row(m.rowNumber, m.studentId, m.score)),
+    ...d.preview.matched.map((m) =>
+      row({ rowNumber: m.rowNumber, studentId: m.studentId, score: m.score }, m.addToTest === true),
+    ),
     ...d.preview.suggested
       .filter((s) => accept.has(s.rowNumber))
-      .map((s) => row(s.rowNumber, s.suggestedStudentId, s.score, s.why === 'group')),
+      .map((s) =>
+        row(
+          { rowNumber: s.rowNumber, studentId: s.suggestedStudentId, score: s.score },
+          s.why === 'group',
+          true,
+        ),
+      ),
   ].filter((r) => !done.has(r.rowNumber));
+}
+
+/** Tasdiqlangan qatorlarning fayldagi ismi va kodi. */
+function answersOf(d: ExcelDraft, rows: readonly SaveRow[]): NameAnswer[] {
+  const file = new Map(d.file.rows.map((r) => [r.id, r]));
+  return rows.flatMap((r) => {
+    const from = file.get(r.rowNumber);
+    return r.confirmed && from ? [{ file: fileIdentity(from), studentId: r.studentId }] : [];
+  });
 }
 
 /**
@@ -102,6 +121,7 @@ export class ExcelSaveService {
     @Inject(AttemptsRepository) private readonly attempts: AttemptsRepository,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
+    @Inject(NameMemoryService) private readonly memory: NameMemoryService,
   ) {}
 
   async save(
@@ -145,6 +165,8 @@ export class ExcelSaveService {
       const testId = await this.writeTest(tx, actor, { draft, target, targets });
       await this.writeResults(tx, testId, { draft, rows });
       await this.close(tx, { draft, testId, rows });
+      const scope = { actor, groupIds: draft.groupIds };
+      await this.memory.remember(tx, scope, answersOf(draft, rows), ctx);
       await this.audit.record(
         ctx,
         {

@@ -32,6 +32,7 @@ import {
 } from './excel-import.repository.js';
 import { fileProblem } from './file-problem.js';
 import { ImportDirectoryService } from './import-directory.service.js';
+import { NameMemoryService } from './name-memory.service.js';
 import { contentHash, packGrids, unpackGrids } from './packed-grid.js';
 
 /** Hali mavjud boʻlmagan test: roʻyxatda hech bir guruh «test guruhi» emas. */
@@ -80,6 +81,7 @@ export class ExcelDraftService {
     @Inject(TestAccessService) private readonly access: TestAccessService,
     @Inject(TestsRepository) private readonly tests: TestsRepository,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
+    @Inject(NameMemoryService) private readonly memory: NameMemoryService,
   ) {}
 
   /** Yangi qoralama; shu xodim xuddi shu faylni qayta yuborgan boʻlsa — avvalgisi davom etadi. */
@@ -137,7 +139,8 @@ export class ExcelDraftService {
     const file = await readAs(mapping, coded, named.title);
     const maxScore = maxScoreFor(file, into?.maxScore ?? choice.maxScore);
     const { roster, outside } = split(coded, new Set(groupIds), new Set(studentIds));
-    const test = { date: named.date, maxScore: maxScore.value, sections: [] };
+    const remembered = await this.memory.recall({ actor, groupIds });
+    const test = { date: named.date, maxScore: maxScore.value, sections: [], remembered };
     const { exam: _exam, ...preview } = buildPreview(file, test, roster, outside);
     const draft = { row, file, ...named, maxScore, groupIds, studentIds, votes, preview };
     return { ...draft, needs: needsOf(draft) };
