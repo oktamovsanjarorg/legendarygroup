@@ -16,13 +16,15 @@ import { DB_TOKEN } from '../../../common/db/db.tokens.js';
 import { AppException } from '../../../common/errors/app.exception.js';
 import type { RequestUser } from '../../auth/index.js';
 import { GroupScopeService } from '../../org/index.js';
+import { TeacherCodeAssigner } from './teacher-code-assigner.service.js';
 import { suggestCodes } from './teacher-codes.policy.js';
+import { codesOf, lockCodes, ownerOf } from './teacher-codes.repository.js';
 
 const CODE_UQ = 'teacher_student_codes_teacher_code_uq';
 
 /**
- * Ustozning oʻz oʻquvchi kodlari (T-128, Q-92). Faqat ustoz oʻz guruhidagi (bugun yozilgan)
- * oʻquvchilarga kod beradi; kod bazasi ustozniki — boshqa ustoz kodlari koʻrinmaydi.
+ * Ustozning oʻz oʻquvchi kodlari sahifasi (T-128, Q-92): oʻz guruhidagi (bugun yozilgan)
+ * oʻquvchilar; boshqa ustoz kodlari koʻrinmaydi. Direktor/administrator — `StudentTeacherCodesService`.
  */
 @Injectable()
 export class TeacherCodesService {
@@ -31,6 +33,7 @@ export class TeacherCodesService {
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(GroupScopeService) private readonly groups: GroupScopeService,
+    @Inject(TeacherCodeAssigner) private readonly assigner: TeacherCodeAssigner,
   ) {}
 
   async list(user: RequestUser, groupId: string): Promise<TeacherCodesResult> {
@@ -50,6 +53,12 @@ export class TeacherCodesService {
         if (req.items.some((i) => !roster.has(i.studentId))) {
           throw new AppException(HttpStatus.NOT_FOUND, 'STUDENT_NOT_FOUND');
         }
+        await lockCodes(
+          tx,
+          user.id,
+          req.items.map((i) => i.studentId),
+        );
+        await this.assertFree(tx, user.id, req);
         const before = await this.codesFor(
           user.id,
           req.items.map((i) => i.studentId),
@@ -78,6 +87,20 @@ export class TeacherCodesService {
         throw new AppException(HttpStatus.CONFLICT, 'STUDENT_CODE_TAKEN');
       }
       throw err;
+    }
+  }
+
+  /** Band kod (shu soʻrovda boʻshatilmayotgani) — 409: kimniki va boʻsh kod (T-554). */
+  private async assertFree(
+    tx: Transaction,
+    teacherId: string,
+    { groupId, items }: SaveTeacherCodesRequest,
+  ): Promise<void> {
+    const mine = new Set(items.map((i) => i.studentId));
+    for (const { code } of items) {
+      const owner = code === null ? null : await ownerOf(tx, teacherId, code);
+      if (code !== null && owner && !mine.has(owner.studentId))
+        throw await this.assigner.taken(tx, { teacherId, groupId, code }, owner.fullName);
     }
   }
 
@@ -127,13 +150,9 @@ export class TeacherCodesService {
     groupId: string,
   ): Promise<TeacherCodesResult> {
     const roster = await this.roster(tx, groupId);
-    const own = await tx
-      .select({ studentId: teacherStudentCodes.studentId, code: teacherStudentCodes.code })
-      .from(teacherStudentCodes)
-      .where(eq(teacherStudentCodes.teacherId, teacherId));
-    const byStudent = new Map(own.map((r) => [r.studentId, r.code]));
+    const byStudent = await codesOf(tx, teacherId);
     const rows = roster.map((r) => ({ studentId: r.id, code: byStudent.get(r.id) ?? null }));
-    const suggested = suggestCodes(rows, new Set(own.map((r) => r.code)));
+    const suggested = suggestCodes(rows, new Set(byStudent.values()));
     return {
       items: roster.map((r) => ({
         studentId: r.id,

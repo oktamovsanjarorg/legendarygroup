@@ -114,7 +114,8 @@ avtomatik bekor boʻladi.
 ### Yangi oʻquvchi va guruhga yozish
 
 1. Menyu → **Oʻquvchilar** → **«Yangi oʻquvchi»** → maʼlumotlar (ota-onani keyin ham qoʻshish
-   mumkin) → **«Oʻquvchi qoʻshish»**.
+   mumkin) → **«Qoʻshish»**. Guruh tanlansa, **titul kodi** oʻzi chiqadi: tegilmasa shu qoladi,
+   xohlasangiz oʻzgartirasiz. Keyin ham oʻquvchi kartasida koʻrinadi va oʻzgaradi.
 2. Oʻquvchi kartasi → **«Guruhga yozish»** → guruh, **Qaysi sanadan** → **«Yozish»**.
 3. Kelgan sana shu oyning oʻrtasi boʻlsa, «Dekabr uchun qancha toʻlaydi?» deb soʻraladi: **«Toʻliq
    oy»** (butun narx) yoki **«Qolgan darslar»** (oy oxirigacha qolgan darslar puli). Keyingi oydan —

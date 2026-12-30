@@ -9,13 +9,9 @@ import { enrollmentOf } from '../data/staff-new.js';
 import { useGroups } from '../data/staff-org.js';
 import { useStudentCard } from '../data/staff.js';
 import { addDays } from '../data/time.js';
-import {
-  type EnrollForm,
-  EnrollmentView,
-  EnrollView,
-  FreezeView,
-  TransferView,
-} from '../screens/staff/student-enroll.js';
+import { useTitulCode } from '../data/titul-code.js';
+import { type EnrollForm, EnrollView } from '../screens/staff/enroll-form.js';
+import { EnrollmentView, FreezeView, TransferView } from '../screens/staff/student-enroll.js';
 import { useMe } from '../session/session.js';
 import { ErrorNotice } from './notice.js';
 import { useToStudent } from './staff-student-profile.js';
@@ -87,6 +83,8 @@ export function StaffEnrollPage() {
   const call = useStaffCall();
   const [form, setForm] = useState<EnrollForm>({ groupId: '', startDate: today });
   const month = useFirstMonth(form.groupId, form.startDate);
+  const titul = useTitulCode(form.groupId, id);
+  const extra = { firstMonthFull: month.firstMonthFull, teacherCode: titul.teacherCode };
   const taken = new Set(
     (card.data?.enrollments ?? []).filter((e) => e.endReason === null).map((e) => e.group.id),
   );
@@ -101,12 +99,14 @@ export function StaffEnrollPage() {
             form={form}
             onForm={setForm}
             firstMonth={month.view}
+            titul={titul}
+            today={today}
             saving={call.isPending || month.loading}
             onSave={() =>
               call.mutate(
                 {
                   path: '/enrollments',
-                  body: { studentId: id, ...enrollmentOf(form, month.firstMonthFull) },
+                  body: { studentId: id, ...enrollmentOf(form, extra) },
                 },
                 { onSuccess: () => toStudent(id) },
               )
