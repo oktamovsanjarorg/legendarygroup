@@ -18,7 +18,7 @@ export const BigAmount = (p: { amount: bigint; note?: ReactNode }) => (
 
 /** «800 000 → 720 000»: eskisi chizilgan, yangisi yashil. */
 export const Change = (p: { from: bigint; to: bigint }) => (
-  <span className="flex flex-wrap items-baseline justify-end gap-x-2 tabular-nums">
+  <span className="flex flex-col items-end gap-x-2 tabular-nums min-[375px]:flex-row min-[375px]:items-baseline">
     {p.from !== p.to && <s className="text-[15px] text-text-muted">{sum(p.from)}</s>}
     <span className="text-lg font-bold text-success">{sum(p.to)}</span>
   </span>

@@ -31,6 +31,7 @@ export const studentFormMessages = {
     legend: 'K: kechikdi, S: sababli. Kunni bossangiz, bahosi chiqadi.',
     grades: 'Baholari',
     cameOn: 'Kelgan sanasi',
+    change: 'Oʻzgartirish',
     whichPaid: 'Qaysi oylar toʻlangan?',
     tapToSwitch: 'bossangiz, almashadi',
     setupFooter: 'Joriy oy hisobi kelgan sanasiga qarab oʻzi yoziladi. Kassaga pul yozilmaydi.',

@@ -1,14 +1,17 @@
+import { DATES_MIN } from '@lg/contracts';
 import { capitalize, miniappMessages as t, monthName } from '@lg/i18n';
 import {
+  DatePicker,
   ListItem,
   MarkDot,
   MoneyInput,
-  RowField,
   Section,
   ToneIcon,
   useMainButton,
 } from '@lg/ui-tg';
-import { CalendarDays } from 'lucide-react';
+import { CalendarCheck, CalendarDays } from 'lucide-react';
+import { useState } from 'react';
+import { dayText } from '../../data/day-text.js';
 import {
   amountMissing,
   monthsBefore,
@@ -79,6 +82,40 @@ function MonthRow(p: {
   );
 }
 
+/** «Kelgan sanasi 5-oktabr · Oʻzgartirish» — bosilsa oʻzimizning kalendar ochiladi. */
+function StartDate(p: {
+  title: string | undefined;
+  value: string;
+  today: string;
+  onChange: (ymd: string) => void;
+}) {
+  const [open, setOpen] = useState(p.value === '');
+  return (
+    <>
+      <Section title={p.title}>
+        <ListItem
+          before={<ToneIcon icon={CalendarCheck} tone="green" />}
+          title={s.cameOn}
+          subtitle={p.value ? dayText(p.value, p.today) : undefined}
+          after={<span className="text-sm font-semibold text-link">{s.change}</span>}
+          onClick={() => setOpen((v) => !v)}
+        />
+      </Section>
+      {open && (
+        <DatePicker
+          value={p.value || p.today}
+          min={DATES_MIN}
+          max={p.today}
+          onChange={(ymd) => {
+            p.onChange(ymd);
+            setOpen(false);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
 function GroupSetup(p: {
   g: SetupGroup;
   row: SetupRow;
@@ -91,15 +128,12 @@ function GroupSetup(p: {
   const months = row.startDate ? monthsBefore(row.startDate, p.today) : [];
   return (
     <>
-      <Section title={p.named ? g.name : undefined}>
-        <RowField
-          label={s.cameOn}
-          type="date"
-          max={p.today}
-          value={row.startDate}
-          onChange={(e) => p.onRow({ ...row, startDate: e.target.value })}
-        />
-      </Section>
+      <StartDate
+        title={p.named ? g.name : undefined}
+        value={row.startDate}
+        today={p.today}
+        onChange={(startDate) => p.onRow({ ...row, startDate })}
+      />
       <Section
         title={s.whichPaid}
         note={months.length > 0 ? s.tapToSwitch : undefined}
