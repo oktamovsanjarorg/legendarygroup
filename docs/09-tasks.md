@@ -1941,10 +1941,10 @@
 - **Cheklov:** ota-onalarga yuborib boʻlingan umumiy balli (savolsiz) testga keyin qoʻshib boʻlmaydi (ballar qotadi, BR-35).
 - Testlar: `group-split.int.test.ts`, `excel-import.int.test.ts`, `test-import.int.test.ts`, `bot-text.test.ts`, `tests-map.test.ts`.
 
-### T-592 · «Ota-onasi botda yoʻq»: soʻrov yuborish va guruhning umumiy QR oynasi
+### ✅ T-592 · «Ota-onasi botda yoʻq»: soʻrov yuborish va guruhning umumiy QR oynasi
 
 - **Sabab (egasi, 2026-12-30):** sahifa tushunarsiz; ota-ona markazga kelmaydi — oʻquvchi guruh QR'i orqali kiradi va ota-onasini oʻzi ulaydi. **Talablar:** FR-AUTH-1, F-01 · **Bajaruvchi:** Claude
-- **Holat:** kod tayyor, maket (`qr-oyna/ulash.png`) egasi tasdigʻini kutyapti.
+- **Holat:** maket (`qr-oyna/ulash.png`) egasi tomonidan tasdiqlandi (2026-12-30), prodga chiqarildi.
 - **Qilindi:** «Ota-onasiz» soʻzi olib tashlandi; sahifa ikki ishga boʻlindi (botdagi bolaga soʻrov — 3 kunda bir; qolganiga guruh QR oynasi, kirganlar jonli); ulangan zahoti `parent_invite` xabari; har bolaga PDF varaq botga yuborilishi shu sahifadan olindi. Migratsiya 0074 (xabar turi roʻyxati, faqat kengaytiradi).
 - **Cheklov:** QR oynasidagi sanoq ilova qayta ochilsa noldan boshlanadi.
 - Testlar: `guardian-coverage.int.test.ts`, `parentless.test.tsx`, `join.int.test.ts`.
