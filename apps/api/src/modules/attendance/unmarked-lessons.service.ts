@@ -17,6 +17,18 @@ const UNMARKED_DAYS = 31;
 /** FR-ATT-5: Admin'ga eslatma. */
 const ADMIN_AFTER_MIN = 120;
 
+/**
+ * 2 soatlik ogohlantirish dars ustozining oʻziga bormaydi (u rahbar boʻlsa ham): unga eslatma
+ * borgan. Botda boshqa rahbar boʻlmasa — boradi, ogohlantirish yoʻqolmasin.
+ */
+function escalationTo<T extends { id: string; telegramId: bigint | null }>(
+  managers: readonly T[],
+  teacherId: string | null,
+): readonly T[] {
+  const others = managers.filter((a) => a.id !== teacherId);
+  return others.some((a) => a.telegramId !== null) ? others : managers;
+}
+
 /** FR-ATT-5: belgilanmagan darslar ro'yxati va eslatmalar (ustoz — sozlangan daqiqa, Admin — 2 soat). */
 @Injectable()
 export class UnmarkedLessonsService {
@@ -100,7 +112,7 @@ export class UnmarkedLessonsService {
       }
 
       if (minutesPassed >= ADMIN_AFTER_MIN) {
-        for (const admin of admins) {
+        for (const admin of escalationTo(admins, lesson.teacherId)) {
           await this.notifications.notify({
             userId: admin.id,
             type: 'announcement',

@@ -54,6 +54,8 @@ export const staffListMessages = {
   /** MS-15 Eʼlonlar (T-139, FR-RPT-5). */
   staffAnn: {
     title: 'Eʼlonlar',
+    night: 'Hozir tun: eʼlon ertalab 08:00 da boradi.',
+    morning: 'Ertalab 08:00 da boradi.',
     add: 'Yangi eʼlon',
     audience: 'Kimga',
     audiences: {

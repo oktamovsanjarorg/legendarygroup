@@ -99,6 +99,7 @@ function Form({
       courses={targets.courses}
       groups={targets.groups}
       recipients={ready ? (preview.data?.recipientCount ?? null) : null}
+      night={!!preview.data?.deliverAt}
       onAudience={(target, id) => setAud({ target, id })}
       onSend={(d) => send.mutate(d)}
       onClose={onClose}

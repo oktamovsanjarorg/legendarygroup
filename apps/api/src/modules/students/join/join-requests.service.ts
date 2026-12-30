@@ -191,7 +191,8 @@ export class JoinRequestsService {
       );
       return { req, text, groupName };
     });
-    if (d.action !== 'reject') await this.notices.welcome(done.req.telegramId, done.groupName);
+    if (d.action === 'reject') await this.notices.rejected(done.req);
+    else await this.notices.welcome(done.req.telegramId, done.groupName);
     const line = withWho(done.text, await this.query.userName(actor.userId), this.clock.now());
     await this.cards.settle(`join-${done.req.id}-`, line, fromTelegramId?.toString());
     return line;

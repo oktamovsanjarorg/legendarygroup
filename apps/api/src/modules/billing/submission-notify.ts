@@ -20,7 +20,12 @@ export async function notifyGuardian(
     .where(eq(guardians.id, input.guardianId));
   if (!row?.telegramId) return;
   await outbox.enqueue(
-    { method: 'sendMessage', chatId: row.telegramId.toString(), payload: { text: input.text } },
+    {
+      method: 'sendMessage',
+      chatId: row.telegramId.toString(),
+      payload: { text: input.text },
+      silentAtNight: true,
+    },
     { dedupeKey: input.dedupeKey },
   );
 }

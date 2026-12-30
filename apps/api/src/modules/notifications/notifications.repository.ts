@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { type Database, type NewNotificationRow, notifications, users } from '@lg/db';
 import type { NotificationChannel, NotificationStatus, NotificationType } from '@lg/contracts';
-import { and, desc, eq, inArray, isNotNull, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 
 /** Tranzaksiya ichida ham (event handler) ishlashi uchun. */
@@ -169,9 +169,50 @@ export class NotificationsRepository {
     const rows = await this.db
       .update(notifications)
       .set({ status: 'failed', failedReason: STALE_QUEUED, updatedAt: sql`now()` })
-      .where(and(eq(notifications.status, 'queued'), lt(notifications.createdAt, cutoff)))
+      // Ataylab kutayotgan (tungi) xabar oʻz vaqtidan (`sendAt`) boshlab sanaladi.
+      .where(
+        and(
+          eq(notifications.status, 'queued'),
+          sql`coalesce((${notifications.payload}->>'sendAt')::timestamptz, ${notifications.createdAt}) < ${cutoff.toISOString()}`,
+        ),
+      )
       .returning({ id: notifications.id });
     return rows.length;
+  }
+
+  async setSendAt(id: string, sendAt: string) {
+    await this.db
+      .update(notifications)
+      .set({ payload: sql`${notifications.payload} || ${JSON.stringify({ sendAt })}::jsonb` })
+      .where(eq(notifications.id, id));
+  }
+
+  /** Kalit prefiksi boʻyicha hamma yozuv (holatidan qatʼi nazar). */
+  async findByPrefix(prefix: string) {
+    return this.db
+      .select()
+      .from(notifications)
+      .where(sql`starts_with(${notifications.dedupeKey}, ${prefix})`);
+  }
+
+  /** Shu odamga hali ketmagan «toʻlov bekor qilindi» xabarlari (shu oʻquvchi boʻyicha). */
+  async findPendingCancellations(userId: string, studentId: string) {
+    return this.db
+      .select()
+      .from(notifications)
+      .where(
+        and(
+          eq(notifications.userId, userId),
+          eq(notifications.type, 'billing_payment_confirmed'),
+          eq(notifications.status, 'queued'),
+          sql`${notifications.payload}->>'kind' = 'cancelled'`,
+          sql`${notifications.payload}->>'studentId' = ${studentId}`,
+        ),
+      );
+  }
+
+  async remove(id: string) {
+    await this.db.delete(notifications).where(eq(notifications.id, id));
   }
 
   /** ID bo'yicha bildirishnomani topadi */

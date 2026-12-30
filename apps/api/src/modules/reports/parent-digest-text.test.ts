@@ -1,8 +1,8 @@
 import type { ParentDigestReport } from '@lg/contracts';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
-import { digestPdf, wrapText } from './parent-digest-pdf.js';
-import { attendanceText, hasMonthlyContent, paymentText, testsText } from './parent-digest-text.js';
+import { commentLines, digestPdf, metrics, wrapText } from './parent-digest-pdf.js';
+import { attendanceText, hasDigestContent, paymentText, testsText } from './parent-digest-text.js';
 
 const NB = '\u00a0';
 const pay = (debtAmount: string, overdueAmount: string, nextDueDate: string | null) =>
@@ -51,9 +51,36 @@ describe('T-580: ota-ona hisoboti matni (FR-RPT-2, FR-RPT-3)', () => {
   });
 
   it('oyda dars, baho, test yoʻq (yoki faqat 0 baho) — boʻsh hisobot', () => {
-    expect(hasMonthlyContent(report())).toBe(false);
-    expect(hasMonthlyContent(report({ averageGrade: 0 }))).toBe(false);
-    expect(hasMonthlyContent(report({ totalLessons: 1 }))).toBe(true);
+    expect(hasDigestContent(report())).toBe(false);
+    expect(hasDigestContent(report({ averageGrade: 0 }))).toBe(false);
+    expect(hasDigestContent(report({ totalLessons: 1 }))).toBe(true);
+  });
+
+  it('oylik PDF: toʻlov qatori yoʻq, faqat oxirgi izoh; haftalikda avvalgidek', () => {
+    const paymentStatus = {
+      status: 'pending' as const,
+      debtAmount: '600000',
+      overdueAmount: '0',
+      nextDueDate: '2027-01-15',
+    };
+    const r = report({ paymentStatus, comments: ['oxirgisi', 'eskisi'] });
+    const labels = (x: ParentDigestReport) => metrics(x).flatMap(([l, v]) => (v ? [l] : []));
+    expect(labels(r)).not.toContain('Toʻlov holati:');
+    expect(commentLines(r)).toEqual({ title: 'Ustoz izohi:', lines: ['oxirgisi'] });
+    const weekly = { ...r, periodType: 'weekly' as const };
+    expect(labels(weekly)).toContain('Toʻlov holati:');
+    expect(commentLines(weekly).lines).toEqual(['- oxirgisi', '- eskisi']);
+  });
+
+  it('faqat izoh bor — bu ham maʼlumot; faqat toʻlov — emas', () => {
+    expect(hasDigestContent(report({ comments: ['Yaxshi'] }))).toBe(true);
+    const paid = {
+      status: 'paid' as const,
+      debtAmount: '0',
+      overdueAmount: '0',
+      nextDueDate: null,
+    };
+    expect(hasDigestContent(report({ paymentStatus: paid }))).toBe(false);
   });
 
   it('PDF: uzun izoh qatorga sigʻadi, koʻp boʻlsa yangi bet ochiladi', async () => {
@@ -68,7 +95,8 @@ describe('T-580: ota-ona hisoboti matni (FR-RPT-2, FR-RPT-3)', () => {
     expect(rows.length).toBeGreaterThan(3);
     for (const row of rows) expect(font.widthOfTextAtSize(row, 10)).toBeLessThanOrEqual(495);
     const comments = Array.from({ length: 5 }, () => 'Mavzuni takrorlasin 👍 '.repeat(60));
-    const pdf = await PDFDocument.load(await digestPdf(report({ comments })));
+    const weekly = report({ comments, periodType: 'weekly' });
+    const pdf = await PDFDocument.load(await digestPdf(weekly));
     expect(pdf.getPageCount()).toBeGreaterThan(1);
   });
 });

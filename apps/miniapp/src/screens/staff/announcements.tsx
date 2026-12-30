@@ -18,9 +18,11 @@ const delivered = (x: AnnouncementItem) =>
       ? c.scheduledFor.replace('{at}', formatDateTime(new Date(x.scheduledAt ?? x.createdAt)))
       : x.status === 'cancelled'
         ? c.cancelled
-        : c.delivered
-            .replace('{n}', String(x.sentCount))
-            .replace('{total}', String(x.totalRecipients));
+        : x.deliverAt
+          ? c.morning
+          : c.delivered
+              .replace('{n}', String(x.sentCount))
+              .replace('{total}', String(x.totalRecipients));
 
 /** MS-15 Eʼlonlar ro'yxati (T-139). */
 export function AnnouncementsView(p: {
@@ -101,9 +103,11 @@ export function AnnouncementView({
           ? c.scheduledFor.replace('{at}', formatDateTime(new Date(stats.scheduledAt ?? '')))
           : stats.status === 'cancelled'
             ? c.cancelled
-            : c.delivered
-                .replace('{n}', String(stats.sentCount))
-                .replace('{total}', String(stats.totalRecipients))
+            : stats.deliverAt
+              ? c.morning
+              : c.delivered
+                  .replace('{n}', String(stats.sentCount))
+                  .replace('{total}', String(stats.totalRecipients))
       }
     >
       <Report stats={stats} />

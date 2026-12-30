@@ -244,6 +244,7 @@ describe('Murojaatlar va sababli xabarnoma (T-306 / FR-RPT-7, FR-ATT-7)', () => 
         .from(notifications)
         .where(eq(notifications.userId, guardian1UserId));
       expect(notifs.map((n) => n.type)).toEqual(['ticket_reply']);
+      expect(notifs[0]?.payload).toMatchObject({ night: 'silent' });
     });
 
     it('T-138: javob beruvchi ismi qaytadi, tomoni belgilanadi, holat → in_progress', async () => {

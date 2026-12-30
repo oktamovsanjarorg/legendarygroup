@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { type Database, type studentJoinRequests, users } from '@lg/db';
+import { type Database, guardians, students, type studentJoinRequests, users } from '@lg/db';
+import { botMessages } from '@lg/i18n';
 import { eq } from 'drizzle-orm';
 import { DB_TOKEN } from '../../../common/db/db.tokens.js';
 import { NotificationCardService, NotificationsService } from '../../notifications/index.js';
@@ -34,7 +35,8 @@ export class JoinNoticesService {
         userId: to.userId,
         type: 'staff_task',
         dedupeKey: `join-${req.id}-${to.userId}`,
-        payload: { title: c.title, body: c.body, actions: c.actions },
+        // Tunda ham darhol, lekin ovozsiz — xodimni uygʻotmasin.
+        payload: { title: c.title, body: c.body, actions: c.actions, night: 'silent' },
       });
     }
   }
@@ -58,6 +60,25 @@ export class JoinNoticesService {
         payload: { title: n.title, body: n.body, actions: n.actions },
       });
     }
+  }
+
+  /**
+   * «🚫 Begona»: odam kutib oʻtirmasin. Soʻrov boshiga bir marta. Shu Telegram boshqa yoʻl bilan
+   * allaqachon ulangan boʻlsa (eskirgan soʻrov) — yozilmaydi.
+   */
+  async rejected(req: JoinRow): Promise<void> {
+    const [linked] = await this.db
+      .select({ student: students.id, guardian: guardians.id })
+      .from(users)
+      .leftJoin(students, eq(students.userId, users.id))
+      .leftJoin(guardians, eq(guardians.userId, users.id))
+      .where(eq(users.telegramId, req.telegramId));
+    if (linked?.student || linked?.guardian) return;
+    await this.notifications.toUnregistered(
+      req.telegramId,
+      botMessages.join.rejected,
+      `join-rejected:${req.id}`,
+    );
   }
 
   /** Qabul qilingan oʻquvchiga: «Ustoz sizni qabul qildi» + «Ota-onangizni ulang». */

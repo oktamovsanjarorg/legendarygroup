@@ -105,6 +105,8 @@ describe('T-535 onlayn natija oʻzi yetib boradi (2-xato, FR-GRD-5/6)', () => {
         ),
       );
     expect(events).toHaveLength(1);
+    // Tunda eʼlon qilinsa 08:00 gacha kutadi (Sanjar, 30.12).
+    for (const m of await parentMessages(id)) expect(m.payload).toMatchObject({ night: 'defer' });
   });
 
   it('T-580: «Xabar oladi» oʻchirilgan ota-onaga natija xabari bormaydi', async () => {

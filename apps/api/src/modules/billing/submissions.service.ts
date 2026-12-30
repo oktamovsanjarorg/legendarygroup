@@ -22,6 +22,7 @@ import { StudentScopeService } from '../students/index.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { TelegramOutbox } from '../telegram/index.js';
 import type { Database } from '@lg/db';
+import { PaymentReceiptsService } from './payment-receipts.service.js';
 import { notifyGuardian } from './submission-notify.js';
 import { type EnrichedSubmissionRow, SubmissionsRepository } from './submissions.repository.js';
 
@@ -40,6 +41,7 @@ export class SubmissionsService {
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(DB_TOKEN) private readonly db: Database,
     @Inject(OutboxService) private readonly outbox: OutboxService,
+    @Inject(PaymentReceiptsService) private readonly receipts: PaymentReceiptsService,
     @Optional() @Inject(TelegramOutbox) private readonly telegramOutbox?: TelegramOutbox,
   ) {}
 
@@ -189,10 +191,13 @@ export class SubmissionsService {
       },
     });
 
-    await notifyGuardian(this.db, this.telegramOutbox, {
+    await this.receipts.sendConfirmed({
+      paymentId: result.paymentId,
+      studentId: row.studentId,
       guardianId: row.guardianId,
+      amount: finalAmount,
+      receiptNumber: result.receiptNumber,
       text: await this.noticeText(row, finalAmount, 'confirmed', result.receiptNumber),
-      dedupeKey: `sub:confirmed:${id}`,
     });
 
     return { success: true, paymentId: result.paymentId, receiptNumber: result.receiptNumber };

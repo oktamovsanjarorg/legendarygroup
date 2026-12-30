@@ -180,6 +180,8 @@ export const PaymentDetailSchema = z.object({
   createdAt: z.string(),
   /** Faqat kiritish javobida: chek botda nechta ota-onaga ketdi (0 — hech kimga). */
   guardiansNotified: z.number().int().min(0).optional(),
+  /** Ulangan ota-ona yoʻq edi — chek oʻquvchining oʻziga ketdi. */
+  studentNotified: z.boolean().optional(),
   /** Faqat roʻyxatda: cheki bekor qilingan (BR-16) — pul hisoblanmaydi. */
   cancelled: z.boolean().optional(),
 });

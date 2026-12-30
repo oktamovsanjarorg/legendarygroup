@@ -68,6 +68,8 @@ export const botMessages = {
     guardianLinked:
       '✅ Xush kelibsiz! Bu raqam markazda farzandlaringizga yozilgan — siz ota-ona sifatida ulandingiz:\n{children}\n\nDavomat, baholar va toʻlovlar shu yerga keladi.',
     pendingTyped: '⏳ Soʻrovingiz ustozga yuborildi. Ustoz tasdiqlagach shu yerga xabar keladi.',
+    rejected:
+      'Ustoz sizni roʻyxatidan topa olmadi. Ism va raqamingizni tekshirib, /start orqali qayta yuboring yoki ustozingizga ayting.',
     inviteButton: '👨‍👩‍👧 Ota-onangizni ulang',
     inviteText:
       '👨‍👩‍👧 Bu havolani ota-onangizga yuboring yoki shu QR rasmni koʻrsating: telefon kamerasini tutishadi, raqamini ulashadi va davomat, baholar, toʻlovlarni koʻradi. Havola 7 kun amal qiladi, bir marta.\n\n{url}',
@@ -142,6 +144,12 @@ export const botMessages = {
     /** BR-40: qaysi muddat uchun (bo'lsa — matn oxiriga). */
     coverage: '\nMuddat: {from} — {until}',
     verify: 'Chekni tekshirish',
+    /** Kiritilgan toʻlov bekor qilindi — «qabul qilindi» xabarini olganga. */
+    cancelled:
+      'Uzr, toʻlov yozuvi bekor qilindi. {student}: {amount}, chek {number}. Savolingiz boʻlsa, shu chatga yozing.',
+    /** Bekor qilinib, darhol qayta kiritildi — ikki xabar oʻrniga bittasi. */
+    corrected: '✅ Toʻlov yozuvi toʻgʻrilandi\n{student}: {amount}\nChek raqami: {number}',
+    replaced: '\nAvvalgi chek {number} ({amount}) bekor qilindi.',
   },
   receiptUploadHelp: {
     title: '🧾 Toʻlov cheki',

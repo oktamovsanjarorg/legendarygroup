@@ -79,6 +79,8 @@ export const AnnouncementPreviewResponseSchema = z.object({
   recipientCount: z.number().int().nonnegative(),
   /** Shulardan nechtasi botni bloklagan — ularga xabar bormaydi. */
   blockedCount: z.number().int().nonnegative(),
+  /** Tunda (22:00–08:00) yuborilgan boʻlsa — yetib boradigan vaqt (ertalab 08:00); aks holda `null`. */
+  deliverAt: z.string().nullish(),
   sampleRecipients: z.array(
     z.object({
       userId: z.string().uuid(),
@@ -112,6 +114,8 @@ export const AnnouncementStatsSchema = z.object({
   failedCount: z.number().int().nonnegative(),
   blockedCount: z.number().int().nonnegative(),
   scheduledAt: z.string().nullable(),
+  /** Tunda (22:00–08:00) yuborilgan boʻlsa — yetib boradigan vaqt (ertalab 08:00); aks holda `null`. */
+  deliverAt: z.string().nullish(),
   recipients: z.array(AnnouncementRecipientItemSchema),
 });
 export type AnnouncementStats = z.infer<typeof AnnouncementStatsSchema>;
@@ -134,6 +138,8 @@ export const AnnouncementItemSchema = z.object({
   blockedCount: z.number().int().nonnegative(),
   sentAt: z.string().nullable(),
   scheduledAt: z.string().nullable(),
+  /** Tunda (22:00–08:00) yuborilgan boʻlsa — yetib boradigan vaqt (ertalab 08:00); aks holda `null`. */
+  deliverAt: z.string().nullish(),
   createdAt: z.string(),
 });
 export type AnnouncementItem = z.infer<typeof AnnouncementItemSchema>;

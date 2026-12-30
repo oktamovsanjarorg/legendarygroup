@@ -23,7 +23,7 @@ import {
   type AnnouncementsRepository,
   AnnouncementsRepository as RepoToken,
 } from './announcements.repository.js';
-import type { Clock } from '@lg/domain';
+import { afterQuietHours, type Clock } from '@lg/domain';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 
 /** Shu vaqt ichida takrorlangan aynan bir xil e'lon — ikki marta bosish (yangi e'lon emas). */
@@ -32,11 +32,19 @@ const DUPLICATE_WINDOW_MS = 2 * 60_000;
 const countOf = (rows: AnnouncementRecipientRow[], s: AnnouncementRecipientRow['status']) =>
   rows.filter((r) => r.status === s).length;
 
+/** Sokin soatga tushgan eʼlon yetib boradigan vaqt (08:00); oʻtib ketgan yoki kunduzgi — `null`. */
+const morningOf = (from: Date, now: Date): string | null => {
+  const at = afterQuietHours(from);
+  return at > from && at > now ? at.toISOString() : null;
+};
+
 const toItem = (
+  now: Date,
   a: AnnouncementRow,
   authorName: string,
   recipients: AnnouncementRecipientRow[],
 ): AnnouncementItem => ({
+  deliverAt: a.status === 'cancelled' ? null : morningOf(a.scheduledAt ?? a.createdAt, now),
   id: a.id,
   branchId: a.branchId,
   authorId: a.authorId,
@@ -85,6 +93,7 @@ export class AnnouncementsService {
       targetId: query.targetId ?? null,
       recipientCount: recipients.length,
       blockedCount: blocked.size,
+      deliverAt: morningOf(this.clock.now(), this.clock.now()),
       sampleRecipients: recipients.slice(0, 5).map((r) => ({
         userId: r.userId,
         guardianName: r.guardianName,
@@ -196,7 +205,8 @@ export class AnnouncementsService {
     if (actor.role === 'teacher' && row.announcement.authorId !== actor.id) {
       throw new AppException(HttpStatus.FORBIDDEN, 'FORBIDDEN');
     }
-    return toItem(row.announcement, row.authorName, await this.liveRecipients(id));
+    const recipients = await this.liveRecipients(id);
+    return toItem(this.clock.now(), row.announcement, row.authorName, recipients);
   }
 
   /** E'lonlar ro'yxati */
@@ -220,7 +230,9 @@ export class AnnouncementsService {
     const recipients = await this.liveRecipients(...rows.map((r) => r.announcement.id));
     const of = (id: string) => recipients.filter((r) => r.announcementId === id);
     return {
-      items: rows.map((r) => toItem(r.announcement, r.authorName, of(r.announcement.id))),
+      items: rows.map((r) =>
+        toItem(this.clock.now(), r.announcement, r.authorName, of(r.announcement.id)),
+      ),
     };
   }
 
@@ -264,6 +276,7 @@ export class AnnouncementsService {
       failedCount: ann.failedCount,
       blockedCount: ann.blockedCount,
       scheduledAt: ann.scheduledAt,
+      deliverAt: ann.deliverAt,
       recipients: recipientItems,
     };
   }

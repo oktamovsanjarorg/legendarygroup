@@ -22,6 +22,8 @@ import {
   seed,
   studentGuardians,
   students,
+  teacherComments,
+  users,
 } from '@lg/db';
 import type { Clock } from '@lg/domain';
 import { eq } from 'drizzle-orm';
@@ -327,6 +329,7 @@ describe('T-501: Hisobotlar toʻplami va eksport (FR-DASH-2, 4)', () => {
     });
 
     it('FR-RPT-2, 3: Ota-onalarga hisobotlarni yuborish (dispatch) muvaffaqiyatli navbatga qoʻyiladi', async () => {
+      await addComment(studentId, 'Faol qatnashdi', new Date());
       const res = await call('POST', 'reports/parent-digest/dispatch?period=weekly', directorToken);
       expect(res.statusCode).toBe(201);
       const data = res.json<{ dispatchedCount: number }>();
@@ -340,6 +343,8 @@ describe('T-501: Hisobotlar toʻplami va eksport (FR-DASH-2, 4)', () => {
         .where(eq(notifications.type, 'weekly_parent_report'));
       expect(rows.some((r) => r.body.includes('Qarzdorlik'))).toBe(true);
       for (const r of rows) expect(r.body).not.toMatch(/soʻm\s*soʻm/);
+      // Keyingi testlar «maʼlumot yoʻq» holatidan boshlanadi.
+      await db.delete(teacherComments);
     });
 
     it('T-241: dars va baho yoʻq — null (100% yoki 0 emas); hafta — 7 kun', async () => {
@@ -348,6 +353,24 @@ describe('T-501: Hisobotlar toʻplami va eksport (FR-DASH-2, 4)', () => {
       expect(r.activityGrade).toBeNull();
       expect((Date.parse(r.periodTo) - Date.parse(r.periodFrom)) / 86_400_000).toBe(6);
     });
+
+    const addComment = async (
+      student: string,
+      text: string,
+      createdAt: Date,
+      visibility: 'guardian' | 'internal' = 'guardian',
+    ) => {
+      const [group] = await db.select().from(groups).limit(1);
+      const [author] = await db.select({ id: users.id }).from(users).limit(1);
+      await db.insert(teacherComments).values({
+        studentId: student,
+        groupId: group!.id,
+        text,
+        visibility,
+        createdBy: author!.id,
+        createdAt,
+      });
+    };
 
     /** Oʻtilgan dars va uy vazifasi bahosi — hisobotda yoziladigan maʼlumot. */
     const addGrade = async (date: string, value: number, createdBy: string) => {
@@ -409,16 +432,46 @@ describe('T-501: Hisobotlar toʻplami va eksport (FR-DASH-2, 4)', () => {
       };
       try {
         await addGrade('2027-02-25', 0, createdBy);
-        const zero = await bodies();
-        // T-580: oylikda aytadigan narsa yoʻq — boʻsh xabar yuborilmaydi.
-        expect(zero.map((r) => r.key?.split(':')[0])).toEqual(['weekly']);
-        for (const r of zero) expect(r.body).not.toMatch(/Uy vazifasi|Davomat|Test natijalari|—/);
+        // T-580: aytadigan narsa yoʻq — haftalik ham, oylik ham yuborilmaydi (faqat toʻlov qolardi).
+        expect(await bodies()).toEqual([]);
         await addGrade('2027-02-26', 100, createdBy);
         const report = await digest.getDigestReport(studentId, 'weekly');
         expect(report.averageGrade).toBe(50);
       } finally {
         today.mockRestore();
       }
+    });
+
+    it('haftada maʼlumoti bor farzandniki ketadi; oylikda — oxirgi ochiq izoh, ichki va toʻlov yoʻq', async () => {
+      const digest = t.app.get(ParentDigestService);
+      const [sibling] = await db
+        .insert(students)
+        .values({ branchId: DEFAULT_BRANCH_ID, fullName: 'Lola Q', searchName: 'lola q' })
+        .returning();
+      const [link] = await db.select().from(studentGuardians).limit(1);
+      await db
+        .insert(studentGuardians)
+        .values({ studentId: sibling!.id, guardianId: link!.guardianId, relation: 'father' });
+      await addComment(sibling!.id, 'Eski izoh', new Date('2027-03-28T10:00:00+05:00'));
+      await addComment(sibling!.id, 'Oxirgi izoh', new Date('2027-03-29T10:00:00+05:00'));
+      await addComment(sibling!.id, 'Ichki gap', new Date('2027-03-30T10:00:00+05:00'), 'internal');
+      const today = vi.spyOn(t.app.get<Clock>(CLOCK_TOKEN), 'today').mockReturnValue('2027-03-31');
+      try {
+        await digest.dispatchWeeklyDigest();
+        await digest.dispatchMonthlyDigest();
+      } finally {
+        today.mockRestore();
+      }
+      const rows = await db
+        .select({ body: notifications.body, key: notifications.dedupeKey })
+        .from(notifications);
+      const march = rows.filter((r) =>
+        /^(weekly:2027-03-25|monthly:2027-03-01):/.test(r.key ?? ''),
+      );
+      expect(march.map((r) => r.key?.split(':')[2])).toEqual([sibling!.id, sibling!.id]);
+      const monthly = march.find((r) => r.key?.startsWith('monthly:'))!.body;
+      expect(monthly).toBe('📝 Ustoz izohi: Oxirgi izoh');
+      expect(JSON.stringify(march)).not.toContain('Ichki gap');
     });
   });
 });

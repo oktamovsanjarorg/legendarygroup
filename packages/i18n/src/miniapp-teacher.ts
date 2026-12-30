@@ -210,6 +210,7 @@ export const teacherMessages = {
   },
   announce: {
     title: 'Eʼlon yuborish',
+    night: 'Hozir tun: eʼlon ertalab 08:00 da boradi.',
     to: 'Kimga: {group} ota-onalari ({n})',
     groupTitle: '{group} guruhi eʼloni',
     text: 'Xabar matni',

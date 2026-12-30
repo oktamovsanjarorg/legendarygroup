@@ -24,6 +24,8 @@ export interface TelegramMessage {
   files?: { id: string; name: string; attach: string }[];
   /** `sendRichMessage` rad etilsa (4xx) — shu oddiy xabar va `files` alohida hujjat bo'lib ketadi. */
   fallback?: Record<string, unknown>;
+  /** BR-31a: sokin soatda (22:00–08:00) yuborilsa — ovozsiz (`disable_notification`). */
+  silentAtNight?: boolean;
 }
 
 export const SEND_ATTEMPTS = 8;
@@ -58,5 +60,21 @@ export class TelegramOutbox {
       removeOnFail: false,
     });
     return job.id ?? '';
+  }
+
+  /**
+   * Hali ketmagan xabarni navbatdan olib tashlaydi. `sent` — ketgan yoki hozir ketyapti (endi
+   * toʻxtatib boʻlmaydi); `unknown` — navbatda bunday xabar yoʻq (tugagani 7 kun saqlanadi).
+   */
+  async cancel(dedupeKey: string): Promise<'removed' | 'sent' | 'unknown'> {
+    const job = await this.queues.queue(QUEUES.telegram).getJob(toJobId(dedupeKey) ?? '');
+    if (!job) return 'unknown';
+    const state = await job.getState();
+    if (state === 'completed' || state === 'active') return 'sent';
+    // Aynan shu payt ishchi olib qoʻysa — `remove` rad etadi: xabar ketyapti.
+    return job.remove().then(
+      () => 'removed' as const,
+      () => 'sent' as const,
+    );
   }
 }

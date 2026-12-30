@@ -13,7 +13,7 @@ import { NotificationsService } from '../notifications/index.js';
 import { SettingsService } from '../settings/index.js';
 import {
   attendanceText,
-  hasMonthlyContent,
+  hasDigestContent,
   oralText,
   paymentText,
   testsText,
@@ -105,6 +105,7 @@ export class ParentDigestService {
     for (const link of links) {
       try {
         const report = await this.getDigestReport(link.studentId, 'weekly');
+        if (!hasDigestContent(report)) continue;
         await this.notifications.notify({
           userId: link.guardianUserId,
           type: 'weekly_parent_report',
@@ -149,7 +150,7 @@ export class ParentDigestService {
     for (const link of links) {
       try {
         const report = await this.getDigestReport(link.studentId, 'monthly');
-        if (!hasMonthlyContent(report)) continue;
+        if (!hasDigestContent(report)) continue;
         await this.notifications.notify({
           userId: link.guardianUserId,
           type: 'monthly_parent_report',
@@ -163,6 +164,8 @@ export class ParentDigestService {
             activityGrade: report.activityGrade,
             oral: oralText(report),
             testScore: testsText(report),
+            // Oyning oxirgi, ota-onaga koʻrinadigan izohi; toʻlov bu yerga qoʻshilmaydi.
+            comments: report.comments[0] ?? '',
           },
           dedupeKey: `monthly:${report.periodFrom}:${link.studentId}:${link.guardianUserId}`,
           branchId: link.branchId,

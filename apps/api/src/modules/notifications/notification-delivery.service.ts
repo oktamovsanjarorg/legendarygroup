@@ -1,10 +1,11 @@
 import { HttpStatus, Inject, Injectable, type OnModuleInit } from '@nestjs/common';
-import { type Database, notifications, users } from '@lg/db';
+import { type Database, type NotificationRow, notifications, users } from '@lg/db';
 import { eq } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { EventHandlers } from '../outbox/index.js';
 import { SmsOutbox } from '../sms/index.js';
+import { TelegramOutbox } from '../telegram/index.js';
 import { NotificationsRepository } from './notifications.repository.js';
 import { NotificationsService } from './notifications.service.js';
 
@@ -25,7 +26,21 @@ export class NotificationDeliveryService implements OnModuleInit {
     @Inject(EventHandlers) private readonly events: EventHandlers,
     @Inject(DB_TOKEN) private readonly db: Database,
     @Inject(SmsOutbox) private readonly sms: SmsOutbox,
+    @Inject(TelegramOutbox) private readonly telegramOutbox: TelegramOutbox,
   ) {}
+
+  /**
+   * Hali yetib bormagan xabarni bekor qiladi: navbatdan olinadi va yozuvi oʻchiriladi (W-22 dan
+   * qoʻlda qayta yuborilib ketmasin). `false` — ketib boʻlgan (yoki ketyapti).
+   */
+  async withdraw(row: NotificationRow): Promise<boolean> {
+    if (row.status === 'sent') return false;
+    const queue = row.dedupeKey ? await this.telegramOutbox.cancel(row.dedupeKey) : 'unknown';
+    // `blocked`/`failed` — odam olmagan; `queued` — navbat hal qiladi.
+    if (row.status === 'queued' && queue === 'sent') return false;
+    await this.repo.remove(row.id);
+    return true;
+  }
 
   onModuleInit(): void {
     this.events.on('TelegramChatBlocked', 'notifications.mark-blocked', async (e, tx) => {

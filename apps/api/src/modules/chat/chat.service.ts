@@ -168,6 +168,7 @@ export class ChatService {
       type: 'chat_reply',
       dedupeKey: replyDedupeKey(messageId),
       payload: {
+        night: 'silent',
         title: actor.role === 'teacher' ? t.reply.teacherTitle : t.reply.title,
         body: [c.text ?? (kind && t.media[kind]), t.reply.footer].filter(Boolean).join('\n\n'),
         ...copyOf(c),

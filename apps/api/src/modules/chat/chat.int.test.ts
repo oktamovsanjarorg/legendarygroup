@@ -162,6 +162,8 @@ describe('Xabarlar (T-252, ADR 0012)', () => {
       .from(notifications)
       .where(and(eq(notifications.userId, guardianId), eq(notifications.type, 'chat_reply')));
     expect(replies).toHaveLength(1);
+    // Yozishmadagi javob tunda ham darhol, lekin ovozsiz.
+    expect(replies[0]?.payload).toMatchObject({ night: 'silent' });
     const audit = await db.select().from(auditLogs).where(eq(auditLogs.action, 'chat.reply'));
     expect(audit.length).toBeGreaterThanOrEqual(1);
     const mine = await api('GET', 'chat/me', guardianToken);

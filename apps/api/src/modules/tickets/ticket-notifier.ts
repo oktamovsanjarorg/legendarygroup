@@ -24,7 +24,7 @@ export class TicketNotifier implements OnModuleInit {
           userId: ticket.authorId,
           type: 'ticket_reply',
           dedupeKey,
-          payload: { subject: ticket.subject, text: message.text },
+          payload: { subject: ticket.subject, text: message.text, night: 'silent' },
         });
         return;
       }
