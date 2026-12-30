@@ -10,7 +10,7 @@ import {
   type Transaction,
 } from '@lg/db';
 import type { Clock } from '@lg/domain';
-import { and, asc, eq, inArray, ne, type SQL } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, isNull, ne, or, type SQL } from 'drizzle-orm';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
@@ -100,6 +100,33 @@ export class GroupsQueryService {
       .from(groups)
       .where(inArray(groups.id, [...new Set(ids)]));
     return new Map(rows.map((r) => [r.id, r.name]));
+  }
+
+  /**
+   * Yakunlanmagan guruhlarning asosiy ustozi (guruh → ustoz ID): bugungisi, hali boshlanmagan
+   * boʻlsa — birinchi keladigani (T-554). Ustozsiz guruh — roʻyxatda yoʻq.
+   */
+  async mainTeachers(
+    tx: Database | Transaction = this.db,
+    groupIds?: readonly string[],
+  ): Promise<Map<string, string>> {
+    if (groupIds?.length === 0) return new Map();
+    const rows = await tx
+      .select({ groupId: groupTeachers.groupId, teacherId: groupTeachers.teacherId })
+      .from(groupTeachers)
+      .innerJoin(groups, eq(groups.id, groupTeachers.groupId))
+      .where(
+        and(
+          eq(groupTeachers.role, 'main'),
+          or(isNull(groupTeachers.toDate), gte(groupTeachers.toDate, this.clock.today())),
+          ne(groups.status, 'finished'),
+          groupIds ? inArray(groupTeachers.groupId, [...groupIds]) : undefined,
+        ),
+      )
+      .orderBy(asc(groupTeachers.fromDate));
+    const out = new Map<string, string>();
+    for (const r of rows) if (!out.has(r.groupId)) out.set(r.groupId, r.teacherId);
+    return out;
   }
 
   private async bundles(tx: Database | Transaction, where: SQL | undefined) {

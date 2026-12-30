@@ -7,6 +7,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { type FormEvent, useState } from 'react';
 import { api, ApiError } from '../api/client.js';
 import { useAuth } from '../auth/auth.js';
+import { LinkQr } from '../components/link-qr.js';
 import { useTelegramPoll } from './telegram-poll.js';
 
 const m = t.login;
@@ -19,14 +20,17 @@ function BotLinkLine() {
   });
   if (!pub.data) return null;
   return (
-    <a
-      className="text-sm font-medium text-primary underline"
-      href={pub.data.botUrl}
-      target="_blank"
-      rel="noreferrer"
-    >
-      {m.openBot}
-    </a>
+    <div className="flex flex-col items-start gap-2">
+      <LinkQr url={pub.data.botUrl} />
+      <a
+        className="text-sm font-medium text-primary underline"
+        href={pub.data.botUrl}
+        target="_blank"
+        rel="noreferrer"
+      >
+        {m.openBot}
+      </a>
+    </div>
   );
 }
 

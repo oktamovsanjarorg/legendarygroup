@@ -26,6 +26,7 @@ import {
 } from '../screens/staff/group-forms.js';
 import { type GroupsFilter, GroupsView, GroupView } from '../screens/staff/groups.js';
 import { useMe } from '../session/session.js';
+import { useGroupInviteAction } from './group-invite.js';
 import { ErrorNotice } from './notice.js';
 import { useGroupTags } from '../data/staff-students.js';
 
@@ -94,8 +95,10 @@ export function StaffGroupPage() {
   const lessons = useUpcomingLessons(id);
   const call = useStaffCall<GroupDetail>();
   const params = { id };
+  const query = useGroup(id);
+  const invite = useGroupInviteAction(id, query.data?.name ?? '');
   return (
-    <QueryView query={useGroup(id)}>
+    <QueryView query={query}>
       {(group) => (
         <>
           <GroupError error={call.error ?? roster.error ?? lessons.error} />
@@ -108,6 +111,7 @@ export function StaffGroupPage() {
             canManage={permissions.includes('group.manage')}
             canEditPast={permissions.includes('attendance.edit_past')}
             busy={call.isPending}
+            invite={permissions.includes('student.view') ? invite.action : undefined}
             onEdit={() => void navigate({ to: '/staff/groups/$id/edit', params })}
             onSchedule={() => void navigate({ to: '/staff/groups/$id/schedule', params })}
             onTeacher={() => void navigate({ to: '/staff/groups/$id/teacher', params })}
@@ -128,6 +132,7 @@ export function StaffGroupPage() {
                 : undefined
             }
           />
+          {invite.sheet}
         </>
       )}
     </QueryView>

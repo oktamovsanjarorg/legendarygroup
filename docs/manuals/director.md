@@ -60,7 +60,8 @@ Menyu → **Mening sessiyalarim** → kerakli qurilmada **«Chiqish»** yoki
 1. Menyu → **Xodimlar** → **«Xodim qoʻshish»**.
 2. **F.I.Sh**, **Telefon raqam** (Telegramdagi raqami), **Rol** (Admin yoki Ustoz) → **«Qoʻshish»**.
 3. Xodim Telegramda markaz botini ochadi → **Start** → **«Telefon raqamni ulashish»**. Shu bilan
-   kirdi: parol, kod va taklif havolasi yoʻq.
+   kirdi: parol va kod yoʻq. Yoningizda boʻlsa, xodim kartasidagi **QR**ni telefon kamerasi bilan
+   skanerlaydi — bot oʻzi ochiladi.
 
 Xodim telefonini yoki Telegramini almashtirsa: xodim kartasi → **«Telegramni uzish»**.
 
@@ -114,11 +115,24 @@ avtomatik bekor boʻladi.
 ### Yangi oʻquvchi va guruhga yozish
 
 1. Menyu → **Oʻquvchilar** → **«Yangi oʻquvchi»** → maʼlumotlar (ota-onani keyin ham qoʻshish
-   mumkin) → **«Oʻquvchi qoʻshish»**.
+   mumkin) → **«Qoʻshish»**. Guruh tanlansa, **titul kodi** oʻzi chiqadi: tegilmasa shu qoladi,
+   xohlasangiz oʻzgartirasiz. Keyin ham oʻquvchi kartasida koʻrinadi va oʻzgaradi.
 2. Oʻquvchi kartasi → **«Guruhga yozish»** → guruh, **Qaysi sanadan** → **«Yozish»**.
 3. Kelgan sana shu oyning oʻrtasi boʻlsa, «Dekabr uchun qancha toʻlaydi?» deb soʻraladi: **«Toʻliq
    oy»** (butun narx) yoki **«Qolgan darslar»** (oy oxirigacha qolgan darslar puli). Keyingi oydan —
    har oy toʻliq narx.
+
+### QR va havola
+
+Oʻquvchi qoʻshilgan zahoti **QR** chiqadi: **«Oʻzi uchun»** yoki **«Ota-onasi uchun»**. Yoningizda
+boʻlsa — telefon kamerasini tutadi, uzoqda boʻlsa — **«Yuborish»** yoki **«Nusxa olish»**. QR bosilsa
+kattalashadi. Keyin ham kerak boʻlsa: oʻquvchi kartasi → **«Taklif»**.
+
+- Raqami bazadagiga mos boʻlsa — oʻzi ulanadi. Boshqa boʻlsa — soʻrovi sizga keladi, bitta bosib
+  tasdiqlaysiz.
+- Butun guruhga bitta QR: guruh → **«QR»**. Shu yerdan chop etiladi: varaq bot chatingizga keladi.
+- Havola 7 kun ishlaydi. Guruh havolasi begona qoʻlga tushsa — **«Havolani almashtirish»** yoki
+  **«Havolani oʻchirish»**: eskisi shu zahoti ishlamay qoladi.
 
 ### Ota-onani botga ulash
 

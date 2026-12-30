@@ -2,7 +2,7 @@ import { miniappMessages as t } from '@lg/i18n';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
-import { inviteShareUrl } from './data/guardian-invite.js';
+import { shareTextFor, shareUrl } from './data/invites.js';
 import { CLOCK, json } from './teacher-flow-helpers.test-util.js';
 import { appWebApp, narrow } from './test-webapp.js';
 
@@ -38,6 +38,7 @@ const SUMMARY = {
   oral: { passed: 0, total: 0 },
 };
 const INVITE = 'https://t.me/lg_bot?start=gi_abc';
+const SELF = 'https://t.me/lg_bot?start=st_' + 'B'.repeat(32);
 const ALL = [
   'student.view',
   'student.manage',
@@ -75,6 +76,8 @@ function open(o: { student?: Partial<typeof STUDENT>; permissions?: readonly str
     '/attendance/history': [],
     '/results/student': results,
     '/students/s1/guardian-invite': { url: INVITE, expiresAt: '' },
+    '/students/s1/self-invite': { url: SELF, expiresAt: '' },
+    '/invite-sheets/send': { status: 'queued', count: 1 },
     '/students/s1/telegram-unlink': { success: true },
   };
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
@@ -87,6 +90,8 @@ function open(o: { student?: Partial<typeof STUDENT>; permissions?: readonly str
   render(<App webApp={wa} clock={CLOCK} />);
   return { wa, calls };
 }
+const NAME = 'Karimov Bobur';
+const v = t.invites;
 const button = (name: string | RegExp) => screen.findByRole('button', { name });
 const tab = (name: string) => screen.findByRole('radio', { name });
 
@@ -136,16 +141,36 @@ describe('Oʻquvchi kartasi (T-552)', () => {
     ]);
   });
 
-  it('taklif: avval havola va muddati, keyin Telegramda yuboriladi', async () => {
+  it('T-558 taklif: QR koʻrinadi; «Ota-onasi» va «Oʻzi»ning havolasi boshqa, qaytsa — oʻsha', async () => {
     const { wa, calls } = open();
     fireEvent.click(await button(h.actions.invite));
-    const sheet = within(await screen.findByRole('dialog', { name: h.inviteTitle }));
-    expect(await sheet.findByText(INVITE)).toBeTruthy();
-    expect(sheet.getByText(t.guardianInvite.link)).toBeTruthy();
+    const sheet = within(await screen.findByRole('dialog', { name: v.title }));
+    expect(await sheet.findByRole('img', { name: v.qr.replace('{name}', NAME) })).toBeTruthy();
     expect(wa.links).toEqual([]);
-    fireEvent.click(sheet.getByRole('button', { name: h.inviteShare }));
-    expect(wa.links).toEqual([inviteShareUrl(INVITE)]);
-    expect(calls.filter((c) => c.startsWith('POST /students'))).toHaveLength(1);
+    fireEvent.click(sheet.getByRole('button', { name: v.send }));
+    expect(wa.links).toEqual([shareUrl(INVITE, shareTextFor('guardian'))]);
+    fireEvent.click(sheet.getByRole('radio', { name: v.student }));
+    await sheet.findByText(v.studentRule);
+    fireEvent.click(await sheet.findByRole('button', { name: v.send }));
+    expect(wa.links[1]).toBe(shareUrl(SELF, shareTextFor('student')));
+    fireEvent.click(sheet.getByRole('radio', { name: v.guardian }));
+    expect(calls.filter((c) => c.startsWith('POST /students'))).toEqual([
+      'POST /students/s1/guardian-invite',
+      'POST /students/s1/self-invite',
+    ]);
+    fireEvent.click(sheet.getByRole('button', { name: new RegExp(v.print) }));
+    expect(await sheet.findByText(v.printed.replace('{n}', '1'))).toBeTruthy();
+  });
+
+  it('T-558: QR bosilsa — butun ekranga; Esc faqat uni yopadi', async () => {
+    open();
+    fireEvent.click(await button(h.actions.invite));
+    const label = v.qr.replace('{name}', NAME);
+    fireEvent.click(await screen.findByRole('button', { name: label }));
+    expect(screen.getByRole('dialog', { name: NAME })).toBeTruthy();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: NAME })).toBeNull();
+    expect(screen.getByRole('dialog', { name: v.title })).toBeTruthy();
   });
 
   it('tahrirlash pastida «Telegramdan uzish»', async () => {
