@@ -1,96 +1,256 @@
-import type { ExpenseItem, MonthlyPnLSummary } from '@lg/contracts';
-import { formatYmd, miniappMessages as t } from '@lg/i18n';
-import { InlineButton, KpiTile, ListItem, MoneyText, PrimaryButton, Section } from '@lg/ui-tg';
+import type { DebtorItem, ExpenseItem, MonthlyPnLSummary } from '@lg/contracts';
+import { formatMoney, miniappMessages as t } from '@lg/i18n';
+import {
+  HeroCard,
+  type IconTone,
+  InlineButton,
+  ListItem,
+  type QuickAction,
+  QuickActions,
+  Section,
+  SectionTitle,
+  ShareCard,
+  ToneIcon,
+} from '@lg/ui-tg';
+import {
+  Ellipsis,
+  HandCoins,
+  House,
+  type LucideIcon,
+  Megaphone,
+  Package,
+  Users,
+  Wrench,
+  Zap,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
-import { PeriodBar } from './kit.js';
+import { dayText } from '../../data/day-text.js';
+import { sharePercents } from '../../data/share.js';
+import { DebtorRow } from './debtor-row.js';
+import { EmptyRow, Pair } from './form-kit.js';
+import { MonthHead } from './month-head.js';
+import { SoftButton } from './person-row.js';
 
 const c = t.fin;
+const plain = (v: bigint) => formatMoney(v, { withCurrency: false });
+const Sum = ({ v }: { v: string }) => (
+  <span className="text-base font-bold text-text tabular-nums">{plain(BigInt(v))}</span>
+);
+
+/** Bazis punkt → foiz (bitta kasr): 2850 → «tushumning 28,5%». */
+export const marginText = (bp: number): string =>
+  c.margin.replace('{n}', String(Math.round(bp / 10) / 10).replace('.', ','));
+
+const revenueCell = (pnl: MonthlyPnLSummary) => ({
+  key: 'sum',
+  value: plain(BigInt(pnl.revenue)),
+  label: c.revenue,
+  note: pnl.payerCount > 0 ? c.payers.replace('{n}', String(pnl.payerCount)) : undefined,
+});
+
+/** Foyda: oylik tasdiqlanmagan boʻlsa — «oyliklarsiz»; zarar — alohida soʻz bilan. */
+function profitCell(pnl: MonthlyPnLSummary) {
+  const net = BigInt(pnl.netProfit);
+  const note = pnl.payrollPending ? c.netNoPayroll : net > 0n && marginText(pnl.profitMarginBp);
+  return {
+    key: 'net',
+    value: plain(net < 0n ? -net : net),
+    label: net < 0n ? c.loss : c.net,
+    note: note || undefined,
+  };
+}
+
+const METHOD_TONES: Record<string, IconTone> = {
+  cash: 'green',
+  bank: 'teal',
+  card: 'blue',
+  other: 'slate',
+};
+
+/** Usullar: kattasi birinchi, yigʻma chiziq bilan. */
+function Methods({ byMethod }: { byMethod: MonthlyPnLSummary['revenueByMethod'] }) {
+  const names: Record<string, string> = c.methods;
+  const rows = Object.entries(byMethod)
+    .map(([key, v]) => ({ key, amount: BigInt(v) }))
+    .sort((a, b) => (a.amount < b.amount ? 1 : -1));
+  if (rows.length === 0) return null;
+  const percents = sharePercents(rows.map((r) => r.amount));
+  return (
+    <section className="flex flex-col gap-2">
+      <SectionTitle>{c.byMethod}</SectionTitle>
+      <ShareCard
+        items={rows.map((r, i) => ({
+          key: r.key,
+          label: names[r.key] ?? r.key,
+          value: plain(r.amount),
+          percent: percents[i] ?? 0,
+          tone: METHOD_TONES[r.key] ?? 'slate',
+        }))}
+      />
+    </section>
+  );
+}
+
+const CATEGORY: Record<ExpenseItem['category'], { icon: LucideIcon; tone: IconTone }> = {
+  rent: { icon: House, tone: 'indigo' },
+  utilities: { icon: Zap, tone: 'amber' },
+  marketing: { icon: Megaphone, tone: 'rose' },
+  salary: { icon: Users, tone: 'slate' },
+  supplies: { icon: Package, tone: 'teal' },
+  maintenance: { icon: Wrench, tone: 'blue' },
+  other: { icon: Ellipsis, tone: 'slate' },
+};
+
+/** Ustozlar oyligi — xarajatlar oxirida: summasi yoki «Hali tasdiqlanmagan». */
+function PayrollRow({
+  pnl,
+  onOpen,
+}: {
+  pnl: MonthlyPnLSummary;
+  onOpen?: (() => void) | undefined;
+}) {
+  return (
+    <ListItem
+      before={<ToneIcon icon={HandCoins} tone="violet" />}
+      title={c.payroll}
+      subtitle={pnl.payrollPending ? c.payrollPending : c.payrollApproved}
+      after={
+        pnl.payrollPending ? (
+          onOpen && <SoftButton label={c.payrollOpen} onClick={onOpen} />
+        ) : (
+          <Sum v={pnl.payroll} />
+        )
+      }
+      {...(!pnl.payrollPending && onOpen ? { onClick: onOpen } : {})}
+    />
+  );
+}
 
 export interface FinanceViewProps {
   pnl: MonthlyPnLSummary;
   period: string;
-  /** Joriy oy — undan keyingisi yo'q. */
-  current: string;
-  /** `null` — `expense.manage` yo'q. */
+  today: string;
+  /** «Toʻlovlar», «Toʻlovlar tarixi», «Oyliklar», «Hisobotlar» — ruxsat boʻyicha. */
+  links: readonly QuickAction[];
+  debtors?: ReactNode;
+  /** `null` — `expense.manage` yo'q: jami va oylik qatori koʻrinadi. */
   expenses: readonly ExpenseItem[] | null;
-  /** «Toʻlovlar», «Qarzdorlar», «Oyliklar» … — pul ishlari shu yerdan (T-545). */
-  links?: ReactNode;
   onPeriod: (step: -1 | 1) => void;
   onAdd: () => void;
   onExpense: (e: ExpenseItem) => void;
-  onMore?: () => void;
+  /** Shu oyning oyligi; ruxsat boʻlmasa — berilmaydi. */
+  onPayroll?: (() => void) | undefined;
+  onMore?: (() => void) | undefined;
 }
 
-/** Bazis punkt → foiz (bitta kasr): 2850 → «28,5». */
-export const marginText = (bp: number): string =>
-  c.margin.replace('{n}', String(Math.round(bp / 10) / 10).replace('.', ','));
-
-function Pnl({ pnl, links }: { pnl: MonthlyPnLSummary; links: ReactNode }) {
-  const net = BigInt(pnl.netProfit);
-  const methods: Record<string, string> = c.methods;
+function Expenses(p: FinanceViewProps) {
+  const { expenses, pnl } = p;
   return (
     <>
-      <div className="grid grid-cols-2 gap-2">
-        <KpiTile label={c.revenue} value={<MoneyText amount={BigInt(pnl.revenue)} />} />
-        <KpiTile
-          label={c.net}
-          value={<MoneyText amount={net} />}
-          tone={net < 0n ? 'danger' : 'default'}
-          note={pnl.payrollPending ? c.netNoPayroll : marginText(pnl.profitMarginBp)}
-        />
-        <KpiTile label={c.expenses} value={<MoneyText amount={BigInt(pnl.expenses)} />} />
-        <KpiTile
-          label={c.payroll}
-          value={<MoneyText amount={BigInt(pnl.payroll)} />}
-          {...(pnl.payrollPending ? { note: c.payrollPending } : {})}
-        />
-      </div>
-      {links}
-      {Object.keys(pnl.revenueByMethod).length > 0 && (
-        <Section title={c.byMethod}>
-          {Object.entries(pnl.revenueByMethod).map(([m, v]) => (
-            <ListItem key={m} title={methods[m] ?? m} after={<MoneyText amount={BigInt(v)} />} />
-          ))}
-        </Section>
-      )}
+      <Section
+        title={c.list.replace('{sum}', plain(BigInt(pnl.expenses)))}
+        action={expenses ? { label: c.add, onClick: p.onAdd } : undefined}
+      >
+        {expenses?.length === 0 && <EmptyRow text={c.listEmpty} />}
+        {expenses?.map((e) => (
+          <ListItem
+            key={e.id}
+            before={<ToneIcon {...CATEGORY[e.category]} />}
+            title={c.categories[e.category]}
+            subtitle={[dayText(e.date, p.today), e.note].filter(Boolean).join(' · ')}
+            after={<Sum v={e.amount} />}
+            onClick={() => p.onExpense(e)}
+          />
+        ))}
+        <PayrollRow pnl={pnl} onOpen={p.onPayroll} />
+      </Section>
+      {p.onMore && <InlineButton onClick={p.onMore}>{t.staffKit.more}</InlineButton>}
     </>
   );
 }
 
-/** MS-27 Moliya (T-143, T-156, FR-FIN-2/3): oy xulosasi va xarajatlar. */
+/** MS-27 Moliya (T-143, T-156, T-561, FR-FIN-2/3): tushum va foyda, qarzdorlar, xarajatlar. */
 export function FinanceView(p: FinanceViewProps) {
+  const { pnl } = p;
   return (
     <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
-      <h1 className="px-1 text-2xl font-bold text-text">{c.title}</h1>
-      <PeriodBar period={p.period} current={p.current} onStep={p.onPeriod} />
-      <Pnl pnl={p.pnl} links={p.links} />
-      {p.expenses && <PrimaryButton onClick={p.onAdd}>{c.add}</PrimaryButton>}
-      {p.expenses && (
-        <Section title={c.list} footer={c.salaryHint}>
-          {p.expenses.length === 0 && <ListItem title={c.listEmpty} />}
-          {p.expenses.map((e) => (
-            <ListItem
-              key={e.id}
-              title={c.categories[e.category]}
-              subtitle={[formatYmd(e.date), e.note, e.createdByName].filter(Boolean).join(' · ')}
-              after={<MoneyText amount={BigInt(e.amount)} />}
-              chevron
-              onClick={() => p.onExpense(e)}
-            />
-          ))}
-        </Section>
-      )}
-      {p.onMore && <InlineButton onClick={p.onMore}>{t.staffKit.more}</InlineButton>}
+      <MonthHead
+        title={c.title}
+        period={p.period}
+        current={p.today.slice(0, 7)}
+        onStep={p.onPeriod}
+      />
+      <Pair
+        left={
+          <>
+            <HeroCard cells={[revenueCell(pnl), profitCell(pnl)]} />
+            <QuickActions oneRow fill items={p.links} />
+            {p.debtors}
+          </>
+        }
+        right={
+          <>
+            <Methods byMethod={pnl.revenueByMethod} />
+            <Expenses {...p} />
+          </>
+        }
+      />
     </main>
   );
 }
 
-/** Foydani koʻrish ruxsati yoʻq xodimda «Moliya»: faqat pul ishlari (T-545). */
-export function MoneyHomeView({ children }: { children: ReactNode }) {
+/** Moliyadagi qarzdorlar: birinchi uchtasi, «Toʻladi» qatorning oʻzida; qolgani — «Hammasi N». */
+export function MoneyDebtors(p: {
+  items: readonly DebtorItem[];
+  total: bigint;
+  count: number;
+  onAll: () => void;
+  onOpen: (d: DebtorItem) => void;
+  onPay?: ((d: DebtorItem) => void) | undefined;
+}) {
+  if (p.count === 0)
+    return (
+      <Section title={c.debtorsNone}>
+        <EmptyRow text={t.debtors.empty} />
+      </Section>
+    );
+  return (
+    <Section
+      title={c.debtors.replace('{sum}', plain(p.total))}
+      action={{ label: c.allDebtors.replace('{n}', String(p.count)), onClick: p.onAll }}
+    >
+      {p.items.slice(0, 3).map((d) => (
+        <DebtorRow
+          key={d.id}
+          d={d}
+          onOpen={() => p.onOpen(d)}
+          onPay={p.onPay && (() => p.onPay?.(d))}
+        />
+      ))}
+    </Section>
+  );
+}
+
+/** Foydani koʻrish ruxsati yoʻq xodimda «Moliya»: tushum va foydasiz, faqat pul ishlari (T-545). */
+export function MoneyHomeView(p: {
+  links: readonly QuickAction[];
+  debtors?: ReactNode;
+  children?: ReactNode;
+}) {
   return (
     <main className="flex flex-col gap-4 px-3.5 pt-3 pb-3">
       <h1 className="px-1 text-2xl font-bold text-text">{c.title}</h1>
-      {children}
+      <div className="desk:@container">
+        <div className="flex flex-col gap-4 @2xl:grid @2xl:grid-cols-2 @2xl:grid-rows-[auto_1fr] @2xl:items-start @2xl:gap-5">
+          <QuickActions oneRow fill items={p.links} />
+          {p.debtors && (
+            <div className="flex min-w-0 flex-col gap-4 @2xl:col-start-2 @2xl:row-span-2 @2xl:row-start-1">
+              {p.debtors}
+            </div>
+          )}
+          {p.children}
+        </div>
+      </div>
     </main>
   );
 }

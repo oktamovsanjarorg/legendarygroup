@@ -6,7 +6,7 @@ Oʻquvchilar oʻz dars jadvali, bugungi darslari, davomati, baholari va test nat
 
 ## 1. Botga ulanish va tizimga kirish
 
-1. Telegramda rasmiy botga kiring va `/start` bosing.
+1. Telegramda rasmiy botga kiring va `/start` bosing. Ustoz QR koʻrsatsa — telefon kamerasini tuting, bot oʻzi ochiladi.
 2. Bot soʻraganda **ism va familiyangizni** hujjatdagidek yozing.
 3. **«Telefon raqamni ulashish»** tugmasini bosing — kod kerak emas:
    - Raqamingiz markazdagi yozuvga mos boʻlsa, darhol ulanasiz va Mini Appʼni ochish tugmasi chiqadi.
@@ -34,7 +34,7 @@ Haftalik dars jadvali — **Jadval** tugmasida: kunni bossangiz, shu kungi darsl
 
 ### 3. Natijalar
 
-> Natijalar, baholar va reyting ota-onangiz botga ulangach ochiladi. Ulanmaguncha tepada «Ota-onangizni ulang» yozuvi turadi: **Ulash → «Ota-onamni ulash»** — havolani ota-onangizga yuboring. Dars jadvali va test ishlash bunga bogʻliq emas.
+> Natijalar, baholar va reyting ota-onangiz botga ulangach ochiladi. Ulanmaguncha tepada «Ota-onangizni ulang» yozuvi turadi: **Ulash → «Ota-onamni ulash»** — ota-onangiz yoningizda boʻlsa QRʼni skanerlaydi, uzoqda boʻlsa havolani yuboring. Dars jadvali va test ishlash bunga bogʻliq emas.
 
 - **Davomat:** shu oydagi darslar belgilar bilan: ✓ keldi, ✕ kelmadi, K kechikdi, S sababli. Kunni bossangiz, shu darsdagi bahongiz chiqadi.
 - **Grafik:** uy vazifasi, faollik, test yoki davomat — tepasidan tanlanadi.

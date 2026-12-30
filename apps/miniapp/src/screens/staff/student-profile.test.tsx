@@ -16,7 +16,8 @@ import {
 import { RecentAbsences, StudentAttendanceView } from './student-attendance.js';
 import { StudentCardView } from './student-card.js';
 import { StudentEditView, StudentInfo } from './student-edit.js';
-import { EnrollmentView, EnrollView, FreezeView, TransferView } from './student-enroll.js';
+import { EnrollView } from './enroll-form.js';
+import { EnrollmentView, FreezeView, TransferView } from './student-enroll.js';
 import { GuardianEditView, GuardianNewView, GuardianUnlinkView } from './student-guardian.js';
 import { attendanceItems, enrollment, groupOptions, studentDetail, TODAY } from './student-mock.js';
 
@@ -263,6 +264,7 @@ describe('MS-23a aʼzolik (FR-STU-3, BR-9)', () => {
         <EnrollView
           student="A"
           groups={groupOptions}
+          today={TODAY}
           form={form}
           onForm={setForm}
           saving={false}

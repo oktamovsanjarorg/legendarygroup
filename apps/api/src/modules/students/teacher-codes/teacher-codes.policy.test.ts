@@ -18,4 +18,18 @@ describe('suggestCodes (T-128)', () => {
     const taken = new Set(Array.from({ length: 999 }, (_, i) => i + 1));
     expect(suggestCodes([{ studentId: 'x', code: null }], taken).get('x')).toBeNull();
   });
+
+  const row = (studentId: string, code: number | null) => ({ studentId, code });
+
+  it('T-554: guruhning eng koʻp ishlatilgan yuzligidan davom etadi', () => {
+    const rows = [row('a', 104), row('b', 105), row('c', 501), row('x', null), row('y', null)];
+    const s = suggestCodes(rows, new Set([104, 105, 106, 201, 501]));
+    expect([s.get('x'), s.get('y')]).toEqual([107, 108]);
+  });
+
+  it('T-554: guruhda kod yoʻq — ustozning eng kichik kodidan; 999 dan keyin boshidan', () => {
+    expect(suggestCodes([row('x', null)], new Set([104, 105])).get('x')).toBe(106);
+    const s = suggestCodes([row('a', 999), row('x', null)], new Set([999]));
+    expect(s.get('x')).toBe(1);
+  });
 });

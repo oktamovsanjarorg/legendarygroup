@@ -8,9 +8,8 @@ import {
   Section,
   Skeleton,
 } from '@lg/ui-tg';
-import { Fragment } from 'react';
 import type { HomeLesson, HomeLessonState } from '../../data/home-lessons.js';
-import { dayLabel } from './calendar-week.js';
+import { dayLabel, Parts } from './calendar-week.js';
 
 const h = t.staffHome;
 const a = t.staffAttendance;
@@ -58,15 +57,6 @@ const where = (l: HomeLesson): string[] => [
   l.teacher ?? t.staffGroups.noTeacher,
   ...(l.room ? [l.room] : []),
 ];
-
-/** «Karimova Nodira · 1-xona»: har boʻlagi yaxlit — «2-» va «xona» ikki qatorga boʻlinmaydi. */
-const Parts = ({ items }: { items: readonly string[] }) =>
-  items.map((x, i) => (
-    <Fragment key={x}>
-      {i > 0 && ' · '}
-      <span className="inline-block max-w-full truncate align-bottom">{x}</span>
-    </Fragment>
-  ));
 
 export interface HomeLessonsProps<L extends HomeLesson> {
   date: string;

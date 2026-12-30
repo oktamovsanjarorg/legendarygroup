@@ -1,8 +1,9 @@
 import type { HolidayDto, LessonDto } from '@lg/contracts';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useApi } from './deps.js';
+import { useState } from 'react';
+import { useApi, useClock } from './deps.js';
 import { ORG_KEY } from './staff-org.js';
-import { weekDates } from './time.js';
+import { atTashkent, weekDates } from './time.js';
 
 export interface LessonWhen {
   date: string;
@@ -35,6 +36,30 @@ export function lessonActions(l: LessonDto, today: string) {
     attendance: !cancelled && l.date <= today,
   };
 }
+
+/** Dars hozir ketyapti (bekor qilinmagan). */
+export const lessonNow = (l: LessonDto, now: Date): boolean =>
+  l.status !== 'cancelled' &&
+  atTashkent(l.date, l.startTime) <= now &&
+  now < atTashkent(l.date, l.endTime);
+
+/** Dars tugagan: bekor qilinsa ham «boʻlmaydi» deb xabar yuborishning maʼnosi yoʻq. */
+export const lessonOver = (l: LessonDto, now: Date): boolean =>
+  atTashkent(l.date, l.endTime) <= now;
+
+/** Tanlangan kun «Orqaga» qaytganda ham turadi; ertasi kuni ochilsa — yana bugun. */
+let picked: { date: string; on: string } | null = null;
+
+export function useCalendarDay() {
+  const today = useClock().today();
+  const [date, set] = useState(picked?.on === today ? picked.date : today);
+  const setDate = (d: string) => {
+    picked = { date: d, on: today };
+    set(d);
+  };
+  return { date, setDate, today };
+}
+export type CalendarDay = ReturnType<typeof useCalendarDay>;
 
 /** Hafta darslari (bitta so'rov — kunlar orasida kutmasdan). */
 export function useWeekLessons(date: string, enabled = true) {

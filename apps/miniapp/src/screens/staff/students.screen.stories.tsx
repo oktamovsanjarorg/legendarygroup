@@ -6,7 +6,8 @@ import { PaymentDetailView, PaymentsView, ReverseView } from './payments.js';
 import { StudentAttendanceView } from './student-attendance.js';
 import { StudentEditView } from './student-edit.js';
 import { DatesView } from './student-dates.js';
-import { EnrollmentView, EnrollView, FreezeView, TransferView } from './student-enroll.js';
+import { EnrollView } from './enroll-form.js';
+import { EnrollmentView, FreezeView, TransferView } from './student-enroll.js';
 import { InvoiceView, RefundView, StudentFinanceView } from './student-finance.js';
 import { GuardianEditView, GuardianNewView } from './student-guardian.js';
 import {
@@ -89,6 +90,7 @@ export const MS23a_Enrollment: Story = {
 };
 const ENROLL = {
   ...A,
+  today: TODAY,
   form: { groupId: '', startDate: TODAY },
   onForm: noop,
 };

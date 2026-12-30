@@ -6,9 +6,12 @@ import {
   type OverviewRow,
 } from '@lg/contracts';
 import { resultsMessages as t } from '@lg/i18n';
-import { ListItem, Section, Segmented } from '@lg/ui-tg';
+import { BarRow, ListItem, type RingProps, RingRow, Section, Segmented, ToneIcon } from '@lg/ui-tg';
+import { CircleAlert } from 'lucide-react';
+import { groupTones } from '../../data/group-tones.js';
 import {
   attendanceTone,
+  byAttendance,
   fill,
   pctText,
   reasonsText,
@@ -19,87 +22,114 @@ import { EmptyRow, Screen } from '../staff/form-kit.js';
 import {
   FileMenu,
   type FileProps,
-  KpiGrid,
   PctChip,
   PeriodControls,
   type PeriodProps,
+  PeriodSwitch,
+  SendFile,
+  SpanTabs,
 } from './kit.js';
 
 const u = t.ui;
 
-function rowSubtitle(r: OverviewRow, by: OverviewBy): string {
-  const head =
-    by === 'group'
-      ? [r.hint ?? t.noTeacher, fill(u.rowGroup, { s: r.students, l: r.lessons })]
-      : [fill(u.rowTeacher, { g: r.groups, s: r.students })];
-  return [
-    ...head,
-    fill(u.rowStudent, {
-      h: pctText(r.homeworkPct),
-      t: pctText(r.testPct),
-    }),
-  ].join(' · ');
-}
+const kinds = (total: OverviewRow): readonly RingProps[] =>
+  (
+    [
+      [t.kpi.attendance, total.attendancePct, attendanceTone],
+      [t.kpi.homework, total.homeworkPct, pctTone],
+      [u.teacherTest, total.testPct, testTone],
+    ] as const
+  ).map(([label, v, tone]) => ({ label, text: pctText(v), percent: v, tone: tone(v) }));
+
+/** «2 guruh · Vazifa 77% · test 72,9%» (guruhning oʻzida — sonisiz). */
+const rowHint = (r: OverviewRow, by: OverviewBy): string =>
+  [
+    by !== 'group' && fill(u.rowGroups, { g: r.groups }),
+    fill(u.barRow, { h: pctText(r.homeworkPct), t: pctText(r.testPct) }),
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
 export interface OverviewViewProps {
   data: OverviewResponse;
   attention: AttentionResponse | undefined;
   by: OverviewBy;
-  onBy: (b: OverviewBy) => void;
+  /** Yoʻq — kesim tanlovi koʻrinmaydi (ustozda faqat oʻz guruhlari, T-219). */
+  onBy?: (b: OverviewBy) => void;
   period: PeriodProps;
   file: FileProps;
   onGroup: (groupId: string) => void;
   onAttention: () => void;
 }
 
-/** «Natijalar» bosh ekrani (T-214): jami, e'tibor kerak bo'lganlar va kesim bo'yicha qatorlar. */
-export function OverviewView(p: OverviewViewProps) {
-  const total = p.data.total;
-  const n = p.attention?.rows.length ?? total.attention;
+interface BarsProps extends Pick<OverviewViewProps, 'by' | 'onGroup'> {
+  rows: readonly OverviewRow[];
+  /** «Eʼtibor: 3» — ustozda, har guruhda. */
+  alerts: boolean;
+}
+
+/** Har guruh (ustoz, kurs) bitta chiziqda: davomati, ostida vazifa va test. */
+function Bars({ rows, by, alerts, onGroup }: BarsProps) {
+  const tones = groupTones(rows);
   return (
-    <Screen title={u.title}>
-      <PeriodControls {...p.period} />
-      <KpiGrid
-        items={[
-          {
-            label: t.kpi.attendance,
-            value: pctText(total.attendancePct),
-            tone: attendanceTone(total.attendancePct),
-          },
-          {
-            label: t.kpi.homework,
-            value: pctText(total.homeworkPct),
-            tone: pctTone(total.homeworkPct),
-          },
-          { label: t.kpi.tests, value: pctText(total.testPct), tone: testTone(total.testPct) },
-          {
-            label: t.kpi.attention,
-            value: String(n),
-            tone: n > 0 ? 'danger' : 'default',
-            onClick: p.onAttention,
-          },
-        ]}
-      />
-      <Segmented<OverviewBy>
-        label={u.byLabel}
-        value={p.by}
-        options={OVERVIEW_BY.map((b) => ({ value: b, label: t.by[b] }))}
-        onChange={p.onBy}
-      />
-      <Section title={t.by[p.by]} footer={u.chipHint}>
-        {p.data.rows.length === 0 && <EmptyRow text={u.empty} />}
-        {p.data.rows.map((r) => (
-          <ListItem
-            key={r.id}
-            title={r.name}
-            subtitle={rowSubtitle(r, p.by)}
-            after={<PctChip value={r.attendancePct} tone={attendanceTone(r.attendancePct)} />}
-            chevron={p.by === 'group'}
-            onClick={p.by === 'group' ? () => p.onGroup(r.id) : undefined}
-          />
-        ))}
-      </Section>
-      <FileMenu {...p.file} />
+    <Section footer={rows.length > 0 && <p className="text-center">{u.barHint}</p>}>
+      {rows.length === 0 && <EmptyRow text={u.empty} />}
+      {byAttendance(rows).map((r) => (
+        <BarRow
+          key={r.id}
+          title={r.name}
+          value={pctText(r.attendancePct)}
+          percent={r.attendancePct ?? 0}
+          tone={tones.get(r.id)}
+          hint={rowHint(r, by)}
+          alert={
+            alerts && r.attention > 0 ? fill(u.teacherAttention, { n: r.attention }) : undefined
+          }
+          onClick={by === 'group' ? () => onGroup(r.id) : undefined}
+        />
+      ))}
+    </Section>
+  );
+}
+
+/**
+ * «Natijalar» bosh ekrani (T-214, T-569): uch halqa, eʼtibor kerak boʻlganlar va guruhlar chiziqda.
+ * Ustozda ham shu, faqat oʻz guruhlari. Kompyuterda jami — chapda, guruhlar — oʻngda.
+ */
+export function OverviewView(p: OverviewViewProps) {
+  const n = p.attention?.rows.length ?? p.data.total.attention;
+  return (
+    <Screen title={p.onBy ? u.title : u.teacherTitle} action={<PeriodSwitch {...p.period} />}>
+      <SpanTabs span={p.period.span} onSpan={p.period.onSpan} />
+      <div className="flex flex-col gap-4 desk:grid desk:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] desk:items-start">
+        <div className="contents desk:flex desk:flex-col desk:gap-4">
+          <RingRow items={kinds(p.data.total)} />
+          <Section>
+            <ListItem
+              before={<ToneIcon icon={CircleAlert} tone={n > 0 ? 'red' : 'slate'} />}
+              title={t.kpi.attention}
+              subtitle={u.attentionRow}
+              count={n}
+              chevron
+              onClick={p.onAttention}
+            />
+          </Section>
+          <div className="order-last desk:order-none">
+            <SendFile {...p.file} />
+          </div>
+        </div>
+        <div className="flex flex-col gap-3">
+          {p.onBy && (
+            <Segmented<OverviewBy>
+              label={u.byLabel}
+              value={p.by}
+              options={OVERVIEW_BY.map((b) => ({ value: b, label: t.byShort[b] }))}
+              onChange={p.onBy}
+            />
+          )}
+          <Bars rows={p.data.rows} by={p.by} alerts={!p.onBy} onGroup={p.onGroup} />
+        </div>
+      </div>
     </Screen>
   );
 }

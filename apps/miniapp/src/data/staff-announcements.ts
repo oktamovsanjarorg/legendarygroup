@@ -82,7 +82,7 @@ export function useAnnouncementStats(id: string) {
   });
 }
 
-export function useAudience(f: AnnForm) {
+export function useAudience(f: AnnForm, enabled = true) {
   const api = useApi();
   const q = new URLSearchParams({ targetType: f.targetType, recipients: f.recipients });
   const groups = groupIdsOf(f);
@@ -93,7 +93,7 @@ export function useAudience(f: AnnForm) {
   return useQuery({
     queryKey: [...KEY, 'audience', q.toString()],
     queryFn: () => api.request<AnnouncementPreviewResponse>(`/announcements/preview?${q}`),
-    enabled: annTargetReady(f),
+    enabled: enabled && annTargetReady(f),
   });
 }
 

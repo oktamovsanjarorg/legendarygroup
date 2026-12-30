@@ -1,10 +1,18 @@
 import { createRoute } from '@tanstack/react-router';
 import { staff } from './role-bundles.js';
 import { root } from './route-root.js';
+import { GROUP_TABS, type GroupTab } from './data/group-tabs.js';
 
 /** Xodim rejimi (MS-*, 11-ux §2): Director/Admin marshrutlari. */
 const route = <P extends string>(path: P, component: () => React.JSX.Element) =>
   createRoute({ getParentRoute: () => root, path, component });
+
+const TABS: readonly unknown[] = GROUP_TABS;
+/** `?tab=` — guruhning ochiq boʻlimi; `?group=` — eʼlon shu guruhga (T-570). */
+const groupTab = (s: Record<string, unknown>): { tab?: GroupTab } =>
+  TABS.includes(s['tab']) ? { tab: s['tab'] as GroupTab } : {};
+const forGroup = (s: Record<string, unknown>): { group?: string } =>
+  typeof s['group'] === 'string' ? { group: s['group'] } : {};
 
 export const staffRoutes = [
   route('/staff/queue', staff('StaffQueuePage')),
@@ -65,7 +73,7 @@ export const staffRoutes = [
   route('/staff/new', staff('StaffNewPage')),
   route('/staff/debtors', staff('StaffDebtorsPage')),
   route('/staff/pay', staff('StaffGroupPayPage')),
-  route('/staff/pay/search', staff('StaffPaySearchPage')),
+  route('/staff/pay/search', staff('StaffGroupPayPage')),
   route('/staff/assistant', staff('StaffAssistantPage')),
   route('/staff/student/$id/pay', staff('StaffPayPage')),
   route('/staff/leads', staff('StaffLeadsPage')),
@@ -83,14 +91,24 @@ export const staffRoutes = [
   route('/staff/link-requests/$id/link', staff('StaffLinkApprovePage')),
   route('/staff/link-requests/$id/reject', staff('StaffLinkRejectPage')),
   route('/staff/announcements', staff('StaffAnnouncementsPage')),
-  route('/staff/announcements/new', staff('StaffAnnouncementNewPage')),
+  createRoute({
+    getParentRoute: () => root,
+    path: '/staff/announcements/new',
+    validateSearch: forGroup,
+    component: staff('StaffAnnouncementNewPage'),
+  }),
   route('/staff/announcements/$id', staff('StaffAnnouncementPage')),
   route('/staff/undelivered', staff('StaffUndeliveredPage')),
   route('/staff/audit', staff('StaffAuditPage')),
   route('/staff/audit/$id', staff('StaffAuditItemPage')),
   route('/staff/groups', staff('StaffGroupsPage')),
   route('/staff/groups/new', staff('StaffGroupNewPage')),
-  route('/staff/groups/$id', staff('StaffGroupPage')),
+  createRoute({
+    getParentRoute: () => root,
+    path: '/staff/groups/$id',
+    validateSearch: groupTab,
+    component: staff('StaffGroupPage'),
+  }),
   route('/staff/groups/$id/edit', staff('StaffGroupEditPage')),
   route('/staff/groups/$id/schedule', staff('StaffGroupSchedulePage')),
   route('/staff/groups/$id/teacher', staff('StaffGroupTeacherPage')),

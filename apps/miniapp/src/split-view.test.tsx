@@ -79,13 +79,23 @@ describe('Keng ekran: roʻyxat + tafsilot (T-164)', () => {
     const paper = '/staff/groups/g1/tests/t1';
     expect(resolveSplit('/tests/t1', null)).toMatchObject({ detail: true, split: { wide: true } });
     expect(resolveSplit(paper, tests)?.split.list).toBe('/tests');
-    expect(sidePath(paper, resolveSplit(paper, tests))).toBe('/tests');
+    expect(sidePath(paper, resolveSplit(paper, tests))).toBe('/tests/detail');
     // Guruh ichidan ochilsa — guruhlar roʻyxati bilan.
     expect(resolveSplit(paper, null)?.split.list).toBe('/staff/groups');
     expect(sidePath(paper, resolveSplit(paper, null))).toBe(paper);
     // Yangi test — yolgʻiz sahifa.
     expect(resolveSplit('/tests/new', tests)).toBeNull();
     expect(resolveSplit('/staff/groups/g1/tests/new', tests)?.split.list).toBe('/staff/groups');
+  });
+
+  it('T-561: qarzdorlardan ochilgan karta — menyuda «Qarzdorlar»; prognoz «Hisobotlar» yonida', () => {
+    const debtors = SPLITS.find((s) => s.list === '/staff/debtors') ?? null;
+    const card = `/staff/student/${SID}`;
+    expect(sidePath(card, resolveSplit(card, debtors))).toBe('/staff/debtors/detail');
+    expect(sidePath(card, resolveSplit(card, null))).toBe(card);
+    expect(sidePath('/staff/debtors', resolveSplit('/staff/debtors', null))).toBe('/staff/debtors');
+    for (const path of ['/staff/reports/revenue', '/staff/forecasts'])
+      expect(resolveSplit(path, null)?.split).toMatchObject({ list: '/staff/reports', wide: true });
   });
 
   it('T-573: oʻquvchining `/tests` sahifasi roʻyxat + tafsilotga boʻlinmaydi', () => {

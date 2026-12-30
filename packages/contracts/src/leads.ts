@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { FirstMonthFull } from './enrollments.js';
+import { EnrollTeacherCode, FirstMonthFull } from './enrollments.js';
 import { ACQUISITION_SOURCES, CreateStudentRequest, PhoneInput } from './students.js';
 
 /** Lidlar (T-107, FR-STU-4, W-08, W-35). */
@@ -70,7 +70,12 @@ export const ConvertLeadRequest = z.object({
     allowDuplicate: false,
   }),
   enroll: z
-    .object({ groupId: z.uuid(), startDate: IsoDate, firstMonthFull: FirstMonthFull })
+    .object({
+      groupId: z.uuid(),
+      startDate: IsoDate,
+      firstMonthFull: FirstMonthFull,
+      teacherCode: EnrollTeacherCode,
+    })
     .nullable()
     .default(null),
 });

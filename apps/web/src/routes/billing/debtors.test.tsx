@@ -28,6 +28,7 @@ const handler = (c: Call) => {
       totalDebt: '1300000',
       count: 1,
       unreachableCount: 0,
+      bucketCounts: { all: 0, d0_7: 0, d8_30: 0, d30: 0 },
       nextCursor: null,
     });
   if (c.method === 'POST') return json(201, { success: true, reminderCount: 3, sentAt: 'x' });

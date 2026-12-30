@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { type IconTone, TONE_COLORS } from './icon-tone.js';
 
 /** `attention` — ish kutyapti, `now` — ketyapti, `done` — belgilangan, `idle` — hali yoki bekor. */
 export type LessonTone = 'attention' | 'now' | 'done' | 'idle';
@@ -13,10 +14,15 @@ const BAR: Record<LessonTone, string> = {
 const BUTTON =
   'min-h-10 shrink-0 rounded-xl px-3 text-sm font-semibold whitespace-nowrap min-[375px]:px-3.5';
 
-/** Butun qator bitta tugma boʻlganda uning oʻngidagi koʻrinishi: «Ball kiritish», «Yuborish». */
-export const RowAction = ({ children }: { children: ReactNode }) => (
-  <span className={`inline-flex items-center bg-primary text-primary-text ${BUTTON}`}>
-    {children}
+const LOOK = {
+  primary: 'bg-primary text-primary-text',
+  soft: 'bg-primary/10 text-link',
+};
+
+/** Butun qator bitta tugma boʻlganda uning oʻngidagi koʻrinishi: «Ball kiritish», «Sozlash». */
+export const RowAction = (p: { tone?: keyof typeof LOOK; children: ReactNode }) => (
+  <span className={`inline-flex items-center ${LOOK[p.tone ?? 'primary']} ${BUTTON}`}>
+    {p.children}
   </span>
 );
 
@@ -24,19 +30,18 @@ export const RowAction = ({ children }: { children: ReactNode }) => (
 export function RowButton(p: {
   /** Ekran o'quvchisi uchun to'liq nomi: «9-A matematika, 09:00: Belgilash». */
   label?: string;
-  tone?: 'primary' | 'soft';
+  tone?: keyof typeof LOOK;
   disabled?: boolean;
   onClick: () => void;
   children: ReactNode;
 }) {
-  const look = p.tone === 'soft' ? 'bg-primary/10 text-link' : 'bg-primary text-primary-text';
   return (
     <button
       type="button"
       aria-label={p.label}
       disabled={p.disabled}
       onClick={p.onClick}
-      className={`active:opacity-80 disabled:opacity-50 ${BUTTON} ${look}`}
+      className={`active:opacity-80 disabled:opacity-50 ${BUTTON} ${LOOK[p.tone ?? 'primary']}`}
     >
       {p.children}
     </button>
@@ -57,6 +62,10 @@ export interface LessonRowProps {
   title: string;
   subtitle?: ReactNode;
   tone: LessonTone;
+  /** Chiziq rangi — guruhniki (jadvalda guruhlar ajralib turadi); yoʻq boʻlsa — holatniki. */
+  color?: IconTone | undefined;
+  /** Bekor qilingan: ustidan chizilgan. */
+  off?: boolean;
   /** O'ngda: holat matni, `NowTag` yoki `RowButton`. */
   after?: ReactNode;
   /** Qatorning o'zi bosilganda (o'ngdagi tugmadan tashqari hamma joyi). */
@@ -88,10 +97,13 @@ export function LessonRow(p: LessonRowProps) {
         </span>
         <span
           aria-hidden
-          className={`pointer-events-none relative min-h-[38px] w-1 shrink-0 self-stretch rounded-full ${BAR[p.tone]}`}
+          className={`pointer-events-none relative min-h-[38px] w-1 shrink-0 self-stretch rounded-full ${p.color ? '' : BAR[p.tone]}`}
+          style={p.color && { backgroundColor: TONE_COLORS[p.color] }}
         />
         <span className="pointer-events-none relative flex min-w-0 flex-1 flex-col">
-          <span className="line-clamp-2 text-base leading-snug font-semibold break-words text-text">
+          <span
+            className={`line-clamp-2 text-base leading-snug font-semibold break-words ${p.off ? 'text-text-muted line-through' : 'text-text'}`}
+          >
             {p.title}
           </span>
           {p.subtitle && (

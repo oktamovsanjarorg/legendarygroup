@@ -20,6 +20,13 @@ interface Props {
   allowZero?: boolean;
 }
 
+/** Yozilgan matn → butun soʻm; boʻsh (yoki nol mumkin boʻlmasa nol) — `null`. */
+function readMoney(text: string, allowZero: boolean): bigint | null {
+  const digits = text.replace(/\D/g, '').slice(0, 12);
+  const v = digits === '' ? null : parseMoney(digits);
+  return v !== null && (v > 0n || allowZero) ? v : null;
+}
+
 /**
  * Summa maydoni (11-ux §4.8): raqamli klaviatura, yozish paytida guruhlash (U+00A0),
  * faqat musbat butun so'm (`bigint`, float yo'q — CLAUDE.md "Pul").
@@ -53,5 +60,41 @@ export function MoneyInput({ label, value, onChange, hint, error, allowZero = fa
         </p>
       )}
     </div>
+  );
+}
+
+/** Toʻlov oynasining bosh soni: katta, oʻrtada; ustiga bosilsa — yoziladi. */
+export function BigMoneyInput(p: {
+  label: string;
+  value: bigint | null;
+  hint?: string;
+  onChange: (value: bigint | null) => void;
+}) {
+  const id = useId();
+  const shown = p.value === null ? '' : formatMoney(p.value, { withCurrency: false });
+  const size = 'text-[length:clamp(1.75rem,9.5vw,2.5rem)] leading-tight font-bold tabular-nums';
+  return (
+    <label htmlFor={id} className="flex cursor-text flex-col items-center">
+      <span className="flex max-w-full items-baseline gap-2">
+        <span className={`relative min-w-[1ch] ${size}`}>
+          {/* Koʻrinmas nusxa: maydon kengligi — yozilgan son boʻyicha. */}
+          <span aria-hidden className="invisible px-0.5 whitespace-pre">
+            {shown || '0'}
+          </span>
+          <input
+            id={id}
+            aria-label={p.label}
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder="0"
+            value={shown}
+            onChange={(e) => p.onChange(readMoney(e.target.value, false))}
+            className="absolute inset-0 w-full bg-transparent text-center text-text outline-none placeholder:text-text-muted/50"
+          />
+        </span>
+        <span className="text-lg text-text-muted">{CURRENCY}</span>
+      </span>
+      {p.hint && <span className="text-[15px] text-text-muted">{p.hint}</span>}
+    </label>
   );
 }

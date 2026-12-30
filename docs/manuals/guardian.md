@@ -6,7 +6,7 @@ Ota-onalar markazdagi barcha yangiliklar, farzandining davomati, baholari va to'
 
 ## 1. Botga ulanish
 
-1. Telegramda [@legendary_group_bot](https://t.me/legendary_group_bot) botiga kiring va `/start` bosing.
+1. Telegramda [@legendary_group_bot](https://t.me/legendary_group_bot) botiga kiring va `/start` bosing. Markaz yoki farzandingiz QR bergan boʻlsa — telefon kamerasini tuting, bot oʻzi ochiladi.
 2. Bot taklif etgan **«Telefon raqamni ulashish»** tugmasini bosing.
 3. Agar sizning telefon raqamingiz o'quv markaz bazasida mavjud bo'lsa:
    - Profilingiz avtomatik bog'lanadi va farzandlaringiz ro'yxati ko'rsatiladi.

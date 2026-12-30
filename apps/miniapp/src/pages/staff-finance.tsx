@@ -1,8 +1,8 @@
-import type { ExpenseItem } from '@lg/contracts';
+import type { DebtorItem, ExpenseItem } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
-import { ForbiddenState, QuickActions, useHaptic } from '@lg/ui-tg';
+import { ForbiddenState, type QuickAction, useHaptic } from '@lg/ui-tg';
 import { useNavigate, useParams, useRouter } from '@tanstack/react-router';
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
 import { useAssistantDraft } from '../data/assistant.js';
 import { useClock } from '../data/deps.js';
 import { QueryView } from '../data/query-view.js';
@@ -17,14 +17,43 @@ import {
   usePnl,
   useSaveExpense,
 } from '../data/staff-finance.js';
+import { ALL_DEBTORS, useDebtors } from '../data/staff-debtors.js';
 import { type StaffMenuItem, staffMenuFor } from '../data/staff-menu.js';
+import type { PayTarget } from '../data/use-pay-form.js';
 import { ExpenseView } from '../screens/staff/expense.js';
-import { FinanceView, MoneyHomeView } from '../screens/staff/finance.js';
+import { FinanceView, MoneyDebtors, MoneyHomeView } from '../screens/staff/finance.js';
 import { MenuRows, quickActions } from '../screens/staff/more.js';
 import { useOpenFile } from '../data/open-file.js';
 import { useMe } from '../session/session.js';
 import { DraftNotice, ErrorNotice } from './notice.js';
+import { PaySheet } from './pay-sheet.js';
 import { useFilePicker } from './use-file-picker.js';
+
+/** Birinchi uch qarzdor va toʻlov oynasi (T-561): oʻsha oyna, oʻsha takrorlanmaslik himoyasi. */
+function Debtors() {
+  const navigate = useNavigate();
+  const canPay = useMe().permissions.includes('payment.create');
+  const [target, setTarget] = useState<PayTarget | null>(null);
+  const query = useDebtors(ALL_DEBTORS);
+  const pay = (d: DebtorItem) => setTarget({ id: d.id, name: d.name });
+  const card = (d: DebtorItem) => void navigate({ to: '/staff/student/$id', params: { id: d.id } });
+  return (
+    <>
+      <ErrorNotice error={query.error} />
+      {query.data && (
+        <MoneyDebtors
+          items={query.data.items}
+          total={query.data.total}
+          count={query.data.count}
+          onAll={() => void navigate({ to: '/staff/debtors' })}
+          onOpen={canPay ? pay : card}
+          onPay={canPay ? pay : undefined}
+        />
+      )}
+      <PaySheet target={target} onClose={() => setTarget(null)} />
+    </>
+  );
+}
 
 /** «Moliya» tabi (T-545): foyda — `finance.view` bilan, pul ishlari — har birining oʻz ruxsati bilan. */
 export function StaffFinancePage() {
@@ -32,33 +61,29 @@ export function StaffFinancePage() {
   const navigate = useNavigate();
   const items = staffMenuFor(permissions).money;
   const open = (i: StaffMenuItem) => void navigate({ to: i.to });
+  const has = (key: StaffMenuItem['key']) => items.some((i) => i.key === key);
+  // Qarzdorlar va xarajat — tugma emas, shu sahifadagi boʻlimlar
+  const links = quickActions(
+    items.filter((i) => i.key !== 'addExpense' && i.key !== 'debtors'),
+    open,
+  );
   if (permissions.includes('finance.view'))
-    return (
-      <PnlPage
-        links={
-          // Xarajat qoʻshish — shu sahifadagi roʻyxat ustida bor.
-          <QuickActions
-            items={quickActions(
-              items.filter((i) => i.key !== 'addExpense'),
-              open,
-            )}
-          />
-        }
-      />
-    );
+    return <PnlPage links={links} debtors={has('debtors')} payroll={has('payroll')} />;
   if (items.length === 0) return <ForbiddenState onHome={() => void navigate({ to: '/' })} />;
+  const expense = items.filter((i) => i.key === 'addExpense');
   return (
-    <MoneyHomeView>
-      <MenuRows items={items} onOpen={open} />
+    <MoneyHomeView links={links} debtors={has('debtors') && <Debtors />}>
+      {expense.length > 0 && <MenuRows items={expense} onOpen={open} />}
     </MoneyHomeView>
   );
 }
 
 /** MS-27 Moliya (T-143, T-156): `finance.view`; xarajatlar ro'yxati — `expense.manage`. */
-function PnlPage({ links }: { links: ReactNode }) {
+function PnlPage(p: { links: QuickAction[]; debtors: boolean; payroll: boolean }) {
   const navigate = useNavigate();
   const canExpense = useMe().permissions.includes('expense.manage');
-  const current = useClock().today().slice(0, 7);
+  const today = useClock().today();
+  const current = today.slice(0, 7);
   const [period, setPeriod] = useState(current);
   const pnl = usePnl(period);
   const expenses = useExpenses(period, canExpense);
@@ -70,12 +95,19 @@ function PnlPage({ links }: { links: ReactNode }) {
           <FinanceView
             pnl={d}
             period={period}
-            current={current}
-            links={links}
+            today={today}
+            links={p.links}
+            // Qarz — bugungi holat: oʻtgan oy ostida koʻrsatilsa, oʻsha oyniki deb oʻqiladi
+            debtors={p.debtors && period === current && <Debtors />}
             expenses={canExpense ? (expenses.data ?? []) : null}
             onPeriod={(step) => setPeriod(shiftPeriod(period, step))}
             onAdd={() => void navigate({ to: '/staff/expenses/new' })}
             onExpense={(e) => void navigate({ to: '/staff/expenses/$id', params: { id: e.id } })}
+            onPayroll={
+              p.payroll
+                ? () => void navigate({ to: '/staff/payroll/run/$period', params: { period } })
+                : undefined
+            }
             onMore={expenses.hasNextPage ? () => void expenses.fetchNextPage() : undefined}
           />
         )}

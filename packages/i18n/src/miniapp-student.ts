@@ -67,18 +67,11 @@ export const studentMessages = {
   },
   /** T-222: ota-onani havola bilan taklif qilish (oʻquvchi profili va xodim kartochkasi). */
   guardianInvite: {
-    title: 'Ota-onani taklif qilish',
     studentSection: 'Ota-onam',
     studentHint:
-      'Ota-onangiz yoningizda boʻlsa, QR kodni telefonida oʻqitsin. Uzoqda boʻlsa, havolani yuboring. Keyin telefon raqamini ulashsa, boʻldi.',
-    staffHint:
-      'Havolani ota-onaga Telegram orqali yuboring: raqamini ulashib, darhol ulanadi. Oʻquvchining Telegrami shart emas. 7 kun amal qiladi, bir marta.',
+      'Ota-onangiz QR rasmga telefon kamerasini tutadi yoki siz yuborgan havolani ochadi — raqamini ulashib, davomat va baholaringizni koʻradi.',
     shareText:
       'Legendary Group ilovasiga ulaning — davomat, baholar va toʻlovlar bir joyda. Telefon raqamingizni ulashing, boʻldi.',
-    link: 'Taklif havolasi (7 kun, bir martalik)',
-    copy: 'Nusxa olish',
-    copied: 'Nusxa olindi',
-    qrAlt: 'Taklif havolasining QR kodi',
   },
   /** BR-52: ota-onasi botga ulanmagan oʻquvchi — ilova ochiq, faqat natijalar yopiq. */
   parentGate: {

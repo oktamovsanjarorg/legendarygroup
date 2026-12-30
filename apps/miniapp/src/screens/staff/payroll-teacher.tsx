@@ -8,7 +8,7 @@ import { formatMoney, formatPeriod, formatYmd, miniappMessages as t } from '@lg/
 import { KpiTile, ListItem, MoneyInput, MoneyText, Section, useMainButton } from '@lg/ui-tg';
 import { useState } from 'react';
 import { isManual, itemHint } from '../../data/staff-payroll.js';
-import { Fields, Screen } from './form-kit.js';
+import { Fields, Pair, Screen } from './form-kit.js';
 import { ConfirmSheet } from './kit.js';
 
 const c = t.staffPayroll;
@@ -103,21 +103,31 @@ export function PayrollTeacherView(p: PayrollTeacherProps) {
   const left = BigInt(s.balance.left);
   return (
     <Screen title={s.teacherName} subtitle={formatPeriod(p.period)}>
-      <BalanceTiles balance={s.balance} />
       {draft && <AdjustButton p={p} />}
-      {p.status === 'approved' && left > 0n && <GiveForm key={s.balance.left} p={p} left={left} />}
-      <GivenList p={p} />
-      <Section title={c.accrued}>
-        {s.items.map((i) => (
-          <ListItem
-            key={i.id}
-            title={c.kinds[i.kind]}
-            subtitle={itemHint(i)}
-            after={<MoneyText amount={BigInt(i.amount)} />}
-            onClick={draft && isManual(i) ? () => setRemove(i) : undefined}
-          />
-        ))}
-      </Section>
+      <Pair
+        left={
+          <>
+            <BalanceTiles balance={s.balance} />
+            {p.status === 'approved' && left > 0n && (
+              <GiveForm key={s.balance.left} p={p} left={left} />
+            )}
+            <GivenList p={p} />
+          </>
+        }
+        right={
+          <Section title={c.accrued}>
+            {s.items.map((i) => (
+              <ListItem
+                key={i.id}
+                title={c.kinds[i.kind]}
+                subtitle={itemHint(i)}
+                after={<MoneyText amount={BigInt(i.amount)} />}
+                onClick={draft && isManual(i) ? () => setRemove(i) : undefined}
+              />
+            ))}
+          </Section>
+        }
+      />
       <ConfirmSheet
         open={remove !== null}
         title={c.removeTitle}

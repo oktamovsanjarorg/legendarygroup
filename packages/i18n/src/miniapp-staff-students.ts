@@ -4,10 +4,9 @@ export const staffStudentMessages = {
   staffNewForm: {
     fullNamePlaceholder: 'Masalan: Aliyev Vali',
     phonePlaceholder: '+998 90 123 45 67',
-    more: 'Batafsil maʼlumot',
-    moreHint: 'Tugʻilgan sana va ota-ona — hozir yoki keyin kartochkada',
+    more: 'Batafsil',
+    moreHint: 'Tugʻilgan sana, ota-onasi',
     /** T-527: «Qoʻshish» bosilganda nima yetishmasa — oʻsha maydon ostida. */
-    phoneHint: 'Oʻquvchining yoki ota-onasining raqami — bittasi shart.',
     needName: 'Familiya va ismni yozing (kamida 3 harf).',
     needPhone: 'Telefon raqamini toʻliq yozing. Oʻzida boʻlmasa — ota-onasinikini.',
     needGuardianPhone: 'Ota-ona telefonini ham yozing yoki ismini oʻchiring.',
@@ -17,7 +16,8 @@ export const staffStudentMessages = {
   /** MS-07 «Qaysi oy uchun» (T-529, BR-40, BR-12): oy tugmalari. */
   payMonths: {
     title: 'Qaysi oy uchun',
-    partial: 'qisman',
+    partial: '{month} (qisman)',
+    ahead: '+ {month}',
     more: 'Yana oylar',
     and: ' va ',
     order: 'Avval {first} yopiladi, keyin {target}.',
@@ -26,10 +26,10 @@ export const staffStudentMessages = {
     over: 'Summa koʻproq: {target} toʻliq yopilishi uchun {amount} yetarli.',
     setAmount: 'Summani {amount} qilish',
     range: '{from} — {until}',
-    cover: 'Chekda yoziladi: {range}',
     covered: 'Chekda: {range}',
     coverWait: 'Hisoblanmoqda…',
-    coverNone: 'Chekda muddat yozilmaydi: summa bir kunga ham yetmaydi yoki oylik narx topilmadi.',
+    coverNoneTitle: 'Muddat yozilmaydi',
+    coverNone: 'Summa bir kunga ham yetmaydi yoki oylik narx topilmadi',
   },
   /** «Dekabr toʻlangan» qatori: ota-ona ekrani va oʻquvchi kartochkasi (T-529). */
   paidMonths: {
@@ -245,9 +245,7 @@ export const staffStudentMessages = {
   firstMonth: {
     title: '{month} uchun qancha toʻlaydi?',
     full: 'Toʻliq oy',
-    fullHint: 'Oy boshidan hisoblanadi',
-    rest: 'Qolgan darslar',
-    restHint: 'Oy oxirigacha {n} ta dars',
+    rest: 'Qolgan {n} ta dars',
     restNone: 'Oy oxirigacha dars qolmagan',
     next: '{month}dan har oy {sum}.',
   },

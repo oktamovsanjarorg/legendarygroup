@@ -1,5 +1,6 @@
 import type { StudentListRow } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
+import { ListItem, Section } from '@lg/ui-tg';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { groupTeachers } from '../data/family-lessons.js';
@@ -9,7 +10,7 @@ import { useStudentGuardians } from '../data/student-profile.js';
 import { PARENT_SECTION_ID } from '../parent-bar.js';
 import { StudentProfileView } from '../screens/student/profile.js';
 import { CenterContactRow } from './center-contact.js';
-import { StudentInviteSheet } from './invite.js';
+import { OwnGuardianSheet } from './invite.js';
 import { NOT_LINKED } from './student-panel.js';
 
 function Profile({ student }: { student: StudentListRow }) {
@@ -30,14 +31,7 @@ function Profile({ student }: { student: StudentListRow }) {
         onSettings={() => void navigate({ to: '/settings' })}
         contact={<CenterContactRow student />}
       />
-      {inviting && (
-        <StudentInviteSheet
-          id={student.id}
-          hint={t.guardianInvite.studentHint}
-          qr
-          onClose={() => setInviting(false)}
-        />
-      )}
+      {inviting && <OwnGuardianSheet studentId={student.id} onClose={() => setInviting(false)} />}
     </>
   );
 }
