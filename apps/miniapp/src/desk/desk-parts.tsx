@@ -77,12 +77,14 @@ export function TopBar(p: {
   onBack: (() => void) | null;
   /** «Ctrl» yoki «⌘». */
   mod: string;
-  onSearch: () => void;
+  /** Yoʻq boʻlsa — qidiruv koʻrinmaydi (oʻquvchi, ota-ona). */
+  onSearch?: () => void;
   assistant: boolean;
-  onAssistant: () => void;
+  /** Yoʻq boʻlsa — yordamchiga ruxsat yoʻq. */
+  onAssistant?: () => void;
 }) {
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-bg/90 px-6 backdrop-blur">
+    <header className="@container sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-bg/90 px-6 backdrop-blur">
       {p.onBack && (
         <button
           type="button"
@@ -93,32 +95,38 @@ export function TopBar(p: {
           {d.back}
         </button>
       )}
-      <button
-        type="button"
-        onClick={p.onSearch}
-        className="flex h-9 w-full max-w-md items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm text-text-muted transition-colors hover:border-primary/40 hover:text-text"
-      >
-        <Search className="size-4 shrink-0" aria-hidden />
-        <span className="flex-1 truncate text-left">{d.search}</span>
-        <kbd className="rounded border border-border bg-bg px-1.5 font-sans text-[11px] leading-5">
-          {p.mod} K
-        </kbd>
-      </button>
+      {p.onSearch && (
+        <button
+          type="button"
+          onClick={p.onSearch}
+          className="flex h-9 w-full max-w-md min-w-9 items-center gap-2 overflow-hidden rounded-lg border border-border bg-surface px-3 @max-xl:px-2.5 text-sm text-text-muted transition-colors hover:border-primary/40 hover:text-text"
+        >
+          <Search className="size-4 shrink-0" aria-hidden />
+          <span className="min-w-0 flex-1 truncate text-left">{d.search}</span>
+          <kbd className="shrink-0 rounded border border-border bg-bg @max-2xl:hidden px-1.5 font-sans text-[11px] leading-5">
+            {p.mod} K
+          </kbd>
+        </button>
+      )}
       <span className="flex-1" />
-      <button
-        type="button"
-        onClick={p.onAssistant}
-        aria-pressed={p.assistant}
-        className={`flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-semibold whitespace-nowrap transition-colors ${
-          p.assistant
-            ? 'bg-primary/15 text-primary ring-1 ring-primary/40'
-            : 'bg-primary/10 text-primary hover:bg-primary/15'
-        }`}
-      >
-        <Sparkles className="size-4" aria-hidden />
-        {d.assistant}
-        <kbd className="rounded bg-black/10 px-1.5 font-sans text-[11px] leading-5">{p.mod} J</kbd>
-      </button>
+      {p.onAssistant && (
+        <button
+          type="button"
+          onClick={p.onAssistant}
+          aria-pressed={p.assistant}
+          className={`flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-semibold whitespace-nowrap transition-colors ${
+            p.assistant
+              ? 'bg-primary/15 text-primary ring-1 ring-primary/40'
+              : 'bg-primary/10 text-primary hover:bg-primary/15'
+          }`}
+        >
+          <Sparkles className="size-4" aria-hidden />
+          <span className="@max-lg:sr-only">{d.assistant}</span>
+          <kbd className="rounded bg-black/10 @max-2xl:hidden px-1.5 font-sans text-[11px] leading-5">
+            {p.mod} J
+          </kbd>
+        </button>
+      )}
       <WindowToggle />
     </header>
   );

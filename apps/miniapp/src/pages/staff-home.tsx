@@ -21,7 +21,7 @@ type Can = (permission: string) => boolean;
 
 /**
  * Bosh sahifadagi tezkor amallar: har kuni ishlatiladigani, ruxsatga qarab (Q-113, T-530). Chek
- * navbati va so'rovlar — ish kelganda «Eʼtibor kerak»da, doim — menyuda.
+ * navbati va so'rovlar — ish kelganda «Eʼtibor kerak»da.
  */
 const QUICK: readonly { key: StaffMenuKey; permission: string; to: string }[] = [
   { key: 'pay', permission: 'payment.create', to: '/staff/pay' },
@@ -57,7 +57,7 @@ function Home({ k, can }: { k: StaffKpi; can: Can }) {
   const [picked, setPicked] = useState<string | null>(null);
   const date = picked ?? today;
   const day = useHomeDay(date, can);
-  const { counts, ready } = useHomeCounts(today, can);
+  const { counts, ready } = useHomeCounts(today, can, k.approvals);
   const { navigate, actions, onOpen } = useGo(can);
   const todos = staffTodos(k, can, counts, day?.complete);
   return (
@@ -96,7 +96,7 @@ function Home({ k, can }: { k: StaffKpi; can: Can }) {
 /** MS-01 xodim bosh sahifasi (T-120, T-551): kun, pul va davomat, darslar, ishlar, tahlil. */
 export function StaffDashboardPage() {
   const me = useMe();
-  const query = useStaffKpi(me.activeRole === 'director');
   const can: Can = (p) => me.permissions.includes(p);
+  const query = useStaffKpi(can('approval.decide'));
   return <QueryView query={query}>{(k) => <Home k={k} can={can} />}</QueryView>;
 }

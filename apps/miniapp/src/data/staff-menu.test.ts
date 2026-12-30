@@ -37,24 +37,25 @@ describe('MS-06 Yana (T-545, Sanjar 2026-12-29)', () => {
     ]);
   });
 
-  it('«Boshqa imkoniyatlar»: Qabul, Pul, Markaz, Nazorat, Yordamchi', () => {
-    const { other } = staffMenuFor(ROLE_PERMISSIONS.director);
-    expect(other.map((g) => [g.section, keysOf(g.items)])).toEqual([
-      ['admission', ['leads', 'linkRequests', 'parentless']],
-      ['money', ['queue', 'cash', 'discounts']],
-      ['setup', ['people', 'courses', 'rooms', 'holidays']],
-      ['control', ['approvals', 'audit']],
-      ['self', ['studentView', 'assistant', 'sessions']],
+  it('T-572: «Boshqa imkoniyatlar» — 8 band (Sanjar, 2026-12-30)', () => {
+    expect(staffMenuFor(ROLE_PERMISSIONS.director).other.map(keysOf)).toEqual([
+      ['leads', 'people', 'courses'],
+      ['cash', 'discounts'],
+      ['audit', 'studentView', 'assistant'],
     ]);
   });
+
+  /** Boshqa sahifa ichidagi bandlar va oʻsha sahifa ruxsati. */
+  const inside = (permissions: readonly string[]) =>
+    STAFF_MENU.filter((i) => i.within && permissions.includes(i.within)).map((i) => i.key);
 
   it('hech narsa yoʻqolmaydi va takrorlanmaydi: har ruxsatda hamma band bitta joyda', () => {
     const one = [...new Set(STAFF_MENU.flatMap((i) => i.permission ?? []))].map((p) => [p]);
     for (const permissions of [ROLE_PERMISSIONS.director, ROLE_PERMISSIONS.admin, [], ...one]) {
       const menu = staffMenuFor(permissions);
-      const placed = [...flat(menu.more), ...keysOf(menu.money), ...flat(menu.other)];
-      // Pastki panelda, «Bugun» tugmasida va «Hisobotlar» ichida turganlari.
-      const elsewhere = ['attendance', 'finance', 'newStudent', 'forecasts'];
+      const placed = [...flat(menu.more), ...keysOf(menu.money), ...keysOf(menu.other.flat())];
+      // Pastki panelda, «Bugun» tugmasida va boshqa sahifa ichida turganlari.
+      const elsewhere = ['attendance', 'finance', 'newStudent', ...inside(permissions)];
       expect(new Set(placed).size).toBe(placed.length);
       const all = keysOf(permittedItems(permissions));
       expect([...placed].sort()).toEqual(all.filter((k) => !elsewhere.includes(k)).sort());
@@ -65,6 +66,22 @@ describe('MS-06 Yana (T-545, Sanjar 2026-12-29)', () => {
     }
   });
 
+  it('T-572: soʻrovlar menyuda yoʻq, qidiruvda bor; «Bugun»siz xodimda — menyuda qoladi', () => {
+    const requests = ['linkRequests', 'queue', 'approvals'];
+    const menu = staffMenuFor(ROLE_PERMISSIONS.director);
+    const shown = [...flat(menu.more), ...keysOf(menu.money), ...keysOf(menu.other.flat())];
+    expect(shown.filter((k) => requests.includes(k))).toEqual([]);
+    expect(keysOf(menu.all)).toEqual(expect.arrayContaining(requests));
+    const noToday = ROLE_PERMISSIONS.director.filter((p) => p !== 'stats.operational');
+    expect(keysOf(staffMenuFor(noToday).other.flat())).toEqual(expect.arrayContaining(requests));
+  });
+
+  it('T-572: Bayramlar — «Kurslar va xonalar» ichida; kursga ruxsati yoʻqda menyuda', () => {
+    const other = (p: string[]) => keysOf(staffMenuFor(p).other.flat());
+    expect(other(['course.manage', 'lesson.manage'])).toEqual(['courses']);
+    expect(other(['lesson.manage'])).toEqual(['holidays']);
+  });
+
   it('Eʼlonlar va Yetib bormagan — Xabarlar ichida; Xabarlarsiz — menyuda qoladi (egasi, 2026-12-14)', () => {
     const inChat = (p: readonly string[]) => keysOf(chatLinksFor(p));
     const links = ['announcements', 'undelivered', 'botBlocked'];
@@ -72,13 +89,14 @@ describe('MS-06 Yana (T-545, Sanjar 2026-12-29)', () => {
     expect(inChat(ROLE_PERMISSIONS.director)).toEqual(links);
     const noChat = ['announcement.send', 'student.manage'];
     expect(inChat(noChat)).toEqual([]);
-    expect(flat(staffMenuFor(noChat).other)).toEqual(expect.arrayContaining(links));
+    expect(keysOf(staffMenuFor(noChat).other.flat())).toEqual(expect.arrayContaining(links));
   });
 
-  it('ruxsatsiz — faqat yordam va sessiyalar; boʻsh boʻlim tushib qoladi', () => {
+  it('ruxsatsiz — faqat yordam; boʻsh boʻlim tushib qoladi', () => {
     const menu = staffMenuFor([]);
     expect(menu.more.map((g) => g.key)).toEqual(['center']);
-    expect(keysOf(menu.all)).toEqual(['help', 'sessions']);
+    expect(keysOf(menu.all)).toEqual(['help']);
+    expect(menu.other).toEqual([]);
   });
 
   it('har band yoʻli xodim marshruti, kalitlar takrorlanmaydi', () => {

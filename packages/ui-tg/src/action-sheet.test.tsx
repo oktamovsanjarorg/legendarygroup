@@ -47,6 +47,18 @@ describe('ActionSheet (11-ux §4.5)', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it('T-573: sahifadan tashqarida (`body`) chiziladi va Esc bilan yopiladi', () => {
+    const onClose = vi.fn();
+    const { container } = render(
+      <ActionSheet open title="Amallar" actions={[]} cancelLabel="Yopish" onClose={onClose} />,
+    );
+    expect(container.contains(screen.getByRole('dialog'))).toBe(false);
+    fireEvent.keyDown(window, { key: 'Enter' });
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
   it('fon (backdrop) bosilsa onClose chaqiriladi', () => {
     const onClose = vi.fn();
     render(<ActionSheet open actions={[]} cancelLabel="Bekor qilish" onClose={onClose} />);

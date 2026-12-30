@@ -1,7 +1,4 @@
-import type { SessionInfo } from '@lg/contracts';
 import { miniappMessages as t, normalizeUz } from '@lg/i18n';
-import { useQuery } from '@tanstack/react-query';
-import { useApi } from './deps.js';
 
 const { sections } = t.staffHelp;
 export type HelpSectionView = (typeof sections)[number];
@@ -19,13 +16,4 @@ export function helpFor(permissions: readonly string[], query: string): HelpSect
       ),
     }))
     .filter((s) => s.items.length > 0);
-}
-
-/** FR-AUTH-7: brauzerdagi sessiyalar (Mini App'da sessiya yo'q — Telegram imzosi). */
-export function useSessions() {
-  const api = useApi();
-  return useQuery({
-    queryKey: ['staff', 'sessions'],
-    queryFn: () => api.request<SessionInfo[]>('/auth/sessions'),
-  });
 }

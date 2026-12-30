@@ -40,8 +40,8 @@ export function StaffReportsPage() {
       current={[...REPORT_TYPES, 'forecasts' as const].find((x) => path.endsWith(`/${x}`))}
       types={reportTypesFor(permissions)}
       money={permissions.includes('finance.view')}
-      onForecasts={() => void navigate({ to: '/staff/forecasts' })}
       onOpen={(type) => void navigate({ to: '/staff/reports/$type', params: { type } })}
+      onForecasts={() => void navigate({ to: '/staff/forecasts' })}
     />
   );
 }

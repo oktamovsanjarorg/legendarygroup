@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { useDialogFocus, useTopEscape } from './dialog-keys.js';
+import { useDialogFocus } from './dialog-keys.js';
+import { useEscape } from './use-escape.js';
 
 export interface SheetAction {
   label: string;
@@ -22,7 +23,7 @@ interface Props {
  * Pastdan chiquvchi menyu (uzoq bosish amallari, 11-ux §4.5 tasdiqlash oynasi asosi).
  * Klaviatura ochilib joy qolmasa — ichi suriladi, «Yopish» doim koʻrinadi (T-530).
  * Kompyuterda — oʻrtada. Amal nomi tugmada ("Rad etish", "OK" emas). Fon yoki Esc — yopiladi.
- * `body`da chiziladi: yopishqoq panel yoki ustun ichidan ochilsa ham hamma narsaning ustida.
+ * Sahifadan tashqarida (`body`) chiziladi: yopishqoq panel yoki ustun ichidan ochilsa ham hamma narsaning ustida.
  */
 export function ActionSheet({ open, ...p }: Props) {
   return open ? createPortal(<Sheet {...p} />, document.body) : null;
@@ -30,7 +31,7 @@ export function ActionSheet({ open, ...p }: Props) {
 
 function Sheet({ title, actions, cancelLabel, onClose, children }: Omit<Props, 'open'>) {
   const ref = useDialogFocus();
-  useTopEscape(true, onClose);
+  useEscape(onClose);
   return (
     <div
       className="fixed inset-0 z-40 flex flex-col justify-end bg-black/40 desk:items-center desk:justify-center"

@@ -1,7 +1,7 @@
 import type { RoleCode } from '@lg/contracts';
 import { errorMessages, isErrorCode, miniappMessages as t } from '@lg/i18n';
 import { ApiError, errorText } from '@lg/ui-core';
-import { ErrorState, LoadingState, useHaptic } from '@lg/ui-tg';
+import { ErrorState, LoadingState, useHaptic, WithActionBar } from '@lg/ui-tg';
 import { useState } from 'react';
 import { useSession } from '../session/session.js';
 import { SplashEnd } from '../splash.js';
@@ -61,7 +61,11 @@ function SessionScreen({ children }: { children: React.ReactNode }) {
     case 'choose_role':
       return <ChooseRolePage roles={state.roles} />;
     case 'not_linked':
-      return <NotLinkedPage />;
+      return (
+        <WithActionBar>
+          <NotLinkedPage />
+        </WithActionBar>
+      );
     case 'error':
       return (
         <ErrorState

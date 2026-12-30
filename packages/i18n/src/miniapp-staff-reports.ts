@@ -62,6 +62,7 @@ export const staffReportMessages = {
   },
   staffForecasts: {
     title: 'Prognozlar',
+    hint: 'Kutilayotgan tushum va ketish xavfi',
     revenue: 'Kutilayotgan tushum',
     range: '{from} – {to}',
     enrollments: '{n} yozilish, yigʻilish {p}',

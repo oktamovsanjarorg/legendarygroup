@@ -5,22 +5,6 @@ import type { TelegramThemeParams } from '@lg/ui-core';
  * SDK paketi o'rniga rasmiy `telegram-web-app.js` + shu tiplar: bog'liqlik yo'q, fake bilan testlanadi.
  * Yangi imkoniyatlar `isVersionAtLeast` bilan tekshiriladi (`supports`), eski klientda jim o'tadi.
  */
-export interface BottomButtonParams {
-  text?: string;
-  is_active?: boolean;
-  is_visible?: boolean;
-  has_shine_effect?: boolean;
-  position?: 'left' | 'right' | 'top' | 'bottom';
-}
-
-export interface BottomButton {
-  setParams(params: BottomButtonParams): BottomButton;
-  onClick(cb: () => void): BottomButton;
-  offClick(cb: () => void): BottomButton;
-  showProgress(leaveActive?: boolean): BottomButton;
-  hideProgress(): BottomButton;
-}
-
 export interface SimpleButton {
   show(): SimpleButton;
   hide(): SimpleButton;
@@ -79,8 +63,6 @@ export interface WebApp {
   requestFullscreen?(): void;
   exitFullscreen?(): void;
   isFullscreen?: boolean;
-  MainButton: BottomButton;
-  SecondaryButton: BottomButton;
   BackButton: SimpleButton;
   SettingsButton: SimpleButton;
   HapticFeedback: {
@@ -108,7 +90,6 @@ export const FEATURE_VERSION = {
   requestContact: '6.9',
   settingsButton: '7.0',
   verticalSwipes: '7.7',
-  secondaryButton: '7.10',
   bottomBarColor: '7.10',
   safeArea: '8.0',
   fullscreen: '8.0',

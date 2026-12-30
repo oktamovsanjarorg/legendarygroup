@@ -15,6 +15,8 @@ export interface TeacherAttendanceProps {
   /** Oldingi kunlardan qolganlari. */
   old: readonly TeacherLesson[];
   onMark: (lessonId: string) => void;
+  /** Kompyuterda oʻngda ochiq turgan dars. */
+  openId?: string | undefined;
 }
 
 /** MT-17 Davomat (T-557): kun tanlanadi, dars belgilanadi; qolib ketganlari ostida. */
@@ -24,6 +26,7 @@ export function TeacherAttendanceView({
   list,
   old,
   onMark,
+  openId,
 }: TeacherAttendanceProps) {
   return (
     <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-3">
@@ -55,6 +58,7 @@ export function TeacherAttendanceView({
                 </RowButton>
               }
               onClick={() => onMark(l.id)}
+              selected={l.id === openId}
             />
           ))}
         </Section>

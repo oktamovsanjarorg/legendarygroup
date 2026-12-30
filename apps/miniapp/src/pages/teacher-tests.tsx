@@ -31,6 +31,7 @@ export function TeacherTestsHomePage() {
   const nowMs = useClock().nowMs();
   const onOpen = useOpenTest();
   const staff = isStaffRole(useMe().activeRole);
+  const { testId } = useParams({ strict: false });
   return (
     <QueryView query={useTeacherTests()}>
       {(tests) => (
@@ -40,6 +41,7 @@ export function TeacherTestsHomePage() {
           groupFilter={staff}
           onNew={() => void navigate({ to: '/tests/new' })}
           onOpen={onOpen}
+          openId={testId}
         />
       )}
     </QueryView>

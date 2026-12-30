@@ -53,7 +53,7 @@ const helpSections: readonly HelpSection[] = [
           'Oʻquvchi kartasi → ota-ona raqamini kiriting.',
           'Ota-ona ilovani ochib shu raqamni ulashsa, oʻzi bogʻlanadi.',
         ],
-        note: 'Raqam mos kelmasa, soʻrov «Bogʻlanish soʻrovlari»ga tushadi.',
+        note: 'Raqam mos kelmasa, soʻrovi «Bugun» → «Eʼtibor kerak»da chiqadi.',
       },
       {
         id: 'guruh-harakati',
@@ -91,7 +91,7 @@ const helpSections: readonly HelpSection[] = [
         permission: 'payment.review',
         q: 'Ota-ona yuborgan chekni qanday tekshiraman?',
         steps: [
-          '«Yana» → «Boshqa imkoniyatlar» → «Toʻlov cheklari»: rasm va summani bank ilovasi bilan solishtiring.',
+          'Chek kelganda «Bugun» → «Eʼtibor kerak»da chiqadi: «Koʻrish»ni bosing, rasm va summani bank ilovasi bilan solishtiring.',
           '«Tasdiqlash» yoki sabab bilan rad etish — ota-onaga natija boradi.',
         ],
       },
@@ -138,7 +138,7 @@ const helpSections: readonly HelpSection[] = [
         id: 'guruh',
         q: 'Guruh qanday ochiladi?',
         steps: [
-          'Avval «Yana» → «Boshqa imkoniyatlar»da «Kurslar» va «Xonalar»ni kiriting.',
+          'Avval «Yana» → «Boshqa imkoniyatlar» → «Kurslar va xonalar»ni toʻldiring.',
           '«Yana» → «Guruhlar» → yangi guruh: kurs, xona, jadval, ustoz.',
         ],
         note: 'Xona yoki ustoz band boʻlsa, ilova ogohlantiradi.',
@@ -202,9 +202,7 @@ const helpSections: readonly HelpSection[] = [
         id: 'sorov',
         permission: 'approval.decide',
         q: 'Admin soʻrovlarini qanday tasdiqlayman?',
-        steps: [
-          'Botdagi xabardan yoki «Yana» → «Boshqa imkoniyatlar» → «Tasdiqlash soʻrovlari»dan.',
-        ],
+        steps: ['Botdagi xabardan yoki «Bugun» → «Eʼtibor kerak»dagi «Koʻrish» tugmasidan.'],
         note: '48 soat javobsiz qolsa, soʻrov oʻzi bekor boʻladi.',
       },
       {
@@ -245,15 +243,5 @@ export const staffHelpMessages = {
     clear: 'Tozalash',
     empty: 'Hech narsa topilmadi.',
     sections: helpSections,
-  },
-  staffSessions: {
-    title: 'Kompyuterdagi kirishlar',
-    hint: 'Brauzerda ochilgan panel. Tanimagan qurilma boʻlsa — chiqaring.',
-    empty: 'Brauzerda ochiq kirish yoʻq.',
-    unknown: 'Nomaʼlum qurilma',
-    end: 'Chiqarish',
-    endTitle: 'Bu qurilmadan chiqarilsinmi?',
-    endAll: 'Hammasidan chiqish',
-    endAllTitle: 'Barcha brauzerlardan chiqilsinmi?',
   },
 } as const;

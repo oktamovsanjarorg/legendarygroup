@@ -1,63 +1,76 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { EmptyState, ListItem, SearchField, Section, Segmented } from '@lg/ui-tg';
-import { Users } from 'lucide-react';
-import { STUDENT_TABS, type StudentFilters, type StudentTab } from '../../data/staff-students.js';
-import type { StudentHit } from './search.js';
-import { type ListOption, StudentListFilters } from './student-list-filters.js';
-import { StudentTags, studentLine } from './student-tags.js';
+import { EmptyState, ListItem, RowButton, SearchField, Section, Skeleton } from '@lg/ui-tg';
+import { Plus } from 'lucide-react';
+import { type ReactNode, useState } from 'react';
+import {
+  type Debts,
+  type FanOption,
+  isNumberSearch,
+  pickArchive,
+  ROSTER_MARKS,
+  type RosterFilters,
+  type RosterStudent,
+  type RosterView,
+} from '../../data/student-roster.js';
+import { FilterButton, FilterSheet, GroupPills, MarkPills } from './student-filters.js';
+import { type RowContext, StudentRow } from './student-row.js';
 
 const c = t.students;
-const st = t.studentTabs;
 
 export interface StudentListViewProps {
-  /** Sarlavha (sukut — «O'quvchilar»; to'lov uchun — «Kimdan to'lov?»). */
-  title?: string;
-  filters: StudentFilters;
-  /** T-524: guruhlardagi fan yorliqlari va amaldagi guruhlar (filtr uchun). */
-  subjects?: readonly string[] | undefined;
-  groups?: readonly ListOption[] | undefined;
-  /** Boʻlimlar soni (yuklanmagan boʻlsa — sonsiz). */
-  counts?: Record<StudentTab, number> | undefined;
-  courses: readonly { id: string; name: string }[];
-  items: readonly StudentHit[];
-  loading: boolean;
-  /** Tartib/filtr almashdi, yangi ro'yxat kelmoqda — eski ro'yxat xira (T-187). */
-  refreshing?: boolean;
-  hasMore: boolean;
-  loadingMore: boolean;
-  onFilters: (f: StudentFilters) => void;
-  onMore: () => void;
-  onOpen: (s: StudentHit) => void;
+  filters: RosterFilters;
+  /** Filtrlangan roʻyxat va sonlar; `undefined` — birinchi marta yuklanmoqda. */
+  view: RosterView | undefined;
+  /** Yuklanmadi yoki internet yoʻq — roʻyxat oʻrnida. */
+  failed?: ReactNode;
+  fans: readonly FanOption[];
+  /** `denied` — qarzni koʻrish ruxsati yoʻq. */
+  debts: Debts | 'loading' | 'failed' | 'denied';
+  onDebts: () => void;
+  absent: ReadonlyMap<string, number> | undefined;
+  counts: { active: number; archived: number } | undefined;
+  /** Qidiruvga mos, lekin narigi roʻyxatda (arxiv yoki oʻqiyotganlar) turganlar soni. */
+  elsewhere: number;
+  /** Boshqa tartib yoki arxiv kelmoqda — eski roʻyxat xira (T-187). */
+  refreshing: boolean;
+  currentId?: string | undefined;
+  onFilters: (f: RosterFilters) => void;
+  onOpen: (s: RosterStudent) => void;
+  onNew?: (() => void) | undefined;
+  onInvite?: ((s: RosterStudent) => void) | undefined;
 }
 
-/** Boʻlimlar: faol · guruhsiz · arxiv, har biri soni bilan (toʻlovlar ekrani uslubida). */
-function Tabs(p: Pick<StudentListViewProps, 'filters' | 'counts' | 'onFilters'>) {
-  const label = (v: StudentTab) => (p.counts ? `${st.tabs[v]} ${p.counts[v]}` : st.tabs[v]);
-  return (
-    <Segmented<StudentTab>
-      label={st.label}
-      value={p.filters.status}
-      options={STUDENT_TABS.map((v) => ({ value: v, label: label(v) }))}
-      onChange={(status) => p.onFilters({ ...p.filters, status })}
-    />
-  );
-}
+const Header = (p: { title: string; onNew: (() => void) | undefined }) => (
+  <header className="flex min-h-11 items-center justify-between gap-3 pl-1">
+    <h1 className="min-w-0 text-2xl font-bold text-text">{p.title}</h1>
+    {p.onNew && (
+      <button
+        type="button"
+        aria-label={c.addLabel}
+        onClick={p.onNew}
+        className="flex min-h-11 shrink-0 items-center gap-2 rounded-[14px] bg-primary px-4 text-base font-semibold text-primary-text active:opacity-80"
+      >
+        <Plus className="size-5" aria-hidden />
+        {c.add}
+      </button>
+    )}
+  </header>
+);
 
-function Row({ s, onOpen }: { s: StudentHit; onOpen: (s: StudentHit) => void }) {
-  return (
-    <ListItem
-      title={<span className="font-semibold">{s.name}</span>}
-      subtitle={studentLine(s)}
-      meta={<StudentTags s={s} />}
-      chevron
-      onClick={() => onOpen(s)}
-    />
-  );
-}
+const Loading = () => (
+  <Section>
+    <li role="status" aria-label={t.states.loading} className="flex flex-col gap-3 p-3.5">
+      {[1, 2, 3, 4, 5, 6].map((i) => (
+        <Skeleton key={i} className="h-11 w-full bg-surface" />
+      ))}
+    </li>
+  </Section>
+);
 
-/** «Fan bo'yicha»: ketma-ket bir xil fan — bitta bo'lim (server shu tartibda beradi). */
-function bySections(items: readonly StudentHit[]) {
-  const out: { title: string; items: StudentHit[] }[] = [];
+/** «Fan boʻyicha»: ketma-ket bir xil fan — bitta boʻlim (server shu tartibda beradi). */
+function sections(items: readonly RosterStudent[], byCourse: boolean) {
+  if (!byCourse) return [{ title: undefined, items }];
+  const out: { title: string; items: RosterStudent[] }[] = [];
   for (const s of items) {
     const title = s.course ?? c.noCourse;
     const last = out.at(-1);
@@ -67,82 +80,128 @@ function bySections(items: readonly StudentHit[]) {
   return out;
 }
 
-function Rows(p: Pick<StudentListViewProps, 'items' | 'onOpen'> & { sections: boolean }) {
-  if (!p.sections)
-    return (
-      <Section>
-        {p.items.map((s) => (
-          <Row key={s.id} s={s} onOpen={p.onOpen} />
-        ))}
-      </Section>
-    );
+function Rows(p: StudentListViewProps & { view: RosterView }) {
+  const { filters: f, debts } = p;
+  const amounts = typeof debts === 'string' ? undefined : debts;
+  const q = f.q.trim();
+  const ctx: RowContext = {
+    shorts: p.view.shorts,
+    number: isNumberSearch(q) ? q.replace(/\D/g, '') : null,
+    withCode: f.sort === 'code',
+    inviting: f.marks.includes('noParent'),
+    settled: debts !== 'loading',
+  };
+  return sections(p.view.shown, f.sort === 'course').map((sec) => (
+    <Section key={sec.title ?? ''} {...(sec.title ? { title: sec.title } : {})}>
+      {sec.items.map((s) => (
+        <StudentRow
+          key={s.id}
+          row={{ s, debt: amounts?.get(s.id), absent: p.absent?.get(s.id) ?? 0 }}
+          ctx={ctx}
+          current={s.id === p.currentId}
+          onOpen={() => p.onOpen(s)}
+          onInvite={p.onInvite && (() => p.onInvite?.(s))}
+        />
+      ))}
+    </Section>
+  ));
+}
+
+/** Boʻsh roʻyxat: qidiruvda imlo haqida, filtrda — boshqasini tanlash haqida. */
+function Empty({ searching }: { searching: boolean }) {
+  return searching ? (
+    <EmptyState title={t.search.notFound} hint={t.search.notFoundHint} />
+  ) : (
+    <EmptyState title={c.empty} hint={c.emptyHint} />
+  );
+}
+
+function List(p: StudentListViewProps) {
+  if (p.failed) return p.failed;
+  if (!p.view) return <Loading />;
+  const f = p.filters;
+  const elsewhere = f.archived ? c.activeFound : c.archiveFound;
   return (
     <>
-      {bySections(p.items).map((sec) => (
-        <Section key={sec.title} title={sec.title}>
-          {sec.items.map((s) => (
-            <Row key={s.id} s={s} onOpen={p.onOpen} />
-          ))}
+      {p.refreshing && (
+        <p role="status" className="px-1 text-sm text-text-muted">
+          {c.refreshing}
+        </p>
+      )}
+      <div
+        aria-busy={p.refreshing || undefined}
+        className={`flex flex-col gap-3.5 transition-opacity ${p.refreshing ? 'opacity-50' : ''}`}
+      >
+        {p.elsewhere > 0 && p.view.shown.length === 0 ? null : p.view.shown.length === 0 ? (
+          <Empty searching={f.q.trim() !== ''} />
+        ) : (
+          <Rows {...p} view={p.view} />
+        )}
+      </div>
+      {p.elsewhere > 0 && (
+        <Section>
+          <ListItem
+            title={elsewhere.replace('{n}', String(p.elsewhere))}
+            chevron
+            onClick={() => p.onFilters(pickArchive(f, !f.archived))}
+          />
         </Section>
-      ))}
+      )}
     </>
   );
 }
 
-/**
- * MS-04 O'quvchilar (T-177): qidiruv + fan, tartib, holat; ro'yxat sahifalab. Qidiruv — ism,
- * telefon yoki ID (oʻ/o' farqsiz, server qoidasi).
- */
+const EMPTY_VIEW: RosterView = {
+  shown: [],
+  groups: [],
+  total: 0,
+  marks: { debt: 0, noParent: 0, noGroup: 0 },
+  shorts: new Map(),
+};
+
+/** MS-04 Oʻquvchilar (T-566): qidiruv, bir bosishda guruh va eʼtibor kerak boʻlganlar. */
 export function StudentListView(p: StudentListViewProps) {
-  const f = p.filters;
-  const empty = !p.loading && p.items.length === 0;
+  const { filters: f } = p;
+  const [open, setOpen] = useState(false);
+  const canDebt = p.debts !== 'denied';
+  const bar = {
+    filters: f,
+    view: p.view ?? EMPTY_VIEW,
+    marks: ROSTER_MARKS.filter((m) => (m === 'debt' ? canDebt : !f.archived)),
+    debtsReady: typeof p.debts !== 'string',
+    onFilters: p.onFilters,
+  };
   return (
     <main className="flex flex-col gap-3 px-3.5 pt-3 pb-3">
-      <h1 className="px-1 text-2xl font-bold text-text">{p.title ?? c.title}</h1>
+      <Header title={f.archived ? c.archiveTitle : c.title} onNew={p.onNew} />
       <SearchField
         value={f.q}
         placeholder={t.search.placeholder}
-        clearLabel={t.attendance.cancel}
+        clearLabel={c.clear}
         onChange={(q) => p.onFilters({ ...f, q })}
+        action={<FilterButton filters={f} onOpen={() => setOpen(true)} />}
       />
-      <Tabs filters={f} counts={p.counts} onFilters={p.onFilters} />
-      <StudentListFilters
-        filters={f}
-        courses={p.courses}
-        subjects={p.subjects}
-        groups={p.groups}
-        onFilters={p.onFilters}
-      />
-      {f.noParentBot && <p className="px-4 text-sm text-text-muted">{t.parentBot.hint}</p>}
-      {f.status === 'noGroup' && <p className="px-4 text-sm text-text-muted">{st.noGroupHint}</p>}
-      {p.refreshing && (
-        <p role="status" className="px-4 text-sm text-text-muted">
-          {c.refreshing}
-        </p>
+      {p.view && (
+        <>
+          <GroupPills {...bar} />
+          <MarkPills {...bar} />
+        </>
       )}
-      {empty ? (
-        <EmptyState
-          title={f.q.trim().length >= 2 ? t.search.notFound : c.empty}
-          hint={f.q.trim().length >= 2 ? t.search.notFoundHint : c.emptyHint}
-          action={<Users className="size-6 text-text-muted" aria-hidden />}
-        />
-      ) : (
-        <div
-          aria-busy={p.refreshing || undefined}
-          className={`flex flex-col gap-3 transition-opacity ${p.refreshing ? 'opacity-50' : ''}`}
-        >
-          <Rows items={p.items} onOpen={p.onOpen} sections={f.sort === 'course'} />
-        </div>
+      {p.debts === 'failed' && (
+        <Section>
+          <ListItem
+            title={c.debtsFailed}
+            after={
+              <RowButton tone="soft" onClick={p.onDebts}>
+                {t.states.retry}
+              </RowButton>
+            }
+          />
+        </Section>
       )}
-      {p.hasMore && (
-        <button
-          type="button"
-          onClick={p.onMore}
-          disabled={p.loadingMore}
-          className="min-h-11 rounded-xl bg-bg text-sm font-semibold text-link disabled:opacity-50"
-        >
-          {c.more}
-        </button>
+      <List {...p} />
+      {open && (
+        <FilterSheet {...bar} fans={p.fans} counts={p.counts} onClose={() => setOpen(false)} />
       )}
     </main>
   );

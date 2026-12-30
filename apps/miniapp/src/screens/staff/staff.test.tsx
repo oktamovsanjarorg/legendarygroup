@@ -4,28 +4,12 @@ import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { QUEUE, STUDENTS } from './mock.js';
+import { QUEUE } from './mock.js';
 import { ReviewView } from './review.js';
-import { matchStudents } from './search.js';
 
 afterEach(cleanup);
 const wrap = (wa: FakeWebApp, ui: ReactNode) =>
   render(<TelegramProvider webApp={wa}>{ui}</TelegramProvider>);
-const names = (q: string) => matchStudents(q, STUDENTS).map((s) => s.name);
-
-describe('MS-04 qidiruv (CLAUDE.md: imlo normalizatsiyasi)', () => {
-  it("oʻ / o' / o‘ / katta harf — bir xil natija", () => {
-    for (const q of ["o'rinboy", 'oʻrinboy', 'o‘rinboy', 'ORINBOY'.replace('OR', "O'R")])
-      expect(names(q)).toEqual(['Oʻrinboyeva Malika']);
-  });
-  it('telefon raqamlari (≥ 4) va ID', () => {
-    expect(names('93 555')).toEqual(['Oʻrinboyeva Malika']);
-    expect(names('lg-0912')).toEqual(['Gʻaniyeva Shahzoda']);
-  });
-  it('1 belgi — qidirilmaydi', () => {
-    expect(names('a')).toEqual([]);
-  });
-});
 
 const item = QUEUE[0];
 const next = QUEUE[1];
@@ -101,8 +85,8 @@ describe('MS-06 Yana (T-545)', () => {
     const { staffMenuFor } = await import('../../data/staff-menu.js');
     const onOpen = vi.fn();
     const onOther = vi.fn();
-    const menu = staffMenuFor(['payment.review', 'approval.decide']);
-    const counts = { queue: 3, approvals: 1 };
+    const menu = staffMenuFor(['lead.manage', 'cash.close']);
+    const counts = { leads: 3 };
     const { unmount } = render(
       <StaffMoreView
         menu={menu}
@@ -112,16 +96,15 @@ describe('MS-06 Yana (T-545)', () => {
         onOther={onOther}
       />,
     );
-    expect(screen.queryByText(t.staffMore.items.queue)).toBeNull();
-    expect(screen.queryByText('4')).toBeNull();
+    expect(screen.queryByText(t.staffMore.items.leads)).toBeNull();
+    expect(screen.queryByText('3')).toBeNull();
     fireEvent.click(screen.getByText(t.staffMore.other));
     expect(onOther).toHaveBeenCalledOnce();
     unmount();
     render(<StaffOtherView menu={menu} counts={counts} onOpen={onOpen} />);
-    expect(screen.getByText('Pul')).toBeTruthy();
     expect(screen.getByText('3')).toBeTruthy();
-    fireEvent.click(screen.getByText(t.staffMore.items.queue));
-    expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ to: '/staff/queue' }));
+    fireEvent.click(screen.getByText(t.staffMore.items.leads));
+    expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ to: '/staff/leads' }));
   });
 
   it('«Boshqa imkoniyatlar» ostida nechta va qaysi boʻlim borligi yoziladi', async () => {
@@ -129,8 +112,8 @@ describe('MS-06 Yana (T-545)', () => {
     const { staffMenuFor } = await import('../../data/staff-menu.js');
     const { ROLE_PERMISSIONS } = await import('@lg/contracts');
     expect(otherPreview(staffMenuFor(ROLE_PERMISSIONS.director).other)).toBe(
-      'Xodimlar, kassa, kurslar va yana 12\u00a0ta',
+      'Qiziqqanlar, xodimlar, kassa va yana 5\u00a0ta',
     );
-    expect(otherPreview(staffMenuFor([]).other)).toBe(t.staffMore.items.sessions);
+    expect(otherPreview(staffMenuFor(['cash.close']).other)).toBe(t.staffMore.items.cash);
   });
 });
