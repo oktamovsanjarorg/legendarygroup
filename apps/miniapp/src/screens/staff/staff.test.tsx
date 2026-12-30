@@ -23,7 +23,7 @@ describe('MS-02 chek navbati (FR-PAY-4, BR-13)', () => {
       wa,
       <ReviewView item={item} position={1} total={3} onApprove={onApprove} onReject={vi.fn()} />,
     );
-    fireEvent.change(screen.getByLabelText(/Summa/), { target: { value: '600000' } });
+    fireEvent.change(screen.getByLabelText(/Chekdagi summa/), { target: { value: '600000' } });
     act(() => wa.MainButton.click());
     expect(onApprove).toHaveBeenCalledWith('q1', 600_000n);
   });
@@ -35,7 +35,7 @@ describe('MS-02 chek navbati (FR-PAY-4, BR-13)', () => {
       wa,
       <ReviewView item={item} position={1} total={3} onApprove={vi.fn()} onReject={vi.fn()} />,
     );
-    fireEvent.change(screen.getByLabelText(/Summa/), { target: { value: '1' } });
+    fireEvent.change(screen.getByLabelText(/Chekdagi summa/), { target: { value: '1' } });
     r.rerender(
       <TelegramProvider webApp={wa}>
         <ReviewView
@@ -47,7 +47,7 @@ describe('MS-02 chek navbati (FR-PAY-4, BR-13)', () => {
         />
       </TelegramProvider>,
     );
-    expect((screen.getByLabelText(/Summa/) as HTMLInputElement).value).toBe(
+    expect((screen.getByLabelText(/Chekdagi summa/) as HTMLInputElement).value).toBe(
       formatMoney(450_000n, { withCurrency: false }),
     );
   });
@@ -60,8 +60,11 @@ describe('MS-02 chek navbati (FR-PAY-4, BR-13)', () => {
       wa,
       <ReviewView item={item} position={1} total={3} onApprove={vi.fn()} onReject={onReject} />,
     );
-    act(() => wa.SecondaryButton.click());
-    fireEvent.click(await screen.findByRole('button', { name: 'Pul hisobga tushmagan.' }));
+    fireEvent.click(screen.getByRole('button', { name: /Sababini tanlaysiz/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: t.review.short.notReceived }));
+    const confirm = screen.getAllByRole('button', { name: t.review.reject }).at(-1);
+    if (!confirm) throw new Error('tugma yoʻq');
+    fireEvent.click(confirm);
     expect(onReject).toHaveBeenCalledWith('q1', 'Pul hisobga tushmagan.');
     r.rerender(
       <TelegramProvider webApp={wa}>
@@ -75,7 +78,10 @@ describe('MS-02 chek navbati (FR-PAY-4, BR-13)', () => {
       </TelegramProvider>,
     );
     await waitFor(() => expect(wa.MainButton.params.is_active).toBe(false));
-    expect(wa.SecondaryButton.params.is_active).toBe(false);
+    expect(screen.getByRole('button', { name: /Sababini tanlaysiz/ })).toHaveProperty(
+      'disabled',
+      true,
+    );
   });
 });
 

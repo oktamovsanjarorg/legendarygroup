@@ -23,7 +23,7 @@ export const whenReady = (w: LessonWhen, today: string): boolean =>
   minutes(w.endTime) - minutes(w.startTime) >= 15;
 
 /** Dars bilan nima qilish mumkin (server ham tekshiradi). */
-export function lessonActions(l: LessonDto, today: string) {
+export function lessonActions(l: LessonDto, today: string, now: Date) {
   const open = l.date.slice(0, 7) >= today.slice(0, 7);
   const cancelled = l.status === 'cancelled';
   return {
@@ -34,6 +34,8 @@ export function lessonActions(l: LessonDto, today: string) {
       cancelled && l.cancelSource === 'manual' && l.compensation !== 'makeup' && l.date >= today,
     makeup: cancelled && l.compensation !== 'makeup' && open,
     attendance: !cancelled && l.date <= today,
+    // Baho dars boshlangandan keyin qoʻyiladi.
+    grades: !cancelled && atTashkent(l.date, l.startTime) <= now,
   };
 }
 

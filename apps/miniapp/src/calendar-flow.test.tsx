@@ -89,7 +89,7 @@ async function toCancel() {
   await openCalendar();
   await userEvent.click(await screen.findByRole('button', { name: '09:00 · 9-A matematika' }));
   await userEvent.click(button(new RegExp(c.cancel)));
-  await userEvent.type(await screen.findByLabelText(c.reason), 'Ustoz kasal');
+  await userEvent.type(await screen.findByLabelText(c.reasonLabel), 'Ustoz kasal');
 }
 const cancelButton = () => screen.getByRole('button', { name: c.cancel });
 
@@ -101,8 +101,10 @@ describe('T-569 Dars jadvali (MS-22, BR-5)', () => {
     expect(screen.getByRole('dialog').textContent).toContain(
       'Bugun, 09:00–10:30 · Karimov Anvar · 2-xona',
     );
-    for (const x of [c.attendance, c.move, c.substituteSet, c.cancel, t.grades.open, c.group])
+    for (const x of [c.attendance, c.move, c.substituteSet, c.cancel, c.group])
       expect(box.getByRole('button', { name: new RegExp(x) })).toBeTruthy();
+    // Soat 08:00 — dars hali boshlanmagan.
+    expect(box.queryByRole('button', { name: new RegExp(t.grades.open) })).toBeNull();
     expect(box.getByText(c.cancelRowHint)).toBeTruthy();
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -129,7 +131,7 @@ describe('T-569 Dars jadvali (MS-22, BR-5)', () => {
     });
     // Sababi markaz ichida qoladi.
     expect(JSON.stringify(posts[1])).not.toContain('Ustoz kasal');
-    expect(await screen.findByText(c.statuses.cancelled)).toBeTruthy();
+    expect(await screen.findByText(c.cancelledTag)).toBeTruthy();
   });
 
   it('xabar ketmasa — dars ikkinchi marta bekor qilinmaydi, faqat xabar qayta yuboriladi', async () => {
@@ -140,7 +142,7 @@ describe('T-569 Dars jadvali (MS-22, BR-5)', () => {
     expect(await screen.findByText(c.notify.unsent)).toBeTruthy();
     sendFails = false;
     await userEvent.click(button(c.notify.resend));
-    await screen.findByText(c.statuses.cancelled);
+    await screen.findByText(c.cancelledTag);
     expect(posts.map((x) => x.path)).toEqual([
       '/lessons/l1/cancel',
       '/announcements',
@@ -153,7 +155,7 @@ describe('T-569 Dars jadvali (MS-22, BR-5)', () => {
     await toCancel();
     expect(screen.getByText(c.notify.past)).toBeTruthy();
     await userEvent.click(cancelButton());
-    await screen.findByText(c.statuses.cancelled);
+    await screen.findByText(c.cancelledTag);
     expect(posts.map((x) => x.path)).toEqual(['/lessons/l1/cancel']);
     cleanup();
     permissions = PERMISSIONS;

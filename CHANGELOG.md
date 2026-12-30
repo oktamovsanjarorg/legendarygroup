@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.50.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.49.0...legendarygroup-v0.50.0) (2026-12-30)
+
+
+### Features
+
+* **miniapp:** T-600 pul sahifalari yangi koʻrinishda (kassa, chek, xarajat, chegirmalar) ([#458](https://github.com/oktamovsanjarorg/legendarygroup/issues/458)) ([bb362df](https://github.com/oktamovsanjarorg/legendarygroup/commit/bb362dfc61191c55636bced2cb0cca2402d08fb0))
+
+
+### Bug Fixes
+
+* **miniapp:** T-605 ichki sahifalardagi aniq xatolar, 1-toʻplam ([#456](https://github.com/oktamovsanjarorg/legendarygroup/issues/456)) ([6857655](https://github.com/oktamovsanjarorg/legendarygroup/commit/6857655243fce92ebea50461f6b3e05890ba7ba6))
+
 ## [0.49.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.48.0...legendarygroup-v0.49.0) (2026-12-30)
 
 

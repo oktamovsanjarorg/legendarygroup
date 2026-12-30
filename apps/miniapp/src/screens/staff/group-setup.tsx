@@ -6,10 +6,11 @@ import {
   type LessonDto,
 } from '@lg/contracts';
 import { formatMoney, formatYmd, miniappMessages as t } from '@lg/i18n';
-import { ListItem, Section } from '@lg/ui-tg';
-import { CalendarClock, Pencil, Star, UserPlus } from 'lucide-react';
+import { ListItem, Section, ToneIcon } from '@lg/ui-tg';
+import { CalendarCheck, CalendarDays, Pencil, Star, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { scheduleText } from '../../data/staff-groups.js';
+import { dayLabel, dayName } from './calendar-week.js';
 import { EmptyRow, InfoSection } from './form-kit.js';
 import { gradingText } from './group-grading.js';
 import { ConfirmSheet } from './kit.js';
@@ -28,7 +29,6 @@ export interface GroupSetupProps {
   onEdit: () => void;
   onSchedule: () => void;
   onTeacher: () => void;
-  onEndTeacher: (assignmentId: string) => void;
   onStatus: (s: GroupStatus) => void;
   onLesson: (id: string) => void;
   /** MS-12a Baholash sozlamasi (BR-33). */
@@ -46,32 +46,12 @@ const teacherLine = (x: GroupTeacher, today: string) =>
 
 function Teachers({ p }: { p: GroupSetupProps }) {
   const current = p.group.teachers.filter((x) => x.to === null || x.to >= p.today);
-  const [ending, setEnding] = useState<GroupTeacher | null>(null);
   return (
     <Section title={c.teachers}>
       {current.length === 0 && <EmptyRow text={c.noTeacher} />}
-      {current.map((x) => {
-        const canEnd = p.canManage && x.role === 'assistant' && x.to === null;
-        return (
-          <ListItem
-            key={x.id}
-            title={x.fullName}
-            subtitle={teacherLine(x, p.today)}
-            after={canEnd ? <span className="text-danger">{c.remove}</span> : undefined}
-            onClick={canEnd ? () => setEnding(x) : undefined}
-          />
-        );
-      })}
-      <ConfirmSheet
-        open={ending !== null}
-        title={c.endAssistant}
-        action={c.endAssistant}
-        danger
-        onClose={() => setEnding(null)}
-        onConfirm={() => ending && p.onEndTeacher(ending.id)}
-      >
-        {c.endAssistantAsk.replace('{name}', ending?.fullName ?? '')}
-      </ConfirmSheet>
+      {current.map((x) => (
+        <ListItem key={x.id} title={x.fullName} subtitle={teacherLine(x, p.today)} />
+      ))}
     </Section>
   );
 }
@@ -107,48 +87,53 @@ function StatusActions({ p }: { p: GroupSetupProps }) {
 function Changes({ p }: { p: GroupSetupProps }) {
   const g = p.group;
   const open = p.canManage && g.status !== 'finished';
+  const summary = [
+    formatMoney(BigInt(g.monthlyPrice), { withCurrency: false }),
+    g.room?.name ?? c.noRoom,
+    c.people.replace('{n}', String(g.maxStudents)),
+  ].join(' · ');
   const rows = menuRows([
+    open && { icon: Pencil, tone: 'amber', text: c.priceRoom, hint: summary, run: p.onEdit },
     open && {
-      icon: CalendarClock,
+      icon: CalendarDays,
       tone: 'blue',
-      text: c.changeSchedule,
+      text: c.lessonDays,
       hint: scheduleText(g.slots) || c.noSchedule,
       run: p.onSchedule,
     },
     open && {
-      icon: UserPlus,
-      tone: 'violet',
-      text: c.addTeacher,
+      icon: UserRound,
+      tone: 'teal',
+      text: c.teacherRow,
       hint: g.mainTeacher?.fullName ?? c.noTeacher,
       run: p.onTeacher,
     },
     p.canManage && {
       icon: Star,
-      tone: 'amber',
+      tone: 'indigo',
       text: c.grading,
       hint: gradingText(g.gradingConfig),
       run: p.onGrading,
     },
-    open && { icon: Pencil, tone: 'slate', text: c.edit, hint: c.editHint, run: p.onEdit },
   ]);
-  return <MenuRows title={c.actions} rows={rows} busy={p.busy} />;
+  return <MenuRows rows={rows} busy={p.busy} />;
 }
 
 /** Guruh maʼlumotlari; oʻzgartirish qatorlarida koʻrinib turgani takrorlanmaydi. */
 function Info({ p }: { p: GroupSetupProps }) {
   const g = p.group;
   const listed = p.canManage && g.status !== 'finished';
+  const hidden = <T,>(row: T) => (listed ? null : row);
   return (
     <InfoSection
       title={c.info}
       items={[
         { label: c.course, value: g.course.name },
         { label: c.place, value: g.place ?? c.notSet },
-        { label: c.subject, value: g.subject ?? c.notSet },
-        listed ? null : { label: c.schedule, value: scheduleText(g.slots) || c.noSchedule },
-        { label: c.room, value: g.room?.name ?? c.noRoom },
+        hidden({ label: c.schedule, value: scheduleText(g.slots) || c.noSchedule }),
+        hidden({ label: c.room, value: g.room?.name ?? c.noRoom }),
         p.canManage ? null : { label: c.grading, value: gradingText(g.gradingConfig) },
-        { label: c.price, value: formatMoney(BigInt(g.monthlyPrice)) },
+        hidden({ label: c.price, value: formatMoney(BigInt(g.monthlyPrice)) }),
         {
           label: c.seats,
           value: c.seatsOf.replace('{n}', String(p.taken)).replace('{max}', String(g.maxStudents)),
@@ -164,6 +149,12 @@ function Info({ p }: { p: GroupSetupProps }) {
   );
 }
 
+/** «Bugun, 09:00» yoki «29-dekabr, seshanba». */
+const lessonTitle = (l: LessonDto, today: string) =>
+  l.date === today
+    ? `${t.staffCalendar.today}, ${l.startTime}`
+    : `${dayLabel(l.date)}, ${dayName(l.date)?.toLowerCase()}`;
+
 function Upcoming({ p }: { p: GroupSetupProps }) {
   return (
     <Section title={c.upcoming}>
@@ -171,7 +162,13 @@ function Upcoming({ p }: { p: GroupSetupProps }) {
       {p.lessons.slice(0, 6).map((l) => (
         <ListItem
           key={l.id}
-          title={`${formatYmd(l.date)} · ${l.startTime}–${l.endTime}`}
+          before={
+            <ToneIcon
+              icon={l.date === p.today ? CalendarCheck : CalendarDays}
+              tone={l.date === p.today ? 'green' : 'slate'}
+            />
+          }
+          title={lessonTitle(l, p.today)}
           subtitle={[l.teacher?.name, l.room?.name].filter(Boolean).join(' · ') || undefined}
           chevron
           onClick={() => p.onLesson(l.id)}
@@ -189,11 +186,11 @@ export function GroupSetup(p: GroupSetupProps) {
     <div className="flex flex-col gap-4 @xl:grid @xl:grid-cols-2 @xl:items-start @xl:gap-5">
       <div className={COLUMN}>
         <Changes p={p} />
-        <Info p={p} />
+        <Upcoming p={p} />
       </div>
       <div className={COLUMN}>
-        <Teachers p={p} />
-        <Upcoming p={p} />
+        {(!p.canManage || p.group.status === 'finished') && <Teachers p={p} />}
+        <Info p={p} />
         {p.canManage && <StatusActions p={p} />}
       </div>
     </div>

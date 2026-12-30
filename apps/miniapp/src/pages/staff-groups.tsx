@@ -20,11 +20,8 @@ import {
   useTeachers,
 } from '../data/staff-groups.js';
 import { useCourses, useGroups, useRooms } from '../data/staff-org.js';
-import {
-  GroupFormView,
-  GroupScheduleView,
-  GroupTeacherView,
-} from '../screens/staff/group-forms.js';
+import { GroupFormView, GroupScheduleView } from '../screens/staff/group-forms.js';
+import { GroupTeacherView } from '../screens/staff/group-teacher.js';
 import { type GroupsFilter, GroupsView } from '../screens/staff/groups.js';
 import { useMe } from '../session/session.js';
 import { ErrorNotice } from './notice.js';
@@ -43,9 +40,14 @@ export const GroupError = ({ error }: { error: unknown }) => {
   );
 };
 
+/** Avvalgi filiallar va kursning fani: fan alohida soʻralmaydi (shu kursdagi guruhdan yoki kurs nomi). */
 function useLabels() {
   const all = useGroups('all').data ?? [];
-  return { place: knownLabels(all, 'place'), subject: knownLabels(all, 'subject') };
+  return {
+    places: knownLabels(all, 'place'),
+    subjectOf: (courseId: string | null, course: string | undefined) =>
+      all.find((g) => g.course.id === courseId && g.subject)?.subject ?? course ?? '',
+  };
 }
 
 /** Saqlangach — oʻzgartirish boshlangan «Sozlash» boʻlimiga. */
@@ -121,8 +123,9 @@ export function StaffGroupNewPage() {
             title={c.add}
             mode="create"
             startLocked={false}
+            today={today}
             form={form}
-            labels={labels}
+            places={labels.places}
             courses={list}
             rooms={rooms.data ?? []}
             teachers={(teachers.data ?? []).map((x) => ({ id: x.id, name: x.fullName }))}
@@ -130,7 +133,16 @@ export function StaffGroupNewPage() {
             onForm={setForm}
             onSave={() =>
               call.mutate(
-                { path: '/groups', body: createGroupBody(form) },
+                {
+                  path: '/groups',
+                  body: createGroupBody({
+                    ...form,
+                    subject: labels.subjectOf(
+                      form.courseId,
+                      list.find((x) => x.id === form.courseId)?.name,
+                    ),
+                  }),
+                },
                 { onSuccess: (g) => toGroup(g.id) },
               )
             }
@@ -145,6 +157,7 @@ function GroupEditor({ group }: { group: GroupDetail }) {
   const toGroup = useToGroup();
   const rooms = useRooms();
   const labels = useLabels();
+  const today = useClock().today();
   const call = useStaffCall<GroupDetail>();
   const [form, setForm] = useState(() => groupForm(group));
   const save = () => {
@@ -162,8 +175,9 @@ function GroupEditor({ group }: { group: GroupDetail }) {
         title={group.name}
         mode="edit"
         startLocked={group.status !== 'forming'}
+        today={today}
         form={form}
-        labels={labels}
+        places={labels.places}
         courses={[]}
         rooms={rooms.data ?? []}
         teachers={[]}
@@ -192,6 +206,8 @@ export function StaffGroupSchedulePage() {
         <>
           <GroupError error={call.error} />
           <GroupScheduleView
+            groupName={g.name}
+            today={today}
             initial={g.slots.map(({ weekday, startTime, endTime }) => ({
               weekday,
               startTime,
@@ -213,26 +229,44 @@ export function StaffGroupSchedulePage() {
   );
 }
 
+/** Har ustoz nechta guruhning asosiy ustozi. */
+const groupsOf = (groups: readonly { mainTeacher: { id: string } | null }[], teacherId: string) =>
+  groups.filter((g) => g.mainTeacher?.id === teacherId).length;
+
 export function StaffGroupTeacherPage() {
   const { id } = useParams({ from: '/staff/groups/$id/teacher' });
   const toGroup = useToGroup();
   const today = useClock().today();
-  const group = useGroup(id);
+  const teachers = useTeachers();
+  const current = useGroups('current').data ?? [];
   const call = useStaffCall<GroupDetail>();
   return (
-    <QueryView query={useTeachers()}>
-      {(list) => (
+    <QueryView query={useGroup(id)}>
+      {(g) => (
         <>
-          <GroupError error={call.error ?? group.error} />
+          <GroupError error={call.error ?? teachers.error} />
           <GroupTeacherView
-            teachers={list.map((x) => ({ id: x.id, name: x.fullName }))}
-            from={later(today, group.data?.startDate ?? today)}
+            groupName={g.name}
+            teachers={(teachers.data ?? []).map((x) => ({
+              id: x.id,
+              name: x.fullName,
+              groups: groupsOf(current, x.id),
+            }))}
+            mainTeacherId={g.mainTeacher?.id ?? null}
+            assistants={g.teachers.filter(
+              (x) => x.role === 'assistant' && (x.to === null || x.to >= today),
+            )}
+            from={later(today, g.startDate)}
+            today={today}
             saving={call.isPending}
             onSave={(body) =>
               call.mutate(
                 { path: `/groups/${id}/teachers`, body },
                 { onSuccess: () => toGroup(id) },
               )
+            }
+            onEndAssistant={(a) =>
+              call.mutate({ path: `/groups/${id}/teachers/${a}/end`, body: { to: today } })
             }
           />
         </>

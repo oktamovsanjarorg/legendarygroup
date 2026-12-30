@@ -16,7 +16,8 @@ import { CalendarView } from './calendar.js';
 import { type LessonActionsProps, LessonSheet, LessonView } from './lesson-card.js';
 import { LessonCancelView } from './lesson-cancel.js';
 import { CatalogView, CourseFormView, courseRows, RoomFormView } from './catalog.js';
-import { GroupFormView, GroupScheduleView, GroupTeacherView } from './group-forms.js';
+import { GroupFormView, GroupScheduleView } from './group-forms.js';
+import { GroupTeacherView } from './group-teacher.js';
 import { GroupGradingView } from './group-grading.js';
 import type { HomeLesson } from '../../data/home-lessons.js';
 import { GroupView, type GroupViewProps } from './group-view.js';
@@ -130,7 +131,6 @@ const card = (over: Partial<GroupViewProps>) => (
     onSchedule={noop}
     onTeacher={noop}
     onGrading={noop}
-    onEndTeacher={noop}
     onStatus={noop}
     onStudent={noop}
     onLesson={noop}
@@ -151,6 +151,7 @@ export const MS12_SetupReadOnly: Story = { render: () => card({ tab: 'setup', ca
 export const MS20_New: Story = {
   render: () => (
     <GroupFormView
+      today={today}
       title="Yangi guruh"
       mode="create"
       startLocked={false}
@@ -167,6 +168,8 @@ export const MS20_New: Story = {
 export const MS20_Schedule: Story = {
   render: () => (
     <GroupScheduleView
+      groupName="IELTS A1"
+      today={today}
       initial={group.slots}
       from={today}
       durationMin={90}
@@ -176,7 +179,19 @@ export const MS20_Schedule: Story = {
   ),
 };
 export const MS20_Teacher: Story = {
-  render: () => <GroupTeacherView teachers={teachers} from={today} saving={false} onSave={noop} />,
+  render: () => (
+    <GroupTeacherView
+      groupName="IELTS A1"
+      teachers={teachers.map((x) => ({ ...x, groups: 2 }))}
+      mainTeacherId={null}
+      assistants={[]}
+      from={today}
+      today={today}
+      saving={false}
+      onSave={noop}
+      onEndAssistant={noop}
+    />
+  ),
 };
 export const MS21_Courses: Story = {
   render: () => (
@@ -272,7 +287,7 @@ export const MS22_Empty: Story = {
 };
 const actions = (l: LessonDto): LessonActionsProps => ({
   lesson: l,
-  can: lessonActions(l, '2026-11-26'),
+  can: lessonActions(l, '2026-11-26', new Date('2026-11-26T18:00:00+05:00')),
   tells: true,
   busy: false,
   onAttendance: noop,
@@ -302,11 +317,11 @@ export const MS22_CancelUnsent: Story = {
 export const MS22_Move: Story = {
   render: () => (
     <LessonWhenView
-      title="Boshqa vaqtga koʻchirish"
+      mode="move"
+      subtitle="IELTS A1 · payshanba, 26-noyabr, 15:00"
       initial={when}
       today={today}
       rooms={rooms}
-      withReason
       saving={false}
       onSave={noop}
     />
@@ -315,6 +330,8 @@ export const MS22_Move: Story = {
 export const MS22_Replace: Story = {
   render: () => (
     <LessonReplaceView
+      subtitle="IELTS A1 · payshanba, 26-noyabr, 15:00"
+      ownTeacherId={null}
       teachers={teachers}
       rooms={rooms}
       teacherId={null}

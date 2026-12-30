@@ -142,7 +142,7 @@ describe('T-570 Guruh ichi (MS-12)', () => {
   it('boʻlim «Orqaga» qaytganda ham ochiq turadi', async () => {
     const wa = await openGroup();
     await userEvent.click(tab(c.tabs.setup));
-    await userEvent.click(await screen.findByRole('button', { name: new RegExp(c.edit) }));
+    await userEvent.click(await screen.findByRole('button', { name: new RegExp(c.priceRoom) }));
     await screen.findByLabelText(c.name);
     act(() => wa.BackButton.click());
     await waitFor(() => expect(tab(c.tabs.setup).getAttribute('aria-checked')).toBe('true'));
@@ -179,7 +179,7 @@ describe('T-570 Guruh ichi (MS-12)', () => {
     for (const x of [c.announce, c.monthAttendance, t.invites.groupAction])
       expect(screen.queryByRole('button', { name: x })).toBeNull();
     await userEvent.click(tab(c.tabs.setup));
-    expect(screen.queryByText(c.actions)).toBeNull();
+    expect(screen.queryByText(c.priceRoom)).toBeNull();
     expect(screen.getByText(c.info)).toBeTruthy();
   });
 

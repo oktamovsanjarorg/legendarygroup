@@ -107,7 +107,11 @@ beforeAll(async () => {
   await db.update(users).set({ telegramId: 999_001n }).where(eq(users.id, director));
   const clock = t.app.get<Clock>(CLOCK_TOKEN);
   vi.spyOn(clock, 'today').mockImplementation(() => today);
-  vi.spyOn(clock, 'now').mockImplementation(() => new Date(`${today}T08:30:00+05:00`));
+  // Haqiqiy kunga oʻtilganda (HTTP soʻrovlari) soat ham haqiqiy: aks holda 00:00–08:30 oraligʻida
+  // token «muddati oʻtgan» boʻlib qoladi.
+  vi.spyOn(clock, 'now').mockImplementation(() =>
+    today === formatDateToYmd(new Date()) ? new Date() : new Date(`${today}T08:30:00+05:00`),
+  );
 });
 
 beforeEach(async () => {

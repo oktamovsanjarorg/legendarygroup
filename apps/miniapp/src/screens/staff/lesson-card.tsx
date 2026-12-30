@@ -16,6 +16,7 @@ import type { lessonActions } from '../../data/staff-calendar.js';
 import { dayText, lessonWhere, Parts } from './calendar-week.js';
 import { InfoSection, Screen } from './form-kit.js';
 import { ConfirmSheet } from './kit.js';
+import { CancelledLesson } from './lesson-cancelled.js';
 import { MenuRows, menuRows } from './menu-rows.js';
 
 const c = t.staffCalendar;
@@ -62,7 +63,7 @@ function LessonActions(p: LessonActionsProps) {
     },
   ]);
   const more = menuRows([
-    p.lesson.status !== 'cancelled' && {
+    can.grades && {
       icon: Star,
       tone: 'amber',
       text: t.grades.open,
@@ -93,15 +94,6 @@ const lessonLine = (l: LessonDto, today: string) => [
   ...lessonWhere(l),
 ];
 
-/** Bekor qilingan darsda: sababi va oʻquvchiga nima berilishi. */
-const cancelInfo = (l: LessonDto) =>
-  l.status === 'cancelled'
-    ? [
-        [c.statuses.cancelled, l.cancelReason].filter(Boolean).join(': '),
-        `${c.compensation}: ${c.compensations[l.compensation ?? 'none']}`,
-      ]
-    : [];
-
 /** Telefonda dars bosilganda: pastdan chiqadigan oyna. */
 export function LessonSheet(p: LessonActionsProps & { today: string; onClose: () => void }) {
   const l = p.lesson;
@@ -112,11 +104,7 @@ export function LessonSheet(p: LessonActionsProps & { today: string; onClose: ()
         <p className="text-sm text-text-muted">
           <Parts items={lessonLine(l, p.today)} />
         </p>
-        {cancelInfo(l).map((x) => (
-          <p key={x} className="text-sm text-danger">
-            {x}
-          </p>
-        ))}
+        {l.topic && <p className="text-sm text-text-muted">{l.topic}</p>}
       </header>
       <LessonActions {...p} />
     </BottomSheet>
@@ -134,10 +122,6 @@ const LessonInfo = ({ lesson: l }: { lesson: LessonDto }) => (
       },
       { label: c.room, value: l.room?.name ?? c.noRoom },
       { label: c.topic, value: l.topic },
-      { label: c.reason, value: l.cancelReason },
-      l.status === 'cancelled'
-        ? { label: c.compensation, value: c.compensations[l.compensation ?? 'none'] }
-        : null,
     ]}
   />
 );
@@ -145,6 +129,7 @@ const LessonInfo = ({ lesson: l }: { lesson: LessonDto }) => (
 /** Dars sahifasi (kompyuterda — jadval yonida): maʼlumoti va amallari. */
 export function LessonView(p: LessonActionsProps) {
   const l = p.lesson;
+  if (l.status === 'cancelled') return <CancelledLesson {...p} />;
   return (
     <Screen
       title={l.group.name}

@@ -1,243 +1,230 @@
 import type { SlotInput } from '@lg/contracts';
-import { miniappMessages as t } from '@lg/i18n';
-import {
-  InlineButton,
-  ListItem,
-  MoneyInput,
-  Section,
-  Segmented,
-  TextField,
-  useMainButton,
-} from '@lg/ui-tg';
-import { X } from 'lucide-react';
+import { formatMoney, miniappMessages as t } from '@lg/i18n';
+import { readMoney, RowField, Section, ListItem, ToneIcon, useMainButton } from '@lg/ui-tg';
+import { CalendarDays } from 'lucide-react';
 import { useState } from 'react';
 import { type GroupForm, groupReady, scheduleText } from '../../data/staff-groups.js';
-import { EmptyRow, Fields, Screen } from './form-kit.js';
-import { type GroupLabels, LabelFields } from './group-label-fields.js';
-import { ChoiceSection } from './kit.js';
+import { dayLabel } from './calendar-week.js';
+import { Pair, Screen } from './form-kit.js';
+import { PillSection } from './pick-kit.js';
+import { SchedulePick, slotsReady } from './schedule-pick.js';
+import { StartDateRow } from './start-date-row.js';
 
 const c = t.staffGroups;
 const NONE = '';
+const OTHER = '+';
 
 interface Option {
   id: string;
   name: string;
 }
 
-const choices = (list: readonly Option[], none?: string) => [
-  ...(none ? [{ value: NONE, label: none }] : []),
+const choices = (list: readonly Option[], last: string) => [
   ...list.map((x) => ({ value: x.id, label: x.name })),
+  { value: NONE, label: last },
 ];
-
-const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
-const plusMinutes = (hhmm: string, n: number) => {
-  const m = Math.min(minutes(hhmm) + n, 23 * 60 + 59);
-  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-};
-const validRange = (start: string, end: string) =>
-  start !== '' && end !== '' && minutes(end) - minutes(start) >= 15;
-
-function WeekdayPicker(p: { value: readonly number[]; onToggle: (d: number) => void }) {
-  return (
-    <div className="grid grid-cols-7 gap-1" role="group" aria-label={c.days}>
-      {t.schedule.weekdays.map((label, i) => {
-        const on = p.value.includes(i + 1);
-        return (
-          <button
-            key={label}
-            type="button"
-            aria-pressed={on}
-            onClick={() => p.onToggle(i + 1)}
-            className={`min-h-11 rounded-lg text-sm font-medium ${on ? 'bg-primary/15 font-semibold text-primary' : 'bg-surface-alt text-text'}`}
-          >
-            {label}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-/** Haftalik jadval tahriri: kunlar + vaqt → ro'yxat. */
-export function SlotsEditor(p: {
-  slots: readonly SlotInput[];
-  /** Kurs dars davomiyligi — tugash vaqti o'zi qo'yiladi. */
-  durationMin: number;
-  onChange: (slots: SlotInput[]) => void;
-}) {
-  const [days, setDays] = useState<readonly number[]>([]);
-  const [start, setStart] = useState('');
-  const [end, setEnd] = useState('');
-  const ok = days.length > 0 && validRange(start, end);
-  const add = () => {
-    const added = days.map((weekday) => ({ weekday, startTime: start, endTime: end }));
-    const key = (s: SlotInput) => `${s.weekday}${s.startTime}`;
-    const keep = p.slots.filter((s) => !added.some((a) => key(a) === key(s)));
-    p.onChange([...keep, ...added].sort((a, b) => key(a).localeCompare(key(b))));
-    setDays([]);
-  };
-  return (
-    <>
-      <Section title={c.schedule}>
-        {p.slots.length === 0 && <EmptyRow text={c.noSlots} />}
-        {p.slots.map((s) => (
-          <ListItem
-            key={`${s.weekday}${s.startTime}`}
-            title={scheduleText([s])}
-            after={<X className="size-5 text-danger" aria-label={c.remove} />}
-            onClick={() => p.onChange(p.slots.filter((x) => x !== s))}
-          />
-        ))}
-      </Section>
-      <Fields>
-        <WeekdayPicker
-          value={days}
-          onToggle={(d) => setDays(days.includes(d) ? days.filter((x) => x !== d) : [...days, d])}
-        />
-        <div className="grid grid-cols-2 gap-2">
-          <TextField
-            label={c.start}
-            type="time"
-            value={start}
-            onChange={(e) => {
-              setStart(e.target.value);
-              if (e.target.value) setEnd(plusMinutes(e.target.value, p.durationMin));
-            }}
-          />
-          <TextField
-            label={c.end}
-            type="time"
-            value={end}
-            error={start && end && !validRange(start, end) ? c.badTime : null}
-            onChange={(e) => setEnd(e.target.value)}
-          />
-        </div>
-        {ok && <InlineButton onClick={add}>{c.addSlot}</InlineButton>}
-      </Fields>
-    </>
-  );
-}
 
 export interface GroupFormViewProps {
   title: string;
   mode: 'create' | 'edit';
   /** Tahrirda: boshlanish sanasi faqat yig'ilayotgan guruhda. */
   startLocked: boolean;
+  today: string;
   form: GroupForm;
   courses: readonly (Option & { defaultMonthlyPrice: string; lessonDurationMin: number })[];
   rooms: readonly (Option & { capacity: number })[];
   teachers: readonly Option[];
+  /** Avval kiritilgan filiallar. */
+  places?: readonly string[] | undefined;
   saving: boolean;
-  /** Avval kiritilgan joy va fanlar. */
-  labels?: GroupLabels;
   onForm: (f: GroupForm) => void;
   onSave: () => void;
 }
 
-function MainFields(p: GroupFormViewProps) {
-  const { form, onForm } = p;
+type Edit = Pick<GroupFormViewProps, 'form' | 'onForm'>;
+
+/** Nomi, oylik narxi va oʻrinlar. */
+function Basics({ form, onForm, edit }: Edit & { edit: boolean }) {
   return (
-    <Fields footer={p.startLocked ? c.startLocked : undefined}>
-      <TextField
-        label={c.name}
-        autoComplete="off"
-        value={form.name}
-        onChange={(e) => onForm({ ...form, name: e.target.value })}
-      />
-      <MoneyInput
-        label={c.price}
-        allowZero
-        hint={p.mode === 'edit' ? c.priceHint : undefined}
-        value={form.price}
-        onChange={(price) => onForm({ ...form, price })}
-      />
-      <TextField
-        label={c.maxStudents}
-        inputMode="numeric"
-        value={form.maxStudents}
-        onChange={(e) => onForm({ ...form, maxStudents: e.target.value.replace(/\D/g, '') })}
-      />
-      <TextField
-        label={c.startDate}
-        type="date"
-        disabled={p.startLocked}
-        value={form.startDate}
-        onChange={(e) => onForm({ ...form, startDate: e.target.value })}
-      />
-      <TextField
-        label={c.endDate}
-        type="date"
-        min={form.startDate}
-        value={form.endDate}
-        onChange={(e) => onForm({ ...form, endDate: e.target.value })}
-      />
-    </Fields>
+    <>
+      <Section>
+        <RowField
+          label={c.name}
+          autoComplete="off"
+          value={form.name}
+          onChange={(e) => onForm({ ...form, name: e.target.value })}
+        />
+      </Section>
+      <div className="grid grid-cols-2 gap-2">
+        <Section>
+          <RowField
+            label={c.monthlyPrice}
+            inputMode="numeric"
+            autoComplete="off"
+            value={form.price === null ? '' : formatMoney(form.price, { withCurrency: false })}
+            onChange={(e) => onForm({ ...form, price: readMoney(e.target.value, true) })}
+          />
+        </Section>
+        <Section>
+          <RowField
+            label={c.mostStudents}
+            inputMode="numeric"
+            value={form.maxStudents}
+            onChange={(e) => onForm({ ...form, maxStudents: e.target.value.replace(/\D/g, '') })}
+          />
+        </Section>
+      </div>
+      {edit && <p className="-mt-2 px-1 text-sm text-text-muted">{c.priceHint}</p>}
+    </>
   );
 }
 
-/** MS-20 Yangi guruh / tahrir (T-149). */
+function RoomChoice({ form, onForm, rooms }: Edit & Pick<GroupFormViewProps, 'rooms'>) {
+  const size = Number(form.maxStudents) || 0;
+  return (
+    <PillSection
+      title={c.room}
+      value={form.roomId ?? NONE}
+      options={choices(
+        rooms.filter((r) => r.capacity >= size || r.id === form.roomId),
+        c.noRoom,
+      )}
+      onChange={(v) => onForm({ ...form, roomId: v || null })}
+    />
+  );
+}
+
+/** Filial (ADR 0015): avvalgilaridan bir bosishda yoki yangisini yozish. */
+function PlaceChoice({ form, onForm, places = [] }: Edit & { places?: readonly string[] }) {
+  const [typing, setTyping] = useState(() => form.place !== '' && !places.includes(form.place));
+  const free = typing || places.length === 0;
+  return (
+    <>
+      {places.length > 0 && (
+        <PillSection
+          title={c.place}
+          value={typing ? OTHER : form.place || null}
+          options={[
+            ...places.map((x) => ({ value: x, label: x })),
+            { value: OTHER, label: c.otherPlace },
+          ]}
+          onChange={(v) => {
+            setTyping(v === OTHER);
+            onForm({ ...form, place: v === OTHER ? '' : v });
+          }}
+        />
+      )}
+      {free && (
+        <Section>
+          <RowField
+            label={c.place}
+            placeholder={c.placeHint}
+            autoComplete="off"
+            maxLength={60}
+            value={form.place}
+            onChange={(e) => onForm({ ...form, place: e.target.value })}
+          />
+        </Section>
+      )}
+    </>
+  );
+}
+
+function Dates(p: GroupFormViewProps) {
+  const { form, onForm } = p;
+  return (
+    <Section footer={p.startLocked ? c.startLocked : undefined}>
+      {p.startLocked ? (
+        <RowField label={c.startDate} type="date" disabled value={form.startDate} readOnly />
+      ) : (
+        <StartDateRow
+          label={c.sinceWhen}
+          value={form.startDate}
+          today={p.today}
+          onPick={(startDate) => startDate && onForm({ ...form, startDate })}
+        />
+      )}
+      {p.mode === 'edit' && (
+        <RowField
+          label={c.endDate}
+          type="date"
+          min={form.startDate}
+          value={form.endDate}
+          onChange={(e) => onForm({ ...form, endDate: e.target.value })}
+        />
+      )}
+    </Section>
+  );
+}
+
+/** Kurs → narx va dars davomiyligi oʻzi olinadi. */
+function CourseChoice({ form, onForm, courses }: GroupFormViewProps) {
+  return (
+    <PillSection
+      title={c.course}
+      value={form.courseId}
+      options={courses.map((x) => ({ value: x.id, label: x.name }))}
+      onChange={(courseId) => {
+        const picked = courses.find((x) => x.id === courseId);
+        onForm({ ...form, courseId, price: picked ? BigInt(picked.defaultMonthlyPrice) : null });
+      }}
+    />
+  );
+}
+
+/** MS-20 Yangi guruh / «Nomi, narxi, xonasi» (T-149): hammasi bitta sahifada. */
 export function GroupFormView(p: GroupFormViewProps) {
   const { form, onForm } = p;
   const create = p.mode === 'create';
   const course = p.courses.find((x) => x.id === form.courseId);
-  const size = Number(form.maxStudents) || 0;
   useMainButton({
     text: create ? c.create : c.save,
-    disabled: !groupReady(form),
+    disabled: !groupReady(form) || !slotsReady(form.slots),
     loading: p.saving,
     onClick: p.onSave,
   });
   return (
-    <Screen title={p.title}>
-      {create && (
-        <ChoiceSection
-          title={c.course}
-          value={form.courseId}
-          options={choices(p.courses)}
-          onChange={(courseId) => {
-            const picked = p.courses.find((x) => x.id === courseId);
-            onForm({
-              ...form,
-              courseId,
-              price: picked ? BigInt(picked.defaultMonthlyPrice) : null,
-            });
-          }}
-        />
-      )}
-      <MainFields {...p} />
-      <LabelFields {...p} />
-      <ChoiceSection
-        title={c.room}
-        value={form.roomId ?? NONE}
-        options={choices(
-          p.rooms.filter((r) => r.capacity >= size || r.id === form.roomId),
-          c.noRoom,
-        )}
-        onChange={(v) => onForm({ ...form, roomId: v || null })}
+    <Screen title={p.title} narrow={!create}>
+      <Pair
+        left={
+          <>
+            {create && <CourseChoice {...p} />}
+            <Basics form={form} onForm={onForm} edit={!create} />
+            {create && (
+              <PillSection
+                title={c.teacherTitle}
+                value={form.teacherId ?? NONE}
+                options={choices(p.teachers, c.later)}
+                onChange={(v) => onForm({ ...form, teacherId: v || null })}
+              />
+            )}
+          </>
+        }
+        right={
+          <>
+            {create && (
+              <SchedulePick
+                slots={form.slots}
+                durationMin={course?.lessonDurationMin ?? 90}
+                onChange={(slots) => onForm({ ...form, slots })}
+              />
+            )}
+            <RoomChoice form={form} onForm={onForm} rooms={p.rooms} />
+            <PlaceChoice form={form} onForm={onForm} places={p.places ?? []} />
+            <Dates {...p} />
+          </>
+        }
       />
-      {create && (
-        <>
-          <ChoiceSection
-            title={c.main}
-            value={form.teacherId ?? NONE}
-            options={choices(p.teachers, c.noneTeacher)}
-            onChange={(v) => onForm({ ...form, teacherId: v || null })}
-          />
-          <SlotsEditor
-            slots={form.slots}
-            durationMin={course?.lessonDurationMin ?? 90}
-            onChange={(slots) => onForm({ ...form, slots })}
-          />
-        </>
-      )}
     </Screen>
   );
 }
 
-/** Jadvalni sanadan almashtirish. */
+/** Jadvalni sanadan almashtirish («Dars kunlari»). */
 export function GroupScheduleView(p: {
+  groupName: string;
   initial: readonly SlotInput[];
   from: string;
+  today: string;
   durationMin: number;
   saving: boolean;
   onSave: (from: string, slots: SlotInput[]) => void;
@@ -245,69 +232,30 @@ export function GroupScheduleView(p: {
   const [from, setFrom] = useState(p.from);
   const [slots, setSlots] = useState<SlotInput[]>(() => [...p.initial]);
   useMainButton({
-    text: c.save,
-    disabled: from < p.from,
+    text: c.saveFrom.replace('{day}', dayLabel(from)),
+    disabled: from < p.from || !slotsReady(slots),
     loading: p.saving,
     onClick: () => p.onSave(from, slots),
   });
   return (
-    <Screen title={c.changeSchedule}>
-      <Fields footer={c.fromHint}>
-        <TextField
-          label={c.fromDate}
-          type="date"
-          min={p.from}
+    <Screen title={c.lessonDays} subtitle={p.groupName} narrow>
+      <SchedulePick slots={slots} durationMin={p.durationMin} onChange={setSlots} />
+      <Section>
+        <StartDateRow
+          label={c.sinceWhen}
           value={from}
-          onChange={(e) => setFrom(e.target.value)}
-        />
-      </Fields>
-      <SlotsEditor slots={slots} durationMin={p.durationMin} onChange={setSlots} />
-    </Screen>
-  );
-}
-
-/** Ustoz biriktirish: asosiy (almashtirish) yoki yordamchi. */
-export function GroupTeacherView(p: {
-  teachers: readonly Option[];
-  from: string;
-  saving: boolean;
-  onSave: (v: { teacherId: string; role: 'main' | 'assistant'; from: string }) => void;
-}) {
-  const [role, setRole] = useState<'main' | 'assistant'>('main');
-  const [from, setFrom] = useState(p.from);
-  const [teacherId, setTeacherId] = useState<string | null>(null);
-  useMainButton({
-    text: c.save,
-    disabled: teacherId === null || from < p.from,
-    loading: p.saving,
-    onClick: () => teacherId && p.onSave({ teacherId, role, from }),
-  });
-  return (
-    <Screen title={c.addTeacher}>
-      <Segmented
-        label={c.role}
-        value={role}
-        options={[
-          { value: 'main', label: c.main },
-          { value: 'assistant', label: c.assistant },
-        ]}
-        onChange={setRole}
-      />
-      <Fields footer={role === 'main' ? c.mainHint : undefined}>
-        <TextField
-          label={c.fromDate}
-          type="date"
+          today={p.today}
           min={p.from}
-          value={from}
-          onChange={(e) => setFrom(e.target.value)}
+          onPick={(v) => v && setFrom(v)}
         />
-      </Fields>
-      <ChoiceSection
-        title={c.teacher}
-        value={teacherId}
-        options={choices(p.teachers)}
-        onChange={setTeacherId}
-      />
+      </Section>
+      <Section footer={c.keptBefore.replace('{day}', dayLabel(from))}>
+        <ListItem
+          before={<ToneIcon icon={CalendarDays} tone="blue" />}
+          title={c.currentSchedule}
+          subtitle={scheduleText(p.initial) || c.noSchedule}
+        />
+      </Section>
     </Screen>
   );
 }
