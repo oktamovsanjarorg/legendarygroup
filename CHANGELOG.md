@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.49.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.48.0...legendarygroup-v0.49.0) (2026-12-30)
+
+
+### Features
+
+* **miniapp:** T-594 ota-onasi botda yoʻq sahifasi va guruh QR soddalashtirildi ([#454](https://github.com/oktamovsanjarorg/legendarygroup/issues/454)) ([3808051](https://github.com/oktamovsanjarorg/legendarygroup/commit/3808051d1e59ad1c4e0e23401a065af674d0605b))
+
 ## [0.48.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.47.0...legendarygroup-v0.48.0) (2026-12-30)
 
 
