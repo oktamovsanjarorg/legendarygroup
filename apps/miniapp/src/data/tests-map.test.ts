@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   confirmImportBody,
   fileBase64,
+  importNotes,
   MAX_EXCEL_BYTES,
   scoreStudents,
   toImportRows,
@@ -36,8 +37,8 @@ describe('tests-map (T-302, BR-35)', () => {
       },
     ],
     unmatched: [
-      { rowNumber: 3, rawIdentifier: 'Nomaʼlum', reason: 'NOT_FOUND' },
-      { rowNumber: 5, rawIdentifier: 'Xato ball', reason: 'INVALID_SCORE' },
+      { rowNumber: 3, rawIdentifier: 'Nomaʼlum', reason: 'STUDENT_NOT_FOUND', value: '21.0' },
+      { rowNumber: 5, rawIdentifier: 'Xato ball', reason: 'INVALID_SCORE', value: '101' },
     ],
   };
 
@@ -48,15 +49,17 @@ describe('tests-map (T-302, BR-35)', () => {
     expect(rows).toHaveLength(4);
     expect(rows[0]).toMatchObject({ row: 2, kind: 'matched', name: 'Ali Valiyev', score: 35 });
     expect(rows[1]).toMatchObject({ row: 3, kind: 'not_found', raw: 'Nomaʼlum' });
+    // Topilmagan oʻquvchining balli ham koʻrinadi — natija yoʻqolmasin
+    expect(rows[1]).toMatchObject({ place: '3-qator', why: 'Guruhda topilmadi · 21 ball' });
     expect(rows[2]).toMatchObject({
       row: 4,
       kind: 'fuzzy',
       raw: 'Madina A.',
-      suggestion: 'Madina Aliyeva',
+      suggestion: 'Taklif: Madina Aliyeva',
       score: 32,
       decision: 'accept',
     });
-    expect(rows[3]).toMatchObject({ row: 5, kind: 'bad_score', raw: 'Xato ball' });
+    expect(rows[3]).toMatchObject({ row: 5, kind: 'bad_score', raw: 'Xato ball', value: '101' });
   });
 
   it('T-556 scoreStudents: roʻyxatda yoʻq oʻquvchining eski balli qulflangan qatorda qoladi', () => {
@@ -84,6 +87,48 @@ describe('tests-map (T-302, BR-35)', () => {
     const body2 = confirmImportBody(preview, rejectedDecisions);
     expect(body2.results).toHaveLength(1);
     expect(body2.results[0]?.studentId).toBe('st-1');
+  });
+
+  it('nega soʻralyapti: kod zid yoki boshqa guruhda; tasdiqlansa testga qoʻshib yoziladi', () => {
+    const [base] = preview.suggested;
+    if (!base) throw new Error('taklif yoʻq');
+    const ask = (x: Partial<typeof base>) => {
+      const p = { ...preview, matched: [], unmatched: [], suggested: [{ ...base, ...x }] };
+      const [row] = toImportRows(p);
+      const body = confirmImportBody(p, new Map([[4, 'accept']]));
+      return [row?.kind === 'fuzzy' ? row.suggestion : '', body.results[0]?.addToTest];
+    };
+    expect(ask({ why: 'code' })).toEqual([
+      'Kodi va ismi mos emas. Taklif: Madina Aliyeva',
+      undefined,
+    ]);
+    expect(ask({ why: 'group', groupName: 'Kimyo 1' })).toEqual([
+      'Madina Aliyeva bu guruhda emas, Kimyo 1 guruhida. Balli yozilsinmi?',
+      true,
+    ]);
+    expect(ask({ why: 'group' })).toEqual([
+      'Madina Aliyeva test kuni guruhda boʻlmagan. Balli yozilsinmi?',
+      true,
+    ]);
+  });
+
+  it('izohlar: sana farqi, arxiv, boshqa guruhning fayli; bir nechta varaqda — varaq nomi', () => {
+    const away = { rowNumber: 100_005, sheet: 'G2', sheetRow: 5, rawIdentifier: 'Ali' };
+    const p: ImportPreviewResponse = {
+      ...preview,
+      unmatched: [{ ...away, reason: 'ARCHIVED' }],
+      exam: { title: '21-dekabr', date: '2026-12-21' },
+    };
+    expect(importNotes(p, '2026-12-30')).toEqual({
+      errors: t.testImport.archivedHint,
+      matched: 'Faylda sana 21.12.2026, testda esa 30.12.2026.',
+    });
+    expect(importNotes({ ...p, mostlyGroup: 'Kimyo 2' }, '2026-12-21')).toEqual({
+      errors: t.testImport.mostlyGroup.replace('{group}', 'Kimyo 2'),
+      matched: undefined,
+    });
+    const row = toImportRows(p).find((r) => r.kind === 'not_found');
+    expect(row).toMatchObject({ place: 'G2, 5-qator', why: 'Arxivda' });
   });
 
   it('validateExcelFile: 5 MB cheklovi va faqat .xlsx', () => {

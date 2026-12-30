@@ -8,7 +8,13 @@ import {
 } from '@lg/ui-tg';
 import { FileSpreadsheet } from 'lucide-react';
 import { type ChangeEvent, useRef, useState } from 'react';
-import { type Decide, ImportReview, type ImportRow, reviewCounts } from './import-review.js';
+import {
+  type Decide,
+  type ImportNotes,
+  ImportReview,
+  type ImportRow,
+  reviewCounts,
+} from './import-review.js';
 import {
   type ScoreDraft,
   type ScoreItem,
@@ -24,6 +30,7 @@ const x = t.testImport;
 export interface FileReview {
   fileName: string;
   rows: readonly ImportRow[];
+  notes?: ImportNotes;
   onDecide: Decide;
   onSave: () => void;
 }
@@ -170,7 +177,12 @@ export function ScoreEntryView(p: ScoreEntryProps) {
         )}
       </div>
       {p.review ? (
-        <ImportReview rows={p.review.rows} maxScore={p.maxScore} onDecide={p.review.onDecide} />
+        <ImportReview
+          rows={p.review.rows}
+          maxScore={p.maxScore}
+          notes={p.review.notes}
+          onDecide={p.review.onDecide}
+        />
       ) : (
         <ScoresSection
           students={p.students}

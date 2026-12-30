@@ -115,8 +115,14 @@ export interface TestScoreStudent {
   absent: boolean;
 }
 
-export const MatchedStudentImportRow = z.object({
+/** Fayl qatori: `rowNumber` — takrorlanmas belgi; bir nechta varaq birga oʻqilsa, joyi `sheet` va `sheetRow` da. */
+const ImportRowPlace = z.object({
   rowNumber: z.number().int(),
+  sheet: z.string().optional(),
+  sheetRow: z.number().int().optional(),
+});
+
+export const MatchedStudentImportRow = ImportRowPlace.extend({
   studentId: z.string().uuid(),
   studentName: z.string(),
   studentCode: z.number().int(),
@@ -126,15 +132,21 @@ export const MatchedStudentImportRow = z.object({
 });
 export type MatchedStudentImportRow = z.infer<typeof MatchedStudentImportRow>;
 
-export const UnmatchedStudentImportRow = z.object({
-  rowNumber: z.number().int(),
+export const UnmatchedStudentImportRow = ImportRowPlace.extend({
   rawIdentifier: z.string(),
+  /** `STUDENT_NOT_FOUND`, `AMBIGUOUS_NAME`, `OTHER_GROUP`, `ARCHIVED`, `DUPLICATE_STUDENT`, `NO_SCORE`, `INVALID_…`. */
   reason: z.string(),
+  /** Fayldagi ball yozuvi — natija yoʻqolib qolmasin. */
+  value: z.string().optional(),
+  /** `OTHER_GROUP`: oʻquvchi oʻqiydigan guruh(lar). */
+  groupName: z.string().optional(),
 });
 export type UnmatchedStudentImportRow = z.infer<typeof UnmatchedStudentImportRow>;
 
-export const SuggestedStudentImportRow = z.object({
-  rowNumber: z.number().int(),
+/** Nega tasdiqlash kerak: ism noaniq; kod va ism ikki xil odamniki; oʻquvchi test berilgan guruhda emas. */
+export const IMPORT_SUGGEST_REASONS = ['name', 'code', 'group'] as const;
+
+export const SuggestedStudentImportRow = ImportRowPlace.extend({
   rawIdentifier: z.string(),
   score: ScoreValue,
   sectionScores: z.array(TestSectionScoreSchema),
@@ -142,6 +154,9 @@ export const SuggestedStudentImportRow = z.object({
   suggestedStudentName: z.string(),
   suggestedStudentCode: z.number().int(),
   similarity: z.number(),
+  why: z.enum(IMPORT_SUGGEST_REASONS).optional(),
+  /** `group`: oʻquvchi oʻqiydigan guruh(lar). */
+  groupName: z.string().optional(),
 });
 export type SuggestedStudentImportRow = z.infer<typeof SuggestedStudentImportRow>;
 
@@ -149,6 +164,10 @@ export const ImportPreviewResponseSchema = z.object({
   matched: z.array(MatchedStudentImportRow),
   unmatched: z.array(UnmatchedStudentImportRow),
   suggested: z.array(SuggestedStudentImportRow),
+  /** Fayldagi test nomi va undan oʻqilgan sana (`YYYY-MM-DD`). */
+  exam: z.object({ title: z.string(), date: z.string().nullable() }).optional(),
+  /** Fayldagilarning koʻpi shu guruhda — boshqa guruhning fayli tanlangan boʻlishi mumkin. */
+  mostlyGroup: z.string().optional(),
 });
 export type ImportPreviewResponse = z.infer<typeof ImportPreviewResponseSchema>;
 
@@ -159,6 +178,8 @@ export const ExcelImportConfirmRequest = z.object({
         studentId: z.string().uuid(),
         score: ScoreValue,
         sectionScores: z.array(TestSectionScoreSchema).optional().default([]),
+        /** Xodim tasdiqladi: test berilgan guruhda emas — oluvchilarga qoʻshib yoziladi. */
+        addToTest: z.boolean().optional(),
       }),
     )
     .min(1),

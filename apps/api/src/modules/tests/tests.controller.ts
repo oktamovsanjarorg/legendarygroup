@@ -33,6 +33,7 @@ import { ParentLocked, RequirePermission } from '../../common/decorators/access.
 import { ZodBody } from '../../common/decorators/zod.decorators.js';
 import { CurrentUser, type RequestUser } from '../auth/index.js';
 import { TestRosterService } from './test-roster.service.js';
+import { TestImportService } from './test-import.service.js';
 import { TestsService } from './tests.service.js';
 
 const ImportPreviewBody = z.object({
@@ -46,6 +47,7 @@ export class TestsController {
   constructor(
     @Inject(TestsService) private readonly service: TestsService,
     @Inject(TestTemplateDeliveryService) private readonly template: TestTemplateDeliveryService,
+    @Inject(TestImportService) private readonly imports: TestImportService,
     @Inject(TestRosterService) private readonly roster: TestRosterService,
   ) {}
 
@@ -167,7 +169,7 @@ export class TestsController {
     @ZodBody(ImportPreviewBody) body: { fileBase64: string },
   ): Promise<ImportPreviewResponse> {
     const buffer = Buffer.from(body.fileBase64, 'base64');
-    return this.service.previewImport(actor, id, buffer);
+    return this.imports.preview(actor, id, buffer);
   }
 
   @Post(':id/import-confirm')
@@ -179,7 +181,7 @@ export class TestsController {
     @Param('id', ParseUUIDPipe) id: string,
     @ZodBody(ExcelImportConfirmRequest) req: ExcelImportConfirmRequest,
   ): Promise<{ success: true }> {
-    await this.service.confirmImport(actor, id, req);
+    await this.imports.confirm(actor, id, req);
     return { success: true };
   }
 

@@ -1,7 +1,5 @@
 import type {
   CreateTestRequest,
-  ExcelImportConfirmRequest,
-  ImportPreviewResponse,
   RecordTestResultsRequest,
   TestDetailResponse,
   TestItem,
@@ -167,57 +165,6 @@ export class TestsService {
     });
   }
 
-  async previewImport(
-    actor: RequestUser,
-    testId: string,
-    buffer: Buffer,
-  ): Promise<ImportPreviewResponse> {
-    const access = await this.access.load(actor, testId);
-    const { test } = access;
-    if (test.status === 'published') {
-      throw new BadRequestException({ code: 'TEST_ALREADY_PUBLISHED' });
-    }
-
-    const students = await this.roster.withCodes(access);
-    return this.excelService.parseExcelResults(
-      buffer,
-      { maxScore: exactMaxScore(test), sections: test.sections },
-      students,
-    );
-  }
-
-  async confirmImport(
-    actor: RequestUser,
-    testId: string,
-    req: ExcelImportConfirmRequest,
-  ): Promise<void> {
-    const access = await this.access.load(actor, testId);
-    const { test } = access;
-    if (test.status === 'published') {
-      throw new BadRequestException({ code: 'TEST_ALREADY_PUBLISHED' });
-    }
-
-    await this.assertResults(access, req.results);
-
-    const payload = req.results.map((r) => ({
-      testId,
-      studentId: r.studentId,
-      score: r.score,
-      sectionScores: r.sectionScores ?? [],
-    }));
-
-    await this.repo.upsertResultsBatch(payload);
-
-    await this.repo.recordImport({
-      branchId: test.branchId,
-      kind: 'test_results',
-      mapping: { testId, importedCount: req.results.length },
-      status: 'completed',
-      report: { importedStudentsCount: req.results.length },
-      createdBy: actor.id,
-    });
-  }
-
   async getStudentTestHistory(actor: RequestUser, studentId: string): Promise<TestResultItem[]> {
     // Har rol uchun scope (T-505): ustoz — faqat o'z guruhidagi, ota-ona — o'z farzandi.
     await this.scopeService.assertVisible(actor, studentId);
@@ -236,17 +183,21 @@ export class TestsService {
     }));
   }
 
-  /** BR-34 ball chegarasi + faqat test kuni guruhda bo'lgan o'quvchilar (begona o'quvchiga ball yo'q). */
-  private async assertResults(
+  /**
+   * BR-34 ball chegarasi + faqat test kuni guruhda bo'lgan o'quvchilar (begona o'quvchiga ball yo'q). `added` —
+   * import shu amalning o'zida testga qo'shadigan o'quvchilar (ruxsati tekshirilgan).
+   */
+  async assertResults(
     access: TestAccess,
     results: ReadonlyArray<{
       studentId: string;
       score: number;
       sectionScores?: TestSectionScore[];
     }>,
+    added: readonly string[] = [],
   ): Promise<void> {
     const { test } = access;
-    const members = new Set((await this.access.roster(access)).map((x) => x.id));
+    const members = new Set([...added, ...(await this.access.roster(access)).map((x) => x.id)]);
     for (const item of results) {
       if (!members.has(item.studentId)) {
         throw new BadRequestException({ code: 'TEST_STUDENT_NOT_IN_GROUP' });
