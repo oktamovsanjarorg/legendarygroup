@@ -67,7 +67,7 @@ const Off = ({ busy, onOpen }: { busy: boolean; onOpen: () => void }) => (
 );
 
 const Prints = ({ groupId }: { groupId: string }) => (
-  <Section title={c.sheets} footer={c.printHint}>
+  <Section title={c.sheets} footer={c.sheetsHint}>
     {(['group', 'student', 'guardian'] as const).map((kind) => (
       <PrintRow
         key={kind}

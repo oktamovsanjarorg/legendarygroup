@@ -11,7 +11,6 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { GuardianCoverage } from '@lg/contracts';
 import type { FastifyRequest } from 'fastify';
-import { uuidv7 } from 'uuidv7';
 import { Audit } from '../../common/audit/audit.decorator.js';
 import { auditContext } from '../../common/audit/request-context.js';
 import { RequirePermission } from '../../common/decorators/access.decorators.js';
@@ -21,6 +20,7 @@ import { FilesService } from '../files/index.js';
 import { NotificationsService } from '../notifications/index.js';
 import { GuardianCoverageService } from './guardian-coverage.service.js';
 import { GuardianSheetService } from './guardian-sheet.service.js';
+import { cardsFile, sendQrFile } from './invites/qr-delivery.js';
 import { StudentScopeService } from './student-scope.service.js';
 
 /** F-01 (Q-9 a): «Ota-onasiz oʻquvchilar» sahifasi va guruh QR varaqi — markaz xodimi uchun. */
@@ -59,23 +59,11 @@ export class GuardianCoverageController {
     const ctx = auditContext(req);
     const built = await this.sheet.build(ctx, user, groupId);
     if (!built) throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
-    const stored = await this.files.ingest(
-      built.pdf,
-      { purpose: 'report_export', declaredMime: 'application/pdf', uploadedBy: user.id },
-      ctx,
+    await sendQrFile(
+      { files: this.files, notifications: this.notifications },
+      { ctx, userId: user.id },
+      cardsFile(built.pdf, built.groupName, built.count),
     );
-    await this.notifications.notify({
-      userId: user.id,
-      type: 'report_file',
-      dedupeKey: `guardian-sheet-${uuidv7()}`,
-      payload: {
-        title: `QR varaq: ${built.groupName}`,
-        body: '',
-        fileId: stored.id,
-        fileName: 'ota-onalarni-ulash.pdf',
-        fileType: 'document',
-      },
-    });
     return { status: 'queued', count: built.count };
   }
 }

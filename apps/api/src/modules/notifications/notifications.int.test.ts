@@ -234,4 +234,19 @@ describe('T-109, W-22: yetkazish holati — haqiqiy holatlar', () => {
     });
     add.mockRestore();
   });
+
+  it('T-581: `caption`li fayl — bitta xabar: rasm yoki hujjat, tagida yozuv', async () => {
+    const add = vi.spyOn(t.app.get(TelegramOutbox), 'enqueue').mockResolvedValue('job');
+    for (const fileType of ['image', 'document'])
+      await t.app.get(NotificationsService).notify({
+        userId: parentUserId,
+        type: 'report_file',
+        payload: { title: 'QR: 9-A', body: '', caption: 'QR: 9-A', fileId: 'f1', fileType },
+      });
+    expect(add.mock.calls.map((c) => [c[0].method, c[0].payload])).toEqual([
+      ['sendPhoto', { caption: 'QR: 9-A' }],
+      ['sendDocument', { caption: 'QR: 9-A' }],
+    ]);
+    add.mockRestore();
+  });
 });

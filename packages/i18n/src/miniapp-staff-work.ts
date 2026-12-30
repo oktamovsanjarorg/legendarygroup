@@ -18,10 +18,10 @@ export const staffWorkMessages = {
     title: 'Ota-onasiz oʻquvchilar',
     summary:
       '{n} / {total} oʻquvchining ota-onasi botda yoʻq — ularga "kelmadi" va toʻlov xabari bormaydi.',
-    hint: 'Guruhdagi har oʻquvchi uchun QR varaq oling: botga yuboriladi, chop etib ota-onaga bering. Havola 7 kun amal qiladi, bir martalik.',
+    hint: 'Guruhni bosing: QR kartalar (PDF) botga yuboriladi, chop etib, qirqib ota-onalarga bering. Havola 7 kun amal qiladi, bir martalik.',
     group: '{n} ta',
-    sendSheet: 'QR varaqni botga yuborish',
-    sent: 'QR varaq ({n} ta) botga yuborildi',
+    sendSheet: 'QR kartalarni botga yuborish',
+    sent: 'QR kartalar bot chatingizga yuborildi: {n} ta',
     list: 'Roʻyxatni koʻrish',
     empty: 'Hamma oʻquvchining ota-onasi ulangan',
     emptyHint: 'Yangi oʻquvchi qoʻshilganda, ota-onasi ulanmagan boʻlsa, shu yerda chiqadi.',

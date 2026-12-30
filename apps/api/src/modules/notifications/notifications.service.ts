@@ -69,6 +69,16 @@ function copyOf(p: Record<string, unknown>): { from_chat_id: string; message_id:
     : null;
 }
 
+/** `payload.caption` — matn alohida yuborilmaydi: fayl tagidagi yozuv bilan bitta xabar. */
+function captionedFile(p: Record<string, unknown>) {
+  if (typeof p.fileId !== 'string' || typeof p.caption !== 'string') return null;
+  return {
+    method: p.fileType === 'image' ? ('sendPhoto' as const) : ('sendDocument' as const),
+    payload: { caption: p.caption },
+    file: { id: p.fileId, name: String(p.fileName ?? 'fayl') },
+  };
+}
+
 const SMS_TYPES: ReadonlySet<NotificationType> = new Set(SMS_NOTIFICATION_TYPES);
 
 const isRich = (p: Record<string, unknown>): p is Record<string, unknown> & RichPayload =>
@@ -170,6 +180,11 @@ export class NotificationsService {
           telegramMessage(rendered),
           dedupeKey,
         );
+        return;
+      }
+      const captioned = captionedFile(payload);
+      if (captioned) {
+        await this.telegramOutbox.enqueue({ ...base, ...captioned }, { dedupeKey });
         return;
       }
       await this.telegramOutbox.enqueue(

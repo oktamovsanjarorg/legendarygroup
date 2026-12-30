@@ -92,7 +92,7 @@ function AudienceSlot({ active, children }: { active: boolean; children: ReactNo
   return seen ? <div hidden={!active}>{children}</div> : null;
 }
 
-/** «Chop etish» qatori: varaq bot chatiga keladi, natijasi shu yerda yoziladi. */
+/** «Chop etish» qatori: rasm yoki PDF bot chatiga keladi, natijasi shu yerda yoziladi. */
 export function PrintRow(p: {
   title: string;
   hint: string;
@@ -100,11 +100,10 @@ export function PrintRow(p: {
 }) {
   const send = useSendInviteSheet();
   const haptic = useHaptic();
-  const text = send.isError
-    ? errorText(send.error)
-    : send.data
-      ? c.printed.replace('{n}', String(send.data.count))
-      : p.hint;
+  // Bitta QR — rasm, har kishiga alohida — kartalar (PDF)
+  const single = !('groupId' in p.body) || p.body.kind === 'group';
+  const done = (n: number) => (single ? c.printed : c.printedCards.replace('{n}', String(n)));
+  const text = send.isError ? errorText(send.error) : send.data ? done(send.data.count) : p.hint;
   const tone = send.isError ? 'text-danger' : send.data ? 'text-success' : '';
   return (
     <ListItem

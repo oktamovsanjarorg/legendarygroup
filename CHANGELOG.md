@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.37.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.36.2...legendarygroup-v0.37.0) (2026-12-30)
+
+
+### Features
+
+* **students:** T-581 bitta QR botga rasm boʻlib keladi, kartalar — nomli PDF ([#426](https://github.com/oktamovsanjarorg/legendarygroup/issues/426)) ([30cc5cc](https://github.com/oktamovsanjarorg/legendarygroup/commit/30cc5cc1aae37f83fbe3c866abdd758f0483765b))
+
 ## [0.36.2](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.36.1...legendarygroup-v0.36.2) (2026-12-30)
 
 
