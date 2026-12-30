@@ -1,11 +1,11 @@
-import { formatPeriod, miniappMessages as t } from '@lg/i18n';
+import { capitalize, miniappMessages as t, monthName } from '@lg/i18n';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useChatWaiting } from '../data/chat.js';
 import { useOwnPayroll, useOwnPayrollDetail } from '../data/payroll.js';
 import { QueryView } from '../data/query-view.js';
 import { useOwnRevenue } from '../data/revenue-split.js';
 import { TeacherMoreView, type TeacherMoreKey } from '../screens/teacher/more.js';
-import { PayrollDetailView, PayrollView } from '../screens/teacher/payroll.js';
+import { PayrollView } from '../screens/teacher/payroll.js';
 import { useMe } from '../session/session.js';
 
 const ITEMS: Readonly<
@@ -41,21 +41,33 @@ export function TeacherMorePage() {
   );
 }
 
-/** MT-18 Oyligim (T-402, FR-SAL-4): oylar va oʻz guruhlari tushumi. */
-export function TeacherPayrollListPage() {
+/** MT-18 Oyligim (T-402, FR-SAL-4): oxirgi oy, oʻz guruhlari tushumi, oldingi oylar. */
+function OwnPayroll({ openId }: { openId?: string }) {
   const navigate = useNavigate();
   const revenue = useOwnRevenue().data;
+  const query = useOwnPayroll();
+  const last = useOwnPayrollDetail(query.data?.[0]?.id).data;
+  const detail = useOwnPayrollDetail(openId).data;
+  const title = query.data?.find((m) => m.id === openId)?.title;
   return (
-    <QueryView query={useOwnPayroll()}>
+    <QueryView query={query}>
       {(months) => (
         <PayrollView
           months={months}
-          revenue={
-            revenue && {
-              title: t.payroll.revenue.replace('{m}', formatPeriod(revenue.period)),
+          rate={last?.percent.rate}
+          {...(revenue && {
+            revenue: {
+              title: t.payroll.revenue.replace('{m}', monthName(revenue.period)),
               rows: revenue.rows,
-            }
-          }
+            },
+          })}
+          {...(openId && {
+            opened: {
+              title: capitalize(title ?? t.teacherMore.payroll),
+              detail,
+              onClose: () => void navigate({ to: '/payroll', replace: true }),
+            },
+          })}
           onOpen={(m) => void navigate({ to: '/payroll/$id', params: { id: m.id } })}
         />
       )}
@@ -63,8 +75,10 @@ export function TeacherPayrollListPage() {
   );
 }
 
+export const TeacherPayrollListPage = () => <OwnPayroll />;
+
+/** Eski havola: «Oyligim» ochiladi, oʻsha oy oynada. */
 export function TeacherPayrollPage() {
   const { id } = useParams({ from: '/payroll/$id' });
-  const query = useOwnPayrollDetail(id);
-  return <QueryView query={query}>{(d) => <PayrollDetailView d={d} />}</QueryView>;
+  return <OwnPayroll openId={id} />;
 }

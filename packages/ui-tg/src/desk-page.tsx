@@ -56,13 +56,15 @@ export function StatTile(p: {
   value: string;
   label: string;
   danger?: boolean;
+  /** Qiymat — nom (guruh): keyingi qatorga oʻtadi. */
+  text?: boolean;
 }) {
   return (
     <div className="flex items-center gap-3.5 rounded-[18px] border border-border bg-bg px-4 py-3">
       <ToneIcon icon={p.icon} tone={p.tone} />
       <span className="flex min-w-0 flex-col">
         <b
-          className={`text-[22px] leading-tight whitespace-nowrap tabular-nums ${p.danger ? 'text-danger' : 'text-text'}`}
+          className={`leading-tight tabular-nums ${p.text ? 'text-lg [overflow-wrap:anywhere]' : 'text-[22px] whitespace-nowrap'} ${p.danger ? 'text-danger' : 'text-text'}`}
         >
           {p.value}
         </b>

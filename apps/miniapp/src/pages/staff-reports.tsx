@@ -1,5 +1,5 @@
 import { REPORT_TYPES, type ReportType } from '@lg/contracts';
-import { ForbiddenState } from '@lg/ui-tg';
+import { ForbiddenState, useWide } from '@lg/ui-tg';
 import { useNavigate, useParams, useRouterState } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useClock } from '../data/deps.js';
@@ -61,6 +61,7 @@ function useScopeOptions(enabled: boolean) {
 
 function Report({ type }: { type: ReportType }) {
   const toStudent = useOpenStudent();
+  const desk = useWide();
   const today = useClock().today();
   const current = today.slice(0, 7);
   const isRevenue = type === 'revenue';
@@ -78,6 +79,7 @@ function Report({ type }: { type: ReportType }) {
       <QueryView query={useReport(type, filter)}>
         {(view) => (
           <ReportDetailView
+            desk={desk}
             type={type}
             view={view}
             groups={groups}
@@ -110,9 +112,10 @@ export function StaffReportPage() {
 export function StaffForecastsPage() {
   const { permissions } = useMe();
   const toStudent = useOpenStudent();
+  const desk = useWide();
   return (
     <QueryView query={useForecasts(permissions.includes('finance.view'))}>
-      {(data) => <ForecastsView data={data} onStudent={toStudent} />}
+      {(data) => <ForecastsView desk={desk} data={data} onStudent={toStudent} />}
     </QueryView>
   );
 }

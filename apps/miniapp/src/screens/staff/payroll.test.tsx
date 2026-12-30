@@ -12,15 +12,18 @@ import {
   defaultPeriod,
   emptyContract,
   itemHint,
+  itemTitle,
   percentBp,
   runPhase,
   type RunPhase,
 } from '../../data/staff-payroll.js';
 import { AdvancesView } from './advances.js';
 import { advances, contracts, payrollRun, payrollStaff } from './payroll-mock.js';
-import { ContractNewView, ContractView } from './payroll-terms.js';
+import { ContractNewView } from './contract-new.js';
+import { ContractView } from './payroll-terms.js';
 import { PayrollTeacherView } from './payroll-teacher.js';
-import { PayrollAdjustView, PayrollView } from './payroll.js';
+import { PayrollAdjustView } from './payroll-adjust.js';
+import { PayrollView } from './payroll.js';
 
 afterEach(cleanup);
 const wrap = (ui: ReactNode): FakeWebApp => {
@@ -90,7 +93,8 @@ describe('MS-28 maʼlumot qatlami (T-157)', () => {
     const [fixed, percent, sub, bonus] = payrollRun.teachers[0]!.items;
     expect(itemHint(fixed!)).toContain('16/31');
     expect(itemHint(fixed!)).toContain('12');
-    expect(itemHint(percent!)).toMatch(/10.000.000.soʻm.*40%/);
+    expect(itemHint(percent!)).toMatch(/10.000.000.soʻmdan/);
+    expect(itemTitle(percent!)).toBe('Tushumning 40%');
     expect(itemHint(sub!)).toMatch(/1 dars × 50.000/);
     expect(itemHint(bonus!)).toBe('Olimpiada natijasi');
   });
@@ -172,7 +176,7 @@ describe('MS-28 ekranlari (T-157)', () => {
       />,
     );
     expect(screen.queryByRole('button', { name: new RegExp(c.kinds.fixed) })).toBeNull();
-    fireEvent.click(button(new RegExp(c.kinds.bonus)));
+    fireEvent.click(button(/Olimpiada/));
     fireEvent.click(button(c.removeItem));
     expect(onRemove).toHaveBeenCalledWith(expect.objectContaining({ id: 'i4' }));
   });
@@ -221,7 +225,7 @@ describe('MS-28 ekranlari (T-157)', () => {
         onSave={onSave}
       />,
     );
-    fireEvent.click(button(c.kinds.penalty));
+    fireEvent.click(screen.getByRole('radio', { name: c.kinds.penalty }));
     type(c.amount, '50000');
     act(() => wa.MainButton.click());
     expect(onSave).not.toHaveBeenCalled();
@@ -241,6 +245,7 @@ describe('MS-28 ekranlari (T-157)', () => {
         form={emptyContract('2026-11-24')}
         staff={payrollStaff}
         groups={[]}
+        today="2026-11-24"
         saving={false}
         onForm={noop}
         onSave={noop}
@@ -269,7 +274,7 @@ describe('MS-28 ekranlari (T-157)', () => {
 
   it('avans: qoldigʻi koʻrinadi, oʻchirish soʻraladi', () => {
     const onRemove = vi.fn();
-    wrap(<AdvancesView items={advances} onAdd={noop} onRemove={onRemove} />);
+    wrap(<AdvancesView items={advances} today="2026-11-03" onAdd={noop} onRemove={onRemove} />);
     expect(screen.getByText(/Qoldi 500.000/)).toBeDefined();
     fireEvent.click(button(/Aliyeva/));
     fireEvent.click(button(t.staffAdvances.remove));

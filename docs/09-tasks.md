@@ -1974,9 +1974,22 @@
 - **Qilindi:** kassada farq oʻzi hisoblanadi va sababi soʻraladi; chekda «Shundan keyin» (server taqsimoti, BR-12) va tayyor rad sabablari; xarajat turi bitta bosishda; chegirmalar roʻyxati. Hisob-kitob va ruxsatlar oʻzgarmagan.
 - Testlar: `work.test.tsx`, `staff.test.tsx`, `review-after.test.ts`.
 
+### ✅ T-601 · Oylik sahifalari yangi koʻrinishda: xodim oyligi, bonus, avans, shartnomalar, «Oyligim»
+
+- **Sabab (egasi, 2026-12-30):** ichki sahifalarni ham yangi dizaynga oʻtkazish. **Talablar:** FR-SAL-1…4, BR-28, BR-50 · **Bajaruvchi:** Claude
+- **Qilindi:** ustoz oyligida berish kerak boʻlgan summa tepada; bonus/jarima — bitta forma (ustoz tanlanadi); avans va shartnoma formalari soddalashdi; «Oyligim»da bir oy tafsiloti shu sahifa ichida ochiladi (eski `/payroll/$id` havolasi ishlaydi). Hisob-kitob va ruxsatlar oʻzgarmagan.
+- Testlar: `payroll.test.tsx`, `teacher-home-flow.test.tsx`.
+
 ### 🔄 T-605 · Ichki sahifalardagi 23 aniq xato (maketsiz)
 
 - **Sabab (egasi, 2026-12-30):** ichki sahifalarni koʻrib, xatolarini tuzatish soʻraldi. **Talablar:** FR-PAY-4, FR-GRD-3, BR-5 · **Bajaruvchi:** Claude
 - **1-toʻplam (2, 12, 13, 15, 20, 21, 22-qatorlar):** oylik hisob belgisi sarlavha tagida va oy soʻz bilan; «Qaytarish ·» → «Qaytarish»; chek navbatida boʻsh guruh chiqmaydi; guruh jurnalida bitta «Botga yuborish»; baho tugmasi dars boshlanganda; tezkor testda oʻquvchilar darrov chiqadi, ortiqcha xato soʻrov yoʻq; «Bayramlar» eng yaqin bayram yilida ochiladi.
 - **2-toʻplam (17, 18, 19-qatorlar):** foizlar vergul bilan; «Uy vazifasi», «Administrator», «Direktor», «Dars jadvali» — bitta narsa bitta nom; eʼlon va suhbat matnidagi telefon raqami oraliq bilan (saqlangan matn oʻzgarmaydi). Karta raqami oldinroq tuzatilgan.
 - **3-toʻplam (9, 10, 11, 16-qatorlar):** «Kim nima qildi»da maydon nomlari oʻzbekcha, texnik maydon va qurilma qatori yoʻq; havoladan yozuvning oʻzi ochiladi (`GET /audit/logs/:id`, `audit.view`); kirish-chiqish faqat «Kirish» filtrida; davomati belgilangan darsi boʻlmagan ustozda «0%» emas «Darsi boʻlmagan».
+
+
+### ✅ T-606 · Kompyuter koʻrinishi, 2-qism: dars jadvali, guruh ichi, oyliklar, hisobotlar
+
+- **Sabab (egasi, 2026-12-30):** «Kompyuterda dasturni koʻrinishi bazi joylarda didimdagidek emas»; maketlar tasdiqlangan. **Talablar:** FR-ORG-6, BR-33, BR-50 · **Bajaruvchi:** Claude
+- **Qilindi:** faqat ≥ 900 px — haftalik jadval toʻri; guruh ichi (xodim va ustoz) jadvalda; guruhlar roʻyxati jadvalda; oyliklar; barcha hisobotlar va prognozlar (`docs/11-ux.md` §4, 12-band). Telefon koʻrinishi va ruxsatlar oʻzgarmagan. 100 dan katta guruhda qarz va bot belgisi endi hamma oʻquvchida chiqadi.
+- Testlar: `desk-pages.test.tsx`, `calendar-flow.test.tsx`.
