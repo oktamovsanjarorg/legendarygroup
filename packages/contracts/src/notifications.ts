@@ -37,6 +37,14 @@ export const NOTIFICATION_TYPES = [
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
+/** Faqat xodimga tegishli turlar — odamning markaz bilan yozishmasida koʻrsatilmaydi (FR-MSG-2). */
+export const STAFF_NOTIFICATION_TYPES = [
+  'approval_decided',
+  'staff_task',
+  'report_file',
+  'chat_message',
+] as const satisfies readonly NotificationType[];
+
 export const NOTIFICATION_STATUSES = ['queued', 'sent', 'failed', 'blocked'] as const;
 export type NotificationStatus = (typeof NOTIFICATION_STATUSES)[number];
 

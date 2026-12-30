@@ -14,7 +14,7 @@ import {
 } from '@lg/ui-tg';
 import type { FamilyLesson } from '../../data/family-lessons.js';
 import { DeskColumns } from './desk-columns.js';
-import { dayLabel, dayName, WeekHeader, weekTitle } from '../staff/calendar-week.js';
+import { dayLabel, dayName, weekRange, WeekSwitch } from '../staff/calendar-week.js';
 
 const f = t.familyLessons;
 
@@ -109,20 +109,22 @@ export function FamilyScheduleView(p: FamilyScheduleProps) {
   const last = p.days.at(-1)?.date ?? p.selected;
   return (
     <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-6 desk:@container">
-      <header className="px-1">
-        <h1 className="text-2xl font-bold text-text">{f.scheduleTitle}</h1>
-        {p.subtitle && <p className="text-[15px] text-text-muted">{p.subtitle}</p>}
+      <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <div className="min-w-0 px-1">
+          <h1 className="text-2xl font-bold text-text">{f.scheduleTitle}</h1>
+          {p.subtitle && <p className="text-[15px] text-text-muted">{p.subtitle}</p>}
+        </div>
+        <WeekSwitch
+          label={weekRange(first, last)}
+          showToday={!current}
+          onToday={p.onToday}
+          onWeek={p.onWeek}
+        />
       </header>
       <DeskColumns
         tight
         left={
           <>
-            <WeekHeader
-              title={weekTitle(first, last)}
-              showToday={!current}
-              onToday={p.onToday}
-              onWeek={p.onWeek}
-            />
             <DayStrip days={p.days} selected={p.selected} today={p.today} onSelect={p.onSelect} />
             <p className="px-1 text-[15px] text-text-muted">{weekFacts(p, current)}</p>
           </>
