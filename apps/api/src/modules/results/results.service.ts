@@ -35,7 +35,7 @@ import { ownTests } from './student-tests.logic.js';
 const STAFF = new Set(['director', 'admin', 'teacher']);
 const notFound = () => new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
 
-/** T-584: toʻgʻri javoblar, Rasch bali va darajasi — faqat xodim jadvalida (BR-53). */
+/** T-586: toʻgʻri javoblar, Rasch bali va darajasi — faqat xodim jadvalida (BR-53). */
 const withPaper = (r: TestResultsResponse, p: PaperReport): TestResultsResponse => ({
   ...r,
   test: { ...r.test, questionCount: p.questionCount, rasch: p.rasch.ready },
@@ -107,7 +107,7 @@ export class ResultsService {
   }
 
   /**
-   * Qoralama test — 404: natijasi hali e'lon qilinmagan. Istisno — natijasi Exceldan kelgan test (T-584): xodim
+   * Qoralama test — 404: natijasi hali e'lon qilinmagan. Istisno — natijasi Exceldan kelgan test (T-586): xodim
    * jadvalni ota-onaga yuborishdan oldin ko'radi.
    */
   async test(user: RequestUser, q: TestResultsQueryInput): Promise<TestResultsResponse> {

@@ -5,7 +5,7 @@ import { useRefreshTests } from './teacher-online.js';
 
 const key = (id: string) => ['test-excel', id] as const;
 
-/** T-584: Excel fayldagi natijalar — faqat faylni yuborgan xodimga. */
+/** T-586: Excel fayldagi natijalar — faqat faylni yuborgan xodimga. */
 export function useExcelImport(id: string) {
   const api = useApi();
   return useQuery({

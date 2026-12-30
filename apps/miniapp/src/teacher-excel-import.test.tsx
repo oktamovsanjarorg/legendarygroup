@@ -90,7 +90,7 @@ const bodies = (calls: ReturnType<typeof stub>, method: string, end = '') =>
 const mainText = (wa: ReturnType<typeof appWebApp>, text: string) =>
   waitFor(() => expect(wa.MainButton.params.text).toBe(text));
 
-describe('T-584 Excel fayldagi natijalarni koʻrib chiqish', () => {
+describe('T-586 Excel fayldagi natijalarni koʻrib chiqish', () => {
   it('botdagi havola faylni ochadi; taklif hal qilinmaguncha saqlanmaydi, keyin test sahifasi', async () => {
     const none = { matched: [], suggested: [], unmatched: [] };
     const { calls, wa } = openFromBot({}, { preview: none });

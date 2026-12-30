@@ -85,7 +85,7 @@ function rowsToSave(d: ExcelDraft, accept: ReadonlySet<number>): SaveRow[] {
 }
 
 /**
- * T-584: qoralama → test va natijalar, bitta tranzaksiyada. Test ID = qoralama ID va fayl mazmuni boʻyicha qulf:
+ * T-586: qoralama → test va natijalar, bitta tranzaksiyada. Test ID = qoralama ID va fayl mazmuni boʻyicha qulf:
  * ikki marta bosilsa ham, fayl ikki marta kelsa ham bitta test. Ota-ona va oʻquvchiga hech narsa ketmaydi — test
  * eʼlon qilinmagan holda qoladi (BR-53, FR-GRD-5).
  */

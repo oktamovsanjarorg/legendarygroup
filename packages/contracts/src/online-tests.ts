@@ -56,7 +56,7 @@ export type StoredTestSettings = Partial<OnlineTestSettings> & {
   /** Yuborilmagan testning rejalangan boshlanishi; yuborilganda `opensAt`ga oʻtadi. */
   plannedAt?: string;
   /**
-   * T-584: natijalar Exceldan kelgan qogʻoz test (`ExcelImportKind`). Onlayn ochilmaydi (`opensAt` yoʻq), shuning
+   * T-586: natijalar Exceldan kelgan qogʻoz test (`ExcelImportKind`). Onlayn ochilmaydi (`opensAt` yoʻq), shuning
    * uchun oʻzi eʼlon ham qilinmaydi — ota-onaga faqat xodim yuboradi.
    */
   paper?: 'scores' | 'marks' | 'answers';

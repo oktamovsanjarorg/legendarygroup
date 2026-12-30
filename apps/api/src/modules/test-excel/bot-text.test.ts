@@ -53,7 +53,7 @@ const results = (n: number, name = 'Aliyev Ali'): TestResultsResponse =>
     })),
   }) as unknown as TestResultsResponse;
 
-describe('T-584 bot matnlari', () => {
+describe('T-586 bot matnlari', () => {
   it('fayldagi nom va ism HTML boʻlib ketmaydi', () => {
     const text = summaryText(
       view({
@@ -104,7 +104,7 @@ describe('T-584 bot matnlari', () => {
   });
 });
 
-describe('T-584 yozilgan qiymat', () => {
+describe('T-586 yozilgan qiymat', () => {
   const today = '2026-12-30';
   it.each([
     ['21.12.2026', '2026-12-21'],

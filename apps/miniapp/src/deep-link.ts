@@ -94,7 +94,7 @@ export const SCREEN_PATHS: Readonly<Record<string, (id?: string) => string>> = {
   'MT-01': () => '/',
   'MT-02': (id) => (id ? `/lesson/${id}` : '/'),
   'MT-04': () => '/groups',
-  // T-584: botga tashlangan Excel fayl — koʻrib chiqish va tasdiqlash.
+  // T-586: botga tashlangan Excel fayl — koʻrib chiqish va tasdiqlash.
   'MT-08': (id) => (id ? `/tests/import/${id}` : '/tests'),
   'MT-09': () => '/schedule',
   'MG-01': () => '/',

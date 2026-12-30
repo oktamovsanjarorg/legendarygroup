@@ -33,7 +33,8 @@ const facts = (test: OnlineTestView) =>
   [
     targetNames(test.targets.groups, test.targets.students.length),
     formatYmd(test.date),
-    t.testsHub.questions.replace('{n}', String(test.questionCount)),
+    // «30 savol» ikki qatorga boʻlinmaydi
+    t.testsHub.questions.replace('{n}', String(test.questionCount)).replace(' ', '\u00a0'),
   ].join(' · ');
 
 function Links({ test, onTable, onEditKey }: Props) {
@@ -75,7 +76,7 @@ const SendSheet = (p: { open: boolean; onClose: () => void; onSend: () => void }
 const PAIR = 'flex flex-col gap-3.5 @xl:grid @xl:grid-cols-2 @xl:items-start @xl:gap-5';
 
 /**
- * T-584: natijasi Exceldan kelgan savolli qogʻoz test. Onlayn testdagi hisob (foiz, Rasch, qiyin savollar), lekin
+ * T-586: natijasi Exceldan kelgan savolli qogʻoz test. Onlayn testdagi hisob (foiz, Rasch, qiyin savollar), lekin
  * ochish/yopish va savollar fayli yoʻq; ota-onaga faqat pastdagi tugma bilan yuboriladi.
  */
 export function PaperPageView(p: Props) {

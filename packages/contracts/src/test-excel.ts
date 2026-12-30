@@ -3,7 +3,7 @@ import { ONLINE_TEST_LIMITS } from './online-tests.js';
 import type { ImportPreviewResponse } from './tests.js';
 
 /**
- * T-584: Exceldan kelgan qogʻoz test natijalari. `scores` — faqat umumiy ball; `marks` — har savol toʻgʻri/notoʻgʻri;
+ * T-586: Exceldan kelgan qogʻoz test natijalari. `scores` — faqat umumiy ball; `marks` — har savol toʻgʻri/notoʻgʻri;
  * `answers` — har savolga variant harfi (kalit faylda, boshqa testda yoki xodimdan).
  */
 export const EXCEL_IMPORT_KINDS = ['scores', 'marks', 'answers'] as const;

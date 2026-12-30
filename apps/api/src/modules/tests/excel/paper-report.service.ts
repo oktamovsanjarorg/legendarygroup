@@ -16,7 +16,7 @@ export interface PaperReport {
   hardest: { q: number; percent: number }[];
 }
 
-/** T-584: Exceldan kelgan savolli test natijasi — Rasch va savollar tahlili onlayn testdagi hisobdan (BR-53). */
+/** T-586: Exceldan kelgan savolli test natijasi — Rasch va savollar tahlili onlayn testdagi hisobdan (BR-53). */
 @Injectable()
 export class PaperReportService {
   constructor(

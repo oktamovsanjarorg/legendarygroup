@@ -56,7 +56,7 @@ const view = (r: ImportRow): ExcelRow => ({
 
 const hashOf = sql`${imports.mapping} ->> 'hash'`;
 
-/** T-584: koʻrib chiqilayotgan va saqlangan Excel fayllari (`imports`). */
+/** T-586: koʻrib chiqilayotgan va saqlangan Excel fayllari (`imports`). */
 @Injectable()
 export class ExcelImportRepository {
   constructor(@Inject(DB_TOKEN) private readonly db: Database) {}

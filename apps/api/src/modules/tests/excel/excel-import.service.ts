@@ -20,7 +20,7 @@ import { fileProblem } from './file-problem.js';
 const MAX_VARIANTS = 6;
 
 /**
- * T-584 (FR-GRD-4): Excel fayl → koʻrib chiqish → test. Bot ham, ilova ham shu xizmatdan foydalanadi. Hamma amal
+ * T-586 (FR-GRD-4): Excel fayl → koʻrib chiqish → test. Bot ham, ilova ham shu xizmatdan foydalanadi. Hamma amal
  * `test.manage` va xodimning oʻz doirasida; saqlaguncha test ham, ball ham yozilmaydi.
  */
 @Injectable()

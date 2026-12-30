@@ -66,7 +66,7 @@ const failed = (r: ScoreRow, reason: string, groupName?: string): Unmatched => (
   ...(groupName ? { groupName } : {}),
 });
 
-/** Ball va boʻlim ballari; xato boʻlsa — sababi (BR-34). `byQuestion` — ball savollardan hisoblangan (T-584). */
+/** Ball va boʻlim ballari; xato boʻlsa — sababi (BR-34). `byQuestion` — ball savollardan hisoblangan (T-586). */
 function scoresOf(r: ScoreRow, test: ImportTest, byQuestion: boolean): TestSectionScore[] | string {
   if (r.score.text === '') return 'NO_SCORE';
   if (r.score.num === null || !validateTestScore(r.score.num, test.maxScore))

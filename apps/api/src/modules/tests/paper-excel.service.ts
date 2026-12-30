@@ -74,7 +74,7 @@ function ownRow(r: Row, m: RowMatch): PaperImportRow | Unmatched {
   };
 }
 
-/** T-584: namuna emas, ustozning oʻz fayli — har savol alohida ustunda. Harflar topilmasa — `null`. */
+/** T-586: namuna emas, ustozning oʻz fayli — har savol alohida ustunda. Harflar topilmasa — `null`. */
 export async function readOwnFile(
   file: Buffer,
   test: { title: string; count: number },

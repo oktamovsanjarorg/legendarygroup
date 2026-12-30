@@ -48,7 +48,7 @@ function useExcelFile(test: Pick<TestDetailResponse, 'id' | 'date'>, onSaved: ()
     try {
       const b64 = await fileBase64(file);
       preview.mutate(b64, {
-        // T-584: faylda har savol natijasi bor — davomi Rasch va savollar tahlili bilan oʻz sahifasida
+        // T-586: faylda har savol natijasi bor — davomi Rasch va savollar tahlili bilan oʻz sahifasida
         onSuccess: (res) =>
           res.importId
             ? void navigate({

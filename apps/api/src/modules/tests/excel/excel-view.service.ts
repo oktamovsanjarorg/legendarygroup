@@ -33,7 +33,7 @@ function withoutSaved(p: ImportPreviewResponse, saved: ReadonlySet<number>): Imp
   };
 }
 
-/** T-584: qoralamaning xodimga koʻrinadigan holati (bot xabari va ilova sahifasi — bitta manba). */
+/** T-586: qoralamaning xodimga koʻrinadigan holati (bot xabari va ilova sahifasi — bitta manba). */
 @Injectable()
 export class ExcelViewService {
   constructor(

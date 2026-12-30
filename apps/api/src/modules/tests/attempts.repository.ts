@@ -148,7 +148,7 @@ export class AttemptsRepository {
 
   /**
    * T-260: oʻquvchining eng soʻnggi topshirgan onlayn testi (ota-ona «Asosiy»). Exceldan kelgan qogʻoz test — faqat
-   * xodim yuborgandan keyin (T-584).
+   * xodim yuborgandan keyin (T-586).
    */
   async lastFinished(studentId: string) {
     const [row] = await this.db

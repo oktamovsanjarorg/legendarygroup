@@ -46,7 +46,7 @@ export class TestSendingService {
     await this.tests.transaction(async (tx) => {
       const test = await this.locked(tx, id);
       const now = this.clock.now();
-      // T-584: natijasi Exceldan kelgan qogʻoz test onlayn ochilmaydi.
+      // T-586: natijasi Exceldan kelgan qogʻoz test onlayn ochilmaydi.
       if (test.settings.paper) throw new ConflictException({ code: 'TEST_NOT_OPEN' });
       const state = stateOf(test.settings, now);
       if (state === 'open') return;

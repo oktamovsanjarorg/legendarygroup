@@ -57,7 +57,7 @@ const errorText = (e: HttpException): string => {
 };
 
 /**
- * T-584: xodim botga tashlagan Excel fayl. Bot faqat uzatadi (03 §2) — kim ekani, ruxsati, matn va tugmalar shu
+ * T-586: xodim botga tashlagan Excel fayl. Bot faqat uzatadi (03 §2) — kim ekani, ruxsati, matn va tugmalar shu
  * yerda. Ota-ona va oʻquvchiga bu yerdan hech narsa ketmaydi.
  */
 @Injectable()

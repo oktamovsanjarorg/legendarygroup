@@ -204,7 +204,7 @@ describe('T-279 qogʻoz test Excel: shablon → oldindan koʻrish → saqlash', 
     );
   });
 
-  it('T-584: ustozning oʻz fayli — har savol alohida ustunda, sarlavhasi va tartibi boshqacha', async () => {
+  it('T-586: ustozning oʻz fayli — har savol alohida ustunda, sarlavhasi va tartibi boshqacha', async () => {
     const id = await paperTest();
     const book = new ExcelJS.Workbook();
     const sheet = book.addWorksheet('9-A');

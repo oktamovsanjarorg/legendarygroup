@@ -63,7 +63,7 @@ export function createBot(deps: BotDeps): Bot {
   });
   // BR-31a, FR-ATT-7: kelmaslik sababi — «Boshqa»dan keyingi matn boshqa ishlovchilarga tushmasin
   registerAbsence(bot, deps.api, deps.store);
-  // T-584: Excel fayl tugmalari va soʻralgan sana/kalit — boshqa matn ishlovchilaridan oldin
+  // T-586: Excel fayl tugmalari va soʻralgan sana/kalit — boshqa matn ishlovchilaridan oldin
   registerExcelAnswers(bot, deps.api, deps.store);
   // T-229: havolasiz — oʻquvchi (ism → raqam → ustoz kartasi); kartadagi tugmalar
   registerJoin(bot, deps.api, deps.store, () => openAppKeyboard(url));
@@ -78,7 +78,7 @@ export function createBot(deps: BotDeps): Bot {
   );
   // ADR 0012: ota-ona/oʻquvchi xabari — yozishmaga; xodimning kartaga Reply'i — javob.
   registerInbox(bot, deps.api);
-  // T-584: xodim Excel tashladi — test natijasi (yozishmaga tushgani va Reply bu yerga yetib kelmaydi)
+  // T-586: xodim Excel tashladi — test natijasi (yozishmaga tushgani va Reply bu yerga yetib kelmaydi)
   registerExcelFile(bot, deps.api, deps.store);
   // To'lov cheki (rasm yoki fayl) kelganda — ilovaga yo'naltirish (T-206)
   bot.on(['message:photo', 'message:document'], (ctx: Context) =>

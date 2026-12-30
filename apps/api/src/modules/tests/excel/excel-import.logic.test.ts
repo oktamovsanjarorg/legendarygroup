@@ -14,7 +14,7 @@ const file = (over: Partial<ScoreFile> = {}): ScoreFile => ({
   ...over,
 });
 
-describe('T-584 test nomi va sanasi', () => {
+describe('T-586 test nomi va sanasi', () => {
   it('avval «Exam» ustuni, keyin fayl nomi, keyin sarlavha', () => {
     expect(nameOf(file({ exam: '21-dekabr' }), 'Reports.xlsx', TODAY)).toEqual({
       title: '21-dekabr',
@@ -32,7 +32,7 @@ describe('T-584 test nomi va sanasi', () => {
   });
 });
 
-describe('T-584 guruh va eng yuqori ball', () => {
+describe('T-586 guruh va eng yuqori ball', () => {
   const vote = (id: string, count: number) => ({ id, name: id, count });
   it('aniq koʻpchilik boʻlsa — oʻsha guruh, aks holda soʻraladi', () => {
     expect(majority([vote('a', 31), vote('b', 3)])).toEqual(['a']);

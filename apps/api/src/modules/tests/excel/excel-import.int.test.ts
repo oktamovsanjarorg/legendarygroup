@@ -86,7 +86,7 @@ const scanned = (list: [number, string][]): ScannedPupil[] =>
 const four = () => five().slice(0, 4);
 const five = (): [number, string][] => NAMES.map((n, i) => [CODES[i] ?? 0, n]);
 
-describe('T-584 titul skaneri fayli: oʻqish → saqlash → Rasch', () => {
+describe('T-586 titul skaneri fayli: oʻqish → saqlash → Rasch', () => {
   const day = `${Number(dayAt(-3).slice(8))}.${dayAt(-3).slice(5, 7)}.${dayAt(-3).slice(0, 4)}`;
   const messy = () =>
     scannerRows(`Sinov ${day}`, [
@@ -181,7 +181,7 @@ describe('T-584 titul skaneri fayli: oʻqish → saqlash → Rasch', () => {
   });
 });
 
-describe('T-584 takror fayl', () => {
+describe('T-586 takror fayl', () => {
   const rows = () => scannerRows('Takror sinovi', scanned(five()));
 
   it('fayl ikki marta kelsa yoki tugma ikki marta bosilsa — bitta test', async () => {
@@ -214,7 +214,7 @@ describe('T-584 takror fayl', () => {
   });
 });
 
-describe('T-584 umumiy ball va variant javoblari', () => {
+describe('T-586 umumiy ball va variant javoblari', () => {
   it('umumiy ball: oddiy test, Rasch yoʻq; eng yuqori ball taxmin qilingani aytiladi va oʻzgaradi', async () => {
     const v = await upload(
       w.teacher,
@@ -263,7 +263,7 @@ describe('T-584 umumiy ball va variant javoblari', () => {
   });
 });
 
-describe('T-584 ilovada «Excel fayldan yuklash»', () => {
+describe('T-586 ilovada «Excel fayldan yuklash»', () => {
   const paper = async () => {
     const res = await w.call('POST', 'tests', w.teacher.token, {
       groupId: w.g1,
@@ -307,7 +307,7 @@ describe('T-584 ilovada «Excel fayldan yuklash»', () => {
   });
 });
 
-describe('T-584 ruxsat', () => {
+describe('T-586 ruxsat', () => {
   const mixed = () => scannerRows('Ruxsat', scanned([[901, 'Begona Botir'], ...five()]));
 
   it('ustoz begona guruh oʻquvchisini ham, guruhini ham koʻrmaydi; direktor — koʻradi', async () => {
@@ -356,7 +356,7 @@ describe('T-584 ruxsat', () => {
   });
 });
 
-describe('T-584 ota-ona va oʻquvchi tomoni', () => {
+describe('T-586 ota-ona va oʻquvchi tomoni', () => {
   it('eʼlon qilinmaguncha Exceldan kelgan natija koʻrinmaydi; eʼlondan keyin — koʻrinadi, Rasch — yoʻq', async () => {
     const child = g1[0]!;
     const parent = await w.parentOf(child.id);

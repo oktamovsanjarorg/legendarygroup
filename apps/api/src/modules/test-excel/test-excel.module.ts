@@ -5,7 +5,7 @@ import { TestsModule } from '../tests/index.js';
 import { InternalTestExcelController } from './internal-test-excel.controller.js';
 import { TestExcelBotService } from './test-excel-bot.service.js';
 
-/** T-584: Excel fayldan test natijasi — bot tomoni. Oʻqish va saqlash — `tests/excel`. */
+/** T-586: Excel fayldan test natijasi — bot tomoni. Oʻqish va saqlash — `tests/excel`. */
 @Module({
   imports: [ClockModule, ResultsModule, TestsModule],
   controllers: [InternalTestExcelController],

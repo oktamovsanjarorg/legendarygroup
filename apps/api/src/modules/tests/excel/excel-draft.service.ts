@@ -67,7 +67,7 @@ const readAs = (mapping: ExcelMapping, coded: CodedStudent[], title: string): Pr
     }),
   );
 
-/** T-584: Excel fayldan qoralama — bot ham, ilova ham shu yerdan oʻqiydi. Har safar qayta hisoblanadi. */
+/** T-586: Excel fayldan qoralama — bot ham, ilova ham shu yerdan oʻqiydi. Har safar qayta hisoblanadi. */
 @Injectable()
 export class ExcelDraftService {
   constructor(

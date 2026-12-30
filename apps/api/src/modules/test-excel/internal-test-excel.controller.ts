@@ -7,7 +7,7 @@ import { ZodBody } from '../../common/decorators/zod.decorators.js';
 import { InternalTokenGuard } from '../../common/guards/internal-token.guard.js';
 import { TestExcelBotService } from './test-excel-bot.service.js';
 
-/** Bot uchun (T-584): xodim tashlagan Excel fayl va uning tugmalari. */
+/** Bot uchun (T-586): xodim tashlagan Excel fayl va uning tugmalari. */
 @Public()
 @NoAudit('saqlash — ExcelSaveService ichida (test.excel_import)')
 @ApiTags('Internal')
@@ -19,14 +19,14 @@ export class InternalTestExcelController {
 
   @Post('file')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'T-584: xodim botga Excel fayl yubordi' })
+  @ApiOperation({ summary: 'T-586: xodim botga Excel fayl yubordi' })
   file(@ZodBody(BotExcelFileRequest) body: BotExcelFileRequest): Promise<BotExcelReply> {
     return this.bot.file(body);
   }
 
   @Post('action')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'T-584: fayl xabaridagi tugma yoki soʻralgan matn' })
+  @ApiOperation({ summary: 'T-586: fayl xabaridagi tugma yoki soʻralgan matn' })
   action(@ZodBody(BotExcelActionRequest) body: BotExcelActionRequest): Promise<BotExcelReply> {
     return this.bot.action(body);
   }

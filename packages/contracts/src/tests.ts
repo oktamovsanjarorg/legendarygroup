@@ -168,7 +168,7 @@ export const ImportPreviewResponseSchema = z.object({
   exam: z.object({ title: z.string(), date: z.string().nullable() }).optional(),
   /** Fayldagilarning koʻpi shu guruhda — boshqa guruhning fayli tanlangan boʻlishi mumkin. */
   mostlyGroup: z.string().optional(),
-  /** T-584: faylda har savol natijasi bor — davomi `/tests/excel/:id` (Rasch va savollar tahlili bilan). */
+  /** T-586: faylda har savol natijasi bor — davomi `/tests/excel/:id` (Rasch va savollar tahlili bilan). */
   importId: z.string().uuid().optional(),
 });
 export type ImportPreviewResponse = z.infer<typeof ImportPreviewResponseSchema>;

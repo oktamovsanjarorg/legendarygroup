@@ -1,4 +1,4 @@
-/** Mini App — Excel fayldagi test natijalarini koʻrib chiqish va Exceldan kelgan qogʻoz test sahifasi (T-584). */
+/** Mini App — Excel fayldagi test natijalarini koʻrib chiqish va Exceldan kelgan qogʻoz test sahifasi (T-586). */
 export const testExcelAppMessages = {
   excelImport: {
     name: 'Test nomi',

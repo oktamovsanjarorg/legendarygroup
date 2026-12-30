@@ -85,14 +85,14 @@ export interface InternalApi {
     replyTo: number | null;
     unsupported: boolean;
   }): Promise<z.output<typeof BotChatInboxResult>>;
-  /** T-584: botga kelgan Excel fayl — xodimniki boʻlsa, test natijasi; aks holda `skip`. */
+  /** T-586: botga kelgan Excel fayl — xodimniki boʻlsa, test natijasi; aks holda `skip`. */
   excelFile(input: {
     telegramId: number;
     fileId: string;
     fileName: string;
     fileSize: number | null;
   }): Promise<BotExcelReply>;
-  /** T-584: fayl xabaridagi tugma yoki soʻralgan matn. */
+  /** T-586: fayl xabaridagi tugma yoki soʻralgan matn. */
   excelAction(
     input: Omit<BotExcelActionRequest, 'telegramId'> & { telegramId: number },
   ): Promise<BotExcelReply>;
@@ -201,7 +201,7 @@ export function createInternalApi(
   };
 }
 
-/** T-584: Excel fayldan test natijasi. */
+/** T-586: Excel fayldan test natijasi. */
 function excelApi(post: Post): Pick<InternalApi, 'excelFile' | 'excelAction'> {
   const send = <T extends { telegramId: number }>(path: string, input: T) =>
     post(

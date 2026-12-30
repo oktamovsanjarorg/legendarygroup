@@ -100,7 +100,7 @@ const press = (data: string): Update =>
     },
   }) as Update;
 
-describe('T-584 bot: Excel fayl', () => {
+describe('T-586 bot: Excel fayl', () => {
   it('xodimning .xlsx fayli API ga ketadi, javob HTML va tugmalar bilan', async () => {
     const buttons = [
       [{ text: '✅ Saqlash', data: `xl:save:${ID}` }],

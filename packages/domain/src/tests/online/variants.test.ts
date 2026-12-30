@@ -5,7 +5,7 @@ const shift = (key: string, by: number) =>
   [...key].map((c) => 'abcd'[('abcd'.indexOf(c) + by) % 4] ?? 'a');
 const KEY = 'abcdabdcabcdaacdbbcdabcdabdcab';
 
-describe('T-584 variantlar: savollar tartibi', () => {
+describe('T-586 variantlar: savollar tartibi', () => {
   it('bitta kalit — variant yoʻq', () => {
     expect(variantOrder([])).toBe('one');
     expect(variantOrder([[...KEY], [...KEY]])).toBe('one');

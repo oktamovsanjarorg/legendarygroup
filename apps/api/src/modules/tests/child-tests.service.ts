@@ -20,7 +20,7 @@ import { TestsRepository } from './tests.repository.js';
 const attemptStatus = (s: AttemptStatus | undefined): GuardianAssignedTest['status'] =>
   s === undefined ? 'not_started' : s === 'started' ? 'in_progress' : 'done';
 
-/** T-584: natijasi Exceldan kelgan test xodim «Ota-onalarga yuborish»ni bosguncha ota-onaga koʻrinmaydi. */
+/** T-586: natijasi Exceldan kelgan test xodim «Ota-onalarga yuborish»ni bosguncha ota-onaga koʻrinmaydi. */
 const isHeld = (t: TestRow) => Boolean(t.settings.paper) && t.status !== 'published';
 
 /** T-260/T-261: ota-ona uchun farzandning onlayn test natijalari (doira — `StudentScopeService`). */

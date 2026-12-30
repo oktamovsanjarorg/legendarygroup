@@ -30,7 +30,7 @@ const read = async (sheets: Record<string, Rows>, key?: string) => {
 };
 const cells = (text: string) => [...text].map((c) => (c === ' ' ? null : c));
 
-describe('T-584 har savolga 0/1 yoki +/−', () => {
+describe('T-586 har savolga 0/1 yoki +/−', () => {
   it('raqamli sarlavha, 0/1 va jami: savollar topiladi, ball — yigʻindi', async () => {
     const f = await read({
       A: [
@@ -138,7 +138,7 @@ describe('T-584 har savolga 0/1 yoki +/−', () => {
   });
 });
 
-describe('T-584 har savolga a/b/c/d', () => {
+describe('T-586 har savolga a/b/c/d', () => {
   const head = ['Kod', 'F.I.Sh', 1, 2, 3, 4];
 
   it('kalit faylda: oxirgi yoki birinchi qatorda, alohida varaqda', async () => {
@@ -217,7 +217,7 @@ describe('T-584 har savolga a/b/c/d', () => {
   });
 });
 
-describe('T-584 titul skaneri eksporti', () => {
+describe('T-586 titul skaneri eksporti', () => {
   const pupils = NAMES.map((name, i) => ({
     roll: String(301 + i),
     name,
@@ -243,7 +243,7 @@ describe('T-584 titul skaneri eksporti', () => {
   });
 });
 
-describe('T-584 savolsiz fayllar adashtirmaydi', () => {
+describe('T-586 savolsiz fayllar adashtirmaydi', () => {
   it('fan ballari va oylar savol deb olinmaydi; formulasi hisoblanmagan fayl — sababi aytiladi', async () => {
     const f = await read({
       A: [

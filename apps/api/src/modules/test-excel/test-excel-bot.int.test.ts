@@ -92,7 +92,7 @@ const scan = (exam = '21-dekabr') =>
     })),
   ]);
 
-describe('T-584 bot: Excel fayl', () => {
+describe('T-586 bot: Excel fayl', () => {
   it('fayl → bitta xabar → «Saqlash» → jadval, Rasch va fayllar; ota-onaga hech narsa', async () => {
     const r = await send(scan());
     expect(r.status).toBe('reply');

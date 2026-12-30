@@ -1,4 +1,4 @@
-/** T-584: xodim botga (yoki ilovaga) tashlagan Excel fayl. Bot matnlari — HTML, qiymatlar API'da ekranlanadi. */
+/** T-586: xodim botga (yoki ilovaga) tashlagan Excel fayl. Bot matnlari — HTML, qiymatlar API'da ekranlanadi. */
 export const testExcelMessages = {
   found: '📊 <b>{group}</b> · {n} oʻquvchi topildi',
   test: '{title}, {date}',

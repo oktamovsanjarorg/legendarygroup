@@ -9,7 +9,7 @@ const NAMES = [
   'Yusupova Madina',
 ];
 
-/** Botga tashlangan fayl (T-584): 6 kishi topildi, ikkitasi tasdiqlanadi, ikkitasi saqlanmaydi. */
+/** Botga tashlangan fayl (T-586): 6 kishi topildi, ikkitasi tasdiqlanadi, ikkitasi saqlanmaydi. */
 export const EXCEL_VIEW: ExcelImportView = {
   id: '0195e7a0-0000-7000-8000-000000000001',
   status: 'pending',

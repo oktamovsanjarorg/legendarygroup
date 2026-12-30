@@ -155,7 +155,7 @@ export const PageNobodyDone: Story = {
 export const PageResultsFailed: Story = {
   render: () => <OnlinePageView {...page} results={undefined} resultsFailed />,
 };
-/** T-584: natijasi Exceldan kelgan qogʻoz test. */
+/** T-586: natijasi Exceldan kelgan qogʻoz test. */
 export const PaperFromExcel: Story = {
   render: () => (
     <PaperPageView

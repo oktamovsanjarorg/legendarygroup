@@ -66,7 +66,7 @@ function ExcelImport({ view }: { view: ExcelImportView }) {
   );
 }
 
-/** MT-08 (T-584): botdagi «Ilovada koʻrish» va «Excel fayldan yuklash»ning davomi. */
+/** MT-08 (T-586): botdagi «Ilovada koʻrish» va «Excel fayldan yuklash»ning davomi. */
 export function TeacherExcelImportPage() {
   const { importId } = useParams({ from: '/tests/import/$importId' });
   return (

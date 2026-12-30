@@ -254,7 +254,7 @@ function Body(p: ExcelImportProps) {
   return <Review {...p} />;
 }
 
-/** MT-08 (T-584): botga yoki ilovaga yuklangan Excel fayl — kim topildi, kimni tasdiqlash kerak, saqlash. */
+/** MT-08 (T-586): botga yoki ilovaga yuklangan Excel fayl — kim topildi, kimni tasdiqlash kerak, saqlash. */
 export function ExcelImportPageView(p: ExcelImportProps) {
   return (
     <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-6">

@@ -5,7 +5,7 @@ import { ExcelImportPageView } from './excel-import.js';
 import { EXCEL_VIEW } from './excel-mock.js';
 
 const noop = () => undefined;
-const meta: Meta = { title: 'miniapp/Ustoz/MT-08 Excel fayldagi test natijalari (T-584)' };
+const meta: Meta = { title: 'miniapp/Ustoz/MT-08 Excel fayldagi test natijalari (T-586)' };
 export default meta;
 type Story = StoryObj<typeof meta>;
 
