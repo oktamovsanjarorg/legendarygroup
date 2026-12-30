@@ -56,6 +56,12 @@ export type ScoreDraft = ReturnType<typeof useScoreDraft>;
 /** Ustozning titul kodi — 1–999, umumiy raqam 10001 dan (T-128): diapazonlar kesishmaydi. */
 const codeText = (code: number) => (code < 1000 ? s.code : s.number).replace('{n}', String(code));
 
+/** Enter — keyingi oʻquvchi katagi: sichqonchasiz ketma-ket yoziladi. */
+function focusNext(from: HTMLInputElement) {
+  const cells = [...(from.closest('ul')?.querySelectorAll('input') ?? [])];
+  cells[cells.indexOf(from) + 1]?.focus();
+}
+
 function ScoreCell(p: {
   student: ScoreStudent;
   draft: ScoreDraft;
@@ -93,6 +99,7 @@ function ScoreCell(p: {
       aria-invalid={p.bad}
       value={value}
       onChange={(e) => p.draft.set(id, e.target.value)}
+      onKeyDown={(e) => e.key === 'Enter' && focusNext(e.currentTarget)}
       className={`h-11 w-18 rounded-xl border-[1.5px] bg-bg text-center text-[17px] font-semibold tabular-nums outline-none focus:ring-3 focus:ring-primary/20 ${border} ${
         p.bad ? 'text-danger' : 'text-link'
       }`}
@@ -109,7 +116,7 @@ export function ScoresSection(p: {
   readOnly?: boolean;
 }) {
   return (
-    <Section footer={p.footer}>
+    <Section footer={p.footer} columns>
       {p.students.length === 0 && <li className="p-3.5 text-[15px] text-text-muted">{s.empty}</li>}
       {p.students.map((st) => {
         const bad = p.draft.invalid.has(st.id);

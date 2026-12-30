@@ -60,6 +60,7 @@ export const staffReportMessages = {
   },
   staffForecasts: {
     title: 'Prognozlar',
+    hint: 'Kutilayotgan tushum va ketish xavfi',
     revenue: 'Kutilayotgan tushum',
     range: '{from} – {to}',
     enrollments: '{n} yozilish, yigʻilish {p}',
@@ -77,6 +78,6 @@ export const staffReportMessages = {
     occupancyRisk: '{n} tasi ketishi mumkin',
     weeklyTitle: 'Haftalik xulosa: ketish xavfi bor — {n} oʻquvchi',
     weeklyRest: 'va yana {n} ta',
-    weeklyWhere: 'Sabablari: Yana → Boshqa imkoniyatlar → Prognozlar.',
+    weeklyWhere: 'Sabablari: Moliya → Hisobotlar → Prognozlar.',
   },
 } as const;

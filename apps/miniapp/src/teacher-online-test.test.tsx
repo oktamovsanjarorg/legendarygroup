@@ -275,7 +275,9 @@ describe('MT-14 yuborilgan test sahifasi', () => {
     await confirm(m.finishShort, m.closeTest);
     expect(await tile(m.reopenTest)).toBeTruthy();
     expect(calls.filter((c) => c.path === '/tests/ot1/close')).toHaveLength(1);
-    expect(screen.getByText(m.closed)).toBeTruthy();
+    // Chapdagi «Testlar» roʻyxatida ham «Tugagan» bor — ochiq test sahifasidagisi kerak.
+    const page = screen.getAllByRole('main').at(-1);
+    expect(page && within(page).getByText(m.closed)).toBeTruthy();
   });
 
   it('«Savollar»: kalit, hamma savol; fayl qoʻyilgan boʻlsa tanlash oynasi ochilmaydi', async () => {

@@ -66,6 +66,7 @@ function StudentItem(p: {
   x: TeacherStudent;
   groups: readonly GroupRow[];
   searching: boolean;
+  selected: boolean;
   invite: ReactNode;
   onOpen: () => void;
 }) {
@@ -73,10 +74,13 @@ function StudentItem(p: {
   const names = p.groups.filter((g) => p.x.groupIds.includes(g.id)).map((g) => g.short);
   const line = [names.join(', '), ...text].join(' · ');
   return (
-    <li className="flex items-center gap-2 pr-3.5">
+    <li
+      className={`flex items-center gap-2 pr-3.5 ${p.selected ? 'bg-primary/10' : 'desk:hover:bg-surface'}`}
+    >
       <button
         type="button"
         onClick={p.onOpen}
+        aria-current={p.selected || undefined}
         className="flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2 pl-3.5 text-left active:bg-surface"
       >
         <Avatar name={p.x.name} />
@@ -115,6 +119,8 @@ export interface TeacherStudentsProps {
   failed?: ReactNode;
   onGroup: (id: string) => void;
   onStudent: (id: string, groupId: string) => void;
+  /** Kompyuterda oʻngda ochiq turgan oʻquvchi. */
+  openId?: string | undefined;
   /** «Ulash»: ota-onaga bot havolasi. */
   invite: (s: TeacherStudent) => ReactNode;
 }
@@ -148,7 +154,7 @@ const GroupList = (p: {
   shown: (id: string) => boolean;
   onGroup: (id: string) => void;
 }) => (
-  <Section>
+  <Section columns>
     {p.groups.map(
       (g, i) =>
         p.shown(g.id) && (
@@ -173,20 +179,22 @@ export function TeacherStudentsView(p: TeacherStudentsProps) {
   const shown = p.students?.filter((x) => matches(x, q) && x.groupIds.some(inGroup));
   const total = p.students?.length;
   return (
-    <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-3">
+    <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-3 desk:@container">
       <header className="px-1">
         <h1 className="text-2xl font-bold text-text">{s.title}</h1>
         <p className="min-h-[1.5em] text-[15px] text-text-muted">
           {total !== undefined && fill(s.count, total).replace('{g}', String(p.groups.length))}
         </p>
       </header>
-      <SearchField value={q} placeholder={s.search} clearLabel={s.clear} onChange={setQ} />
-      {p.groups.length > 1 && (
-        <GroupPills groups={p.groups} total={total} value={group} onChange={setGroup} />
-      )}
+      <div className="flex flex-col gap-3.5 @2xl:grid @2xl:grid-cols-[320px_1fr] @2xl:items-center">
+        <SearchField value={q} placeholder={s.search} clearLabel={s.clear} onChange={setQ} />
+        {p.groups.length > 1 && (
+          <GroupPills groups={p.groups} total={total} value={group} onChange={setGroup} />
+        )}
+      </div>
       {!searching && <GroupList {...p} shown={inGroup} />}
       {p.failed ?? (
-        <Section title={s.title}>
+        <Section title={s.title} columns>
           {!shown && <Loading />}
           {shown?.length === 0 && <Note>{searching ? s.notFound : s.none}</Note>}
           {shown?.map((x) => (
@@ -195,6 +203,7 @@ export function TeacherStudentsView(p: TeacherStudentsProps) {
               x={x}
               groups={p.groups}
               searching={searching}
+              selected={x.id === p.openId}
               invite={p.invite(x)}
               onOpen={() => p.onStudent(x.id, group === ALL ? (x.groupIds[0] ?? '') : group)}
             />

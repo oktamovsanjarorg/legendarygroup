@@ -56,7 +56,7 @@ export interface TeacherTodayProps {
 export function TeacherTodayView(p: TeacherTodayProps) {
   const now = p.lessons?.filter((l) => l.ongoing) ?? [];
   return (
-    <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-3 desk:gap-5">
+    <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-3 desk:@container desk:gap-5">
       <header className="px-1 desk:px-0">
         <h1 className="text-2xl font-bold text-text">
           {dayName(p.today)}, {dayLabel(p.today)}
@@ -66,13 +66,19 @@ export function TeacherTodayView(p: TeacherTodayProps) {
         </p>
       </header>
       {p.week}
-      {now.map((l) => (
-        <Now key={l.id} l={l} onMark={p.onMark} />
-      ))}
-      <div className="grid grid-cols-1 gap-5 pt-1 desk:grid-cols-2 desk:items-start">
-        <div className="flex min-w-0 flex-col gap-3.5">
+      <div
+        className={`grid grid-cols-1 gap-5 @xl:grid-cols-2 @xl:items-start ${now.length > 0 ? '' : 'pt-1'}`}
+      >
+        <div className="flex min-w-0 flex-col gap-3.5 desk:gap-5">
+          {now.length > 0 && (
+            <div className="mb-1 flex flex-col gap-3.5 desk:mb-0">
+              {now.map((l) => (
+                <Now key={l.id} l={l} onMark={p.onMark} />
+              ))}
+            </div>
+          )}
           {p.list}
-          <QuickActions items={p.actions} oneRow />
+          <QuickActions items={p.actions} oneRow fill />
         </div>
         <div className="flex min-w-0 flex-col gap-5">
           <TodoList items={p.todos} onOpen={p.onTodo} />

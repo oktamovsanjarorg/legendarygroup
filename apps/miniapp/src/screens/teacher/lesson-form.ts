@@ -1,5 +1,5 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { came, cameCount, type Marks, type RosterStudent } from './attendance-marks.js';
+import { cameCount, type Marks, type RosterStudent } from './attendance-marks.js';
 
 const l = t.lesson;
 
@@ -19,17 +19,23 @@ export interface LessonSummary extends LessonSaveResult {
   comments: number;
 }
 
-/** «Saqlash · 10/11 keldi, 2 baho, 1 izoh»: faqat saqlanadigani yoziladi. */
+/**
+ * «Saqlash · 10/11 keldi, 2 baho, 1 izoh»: faqat saqlanadigani yoziladi. Oʻtgan kun tuzatilsa
+ * (`changes`) — nechta belgi oʻzgargani: «Saqlash · 1 ta oʻzgarish».
+ */
 export function saveText(o: {
   attendance: boolean;
   marks: Marks;
   total: number;
   grades: number;
   comments: number;
+  changes?: number | null;
 }): string {
   const present = String(cameCount(o.marks));
+  const changes = o.changes && l.partChanges.replace('{n}', String(o.changes));
   const parts = [
-    o.attendance && l.came.replace('{present}', present).replace('{total}', String(o.total)),
+    o.attendance &&
+      (changes || l.came.replace('{present}', present).replace('{total}', String(o.total))),
     o.grades > 0 && l.partGrades.replace('{n}', String(o.grades)),
     o.comments > 0 && l.partComments.replace('{n}', String(o.comments)),
   ];
@@ -40,7 +46,7 @@ export function saveText(o: {
 export function countMarks(marks: Marks, counted: ReadonlySet<string> | null) {
   const own = Object.entries(marks).flatMap(([id, m]) => (!counted || counted.has(id) ? [m] : []));
   const of = (kind: string) => own.filter((m) => m.kind === kind).length;
-  return { came: own.filter(came).length, absent: of('absent'), excused: of('excused') };
+  return { present: of('present'), absent: of('absent'), late: of('late'), excused: of('excused') };
 }
 
 export function summarize(

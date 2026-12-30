@@ -1,7 +1,7 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { errorText } from '@lg/ui-core';
 import { ListItem, RowButton, Section } from '@lg/ui-tg';
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useClock } from '../data/deps.js';
 import { useGuardianInvite } from '../data/guardian-invite.js';
@@ -33,6 +33,8 @@ function Invite(p: { student: TeacherStudent; onError: (text: string | null) => 
 export function TeacherStudentsPage() {
   const navigate = useNavigate();
   const today = useClock().today();
+  // Kompyuterda oʻngda ochiq oʻquvchi (`/group/$groupId/student/$id`).
+  const { id: openId } = useParams({ strict: false });
   const { groups, rows, students, list } = useTeacherStudents();
   const [error, setError] = useState<string | null>(null);
   return (
@@ -51,6 +53,7 @@ export function TeacherStudentsPage() {
             today={today}
             groups={rows}
             students={list}
+            openId={openId}
             failed={
               students.isError && !students.data ? (
                 <Section title={s.title}>

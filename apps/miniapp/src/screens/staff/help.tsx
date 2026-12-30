@@ -1,14 +1,11 @@
-import type { SessionInfo } from '@lg/contracts';
-import { formatDateTime, miniappMessages as t } from '@lg/i18n';
+import { miniappMessages as t } from '@lg/i18n';
 import { ListItem, SearchField, Section } from '@lg/ui-tg';
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { helpFor } from '../../data/staff-help.js';
-import { EmptyRow, Screen } from './form-kit.js';
-import { ConfirmSheet } from './kit.js';
+import { Screen } from './form-kit.js';
 
 const c = t.staffHelp;
-const s = t.staffSessions;
 
 function Answer({ steps, note }: { steps: readonly string[]; note?: string }) {
   return (
@@ -45,51 +42,6 @@ export function HelpView(p: { permissions: readonly string[] }) {
           ])}
         </Section>
       ))}
-    </Screen>
-  );
-}
-
-/** MS-34a Brauzer sessiyalari (FR-AUTH-7). `null` — hammasi. */
-export function SessionsView(p: {
-  items: readonly SessionInfo[];
-  busy: boolean;
-  onEnd: (id: string | null) => void;
-}) {
-  const [ask, setAsk] = useState<{ id: string | null } | null>(null);
-  return (
-    <Screen title={s.title} subtitle={s.hint}>
-      <Section>
-        {p.items.length === 0 && <EmptyRow text={s.empty} />}
-        {p.items.map((x) => (
-          <ListItem
-            key={x.id}
-            title={x.device ?? s.unknown}
-            subtitle={[formatDateTime(new Date(x.createdAt)), x.ip].filter(Boolean).join(' · ')}
-            after={<span className="text-danger">{s.end}</span>}
-            disabled={p.busy}
-            onClick={() => setAsk({ id: x.id })}
-          />
-        ))}
-      </Section>
-      {p.items.length > 1 && (
-        <Section>
-          <ListItem
-            title={<span className="text-danger">{s.endAll}</span>}
-            disabled={p.busy}
-            onClick={() => setAsk({ id: null })}
-          />
-        </Section>
-      )}
-      {ask && (
-        <ConfirmSheet
-          open
-          danger
-          title={ask.id ? s.endTitle : s.endAllTitle}
-          action={ask.id ? s.end : s.endAll}
-          onClose={() => setAsk(null)}
-          onConfirm={() => p.onEnd(ask.id)}
-        />
-      )}
     </Screen>
   );
 }

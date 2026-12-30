@@ -144,18 +144,21 @@ export function StudentCardView(p: StudentCardProps) {
   const { s, manage } = p;
   const active = manage && !manage.m.archived ? manage : undefined;
   return (
-    <main className="flex flex-col gap-4 px-3.5 pt-4 pb-6">
-      {p.numbers}
-      {manage ? <ManageGroups {...manage} /> : <GroupNames groups={s.groups} />}
-      {p.absences}
-      <Guardians
-        guardians={p.guardians}
-        onEdit={active?.onGuardian ?? p.onGuardian}
-        onAdd={active?.onAddGuardian}
-      />
-      {p.info}
-      {manage && <PastGroups m={manage.m} onOpen={manage.onOpen} />}
-      {manage && <LeaveOrArchive manage={manage} s={s} billingPending={p.billingPending} />}
+    <main className="flex flex-col gap-4 px-3.5 pt-4 pb-6 desk:@container">
+      {/* Kompyuterda: sonlar tepada, boʻlimlar ikki ustunda (tartibi telefondagidek). */}
+      <div className="flex flex-col gap-4 @xl:block @xl:columns-2 @xl:gap-x-5 @xl:[&>*]:mb-5 @xl:[&>*]:break-inside-avoid">
+        {p.numbers}
+        {manage ? <ManageGroups {...manage} /> : <GroupNames groups={s.groups} />}
+        {p.absences}
+        <Guardians
+          guardians={p.guardians}
+          onEdit={active?.onGuardian ?? p.onGuardian}
+          onAdd={active?.onAddGuardian}
+        />
+        {p.info}
+        {manage && <PastGroups m={manage.m} onOpen={manage.onOpen} />}
+        {manage && <LeaveOrArchive manage={manage} s={s} billingPending={p.billingPending} />}
+      </div>
     </main>
   );
 }

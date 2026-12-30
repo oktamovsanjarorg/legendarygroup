@@ -36,7 +36,6 @@ export const staffRoutes = [
   route('/staff/payments/$id/reverse', staff('StaffReversePage')),
   route('/staff/discounts', staff('StaffDiscountsPage')),
   route('/staff/help', staff('StaffHelpPage')),
-  route('/staff/sessions', staff('StaffSessionsPage')),
   route('/staff/settings', staff('StaffSettingsPage')),
   route('/staff/settings/start', staff('StaffStartPage')),
   route('/staff/settings/cards', staff('StaffCardsPage')),
@@ -113,7 +112,8 @@ export const staffRoutes = [
   route('/staff/courses', staff('StaffCoursesPage')),
   route('/staff/courses/new', staff('StaffCourseNewPage')),
   route('/staff/courses/$id', staff('StaffCoursePage')),
-  route('/staff/rooms', staff('StaffRoomsPage')),
+  // Eski havola: xonalar «Kurslar va xonalar» sahifasida
+  route('/staff/rooms', staff('StaffCoursesPage')),
   route('/staff/rooms/new', staff('StaffRoomNewPage')),
   route('/staff/rooms/$id', staff('StaffRoomPage')),
   route('/staff/cash', staff('StaffCashPage')),
