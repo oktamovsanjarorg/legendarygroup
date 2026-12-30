@@ -1708,3 +1708,10 @@
 - **Qaror:** 3 va undan koʻp dars kelmagan oʻquvchi sariq; «Belgilanmay qolgan» — oxirgi 3 kun, tahrirlash mumkinligini server aytadi (`canEdit`); kompyuterda yon menyu qoladi.
 - Olib tashlandi: eski «Guruhlarim» va «Profil va oylik» sahifalari, «Bugun»dagi testlar bloki, ishlatilmay qolgan yordamchi funksiyalar.
 - Testlar: `teacher-home-flow.test.tsx`, `teacher-day.test.ts`, `teacher-students.test.ts`, `phone-nav.test.ts`, `teacher-more-flow.test.tsx`; e2e `intro`, `oral`, `question-test`.
+
+### ✅ T-565 · Pastki qism bir xil: «Asosiy» va tugma yoki menyu
+
+- **Sabab (egasi, 2026-12-29):** ichki sahifada Telegramning pastki tugmasi menyuni yopib qoʻyardi, ‹ belgisini bilmagan odam sahifadan chiqa olmasdi: «ortga tugmasini topib olaman, lekin … uni oddiy odamlar ishlatadi». **Talablar:** 11-ux §2, §4.1, FR-PAY-2, FR-RPT-5 · **Bajaruvchi:** Claude
+- **Bajarildi:** hamma rolda bitta qoida. Asosiy tugmasi bor sahifada pastda «Asosiy» (20%) va tugma (80%), tugmasi yoʻq sahifada menyu — ota-ona va oʻquvchida ham. Tugma endi ilovaniki (`ActionBar`), sahifalar oldingidek `useMainButton` / `useSecondaryButton` chaqiradi. Saqlanmagan maʼlumot boʻlsa, chiqishdan oldin soʻraladi. Kompyuterda yon menyu, tugma mazmun ustunining pastida.
+- **Qaror:** ota-ona menyusi — Asosiy, Natijalar, Toʻlovlar (`billing.view`), Koʻproq. Ochiq suhbatda va test ishlayotganda «Asosiy» yoʻq (adashib chiqib ketmasin). Kompyuterda «AI yordamchi» faqat unga ruxsati borlarga koʻrinadi.
+- Testlar: `action-bar.test.tsx`, `controls.test.tsx`, `bottom-nav.test.ts`, `bottom-nav-flow.test.tsx`, `phone-nav.test.ts`; e2e yordamchisi (`telegram.ts`) endi sahifadagi tugmani bosadi.

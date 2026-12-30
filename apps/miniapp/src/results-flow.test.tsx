@@ -71,7 +71,8 @@ describe('T-214 «Natijalar» oqimi (deep link → jurnal → fayl)', () => {
     const calls = stubApi();
     const wa = appWebApp({ startParam: `jrn_${journalMock.group.id}` });
     render(<App webApp={wa} clock={CLOCK} />);
-    fireEvent.click(await screen.findByRole('button', { name: r.ui.bot }));
+    // Birinchisi — sahifa ichidagi, ikkinchisi — pastdagi asosiy tugma.
+    fireEvent.click((await screen.findAllByRole('button', { name: r.ui.bot }))[0]!);
     expect(screen.getByText(r.ui.botHint)).toBeTruthy();
     expect(await screen.findByText(r.ui.sent)).toBeTruthy();
     expect(calls.filter((c) => c.path === '/results/send')).toHaveLength(1);
