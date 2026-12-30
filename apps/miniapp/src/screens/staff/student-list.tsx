@@ -18,8 +18,6 @@ import { type RowContext, StudentRow } from './student-row.js';
 const c = t.students;
 
 export interface StudentListViewProps {
-  /** Sarlavha (sukut — «Oʻquvchilar»; toʻlov uchun — «Kimdan toʻlov?»). */
-  title?: string | undefined;
   filters: RosterFilters;
   /** Filtrlangan roʻyxat va sonlar; `undefined` — birinchi marta yuklanmoqda. */
   view: RosterView | undefined;
@@ -165,7 +163,7 @@ export function StudentListView(p: StudentListViewProps) {
   };
   return (
     <main className="flex flex-col gap-3 px-3.5 pt-3 pb-3">
-      <Header title={p.title ?? (f.archived ? c.archiveTitle : c.title)} onNew={p.onNew} />
+      <Header title={f.archived ? c.archiveTitle : c.title} onNew={p.onNew} />
       <SearchField
         value={f.q}
         placeholder={t.search.placeholder}

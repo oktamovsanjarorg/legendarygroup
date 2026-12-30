@@ -229,20 +229,10 @@ export const staffMessages = {
     removeText: 'Faqat toʻlov qilinmagan boʻlsa. Toʻlov boʻlsa — avval toʻlovni bekor qiling.',
     cancel: 'Bekor qilish',
   },
-  /** MS-07 Toʻlov kiritish (T-131, FR-PAY-1/2, BR-12). */
+  /** Toʻlov oynasi (MS-07; T-131, T-560, FR-PAY-1/2, BR-12); qolgan matnlar — `payPanel`. */
   staffPay: {
-    title: 'Toʻlov qabul qilish',
-    searchTitle: 'Kimdan toʻlov?',
-    debt: 'Qarz',
-    noDebt: 'Qarz yoʻq — summa «Oldindan toʻlangan» boʻlib yoziladi.',
-    amount: 'Summa',
-    payDebt: 'Qarzni toʻliq: {amount}',
-    method: 'Usul',
-    methods: { cash: 'Naqd', card: 'Karta', bank: 'Oʻtkazma', other: 'Boshqa' },
-    allocation: 'Qaysi oylarga',
-    closes: 'yopiladi',
-    advance: 'Oldindan toʻlangan: {amount}',
-    save: 'Saqlash · {amount}',
+    noDebt: 'Qarzi yoʻq. Oldindan toʻlasa, oyni tanlang.',
+    methods: { cash: 'Naqd', card: 'Karta', bank: 'Bank', other: 'Boshqa' },
     done: 'Toʻlov saqlandi',
     receipt: 'Chek {no} ota-onaga yuborildi.',
     receiptNoParent:

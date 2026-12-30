@@ -6,11 +6,15 @@ import type {
   GroupPayStatus,
 } from '@lg/contracts';
 import { type Database, groups, lineAllocatedSql } from '@lg/db';
+import type { Clock } from '@lg/domain';
 import { eq, sql } from 'drizzle-orm';
+import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import type { RequestUser } from '../auth/index.js';
 import { StudentScopeService } from '../students/index.js';
+import { diffInDays } from './debtors.service.js';
+import { PaymentCoverageService } from './payment-coverage.service.js';
 
 interface Row extends Record<string, unknown> {
   student_id: string;
@@ -23,6 +27,7 @@ interface Row extends Record<string, unknown> {
   older: string;
   debt_periods: string[];
   advance: string;
+  oldest_due: string | null;
   archived: boolean;
 }
 
@@ -53,6 +58,8 @@ export class GroupPaymentsService {
   constructor(
     @Inject(DB_TOKEN) private readonly db: Database,
     @Inject(StudentScopeService) private readonly scope: StudentScopeService,
+    @Inject(PaymentCoverageService) private readonly coverage: PaymentCoverageService,
+    @Inject(CLOCK_TOKEN) private readonly clock: Clock,
   ) {}
 
   async list(user: RequestUser, q: GroupPaymentsQueryInput): Promise<GroupPaymentsResponse> {
@@ -63,26 +70,8 @@ export class GroupPaymentsService {
       .where(eq(groups.id, q.groupId));
     if (!group) throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
     const raw = await this.rows(q.groupId, q.period);
-    const rows: GroupPaymentRow[] = raw
-      .filter((r) => !r.archived)
-      .map((r) => {
-        const due = BigInt(r.due);
-        const paid = BigInt(r.paid);
-        const toClose = BigInt(r.to_close);
-        return {
-          studentId: r.student_id,
-          fullName: r.full_name,
-          code: r.code,
-          phone: r.phone,
-          due: due.toString(),
-          paid: paid.toString(),
-          status: statusOf(due, paid),
-          toClose: (toClose > 0n ? toClose : 0n).toString(),
-          olderDebt: r.older,
-          debtPeriods: r.debt_periods,
-          advance: r.advance,
-        };
-      });
+    const today = this.clock.today();
+    const rows = await Promise.all(raw.filter((r) => !r.archived).map((r) => this.row(r, today)));
     const billed = rows.filter((r) => r.status !== 'none');
     return {
       group,
@@ -97,6 +86,27 @@ export class GroupPaymentsService {
     };
   }
 
+  private async row(r: Row, today: string): Promise<GroupPaymentRow> {
+    const due = BigInt(r.due);
+    const paid = BigInt(r.paid);
+    const toClose = BigInt(r.to_close);
+    return {
+      studentId: r.student_id,
+      fullName: r.full_name,
+      code: r.code,
+      phone: r.phone,
+      due: due.toString(),
+      paid: paid.toString(),
+      status: statusOf(due, paid),
+      toClose: (toClose > 0n ? toClose : 0n).toString(),
+      olderDebt: r.older,
+      debtPeriods: r.debt_periods,
+      advance: r.advance,
+      paidUntil: toClose > 0n ? null : await this.coverage.paidUntil(r.student_id),
+      overdueDays: r.oldest_due ? Math.max(0, diffInDays(today, r.oldest_due)) : 0,
+    };
+  }
+
   private async rows(groupId: string, period: string): Promise<Row[]> {
     const { first, next } = monthBounds(period);
     return this.db.execute<Row>(sql`
@@ -106,7 +116,7 @@ export class GroupPaymentsService {
           AND (e.end_date IS NULL OR e.end_date >= ${first})
       ),
       line_state AS (
-        SELECT i.student_id, i.period, e.group_id, l.amount,
+        SELECT i.student_id, i.period, i.due_date, e.group_id, l.amount,
                ${lineAllocatedSql(sql`l.id`)} AS paid
         FROM invoice_lines l
         JOIN invoices i ON i.id = l.invoice_id AND i.status <> 'void'
@@ -121,7 +131,10 @@ export class GroupPaymentsService {
         ARRAY(SELECT d.period FROM line_state d WHERE d.student_id = s.id
               GROUP BY d.period HAVING sum(d.amount - d.paid) > 0 ORDER BY d.period) AS debt_periods,
         greatest(-(SELECT coalesce(sum(le.amount), 0) FROM ledger_entries le
-                   WHERE le.student_id = s.id), 0)::text AS advance
+                   WHERE le.student_id = s.id), 0)::text AS advance,
+        (SELECT min(o.due_date) FROM (
+           SELECT min(d.due_date) AS due_date FROM line_state d WHERE d.student_id = s.id
+           GROUP BY d.period HAVING sum(d.amount - d.paid) > 0) o)::text AS oldest_due
       FROM members m
       JOIN students s ON s.id = m.student_id
       LEFT JOIN line_state ls ON ls.student_id = s.id

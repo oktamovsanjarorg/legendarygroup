@@ -1716,6 +1716,14 @@
 - Olib tashlandi: eski «Guruhlarim» va «Profil va oylik» sahifalari, «Bugun»dagi testlar bloki, ishlatilmay qolgan yordamchi funksiyalar.
 - Testlar: `teacher-home-flow.test.tsx`, `teacher-day.test.ts`, `teacher-students.test.ts`, `phone-nav.test.ts`, `teacher-more-flow.test.tsx`; e2e `intro`, `oral`, `question-test`.
 
+### ✅ T-560 · «Toʻlovlar» va bitta toʻlov oynasi
+
+- **Sabab (egasi, 2026-12-29):** tasdiqlangan maket — roʻyxatda kim qaysi kungacha toʻlagani, «Toʻladi» oynasida hammasi bir joyda, kelgan kuni xato boʻlsa shu yerda tuzatiladi. **Talablar:** FR-PAY-2, BR-11, BR-12, BR-40, BR-51, MS-07 · **Bajaruvchi:** Claude
+- **Bajarildi:** «Toʻlovlar» — oy, guruh, yigʻilgan summa, toʻlamagan (nega) va toʻlagan («31-dekabrgacha»); qidiruv shu sahifada (`/staff/pay/search` ham shuni ochadi). `PaySheet`: summa, usul, oy, muddat, toʻlagan va kelgan kun; toʻlagan oʻquvchida muddat, toʻlovlari, «Oldindan toʻlov olish». Hisob faqat serverdan, pul qoidalari oʻzgarmadi, migratsiya yoʻq.
+- **Ikki marta yozilmaydi (BR-11):** kalit oʻquvchi boʻyicha, toʻlov oʻtguncha bitta — oyna yopilib ochilsa ham; javob yoʻqolsa summa joyida qoladi va qayta bosish oʻsha chekni qaytaradi; shu kalit bilan boshqa kun — 409.
+- **Qaror:** «Boshqa» usuli yangi toʻlovda taklif qilinmaydi (ishlatilmagan), eski yozuvlarda koʻrinadi; qarz yoʻq boʻlsa summa boʻsh turadi; toʻlagan kun — oldingi oy boshidan bugungacha.
+- Testlar: `group-pay-flow.test.tsx`, `pay.test.tsx`, `date-picker.test.tsx`; `group-payments.int.test.ts`, `payments.int.test.ts`.
+
 ### ✅ T-565 · Pastki qism bir xil: «Asosiy» va tugma yoki menyu
 
 - **Sabab (egasi, 2026-12-29):** ichki sahifada Telegramning pastki tugmasi menyuni yopib qoʻyardi, ‹ belgisini bilmagan odam sahifadan chiqa olmasdi: «ortga tugmasini topib olaman, lekin … uni oddiy odamlar ishlatadi». **Talablar:** 11-ux §2, §4.1, FR-PAY-2, FR-RPT-5 · **Bajaruvchi:** Claude
