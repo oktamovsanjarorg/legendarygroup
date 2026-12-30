@@ -121,7 +121,16 @@ describe('MS-23 maʼlumotlar (T-152, FR-STU-1/2)', () => {
       phone: '+998901234567',
       children: [{ id: 's2', fullName: 'Karimova Lola', code: 7 }],
     };
-    wrap(<GuardianNewView form={f} found={found} saving={false} onForm={noop} onSave={noop} />);
+    wrap(
+      <GuardianNewView
+        student="A"
+        form={f}
+        found={found}
+        saving={false}
+        onForm={noop}
+        onSave={noop}
+      />,
+    );
     expect(screen.queryByLabelText(t.staffGuardian.name)).toBeNull();
     expect(screen.getByRole('status').textContent).toContain('Karimova Lola');
     cleanup();
@@ -129,6 +138,9 @@ describe('MS-23 maʼlumotlar (T-152, FR-STU-1/2)', () => {
     const form = { ...f, fullName: 'Karimova Zuhra' };
     wrap(
       <GuardianEditView
+        student="A"
+        name={form.fullName}
+        linked
         form={form}
         saving={false}
         onForm={noop}
@@ -136,7 +148,7 @@ describe('MS-23 maʼlumotlar (T-152, FR-STU-1/2)', () => {
         onUnlink={onUnlink}
       />,
     );
-    fireEvent.click(button(t.staffGuardian.unlink));
+    fireEvent.click(button(new RegExp(t.staffGuardian.unlink)));
     expect(onUnlink).not.toHaveBeenCalled();
     fireEvent.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: t.staffGuardian.unlink }),
@@ -173,7 +185,7 @@ describe('T-234: ustoz ota-onani uza oladi (tahrirsiz)', () => {
       />,
     );
     expect(screen.queryByLabelText(t.staffGuardian.name)).toBeNull();
-    fireEvent.click(button(t.staffGuardian.unlink));
+    fireEvent.click(button(new RegExp(t.staffGuardian.unlink)));
     expect(onUnlink).not.toHaveBeenCalled();
     fireEvent.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: t.staffGuardian.unlink }),
@@ -186,13 +198,20 @@ describe('MS-23 davomat', () => {
   it('davomat: kechikish daqiqasi va izoh', () => {
     wrap(
       <StudentAttendanceView
+        student="A"
+        today="2026-11-22"
+        grades={[{ lessonId: 'l1', kind: 'homework', value: 80 }]}
         period="2026-11"
         current="2026-11"
         items={attendanceItems}
         onStep={noop}
       />,
     );
+    expect(screen.getByText('1/2')).toBeTruthy();
     expect(screen.getByText(/10 daqiqa/)).toBeTruthy();
+    expect(screen.getByText('Uy vazifasi 80')).toBeTruthy();
+    // Ikkinchi kun bosilsa — sababi va izohi.
+    fireEvent.click(button(/18/));
     expect(screen.getByText(/Qoʻngʻiroq qilindi/)).toBeTruthy();
     expect(screen.getByText(/Kasal, onasi aytdi/)).toBeTruthy();
   });

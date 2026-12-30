@@ -3,6 +3,9 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   type CashDay,
   CloseCashRequest,
+  type DiscountPreview,
+  DiscountPreviewQuery,
+  type DiscountPreviewQueryInput,
   type DiscountListResponse,
   type PaymentHistory,
   PaymentHistoryQuery,
@@ -25,6 +28,7 @@ import { ZodQuery } from '../../common/decorators/zod.decorators.js';
 import { CurrentUser, type RequestUser } from '../auth/index.js';
 import { CashDayService } from './cash-day.service.js';
 import { DiscountListService } from './discount-list.service.js';
+import { DiscountPreviewService } from './discount-preview.service.js';
 import { PaymentHistoryService } from './payment-history.service.js';
 import { PaymentPreviewService } from './payment-preview.service.js';
 import { UnpaidListService } from './unpaid-list.service.js';
@@ -42,7 +46,18 @@ export class PaymentPreviewController {
     @Inject(PaymentHistoryService) private readonly history: PaymentHistoryService,
     @Inject(UnpaidListService) private readonly unpaid: UnpaidListService,
     @Inject(FirstMonthQuoteService) private readonly firstMonth: FirstMonthQuoteService,
+    @Inject(DiscountPreviewService) private readonly discountPreview: DiscountPreviewService,
   ) {}
+
+  @Get('discounts/preview')
+  @RequirePermission('discount.grant')
+  @NoAudit('GET — yozuv yoʻq')
+  @ApiOperation({ summary: 'MS-17: chegirma saqlansa keyingi oy qancha (BR-18)' })
+  async previewDiscount(
+    @ZodQuery(DiscountPreviewQuery) query: DiscountPreviewQueryInput,
+  ): Promise<DiscountPreview> {
+    return this.discountPreview.preview(query);
+  }
 
   @Get('first-month')
   @RequirePermission('student.manage')

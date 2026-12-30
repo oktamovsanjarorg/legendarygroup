@@ -1,5 +1,6 @@
 import type {
   DiscountListResponse,
+  DiscountPreview,
   Invoice,
   InvoiceWithLines,
   PaymentDetail,
@@ -100,6 +101,18 @@ export function useStudentFinance(studentId: string) {
       const byPeriod = [...invoices].sort((a, b) => b.period.localeCompare(a.period));
       return { summary, invoices: byPeriod, payments };
     },
+  });
+}
+
+/** Chegirma saqlansa qancha boʻlishi — serverdagi haqiqiy hisob. */
+export function useDiscountPreview(enrollmentId: string, percent: number) {
+  const api = useApi();
+  return useQuery({
+    queryKey: [...KEY, 'discount-preview', enrollmentId, percent],
+    queryFn: () =>
+      api.request<DiscountPreview>(
+        `/billing/discounts/preview?enrollmentId=${enrollmentId}&percent=${percent}`,
+      ),
   });
 }
 

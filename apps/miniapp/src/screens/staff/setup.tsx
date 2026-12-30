@@ -1,13 +1,24 @@
-import { formatPeriod, miniappMessages as t } from '@lg/i18n';
-import { MoneyInput, Section, Segmented, TextField, useMainButton } from '@lg/ui-tg';
+import { capitalize, miniappMessages as t, monthName } from '@lg/i18n';
+import {
+  ListItem,
+  MarkDot,
+  MoneyInput,
+  RowField,
+  Section,
+  ToneIcon,
+  useMainButton,
+} from '@lg/ui-tg';
+import { CalendarDays } from 'lucide-react';
 import {
   amountMissing,
   monthsBefore,
   type SetupGroup,
   type SetupRow,
 } from '../../data/staff-setup.js';
+import { Screen } from './form-kit.js';
 
 const c = t.staffSetup;
+const s = t.studentForms;
 
 export interface SetupViewProps {
   student: string;
@@ -34,34 +45,78 @@ function MonthRow(p: {
       unpaid: Object.fromEntries(v === undefined ? rest : [...rest, [period, v]]),
     });
   };
+  const name = capitalize(monthName(period));
+  const state = unpaid ? c.unpaid : c.paid;
   return (
-    <li className="flex flex-col gap-2 px-3.5 py-3">
-      {/* `Segmented` yorlig'i ko'rinmaydi — oy nomi bo'lmasa qarz boshqa oyga yozilishi mumkin */}
-      <span className="text-base font-medium text-text" aria-hidden>
-        {formatPeriod(period)}
-      </span>
-      <Segmented
-        label={formatPeriod(period)}
-        value={unpaid ? 'unpaid' : 'paid'}
-        options={[
-          { value: 'paid', label: c.paid },
-          { value: 'unpaid', label: c.unpaid },
-        ]}
-        onChange={(v) => set(v === 'unpaid' ? p.price : undefined)}
+    <>
+      <ListItem
+        before={<ToneIcon icon={CalendarDays} tone="blue" />}
+        title={name}
+        subtitle={<span className={unpaid ? 'text-danger' : undefined}>{state}</span>}
+        after={
+          <button
+            type="button"
+            aria-label={`${name}: ${state}`}
+            aria-pressed={!unpaid}
+            onClick={() => set(unpaid ? undefined : p.price)}
+            className="flex size-12 items-center justify-center rounded-full active:opacity-70"
+          >
+            <MarkDot kind={unpaid ? 'absent' : 'present'} />
+          </button>
+        }
       />
       {unpaid && (
-        <MoneyInput
-          label={`${formatPeriod(period)} — ${c.unpaid}`}
-          value={row.unpaid[period] ?? null}
-          error={row.unpaid[period] ? null : c.needAmount}
-          onChange={(v) => set(v)}
-        />
+        <li className="px-3.5 pb-3">
+          <MoneyInput
+            label={`${name} — ${c.unpaid}`}
+            value={row.unpaid[period] ?? null}
+            error={row.unpaid[period] ? null : c.needAmount}
+            onChange={(v) => set(v)}
+          />
+        </li>
       )}
-    </li>
+    </>
   );
 }
 
-/** MS-05b Boshlang'ich holat (T-145): har guruh — kelgan sana va oldingi oylar; MainButton. */
+function GroupSetup(p: {
+  g: SetupGroup;
+  row: SetupRow;
+  today: string;
+  /** Bitta guruh — nomi sahifa tepasida. */
+  named: boolean;
+  onRow: (row: SetupRow) => void;
+}) {
+  const { g, row } = p;
+  const months = row.startDate ? monthsBefore(row.startDate, p.today) : [];
+  return (
+    <>
+      <Section title={p.named ? g.name : undefined}>
+        <RowField
+          label={s.cameOn}
+          type="date"
+          max={p.today}
+          value={row.startDate}
+          onChange={(e) => p.onRow({ ...row, startDate: e.target.value })}
+        />
+      </Section>
+      <Section
+        title={s.whichPaid}
+        note={months.length > 0 ? s.tapToSwitch : undefined}
+        footer={s.setupFooter}
+      >
+        {months.length === 0 && (
+          <li className="px-3.5 py-3 text-sm text-text-muted">{c.noMonths}</li>
+        )}
+        {months.map((m) => (
+          <MonthRow key={m} period={m} price={g.price} row={row} onRow={p.onRow} />
+        ))}
+      </Section>
+    </>
+  );
+}
+
+/** MS-05b Boshlangʻich holat (T-145): har guruh — kelgan sana va oldingi oylar. */
 export function SetupView({ student, today, groups, rows, saving, onRow, onSave }: SetupViewProps) {
   const valid = groups.every((g) => {
     const r = rows[g.enrollmentId];
@@ -75,45 +130,24 @@ export function SetupView({ student, today, groups, rows, saving, onRow, onSave 
     visible: valid,
     disabled: missing,
   });
+  const single = groups.length === 1 ? groups[0] : undefined;
   return (
-    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
-      <header className="px-1">
-        <h1 className="text-2xl font-bold text-text">{c.title}</h1>
-        <p className="text-sm text-text-muted">
-          {student} · {c.hint}
-        </p>
-      </header>
+    <Screen title={c.title} subtitle={[student, single?.name].filter(Boolean).join(' · ')} narrow>
       {groups.map((g) => {
         const row = rows[g.enrollmentId];
-        if (!row) return null;
-        const months = row.startDate ? monthsBefore(row.startDate, today) : [];
         return (
-          <Section key={g.enrollmentId} title={g.name} footer={c.current}>
-            <li className="px-3.5 py-3">
-              <TextField
-                label={c.startDate}
-                type="date"
-                max={today}
-                value={row.startDate}
-                onChange={(e) => onRow(g.enrollmentId, { ...row, startDate: e.target.value })}
-              />
-            </li>
-            {months.length === 0 ? (
-              <li className="px-3.5 py-3 text-sm text-text-muted">{c.noMonths}</li>
-            ) : (
-              months.map((m) => (
-                <MonthRow
-                  key={m}
-                  period={m}
-                  price={g.price}
-                  row={row}
-                  onRow={(r) => onRow(g.enrollmentId, r)}
-                />
-              ))
-            )}
-          </Section>
+          row && (
+            <GroupSetup
+              key={g.enrollmentId}
+              g={g}
+              row={row}
+              today={today}
+              named={!single}
+              onRow={(r) => onRow(g.enrollmentId, r)}
+            />
+          )
         );
       })}
-    </main>
+    </Screen>
   );
 }

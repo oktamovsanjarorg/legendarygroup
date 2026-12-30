@@ -54,6 +54,7 @@ export const groupOptions = [
 export const attendanceItems: AttendanceHistoryItem[] = [
   {
     id: 'a1',
+    lessonId: 'l1',
     date: '2026-11-20',
     startTime: '15:00:00',
     groupName: 'IELTS-1',
@@ -63,6 +64,7 @@ export const attendanceItems: AttendanceHistoryItem[] = [
   },
   {
     id: 'a2',
+    lessonId: 'l2',
     date: '2026-11-18',
     startTime: '15:00:00',
     groupName: 'IELTS-1',

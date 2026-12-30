@@ -113,6 +113,7 @@ export function freezeAction(f: FreezeDto, today: string): 'cancel' | 'end' | nu
 
 export interface AttendanceHistoryItem {
   id: string;
+  lessonId: string;
   date: string;
   startTime: string;
   groupName: string;
@@ -132,6 +133,24 @@ export function useAttendanceHistory(studentId: string, period: string) {
       api.request<AttendanceHistoryItem[]>(
         `/attendance/history?studentId=${studentId}&from=${period}-01&to=${last.toISOString().slice(0, 10)}`,
       ),
+  });
+}
+
+/** Davomat sahifasi: shu oydagi darslarning baholari (`results.view`). */
+export function useLessonGrades(studentId: string, period: string, enabled: boolean) {
+  const api = useApi();
+  const last = new Date(Date.UTC(Number(period.slice(0, 4)), Number(period.slice(5, 7)), 0));
+  return useQuery({
+    queryKey: ['staff', 'student', studentId, 'grades', period],
+    queryFn: async () => {
+      const r = await api.request<{
+        grades: { lessonId: string; kind: 'homework' | 'activity'; value: number }[];
+      }>(
+        `/grades/history?studentId=${studentId}&from=${period}-01&to=${last.toISOString().slice(0, 10)}`,
+      );
+      return r.grades;
+    },
+    enabled,
   });
 }
 
