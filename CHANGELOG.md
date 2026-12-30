@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.46.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.46.0...legendarygroup-v0.46.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **miniapp:** T-590 yangilash doirachasi egasi tanlagan koʻrinishda ([#448](https://github.com/oktamovsanjarorg/legendarygroup/issues/448)) ([4335c6e](https://github.com/oktamovsanjarorg/legendarygroup/commit/4335c6e273147c828301eed7e4c2291b0ea376b5))
+
 ## [0.46.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.45.0...legendarygroup-v0.46.0) (2026-12-30)
 
 
