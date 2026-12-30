@@ -1,5 +1,5 @@
 import type { TestAnalysisView, TestResultItem } from '@lg/contracts';
-import { miniappMessages as t } from '@lg/i18n';
+import { miniappMessages as t, scoreText } from '@lg/i18n';
 import { Avatar, BarRow, ListItem, RowButton, Section, Skeleton } from '@lg/ui-tg';
 import { ranksOf } from '../../data/rank.js';
 import { decimalText, pctText, testBar } from '../../data/results-format.js';
@@ -56,7 +56,7 @@ export function OnlineResults({ results, failed, onRetry }: Props) {
             </span>
           }
           title={r.studentName ?? '—'}
-          subtitle={m.resultRow.replace('{score}', decimalText(r.score))}
+          subtitle={m.resultRow.replace('{score}', scoreText(r.score))}
           after={<b className="text-[17px] text-text tabular-nums">{pctText(r.percentage)}</b>}
         />
       ))}

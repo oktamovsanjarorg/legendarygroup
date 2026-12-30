@@ -1,4 +1,4 @@
-import { formatMoney } from '@lg/i18n';
+import { formatMoney, scoreText } from '@lg/i18n';
 
 /**
  * Eksport hujjati (T-210): bitta model — PDF va Excel. Hisobot moduli faqat shu modelni
@@ -98,7 +98,7 @@ export function cellText(cell: Cell | undefined, kind: ColumnKind = 'text'): str
   if (typeof v === 'string') return v;
   if (kind === 'percent') return `${decimalText(v)}%`;
   if (kind === 'decimal') return decimalText(v);
-  if (kind === 'score') return String(v).replace('.', ',');
+  if (kind === 'score') return scoreText(v);
   return String(v);
 }
 

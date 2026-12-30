@@ -18,7 +18,7 @@ import type { TestSectionScore, TestTargets } from '@lg/contracts';
 import { Inject, Injectable } from '@nestjs/common';
 import { and, desc, eq, type SQL, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
-import type { Clock } from '@lg/domain';
+import { type Clock, scoreColumns } from '@lg/domain';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { legacyGroupId, receives, TestTargetsRepository } from './test-targets.repository.js';
 
@@ -145,19 +145,20 @@ export class TestsRepository {
     return this.db.transaction(async (tx) => {
       const saved: TestResultRow[] = [];
       for (const item of items) {
+        const exact = scoreColumns(item.score);
         const [row] = await tx
           .insert(testResults)
           .values({
             testId: item.testId,
             studentId: item.studentId,
-            score: item.score,
+            ...exact,
             sectionScores: item.sectionScores as TestSectionScore[],
             clientMutationId: item.clientMutationId,
           })
           .onConflictDoUpdate({
             target: [testResults.testId, testResults.studentId],
             set: {
-              score: item.score,
+              ...exact,
               sectionScores: item.sectionScores as TestSectionScore[],
               version: sql`${testResults.version} + 1`,
               clientMutationId: item.clientMutationId,

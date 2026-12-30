@@ -1,8 +1,14 @@
 import type { Invoice, StudentResultsResponse } from '@lg/contracts';
-import { capitalize, formatDate, formatMoney, miniappMessages as t, monthName } from '@lg/i18n';
+import {
+  capitalize,
+  formatDate,
+  formatMoney,
+  miniappMessages as t,
+  monthName,
+  scoreText,
+} from '@lg/i18n';
 import { useQuery } from '@tanstack/react-query';
 import { useApi, useClock } from './deps.js';
-import { decimalText } from './results-format.js';
 import { spanRange, useStudentResults } from './results.js';
 import { atTashkent } from './time.js';
 
@@ -28,7 +34,7 @@ export function lastTestText(groups: Groups): string | null {
       (a, b) => (a && a.date >= b.date ? a : b),
       null,
     );
-  return last?.score == null ? null : `${decimalText(last.score)}/${decimalText(last.maxScore)}`;
+  return last?.score == null ? null : `${scoreText(last.score)}/${scoreText(last.maxScore)}`;
 }
 
 /**

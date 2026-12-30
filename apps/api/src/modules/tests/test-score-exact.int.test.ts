@@ -186,7 +186,7 @@ describe('BR-41: DTM bali, maksimumi va foizi hamma joyda bir xil', () => {
     const { views, bot } = await everyView(id);
     allSame(views, [15.5, 37.2, 41.7]);
     expect(bot).toHaveLength(1);
-    expect(bot[0]).toContain('15.5/37.2 ball');
+    expect(bot[0]).toContain('15,5/37,2 ball');
     const list = await get<{ id: string; maxScore: number }[]>(`tests?groupId=${groupId}`, teacher);
     expect(list.find((x) => x.id === id)?.maxScore).toBe(37.2);
     // Saqlangan qiymatlar oʻzgarmagan: butun ball va yuqoriga yaxlitlangan maksimum
@@ -204,7 +204,7 @@ describe('BR-41: DTM bali, maksimumi va foizi hamma joyda bir xil', () => {
     const { views, bot } = await everyView(id);
     // 30 × 3,1 + 1 × 2,1 = 95,1; 95,1 / 189 = 50,3%
     allSame(views, [95.1, 189, 50.3]);
-    expect(bot[0]).toContain('95.1/189 ball');
+    expect(bot[0]).toContain('95,1/189 ball');
   });
 
   it('90 savol, hammasi toʻgʻri: 189 / 189, 100%', async () => {
@@ -237,7 +237,7 @@ describe('BR-41: DTM bali, maksimumi va foizi hamma joyda bir xil', () => {
     expect(values).toContain(15.5);
     const stats = await get<{ id: string; averagePercent: number }[]>('tests/mine', teacher);
     expect(stats.find((x) => x.id === id)?.averagePercent).toBe(41.7);
-    // Qoʻlda/Excel yozuvi `score_milli`ga tegmaydi: yangi butun ball koʻrinadi
+    // 2026-12-30 gacha qoʻlda/Excel yozuvi `score_milli`ga tegmasdi: oʻsha qatorlarda butun ball koʻrinadi
     await db.update(testResults).set({ score: 20 }).where(eq(testResults.testId, id));
     const after = await get<{ results: { score: number }[] }>(`tests/${id}`, teacher);
     expect(after.results[0]?.score).toBe(20);

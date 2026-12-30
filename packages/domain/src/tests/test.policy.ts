@@ -1,4 +1,4 @@
-import { scorePercent } from './score.js';
+import { isExactScore, scorePercent } from './score.js';
 
 export interface StudentCandidate {
   id: string;
@@ -14,11 +14,11 @@ export type StudentMatchResult =
 
 /**
  * BR-34: Test bali tekshiruvi.
- * Ball 0 dan max_score oralig'ida bo'lishi shart.
+ * Ball 0 dan max_score oralig'ida, kasri mingdan birgacha (BR-41).
  */
 export function validateTestScore(score: number, maxScore: number): boolean {
   if (maxScore <= 0) return false;
-  return Number.isInteger(score) && score >= 0 && score <= maxScore;
+  return isExactScore(score) && score >= 0 && score <= maxScore;
 }
 
 /**
@@ -38,7 +38,7 @@ export function validateSectionScores(
     if (maxSecScore === undefined) {
       return { valid: false, error: `SECTION_NOT_FOUND: ${s.sectionName}` };
     }
-    if (!Number.isInteger(s.score) || s.score < 0 || s.score > maxSecScore) {
+    if (!isExactScore(s.score) || s.score < 0 || s.score > maxSecScore) {
       return { valid: false, error: `SECTION_SCORE_OUT_OF_BOUNDS: ${s.sectionName}` };
     }
   }

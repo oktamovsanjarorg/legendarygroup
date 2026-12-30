@@ -1,4 +1,5 @@
-import { miniappMessages as t } from '@lg/i18n';
+import { parseScoreText } from '@lg/contracts';
+import { miniappMessages as t, scoreText } from '@lg/i18n';
 import { Avatar, Section } from '@lg/ui-tg';
 import { useState } from 'react';
 
@@ -23,13 +24,11 @@ export interface ScoreItem {
 
 type Draft = Readonly<Record<string, string>>;
 
-/** Bo'sh — o'zgarish yo'q; butun son 0..max — to'g'ri; boshqasi — xato. */
+/** Bo'sh — o'zgarish yo'q; 0..max (kasri «56,5» yoki «56.5») — to'g'ri; boshqasi — xato. */
 export function parseScore(raw: string, max: number): number | null | 'invalid' {
-  const v = raw.trim();
-  if (v === '') return null;
-  if (!/^\d{1,4}$/.test(v)) return 'invalid';
-  const n = Number(v);
-  return n <= max ? n : 'invalid';
+  if (raw.trim() === '') return null;
+  const n = parseScoreText(raw);
+  return n !== null && n <= max ? n : 'invalid';
 }
 
 /** Qo'lda kiritilganlardan serverga yuboriladiganlar va xatolar. */
@@ -47,7 +46,7 @@ export function scoreChanges(draft: Draft, saved: Readonly<Record<string, number
 export function useScoreDraft(saved: Readonly<Record<string, number>>, max: number) {
   const [draft, setDraft] = useState<Draft>({});
   const set = (id: string, raw: string) => setDraft((d) => ({ ...d, [id]: raw }));
-  const value = (id: string) => draft[id] ?? (saved[id] === undefined ? '' : String(saved[id]));
+  const value = (id: string) => draft[id] ?? (saved[id] === undefined ? '' : scoreText(saved[id]));
   return { draft, set, value, reset: () => setDraft({}), ...scoreChanges(draft, saved, max) };
 }
 
@@ -91,7 +90,7 @@ function ScoreCell(p: {
   const border = p.bad ? 'border-danger' : value === '' ? 'border-border' : 'border-primary';
   return (
     <input
-      inputMode="numeric"
+      inputMode="decimal"
       autoComplete="off"
       // «Kelmagan» bosilgach — darrov yozish uchun.
       autoFocus={opened}
@@ -129,7 +128,7 @@ export function ScoresSection(p: {
               </span>
               {bad ? (
                 <span className="text-sm text-danger">
-                  {s.range.replace('{max}', String(p.maxScore))}
+                  {s.range.replace('{max}', scoreText(p.maxScore))}
                 </span>
               ) : (
                 st.code !== undefined && (

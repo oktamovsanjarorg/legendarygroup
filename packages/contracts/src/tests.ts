@@ -3,6 +3,15 @@ import { z } from 'zod';
 export const TEST_STATUSES = ['draft', 'published'] as const;
 export type TestStatus = (typeof TEST_STATUSES)[number];
 
+/** BR-41: test bali — kasrli boʻlishi mumkin, aniqligi mingdan bir (bazada ball × 1000). */
+export const ScoreValue = z.number().min(0).multipleOf(0.001);
+
+/** «56», «56,5», «56.5» → ball; boshqa yozuv — `null` (taxmin qilinmaydi). */
+export function parseScoreText(raw: string): number | null {
+  const v = raw.trim();
+  return /^\d{1,6}([.,]\d{1,3})?$/.test(v) ? Number(v.replace(',', '.')) : null;
+}
+
 export const TestSectionSchema = z.object({
   name: z.string().min(1).max(50),
   maxScore: z.number().int().positive(),
@@ -11,7 +20,7 @@ export type TestSection = z.infer<typeof TestSectionSchema>;
 
 export const TestSectionScoreSchema = z.object({
   sectionName: z.string().min(1).max(50),
-  score: z.number().int().min(0),
+  score: ScoreValue,
 });
 export type TestSectionScore = z.infer<typeof TestSectionScoreSchema>;
 
@@ -37,7 +46,7 @@ export type UpdateTestRequest = z.infer<typeof UpdateTestRequest>;
 
 export const RecordTestResultItem = z.object({
   studentId: z.string().uuid(),
-  score: z.number().int().min(0),
+  score: ScoreValue,
   sectionScores: z.array(TestSectionScoreSchema).optional().default([]),
 });
 export type RecordTestResultItem = z.infer<typeof RecordTestResultItem>;
@@ -112,7 +121,7 @@ export const MatchedStudentImportRow = z.object({
   studentName: z.string(),
   studentCode: z.number().int(),
   matchType: z.enum(['code', 'exact_name', 'fuzzy']),
-  score: z.number().int().min(0),
+  score: ScoreValue,
   sectionScores: z.array(TestSectionScoreSchema),
 });
 export type MatchedStudentImportRow = z.infer<typeof MatchedStudentImportRow>;
@@ -127,7 +136,7 @@ export type UnmatchedStudentImportRow = z.infer<typeof UnmatchedStudentImportRow
 export const SuggestedStudentImportRow = z.object({
   rowNumber: z.number().int(),
   rawIdentifier: z.string(),
-  score: z.number().int().min(0),
+  score: ScoreValue,
   sectionScores: z.array(TestSectionScoreSchema),
   suggestedStudentId: z.string().uuid(),
   suggestedStudentName: z.string(),
@@ -148,7 +157,7 @@ export const ExcelImportConfirmRequest = z.object({
     .array(
       z.object({
         studentId: z.string().uuid(),
-        score: z.number().int().min(0),
+        score: ScoreValue,
         sectionScores: z.array(TestSectionScoreSchema).optional().default([]),
       }),
     )

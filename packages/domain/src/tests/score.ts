@@ -6,9 +6,21 @@ import { percentOf } from './online/grade.js';
  * SQL dagi egizagi — `@lg/db` `testScoreSql` / `testMaxScoreSql`.
  */
 
+const toMilli = (v: number): bigint => BigInt(Math.round(v * 1000));
+
+/** Ball bazaga: `score` — pastga yaxlitlangan butun, `score_milli` — aniq qiymat (ball × 1000). */
+export function scoreColumns(score: number): { score: number; scoreMilli: bigint } {
+  const scoreMilli = toMilli(score);
+  return { score: Number(scoreMilli / 1000n), scoreMilli };
+}
+
+/** Ball mingdan birgacha aniq (BR-41): 56.5 — ha, 56.12345 — yoʻq. */
+export const isExactScore = (v: number): boolean =>
+  Number.isFinite(v) && Math.abs(v * 1000 - Math.round(v * 1000)) < 1e-6;
+
 /**
- * `score_milli` faqat `score` bilan mos boʻlsa (butun qismi teng) ishonchli: qoʻlda yoki Excel bilan qayta
- * yozilgan ball `score_milli`ni eskisicha qoldiradi — unda yangi `score` olinadi.
+ * `score_milli` faqat `score` bilan mos boʻlsa (butun qismi teng) ishonchli: 2026-12-30 gacha qoʻlda yoki Excel
+ * bilan qayta yozilgan ball `score_milli`ni eskisicha qoldirgan — unda `score` olinadi.
  */
 export function exactScore(score: number, scoreMilli: bigint | null): number {
   return scoreMilli !== null && Number(scoreMilli / 1000n) === score
@@ -29,8 +41,6 @@ export function exactMaxScore(test: {
   );
   return milli > 0n ? Number(milli) / 1000 : test.maxScore;
 }
-
-const toMilli = (v: number): bigint => BigInt(Math.round(v * 1000));
 
 /** Bir xonali foiz — oʻquvchining onlayn natijasi (`gradeAttempt`) bilan aynan bir xil yaxlitlanadi. */
 export function scorePercent(score: number, maxScore: number): number {

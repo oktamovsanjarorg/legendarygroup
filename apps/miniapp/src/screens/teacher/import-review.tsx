@@ -1,4 +1,4 @@
-import { miniappMessages as t } from '@lg/i18n';
+import { miniappMessages as t, scoreText } from '@lg/i18n';
 import { InlineButton, ListItem, Section, StatusChip } from '@lg/ui-tg';
 import { AlertTriangle, CheckCircle2, HelpCircle } from 'lucide-react';
 
@@ -55,7 +55,7 @@ export function ImportReview(p: {
               key={r.row}
               before={<CheckCircle2 className={`${icon} text-success`} aria-hidden />}
               title={r.name}
-              after={<b className="text-[17px] text-text tabular-nums">{r.score}</b>}
+              after={<b className="text-[17px] text-text tabular-nums">{scoreText(r.score)}</b>}
             />
           ))}
         </Section>
@@ -87,7 +87,7 @@ function ErrorsSection({ rows, maxScore }: { rows: readonly Errored[]; maxScore:
   if (rows.length === 0) return null;
   const why = (r: Errored) =>
     r.kind === 'bad_score'
-      ? t.testImport.badScore.replace('{value}', r.value).replace('{max}', String(maxScore))
+      ? t.testImport.badScore.replace('{value}', r.value).replace('{max}', scoreText(maxScore))
       : t.testImport.notFound;
   return (
     <Section title={`${t.testImport.errors} · ${rows.length}`}>
@@ -112,7 +112,7 @@ function FuzzyRow({ r, onDecide }: { r: Fuzzy; onDecide: Decide }) {
         <HelpCircle className={`${icon} shrink-0 text-warning`} aria-hidden />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="text-base text-text">
-            «{r.raw}» · {r.score}
+            «{r.raw}» · {scoreText(r.score)}
           </span>
           <span className="text-sm text-text-muted">
             {t.testImport.suggestion.replace('{name}', r.suggestion)}

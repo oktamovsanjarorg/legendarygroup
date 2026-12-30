@@ -1,5 +1,5 @@
 import type { JournalResponse } from '@lg/contracts';
-import { formatYmd, resultsMessages as t } from '@lg/i18n';
+import { formatYmd, resultsMessages as t, scoreText } from '@lg/i18n';
 import { ListItem, Section } from '@lg/ui-tg';
 import {
   attendanceTone,
@@ -150,7 +150,7 @@ export function JournalView(p: JournalViewProps) {
             <ListItem
               key={x.id}
               title={x.title}
-              subtitle={fill(u.rowTest, { d: formatYmd(x.date), m: x.maxScore })}
+              subtitle={fill(u.rowTest, { d: formatYmd(x.date), m: scoreText(x.maxScore) })}
               chevron
               onClick={() => p.onTest(x.id)}
             />

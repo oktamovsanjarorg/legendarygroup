@@ -1,10 +1,11 @@
-import type {
-  ImportPreviewResponse,
-  MatchedStudentImportRow,
-  SuggestedStudentImportRow,
-  TestSection,
-  TestSectionScore,
-  UnmatchedStudentImportRow,
+import {
+  type ImportPreviewResponse,
+  type MatchedStudentImportRow,
+  parseScoreText,
+  type SuggestedStudentImportRow,
+  type TestSection,
+  type TestSectionScore,
+  type UnmatchedStudentImportRow,
 } from '@lg/contracts';
 import {
   matchStudent,
@@ -15,6 +16,12 @@ import {
 import { Injectable } from '@nestjs/common';
 import ExcelJS from 'exceljs';
 import type { AudienceStudent } from './test-targets.repository.js';
+
+/** Katakdagi ball: son, «56,5» yoki «56.5»; formula natijasi (56.1 oʻrniga 56.0999…) mingdan birgacha tekislanadi. */
+function cellScore(cell: ExcelJS.Cell): number | null {
+  const v = cell.result ?? cell.value;
+  return typeof v === 'number' ? Math.round(v * 1000) / 1000 : parseScoreText(cell.text);
+}
 
 @Injectable()
 export class ExcelTestService {
@@ -86,12 +93,12 @@ export class ExcelTestService {
   }): void {
     const rawCode = ctx.row.getCell(1).text.trim();
     const rawName = ctx.row.getCell(2).text.trim();
-    const rawScore = Number.parseInt(ctx.row.getCell(3).text.trim(), 10);
+    const rawScore = cellScore(ctx.row.getCell(3));
     const identifier = rawCode || rawName;
 
     if (!identifier) return;
 
-    if (Number.isNaN(rawScore) || !validateTestScore(rawScore, ctx.test.maxScore)) {
+    if (rawScore === null || !validateTestScore(rawScore, ctx.test.maxScore)) {
       ctx.unmatched.push({
         rowNumber: ctx.rowNumber,
         rawIdentifier: identifier,
@@ -119,13 +126,8 @@ export class ExcelTestService {
     for (let i = 0; i < sections.length; i++) {
       const sec = sections[i];
       if (!sec) continue;
-      const valText = row.getCell(4 + i).text.trim();
-      if (valText) {
-        const val = Number.parseInt(valText, 10);
-        if (!Number.isNaN(val)) {
-          sectionScores.push({ sectionName: sec.name, score: val });
-        }
-      }
+      const score = cellScore(row.getCell(4 + i));
+      if (score !== null) sectionScores.push({ sectionName: sec.name, score });
     }
     return sectionScores;
   }

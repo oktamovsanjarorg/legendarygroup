@@ -1,5 +1,5 @@
 import type { ParentDigestReport } from '@lg/contracts';
-import { formatMoney, formatYmd } from '@lg/i18n';
+import { formatMoney, formatYmd, scoreText } from '@lg/i18n';
 import { decimalText } from '../../common/export/export-doc.js';
 
 /** Bitta xabarda koʻrsatiladigan testlar; qolgani — ilovada. */
@@ -18,7 +18,7 @@ export const attendanceText = (r: ParentDigestReport): string | null =>
 /** Oydagi hamma eʼlon qilingan test: bittasi — shu qatorda, koʻp boʻlsa — har biri alohida. */
 export function testsText(r: ParentDigestReport): string | null {
   const rows = r.testResults.map(
-    (t) => `${t.title} — ${decimalText(t.score)}/${decimalText(t.maxScore)}`,
+    (t) => `${t.title} — ${scoreText(t.score)}/${scoreText(t.maxScore)}`,
   );
   if (rows.length <= 1) return rows[0] ?? null;
   const rest = rows.length - TESTS_SHOWN;
