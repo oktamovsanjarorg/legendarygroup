@@ -39,6 +39,7 @@ const student = must(STUDENTS[0]);
 const TODAY = '2026-11-12';
 const COUNTS = {
   chatWaiting: 3,
+  links: ['Rahimova Zulfiya'],
   oldUnmarked: [{ lessonId: 'l0', groupName: 'Kimyo 11-sinf', date: '2026-11-10' }],
 };
 const row = (id: string, start: string, end: string, extra: Partial<HomeLesson>): HomeLesson => ({
@@ -272,10 +273,7 @@ export const MS06_Yana: Story = {
 /** «Boshqa imkoniyatlar»: kam ishlatiladigan boʻlimlar va qidiruv. */
 export const MS06_Boshqa: Story = {
   render: () =>
-    root(
-      '/staff/more',
-      <StaffOtherView menu={moreMenu} counts={{ queue: 2, leads: 2 }} onOpen={noop} />,
-    ),
+    root('/staff/more', <StaffOtherView menu={moreMenu} counts={{ leads: 2 }} onOpen={noop} />),
 };
 export const Loading: Story = stateStories.Loading;
 export const Error: Story = stateStories.Error;

@@ -14,48 +14,39 @@ import {
   RoomFormView,
   roomRows,
 } from '../screens/staff/catalog.js';
+import { useMe } from '../session/session.js';
 import { ErrorNotice } from './notice.js';
 
 const c = t.staffCourses;
 
-/** MS-21 Kurslar (T-150). */
+/** MS-21 Kurslar va xonalar (T-150, T-572); eski `/staff/rooms` ham shu sahifa. */
 export function StaffCoursesPage() {
   const navigate = useNavigate();
+  const { permissions } = useMe();
   const [filter, setFilter] = useState<CatalogFilter>('active');
+  const rooms = useRooms(filter);
   return (
     <QueryView query={useCourses(filter)}>
-      {(list) => (
-        <CatalogView
-          title={c.title}
-          empty={c.empty}
-          addText={c.add}
-          items={courseRows(list)}
-          filter={filter}
-          onFilter={setFilter}
-          onOpen={(id) => void navigate({ to: '/staff/courses/$id', params: { id } })}
-          onAdd={() => void navigate({ to: '/staff/courses/new' })}
-        />
-      )}
-    </QueryView>
-  );
-}
-
-export function StaffRoomsPage() {
-  const navigate = useNavigate();
-  const [filter, setFilter] = useState<CatalogFilter>('active');
-  return (
-    <QueryView query={useRooms(filter)}>
-      {(list) => (
-        <CatalogView
-          title={c.roomsTitle}
-          empty={c.emptyRooms}
-          addText={c.addRoom}
-          items={roomRows(list)}
-          filter={filter}
-          onFilter={setFilter}
-          onOpen={(id) => void navigate({ to: '/staff/rooms/$id', params: { id } })}
-          onAdd={() => void navigate({ to: '/staff/rooms/new' })}
-        />
+      {(courses) => (
+        <QueryView query={rooms}>
+          {(list) => (
+            <CatalogView
+              courses={courseRows(courses)}
+              rooms={roomRows(list)}
+              filter={filter}
+              onFilter={setFilter}
+              onCourse={(id) => void navigate({ to: '/staff/courses/$id', params: { id } })}
+              onRoom={(id) => void navigate({ to: '/staff/rooms/$id', params: { id } })}
+              onAddCourse={() => void navigate({ to: '/staff/courses/new' })}
+              onAddRoom={() => void navigate({ to: '/staff/rooms/new' })}
+              onHolidays={
+                permissions.includes('lesson.manage')
+                  ? () => void navigate({ to: '/staff/holidays' })
+                  : undefined
+              }
+            />
+          )}
+        </QueryView>
       )}
     </QueryView>
   );
@@ -65,7 +56,7 @@ export function StaffRoomsPage() {
 function useCatalogSave(kind: 'courses' | 'rooms', id?: string) {
   const navigate = useNavigate();
   const call = useStaffCall();
-  const back = () => void navigate({ to: `/staff/${kind}`, replace: true });
+  const back = () => void navigate({ to: '/staff/courses', replace: true });
   return {
     call,
     save: (body: object) =>

@@ -10,14 +10,14 @@ import type { StaffKpi } from '../screens/staff/dashboard.js';
 import type { QueueItem } from '../screens/staff/review.js';
 import type { StudentHit } from '../screens/staff/search.js';
 
-export const staffKpi = (k: DirectorDashboardKpi, isDirector: boolean): StaffKpi => ({
+export const staffKpi = (k: DirectorDashboardKpi, canDecide: boolean): StaffKpi => ({
   revenue: BigInt(k.revenueToday),
   revenueYesterday: BigInt(k.revenueYesterday),
   attendancePercent: k.attendance,
   absentToday: k.absentToday,
   queue: k.queue,
-  // Tasdiqlash so'rovlari — faqat Director qaror qiladi (approval.decide).
-  approvals: isDirector ? k.approvals : undefined,
+  // Tasdiqlash so'rovlari — faqat qaror qila oladiganga (approval.decide).
+  approvals: canDecide ? k.approvals : undefined,
   lessons: k.todayLessons.filter((l) => l.status !== 'cancelled').length,
   marked: k.todayLessons.filter((l) => l.status === 'marked').length,
   unmarkedList: k.todayLessons

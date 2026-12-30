@@ -1665,6 +1665,13 @@
 - **Qoʻshimcha (egasi, 2026-12-29):** kim toʻlagan-toʻlamagani sahifasi hamma joyda «Toʻlovlar» (oldin menyuda «Toʻlov kiritish»), oʻtgan toʻlovlar roʻyxati — «Toʻlovlar tarixi». «Yana» maketiga moslandi: «Boshqa imkoniyatlar» yonida jamlangan son yoʻq — ishlar «Eʼtibor kerak»da va bandning oʻzida soni bilan turadi. Bitta oʻquvchidan toʻlov olish formasi (MS-07, W-13) nomi oʻzgarmadi.
 - Testlar: `staff-home-day.test.tsx`, `staff-todo.test.ts`, `home-intake.test.tsx`, `home-results.test.tsx`, `revenue-split.test.tsx`.
 
+### ✅ T-572 · «Boshqa imkoniyatlar» — 16 oʻrniga 8 band
+
+- **Sabab (egasi, 2026-12-30):** «Kompyuterdagi kirishlar kerak emas», soʻrovlar uchun doimiy tugma ortiqcha. **Talablar:** 11-ux §2, MS-01, MS-06, MS-21, MS-29 · **Bajaruvchi:** Claude
+- **Bajarildi:** 8 band uch guruhda; bogʻlanish soʻrovi, tasdiqlash soʻrovi va cheklar kelganda «Eʼtibor kerak»da «Koʻrish» bilan (bittasida ismi yoki nima soʻralgani), «Bugun» soniga bogʻlanish soʻrovi ham qoʻshildi; «Kurslar va xonalar» bitta sahifada, Bayramlar shu yerda; Prognozlar Hisobotlar ichida. Hammasi qidiruvda (telefon va Ctrl K) va eski yoʻllarda bor. «Kompyuterdagi kirishlar» ekrani kodi bilan olib tashlandi; seanslar API va himoyasi oʻzgarmadi.
+- **Qaror:** «Bugun»ni koʻrish ruxsati (`stats.operational`) olib qoʻyilgan xodimda soʻrovlar menyuda qoladi. Tasdiqlash soʻrovi rolga emas, `approval.decide` ruxsatiga qarab chiqadi. Arxiv filtri kurs va xonaga umumiy.
+- Testlar: `staff-requests.test.tsx`, `staff-menu.test.ts`, `staff-todo.test.ts`, `phone-nav.test.ts`, `help.test.tsx`.
+
 ### ✅ T-552 · Oʻquvchi kartasi yangi koʻrinishda
 
 - **Sabab (egasi, 2026-12-29):** tasdiqlangan maket; «mini app ga kirish degani kerak emas». **Talablar:** FR-STU-1/2/3, 11-ux §2, MS-05, MS-23 · **Bajaruvchi:** Claude

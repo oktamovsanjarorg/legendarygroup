@@ -13,13 +13,13 @@ import { paidRow } from './paid-months.js';
 import { approvalRequest, queueItem, staffKpi, studentHit } from './staff-map.js';
 
 /** Xodim (Director/Admin) Mini App'i (T-120). */
-export function useStaffKpi(isDirector: boolean, enabled = true) {
+export function useStaffKpi(canDecide: boolean, enabled = true) {
   const api = useApi();
   return useQuery({
     queryKey: ['staff', 'kpi'],
     enabled,
     queryFn: async () =>
-      staffKpi(await api.request<DirectorDashboardKpi>('/dashboard/director'), isDirector),
+      staffKpi(await api.request<DirectorDashboardKpi>('/dashboard/director'), canDecide),
   });
 }
 
@@ -72,10 +72,11 @@ export function useReviewDecision() {
   });
 }
 
-export function useApprovals() {
+export function useApprovals(enabled = true) {
   const api = useApi();
   return useQuery({
     queryKey: ['staff', 'approvals'],
+    enabled,
     queryFn: async () =>
       (await api.request<ApiApproval[]>('/approvals?status=pending')).map(approvalRequest),
   });
