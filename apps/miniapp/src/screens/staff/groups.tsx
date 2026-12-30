@@ -13,6 +13,7 @@ import {
 import { type GroupRowData, groupRows } from '../../data/group-list.js';
 import { Parts } from './calendar-week.js';
 import { NewButton, Screen } from './form-kit.js';
+import { GroupsTable } from './groups-table.js';
 
 const c = t.staffGroups;
 export type GroupsFilter = keyof typeof c.filters;
@@ -34,6 +35,8 @@ export interface GroupsViewProps {
   /** `setup` — hali tayyor emas: «Sozlash» boʻlimi ochiladi. */
   onOpen: (id: string, setup: boolean) => void;
   onAdd: () => void;
+  /** Kompyuterda roʻyxat butun enda — jadval. */
+  table?: boolean;
 }
 
 function Row({ row, tone, p }: { row: GroupRowData; tone: IconTone; p: GroupsViewProps }) {
@@ -82,6 +85,10 @@ function Rows(p: GroupsViewProps) {
 
 /** MS-12 Guruhlar (T-136, T-570): vaqti, ustozi va nechta oʻrin band; yigʻilayotgani — alohida. */
 export function GroupsView(p: GroupsViewProps) {
+  return p.table ? <GroupsTable {...p} /> : <GroupsList {...p} />;
+}
+
+function GroupsList(p: GroupsViewProps) {
   return (
     <Screen
       title={c.title}

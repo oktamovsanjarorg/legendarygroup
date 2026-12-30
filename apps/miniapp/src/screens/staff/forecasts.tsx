@@ -4,6 +4,7 @@ import { ListItem, MoneyText, Section, Segmented, StatusChip } from '@lg/ui-tg';
 import { useState } from 'react';
 import { churnReasons, type Forecasts, moneyRange, pct } from '../../data/staff-reports.js';
 import { EmptyRow, Screen } from './form-kit.js';
+import { ForecastsDeskView } from './forecasts-desk.js';
 
 const c = t.staffForecasts;
 
@@ -86,7 +87,16 @@ function Churn({ data, onStudent }: { data: Forecasts['churn']; onStudent: (id: 
 }
 
 /** MS-30 Prognozlar (T-159, FR-DASH-3, BR-36): tushum oralig'i, xavfli o'quvchilar «nega» bilan. */
-export function ForecastsView(p: { data: Forecasts; onStudent: (id: string) => void }) {
+export function ForecastsView(p: {
+  data: Forecasts;
+  onStudent: (id: string) => void;
+  /** Kompyuterda — ustunli jadvallar. */
+  desk?: boolean;
+}) {
+  return p.desk ? <ForecastsDeskView {...p} /> : <ForecastsList {...p} />;
+}
+
+function ForecastsList(p: { data: Forecasts; onStudent: (id: string) => void }) {
   const { revenue, backtest, churn, occupancy } = p.data;
   return (
     <Screen title={c.title}>

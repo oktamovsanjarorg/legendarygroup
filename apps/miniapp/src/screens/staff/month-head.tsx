@@ -2,7 +2,7 @@ import { capitalize, miniappMessages as t, monthName } from '@lg/i18n';
 import { MonthSwitch } from '@lg/ui-tg';
 
 /** `Dekabr`; joriy yildan boshqasi — `Dekabr 2025`. */
-const monthLabel = (period: string, current: string) => {
+export const monthLabel = (period: string, current: string) => {
   const name = capitalize(monthName(period));
   return period.slice(0, 4) === current.slice(0, 4) ? name : `${name} ${period.slice(0, 4)}`;
 };

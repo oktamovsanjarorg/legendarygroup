@@ -168,11 +168,13 @@ describe('T-569 Dars jadvali (MS-22, BR-5)', () => {
   it('kompyuterda dars jadval yonida ochiladi va qatori belgilanadi', async () => {
     wide();
     await openCalendar();
-    const row = await screen.findByRole('button', { name: '16:00 · 9-A matematika' });
-    await userEvent.click(row);
+    // Hech narsa tanlanmagan — butun hafta toʻri.
+    const grid = await screen.findByRole('table', { name: c.title });
+    await userEvent.click(within(grid).getByRole('button', { name: '16:00 · 9-A matematika' }));
     expect(await screen.findByText(t.staffCalendar.statuses.scheduled)).toBeTruthy();
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByRole('heading', { name: c.title })).toBeTruthy();
+    const row = screen.getByRole('button', { name: '16:00 · 9-A matematika' });
     expect(row.getAttribute('aria-current')).toBe('true');
   });
 });

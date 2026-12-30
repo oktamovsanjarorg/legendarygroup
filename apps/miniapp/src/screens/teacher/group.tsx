@@ -19,7 +19,7 @@ export interface GroupStudent {
   lastGrade?: string;
 }
 
-interface Props {
+export interface GroupViewProps {
   group: TeacherGroup;
   students: readonly GroupStudent[];
   onStudent: (s: GroupStudent) => void;
@@ -44,9 +44,10 @@ const rateTone = (n: number) => {
 
 type Action = { key: string; label: string; icon: LucideIcon; onClick: () => void };
 
-/** T-218: guruh amallari ixcham qatorda — jurnal, testlar, kodlar, e'lon. */
-function GroupActions({ group, onJournal, onTests, onOral, onCodes, onAnnounce, invite }: Props) {
-  const items: Action[] = [
+/** Guruh amallari — telefonda ixcham qatorda, kompyuterda sarlavha yonida. */
+export function groupActions(p: GroupViewProps): Action[] {
+  const { group, onJournal, onTests, onOral, onCodes, onAnnounce, invite } = p;
+  return [
     ...(onJournal
       ? [{ key: 'journal', label: t.groups.journal, icon: BookOpenCheck, onClick: onJournal }]
       : []),
@@ -60,6 +61,11 @@ function GroupActions({ group, onJournal, onTests, onOral, onCodes, onAnnounce, 
       ? [{ key: 'announce', label: t.groups.announce, icon: Megaphone, onClick: onAnnounce }]
       : []),
   ];
+}
+
+/** T-218: guruh amallari ixcham qatorda — jurnal, testlar, kodlar, e'lon. */
+function GroupActions(p: GroupViewProps) {
+  const items = groupActions(p);
   return (
     <div className="flex flex-wrap gap-2 px-1">
       {items.map(({ key, label, icon: Icon, onClick }) => (
@@ -78,7 +84,7 @@ function GroupActions({ group, onJournal, onTests, onOral, onCodes, onAnnounce, 
 }
 
 /** MT-05 Guruh: o'quvchilar (davomat %, oxirgi baho), testlar, e'lon (main). */
-export function GroupView(p: Props) {
+export function GroupView(p: GroupViewProps) {
   const { group, students, onStudent } = p;
   return (
     <main className="flex flex-col gap-4 px-3.5 pt-3 pb-3">

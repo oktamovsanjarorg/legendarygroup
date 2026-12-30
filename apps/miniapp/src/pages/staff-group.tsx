@@ -1,19 +1,22 @@
 import type { GroupDetail } from '@lg/contracts';
 import { capitalize, miniappMessages as t, monthName } from '@lg/i18n';
 import { errorText } from '@lg/ui-core';
-import { ListItem, RowButton, Section, ToneIcon } from '@lg/ui-tg';
+import { ListItem, RowButton, Section, ToneIcon, useWide } from '@lg/ui-tg';
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { ChartNoAxesColumn } from 'lucide-react';
 import { useClock } from '../data/deps.js';
+import { groupMonth } from '../data/group-month.js';
 import type { GroupTab } from '../data/group-tabs.js';
 import { useGroupNumbers, useGroupToday } from '../data/group-today.js';
 import { QueryView } from '../data/query-view.js';
+import { useGroupMonth } from '../data/staff-attendance.js';
 import { useStaffCall } from '../data/staff-call.js';
 import { useGroup, useRoster } from '../data/staff-groups.js';
 import { useUpcomingLessons } from '../data/staff-org.js';
 import { useGroupTags } from '../data/staff-students.js';
 import { useTeacherTests } from '../data/teacher-tests.js';
-import { GroupView } from '../screens/staff/group-view.js';
+import { GroupDeskView } from '../screens/staff/group-desk.js';
+import { GroupView, type GroupViewProps } from '../screens/staff/group-view.js';
 import { NewTestButton, TestsBody } from '../screens/teacher/tests-home.js';
 import { useMe } from '../session/session.js';
 import { useGroupInviteAction } from './group-invite.js';
@@ -105,6 +108,23 @@ const RosterFailed = ({ error, onRetry }: { error: unknown; onRetry: () => void 
   </Section>
 );
 
+/** Kompyuterda — jadvalli koʻrinish (oylik davomati shu yerda), telefonda — avvalgidek. */
+function Body(p: GroupViewProps) {
+  return useWide() ? <GroupDesk {...p} /> : <GroupView {...p} />;
+}
+
+function GroupDesk(p: GroupViewProps) {
+  const { permissions } = useMe();
+  const today = useClock().today();
+  const query = useGroupMonth(
+    p.group.id,
+    today.slice(0, 7),
+    permissions.includes('attendance.mark'),
+  );
+  const marks = query.data?.groupId === p.group.id ? groupMonth(query.data, today) : undefined;
+  return <GroupDeskView {...p} marks={marks} today={today} />;
+}
+
 function useGroupPage(id: string) {
   const { permissions } = useMe();
   const can = (p: (typeof permissions)[number]) => permissions.includes(p);
@@ -134,7 +154,7 @@ export function StaffGroupPage() {
       {(g) => (
         <>
           <GroupError error={call.error ?? lessons.error} />
-          <GroupView
+          <Body
             group={g}
             today={today}
             tab={tab}

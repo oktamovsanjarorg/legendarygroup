@@ -18,6 +18,8 @@ interface Split {
   roles?: readonly RoleCode[];
   /** Hech narsa tanlanmaganda roʻyxat butun kenglikda: oʻng tomon boʻsh turmaydi. */
   wide?: boolean;
+  /** Tafsilot roʻyxatsiz, butun enda ochiladi; shu yoʻlga mosi — keng sahifa, qolgani — shakl eni. */
+  solo?: RegExp;
   /** Tafsilotga bitta ustun yetadi — roʻyxatga koʻproq joy. */
   roomy?: boolean;
   /** Telegram kabi butun balandlikdagi ekranlar (Xabarlar): chekkasiz, tanlanmaganda — o'z ko'rsatmasi. */
@@ -49,15 +51,24 @@ export const SPLITS: readonly Split[] = [
     List: staff('StaffReportsPage'),
     details: ['/staff/reports/', '/staff/forecasts'],
     wide: true,
+    solo: /^\/staff\/(reports\/[^/]+|forecasts)$/,
   },
   { list: '/staff/leads', List: staff('StaffLeadsPage'), details: ['/staff/leads/'] },
   { list: '/staff/approvals', List: staff('StaffApprovalsPage'), details: ['/staff/approvals/'] },
-  { list: '/staff/groups', List: staff('StaffGroupsPage'), details: ['/staff/groups/'] },
+  {
+    list: '/staff/groups',
+    List: staff('StaffGroupsPage'),
+    details: ['/staff/groups/'],
+    wide: true,
+    solo: /^\/staff\/groups\/(?!new$)[^/]+$/,
+  },
   {
     list: '/staff/calendar',
     List: staff('StaffCalendarPage'),
     // Davomat — butun kenglikda; dars sahifasi va shakllari — jadval yonida.
     details: ['/staff/calendar/new', /^\/staff\/lessons\/[^/]+(\/(cancel|move|makeup|replace))?$/],
+    // Hech narsa tanlanmaganda — butun haftalik jadval.
+    wide: true,
     roomy: true,
   },
   {
@@ -215,14 +226,27 @@ function listLook(split: Split, detail: boolean) {
   };
 }
 
+/** Tafsilot yolgʻiz: roʻyxatga «Orqaga» yoki yon menyu qaytaradi. */
+const Solo = ({ broad }: { broad: boolean }) => (
+  <div className="flex min-h-[calc(100vh-3.5rem)] flex-col">
+    <div className={PAGE_WIDTH}>
+      <div className={broad ? undefined : 'max-w-3xl'}>
+        <Outlet />
+      </div>
+    </div>
+    <DeskActionBar />
+  </div>
+);
+
 /** Chapda ro'yxat (tafsilotda — Telegram tugmalari passiv), o'ngda tafsilot yoki ko'rsatma. */
 export function SplitView(p: { split: Split; detail: boolean; path: string }) {
   const { split, detail } = p;
+  const list = useShowSelected(detail ? p.path : null);
+  if (detail && split.solo) return <Solo broad={split.solo.test(p.path)} />;
   const { List, Pick } = split;
   // Xabarlar (Pick bor) — Telegram kabi: 360 px ro'yxat, o'ngda chekkasiz butun balandlikdagi suhbat.
   const full = Boolean(Pick);
   const look = listLook(split, detail);
-  const list = useShowSelected(detail ? p.path : null);
   return (
     <div className={`flex min-h-[calc(100vh-3.5rem)] ${full ? 'lg-chat-split' : ''}`}>
       <section ref={list} aria-label={t.split.list} className={`flex flex-col ${look.box}`}>
