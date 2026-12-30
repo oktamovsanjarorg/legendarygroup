@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.36.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.36.0...legendarygroup-v0.36.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **reports:** T-579 ota-onaga «oʻrtacha baho: 0» ketmaydi ([#421](https://github.com/oktamovsanjarorg/legendarygroup/issues/421)) ([f2a3a09](https://github.com/oktamovsanjarorg/legendarygroup/commit/f2a3a09a960f8b3534833273270c1f5c622faa60))
+
 ## [0.36.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.35.0...legendarygroup-v0.36.0) (2026-12-30)
 
 
