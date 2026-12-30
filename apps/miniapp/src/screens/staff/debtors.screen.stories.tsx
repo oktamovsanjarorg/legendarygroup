@@ -37,6 +37,7 @@ const ITEMS: DebtorItem[] = [
     overdueDays: 5,
     critical: false,
     remindedToday: true,
+    receiptPending: true,
   },
   { ...base, id: 'd3', name: 'Toʻrayev Bek', overdueDays: 0, critical: false, canRemind: false },
 ];
