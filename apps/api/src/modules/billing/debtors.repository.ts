@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
   type Database,
+  enrollmentFreezes,
   enrollments,
   groups,
   guardians,
@@ -10,13 +11,17 @@ import {
   type NewPaymentReminderRow,
   paymentReminders,
   payments,
+  paymentSubmissions,
   studentGuardians,
   students,
   users,
 } from '@lg/db';
-import { and, desc, eq, gte, inArray, isNull, lte, or, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNull, lte, ne, or, sql } from 'drizzle-orm';
 import { applyDiscounts } from '@lg/domain';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
+
+/** `payment_reminders.type`: direktorga qoʻngʻiroq vazifasi (har hisob uchun bir marta). */
+export const CALL_REMINDER = 'call_director';
 
 export interface RawDebtorStudent {
   id: string;
@@ -51,6 +56,7 @@ export interface DebtorInvoiceInfo {
   invoiceId: string;
   dueDate: string;
   total: bigint;
+  outstanding: bigint;
 }
 
 @Injectable()
@@ -141,6 +147,7 @@ export class DebtorsRepository {
         invoiceId: invoices.id,
         dueDate: invoices.dueDate,
         total: invoices.total,
+        outstanding: invoiceOutstandingSql(invoices.id, invoices.total),
       })
       .from(invoices)
       .where(
@@ -157,6 +164,7 @@ export class DebtorsRepository {
       invoiceId: r.invoiceId,
       dueDate: r.dueDate,
       total: BigInt(r.total),
+      outstanding: BigInt(r.outstanding),
     }));
   }
 
@@ -198,7 +206,13 @@ export class DebtorsRepository {
         cnt: sql<number>`count(distinct ${paymentReminders.sentAt})::int`,
       })
       .from(paymentReminders)
-      .where(inArray(paymentReminders.studentId, studentIds))
+      .where(
+        and(
+          inArray(paymentReminders.studentId, studentIds),
+          // Direktorga «qoʻngʻiroq qiling» — ota-onaga eslatma emas
+          ne(paymentReminders.type, CALL_REMINDER),
+        ),
+      )
       .groupBy(paymentReminders.studentId);
 
     for (const r of rows) {
@@ -264,6 +278,41 @@ export class DebtorsRepository {
   /** Eslatma yozuvini saqlaydi. */
   async createReminders(rows: NewPaymentReminderRow[]): Promise<void> {
     if (rows.length > 0) await this.db.insert(paymentReminders).values(rows);
+  }
+
+  /** Cheki tekshiruvda turgan oʻquvchilar (summasidan qatʼi nazar). */
+  async findPendingReceipts(studentIds: string[]): Promise<Set<string>> {
+    if (studentIds.length === 0) return new Set();
+    const rows = await this.db
+      .selectDistinct({ studentId: paymentSubmissions.studentId })
+      .from(paymentSubmissions)
+      .where(
+        and(
+          inArray(paymentSubmissions.studentId, studentIds),
+          eq(paymentSubmissions.status, 'pending_review'),
+        ),
+      );
+    return new Set(rows.map((r) => r.studentId));
+  }
+
+  /** Bugun yozilgan guruhlarining hammasida muzlatilgan oʻquvchilar (BR-9). */
+  async findFrozenStudents(studentIds: string[], today: string): Promise<Set<string>> {
+    if (studentIds.length === 0) return new Set();
+    const frozen = sql<boolean>`exists (select 1 from ${enrollmentFreezes} f
+      where f.enrollment_id = ${enrollments.id} and f.from_date <= ${today} and f.to_date >= ${today})`;
+    const rows = await this.db
+      .select({ studentId: enrollments.studentId })
+      .from(enrollments)
+      .where(
+        and(
+          inArray(enrollments.studentId, studentIds),
+          lte(enrollments.startDate, today),
+          or(isNull(enrollments.endDate), gte(enrollments.endDate, today)),
+        ),
+      )
+      .groupBy(enrollments.studentId)
+      .having(sql`bool_and(${frozen})`);
+    return new Set(rows.map((r) => r.studentId));
   }
 
   /** Invoice va tur bo'yicha eslatma yuborilganligini tekshiradi. */

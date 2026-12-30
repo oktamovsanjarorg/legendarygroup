@@ -30,6 +30,9 @@ function SheetInfo({ d }: { d: DebtorItem }) {
       <p className="px-4 py-3 text-center text-text">
         {overdueText(d)} · {formatMoney(BigInt(d.debt))}
       </p>
+      {d.receiptPending && (
+        <p className="px-4 pb-3 text-center text-sm text-warning">{c.receiptPending}</p>
+      )}
       {!d.canRemind && <p className="px-4 pb-3 text-center text-sm text-warning">{c.noTelegram}</p>}
       {d.guardian && (
         <a

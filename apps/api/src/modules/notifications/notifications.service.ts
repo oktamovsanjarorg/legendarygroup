@@ -276,9 +276,10 @@ export class NotificationsService {
     return Boolean(user?.telegramId);
   }
 
-  async notifyStaff(task: StaffTask): Promise<void> {
-    for (const userId of await this.staff.linkedManagerIds(task.roles))
-      await this.notify({
+  async notifyStaff(task: StaffTask): Promise<number> {
+    let queued = 0;
+    for (const userId of await this.staff.linkedManagerIds(task.roles)) {
+      const id = await this.notify({
         userId,
         type: 'staff_task',
         dedupeKey: `${task.dedupeKey}-${userId}`,
@@ -288,6 +289,9 @@ export class NotificationsService {
           ...(task.appLink ? { appLink: task.appLink } : {}),
         },
       });
+      if (id) queued++;
+    }
+    return queued;
   }
 
   /** T-568: markaz sozlamasida shu tur shu odamga yoqilganmi; xodimga — doim. */

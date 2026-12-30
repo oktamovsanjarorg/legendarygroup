@@ -1,4 +1,5 @@
 import type { NotificationType } from '@lg/contracts';
+import { billingReminderBody } from './billing-reminder.js';
 
 type TemplateRenderer = (payload: Record<string, unknown>) => { title: string; body: string };
 
@@ -107,10 +108,7 @@ const TEMPLATE_RENDERERS: Record<NotificationType, TemplateRenderer> = {
     title: 'Toʻlov tasdiqlandi',
     body: `${p.studentName ?? 'Oʻquvchi'} uchun ${p.amount ?? ''} soʻm toʻlov muvaffaqiyatli qabul qilindi. Rahmat!`,
   }),
-  billing_reminder: (p) => ({
-    title: 'Toʻlov eslatmasi',
-    body: `Hurmatli ota-ona! ${p.studentName ?? 'Oʻquvchi'} boʻyicha toʻlanmagan summa: ${p.amount ?? ''}${p.dueDate ? `, muddat: ${p.dueDate}` : ''}.`,
-  }),
+  billing_reminder: (p) => ({ title: 'Toʻlov eslatmasi', body: billingReminderBody(p) }),
   // BR-31b: kunlik baho uchun alohida xabar yoʻq — tur ustoz izohini olib boradi.
   grade_recorded: (p) => ({
     title: 'Ustoz izohi',

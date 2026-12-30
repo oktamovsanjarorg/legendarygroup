@@ -89,7 +89,7 @@ export class DebtorsService {
     if (students.length === 0) return [];
 
     const studentIds = students.map((s) => s.id);
-    const [groups, invoices, lastPayments, reminderCounts, guardians, remindedToday] =
+    const [groups, invoices, lastPayments, reminderCounts, guardians, remindedToday, pending] =
       await Promise.all([
         this.repo.findActiveGroupsForStudents(studentIds, today),
         this.repo.findOpenInvoicesForStudents(studentIds),
@@ -97,6 +97,7 @@ export class DebtorsService {
         this.repo.countRemindersForStudents(studentIds),
         this.repo.findGuardians(studentIds),
         this.repo.findManuallyReminded(studentIds, tashkentDayRange(today).start),
+        this.repo.findPendingReceipts(studentIds),
       ]);
 
     const groupMap = this.groupByStudent(groups);
@@ -114,6 +115,7 @@ export class DebtorsService {
         reminders: reminderCounts.get(s.id) ?? 0,
         guardians: guardians.get(s.id) ?? [],
         remindedToday: remindedToday.has(s.id),
+        receiptPending: pending.has(s.id),
       });
 
       if (matchesFilters(item, query, studentGroups)) {
@@ -155,6 +157,7 @@ export class DebtorsService {
     reminders: number;
     guardians: DebtorGuardian[];
     remindedToday: boolean;
+    receiptPending: boolean;
   }): DebtorItem {
     const { student, today, groups, invoices, lastPayment, reminders, guardians } = params;
     const primary = guardians[0];
@@ -192,6 +195,7 @@ export class DebtorsService {
       guardian: primary ? { name: primary.fullName, phone: primary.phone } : null,
       canRemind: guardians.some((g) => g.linked && g.notify && !g.blocked),
       remindedToday: params.remindedToday,
+      receiptPending: params.receiptPending,
     };
   }
 

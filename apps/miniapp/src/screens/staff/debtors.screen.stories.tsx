@@ -24,6 +24,7 @@ const base: DebtorItem = {
   guardian: { name: 'Aliyeva Nodira', phone: '+998901234567' },
   canRemind: true,
   remindedToday: false,
+  receiptPending: false,
   archived: false,
 };
 const ITEMS: DebtorItem[] = [
@@ -36,6 +37,7 @@ const ITEMS: DebtorItem[] = [
     overdueDays: 5,
     critical: false,
     remindedToday: true,
+    receiptPending: true,
   },
   { ...base, id: 'd3', name: 'Toʻrayev Bek', overdueDays: 0, critical: false, canRemind: false },
 ];
@@ -64,11 +66,26 @@ function Flow({ items, desk }: { desk?: { openId: string | undefined }; items: D
   );
 }
 
-const text = 'Hurmatli ota-ona! Aliyev Jasur boʻyicha toʻlanmagan summa: 1 300 000 soʻm.';
+const text =
+  'Assalomu alaykum! Aliyev Jasurning 1 300 000 soʻm toʻlovi kutilmoqda, muddati 28-dekabr edi. Toʻlagan boʻlsangiz, chekni ilovadan yuboring.';
 const preview = {
   items: [
-    { studentId: 'd1', name: 'Aliyev Jasur', guardian: 'Aliyeva Nodira', debt: '1300000', text },
-    { studentId: 'd4', name: 'Saidova Gulnoza', guardian: 'Saidov Anvar', debt: '400000', text },
+    {
+      studentId: 'd1',
+      name: 'Aliyev Jasur',
+      guardian: 'Aliyeva Nodira',
+      debt: '1300000',
+      receiptPending: true,
+      text,
+    },
+    {
+      studentId: 'd4',
+      name: 'Saidova Gulnoza',
+      guardian: 'Saidov Anvar',
+      debt: '400000',
+      receiptPending: false,
+      text,
+    },
   ],
   remindedToday: 1,
 };

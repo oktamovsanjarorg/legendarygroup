@@ -38,9 +38,9 @@ describe('parseStartParam (screens.md §5)', () => {
     expect(parseStartParam(param)).toBeNull();
   });
 
-  it('jadvaldagi har prefiks screens.md §5 dagi 22 qatorni qamraydi', () => {
-    expect(DEEP_LINK_RULES).toHaveLength(22);
-    expect(new Set(DEEP_LINK_RULES.map((r) => r.key)).size).toBe(22);
+  it('jadvaldagi har prefiks screens.md §5 dagi 23 qatorni qamraydi', () => {
+    expect(DEEP_LINK_RULES).toHaveLength(23);
+    expect(new Set(DEEP_LINK_RULES.map((r) => r.key)).size).toBe(23);
   });
 });
 

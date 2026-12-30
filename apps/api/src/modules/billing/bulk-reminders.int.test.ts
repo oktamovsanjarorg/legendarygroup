@@ -175,7 +175,8 @@ describe('BR-21: «N kishiga eslatish» (T-561)', () => {
   it('avtomatik eslatma ham hisob: bugun olgan ota-onaga ketmaydi', async () => {
     await t.app.get(DebtRemindersService).processScheduledReminders();
     const auto = (await messages()).length;
-    expect(auto).toBe(3);
+    // Akaning qarzi 4 haftadan oshgan — unga avtomatik ketmaydi (BR-21), ukasiniki ketadi
+    expect(auto).toBe(2);
     expect(await preview()).toEqual({ items: [], remindedToday: 3 });
     expect(await send(Object.values(ids))).toMatchObject({ sent: 0 });
     expect(await messages()).toHaveLength(auto);

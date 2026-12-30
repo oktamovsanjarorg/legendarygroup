@@ -19,6 +19,7 @@ const item: DebtorItem = {
   guardian: null,
   canRemind: false,
   remindedToday: false,
+  receiptPending: false,
   archived: false,
 };
 const handler = (c: Call) => {

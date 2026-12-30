@@ -280,6 +280,8 @@ export const DebtorItemSchema = z.object({
   remindedToday: z.boolean(),
   /** Arxivdagi o'quvchi — qarz qoladi (T-165), avtomatik eslatma yo'q. */
   archived: z.boolean(),
+  /** Cheki tekshiruvda: avtomatik eslatma kutadi, qoʻlda yuborish mumkin. */
+  receiptPending: z.boolean(),
 });
 export type DebtorItem = z.infer<typeof DebtorItemSchema>;
 
@@ -317,6 +319,7 @@ export const BulkReminderPreviewSchema = z.object({
       name: z.string(),
       guardian: z.string(),
       debt: z.string(),
+      receiptPending: z.boolean(),
       /** Ota-onaga boradigan matnning o'zi. */
       text: z.string(),
     }),

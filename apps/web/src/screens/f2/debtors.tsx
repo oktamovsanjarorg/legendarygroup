@@ -12,6 +12,8 @@ export interface DebtorRow {
   reminders: number;
   /** BR-22: qarz ≥ 1 oylik narx va ≥ 14 kun — kritik (avtomatik chiqarilmaydi). */
   critical: boolean;
+  /** Cheki tekshiruvda — «Eslatish»dan oldin koʻrinadi. */
+  receiptPending?: boolean;
 }
 
 export type Bucket = keyof typeof t.debtors.buckets;
@@ -25,6 +27,7 @@ const columns: ColumnDef<DebtorRow, unknown>[] = [
       <span className="flex items-center gap-2 font-medium">
         {row.original.name}
         {row.original.critical && <Badge tone="danger">{t.debtors.critical}</Badge>}
+        {row.original.receiptPending && <Badge tone="warning">{t.debtors.receiptPending}</Badge>}
       </span>
     ),
   },

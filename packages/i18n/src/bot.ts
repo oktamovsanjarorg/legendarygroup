@@ -117,6 +117,10 @@ export const botMessages = {
   },
   lessonReasons: { groupPaused: 'Guruh toʻxtatildi' },
   staffTask: {
+    callTitle: '📞 Toʻlov boʻyicha qoʻngʻiroq',
+    callOne: 'Qoʻngʻiroq qiling: {name}, toʻlov 4 haftadan beri kutilmoqda.',
+    callMany: 'Qoʻngʻiroq qiling, toʻlov 4 haftadan beri kutilmoqda:',
+    callMore: 'Yana {n} kishi — «Qarzdorlar» boʻlimida.',
     submissionTitle: 'Yangi toʻlov cheki',
     submissionBody: 'Chek navbatga tushdi. Ilovada «Toʻlov cheklari»ni oching.',
     submissionOverdueTitle: 'Chek 24 soatdan beri kutmoqda',
