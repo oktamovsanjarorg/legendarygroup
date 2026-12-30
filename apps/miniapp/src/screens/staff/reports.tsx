@@ -1,14 +1,6 @@
 import type { ReportType } from '@lg/contracts';
 import { miniappMessages as t, reportMessages as r } from '@lg/i18n';
-import {
-  type IconTone,
-  KpiTile,
-  ListItem,
-  MoneyText,
-  Section,
-  Segmented,
-  ToneIcon,
-} from '@lg/ui-tg';
+import { type IconTone, ListItem, Section, ToneIcon } from '@lg/ui-tg';
 import {
   CircleAlert,
   GraduationCap,
@@ -19,17 +11,15 @@ import {
   Users,
   Wallet,
 } from 'lucide-react';
+import type { TrendMonth } from '../../data/report-phone.js';
 import type { ReportGroupBy, ReportView } from '../../data/staff-reports.js';
-import { type FileProps, FileMenu } from '../results/kit.js';
-import { EmptyRow, Pair, Screen } from './form-kit.js';
-import { PeriodBar } from './kit.js';
+import type { FileProps } from '../results/kit.js';
+import { Pair, Screen } from './form-kit.js';
 import { ReportDeskView } from './report-desk.js';
-import { RevenueScopeBar, type RevenueScopeProps } from './revenue-scope.js';
+import { ReportPhone } from './report-phone.js';
+import type { RevenueScopeProps } from './revenue-scope.js';
 
 const c = t.staffReports;
-
-const Value = ({ value }: { value: bigint | string }) =>
-  typeof value === 'bigint' ? <MoneyText amount={value} /> : <span>{value}</span>;
 
 type MenuKey = ReportType | 'forecasts';
 const LOOK: Record<MenuKey, { icon: LucideIcon; tone: IconTone }> = {
@@ -97,62 +87,11 @@ export interface ReportDetailProps {
   scope?: RevenueScopeProps;
   /** Kompyuterda — ustunli jadval. */
   desk?: boolean;
+  /** Telefonda tushum: tanlangan oy va oldingi ikkitasi. */
+  trend?: readonly TrendMonth[] | undefined;
 }
 
-function Filters(p: ReportDetailProps) {
-  const label = p.type === 'revenue' ? c.yearHint : c.asOfNow;
-  return (
-    <>
-      {p.groups.length > 1 && p.groupBy && (
-        <Segmented<ReportGroupBy>
-          label={c.groupBy}
-          value={p.groupBy}
-          options={p.groups.map((g) => ({ value: g, label: c.by[g] }))}
-          onChange={p.onGroupBy}
-        />
-      )}
-      {p.scope && <RevenueScopeBar {...p.scope} />}
-      {p.scope?.value.today ? null : p.period ? (
-        <PeriodBar period={p.period.value} current={p.period.current} onStep={p.period.onStep} />
-      ) : (
-        <p className="px-1 text-sm text-text-muted">{label}</p>
-      )}
-    </>
-  );
-}
-
-/** MS-29a Bitta hisobot: filtr → xulosa → qatorlar; fayl — yuklab olish yoki botga. */
+/** MS-29a Bitta hisobot: filtr → xulosa → qatorlar; fayl — botga. */
 export function ReportDetailView(p: ReportDetailProps) {
-  return p.desk ? <ReportDeskView {...p} /> : <ReportList {...p} />;
-}
-
-function ReportList(p: ReportDetailProps) {
-  return (
-    <Screen title={r.titles[p.type]}>
-      <Filters {...p} />
-      {p.view.kpi.length > 0 && (
-        <div className="grid grid-cols-2 gap-2">
-          {p.view.kpi.map((k) => (
-            <KpiTile key={k.label} label={k.label} value={<Value value={k.value} />} />
-          ))}
-        </div>
-      )}
-      <Section>
-        {p.view.rows.length === 0 && <EmptyRow text={r.empty} />}
-        {p.view.rows.map((x) => {
-          const { studentId } = x;
-          return (
-            <ListItem
-              key={x.id}
-              title={x.title}
-              subtitle={x.subtitle}
-              after={<Value value={x.value} />}
-              onClick={studentId ? () => p.onStudent(studentId) : undefined}
-            />
-          );
-        })}
-      </Section>
-      <FileMenu {...p.file} />
-    </Screen>
-  );
+  return p.desk ? <ReportDeskView {...p} /> : <ReportPhone {...p} />;
 }

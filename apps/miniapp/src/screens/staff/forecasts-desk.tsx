@@ -11,7 +11,7 @@ import {
 import { Target, UserMinus } from 'lucide-react';
 import { useState } from 'react';
 import type { ReportTable } from '../../data/report-tables.js';
-import { churnReasons, type Forecasts } from '../../data/staff-reports.js';
+import { churnReasons, type Forecasts } from '../../data/staff-forecasts.js';
 import { ReportTableView } from './report-table.js';
 
 const c = t.staffForecasts;

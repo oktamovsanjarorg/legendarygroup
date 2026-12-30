@@ -1,16 +1,11 @@
 import { miniappMessages as t, reportMessages as r, resultsMessages as res } from '@lg/i18n';
 import { TelegramProvider } from '@lg/ui-tg';
 import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  churnReasons,
-  hasPeriod,
-  reportFilter,
-  reportTypesFor,
-  reportViews,
-} from '../../data/staff-reports.js';
+import { hasPeriod, reportFilter, reportTypesFor, reportViews } from '../../data/staff-reports.js';
+import { churnReasons } from '../../data/staff-forecasts.js';
 import { ForecastsView } from './forecasts.js';
 import { attendanceReport, debtReport, forecasts, revenueReport } from './reports-mock.js';
 import { ReportDetailView, ReportsMenuView } from './reports.js';
@@ -83,26 +78,24 @@ describe('MS-29/MS-30 ekranlari', () => {
     expect(screen.getByText(t.staffReports.hints.forecastsNoMoney)).toBeTruthy();
   });
 
-  it('fayl (T-224): MainButton → botga; qarzdor — kartochkaga', () => {
+  it('fayl (T-224): sahifadagi tugma → botga; pastki menyu joyida', () => {
     const onSend = vi.fn();
-    const onStudent = vi.fn();
     const wa = wrap(
       <ReportDetailView
-        type="debt-aging"
-        view={reportViews.debtView(debtReport)}
+        type="attendance"
+        view={reportViews.attendanceView(attendanceReport)}
         groups={[]}
         groupBy={null}
         onGroupBy={noop}
         period={null}
         file={{ busy: false, onSend }}
-        onStudent={onStudent}
+        onStudent={noop}
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: /Soliyeva/ }));
-    expect(onStudent).toHaveBeenCalledWith('s2');
-    expect(wa.MainButton.params.text).toBe(res.ui.bot);
-    act(() => wa.MainButton.click());
+    expect(wa.MainButton.params.text).not.toBe(res.ui.bot);
+    fireEvent.click(screen.getByRole('button', { name: res.ui.botSoft }));
     expect(onSend).toHaveBeenCalledOnce();
+    expect(screen.getByText('10 marta kelinmagan')).toBeTruthy();
   });
 
   it('prognoz: standart — faqat xavflilar; Admin’da pul koʻrinmaydi', () => {
@@ -113,17 +106,18 @@ describe('MS-29/MS-30 ekranlari', () => {
         onStudent={onStudent}
       />,
     );
-    expect(screen.queryByText(t.staffForecasts.revenue)).toBeNull();
+    expect(screen.queryByText(t.staffForecasts.next)).toBeNull();
     expect(screen.queryByText('Karimov Ali')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Soliyeva/ }));
     expect(onStudent).toHaveBeenCalledWith('s2');
-    fireEvent.click(screen.getByRole('radio', { name: t.staffForecasts.all }));
+    fireEvent.click(screen.getByRole('button', { name: t.staffForecasts.all }));
     expect(screen.getByText('Karimov Ali')).toBeDefined();
   });
 
   it('prognoz: tushum oraligʻi va model aniqligi', () => {
     wrap(<ForecastsView data={forecasts} onStudent={noop} />);
-    expect(screen.getByText(/38.950.000 – 43.050.000/)).toBeDefined();
-    expect(screen.getByText(/farq 4,7%/)).toBeDefined();
+    expect(screen.getByText('38 dan 44 milliongacha')).toBeDefined();
+    expect(screen.getByText('≈ 41,0 mln')).toBeDefined();
+    expect(screen.getByText(/mln degan edik/)).toBeDefined();
   });
 });

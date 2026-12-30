@@ -1991,3 +1991,9 @@
 - **Sabab (egasi, 2026-12-30):** «Kompyuterda dasturni koʻrinishi bazi joylarda didimdagidek emas»; maketlar tasdiqlangan. **Talablar:** FR-ORG-6, BR-33, BR-50 · **Bajaruvchi:** Claude
 - **Qilindi:** faqat ≥ 900 px — haftalik jadval toʻri; guruh ichi (xodim va ustoz) jadvalda; guruhlar roʻyxati jadvalda; oyliklar; barcha hisobotlar va prognozlar (`docs/11-ux.md` §4, 12-band). Telefon koʻrinishi va ruxsatlar oʻzgarmagan. 100 dan katta guruhda qarz va bot belgisi endi hamma oʻquvchida chiqadi.
 - Testlar: `desk-pages.test.tsx`, `calendar-flow.test.tsx`.
+
+### ✅ T-602 · Hisobotlar ichi va prognozlar yangi koʻrinishda (telefon); «Qarzdorlik» → «Qarzdorlar»
+
+- **Sabab (egasi, 2026-12-30):** ichki sahifalarni ham yangi dizaynga oʻtkazish. **Talablar:** FR-FIN-3, FR-DASH-3, BR-36 · **Bajaruvchi:** Claude
+- **Qilindi:** har hisobotda asosiy son tepada, taqsimoti chiziq bilan; tushumda oylar ustunlari va bitta tanlov; prognoz yaxlit millionda; «Qarzdorlik» eski havolasi «Qarzdorlar»ni ochadi, fayli oʻsha sahifada. Kompyuter jadvallari (T-606) va hisob-kitob oʻzgarmagan.
+- Testlar: `reports.test.tsx`.

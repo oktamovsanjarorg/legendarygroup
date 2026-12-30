@@ -1,24 +1,27 @@
 import {
   type AttendanceReportResponse,
-  type BacktestReportResponse,
-  type ChurnRiskResponse,
   type CohortReportResponse,
   type DebtAgingResponse,
-  type GroupOccupancyResponse,
   type LeadsConversionReportResponse,
   REPORT_TYPES,
   type ReportType,
   REVENUE_UNSET,
-  type RevenueForecastResponse,
   type RevenueGroupBy,
   type RevenueReportResponse,
   type ReportFileFilter,
   type TeacherPerformanceReportResponse,
 } from '@lg/contracts';
-import { formatMoney, formatPeriod, miniappMessages as t, reportMessages as r } from '@lg/i18n';
+import { formatPeriod, miniappMessages as t, reportMessages as r } from '@lg/i18n';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useApi } from './deps.js';
 import { useFileDelivery } from './file-delivery.js';
+import {
+  phoneAttendance,
+  phoneCohort,
+  phoneLeads,
+  phoneRevenue,
+  type PhoneReport,
+} from './report-phone.js';
 import {
   attendanceTable,
   cohortTable,
@@ -116,6 +119,8 @@ export interface ReportView {
   rows: ReportRow[];
   /** Kompyuterdagi jadval: har son oʻz ustunida. */
   table?: ReportTable;
+  /** Telefondagi koʻrinish; qarz hisobotida yoʻq («Qarzdorlar» ochiladi). */
+  phone?: PhoneReport;
 }
 
 /** Bazis punkt → «85,3%». */
@@ -153,6 +158,7 @@ function revenueView(
 ): ReportView {
   return {
     table: revenueTable(d.items, revenueName, by),
+    phone: phoneRevenue(d, revenueName),
     kpi: [
       { label: r.cols.revenue, value: BigInt(d.totalRevenue) },
       { label: r.cols.payments, value: String(d.totalPayments) },
@@ -196,6 +202,7 @@ const attendanceView = (
   by: 'group' | 'teacher' = 'group',
 ): ReportView => ({
   table: attendanceTable(d, by),
+  phone: phoneAttendance(d),
   kpi: [{ label: c.overall, value: pct(d.overallAttendancePercentBp) }],
   rows: [...d.items]
     .sort((a, b) => a.attendancePercentBp - b.attendancePercentBp)
@@ -215,6 +222,7 @@ const attendanceView = (
 
 const cohortView = (d: CohortReportResponse): ReportView => ({
   table: cohortTable(d),
+  phone: phoneCohort(d),
   kpi: [],
   rows: d.cohorts.map((x) => ({
     id: x.cohortMonth,
@@ -233,6 +241,7 @@ const sources: Record<string, string> = t.leads.sources;
 
 const leadsView = (d: LeadsConversionReportResponse): ReportView => ({
   table: leadsTable(d),
+  phone: phoneLeads(d),
   kpi: [
     { label: r.cols.leads, value: String(d.totalLeads) },
     { label: r.cols.won, value: `${d.totalWon} · ${pct(d.overallConversionPercentBp)}` },
@@ -252,6 +261,7 @@ const leadsView = (d: LeadsConversionReportResponse): ReportView => ({
 
 const teacherView = (d: TeacherPerformanceReportResponse): ReportView => ({
   table: teacherTable(d),
+  phone: { kind: 'teachers', rows: d.items },
   kpi: [],
   rows: d.items.map((i) => ({
     id: i.teacherId,
@@ -297,44 +307,6 @@ export function useReportFile(type: ReportType, filter: ReportFileFilter) {
     sendBody: filter,
   });
 }
-
-export interface Forecasts {
-  /** `finance.view` yo'q — `null`. */
-  revenue: RevenueForecastResponse | null;
-  backtest: BacktestReportResponse | null;
-  churn: ChurnRiskResponse;
-  occupancy: GroupOccupancyResponse;
-}
-
-export function useForecasts(finance: boolean) {
-  const api = useApi();
-  return useQuery({
-    queryKey: ['staff', 'forecasts', finance],
-    queryFn: async (): Promise<Forecasts> => {
-      const [revenue, backtest, churn, occupancy] = await Promise.all([
-        finance ? api.request<RevenueForecastResponse>('/forecasts/revenue') : null,
-        finance ? api.request<BacktestReportResponse>('/forecasts/backtest') : null,
-        api.request<ChurnRiskResponse>('/forecasts/churn'),
-        api.request<GroupOccupancyResponse>('/forecasts/occupancy'),
-      ]);
-      return { revenue, backtest, churn, occupancy };
-    },
-  });
-}
-
-/** Ball bergan sabablar («nega»), kuchlisidan. */
-export const churnReasons = (factors: ChurnRiskResponse['items'][number]['factors']): string =>
-  factors
-    .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .map((x) => x.reason)
-    .join(' · ');
-
-export const moneyRange = (from: string, to: string): string =>
-  fill(t.staffForecasts.range, {
-    from: formatMoney(BigInt(from), { withCurrency: false }),
-    to: formatMoney(BigInt(to)),
-  });
 
 export const reportViews = {
   revenueView,
