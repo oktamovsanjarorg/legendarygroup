@@ -272,7 +272,7 @@ export const MS22_Empty: Story = {
 };
 const actions = (l: LessonDto): LessonActionsProps => ({
   lesson: l,
-  can: lessonActions(l, '2026-11-26'),
+  can: lessonActions(l, '2026-11-26', new Date('2026-11-26T18:00:00+05:00')),
   tells: true,
   busy: false,
   onAttendance: noop,

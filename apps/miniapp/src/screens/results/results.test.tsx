@@ -1,7 +1,7 @@
 import { resultsMessages as r } from '@lg/i18n';
 import { TelegramProvider } from '@lg/ui-tg';
 import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { spanRange } from '../../data/results.js';
@@ -130,7 +130,7 @@ describe('T-214 natijalar ekranlari', () => {
     expect(onSend).toHaveBeenCalledOnce();
   });
 
-  it('fayl (T-224): MainButton → darhol botga, menyusiz', () => {
+  it('fayl (T-224): sahifadagi bitta tugma → darhol botga, pastda ikkinchisi yoʻq', () => {
     const onSend = vi.fn();
     const wa = wrap(
       <JournalView
@@ -141,8 +141,8 @@ describe('T-214 natijalar ekranlari', () => {
         onTest={noop}
       />,
     );
-    expect(wa.MainButton.params.text).toBe(r.ui.bot);
-    act(() => wa.MainButton.click());
+    expect(wa.MainButton.params.is_visible).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: r.ui.bot }));
     expect(onSend).toHaveBeenCalledOnce();
   });
 

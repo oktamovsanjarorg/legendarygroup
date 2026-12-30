@@ -45,12 +45,13 @@ export function useToLesson() {
 function useLessonProps(lesson: LessonDto) {
   const navigate = useNavigate();
   const me = useMe();
-  const today = useClock().today();
+  const clock = useClock();
+  const today = clock.today();
   const call = useStaffCall();
   const params = { id: lesson.id };
   const props: LessonActionsProps = {
     lesson,
-    can: lessonActions(lesson, today),
+    can: lessonActions(lesson, today, clock.now()),
     tells: me.permissions.includes('announcement.send'),
     busy: call.isPending,
     onAttendance: () => void navigate({ to: '/staff/lessons/$id/attendance', params }),
@@ -244,12 +245,25 @@ export function StaffLessonNewPage() {
   );
 }
 
+/** Ochilganda — eng yaqin bayrami bor yil: dekabr oxirida keyingisi. */
+function useHolidayYear(today: string) {
+  const now = Number(today.slice(0, 4));
+  const [picked, setYear] = useState<number | null>(null);
+  const current = useHolidays(now);
+  const next = useHolidays(now + 1);
+  const passed = current.data?.every((h) => h.date < today) && (next.data?.length ?? 0) > 0;
+  const year = picked ?? (passed ? now + 1 : now);
+  const chosen = useHolidays(year);
+  // Yil aniq boʻlguncha joriy yil boʻsh koʻrinib oʻtmasin.
+  return { year, setYear, query: picked === null && next.isPending ? next : chosen };
+}
+
 export function StaffHolidaysPage() {
   const today = useClock().today();
-  const [year, setYear] = useState(() => Number(today.slice(0, 4)));
+  const { year, setYear, query } = useHolidayYear(today);
   const call = useStaffCall();
   return (
-    <QueryView query={useHolidays(year)}>
+    <QueryView query={query}>
       {(items) => (
         <>
           <ErrorNotice error={call.error} />

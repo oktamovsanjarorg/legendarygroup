@@ -31,7 +31,8 @@ export function QuickTestView(p: Props) {
   );
   const [maxScore, setMaxScore] = useState('');
   const test = parseNewTest(title, p.date, maxScore);
-  const draft = useScoreDraft({}, test?.maxScore ?? MAX_TEST_SCORE);
+  const max = test?.maxScore ?? MAX_TEST_SCORE;
+  const draft = useScoreDraft({}, max);
   const ready = test !== null && draft.invalid.size === 0 && draft.items.length > 0;
   useClosingConfirmation(draft.items.length > 0);
   useMainButton({
@@ -67,7 +68,7 @@ export function QuickTestView(p: Props) {
           badMax ? t.testCreate.maxScoreError.replace('{max}', String(MAX_TEST_SCORE)) : undefined
         }
       />
-      {test && <ScoresSection students={p.students} maxScore={test.maxScore} draft={draft} />}
+      <ScoresSection students={p.students} maxScore={max} draft={draft} />
     </main>
   );
 }

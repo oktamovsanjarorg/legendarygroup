@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { markState, perLesson, perStudent } from '../../data/staff-attendance.js';
 import { lessonActions, whenReady } from '../../data/staff-calendar.js';
+import { atTashkent } from '../../data/time.js';
 import { courseForm, courseReady, parseLevels } from '../../data/staff-catalog.js';
 import { HolidaysView } from './holidays.js';
 import { lesson } from './lists-mock.js';
@@ -26,7 +27,8 @@ const c = t.staffCalendar;
 
 describe('MS-22 Darslar kalendari (T-151, BR-5)', () => {
   it('amallar holatga qarab: yopilgan oy darsi bekor/qoplanmaydi, oʻtgan dars koʻchmaydi', () => {
-    const can = (l: typeof lesson, today: string) => lessonActions(l, today);
+    const can = (l: typeof lesson, today: string) =>
+      lessonActions(l, today, new Date(`${today}T23:00:00+05:00`));
     expect(can(lesson, '2026-11-24')).toMatchObject({ cancel: true, move: true, makeup: false });
     expect(can(lesson, '2026-12-01')).toMatchObject({ cancel: false, move: false });
     expect(can({ ...lesson, status: 'done' }, '2026-11-26')).toMatchObject({
@@ -49,7 +51,7 @@ describe('MS-22 Darslar kalendari (T-151, BR-5)', () => {
     const onRestore = vi.fn();
     const props = (l: typeof lesson): LessonActionsProps => ({
       lesson: l,
-      can: lessonActions(l, '2026-11-24'),
+      can: lessonActions(l, '2026-11-24', new Date('2026-11-24T23:00:00+05:00')),
       tells: true,
       busy: false,
       onAttendance: noop,
@@ -62,9 +64,10 @@ describe('MS-22 Darslar kalendari (T-151, BR-5)', () => {
       onRestore,
     });
     wrap(<LessonView {...props(lesson)} />);
-    // Kelajak darsda davomat yoʻq; koʻchirish, oʻrniga ustoz va bekor qilish bor.
+    // Kelajak darsda davomat va baho yoʻq; koʻchirish, oʻrniga ustoz va bekor qilish bor.
     expect(screen.queryByRole('button', { name: c.attendance })).toBeNull();
-    for (const x of [c.move, c.substituteSet, c.cancel, t.grades.open, c.group])
+    expect(screen.queryByRole('button', { name: new RegExp(t.grades.open) })).toBeNull();
+    for (const x of [c.move, c.substituteSet, c.cancel, c.group])
       expect(button(new RegExp(x))).toBeTruthy();
     expect(screen.getByText(c.cancelRowHint)).toBeTruthy();
     cleanup();
@@ -75,6 +78,13 @@ describe('MS-22 Darslar kalendari (T-151, BR-5)', () => {
     fireEvent.click(button(c.restore));
     fireEvent.click(screen.getAllByRole('button', { name: c.restore }).at(-1)!);
     expect(onRestore).toHaveBeenCalledOnce();
+  });
+
+  it('baho — dars boshlanganda chiqadi (boshlanishigacha yoʻq)', () => {
+    const start = atTashkent(lesson.date, lesson.startTime);
+    const grades = (now: Date) => lessonActions(lesson, lesson.date, now).grades;
+    expect(grades(new Date(start.getTime() - 1))).toBe(false);
+    expect(grades(start)).toBe(true);
   });
 
   const cancelView = (audience: CancelAudience, onSave = vi.fn(), unsent = false) => {

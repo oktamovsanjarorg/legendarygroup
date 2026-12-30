@@ -101,8 +101,10 @@ describe('T-569 Dars jadvali (MS-22, BR-5)', () => {
     expect(screen.getByRole('dialog').textContent).toContain(
       'Bugun, 09:00–10:30 · Karimov Anvar · 2-xona',
     );
-    for (const x of [c.attendance, c.move, c.substituteSet, c.cancel, t.grades.open, c.group])
+    for (const x of [c.attendance, c.move, c.substituteSet, c.cancel, c.group])
       expect(box.getByRole('button', { name: new RegExp(x) })).toBeTruthy();
+    // Soat 08:00 — dars hali boshlanmagan.
+    expect(box.queryByRole('button', { name: new RegExp(t.grades.open) })).toBeNull();
     expect(box.getByText(c.cancelRowHint)).toBeTruthy();
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).toBeNull();
