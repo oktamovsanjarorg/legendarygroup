@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.42.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.41.0...legendarygroup-v0.42.0) (2026-12-30)
+
+
+### Features
+
+* **notifications:** T-587 bot xabarlari — tungi qoida, chek va bekor xabari, izoh, ogohlantirish ([#438](https://github.com/oktamovsanjarorg/legendarygroup/issues/438)) ([9b518bf](https://github.com/oktamovsanjarorg/legendarygroup/commit/9b518bf5039907e70be8a5d46d7fc6baf7428a66))
+
 ## [0.41.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.40.0...legendarygroup-v0.41.0) (2026-12-30)
 
 
