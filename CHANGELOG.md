@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.54.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.53.0...legendarygroup-v0.54.0) (2026-12-30)
+
+
+### Features
+
+* **miniapp:** T-597 ustoz va natija sahifalari yangi koʻrinishda ([#468](https://github.com/oktamovsanjarorg/legendarygroup/issues/468)) ([5778874](https://github.com/oktamovsanjarorg/legendarygroup/commit/577887471ba377112deb65f2a5ccb0a996bdb66a))
+
+## [0.53.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.52.0...legendarygroup-v0.53.0) (2026-12-30)
+
+
+### Features
+
+* **miniapp:** T-595 ichki sahifalar 1/6 — oʻquvchi puli (6 sahifa) ([#457](https://github.com/oktamovsanjarorg/legendarygroup/issues/457)) ([277423e](https://github.com/oktamovsanjarorg/legendarygroup/commit/277423e3cffffb84945714d055e6a59544b7b46c))
+
 ## [0.52.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.51.0...legendarygroup-v0.52.0) (2026-12-30)
 
 

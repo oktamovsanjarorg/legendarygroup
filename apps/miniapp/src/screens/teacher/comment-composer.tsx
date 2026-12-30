@@ -1,29 +1,25 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { Segmented, TextArea, useClosingConfirmation, useMainButton } from '@lg/ui-tg';
-import { useState } from 'react';
+import { BottomSheet, PrimaryButton, Segmented, TextArea, useClosingConfirmation } from '@lg/ui-tg';
+import { type ReactNode, useState } from 'react';
 import type { StudentComment } from './student.js';
 
 interface Props {
   studentName: string;
   saving?: boolean;
+  error?: ReactNode;
   onSave: (text: string, visibility: StudentComment['visibility']) => void;
+  onClose: () => void;
 }
 
-/** MT-06 → izoh yozish (FR-GRD-2): ota-onaga ko'rinadigan yoki ichki. */
-export function CommentComposer({ studentName, saving, onSave }: Props) {
+/** MT-06 → izoh yozish (FR-GRD-2) oynada: ota-onaga ko'rinadigan yoki ichki. */
+export function CommentComposer(p: Props) {
   const [text, setText] = useState('');
   const [visibility, setVisibility] = useState<StudentComment['visibility']>('parent');
   const ready = text.trim().length >= 3;
   useClosingConfirmation(text.trim().length > 0);
-  useMainButton({
-    text: t.student.saveComment,
-    onClick: () => onSave(text.trim(), visibility),
-    disabled: !ready,
-    loading: saving,
-  });
   return (
-    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-3">
-      <h1 className="px-1 text-xl font-semibold text-text">{studentName}</h1>
+    <BottomSheet label={t.student.addComment} onClose={p.onClose}>
+      <h2 className="px-1 text-xl font-bold text-text">{p.studentName}</h2>
       <TextArea
         label={t.student.comments}
         placeholder={t.student.commentPlaceholder}
@@ -40,6 +36,13 @@ export function CommentComposer({ studentName, saving, onSave }: Props) {
           { value: 'internal', label: t.student.internal },
         ]}
       />
-    </main>
+      {p.error}
+      <PrimaryButton
+        disabled={!ready || p.saving === true}
+        onClick={() => p.onSave(text.trim(), visibility)}
+      >
+        {t.student.saveComment}
+      </PrimaryButton>
+    </BottomSheet>
   );
 }

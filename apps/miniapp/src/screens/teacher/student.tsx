@@ -1,15 +1,8 @@
 import { formatDateShort, miniappMessages as t } from '@lg/i18n';
-import {
-  AttendanceCalendar,
-  type AttendanceMark,
-  ListItem,
-  Section,
-  StatusChip,
-  useMainButton,
-} from '@lg/ui-tg';
+import { type AttendanceMark, ListItem, Section, StatusChip } from '@lg/ui-tg';
 import { EyeOff, Users } from 'lucide-react';
-import type { ReactNode } from 'react';
 import { AbsenceNote } from '../common/absence-note.js';
+import { Actions, Dots, Stats } from './student-parts.js';
 
 export interface StudentGrade {
   id: string;
@@ -40,6 +33,17 @@ export interface StudentProfile {
   comments: readonly StudentComment[];
 }
 
+/** Yuqoridagi kataklar: joriy oy natijalari va guruhdagi oʻrni. */
+export interface StudentStats {
+  attendancePct: number | null;
+  came: number;
+  marked: number;
+  homeworkPct: number | null;
+  testPct: number | null;
+  /** Reyting maʼlumoti boʻlmasa — `null`. */
+  rank: { place: number; of: number } | null;
+}
+
 interface Props {
   profile: StudentProfile;
   /** Izoh — faqat asosiy ustoz (Q-62). */
@@ -48,9 +52,10 @@ interface Props {
   /** T-214: to'liq hisobot (darsma-dars, testlar, PDF/Excel). */
   onReport?: () => void;
   /** T-222: ota-onani havola bilan taklif qilish (telefon koʻrinmaydi — Q-63). */
-  invite?: ReactNode;
+  onInvite?: () => void;
   /** T-554: ustozning oʻz titul kodi. */
-  titul?: ReactNode;
+  code?: number | null | undefined;
+  stats?: StudentStats | undefined;
 }
 
 /** BR-31a: shu oyda kelmagan darslari va sababi. */
@@ -89,30 +94,23 @@ function Comments({ items }: { items: readonly StudentComment[] }) {
   );
 }
 
-/** MT-06 O'quvchi profili: davomat kalendari, baholar, izohlar. Ota-ona telefoni yo'q (Q-63). */
-export function StudentView({ profile, canComment, onAddComment, onReport, invite, titul }: Props) {
-  useMainButton({ text: t.student.addComment, onClick: onAddComment, visible: canComment });
+/** MT-06 O'quvchi profili: to'rt son, davomat, ishlar, baholar, izohlar. Telefon yo'q (Q-63). */
+export function StudentView(p: Props) {
+  const { profile } = p;
+  const code = p.code ? t.student.titulCode.replace('{code}', String(p.code)) : null;
   return (
     <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6 desk:@container">
       <header className="px-1">
-        <h1 className="text-xl font-semibold text-text">{profile.name}</h1>
-        <p className="text-sm text-text-muted">{profile.groupName}</p>
+        <h1 className="text-2xl font-bold text-text">{profile.name}</h1>
+        <p className="text-sm text-text-muted">
+          {[profile.groupName, code].filter(Boolean).join(' · ')}
+        </p>
       </header>
+      {p.stats && <Stats stats={p.stats} />}
       <div className="flex flex-col gap-4 @xl:grid @xl:grid-cols-2 @xl:items-start @xl:gap-5">
         <div className="flex min-w-0 flex-col gap-4 desk:gap-5">
-          {onReport && (
-            <Section>
-              <ListItem title={t.student.report} chevron onClick={onReport} />
-            </Section>
-          )}
-          {titul}
-          {invite}
-          <section className="flex flex-col gap-1.5">
-            <h2 className="px-1 text-[15px] font-semibold text-text-muted">
-              {t.student.attendance} · {profile.month.title}
-            </h2>
-            <AttendanceCalendar {...profile.month} />
-          </section>
+          <Dots month={profile.month} />
+          <Actions {...p} />
           <Absences items={profile.absences} />
         </div>
         <div className="flex min-w-0 flex-col gap-4 desk:gap-5">
