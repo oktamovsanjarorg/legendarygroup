@@ -39,10 +39,12 @@ export interface RingProps {
   percent?: number | null;
   tone?: RingTone;
   onClick?: () => void;
+  /** Sahifaning yagona soni (test natijasi). */
+  big?: boolean;
 }
 
 /** Halqa: foiz bir qarashda; `percent`siz — doira ichida son. Qiymat doim matn bilan ham. */
-export function Ring({ label, text, percent, tone = 'default', onClick }: RingProps) {
+export function Ring({ label, text, percent, tone = 'default', onClick, big = false }: RingProps) {
   const count = percent === undefined;
   const fill = tone === 'danger' ? 'bg-danger-bg text-danger' : 'bg-surface-alt text-text';
   return (
@@ -53,11 +55,11 @@ export function Ring({ label, text, percent, tone = 'default', onClick }: RingPr
       className="flex min-w-0 flex-col items-center gap-1.5 rounded-xl py-1 enabled:active:opacity-70"
     >
       <span
-        className={`relative grid size-[72px] place-items-center rounded-full ${count ? fill : 'text-text'}`}
+        className={`relative grid place-items-center rounded-full ${big ? 'size-32' : 'size-[72px]'} ${count ? fill : 'text-text'}`}
       >
         {!count && <Arc percent={percent ?? 0} tone={tone} />}
         <span
-          className={`relative font-bold tabular-nums ${count ? 'text-[26px]' : text.length > 5 ? 'text-sm' : 'text-base'}`}
+          className={`relative font-bold tabular-nums ${big ? 'text-3xl' : count ? 'text-[26px]' : text.length > 5 ? 'text-sm' : 'text-base'}`}
         >
           {text}
         </span>

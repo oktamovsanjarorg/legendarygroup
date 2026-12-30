@@ -1,4 +1,5 @@
 import type { AttemptQuestion } from '@lg/contracts';
+import { miniappMessages as t } from '@lg/i18n';
 import type { Answers } from '../../data/attempt-map.js';
 
 const LETTERS = 'abcdef';
@@ -14,10 +15,11 @@ export function QuestionCards(p: {
       {p.questions.map((q) => {
         const value = p.answers[String(q.q)] ?? null;
         return (
-          <li key={q.q} id={`q-${q.q}`} className="scroll-mt-24 rounded-xl bg-surface-alt p-3">
-            <p className="break-words text-base font-semibold text-text">
-              {q.q}. {q.text}
+          <li key={q.q} id={`q-${q.q}`} className="scroll-mt-24 rounded-[18px] bg-bg p-4">
+            <p className="text-sm text-text-muted">
+              {t.onlineTest.questionNo.replace('{q}', String(q.q))}
             </p>
+            <p className="text-lg font-semibold break-words text-text">{q.text}</p>
             {q.imageUrl && (
               <img
                 src={q.imageUrl}
@@ -25,7 +27,7 @@ export function QuestionCards(p: {
                 className="mt-2 max-h-64 w-full rounded-lg object-contain"
               />
             )}
-            <div role="group" aria-label={`${q.q}`} className="mt-2 flex flex-col gap-2">
+            <div role="group" aria-label={`${q.q}`} className="mt-3 flex flex-col gap-2">
               {q.options.map((o, i) => {
                 const l = LETTERS[i] ?? '';
                 const on = value === l;
@@ -35,9 +37,13 @@ export function QuestionCards(p: {
                     type="button"
                     aria-pressed={on}
                     onClick={() => p.onSet({ [String(q.q)]: on ? null : l })}
-                    className={`flex min-h-11 items-start gap-2 rounded-lg border px-3 py-2 text-left text-base ${on ? 'border-link bg-link text-bg' : 'border-border bg-bg text-text'}`}
+                    className={`flex min-h-12 items-center gap-3 rounded-xl border px-3 py-2 text-left text-base text-text ${on ? 'border-primary bg-primary/10' : 'border-border bg-bg'}`}
                   >
-                    <b className="shrink-0 uppercase">{l}</b>
+                    <b
+                      className={`flex size-8 shrink-0 items-center justify-center rounded-full text-sm uppercase ${on ? 'bg-primary text-primary-text' : 'bg-surface-alt text-text-muted'}`}
+                    >
+                      {l}
+                    </b>
                     <span className="min-w-0 break-words">{o}</span>
                   </button>
                 );
