@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef } from 'react';
 import { cx } from './cx.js';
 import { Icon, type IconName } from './icon.js';
+import { tabKeys } from './keys.js';
 
 /** Asosiy tugma. */
 export function Button({
@@ -89,7 +90,13 @@ export function Chips<V extends string>({
 /** Bitta belgili dumaloq tugma. */
 export function IconButton(p: { icon: IconName; label: string; onClick: () => void }) {
   return (
-    <button type="button" className="u-round" aria-label={p.label} onClick={p.onClick}>
+    <button
+      type="button"
+      className="u-round"
+      aria-label={p.label}
+      title={p.label}
+      onClick={p.onClick}
+    >
       <Icon name={p.icon} />
     </button>
   );
@@ -122,6 +129,7 @@ export function SearchBar(props: {
           type="button"
           className={cx('u-find-f', props.filterOn && 'u-find-on')}
           aria-label={props.filterLabel}
+          title={props.filterLabel}
           onClick={props.onFilter}
         >
           <Icon name="filter" />
@@ -156,7 +164,7 @@ export function Strip<V extends string>({
     on.current?.scrollIntoView?.({ inline: 'center', block: 'nearest' });
   }, [selected]);
   return (
-    <div className="u-strip" role="tablist" aria-label={label}>
+    <div className="u-strip" role="tablist" aria-label={label} onKeyDown={tabKeys}>
       {options.map((o) => {
         const active = o.value === selected;
         return (
@@ -166,6 +174,7 @@ export function Strip<V extends string>({
               type="button"
               role="tab"
               aria-selected={active}
+              tabIndex={active ? 0 : -1}
               className={cx('u-strip-b', active && 'u-strip-on')}
               onClick={() => onSelect(o.value)}
             >

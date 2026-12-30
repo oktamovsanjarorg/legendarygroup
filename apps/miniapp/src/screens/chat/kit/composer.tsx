@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type KeyboardEvent } from 'react';
 import { Icon } from './icon.js';
+import { useDeskFocus } from './keys.js';
 
 /** Kompyuter klaviaturasi: Enter yuboradi, Shift+Enter — yangi qator. Telefonda Enter doim yangi qator. */
 const enterSends = (e: KeyboardEvent): boolean =>
@@ -34,6 +35,7 @@ function Clip({
         type="button"
         className="u-inp-clip"
         aria-label={label}
+        title={label}
         disabled={disabled}
         onClick={() => picker.current?.click()}
       >
@@ -57,7 +59,7 @@ function Clip({
 
 /** Yozish joyi: 📎, matn bilan birga o'sadigan maydon va ➤. */
 export function Composer(p: ComposerProps) {
-  const field = useRef<HTMLTextAreaElement>(null);
+  const field = useDeskFocus<HTMLTextAreaElement>();
   const can = !p.busy && (p.ready === true || p.value.trim() !== '');
   useLayoutEffect(() => {
     const el = field.current;
@@ -91,6 +93,7 @@ export function Composer(p: ComposerProps) {
         type="submit"
         className="u-inp-send"
         aria-label={p.sendLabel}
+        title={p.sendLabel}
         disabled={!can}
         // Fokus matnda qolsin: telefonda klaviatura yopilib-ochilmaydi.
         onPointerDown={(e) => e.preventDefault()}

@@ -1,0 +1,123 @@
+/* Xabarlar kompyuterda (≥ 900 px, T-562): bitta sahifa kodi, faqat joylashuv boshqa. Telefonga tegmaydi. */
+@media (min-width: 900px) {
+  /* Yozishma: ota-onada oʻrtadagi ustun, xodimda roʻyxat yonidagi panel */
+  .msg-page {
+    position: static;
+    width: 100%;
+    max-width: 760px;
+    height: var(--pg-h, 100dvh);
+    /* Qobiqning pastki 12 px chekkasi sahifani ortiqcha aylantirmasin */
+    margin-bottom: -12px;
+    padding: 0;
+    border-inline: 1px solid var(--line);
+  }
+  /* Qatorlar oʻqiladigan kenglikda: pufaklar ikki chetga tarqalib ketmaydi */
+  .msg-page :is(.u-chat, .u-chatf) {
+    padding-inline: max(16px, calc((100% - 720px) / 2));
+  }
+  .msg-page .u-bub {
+    max-width: min(80%, 480px);
+  }
+  .msg-page .u-chath-b:not(button) {
+    cursor: default;
+  }
+
+  /* Roʻyxat va suhbat yonma-yon, har biri alohida aylanadi */
+  .lg-chat-split .msg-page {
+    max-width: none;
+    height: min(100%, var(--pg-h, 100%));
+    margin: 0;
+    border: 0;
+  }
+  .lg-chat-split .msg-list {
+    height: 100%;
+    min-height: 0;
+  }
+  .lg-chat-split .msg-rows {
+    overflow-y: auto;
+  }
+  .lg-chat-split .u-pickbar {
+    position: static;
+  }
+
+  /* Papkalar: sichqonchada yonga surish noqulay — hammasi koʻrinadi, sigʻmasa ikki qatorda */
+  .msg-list .u-strip {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 14px;
+    overflow: visible;
+  }
+  .msg-list .u-strip-b {
+    min-height: 32px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--bg);
+    font-size: 14px;
+  }
+  .msg-list .u-strip-on {
+    background: var(--soft);
+    color: var(--softT);
+  }
+
+  /* Oynalar — oʻrtada */
+  .msg-fon .u-sheet {
+    top: 0;
+    width: min(480px, calc(100% - 48px));
+    height: fit-content;
+    margin: auto;
+    border: 0;
+    border-radius: 16px;
+    outline: 0;
+    box-shadow: 0 24px 64px rgb(15 23 42 / 0.28);
+  }
+  .msg-new-list {
+    height: min(60vh, 520px);
+  }
+  .msg-fon .u-toast {
+    left: auto;
+    bottom: 84px;
+    max-width: 420px;
+  }
+}
+
+/* Klaviatura bilan yurganda qayerda turgani koʻrinadi */
+.msg-fon :is(button, a):focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .msg-fon .u-btn:not(:disabled):hover,
+  .msg-fon .u-pickbar-go:not(:disabled):hover {
+    filter: brightness(1.08);
+  }
+  .msg-fon
+    :is(
+      .u-round,
+      .u-sheet-x,
+      .u-find-f,
+      .msg-act,
+      .u-inp button:not(:disabled),
+      button.u-row
+    ):hover {
+    background: var(--tint);
+  }
+  .msg-fon :is(.u-round, .u-sheet-x, .msg-act, .u-inp button) {
+    border-radius: 50%;
+  }
+  .msg-fon .u-find-f {
+    border-radius: 12px;
+  }
+  .msg-fon .u-strip-b:not(.u-strip-on):hover,
+  .msg-fon .u-seg button:hover {
+    color: var(--ink);
+  }
+  .msg-fon .u-chips button:hover,
+  .msg-fon .msg-tag:hover {
+    filter: brightness(0.96);
+  }
+  .msg-fon :is(.msg-waiting button, .u-bub-act, .u-pickbar button:not(.u-pickbar-go)):hover {
+    text-decoration: underline;
+  }
+}

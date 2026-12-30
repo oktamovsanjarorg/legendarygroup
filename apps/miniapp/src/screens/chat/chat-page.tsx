@@ -2,6 +2,7 @@ import { useTyping } from '@lg/ui-tg';
 import { type ReactNode, useRef } from 'react';
 import { ChatHead, ChatLog } from './kit/index.js';
 import './messages.css';
+import './desk.css';
 import { usePageBox } from './use-page-box.js';
 import { useStick } from './use-stick.js';
 

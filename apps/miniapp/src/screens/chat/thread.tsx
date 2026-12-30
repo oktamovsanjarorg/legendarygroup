@@ -55,7 +55,13 @@ function Actions({ phone, onOpen }: { phone: string | null; onOpen?: (() => void
         </a>
       ) : null}
       {onOpen ? (
-        <button type="button" className="msg-act" aria-label={c.card} onClick={onOpen}>
+        <button
+          type="button"
+          className="msg-act"
+          aria-label={c.card}
+          title={c.card}
+          onClick={onOpen}
+        >
           <Icon name="person" />
         </button>
       ) : null}

@@ -1,6 +1,8 @@
 import { type ReactNode, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useSheetBack } from '../../../sheet-back.js';
 import { Icon } from './icon.js';
+import { useDialogFocus } from './keys.js';
 
 /** iOS'da klaviatura sahifani qisqartirmaydi: oyna uning ustiga koʻtariladi. */
 function useAboveKeyboard() {
@@ -23,7 +25,10 @@ function useAboveKeyboard() {
   return box;
 }
 
-/** Pastdan chiqadigan oyna. Fon, ✕, Escape va Telegram «Orqaga» — yopadi. */
+/**
+ * Pastdan chiqadigan, kompyuterda oʻrtadagi oyna. Fon, ✕, Escape va Telegram «Orqaga» — yopadi.
+ * `body`da chiziladi: roʻyxat paneli ichida qolsa yuqori panel uning ustida turardi.
+ */
 export function Sheet({
   title,
   onClose,
@@ -36,16 +41,25 @@ export function Sheet({
   children: ReactNode;
 }) {
   const box = useAboveKeyboard();
+  const dialog = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialog);
   useSheetBack(onClose);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
-  return (
-    <div className="u-overlay" ref={box}>
+  return createPortal(
+    <div className="msg-fon u-overlay" ref={box}>
       <button type="button" className="u-dim" aria-hidden="true" tabIndex={-1} onClick={onClose} />
-      <div className="u-sheet" role="dialog" aria-modal="true" aria-label={title}>
+      <div
+        ref={dialog}
+        className="u-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        tabIndex={-1}
+      >
         <header className="u-sheet-h">
           <div>
             <h3>{title}</h3>
@@ -56,6 +70,7 @@ export function Sheet({
         </header>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

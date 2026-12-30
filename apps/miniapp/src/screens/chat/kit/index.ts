@@ -11,6 +11,7 @@ export * from './composer.js';
 export * from './controls.js';
 export * from './cx.js';
 export * from './icon.js';
+export { rowKeys } from './keys.js';
 export * from './parts.js';
 export * from './pick-bar.js';
 export * from './sheet.js';

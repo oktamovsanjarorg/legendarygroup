@@ -15,21 +15,6 @@
 .msg-page[data-typing] .u-chatf {
   padding-bottom: 8px;
 }
-@media (min-width: 900px) {
-  .msg-page {
-    position: static;
-    width: 100%;
-    height: calc(100dvh - 80px);
-    max-width: none;
-    padding: 0;
-  }
-  .msg-page .u-bub {
-    max-width: 60%;
-  }
-  .msg-page .u-chath-b:not(button) {
-    cursor: default;
-  }
-}
 
 /* Chat ro'yxati — Ustoz platformasidan 1 ga 1 (T-562): karta va ramkasiz, birinchi ko'rinadigani — chatlar. */
 .msg-list {
@@ -111,34 +96,6 @@
   background: var(--card);
 }
 
-/* Kompyuter: roʻyxat va suhbat yonma-yon, har biri alohida aylanadi */
-.lg-chat-split .msg-page {
-  height: 100%;
-}
-.lg-chat-split .msg-list {
-  height: 100%;
-  min-height: 0;
-}
-.lg-chat-split .msg-rows {
-  overflow-y: auto;
-}
-.lg-chat-split .u-pickbar {
-  position: static;
-}
-@media (min-width: 900px) {
-  .msg-fon .u-sheet {
-    top: 0;
-    width: min(480px, 100%);
-    height: fit-content;
-    margin: auto;
-    border-radius: 16px;
-  }
-  .msg-fon .u-toast {
-    left: auto;
-    bottom: 84px;
-    max-width: 420px;
-  }
-}
 .msg-pick {
   display: grid;
   height: 100%;

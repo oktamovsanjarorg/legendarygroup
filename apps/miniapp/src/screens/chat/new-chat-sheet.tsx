@@ -2,7 +2,7 @@ import type { ChatInboxRow } from '@lg/contracts';
 import { miniappMessages } from '@lg/i18n';
 import { type GroupName, PersonLine } from './chat-rows.js';
 import { byName, personKey, searchInbox } from './inbox-model.js';
-import { Note, SearchBar, Sheet } from './kit/index.js';
+import { Note, rowKeys, SearchBar, Sheet } from './kit/index.js';
 import type { SearchState } from './inbox.js';
 
 const c = miniappMessages.chat;
@@ -27,7 +27,7 @@ export function NewChatSheet({
     : [...people].sort(byName);
   return (
     <Sheet title={c.newChat} onClose={onClose} closeLabel={c.inbox.cancelSelect}>
-      <div className="msg-new">
+      <div className="msg-new" onKeyDown={rowKeys}>
         <SearchBar
           query={query}
           onQuery={search.onQuery}

@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { miniappMessages } from '@lg/i18n';
 import { Button, EmptyState, SkeletonRows } from './kit/index.js';
 import './messages.css';
+import './desk.css';
 
 const c = miniappMessages.chat;
 

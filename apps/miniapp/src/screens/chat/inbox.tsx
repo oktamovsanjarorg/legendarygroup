@@ -18,8 +18,9 @@ import {
   isFiltered,
   searchInbox,
 } from './inbox-model.js';
-import { EmptyState, Icon, IconButton, SearchBar, Strip } from './kit/index.js';
+import { EmptyState, Icon, IconButton, rowKeys, SearchBar, Strip } from './kit/index.js';
 import './messages.css';
+import './desk.css';
 import { NewChatSheet } from './new-chat-sheet.js';
 import type { SendMany } from './send-sheet.js';
 import { type Selection, useSelection } from './use-selection.js';
@@ -82,7 +83,7 @@ export function InboxView(p: InboxProps) {
     ? searchInbox(linked, query, groupName, search.found)
     : filterInbox(data.items, filter);
   return (
-    <section className="msg-fon msg-list" data-testid="screen-chat">
+    <section className="msg-fon msg-list" data-testid="screen-chat" onKeyDown={rowKeys}>
       {pick.selecting ? pick.bar(shown) : <InboxHead onNew={() => show('new')} />}
       <Finder {...view} onOpen={() => show('filter')} />
       <Rows {...view} shown={shown} pick={pick} groupName={groupName} />
