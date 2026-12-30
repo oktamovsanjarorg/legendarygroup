@@ -1888,3 +1888,8 @@
 - **Bajarildi:** `score-file/` (`readScoreFile`) — sarlavha istalgan qatorda (ikki qavatli ham), ortiqcha va almashgan ustunlar, familiya/ism alohida, kirill, formula, bir nechta varaq, sarlavhasiz jadval, titul skaneri eksporti («Reports»). Tartib raqami kod deb olinmaydi. Ustun aniq boʻlmasa — `TEST_FILE_…` (400) tushunarli matn bilan. Bot orqali yuborilgan fayl ham shu funksiyadan foydalanadi.
 - **Koʻrib chiqish:** sahifa oʻzgarmagan, yozuvlar aniqroq: nega soʻralyapti (kod zid / boshqa guruhda), nega saqlanmaydi (arxivda, boshqa guruhda, ikki marta…) va fayldagi ball; fayldagi sana test sanasidan farq qilsa — aytiladi.
 - Testlar: `student-match.test.ts`, `read.test.ts`, `test-import.int.test.ts`, `tests-map.test.ts`.
+
+### ✅ T-584 · Moliya, administrator koʻrinishi: qarz kartasi va ixcham qarzdor qatori
+
+- **Sabab (egasi, 2026-12-30):** administrator Moliyasini telefonda koʻrib chiqish; maket tasdiqlandi. **Talablar:** FR-FIN-3, MS-08, MS-27 · **Bajaruvchi:** Claude
+- **Qilindi:** `finance.view` yoʻq xodimda koʻk karta (jami qarz, nechta kishi) va 6 tagacha qarzdor (direktorda 3); qarzdor qatori ikki qatorli — Moliya va Qarzdorlarda bir xil; 3 va 5 ta tezkor tugma tor telefonda ham boʻsh katak qoldirmaydi; koʻk kartadagi katta son tor telefonda qirqilmaydi.
