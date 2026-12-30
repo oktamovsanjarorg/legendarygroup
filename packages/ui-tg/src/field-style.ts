@@ -5,7 +5,7 @@
 export const FIELD_LABEL = 'px-1 text-sm font-medium text-text-muted';
 
 export const FIELD_BOX =
-  'rounded-xl border border-border bg-surface text-base text-text outline-none transition-colors placeholder:text-text-muted focus:border-primary focus:bg-bg focus:ring-2 focus:ring-primary/20 aria-invalid:border-danger';
+  'rounded-xl border border-border bg-surface desk:bg-bg text-base text-text outline-none transition-colors placeholder:text-text-muted focus:border-primary focus:bg-bg focus:ring-2 focus:ring-primary/20 aria-invalid:border-danger';
 
 /** Ichida `input` bo'lgan konteyner (summa maydoni). */
 export const FIELD_WRAP =

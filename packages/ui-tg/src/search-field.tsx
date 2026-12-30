@@ -13,7 +13,7 @@ interface Props {
 /** Qidiruv maydoni (MS-04): `type=search`, tozalash tugmasi; normalizatsiya — chaqiruvchida (normalizeUz). */
 export function SearchField({ value, placeholder, clearLabel, onChange, action }: Props) {
   return (
-    <div className="flex min-h-11 items-center gap-2 rounded-xl bg-bg px-3">
+    <div className="flex min-h-11 items-center gap-2 rounded-xl bg-bg px-3 desk:border desk:border-border">
       <Search className="size-5 shrink-0 text-text-muted" aria-hidden />
       <input
         type="search"

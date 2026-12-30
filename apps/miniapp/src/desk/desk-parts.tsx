@@ -75,6 +75,8 @@ export function UserCard(p: { name: string; role: RoleCode; onSettings: () => vo
 export function TopBar(p: {
   /** Orqaga (T-246): to'liq ekranda Telegram tugmasi ko'zga tashlanmaydi. `null` — bosh sahifa. */
   onBack: (() => void) | null;
+  /** Qidiruv yoʻq rolda (oʻquvchi, ota-ona) — ochiq boʻlim nomi. */
+  title?: string | undefined;
   /** «Ctrl» yoki «⌘». */
   mod: string;
   /** Yoʻq boʻlsa — qidiruv koʻrinmaydi (oʻquvchi, ota-ona). */
@@ -108,6 +110,7 @@ export function TopBar(p: {
           </kbd>
         </button>
       )}
+      {p.title && <span className="truncate text-[15px] font-semibold text-text">{p.title}</span>}
       <span className="flex-1" />
       {p.onAssistant && (
         <button

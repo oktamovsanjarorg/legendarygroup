@@ -1,5 +1,6 @@
 import { miniappMessages as t } from '@lg/i18n';
 import {
+  activeItem,
   type Command,
   CommandPalette,
   LoadingState,
@@ -130,6 +131,10 @@ export function DeskShell(p: DeskShellProps) {
   );
   // Yordamchi sahifasining o'zida panel kerak emas.
   const panel = assistant && p.path !== ASSISTANT_PATH;
+  const current = activeItem(p.side, p.path);
+  const title = tools.onSearch
+    ? undefined
+    : p.side.flatMap((g) => g.items).find((i) => i.to === current)?.label;
 
   return (
     <div className="group/desk flex min-h-screen" data-panel={panel || undefined}>
@@ -147,7 +152,7 @@ export function DeskShell(p: DeskShellProps) {
         }
       />
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar onBack={p.onBack} mod={mod} assistant={panel} {...tools} />
+        <TopBar onBack={p.onBack} title={title} mod={mod} assistant={panel} {...tools} />
         <div className="min-w-0 flex-1">{p.children}</div>
       </div>
       {panel && <Assistant onClose={() => setAssistant(false)} />}

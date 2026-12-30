@@ -10,8 +10,9 @@ import { TAB_BAR_SPACE } from './tab-bar.js';
 export const ACTION_BAR_TYPING_SPACE = '72px';
 
 const base =
-  'flex h-14 min-w-0 items-center justify-center rounded-[15px] font-semibold outline-offset-2 focus-visible:outline-2 focus-visible:outline-primary';
-const label = 'text-[clamp(14px,4.2vw,16.5px)] leading-[1.15] text-balance';
+  'flex h-14 desk:h-11 desk:rounded-[14px] min-w-0 items-center justify-center rounded-[15px] font-semibold outline-offset-2 focus-visible:outline-2 focus-visible:outline-primary';
+const label =
+  'desk:text-[15px] desk:whitespace-nowrap desk:px-5 text-[clamp(14px,4.2vw,16.5px)] leading-[1.15] text-balance';
 
 /** Avval klaviatura yopiladi, keyin sahifaning amali bajariladi (oyna klaviatura ostida qolmasin). */
 function press(button: BottomButtonState) {
@@ -72,13 +73,16 @@ function useActions(): { alone: boolean; buttons: ReactNode } {
   };
 }
 
-/** Kompyuter: suzmaydi, mazmun ustunining oxirida yopishib turadi. Tugma yoʻq — qator ham yoʻq. */
+/**
+ * Kompyuter: mazmun ortidan, chapda, oʻz enida (uzun sahifada pastda koʻrinib turadi). Tugma yoʻq —
+ * qator ham yoʻq.
+ */
 export function DeskActionBar() {
   const { buttons } = useActions();
   if (!buttons) return null;
   return (
-    <div className="sticky bottom-0 z-10 border-t border-border bg-surface px-4 py-3">
-      <div className="mx-auto flex w-full max-w-md gap-2">{buttons}</div>
+    <div className="sticky bottom-0 z-10 bg-surface px-[30px] py-3">
+      <div className="flex w-fit max-w-full gap-2 [&>button]:min-w-44">{buttons}</div>
     </div>
   );
 }

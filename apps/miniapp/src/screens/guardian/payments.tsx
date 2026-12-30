@@ -1,7 +1,9 @@
 import { formatDateShort, formatMoney, miniappMessages as t } from '@lg/i18n';
-import { ListItem, MoneyText, Section, ToneIcon } from '@lg/ui-tg';
+import { ListItem, MoneyText, Section, ToneIcon, useWide } from '@lg/ui-tg';
 import { Check, CircleAlert, Clock3, FileText } from 'lucide-react';
 import { dayText } from '../../data/test-when.js';
+import { useNarrowList } from '../../desk/pane.js';
+import { PaymentsDesk } from './payments-desk.js';
 
 export interface PaymentRow {
   id: string;
@@ -27,7 +29,7 @@ const p = t.payments;
 const dueDay = (i: Invoice) => dayText(i.dueDate.toISOString());
 
 /** «Dekabr, 2026 · 16 kun oʻtdi» yoki «… · 10-dekabrgacha». */
-function debtNote(invoices: readonly Invoice[], now: Date): string {
+export function debtNote(invoices: readonly Invoice[], now: Date): string {
   const open = invoices.filter((i) => i.paid < i.amount);
   const oldest = [...open].sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime())[0];
   if (!oldest) return '';
@@ -71,7 +73,7 @@ function BalanceCard({ debt, note, onPay }: { debt: bigint; note: string; onPay:
 const paidText = (r: PaymentRow | undefined) =>
   r ? `${p.paid} · ${dayText(r.date.toISOString())}, ${p.methods[r.method]}` : p.paid;
 
-function monthSubtitle(i: Invoice): string {
+export function monthSubtitle(i: Invoice): string {
   if (i.paid >= i.amount) return paidText(i.receipt);
   if (i.paid > 0n) return p.partial.replace('{paid}', formatMoney(i.paid));
   return (i.overdue ? p.wasDue : p.dueBy).replace('{day}', dueDay(i));
@@ -150,7 +152,7 @@ function Others({ rows, onReceipt, openNo }: ReceiptProps & { rows: readonly Pay
   );
 }
 
-interface Props {
+export interface Props {
   childName: string;
   /** BR-20: > 0 — qarz. */
   debt: bigint;
@@ -166,8 +168,11 @@ interface Props {
 
 /** MG-05 Toʻlovlar (FR-PAY-7, T-611): qarz, soʻng oylar roʻyxati; har chek ochiladi. */
 export function PaymentsView(props: Props) {
+  const wide = useWide();
+  const narrow = useNarrowList();
   const shown = new Set(props.invoices.map((i) => i.receipt?.id));
   const others = props.payments.filter((r) => !shown.has(r.id));
+  if (wide && !narrow) return <PaymentsDesk {...props} others={others} />;
   return (
     <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-6 desk:max-w-2xl">
       <header className="px-1">

@@ -32,7 +32,7 @@ const cellClass = (on: boolean, now: boolean) =>
 /** Hafta qatori (MT-09): Du…Ya, tanlangan kun, bugun, darsli kunlarda nuqta(lar). */
 export function DayStrip({ days, selected, today, onSelect }: StripProps) {
   return (
-    <div className="-mx-1.5 grid grid-cols-7">
+    <div className="-mx-1.5 grid grid-cols-7 desk:mx-0 desk:w-full desk:max-w-[28rem]">
       {days.map((d, i) => {
         const on = d.date === selected;
         const now = d.date === today;

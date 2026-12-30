@@ -9,7 +9,9 @@ import {
   StatusChip,
   ToneIcon,
   ToneMark,
+  useWide,
 } from '@lg/ui-tg';
+import { PayrollDesk } from './payroll-desk.js';
 import { Check, Clock3 } from 'lucide-react';
 import { groupTones } from '../../data/group-tones.js';
 import { shortNames } from '../../data/student-pages.js';
@@ -37,7 +39,7 @@ export function PayrollChip({ state }: { state: PayrollState }) {
   return <StatusChip tone={CHIP[state].tone}>{CHIP[state].label}</StatusChip>;
 }
 
-interface ListProps {
+export interface ListProps {
   months: readonly PayrollMonth[];
   onOpen: (m: PayrollMonth) => void;
   /** T-521: shu oy oʻz guruhlari tushumi (BR-49). */
@@ -114,8 +116,22 @@ function Past({
 }
 
 /** MT-18 Oyligim (FR-SAL-4, T-557, T-601): faqat oʻz hisobi — oxirgi oy, guruhlar tushumi, oldingi oylar. */
-export function PayrollView({ months, onOpen, revenue, rate, opened }: ListProps) {
+export function PayrollView(p: ListProps) {
+  const { months, onOpen, revenue, rate, opened } = p;
   const [last, ...past] = months;
+  const wide = useWide();
+  const sheet = opened && (
+    <BottomSheet label={opened.title} onClose={opened.onClose} cards>
+      {opened.detail && <PayrollDetailView d={opened.detail} />}
+    </BottomSheet>
+  );
+  if (wide)
+    return (
+      <>
+        <PayrollDesk {...p} />
+        {sheet}
+      </>
+    );
   return (
     <Screen title={t.teacherMore.payroll}>
       {last ? (
@@ -130,11 +146,7 @@ export function PayrollView({ months, onOpen, revenue, rate, opened }: ListProps
           past.length > 0 && <Past months={past} year={last.period.slice(0, 4)} onOpen={onOpen} />
         }
       />
-      {opened && (
-        <BottomSheet label={opened.title} onClose={opened.onClose} cards>
-          {opened.detail && <PayrollDetailView d={opened.detail} />}
-        </BottomSheet>
-      )}
+      {sheet}
     </Screen>
   );
 }

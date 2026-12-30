@@ -186,7 +186,7 @@ const Detail = ({ full }: { full: boolean }) =>
     </div>
   ) : (
     <div className="flex min-h-full flex-col">
-      <div className="mx-auto w-full max-w-3xl flex-1 px-4 py-3">
+      <div className="w-full max-w-3xl px-4 py-3">
         <Outlet />
       </div>
       <DeskActionBar />
@@ -208,7 +208,7 @@ function useShowSelected(path: string | null) {
 }
 
 /** Kompyuterda sahifa eni: hamma joyda chapdan boshlanadi, eng ko'pi 1440 px. */
-export const PAGE_WIDTH = 'w-full max-w-[1440px] grow px-4 py-3';
+export const PAGE_WIDTH = 'w-full max-w-[1440px] px-4 py-3';
 
 const PANE = 'sticky top-14 h-[calc(100vh-3.5rem)] shrink-0 overflow-y-auto border-r border-border';
 /** Roʻyxat kengligi ekranga qarab: 1024 px da tafsilotga ham joy qoladi. */

@@ -23,20 +23,26 @@ export interface WeekGridProps {
   days: readonly string[];
   today: string;
   lessons: readonly GridLesson[];
-  onOpen: (id: string) => void;
+  /** Yoʻq boʻlsa — dars kartasi bosilmaydi (oʻquvchi, ota-ona). */
+  onOpen?: ((id: string) => void) | undefined;
 }
 
 const slot = (l: GridLesson) => `${l.start}–${l.end}`;
 
-function Card({ l, onOpen }: { l: GridLesson; onOpen: (id: string) => void }) {
+const openProps = (l: GridLesson, onOpen: (id: string) => void) => ({
+  type: 'button' as const,
+  onClick: () => onOpen(l.id),
+  'aria-label': `${l.start} · ${l.title}${l.off ? `, ${t.staffAttendance.cancelled}` : ''}`,
+});
+
+function Card({ l, onOpen }: { l: GridLesson; onOpen: WeekGridProps['onOpen'] }) {
   const color = l.off || !l.tone ? undefined : TONE_COLORS[l.tone];
+  const Box = onOpen ? 'button' : 'div';
   return (
-    <button
-      type="button"
-      onClick={() => onOpen(l.id)}
-      aria-label={`${l.start} · ${l.title}${l.off ? `, ${t.staffAttendance.cancelled}` : ''}`}
+    <Box
+      {...(onOpen && openProps(l, onOpen))}
       style={color ? { borderLeftColor: color, backgroundColor: `${color}1c` } : undefined}
-      className={`flex w-full min-w-0 flex-col items-start gap-0.5 rounded-xl border-l-[3px] px-1 py-1.5 text-left hover:brightness-95 @min-[860px]:border-l-4 @min-[860px]:px-2.5 ${color ? '' : 'border-l-border bg-surface'} ${l.now ? 'ring-2 ring-primary' : ''}`}
+      className={`flex w-full min-w-0 flex-col items-start gap-0.5 rounded-xl border-l-[3px] px-1 py-1.5 text-left ${onOpen ? 'hover:brightness-95' : ''} @min-[860px]:border-l-4 @min-[860px]:px-2.5 ${color ? '' : 'border-l-border bg-surface'} ${l.now ? 'ring-2 ring-primary' : ''}`}
     >
       <span
         className={`text-xs leading-snug font-semibold break-words @min-[860px]:text-[15px] ${l.off ? 'text-text-muted line-through' : 'text-text'}`}
@@ -53,7 +59,7 @@ function Card({ l, onOpen }: { l: GridLesson; onOpen: (id: string) => void }) {
       ))}
       {l.off && <span className="text-xs text-danger">{t.staffAttendance.cancelled}</span>}
       {l.now && <span className="text-xs font-semibold text-link">{t.staffCalendar.now}</span>}
-    </button>
+    </Box>
   );
 }
 

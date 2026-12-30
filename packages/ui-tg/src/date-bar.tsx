@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 const STEP =
-  'grid size-[46px] shrink-0 place-items-center rounded-[14px] bg-primary/10 text-link active:bg-primary/20 disabled:opacity-35';
+  'grid size-[46px] desk:size-11 shrink-0 place-items-center rounded-[14px] bg-primary/10 text-link active:bg-primary/20 disabled:opacity-35';
 
 export interface DateBarProps {
   /** «Seshanba, 29-dekabr». */
@@ -37,7 +37,7 @@ export function DateBar(p: DateBarProps) {
   const middle = 'flex min-h-[46px] min-w-0 flex-1 flex-col justify-center text-center text-text';
   return (
     <div
-      className={`flex items-center gap-2 ${p.plain ? '' : 'rounded-[18px] bg-bg p-[7px] desk:border desk:border-border'}`}
+      className={`flex items-center gap-2 ${p.plain ? '' : 'rounded-[18px] bg-bg p-[7px] desk:w-[22rem] desk:max-w-full desk:border desk:border-border desk:p-1'}`}
     >
       <button
         type="button"

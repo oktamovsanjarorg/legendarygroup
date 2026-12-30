@@ -5,6 +5,8 @@ import { WeekSwitch } from '../staff/calendar-week.js';
 
 export interface ScheduleGridProps extends WeekGridProps {
   range: string;
+  /** Ota-onada — farzand ismi; yoʻq boʻlsa — darslar soni. */
+  sub?: string | undefined;
   showToday: boolean;
   onToday: () => void;
   onWeek: (step: -1 | 1) => void;
@@ -16,7 +18,7 @@ export function ScheduleGridView(p: ScheduleGridProps) {
     <DeskPage>
       <DeskHeader
         title={t.schedule.title}
-        sub={t.deskPages.week.sub.replace('{n}', String(p.lessons.length))}
+        sub={p.sub ?? t.deskPages.week.sub.replace('{n}', String(p.lessons.length))}
       >
         <WeekSwitch label={p.range} showToday={p.showToday} onToday={p.onToday} onWeek={p.onWeek} />
       </DeskHeader>
