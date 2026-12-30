@@ -91,12 +91,13 @@ export function useGroupTags(groupId: string) {
 /**
  * Server qidiruvi, sahifalab (toʻlov uchun). «Oʻquvchilar» roʻyxatining oʻzi — `student-roster.ts`.
  */
-export function useStudentList(f: StudentFilters) {
+export function useStudentList(f: StudentFilters, enabled = true) {
   const api = useApi();
   const q = useDebounced(f.q.trim());
   const filters = { ...f, q };
   return useInfiniteQuery({
     queryKey: ['staff', 'students', filters],
+    enabled,
     initialPageParam: null as string | null,
     placeholderData: keepPreviousData,
     queryFn: async ({ pageParam }) => {

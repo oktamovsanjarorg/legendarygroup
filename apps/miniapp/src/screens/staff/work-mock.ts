@@ -54,6 +54,7 @@ export const pnl: MonthlyPnLSummary = {
   profitMarginBp: 2850,
   expensesByCategory: { rent: '3200000' },
   revenueByMethod: { cash: '6000000', card: '4000000' },
+  payerCount: 26,
 };
 
 export const expense: ExpenseItem = {

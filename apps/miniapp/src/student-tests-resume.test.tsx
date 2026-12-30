@@ -21,7 +21,7 @@ async function openTest(overrides: Record<string, Handler>) {
   wa.storage.set('lg_intro_student', '1');
   render(<App webApp={wa} clock={CLOCK} />);
   fireEvent.click(await screen.findByRole('button', { name: t.tabs.tests }));
-  fireEvent.click(await screen.findByText('Mock test 1'));
+  fireEvent.click(await screen.findByRole('button', { name: m.start }));
   return { wa, calls };
 }
 
@@ -42,8 +42,8 @@ describe('BR-45 testdan chiqib qaytish', () => {
     await screen.findByText(m.saved);
 
     act(() => wa.BackButton.click());
-    await screen.findByText(m.listTitle);
-    fireEvent.click(screen.getByText('Mock test 1'));
+    await screen.findByRole('heading', { name: t.testsHub.title });
+    fireEvent.click(screen.getByRole('button', { name: m.start }));
     await screen.findByText(m.progress.replace('{done}', '1').replace('{total}', '3'));
     await screen.findByRole('button', { name: '1. A' });
     expect(pressed('1. A')).toBe(true);

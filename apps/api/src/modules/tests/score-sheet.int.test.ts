@@ -1,5 +1,6 @@
 import type { AttendanceStatus, TestItem, TestScoreSheet } from '@lg/contracts';
-import { attendance, closeDb, lessons } from '@lg/db';
+import { attendance, closeDb, lessons, teacherStudentCodes } from '@lg/db';
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestsWorld, dayAt, type TestsWorld } from '../../test/tests-fixture.js';
 
@@ -17,6 +18,8 @@ beforeAll(async () => {
   const codes = { groupId: w.g1, items: [{ studentId: ali.id, code: 104 }] };
   const saved = await w.call('PUT', 'teacher-codes', w.teacher.token, codes);
   expect(saved.statusCode, saved.body).toBeLessThan(300);
+  // Kodi hali toʻldirilmagan eski oʻquvchi (T-554: soatlik ish toʻldirguncha)
+  await w.db.delete(teacherStudentCodes).where(eq(teacherStudentCodes.studentId, sami.id));
 });
 afterAll(async () => {
   await closeDb(w.db);
@@ -74,6 +77,8 @@ describe('T-556 ball kiritish varagʻi (FR-GRD-3)', () => {
       absent: false,
     });
     expect(got.students[1]!.code).toBeGreaterThan(10_000);
+    // T-554: guruhga yozilganda kod oʻzi berilgan
+    expect(got.students[2]!.code).toBeLessThan(1000);
   });
 
   it('kelmagan — test kuni shu guruh darslarining hech birida boʻlmagan (sababli ham)', async () => {

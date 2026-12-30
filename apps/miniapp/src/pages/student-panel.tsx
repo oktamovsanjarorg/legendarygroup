@@ -1,20 +1,23 @@
+import type { StudentListRow } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useClock } from '../data/deps.js';
+import { familyLessons } from '../data/family-lessons.js';
+import { homeWeek } from '../data/home-lessons.js';
 import { QueryView } from '../data/query-view.js';
+import { studentStats } from '../data/student-numbers.js';
 import {
   useCurrentStudent,
+  useMonthLessons,
   useStudentResults,
-  useStudentSchedule,
   useStudentToday,
 } from '../data/student-panel.js';
 import { StudentResultsView } from '../screens/student/results.js';
-import { StudentTodayView } from '../screens/student/today.js';
+import { StudentNumbersSection, StudentTodayView } from '../screens/student/today.js';
+import { FamilySchedule } from './family-schedule.js';
 import { isParentRequired, ResultsLocked } from './results-locked.js';
 import { StudentTodayTests, useTodayTests } from './student-today-tests.js';
-import { ScheduleView } from '../screens/teacher/schedule.js';
-import { StudentChatEntry } from './student-chat-entry.js';
 
 /** `/students` boʻsh — Telegram oʻquvchiga bogʻlanmagan (uzilgan) holat. */
 export const NOT_LINKED = {
@@ -36,74 +39,58 @@ export function StudentTodayPage() {
   );
 }
 
-function StudentTodayInner({ student }: { student: { id: string; fullName: string } }) {
+/** BR-52: ota-onasi botda boʻlmasa natija soʻralmaydi — tepadagi yozuv ulashga chaqiradi. */
+const resultsOpen = (s: StudentListRow) => s.guardianTelegram !== false;
+
+/** «Qanday oʻqiyapman» — sonlar kelmasa boʻlim chiqmaydi, darslar baribir koʻrinadi. */
+function TodayNumbers({ studentId }: { studentId: string }) {
+  const navigate = useNavigate();
+  const today = useClock().today();
+  const { data, isError } = useStudentResults(studentId);
+  if (isError && !data) return null;
+  return (
+    <StudentNumbersSection
+      stats={data && studentStats(data, today)}
+      onMore={() => void navigate({ to: '/results' })}
+    />
+  );
+}
+
+function StudentTodayInner({ student }: { student: StudentListRow }) {
   const query = useStudentToday(student.id);
   const navigate = useNavigate();
+  const clock = useClock();
+  const today = clock.today();
+  const [selected, setSelected] = useState(today);
   const tests = useTodayTests();
 
   return (
     <QueryView query={query}>
       {(data) => (
-        <>
-          <StudentTodayView
-            studentName={student.fullName}
-            todayStatus={data.todayStatus}
-            todayLessons={data.todayLessons}
-            nextLesson={data.nextLesson}
-            week={data.week}
-            onSchedule={() => void navigate({ to: '/schedule' })}
-            onAbsence={() => void navigate({ to: '/absence' })}
-            tests={<StudentTodayTests part="open" data={tests} />}
-            lastResult={<StudentTodayTests part="last" data={tests} />}
-          />
-          <StudentChatEntry />
-        </>
-      )}
-    </QueryView>
-  );
-}
-
-/**
- * M-STU-02 Oʻquvchi haftalik dars jadvali sahifasi.
- */
-export function StudentSchedulePage() {
-  const clock = useClock();
-  const [selected, setSelected] = useState(() => clock.today());
-  const studentQuery = useCurrentStudent();
-
-  return (
-    <QueryView query={studentQuery} empty={NOT_LINKED}>
-      {(student) =>
-        student && (
-          <StudentScheduleInner studentId={student.id} selected={selected} onSelect={setSelected} />
-        )
-      }
-    </QueryView>
-  );
-}
-
-function StudentScheduleInner({
-  studentId,
-  selected,
-  onSelect,
-}: {
-  studentId: string;
-  selected: string;
-  onSelect: (date: string) => void;
-}) {
-  const query = useStudentSchedule(studentId, selected);
-
-  return (
-    <QueryView query={query}>
-      {({ days, byDay }) => (
-        <ScheduleView
-          week={days}
+        <StudentTodayView
+          studentName={student.fullName}
+          today={today}
+          days={homeWeek(today, data.lessons)}
           selected={selected}
-          lessons={byDay(selected)}
-          onSelect={onSelect}
-          onOpen={() => undefined}
+          onSelect={setSelected}
+          lessons={familyLessons(data.lessons, data.attendance, clock.now())}
+          onSchedule={() => void navigate({ to: '/schedule' })}
+          onAbsence={() => void navigate({ to: '/absence' })}
+          onChat={() => void navigate({ to: '/chat' })}
+          tests={<StudentTodayTests part="open" data={tests} />}
+          lastResult={<StudentTodayTests part="last" data={tests} />}
+          numbers={resultsOpen(student) && <TodayNumbers studentId={student.id} />}
         />
       )}
+    </QueryView>
+  );
+}
+
+/** M-STU-02 Dars jadvali. */
+export function StudentSchedulePage() {
+  return (
+    <QueryView query={useCurrentStudent()} empty={NOT_LINKED}>
+      {(student) => student && <FamilySchedule studentId={student.id} />}
     </QueryView>
   );
 }
@@ -118,10 +105,10 @@ export function StudentResultsPage() {
     <QueryView query={studentQuery} empty={NOT_LINKED}>
       {(student) =>
         student &&
-        (student.guardianTelegram === false ? (
-          <ResultsLocked studentId={student.id} />
-        ) : (
+        (resultsOpen(student) ? (
           <StudentResultsInner studentId={student.id} />
+        ) : (
+          <ResultsLocked studentId={student.id} />
         ))
       }
     </QueryView>
@@ -130,14 +117,13 @@ export function StudentResultsPage() {
 
 function StudentResultsInner({ studentId }: { studentId: string }) {
   const query = useStudentResults(studentId);
+  const lessons = useMonthLessons(studentId).data;
+  const today = useClock().today();
   if (isParentRequired(query.error)) return <ResultsLocked studentId={studentId} />;
   return (
     <QueryView query={query}>
-      {(data) => (
-        // 41-band: PDF hisobot va «Onlayn testlar» havolalari sahifadan olindi
-        // (testlar — pastki menyuda, hisobot ekrani xodimlar uchun qoladi).
-        <StudentResultsView tests={data.tests} progress={data.progress} />
-      )}
+      {/* 41-band: PDF hisobot va «Onlayn testlar» havolasi yoʻq — testlar pastki menyuda. */}
+      {(data) => <StudentResultsView stats={studentStats({ ...data, lessons }, today)} />}
     </QueryView>
   );
 }

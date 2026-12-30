@@ -22,5 +22,7 @@ export function StudentTodayTests(p: { part: 'open' | 'last'; data: readonly MyO
     return <OpenTestsSection items={openTests(p.data)} nowMs={nowMs} onOpen={open} />;
   }
   const last = lastResult(p.data);
-  return last ? <LastResultSection item={last} onOpen={open} /> : null;
+  return last ? (
+    <LastResultSection item={last} onOpen={open} onAll={() => void navigate({ to: '/tests' })} />
+  ) : null;
 }

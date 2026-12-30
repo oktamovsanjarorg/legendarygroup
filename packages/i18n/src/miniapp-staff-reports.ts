@@ -3,12 +3,14 @@ export const staffReportMessages = {
   staffReports: {
     title: 'Hisobotlar',
     hints: {
-      revenue: 'Oy, joy, fan, ustoz va guruh kesimida',
-      'debt-aging': 'Kim qancha va necha kun qarz',
-      attendance: 'Guruh va ustoz kesimida',
-      cohort: 'Necha foizi oʻqishda qolmoqda',
-      leads: 'Qaysi manbadan qanchasi yozildi',
+      revenue: 'Guruh, ustoz va fan boʻyicha',
+      'debt-aging': 'Kim qancha, necha kun',
+      attendance: 'Guruh va ustoz boʻyicha',
+      cohort: 'Necha foizi oʻqiyapti',
+      leads: 'Qayerdan kelib, nechtasi yozildi',
       'teacher-performance': 'Davomat, saqlanish, baho',
+      forecasts: 'Keyingi oy tushumi',
+      forecastsNoMoney: 'Ketish xavfi, boʻsh joylar',
     },
     groupBy: 'Kesim',
     by: {

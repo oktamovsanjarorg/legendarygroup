@@ -21,6 +21,7 @@ import { BillingBalanceRepository } from './billing-balance.repository.js';
 import { BillingRepository } from './billing.repository.js';
 import { BillingService } from './billing.service.js';
 import { FutureMonthsRepository } from './future-months.repository.js';
+import { BulkRemindersService } from './bulk-reminders.service.js';
 import { DebtRemindersService } from './debt-reminders.service.js';
 import { DebtorsController } from './debtors.controller.js';
 import { DebtorsRepository } from './debtors.repository.js';
@@ -122,6 +123,7 @@ import { StudentBalancesService } from './student-balances.service.js';
     DebtorsRepository,
     DebtorsService,
     DebtRemindersService,
+    BulkRemindersService,
     ReceiptPdfService,
     SubmissionChecksRepository,
     SubmissionsRepository,

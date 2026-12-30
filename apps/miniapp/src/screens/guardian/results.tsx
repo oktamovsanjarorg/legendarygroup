@@ -1,37 +1,22 @@
-import type { ChildCharts } from '../../data/child-charts.js';
-import type { ChildStanding } from '../../data/child-standing.js';
-import { formatDateShort, miniappMessages as t } from '@lg/i18n';
-import {
-  AttendanceCalendar,
-  ChildSwitcher,
-  type ChartPoint,
-  type ChildTab,
-  ListItem,
-  Section,
-} from '@lg/ui-tg';
-import { FileText } from 'lucide-react';
-import type { StudentProfile } from '../teacher/student.js';
+import { miniappMessages as t, monthName } from '@lg/i18n';
+import { ChildSwitcher, type ChildTab, HeroCard } from '@lg/ui-tg';
+import { cameRate, type ChildCharts, type MonthMarks } from '../../data/child-charts.js';
+import { pctText } from '../../data/results-format.js';
+import { AttendanceSection, ChartSection, ResultsGrid } from '../common/progress-cards.js';
+import { type TeacherComment, TeacherComments } from '../common/teacher-comments.js';
 import { OralCard } from './oral-card.js';
-import { AttendanceCard, GradesCard, TestsCard } from './results-cards.js';
 
-export interface ResultTest {
-  id: string;
-  name: string;
-  date: Date;
-  percent: number;
-}
+const r = t.results;
 
 export interface ChildResults {
-  month: StudentProfile['month'];
-  grades: StudentProfile['grades'];
-  /** Faqat `parent` ko'rinishdagi izohlar (02 §3 — ichki izoh ota-onaga yo'q). */
-  comments: readonly { id: string; date: Date; text: string; teacher: string }[];
-  tests: readonly ResultTest[];
-  progress: readonly ChartPoint[];
-  /** 42-band: shu oy davomati, testlar (progress boʻlmasa — `null`); oʻrin yoʻq (Q-42). */
-  standing?: ChildStanding | null;
+  /** Faqat `parent` ko'rinishdagi izohlar (02 §3 — ichki izoh ota-onaga yo'q), yangisidan. */
+  comments: readonly TeacherComment[];
+  /** Testlar oʻrtachasi, %; test yoʻq — `null`. Oʻrin (reyting) ota-onaga berilmaydi (Q-42). */
+  tests: number | null;
   /** 42-band: darsma-dars davomat, baholar va testlar. */
-  charts?: ChildCharts;
+  charts: ChildCharts;
+  /** Belgilar olingan guruh. */
+  groupId?: string | undefined;
 }
 
 interface Props {
@@ -39,112 +24,64 @@ interface Props {
   selected: string;
   onSelect: (id: string) => void;
   data: ChildResults;
-  onTest?: (test: ResultTest) => void;
-  /** T-214: to'liq hisobot — darsma-dars, testlar, PDF/Excel/bot (42-band: ota-onaga berilmaydi). */
-  onReport?: () => void;
-  /** Kalendar va baho/test roʻyxatlari (42-band: ota-onada yashirin, oʻchirilmagan). */
-  details?: boolean;
+  month: MonthMarks | null;
 }
 
-/** Eski batafsil koʻrinish: oy kalendari, testlar va baholar roʻyxati. */
-function DetailSections({ data, onTest }: Pick<Props, 'data' | 'onTest'>) {
+function Hero({ data }: { data: ChildResults }) {
+  const { came, counted } = data.charts;
   return (
-    <>
-      <section className="flex flex-col gap-1.5">
-        <h2 className="px-1 text-[15px] font-semibold text-text-muted">
-          {t.student.attendance} · {data.month.title}
-        </h2>
-        <AttendanceCalendar {...data.month} />
-      </section>
-      <MarksSections data={data} onTest={onTest} />
-    </>
+    <HeroCard
+      cells={[
+        {
+          key: 'attendance',
+          value: pctText(cameRate(data.charts)),
+          label:
+            counted > 0
+              ? r.heroLessons.replace('{came}', String(came)).replace('{all}', String(counted))
+              : r.heroAttendance,
+        },
+        { key: 'tests', value: pctText(data.tests), label: r.heroTests },
+      ]}
+    />
   );
 }
 
-/** Faqat ota-onaga ko'rinadigan ustoz izohlari. */
-function CommentsSection({ comments }: { comments: ChildResults['comments'] }) {
-  if (comments.length === 0) return null;
-  return (
-    <Section title={t.results.teacherComments}>
-      {comments.map((c) => (
-        <li key={c.id} className="flex flex-col gap-1 px-3.5 py-3">
-          <p className="text-base text-text">{c.text}</p>
-          <span className="text-sm text-text-muted">
-            {c.teacher} · {formatDateShort(c.date)}
-          </span>
-        </li>
-      ))}
-    </Section>
-  );
-}
-
-/** Testlar va baholar (bo'sh bo'lsa — bo'lim ko'rinmaydi). */
-function MarksSections({ data, onTest }: Pick<Props, 'data' | 'onTest'>) {
-  return (
-    <>
-      {data.tests.length > 0 && (
-        <Section title={t.results.tests}>
-          {data.tests.map((x) => (
-            <ListItem
-              key={x.id}
-              title={x.name}
-              subtitle={formatDateShort(x.date)}
-              after={
-                <span className="text-base font-semibold tabular-nums text-text">{x.percent}%</span>
-              }
-              chevron={!!onTest}
-              onClick={onTest && (() => onTest(x))}
-            />
-          ))}
-        </Section>
-      )}
-      {data.grades.length > 0 && (
-        <Section title={t.student.grades}>
-          {data.grades.map((g) => (
-            <ListItem
-              key={g.id}
-              title={t.student.gradeKinds[g.kind]}
-              subtitle={formatDateShort(g.date)}
-              after={
-                <span className="text-lg font-semibold tabular-nums text-text">{g.value}</span>
-              }
-            />
-          ))}
-        </Section>
-      )}
-    </>
-  );
-}
-
-/** MG-02 Natijalar (42-band): davomat (darsma-dars), uy vazifasi baholari, testlar, ustoz izohlari. */
+/** MG-02 Natijalar (T-564): davomat va test foizi, oy kunlari, bitta grafik, ustoz izohlari. */
 export function ResultsView(p: Props) {
-  const { data } = p;
+  const { data, month } = p;
+  const name = p.childTabs.find((c) => c.id === p.selected)?.name;
   return (
-    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
-      <ChildSwitcher
-        items={p.childTabs}
-        selected={p.selected}
-        onSelect={p.onSelect}
-        label={t.results.title}
-      />
-      <h1 className="px-1 text-2xl font-bold text-text">{t.results.title}</h1>
-      {p.onReport && (
-        <Section>
-          <ListItem
-            before={<FileText className="size-5" aria-hidden />}
-            title={t.results.fullReport}
-            subtitle={t.results.fullReportHint}
-            chevron
-            onClick={p.onReport}
+    <main className="flex flex-col gap-5 px-3.5 pt-3 pb-6 desk:@container">
+      <div className="flex flex-col gap-3.5">
+        <ChildSwitcher
+          items={p.childTabs}
+          selected={p.selected}
+          onSelect={p.onSelect}
+          label={t.childHome.children}
+        />
+        <header className="px-1">
+          <h1 className="text-2xl font-bold text-text">{r.title}</h1>
+          <p className="text-[15px] break-words text-text-muted">{name}</p>
+        </header>
+        <Hero data={data} />
+      </div>
+      <ResultsGrid
+        attendance={
+          <AttendanceSection
+            title={r.attendanceTitle}
+            note={month ? monthName(month.month) : undefined}
+            month={month}
+            missedInRow={data.charts.missedInRow}
           />
-        </Section>
-      )}
-      {data.charts && <AttendanceCard c={data.charts} />}
-      {data.charts && <GradesCard c={data.charts} />}
-      {data.charts && <TestsCard c={data.charts} />}
-      {data.charts && <OralCard items={data.charts.oral} />}
-      {p.details && <DetailSections data={data} onTest={p.onTest} />}
-      <CommentsSection comments={data.comments} />
+        }
+        chart={<ChartSection c={data.charts} />}
+        rest={
+          <>
+            <OralCard items={data.charts.oral} />
+            <TeacherComments comments={data.comments} />
+          </>
+        }
+      />
     </main>
   );
 }

@@ -8,7 +8,6 @@ import type { FileProps, PeriodProps } from './kit.js';
 import { AttentionView, OverviewView } from './overview.js';
 import { attentionMock, journalMock, overviewMock, studentMock, testMock } from './results-mock.js';
 import { StudentResultsView, TestResultsView } from './student.js';
-import { TeacherOverviewView } from './teacher-overview.js';
 
 const meta: Meta = { title: 'miniapp/Natijalar/MR-01…05 (T-214)' };
 export default meta;
@@ -69,7 +68,8 @@ export const MR01_Empty: Story = {
 /** T-219: ustoz — oʻz guruhlari, 3 raqam va eʼtibor soni; kesimsiz. */
 export const MR01_Teacher: Story = {
   render: () => (
-    <TeacherOverviewView
+    <OverviewView
+      by="group"
       data={overviewMock}
       attention={attentionMock}
       period={PERIOD}

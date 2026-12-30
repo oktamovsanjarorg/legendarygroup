@@ -27,7 +27,7 @@ const cellClass = (on: boolean, now: boolean) =>
     ? 'bg-primary text-primary-text'
     : now
       ? 'bg-primary/10 text-link'
-      : 'text-text active:bg-surface-alt';
+      : 'text-text hover:bg-surface-alt active:bg-surface-alt';
 
 /** Hafta qatori (MT-09): Du…Ya, tanlangan kun, bugun, darsli kunlarda nuqta(lar). */
 export function DayStrip({ days, selected, today, onSelect }: StripProps) {

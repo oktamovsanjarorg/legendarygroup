@@ -52,21 +52,29 @@ export function newStudentProblems(f: NewStudentForm, today: string): NewStudent
 export const newStudentValid = (f: NewStudentForm, today: string): boolean =>
   Object.keys(newStudentProblems(f, today)).length === 0;
 
-/** Guruh va kelgan sana; `firstMonthFull` — faqat «Toʻliq oy» tanlansa (T-532). */
+export interface EnrollExtra {
+  /** Faqat «Toʻliq oy» tanlansa (T-532). */
+  firstMonthFull?: boolean;
+  /** Faqat xodim titul kodini oʻzgartirsa (T-554) — aks holda server oʻzi beradi. */
+  teacherCode?: number | undefined;
+}
+
+/** Guruh va kelgan sana; qoʻshimchalar — faqat standartdan farq qilsa. */
 export const enrollmentOf = (
   f: Pick<NewStudentForm, 'groupId' | 'startDate'>,
-  firstMonthFull: boolean,
+  { firstMonthFull, teacherCode }: EnrollExtra,
 ) => ({
   groupId: f.groupId,
   startDate: f.startDate,
   ...(firstMonthFull ? { firstMonthFull } : {}),
+  ...(teacherCode === undefined ? {} : { teacherCode }),
 });
 
 /** Ekran → API (Q-97): bitta so'rov — o'quvchi, ota-ona, guruh. */
 export function newStudentRequest(
   f: NewStudentForm,
   allowDuplicate: boolean,
-  firstMonthFull = false,
+  extra: EnrollExtra = {},
 ): CreateStudentRequest {
   const gPhone = f.guardianPhone.trim();
   const gName = f.guardianName.trim() || `${f.fullName.trim()} ota-onasi`;
@@ -77,7 +85,7 @@ export function newStudentRequest(
     guardians: gPhone
       ? [{ fullName: gName, phone: gPhone, relation: 'guardian', isPrimary: true }]
       : [],
-    ...(f.groupId ? { enrollment: enrollmentOf(f, firstMonthFull) } : {}),
+    ...(f.groupId ? { enrollment: enrollmentOf(f, extra) } : {}),
     allowDuplicate,
   };
 }

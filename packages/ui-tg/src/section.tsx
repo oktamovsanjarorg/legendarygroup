@@ -22,7 +22,7 @@ export function SectionTitle({
         <button
           type="button"
           onClick={action.onClick}
-          className="-my-2.5 shrink-0 py-2.5 pl-2 text-[15px] font-semibold text-link active:opacity-60"
+          className="-my-2.5 shrink-0 py-2.5 pl-2 text-[15px] font-semibold text-link hover:underline active:opacity-60"
         >
           {action.label}
         </button>
