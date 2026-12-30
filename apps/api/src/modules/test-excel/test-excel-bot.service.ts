@@ -114,7 +114,7 @@ export class TestExcelBotService {
         await this.imports.cancel(actor, v.id);
         return reply(t.cancelled);
       case 'save': {
-        const confirm = { accept: [], picks: [] };
+        const confirm = { accept: [], picks: [], reject: [] };
         const saved = await this.imports.confirm(actor, v.id, confirm, this.audit(actor));
         return this.saved(actor, saved, true);
       }

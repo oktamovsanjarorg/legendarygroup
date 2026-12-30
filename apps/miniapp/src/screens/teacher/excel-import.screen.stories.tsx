@@ -31,6 +31,7 @@ const NOBODY = { matched: [], suggested: [], unmatched: [] };
 /** T-591: ikki guruh bitta faylda, bir xil ismli ikkitadan biri soʻraladi, begona ustozniki. */
 const G1 = 'Kimyo (1-guruh)';
 const G2 = 'Kimyo (2-guruh)';
+const WRITTEN = { rawIdentifier: 'KARIMOVA ZILOLAXON', code: 1042, why: 'name' as const };
 const TWO_GROUPS: Partial<ExcelImportView> = {
   rowCount: 9,
   groups: [
@@ -39,8 +40,27 @@ const TWO_GROUPS: Partial<ExcelImportView> = {
   ],
   groupOptions: [],
   preview: {
-    matched: EXCEL_VIEW.preview.matched.map((m, i) => ({ ...m, groupName: i % 3 ? G2 : G1 })),
-    suggested: [],
+    matched: EXCEL_VIEW.preview.matched.map((m, i) => ({
+      ...m,
+      groupName: i % 3 ? G2 : G1,
+      // Oʻzi topilgan, lekin faylda boshqacha yozilgan
+      ...(i === 1 ? { check: WRITTEN } : {}),
+    })),
+    suggested: [
+      {
+        rowNumber: 8,
+        rawIdentifier: 'Raximova Gavxar',
+        score: 21,
+        sectionScores: [],
+        suggestedStudentId: 's7',
+        suggestedStudentName: 'Rahimova Gavhar',
+        suggestedStudentCode: 207,
+        similarity: 0.8,
+        why: 'code',
+        file: { name: 'Raximova Gavxar', code: 104 },
+        groupName: G1,
+      },
+    ],
     unmatched: [
       {
         rowNumber: 9,

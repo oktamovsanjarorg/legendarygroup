@@ -77,10 +77,14 @@ export const UpdateExcelImportRequest = z
   .strict();
 export type UpdateExcelImportRequest = z.infer<typeof UpdateExcelImportRequest>;
 
-/** `accept` — «Shu bolami?» dagi qatorlar (`rowNumber`); `picks` — bir xil ismlidan tanlangani. */
+/**
+ * `accept` — «Shu bolami?» dagi qatorlar (`rowNumber`); `picks` — bir xil ismlidan tanlangani; `reject` — oʻzi
+ * topilgan, lekin «bu bola emas» deyilgan qatorlar.
+ */
 export const ConfirmExcelImportRequest = z
   .object({
     accept: z.array(z.number().int()).max(5000).default([]),
+    reject: z.array(z.number().int()).max(5000).default([]),
     picks: z
       .array(z.object({ rowNumber: z.number().int(), studentId: z.string().uuid() }).strict())
       .max(5000)

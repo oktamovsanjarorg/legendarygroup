@@ -64,23 +64,36 @@ const loose = (raw: string): string =>
 const OF_FATHER = /(ovich|evich|ovna|evna)$/;
 const CHILD_OF = /^(ogli|ugli|kizi|kiz)$/;
 
+/**
+ * Bir xil hisoblanadigan yozilishlar: `oʻ/o/u`, `y/i`, familiyada `-ov/-ev` (`-ova/-eva`), qoʻsh harf. Faqat
+ * solishtirishda — eslab qolinadigan yozuv (`sorted`) oʻzgarmaydi.
+ */
+const canon = (word: string): string =>
+  word
+    .replace(/u/g, 'o')
+    .replace(/y/g, 'i')
+    .replace(/ev(a?)$/, 'ov$1')
+    .replace(/([a-z])\1+/g, '$1');
+
 export interface NameKey {
-  /** Familiya va ism, tartibsiz; otasining ismi — `father` da. */
+  /** Familiya va ism, tartibsiz (`canon`); otasining ismi — `father` da. */
   name: string;
   /** Otasining ismi (yozilgan boʻlsa). */
   father: string;
-  /** Oʻxshashlikni oʻlchash uchun: hamma soʻz tartiblangan holda. */
+  /** Eslab qolish kaliti (BR-35, T-588): hamma soʻz tartiblangan holda; bazada saqlanadi. */
   sorted: string;
 }
+
+const isFather = (words: readonly string[], i: number): boolean =>
+  OF_FATHER.test(words[i] ?? '') || CHILD_OF.test(words[i + 1] ?? '');
 
 export function nameKey(raw: string): NameKey {
   const words = loose(raw).split(' ').filter(Boolean);
   const father: string[] = [];
   const rest: string[] = [];
   words.forEach((word, i) => {
-    const isFather = OF_FATHER.test(word) || CHILD_OF.test(words[i + 1] ?? '');
     if (CHILD_OF.test(word)) return;
-    (isFather ? father : rest).push(word);
+    (isFather(words, i) ? father : rest).push(canon(word));
   });
   // «Karimovich» yolgʻiz yozilgan boʻlsa — u familiya oʻrnida, tashlab yuborilmaydi.
   const name = rest.length > 0 ? rest : father;
@@ -90,6 +103,19 @@ export function nameKey(raw: string): NameKey {
     sorted: [...words].sort().join(' '),
   };
 }
+
+/** Yozilgani: kirill/lotin, apostrof, katta-kichik va soʻzlar tartibisiz; otasining ismisiz. */
+const written = (raw: string): string => {
+  const words = latinText(raw).split(' ').filter(Boolean);
+  return words
+    .filter((w, i) => !CHILD_OF.test(w) && !isFather(words, i))
+    .sort()
+    .join(' ');
+};
+
+/** Faylda boshqacha yozilgan (q/k, bitta harf…): oʻzi topilgan boʻlsa ham koʻrsatiladi. */
+export const writtenDiffers = (file: string, stored: string): boolean =>
+  written(file) !== written(stored);
 
 /** Bir odamning ismi: familiya va ism bir xil, otasining ismi ikkalasida yozilgan boʻlsa — u ham. */
 export const sameName = (a: NameKey, b: NameKey): boolean =>

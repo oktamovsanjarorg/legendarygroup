@@ -67,15 +67,13 @@ describe('BR-35: kod va ism birga solishtiriladi', () => {
     expect(short(203, 'Aliyev Ali')).toBe('ali:exact_name');
   });
 
-  it('kod boshqa odamniki — jimgina yozilmaydi, ismi boʻyicha taklif', () => {
-    expect(short(102, 'Aliyev Ali')).toBe('ali:?code');
-    expect(short(201, 'Aliyev Ali')).toBe('ali:?code');
-    expect(short(102, 'Umuman Boshqa')).toBe('vali:?code');
+  it('ism aynan bitta bolaniki — kodi boshqaniki boʻlsa ham oʻzi topiladi', () => {
+    expect(short(102, 'Aliyev Ali')).toBe('ali:exact_name');
+    expect(short(201, 'Aliyev Ali')).toBe('ali:exact_name');
   });
 
-  it('ismi biroz boshqacha — kodi mos boʻlsa ham tasdiqlash kerak (aka-uka boʻlishi mumkin)', () => {
-    expect(short(103, 'Qodirov Husan')).toBe('hasan:?name');
-    expect(short(null, 'Valiyev Valijon')).toBe('vali:?name');
+  it('kod bir bolaniki, ism umuman boshqa — soʻraladi', () => {
+    expect(short(102, 'Umuman Boshqa')).toBe('vali:?name');
   });
 
   it('bir xil ismli ikki oʻquvchi: kodi bor — oʻsha, kodsiz — taxmin qilinmaydi', () => {
@@ -84,9 +82,9 @@ describe('BR-35: kod va ism birga solishtiriladi', () => {
     expect(short(101, 'Karimova Nilufar')).toBe('AMBIGUOUS_NAME');
   });
 
-  it('roʻyxatda yoʻq: boshqa guruhda va arxivda ekani aytiladi, umuman yoʻq — topilmadi', () => {
-    expect(short(null, 'Sami Samiyev')).toBe('sami:outside');
-    expect(short(101, 'Samiyev Sami')).toBe('sami:outside');
+  it('boshqa guruhdagi ham soʻralmaydi, arxivda ekani aytiladi, umuman yoʻq — topilmadi', () => {
+    expect(short(null, 'Sami Samiyev')).toBe('sami:exact_name');
+    expect(short(101, 'Samiyev Sami')).toBe('sami:exact_name');
     expect(short(202, 'Eski Oʻquvchi')).toBe('old:outside');
     expect(short(null, 'Umuman Boshqa')).toBe('STUDENT_NOT_FOUND');
     expect(short(777, '')).toBe('STUDENT_NOT_FOUND');

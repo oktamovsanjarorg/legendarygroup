@@ -13,6 +13,8 @@ export const testExcelMessages = {
   archived: '🗄 Arxivda {n} kishi: {names}',
   noScore: '➖ Natijasi yoʻq {n} kishi: {names}',
   more: 'yana {n} kishi',
+  /** Oʻzi topilgan, lekin faylda boshqacha yozilgan yoki kodi mos emas. */
+  differs: '✏️ Faylda boshqacha yozilgan {n} kishi (ilovada koʻrib chiqsa boʻladi): {names}',
   /** Aniqlanmaganlar bor: ular oʻzicha saqlanmaydi. */
   confirmLater: 'Ular saqlanmaydi, ilovada tasdiqlang.',
   /** Ilovada ham shu matn; botda oldiga belgi qoʻyiladi. */

@@ -184,10 +184,11 @@ describe('T-591 bir xil ismli va guruhlar', () => {
   };
 
   it('tanlanmaguncha hech narsa ketmaydi; tanlangani guruhi va yozuvi bilan', () => {
-    expect(excelConfirmBody(p, new Map())).toEqual({ accept: [], picks: [] });
+    expect(excelConfirmBody(p, new Map())).toEqual({ accept: [], picks: [], reject: [] });
     const picked = new Map([[3, 'pick:s2' as const]]);
     expect(excelConfirmBody(p, picked)).toEqual({
       accept: [],
+      reject: [],
       picks: [{ rowNumber: 3, studentId: 's2' }],
     });
     expect(confirmImportBody(p, picked).results).toEqual([
