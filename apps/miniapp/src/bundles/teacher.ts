@@ -17,6 +17,7 @@ export { TeacherQuestionImportPage } from '../pages/teacher-question-import.js';
 export { TeacherQuickTestPage } from '../pages/teacher-quick-test.js';
 export { TeacherTestCreatePage } from '../pages/teacher-test-create.js';
 export { TeacherTestImportPage } from '../pages/teacher-test-import.js';
+export { TeacherExcelImportPage } from '../pages/teacher-excel-import.js';
 export { TeacherOnlineKeyPage, TeacherOnlineTestPage } from '../pages/teacher-online.js';
 export { TeacherPaperAnswersPage } from '../pages/teacher-paper.js';
 export {

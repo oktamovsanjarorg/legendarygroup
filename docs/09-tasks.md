@@ -1899,3 +1899,10 @@
 - **Sabab (egasi, 2026-12-30, uch savolga «Ha»):** muddati kelmagan toʻlov «toʻlanmagan» deyilardi; chek yuborgan ota-onaga ham eslatma borardi; eslatma cheksiz takrorlanardi. **Talablar:** BR-21, BR-9, FR-PAY-7 · **Bajaruvchi:** Claude
 - **Bajarildi:** matn muddatga qarab ikki xil (bir nechta hisobda alohida summa va muddat), qoʻlda va «Boradigan xabar»da ham; cheki tekshiruvdagiga avtomatik eslatma kutadi, qoʻlda «cheki tekshiruvda» koʻrinadi; 28-kundan ota-onaga emas, direktorga bitta roʻyxat (`debt-calls.service.ts`). Migratsiya yoʻq: `payment_reminders.type = call_director`.
 - Testlar: `billing-reminder.test.ts`, `debt-calls.int.test.ts`.
+
+### ✅ T-586 · Xodim Excel faylni botga tashlasa, natijalar oʻzi yoziladi va baholanadi (Rasch ham)
+
+- **Sabab (egasi, 2026-12-30):** «botga shunday faylni yuborsa, oʻzi avtomatik natijalarni aniqlab yozib qoʻyadi, baholab beradi, Rasch boʻyicha ham». **Talablar:** FR-GRD-4, FR-TST-6, BR-34, BR-35, BR-53 · **Bogʻliqlik:** T-583 · **Qaror:** Q-154 · **Bajaruvchi:** Claude
+- **Bajarildi:** `score-file/questions/` — savolli fayllar (skaner eksporti, har variantning oʻz kaliti, kalit qatori yoki varagʻi, bitta katakdagi javoblar). `tests/excel/` — qoralama → koʻrib chiqish → saqlash (`GET/PATCH /tests/excel/:id`, `POST …/confirm`); bot — `test-excel/` va `apps/bot/src/test-excel.ts`. Savolli fayl `mode = online`, `settings.paper` li test boʻlib yoziladi — baholash, Rasch va savollar tahlili onlayn testniki; onlayn ochilmaydi va oʻzi eʼlon qilinmaydi. Migratsiya yoʻq.
+- **Ilova:** MT-08 `/tests/import/:id` (botdagi «Ilovada koʻrish», `imp_`), Exceldan kelgan test sahifasi; «Excel fayldan yuklash» va qogʻoz javoblari ham shu turlarni tushunadi. PDF/Excel jadvalda toʻgʻri javob, Rasch bali va daraja ustunlari.
+- Testlar: `questions.test.ts`, `variants.test.ts`, `excel-import.int.test.ts`, `test-excel-bot.int.test.ts`, `test-excel.test.ts` (bot), `teacher-excel-import.test.tsx`.

@@ -29,6 +29,7 @@ export * from './attendance-grid.js';
 export * from './grades.js';
 export * from './tests.js';
 export * from './online-tests.js';
+export * from './test-excel.js';
 export * from './online-attempts.js';
 export * from './online-questions.js';
 export * from './teacher-codes.js';

@@ -4,7 +4,7 @@ import type {
   GuardianLastTest,
   GuardianTestResult,
 } from '@lg/contracts';
-import type { TestAttemptRow } from '@lg/db';
+import type { TestAttemptRow, TestRow } from '@lg/db';
 import type { Clock } from '@lg/domain';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
@@ -19,6 +19,9 @@ import { TestsRepository } from './tests.repository.js';
 
 const attemptStatus = (s: AttemptStatus | undefined): GuardianAssignedTest['status'] =>
   s === undefined ? 'not_started' : s === 'started' ? 'in_progress' : 'done';
+
+/** T-586: natijasi Exceldan kelgan test xodim «Ota-onalarga yuborish»ni bosguncha ota-onaga koʻrinmaydi. */
+const isHeld = (t: TestRow) => Boolean(t.settings.paper) && t.status !== 'published';
 
 /** T-260/T-261: ota-ona uchun farzandning onlayn test natijalari (doira — `StudentScopeService`). */
 @Injectable()
@@ -36,7 +39,7 @@ export class ChildTestsService {
     await this.scope.assertVisible(user, studentId);
     const test = await this.tests.findTestById(testId);
     const own = test?.mode === 'online' ? await this.repo.find(testId, studentId) : undefined;
-    if (!test || !own || own.status === 'started')
+    if (!test || !own || own.status === 'started' || isHeld(test))
       throw new NotFoundException({ code: 'TEST_NOT_FOUND' });
     const [key, all] = await Promise.all([
       this.keys.findKey(testId),
@@ -47,7 +50,7 @@ export class ChildTestsService {
       own,
       all,
       voided: new Set(key.filter((k) => k.expected.t === 'void').map((k) => k.q)),
-      closed: stateOf(test.settings, this.clock.now()) === 'closed',
+      closed: Boolean(test.settings.paper) || stateOf(test.settings, this.clock.now()) === 'closed',
     });
     if (!out) throw new NotFoundException({ code: 'TEST_NOT_FOUND' });
     return out;

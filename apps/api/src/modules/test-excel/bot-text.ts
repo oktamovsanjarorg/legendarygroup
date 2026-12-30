@@ -1,0 +1,166 @@
+import type {
+  BotExcelButton,
+  ExcelImportView,
+  ImportPreviewResponse,
+  TestResultsResponse,
+} from '@lg/contracts';
+import { formatYmd, scoreText, testExcelMessages as t } from '@lg/i18n';
+import type { PaperReport } from '../tests/index.js';
+
+/** Telegram xabari 4096 belgigacha; HTML teglari uchun zaxira bilan. */
+const PART = 3500;
+/** Botda shuncha qator: qolgani — faylda. */
+const MAX_ROWS = 120;
+const NAMES = 5;
+
+export const esc = (s: string): string =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** Qiymatlar ekranlanadi: fayldagi ism yoki nom HTML boʻlib ketmasin. */
+export const fill = (template: string, values: Record<string, string | number>): string =>
+  template.replace(/\{(\w+)\}/g, (all, key: string) =>
+    key in values ? esc(String(values[key])) : all,
+  );
+
+function people(template: string, names: readonly string[]): string[] {
+  if (names.length === 0) return [];
+  const rest = names.length - NAMES;
+  const shown = rest > 1 ? names.slice(0, NAMES) : names;
+  const list = [...shown, ...(rest > 1 ? [t.more.replace('{n}', String(rest))] : [])].join(', ');
+  return [fill(template, { n: names.length, names: list })];
+}
+
+/** Yozilmaydigan qatorlar sababi boʻyicha: aniqlanmadi, boshqa guruhda, arxivda, natijasi yoʻq. */
+export function leftovers(p: ImportPreviewResponse) {
+  const by = (reasons: string[]) =>
+    p.unmatched.filter((u) => reasons.includes(u.reason)).map((u) => u.rawIdentifier);
+  const special = ['OTHER_GROUP', 'ARCHIVED', 'NO_SCORE'];
+  return {
+    unknown: [
+      ...p.suggested.filter((s) => s.why !== 'group').map((s) => s.rawIdentifier),
+      ...p.unmatched.filter((u) => !special.includes(u.reason)).map((u) => u.rawIdentifier),
+    ],
+    elsewhere: [
+      ...p.suggested.filter((s) => s.why === 'group').map((s) => s.suggestedStudentName),
+      ...by(['OTHER_GROUP']),
+    ],
+    archived: by(['ARCHIVED']),
+    noScore: by(['NO_SCORE']),
+  };
+}
+
+export const groupNames = (v: Pick<ExcelImportView, 'groups'>): string =>
+  v.groups.map((g) => g.name).join(', ');
+
+/** Saqlashdan oldingi bitta qisqa xabar. */
+export function summaryText(v: ExcelImportView): string {
+  const left = leftovers(v.preview);
+  const about = [
+    fill(t.test, { title: v.title, date: formatYmd(v.date) }),
+    ...(v.questionCount ? [fill(t.questions, { n: v.questionCount })] : []),
+  ].join(' · ');
+  const scores =
+    v.average === null ? [] : [fill(t.scores, { avg: v.average, best: v.best ?? v.average })];
+  const waiting = left.unknown.length + left.elsewhere.length > 0;
+  return [
+    fill(t.found, { group: groupNames(v), n: v.preview.matched.length }),
+    about,
+    ...scores,
+    ...people(t.unknown, left.unknown),
+    ...people(t.elsewhere, left.elsewhere),
+    ...people(t.archived, left.archived),
+    ...people(t.noScore, left.noScore),
+    ...(waiting ? [t.confirmLater] : []),
+    ...v.notes.map(
+      (n) =>
+        `${n === 'UPDATES_TEST' ? '♻️' : 'ℹ️'} ${fill(t.notes[n], { max: scoreText(v.maxScore) })}`,
+    ),
+  ].join('\n');
+}
+
+type Row = TestResultsResponse['rows'][number];
+
+function rowText(r: Row, i: number, test: TestResultsResponse['test']): string {
+  const score = test.questionCount
+    ? `${r.correct ?? 0}/${test.questionCount}`
+    : `${scoreText(r.score)}/${scoreText(test.maxScore)}`;
+  const rasch =
+    r.rasch === undefined ? '' : `, <b>${scoreText(r.rasch)}</b> (${r.level ?? t.noLevel})`;
+  return `${i + 1}. ${esc(r.fullName)}: ${score}, ${Math.round(r.pct)}%${rasch}`;
+}
+
+function raschNotes(report: PaperReport | null): string[] {
+  if (!report) return [t.raschScores];
+  const { rasch } = report;
+  if (rasch.state === 'no_subject') return [t.raschSubject];
+  if (rasch.state === 'not_applicable') return [t.raschOff];
+  return [
+    ...(rasch.preliminary ? [fill(t.preliminary, { n: rasch.calibrateAt })] : []),
+    ...(rasch.testPartOnly ? [t.testPart] : []),
+  ];
+}
+
+const legend = (test: TestResultsResponse['test']): string => {
+  if (!test.questionCount) return t.legendScores;
+  return test.rasch ? t.legend : t.legendNoRasch;
+};
+
+/** «✅ Saqlandi» va natija jadvali; uzun boʻlsa bir necha xabar. */
+export function savedTexts(
+  r: TestResultsResponse,
+  report: PaperReport | null,
+  waiting: number,
+): string[] {
+  const rows = r.rows.slice(0, MAX_ROWS).map((row, i) => rowText(row, i, r.test));
+  const hidden = r.rows.length - rows.length;
+  const hard = report?.hardest.map((h) => `${h.q} (${Math.round(h.percent)}%)`).join(', ');
+  const { title, date } = r.test;
+  return split([
+    t.saved,
+    fill(t.savedTest, { title, date: formatYmd(date), n: r.rows.length }),
+    '',
+    legend(r.test),
+    ...rows,
+    ...(hidden > 0 ? [fill(t.restInFile, { n: hidden })] : []),
+    '',
+    ...(hard ? [fill(t.hardest, { list: hard })] : []),
+    ...raschNotes(report),
+    ...(waiting > 0 ? [fill(t.left, { n: waiting })] : []),
+    t.notSent,
+  ]);
+}
+
+function split(lines: readonly string[]): string[] {
+  const parts: string[] = [];
+  let now = '';
+  for (const line of lines) {
+    if (now && now.length + line.length + 1 > PART) {
+      parts.push(now.trim());
+      now = '';
+    }
+    now += `${line}\n`;
+  }
+  return [...parts, now.trim()].filter(Boolean);
+}
+
+export const callback = (action: string, id: string, arg?: string | number): string =>
+  ['xl', action, id, ...(arg === undefined ? [] : [arg])].join(':');
+
+const BUTTON = 40;
+export const short = (s: string): string => (s.length > BUTTON ? `${s.slice(0, BUTTON - 1)}…` : s);
+
+/** Saqlashdan oldingi tugmalar; `url` — ilovadagi shu fayl sahifasi. */
+export function summaryButtons(v: ExcelImportView, url: string): BotExcelButton[][] {
+  const b = t.buttons;
+  const save = { text: b.save, data: callback('save', v.id) };
+  const date = { text: b.date, data: callback('ask', v.id, 'date') };
+  const max = { text: b.max, data: callback('ask', v.id, 'max') };
+  const group = { text: b.group, data: callback('group', v.id, 'menu') };
+  return [
+    ...(v.preview.matched.length > 0 ? [[save]] : []),
+    [{ text: b.app, url }, date],
+    ...(v.notes.includes('MAX_GUESSED') ? [[max]] : []),
+    ...(v.groupOptions.length > 1 ? [[group]] : []),
+    [{ text: b.cancel, data: callback('cancel', v.id) }],
+  ];
+}

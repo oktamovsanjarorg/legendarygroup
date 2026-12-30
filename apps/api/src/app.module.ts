@@ -28,6 +28,7 @@ import { AuditLogModule } from './modules/audit-logs/index.js';
 import { DashboardModule } from './modules/dashboard/index.js';
 import { ReportsModule } from './modules/reports/index.js';
 import { ResultsModule } from './modules/results/index.js';
+import { TestExcelModule } from './modules/test-excel/index.js';
 import { ForecastsModule } from './modules/forecasts/index.js';
 import { NotificationsModule } from './modules/notifications/index.js';
 import { AnnouncementsModule } from './modules/announcements/index.js';
@@ -86,6 +87,7 @@ export class AppModule {
         DashboardModule,
         ReportsModule,
         ResultsModule,
+        TestExcelModule,
         ForecastsModule,
         NotificationsModule,
         AnnouncementsModule,

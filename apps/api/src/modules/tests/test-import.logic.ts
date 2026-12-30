@@ -66,11 +66,11 @@ const failed = (r: ScoreRow, reason: string, groupName?: string): Unmatched => (
   ...(groupName ? { groupName } : {}),
 });
 
-/** Ball va boʻlim ballari; xato boʻlsa — sababi (BR-34). */
-function scoresOf(r: ScoreRow, test: ImportTest): TestSectionScore[] | string {
+/** Ball va boʻlim ballari; xato boʻlsa — sababi (BR-34). `byQuestion` — ball savollardan hisoblangan (T-586). */
+function scoresOf(r: ScoreRow, test: ImportTest, byQuestion: boolean): TestSectionScore[] | string {
   if (r.score.text === '') return 'NO_SCORE';
   if (r.score.num === null || !validateTestScore(r.score.num, test.maxScore))
-    return 'INVALID_SCORE';
+    return byQuestion ? 'INVALID_ANSWER' : 'INVALID_SCORE';
   const written = r.sections.filter((s) => s.cell.text !== '');
   const scores = written.flatMap((s) =>
     s.cell.num === null ? [] : [{ sectionName: s.sectionName, score: s.cell.num }],
@@ -125,9 +125,12 @@ const demote = (s: Suggested | MatchedStudentImportRow, reason: string): Unmatch
 });
 
 /** Bir oʻquvchiga ikki qator: ball bir xil boʻlsa — bittasi, har xil boʻlsa — hech biri oʻzi yozilmaydi. */
-function withoutRepeats(p: ImportPreviewResponse): ImportPreviewResponse {
+function withoutRepeats(p: ImportPreviewResponse, file: ScoreFile): ImportPreviewResponse {
+  const answers = new Map(file.rows.map((r) => [r.id, String(r.answers)]));
   const same = (a: MatchedStudentImportRow, b: MatchedStudentImportRow) =>
-    a.score === b.score && JSON.stringify(a.sectionScores) === JSON.stringify(b.sectionScores);
+    a.score === b.score &&
+    JSON.stringify(a.sectionScores) === JSON.stringify(b.sectionScores) &&
+    answers.get(a.rowNumber) === answers.get(b.rowNumber);
   const rowsOf = (id: string) => p.matched.filter((m) => m.studentId === id);
   const clash = p.matched.filter((m) => rowsOf(m.studentId).some((x) => !same(x, m)));
   const matched = p.matched.filter((m) => !clash.includes(m) && rowsOf(m.studentId)[0] === m);
@@ -181,11 +184,11 @@ export function buildPreview(
   const match = createStudentMatcher(roster, outside);
   const out: ImportPreviewResponse = { matched: [], unmatched: [], suggested: [] };
   for (const r of file.rows) {
-    const scores = scoresOf(r, test);
+    const scores = scoresOf(r, test, file.questions !== null);
     if (typeof scores === 'string') out.unmatched.push(failed(r, scores));
     else route(out, r, match(r), scores);
   }
-  const preview = mostlyElsewhere(withoutRepeats(out));
+  const preview = mostlyElsewhere(withoutRepeats(out, file));
   return file.exam
     ? {
         ...preview,

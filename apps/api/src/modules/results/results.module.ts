@@ -32,6 +32,6 @@ import { ResultsService } from './results.service.js';
     ResultsFilesService,
     ResultsDeliveryService,
   ],
-  exports: [ResultsService, ResultsFilesService],
+  exports: [ResultsService, ResultsFilesService, ResultsDeliveryService],
 })
 export class ResultsModule {}

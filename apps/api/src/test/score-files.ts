@@ -16,6 +16,11 @@ export interface ScannedPupil {
   marks: ('+' | '-' | ' ' | '2')[];
 }
 
+/** Variant A dagi kalit; qolgan variantlarda javoblar joyi almashgan — har savolda boshqa harf. */
+const KEY = 'BADCABDDCA';
+const keyFor = (set: string, q: number): string =>
+  'ABCD'[('ABCD'.indexOf(KEY[q % KEY.length] ?? 'A') + 'ABCD'.indexOf(set)) % 4] ?? 'A';
+
 /** Titul skaneri eksporti (varaq «Reports»): hamma katak — matn, har savolga uchta ustun. Ismlar oʻylab topilgan. */
 export function scannerRows(exam: string, pupils: readonly ScannedPupil[]): Rows {
   const n = pupils[0]?.marks.length ?? 0;
@@ -24,7 +29,8 @@ export function scannerRows(exam: string, pupils: readonly ScannedPupil[]): Rows
   const questions = Array.from({ length: n }, (_, i) =>
     ['Options', 'Key', 'Marks'].map((x) => `Q ${i + 1} ${x}`),
   );
-  const chosen = { '+': 'B', '-': 'C', ' ': null, '2': 'A, C' };
+  const chosen = (mark: string, key: string) =>
+    ({ '+': key, '-': key === 'A' ? 'B' : 'A', '2': 'A, C' })[mark] ?? null;
   return [
     [...head.split('|'), 'Not Answered', 'Subject 1', ...questions.flat()],
     ...pupils.map((p, i) => {
@@ -33,7 +39,10 @@ export function scannerRows(exam: string, pupils: readonly ScannedPupil[]): Rows
       return [
         ...[exam, p.set, p.roll, p.name, total, null, String(i + 1)],
         ...[count('+'), count('-2'), count(' '), total],
-        ...p.marks.flatMap((m) => [chosen[m], 'B', m === '+' ? '1.0' : '0.0']),
+        ...p.marks.flatMap((m, q) => {
+          const key = keyFor(p.set, q);
+          return [chosen(m, key), key, m === '+' ? '1.0' : '0.0'];
+        }),
       ];
     }),
   ];

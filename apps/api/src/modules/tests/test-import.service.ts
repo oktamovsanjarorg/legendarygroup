@@ -1,13 +1,13 @@
 import type { ExcelImportConfirmRequest, ImportPreviewResponse, TestTargets } from '@lg/contracts';
-import { type Clock, exactMaxScore } from '@lg/domain';
+import { exactMaxScore } from '@lg/domain';
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
-import { or, type SQL } from 'drizzle-orm';
-import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import type { RequestUser } from '../auth/index.js';
-import { GroupScopeService } from '../org/index.js';
-import { StudentScopeService, TeacherCodesService } from '../students/index.js';
+import { TeacherCodesService } from '../students/index.js';
+import { ExcelDraftService } from './excel/excel-draft.service.js';
+import { ImportDirectoryService } from './excel/import-directory.service.js';
 import { ImportStudentsRepository } from './import-students.repository.js';
-import { readScoreFile, ScoreFileProblem } from './score-file/read.js';
+import { fileProblem } from './excel/file-problem.js';
+import { gridsOf, readGrids } from './score-file/read.js';
 import { type TestAccess, TestAccessService } from './test-access.service.js';
 import { buildPreview, knownStudents } from './test-import.logic.js';
 import { TestRosterService } from './test-roster.service.js';
@@ -26,9 +26,8 @@ export class TestImportService {
     @Inject(TestTargetsRepository) private readonly targets: TestTargetsRepository,
     @Inject(ImportStudentsRepository) private readonly directory: ImportStudentsRepository,
     @Inject(TeacherCodesService) private readonly codes: TeacherCodesService,
-    @Inject(StudentScopeService) private readonly scope: StudentScopeService,
-    @Inject(GroupScopeService) private readonly groups: GroupScopeService,
-    @Inject(CLOCK_TOKEN) private readonly clock: Clock,
+    @Inject(ImportDirectoryService) private readonly students: ImportDirectoryService,
+    @Inject(ExcelDraftService) private readonly drafts: ExcelDraftService,
   ) {}
 
   async preview(
@@ -40,7 +39,7 @@ export class TestImportService {
     const { test } = access;
     const [list, all, codes] = await Promise.all([
       this.roster.withCodes(access),
-      this.directory.directory(test, this.clock.today(), this.knownTo(actor)),
+      this.students.load(actor, test),
       this.directory.codeOwners(test).then((ids) => this.codes.codesOfTeachers(ids)),
     ]);
     const general = new Map(all.map((s) => [s.id, s.code]));
@@ -63,17 +62,19 @@ export class TestImportService {
         groups: s.groups.filter((g) => !g.ofTest).map((g) => g.name),
         canAdd: canAdd && !s.archived,
       }));
-    const file = await this.read(buffer, {
-      sections: test.sections.map((s) => s.name),
-      title: test.title,
-      known: knownStudents([...students, ...outside]),
-    });
-    return buildPreview(
+    const known = knownStudents([...students, ...outside]);
+    const sections = test.sections.map((s) => s.name);
+    const grids = await fileProblem(() => gridsOf(buffer));
+    const file = await fileProblem(() => readGrids(grids, { sections, title: test.title, known }));
+    const preview = buildPreview(
       file,
       { date: test.date, maxScore: exactMaxScore(test), sections: test.sections },
       students,
       outside,
     );
+    if (!file.questions || !(await this.drafts.canHold(test))) return preview;
+    const importId = await this.drafts.open(actor, { grids, fileName: test.title, into: test.id });
+    return { ...preview, importId };
   }
 
   /** Hammasi yoki hech biri (BR-35); `addToTest` — xodim tasdiqlagan oʻquvchi avval oluvchilarga qoʻshiladi. */
@@ -119,13 +120,6 @@ export class TestImportService {
     return access.limit === undefined || access.test.createdBy === actor.id;
   }
 
-  /** Koʻrish doirasi va oʻz guruhidan arxivga oʻtganlar; cheklovsiz boʻlsa — `undefined`. */
-  private knownTo(actor: RequestUser): SQL | undefined {
-    const scope = this.scope.scopeFor(actor);
-    if (scope.kind === 'all') return undefined;
-    return or(scope.where, this.directory.archivedOf(this.groups.activeAssignments(actor.id)));
-  }
-
   /** Ruxsat (oʻz oʻquvchisi, arxivda emas) — `resolveTargets` da; begona boʻlsa 404. */
   private withAdded(
     actor: RequestUser,
@@ -139,15 +133,5 @@ export class TestImportService {
       { groupIds, studentIds: [...studentIds, ...added] },
       access,
     );
-  }
-
-  private async read(buffer: Buffer, o: Parameters<typeof readScoreFile>[1]) {
-    try {
-      return await readScoreFile(buffer, o);
-    } catch (e) {
-      if (e instanceof ScoreFileProblem)
-        throw new BadRequestException({ code: `TEST_FILE_${e.code}` });
-      throw e;
-    }
   }
 }

@@ -204,6 +204,25 @@ describe('T-279 qogʻoz test Excel: shablon → oldindan koʻrish → saqlash', 
     );
   });
 
+  it('T-586: ustozning oʻz fayli — har savol alohida ustunda, sarlavhasi va tartibi boshqacha', async () => {
+    const id = await paperTest();
+    const book = new ExcelJS.Workbook();
+    const sheet = book.addWorksheet('9-A');
+    sheet.addRow(['5-mavzu']);
+    sheet.addRow(['№', 'F.I.Sh', 1, 2, 3, 4, 5]);
+    sheet.addRow([1, 'Oʻquvchi 1 Qogʻoz', 'A', 'B', 'C', 'D', '']);
+    sheet.addRow([2, 'Qogʻoz Oʻquvchi 2', 'a', 'b', 'zz', 'd', 'a']);
+    const fileBase64 = Buffer.from(await book.xlsx.writeBuffer()).toString('base64');
+    const res = await call('POST', `tests/${id}/paper/preview`, teacher, { fileBase64 });
+    expect(res.statusCode, res.body).toBe(201);
+    const view = res.json<PaperImportPreview>();
+    expect(view.rows.map((r) => [r.studentId, r.answers])).toEqual([[pupils[0]?.id, 'abcd-']]);
+    expect(view.unmatched.map((u) => u.reason)).toEqual(['INVALID_ANSWER']);
+    const broken = Buffer.from('bu excel emas').toString('base64');
+    const bad = await call('POST', `tests/${id}/paper/preview`, teacher, { fileBase64: broken });
+    expect(bad.json<{ code: string }>().code).toBe('TEST_FILE_UNREADABLE');
+  });
+
   it('shablon bot chatiga yuboriladi; botga ulanmagan — NO_TELEGRAM, begona ustoz — 404', async () => {
     const id = await paperTest();
     const send = (token: string) => call('POST', `tests/${id}/paper/template/send`, token);

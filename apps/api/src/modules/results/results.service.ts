@@ -27,13 +27,27 @@ import type { RequestUser } from '../auth/index.js';
 import { GroupScopeService } from '../org/index.js';
 import { PermissionsService } from '../rbac/index.js';
 import { StudentScopeService } from '../students/index.js';
-import { TestAccessService } from '../tests/index.js';
+import { type PaperReport, PaperReportService, TestAccessService } from '../tests/index.js';
 import { ResultsDetailRepository } from './results-detail.repository.js';
 import { ResultsRepository } from './results.repository.js';
 import { ownTests } from './student-tests.logic.js';
 
 const STAFF = new Set(['director', 'admin', 'teacher']);
 const notFound = () => new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
+
+/** T-586: toʻgʻri javoblar, Rasch bali va darajasi — faqat xodim jadvalida (BR-53). */
+const withPaper = (r: TestResultsResponse, p: PaperReport): TestResultsResponse => ({
+  ...r,
+  test: { ...r.test, questionCount: p.questionCount, rasch: p.rasch.ready },
+  rows: r.rows.map((row) => {
+    const own = p.rasch.students.find((s) => s.studentId === row.studentId);
+    return {
+      ...row,
+      correct: p.correct.get(row.studentId) ?? 0,
+      ...(own ? { rasch: own.standardScore, level: own.level } : {}),
+    };
+  }),
+});
 
 /**
  * «Natijalar» hisobotlari (T-211). Ko'rish doirasi:
@@ -51,6 +65,7 @@ export class ResultsService {
     @Inject(StudentScopeService) private readonly studentScope: StudentScopeService,
     @Inject(TestAccessService) private readonly tests: TestAccessService,
     @Inject(PermissionsService) private readonly permissions: PermissionsService,
+    @Inject(PaperReportService) private readonly paper: PaperReportService,
   ) {}
 
   /** Guruh hisobotlari — `group.view` (fayl endpointi `results.view` bilan ham shu yerdan o'tadi). */
@@ -91,18 +106,22 @@ export class ResultsService {
     );
   }
 
-  /** Qoralama test — 404: natijasi hali e'lon qilinmagan. */
+  /**
+   * Qoralama test — 404: natijasi hali e'lon qilinmagan. Istisno — natijasi Exceldan kelgan test (T-586): xodim
+   * jadvalni ota-onaga yuborishdan oldin ko'radi.
+   */
   async test(user: RequestUser, q: TestResultsQueryInput): Promise<TestResultsResponse> {
     await this.assertGroupReports(user);
     const access = await this.tests.load(user, q.testId);
     const { test, visible, limit } = access;
-    if (test.status !== 'published') throw notFound();
-    const [results, enrolled] = await Promise.all([
+    if (test.status !== 'published' && !test.settings.paper) throw notFound();
+    const [results, enrolled, paper] = await Promise.all([
       this.detail.testRows(test.id, limit),
       this.tests.roster(access),
+      this.paper.of(user, test),
     ]);
     const groups = visible.flatMap((x) => x.groupName ?? []);
-    return buildTestReport({
+    const report = buildTestReport({
       id: test.id,
       title: test.title,
       date: test.date,
@@ -113,6 +132,7 @@ export class ResultsService {
       results,
       enrolled: enrolled.map((s) => ({ studentId: s.id, code: s.code, fullName: s.fullName })),
     });
+    return paper ? withPaper(report, paper) : report;
   }
 
   async student(user: RequestUser, q: StudentResultsQueryInput): Promise<StudentResultsResponse> {

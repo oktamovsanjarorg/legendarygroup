@@ -65,6 +65,9 @@ export const resultsMessages = {
     author: 'Muallif',
     name: 'Nomi',
     graded: 'Baholandi',
+    correct: 'Toʻgʻri',
+    rasch: 'Rasch bali',
+    level: 'Daraja',
   },
   kpi: {
     lessons: 'Darslar',

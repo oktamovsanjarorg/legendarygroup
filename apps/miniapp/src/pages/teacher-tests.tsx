@@ -8,20 +8,29 @@ import { TestsHomeView } from '../screens/teacher/tests-home.js';
 import { useMe } from '../session/session.js';
 import { isStaffRole, NewTestEditor } from './new-test-editor.js';
 
+/** Qogʻoz testning ball varagʻi — guruh ichida, rolga qarab. */
+export function useOpenScores() {
+  const navigate = useNavigate();
+  const staff = isStaffRole(useMe().activeRole);
+  return (id: string, testId: string, replace = false) =>
+    void navigate({
+      to: staff ? '/staff/groups/$id/tests/$testId' : '/group/$id/tests/$testId/import',
+      params: { id, testId },
+      replace,
+    });
+}
+
 /** Onlayn test — oʻz sahifasi; qogʻoz test — ball kiritish, eʼlon qilingani — natijalar. */
 export function useOpenTest() {
   const navigate = useNavigate();
-  const staff = isStaffRole(useMe().activeRole);
+  const openScores = useOpenScores();
   return (x: TeacherTestItem) => {
     const testId = x.id;
     const id = x.groups[0]?.id;
     if (x.mode === 'online') return void navigate({ to: '/tests/$testId', params: { testId } });
     if (x.state === 'closed' || !id)
       return void navigate({ to: '/results/test/$testId', params: { testId } });
-    void navigate({
-      to: staff ? '/staff/groups/$id/tests/$testId' : '/group/$id/tests/$testId/import',
-      params: { id, testId },
-    });
+    openScores(id, testId);
   };
 }
 

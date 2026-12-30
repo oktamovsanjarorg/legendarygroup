@@ -5,7 +5,7 @@ import type {
   PaperImportPreview,
   PaperRosterItem,
 } from '@lg/contracts';
-import { errorMessages, isErrorCode } from '@lg/i18n';
+import { errorMessages, importProblemText, isErrorCode } from '@lg/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi } from './deps.js';
 
@@ -102,5 +102,6 @@ export const hasPendingSuggestions = (preview: PaperImportPreview, decisions: Pa
 /** Sabab: maʼlum kod — `errorMessages`, domen matni (`3-savolda «z» …`) — oʻzi. */
 export function paperReasonText(code: string, details?: unknown): string {
   if (Array.isArray(details) && typeof details[0] === 'string') return details[0];
-  return isErrorCode(code) ? errorMessages[code] : code;
+  if (isErrorCode(code)) return errorMessages[code];
+  return /^[A-Z_]+$/.test(code) ? importProblemText({ reason: code }) : code;
 }

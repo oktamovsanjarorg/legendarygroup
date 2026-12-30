@@ -5,3 +5,6 @@ export * from './excel-test.service.js';
 export * from './child-tests.service.js';
 export * from './test-access.service.js';
 export { receives } from './test-targets.repository.js';
+export * from './excel/paper-report.service.js';
+export * from './excel/excel-import.service.js';
+export { parseExamDate } from './score-file/index.js';

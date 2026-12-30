@@ -207,6 +207,9 @@ export const TestResultsResponse = z.object({
     groupId: z.uuid().nullable(),
     groupName: z.string(),
     sections: z.array(z.object({ name: z.string(), maxScore: z.number().int() })),
+    /** T-586: savollar soni; `rasch` — Rasch hisoblangan (jadvalda ustunlari bor). */
+    questionCount: z.number().int().optional(),
+    rasch: z.boolean().optional(),
   }),
   rows: z.array(
     z.object({
@@ -217,6 +220,10 @@ export const TestResultsResponse = z.object({
       score: z.number(),
       pct: z.number(),
       sections: z.array(z.number().int().nullable()),
+      /** T-586: Exceldan kelgan savolli testda — toʻgʻri javoblar soni, Rasch bali va darajasi. */
+      correct: z.number().int().optional(),
+      rasch: z.number().optional(),
+      level: z.string().nullable().optional(),
     }),
   ),
   /** Test kuni guruhda bo'lgan, natijasi yo'q o'quvchilar. */

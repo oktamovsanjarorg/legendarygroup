@@ -14,6 +14,12 @@ import { type TargetRow, targetsView, TestTargetsRepository } from './test-targe
 /** Roʻyxat uzunligi: eng yangi testlar; eskisi — «Natijalar» hisobotida. */
 const LIST_LIMIT = 200;
 
+/** Qogʻoz test (oddiy yoki Exceldan kelgan) ochilmaydi: natijasi yuborilgan yoki yuborilmagan. */
+function listState(t: TestRow, now: Date): OnlineTestState {
+  if (t.mode === 'online' && !t.settings.paper) return stateOf(t.settings, now);
+  return t.status === 'published' ? 'closed' : 'draft';
+}
+
 /** T-535: «Testlar» boʻlimi — guruhga kirmasdan hamma testlar va «Kimga» ekrani uchun tanlov. */
 @Injectable()
 export class TeacherTestsService {
@@ -80,16 +86,16 @@ export class TeacherTestsService {
     stats: TestStats | undefined,
   ): TeacherTestItem {
     const view = targetsView(targets);
-    const offline: OnlineTestState = t.status === 'published' ? 'closed' : 'draft';
     return {
       id: t.id,
       title: t.title,
       date: t.date,
       mode: t.mode,
-      state: t.mode === 'online' ? stateOf(t.settings, this.clock.now()) : offline,
+      state: listState(t, this.clock.now()),
       opensAt: t.settings.opensAt ?? null,
       closesAt: t.settings.closesAt ?? null,
       questionCount: t.mode === 'online' ? (t.questionCount ?? 0) : null,
+      ...(t.settings.paper ? { paper: true } : {}),
       groups: view.groups,
       students: view.students.length,
       audience,

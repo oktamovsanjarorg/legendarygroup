@@ -23,6 +23,7 @@ import { MyTestsService } from './my-tests.service.js';
 import { QuestionTestsController } from './question-tests.controller.js';
 import { QuestionTestsService } from './question-tests.service.js';
 import { OnlineTestsService } from './online-tests.service.js';
+import { PaperReportService } from './excel/paper-report.service.js';
 import { PaperExcelService } from './paper-excel.service.js';
 import { PaperAnswersService } from './paper-answers.service.js';
 import { TestAnalysisService } from './test-analysis.service.js';
@@ -40,6 +41,13 @@ import { TestRosterService } from './test-roster.service.js';
 import { TestSendingService } from './test-sending.service.js';
 import { TestTargetsRepository } from './test-targets.repository.js';
 import { TestsRepository } from './tests.repository.js';
+import { ExcelDraftService } from './excel/excel-draft.service.js';
+import { ExcelImportController } from './excel/excel-import.controller.js';
+import { ExcelImportRepository } from './excel/excel-import.repository.js';
+import { ExcelImportService } from './excel/excel-import.service.js';
+import { ExcelSaveService } from './excel/excel-save.service.js';
+import { ExcelViewService } from './excel/excel-view.service.js';
+import { ImportDirectoryService } from './excel/import-directory.service.js';
 import { ImportStudentsRepository } from './import-students.repository.js';
 import { TestImportService } from './test-import.service.js';
 import { TestsService } from './tests.service.js';
@@ -56,6 +64,7 @@ import { TestsService } from './tests.service.js';
     FilesModule,
   ],
   controllers: [
+    ExcelImportController,
     QuestionTestsController,
     TestsController,
     OnlineTestsController,
@@ -76,6 +85,12 @@ import { TestsService } from './tests.service.js';
     TestsRepository,
     ExcelTestService,
     ImportStudentsRepository,
+    ImportDirectoryService,
+    ExcelImportRepository,
+    ExcelDraftService,
+    ExcelViewService,
+    ExcelSaveService,
+    ExcelImportService,
     TestImportService,
     TestsService,
     TestResultsNotifier,
@@ -87,6 +102,7 @@ import { TestsService } from './tests.service.js';
     ChildTestsService,
     TestAnalysisService,
     TestRaschService,
+    PaperReportService,
     RaschKeepService,
     PaperAnswersService,
     PaperExcelService,
@@ -96,6 +112,14 @@ import { TestsService } from './tests.service.js';
     OnlineTestNotifier,
     AttemptsRegradeService,
   ],
-  exports: [TestsService, TestsRepository, ExcelTestService, ChildTestsService, TestAccessService],
+  exports: [
+    TestsService,
+    TestsRepository,
+    ExcelTestService,
+    ChildTestsService,
+    TestAccessService,
+    PaperReportService,
+    ExcelImportService,
+  ],
 })
 export class TestsModule {}

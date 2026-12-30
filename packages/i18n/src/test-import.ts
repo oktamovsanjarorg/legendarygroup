@@ -6,6 +6,7 @@ const REASONS: Record<string, string> = {
   DUPLICATE_STUDENT: 'Faylda ikki marta yozilgan, qaysi ball toʻgʻriligi nomaʼlum',
   NO_SCORE: 'Ball yozilmagan',
   INVALID_SCORE: 'Ball notoʻgʻri',
+  INVALID_ANSWER: 'Javoblarda tushunarsiz belgi bor',
   INVALID_SECTION_SCORE: 'Boʻlim balli notoʻgʻri',
 };
 

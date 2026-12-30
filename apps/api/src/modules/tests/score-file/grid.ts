@@ -16,6 +16,8 @@ export interface Grid {
 }
 
 const EMPTY: GridCell = { text: '', num: null };
+/** Formula bor, natijasi faylda saqlanmagan (Excel ochmagan dastur yozgan): qiymati nomaʼlum. */
+export const UNCOMPUTED = '=?';
 /** Kattaroq fayl test natijasi emas: xotira behuda ketmasin. */
 const MAX = { cols: 1000, rows: 5000 };
 
@@ -23,6 +25,7 @@ const MAX = { cols: 1000, rows: 5000 };
 function cellOf(cell: ExcelJS.Cell): GridCell {
   if (cell.isMerged && cell.master.fullAddress.col !== cell.fullAddress.col) return EMPTY;
   const v = cell.result ?? cell.value;
+  if (cell.formula && cell.result === undefined) return { text: UNCOMPUTED, num: null };
   if (typeof v === 'number') return { text: String(v), num: Math.round(v * 1000) / 1000 };
   if (v === null || v instanceof Date || (typeof v === 'object' && 'error' in v)) return EMPTY;
   const text = String(cell.text ?? '')
@@ -49,7 +52,7 @@ export const at = (row: readonly GridCell[] | undefined, col: number): GridCell 
   row?.[col] ?? EMPTY;
 
 type Fixed = 'ordinal' | 'code' | 'name' | 'surname' | 'first' | 'father' | 'total' | 'ball';
-export type Role = Fixed | 'exam' | 'other';
+export type Role = Fixed | 'exam' | 'variant' | 'other';
 
 /** Tartib muhim: «Toʻgʻri javoblar» va «Q 1 Marks» ball ustuni emas, «Umumiy ball (maks. 189)» — ball. */
 const ROLES: [Role, RegExp][] = [
@@ -67,6 +70,7 @@ const ROLES: [Role, RegExp][] = [
     /\b(f i sh|f i o|fish|fio)\b|^f i$|^(full |student )?name$|^(student|uchenik|talaba|oquvchi)/,
   ],
   ['name', /\bism\w*\b.*\b(familiya|sharif)|\bfamiliya\w*\b.*\b(ism|imya)|\bimya familiya/],
+  ['variant', /^((exam|imtihon|test) )?(set|variant\w*|versiya)$/],
   ['exam', /^(exam|imtihon|test)( name| nomi)?$/],
 ];
 

@@ -4,13 +4,21 @@ import type {
   PaperImportRow,
   PaperRosterItem,
 } from '@lg/contracts';
-import { matchStudent, parseAnswerRow, type StudentCandidate } from '@lg/domain';
-import { Inject, Injectable } from '@nestjs/common';
+import {
+  createStudentMatcher,
+  matchStudent,
+  parseAnswerRow,
+  type RowMatch,
+  type StudentCandidate,
+} from '@lg/domain';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import ExcelJS from 'exceljs';
 import type { RequestUser } from '../auth/index.js';
 import { scoreView } from './attempts.logic.js';
 import { AttemptsRepository } from './attempts.repository.js';
+import { gridsOf, readGrids, type ScoreFile, ScoreFileProblem } from './score-file/index.js';
 import { TestAccessService } from './test-access.service.js';
+import { knownStudents, type RosterStudent } from './test-import.logic.js';
 import { TestRosterService } from './test-roster.service.js';
 
 type Unmatched = PaperImportPreview['unmatched'][number];
@@ -47,6 +55,52 @@ export function answersRow(answers: AttemptAnswers, count: number): string {
     return v && v.length === 1 ? v : '-';
   }).join('');
 }
+
+type Row = ScoreFile['rows'][number];
+
+function ownRow(r: Row, m: RowMatch): PaperImportRow | Unmatched {
+  const rawIdentifier = r.name || String(r.code ?? '');
+  const base = { rowNumber: r.id, rawIdentifier };
+  if (!r.answers) return { ...base, reason: 'INVALID_ANSWER' };
+  if (m.type === 'unmatched') return { ...base, reason: m.reason };
+  if (m.type === 'outside') return { ...base, reason: 'OTHER_GROUP' };
+  return {
+    rowNumber: r.id,
+    studentId: m.student.id,
+    studentName: m.student.fullName,
+    matchType: m.type === 'suggested' ? 'suggested' : m.by === 'code' ? 'code' : 'exact_name',
+    similarity: m.type === 'suggested' ? m.similarity : null,
+    answers: r.answers.map((a) => a ?? '-').join(''),
+  };
+}
+
+/** T-586: namuna emas, ustozning oʻz fayli — har savol alohida ustunda. Harflar topilmasa — `null`. */
+export async function readOwnFile(
+  file: Buffer,
+  test: { title: string; count: number },
+  students: readonly RosterStudent[],
+): Promise<PaperImportPreview | null> {
+  let read: ScoreFile;
+  try {
+    const known = knownStudents(students);
+    read = readGrids(await gridsOf(file), { sections: [], title: test.title, known });
+  } catch (e) {
+    if (e instanceof ScoreFileProblem) return null;
+    throw e;
+  }
+  const { questions } = read;
+  if (questions?.kind !== 'answers' || questions.count !== test.count) return null;
+  const match = createStudentMatcher(students, []);
+  const all = read.rows.map((r) => ownRow(r, match(r)));
+  return {
+    rows: all.filter((r) => 'studentId' in r),
+    unmatched: all.filter((r) => 'reason' in r),
+  };
+}
+
+/** Namuna fayl: uchinchi ustun — «Javoblar (30 ta: …)». */
+const isTemplate = (sheet: ExcelJS.Worksheet | undefined) =>
+  sheet?.getRow(1).getCell(3).text.trim().startsWith('Javoblar') ?? false;
 
 /**
  * T-279 (FR-TST-7): qogʻoz test Excel'i — shablon (kod, F.I.Sh, «Javoblar») va oldindan koʻrish.
@@ -96,7 +150,17 @@ export class PaperExcelService {
     const { test } = access;
     const students = await this.testRoster.withCodes(access);
     const book = new ExcelJS.Workbook();
-    await book.xlsx.load(file as never);
+    try {
+      await book.xlsx.load(file as never);
+    } catch {
+      throw new BadRequestException({ code: 'TEST_FILE_UNREADABLE' });
+    }
+    if (!isTemplate(book.worksheets[0])) {
+      const coded = students.map((s) => ({ ...s, codes: [s.code] }));
+      const about = { title: test.title, count: test.questionCount ?? 0 };
+      const own = await readOwnFile(file, about, coded);
+      if (own) return own;
+    }
     const out: PaperImportPreview = { rows: [], unmatched: [] };
     const params = { count: test.questionCount ?? 0, variants: test.settings.variants ?? 4 };
     book.worksheets[0]?.eachRow((row, n) => {
