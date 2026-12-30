@@ -6,15 +6,15 @@
 import { isTypingField } from './desk.js';
 
 /** Shuncha (px) tushganda qoʻyib yuborilsa — yangilanadi. */
-export const PULL_THRESHOLD = 64;
-const PULL_MAX = 120;
+export const PULL_THRESHOLD = 62;
+export const PULL_MAX = 100;
 /** Bundan kichik siljish — bosish hisoblanadi. */
 const SLOP = 6;
 const TEXT_TYPES = new Set(['', 'text', 'tel', 'number', 'password', 'email', 'url']);
 
 /** Qarshilik: tortilgan sari sekinroq, `PULL_MAX`dan oshmaydi. */
 export const pullDistance = (dy: number): number =>
-  dy <= SLOP ? 0 : PULL_MAX * (1 - Math.exp(-(dy - SLOP) / 220));
+  dy <= SLOP ? 0 : PULL_MAX * (1 - Math.exp(-(dy - SLOP) / 160));
 
 /** Yozilgan matn yoki ochiq klaviatura — tortish oʻchiq, yozilgani joyida qoladi. */
 function writing(doc: Document): boolean {
