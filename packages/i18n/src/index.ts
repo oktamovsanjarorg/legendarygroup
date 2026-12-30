@@ -9,6 +9,7 @@ export * from './absence.js';
 export * from './approval-rows.js';
 export * from './bot.js';
 export * from './chat.js';
+export * from './invite-sheet.js';
 export * from './errors.js';
 export * from './format.js';
 export * from './test-import.js';

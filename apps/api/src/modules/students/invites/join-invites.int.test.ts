@@ -365,6 +365,20 @@ describe('T-558: chop etish (PDF bot chatiga)', () => {
       .from(notifications)
       .where(and(eq(notifications.userId, adminId), eq(notifications.type, 'report_file')));
     expect(files).toHaveLength(4);
+    // T-581: bitta QR — rasm, har kishiga alohida — PDF
+    const sent = files.map(
+      (f) => f.payload as { fileType: string; fileName: string; caption: string },
+    );
+    const images = sent.filter((p) => p.fileType === 'image');
+    expect(images).toHaveLength(2);
+    expect(images.map((p) => p.caption.split('\n')[1]?.split(',')[0]).sort()).toEqual([
+      'Guruh uchun',
+      'Ota-onasi uchun',
+    ]);
+    for (const p of sent.filter((x) => x.fileType === 'document')) {
+      expect(p.fileName).toMatch(/, QR kartalar\.pdf$/);
+      expect(p.caption).toMatch(/^QR kartalar: .+, \d+ ta\. /);
+    }
   });
 
   it('Telegrami ulanmagan xodim — 409', async () => {

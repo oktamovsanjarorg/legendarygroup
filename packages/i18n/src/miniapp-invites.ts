@@ -28,8 +28,10 @@ export const inviteMessages = {
     copy: 'Nusxa olish',
     copied: 'Nusxa olindi',
     print: 'Chop etish',
-    printHint: 'Tayyor varaq bot chatingizga keladi',
-    printed: 'Varaq bot chatingizga yuborildi: {n} ta QR.',
+    printHint: 'Rasm bot chatingizga keladi',
+    sheetsHint: 'Bitta QR rasm boʻlib, alohida kartalar PDF boʻlib bot chatingizga keladi.',
+    printed: 'Rasm bot chatingizga yuborildi',
+    printedCards: 'QR kartalar bot chatingizga yuborildi: {n} ta',
     share: {
       student:
         'Legendary Group: dars jadvali, davomat va natijalaringiz shu yerda. Havolani bosib, telefon raqamingizni ulashing.',
