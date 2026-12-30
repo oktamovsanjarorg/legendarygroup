@@ -55,6 +55,7 @@ export const queueItem = (
   meId: string,
 ): QueueItem => ({
   id: s.id,
+  studentId: s.studentId,
   imageUrl,
   studentName: s.studentName ?? '',
   groupName: s.groupName ?? '',
