@@ -75,7 +75,7 @@ function nowText(l: HomeLesson): Pick<NowCardProps, 'title' | 'subtitle' | 'acti
   }
 }
 
-function Today({ now, onNow }: Pick<GroupViewProps, 'now' | 'onNow'>) {
+export function Today({ now, onNow }: Pick<GroupViewProps, 'now' | 'onNow'>) {
   if (!now) return null;
   if (now === 'loading')
     return (
@@ -136,7 +136,7 @@ function Students({ p }: { p: GroupViewProps }) {
 }
 
 /** «Karimova Nodira · Se Pa Sh, 09:00 · 1-xona»; faol boʻlmasa — holati oldinda. */
-function headLine({ group: g }: GroupViewProps): string[] {
+export function headLine({ group: g }: GroupViewProps): string[] {
   return [
     g.status !== 'active' && c.statuses[g.status],
     g.mainTeacher?.fullName ?? c.noTeacher,

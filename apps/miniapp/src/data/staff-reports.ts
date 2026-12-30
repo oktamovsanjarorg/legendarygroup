@@ -19,6 +19,15 @@ import { formatMoney, formatPeriod, miniappMessages as t, reportMessages as r } 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useApi } from './deps.js';
 import { useFileDelivery } from './file-delivery.js';
+import {
+  attendanceTable,
+  cohortTable,
+  debtTable,
+  leadsTable,
+  type ReportTable,
+  revenueTable,
+  teacherTable,
+} from './report-tables.js';
 import { periodRange, shiftPeriod } from './staff-finance.js';
 
 const KEY = ['staff', 'reports'] as const;
@@ -105,6 +114,8 @@ export interface ReportRow {
 export interface ReportView {
   kpi: { label: string; value: bigint | string }[];
   rows: ReportRow[];
+  /** Kompyuterdagi jadval: har son oʻz ustunida. */
+  table?: ReportTable;
 }
 
 /** Bazis punkt → «85,3%». */
@@ -136,8 +147,12 @@ function ownKpi(items: readonly RevenueItem[]): ReportView['kpi'] {
   ];
 }
 
-function revenueView(d: RevenueReportResponse): ReportView {
+function revenueView(
+  d: RevenueReportResponse,
+  by: keyof typeof t.deskPages.report.withRevenue = 'group',
+): ReportView {
   return {
+    table: revenueTable(d.items, revenueName, by),
     kpi: [
       { label: r.cols.revenue, value: BigInt(d.totalRevenue) },
       { label: r.cols.payments, value: String(d.totalPayments) },
@@ -156,6 +171,7 @@ function revenueView(d: RevenueReportResponse): ReportView {
 function debtView(d: DebtAgingResponse): ReportView {
   const sorted = [...d.debtors].sort((a, b) => b.daysOverdue - a.daysOverdue);
   return {
+    table: debtTable(d),
     kpi: [
       { label: r.total, value: BigInt(d.totalDebt) },
       ...(['fresh', 'overdue', 'critical'] as const).map((b) => ({
@@ -175,7 +191,11 @@ function debtView(d: DebtAgingResponse): ReportView {
   };
 }
 
-const attendanceView = (d: AttendanceReportResponse): ReportView => ({
+const attendanceView = (
+  d: AttendanceReportResponse,
+  by: 'group' | 'teacher' = 'group',
+): ReportView => ({
+  table: attendanceTable(d, by),
   kpi: [{ label: c.overall, value: pct(d.overallAttendancePercentBp) }],
   rows: [...d.items]
     .sort((a, b) => a.attendancePercentBp - b.attendancePercentBp)
@@ -194,6 +214,7 @@ const attendanceView = (d: AttendanceReportResponse): ReportView => ({
 });
 
 const cohortView = (d: CohortReportResponse): ReportView => ({
+  table: cohortTable(d),
   kpi: [],
   rows: d.cohorts.map((x) => ({
     id: x.cohortMonth,
@@ -211,6 +232,7 @@ const cohortView = (d: CohortReportResponse): ReportView => ({
 const sources: Record<string, string> = t.leads.sources;
 
 const leadsView = (d: LeadsConversionReportResponse): ReportView => ({
+  table: leadsTable(d),
   kpi: [
     { label: r.cols.leads, value: String(d.totalLeads) },
     { label: r.cols.won, value: `${d.totalWon} · ${pct(d.overallConversionPercentBp)}` },
@@ -229,6 +251,7 @@ const leadsView = (d: LeadsConversionReportResponse): ReportView => ({
 });
 
 const teacherView = (d: TeacherPerformanceReportResponse): ReportView => ({
+  table: teacherTable(d),
   kpi: [],
   rows: d.items.map((i) => ({
     id: i.teacherId,
@@ -252,9 +275,10 @@ export function useReport(type: ReportType, f: ReportFilter) {
   const api = useApi();
   const get = <T>(path: string) => api.request<T>(`/reports/${path}${query(f)}`);
   const load: Record<ReportType, () => Promise<ReportView>> = {
-    revenue: async () => revenueView(await get('revenue')),
+    revenue: async () => revenueView(await get('revenue'), f.groupBy ?? 'group'),
     'debt-aging': async () => debtView(await get('debt-aging')),
-    attendance: async () => attendanceView(await get('attendance')),
+    attendance: async () =>
+      attendanceView(await get('attendance'), f.groupBy === 'teacher' ? 'teacher' : 'group'),
     cohort: async () => cohortView(await get('cohort')),
     leads: async () => leadsView(await get('leads')),
     'teacher-performance': async () => teacherView(await get('teacher-performance')),
