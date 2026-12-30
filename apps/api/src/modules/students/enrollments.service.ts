@@ -20,6 +20,7 @@ import { OutboxService } from '../outbox/index.js';
 import { closeEnrollment, startPatch } from './enrollment-dates.js';
 import { reopenTransferred } from './enrollment-reopen.js';
 import { enrollmentAudit, enrollmentSpan, toEnrollment } from './enrollments.serializer.js';
+import { TeacherCodeAssigner } from './teacher-codes/teacher-code-assigner.service.js';
 
 interface EnrollInput {
   studentId: string;
@@ -27,6 +28,8 @@ interface EnrollInput {
   startDate: string;
   discountPercent?: number | null;
   firstMonthFull?: boolean;
+  /** T-554: xodim yozgan titul kodi; yoʻq — boʻsh kod avtomatik. */
+  teacherCode?: number | undefined;
 }
 
 /**
@@ -41,10 +44,15 @@ export class EnrollmentsService {
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(GroupsQueryService) private readonly groups: GroupsQueryService,
     @Inject(OutboxService) private readonly outbox: OutboxService,
+    @Inject(TeacherCodeAssigner) private readonly codes: TeacherCodeAssigner,
   ) {}
 
   /** `outer` — chaqiruvchi tranzaksiyasi ichida (savepoint), masalan lidni aylantirish (T-107). */
-  async enroll(ctx: AuditContext, input: EnrollInput, outer?: Transaction): Promise<EnrollmentDto> {
+  async enroll(
+    ctx: AuditContext,
+    { teacherCode, ...input }: EnrollInput,
+    outer?: Transaction,
+  ): Promise<EnrollmentDto> {
     return this.mapOverlap(() =>
       (outer ?? this.db).transaction(async (tx) => {
         // T-532: tanlov faqat joriy oyda kelganga; boshqa oyga keyin tuzatilsa kutilmagan summa chiqmasin
@@ -61,6 +69,7 @@ export class EnrollmentsService {
           },
           tx,
         );
+        await this.codes.onEnroll(ctx, tx, { ...row, code: teacherCode });
         await this.created(tx, row);
         return toEnrollment(row, groupName, [], this.clock.today());
       }),
@@ -187,6 +196,7 @@ export class EnrollmentsService {
           },
           tx,
         );
+        await this.codes.onEnroll(ctx, tx, row);
         // T-542: eski guruh to'xtatilgani uchun oy yozilmagan bo'lsa — yangisida (BR-4)
         await this.created(tx, row);
         return toEnrollment(row, groupName, [], this.clock.today());

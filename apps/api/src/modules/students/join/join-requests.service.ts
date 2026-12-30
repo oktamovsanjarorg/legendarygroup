@@ -7,19 +7,20 @@ import {
   normalizePhone,
   type StudentJoinRequestItem,
 } from '@lg/contracts';
-import { type Database, studentJoinRequests, students, type Transaction, users } from '@lg/db';
+import { type Database, studentJoinRequests, students, type Transaction } from '@lg/db';
 import type { Clock } from '@lg/domain';
 import { and, desc, eq } from 'drizzle-orm';
 import { type AuditContext, AuditService } from '../../../common/audit/audit.service.js';
 import { CLOCK_TOKEN } from '../../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../../common/db/db.tokens.js';
 import { AppException } from '../../../common/errors/app.exception.js';
-import { NotificationCardService, NotificationsService } from '../../notifications/index.js';
+import { NotificationCardService } from '../../notifications/index.js';
 import { StudentLinkService } from '../../rbac/index.js';
 import { EnrollmentsService } from '../enrollments.service.js';
+import { JoinInvitesService } from '../invites/index.js';
 import { StudentsService } from '../students.service.js';
 import { familyData } from './join-codec.js';
-import { joinCard } from './join-card.js';
+import { JoinNoticesService } from './join-notices.service.js';
 import { FamilyPhoneService } from './family-phone.service.js';
 import {
   type JoinActor,
@@ -33,8 +34,6 @@ type JoinRow = typeof studentJoinRequests.$inferSelect;
 
 export { type JoinActor, JoinRefused } from './join-query.service.js';
 
-const INVITE_ACTION = [[{ text: '👨‍👩‍👧 Ota-onangizni ulang', data: 'inv:me' }]];
-
 /**
  * T-229 (Q-131): havolasiz kelgan oʻquvchi. Telegram tasdiqlagan raqam bazadagi oʻquvchiga mos
  * kelsa — darhol ulanadi (T-221) va ustozga xabar; aks holda soʻrov ustoz/admin kartasiga.
@@ -45,25 +44,41 @@ export class JoinRequestsService {
     @Inject(DB_TOKEN) private readonly db: Database,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(AuditService) private readonly audit: AuditService,
-    @Inject(NotificationsService) private readonly notifications: NotificationsService,
+    @Inject(JoinNoticesService) private readonly notices: JoinNoticesService,
     @Inject(NotificationCardService) private readonly cards: NotificationCardService,
     @Inject(StudentLinkService) private readonly link: StudentLinkService,
     @Inject(StudentsService) private readonly students: StudentsService,
     @Inject(EnrollmentsService) private readonly enrollments: EnrollmentsService,
     @Inject(JoinQueryService) private readonly query: JoinQueryService,
     @Inject(FamilyPhoneService) private readonly family: FamilyPhoneService,
+    @Inject(JoinInvitesService) private readonly invites: JoinInvitesService,
   ) {}
 
   async submit(input: BotJoinRequest): Promise<BotJoinResult> {
     const phone = normalizePhone(input.phone);
     if (!phone) throw new AppException(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR');
+    // Yaroqsiz havola — havolasiz kelgandek: soʻrov baribir yoʻqolmaydi
+    const invite = input.inviteToken ? await this.invites.find(input.inviteToken) : null;
     if (input.phoneVerified) {
-      const done = await this.byFamilyPhone({ ...input, phone });
+      const done = invite?.student
+        ? await this.byInvitedPhone({ ...input, phone }, invite.student)
+        : await this.byFamilyPhone({ ...input, phone });
       if (done) return done;
     }
-    const row = await this.upsertPending({ ...input, phone });
-    await this.sendCards(row);
+    const row = await this.upsertPending({ ...input, phone, inviteId: invite?.id ?? null });
+    await this.notices.sendCards(row);
     return { result: 'pending' };
+  }
+
+  /**
+   * T-558: oʻquvchining oʻz havolasi. Raqami bazadagiga mos — oʻzi tasdiqlanadi; mos emas — xodim
+   * bir bosishda (havola begonaga tushgan boʻlishi mumkin).
+   */
+  private async byInvitedPhone(
+    input: BotJoinRequest & { phone: string },
+    student: { id: string; phone: string | null },
+  ): Promise<BotJoinResult | null> {
+    return student.phone === input.phone ? this.linkStudent(input, student.id) : null;
   }
 
   /** T-231 (Q-133): raqam bazadagi oʻquvchi(lar)niki — oʻquvchi yoki ota-ona; `null` — yoʻq. */
@@ -73,7 +88,7 @@ export class JoinRequestsService {
     if (m.kind === 'guardian') {
       const { res, guardianId } = await this.family.linkGuardian(input, m.children);
       if (guardianId)
-        await this.linkedNotice({
+        await this.notices.linked({
           title: `👨‍👩‍👧 ${input.fullName} — ota-ona sifatida botga ulandi`,
           body: `📞 Raqam mos. Farzandlari: ${res.children?.join(', ')}\n\nBu bolaning oʻzi yoki xato boʻlsa — tugmani bosing.`,
           studentIds: m.children.map((c) => c.id),
@@ -89,17 +104,27 @@ export class JoinRequestsService {
         });
       return res;
     }
-    const r = await this.db.transaction((tx) =>
-      this.link.attachById(tx, m.studentId, input.telegramId, input.phone),
-    );
+    return this.linkStudent(input, m.studentId);
+  }
+
+  /** Telegram tasdiqlagan raqam bazadagi bilan bir xil — oʻquvchi darhol ulanadi, xodimga xabar. */
+  private async linkStudent(
+    input: BotJoinRequest & { phone: string },
+    studentId: string,
+  ): Promise<BotJoinResult> {
+    const r = await this.db.transaction(async (tx) => {
+      const res = await this.link.attachById(tx, studentId, input.telegramId, input.phone);
+      if (res.result === 'linked') await this.invites.consume(tx, studentId);
+      return res;
+    });
     if (r.result === 'linked')
-      await this.linkedNotice({
+      await this.notices.linked({
         title: `✅ ${r.fullName ?? input.fullName} botga ulandi`,
         body: '📞 Raqami bazadagiga mos.\n\nBu ota-onasi yoki xato boʻlsa — tugmani bosing.',
-        studentIds: [m.studentId],
+        studentIds: [studentId],
         actions: [
-          [{ text: '👨‍👩‍👧 Bu — ota-onasi', data: familyData.studentIsGuardian(m.studentId) }],
-          [{ text: '↩️ Bekor qilish', data: familyData.undoStudent(m.studentId) }],
+          [{ text: '👨‍👩‍👧 Bu — ota-onasi', data: familyData.studentIsGuardian(studentId) }],
+          [{ text: '↩️ Bekor qilish', data: familyData.undoStudent(studentId) }],
         ],
       });
     return { result: r.result, fullName: r.fullName };
@@ -114,13 +139,13 @@ export class JoinRequestsService {
       .orderBy(desc(studentJoinRequests.createdAt));
     return Promise.all(
       rows.map(async (r) => ({
+        ...(await this.query.cardFor(r)),
         id: r.id,
         fullName: r.fullName,
         phone: r.phone,
         phoneVerified: r.phoneVerified,
         username: r.telegramUsername,
         createdAt: r.createdAt.toISOString(),
-        suggestions: await this.query.suggestions(r.fullName, r.phone),
       })),
     );
   }
@@ -166,7 +191,7 @@ export class JoinRequestsService {
       );
       return { req, text, groupName };
     });
-    if (d.action !== 'reject') await this.welcome(done.req.telegramId, done.groupName);
+    if (d.action !== 'reject') await this.notices.welcome(done.req.telegramId, done.groupName);
     const line = withWho(done.text, await this.query.userName(actor.userId), this.clock.now());
     await this.cards.settle(`join-${done.req.id}-`, line, fromTelegramId?.toString());
     return line;
@@ -227,6 +252,7 @@ export class JoinRequestsService {
     const r = await this.link.attachById(tx, studentId, req.telegramId, req.phone);
     if (r.result === 'in_use')
       throw new JoinRefused('Bu oʻquvchi yoki raqam boshqa Telegram akkauntga ulangan');
+    await this.invites.consume(tx, studentId);
   }
 
   private async lockPending(tx: Transaction, id: string): Promise<JoinRow> {
@@ -249,12 +275,15 @@ export class JoinRequestsService {
     return new JoinAlreadyDone(who ? `Allaqachon bajarilgan: ${who}` : 'Allaqachon bajarilgan');
   }
 
-  private async upsertPending(input: BotJoinRequest & { phone: string }): Promise<JoinRow> {
+  private async upsertPending(
+    input: BotJoinRequest & { phone: string; inviteId: string | null },
+  ): Promise<JoinRow> {
     const values = {
       fullName: input.fullName,
       phone: input.phone,
       phoneVerified: input.phoneVerified,
       telegramUsername: input.username ?? null,
+      inviteId: input.inviteId,
     };
     return this.db.transaction(async (tx) => {
       const [existing] = await tx
@@ -279,60 +308,6 @@ export class JoinRequestsService {
             .returning();
       if (!row) throw new Error('soʻrov yozilmadi');
       return row;
-    });
-  }
-
-  /**
-   * Har oluvchiga oʻz kartasi (ustoz — oʻz guruhlari). Bitta soʻrov — bitta karta: oʻquvchi
-   * raqamini qayta yozsa, yangi karta emas, avvalgisi yangilanadi (ikki marta kelmasin).
-   */
-  private async sendCards(req: JoinRow): Promise<void> {
-    const suggestions = await this.query.suggestions(req.fullName, req.phone);
-    const ids = suggestions.map((s) => s.studentId);
-    const card = { ...req, username: req.telegramUsername };
-    for (const to of await this.query.recipients(ids)) {
-      const c = joinCard(card, suggestions, to);
-      await this.cards.upsert({
-        userId: to.userId,
-        type: 'staff_task',
-        dedupeKey: `join-${req.id}-${to.userId}`,
-        payload: { title: c.title, body: c.body, actions: c.actions },
-      });
-    }
-  }
-
-  /**
-   * Avtomatik ulanish (T-221/T-231) — ustoz(lar) va adminga xabar; tugmalar bilan tuzatiladi
-   * (T-232, egasi: «ustoz bilmasdan ota-ona qilib qoʻysa — bekor qilish imkoni kerak»).
-   */
-  private async linkedNotice(n: {
-    title: string;
-    body: string;
-    studentIds: string[];
-    actions: { text: string; data: string }[][];
-  }): Promise<void> {
-    for (const to of await this.query.recipients(n.studentIds)) {
-      if (!to.manager && to.groups.length === 0) continue;
-      await this.notifications.notify({
-        userId: to.userId,
-        type: 'staff_task',
-        dedupeKey: `join-linked-${n.actions.flat().at(-1)?.data ?? n.title}-${to.userId}`,
-        payload: { title: n.title, body: n.body, actions: n.actions },
-      });
-    }
-  }
-
-  /** Qabul qilingan oʻquvchiga: «Ustoz sizni qabul qildi» + «Ota-onangizni ulang». */
-  private async welcome(telegramId: bigint, groupName: string | null): Promise<void> {
-    const [u] = await this.db
-      .select({ id: users.id })
-      .from(users)
-      .where(eq(users.telegramId, telegramId));
-    if (!u) return;
-    await this.notifications.notify({
-      userId: u.id,
-      type: 'student_accepted',
-      payload: { groupName, actions: INVITE_ACTION },
     });
   }
 }

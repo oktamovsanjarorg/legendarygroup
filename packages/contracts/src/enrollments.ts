@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { TeacherStudentCode } from './teacher-codes.js';
 
 /** Guruhga yozish (T-106, FR-STU-3, BR-9, BR-32). */
 
@@ -19,11 +20,15 @@ const Note = z.string().trim().max(500);
  */
 export const FirstMonthFull = z.boolean().default(false);
 
+/** T-554: xodim oʻzi yozgan titul kodi. Yuborilmasa — server boʻsh kodni oʻzi beradi. */
+export const EnrollTeacherCode = TeacherStudentCode.optional();
+
 export const EnrollRequest = z.object({
   studentId: z.uuid(),
   groupId: z.uuid(),
   startDate: IsoDate,
   firstMonthFull: FirstMonthFull,
+  teacherCode: EnrollTeacherCode,
 });
 
 /** `transferred` — faqat ko'chirish endpoint'i orqali. */

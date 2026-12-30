@@ -1,6 +1,7 @@
 import { STAFF_ROLES, type StaffDetail, type StaffListItem, type StaffRole } from '@lg/contracts';
 import { formatDateTime, formatPhone, miniappMessages as t } from '@lg/i18n';
-import { CopyField, ListItem, Section, StatusChip, TextField, useMainButton } from '@lg/ui-tg';
+import { ListItem, Section, StatusChip, TextField, useMainButton } from '@lg/ui-tg';
+import { BotInvite } from '../common/bot-invite.js';
 import { useState } from 'react';
 import { isStaffRole, type PersonForm, personValid } from '../../data/staff-people.js';
 import { EmptyRow, Fields, InfoSection, Screen } from './form-kit.js';
@@ -210,12 +211,7 @@ export function PersonView(p: PersonProps) {
           <p className="px-1 text-sm text-text-muted">
             {c.howTitle}: {c.how}
           </p>
-          <CopyField
-            value={s.botUrl}
-            caption={c.botLink}
-            copyLabel={c.copy}
-            copiedLabel={c.copied}
-          />
+          <BotInvite url={s.botUrl} name={s.fullName} kind="staff" />
         </>
       )}
       <Section>

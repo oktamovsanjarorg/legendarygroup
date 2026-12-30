@@ -85,10 +85,13 @@ describe('MS-31 kartochka (T-160)', () => {
     expect(screen.queryByText(c.permissions)).toBeNull();
   });
 
-  it('ota-ona roli bu yerdan olinmaydi; Telegram ulanmagan — bot havolasi', () => {
+  it('ota-ona roli bu yerdan olinmaydi; Telegram ulanmagan — bot havolasi QR bilan (T-558)', async () => {
     wrap(<PersonView {...card} person={teacher} onAction={noop} />);
     expect(screen.queryByText(c.removeRole.replace('{role}', t.roles.guardian))).toBeNull();
-    expect(screen.getByText(teacher.botUrl!)).toBeDefined();
+    const qr = t.invites.qr.replace('{name}', teacher.fullName);
+    expect(await screen.findByRole('img', { name: qr })).toBeTruthy();
+    expect(screen.getByRole('button', { name: t.invites.send })).toBeTruthy();
+    expect(screen.getByRole('button', { name: t.invites.copy })).toBeTruthy();
   });
 
   it('forma: raqam toʻliq boʻlmaguncha saqlanmaydi; faqat oʻzgargan maydon yuboriladi', () => {

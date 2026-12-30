@@ -133,7 +133,7 @@ describe('T-532: oy oʻrtasida kelgan — qancha toʻlaydi', () => {
     const { wa, posts } = open('director', ['student.manage']);
     await toNew();
     await press(new RegExp(t.staffExisting.add));
-    await screen.findByLabelText(t.staffEnroll.startDate);
+    await screen.findByRole('heading', { name: t.staffEnroll.title });
     await press(/Matematika 9/);
     expect(await screen.findByText(/Dekabrdan har oy 450.000/)).toBeTruthy();
     expect(screen.queryByText(t.staffEnroll.startHint)).toBeNull();

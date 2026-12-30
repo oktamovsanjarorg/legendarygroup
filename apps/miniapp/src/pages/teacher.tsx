@@ -7,6 +7,7 @@ import { useTeacherGroup, useTeacherWeek } from '../data/teacher.js';
 import { GroupView } from '../screens/teacher/group.js';
 import { ScheduleView } from '../screens/teacher/schedule.js';
 import { useMe } from '../session/session.js';
+import { useGroupInviteAction } from './group-invite.js';
 
 /** Ustozning jadvali va guruhi (T-114) — haqiqiy API. */
 export function TeacherSchedulePage() {
@@ -35,31 +36,36 @@ export function TeacherGroupPage() {
   const me = useMe();
   const navigate = useNavigate();
   const query = useTeacherGroup(id, me.id);
+  const invite = useGroupInviteAction(id, query.data?.group.name ?? '');
   return (
     <QueryView query={query} empty={{ when: (d) => d === null, title: t.groups.empty }}>
       {(d) =>
         d && (
-          <GroupView
-            group={d.group}
-            students={d.students}
-            onStudent={(st) =>
-              void navigate({
-                to: '/group/$groupId/student/$id',
-                params: { groupId: id, id: st.id },
-              })
-            }
-            onTests={() => void navigate({ to: '/group/$id/tests', params: { id } })}
-            onOral={() => void navigate({ to: '/group/$id/oral', params: { id } })}
-            onJournal={() =>
-              void navigate({ to: '/results/journal/$groupId', params: { groupId: id } })
-            }
-            onCodes={() => void navigate({ to: '/group/$id/codes', params: { id } })}
-            onAnnounce={
-              d.group.role === 'main'
-                ? () => void navigate({ to: '/group/$id/announce', params: { id } })
-                : undefined
-            }
-          />
+          <>
+            <GroupView
+              group={d.group}
+              invite={invite.action}
+              students={d.students}
+              onStudent={(st) =>
+                void navigate({
+                  to: '/group/$groupId/student/$id',
+                  params: { groupId: id, id: st.id },
+                })
+              }
+              onTests={() => void navigate({ to: '/group/$id/tests', params: { id } })}
+              onOral={() => void navigate({ to: '/group/$id/oral', params: { id } })}
+              onJournal={() =>
+                void navigate({ to: '/results/journal/$groupId', params: { groupId: id } })
+              }
+              onCodes={() => void navigate({ to: '/group/$id/codes', params: { id } })}
+              onAnnounce={
+                d.group.role === 'main'
+                  ? () => void navigate({ to: '/group/$id/announce', params: { id } })
+                  : undefined
+              }
+            />
+            {invite.sheet}
+          </>
         )
       }
     </QueryView>

@@ -12,7 +12,8 @@
     "test": "vitest run --passWithNoTests"
   },
   "devDependencies": {
-    "@lg/config": "workspace:*"
+    "@lg/config": "workspace:*",
+    "@types/qrcode": "1.5.6"
   },
   "exports": {
     ".": {
@@ -23,6 +24,7 @@
     "./theme.css": "./theme.css"
   },
   "dependencies": {
-    "@lg/i18n": "workspace:*"
+    "@lg/i18n": "workspace:*",
+    "qrcode": "1.5.4"
   }
 }

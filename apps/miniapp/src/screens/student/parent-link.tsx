@@ -1,5 +1,5 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { CopyField, InlineButton, PrimaryButton } from '@lg/ui-tg';
+import { InlineButton, PrimaryButton } from '@lg/ui-tg';
 import { Lock, Users } from 'lucide-react';
 
 const g = t.parentGate;
@@ -29,9 +29,6 @@ export function ParentBarView({ onLink }: { onLink: () => void }) {
 
 /** Natijalar (va test natijasi) oʻrnida: nega yopiq, qanday ochiladi, ulash tugmasi. */
 export function ResultsLockedView(p: {
-  busy: boolean;
-  url: string | null;
-  error: string | null;
   /** «Tekshirish» bosilgan, ota-ona hali yoʻq. */
   notYet: boolean;
   onInvite: () => void;
@@ -44,22 +41,7 @@ export function ResultsLockedView(p: {
       </span>
       <h1 className="text-center text-xl font-bold text-balance text-text">{g.lockedTitle}</h1>
       <p className="text-center text-base text-text-muted">{g.hint}</p>
-      {p.error && (
-        <p role="alert" className="rounded-xl bg-danger-bg p-3 text-sm text-danger">
-          {p.error}
-        </p>
-      )}
-      <PrimaryButton onClick={p.onInvite} disabled={p.busy}>
-        {g.action}
-      </PrimaryButton>
-      {p.url && (
-        <CopyField
-          value={p.url}
-          caption={t.guardianInvite.link}
-          copyLabel={t.guardianInvite.copy}
-          copiedLabel={t.guardianInvite.copied}
-        />
-      )}
+      <PrimaryButton onClick={p.onInvite}>{g.action}</PrimaryButton>
       {p.notYet && (
         <p role="status" className="text-center text-sm text-warning">
           {g.notYet}
