@@ -9,7 +9,7 @@ import type {
   TeacherContract,
   TeacherContractType,
 } from '@lg/contracts';
-import { formatMoney, miniappMessages as t } from '@lg/i18n';
+import { capitalize, formatMoney, miniappMessages as t } from '@lg/i18n';
 import { useQuery } from '@tanstack/react-query';
 import { useApi } from './deps.js';
 import { shiftPeriod } from './staff-finance.js';
@@ -58,15 +58,18 @@ function fixedHint(d: Record<string, unknown>): string {
 export function itemHint(i: PayrollItem): string {
   const d = i.details;
   if (i.kind === 'fixed') return fixedHint(d);
-  if (i.kind === 'percent')
-    return c.percentOf
-      .replace('{sum}', sum(d['collectedBase']))
-      .replace('{p}', String(num(d['percentBp']) / 100).replace('.', ','));
+  if (i.kind === 'percent') return c.percentOf.replace('{sum}', sum(d['collectedBase']));
   if (i.kind === 'per_lesson')
     return c.subLessons
       .replace('{n}', String(num(d['substituteLessons'])))
       .replace('{sum}', sum(d['rate']));
   return i.note ?? '';
+}
+
+/** «Tushumning 40%», qolganlari — turining nomi. */
+export function itemTitle(i: PayrollItem): string {
+  if (i.kind !== 'percent') return c.kinds[i.kind];
+  return c.percentTitle.replace('{p}', String(num(i.details['percentBp']) / 100).replace('.', ','));
 }
 
 export const isManual = (i: PayrollItem): boolean => i.kind === 'bonus' || i.kind === 'penalty';
@@ -172,13 +175,6 @@ export function advanceBody(f: AdvanceForm, today: string): CreateTeacherAdvance
   };
 }
 
-export const staffOptions = (staff: readonly PayrollStaffOption[]) =>
-  staff.map((s) => ({
-    value: s.id,
-    label: s.fullName,
-    hint: s.roles.map((r) => t.roles[r]).join(', '),
-  }));
-
 /** Shartnoma holati bugungi kunga. */
 export function contractState(
   k: Pick<TeacherContract, 'validFrom' | 'validTo'>,
@@ -196,3 +192,36 @@ export const contractTerms = (k: TeacherContract): string =>
   ]
     .filter(Boolean)
     .join(' + ');
+
+/** «2 000 000 soʻm + tushgan pulning 40%». */
+export function contractPay(k: TeacherContract): string {
+  const c = t.staffContracts;
+  const share = c.payPercent[k.base].replace('{p}', String(k.percentBp / 100).replace('.', ','));
+  const sum = formatMoney(BigInt(k.fixedAmount));
+  if (k.type === 'fixed') return c.payFixed.replace('{sum}', sum);
+  return k.type === 'percent'
+    ? capitalize(share)
+    : `${c.payFixed.replace('{sum}', sum)} + ${share}`;
+}
+
+/**
+ * Xodimning «Shartnomasi» qatori: amaldagisi bitta boʻlsa — oʻzi (`id`), bir nechta boʻlsa —
+ * roʻyxat; yoʻq boʻlsa qator chiqmaydi.
+ */
+export function contractRow(
+  items: readonly TeacherContract[],
+  teacherId: string,
+  today: string,
+): { id: string | null; terms: string } | undefined {
+  const own = items.filter(
+    (k) => k.teacherId === teacherId && contractState(k, today) === 'active',
+  );
+  const [first] = own;
+  if (!first) return undefined;
+  if (own.length > 1)
+    return { id: null, terms: t.staffContracts.many.replace('{n}', String(own.length)) };
+  return {
+    id: first.id,
+    terms: `${contractTerms(first)}, ${first.groupName ?? t.staffContracts.allGroups.toLowerCase()}`,
+  };
+}

@@ -1,24 +1,20 @@
 import type { PayrollStaffOption, TeacherAdvance } from '@lg/contracts';
-import { formatMoney, formatYmd, miniappMessages as t } from '@lg/i18n';
-import {
-  ListItem,
-  MoneyInput,
-  MoneyText,
-  Section,
-  TextArea,
-  TextField,
-  useMainButton,
-} from '@lg/ui-tg';
+import { formatMoney, miniappMessages as t } from '@lg/i18n';
+import { MoneyAmount, PillChoice, RowArea, Section, SectionTitle, useMainButton } from '@lg/ui-tg';
 import { useState } from 'react';
-import { advanceBody, type AdvanceForm, staffOptions } from '../../data/staff-payroll.js';
-import { EmptyRow, Fields, Screen } from './form-kit.js';
-import { ChoiceSection, ConfirmSheet } from './kit.js';
+import { advanceBody, type AdvanceForm } from '../../data/staff-payroll.js';
+import { EmptyRow, Pair, Screen } from './form-kit.js';
+import { ConfirmSheet } from './kit.js';
+import { PersonRow } from './person-row.js';
+import { StartDateRow, startDateText } from './start-date-row.js';
 
 const a = t.staffAdvances;
+const plain = (v: bigint) => formatMoney(v, { withCurrency: false });
 
-/** MS-28c Avanslar (BR-28): ushlangani va qoldigʻi. */
+/** MS-28c Avanslar (BR-28): qoldigʻi yoki ushlab boʻlingani. */
 export function AdvancesView(p: {
   items: readonly TeacherAdvance[];
+  today: string;
   onAdd: () => void;
   onRemove: (id: string) => void;
 }) {
@@ -32,12 +28,18 @@ export function AdvancesView(p: {
           const left = BigInt(x.amount) - BigInt(x.withheld);
           const state = left === 0n ? a.settled : a.left.replace('{sum}', formatMoney(left));
           return (
-            <ListItem
+            <PersonRow
               key={x.id}
-              title={x.teacherName}
-              subtitle={[formatYmd(x.givenAt), state, x.note].filter(Boolean).join(' · ')}
-              after={<MoneyText amount={BigInt(x.amount)} />}
-              onClick={() => setRemove(x.id)}
+              name={x.teacherName}
+              subtitle={[startDateText(x.givenAt.slice(0, 10), p.today), state, x.note]
+                .filter(Boolean)
+                .join(' · ')}
+              onOpen={() => setRemove(x.id)}
+              end={
+                <span className="text-base font-bold text-text tabular-nums">
+                  {plain(BigInt(x.amount))}
+                </span>
+              }
             />
           );
         })}
@@ -64,39 +66,51 @@ export function AdvanceNewView(p: {
 }) {
   const { form, onForm } = p;
   useMainButton({
-    text: a.save,
+    text: form.amount === null ? a.save : `${a.save} · ${plain(form.amount)}`,
     disabled: advanceBody(form, p.today) === null,
     loading: p.saving,
     onClick: p.onSave,
   });
   return (
-    <Screen narrow title={a.add}>
-      <Fields footer={a.hint}>
-        <MoneyInput
-          label={a.amount}
-          value={form.amount}
-          onChange={(amount) => onForm({ ...form, amount })}
-        />
-        <TextField
-          label={a.date}
-          type="date"
-          max={p.today}
-          value={form.date}
-          onChange={(e) => onForm({ ...form, date: e.target.value })}
-        />
-        <TextArea
-          label={a.note}
-          rows={2}
-          maxLength={255}
-          value={form.note}
-          onChange={(e) => onForm({ ...form, note: e.target.value })}
-        />
-      </Fields>
-      <ChoiceSection
-        title={t.staffContracts.who}
-        value={form.teacherId}
-        options={staffOptions(p.staff)}
-        onChange={(teacherId) => onForm({ ...form, teacherId })}
+    <Screen title={a.add}>
+      <Pair
+        left={
+          <>
+            <MoneyAmount
+              label={a.amount}
+              hint={a.amountHint}
+              value={form.amount}
+              onChange={(amount) => onForm({ ...form, amount })}
+            />
+            <div className="flex flex-col gap-2">
+              <SectionTitle>{a.who}</SectionTitle>
+              <PillChoice
+                label={a.who}
+                value={form.teacherId}
+                options={p.staff.map((s) => ({ value: s.id, label: s.fullName }))}
+                onChange={(teacherId) => onForm({ ...form, teacherId })}
+              />
+            </div>
+          </>
+        }
+        right={
+          <Section footer={a.hint}>
+            <StartDateRow
+              label={a.date}
+              value={form.date}
+              today={p.today}
+              max={p.today}
+              onPick={(date) => onForm({ ...form, date })}
+            />
+            <RowArea
+              label={a.note}
+              placeholder={a.optional}
+              maxLength={255}
+              value={form.note}
+              onChange={(e) => onForm({ ...form, note: e.target.value })}
+            />
+          </Section>
+        }
       />
     </Screen>
   );

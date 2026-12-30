@@ -20,6 +20,9 @@ export function StartDateRow(p: {
   max?: string;
   min?: string;
   error?: string | null;
+  /** Kun hali tanlanmagan boʻlsa: yozuv va oʻngdagi amal nomi. */
+  empty?: { text: string; action: string } | undefined;
+  min?: string;
   onPick: (ymd: string) => void;
 }) {
   const label = p.label ?? c.startDate;
@@ -27,8 +30,12 @@ export function StartDateRow(p: {
     <li className="relative focus-within:bg-primary/5 active:bg-surface">
       <RowValue
         label={label}
-        value={startDateText(p.value, p.today)}
-        after={<span className="text-[15px] font-semibold text-link">{c.change}</span>}
+        value={p.value || !p.empty ? startDateText(p.value, p.today) : p.empty.text}
+        after={
+          <span className="text-[15px] font-semibold text-link">
+            {p.value || !p.empty ? c.change : p.empty.action}
+          </span>
+        }
       />
       {p.error && (
         <p role="alert" className="px-3.5 pb-2.5 text-sm text-danger">
@@ -40,6 +47,7 @@ export function StartDateRow(p: {
         aria-label={label}
         aria-invalid={p.error ? true : undefined}
         value={p.value}
+        min={p.min}
         max={p.max}
         min={p.min}
         onChange={(e) => p.onPick(e.target.value)}
