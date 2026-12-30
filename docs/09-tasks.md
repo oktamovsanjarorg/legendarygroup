@@ -1855,3 +1855,8 @@
 - **Sabab (egasi, 2026-12-30):** «Yangi oʻquvchi»da menyu ham, tugma ham bor edi. **Talablar:** 11-ux §4.1, FR-PAY-2 · **Bogʻliqlik:** T-565 · **Bajaruvchi:** Claude
 - **Bajarildi:** hamma rolda hamma sahifa telefon va kompyuterda aylanib chiqildi. «Yangi oʻquvchi» — «Asosiy» va «Qoʻshish», yozilgani boʻlsa avval soʻraladi (guruh tanlangach soʻramay chiqib ketardi — tuzatildi). Alohida ochiladigan toʻlov sahifasida tugma mazmun ichida qolgan edi — endi pastda, «Asosiy» yonida (`PanelButton`, `PanelPage`); oynada — oldingidek mazmun ostida.
 - Testlar: `titul-code-flow.test.tsx`, `group-pay-flow.test.tsx`.
+
+### ✅ T-579 · Ota-onaga «oʻrtacha baho: 0» ketmasin
+
+- **Sabab (egasi, 2026-12-30):** haftalik xulosada «Oʻrtacha baho: 0» ketgan (haftada bitta, qiymati 0 boʻlgan uy vazifasi). **Talablar:** FR-RPT-2, FR-RPT-3 · **Bajaruvchi:** Claude
+- **Bajarildi:** maʼlumoti yoʻq qator (uy vazifasi/faollik oʻrtachasi yoʻq yoki 0, dars yoʻq, test yoʻq) haftalik va oylik xabarda hamda PDF'da chiqmaydi; ilovada oʻrtacha va oxirgi baho 0 oʻrniga «—». Bazadagi baholar, reyting va xodim sahifalari oʻzgarmagan.

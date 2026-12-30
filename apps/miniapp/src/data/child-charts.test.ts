@@ -146,6 +146,8 @@ describe('T-564: oy kunlari va bitta grafik', () => {
     expect(gradeAverage(v(87, 90, 88))).toBe(88);
     expect(testAverage(v(82.5, 90, 88))).toBe(86.8);
     expect([gradeAverage([]), testAverage([])]).toEqual([null, null]);
+    // Faqat 0 — ota-ona va oʻquvchiga «—»; aralash baholar oʻrtachasi oʻzgarmaydi.
+    expect([gradeAverage(v(0, 0)), gradeAverage(v(0, 100))]).toEqual([null, 50]);
     expect(cameRate({ came: 24, counted: 28 })).toBe(86);
     expect(cameRate({ came: 0, counted: 0 })).toBeNull();
   });

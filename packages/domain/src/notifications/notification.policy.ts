@@ -58,6 +58,48 @@ function correction(p: Record<string, unknown>): { title: string; body: string }
       };
 }
 
+/** Maʼlumot yoʻq (`null`, «—») yoki oʻrtacha 0 — ota-onaga qator chiqmaydi. */
+const hasValue = (v: unknown): boolean =>
+  v !== undefined && v !== null && v !== '' && v !== '—' && v !== 0;
+
+const line = (label: string, v: unknown): string | null =>
+  hasValue(v) ? `${label}: ${String(v)}` : null;
+
+/** Qatorlar boʻsh qolmasdan yigʻiladi; havola — bitta boʻsh qatordan keyin. */
+function reportBody(lines: readonly (string | null)[], url: unknown): string {
+  const text = lines.filter(Boolean).join('\n');
+  const link = url ? `Batafsil: ${String(url)}` : '';
+  return [text, link].filter(Boolean).join('\n\n');
+}
+
+/** Uy vazifasi, faollik va savol-javob — ikkala xulosada bir xil. */
+const markLines = (p: Record<string, unknown>) => [
+  line('⭐️ Uy vazifasi (oʻrtacha)', p.averageGrade),
+  line('🙋 Faollik (oʻrtacha)', p.activityGrade),
+  line('🗣 Savol-javob', p.oral),
+];
+
+function weeklyReportBody(p: Record<string, unknown>): string {
+  return reportBody(
+    [
+      p.totalLessons
+        ? `📅 Davomat: ${p.attendedLessons ?? 0}/${String(p.totalLessons)} dars`
+        : null,
+      ...markLines(p),
+      `💳 Toʻlov holati: ${p.paymentStatus ?? 'Toʻlangan'}`,
+      line('📝 Ustoz izohi', p.comments),
+    ],
+    p.miniAppUrl,
+  );
+}
+
+function monthlyReportBody(p: Record<string, unknown>): string {
+  return reportBody(
+    [line('📊 Davomat', p.attendance), ...markLines(p), line('📝 Test natijalari', p.testScore)],
+    p.miniAppUrl,
+  );
+}
+
 const TEMPLATE_RENDERERS: Record<NotificationType, TemplateRenderer> = {
   attendance_absent: (p) => ({
     title: 'Davomat: Darsga kelmadi',
@@ -94,12 +136,12 @@ const TEMPLATE_RENDERERS: Record<NotificationType, TemplateRenderer> = {
   }),
   weekly_parent_report: (p) => ({
     title: `Haftalik xulosa: ${p.studentName ?? 'Farzandingiz'}`,
-    body: `📅 Davomat: ${p.attendedLessons ?? 0}/${p.totalLessons ?? 0} dars\n⭐️ Uy vazifasi (oʻrtacha): ${p.averageGrade ?? '—'}${p.activityGrade == null ? '' : `\n🙋 Faollik (oʻrtacha): ${String(p.activityGrade)}`}${p.oral ? `\n🗣 Savol-javob: ${p.oral}` : ''}\n💳 Toʻlov holati: ${p.paymentStatus ?? 'Toʻlangan'}${p.comments ? `\n📝 Ustoz izohi: ${p.comments}` : ''}${p.miniAppUrl ? `\n\nBatafsil: ${p.miniAppUrl}` : ''}`,
+    body: weeklyReportBody(p),
   }),
   // Q-42: ota-onaga guruhdagi oʻrni (reyting) koʻrsatilmaydi — payload'da kelsa ham.
   monthly_parent_report: (p) => ({
     title: `Oylik hisobot: ${p.studentName ?? 'Farzandingiz'}`,
-    body: `📊 Davomat: ${p.attendance ?? '—'}\n⭐️ Uy vazifasi (oʻrtacha): ${p.averageGrade ?? '—'}${p.activityGrade == null ? '' : `\n🙋 Faollik (oʻrtacha): ${String(p.activityGrade)}`}${p.oral ? `\n🗣 Savol-javob: ${p.oral}` : ''}\n📝 Test natijalari: ${p.testScore ?? '—'}${p.miniAppUrl ? `\n\nBatafsil: ${p.miniAppUrl}` : ''}`,
+    body: monthlyReportBody(p),
   }),
   announcement: (p) => ({
     title: String(p.title ?? 'Markaz eʼloni'),

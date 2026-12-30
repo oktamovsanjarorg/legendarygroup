@@ -34,8 +34,8 @@ function PickedDay({ l }: { l: LessonMark }) {
   return (
     <p role="status" className="text-center text-base text-text">
       {day(l.date)}: <b>{markLabel(kindOf(l.status))}</b>
-      {l.grade !== null && ` · ${r.homework} ${decimalText(l.grade)}`}
-      {l.activity !== null && ` · ${r.activity} ${decimalText(l.activity)}`}
+      {!!l.grade && ` · ${r.homework} ${decimalText(l.grade)}`}
+      {!!l.activity && ` · ${r.activity} ${decimalText(l.activity)}`}
     </p>
   );
 }
@@ -134,11 +134,13 @@ function chartOf(c: ChildCharts, kind: Kind) {
       unit: '%',
       emptyLabel: r.noTests,
     };
-  const points = c[kind];
+  // Faqat 0 baholar — «baho yoʻq» koʻrinishi; aralashda nuqtalarning hammasi qoladi.
+  const average = gradeAverage(c[kind]);
+  const points = average === null ? [] : c[kind];
   return {
     points,
     caption: count(r.averageGrades, points.length),
-    total: String(gradeAverage(points) ?? ''),
+    total: String(average ?? ''),
     max: gradeMax(points),
     emptyLabel: r.noGrades,
   };

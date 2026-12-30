@@ -147,9 +147,13 @@ export function GradesSection({ c, tests }: { c: ChildCharts; tests: number | nu
       <SectionTitle>{s.grades}</SectionTitle>
       <div className="grid grid-cols-2 gap-2">
         <KpiTile
-          value={last ? decimalText(last.value) : '—'}
+          value={last?.value ? decimalText(last.value) : '—'}
           label={s.lastGrade}
-          note={last && formatDate(atTashkent(last.date, '12:00'), { withYear: false })}
+          note={
+            last?.value
+              ? formatDate(atTashkent(last.date, '12:00'), { withYear: false })
+              : undefined
+          }
         />
         <KpiTile
           value={pctText(tests)}

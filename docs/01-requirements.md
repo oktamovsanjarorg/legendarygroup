@@ -86,7 +86,7 @@ Har bir talab ID'ga ega (`FR-<modul>-<raqam>`). Vazifalar ([09-tasks.md](09-task
 ## RPT — Ota-onaga hisobotlar va bildirishnomalar
 
 - **FR-RPT-1** Darhol: kelmadi, kech qoldi, baho (ixtiyoriy, sozlanadi), to'lov tasdiqlandi/rad etildi, chek, test natijasi.
-- **FR-RPT-2** Haftalik (standart — yakshanba 19:00; kun markaz bo'yicha bitta, Sozlamalarda, T-568): har farzand bo'yicha — davomat (x/y), o'rtacha baho, ustoz izohlari, to'lov holati.
+- **FR-RPT-2** Haftalik (standart — yakshanba 19:00; kun markaz bo'yicha bitta, Sozlamalarda, T-568): har farzand bo'yicha — davomat (x/y), o'rtacha baho, ustoz izohlari, to'lov holati. Ma'lumoti yo'q qator (uy vazifasi/faollik o'rtachasi yo'q yoki 0, davrda dars yo'q, oylikda test yo'q) xabarda, PDF'da umuman chiqmaydi (T-579); ota-ona va o'quvchi ilovasida o'rtacha 0 o'rniga «—».
 - **FR-RPT-3** Oylik (oy oxiri): yuqoridagilar + test natijalari, dinamika grafigi (rasm yoki Mini App havolasi), PDF versiya. Guruhdagi o'rni ota-onaga ko'rsatilmaydi (Q-42).
 - **FR-RPT-4** Kimga qanday xabar borishi — markaz bo'yicha **bitta** sozlama (xabar turi × o'quvchi / ota-ona), faqat Director (`settings.manage`), BR-54, T-568. O'quvchi va ota-onaning shaxsiy sozlamasi yo'q (T-265/T-266 bekor). Xodim o'quvchi kartochkasida «Xabar oladi» (`student_guardians.notify`) belgisini o'chirsa — o'sha ota-onaga shu o'quvchi bo'yicha hech qanday xabar bormaydi (davomat, to'lov, eslatma, e'lon — bitta qoida, T-191).
 - **FR-RPT-5** Ommaviy e'lon: Admin/Director tanlangan guruh(lar) ota-onalariga xabar yuboradi (rasm/fayl bilan), yetkazilish statistikasi.
