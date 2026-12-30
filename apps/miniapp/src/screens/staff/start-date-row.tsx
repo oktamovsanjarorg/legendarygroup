@@ -18,6 +18,7 @@ export function StartDateRow(p: {
   today: string;
   /** Eng kech kun; yoʻq — kelajak ham mumkin (guruhga yozish). */
   max?: string;
+  min?: string;
   error?: string | null;
   onPick: (ymd: string) => void;
 }) {
@@ -40,6 +41,7 @@ export function StartDateRow(p: {
         aria-invalid={p.error ? true : undefined}
         value={p.value}
         max={p.max}
+        min={p.min}
         onChange={(e) => p.onPick(e.target.value)}
         onClick={(e) => e.currentTarget.showPicker?.()}
         className="absolute inset-0 size-full cursor-pointer opacity-0"

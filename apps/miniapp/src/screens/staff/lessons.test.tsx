@@ -68,11 +68,12 @@ describe('MS-22 Darslar kalendari (T-151, BR-5)', () => {
       expect(button(new RegExp(x))).toBeTruthy();
     expect(screen.getByText(c.cancelRowHint)).toBeTruthy();
     cleanup();
-    wrap(<LessonView {...props(cancelledLesson)} />);
+    const wa = wrap(<LessonView {...props(cancelledLesson)} />);
     expect(screen.queryByRole('button', { name: new RegExp(c.cancel) })).toBeNull();
-    expect(button(c.makeup)).toBeTruthy();
-    expect(screen.getByText(c.compensations.none)).toBeTruthy();
-    fireEvent.click(button(c.restore));
+    // Sababi va puli nima boʻlishi — qatorlarda; asosiy ish — oʻrniga dars.
+    expect(screen.getByText(c.undecided)).toBeTruthy();
+    expect(wa.MainButton.params.text).toBe(c.makeup);
+    fireEvent.click(button(new RegExp(c.restore)));
     fireEvent.click(screen.getAllByRole('button', { name: c.restore }).at(-1)!);
     expect(onRestore).toHaveBeenCalledOnce();
   });
@@ -83,7 +84,7 @@ describe('MS-22 Darslar kalendari (T-151, BR-5)', () => {
       <LessonCancelView {...{ lesson, audience, onSave, onResend, unsent }} saving={false} />,
     );
     const reason = () =>
-      fireEvent.change(screen.getByLabelText(c.reason), { target: { value: 'Ustoz kasal' } });
+      fireEvent.change(screen.getByLabelText(c.reasonLabel), { target: { value: 'Ustoz kasal' } });
     return { wa, onSave, onResend, reason };
   };
 
@@ -95,7 +96,7 @@ describe('MS-22 Darslar kalendari (T-151, BR-5)', () => {
       screen.getByText(/«IELTS A1: payshanba, 26-noyabr, soat 15:00–16:20 dagi dars boʻlmaydi\.»/),
     ).toBeTruthy();
     reason();
-    fireEvent.click(button(c.compensations.credit));
+    fireEvent.click(screen.getByRole('radio', { name: new RegExp(c.takeMoney) }));
     act(() => wa.MainButton.click());
     expect(onSave).toHaveBeenCalledWith({
       reason: 'Ustoz kasal',
@@ -130,6 +131,8 @@ describe('MS-22 Darslar kalendari (T-151, BR-5)', () => {
     const onSave = vi.fn();
     const wa = wrap(
       <LessonReplaceView
+        subtitle="IELTS A1 · payshanba, 26-noyabr, 15:00"
+        ownTeacherId="t1"
         teachers={[{ id: 't2', name: 'Sodiqova Lola' }]}
         rooms={[]}
         teacherId={null}
@@ -139,7 +142,8 @@ describe('MS-22 Darslar kalendari (T-151, BR-5)', () => {
       />,
     );
     expect(wa.MainButton.params.is_active).toBe(false);
-    fireEvent.click(button('Sodiqova Lola'));
+    fireEvent.click(screen.getByRole('radio', { name: /Sodiqova Lola/ }));
+    expect(wa.MainButton.params.text).toBe(c.willTeach.replace('{name}', 'Sodiqova Lola'));
     act(() => wa.MainButton.click());
     expect(onSave).toHaveBeenCalledWith({ teacherId: 't2' });
   });

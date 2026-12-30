@@ -302,11 +302,11 @@ export const MS22_CancelUnsent: Story = {
 export const MS22_Move: Story = {
   render: () => (
     <LessonWhenView
-      title="Boshqa vaqtga koʻchirish"
+      mode="move"
+      subtitle="IELTS A1 · payshanba, 26-noyabr, 15:00"
       initial={when}
       today={today}
       rooms={rooms}
-      withReason
       saving={false}
       onSave={noop}
     />
@@ -315,6 +315,8 @@ export const MS22_Move: Story = {
 export const MS22_Replace: Story = {
   render: () => (
     <LessonReplaceView
+      subtitle="IELTS A1 · payshanba, 26-noyabr, 15:00"
+      ownTeacherId={null}
       teachers={teachers}
       rooms={rooms}
       teacherId={null}

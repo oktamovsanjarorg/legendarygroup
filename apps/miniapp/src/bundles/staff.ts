@@ -16,15 +16,13 @@ export {
   StaffLessonAttendancePage,
 } from '../pages/staff-attendance.js';
 export { StaffAuditItemPage, StaffAuditPage } from '../pages/staff-audit.js';
+export { StaffCalendarPage, StaffHolidaysPage, StaffLessonPage } from '../pages/staff-calendar.js';
 export {
-  StaffCalendarPage,
-  StaffHolidaysPage,
   StaffLessonMakeupPage,
   StaffLessonMovePage,
   StaffLessonNewPage,
-  StaffLessonPage,
   StaffLessonReplacePage,
-} from '../pages/staff-calendar.js';
+} from '../pages/staff-lesson-forms.js';
 export { StaffLessonCancelPage } from '../pages/staff-lesson-cancel.js';
 export { StaffCashPage } from '../pages/staff-cash.js';
 export {
