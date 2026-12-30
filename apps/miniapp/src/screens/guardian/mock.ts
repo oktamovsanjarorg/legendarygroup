@@ -1,44 +1,115 @@
+import type { AbsenceDay, GuardianHome, GuardianTestResult } from '@lg/contracts';
 import type { ChildTab } from '@lg/ui-tg';
-import { PROFILE, SCHEDULE } from '../teacher/mock-more.js';
-import type { ChildSummary } from './home.js';
+import { type ChildCharts, monthMarks } from '../../data/child-charts.js';
+import type { ChildSummary } from '../../data/child-home.js';
+import type { FamilyLesson } from '../../data/family-lessons.js';
+import type { CardMonth } from '../../data/student-card.js';
+import { PROFILE } from '../teacher/mock-more.js';
 import type { Invoice, PaymentRow } from './payments.js';
 import type { ChildReport } from './report.js';
 import type { ChildResults } from './results.js';
-import type { AbsenceDay, GuardianTestResult } from '@lg/contracts';
 
 /** T-017c 3-qism maket ma'lumotlari (MG-*). Narx: 650 000 soʻm/oy. */
 const d = (iso: string) => new Date(`${iso}+05:00`);
 
+/** Bosh sahifa maketi: 2026-12-26, shanba, 14:00 — dars tugagan. */
+export const TODAY = '2026-12-26';
+export const NOW_MS = d(`${TODAY}T14:00:00`).getTime();
+
+const lesson = (over: Partial<FamilyLesson>): FamilyLesson => ({
+  id: 'l1',
+  date: TODAY,
+  start: '09:00',
+  end: '10:30',
+  group: '9-A matematika',
+  teacher: 'Karimova Nodira',
+  room: '1-xona',
+  phase: 'past',
+  mark: null,
+  ...over,
+});
+/** Bugungi dars holatlari (MG-01 koʻk karta). */
+export const LESSON_TODAY = {
+  done: lesson({}),
+  ahead: lesson({ phase: 'ahead' }),
+  now: lesson({ phase: 'now' }),
+  present: lesson({ mark: { status: 'present', lateMinutes: null } }),
+  late: lesson({ mark: { status: 'late', lateMinutes: 12 } }),
+  absent: lesson({ mark: { status: 'absent', lateMinutes: null } }),
+  excused: lesson({ mark: { status: 'excused', lateMinutes: null } }),
+  next: lesson({ id: 'l2', date: '2026-12-29', phase: 'ahead' }),
+};
+
+const month = (invoiceId: string, name: string, status: CardMonth['status']): CardMonth => ({
+  invoiceId,
+  name,
+  amount: '800',
+  status,
+});
+
 export const CHILDREN: ChildSummary[] = [
   {
     id: 'c1',
-    name: 'Aliyeva Madina',
-    today: { kind: 'present' },
-    // Bugungi dars o'tdi — keyingisi juma kuni.
-    next: SCHEDULE[1] && {
-      ...SCHEDULE[1],
-      startsAt: d('2026-11-14T15:00:00'),
-      endsAt: d('2026-11-14T16:30:00'),
+    name: 'Tursunova Malika',
+    about: '9-A matematika · Se Pa Sh, 09:00',
+    lessons: [LESSON_TODAY.done, LESSON_TODAY.next],
+    debt: 800_000n,
+    owed: { from: '2026-12', to: '2026-12', dueDate: '2026-12-10' },
+    months: [month('i10', 'Okt', 'paid'), month('i11', 'Noy', 'paid'), month('i12', 'Dek', 'open')],
+    paid: {
+      tone: 'success',
+      title: 'Noyabr toʻlangan',
+      state: '30-noyabrgacha',
+      paymentId: 'p1',
+      receiptNumber: 'LG-2026-000418',
     },
-    debt: 650_000n,
-    dueDate: d('2026-11-10T23:59:00'),
   },
   {
     id: 'c2',
-    name: 'Aliyev Sardor',
-    today: { kind: 'pending', at: d('2026-11-12T17:00:00') },
-    next: SCHEDULE[2],
+    name: 'Tursunov Sardor',
+    about: 'Ingliz tili B1 · Du Ch Ju, 15:00',
+    lessons: [LESSON_TODAY.next],
     debt: -150_000n,
+    owed: null,
+    months: [month('i22', 'Dek', 'paid')],
+    paid: null,
   },
 ];
-export const CHILD_TABS: ChildTab[] = CHILDREN.map((c) => ({
-  id: c.id,
-  name: c.name.split(' ')[1] ?? c.name,
-}));
+export const CHILD_TABS: ChildTab[] = CHILDREN.map((c) => ({ id: c.id, name: c.name }));
+
+/** T-260: yangiliklar, ochiq test va oxirgi natija. */
+export const HOME: GuardianHome = {
+  studentId: 'c1',
+  attention: [{ kind: 'debt', amount: '800000', dueDate: '2026-12-10' }],
+  lastTest: null,
+  assignedTests: [
+    {
+      testId: 'a1',
+      title: '5-mavzu: kasrlar',
+      questionCount: 5,
+      closesAt: '2026-12-27T15:00:00Z',
+      status: 'not_started',
+    },
+  ],
+};
+export const HOME_NEWS: GuardianHome = {
+  studentId: 'c1',
+  attention: [
+    { kind: 'debt', amount: '800000', dueDate: '2026-12-10' },
+    { kind: 'absent_today', groupName: '9-A matematika' },
+    { kind: 'new_result', testId: 'tt', title: 'Oraliq test', percent: 64 },
+    { kind: 'center_reply', at: '2026-12-26T09:00:00Z', text: 'Ertaga kelsangiz boʻladi' },
+  ],
+  lastTest: {
+    testId: 'tt',
+    title: 'Oraliq test',
+    date: '2026-12-24',
+    percent: 64,
+    groupAverage: 70,
+  },
+};
 
 export const RESULTS: ChildResults = {
-  month: PROFILE.month,
-  grades: PROFILE.grades,
   comments: [
     {
       id: 'c1',
@@ -47,17 +118,7 @@ export const RESULTS: ChildResults = {
       text: PROFILE.comments[0]?.text ?? '',
     },
   ],
-  tests: [
-    { id: 't1', name: 'Mock IELTS — Reading', date: d('2026-11-10T15:00:00'), percent: 83 },
-    { id: 't2', name: 'Unit 5 — Grammar', date: d('2026-11-03T15:00:00'), percent: 76 },
-  ],
-  progress: [
-    { label: '13-okt', value: 3.6 },
-    { label: '20-okt', value: 3.9 },
-    { label: '27-okt', value: 3.8 },
-    { label: '3-noy', value: 4.2 },
-    { label: '10-noy', value: 4.4 },
-  ],
+  tests: 80,
   charts: {
     lessons: [
       { id: '2026-11-26', date: '2026-11-26', status: 'present', grade: null, activity: null },
@@ -91,6 +152,30 @@ export const RESULTS: ChildResults = {
     testCount: 2,
   },
 };
+
+/** Dekabr kunlari: bugungi darsning belgisi hali yoʻq. */
+export const MONTH = monthMarks(
+  RESULTS.charts.lessons,
+  [
+    { id: '2026-12-26', date: '2026-12-26', status: 'scheduled', group: { id: 'g1', name: '9-A' } },
+  ] as never,
+  TODAY,
+  'g1',
+);
+
+/** Yangi oʻquvchi: hali hech narsa yoʻq. */
+const NO_CHARTS: ChildCharts = {
+  lessons: [],
+  came: 0,
+  counted: 0,
+  missedInRow: 0,
+  attendance: [],
+  grades: [],
+  activity: [],
+  tests: [],
+  testCount: 0,
+};
+export const RESULTS_EMPTY: ChildResults = { comments: [], tests: null, charts: NO_CHARTS };
 
 export const TEST_RESULT: GuardianTestResult = {
   testId: 't1',

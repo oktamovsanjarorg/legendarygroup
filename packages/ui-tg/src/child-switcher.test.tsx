@@ -46,4 +46,14 @@ describe('ChildSwitcher (MG-01/02/05)', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Vali' }));
     expect(onSelect).toHaveBeenCalledWith('2');
   });
+
+  it('toʻliq ism berilsa — tugmada familiyasiz, faqat ismi (aka-uka familiyasi bir xil)', () => {
+    const items: ChildTab[] = [
+      { id: '1', name: 'Tursunova Malika' },
+      { id: '2', name: 'Tursunov Sardor Olim oʻgʻli' },
+    ];
+    render(<ChildSwitcher label="Farzand" items={items} selected="1" onSelect={vi.fn()} />);
+    expect(screen.getByRole('tab', { name: 'Malika' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Sardor' })).toBeTruthy();
+  });
 });

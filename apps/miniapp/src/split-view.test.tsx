@@ -67,6 +67,11 @@ describe('Keng ekran: roʻyxat + tafsilot (T-164)', () => {
     expect(resolveSplit(`/staff/student/${SID}`, null)?.split.list).toBe('/staff/search');
     expect(resolveSplit('/staff/leads/x', debtors)?.split.list).toBe('/staff/leads');
     expect(resolveSplit('/staff/cash', debtors)).toBeNull();
+    // T-564: ota-ona — toʻlovlar va chek yonma-yon.
+    expect(resolveSplit('/receipt/LG-1', null)).toMatchObject({
+      detail: true,
+      split: { list: '/payments' },
+    });
   });
 
   it('T-573: «Testlar»dan ochilgan qogʻoz test shu roʻyxat yonida, menyuda ham «Testlar»', () => {

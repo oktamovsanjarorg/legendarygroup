@@ -1,81 +1,15 @@
-import type {
-  Invoice,
-  InvoiceWithLines,
-  LessonDto,
-  PaymentDetail,
-  StudentLedgerSummary,
-} from '@lg/contracts';
+import type { Invoice, InvoiceWithLines, PaymentDetail, StudentLedgerSummary } from '@lg/contracts';
 import { formatMonth } from '@lg/i18n';
 import type { PaymentRow } from '../screens/guardian/payments.js';
-import type { ChildSummary, ChildToday } from '../screens/guardian/home.js';
 import type { Invoice as InvoiceRow } from '../screens/guardian/payments.js';
 import type { AttendanceHistoryRow } from './student-map.js';
-import { activeLessons, lessonInfo } from './teacher-map.js';
-import { paidRow } from './paid-months.js';
 import { atTashkent } from './time.js';
 
 /** `GET /attendance/history` qatori — kech qolish daqiqasi bilan. */
 export type AttendanceRow = AttendanceHistoryRow & { lateMinutes: number | null };
 
-/** Ota-onada kurs ro'yxati yo'q (group.view) — kurs nomi ko'rsatilmaydi. */
-const NO_COURSES: ReadonlyMap<string, string> = new Map();
-
-/**
- * Bugun: belgilangan bo'lsa — holat; dars bor, hali belgilanmagan — "kutilmoqda" (vaqti);
- * dars yo'q — "bugun dars yo'q".
- */
-export function childToday(
-  today: string,
-  lessons: readonly LessonDto[],
-  att: readonly AttendanceRow[],
-): ChildToday {
-  const mark = att.find((a) => a.date === today);
-  if (mark)
-    return mark.status === 'late'
-      ? { kind: 'late', minutes: mark.lateMinutes ?? 0 }
-      : { kind: mark.status };
-  const lesson = activeLessons(lessons).find((l) => l.date === today);
-  return lesson
-    ? { kind: 'pending', at: atTashkent(lesson.date, lesson.startTime) }
-    : { kind: 'none' };
-}
-
 /** BR-20: ledger summary `balance` — musbat avans; ekranda `debt` > 0 qarz, < 0 avans. */
 export const debtOf = (s: StudentLedgerSummary): bigint => -BigInt(s.balance);
-
-/** Eng yaqin to'lanmagan hisob muddati. */
-export function nearestDue(invoices: readonly Invoice[]): Date | undefined {
-  const open = invoices
-    .filter((i) => i.status === 'open' || i.status === 'partially_paid')
-    .map((i) => i.dueDate)
-    .sort();
-  return open[0] ? atTashkent(open[0], '23:59') : undefined;
-}
-
-export function childSummary(input: {
-  id: string;
-  name: string;
-  today: string;
-  now: Date;
-  lessons: readonly LessonDto[];
-  attendance: readonly AttendanceRow[];
-  ledger: StudentLedgerSummary | null;
-  invoices: readonly Invoice[];
-}): ChildSummary {
-  const next = activeLessons(input.lessons)
-    .map((l) => lessonInfo(l, NO_COURSES))
-    .find((l) => l.startsAt > input.now);
-  const debt = input.ledger ? debtOf(input.ledger) : null;
-  return {
-    id: input.id,
-    name: input.name,
-    today: childToday(input.today, input.lessons, input.attendance),
-    next,
-    debt,
-    dueDate: debt !== null && debt > 0n ? nearestDue(input.invoices) : undefined,
-    paid: paidRow(input.ledger?.paidMonths),
-  };
-}
 
 /** Hisoblar ro'yxati (MG-05): to'langan qism — status bo'yicha (to'liq/qisman). */
 export const invoiceRows = (
