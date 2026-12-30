@@ -17,6 +17,7 @@ import { WithEnrollment } from './staff-student-enroll.js';
 
 function DatesForm({ e, student }: { e: EnrollmentDto; student: string }) {
   const navigate = useNavigate();
+  const today = useClock().today();
   const call = useStaffCall();
   const [value, setValue] = useState<EnrollmentDatesInput>({
     startDate: e.startDate,
@@ -42,8 +43,9 @@ function DatesForm({ e, student }: { e: EnrollmentDto; student: string }) {
       <DatesView
         student={student}
         group={e.group.name}
-        today={useClock().today()}
+        today={today}
         value={value}
+        now={{ startDate: e.startDate, endDate: e.endDate }}
         transferred={atTransfer(e, enrollments ?? [])}
         result={seen}
         counting={ready && preview.isFetching}

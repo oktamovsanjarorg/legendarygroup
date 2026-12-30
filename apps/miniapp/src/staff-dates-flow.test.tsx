@@ -5,7 +5,7 @@ import { App } from './app.js';
 import { CLOCK, json } from './teacher-flow-helpers.test-util.js';
 import { appWebApp, narrow } from './test-webapp.js';
 
-/** T-537 (BR-3): sana tuzatish — koʻrish, tasdiq, saqlash. Bugun — 2026-11-16. */
+/** T-537 (BR-3): sana tuzatish — kalendardan tanlash, koʻrish, saqlash. Bugun — 2026-11-16. */
 const c = t.staffDates;
 const ENROLLMENT = {
   id: 'e1',
@@ -64,11 +64,13 @@ const toDates = async () => {
   await press(/Matematika 9/);
   await press(c.open);
 };
-const setStart = async (value: string) =>
-  fireEvent.change(await screen.findByLabelText(c.start), { target: { value } });
-const line = 'Noyabr hisobi 103 000 → 450 000 soʻm boʻladi';
-const shown = (text: string) =>
-  screen.findAllByText((_, el) => el?.textContent?.replace(/\u00a0/g, ' ') === text);
+/** Kalendarda kun bosiladi; boshqa oy boʻlsa — avval oldingi oyga. */
+const setStart = async (day: string, back = 0) => {
+  for (let i = 0; i < back; i += 1) await press(t.staffKit.prevMonth);
+  await press(day);
+};
+/** Yangi summa hisob qatorida (qarz ham shu songa teng — ikkita). */
+const shown = () => screen.findAllByText(/^450.000$/);
 
 afterEach(() => {
   cleanup();
@@ -76,16 +78,17 @@ afterEach(() => {
 });
 
 describe('T-537 sanani tuzatish', () => {
-  it('yangi hisob koʻrinadi → tasdiq → koʻrilgan summa bilan saqlanadi', async () => {
+  it('yangi hisob koʻrinadi → koʻrilgan summa bilan saqlanadi', async () => {
     const { wa, posts } = open();
     await toDates();
     expect(await screen.findByText(c.pick)).toBeTruthy();
     expect(posts).toEqual([]);
-    await setStart('2026-11-01');
-    await shown(line);
-    act(() => wa.MainButton.click());
+    await setStart('1-noyabr');
+    await shown();
     expect(posts.map((p) => p.path)).toEqual(['/billing/enrollments/e1/dates/preview']);
-    fireEvent.click(await screen.findByRole('button', { name: c.confirm }));
+    // Tugmada yangi summa — hisob sahifaning oʻzida koʻringan, qoʻshimcha oyna yoʻq.
+    expect(wa.MainButton.params.text?.replace(/\u00a0/g, ' ')).toBe('Saqlash · noyabr 450 000');
+    act(() => wa.MainButton.click());
     await waitFor(() =>
       expect(posts).toContainEqual({
         path: '/billing/enrollments/e1/dates',
@@ -104,13 +107,12 @@ describe('T-537 sanani tuzatish', () => {
       path.endsWith('/dates') ? json(409, { code: 'DATES_CHANGED' }) : null,
     );
     await toDates();
-    await setStart('2026-11-01');
-    await shown(line);
+    await setStart('1-noyabr');
+    await shown();
     act(() => wa.MainButton.click());
-    fireEvent.click(await screen.findByRole('button', { name: c.confirm }));
     expect((await screen.findByRole('alert')).textContent).toBe(errorMessages.DATES_CHANGED);
     await waitFor(() => expect(posts.at(-1)?.path).toMatch(/preview$/));
-    await shown(line);
+    await shown();
   });
 
   it('BR-39 yopilgan oy: qaysi oy ekani yoziladi, saqlab boʻlmaydi', async () => {
@@ -118,16 +120,8 @@ describe('T-537 sanani tuzatish', () => {
       json(409, { code: 'DATE_IN_CLOSED_MONTH', details: { period: '2026-10' } }),
     );
     await toDates();
-    await setStart('2026-10-05');
+    await setStart('5-oktabr', 1);
     expect((await screen.findByRole('alert')).textContent).toMatch(/oktabr.*yopilgan/i);
     expect(posts).toHaveLength(1);
-  });
-
-  it('yozib tugatilmagan yil serverga ketmaydi', async () => {
-    const { posts } = open();
-    await toDates();
-    await setStart('0202-11-01');
-    expect(screen.getByText(c.pick)).toBeTruthy();
-    expect(posts).toEqual([]);
   });
 });

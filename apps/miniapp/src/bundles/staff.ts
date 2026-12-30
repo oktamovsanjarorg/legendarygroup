@@ -87,6 +87,7 @@ export {
   StaffLinkRequestsPage,
 } from '../pages/staff-links.js';
 export { StaffJoinGroupPage, StaffJoinRequestsPage } from '../pages/staff-joins.js';
+export { StaffArchivePage } from '../pages/staff-archive.js';
 export { StaffBotBlockedPage } from '../pages/staff-bot-blocked.js';
 export { StaffParentlessPage } from '../pages/staff-parentless.js';
 export { StaffParentConnectPage } from '../pages/staff-parent-connect.js';
@@ -96,7 +97,6 @@ export { StaffPayPage } from '../pages/staff-pay.js';
 export { StaffGroupPayPage } from '../pages/staff-group-pay.js';
 export { StaffAssistantPage } from '../pages/staff-assistant.js';
 export {
-  StaffDiscountPage,
   StaffDiscountsPage,
   StaffInvoicePage,
   StaffPaymentPage,
@@ -105,6 +105,7 @@ export {
   StaffReversePage,
   StaffWaivePage,
 } from '../pages/staff-payments.js';
+export { StaffDiscountPage } from '../pages/staff-discount.js';
 export { StaffStudentFinancePage, StaffStudentResultsPage } from '../pages/staff-student-tabs.js';
 export { StaffDatesPage } from '../pages/staff-student-dates.js';
 export { StaffSetupPage } from '../pages/staff-setup.js';

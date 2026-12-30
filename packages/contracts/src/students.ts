@@ -168,6 +168,8 @@ export const StudentGuardianSchema = z.object({
   linked: z.boolean(),
   /** T-523: botni bloklagan (Telegram 403) — faqat direktor/admin ko'radi. */
   botBlocked: z.boolean().optional(),
+  /** Botga ulangan boʻlsa — unga yozish uchun (faqat direktor/admin). */
+  userId: z.string().optional(),
 });
 
 export const StudentListItem = z.object({

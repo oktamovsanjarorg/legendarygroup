@@ -47,6 +47,7 @@ export function toGuardian(link: GuardianLink, v: Viewer): StudentGuardian {
     isPrimary: link.isPrimary,
     notify: link.notify,
     linked: link.guardian.userId !== null,
+    ...(isStaff(v) && link.guardian.userId ? { userId: link.guardian.userId } : {}),
   };
 }
 

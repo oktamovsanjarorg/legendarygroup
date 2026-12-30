@@ -20,6 +20,7 @@ const ITEMS: Readonly<
   schedule: { permission: 'group.view', to: '/schedule' },
   results: { permission: 'group.view', to: '/results/overview' },
   payroll: { permission: 'payroll.view_own', to: '/payroll' },
+  archive: { permission: 'grade.write', to: '/staff/archive' },
   settings: { permission: null, to: '/settings' },
 };
 

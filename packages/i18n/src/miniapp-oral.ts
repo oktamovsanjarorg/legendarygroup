@@ -25,7 +25,7 @@ export const oralMessages = {
     saveEmpty: 'Saqlash',
     saved: 'Saqlandi',
     delete: 'Oʻchirish',
-    deleteConfirm: 'Savol-javob va barcha belgilar oʻchiriladi.',
+    deleteConfirm: 'Savol-javob belgilari bilan Arxivga oʻtadi.',
     readOnly: 'Muddat tugagan (3 kun) — faqat koʻrish. Tuzatish — administrator orqali.',
     emptyRoster: 'Bu sanada guruhda oʻquvchi yoʻq',
     /** Oʻquvchi / ota-ona natijalari. */

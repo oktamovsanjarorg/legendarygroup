@@ -10,7 +10,6 @@ import { QueryView } from '../data/query-view.js';
 import { useStaffCall } from '../data/staff-call.js';
 import { shiftPeriod } from '../data/staff-finance.js';
 import {
-  discountCall,
   NEWEST,
   type PaymentSort,
   refundCall,
@@ -24,7 +23,7 @@ import {
 } from '../data/staff-payments.js';
 import { useStudentCard } from '../data/staff.js';
 import type { PayTarget } from '../data/use-pay-form.js';
-import { DiscountFormView, DiscountsView } from '../screens/staff/discounts.js';
+import { DiscountsView } from '../screens/staff/discounts.js';
 import { InvoiceView, WaiveView } from '../screens/staff/invoice.js';
 import { PaymentDetailView, ReverseView } from '../screens/staff/payment-detail.js';
 import { PaymentsView, type PaymentTab } from '../screens/staff/payments.js';
@@ -264,48 +263,6 @@ export function StaffDiscountsPage() {
           }
         />
       )}
-    </QueryView>
-  );
-}
-
-export function StaffDiscountPage() {
-  const { id, enrollmentId } = useParams({ from: '/staff/student/$id/discount/$enrollmentId' });
-  const navigate = useNavigate();
-  const me = useMe();
-  const card = useStudentCard(id);
-  const call = useStaffCall();
-  const [sent, setSent] = useState(false);
-  const back = () =>
-    void navigate({
-      to: '/staff/student/$id/enrollment/$enrollmentId',
-      params: { id, enrollmentId },
-      replace: true,
-    });
-  const e = card.data?.enrollments.find((x) => x.id === enrollmentId);
-  if (sent) return <OkNotice text={t.staffDiscounts.requestSent} />;
-  return (
-    <QueryView query={useDiscounts()}>
-      {(d) =>
-        e ? (
-          <>
-            <ErrorNotice error={call.error} />
-            <DiscountFormView
-              student={card.data?.student.fullName ?? ''}
-              group={e.group.name}
-              initial={e.discountPercent ?? 0}
-              limit={me.activeRole === 'director' ? null : d.adminLimitPercent}
-              saving={call.isPending}
-              onSave={({ direct, ...v }) =>
-                call.mutate(discountCall({ enrollmentId, ...v }, direct), {
-                  onSuccess: () => (direct ? back() : setSent(true)),
-                })
-              }
-            />
-          </>
-        ) : (
-          <ErrorNotice error={card.error} />
-        )
-      }
     </QueryView>
   );
 }

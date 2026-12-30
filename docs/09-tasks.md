@@ -1987,6 +1987,7 @@
 - **1-toʻplam (2, 12, 13, 15, 20, 21, 22-qatorlar):** oylik hisob belgisi sarlavha tagida va oy soʻz bilan; «Qaytarish ·» → «Qaytarish»; chek navbatida boʻsh guruh chiqmaydi; guruh jurnalida bitta «Botga yuborish»; baho tugmasi dars boshlanganda; tezkor testda oʻquvchilar darrov chiqadi, ortiqcha xato soʻrov yoʻq; «Bayramlar» eng yaqin bayram yilida ochiladi.
 - **2-toʻplam (17, 18, 19-qatorlar):** foizlar vergul bilan; «Uy vazifasi», «Administrator», «Direktor», «Dars jadvali» — bitta narsa bitta nom; eʼlon va suhbat matnidagi telefon raqami oraliq bilan (saqlangan matn oʻzgarmaydi). Karta raqami oldinroq tuzatilgan.
 - **3-toʻplam (9, 10, 11, 16-qatorlar):** «Kim nima qildi»da maydon nomlari oʻzbekcha, texnik maydon va qurilma qatori yoʻq; havoladan yozuvning oʻzi ochiladi (`GET /audit/logs/:id`, `audit.view`); kirish-chiqish faqat «Kirish» filtrida; davomati belgilangan darsi boʻlmagan ustozda «0%» emas «Darsi boʻlmagan».
+- **4-toʻplam (23-qator, qaror 2026-12-31):** «oʻchirish» yozuvni `archived_records` ga koʻchiradi (xarajat, shartnoma, savol-javob, toʻlov kartasi, guruhdan butunlay olib tashlash) — hisob soʻrovlari oʻzgarmaydi, «Arxiv» sahifasidan qaytadi; bogʻliq narsa oʻzgargan boʻlsa 409. Shu qarordan oldin oʻchirilganlar arxivda yoʻq.
 
 ### ✅ T-606 · Kompyuter koʻrinishi, 2-qism: dars jadvali, guruh ichi, oyliklar, hisobotlar
 

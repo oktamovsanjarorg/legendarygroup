@@ -11,7 +11,8 @@ import {
   refundCall,
   reverseCall,
 } from '../../data/staff-payments.js';
-import { DiscountFormView, DiscountsView } from './discounts.js';
+import { DiscountFormView } from './discount-form.js';
+import { DiscountsView } from './discounts.js';
 import { PaymentDetailView, ReverseView } from './payment-detail.js';
 import { PaymentsView } from './payments.js';
 import { invoiceDue } from '../../data/invoice-lines.js';
@@ -234,6 +235,13 @@ describe('MS-17 Chegirmalar (T-141, BR-18)', () => {
         group="G"
         initial={0}
         limit={limit}
+        preview={{
+          period: '2027-01',
+          before: '800000',
+          after: '720000',
+          current: { period: '2026-12', amount: '800000' },
+        }}
+        onPercent={noop}
         saving={false}
         onSave={onSave}
       />
@@ -241,14 +249,17 @@ describe('MS-17 Chegirmalar (T-141, BR-18)', () => {
     let wa = wrap(form(10));
     type(t.staffDiscounts.reason, 'Aka-uka');
     expect(wa.MainButton.params.is_active).toBe(false);
-    type(t.staffDiscounts.percent, '30');
+    fireEvent.click(button(t.studentForms.other));
+    type(t.studentForms.percentField, '30');
     expect(wa.MainButton.params.text).toBe(t.staffDiscounts.sendRequest);
     act(() => wa.MainButton.click());
     expect(onSave).toHaveBeenCalledWith({ percent: 30, reason: 'Aka-uka', direct: false });
     cleanup();
     wa = wrap(form(null));
-    type(t.staffDiscounts.percent, '30');
-    expect(wa.MainButton.params.text).toBe(t.staffDiscounts.save);
+    fireEvent.click(button('10%'));
+    // BR-18: keyingi oydan yangi oylik, shu oy hisobi oʻzgarmaydi.
+    expect(screen.getByText('720 000')).toBeTruthy();
+    expect(wa.MainButton.params.text?.replace(/\s/g, ' ')).toBe('Saqlash · oyiga 720 000');
   });
 
   it('roʻyxat: kim, nega, necha foiz', () => {

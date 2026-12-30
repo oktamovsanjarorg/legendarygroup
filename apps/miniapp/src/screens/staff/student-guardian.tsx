@@ -1,50 +1,66 @@
 import { GUARDIAN_RELATIONS, type GuardianLookupResult } from '@lg/contracts';
 import { formatPhone, miniappMessages as t } from '@lg/i18n';
-import { ListItem, Section, TextField, useMainButton } from '@lg/ui-tg';
-import { Check, Unlink } from 'lucide-react';
+import {
+  ListItem,
+  PillChoice,
+  type QuickAction,
+  QuickActions,
+  RowField,
+  RowValue,
+  Section,
+  SectionTitle,
+  StatusChip,
+  Switch,
+  ToneIcon,
+  useMainButton,
+} from '@lg/ui-tg';
+import { Bell, MessageCircle, Phone, QrCode, Star, Unlink } from 'lucide-react';
 import { useState } from 'react';
 import { type GuardianForm, guardianReady } from '../../data/staff-profile.js';
-import { Fields, Screen } from './form-kit.js';
-import { CallLink, ChoiceSection, ConfirmSheet } from './kit.js';
+import { Screen } from './form-kit.js';
+import { ConfirmSheet } from './kit.js';
 
 const c = t.staffGuardian;
+const s = t.studentForms;
 
-const Toggle = (p: { label: string; hint?: string; on: boolean; onToggle: () => void }) => (
-  <ListItem
-    title={p.label}
-    subtitle={p.hint}
-    after={
-      p.on ? <Check className="size-5 text-link" aria-label={t.staffNew.selected} /> : undefined
-    }
-    onClick={p.onToggle}
-  />
-);
-
-/** Kimi bo'ladi, asosiymi, xabar oladimi — yangi va tahrir uchun umumiy. */
+/** Kimi boʻladi, asosiymi, xabar oladimi — yangi va tahrir uchun umumiy. */
 function LinkOptions(p: { form: GuardianForm; onForm: (f: GuardianForm) => void }) {
   const { form, onForm } = p;
   return (
     <>
-      <ChoiceSection
-        title={c.relation}
-        value={form.relation}
-        options={GUARDIAN_RELATIONS.map((r) => ({
-          value: r,
-          label: t.studentCard.relations[r],
-        }))}
-        onChange={(relation) => onForm({ ...form, relation })}
-      />
-      <Section>
-        <Toggle
-          label={c.primary}
-          hint={c.primaryHint}
-          on={form.isPrimary}
-          onToggle={() => onForm({ ...form, isPrimary: !form.isPrimary })}
+      <div className="flex flex-col gap-2">
+        <SectionTitle>{c.relation}</SectionTitle>
+        <PillChoice
+          label={c.relation}
+          value={form.relation}
+          options={GUARDIAN_RELATIONS.map((r) => ({ value: r, label: t.studentCard.relations[r] }))}
+          onChange={(relation) => relation && onForm({ ...form, relation })}
         />
-        <Toggle
-          label={c.notify}
-          on={form.notify}
-          onToggle={() => onForm({ ...form, notify: !form.notify })}
+      </div>
+      <Section>
+        <ListItem
+          before={<ToneIcon icon={Star} tone="amber" />}
+          title={c.primary}
+          subtitle={s.primaryShort}
+          after={
+            <Switch
+              label={c.primary}
+              on={form.isPrimary}
+              onChange={(isPrimary) => onForm({ ...form, isPrimary })}
+            />
+          }
+        />
+        <ListItem
+          before={<ToneIcon icon={Bell} tone="blue" />}
+          title={c.notify}
+          subtitle={s.notifyHint}
+          after={
+            <Switch
+              label={c.notify}
+              on={form.notify}
+              onChange={(notify) => onForm({ ...form, notify })}
+            />
+          }
         />
       </Section>
     </>
@@ -64,8 +80,19 @@ const FoundNote = ({ g }: { g: Found }) => (
   </p>
 );
 
-/** Ota-ona qo'shish: telefon bazada bo'lsa — o'sha odam bog'lanadi (aka-uka, opa-singil). */
+const NameField = (p: { value: string; onChange: (v: string) => void }) => (
+  <RowField
+    label={c.name}
+    autoComplete="off"
+    maxLength={120}
+    value={p.value}
+    onChange={(e) => p.onChange(e.target.value)}
+  />
+);
+
+/** Ota-ona qoʻshish: telefon bazada boʻlsa — oʻsha odam bogʻlanadi (aka-uka, opa-singil). */
 export function GuardianNewView(p: {
+  student: string;
   form: GuardianForm;
   found: Found | null;
   saving: boolean;
@@ -74,15 +101,15 @@ export function GuardianNewView(p: {
 }) {
   const { form, found, onForm } = p;
   useMainButton({
-    text: c.save,
+    text: s.add,
     disabled: !guardianReady(form, found?.fullName ?? null),
     loading: p.saving,
     onClick: p.onSave,
   });
   return (
-    <Screen title={c.add}>
-      <Fields>
-        <TextField
+    <Screen title={c.add} subtitle={p.student} narrow>
+      <Section>
+        <RowField
           label={c.phone}
           type="tel"
           inputMode="tel"
@@ -90,29 +117,61 @@ export function GuardianNewView(p: {
           onChange={(e) => onForm({ ...form, phone: e.target.value })}
         />
         {!found && (
-          <TextField
-            label={c.name}
-            autoComplete="off"
-            maxLength={120}
-            value={form.fullName}
-            onChange={(e) => onForm({ ...form, fullName: e.target.value })}
-          />
+          <NameField value={form.fullName} onChange={(fullName) => onForm({ ...form, fullName })} />
         )}
-      </Fields>
+      </Section>
       {found && <FoundNote g={found} />}
       <LinkOptions form={form} onForm={onForm} />
     </Screen>
   );
 }
 
-/** Ota-ona tahriri: ism, aloqa turi, uzish. */
-export function GuardianEditView(p: {
-  form: GuardianForm;
-  saving: boolean;
-  onForm: (f: GuardianForm) => void;
-  onSave: () => void;
-  onUnlink: () => void;
-}) {
+export interface GuardianActions {
+  /** Botga ulangan va yozish huquqi bor. */
+  onWrite?: (() => void) | undefined;
+  /** Hali ulanmagan — havola va QR. */
+  onInvite?: (() => void) | undefined;
+}
+
+function actionsOf(phone: string | null, a: GuardianActions): QuickAction[] {
+  const items: QuickAction[] = [];
+  if (phone)
+    items.push({
+      key: 'call',
+      label: t.staffKit.call,
+      icon: Phone,
+      tone: 'green',
+      href: `tel:${phone}`,
+    });
+  if (a.onWrite)
+    items.push({ key: 'write', label: s.write, icon: MessageCircle, onClick: a.onWrite });
+  if (a.onInvite)
+    items.push({
+      key: 'invite',
+      label: s.invite,
+      icon: QrCode,
+      tone: 'violet',
+      onClick: a.onInvite,
+    });
+  return items;
+}
+
+const relationName = (form: GuardianForm) => t.studentCard.relations[form.relation];
+
+/** Ota-ona sahifasi: qoʻngʻiroq, yozish, taklif; ism, aloqa turi, uzish. */
+export function GuardianEditView(
+  p: GuardianActions & {
+    student: string;
+    /** Sahifa nomi — saqlangan ism. */
+    name: string;
+    form: GuardianForm;
+    linked: boolean;
+    saving: boolean;
+    onForm: (f: GuardianForm) => void;
+    onSave: () => void;
+    onUnlink: () => void;
+  },
+) {
   const { form, onForm } = p;
   useMainButton({
     text: c.save,
@@ -121,19 +180,24 @@ export function GuardianEditView(p: {
     onClick: p.onSave,
   });
   return (
-    <Screen title={form.fullName} subtitle={form.phone && formatPhone(form.phone)}>
-      {form.phone && <CallLink phone={form.phone} />}
-      <Fields footer={`${c.renameHint} ${c.phoneLocked}`}>
-        <TextField
-          label={c.name}
-          autoComplete="off"
-          maxLength={120}
-          value={form.fullName}
-          onChange={(e) => onForm({ ...form, fullName: e.target.value })}
-        />
-      </Fields>
+    <Screen title={p.name} subtitle={`${relationName(form)} · ${p.student}`} narrow>
+      <QuickActions oneRow items={actionsOf(form.phone || null, p)} />
+      <Section footer={c.phoneLocked}>
+        <NameField value={form.fullName} onChange={(fullName) => onForm({ ...form, fullName })} />
+        <li>
+          <RowValue
+            label={c.phone}
+            value={form.phone ? formatPhone(form.phone) : '—'}
+            after={
+              <StatusChip tone={p.linked ? 'success' : 'muted'}>
+                {p.linked ? s.linked : s.notLinked}
+              </StatusChip>
+            }
+          />
+        </li>
+      </Section>
       <LinkOptions form={form} onForm={onForm} />
-      <UnlinkSection name={form.fullName} busy={p.saving} onUnlink={p.onUnlink} />
+      <UnlinkSection name={p.name} busy={p.saving} onUnlink={p.onUnlink} />
     </Screen>
   );
 }
@@ -145,8 +209,9 @@ function UnlinkSection(p: { name: string; busy: boolean; onUnlink: () => void })
     <>
       <Section>
         <ListItem
-          before={<Unlink className="size-5 text-danger" aria-hidden />}
+          before={<ToneIcon icon={Unlink} tone="red" />}
           title={<span className="text-danger">{c.unlink}</span>}
+          subtitle={s.otherKids}
           onClick={p.busy ? undefined : () => setConfirm(true)}
         />
       </Section>
@@ -175,8 +240,8 @@ export function GuardianUnlinkView(p: {
   onUnlink: () => void;
 }) {
   return (
-    <Screen title={p.name} subtitle={p.phone ? formatPhone(p.phone) : undefined}>
-      {p.phone && <CallLink phone={p.phone} />}
+    <Screen title={p.name} subtitle={p.phone ? formatPhone(p.phone) : undefined} narrow>
+      <QuickActions oneRow items={actionsOf(p.phone, {})} />
       <UnlinkSection name={p.name} busy={p.busy} onUnlink={p.onUnlink} />
     </Screen>
   );

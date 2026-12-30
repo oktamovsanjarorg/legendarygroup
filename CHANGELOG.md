@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.56.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.55.0...legendarygroup-v0.56.0) (2026-12-30)
+
+
+### Features
+
+* **api:** T-605 oʻchirilgan yozuv arxivga koʻchadi va qaytariladi ([#471](https://github.com/oktamovsanjarorg/legendarygroup/issues/471)) ([5c5a9e0](https://github.com/oktamovsanjarorg/legendarygroup/commit/5c5a9e006a0d2258f3c4dade6d3300ea85cb556b))
+* **miniapp:** T-595 ichki sahifalar 1/6 — ota-onasi va chegirma (6 sahifa) ([#472](https://github.com/oktamovsanjarorg/legendarygroup/issues/472)) ([5921d2a](https://github.com/oktamovsanjarorg/legendarygroup/commit/5921d2a85c6723183dad684cf48172e6770e5b5a))
+* **miniapp:** T-605 «Arxiv» sahifasi: oʻchirilganni qaytarish ([#477](https://github.com/oktamovsanjarorg/legendarygroup/issues/477)) ([d10a647](https://github.com/oktamovsanjarorg/legendarygroup/commit/d10a6470e855c34c6182353a91da38d012ccc074))
+
+
+### Bug Fixes
+
+* **miniapp:** T-605 audit jurnali tushunarli, ustoz koʻrsatkichida yolgʻon 0% yoʻq ([#465](https://github.com/oktamovsanjarorg/legendarygroup/issues/465)) ([27bdbd8](https://github.com/oktamovsanjarorg/legendarygroup/commit/27bdbd8cdb56b3d3dddf52bd4d5049baca113b1e))
+
 ## [0.55.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.54.0...legendarygroup-v0.55.0) (2026-12-30)
 
 
