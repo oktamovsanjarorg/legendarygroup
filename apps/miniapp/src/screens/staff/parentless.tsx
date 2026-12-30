@@ -42,7 +42,9 @@ function Remind(props: { data: GuardianCoverage; busy: boolean; onRemind: () => 
         {ready === 0 ? p.allSent : fill(p.remind, ready)}
       </button>
       <p className="text-center text-sm text-balance text-text-muted">
-        {lastSentAt ? p.lastSent.replace('{date}', formatDate(new Date(lastSentAt))) : p.remindHint}
+        {lastSentAt
+          ? p.lastSent.replace('{date}', formatDate(new Date(lastSentAt), { withYear: false }))
+          : p.remindHint}
       </p>
       <ConfirmSheet
         open={ask}

@@ -16,11 +16,11 @@ const STATUS = {
   parentOnly: c.parentOnly,
 } as const;
 
-function Row(props: { name: string; status: string; end: ReactNode }) {
+function Row(props: { name: string; status: ReactNode; end: ReactNode }) {
   return (
-    <li className="flex min-h-15 items-center gap-3 border-t border-border py-2 first:border-t-0">
+    <li className="flex min-h-15 flex-wrap items-center gap-x-3 gap-y-1 border-t border-border py-2 first:border-t-0">
       <Avatar name={props.name} />
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 basis-36">
         <p className="text-base font-semibold break-words text-text">{props.name}</p>
         <p className="text-sm break-words text-text-muted">{props.status}</p>
       </div>
@@ -46,13 +46,18 @@ function People(props: {
           <Row
             key={r.id}
             name={r.fullName}
-            status={`${c.unknown} · ${formatPhone(r.phone)}`}
+            status={
+              <>
+                {c.unknown}
+                <span className="block whitespace-nowrap">{formatPhone(r.phone)}</span>
+              </>
+            }
             end={
               <button
                 type="button"
                 disabled={props.busy}
                 onClick={() => (who ? props.onWho(r) : props.onAdd(r))}
-                className="min-h-11 shrink-0 rounded-[14px] bg-primary/12 px-3 text-sm font-semibold text-link active:opacity-70 disabled:opacity-50"
+                className="ml-auto min-h-11 shrink-0 rounded-[14px] bg-primary/12 px-3 text-sm font-semibold text-link active:opacity-70 disabled:opacity-50"
               >
                 {who ? c.who : c.add}
               </button>
@@ -65,7 +70,9 @@ function People(props: {
           key={s.studentId}
           name={s.fullName}
           status={STATUS[s.state]}
-          end={<Check className="size-5 shrink-0 text-success" strokeWidth={3} aria-hidden />}
+          end={
+            <Check className="ml-auto size-5 shrink-0 text-success" strokeWidth={3} aria-hidden />
+          }
         />
       ))}
     </ul>

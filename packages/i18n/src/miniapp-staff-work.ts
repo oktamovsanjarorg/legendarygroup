@@ -27,7 +27,7 @@ export const staffWorkMessages = {
     remindRule: 'Bir bolaga 3 kunda bir martadan koʻp bormaydi.',
     remindAction: 'Yuborish',
     reminded: '{n} bolaga yuborildi',
-    lastSent: 'Oxirgi marta {date} da yuborilgan.',
+    lastSent: 'Oxirgi yuborilgan: {date}',
     allSent: 'Yuborilgan',
     group: '{n} bola',
     empty: 'Hamma oʻquvchining ota-onasi ulangan',

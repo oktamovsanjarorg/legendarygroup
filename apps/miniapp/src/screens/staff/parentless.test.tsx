@@ -40,7 +40,7 @@ describe('F-01 «Ota-onasi botda yoʻq» (Q-9 a)', () => {
   it('hammasiga yaqinda yuborilgan boʻlsa — tugma yopiq, sana koʻrinadi', () => {
     wrap({ ...data, onBot: { count: 2, ready: 0, lastSentAt: '2026-12-29T10:00:00.000Z' } });
     expect(screen.getByRole('button', { name: p.allSent })).toHaveProperty('disabled', true);
-    expect(screen.getByText(/Oxirgi marta/)).toBeTruthy();
+    expect(screen.getByText(/Oxirgi yuborilgan/)).toBeTruthy();
   });
 
   it('hamma ulangan boʻlsa — boʻsh holat', () => {
