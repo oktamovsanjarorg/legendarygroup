@@ -1,10 +1,9 @@
 import type { LessonDto } from '@lg/contracts';
 import { formatYmd, miniappMessages as t } from '@lg/i18n';
-import { BottomSheet, type IconTone, ListItem, Section, ToneIcon } from '@lg/ui-tg';
+import { BottomSheet } from '@lg/ui-tg';
 import {
   CalendarDays,
   CalendarPlus,
-  type LucideIcon,
   School,
   Star,
   Undo2,
@@ -17,6 +16,7 @@ import type { lessonActions } from '../../data/staff-calendar.js';
 import { dayText, lessonWhere, Parts } from './calendar-week.js';
 import { InfoSection, Screen } from './form-kit.js';
 import { ConfirmSheet } from './kit.js';
+import { MenuRows, menuRows } from './menu-rows.js';
 
 const c = t.staffCalendar;
 
@@ -37,38 +37,11 @@ export interface LessonActionsProps {
   onRestore: () => void;
 }
 
-interface Row {
-  icon: LucideIcon;
-  tone: IconTone;
-  text: string;
-  hint?: string | undefined;
-  run: () => void;
-}
-
-const list = (rows: readonly (Row | false)[]) => rows.filter((r): r is Row => r !== false);
-
-const Rows = ({ rows, busy }: { rows: readonly Row[]; busy: boolean }) =>
-  rows.length > 0 && (
-    <Section>
-      {rows.map((r) => (
-        <ListItem
-          key={r.text}
-          before={<ToneIcon icon={r.icon} tone={r.tone} />}
-          title={r.text}
-          subtitle={r.hint}
-          chevron
-          disabled={busy}
-          onClick={r.run}
-        />
-      ))}
-    </Section>
-  );
-
 /** Dars bilan qilinadigan ishlar: jadvaldagi oynada va dars sahifasida bir xil. */
 function LessonActions(p: LessonActionsProps) {
   const { can } = p;
   const [asking, setAsking] = useState(false);
-  const main = list([
+  const main = menuRows([
     can.attendance && { icon: UserCheck, tone: 'blue', text: c.attendance, run: p.onAttendance },
     can.makeup && { icon: CalendarPlus, tone: 'violet', text: c.makeup, run: p.onMakeup },
     can.restore && { icon: Undo2, tone: 'green', text: c.restore, run: () => setAsking(true) },
@@ -88,7 +61,7 @@ function LessonActions(p: LessonActionsProps) {
       run: p.onCancel,
     },
   ]);
-  const more = list([
+  const more = menuRows([
     p.lesson.status !== 'cancelled' && {
       icon: Star,
       tone: 'amber',
@@ -99,8 +72,8 @@ function LessonActions(p: LessonActionsProps) {
   ]);
   return (
     <>
-      <Rows rows={main} busy={p.busy} />
-      <Rows rows={more} busy={p.busy} />
+      <MenuRows rows={main} busy={p.busy} />
+      <MenuRows rows={more} busy={p.busy} />
       <ConfirmSheet
         open={asking}
         title={c.restore}

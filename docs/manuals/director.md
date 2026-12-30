@@ -90,18 +90,18 @@ Menyu → **Kurslar va xonalar** → **«Yangi kurs»** (nomi, oylik narx, dars 
 
 ### Yangi guruh
 
-Menyu → **Guruhlar** → **«Yangi guruh»** → kurs, xona, kunlar va vaqt (**«Boshqa vaqt qoʻshish»**
+Menyu → **Guruhlar** → **«+ Yangi»** → kurs, xona, kunlar va vaqt (**«Boshqa vaqt qoʻshish»**
 — turli vaqtlar boʻlsa) → **«Guruh yaratish»**. Xona band boʻlsa — "Toʻqnashuv" ogohlantirishi
 chiqadi.
 
 ### Ustoz biriktirish
 
-Guruh → **Ustozlar** → **«Ustoz biriktirish»** → ustoz, **Vazifasi** (Asosiy / Yordamchi),
+Guruh → **Sozlash** → **«Ustoz biriktirish»** → ustoz, **Vazifasi** (Asosiy / Yordamchi),
 **Qaysi sanadan**. Yangi asosiy ustoz qoʻyilsa, eskisi oʻzi yakunlanadi.
 
 ### Jadvalni oʻzgartirish
 
-Guruh → **«Jadvalni oʻzgartirish»** → **Qaysi sanadan**. Oʻtgan darslar oʻzgarmaydi.
+Guruh → **Sozlash** → **«Jadvalni almashtirish»** → **Qaysi sanadan**. Oʻtgan darslar oʻzgarmaydi.
 
 ### Bayram kunlari
 
@@ -130,7 +130,7 @@ kattalashadi. Keyin ham kerak boʻlsa: oʻquvchi kartasi → **«Taklif»**.
 
 - Raqami bazadagiga mos boʻlsa — oʻzi ulanadi. Boshqa boʻlsa — soʻrovi sizga keladi, bitta bosib
   tasdiqlaysiz.
-- Butun guruhga bitta QR: guruh → **«QR»**. Shu yerdan chop etiladi: varaq bot chatingizga keladi.
+- Butun guruhga bitta QR: guruh → **«Taklif va QR»**. Shu yerdan chop etiladi: varaq bot chatingizga keladi.
 - Havola 7 kun ishlaydi. Guruh havolasi begona qoʻlga tushsa — **«Havolani almashtirish»** yoki
   **«Havolani oʻchirish»**: eskisi shu zahoti ishlamay qoladi.
 
