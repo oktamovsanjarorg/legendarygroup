@@ -4,10 +4,15 @@ import { RowValue } from '@lg/ui-tg';
 const c = t.staffNew;
 
 /** `2026-12-26` → «26-dekabr»; boshqa yil boʻlsa — yili bilan. */
-export function startDateText(ymd: string, today: string): string {
+export function dayText(ymd: string, today: string): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return '—';
   const withYear = ymd.slice(0, 4) !== today.slice(0, 4);
-  const text = formatDate(new Date(`${ymd}T12:00:00+05:00`), { withYear });
+  return formatDate(new Date(`${ymd}T12:00:00+05:00`), { withYear });
+}
+
+/** Shu, lekin bugungi kun «Bugun, …» deb. */
+export function startDateText(ymd: string, today: string): string {
+  const text = dayText(ymd, today);
   return ymd === today ? c.startToday.replace('{date}', text) : text;
 }
 
@@ -20,6 +25,8 @@ export function StartDateRow(p: {
   max?: string;
   min?: string;
   error?: string | null;
+  /** Kun hali tanlanmagan boʻlsa: yozuv va oʻngdagi amal nomi. */
+  empty?: { text: string; action: string } | undefined;
   onPick: (ymd: string) => void;
 }) {
   const label = p.label ?? c.startDate;
@@ -27,8 +34,12 @@ export function StartDateRow(p: {
     <li className="relative focus-within:bg-primary/5 active:bg-surface">
       <RowValue
         label={label}
-        value={startDateText(p.value, p.today)}
-        after={<span className="text-[15px] font-semibold text-link">{c.change}</span>}
+        value={p.value || !p.empty ? startDateText(p.value, p.today) : p.empty.text}
+        after={
+          <span className="text-[15px] font-semibold text-link">
+            {p.value || !p.empty ? c.change : p.empty.action}
+          </span>
+        }
       />
       {p.error && (
         <p role="alert" className="px-3.5 pb-2.5 text-sm text-danger">
@@ -40,8 +51,8 @@ export function StartDateRow(p: {
         aria-label={label}
         aria-invalid={p.error ? true : undefined}
         value={p.value}
-        max={p.max}
         min={p.min}
+        max={p.max}
         onChange={(e) => p.onPick(e.target.value)}
         onClick={(e) => e.currentTarget.showPicker?.()}
         className="absolute inset-0 size-full cursor-pointer opacity-0"

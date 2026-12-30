@@ -13,10 +13,11 @@ export function useOwnPayroll(enabled = true) {
   });
 }
 
-export function useOwnPayrollDetail(runId: string) {
+export function useOwnPayrollDetail(runId: string | undefined) {
   const api = useApi();
   return useQuery({
     queryKey: ['teacher', 'payroll', runId],
+    enabled: runId !== undefined,
     queryFn: async () =>
       payrollDetail(await api.request<PayrollRunDetail>(`/payroll/runs/${runId}`)),
   });
