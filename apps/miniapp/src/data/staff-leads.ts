@@ -10,7 +10,7 @@ import {
 import { ApiError } from '@lg/ui-core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi, useClock } from './deps.js';
-import { enrollmentOf, type NewStudentForm } from './staff-new.js';
+import { type EnrollExtra, enrollmentOf, type NewStudentForm } from './staff-new.js';
 
 const KEY = ['staff', 'leads'] as const;
 
@@ -42,7 +42,11 @@ export const leadRequest = (f: LeadForm) => ({
 });
 
 /** Aylantirish: yuborilmagan maydon lid'dan olinadi; guruh — ixtiyoriy. */
-export function convertRequest(f: NewStudentForm, allowDuplicate: boolean, firstMonthFull = false) {
+export function convertRequest(
+  f: NewStudentForm,
+  allowDuplicate: boolean,
+  extra: EnrollExtra = {},
+) {
   const gPhone = f.guardianPhone.trim();
   const gName = f.guardianName.trim() || `${f.fullName.trim()} ota-onasi`;
   return {
@@ -55,7 +59,7 @@ export function convertRequest(f: NewStudentForm, allowDuplicate: boolean, first
         : [],
       allowDuplicate,
     },
-    enroll: f.groupId ? enrollmentOf(f, firstMonthFull) : null,
+    enroll: f.groupId ? enrollmentOf(f, extra) : null,
   };
 }
 

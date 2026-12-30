@@ -3,12 +3,26 @@ import { errorText } from '@lg/ui-core';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { QueryView } from '../data/query-view.js';
 import { useAddComment, useTeacherStudent } from '../data/student.js';
+import { useStudentCodes } from '../data/titul-code.js';
+import { TitulCodes } from '../screens/staff/titul-codes.js';
 import { CommentComposer } from '../screens/teacher/comment-composer.js';
 import { StudentView } from '../screens/teacher/student.js';
 import { useMe } from '../session/session.js';
 import { GuardianInviteBlock } from './guardian-invite.js';
 
 const FROM = '/group/$groupId/student/$id';
+
+/** T-554: ustozning shu oʻquvchidagi kodi; bosilsa — guruh kodlari (oʻzgartirish oʻsha yerda). */
+function OwnTitulCode({ groupId, id }: { groupId: string; id: string }) {
+  const navigate = useNavigate();
+  const codes = useStudentCodes(id);
+  return (
+    <TitulCodes
+      items={codes.data?.items ?? []}
+      onEdit={() => void navigate({ to: '/group/$id/codes', params: { id: groupId } })}
+    />
+  );
+}
 
 /** MT-06 o'quvchi profili (T-114). Ota-ona telefoni ko'rsatilmaydi (Q-63). */
 export function TeacherStudentPage() {
@@ -23,6 +37,7 @@ export function TeacherStudentPage() {
           <StudentView
             profile={d.profile}
             canComment={d.canComment}
+            titul={<OwnTitulCode groupId={groupId} id={id} />}
             invite={<GuardianInviteBlock studentId={id} hint={t.guardianInvite.staffHint} />}
             onReport={() =>
               void navigate({ to: '/results/student/$studentId', params: { studentId: id } })

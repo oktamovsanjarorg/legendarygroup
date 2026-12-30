@@ -88,11 +88,17 @@ afterAll(async () => {
 });
 
 describe('Ustozning oʻz oʻquvchi kodlari (T-128, Q-92)', () => {
-  it('roʻyxat: kodlar yoʻq, tizim 1, 2, 3 ni taklif qiladi', async () => {
+  it('T-554: guruhga yozilganda kod oʻzi berilgan; olib tashlansa 1, 2, 3 taklif qilinadi', async () => {
     const res = await call('GET', `teacher-codes?groupId=${groupA}`, teacherA);
     expect(res.statusCode).toBe(200);
-    const body = res.json<TeacherCodesResult>();
-    expect(body.items.map((i) => [i.code, i.suggested])).toEqual([
+    expect(res.json<TeacherCodesResult>().items.map((i) => i.code)).toEqual([1, 2, 3]);
+
+    const cleared = await save(
+      teacherA,
+      groupA,
+      [ids.s1, ids.s2, ids.s3].map((studentId) => ({ studentId, code: null })),
+    );
+    expect(cleared.json<TeacherCodesResult>().items.map((i) => [i.code, i.suggested])).toEqual([
       [null, 1],
       [null, 2],
       [null, 3],
@@ -113,7 +119,7 @@ describe('Ustozning oʻz oʻquvchi kodlari (T-128, Q-92)', () => {
       .select()
       .from(auditLogs)
       .where(and(eq(auditLogs.action, 'student.teacher_code_set'), eq(auditLogs.entityId, ids.s1)));
-    expect(audit[0]?.after).toEqual({ code: 7 });
+    expect(audit.map((a) => a.after)).toContainEqual({ code: 7 });
   });
 
   it('band kod → 409; bir soʻrovda takror → 400; almashtirish (1↔7) ishlaydi', async () => {

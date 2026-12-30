@@ -50,6 +50,10 @@ import { StudentLeaveService } from './student-leave.service.js';
 import { StudentPurgeService } from './student-purge.service.js';
 import { GuardianNotificationSettingsController } from './notification-settings/child-notification-settings.controller.js';
 import { GuardianNotificationSettingsService } from './notification-settings/child-notification-settings.service.js';
+import { StudentTeacherCodesController } from './teacher-codes/student-teacher-codes.controller.js';
+import { StudentTeacherCodesService } from './teacher-codes/student-teacher-codes.service.js';
+import { TeacherCodeAssigner } from './teacher-codes/teacher-code-assigner.service.js';
+import { TeacherCodeKeeper } from './teacher-codes/teacher-code-keeper.js';
 import { TeacherCodesController } from './teacher-codes/teacher-codes.controller.js';
 import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
 
@@ -76,6 +80,7 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     LeadsController,
     PublicLeadsController,
     TeacherCodesController,
+    StudentTeacherCodesController,
     GuardianNotificationSettingsController,
   ],
   providers: [
@@ -110,6 +115,9 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     LeadsService,
     LeadConvertService,
     TeacherCodesService,
+    TeacherCodeAssigner,
+    TeacherCodeKeeper,
+    StudentTeacherCodesService,
   ],
   exports: [
     StudentScopeService,
