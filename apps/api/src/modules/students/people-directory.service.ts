@@ -16,6 +16,8 @@ export interface PersonCard {
   about: string | null;
   phone: string | null;
   reachable: boolean;
+  /** Botni toʻxtatgan (T-523) — xabar yetmaydi. */
+  blocked: boolean;
   students: { studentId: string; name: string }[];
 }
 
@@ -24,6 +26,7 @@ type Row = {
   name: string;
   phone: string | null;
   reachable: boolean;
+  blocked: boolean;
   kids: { studentId: string; name: string }[] | null;
   groups: string | null;
 };
@@ -54,6 +57,7 @@ export class PeopleDirectoryService {
     const today = this.clock.today();
     const rows = await this.db.execute<Row & { role: ChatPersonRole }>(sql`
       SELECT g.user_id, g.full_name AS name, g.phone, u.telegram_id IS NOT NULL AS reachable,
+        u.bot_blocked_at IS NOT NULL AS blocked,
         'guardian' AS role,
         (SELECT json_agg(json_build_object('studentId', s.id, 'name', s.full_name) ORDER BY s.full_name)
            FROM student_guardians sg JOIN students s ON s.id = sg.student_id
@@ -63,6 +67,7 @@ export class PeopleDirectoryService {
       WHERE g.user_id IN (${ids})
       UNION ALL
       SELECT s.user_id, s.full_name, COALESCE(s.phone, u.phone), u.telegram_id IS NOT NULL,
+        u.bot_blocked_at IS NOT NULL,
         'student', json_build_array(json_build_object('studentId', s.id, 'name', s.full_name)),
         (SELECT string_agg(gr.name, ', ' ORDER BY gr.name) FROM enrollments e
            JOIN groups gr ON gr.id = e.group_id
@@ -172,6 +177,7 @@ function toCard(r: Row & { role: ChatPersonRole }): PersonCard {
     about: about || null,
     phone: r.phone,
     reachable: r.reachable,
+    blocked: r.blocked,
     students,
   };
 }

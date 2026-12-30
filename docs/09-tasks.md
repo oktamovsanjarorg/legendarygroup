@@ -1825,3 +1825,9 @@
 
 - **Sabab (egasi, 2026-12-29):** Xabarlar Ustoz platformasidagidek (T-561, T-562), yozish qatorida 📎 bor. **Talablar:** FR-MSG-1, FR-MSG-2, BR-47 · **Bajaruvchi:** Claude
 - **Bajarildi:** `chat_messages.file_id`, `file_name` (faqat qoʻshuvchi migratsiya); matn, Telegram fayli yoki ilovadan yuklangan fayl — kamida bittasi shart. Oldingi kod bilan mos.
+
+### ✅ T-561 · Xabarlar: odamlar roʻyxati, bir nechtasiga yozish, fayl (server)
+
+- **Sabab (egasi, 2026-12-29):** «ustozplatform bilan 1ga1 qil» — roʻyxatda botga kirgan har kim, filtr, yetkazilgan belgisi, 📎. **Talablar:** FR-MSG-1…5, BR-47, Q-148 · **Bogʻliqlik:** T-560 · **Bajaruvchi:** Claude
+- **Bajarildi:** `GET /chat/inbox` (odam, guruh, teg, oxirgi xabar, yetgani), `POST /chat/messages` (tanlanganlarga), yuborishda `key` (takrorsiz) va `fileId`; `GET /chat/me` bot xabarlari va eʼlonlar bilan, ota-onaga oʻrin qatorisiz; `GET /chat/threads` eski klient uchun oʻzgarmagan.
+- Testlar: `chat-roster.int.test.ts`, `people/tags.test.ts`.
