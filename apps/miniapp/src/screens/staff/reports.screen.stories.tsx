@@ -2,7 +2,7 @@ import { REPORT_TYPES } from '@lg/contracts';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { reportViews } from '../../data/staff-reports.js';
 import { ForecastsView } from './forecasts.js';
-import { attendanceReport, debtReport, forecasts, revenueReport } from './reports-mock.js';
+import { attendanceReport, forecasts, revenueReport } from './reports-mock.js';
 import { ReportDetailView, ReportsMenuView } from './reports.js';
 
 const noop = () => undefined;
@@ -25,20 +25,8 @@ export const MS29_Revenue: Story = {
       {...common}
       type="revenue"
       view={reportViews.revenueView(revenueReport)}
-      groups={['month', 'course', 'group', 'teacher']}
-      groupBy="month"
-      period={null}
-    />
-  ),
-};
-export const MS29_Debt: Story = {
-  render: () => (
-    <ReportDetailView
-      {...common}
-      type="debt-aging"
-      view={reportViews.debtView(debtReport)}
-      groups={[]}
-      groupBy={null}
+      groups={['group', 'teacher', 'subject', 'place']}
+      groupBy="group"
       period={null}
     />
   ),

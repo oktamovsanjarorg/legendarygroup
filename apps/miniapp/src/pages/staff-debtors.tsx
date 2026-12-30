@@ -12,13 +12,27 @@ import {
   useRemindDebtor,
   useRemindPreview,
 } from '../data/staff-debtors.js';
+import { useReportFile } from '../data/staff-reports.js';
 import type { PayTarget } from '../data/use-pay-form.js';
+import { SendFile } from '../screens/results/kit.js';
 import { DebtorsView } from '../screens/staff/debtors.js';
 import { DEBT_FIRST } from '../screens/staff/debtors-table.js';
 import { useMe } from '../session/session.js';
+import { useFileActions } from './file-actions.js';
 import { ErrorNotice, OkNotice } from './notice.js';
 import { PaySheet } from './pay-sheet.js';
 import { RemindSheet } from './remind-sheet.js';
+
+/** «Qarzdorlik» hisoboti fayli — hisobot shu sahifaga qoʻshildi (T-602). */
+function DebtFile() {
+  const file = useFileActions(useReportFile('debt-aging', {}));
+  return (
+    <div className="px-3.5 pb-6">
+      {file.notice}
+      <SendFile {...file.props} />
+    </div>
+  );
+}
 
 /** MS-08 Qarzdorlar (T-132, FR-PAY-7, T-561): ruxsat — server (403 → «Ruxsat yo'q»). */
 export function StaffDebtorsPage() {
@@ -69,6 +83,7 @@ export function StaffDebtorsPage() {
           />
         )}
       </QueryView>
+      {me.permissions.includes('finance.view') && query.isSuccess && <DebtFile />}
       <PaySheet target={target} onClose={() => setTarget(null)} />
       {reminding && <RemindSheet filter={filter} onClose={() => setReminding(false)} />}
     </>

@@ -1,9 +1,10 @@
 import { REPORT_TYPES, type ReportType } from '@lg/contracts';
 import { ForbiddenState, useWide } from '@lg/ui-tg';
-import { useNavigate, useParams, useRouterState } from '@tanstack/react-router';
+import { Navigate, useNavigate, useParams, useRouterState } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useClock } from '../data/deps.js';
 import { QueryView } from '../data/query-view.js';
+import { useRevenueTrend } from '../data/report-phone.js';
 import { shiftPeriod } from '../data/staff-finance.js';
 import { knownLabels } from '../data/staff-groups.js';
 import { useGroups } from '../data/staff-org.js';
@@ -14,15 +15,17 @@ import {
   reportFilter,
   type ReportGroupBy,
   reportTypesFor,
-  useForecasts,
   useReport,
   useReportFile,
   withRevenueScope,
 } from '../data/staff-reports.js';
+import { useForecasts } from '../data/staff-forecasts.js';
 import { ForecastsView } from '../screens/staff/forecasts.js';
 import { ReportDetailView, ReportsMenuView } from '../screens/staff/reports.js';
 import { useMe } from '../session/session.js';
 import { useFileActions } from './file-actions.js';
+
+const PHONE_REVENUE_GROUPS: readonly ReportGroupBy[] = ['group', 'teacher', 'subject', 'place'];
 
 /** Kartochkadan orqaga — shu hisobotga. */
 function useOpenStudent() {
@@ -67,9 +70,12 @@ function Report({ type }: { type: ReportType }) {
   const isRevenue = type === 'revenue';
   const [scope, setScope] = useState(ALL_REVENUE);
   const options = useScopeOptions(isRevenue);
-  const groups = REPORT_GROUPS[type] ?? [];
+  // Telefonda oylar — ustunlarda, shuning uchun «Oy» kesimi yoʻq (T-602).
+  const groups = desk || !isRevenue ? (REPORT_GROUPS[type] ?? []) : PHONE_REVENUE_GROUPS;
   const [period, setPeriod] = useState(current);
-  const [groupBy, setGroupBy] = useState<ReportGroupBy | null>(groups[0] ?? null);
+  const [picked, setGroupBy] = useState<ReportGroupBy | null>(groups[0] ?? null);
+  const groupBy = picked && groups.includes(picked) ? picked : (groups[0] ?? null);
+  const trend = useRevenueTrend(isRevenue && !desk, period, scope).data;
   const base = reportFilter(type, groupBy, { period, current });
   const filter = isRevenue ? withRevenueScope(base, scope, today) : base;
   const file = useFileActions(useReportFile(type, filter));
@@ -80,6 +86,7 @@ function Report({ type }: { type: ReportType }) {
         {(view) => (
           <ReportDetailView
             desk={desk}
+            trend={trend}
             type={type}
             view={view}
             groups={groups}
@@ -105,6 +112,8 @@ export function StaffReportPage() {
   const navigate = useNavigate();
   const type = REPORT_TYPES.find((x) => x === params.type);
   if (!type) return <ForbiddenState onHome={() => void navigate({ to: '/staff/reports' })} />;
+  // «Qarzdorlik» — «Qarzdorlar»ning oʻzi (T-602); eski havolalar ham shu yerga.
+  if (type === 'debt-aging') return <Navigate to="/staff/debtors" replace />;
   return <Report key={type} type={type} />;
 }
 

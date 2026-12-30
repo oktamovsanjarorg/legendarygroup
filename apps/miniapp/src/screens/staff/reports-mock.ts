@@ -3,7 +3,7 @@ import type {
   DebtAgingResponse,
   RevenueReportResponse,
 } from '@lg/contracts';
-import type { Forecasts } from '../../data/staff-reports.js';
+import type { Forecasts } from '../../data/staff-forecasts.js';
 
 export const revenueReport: RevenueReportResponse = {
   items: [

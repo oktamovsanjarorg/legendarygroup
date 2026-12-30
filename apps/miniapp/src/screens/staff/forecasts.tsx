@@ -1,73 +1,85 @@
 import type { BacktestReportResponse, RevenueForecastResponse } from '@lg/contracts';
-import { formatMoney, formatPeriod, miniappMessages as t } from '@lg/i18n';
-import { ListItem, MoneyText, Section, Segmented, StatusChip } from '@lg/ui-tg';
+import { miniappMessages as t, monthName } from '@lg/i18n';
+import { HeroCard, InlineButton, ListItem, Section, StatusChip, ToneIcon } from '@lg/ui-tg';
+import { CalendarDays, Check } from 'lucide-react';
 import { useState } from 'react';
-import { churnReasons, type Forecasts, moneyRange, pct } from '../../data/staff-reports.js';
-import { EmptyRow, Screen } from './form-kit.js';
+import { millions } from '../../data/report-phone.js';
+import { pct } from '../../data/staff-reports.js';
+import { churnReasons, type Forecasts } from '../../data/staff-forecasts.js';
+import { Screen } from './form-kit.js';
 import { ForecastsDeskView } from './forecasts-desk.js';
+import { monthTitle } from './report-phone-money.js';
 
 const c = t.staffForecasts;
+const fill = (text: string, v: Record<string, string | number>) =>
+  Object.entries(v).reduce((a, [k, x]) => a.replace(`{${k}}`, String(x)), text);
+const mln = (v: string) => fill(c.short, { n: millions(BigInt(v)) });
 
-function Revenue({
-  revenue,
-  backtest,
-}: {
-  revenue: RevenueForecastResponse;
-  backtest: BacktestReportResponse;
-}) {
+/** «23 dan 26 milliongacha»: pastkisi pastga, yuqorisi yuqoriga yaxlitlanadi. */
+const rangeText = (lower: string, upper: string) =>
+  fill(c.rangeMln, {
+    a: String(BigInt(lower) / 1_000_000n),
+    b: String((BigInt(upper) + 999_999n) / 1_000_000n),
+  });
+
+function Hero({ revenue, students }: { revenue: RevenueForecastResponse; students: number }) {
+  const [next] = revenue.items;
+  if (!next) return null;
   return (
-    <>
-      <Section title={c.revenue}>
-        {revenue.items.map((i) => (
-          <ListItem
-            key={i.month}
-            title={formatPeriod(i.month)}
-            subtitle={[
-              moneyRange(i.lowerBound, i.upperBound),
-              c.enrollments
-                .replace('{n}', String(i.activeEnrollmentsCount))
-                .replace('{p}', pct(i.historicalCollectionRateBp)),
-            ].join(' · ')}
-            after={<MoneyText amount={BigInt(i.expected)} />}
-          />
-        ))}
-      </Section>
-      <Section title={`${c.backtest}: ${formatPeriod(backtest.period)}`}>
-        <ListItem
-          title={c.backtestRow
-            .replace('{a}', formatMoney(BigInt(backtest.predictedRevenue)))
-            .replace('{b}', formatMoney(BigInt(backtest.actualRevenue)))
-            .replace('{p}', String(backtest.errorPercentage).replace('.', ','))}
-        />
-        <ListItem
-          title={c.churnRow
-            .replace('{a}', String(backtest.predictedChurnCount))
-            .replace('{b}', String(backtest.actualChurnCount))}
-        />
-      </Section>
-    </>
+    <HeroCard
+      cells={[
+        {
+          key: 'sum',
+          value: fill(c.approx, { n: millions(BigInt(next.expected)) }),
+          label: fill(c.heroMonth, { m: monthName(next.month) }),
+        },
+        { key: 'n', value: String(students), label: c.ofStudents },
+      ]}
+    />
+  );
+}
+
+const Months = ({ revenue }: { revenue: RevenueForecastResponse }) => (
+  <Section title={c.next}>
+    {revenue.items.map((i) => (
+      <ListItem
+        key={i.month}
+        before={<ToneIcon icon={CalendarDays} tone="blue" />}
+        title={monthTitle(i.month)}
+        subtitle={rangeText(i.lowerBound, i.upperBound)}
+        after={<span className="font-bold tabular-nums">{mln(i.expected)}</span>}
+      />
+    ))}
+  </Section>
+);
+
+/** «Noyabrda 23,9 mln degan edik, 22,5 mln tushdi.» */
+function Backtest({ b }: { b: BacktestReportResponse }) {
+  const said = fill(c.said, {
+    m: monthTitle(b.period),
+    a: millions(BigInt(b.predictedRevenue)),
+    b: millions(BigInt(b.actualRevenue)),
+  });
+  const churned = b.predictedChurnCount > 0 || b.actualChurnCount > 0;
+  const churn = fill(c.saidChurn, { a: b.predictedChurnCount, b: b.actualChurnCount });
+  return (
+    <p className="px-1 text-[13.5px] text-text-muted">{churned ? `${said} ${churn}` : said}</p>
   );
 }
 
 function Churn({ data, onStudent }: { data: Forecasts['churn']; onStudent: (id: string) => void }) {
-  const [scope, setScope] = useState<'risk' | 'all'>('risk');
-  const shown = scope === 'risk' ? data.items.filter((i) => i.isAtRisk) : data.items;
-  const count = c.riskCount
-    .replace('{n}', String(data.atRiskCount))
-    .replace('{m}', String(data.totalStudents));
+  const [all, setAll] = useState(false);
+  const shown = all ? data.items : data.items.filter((i) => i.isAtRisk);
   return (
-    <>
-      <Segmented
-        label={c.risk}
-        value={scope}
-        options={[
-          { value: 'risk', label: c.onlyRisk },
-          { value: 'all', label: c.all },
-        ]}
-        onChange={setScope}
-      />
-      <Section title={`${c.risk}: ${count}`}>
-        {shown.length === 0 && <EmptyRow text={c.riskEmpty} />}
+    <div className="flex flex-col gap-1">
+      <Section title={c.risk}>
+        {shown.length === 0 && (
+          <ListItem
+            before={<ToneIcon icon={Check} tone="green" />}
+            title={c.none}
+            subtitle={c.noneHint}
+          />
+        )}
         {shown.map((i) => (
           <ListItem
             key={i.studentId}
@@ -82,7 +94,10 @@ function Churn({ data, onStudent }: { data: Forecasts['churn']; onStudent: (id: 
           />
         ))}
       </Section>
-    </>
+      {data.items.length > data.atRiskCount && (
+        <InlineButton onClick={() => setAll(!all)}>{all ? c.onlyRisk : c.all}</InlineButton>
+      )}
+    </div>
   );
 }
 
@@ -100,8 +115,16 @@ function ForecastsList(p: { data: Forecasts; onStudent: (id: string) => void }) 
   const { revenue, backtest, churn, occupancy } = p.data;
   return (
     <Screen title={c.title}>
-      {revenue && backtest && <Revenue revenue={revenue} backtest={backtest} />}
+      {revenue && (
+        <>
+          <Hero revenue={revenue} students={churn.totalStudents} />
+          <Months revenue={revenue} />
+        </>
+      )}
       <Churn data={churn} onStudent={p.onStudent} />
+      {backtest && (backtest.predictedRevenue !== '0' || backtest.actualRevenue !== '0') && (
+        <Backtest b={backtest} />
+      )}
       <Section title={c.occupancy}>
         {occupancy.items.map((g) => (
           <ListItem
