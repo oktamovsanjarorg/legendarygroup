@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.38.1...legendarygroup-v0.39.0) (2026-12-30)
+
+
+### Features
+
+* **finance:** T-584 administrator Moliyasi — qarz kartasi va ixcham qarzdor qatori ([#432](https://github.com/oktamovsanjarorg/legendarygroup/issues/432)) ([3bdc443](https://github.com/oktamovsanjarorg/legendarygroup/commit/3bdc443712c26eaa1cb18601a4a167561dded30a))
+
 ## [0.38.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.38.0...legendarygroup-v0.38.1) (2026-12-30)
 
 
