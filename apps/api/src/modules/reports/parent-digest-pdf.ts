@@ -1,5 +1,5 @@
 import type { ParentDigestReport } from '@lg/contracts';
-import { formatYmd } from '@lg/i18n';
+import { formatYmd, scoreText } from '@lg/i18n';
 import { PDFDocument, type PDFFont, type PDFPage, rgb, StandardFonts } from 'pdf-lib';
 import { decimalText } from '../../common/export/export-doc.js';
 import { pdfText } from '../../common/pdf/pdf-text.js';
@@ -77,7 +77,7 @@ const metrics = (r: ParentDigestReport): [string, string | null][] => [
   ['Savol-javob:', oralText(r) || null],
   ...r.testResults.map((t): [string, string] => [
     'Test:',
-    `${t.title} — ${decimalText(t.score)}/${decimalText(t.maxScore)}`,
+    `${t.title} — ${scoreText(t.score)}/${scoreText(t.maxScore)}`,
   ]),
   ['Toʻlov holati:', r.paymentStatus ? paymentText(r.paymentStatus) : null],
 ];

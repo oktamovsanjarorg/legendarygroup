@@ -1,6 +1,7 @@
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import { type Database, guardians, studentGuardians } from '@lg/db';
 import { exactMaxScore } from '@lg/domain';
+import { scoreText } from '@lg/i18n';
 import { and, eq, inArray, isNotNull } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { NotificationsService } from '../notifications/index.js';
@@ -59,7 +60,7 @@ export class TestResultsNotifier implements OnModuleInit {
             studentId: r.studentId,
             studentName: r.studentName,
             testTitle: test.title,
-            score: `${r.score}/${exactMaxScore(test)}`,
+            score: `${scoreText(r.score)}/${scoreText(exactMaxScore(test))}`,
           },
         });
         sent += 1;

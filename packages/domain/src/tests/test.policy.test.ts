@@ -12,6 +12,8 @@ describe('BR-34: Test bali tekshiruvi (validateTestScore & validateSectionScores
     expect(validateTestScore(0, 100)).toBe(true);
     expect(validateTestScore(50, 100)).toBe(true);
     expect(validateTestScore(100, 100)).toBe(true);
+    expect(validateTestScore(56.5, 100)).toBe(true);
+    expect(validateTestScore(100.5, 100)).toBe(false);
   });
 
   it('manfiy ball yoki max_score dan katta ball rad etiladi', () => {

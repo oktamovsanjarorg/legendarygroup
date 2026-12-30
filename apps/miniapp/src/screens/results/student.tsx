@@ -1,5 +1,5 @@
 import type { StudentResultsResponse, TestResultsResponse } from '@lg/contracts';
-import { formatYmd, resultsMessages as t } from '@lg/i18n';
+import { formatYmd, resultsMessages as t, scoreText } from '@lg/i18n';
 import { ListItem, MarkDot, markLabel, Section } from '@lg/ui-tg';
 import {
   attendanceTone,
@@ -90,7 +90,7 @@ function GroupPart({ part }: { part: Part }) {
                   title={x.title}
                   subtitle={[
                     formatYmd(x.date),
-                    x.score === null ? null : `${x.score}/${x.maxScore}`,
+                    x.score === null ? null : `${scoreText(x.score)}/${scoreText(x.maxScore)}`,
                     x.rank === null ? null : fill(u.rank, { n: x.rank }),
                   ]
                     .filter(Boolean)
@@ -202,7 +202,7 @@ export function TestResultsView(p: TestViewProps) {
             key={r.studentId}
             before={<span className="w-6 text-center font-semibold tabular-nums">{r.rank}</span>}
             title={r.fullName}
-            subtitle={`${r.score}/${test.maxScore}`}
+            subtitle={`${scoreText(r.score)}/${scoreText(test.maxScore)}`}
             after={<PctChip value={r.pct} tone={testTone(r.pct)} />}
             onClick={() => p.onStudent(r.studentId)}
           />

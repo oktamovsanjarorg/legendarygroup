@@ -1,4 +1,4 @@
-import { miniappMessages as t } from '@lg/i18n';
+import { miniappMessages as t, scoreText } from '@lg/i18n';
 import {
   ActionSheet,
   type SheetAction,
@@ -141,7 +141,7 @@ export function ScoreEntryView(p: ScoreEntryProps) {
   const draft = useScoreDraft(p.saved, p.maxScore);
   useClosingConfirmation(draft.items.length > 0 || p.review !== null);
   useEntryButton(p, draft);
-  const facts = [p.groupNames.join(', '), s.max.replace('{n}', String(p.maxScore))];
+  const facts = [p.groupNames.join(', '), s.max.replace('{n}', scoreText(p.maxScore))];
   return (
     <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-6 desk:@container">
       {/* Kompyuterda «Excel» sarlavha yonida — butun kenglikka choʻzilmaydi. */}

@@ -1870,3 +1870,9 @@
 - **Kimga:** test natijasi va ball oʻzgarishi «Xabar oladi» oʻchirilgan ota-onaga bormaydi. Xodim xabarlaridagi tugma kerakli ekranni ochadi (davomat, cheklar, ulanish soʻrovlari).
 - **Bot:** boʻsh «Sabab:», xom `<i>`/`&amp;` yoʻq; «-ga/-ka» xatosi yoʻq; kunlik xulosada «—» qatori chiqmaydi.
 - Testlar: `notification.policy.test.ts`, `parent-digest-text.test.ts`, `reports.int.test.ts`, `submissions.int.test.ts`, `test-publish.int.test.ts`, `attempts-regrade.int.test.ts`, `typed-phone.test.ts`.
+
+### ✅ T-582 · Qogʻoz test bali kasri bilan saqlanadi
+
+- **Sabab (egasi, 2026-12-30):** DTM ballari kasrli; Exceldagi 56,5 jimgina 56 boʻlib saqlanardi, qoʻlda esa yozib boʻlmasdi. **Talablar:** FR-GRD-3, FR-GRD-4, BR-34, BR-41 · **Bajaruvchi:** Claude
+- **Bajarildi:** «56,5» va «56.5» (boʻlim bali ham) aynan saqlanadi va ball kiritish, natijalar, oʻquvchi, ota-ona, bot xabari, PDF, Excelda aynan koʻrinadi; foiz va oʻrtacha ham aniq balldan. Baza oʻzgarmadi: `test_results.score_milli` bor edi, qogʻoz test uni yozmasdi.
+- Testlar: `paper-score-exact.int.test.ts`, `tests.test.ts` (contracts), `score.test.ts`, `teacher-test-scores.test.tsx`.

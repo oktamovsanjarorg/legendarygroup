@@ -131,3 +131,6 @@ export const monthShort = (period: string): string => {
 };
 
 export const capitalize = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Test bali: aniq qiymat, oʻnlik vergul bilan (`56.25` → «56,25»), yaxlitlanmaydi (BR-41). */
+export const scoreText = (n: number): string => String(n).replace('.', ',');

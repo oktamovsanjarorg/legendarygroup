@@ -24,15 +24,19 @@ async function openTest() {
 }
 
 describe('T-311 ballarni qoʻlda kiritish (FR-GRD-3)', () => {
-  it('parseScore/scoreChanges: boʻsh — oʻzgarish yoʻq, 0..max — toʻgʻri, boshqasi — xato', () => {
+  it('parseScore/scoreChanges: boʻsh — oʻzgarish yoʻq, 0..max — toʻgʻri, boshqasi — xato (BR-41: kasr ham)', () => {
     expect(parseScore('', 40)).toBeNull();
     expect(parseScore(' 0 ', 40)).toBe(0);
     expect(parseScore('40', 40)).toBe(40);
     expect(parseScore('41', 40)).toBe('invalid');
-    expect(parseScore('3.5', 40)).toBe('invalid');
+    expect(parseScore('3.5', 40)).toBe(3.5);
+    expect(parseScore('39,75', 40)).toBe(39.75);
+    expect(parseScore('40,1', 40)).toBe('invalid');
+    expect(parseScore('3,', 40)).toBe('invalid');
+    expect(parseScore('1e1', 40)).toBe('invalid');
     expect(parseScore('-1', 40)).toBe('invalid');
-    const r = scoreChanges({ a: '30', b: '25', c: '', d: 'x' }, { a: 30, b: 20 }, 40);
-    expect(r.items).toEqual([{ studentId: 'b', score: 25 }]);
+    const r = scoreChanges({ a: '30,5', b: '25,5', c: '', d: 'x' }, { a: 30.5, b: 20 }, 40);
+    expect(r.items).toEqual([{ studentId: 'b', score: 25.5 }]);
     expect([...r.invalid]).toEqual(['d']);
   });
 

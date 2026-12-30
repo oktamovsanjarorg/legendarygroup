@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { percentOf } from './online/grade.js';
-import { exactMaxScore, exactScore, scorePercent } from './score.js';
+import { exactMaxScore, exactScore, isExactScore, scoreColumns, scorePercent } from './score.js';
 
 const dtm = [
   { from: 1, to: 30, pointsMilli: '3100' },
@@ -24,6 +24,19 @@ describe('BR-41: aniq test bali', () => {
   it('kasr saqlanadi; qoʻlda boshqa ball yozilgan boʻlsa — yangi ball', () => {
     expect(exactScore(15, 15500n)).toBe(15.5);
     expect(exactScore(20, 15500n)).toBe(20);
+  });
+
+  it('BR-41: ball bazaga yozilib qaytganda aynan oʻzi chiqadi', () => {
+    expect(scoreColumns(56.5)).toEqual({ score: 56, scoreMilli: 56500n });
+    fc.assert(
+      fc.property(fc.integer({ min: 0, max: 999_999 }), (milli) => {
+        const { score, scoreMilli } = scoreColumns(milli / 1000);
+        expect(exactScore(score, scoreMilli)).toBe(milli / 1000);
+        expect(isExactScore(milli / 1000)).toBe(true);
+      }),
+    );
+    expect(isExactScore(56.12345)).toBe(false);
+    expect(isExactScore(Number.NaN)).toBe(false);
   });
 
   it('BR-41: foiz oʻquvchi natijasidagi foiz bilan aynan bir xil', () => {
