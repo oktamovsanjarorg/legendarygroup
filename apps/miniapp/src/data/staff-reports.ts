@@ -239,7 +239,7 @@ const teacherView = (d: TeacherPerformanceReportResponse): ReportView => ({
     ]
       .filter(Boolean)
       .join(' · '),
-    value: pct(i.attendancePercentBp),
+    value: i.attendancePercentBp === null ? c.noTeacherLessons : pct(i.attendancePercentBp),
   })),
 });
 

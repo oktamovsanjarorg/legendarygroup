@@ -30,6 +30,8 @@ export type AuditLogItem = z.infer<typeof AuditLogItemSchema>;
 export const ListAuditLogsQuery = z.object({
   actorId: z.string().uuid().optional(),
   action: z.string().optional(),
+  /** Kirish-chiqish yozuvlarisiz (umumiy roʻyxatni bosib ketmasin). */
+  hideLogins: z.literal('1').optional(),
   entity: z.string().optional(),
   from: z.iso.date().optional(),
   to: z.iso.date().optional(),

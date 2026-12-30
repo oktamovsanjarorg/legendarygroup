@@ -185,7 +185,6 @@ export const staffListMessages = {
     system: 'Tizim',
     when: 'Vaqt',
     who: 'Kim',
-    device: 'Qurilma',
     changes: 'Oʻzgarishlar',
     yes: 'Ha',
     no: 'Yoʻq',

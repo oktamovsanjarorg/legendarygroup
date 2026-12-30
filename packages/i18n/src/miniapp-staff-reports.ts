@@ -40,6 +40,7 @@ export const staffReportMessages = {
     leads: '{n} qiziqqan · bogʻlanildi {c}, sinov {t}, yozildi {w}',
     teacher: '{g} guruh · {s} oʻquvchi · saqlanish {r}',
     grade: 'oʻrtacha baho {n}',
+    noTeacherLessons: 'Darsi boʻlmagan',
     overall: 'Umumiy',
   },
   /** «Bugun»dagi tushum kesimi (T-521). */

@@ -77,7 +77,9 @@ describe('T-568 (BR-54): «Kimga qanday xabar boradi»', () => {
   it('«Kim nima qildi»da tushunarli yozuv', () => {
     expect(fieldLabel('notice.guardian.attendance_late')).toBe('Kechikdi: ota-ona');
     expect(fieldLabel('notice.weeklyReportDay')).toBe(n.weekly);
-    expect(fieldLabel('billingDueDay')).toBe('billingDueDay');
+    expect(fieldLabel('discountPercent')).toBe('Chegirma, %');
+    expect(fieldLabel('reason')).toBe('Sababi');
+    expect(fieldLabel('biror_yangi_maydon')).toBe(t.auditOtherField);
     expect([diffText(true), diffText(false)]).toEqual(['Ha', 'Yoʻq']);
   });
 });

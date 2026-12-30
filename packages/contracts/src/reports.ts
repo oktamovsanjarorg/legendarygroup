@@ -226,7 +226,8 @@ export const TeacherPerformanceItemSchema = z.object({
   teacherName: z.string(),
   groupCount: z.number().int().nonnegative(),
   studentCount: z.number().int().nonnegative(),
-  attendancePercentBp: z.number().int().nonnegative(),
+  /** Davr ichida davomati belgilangan darsi boʻlmasa — `null`. */
+  attendancePercentBp: z.number().int().nonnegative().nullable(),
   retentionPercentBp: z.number().int().nonnegative(),
   /** Baho qo'yilmagan bo'lsa — `null`. */
   averageGradeScoreBp: z.number().int().nonnegative().nullable(),

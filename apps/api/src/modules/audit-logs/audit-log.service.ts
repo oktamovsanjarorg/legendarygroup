@@ -4,7 +4,7 @@ import type {
   StaffActivityItem,
   SuspiciousActivityItem,
 } from '@lg/contracts';
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type { RequestUser } from '../auth/index.js';
 import { mapAuditLogRow, mapStaffStats, mapSuspiciousRow } from './audit-log.mappers.js';
 import { AuditLogRepository } from './audit-log.repository.js';
@@ -18,12 +18,19 @@ export class AuditLogService {
       actorId: query.actorId,
       action: query.action,
       entity: query.entity,
+      hideLogins: query.hideLogins === '1',
       from: query.from,
       to: query.to,
       limit: query.limit,
       offset: query.offset,
     });
     return rows.map(mapAuditLogRow);
+  }
+
+  async getAuditLog(_actor: RequestUser, id: string): Promise<AuditLogItem> {
+    const row = await this.repo.findAuditLog(id);
+    if (!row) throw new NotFoundException();
+    return mapAuditLogRow(row);
   }
 
   async listSuspiciousActivities(

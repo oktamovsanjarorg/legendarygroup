@@ -71,7 +71,7 @@ export const toTeacherRows = (r: TeacherPerformanceReportResponse): ReportTeache
     teacher: i.teacherName,
     groups: i.groupCount,
     students: i.studentCount,
-    attendancePercent: bp(i.attendancePercentBp),
+    attendancePercent: i.attendancePercentBp === null ? null : bp(i.attendancePercentBp),
     retentionPercent: bp(i.retentionPercentBp),
     avgGrade: i.averageGradeScoreBp === null ? null : bp(i.averageGradeScoreBp),
   }));

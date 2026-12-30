@@ -172,6 +172,33 @@ describe('T-404: Audit UI va shubhali harakatlar (FR-AUD-1, 2, 3)', () => {
     expect(revLog?.diff?.some((d) => d.field === 'status' && d.after === 'reversed')).toBe(true);
   });
 
+  it('bitta yozuv: Direktor oladi; Admin, Ustoz, Ota-ona — 403; yoʻgʻi — 404', async () => {
+    const [first] = (await call('GET', 'audit/logs', directorToken)).json<AuditLogItem[]>();
+    const url = `audit/logs/${first!.id}`;
+    for (const token of [adminToken, teacherToken, parentToken])
+      expect((await call('GET', url, token)).statusCode).toBe(403);
+    const res = await call('GET', url, directorToken);
+    expect(res.json<AuditLogItem>()).toMatchObject({ id: first!.id, action: first!.action });
+    const missing = 'audit/logs/01900000-0000-7000-8000-0000000000ff';
+    expect((await call('GET', missing, directorToken)).statusCode).toBe(404);
+  });
+
+  it('hideLogins: kirishlar umumiy roʻyxatda yoʻq, oʻz filtrida bor', async () => {
+    await db.insert(auditLogs).values({
+      actorId: adminUserId,
+      actorRole: 'admin',
+      action: 'auth.login',
+      entity: 'user',
+      at: new Date('2026-11-13T05:00:00Z'),
+    });
+    const actions = async (query: string) =>
+      (await call('GET', `audit/logs${query}`, directorToken))
+        .json<AuditLogItem[]>()
+        .map((x) => x.action);
+    expect(await actions('?hideLogins=1')).not.toContain('auth.login');
+    expect(await actions('?action=auth.')).toContain('auth.login');
+  });
+
   it('Audit filtrlar: action va entity boʻyicha saralash', async () => {
     const res = await call('GET', 'audit/logs?action=course.create', directorToken);
     expect(res.statusCode).toBe(200);

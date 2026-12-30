@@ -1,11 +1,12 @@
-import type { AuditLogItem } from '@lg/contracts';
 import { useQueryClient } from '@tanstack/react-query';
-import { Navigate, useNavigate, useParams } from '@tanstack/react-router';
+import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useClock } from '../data/deps.js';
 import { QueryView } from '../data/query-view.js';
 import {
+  auditItemKey,
   type AuditFilter,
+  useAuditItem,
   useAuditLog,
   useStaffActivity,
   useSuspicious,
@@ -19,8 +20,6 @@ import {
   StaffActivityList,
   SuspiciousList,
 } from '../screens/staff/audit.js';
-
-const itemKey = (id: string) => ['staff', 'audit', 'item', id];
 
 function LogTab() {
   const navigate = useNavigate();
@@ -37,7 +36,7 @@ function LogTab() {
           onFilter={setFilter}
           onMore={() => void query.fetchNextPage()}
           onOpen={(x) => {
-            qc.setQueryData(itemKey(x.id), x);
+            qc.setQueryData(auditItemKey(x.id), x);
             void navigate({ to: '/staff/audit/$id', params: { id: x.id } });
           }}
         />
@@ -79,9 +78,8 @@ export function StaffAuditPage() {
   );
 }
 
-/** Yozuv ro'yxatdan ochiladi; sahifa yangilansa — ro'yxatga qaytadi. */
+/** Bitta yozuv: roʻyxatdan yoki havoladan ochiladi. */
 export function StaffAuditItemPage() {
   const { id } = useParams({ from: '/staff/audit/$id' });
-  const item = useQueryClient().getQueryData<AuditLogItem>(itemKey(id));
-  return item ? <AuditItemView item={item} /> : <Navigate to="/staff/audit" replace />;
+  return <QueryView query={useAuditItem(id)}>{(item) => <AuditItemView item={item} />}</QueryView>;
 }

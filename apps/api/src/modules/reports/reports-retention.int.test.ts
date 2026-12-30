@@ -129,7 +129,7 @@ describe('FR-DASH-2: kohorta va ustoz samaradorligi — haqiqiy maʼlumot', () =
     const october = { from: '2026-10-01', to: '2026-10-31' };
     const oct = await teacherPerformance(db, DEFAULT_BRANCH_ID, october, '2026-11-15');
     expect(oct.find((r) => r.teacherId === teacherId)).toMatchObject({
-      attendancePercentBp: 0,
+      attendancePercentBp: null,
       averageGradeScoreBp: null,
     });
   });

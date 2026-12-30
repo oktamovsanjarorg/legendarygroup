@@ -162,7 +162,7 @@ export async function teacherPerformance(
     teacherName: t.teacherName,
     groupCount: Number(t.groupCount),
     studentCount: Number(t.studentCount),
-    attendancePercentBp: att.get(t.teacherId) ?? 0,
+    attendancePercentBp: att.get(t.teacherId) ?? null,
     retentionPercentBp: calculateRetentionRateBp(
       Number(t.active),
       Number(t.active) + Number(t.left),

@@ -9,13 +9,27 @@ import {
 } from '@lg/db';
 import { SUSPICIOUS_ACTIONS, tashkentDayRange, tashkentMonthRange } from '@lg/domain';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, desc, eq, gt, gte, inArray, isNotNull, like, lt, or, sql } from 'drizzle-orm';
+import {
+  and,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNotNull,
+  like,
+  lt,
+  notInArray,
+  or,
+  sql,
+} from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 
 export interface AuditLogFilter {
   actorId?: string;
   action?: string;
   entity?: string;
+  hideLogins?: boolean;
   from?: string;
   to?: string;
   limit: number;
@@ -47,6 +61,24 @@ export interface RawStaffStats {
   avgResponseMinutes: number | null;
 }
 
+/** Jurnal qatorining ustunlari — roʻyxat va bitta yozuvda bir xil. */
+const ROW = {
+  id: auditLogs.id,
+  actorId: auditLogs.actorId,
+  actorRole: auditLogs.actorRole,
+  action: auditLogs.action,
+  entity: auditLogs.entity,
+  entityId: auditLogs.entityId,
+  before: auditLogs.before,
+  after: auditLogs.after,
+  ip: auditLogs.ip,
+  userAgent: auditLogs.userAgent,
+  requestId: auditLogs.requestId,
+  at: auditLogs.at,
+  actorName: users.fullName,
+};
+
+const LOGIN_ACTIONS = ['auth.login', 'auth.logout'] as const;
 const STAFF = ['director', 'admin', 'teacher'] as const;
 
 @Injectable()
@@ -58,25 +90,12 @@ export class AuditLogRepository {
     if (filter.actorId) conditions.push(eq(auditLogs.actorId, filter.actorId));
     if (filter.action) conditions.push(like(auditLogs.action, `${filter.action}%`));
     if (filter.entity) conditions.push(eq(auditLogs.entity, filter.entity));
+    if (filter.hideLogins) conditions.push(notInArray(auditLogs.action, [...LOGIN_ACTIONS]));
     if (filter.from) conditions.push(gte(auditLogs.at, tashkentDayRange(filter.from).start));
     if (filter.to) conditions.push(lt(auditLogs.at, tashkentDayRange(filter.to).end));
 
     const rows = await this.db
-      .select({
-        id: auditLogs.id,
-        actorId: auditLogs.actorId,
-        actorRole: auditLogs.actorRole,
-        action: auditLogs.action,
-        entity: auditLogs.entity,
-        entityId: auditLogs.entityId,
-        before: auditLogs.before,
-        after: auditLogs.after,
-        ip: auditLogs.ip,
-        userAgent: auditLogs.userAgent,
-        requestId: auditLogs.requestId,
-        at: auditLogs.at,
-        actorName: users.fullName,
-      })
+      .select(ROW)
       .from(auditLogs)
       .leftJoin(users, eq(auditLogs.actorId, users.id))
       .where(conditions.length > 0 ? and(...conditions) : undefined)
@@ -87,24 +106,19 @@ export class AuditLogRepository {
     return rows;
   }
 
+  async findAuditLog(id: string): Promise<RawAuditLogRow | undefined> {
+    const [row] = await this.db
+      .select(ROW)
+      .from(auditLogs)
+      .leftJoin(users, eq(auditLogs.actorId, users.id))
+      .where(eq(auditLogs.id, id));
+    return row;
+  }
+
   async findSuspiciousLogs(limit = 50): Promise<RawAuditLogRow[]> {
     const hour = sql`extract(hour from ${auditLogs.at} at time zone 'Asia/Tashkent')`;
     const rows = await this.db
-      .select({
-        id: auditLogs.id,
-        actorId: auditLogs.actorId,
-        actorRole: auditLogs.actorRole,
-        action: auditLogs.action,
-        entity: auditLogs.entity,
-        entityId: auditLogs.entityId,
-        before: auditLogs.before,
-        after: auditLogs.after,
-        ip: auditLogs.ip,
-        userAgent: auditLogs.userAgent,
-        requestId: auditLogs.requestId,
-        at: auditLogs.at,
-        actorName: users.fullName,
-      })
+      .select(ROW)
       .from(auditLogs)
       .leftJoin(users, eq(auditLogs.actorId, users.id))
       .where(

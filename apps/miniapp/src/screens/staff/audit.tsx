@@ -14,10 +14,15 @@ const when = (iso: string) => formatDateTime(new Date(iso));
 export const actionLabel = (code: string): string =>
   (t.auditActions as Record<string, string>)[code] ?? code;
 
-/** T-568: `notice.guardian.attendance_late` → «Kechikdi: ota-ona»; qolgan maydonlar — oʻz kodi. */
+/** Dasturchi uchun maydonlar (ichki raqamlar, fayl izi) — jurnalda koʻrsatilmaydi. */
+const TECHNICAL =
+  /^(id|createdAt|updatedAt|expiresAt|createdBy|invitedBy|sha256|size|mime|purpose|url|via|view|from|base|mode|task|effect|success|closed|existed|restored|migration|canEdit|isOwner|accessCodeSet|expectedStudents|previousBecame|skippedCodes|telegramUser)$|Ids?$/;
+
+/** T-568: `notice.guardian.attendance_late` → «Kechikdi: ota-ona»; qolgani — oʻzbekcha nomi. */
 export function fieldLabel(field: string): string {
   const [head, who, type] = field.split('.');
-  if (head !== 'notice') return field;
+  if (head !== 'notice')
+    return (t.auditFields as Record<string, string>)[field] ?? t.auditOtherField;
   const n = t.staffNotices;
   if (!type) return n.weekly;
   const name = (n.types as Record<string, string>)[type] ?? type;
@@ -144,18 +149,18 @@ export function StaffActivityList(p: {
 
 /** Bitta yozuv: kim, qachon, nima o'zgardi (oldin → keyin). */
 export function AuditItemView({ item: x }: { item: AuditLogItem }) {
+  const changes = (x.diff ?? []).filter((d) => !TECHNICAL.test(d.field));
   return (
     <Screen title={actionLabel(x.action)}>
       <InfoSection
         items={[
           { label: c.who, value: x.userName },
           { label: c.when, value: when(x.timestamp) },
-          { label: c.device, value: [x.ip, x.userAgent].filter(Boolean).join(' · ') },
         ]}
       />
       <Section title={c.changes}>
-        {!x.diff?.length && <EmptyRow text={c.noChanges} />}
-        {x.diff?.map((d) => (
+        {changes.length === 0 && <EmptyRow text={c.noChanges} />}
+        {changes.map((d) => (
           <ListItem
             key={d.field}
             title={
