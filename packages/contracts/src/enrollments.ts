@@ -39,7 +39,11 @@ export const EndEnrollmentRequest = z.object({
 });
 
 /** «Ketdi» (T-530): hamma ochiq guruhdan shu kuni chiqadi va arxivga o'tadi; kelajak sana — yo'q (Q-93). */
-export const LeaveStudentRequest = z.object({ endDate: IsoDate });
+export const LeaveStudentRequest = z.object({
+  endDate: IsoDate,
+  reason: z.enum(['left', 'finished']).default('left'),
+  note: Note.nullable().default(null),
+});
 export type LeaveStudentInput = z.infer<typeof LeaveStudentRequest>;
 
 /** Ko'chirish: eski guruhda `date - 1` gacha, yangisida `date` dan; chegirma saqlanadi. */

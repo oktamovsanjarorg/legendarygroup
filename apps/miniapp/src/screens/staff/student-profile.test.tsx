@@ -15,9 +15,12 @@ import {
 } from '../../data/staff-profile.js';
 import { RecentAbsences, StudentAttendanceView } from './student-attendance.js';
 import { StudentCardView } from './student-card.js';
-import { StudentEditView, StudentInfo } from './student-edit.js';
+import { StudentEditView } from './student-edit-form.js';
+import { StudentInfo } from './student-edit.js';
 import { EnrollView } from './enroll-form.js';
-import { EnrollmentView, FreezeView, TransferView } from './student-enroll.js';
+import { EnrollmentView } from './student-enroll.js';
+import { FreezeView } from './student-freeze.js';
+import { type TransferChoice, TransferView } from './student-transfer.js';
 import { GuardianEditView, GuardianNewView, GuardianUnlinkView } from './student-guardian.js';
 import { attendanceItems, enrollment, groupOptions, studentDetail, TODAY } from './student-mock.js';
 
@@ -88,6 +91,7 @@ describe('MS-23 maʼlumotlar (T-152, FR-STU-1/2)', () => {
     const edit = (linked: boolean) =>
       wrap(
         <StudentEditView
+          student="A"
           form={studentForm(studentDetail)}
           today={TODAY}
           saving={false}
@@ -97,13 +101,12 @@ describe('MS-23 maʼlumotlar (T-152, FR-STU-1/2)', () => {
         />,
       );
     edit(true);
-    fireEvent.click(button(h.unlink));
+    fireEvent.click(button(new RegExp(h.unlink)));
     expect(onUnlink).not.toHaveBeenCalled();
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: h.unlink }));
     expect(onUnlink).toHaveBeenCalledOnce();
     cleanup();
     edit(false);
-    expect(screen.getByText(h.telegramOff)).toBeTruthy();
     expect(screen.queryByText(h.unlink)).toBeNull();
   });
 
@@ -233,7 +236,6 @@ describe('MS-23a aʼzolik (FR-STU-3, BR-9)', () => {
     const fns = { onFreezeEnd: vi.fn(), onFreezeCancel: vi.fn(), onTransfer: vi.fn() };
     wrap(
       <EnrollmentView
-        student="Karimov Aziz"
         e={enrollment}
         today={TODAY}
         canManage
@@ -266,12 +268,12 @@ describe('MS-23a aʼzolik (FR-STU-3, BR-9)', () => {
   it('ruxsat yoʻq yoki yakunlangan — amallar yoʻq', () => {
     view({ canManage: false });
     expect(screen.queryByText(c.transfer)).toBeNull();
-    expect(screen.queryByText(t.staffDates.open)).toBeNull();
+    expect(screen.queryByText(t.studentGroup.startDate)).toBeNull();
     cleanup();
     view({ e: { ...enrollment, endReason: 'left', state: 'ended' } });
     expect(screen.queryByText(c.leave)).toBeNull();
     // T-537: sanani tuzatish tugagan aʼzolikda ham bor
-    fireEvent.click(button(t.staffDates.open));
+    fireEvent.click(button(/Kelgan sanasi/));
     expect(onDates).toHaveBeenCalledOnce();
   });
 
@@ -298,41 +300,60 @@ describe('MS-23a aʼzolik (FR-STU-3, BR-9)', () => {
     expect(onEnroll).toHaveBeenCalledWith({ groupId: 'g2', startDate: TODAY });
     cleanup();
     const onMove = vi.fn();
-    wa = wrap(
-      <TransferView
-        student="A"
-        fromGroup="IELTS-1"
-        minDate={TODAY}
-        today={TODAY}
-        groups={groupOptions}
-        saving={false}
-        onSave={onMove}
-      />,
-    );
+    const Move = () => {
+      const [choice, setChoice] = useState<TransferChoice>({ toGroupId: null, date: TODAY });
+      return (
+        <TransferView
+          student="A"
+          fromGroup="IELTS-1"
+          minDate={TODAY}
+          today={TODAY}
+          groups={groupOptions}
+          choice={choice}
+          onChoice={setChoice}
+          saving={false}
+          onSave={onMove}
+        />
+      );
+    };
+    wa = wrap(<Move />);
     fireEvent.click(button(/Matematika 7/));
     // Aʼzolik boshlangan kunning oʻzida koʻchirib boʻlmaydi (eski guruhda kun qolmaydi).
     expect(wa.MainButton.params.is_active).toBe(false);
-    type(c.transferDate, '2026-12-01');
+    type(t.studentGroup.since, '2026-12-01');
+    expect(wa.MainButton.params.text).toBe('Matematika 7 guruhiga koʻchirish');
     act(() => wa.MainButton.click());
     expect(onMove).toHaveBeenCalledWith({ toGroupId: 'g3', date: '2026-12-01', note: null });
   });
 
-  it('muzlatish: tugash va sabab shart', () => {
+  it('muzlatish: 14 kun va sabab shart; darslar soni oldindan', () => {
     const onSave = vi.fn();
-    const wa = wrap(
-      <FreezeView
-        student="A"
-        group="G"
-        minDate="2026-09-01"
-        today={TODAY}
-        saving={false}
-        onSave={onSave}
-      />,
-    );
-    type(c.freezeTo, '2026-11-20');
-    type(c.freezeReason, 'Kasallik');
+    const Freeze = () => {
+      const [range, setRange] = useState({ from: TODAY, to: '' });
+      return (
+        <FreezeView
+          student="A"
+          group="G"
+          minDate="2026-09-01"
+          today={TODAY}
+          range={range}
+          preview={{ lessons: 6 }}
+          onRange={setRange}
+          saving={false}
+          onSave={onSave}
+        />
+      );
+    };
+    const wa = wrap(<Freeze />);
+    type(t.studentGroup.reason, 'Kasallik');
+    fireEvent.click(button(new RegExp(t.studentGroup.until)));
+    // 27-noyabr: 14 kundan qisqa.
+    fireEvent.click(button('27-noyabr'));
     expect(wa.MainButton.params.is_active).toBe(false);
-    type(c.freezeTo, '2026-12-10');
+    expect(screen.getByText(t.studentGroup.minDays)).toBeTruthy();
+    fireEvent.click(button(t.staffKit.nextMonth));
+    fireEvent.click(button('10-dekabr'));
+    expect(screen.getByText('6 ta dars qoldiriladi')).toBeTruthy();
     act(() => wa.MainButton.click());
     expect(onSave).toHaveBeenCalledWith({ from: TODAY, to: '2026-12-10', reason: 'Kasallik' });
   });

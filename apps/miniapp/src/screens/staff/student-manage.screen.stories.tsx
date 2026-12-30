@@ -51,7 +51,11 @@ function Leave() {
   return (
     <LeaveView
       student={s.name}
-      group={s.groups[0] ?? ''}
+      groups={[{ id: 'e1', name: s.groups[0] ?? '' }]}
+      enrollmentId="e1"
+      today="2026-11-22"
+      debt={400_000n}
+      onGroup={noop}
       minDate="2026-09-01"
       value={v}
       saving={false}

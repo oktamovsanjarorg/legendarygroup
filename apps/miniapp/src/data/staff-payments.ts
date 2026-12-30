@@ -105,7 +105,7 @@ export function useStudentFinance(studentId: string) {
 }
 
 /** Chegirma saqlansa qancha boʻlishi — serverdagi haqiqiy hisob. */
-export function useDiscountPreview(enrollmentId: string, percent: number) {
+export function useDiscountPreview(enrollmentId: string, percent: number, enabled = true) {
   const api = useApi();
   return useQuery({
     queryKey: [...KEY, 'discount-preview', enrollmentId, percent],
@@ -113,6 +113,7 @@ export function useDiscountPreview(enrollmentId: string, percent: number) {
       api.request<DiscountPreview>(
         `/billing/discounts/preview?enrollmentId=${enrollmentId}&percent=${percent}`,
       ),
+    enabled,
   });
 }
 

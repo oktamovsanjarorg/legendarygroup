@@ -176,7 +176,7 @@ describe('Oʻquvchi kartasi (T-552)', () => {
   it('tahrirlash pastida «Telegramdan uzish»', async () => {
     const { calls } = open();
     fireEvent.click(await button(h.actions.edit));
-    fireEvent.click(await button(h.unlink));
+    fireEvent.click(await button(new RegExp(h.unlink)));
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: h.unlink }));
     await waitFor(() => expect(calls).toContain('POST /students/s1/telegram-unlink'));
   });

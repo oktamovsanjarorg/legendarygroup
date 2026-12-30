@@ -1,7 +1,7 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { TelegramProvider } from '@lg/ui-tg';
 import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { StudentManage } from '../../data/staff-student.js';
@@ -73,6 +73,13 @@ describe('MS-05 boshqaruv: guruhdan chiqarish va arxiv (T-144, FR-STU-6, Q-93)',
 
 describe('MS-05a guruhdan chiqarish', () => {
   const base = { endDate: '2026-11-22', reason: 'left' as const, note: null };
+  const ONE = {
+    groups: [{ id: 'e1', name: 'IELTS-1' }],
+    enrollmentId: 'e1',
+    today: '2026-11-22',
+    debt: 400_000n,
+    onGroup: () => undefined,
+  };
   it('MainButton — sana toʻgʻri boʻlsa; sabab tanlanadi', () => {
     const wa = createFakeWebApp();
     const onChange = vi.fn();
@@ -81,7 +88,7 @@ describe('MS-05a guruhdan chiqarish', () => {
     wrap(
       <LeaveView
         student="Karimov Aziz"
-        group="IELTS-1"
+        {...ONE}
         minDate="2026-09-01"
         value={base}
         saving={false}
@@ -91,17 +98,24 @@ describe('MS-05a guruhdan chiqarish', () => {
       />,
       wa,
     );
-    expect(wa.MainButton.params).toMatchObject({ is_visible: true, text: t.staffLeave.save });
+    // Yagona guruh: chiqarish bilan arxivga; qarz va arxiv oldindan yozilgan.
+    expect(wa.MainButton.params).toMatchObject({
+      is_visible: true,
+      text: t.studentGroup.leaveArchive,
+    });
+    expect(screen.getByText(t.studentGroup.staysDebtor)).toBeTruthy();
     wa.MainButton.click();
-    expect(onSave).toHaveBeenCalledOnce();
-    fireEvent.click(screen.getByRole('radio', { name: t.staffLeave.reasons.finished }));
+    expect(onSave).toHaveBeenCalledWith(true);
+    fireEvent.click(screen.getByRole('button', { name: t.staffLeave.reasons.finished }));
     expect(onChange).toHaveBeenCalledWith({ ...base, reason: 'finished' });
-    // Q-96: xato kiritilgan — tasdiq (ActionSheet) bilan butunlay olib tashlash.
-    fireEvent.click(screen.getByRole('button', { name: t.staffLeave.remove }));
+    // Q-96: xato kiritilgan — tasdiq (ActionSheet) bilan olib tashlash.
+    fireEvent.click(screen.getByRole('button', { name: t.studentGroup.mistake }));
+    act(() => wa.MainButton.click());
     expect(onRemove).not.toHaveBeenCalled();
     const dialog = screen.getByRole('dialog', { name: t.staffLeave.removeTitle });
-    fireEvent.click(within(dialog).getByRole('button', { name: t.staffLeave.remove }));
+    fireEvent.click(within(dialog).getByRole('button', { name: t.studentGroup.removeMistake }));
     expect(onRemove).toHaveBeenCalledOnce();
+    expect(onSave).toHaveBeenCalledOnce();
   });
 
   it('boshlanishdan oldingi sana — MainButton yashirin', () => {
@@ -109,7 +123,7 @@ describe('MS-05a guruhdan chiqarish', () => {
     wrap(
       <LeaveView
         student="A"
-        group="G"
+        {...ONE}
         minDate="2026-09-01"
         value={{ ...base, endDate: '2026-08-31' }}
         saving={false}
@@ -119,6 +133,6 @@ describe('MS-05a guruhdan chiqarish', () => {
       />,
       wa,
     );
-    expect(wa.MainButton.params.is_visible).toBe(false);
+    expect(wa.MainButton.params.is_active).toBe(false);
   });
 });

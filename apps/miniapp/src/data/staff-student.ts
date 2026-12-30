@@ -122,11 +122,8 @@ export function useLeaveStudent(studentId: string) {
   const api = useApi();
   const invalidate = useInvalidateStudent();
   return useMutation({
-    mutationFn: (endDate: string) =>
-      api.request<StudentDetail>(`/students/${studentId}/leave`, {
-        method: 'POST',
-        body: { endDate },
-      }),
+    mutationFn: (body: LeaveInput) =>
+      api.request<StudentDetail>(`/students/${studentId}/leave`, { method: 'POST', body }),
     onSuccess: invalidate,
   });
 }

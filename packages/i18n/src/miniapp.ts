@@ -1,3 +1,4 @@
+import { studentGroupMessages } from './miniapp-student-group.js';
 import { studentFormMessages } from './miniapp-student-forms.js';
 import { studentMoneyMessages } from './miniapp-student-money.js';
 import { introMessages } from './miniapp-intro.js';
@@ -84,6 +85,7 @@ export const miniappMessages = {
   ...debtorMessages,
   ...studentMoneyMessages,
   ...studentFormMessages,
+  ...studentGroupMessages,
   ...deskTableMessages,
   ...deskPageMessages,
   ...sideMenuMessages,
