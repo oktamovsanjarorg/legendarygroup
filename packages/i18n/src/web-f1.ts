@@ -143,7 +143,7 @@ export const webF1Messages = {
       permissions: 'Ruxsatlar',
       permissionsHint:
         'Belgini olib tashlasangiz, ruxsat shu xodim uchun cheklanadi. Oʻzgarish keyingi soʻrovdan kuchga kiradi.',
-      delegable: 'Qoʻshimcha ruxsatlar (faqat Admin uchun)',
+      delegable: 'Qoʻshimcha ruxsatlar (faqat Administrator uchun)',
       restricted: 'Cheklangan',
       granted: 'Qoʻshimcha berilgan',
     },
@@ -157,7 +157,7 @@ export const webF1Messages = {
     card: 'Karta raqami (rekvizit)',
     cardHolder: 'Karta egasi',
     dueDay: 'Toʻlov muddati (oyning kuni)',
-    adminDiscountLimit: 'Admin chegirma limiti (%)',
+    adminDiscountLimit: 'Administrator chegirma limiti (%)',
     lateThreshold: 'Kech qolish chegarasi (daqiqa)',
     reminderAfter: 'Davomat eslatmasi (daqiqa)',
     bankName: 'Bank nomi',

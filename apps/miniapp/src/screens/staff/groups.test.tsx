@@ -311,7 +311,7 @@ describe('MS-12/MS-20 Guruhlar (T-136, T-149)', () => {
   it('T-570: shu oy raqamlari; hech qaysisi yoʻq boʻlsa — koʻrinmaydi', () => {
     wrap(groupView({ numbers: { attendance: 87.6, homework: null, tests: 76.7 } }));
     const box = screen.getByRole('group', { name: 'Noyabr oyi oʻrtachasi' });
-    expect(box.textContent).toBe('87,6%Davomat—Uyga vazifa76,7%Test');
+    expect(box.textContent).toBe('87,6%Davomat—Uy vazifasi76,7%Test');
     cleanup();
     wrap(groupView({ numbers: { attendance: null, homework: null, tests: null } }));
     expect(screen.queryByText(c.numbers.homework)).toBeNull();
