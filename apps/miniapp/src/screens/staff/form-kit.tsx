@@ -1,4 +1,5 @@
 import { ListItem, Section } from '@lg/ui-tg';
+import { Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 /** Xodim shakllari va kartochkalarining umumiy bo'laklari (Q-99). */
@@ -26,6 +27,19 @@ export function Screen(p: {
     </main>
   );
 }
+
+/** «+ Yangi»: sarlavha oʻngida (oʻquvchi, guruh qoʻshish). */
+export const NewButton = (p: { label: string; text: string; onClick: () => void }) => (
+  <button
+    type="button"
+    aria-label={p.label}
+    onClick={p.onClick}
+    className="flex min-h-11 shrink-0 items-center gap-2 rounded-[14px] bg-primary px-4 text-base font-semibold text-primary-text active:opacity-80"
+  >
+    <Plus className="size-5" aria-hidden />
+    {p.text}
+  </button>
+);
 
 /** Kiritish maydonlari guruhi. */
 export const Fields = (p: { title?: string; footer?: ReactNode; children: ReactNode }) => (

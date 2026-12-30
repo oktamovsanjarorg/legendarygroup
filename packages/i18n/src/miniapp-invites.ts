@@ -47,7 +47,7 @@ export const inviteMessages = {
     setupHint: 'Avval kelgan: toʻlagan yoki qarzi bor',
     group: 'Guruh havolasi',
     link: 'Havola',
-    groupAction: 'QR',
+    groupAction: 'Taklif va QR',
     groupOff: 'Havola oʻchirilgan: eskisi bilan hech kim kira olmaydi.',
     groupOpen: 'Yangi havola ochish',
     replace: 'Havolani almashtirish',

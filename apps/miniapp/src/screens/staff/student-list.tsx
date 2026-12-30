@@ -1,6 +1,5 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { EmptyState, ListItem, RowButton, SearchField, Section, Skeleton } from '@lg/ui-tg';
-import { Plus } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import {
   type Debts,
@@ -12,6 +11,7 @@ import {
   type RosterStudent,
   type RosterView,
 } from '../../data/student-roster.js';
+import { NewButton } from './form-kit.js';
 import { FilterButton, FilterSheet, GroupPills, MarkPills } from './student-filters.js';
 import { type RowContext, StudentRow } from './student-row.js';
 
@@ -45,17 +45,7 @@ export interface StudentListViewProps {
 const Header = (p: { title: string; onNew: (() => void) | undefined }) => (
   <header className="flex min-h-11 items-center justify-between gap-3 pl-1">
     <h1 className="min-w-0 text-2xl font-bold text-text">{p.title}</h1>
-    {p.onNew && (
-      <button
-        type="button"
-        aria-label={c.addLabel}
-        onClick={p.onNew}
-        className="flex min-h-11 shrink-0 items-center gap-2 rounded-[14px] bg-primary px-4 text-base font-semibold text-primary-text active:opacity-80"
-      >
-        <Plus className="size-5" aria-hidden />
-        {c.add}
-      </button>
-    )}
+    {p.onNew && <NewButton label={c.addLabel} text={c.add} onClick={p.onNew} />}
   </header>
 );
 
