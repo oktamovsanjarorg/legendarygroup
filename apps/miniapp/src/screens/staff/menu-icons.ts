@@ -9,7 +9,6 @@ import {
   CircleAlert,
   CircleHelp,
   ClipboardCheck,
-  DoorOpen,
   Eye,
   FileChartColumn,
   HandCoins,
@@ -18,7 +17,6 @@ import {
   MailWarning,
   Megaphone,
   MessageCircle,
-  MonitorSmartphone,
   Percent,
   Receipt,
   ReceiptText,
@@ -79,7 +77,6 @@ const ITEM_TONES: Record<StaffMenuKey, IconTone> = {
   results: 'teal',
   people: 'blue',
   courses: 'violet',
-  rooms: 'teal',
   holidays: 'rose',
   settings: 'slate',
   approvals: 'green',
@@ -88,7 +85,6 @@ const ITEM_TONES: Record<StaffMenuKey, IconTone> = {
   studentView: 'indigo',
   assistant: 'violet',
   help: 'amber',
-  sessions: 'slate',
 };
 
 export const toneOf = (key: StaffMenuKey): IconTone => ITEM_TONES[key];
@@ -110,7 +106,6 @@ export const STAFF_ICONS: Record<StaffMenuKey, LucideIcon> = {
   calendar: CalendarDays,
   attendance: UserCheck,
   courses: BookOpen,
-  rooms: DoorOpen,
   holidays: CalendarOff,
   chat: MessageCircle,
   announcements: Megaphone,
@@ -130,5 +125,4 @@ export const STAFF_ICONS: Record<StaffMenuKey, LucideIcon> = {
   assistant: Bot,
   studentView: Eye,
   help: CircleHelp,
-  sessions: MonitorSmartphone,
 };

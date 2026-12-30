@@ -99,11 +99,11 @@ export function TopBar(p: {
         <button
           type="button"
           onClick={p.onSearch}
-          className="flex h-9 w-full max-w-md items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm text-text-muted transition-colors hover:border-primary/40 hover:text-text"
+          className="flex h-9 w-full max-w-md min-w-0 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm text-text-muted transition-colors hover:border-primary/40 hover:text-text"
         >
           <Search className="size-4 shrink-0" aria-hidden />
           <span className="flex-1 truncate text-left">{d.search}</span>
-          <kbd className="rounded border border-border bg-bg px-1.5 font-sans text-[11px] leading-5">
+          <kbd className="shrink-0 rounded border border-border bg-bg px-1.5 font-sans text-[11px] leading-5">
             {p.mod} K
           </kbd>
         </button>
