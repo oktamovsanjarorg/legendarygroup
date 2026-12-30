@@ -46,7 +46,9 @@ export function useNavModel(): {
     side: side ?? [
       {
         key: 'main',
-        items: teacher ? teacherSide(tabs, me.permissions, ownChat.data) : withBadge,
+        items: teacher
+          ? teacherSide(tabs, me.permissions, ownChat.data)
+          : tabs.map((x) => ({ ...x, inner: insideOf(x.to) })),
       },
     ],
   };

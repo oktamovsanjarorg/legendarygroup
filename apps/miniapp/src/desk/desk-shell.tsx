@@ -38,7 +38,8 @@ interface DeskShellProps {
 function useCommands(
   { side, hidden }: Pick<DeskShellProps, 'side' | 'hidden'>,
   query: string,
-  openAssistant: () => void,
+  /** `null` — yordamchiga ruxsat yoʻq. */
+  openAssistant: (() => void) | null,
 ) {
   const navigate = useNavigate();
   const chat = useAssistantChat();
@@ -64,17 +65,19 @@ function useCommands(
       icon: UserRound,
       run: () => void navigate({ to: '/staff/student/$id', params: { id: s.id } }),
     })),
-    after: [
-      {
-        key: 'ask',
-        label: d.ask.replace('{q}', q),
-        icon: Sparkles,
-        run: () => {
-          openAssistant();
-          chat.ask(q);
-        },
-      },
-    ],
+    after: openAssistant
+      ? [
+          {
+            key: 'ask',
+            label: d.ask.replace('{q}', q),
+            icon: Sparkles,
+            run: () => {
+              openAssistant();
+              chat.ask(q);
+            },
+          },
+        ]
+      : [],
   });
   return { commands, dynamic };
 }
@@ -92,6 +95,19 @@ function Assistant({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** Yuqori panel asboblari: yordamchi — ruxsati borga (server ham shuni talab qiladi), qidiruv — xodimga. */
+function useDeskTools(openSearch: () => void, toggleAssistant: () => void) {
+  const { activeRole, permissions } = useMe();
+  const search = activeRole !== 'student' && activeRole !== 'guardian';
+  const assistant = permissions.includes('student.manage');
+  useHotkey('k', openSearch, search);
+  useHotkey('j', toggleAssistant, assistant);
+  return {
+    onSearch: search ? openSearch : undefined,
+    onAssistant: assistant ? toggleAssistant : undefined,
+  };
+}
+
 /**
  * Kompyuter qobig'i (T-174): chapda yon panel (logo, bo'limlar, foydalanuvchi), tepada qidiruv va
  * AI yordamchi tugmasi, o'ngda — yordamchi paneli (sahifani yopmasdan). Ctrl/⌘ K — buyruqlar
@@ -106,9 +122,12 @@ export function DeskShell(p: DeskShellProps) {
   const [query, setQuery] = useState('');
   const openPalette = useCallback(() => setPalette(true), []);
   const toggleAssistant = useCallback(() => setAssistant((a) => !a), []);
-  useHotkey('k', openPalette);
-  useHotkey('j', toggleAssistant);
-  const { commands, dynamic } = useCommands(p, palette ? query : '', () => setAssistant(true));
+  const tools = useDeskTools(openPalette, toggleAssistant);
+  const { commands, dynamic } = useCommands(
+    p,
+    palette ? query : '',
+    tools.onAssistant ? () => setAssistant(true) : null,
+  );
   // Yordamchi sahifasining o'zida panel kerak emas.
   const panel = assistant && p.path !== ASSISTANT_PATH;
 
@@ -128,13 +147,7 @@ export function DeskShell(p: DeskShellProps) {
         }
       />
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar
-          onBack={p.onBack}
-          mod={mod}
-          onSearch={openPalette}
-          assistant={panel}
-          onAssistant={toggleAssistant}
-        />
+        <TopBar onBack={p.onBack} mod={mod} assistant={panel} {...tools} />
         <div className="min-w-0 flex-1">{p.children}</div>
       </div>
       {panel && <Assistant onClose={() => setAssistant(false)} />}

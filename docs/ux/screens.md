@@ -24,8 +24,9 @@
 **Ruxsat ustuni:** endpoint'dagi `@RequirePermission` kodi (bir nechtasi — vergul bilan). 🔸 — scope
 service'da (o'z guruhi/farzandi). `auth` — faqat tizimga kirgan bo'lish (`@Authenticated`).
 
-**Telegram boshqaruvlari (Mini App):** `MainButton` — ekranning asosiy amali (ustunda **qalin**);
-`BackButton` — har ichki ekranda; ichki "Orqaga" tugmasi chizilmaydi.
+**Pastki qism (Mini App, T-565, 11-ux §4.1):** ekranning asosiy amali (ustunda **qalin**) — ilovaning oʻz
+tugmasi, yonida «Asosiy»; asosiy amali yoʻq ekranda pastki menyu turadi. Quyida `MainButton` deb yozilgan
+joy — shu tugma. Orqaga — Telegram `BackButton`; ichki "Orqaga" tugmasi chizilmaydi.
 
 ## 1. Mini App
 

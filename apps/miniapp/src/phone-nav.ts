@@ -15,7 +15,7 @@ const pathsOf = (...keys: StaffMenuKey[]): string[] =>
 /** «Yana» sahifasi bor rollar: xodim va ustoz (oʻquvchining `/profile`i — oddiy sahifa). */
 const MORE_SCREENS: readonly string[] = ['MS-06', 'MT-11'];
 
-/** Tab ichidagi, yoʻli boshqacha boshlanadigan ekranlar. */
+/** Tab ichidagi, yoʻli boshqacha boshlanadigan ekranlar (tabi bor rolga tegishlisi ishlaydi). */
 const INSIDE: Readonly<Record<string, readonly string[]>> = {
   // Soʻrovlar «Bugun»dagi «Eʼtibor kerak»dan ochiladi
   '/': pathsOf('queue', 'approvals', 'linkRequests'),
@@ -23,6 +23,10 @@ const INSIDE: Readonly<Record<string, readonly string[]>> = {
   '/staff/attendance': ['/staff/lessons'],
   '/attendance': ['/lesson'],
   '/groups': ['/group', '/results/student'],
+  '/results': ['/child-test'],
+  '/payments': ['/pay', '/receipt', '/submission'],
+  '/profile': ['/settings', '/notifications'],
+  '/settings': ['/notifications'],
   '/staff/finance': pathsOf('finance', 'pay', 'debtors', 'payments', 'reports', 'payroll'),
 };
 
@@ -31,14 +35,14 @@ export const insideOf = (tab: string): readonly string[] | undefined => INSIDE[t
 
 const under = (path: string, base: string) => path === base || path.startsWith(`${base}/`);
 
-/** Ichki sahifada qaysi tab belgilanadi; hech biriniki boʻlmasa — «Yana». */
+/** Ichki sahifada qaysi tab belgilanadi; hech biriniki boʻlmasa — «Yana», u yoʻq rolda — bosh sahifa. */
 export function activeTab(tabs: readonly TabItem[], path: string): string {
   if (tabs.some((x) => x.to === path)) return path;
   const own = tabs.find((x) => [x.to, ...(INSIDE[x.to] ?? [])].some((b) => under(path, b)));
-  return own?.to ?? tabs.find(isMore)?.to ?? path;
+  return own?.to ?? tabs.find(isMore)?.to ?? '/';
 }
 
 const isMore = (x: TabItem) => MORE_SCREENS.includes(x.screen);
 
-/** «Yana»si bor rolda panel ichki sahifalarda ham turadi — istalgan joydan oʻtiladi. */
+/** «Yana»si bor rol: xodim va ustoz (boʻlim joyi oʻzgargani shularga aytiladi). */
 export const hasMore = (tabs: readonly TabItem[]): boolean => tabs.some(isMore);

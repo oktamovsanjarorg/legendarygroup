@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test';
 /**
  * Telegram Mini App muhiti (06 §4: "mock Telegram"): server tekshiradigan haqiqiy HMAC
  * imzoli `initData` (core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app)
- * va `window.Telegram.WebApp` o'rnini bosuvchi — MainButton DOM'da yo'q, testdan bosiladi.
+ * va `window.Telegram.WebApp` o'rnini bosuvchi.
  */
 export function signInitData(
   botToken: string,
@@ -36,19 +36,6 @@ function installFakeWebApp({ initData, startParam }: FakeInit): void {
   const noop = () => undefined;
   const NOOPS = `ready expand close openLink enableClosingConfirmation disableClosingConfirmation
     disableVerticalSwipes setHeaderColor setBackgroundColor setBottomBarColor onEvent offEvent`;
-  const bottom = () => {
-    const handlers = new Set<() => void>();
-    const b = {
-      params: {} as Record<string, unknown>,
-      setParams: (p: Record<string, unknown>) => ((b.params = { ...b.params, ...p }), b),
-      onClick: (cb: () => void) => (handlers.add(cb), b),
-      offClick: (cb: () => void) => (handlers.delete(cb), b),
-      showProgress: () => b,
-      hideProgress: () => b,
-      click: () => handlers.forEach((h) => h()),
-    };
-    return b;
-  };
   const simple = () => {
     const handlers = new Set<() => void>();
     const b = {
@@ -71,8 +58,6 @@ function installFakeWebApp({ initData, startParam }: FakeInit): void {
       themeParams: {},
       isVersionAtLeast: (v: string) => Number(v) <= 8,
       ...Object.fromEntries(NOOPS.split(/\s+/).map((k) => [k, noop])),
-      MainButton: bottom(),
-      SecondaryButton: bottom(),
       BackButton: simple(),
       SettingsButton: simple(),
       HapticFeedback: { notificationOccurred: noop, selectionChanged: noop, impactOccurred: noop },
@@ -100,17 +85,10 @@ export async function openMiniApp(page: Page, init: FakeInit): Promise<void> {
   await page.goto('/');
 }
 
-/** MainButton matni (Telegram'ning native tugmasi — DOM'da yo'q). */
-export const mainButtonText = (page: Page): Promise<string> =>
-  page.evaluate(() => {
-    const wa = (window as unknown as { Telegram: { WebApp: { MainButton: { params: object } } } })
-      .Telegram.WebApp;
-    return String((wa.MainButton.params as { text?: string }).text ?? '');
-  });
+/** Sahifaning asosiy tugmasi (`useMainButton`): ilovaning oʻziniki, «Asosiy» yonida. */
+const mainButton = (page: Page) => page.locator('[data-bottom-button="main"]');
 
-export const clickMainButton = (page: Page): Promise<void> =>
-  page.evaluate(() => {
-    (
-      window as unknown as { Telegram: { WebApp: { MainButton: { click(): void } } } }
-    ).Telegram.WebApp.MainButton.click();
-  });
+export const mainButtonText = async (page: Page): Promise<string> =>
+  (await mainButton(page).count()) > 0 ? mainButton(page).innerText() : '';
+
+export const clickMainButton = (page: Page): Promise<void> => mainButton(page).click();
