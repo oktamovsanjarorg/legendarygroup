@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.45.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.44.0...legendarygroup-v0.45.0) (2026-12-30)
+
+
+### Features
+
+* **miniapp:** T-590 pastga tortib yangilash ([#443](https://github.com/oktamovsanjarorg/legendarygroup/issues/443)) ([9d59532](https://github.com/oktamovsanjarorg/legendarygroup/commit/9d595326575555c1c92780ad8104b2d8bc8f07de))
+
 ## [0.44.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.43.0...legendarygroup-v0.44.0) (2026-12-30)
 
 
