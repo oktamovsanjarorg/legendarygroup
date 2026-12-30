@@ -1,11 +1,5 @@
 import { useState } from 'react';
-
-export interface ChartPoint {
-  label: string;
-  value: number;
-  /** Bosilganda koʻrinadigan toʻliq matn (masalan, test nomi); boʻlmasa — `label`. */
-  detail?: string;
-}
+import type { ChartPoint } from './line-chart.js';
 
 interface Props {
   points: readonly ChartPoint[];

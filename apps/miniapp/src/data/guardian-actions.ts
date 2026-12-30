@@ -3,18 +3,26 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Submission } from '../screens/guardian/submission.js';
 import { useApi } from './deps.js';
 
-/** Markaz kartasi (FR-PAY-3): asosiy karta, bo'lmasa birinchisi. */
-export function usePaymentCard() {
+/** Markazning ochiq maʼlumotlari: kartalar, telefon, manzil. */
+function usePublicSettings<T>(select: (s: PublicSettings) => T, enabled = true) {
   const api = useApi();
   return useQuery({
     queryKey: ['settings', 'public'],
-    queryFn: async () => {
-      const s = await api.request<PublicSettings>('/settings/public');
-      const card = s.paymentCards.find((c) => c.isPrimary) ?? s.paymentCards[0];
-      return card ? { number: card.cardNumber, holder: card.holderName } : null;
-    },
+    enabled,
+    queryFn: () => api.request<PublicSettings>('/settings/public'),
+    select,
   });
 }
+
+/** Markaz kartasi (FR-PAY-3): asosiy karta, bo'lmasa birinchisi. */
+export const usePaymentCard = () =>
+  usePublicSettings((s) => {
+    const card = s.paymentCards.find((c) => c.isPrimary) ?? s.paymentCards[0];
+    return card ? { number: card.cardNumber, holder: card.holderName } : null;
+  });
+
+/** Markaz nomi, telefoni va manzili — «Markaz bilan bogʻlanish» oynasi ochilganda soʻraladi. */
+export const useCenterInfo = (enabled: boolean) => usePublicSettings((s) => s.centerInfo, enabled);
 
 export const toSubmission = (s: PaymentSubmission): Submission => ({
   childName: s.studentName ?? '',

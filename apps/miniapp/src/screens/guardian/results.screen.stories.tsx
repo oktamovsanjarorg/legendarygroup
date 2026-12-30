@@ -47,6 +47,7 @@ export const MG02_NewStudent: Story = {
           grades: [],
           activity: [],
           tests: [],
+          testCount: 0,
         },
       }}
     />

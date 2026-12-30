@@ -68,7 +68,7 @@ export function AttendanceCard({ c }: { c: ChildCharts }) {
               {r.missedInRow.replace('{n}', String(c.missedInRow))}
             </p>
           )}
-          <LessonStrip lessons={c.lessons} />
+          <LessonStrip lessons={c.lessons.slice(-12)} />
         </>
       )}
       {c.attendance.length >= CHART_MIN && <Title>{r.weeklyAttendance}</Title>}

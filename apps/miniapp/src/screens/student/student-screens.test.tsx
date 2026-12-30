@@ -3,11 +3,15 @@ import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { StudentProfileView } from './profile.js';
+import type { StudentProgressResponse } from '@lg/contracts';
+import { familyLessons } from '../../data/family-lessons.js';
+import { studentStats } from '../../data/student-numbers.js';
+import { homeWeek } from '../../data/home-lessons.js';
+import { GUARDIANS, STUDENT } from './mock.js';
+import { type StudentProfileProps, StudentProfileView } from './profile.js';
 import { StudentResultsView } from './results.js';
 import { TestResultView } from './test-result.js';
-import { studentWeek } from '../../data/student-panel.js';
-import { StudentTodayView } from './today.js';
+import { StudentNumbersSection, type StudentTodayProps, StudentTodayView } from './today.js';
 
 afterEach(cleanup);
 
@@ -34,191 +38,184 @@ const mockLesson = {
   topic: null,
 };
 
-describe('39-band: «Jadval» qisqa statistikasi — Bugun ekranida', () => {
-  const at = (id: string, date: string, status = 'scheduled') =>
-    ({ ...mockLesson, id, date, status }) as typeof mockLesson;
-  const LESSONS = [
-    at('a', '2026-11-16', 'done'),
-    at('b', '2026-11-18'),
-    at('c', '2026-11-20'),
-    at('x', '2026-11-21', 'cancelled'),
-    at('d', '2026-11-23'),
-    at('e', '2026-11-25'),
-  ];
+const NOW = new Date('2026-11-18T13:00:00+05:00');
+const LESSONS = [mockLesson, { ...mockLesson, id: 'l2', date: '2026-11-20' }];
 
-  it('studentWeek: bu hafta 3 dars (bekor qilingani yoʻq), 2 tasi qoldi, keyingi 3 ta', () => {
-    const w = studentWeek('2026-11-18', LESSONS);
-    expect([w.total, w.left]).toEqual([3, 2]);
-    expect(w.upcoming.map((l) => l.id)).toEqual(['c', 'd', 'e']);
+const today = (over: Partial<StudentTodayProps> = {}) => {
+  const p: StudentTodayProps = {
+    studentName: 'Aliyev Anvar',
+    today: '2026-11-18',
+    days: homeWeek('2026-11-18', LESSONS),
+    selected: '2026-11-18',
+    onSelect: vi.fn(),
+    lessons: familyLessons(LESSONS, [], NOW),
+    onSchedule: vi.fn(),
+    onAbsence: vi.fn(),
+    onChat: vi.fn(),
+    ...over,
+  };
+  wrap(createFakeWebApp(), <StudentTodayView {...p} />);
+  return p;
+};
+
+describe('M-STU-01 Oʻquvchi Bugun ekrani (T-126, T-564)', () => {
+  it('salom ism bilan, keyingi dars kartasi, uchta ish', () => {
+    const p = today();
+    expect(screen.getByText('Salom, Anvar')).toBeDefined();
+    expect(screen.getByText('Chorshanba, 18-noyabr')).toBeDefined();
+    expect(screen.getByText('Keyingi dars')).toBeDefined();
+    expect(screen.getByText('Chorshanba, 18-noyabr · 14:00 · 101-xona')).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Jadval' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kelolmayman' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ustozga yozish' }));
+    for (const f of [p.onSchedule, p.onAbsence, p.onChat]) expect(f).toHaveBeenCalledOnce();
   });
 
-  it('«Bu hafta» bloki va «Haftani koʻrish» → jadval', () => {
-    const onSchedule = vi.fn();
-    wrap(
-      createFakeWebApp(),
-      <StudentTodayView
-        studentName="Anvar"
-        todayStatus={{ kind: 'none' }}
-        todayLessons={[]}
-        week={studentWeek('2026-11-18', LESSONS)}
-        onSchedule={onSchedule}
-      />,
-    );
-    expect(screen.getByText('3 ta dars')).toBeDefined();
-    expect(screen.getByText('2 tasi qoldi')).toBeDefined();
-    fireEvent.click(screen.getByText('Haftani koʻrish'));
-    expect(onSchedule).toHaveBeenCalledOnce();
-  });
-});
-
-describe('M-STU-01 Oʻquvchi Bugun ekrani (T-126)', () => {
-  it('FR-ATT-7: «Darsga kelolmayman» bugungi holat tagida', () => {
-    const onAbsence = vi.fn();
-    wrap(
-      createFakeWebApp(),
-      <StudentTodayView
-        studentName="Anvar"
-        todayStatus={{ kind: 'none' }}
-        todayLessons={[]}
-        onAbsence={onAbsence}
-      />,
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Darsga kelolmayman' }));
-    expect(onAbsence).toHaveBeenCalledOnce();
+  it('dars ketyapti — karta shuni aytadi; tugagach — keyingisi, bugungisi «Dars tugadi»', () => {
+    today({ lessons: familyLessons(LESSONS, [], new Date('2026-11-18T15:00:00+05:00')) });
+    expect(screen.getByText('Dars ketyapti')).toBeDefined();
+    cleanup();
+    today({ lessons: familyLessons(LESSONS, [], new Date('2026-11-18T16:00:00+05:00')) });
+    expect(screen.getByText('2 kundan keyin')).toBeDefined();
+    expect(screen.getByText('Dars tugadi')).toBeDefined();
   });
 
-  it('bugungi darslar va davomat holatini toʻgʻri koʻrsatadi', () => {
-    const wa = createFakeWebApp();
-    wrap(
-      wa,
-      <StudentTodayView
-        studentName="Anvar Aliyev"
-        todayStatus={{ kind: 'present' }}
-        todayLessons={[mockLesson]}
-      />,
-    );
-
-    expect(screen.getByText(/Anvar Aliyev/)).toBeDefined();
-    expect(screen.getByText('Bugun darsda')).toBeDefined();
-    expect(screen.getByText('IELTS 7.0 (A)')).toBeDefined();
-    expect(screen.getByText(/101-xona/)).toBeDefined();
+  it('davomat belgilangan — «Dars tugadi» oʻrnida belgisi', () => {
+    const mark = { lessonId: 'l1', status: 'present', lateMinutes: null } as never;
+    today({ lessons: familyLessons(LESSONS, [mark], new Date('2026-11-18T16:00:00+05:00')) });
+    expect(screen.getByText('Keldi')).toBeDefined();
+    expect(screen.queryByText('Dars tugadi')).toBeNull();
   });
 
-  it('kutilayotgan dars vaqti Toshkent boʻyicha (UTC emas)', () => {
-    const wa = createFakeWebApp();
-    wrap(
-      wa,
-      <StudentTodayView
-        studentName="Anvar Aliyev"
-        todayStatus={{ kind: 'pending', at: new Date('2026-11-18T14:00:00+05:00') }}
-        todayLessons={[mockLesson]}
-      />,
-    );
-    expect(screen.getByText(/14:00 da/)).toBeDefined();
-  });
-
-  it('bugun dars boʻlmaganda boʻsh holat va keyingi darsni koʻrsatadi', () => {
-    const wa = createFakeWebApp();
-    wrap(
-      wa,
-      <StudentTodayView
-        studentName="Anvar Aliyev"
-        todayStatus={{ kind: 'none' }}
-        todayLessons={[]}
-        nextLesson={{
-          ...mockLesson,
-          id: 'l2',
-          date: '2026-11-20',
-          status: 'scheduled',
-        }}
-      />,
-    );
-
+  it('bugun dars yoʻq; boshqa kun bosilsa — oʻsha kun darsi', () => {
+    const lessons = familyLessons(LESSONS.slice(1), [], NOW);
+    today({ lessons });
     expect(screen.getByText('Bugun darsingiz yoʻq')).toBeDefined();
-    expect(screen.getByText('IELTS 7.0 (A)')).toBeDefined();
+    cleanup();
+    today({ lessons, selected: '2026-11-20' });
+    expect(screen.getByText('Juma, 20-noyabr')).toBeDefined();
+    expect(screen.getByText('101-xona').parentElement?.textContent).toBe(
+      'Rustam Karimov · 101-xona',
+    );
+  });
+
+  it('bogʻliq dars umuman yoʻq — koʻk karta va «Keyingi darslar» chiqmaydi', () => {
+    today({ lessons: [] });
+    expect(screen.queryByText('Keyingi dars')).toBeNull();
+    expect(screen.queryByText('Keyingi darslar')).toBeNull();
   });
 });
 
-describe('M-STU-03 Oʻquvchi Natijalar ekrani (T-126)', () => {
-  it('test natijalari va reytingni koʻrsatadi', () => {
-    const wa = createFakeWebApp();
-    wrap(
-      wa,
-      <StudentResultsView
-        tests={[]}
-        progress={{
-          studentId: 's1',
-          studentName: 'Anvar Aliyev',
-          groupId: 'g1',
-          groupName: 'IELTS 7.0',
-          rank: 2,
-          totalStudents: 15,
-          averageGrade: 85,
-          attendanceRatePercent: 90,
-          averageTestScorePercent: 85,
-          compositeScore: 88,
-          gradesTrend: [{ lessonId: 'l1', date: '2026-11-01', kind: 'grade', value: 85 }],
-          attendanceTrend: [],
-          testResults: [
-            {
-              testId: 't1',
-              title: 'Mock Exam #1',
-              date: '2026-11-10',
-              score: 85,
-              maxScore: 100,
-              percent: 85,
-            },
-          ],
-        }}
-      />,
-    );
+const att = (day: string, status: string) => ({
+  lessonId: `a${day}`,
+  date: `2026-11-${day}`,
+  status,
+  lateMinutes: null,
+});
+const grade = (day: string, kind: 'grade' | 'activity', value: number) => ({
+  lessonId: `a${day}`,
+  date: `2026-11-${day}`,
+  kind,
+  value,
+});
+const PROGRESS: StudentProgressResponse = {
+  studentId: 's1',
+  studentName: 'Aliyev Anvar',
+  groupId: 'g1',
+  groupName: 'IELTS 7.0',
+  rank: 2,
+  totalStudents: 15,
+  averageGrade: 85,
+  attendanceRatePercent: 67,
+  averageTestScorePercent: 85,
+  compositeScore: 88,
+  gradesTrend: [grade('02', 'grade', 80), grade('04', 'grade', 91), grade('04', 'activity', 70)],
+  attendanceTrend: [
+    att('02', 'present'),
+    att('04', 'late'),
+    att('06', 'excused'),
+    att('09', 'absent'),
+  ],
+  testResults: [
+    { testId: 't1', title: 'Mock #1', date: '2026-11-10', score: 85, maxScore: 100, percent: 85 },
+  ],
+};
+const stats = (progress: StudentProgressResponse | null) =>
+  studentStats({ progress, tests: [], lessons: [] }, '2026-11-18');
 
-    expect(screen.getByText('Natijalarim')).toBeDefined();
-    expect(screen.getByText('2 / 15')).toBeDefined(); // guruhdagi oʻrni
-    expect(screen.getByText('Mock Exam #1')).toBeDefined();
-    expect(screen.getAllByText('85%').length).toBeGreaterThan(0); // test va oʻrtacha
-    expect(screen.getAllByText('85').length).toBeGreaterThan(0); // uy vazifasi
+describe('M-STU-03 Oʻquvchi Natijalar ekrani (T-126, T-564)', () => {
+  it('oʻrni, davomati va oy kunlari; kun bosilsa — ikkala bahosi', () => {
+    wrap(createFakeWebApp(), <StudentResultsView stats={stats(PROGRESS)} />);
+    expect(screen.getByText('2-oʻrin')).toBeDefined();
+    expect(screen.getByText('guruhda, 15 kishidan')).toBeDefined();
+    // Sababli dars hisobga kirmaydi: 3 darsdan 2 tasi — 67%.
+    expect(screen.getByText('3 darsdan 2 tasiga keldingiz')).toBeDefined();
+    expect(screen.getByText('Noyabrdan beri, 67%')).toBeDefined();
+    expect(screen.getByText(/S: sababli/)).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: /^4-noyabr: Kech/ }));
+    const picked = screen.getAllByRole('status').map((x) => x.textContent);
+    expect(picked.join()).toContain('uy vazifasi 91 · faollik 70');
   });
 
-  it('41-band: maʼlumot yoʻq — raqamlar «—», «Hali dars boʻlmagan», test boʻlimi yoʻq', () => {
-    const wa = createFakeWebApp();
-    wrap(wa, <StudentResultsView tests={[]} progress={null} />);
-    expect(screen.getAllByText('—')).toHaveLength(4);
+  it('grafik bitta: Vazifa, Faollik, Test, Davomat almashadi', () => {
+    wrap(createFakeWebApp(), <StudentResultsView stats={stats(PROGRESS)} />);
+    expect(screen.getByText('Oʻrtacha, 2 ta baho')).toBeDefined();
+    fireEvent.click(screen.getByRole('radio', { name: 'Faollik' }));
+    expect(screen.getByText('Oʻrtacha, 1 ta baho')).toBeDefined();
+    fireEvent.click(screen.getByRole('radio', { name: 'Test' }));
+    expect(screen.getByText('Oʻrtacha, 1 ta test')).toBeDefined();
+    fireEvent.click(screen.getByRole('radio', { name: 'Davomat' }));
+    expect(screen.getByText('Haftalar boʻyicha')).toBeDefined();
+  });
+
+  it('41-band: maʼlumot yoʻq — «—», «Hali dars boʻlmagan», «Hali baho qoʻyilmagan»', () => {
+    wrap(createFakeWebApp(), <StudentResultsView stats={stats(null)} />);
+    expect(screen.getAllByText('—')).toHaveLength(2);
     expect(screen.getByText('Hali dars boʻlmagan')).toBeDefined();
-    expect(screen.queryByText('Test natijalari')).toBeNull();
+    expect(screen.getByText('Hali baho qoʻyilmagan')).toBeDefined();
+  });
+
+  it('«Qanday oʻqiyapman» — shu sonlarning oʻzi; hech narsa yoʻq boʻlsa chiqmaydi', () => {
+    wrap(createFakeWebApp(), <StudentNumbersSection stats={stats(PROGRESS)} onMore={vi.fn()} />);
+    for (const x of ['67%', 'Davomat · 2/3', '2-oʻrin', 'Guruhda, 15 kishidan', '86', '85%'])
+      expect(screen.getByText(x)).toBeDefined();
+    cleanup();
+    wrap(createFakeWebApp(), <StudentNumbersSection stats={stats(null)} onMore={vi.fn()} />);
+    expect(screen.queryByText('Qanday oʻqiyapman')).toBeNull();
   });
 });
 
-describe('M-STU-04 Oʻquvchi Profil ekrani (T-126)', () => {
-  it('oʻquvchi maʼlumotlari, guruhlari va sozlamalar tugmasi ishlaydi', () => {
-    const wa = createFakeWebApp();
-    const onSettings = vi.fn();
-    wrap(
-      wa,
-      <StudentProfileView
-        student={{
-          id: 's1',
-          code: 1042,
-          fullName: 'Anvar Aliyev',
-          birthDate: null,
-          phone: '+998901112233',
-          archivedAt: null,
-          groups: [{ id: 'g1', name: 'IELTS 7.0 (A)' }],
-          frozen: false,
-          guardian: null,
-          course: null,
-        }}
-        onSettings={onSettings}
-      />,
-    );
+describe('M-STU-04 Oʻquvchi Profil ekrani (T-126, T-564)', () => {
+  const profile = () => {
+    const p: StudentProfileProps = {
+      student: STUDENT,
+      guardians: GUARDIANS,
+      teachers: { g1: 'Rustam Karimov' },
+      onInvite: vi.fn(),
+      onGroup: vi.fn(),
+      onSettings: vi.fn(),
+    };
+    wrap(createFakeWebApp(), <StudentProfileView {...p} />);
+    return p;
+  };
 
-    expect(screen.getByText('Anvar Aliyev')).toBeDefined();
-    expect(screen.getByText('+998901112233')).toBeDefined();
-    expect(screen.getByText('ID: #1042')).toBeDefined();
-    expect(screen.getByText('IELTS 7.0 (A)')).toBeDefined();
-
+  it('kimligi, telefoni, guruhi va ustozi; sozlamalar ochiladi', () => {
+    const p = profile();
+    expect(screen.getByText('Aliyev Anvar')).toBeDefined();
+    expect(screen.getByText('IELTS 7.0 (A) · LG-10042')).toBeDefined();
+    expect(screen.getByText('+998 90 111 22 33')).toBeDefined();
+    expect(screen.getByText('Rustam Karimov')).toBeDefined();
     fireEvent.click(screen.getByText('Sozlamalar'));
-    expect(onSettings).toHaveBeenCalledTimes(1);
+    expect(p.onSettings).toHaveBeenCalledOnce();
+  });
+
+  it('T-265: ota-onasi — kimi va botda bor-yoʻqligi; ikkala joydan ulash ochiladi', () => {
+    const p = profile();
+    expect([screen.getByText('Onam'), screen.getByText('Otam')]).toHaveLength(2);
+    expect([screen.getByText('Botda'), screen.getByText('Botda yoʻq')]).toHaveLength(2);
+    fireEvent.click(screen.getByText('+ Qoʻshish'));
+    fireEvent.click(screen.getByText('Ota-onani ulash'));
+    expect(p.onInvite).toHaveBeenCalledTimes(2);
   });
 });
 
