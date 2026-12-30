@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { errorMessages } from '@lg/i18n';
 import { STUDENT_TABS, TabRoot } from '../story-kit.js';
 import { OPEN_TESTS, todayProps } from './mock.js';
 import { ParentBarView, ResultsLockedView } from './parent-link.js';
@@ -31,7 +30,7 @@ export const Bugun: Story = {
   ),
 };
 
-const locked = { busy: false, url: null, error: null, notYet: false, onInvite: noop };
+const locked = { notYet: false, onInvite: noop };
 
 /** «Natijalar» va test natijasi oʻrnida. */
 export const Natijalar: Story = {
@@ -48,21 +47,7 @@ export const HavolaYuborildi: Story = {
   render: () => (
     <TabRoot active="/results" tabs={STUDENT_TABS}>
       <ParentBarView onLink={noop} />
-      <ResultsLockedView
-        {...locked}
-        url="https://t.me/lg_bot?start=inv_abc123"
-        notYet
-        onCheck={noop}
-      />
-    </TabRoot>
-  ),
-};
-
-export const Xato: Story = {
-  render: () => (
-    <TabRoot active="/results" tabs={STUDENT_TABS}>
-      <ParentBarView onLink={noop} />
-      <ResultsLockedView {...locked} error={errorMessages.HTTP_ERROR} onCheck={noop} />
+      <ResultsLockedView {...locked} notYet onCheck={noop} />
     </TabRoot>
   ),
 };

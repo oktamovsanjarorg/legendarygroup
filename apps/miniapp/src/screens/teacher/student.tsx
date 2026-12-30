@@ -49,6 +49,8 @@ interface Props {
   onReport?: () => void;
   /** T-222: ota-onani havola bilan taklif qilish (telefon koʻrinmaydi — Q-63). */
   invite?: ReactNode;
+  /** T-554: ustozning oʻz titul kodi. */
+  titul?: ReactNode;
 }
 
 /** BR-31a: shu oyda kelmagan darslari va sababi. */
@@ -88,7 +90,7 @@ function Comments({ items }: { items: readonly StudentComment[] }) {
 }
 
 /** MT-06 O'quvchi profili: davomat kalendari, baholar, izohlar. Ota-ona telefoni yo'q (Q-63). */
-export function StudentView({ profile, canComment, onAddComment, onReport, invite }: Props) {
+export function StudentView({ profile, canComment, onAddComment, onReport, invite, titul }: Props) {
   useMainButton({ text: t.student.addComment, onClick: onAddComment, visible: canComment });
   return (
     <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6 desk:@container">
@@ -103,6 +105,7 @@ export function StudentView({ profile, canComment, onAddComment, onReport, invit
               <ListItem title={t.student.report} chevron onClick={onReport} />
             </Section>
           )}
+          {titul}
           {invite}
           <section className="flex flex-col gap-1.5">
             <h2 className="px-1 text-[15px] font-semibold text-text-muted">

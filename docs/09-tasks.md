@@ -1716,6 +1716,23 @@
 - Olib tashlandi: eski «Guruhlarim» va «Profil va oylik» sahifalari, «Bugun»dagi testlar bloki, ishlatilmay qolgan yordamchi funksiyalar.
 - Testlar: `teacher-home-flow.test.tsx`, `teacher-day.test.ts`, `teacher-students.test.ts`, `phone-nav.test.ts`, `teacher-more-flow.test.tsx`; e2e `intro`, `oral`, `question-test`.
 
+### ✅ T-560 · «Toʻlovlar» va bitta toʻlov oynasi
+
+- **Sabab (egasi, 2026-12-29):** tasdiqlangan maket — roʻyxatda kim qaysi kungacha toʻlagani, «Toʻladi» oynasida hammasi bir joyda, kelgan kuni xato boʻlsa shu yerda tuzatiladi. **Talablar:** FR-PAY-2, BR-11, BR-12, BR-40, BR-51, MS-07 · **Bajaruvchi:** Claude
+- **Bajarildi:** «Toʻlovlar» — oy, guruh, yigʻilgan summa, toʻlamagan (nega) va toʻlagan («31-dekabrgacha»); qidiruv shu sahifada (`/staff/pay/search` ham shuni ochadi). `PaySheet`: summa, usul, oy, muddat, toʻlagan va kelgan kun; toʻlagan oʻquvchida muddat, toʻlovlari, «Oldindan toʻlov olish». Hisob faqat serverdan, pul qoidalari oʻzgarmadi, migratsiya yoʻq.
+- **Ikki marta yozilmaydi (BR-11):** kalit oʻquvchi boʻyicha, toʻlov oʻtguncha bitta — oyna yopilib ochilsa ham; javob yoʻqolsa summa joyida qoladi va qayta bosish oʻsha chekni qaytaradi; shu kalit bilan boshqa kun — 409.
+- **Qaror:** «Boshqa» usuli yangi toʻlovda taklif qilinmaydi (ishlatilmagan), eski yozuvlarda koʻrinadi; qarz yoʻq boʻlsa summa boʻsh turadi; toʻlagan kun — oldingi oy boshidan bugungacha.
+- Testlar: `group-pay-flow.test.tsx`, `pay.test.tsx`, `date-picker.test.tsx`; `group-payments.int.test.ts`, `payments.int.test.ts`.
+
+### ✅ T-561 · Moliya, Qarzdorlar, Oyliklar, Hisobotlar yangi koʻrinishda
+
+- **Sabab (egasi, 2026-12-29):** tasdiqlangan maketlar. **Talablar:** FR-FIN-2, FR-FIN-3, FR-PAY-7, BR-21, BR-22, 11-ux §2, MS-08, MS-19, MS-27…MS-30 · **Bajaruvchi:** Claude
+- **Bajarildi:** Moliya — tushum va foyda bitta kartada, 4 tugma, qarzdorlar «Toʻladi» bilan (T-560 dagi oʻsha oyna), «Pul qanday tushdi», xarajatlar. Qarzdorlar — muddat boʻyicha soni bilan, botda bor/yoʻq alohida. Oyliklar — beriladigan jami, bosqichlar, «Qayta hisoblash» saqlandi. Hisobotlar — Prognozlar ichida (eski manzil ishlaydi).
+- **«N kishiga eslatish»:** avval kimga va qanday matn borishi koʻrsatiladi; faqat botda bor va qarzi bor ota-onaga, kuniga bir marta (BR-21); mavjud matn va navbat. API: `GET/POST /billing/debtors/remind-preview|remind`, `bucketCounts`, `payerCount`. Migratsiya yoʻq, pul qoidalari oʻzgarmadi.
+- **Kompyuter (egasi, 2026-12-30, 4025; ≥ 900 px):** sahifa kodi bitta, telefon koʻrinishi oʻzgarmagan. Ikki ustun sahifaning oʻz kengligiga qarab (`Pair`). Qarzdorlar, Toʻlovlar tarixi, Hisobotlar — tanlanmaguncha butun kenglikda, tanlansa roʻyxat + tafsilot yonma-yon (`Split.wide`); yon menyuda kelgan boʻlim belgilanadi (`sidePath`). Kompyuterda qarzdor qatori kartani ochadi, bitta eslatma — qoʻngʻiroqcha. Oynalar oʻrtada, Tab/Esc ishlaydi.
+- **Qaror:** qarzdorlar Moliyada faqat joriy oyda (qarz — bugungi holat); foyda manfiy boʻlsa «zarar» soʻzi bilan; foizlar yigʻindisi doim 100.
+- Testlar: `money-flow.test.tsx`, `debtors.test.tsx`, `payroll.test.tsx`, `reports.test.tsx`, `share.test.ts`, `share-card.test.tsx`; `bulk-reminders.int.test.ts`.
+
 ### ✅ T-565 · Pastki qism bir xil: «Asosiy» va tugma yoki menyu
 
 - **Sabab (egasi, 2026-12-29):** ichki sahifada Telegramning pastki tugmasi menyuni yopib qoʻyardi, ‹ belgisini bilmagan odam sahifadan chiqa olmasdi: «ortga tugmasini topib olaman, lekin … uni oddiy odamlar ishlatadi». **Talablar:** 11-ux §2, §4.1, FR-PAY-2, FR-RPT-5 · **Bajaruvchi:** Claude
@@ -1758,6 +1775,39 @@
 - **Qaror:** ustozning yon menyusi telefondagi «Yana» bilan bir xil boʻldi (rangli ikonkalar, «Eʼlon yuborish»). «Testlar»dan ochilgan qogʻoz test «Testlar» yonida ochiladi, guruhdan ochilgani — guruhlar yonida. Direktorning kunlik «Davomat» sahifasi T-566 ishida, bu yerda tegilmadi.
 - Testlar: `split-view.test.tsx`, `teacher-home-flow.test.tsx`, `teacher-test-scores.test.tsx`, `action-sheet.test.tsx`, `new-look.test.tsx`.
 
+### ✅ T-569 · «Dars jadvali» va «Natijalar» yangi koʻrinishda
+
+- **Sabab (egasi, 2026-12-29):** maketlari tasdiqlangan (`jadval`, `natijalar`). **Talablar:** FR-ORG-5/6, FR-RPT-5, BR-5, MS-22, MR-01, 11-ux §4 · **Bajaruvchi:** Claude
+- **Jadval:** hafta almashtirgich sarlavha yonida, «+ Qoʻshimcha» kun ustida, qatorda guruh rangi va «Hozir». Dars bosilsa — oynada davomat, koʻchirish, oʻrniga ustoz, bekor qilish (qoplash va qaytarish ham), baho va guruh. Kompyuterda dars sahifasi va shakllari jadval yonida. Tanlangan kun «Orqaga»da saqlanadi.
+- **Bekor qilishda xabar (Q-151):** kimga va qanday xabar borishi bekor qilishdan oldin koʻrinadi, «Hech kimga» tanlansa bormaydi. Xabar — mavjud guruh eʼloni (`POST /announcements`), API va baza oʻzgarmadi.
+- **Natijalar:** uch halqa, «Eʼtibor kerak», guruh/ustoz/kurs chiziqlari davomat boʻyicha, fayl — sahifa ichidagi tugma. Sonlar oʻsha soʻrovdan. Ustozniki ham shu koʻrinishda (`TeacherOverviewView` olib tashlandi), kesimsiz.
+- Testlar: `calendar-flow.test.tsx`, `calendar-week.test.tsx`, `lessons.test.tsx`, `results.test.tsx`, `teacher-overview.test.tsx`, `group-tones.test.ts`.
+
+### ✅ T-570 · «Guruhlar» va guruh ichi yangi koʻrinishda
+
+- **Sabab (egasi, 2026-12-29):** maketlari tasdiqlangan (`guruhlar`, `guruh`). **Talablar:** FR-ORG-3/4/7, FR-STU-7, MS-12, MS-12a, MS-20, MS-25, 11-ux §4 · **Qaror:** Q-152 · **Bogʻliq:** T-558 (QR), T-569 · **Bajaruvchi:** Claude
+- **Roʻyxat:** «+ Yangi» sarlavhada, qatorda guruh belgisi (jadvaldagi rangda), vaqti, ustozi va «11/16»; nomi boʻyicha tartibda (9-A, keyin 10-B). Yigʻilayotgan guruh alohida: nima yetishmasligi va «Sozlash».
+- **Guruh ichi:** bugungi dars kartasi (davomat shu yerdan belgilanadi), toʻrt ish — «Taklif va QR», «Eʼlon» (shu guruh tanlangan), «Natijalar PDF», «Oylik davomat»; boʻlimlar — «Oʻquvchilar», «Testlar», «Sozlash» (manzilda `?tab=`, «Orqaga»da saqlanadi).
+- «Oʻquvchilar»: shu oy davomati, uyga vazifa va test («Natijalar»dagi shu guruh qatori), «Qarzdor» / «Koʻp qoldirgan», qatorda eng muhim gap va qarz. «Sozlash»: jadval, ustoz, baholash, tahrir, maʼlumotlar, ustozlar, yaqin darslar, guruh holati.
+- API va baza oʻzgarmadi; ruxsatlar avvalgidek, ruxsati yoʻq ish koʻrinmaydi va soʻralmaydi.
+- Testlar: `group-flow.test.tsx`, `groups.test.tsx`, `group-list.test.ts`.
+
+### ✅ T-554 · Titul kodi oʻzi beriladi
+
+- **Sabab (egasi, 2026-12-29):** «oʻquvchi kiritilganda u uchun tizim avtomatik titul kod taklif qilsin, oʻzgartirmasa oʻsha qoladi». **Talablar:** FR-GRD-4a, FR-STU-1/3, MS-04a, MS-05, MT-06 · **Qaror:** Q-146 (Q-92 yumshatildi) · **Bajaruvchi:** Claude
+- **Bajarildi:** guruhga yozilganda (forma, qabul soʻrovi, lid, koʻchirish) asosiy ustozning boʻsh kodi shu tranzaksiyada beriladi, ustoz boʻyicha qulf bilan — ikki kishi bir vaqtda qoʻshsa ham takror yoʻq; bor kod oʻzgarmaydi. `GET teacher-codes/suggestion`, `GET/PUT students/:id/teacher-codes`; 409 `STUDENT_CODE_TAKEN` da kimniki va boʻsh kod. Guruh ustozi almashsa — `GroupMainTeacherAssigned`; `students.teacher-codes` soatlik ishi kodi yoʻq qolganlarni toʻldiradi. «Yangi oʻquvchi» formasi tasdiqlangan maketda: guruh tugmachalari, tayyor kod, sana bir qatorda, toʻlov ikki katakda. Migratsiya yoʻq.
+- Testlar: `teacher-codes.policy.test.ts`, `teacher-codes-auto.int.test.ts`, `teacher-codes.int.test.ts`, `titul-code-flow.test.tsx`, `new-student.test.tsx`.
+
+### ✅ T-558 · QR va taklif havolalari
+
+- **Sabab (egasi, 2026-12-29):** «QR imkoniyatlarini ham bunga toʻliq koʻchirib ol» (Ona tili va Ustoz platformasidagidek). **Talablar:** FR-STU-7, FR-AUTH-1, MS-04a, MS-05, MS-12, MT-05, MT-06 · **Qaror:** Q-147 · **Bogʻliq:** T-222, T-229, T-554 · **Bajaruvchi:** Claude
+- **Bajarildi — baza:** `join_invites` (0071, faqat yangi jadval).
+- **Bajarildi — server va bot:** `POST students/:id/self-invite`, `GET/POST/DELETE groups/:groupId/invite`, `POST invite-sheets/send` (PDF bot chatiga), ichki `join-invite/peek`; bot `st_` va `g_` havolalari; «Ota-onangizni ulang» xabarida QR. Mavjud ota-ona havolasi (`gi_`) va varaqlari shu tizimga qoʻshildi, ikkinchi yoʻl yoʻq.
+- **Bajarildi — ekranlar:** bitta umumiy panel (QR, kattalashtirish, yuborish, nusxa): oʻquvchi qoʻshilgach, oʻquvchi kartasi, guruh (xodim va ustoz), xodim qoʻshilganda va kartasida, oʻquvchining oʻz ota-onasi, bogʻlanish soʻrovlari, web panel kirish sahifasi.
+- **Bajarildi — kompyuter kengligi (egasi, 2026-12-30, «har bir page kompyuter size da ham chiroyli»):** «Yangi oʻquvchi», QR va taklif oynalari, titul kodi, «Yangi oʻquvchilar» 900 px dan kengda yonma-yon ustunlarda; oynalar oʻrtada, sichqoncha va klaviatura bilan ishlaydi. Bitta sahifa kodi, telefon koʻrinishi oʻzgarmagan.
+- **Yangi paket:** `qrcode` 1.5.4 (`ui-core`, bot) — web panelda bor edi, umumiy joyga koʻchdi.
+- Testlar: `join-invites.int.test.ts`, `join-invite.test.ts`, `invite.test.tsx`, `invite-places.test.ts` (havola bor joyda QR borligini tekshiradi), `qr.test.ts`, `dialog-keys.test.tsx`.
+
 ### ✅ T-564 · Oʻquvchi va ota-ona sahifalari yangi koʻrinishda (1-qism: oʻquvchi)
 
 - **Sabab (egasi, 2026-12-29):** maketlar tasdiqlangan — oʻquvchida toʻrt sahifa, ota-onada bitta bosh sahifa. **Talablar:** FR-GRD-5, FR-TST-3, FR-PAY-3/7, FR-ATT-7, BR-20, BR-52, Q-42, Q-139, M-STU-01…06, MG-01…06, MG-10 · **Bajaruvchi:** Claude
@@ -1765,6 +1815,6 @@
 - **Kompyuterda (≥ 900 px):** boʻlimlar ikki ustunda, mazmun choʻzilmaydi (11-ux §4.11), bosiladigan joylarda hover; telefon koʻrinishi va tartibi oʻzgarmagan (`DeskColumns`, `ResultsGrid`).
 - **Umumiy qismlar:** `useFamilySchedule` va `FamilySchedule` (jadval), `AttendanceSection` va `ChartSection`, `LineChart`, `CenterContactRow`.
 - **Qaror:** sonlar eski ekrandagi bilan bir xil (`childCharts`); grafik oʻrtachasi — hamma bahodan, shuning uchun yorligʻi «Oʻrtacha, 25 ta baho»; bu oy dars boʻlmagan boʻlsa — oxirgi dars boʻlgan oy.
-- Yangi paket: `qrcode` 1.5.4 — QR oʻzimizda chiziladi (taklif havolasi tashqi xizmatga berilmaydi), faqat oyna ochilganda yuklanadi.
+- Ota-onani ulash oynasi — T-558 dagi umumiy QR oynasi (`OwnGuardianSheet`).
 - API, baza va ruxsatlar oʻzgarmadi.
 - Testlar: `student-screens.test.tsx`, `student-tests.test.ts`, `child-charts.test.ts`, `family-lessons.test.ts`, `line-chart.test.tsx`; e2e `absence`, `question-test`, `tests-hub`.

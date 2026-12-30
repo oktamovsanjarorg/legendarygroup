@@ -26,15 +26,34 @@ interface Split {
 /** Keng ekranda ro'yxat + tafsilot (T-164): qaysi ro'yxat qaysi ekranlar bilan yonma-yon. */
 export const SPLITS: readonly Split[] = [
   { list: '/staff/search', List: staff('StaffSearchPage'), details: ['/staff/student/'] },
-  { list: '/staff/debtors', List: staff('StaffDebtorsPage'), details: ['/staff/student/'] },
+  {
+    list: '/staff/debtors',
+    List: staff('StaffDebtorsPage'),
+    details: ['/staff/student/'],
+    wide: true,
+  },
   {
     list: '/staff/payments',
     List: staff('StaffPaymentsPage'),
     details: ['/staff/payments/', '/staff/student/'],
+    wide: true,
+  },
+  {
+    list: '/staff/reports',
+    List: staff('StaffReportsPage'),
+    details: ['/staff/reports/', '/staff/forecasts'],
+    wide: true,
   },
   { list: '/staff/leads', List: staff('StaffLeadsPage'), details: ['/staff/leads/'] },
   { list: '/staff/approvals', List: staff('StaffApprovalsPage'), details: ['/staff/approvals/'] },
   { list: '/staff/groups', List: staff('StaffGroupsPage'), details: ['/staff/groups/'] },
+  {
+    list: '/staff/calendar',
+    List: staff('StaffCalendarPage'),
+    // Davomat — butun kenglikda; dars sahifasi va shakllari — jadval yonida.
+    details: ['/staff/calendar/new', /^\/staff\/lessons\/[^/]+(\/(cancel|move|makeup|replace))?$/],
+    roomy: true,
+  },
   {
     list: '/staff/chat',
     List: chat('ChatThreadsPage'),
@@ -97,9 +116,13 @@ export function resolveSplit(
   return first ? { split: first, detail: true } : null;
 }
 
-/** Yon menyuda belgilanadigan yoʻl: «Testlar»dan ochilgan qogʻoz test — «Guruhlar» emas, «Testlar». */
+/**
+ * Yon menyuda belgilanadigan yoʻl — kelgan roʻyxatniki: «Testlar»dan ochilgan qogʻoz test «Guruhlar»
+ * emas, «Testlar»; qarzdorlardan ochilgan karta — «Qarzdorlar». Roʻyxatning ichki yoʻli qaytadi:
+ * boʻlim belgilanadi, bosilsa esa tafsilotdan roʻyxatga qaytaradi.
+ */
 export const sidePath = (path: string, r: ReturnType<typeof resolveSplit>) =>
-  r?.detail && !opens(r.split, path) ? r.split.list : path;
+  r?.detail && SPLITS.find((s) => opens(s, path)) !== r.split ? `${r.split.list}/detail` : path;
 
 export function useSplit(path: string, role: RoleCode) {
   const [last, setLast] = useState<Split | null>(null);

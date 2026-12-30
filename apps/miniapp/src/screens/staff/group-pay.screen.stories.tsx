@@ -1,90 +1,66 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { GroupPay } from '../../data/group-pay.js';
+import type { GroupPay, GroupPayRow } from '../../data/group-pay.js';
 import { OfflineFrame, stateStories } from '../story-kit.js';
 import { GroupPayView, type GroupPayViewProps } from './group-pay.js';
 
 const noop = () => undefined;
+const row = (name: string, over: Partial<GroupPayRow>): GroupPayRow => ({
+  studentId: name,
+  name,
+  code: 10001,
+  due: 800_000n,
+  paid: 0n,
+  status: 'unpaid',
+  toClose: 0n,
+  olderDebt: 0n,
+  debtPeriods: [],
+  otherDebt: 0n,
+  advance: 0n,
+  paidUntil: null,
+  overdueDays: 0,
+  ...over,
+});
+const PAID = { status: 'paid', paid: 800_000n, paidUntil: '2026-12-31' } as const;
 const DATA: GroupPay = {
-  rows: [
-    {
-      studentId: 's1',
-      name: 'Aziza Karimova',
-      code: 10001,
-      due: 400_000n,
-      paid: 400_000n,
-      status: 'paid',
-      toClose: 0n,
-      olderDebt: 0n,
-      debtPeriods: [],
-      otherDebt: 0n,
-      advance: 0n,
-    },
-    {
-      studentId: 's2',
-      name: 'Bobur Saidov',
-      code: 10002,
-      due: 400_000n,
-      paid: 150_000n,
-      status: 'partial',
-      toClose: 250_000n,
-      olderDebt: 0n,
-      debtPeriods: [],
-      otherDebt: 0n,
-      advance: 0n,
-    },
-    {
-      studentId: 's3',
-      name: 'Dilnura Toshmatova',
-      code: 10003,
-      due: 400_000n,
-      paid: 0n,
-      status: 'unpaid',
-      toClose: 800_000n,
-      olderDebt: 400_000n,
-      debtPeriods: ['2026-10', '2026-11'],
-      otherDebt: 0n,
-      advance: 0n,
-    },
-    {
-      studentId: 's4',
-      name: 'Jasur Qodirov',
-      code: 10004,
-      due: 0n,
-      paid: 0n,
-      status: 'none',
-      toClose: 0n,
-      olderDebt: 0n,
-      debtPeriods: [],
-      otherDebt: 0n,
-      advance: 400_000n,
-    },
+  unpaid: [
+    row('Hakimov Doston', { toClose: 800_000n, overdueDays: 16 }),
+    row('Saidova Gulnoza', { status: 'partial', paid: 400_000n, toClose: 400_000n }),
+    row('Toshmatova Dilnura', {
+      toClose: 1_600_000n,
+      olderDebt: 800_000n,
+      debtPeriods: ['2026-11', '2026-12'],
+    }),
   ],
-  paidCount: 1,
-  billedCount: 3,
-  debtorCount: 2,
-  collected: 28_800_000n,
+  paid: [
+    row('Abdurahmonov Muhammadamin', PAID),
+    row('Ergasheva Zilola', { ...PAID, paidUntil: '2027-01-31', advance: 800_000n }),
+  ],
+  noBill: [row('Jasur Qodirov', { status: 'none', due: 0n, advance: 400_000n })],
+  paidCount: 2,
+  billedCount: 5,
+  collected: 6_800_000n,
 };
 const props: GroupPayViewProps = {
   groups: [
-    { id: 'g1', name: '3-DEKABR' },
-    { id: 'g2', name: 'A+ guruh' },
+    { id: 'g1', name: '10-B' },
+    { id: 'g2', name: '9-A' },
+    { id: 'g3', name: 'Kimyo' },
   ],
   groupId: 'g1',
   onGroup: noop,
   period: '2026-12',
-  current: '2026-12',
+  today: '2026-12-26',
   onStep: noop,
-  method: 'cash',
-  onMethod: noop,
   data: DATA,
-  busyIds: new Set(),
+  query: '',
+  found: null,
+  onQuery: noop,
   onPay: noop,
-  onOther: noop,
-  onOpen: noop,
-  onSearch: noop,
+  onPaid: noop,
+  onAhead: noop,
 };
 
-const meta: Meta = { title: 'miniapp/Xodim/T-225 Toʻlovlar (guruh)' };
+const meta: Meta = { title: 'miniapp/Xodim/T-560 Toʻlovlar' };
 export default meta;
 type Story = StoryObj<typeof meta>;
 
@@ -93,12 +69,12 @@ export const Empty: Story = {
   render: () => (
     <GroupPayView
       {...props}
-      data={{ rows: [], paidCount: 0, billedCount: 0, debtorCount: 0, collected: 0n }}
+      data={{ unpaid: [], paid: [], noBill: [], paidCount: 0, billedCount: 0, collected: 0n }}
     />
   ),
 };
-export const Paying: Story = {
-  render: () => <GroupPayView {...props} busyIds={new Set(['s3'])} />,
+export const NotFound: Story = {
+  render: () => <GroupPayView {...props} query="Zzz" found={[]} />,
 };
 export const Offline: Story = {
   render: () => (

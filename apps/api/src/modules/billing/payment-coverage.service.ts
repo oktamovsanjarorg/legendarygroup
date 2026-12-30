@@ -9,6 +9,7 @@ import {
   coverageMonths,
   type CoverageRange,
   coverageRange,
+  coverageStart,
   paidMonths,
   prepaidMonths,
 } from '@lg/domain';
@@ -33,6 +34,12 @@ export class PaymentCoverageService {
   /** To'lov yozilishidan oldin, o'quvchi qulfi ichida chaqiriladi. */
   async suggest(studentId: string, amount: bigint, tx: Transaction): Promise<CoverageRange> {
     return coverageRange(await this.accounts.account(studentId, tx), amount);
+  }
+
+  /** Qaysi kungacha toʻlangan; birorta toʻlovi yoʻq — `null`. */
+  async paidUntil(studentId: string): Promise<string | null> {
+    if (!(await this.accounts.hasPayment(studentId))) return null;
+    return addDaysYmd(coverageStart(await this.accounts.account(studentId)), -1);
   }
 
   async preview(studentId: string, amount: bigint): Promise<PaymentPreview['coverage']> {

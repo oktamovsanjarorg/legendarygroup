@@ -78,14 +78,15 @@ export class PaymentsService {
     if (!input.idempotencyKey) return null;
     {
       const existing = await this.repo.findPaymentByIdempotencyKey(input.idempotencyKey);
-      // Takror — faqat aynan shu so'rov (shu xodim, o'quvchi, summa, usul). Boshqasi bilan bir xil
+      // Takror — faqat aynan shu so'rov (shu xodim, o'quvchi, summa, usul, kun). Boshqasi bilan bir xil
       // kalit — 409: eski to'lovni jim qaytarish "to'landi" degan yolg'on natija berardi.
       if (existing) {
         const same =
           existing.receivedBy === user.id &&
           existing.studentId === input.studentId &&
           existing.amount === BigInt(input.amount) &&
-          existing.method === input.method;
+          existing.method === input.method &&
+          (!input.paidAt || existing.paidAt.getTime() === new Date(input.paidAt).getTime());
         if (!same) throw new AppException(HttpStatus.CONFLICT, 'IDEMPOTENCY_CONFLICT');
         return this.getPaymentById(user, existing.id);
       }
@@ -204,7 +205,11 @@ export class PaymentsService {
     for (const row of rows) {
       const receipt = await this.repo.findReceiptByPaymentId(row.id);
       const allocs = await this.repo.findAllocationsByPaymentId(row.id);
-      result.push(serializePayment(row, receipt?.number ?? null, allocs));
+      const status = receipt && (await this.repo.isReceiptCancelled(receipt.id));
+      result.push({
+        ...serializePayment(row, receipt?.number ?? null, allocs),
+        cancelled: status?.isCancelled ?? false,
+      });
     }
 
     return result;

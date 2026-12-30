@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { JoinInviteToken } from './join-invites.js';
 
 /** T-229: ism-familiya — kamida ikki soʻz (ism va familiya), hujjatdagidek. */
 export const JoinFullName = z
@@ -15,6 +16,8 @@ export const BotJoinRequest = z.object({
   phone: z.string().min(7).max(20),
   /** `false` — raqam qoʻlda yozilgan (Q-130). */
   phoneVerified: z.boolean(),
+  /** T-558: `/start st_…` yoki `g_…` havolasi bilan kelgan. */
+  inviteToken: JoinInviteToken.optional(),
 });
 export type BotJoinRequest = z.output<typeof BotJoinRequest>;
 
@@ -66,6 +69,8 @@ export const JoinSuggestion = z.object({
    * faqat `confirmNew` bilan (aka-uka familiyasi ~0.4–0.5 — kuchli emas, bloklanmaydi).
    */
   strong: z.boolean().optional(),
+  /** T-558: aynan shu oʻquvchining havolasi bilan kelgan. */
+  invited: z.boolean().optional(),
 });
 
 export const StudentJoinRequestItem = z.object({
@@ -76,6 +81,8 @@ export const StudentJoinRequestItem = z.object({
   username: z.string().nullable(),
   createdAt: z.string(),
   suggestions: z.array(JoinSuggestion),
+  /** T-558: shu guruhning havolasi (QR) bilan kelgan — qoʻshish bir bosishda. */
+  invitedGroup: z.object({ id: z.string(), name: z.string() }).nullable().optional(),
 });
 export type StudentJoinRequestItem = z.infer<typeof StudentJoinRequestItem>;
 export type JoinSuggestion = z.infer<typeof JoinSuggestion>;

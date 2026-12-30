@@ -16,6 +16,7 @@ const pnl = (expenses: string, byCat: Record<string, string>): MonthlyPnLSummary
   totalCosts: expenses,
   netProfit: '0',
   profitMarginBp: 0,
+  payerCount: 0,
   expensesByCategory: byCat,
   revenueByMethod: {},
 });

@@ -13,7 +13,7 @@ import {
 } from '../../data/staff-reports.js';
 import { ForecastsView } from './forecasts.js';
 import { attendanceReport, debtReport, forecasts, revenueReport } from './reports-mock.js';
-import { ReportDetailView } from './reports.js';
+import { ReportDetailView, ReportsMenuView } from './reports.js';
 
 afterEach(cleanup);
 const wrap = (ui: ReactNode): FakeWebApp => {
@@ -67,6 +67,22 @@ describe('MS-29 maʼlumot qatlami (T-158)', () => {
 });
 
 describe('MS-29/MS-30 ekranlari', () => {
+  it('T-561: koʻp ochiladigan uchtasi birinchi; Prognozlar ham shu yerda', () => {
+    const onForecasts = vi.fn();
+    const menu = { onOpen: noop, onForecasts };
+    wrap(<ReportsMenuView types={reportTypesFor(['finance.view'])} money {...menu} />);
+    const rows = screen.getAllByRole('button');
+    expect(rows).toHaveLength(7);
+    expect(rows[0]?.textContent).toContain(r.titles.revenue);
+    fireEvent.click(rows[6]!);
+    expect(onForecasts).toHaveBeenCalledOnce();
+    cleanup();
+    // Foydani koʻrmaydigan xodimga «Keyingi oy tushumi» deyilmaydi (FR-FIN-3)
+    wrap(<ReportsMenuView types={reportTypesFor([])} money={false} {...menu} />);
+    expect(screen.queryByText(t.staffReports.hints.forecasts)).toBeNull();
+    expect(screen.getByText(t.staffReports.hints.forecastsNoMoney)).toBeTruthy();
+  });
+
   it('fayl (T-224): MainButton → botga; qarzdor — kartochkaga', () => {
     const onSend = vi.fn();
     const onStudent = vi.fn();

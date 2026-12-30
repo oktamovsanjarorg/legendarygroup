@@ -100,7 +100,8 @@ const helpSections: readonly HelpSection[] = [
         permission: 'payment.review',
         q: 'Qarzdorlarga qanday eslataman?',
         steps: [
-          '«Moliya» → «Qarzdorlar» → oʻquvchi → «Eslatma yuborish».',
+          '«Moliya» → «Qarzdorlar» («Hammasi») → «N kishiga eslatish»: kimga va qanday xabar borishi koʻrinadi, keyin «Yuborish».',
+          'Bittasiga: oʻquvchi → «Eslatma yuborish».',
           'Muddatdan 3 kun oldin, oʻsha kuni, 3 va 7 kundan keyin eslatma oʻzi ketadi.',
         ],
       },
@@ -138,7 +139,7 @@ const helpSections: readonly HelpSection[] = [
         q: 'Guruh qanday ochiladi?',
         steps: [
           'Avval «Yana» → «Boshqa imkoniyatlar» → «Kurslar va xonalar»ni toʻldiring.',
-          '«Yana» → «Guruhlar» → yangi guruh: kurs, xona, jadval, ustoz.',
+          '«Yana» → «Guruhlar» → «+ Yangi»: kurs, xona, jadval, ustoz.',
         ],
         note: 'Xona yoki ustoz band boʻlsa, ilova ogohlantiradi.',
       },
@@ -153,7 +154,7 @@ const helpSections: readonly HelpSection[] = [
         permission: 'test.manage',
         q: 'Test natijalarini qanday kiritaman?',
         steps: [
-          '«Guruhlar» → guruh → «Testlar va natijalar» → «Qogʻoz test ballarini kiritish».',
+          '«Guruhlar» → guruh → «Testlar» → «Qogʻoz test ballarini kiritish».',
           'Har oʻquvchi yoniga ballini yozing yoki «Excel fayldan yuklash»ni bosing → «Saqlash».',
           '«Ota-onalarga yuborish»ni bosing. Keyinroq yuborsangiz ham boʻladi.',
         ],
@@ -221,7 +222,7 @@ const helpSections: readonly HelpSection[] = [
         steps: [
           '«Moliya» — foyda va zarar.',
           '«Moliya» → «Hisobotlar» — Excel yoki PDF fayl bot chatingizga keladi.',
-          '«Moliya» → «Xarajat qoʻshish» — yangi chiqim.',
+          '«Moliya»: Xarajatlar yonidagi «+ Qoʻshish» — yangi chiqim.',
           '«Moliya» → «Hisobotlar» → «Prognozlar» — kutilayotgan tushum va ketish xavfi bor oʻquvchilar.',
         ],
       },
