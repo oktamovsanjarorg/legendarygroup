@@ -9,8 +9,10 @@ import {
   ToneIcon,
 } from '@lg/ui-tg';
 import {
+  BookOpenCheck,
   ChartNoAxesColumn,
   ClipboardCheck,
+  FileSpreadsheet,
   Hash,
   type LucideIcon,
   Megaphone,
@@ -28,7 +30,7 @@ export interface GroupStudent {
   lastGrade?: string;
 }
 
-interface Props {
+export interface GroupViewProps {
   group: TeacherGroup;
   students: readonly GroupStudent[];
   /** «Se Pa Sh, 09:00». */
@@ -52,8 +54,27 @@ interface Props {
 
 type Action = { key: string; label: string; icon: LucideIcon; onClick: () => void };
 
+/** Guruh amallari — kompyuterda sarlavha yonida (telefonda — plitkalar). */
+export function groupActions(p: GroupViewProps): Action[] {
+  const { group, onJournal, onTests, onOral, onCodes, onAnnounce, invite } = p;
+  return [
+    ...(onJournal
+      ? [{ key: 'journal', label: t.groups.journal, icon: BookOpenCheck, onClick: onJournal }]
+      : []),
+    { key: 'tests', label: t.groups.tests, icon: FileSpreadsheet, onClick: onTests },
+    ...(onOral
+      ? [{ key: 'oral', label: t.oral.groupAction, icon: MessageCircleQuestion, onClick: onOral }]
+      : []),
+    ...(onCodes ? [{ key: 'codes', label: t.groups.codes, icon: Hash, onClick: onCodes }] : []),
+    ...(invite ? [invite] : []),
+    ...(group.role === 'main' && onAnnounce
+      ? [{ key: 'announce', label: t.groups.announce, icon: Megaphone, onClick: onAnnounce }]
+      : []),
+  ];
+}
+
 /** Toʻrt asosiy ish yonma-yon; eʼlon — faqat asosiy ustozda. */
-function tiles({ group, onJournal, onTests, onCodes, onAnnounce }: Props): QuickAction[] {
+function tiles({ group, onJournal, onTests, onCodes, onAnnounce }: GroupViewProps): QuickAction[] {
   const items: QuickAction[] = [
     { key: 'tests', label: t.groups.tests, icon: ClipboardCheck, tone: 'violet', onClick: onTests },
   ];
@@ -79,7 +100,7 @@ function tiles({ group, onJournal, onTests, onCodes, onAnnounce }: Props): Quick
 }
 
 /** Kamroq ishlatiladiganlari roʻyxat ostida: savol-javob va guruhga taklif. */
-function More({ onOral, invite }: Props) {
+function More({ onOral, invite }: GroupViewProps) {
   if (!onOral && !invite) return null;
   return (
     <Section>
@@ -103,14 +124,14 @@ function More({ onOral, invite }: Props) {
   );
 }
 
-function headLine({ group, students, schedule }: Props): string {
+function headLine({ group, students, schedule }: GroupViewProps): string {
   return [t.groups.students.replace('{n}', String(students.length)), schedule || group.courseName]
     .filter(Boolean)
     .join(' · ');
 }
 
 /** MT-05 Guruh: bugungi dars, toʻrt ish va oʻquvchilar davomati bilan. */
-export function GroupView(p: Props) {
+export function GroupView(p: GroupViewProps) {
   const { group, students, onStudent } = p;
   return (
     <main className="flex flex-col gap-4 px-3.5 pt-3 pb-3">

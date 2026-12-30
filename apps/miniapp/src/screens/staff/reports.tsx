@@ -23,6 +23,7 @@ import type { ReportGroupBy, ReportView } from '../../data/staff-reports.js';
 import { type FileProps, FileMenu } from '../results/kit.js';
 import { EmptyRow, Pair, Screen } from './form-kit.js';
 import { PeriodBar } from './kit.js';
+import { ReportDeskView } from './report-desk.js';
 import { RevenueScopeBar, type RevenueScopeProps } from './revenue-scope.js';
 
 const c = t.staffReports;
@@ -94,6 +95,8 @@ export interface ReportDetailProps {
   onStudent: (id: string) => void;
   /** T-521: joy, fan, ustoz, «Bugun» — faqat tushumda. */
   scope?: RevenueScopeProps;
+  /** Kompyuterda — ustunli jadval. */
+  desk?: boolean;
 }
 
 function Filters(p: ReportDetailProps) {
@@ -120,6 +123,10 @@ function Filters(p: ReportDetailProps) {
 
 /** MS-29a Bitta hisobot: filtr → xulosa → qatorlar; fayl — yuklab olish yoki botga. */
 export function ReportDetailView(p: ReportDetailProps) {
+  return p.desk ? <ReportDeskView {...p} /> : <ReportList {...p} />;
+}
+
+function ReportList(p: ReportDetailProps) {
   return (
     <Screen title={r.titles[p.type]}>
       <Filters {...p} />

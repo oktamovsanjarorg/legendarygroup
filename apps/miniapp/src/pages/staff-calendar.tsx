@@ -14,6 +14,8 @@ import {
   useLesson,
   useWeekLessons,
 } from '../data/staff-calendar.js';
+import { useNarrowList } from '../desk/pane.js';
+import { WeekGridPage } from './staff-week-grid.js';
 import { useStaffCall } from '../data/staff-call.js';
 import { addDays, weekDates } from '../data/time.js';
 import { CalendarView } from '../screens/staff/calendar.js';
@@ -66,6 +68,12 @@ function OpenLesson({ lesson, onClose }: { lesson: LessonDto; onClose: () => voi
   );
 }
 
+const weekStrip = (week: readonly string[], list: readonly LessonDto[]) =>
+  week.map((d) => {
+    const count = list.filter((l) => l.date === d && l.status !== 'cancelled').length;
+    return { date: d, day: Number(d.slice(8)), busy: count > 0, count };
+  });
+
 function CalendarLoaded({
   list,
   day,
@@ -80,6 +88,7 @@ function CalendarLoaded({
 }) {
   const navigate = useNavigate();
   const wide = useWide();
+  const narrow = useNarrowList();
   const clock = useClock();
   const { id: openId } = useParams({ strict: false });
   const [sheetId, setSheetId] = useState<string | null>(openSheet);
@@ -89,29 +98,31 @@ function CalendarLoaded({
   const lessons = list
     .filter((l) => l.date === date)
     .sort((a, b) => a.startTime.localeCompare(b.startTime));
+  const range = weekRange(week[0] ?? date, week[6] ?? date);
+  const tones = groupTones(list.map((l) => l.group));
+  const step = (n: -1 | 1) => setDate(addDays(date, n * 7));
+  const open = (l: LessonDto) => void navigate({ to: '/staff/lessons/$id', params: { id: l.id } });
+  const extra = () => void navigate({ to: '/staff/calendar/new' });
+  // Kompyuterda dars tanlanmagan — butun hafta; tanlansa — yonida kun roʻyxati.
+  if (wide && !narrow) return <WeekGridPage list={list} day={day} onOpen={open} />;
   return (
     <>
       <CalendarView
-        range={weekRange(week[0] ?? date, week[6] ?? date)}
-        week={week.map((d) => {
-          const count = list.filter((l) => l.date === d && l.status !== 'cancelled').length;
-          return { date: d, day: Number(d.slice(8)), busy: count > 0, count };
-        })}
+        range={range}
+        week={weekStrip(week, list)}
         today={today}
         selected={date}
         lessons={lessons}
-        tones={groupTones(list.map((l) => l.group))}
+        tones={tones}
         now={(l) => lessonNow(l, clock.now())}
         openId={openId}
         onSelect={setDate}
-        onWeek={(step) => setDate(addDays(date, step * 7))}
+        onWeek={step}
         onOpen={(l) =>
           // Bekor boʻlgan darsning oʻz sahifasi bor; qolganlari telefonda oynada.
-          wide || l.status === 'cancelled'
-            ? void navigate({ to: '/staff/lessons/$id', params: { id: l.id } })
-            : setSheetId(l.id)
+          wide || l.status === 'cancelled' ? open(l) : setSheetId(l.id)
         }
-        onExtra={() => void navigate({ to: '/staff/calendar/new' })}
+        onExtra={extra}
       />
       {sheet && (
         <OpenLesson

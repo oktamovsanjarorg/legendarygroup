@@ -71,12 +71,13 @@ export function useOldUnmarked(today: string, enabled = true) {
   });
 }
 
-export function useGroupMonth(groupId: string, period: string) {
+export function useGroupMonth(groupId: string, period: string, enabled = true) {
   const api = useApi();
   const from = `${period}-01`;
   const to = addDays(`${addDays(`${period}-28`, 4).slice(0, 7)}-01`, -1);
   return useQuery({
     queryKey: [...KEY, 'month', groupId, period],
+    enabled,
     queryFn: () =>
       api.request<GroupAttendance>(`/attendance/groups?groupId=${groupId}&from=${from}&to=${to}`),
     placeholderData: keepPreviousData,

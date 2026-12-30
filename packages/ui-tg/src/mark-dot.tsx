@@ -23,6 +23,7 @@ const LOOKS: Record<MarkKind, { label: string; look: string; sign: ReactNode }> 
   none: { label: m.none, look: 'border-2 border-dashed border-border', sign: null },
 };
 const SIZES = {
+  xs: 'size-[22px] text-xs',
   sm: 'size-7 text-[13px]',
   md: 'size-9 text-[15px] min-[375px]:size-[42px] min-[375px]:text-base',
 };

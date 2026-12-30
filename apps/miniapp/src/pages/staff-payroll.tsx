@@ -1,4 +1,5 @@
 import { miniappMessages as t } from '@lg/i18n';
+import { useWide } from '@lg/ui-tg';
 import { useNavigate, useParams, useRouter, useRouterState } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useClock } from '../data/deps.js';
@@ -30,6 +31,7 @@ function Run({ period }: { period: string }) {
   const navigate = useNavigate();
   const today = useClock().today();
   const { permissions } = useMe();
+  const desk = useWide();
   const { call, run: send } = useCallThen(() => undefined);
   const query = usePayrollRun(period);
   return (
@@ -38,6 +40,7 @@ function Run({ period }: { period: string }) {
       <QueryView query={query}>
         {(run) => (
           <PayrollView
+            desk={desk}
             run={run}
             phase={runPhase(run, period, today)}
             period={period}

@@ -80,10 +80,18 @@ export function useGroupTags(groupId: string) {
   return useQuery({
     queryKey: ['staff', 'students', 'group-tags', groupId],
     queryFn: async () => {
-      const r = await api.request<{ items: StudentListRow[] }>(
-        `/students?groupId=${groupId}&limit=100&status=active`,
-      );
-      return new Map((await tagged(api, r.items)).map((h) => [h.id, h]));
+      // Katta guruhda ham hamma oʻquvchining qarzi va boti koʻrinsin — 100 tadan sahifalab.
+      const hits: StudentHit[] = [];
+      let cursor: string | null = null;
+      do {
+        const after: string = cursor ? `&cursor=${encodeURIComponent(cursor)}` : '';
+        const r: { items: StudentListRow[]; nextCursor?: string | null } = await api.request(
+          `/students?groupId=${groupId}&limit=100&status=active${after}`,
+        );
+        hits.push(...(await tagged(api, r.items)));
+        cursor = r.nextCursor ?? null;
+      } while (cursor);
+      return new Map(hits.map((h) => [h.id, h]));
     },
   });
 }

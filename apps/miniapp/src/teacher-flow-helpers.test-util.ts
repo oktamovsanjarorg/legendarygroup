@@ -316,7 +316,7 @@ export function setupApi(opts: {
 export async function openGroupTests() {
   await userEvent.click(await screen.findByRole('button', { name: t.tabs.students }));
   await userEvent.click(await screen.findByText('IELTS B2'));
-  await screen.findByText(t.groups.tileCodes);
+  await screen.findByRole('heading', { name: 'IELTS B2' });
   const entry = screen.getAllByText(t.groups.tests).at(-1);
   if (!entry) throw new Error('guruhda «Testlar» yoʻq');
   await userEvent.click(entry);
