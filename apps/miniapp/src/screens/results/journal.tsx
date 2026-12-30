@@ -1,44 +1,13 @@
 import type { JournalResponse } from '@lg/contracts';
 import { formatYmd, resultsMessages as t, scoreText } from '@lg/i18n';
 import { ListItem, Section } from '@lg/ui-tg';
-import {
-  attendanceTone,
-  pctTone,
-  testTone,
-  decimalText,
-  fill,
-  pctText,
-  reasonsText,
-  attentionReasons,
-} from '../../data/results-format.js';
+import { fill } from '../../data/results-format.js';
 import { EmptyRow, Screen } from '../staff/form-kit.js';
-import {
-  FileMenu,
-  type FileProps,
-  KpiGrid,
-  PctChip,
-  PeriodControls,
-  type PeriodProps,
-} from './kit.js';
+import { StudentTable, Totals } from './journal-table.js';
+import { FileMenu, type FileProps, PeriodSwitch, type PeriodProps, SpanTabs } from './kit.js';
 
 const u = t.ui;
 type Row = JournalResponse['students'][number];
-
-function studentSubtitle(s: Row): string {
-  const m = s.summary;
-  // E'tibor sababi birinchi — qator qisqarsa ham ko'rinadi; davomat — o'ngdagi chipda.
-  const reasons = attentionReasons(m);
-  const parts = reasons.length ? [fill(u.flagged, { r: reasonsText(reasons) })] : [];
-  parts.push(
-    fill(u.rowStudent, {
-      h: m.homework.avg === null ? '—' : decimalText(m.homework.avg),
-      t: pctText(m.tests.avgPct),
-    }),
-  );
-  if (m.homework.missing > 0) parts.push(fill(u.missingHomework, { n: m.homework.missing }));
-  if (m.oral.total > 0) parts.push(fill(u.rowOral, { p: m.oral.passed, n: m.oral.total }));
-  return parts.join(' · ');
-}
 
 const count = (
   j: JournalResponse,
@@ -78,23 +47,6 @@ function LessonsSection({ j }: { j: JournalResponse }) {
   );
 }
 
-function journalKpis(j: JournalResponse) {
-  return [
-    { label: t.kpi.lessons, value: String(j.totals.lessons) },
-    {
-      label: t.kpi.attendance,
-      value: pctText(j.totals.attendancePct),
-      tone: attendanceTone(j.totals.attendancePct),
-    },
-    {
-      label: t.kpi.homework,
-      value: pctText(j.totals.homeworkPct),
-      tone: pctTone(j.totals.homeworkPct),
-    },
-    { label: t.kpi.tests, value: pctText(j.totals.testPct), tone: testTone(j.totals.testPct) },
-  ];
-}
-
 /** T-319 savol-javoblar: mavzu, sana va «o'tdi / belgilangan». */
 function OralSection({ j }: { j: JournalResponse }) {
   if (j.orals.length === 0) return null;
@@ -119,31 +71,18 @@ function OralSection({ j }: { j: JournalResponse }) {
   );
 }
 
-/** Guruh jurnali (T-214): o'quvchilar xulosasi, darslar kesimi, testlar. */
+/** Guruh jurnali (T-214): oy, uch raqam, oʻquvchilar jadvali; ostida testlar va darslar. */
 export function JournalView(p: JournalViewProps) {
   const j = p.data;
-  const tone = (v: number | null) => attendanceTone(v);
   return (
     <Screen
-      title={`${u.journal} — ${j.group.name}`}
+      title={fill(u.groupResults, { g: j.group.name })}
       subtitle={`${j.group.courseName} · ${j.group.teacherName ?? t.noTeacher}`}
+      action={<PeriodSwitch {...p.period} />}
     >
-      <PeriodControls {...p.period} />
-      <FileMenu {...p.file} inline />
-      <KpiGrid items={journalKpis(j)} />
-      <Section title={u.students} footer={u.chipHint}>
-        {j.students.length === 0 && <EmptyRow text={u.empty} />}
-        {j.students.map((s) => (
-          <ListItem
-            key={s.id}
-            title={s.fullName}
-            subtitle={studentSubtitle(s)}
-            after={<PctChip value={s.summary.attendancePct} tone={tone(s.summary.attendancePct)} />}
-            chevron
-            onClick={() => p.onStudent(s.id)}
-          />
-        ))}
-      </Section>
+      <SpanTabs span={p.period.span} onSpan={p.period.onSpan} />
+      <Totals totals={j.totals} />
+      <StudentTable students={j.students} onStudent={p.onStudent} />
       {j.tests.length > 0 && (
         <Section title={u.tests}>
           {j.tests.map((x) => (
@@ -159,6 +98,7 @@ export function JournalView(p: JournalViewProps) {
       )}
       <OralSection j={j} />
       <LessonsSection j={j} />
+      <FileMenu {...p.file} />
     </Screen>
   );
 }

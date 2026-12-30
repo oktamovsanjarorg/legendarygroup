@@ -75,7 +75,7 @@ function nowText(l: HomeLesson): Pick<NowCardProps, 'title' | 'subtitle' | 'acti
   }
 }
 
-function Today({ now, onNow }: Pick<GroupViewProps, 'now' | 'onNow'>) {
+export function Today({ now, onNow }: Pick<GroupViewProps, 'now' | 'onNow'>) {
   if (!now) return null;
   if (now === 'loading')
     return (

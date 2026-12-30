@@ -2,8 +2,10 @@ import { miniappMessages as t } from '@lg/i18n';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useClock } from '../data/deps.js';
+import { pickLesson } from '../data/group-today.js';
 import { QueryView } from '../data/query-view.js';
 import { useTeacherGroup, useTeacherWeek } from '../data/teacher.js';
+import { useTeacherDay } from '../data/teacher-day.js';
 import { GroupView } from '../screens/teacher/group.js';
 import { ScheduleView } from '../screens/teacher/schedule.js';
 import { useMe } from '../session/session.js';
@@ -37,6 +39,8 @@ export function TeacherGroupPage() {
   const navigate = useNavigate();
   const query = useTeacherGroup(id, me.id);
   const invite = useGroupInviteAction(id, query.data?.group.name ?? '');
+  const today = useTeacherDay(useClock().today());
+  const now = pickLesson(today.lessons?.filter((l) => l.groupId === id) ?? []);
   return (
     <QueryView query={query} empty={{ when: (d) => d === null, title: t.groups.empty }}>
       {(d) =>
@@ -46,6 +50,10 @@ export function TeacherGroupPage() {
               group={d.group}
               invite={invite.action}
               students={d.students}
+              schedule={d.schedule}
+              // Boshlanmagan darsda son hali serverdan kelmagan — roʻyxatdagisi koʻrsatiladi.
+              now={now && { ...now, expected: now.expected || d.students.length }}
+              onNow={(lessonId) => void navigate({ to: '/lesson/$id', params: { id: lessonId } })}
               onStudent={(st) =>
                 void navigate({
                   to: '/group/$groupId/student/$id',

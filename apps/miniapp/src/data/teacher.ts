@@ -8,6 +8,7 @@ import type {
 import type { StripDay } from '@lg/ui-tg';
 import { useQuery } from '@tanstack/react-query';
 import { useApi } from './deps.js';
+import { scheduleShort } from './group-list.js';
 import { activeLessons, groupStudents, scheduleLessons, teacherGroups } from './teacher-map.js';
 import { weekDates } from './time.js';
 
@@ -71,7 +72,8 @@ export function useTeacherGroup(groupId: string, meId: string) {
         api.request<GroupLeaderboardResponse>(`/grades/groups/${groupId}/leaderboard`),
       ]);
       const group = teacherGroups(groups, counts.counts, meId).find((g) => g.id === groupId);
-      return group ? { group, students: groupStudents(roster, board) } : null;
+      const schedule = scheduleShort(groups.find((g) => g.id === groupId)?.slots ?? [], ', ');
+      return group ? { group, schedule, students: groupStudents(roster, board) } : null;
     },
   });
 }

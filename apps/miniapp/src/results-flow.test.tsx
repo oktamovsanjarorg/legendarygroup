@@ -67,13 +67,15 @@ describe('T-214 «Natijalar» oqimi (deep link → jurnal → fayl)', () => {
     expect(wa.downloads).toEqual([]);
   });
 
-  it('jurnal tepasidagi tugma va izoh — MainButton bilan bir xil yuboradi', async () => {
+  it('jurnalda bitta «Botga yuborish» — pastdagi asosiy tugma', async () => {
     const calls = stubApi();
     const wa = appWebApp({ startParam: `jrn_${journalMock.group.id}` });
     render(<App webApp={wa} clock={CLOCK} />);
-    // Birinchisi — sahifa ichidagi, ikkinchisi — pastdagi asosiy tugma.
-    fireEvent.click((await screen.findAllByRole('button', { name: r.ui.bot }))[0]!);
-    expect(screen.getByText(r.ui.botHint)).toBeTruthy();
+    await screen.findByRole('heading', { name: /natijalari/ });
+    await waitFor(() => expect(wa.MainButton.params.text).toBe(r.ui.bot));
+    const buttons = screen.getAllByRole('button', { name: r.ui.bot });
+    expect(buttons).toHaveLength(1);
+    fireEvent.click(buttons[0]!);
     expect(await screen.findByText(r.ui.sent)).toBeTruthy();
     expect(calls.filter((c) => c.path === '/results/send')).toHaveLength(1);
   });

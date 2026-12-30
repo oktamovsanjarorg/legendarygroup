@@ -1,7 +1,8 @@
-import type { GroupListItem, RosterResult } from '@lg/contracts';
+import type { GroupLeaderboardResponse, GroupListItem, RosterResult } from '@lg/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { StudentComment } from '../screens/teacher/student.js';
+import type { StudentComment, StudentStats } from '../screens/teacher/student.js';
 import { useApi, useClock } from './deps.js';
+import { spanRange, useStudentResults } from './results.js';
 import {
   type AttendanceHistoryRow,
   type GradesHistory,
@@ -41,6 +42,33 @@ export function useTeacherStudent(groupId: string, studentId: string, meId: stri
       return { profile, canComment, lastLesson };
     },
   });
+}
+
+/** Shu guruhdagi joriy oy natijalari («Toʻliq hisobot» bilan bir xil) va reytingdagi oʻrni. */
+export function useStudentStats(groupId: string, studentId: string): StudentStats | undefined {
+  const api = useApi();
+  const month = useClock().today().slice(0, 7);
+  const results = useStudentResults(studentId, spanRange(month, 1));
+  const board = useQuery({
+    queryKey: ['teacher', 'leaderboard', groupId],
+    queryFn: () => api.request<GroupLeaderboardResponse>(`/grades/groups/${groupId}/leaderboard`),
+  });
+  const part = results.data?.groups.find((g) => g.group.id === groupId);
+  if (!part) return undefined;
+  const sum = part.summary;
+  const students = board.data?.students ?? [];
+  const mine = students.find((x) => x.studentId === studentId);
+  return {
+    attendancePct: sum.attendancePct,
+    came: sum.present + sum.late,
+    marked: sum.marked,
+    homeworkPct: sum.homework.pct,
+    testPct: sum.tests.avgPct,
+    rank:
+      mine && mine.totalLessons > 0 && students.length > 1
+        ? { place: mine.rank, of: students.length }
+        : null,
+  };
 }
 
 /** Izoh oxirgi darsga yoziladi (BR-37: muddat yoʻq). */

@@ -21,7 +21,7 @@ describe('Ustoz MT-10 e‘lon va yordamchi ustoz cheklovlari (T-305, Q-62)', () 
     await userEvent.click(await screen.findByText('IELTS B2'));
     // Yon menyuda ham shu nom bor — guruh sahifasidagisi kerak.
     await userEvent.click(
-      await within(await screen.findByRole('main')).findByText(t.groups.announce),
+      await within(await screen.findByRole('main')).findByText(t.groups.tileAnnounce),
     );
 
     await within(await screen.findByRole('main')).findByText(t.announce.title);
@@ -59,7 +59,7 @@ describe('Ustoz MT-10 e‘lon va yordamchi ustoz cheklovlari (T-305, Q-62)', () 
 
     const page = within(await screen.findByRole('main'));
     expect(await page.findByText(t.groups.tests)).toBeTruthy();
-    expect(page.queryByText(t.groups.announce)).toBeNull();
+    expect(page.queryByText(t.groups.tileAnnounce)).toBeNull();
 
     await userEvent.click(screen.getAllByText(t.groups.tests).at(-1)!);
     expect(await screen.findByRole('button', { name: t.testsHub.new })).toBeTruthy();
