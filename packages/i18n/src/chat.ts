@@ -23,6 +23,8 @@ export const chatMessages = {
     document: '📎 Fayl',
     audio: '🎵 Audio',
   },
+  /** Biriktirilgan fayl nomi kelmagan boʻlsa. */
+  fileName: { photo: 'rasm.jpg', document: 'fayl.pdf' },
   bot: {
     delivered: '✅ Xabaringiz markazga yetkazildi. Javob shu chatga keladi.',
     receiptHint:

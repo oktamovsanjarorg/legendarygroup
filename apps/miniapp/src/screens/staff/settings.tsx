@@ -1,7 +1,6 @@
 import type { PaymentCard } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import {
-  CopyField,
   type FilePickState,
   FilePicker,
   InlineButton,
@@ -13,6 +12,7 @@ import {
   TextField,
   useMainButton,
 } from '@lg/ui-tg';
+import { BotInvite } from '../common/bot-invite.js';
 import { type ChangeEvent, type ReactNode, useState } from 'react';
 import {
   type CardForm,
@@ -256,12 +256,7 @@ export function StartView(p: { state: StartState; onStep: (x: StartStep) => void
         ))}
       </Section>
       <p className="px-1 text-sm text-text-muted">{s.inviteHint}</p>
-      <CopyField
-        value={botUrl}
-        caption={s.invite}
-        copyLabel={t.staffPeople.copy}
-        copiedLabel={t.staffPeople.copied}
-      />
+      <BotInvite url={botUrl} name={s.invite} kind="bot" />
     </Screen>
   );
 }

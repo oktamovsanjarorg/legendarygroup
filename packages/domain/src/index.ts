@@ -32,3 +32,4 @@ export * from './tests/online/rasch.js';
 export * from './tests/online/rasch-legacy.js';
 export * from './tests/online/rasch-subjects.js';
 export * from './tests/online/questions-import.js';
+export * from './people/tags.js';

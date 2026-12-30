@@ -1,6 +1,6 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { ErrorNotice, OkNotice } from './notice.js';
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useParams } from '@tanstack/react-router';
 import {
   useChildPayments,
   useReceipt,
@@ -13,55 +13,67 @@ import { useClock } from '../data/deps.js';
 import { useChildTestResult, useGuardianHome } from '../data/guardian-home.js';
 import { QueryView } from '../data/query-view.js';
 import { useSelectedChild } from '../data/selected-child.js';
-import { SimpleHomeView } from '../screens/guardian/simple-home.js';
-import { type MoreTarget, MoreView } from '../screens/guardian/more.js';
+import { monthMarks } from '../data/child-charts.js';
+import { useMonthLessons } from '../data/student-panel.js';
+import { GuardianHomeView } from '../screens/guardian/home.js';
+import { FamilySchedule } from './family-schedule.js';
 import { PaymentsView } from '../screens/guardian/payments.js';
 import { ReceiptView } from '../screens/guardian/receipt.js';
-import { ResultsView } from '../screens/guardian/results.js';
+import { type ChildResults, ResultsView } from '../screens/guardian/results.js';
 import { TestResultView } from '../screens/guardian/test-result.js';
 
-/** "Ko'proq" menyusi → ekran (jadval — sozlamalarda). */
-const MORE_ROUTES: Partial<Record<MoreTarget, '/absence' | '/chat' | '/settings'>> = {
-  absence: '/absence',
-  // ADR 0012: «Murojaatlar» oʻrniga markaz bilan yozishma (MG-12)
-  tickets: '/chat',
-  settings: '/settings',
+const NO_CHILD = {
+  when: (c: readonly unknown[]) => c.length === 0,
+  title: t.childHome.empty,
+  hint: t.childHome.emptyHint,
 };
 
-/** Ota-ona tablari (T-116) — haqiqiy API, faqat o'z farzandlari (server scope). */
+/** Tanlangan farzand natijalari va oy kunlari. Oy darslari kelmasa — faqat belgilangan kunlar. */
+function useChildMonth(childId: string | undefined) {
+  const today = useClock().today();
+  const results = useChildResults(childId);
+  const lessons = useMonthLessons(childId).data;
+  const month = (r: ChildResults) => monthMarks(r.charts.lessons, lessons ?? [], today, r.groupId);
+  return { results, month };
+}
+
+/** MG-01 Ota-ona bosh sahifasi — haqiqiy API, faqat o'z farzandlari (server scope). */
 export function GuardianHomePage() {
   const navigate = useNavigate();
   const children = useChildren();
   const summaries = useChildSummaries(children.data);
   const [childId, setChildId] = useSelectedChild(children.data?.map((c) => c.id) ?? []);
-  // Natijalar xato boʻlsa — faqat oʻsha bloklar chiqmaydi (ekran ishlayveradi).
-  const results = useChildResults(childId);
-  // T-260: Diqqat va oxirgi test; xato boʻlsa — faqat shu bloklar chiqmaydi.
+  // Natijalar yoki yangiliklar xato boʻlsa — faqat oʻsha boʻlimlar chiqmaydi (ekran ishlayveradi).
+  const { results, month } = useChildMonth(childId);
   const home = useGuardianHome(childId);
-  const nowMs = useClock().nowMs();
+  const clock = useClock();
+  const go =
+    (to: '/pay' | '/payments' | '/chat' | '/absence' | '/results' | '/schedule' | '/settings') =>
+    () =>
+      void navigate({ to });
   return (
-    <QueryView
-      query={children}
-      empty={{ when: (c) => c.length === 0, title: t.childHome.empty, hint: t.childHome.emptyHint }}
-    >
+    <QueryView query={children} empty={NO_CHILD}>
       {() => (
         <QueryView query={summaries}>
           {(items) => (
-            <SimpleHomeView
+            <GuardianHomeView
               items={items}
               selected={childId ?? ''}
               onSelect={setChildId}
+              today={clock.today()}
+              nowMs={clock.nowMs()}
               results={results.data}
+              month={results.data && month(results.data)}
               home={home.data}
-              nowMs={nowMs}
-              onPay={() => void navigate({ to: '/pay' })}
+              onPay={go('/pay')}
+              onPayments={go('/payments')}
               onReceipt={(number) => void navigate({ to: '/receipt/$number', params: { number } })}
-              onChat={() => void navigate({ to: '/chat' })}
-              onAbsence={() => void navigate({ to: '/absence' })}
-              onCharts={() => void navigate({ to: '/results' })}
-              onResult={(testId) =>
-                void navigate({ to: '/child-test/$testId', params: { testId } })
-              }
+              onChat={go('/chat')}
+              onAbsence={go('/absence')}
+              onResults={go('/results')}
+              onSchedule={go('/schedule')}
+              onSettings={go('/settings')}
+              onTest={(testId) => void navigate({ to: '/child-test/$testId', params: { testId } })}
             />
           )}
         </QueryView>
@@ -70,17 +82,29 @@ export function GuardianHomePage() {
   );
 }
 
+/** MG-10 Tanlangan farzandning dars jadvali. */
+export function GuardianSchedulePage() {
+  const children = useChildren();
+  const [childId] = useSelectedChild(children.data?.map((c) => c.id) ?? []);
+  return (
+    <QueryView query={children} empty={NO_CHILD}>
+      {(list) => {
+        const child = list.find((c) => c.id === childId);
+        return child && <FamilySchedule studentId={child.id} name={child.fullName} />;
+      }}
+    </QueryView>
+  );
+}
+
 export function GuardianPaymentsPage() {
   const navigate = useNavigate();
+  const { number: openNo } = useParams({ strict: false });
   const children = useChildren();
   const [childId] = useSelectedChild(children.data?.map((c) => c.id) ?? []);
   const payments = useChildPayments(childId);
   const child = children.data?.find((c) => c.id === childId);
   return (
-    <QueryView
-      query={children}
-      empty={{ when: (c) => c.length === 0, title: t.childHome.empty, hint: t.childHome.emptyHint }}
-    >
+    <QueryView query={children} empty={NO_CHILD}>
       {() => (
         <QueryView query={payments}>
           {(d) => (
@@ -89,6 +113,7 @@ export function GuardianPaymentsPage() {
               debt={d.debt}
               invoices={d.invoices}
               payments={d.payments}
+              openNo={openNo}
               onPay={() => void navigate({ to: '/pay' })}
               onReceipt={(p) =>
                 void navigate({ to: '/receipt/$number', params: { number: p.receiptNo } })
@@ -104,14 +129,11 @@ export function GuardianPaymentsPage() {
 export function GuardianResultsPage() {
   const children = useChildren();
   const [childId, setChildId] = useSelectedChild(children.data?.map((c) => c.id) ?? []);
-  const results = useChildResults(childId);
+  const { results, month } = useChildMonth(childId);
   // 42-band (Sanjar): ota-onaga fayl (PDF/Excel) kerak emas — «Toʻliq hisobot» havolasi yoʻq,
   // grafiklar shu sahifada. Hisobot ekrani (T-214) xodimlar uchun qoladi.
   return (
-    <QueryView
-      query={children}
-      empty={{ when: (c) => c.length === 0, title: t.childHome.empty, hint: t.childHome.emptyHint }}
-    >
+    <QueryView query={children} empty={NO_CHILD}>
       {(list) => (
         <QueryView query={results}>
           {(data) => (
@@ -120,23 +142,12 @@ export function GuardianResultsPage() {
               selected={childId ?? ''}
               onSelect={setChildId}
               data={data}
+              month={month(data)}
             />
           )}
         </QueryView>
       )}
     </QueryView>
-  );
-}
-
-export function GuardianMorePage() {
-  const navigate = useNavigate();
-  return (
-    <MoreView
-      onOpen={(target) => {
-        const to = MORE_ROUTES[target];
-        if (to) void navigate({ to });
-      }}
-    />
   );
 }
 

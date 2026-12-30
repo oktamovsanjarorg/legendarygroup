@@ -1,7 +1,7 @@
 import { errorMessages } from '@lg/i18n';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { GUARDIAN_TABS, OfflineFrame, stateStories, TabRoot } from '../story-kit.js';
-import { CARD, CHILD_TABS, INVOICES, INVOICES_PARTIAL, PAYMENTS } from './mock.js';
+import { OfflineFrame, stateStories } from '../story-kit.js';
+import { CARD, CHILD_TABS, CHILDREN, INVOICES, INVOICES_PARTIAL, PAYMENTS } from './mock.js';
 import { PayView } from './pay.js';
 import { PaymentsView } from './payments.js';
 import { SubmissionView } from './submission.js';
@@ -13,16 +13,14 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const payments = (debt: bigint, invoices = INVOICES) => (
-  <TabRoot active="/payments" tabs={GUARDIAN_TABS}>
-    <PaymentsView
-      childName="Aliyeva Madina"
-      debt={debt}
-      invoices={invoices}
-      payments={PAYMENTS}
-      onPay={noop}
-      onReceipt={noop}
-    />
-  </TabRoot>
+  <PaymentsView
+    childName="Tursunova Malika"
+    debt={debt}
+    invoices={invoices}
+    payments={PAYMENTS}
+    onPay={noop}
+    onReceipt={noop}
+  />
 );
 export const MG05_Debt: Story = { tags: ['primary'], render: () => payments(650_000n) };
 export const MG05_Partial: Story = { render: () => payments(350_000n, INVOICES_PARTIAL) };
@@ -42,20 +40,22 @@ export const MG05_Offline: Story = {
   render: () => <OfflineFrame>{payments(650_000n)}</OfflineFrame>,
 };
 
-const pay = (file: Parameters<typeof PayView>[0]['file'], sending = false) => (
+type PayProps = Parameters<typeof PayView>[0];
+const pay = (file: PayProps['file'], over: Partial<PayProps> = {}) => (
   <PayView
-    childTabs={CHILD_TABS}
+    childTabs={CHILD_TABS.slice(0, 1)}
     childId="c1"
     onChild={noop}
-    debt={650_000n}
+    debt={800_000n}
+    owed={CHILDREN[0]?.owed}
     card={CARD}
     file={file}
-    sending={sending}
     onPickFile={noop}
     onSubmit={noop}
+    {...over}
   />
 );
-/** FR-PAY-3, ≤ 5 qadam: summa qarz bilan to'ldirilgan; chek tanlanmagan — Yuborish yopiq. */
+/** FR-PAY-3: summa qarz bilan toʻldirilgan; chek tanlanmagan — «Yuborish» oʻchiq. */
 export const MG06_Start: Story = { tags: ['primary'], render: () => pay({ kind: 'empty' }) };
 export const MG06_Uploading: Story = {
   render: () => pay({ kind: 'uploading', name: 'click-chek.jpg', percent: 62 }),
@@ -65,7 +65,16 @@ export const MG06_UploadError: Story = {
   render: () => pay({ kind: 'error', message: errorMessages.FILE_TOO_LARGE }),
 };
 export const MG06_Sending: Story = {
-  render: () => pay({ kind: 'ready', name: 'click-chek.jpg' }, true),
+  render: () => pay({ kind: 'ready', name: 'click-chek.jpg' }, { sending: true }),
+};
+/** Qarzi yoʻq, ikki farzand: summa qoʻlda yoziladi. */
+export const MG06_NoDebt: Story = {
+  render: () =>
+    pay({ kind: 'empty' }, { childTabs: CHILD_TABS, childId: 'c2', debt: 0n, owed: null }),
+};
+export const MG06_SendError: Story = {
+  render: () =>
+    pay({ kind: 'ready', name: 'click-chek.jpg' }, { error: errorMessages.BAD_REQUEST }),
 };
 
 const sub = (status: Parameters<typeof SubmissionView>[0]['s']['status']) => (

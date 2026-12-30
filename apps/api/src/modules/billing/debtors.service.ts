@@ -1,10 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { normalizeUz } from '@lg/i18n';
-import type {
-  DebtorBucket,
-  DebtorItem,
-  DebtorListQueryInput,
-  DebtorListResponse,
+import {
+  DEFAULT_BRANCH_ID,
+  type DebtorBucket,
+  type DebtorItem,
+  type DebtorListQueryInput,
+  type DebtorListResponse,
 } from '@lg/contracts';
 import { type Clock, isDebtCritical, tashkentDayRange } from '@lg/domain';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
@@ -55,6 +56,11 @@ function matchesFilters(
 const chosen = (items: DebtorItem[], query: DebtorListQueryInput): DebtorItem[] =>
   query.unreachable ? items.filter((d) => !d.canRemind) : items;
 
+const countBuckets = (items: DebtorItem[]): DebtorListResponse['bucketCounts'] => {
+  const count = (b: DebtorBucket) => items.filter((d) => matchBucket(b, d.overdueDays)).length;
+  return { all: items.length, d0_7: count('d0_7'), d8_30: count('d8_30'), d30: count('d30') };
+};
+
 @Injectable()
 export class DebtorsService {
   constructor(
@@ -66,6 +72,11 @@ export class DebtorsService {
   /** Qarzdor (ledger > 0, arxivda emas) o'quvchilar — e'lon auditoriyasi MS-08 bilan bir xil. */
   async debtorStudentIds(branchId: string): Promise<string[]> {
     return (await this.repo.findStudentsWithPositiveLedger(branchId)).map((s) => s.id);
+  }
+
+  /** Arxivdagi qarzdorlar bilan — Xabarlar filtridagi «qarzdor» tegi (T-561). */
+  async owingStudentIds(branchId: string): Promise<string[]> {
+    return (await this.repo.findStudentsWithPositiveLedger(branchId, true)).map((s) => s.id);
   }
 
   /** Barcha qarzdorlarni yig'adi va filtrlarni qo'llaydi. */
@@ -184,11 +195,19 @@ export class DebtorsService {
     };
   }
 
+  /** Filtrdagi hamma qarzdor (sahifasiz) — «N kishiga eslatish» uchun (T-561). */
+  async matching(user: RequestUser, query: DebtorListQueryInput): Promise<DebtorItem[]> {
+    this.studentScope.assertUnrestricted(user);
+    return chosen(await this.buildDebtorItems(DEFAULT_BRANCH_ID, query), query);
+  }
+
   /** W-15 Qarzdorlar ro'yxati (aging, saralash, filtr). */
   async getDebtors(user: RequestUser, query: DebtorListQueryInput): Promise<DebtorListResponse> {
     this.studentScope.assertUnrestricted(user);
-    const branchId = '01900000-0000-7000-8000-000000000001';
-    const matched = await this.buildDebtorItems(branchId, query);
+    const branchId = DEFAULT_BRANCH_ID;
+    // Muddat boʻyicha sonlar hamma muddatdan sanaladi, roʻyxat — tanlanganidan
+    const everyBucket = await this.buildDebtorItems(branchId, { ...query, bucket: 'all' });
+    const matched = everyBucket.filter((d) => matchBucket(query.bucket, d.overdueDays));
     const all = chosen(matched, query);
     const unreachableCount = matched.filter((d) => !d.canRemind).length;
 
@@ -199,13 +218,14 @@ export class DebtorsService {
     const nextIndex = startIndex + limit;
     const nextCursor = nextIndex < all.length ? String(nextIndex) : null;
 
-    return { items, totalDebt, count: all.length, unreachableCount, nextCursor };
+    const bucketCounts = countBuckets(chosen(everyBucket, query));
+    return { items, totalDebt, count: all.length, unreachableCount, bucketCounts, nextCursor };
   }
 
   /** W-15 Qarzdorlar ro'yxatini CSV ko'rinishida eksport qilish. */
   async exportDebtorsCsv(user: RequestUser, query: DebtorListQueryInput): Promise<string> {
     this.studentScope.assertUnrestricted(user);
-    const branchId = '01900000-0000-7000-8000-000000000001';
+    const branchId = DEFAULT_BRANCH_ID;
     const all = chosen(await this.buildDebtorItems(branchId, query), query);
 
     const headers = [

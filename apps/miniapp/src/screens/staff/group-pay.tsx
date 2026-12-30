@@ -1,245 +1,217 @@
 import { formatMoney, formatMonthList, miniappMessages as t } from '@lg/i18n';
-import { ActionSheet, KpiTile, ListItem, Section, Segmented, StatusChip } from '@lg/ui-tg';
-import { ChevronDown, Search } from 'lucide-react';
-import { useState } from 'react';
+import { FilterBar, HeroCard, ListItem, Pills, SearchField, Section, StatusChip } from '@lg/ui-tg';
+import { untilText } from '../../data/day-text.js';
 import type { GroupPay, GroupPayRow } from '../../data/group-pay.js';
-import { EmptyRow } from './form-kit.js';
-import { PeriodBar } from './kit.js';
+import { EmptyRow, Pair } from './form-kit.js';
+import { MonthHead } from './month-head.js';
+import { PersonRow, SoftButton } from './person-row.js';
+import type { StudentHit } from './search.js';
 
 const g = t.groupPay;
-export const QUICK_METHODS = ['cash', 'card'] as const;
-export type QuickMethod = (typeof QUICK_METHODS)[number];
-const TONE = { paid: 'success', partial: 'warning', unpaid: 'danger', none: 'muted' } as const;
+const plain = (v: bigint) => formatMoney(v, { withCurrency: false });
+const count = (text: string, n: number) => text.replace('{n}', String(n));
 
 export interface GroupPayViewProps {
   groups: readonly { id: string; name: string }[];
   groupId: string | null;
   onGroup: (id: string) => void;
   period: string;
-  current: string;
+  today: string;
   onStep: (step: -1 | 1) => void;
-  method: QuickMethod;
-  onMethod: (m: QuickMethod) => void;
   data: GroupPay | null;
-  /** Toʻlovi ketayotgan yoki roʻyxatda hali koʻrinmagan oʻquvchilar — tugmasi band. */
-  busyIds: ReadonlySet<string>;
-  onPay: (row: GroupPayRow) => void;
-  onOther: (studentId: string) => void;
-  onOpen: (studentId: string) => void;
-  onSearch: () => void;
+  query: string;
+  /** Qidiruv natijasi; `null` — qidirilmayapti (guruh roʻyxati koʻrinadi). */
+  found: readonly StudentHit[] | null;
+  /** Qidiruvda yana natija bor. */
+  onMore?: (() => void) | undefined;
+  onQuery: (q: string) => void;
+  onPay: (who: { id: string; name: string }) => void;
+  /** Toʻlagan yoki hisobi yoʻq oʻquvchi: muddat, toʻlovlari, oldindan toʻlov. */
+  onPaid: (who: { id: string; name: string }) => void;
+  onAhead: (who: { id: string; name: string }) => void;
 }
 
-const PAY_BTN =
-  'ml-auto min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold active:opacity-70 disabled:opacity-50';
+const who = (r: GroupPayRow) => ({ id: r.studentId, name: r.name });
 
-/** Summa shu oylikdan boshqacha boʻlsa — nega: qaysi oylar (T-530) va/yoki boshqa guruh qarzi. */
-const whyMore = (r: GroupPayRow, period: string): string =>
-  [
-    r.olderDebt > 0n && g.debtMonths.replace('{months}', formatMonthList(r.debtPeriods, period)),
-    r.otherDebt > 0n && g.otherDebt.replace('{amount}', formatMoney(r.otherDebt)),
-  ]
-    .filter(Boolean)
-    .join(', ');
-
-interface RowProps {
-  r: GroupPayRow;
-  busy: boolean;
-  period: string;
-  /** Joriy oy: avans koʻrinadi va hisobsiz oʻquvchidan ham toʻlov olinadi (T-240). */
-  now: boolean;
-  onPay: () => void;
-  onOther: () => void;
-  onOpen: () => void;
+/** Nega toʻlamagan: qaysi oylar (T-530), qisman toʻlagani yoki necha kun oʻtgani; boshqa guruh qarzi. */
+function reason(r: GroupPayRow, period: string): string {
+  const main =
+    r.olderDebt > 0n
+      ? g.debtMonths.replace('{months}', formatMonthList(r.debtPeriods, period))
+      : r.status === 'partial'
+        ? g.partly.replace('{amount}', plain(r.paid))
+        : r.overdueDays > 0 && count(g.days, r.overdueDays);
+  const other = r.otherDebt > 0n && g.otherDebt.replace('{amount}', plain(r.otherDebt));
+  return [main, other].filter(Boolean).join(', ');
 }
 
-function Row(p: RowProps) {
-  const { r } = p;
-  const why = whyMore(r, p.period);
-  const sub =
-    r.status === 'none'
-      ? null
-      : g.dueLine.replace('{due}', formatMoney(r.due)).replace('{paid}', formatMoney(r.paid));
+function UnpaidRow({ r, p }: { r: GroupPayRow; p: GroupPayViewProps }) {
   return (
-    <li className="flex flex-wrap items-center gap-x-3 px-3.5 py-2">
-      <button
-        type="button"
-        className="flex min-h-11 min-w-0 flex-[1_1_10rem] flex-col text-left"
-        onClick={p.onOpen}
-      >
-        <span className="flex flex-wrap items-center gap-x-2">
-          <span className="text-base break-words text-text">{r.name}</span>
-          <StatusChip tone={TONE[r.status]}>{g.status[r.status]}</StatusChip>
-        </span>
-        {sub && <span className="text-sm text-text-muted">{sub}</span>}
-        {p.now && r.advance > 0n && (
-          <span className="text-sm text-success">
-            {g.advance.replace('{amount}', formatMoney(r.advance))}
-          </span>
-        )}
-      </button>
-      {r.toClose > 0n && (
-        <button
-          type="button"
-          disabled={p.busy}
-          onClick={p.onPay}
-          className={`${PAY_BTN} bg-primary text-primary-text`}
-        >
-          {g.pay.replace('{amount}', formatMoney(r.toClose))}
-        </button>
-      )}
-      {p.now && r.status === 'none' && r.toClose === 0n && (
-        <button type="button" onClick={p.onOther} className={`${PAY_BTN} text-link`}>
-          {g.payAny}
-        </button>
-      )}
-      {/* To'liq qatorda: tor telefonda tugma yonida siqilib qolmasin */}
-      {r.toClose > 0n && why && (
-        <p className="basis-full pb-1 text-right text-sm text-warning">{why}</p>
-      )}
-    </li>
-  );
-}
-
-function Totals({ d }: { d: GroupPay }) {
-  return (
-    <div className="grid grid-cols-2 gap-2">
-      <KpiTile label={g.paidCount} value={`${d.paidCount} / ${d.billedCount}`} tone="success" />
-      <KpiTile
-        label={g.debtors}
-        value={String(d.debtorCount)}
-        tone={d.debtorCount ? 'danger' : 'default'}
-      />
-      <div className="col-span-2 grid">
-        <KpiTile label={g.collected} value={formatMoney(d.collected)} />
-      </div>
-    </div>
-  );
-}
-
-function Toolbar(p: GroupPayViewProps & { onPickGroup: () => void }) {
-  const group = p.groups.find((x) => x.id === p.groupId);
-  return (
-    <>
-      <header className="px-1">
-        <h1 className="text-2xl font-bold text-text">{g.title}</h1>
-        <p className="text-sm text-text-muted">{g.hint}</p>
-      </header>
-      <Section>
-        <ListItem
-          title={group?.name ?? g.chooseGroup}
-          subtitle={g.group}
-          after={<ChevronDown className="size-5 text-text-muted" aria-hidden />}
-          onClick={p.onPickGroup}
-        />
-        <ListItem
-          before={<Search className="size-5 text-link" aria-hidden />}
-          title={<span className="text-link">{g.search}</span>}
-          onClick={p.onSearch}
-        />
-      </Section>
-      <PeriodBar period={p.period} current={p.current} onStep={p.onStep} />
-      <Segmented
-        label={g.method}
-        value={p.method}
-        onChange={p.onMethod}
-        options={[
-          { value: 'cash', label: t.staffPay.methods.cash },
-          { value: 'card', label: t.staffPay.methods.card },
-        ]}
-      />
-    </>
-  );
-}
-
-function ConfirmPay(p: {
-  period: string;
-  ask: GroupPayRow | null;
-  method: QuickMethod;
-  onClose: () => void;
-  onPay: (r: GroupPayRow) => void;
-  onOther: (studentId: string) => void;
-}) {
-  const { ask } = p;
-  const why = ask && whyMore(ask, p.period);
-  const title = ask
-    ? g.confirmTitle
-        .replace('{name}', ask.name)
-        .replace('{amount}', formatMoney(ask.toClose))
-        .replace('{method}', t.staffPay.methods[p.method])
-    : '';
-  const run = (f: () => void) => () => {
-    p.onClose();
-    f();
-  };
-  return (
-    <ActionSheet
-      open={ask !== null}
-      title={title}
-      cancelLabel={t.staffKit.cancel}
-      onClose={p.onClose}
-      actions={
-        ask
-          ? [
-              { label: g.confirm, onSelect: run(() => p.onPay(ask)) },
-              { label: g.otherAmount, onSelect: run(() => p.onOther(ask.studentId)) },
-            ]
-          : []
+    <PersonRow
+      name={r.name}
+      subtitle={reason(r, p.period)}
+      tone="warning"
+      onOpen={() => p.onPay(who(r))}
+      end={
+        <>
+          <span className="text-base font-bold text-danger tabular-nums">{plain(r.toClose)}</span>
+          <SoftButton label={g.pay} aria={`${g.pay}: ${r.name}`} onClick={() => p.onPay(who(r))} />
+        </>
       }
-    >
-      {why && <p className="px-4 pb-3 text-center text-sm text-text">{why}</p>}
-    </ActionSheet>
+    />
   );
 }
+
+/** Avans — hozirgi holat: faqat joriy oyda koʻrsatiladi (T-240). */
+const advanceText = (r: GroupPayRow, p: GroupPayViewProps) =>
+  p.period === p.today.slice(0, 7) &&
+  r.advance > 0n &&
+  g.advance.replace('{amount}', plain(r.advance));
+
+function PaidRow({ r, p }: { r: GroupPayRow; p: GroupPayViewProps }) {
+  const line = [r.paidUntil && untilText(r.paidUntil, p.today), advanceText(r, p)];
+  return (
+    <PersonRow
+      name={r.name}
+      subtitle={line.filter(Boolean).join(' · ')}
+      onOpen={() => p.onPaid(who(r))}
+      end={<StatusChip tone="success">{plain(r.paid)}</StatusChip>}
+    />
+  );
+}
+
+function NoBillRow({ r, p }: { r: GroupPayRow; p: GroupPayViewProps }) {
+  const now = p.period === p.today.slice(0, 7);
+  return (
+    <PersonRow
+      name={r.name}
+      subtitle={advanceText(r, p)}
+      onOpen={() => p.onPaid(who(r))}
+      end={
+        now && (
+          <SoftButton
+            label={g.payAny}
+            aria={`${g.payAny}: ${r.name}`}
+            onClick={() => p.onAhead(who(r))}
+          />
+        )
+      }
+    />
+  );
+}
+
+/** Kompyuterda toʻlamaganlar chapda, toʻlaganlar oʻngda. */
+function GroupList({ d, p }: { d: GroupPay; p: GroupPayViewProps }) {
+  const empty = d.unpaid.length + d.paid.length + d.noBill.length === 0;
+  return (
+    <Pair
+      tight
+      left={
+        <>
+          <HeroCard
+            cells={[
+              { key: 'sum', value: plain(d.collected), label: g.collected },
+              { key: 'n', value: `${d.paidCount}/${d.billedCount}`, label: g.paidOf },
+            ]}
+          />
+          {empty && (
+            <Section>
+              <EmptyRow text={g.empty} />
+            </Section>
+          )}
+          {d.unpaid.length > 0 && (
+            <Section title={count(g.unpaid, d.unpaid.length)}>
+              {d.unpaid.map((r) => (
+                <UnpaidRow key={r.studentId} r={r} p={p} />
+              ))}
+            </Section>
+          )}
+        </>
+      }
+      right={
+        <>
+          {d.paid.length > 0 && (
+            <Section title={count(g.paid, d.paid.length)}>
+              {d.paid.map((r) => (
+                <PaidRow key={r.studentId} r={r} p={p} />
+              ))}
+            </Section>
+          )}
+          {d.noBill.length > 0 && (
+            <Section title={count(g.noBill, d.noBill.length)}>
+              {d.noBill.map((r) => (
+                <NoBillRow key={r.studentId} r={r} p={p} />
+              ))}
+            </Section>
+          )}
+        </>
+      }
+    />
+  );
+}
+
+/** Qidiruv: markazdagi hamma oʻquvchi; qarzi borida «Toʻladi», yoʻgʻida — muddat va toʻlovlari. */
+const Found = ({ items, p }: { items: readonly StudentHit[]; p: GroupPayViewProps }) => (
+  <Section title={g.found}>
+    {items.length === 0 && <EmptyRow text={g.notFound} />}
+    {items.map((s) => (
+      <PersonRow
+        key={s.id}
+        name={s.name}
+        subtitle={[s.code, ...s.groups].join(' · ')}
+        onOpen={() => (s.debt > 0n ? p.onPay(s) : p.onPaid(s))}
+        end={
+          s.debt > 0n ? (
+            <>
+              <span className="text-base font-bold text-danger tabular-nums">{plain(s.debt)}</span>
+              <SoftButton label={g.pay} aria={`${g.pay}: ${s.name}`} onClick={() => p.onPay(s)} />
+            </>
+          ) : undefined
+        }
+      />
+    ))}
+    {p.onMore && <ListItem title={t.staffKit.more} onClick={p.onMore} />}
+  </Section>
+);
 
 /**
- * T-225 Toʻlovlar (Sherzod modeli): guruh va oy → kim toʻlagan, kim qarzdor; har qatorda bitta
- * «Toʻladi» (shu oyni yopadigan summa). Boshqa summa/muddat — toʻliq forma (MS-07).
+ * T-560 Toʻlovlar (T-225 asosida): oy va guruh → kim toʻlagan, kim qarzdor. «Toʻladi» ham, ism ham
+ * bir xil toʻlov oynasini ochadi; toʻlagan oʻquvchida — qaysi kungacha toʻlangani.
  */
 export function GroupPayView(p: GroupPayViewProps) {
-  const [pickGroup, setPickGroup] = useState(false);
-  const [ask, setAsk] = useState<GroupPayRow | null>(null);
   return (
     <main className="flex flex-col gap-3 px-3.5 pt-3 pb-6">
-      <Toolbar {...p} onPickGroup={() => setPickGroup(true)} />
-      {p.data && <Totals d={p.data} />}
-      {p.data && (
-        <Section>
-          {p.data.rows.length === 0 && <EmptyRow text={g.empty} />}
-          {p.data.rows.map((r) => (
-            <Row
-              key={r.studentId}
-              r={r}
-              busy={p.busyIds.has(r.studentId)}
-              period={p.period}
-              now={p.period === p.current}
-              onPay={() => setAsk(r)}
-              onOther={() => p.onOther(r.studentId)}
-              onOpen={() => p.onOpen(r.studentId)}
-            />
-          ))}
-        </Section>
-      )}
-      <ActionSheet
-        open={pickGroup}
-        title={g.chooseGroup}
-        cancelLabel={t.staffKit.cancel}
-        onClose={() => setPickGroup(false)}
-        actions={p.groups.map((x) => ({
-          label: x.name,
-          onSelect: () => {
-            setPickGroup(false);
-            p.onGroup(x.id);
-          },
-        }))}
-      />
-      <ConfirmPay
-        ask={ask}
+      <MonthHead
+        title={g.title}
         period={p.period}
-        method={p.method}
-        onClose={() => setAsk(null)}
-        onPay={p.onPay}
-        onOther={p.onOther}
+        current={p.today.slice(0, 7)}
+        onStep={p.onStep}
       />
+      <div className="desk:w-full desk:max-w-md">
+        <SearchField
+          value={p.query}
+          placeholder={g.search}
+          clearLabel={t.debtors.clear}
+          onChange={p.onQuery}
+        />
+      </div>
+      {p.found ? (
+        <div className="desk:max-w-2xl">
+          <Found items={p.found} p={p} />
+        </div>
+      ) : (
+        <>
+          <FilterBar label={g.group}>
+            <Pills
+              label={g.group}
+              value={p.groupId ?? ''}
+              options={p.groups.map((x) => ({ value: x.id, label: x.name }))}
+              onChange={p.onGroup}
+            />
+          </FilterBar>
+          {p.data && <GroupList d={p.data} p={p} />}
+        </>
+      )}
     </main>
   );
 }

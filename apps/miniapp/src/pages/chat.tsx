@@ -1,150 +1,150 @@
-import type { ChatListFilter } from '@lg/contracts';
-import { useHaptic, useWide } from '@lg/ui-tg';
-import { useNavigate, useParams, useRouterState } from '@tanstack/react-router';
-import { Megaphone } from 'lucide-react';
-import { useState } from 'react';
-import { useChatActions, useChatPeople, useChatThread, useChatThreads } from '../data/chat.js';
-import { useClock } from '../data/deps.js';
-import { QueryView } from '../data/query-view.js';
-import { ChatNewView } from '../screens/chat/new.js';
-import { ChatPick, ChatThreadView } from '../screens/chat/thread.js';
+import type { ChatInboxRow } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
+import { errorText } from '@lg/ui-core';
+import { useNavigate, useParams, useRouterState } from '@tanstack/react-router';
+import { useLayoutEffect, useState } from 'react';
+import {
+  useChatActions,
+  useChatInbox,
+  useChatSearch,
+  useChatThread,
+  useChatUpload,
+  useSendMany,
+} from '../data/chat.js';
+import { useClock } from '../data/deps.js';
+import { useAnnouncements } from '../data/staff-announcements.js';
 import { chatLinksFor } from '../data/staff-menu.js';
-import { type ChatLink, ChatThreadsView } from '../screens/chat/threads.js';
-import { STAFF_ICONS } from '../screens/staff/menu-icons.js';
+import type { PinnedAnnouncements, UndeliveredLink } from '../screens/chat/chat-rows.js';
+import { InboxHead, InboxView } from '../screens/chat/inbox.js';
+import { EMPTY_FILTER, type InboxFilter } from '../screens/chat/inbox-model.js';
+import { ChatQuery } from '../screens/chat/state.js';
+import { ChatPick, ChatThreadView } from '../screens/chat/thread.js';
+import { useDraft } from '../screens/chat/use-draft.js';
 import { useMe } from '../session/session.js';
-import { ErrorNotice } from './notice.js';
 
-/** Toshkent boʻyicha bugungi kun — roʻyxat vaqti va kun ajratgichlari uchun. */
+/** Toshkent boʻyicha bugungi kun — roʻyxat vaqti va kun belgilari uchun. */
 export const useToday = (): string => useClock().today();
 
 const PREFIX = '/staff/chat/';
 
-/** MS-37 Xabarlar (xodim va ustoz, ADR 0012). Keng ekranda ochiq suhbat belgilanadi. */
+/** Suhbatdan qaytganda papka, filtr va roʻyxatning joyi oʻzgarmaydi (shu seansda). */
+const kept = { user: '', filter: EMPTY_FILTER, place: 0 };
+
+function useKeptFilter(user: string) {
+  if (kept.user !== user) Object.assign(kept, { user, filter: EMPTY_FILTER, place: 0 });
+  const [filter, setFilter] = useState<InboxFilter>(kept.filter);
+  const change = (next: InboxFilter) => {
+    kept.filter = next;
+    setFilter(next);
+  };
+  return [filter, change] as const;
+}
+
+/** Telefonda roʻyxat sahifa bilan aylanadi: qaytganda oʻsha joyda turadi. */
+function useKeptPlace(ready: boolean) {
+  useLayoutEffect(() => {
+    if (!ready) return;
+    window.scrollTo(0, kept.place);
+    const save = () => (kept.place = window.scrollY);
+    window.addEventListener('scroll', save, { passive: true });
+    return () => window.removeEventListener('scroll', save);
+  }, [ready]);
+}
+
+/** «Eʼlonlar», «Yetib bormagan» va «Botni bloklaganlar» — ruxsat boʻyicha (rahbarda). */
+function useLinks(): { announcements: (() => void) | null; undelivered: UndeliveredLink[] } {
+  const navigate = useNavigate();
+  const items = chatLinksFor(useMe().permissions);
+  const ann = items.find((i) => i.key === 'announcements');
+  const undelivered = items.flatMap((i): UndeliveredLink[] =>
+    i.key === 'undelivered' || i.key === 'botBlocked'
+      ? [{ key: i.key, onOpen: () => void navigate({ to: i.to }) }]
+      : [],
+  );
+  return { announcements: ann ? () => void navigate({ to: ann.to }) : null, undelivered };
+}
+
+function usePinned(onOpen: (() => void) | null): PinnedAnnouncements | null {
+  const list = useAnnouncements(onOpen !== null);
+  if (!onOpen) return null;
+  const last = list.data?.find((a) => a.sentAt !== null);
+  return {
+    onOpen,
+    last: last ? { text: last.title || last.body, at: last.sentAt ?? last.createdAt } : null,
+  };
+}
+
+/** MS-37 Xabarlar (xodim va ustoz). Keng ekranda ochiq suhbat belgilanadi. */
 export function ChatThreadsPage() {
   const navigate = useNavigate();
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const [filter, setFilter] = useState<ChatListFilter>('all');
-  const [q, setQ] = useState('');
-  const query = useChatThreads(filter, q);
-  // Birlashgan qidiruv: suhbatlar + (suhbati yoʻq) odamlar; filtr «Hammasi» boʻlgandagina.
-  const people = useChatPeople(filter === 'all' ? q : '');
-  const open = (userId: string) => void navigate({ to: '/staff/chat/$userId', params: { userId } });
+  const [filter, setFilter] = useKeptFilter(useMe().id);
+  const [query, setQuery] = useState('');
+  const inbox = useChatInbox();
+  const search = useChatSearch(query);
+  const links = useLinks();
+  const announcements = usePinned(links.announcements);
+  const sendMany = useSendMany();
   const today = useToday();
-  const me = useMe();
-  const staff = me.activeRole === 'admin' || me.activeRole === 'director';
-  const broadcast: ChatLink[] =
-    staff && me.permissions.includes('announcement.send')
-      ? [
-          {
-            key: 'broadcast',
-            label: t.staffAnn.addAll,
-            icon: Megaphone,
-            primary: true,
-            onOpen: () => void navigate({ to: '/staff/announcements/new' }),
-          },
-        ]
-      : [];
-  const links: ChatLink[] = staff
-    ? [
-        ...broadcast,
-        ...chatLinksFor(me.permissions).map((i) => ({
-          key: i.key,
-          label: t.staffMore.items[i.key],
-          icon: STAFF_ICONS[i.key],
-          onOpen: () => void navigate({ to: i.to }),
-        })),
-      ]
-    : [];
+  useKeptPlace(inbox.data !== undefined);
+  // Botga ulanmagan oʻquvchiga yozib boʻlmaydi — kartasi ochiladi (ulash havolasi oʻsha yerda).
+  const open = (x: ChatInboxRow) =>
+    x.userId
+      ? void navigate({ to: '/staff/chat/$userId', params: { userId: x.userId } })
+      : void navigate({ to: '/staff/student/$id', params: { id: x.studentId ?? '' } });
   return (
-    <QueryView query={query}>
-      {(list) => (
-        <ChatThreadsView
-          links={links}
-          items={list.items}
-          people={people.data?.filter((x) => !list.items.some((i) => i.userId === x.userId))}
-          onOpenPerson={(x) => open(x.userId)}
-          filter={filter}
-          q={q}
+    <ChatQuery query={inbox} title={t.chat.errorTitle} head={<InboxHead />}>
+      {(data) => (
+        <InboxView
+          data={data}
           today={today}
-          active={path.startsWith(PREFIX) ? path.slice(PREFIX.length) : undefined}
+          filter={filter}
           onFilter={setFilter}
-          onQ={setQ}
-          onOpen={(x) => open(x.userId)}
-          onNew={() => void navigate({ to: '/staff/chat/new' })}
+          search={{ query, onQuery: setQuery, ...search }}
+          announcements={announcements}
+          links={links.undelivered}
+          opened={path.startsWith(PREFIX) ? path.slice(PREFIX.length) : undefined}
+          onOpen={open}
+          sendMany={sendMany}
         />
       )}
-    </QueryView>
+    </ChatQuery>
   );
 }
 
 /** MS-38 Suhbat. */
 export function ChatThreadPage() {
   const { userId } = useParams({ from: '/staff/chat/$userId' });
+  // Boshqa suhbatga oʻtilsa — qoralama, fayl va aylantirish joyi oʻshaniki.
+  return <Thread key={userId} userId={userId} />;
+}
+
+function Thread({ userId }: { userId: string }) {
   const navigate = useNavigate();
-  const haptic = useHaptic();
+  const me = useMe();
+  const today = useToday();
   const query = useChatThread(userId);
   const { reply, handled } = useChatActions(userId);
-  const [text, setText] = useState('');
-  const today = useToday();
-  const wide = useWide();
-  const me = useMe();
+  const draft = useDraft(userId, reply, useChatUpload());
+  const card = (id: string) => void navigate({ to: '/staff/student/$id', params: { id } });
   return (
-    <QueryView query={query}>
-      {(thread) => {
-        const studentId = thread.person.students[0]?.studentId;
-        const canCard = me.activeRole !== 'teacher' && studentId;
-        return (
-          <>
-            <ErrorNotice error={reply.error ?? handled.error} />
-            <ChatThreadView
-              key={userId}
-              thread={thread}
-              text={text}
-              busy={reply.isPending}
-              today={today}
-              enterSends={wide}
-              onText={setText}
-              onSend={() =>
-                reply.mutate(text.trim(), {
-                  onSuccess: () => {
-                    haptic.success();
-                    setText('');
-                  },
-                  onError: () => haptic.error(),
-                })
-              }
-              onHandled={() => handled.mutate()}
-              onCard={
-                canCard
-                  ? () => void navigate({ to: '/staff/student/$id', params: { id: studentId } })
-                  : undefined
-              }
-            />
-          </>
-        );
-      }}
-    </QueryView>
+    <ChatQuery query={query} title={t.chat.thread.errorTitle}>
+      {(thread) => (
+        <ChatThreadView
+          thread={thread}
+          me={me.fullName}
+          today={today}
+          draft={draft}
+          handling={handled.isPending}
+          onHandled={() =>
+            handled.mutate(undefined, { onError: (e) => draft.setNote(errorText(e)) })
+          }
+          onCard={me.activeRole === 'teacher' ? undefined : card}
+        />
+      )}
+    </ChatQuery>
   );
 }
 
 /** Keng ekranda suhbat tanlanmaganda (split-view oʻng paneli). */
 export const ChatPickPage = (): React.JSX.Element => <ChatPick />;
-
-/** «Yangi xabar». */
-export function ChatNewPage() {
-  const navigate = useNavigate();
-  const [q, setQ] = useState('');
-  const people = useChatPeople(q);
-  return (
-    <ChatNewView
-      q={q}
-      people={people.data}
-      loading={people.isFetching}
-      onQ={setQ}
-      onPick={(x) =>
-        void navigate({ to: '/staff/chat/$userId', params: { userId: x.userId }, replace: true })
-      }
-    />
-  );
-}

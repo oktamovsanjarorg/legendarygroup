@@ -67,6 +67,22 @@ export function Ring({ label, text, percent, tone = 'default', onClick }: RingPr
   );
 }
 
+/** Roʻyxat qatori boshidagi kichik halqa: natija foizi ichida yozilgan. */
+export const RingMark = ({
+  percent,
+  text,
+  tone,
+}: Required<Pick<RingProps, 'text' | 'tone'>> & { percent: number }) => (
+  <span className="relative grid size-14 shrink-0 place-items-center text-text">
+    <Arc percent={percent} tone={tone} />
+    <span
+      className={`relative font-bold tabular-nums ${text.length > 4 ? 'text-[11.5px]' : 'text-[13.5px]'}`}
+    >
+      {text}
+    </span>
+  </span>
+);
+
 /** Halqalar qatori — oq karta. */
 export const RingRow = ({ items }: { items: readonly RingProps[] }) => (
   <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-[18px] bg-bg px-1.5 py-2.5 desk:border desk:border-border">

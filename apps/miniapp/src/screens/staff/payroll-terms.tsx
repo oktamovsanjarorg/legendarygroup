@@ -35,7 +35,7 @@ export function ContractsView(p: {
 }) {
   useMainButton({ text: c.add, onClick: p.onAdd });
   return (
-    <Screen title={c.title}>
+    <Screen narrow title={c.title}>
       <Section>
         {p.items.length === 0 && <EmptyRow text={c.empty} />}
         {p.items.map((k) => {
@@ -74,7 +74,7 @@ export function ContractView(p: {
   });
   const rate = BigInt(k.perLessonRate);
   return (
-    <Screen title={k.teacherName ?? c.title} subtitle={contractTerms(k)}>
+    <Screen narrow title={k.teacherName ?? c.title} subtitle={contractTerms(k)}>
       <InfoSection
         items={[
           { label: c.type, value: c.types[k.type] },
@@ -197,7 +197,7 @@ export function ContractNewView(p: ContractNewProps) {
     onClick: p.onSave,
   });
   return (
-    <Screen title={c.add}>
+    <Screen narrow title={c.add}>
       <ChoiceSection
         title={c.who}
         value={form.teacherId}

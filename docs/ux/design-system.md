@@ -84,7 +84,7 @@ ko'rinadi va bosiladi.
 | `Snackbar`         | "Bekor qilish" (5 s, 11-ux §4.5) | info, muvaffaqiyat, xato, amal tugmasi                                          |
 | `ConfirmSheet`     | qaytarib bo'lmaydigan amal       | amal nomi tugmada ("Rad etish")                                                 |
 | `Calendar`         | MT-09, MG-02                     | hafta/oy, belgilangan kunlar, o'rinbosar belgisi                                |
-| `Chart`            | MG-02 progress                   | bo'sh, bitta nuqta, ko'p                                                        |
+| `LineChart`        | MG-02, M-STU-03                  | bo'sh, bitta nuqta, ko'p                                                        |
 
 ## 4. Komponentlar — `packages/ui-web` (shadcn/ui asosida)
 

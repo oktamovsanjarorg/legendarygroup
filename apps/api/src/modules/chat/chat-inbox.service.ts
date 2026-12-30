@@ -5,7 +5,8 @@ import { AppException } from '../../common/errors/app.exception.js';
 import { NotificationHistoryService } from '../notifications/index.js';
 import { StaffDirectoryService } from '../rbac/index.js';
 import { PeopleDirectoryService } from '../students/index.js';
-import { type ChatContent, ChatService } from './chat.service.js';
+import type { ChatContent } from './chat-content.js';
+import { ChatService } from './chat.service.js';
 
 /** Xodim rollari — kuchlisi birinchi (ruxsatlar shu rol bilan hisoblanadi). */
 const STAFF: readonly RoleCode[] = ['director', 'admin', 'teacher'];

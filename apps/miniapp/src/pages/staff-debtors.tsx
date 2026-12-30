@@ -1,55 +1,69 @@
+import type { DebtorItem } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
-import { errorText } from '@lg/ui-core';
-import { useHaptic } from '@lg/ui-tg';
-import { useNavigate } from '@tanstack/react-router';
+import { useHaptic, useWide } from '@lg/ui-tg';
+import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { QueryView } from '../data/query-view.js';
-import { type DebtorFilter, useDebtors, useRemindDebtor } from '../data/staff-debtors.js';
+import {
+  ALL_DEBTORS,
+  type DebtorFilter,
+  useDebtors,
+  useRemindDebtor,
+  useRemindPreview,
+} from '../data/staff-debtors.js';
+import type { PayTarget } from '../data/use-pay-form.js';
 import { DebtorsView } from '../screens/staff/debtors.js';
 import { useMe } from '../session/session.js';
+import { ErrorNotice, OkNotice } from './notice.js';
+import { PaySheet } from './pay-sheet.js';
+import { RemindSheet } from './remind-sheet.js';
 
-/** MS-08 Qarzdorlar (T-132, FR-PAY-7): xodim ro'yxati; ruxsat — server (403 → «Ruxsat yo'q»). */
+/** MS-08 Qarzdorlar (T-132, FR-PAY-7, T-561): ruxsat — server (403 → «Ruxsat yo'q»). */
 export function StaffDebtorsPage() {
   const me = useMe();
   const navigate = useNavigate();
   const haptic = useHaptic();
-  const [filter, setFilter] = useState<DebtorFilter>({ bucket: 'all', search: '' });
+  const wide = useWide();
+  const { id: openId } = useParams({ strict: false });
+  const [filter, setFilter] = useState<DebtorFilter>(ALL_DEBTORS);
+  const [target, setTarget] = useState<PayTarget | null>(null);
+  const [reminding, setReminding] = useState(false);
   const query = useDebtors(filter);
+  const preview = useRemindPreview(filter, query.isSuccess);
   const remind = useRemindDebtor();
+  const onRemind = (d: DebtorItem) =>
+    remind.mutate(d, { onSuccess: () => haptic.success(), onError: () => haptic.error() });
   return (
     <>
-      {remind.isError && (
-        <p role="alert" className="mx-4 mt-3 rounded-xl bg-danger-bg p-3 text-sm text-danger">
-          {errorText(remind.error)}
-        </p>
-      )}
-      {remind.isSuccess && (
-        <p role="status" className="mx-4 mt-3 rounded-xl bg-success-bg p-3 text-sm text-success">
-          {t.debtors.remindSent.replace('{name}', remind.variables.name)}
-        </p>
-      )}
+      <ErrorNotice error={remind.error ?? preview.error} />
+      <OkNotice
+        text={
+          remind.isSuccess ? t.debtors.remindSent.replace('{name}', remind.variables.name) : null
+        }
+      />
       <QueryView query={query}>
         {(d) => (
           <DebtorsView
-            items={d.items}
-            total={d.total}
-            count={d.count}
-            unreachable={d.unreachable}
+            data={d}
             filter={filter}
             canPay={me.permissions.includes('payment.create')}
+            remind={
+              preview.data
+                ? { count: preview.data.items.length, already: preview.data.remindedToday }
+                : null
+            }
+            desk={wide ? { openId } : undefined}
             onFilter={setFilter}
             onCard={(s) => void navigate({ to: '/staff/student/$id', params: { id: s.id } })}
-            onPay={(s) => void navigate({ to: '/staff/student/$id/pay', params: { id: s.id } })}
-            onRemind={(s) =>
-              remind.mutate(s, {
-                onSuccess: () => haptic.success(),
-                onError: () => haptic.error(),
-              })
-            }
+            onPay={(s) => setTarget({ id: s.id, name: s.name })}
+            onRemind={onRemind}
+            onRemindAll={() => setReminding(true)}
             onMore={query.hasNextPage ? () => void query.fetchNextPage() : undefined}
           />
         )}
       </QueryView>
+      <PaySheet target={target} onClose={() => setTarget(null)} />
+      {reminding && <RemindSheet filter={filter} onClose={() => setReminding(false)} />}
     </>
   );
 }

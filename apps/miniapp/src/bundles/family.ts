@@ -7,10 +7,10 @@ export {
 export { StudentProfilePage } from '../pages/student-profile.js';
 export {
   GuardianHomePage,
-  GuardianMorePage,
   GuardianPaymentsPage,
   GuardianReceiptPage,
   GuardianResultsPage,
+  GuardianSchedulePage,
   GuardianTestResultPage,
 } from '../pages/guardian.js';
 export { GuardianAbsencePage, StudentAbsencePage } from '../pages/absence.js';

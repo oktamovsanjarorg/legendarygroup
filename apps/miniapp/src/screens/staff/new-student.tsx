@@ -1,7 +1,15 @@
 import type { FirstMonthQuote, GroupListItem } from '@lg/contracts';
 import { formatMoney, formatPeriod, miniappMessages as t } from '@lg/i18n';
-import { ListItem, Section, TextField, useHaptic, useMainButton } from '@lg/ui-tg';
-import { Check, ChevronDown } from 'lucide-react';
+import {
+  PillChoice,
+  RowField,
+  Section,
+  SectionTitle,
+  ToneIcon,
+  useHaptic,
+  useMainButton,
+} from '@lg/ui-tg';
+import { ChevronDown, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { FirstMonth } from '../../data/first-month.js';
 import {
@@ -9,7 +17,10 @@ import {
   type NewStudentProblems,
   newStudentProblems,
 } from '../../data/staff-new.js';
+import type { TitulCode } from '../../data/titul-code.js';
 import { FirstMonthChoice } from './first-month-choice.js';
+import { StartDateRow } from './start-date-row.js';
+import { TitulCodeRow } from './titul-code-row.js';
 
 const c = t.staffNew;
 const m = t.staffNewForm;
@@ -20,6 +31,8 @@ export interface NewStudentViewProps {
     Partial<Pick<GroupListItem, 'mainTeacher'>>)[];
   form: NewStudentForm;
   saving: boolean;
+  /** Qoʻshildi, ustida QR oynasi ochiq — «Qoʻshish» tugmasi yashirinadi. */
+  done?: boolean;
   onForm: (f: NewStudentForm) => void;
   onSave: () => void;
   /** Lidni aylantirish (T-133): guruh ixtiyoriy, boshqa sarlavha. */
@@ -28,6 +41,8 @@ export interface NewStudentViewProps {
   groupTitle?: string;
   /** BR-3: tanlangan guruh va sana bo'yicha birinchi oy (T-134) va T-532 tanlovi. */
   firstMonth?: FirstMonth;
+  /** T-554: titul kodi — guruh tanlangach; `blocked` — band yoki notoʻgʻri. */
+  titul?: { view: TitulCode | null; blocked: boolean };
   /** 45-band: bazada xuddi shu oʻquvchi bor — ism/telefon ostida taklif. */
   notice?: React.ReactNode;
 }
@@ -45,7 +60,7 @@ export const quoteText = (q: FirstMonthQuote) =>
     .replace('{left}', String(q.lessonsLeft))
     .replace('{total}', String(q.lessonsTotal));
 
-/** Guruh ostidagi qator: kurs (guruh nomini takrorlamasa) va ustoz. */
+/** Tanlangan guruh ostidagi izoh: kurs (guruh nomini takrorlamasa) va ustoz. */
 export const groupInfo = (g: NewStudentViewProps['groups'][number]) =>
   [g.course.name !== g.name ? g.course.name : '', g.mainTeacher?.fullName ?? '']
     .filter(Boolean)
@@ -57,7 +72,7 @@ type Field = (key: keyof NewStudentForm) => {
   onChange: (e: { target: { value: string } }) => void;
 };
 
-/** «Batafsil maʼlumot»: ixtiyoriy maydonlar — bosilsa ochiladi (toʻldirilgan boʻlsa — ochiq). */
+/** «Batafsil»: ixtiyoriy maydonlar — bosilsa ochiladi (toʻldirilgan boʻlsa — ochiq). */
 function MoreFields(p: { form: NewStudentForm; today: string; field: Field; broken: boolean }) {
   const filled =
     p.form.birthDate !== '' || p.form.guardianName !== '' || p.form.guardianPhone !== '';
@@ -71,78 +86,94 @@ function MoreFields(p: { form: NewStudentForm; today: string; field: Field; brok
           type="button"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
-          className="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left active:bg-surface"
+          className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2 text-left hover:bg-surface active:bg-surface"
         >
+          <ToneIcon icon={Plus} tone="slate" />
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-base text-link">{m.more}</span>
+            <span className="text-base font-semibold text-text">{m.more}</span>
             <span className="text-sm text-text-muted">{m.moreHint}</span>
           </span>
           <ChevronDown
-            className={`size-5 shrink-0 text-text-muted transition-transform ${open ? 'rotate-180' : ''}`}
+            className={`size-5 shrink-0 text-text-muted/70 transition-transform ${open ? 'rotate-180' : '-rotate-90'}`}
             aria-hidden
           />
         </button>
       </li>
       {open && (
-        <li className="flex flex-col gap-4 border-t border-border px-3.5 pt-3 pb-4">
-          <TextField label={c.birthDate} type="date" max={p.today} {...p.field('birthDate')} />
-          <TextField label={c.guardianName} autoComplete="off" {...p.field('guardianName')} />
-          <TextField
+        <>
+          <RowField label={c.birthDate} type="date" max={p.today} {...p.field('birthDate')} />
+          <RowField label={c.guardianName} autoComplete="off" {...p.field('guardianName')} />
+          <RowField
             label={c.guardianPhone}
             type="tel"
             inputMode="tel"
             placeholder={m.phonePlaceholder}
             {...p.field('guardianPhone')}
           />
-        </li>
+        </>
       )}
     </Section>
   );
 }
 
-function GroupPicker(p: {
+/** Guruhlar — tugmachalar; tanlangani ostida kursi va ustozi. */
+export function GroupPicker(p: {
   groups: NewStudentViewProps['groups'];
-  title: string;
+  title?: string;
+  note?: string;
+  empty?: string;
   value: string;
   onPick: (id: string) => void;
 }) {
-  const { groups, value, onPick } = p;
+  const title = p.title ?? c.group;
+  const picked = p.groups.find((g) => g.id === p.value);
+  const info = picked && groupInfo(picked);
   return (
-    <Section title={p.title}>
-      {groups.length === 0 ? (
-        <li className="px-3.5 py-3 text-sm text-text-muted">{c.noGroups}</li>
+    <section className="flex flex-col gap-2">
+      <SectionTitle note={p.groups.length > 0 ? p.note : undefined}>{title}</SectionTitle>
+      {p.groups.length === 0 ? (
+        <p className="px-1 text-sm text-text-muted">{p.empty ?? c.noGroups}</p>
       ) : (
-        groups.map((g) => (
-          <ListItem
-            key={g.id}
-            title={
-              <span className={value === g.id ? 'font-semibold text-link' : ''}>{g.name}</span>
-            }
-            subtitle={groupInfo(g)}
-            after={
-              value === g.id ? (
-                <Check className="size-5 text-primary" aria-label={c.selected} />
-              ) : undefined
-            }
-            onClick={() => onPick(g.id)}
-          />
-        ))
+        <PillChoice
+          label={title}
+          value={p.value || null}
+          options={p.groups.map((g) => ({ value: g.id, label: g.name }))}
+          onChange={(id) => p.onPick(id ?? '')}
+        />
       )}
-    </Section>
+      {info && <p className="px-1 text-sm text-text-muted">{info}</p>}
+    </section>
   );
 }
 
-/** Kelgan sana; joriy oy oʻrtasi boʻlsa — ostida «qancha toʻlaydi?» (T-532), aks holda izoh. */
-function StartDate(p: { today: string; field: ReturnType<Field>; firstMonth?: FirstMonth }) {
+/** Guruh tanlangach: titul kodi, kelgan sana va shu oy uchun toʻlov (T-532) yoki izohi. */
+export function GroupDetails(p: {
+  today: string;
+  startDate: string;
+  dateError?: string | null;
+  onDate: (ymd: string) => void;
+  dateLabel?: string;
+  maxDate?: string;
+  /** Sana ostidagi izoh. */
+  hint: string;
+  titul: TitulCode | null | undefined;
+  firstMonth?: FirstMonth | undefined;
+}) {
   const quote = p.firstMonth?.quote;
   const ask = quote?.askFullMonth === true;
-  const hint = quote ? `${quoteText(quote)} ${c.startHint}` : c.startHint;
+  const hint = quote ? `${quoteText(quote)} ${p.hint}` : p.hint;
   return (
     <>
       <Section footer={ask ? undefined : hint}>
-        <li className="px-3.5 py-3">
-          <TextField label={c.startDate} type="date" max={p.today} {...p.field} />
-        </li>
+        {p.titul && <TitulCodeRow {...p.titul} />}
+        <StartDateRow
+          label={p.dateLabel}
+          value={p.startDate}
+          today={p.today}
+          max={p.maxDate}
+          error={p.dateError}
+          onPick={p.onDate}
+        />
       </Section>
       {ask && p.firstMonth && <FirstMonthChoice {...p.firstMonth} quote={quote} />}
     </>
@@ -166,7 +197,7 @@ function useSubmit(p: NewStudentViewProps) {
   const [tried, setTried] = useState(0);
   const haptic = useHaptic();
   const problems = newStudentProblems(p.form, p.today);
-  const ready = Object.keys(problems).length === 0;
+  const ready = Object.keys(problems).length === 0 && !p.titul?.blocked;
   useMainButton({
     text: p.saveText ?? c.save,
     onClick: () => {
@@ -175,19 +206,41 @@ function useSubmit(p: NewStudentViewProps) {
       setTried((n) => n + 1);
     },
     loading: p.saving,
+    visible: !p.done,
   });
   const shown: NewStudentProblems = tried > 0 ? problems : {};
   return { shown, ref: useFocusProblem(tried) };
 }
 
+const Person = ({ field }: { field: Field }) => (
+  <Section>
+    <RowField
+      label={c.fullName}
+      autoComplete="off"
+      placeholder={m.fullNamePlaceholder}
+      {...field('fullName')}
+    />
+    <RowField
+      label={c.phone}
+      type="tel"
+      inputMode="tel"
+      placeholder={m.phonePlaceholder}
+      {...field('phone')}
+    />
+  </Section>
+);
+
+/** Joy yetsa — ikki ustun (chapda kim va qaysi guruh, oʻngda kodi va sanasi); telefonda — bitta. */
+const COLUMNS =
+  'grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] items-start gap-4 desk:gap-5';
+
 /**
- * MS-04a Yangi oʻquvchi (T-226, Q-132): ism-familiya + telefon; guruh ixtiyoriy (bosilsa —
- * tanlanadi, qayta bosilsa — olib tashlanadi). Ota-ona — kartadagi havola orqali.
+ * MS-04a Yangi oʻquvchi (T-226, Q-132, T-554): ism-familiya + telefon; guruh ixtiyoriy (qayta
+ * bosilsa — olib tashlanadi), tanlansa titul kodi oʻzi tayyor turadi.
  */
 export function NewStudentView(p: NewStudentViewProps) {
   const { today, groups, form, onForm } = p;
   const { shown, ref } = useSubmit(p);
-  const asked = form.groupId !== '' && p.firstMonth?.quote?.askFullMonth === true;
   const field: Field = (key) => ({
     value: form[key],
     error: (key in shown && shown[key as keyof NewStudentProblems]) || null,
@@ -196,41 +249,39 @@ export function NewStudentView(p: NewStudentViewProps) {
   return (
     <main ref={ref} className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
       <h1 className="px-1 text-2xl font-bold text-text">{p.title ?? c.title}</h1>
-      <Section>
-        <li className="flex flex-col gap-4 px-3.5 pt-3 pb-4">
-          <TextField
-            label={c.fullName}
-            autoComplete="off"
-            placeholder={m.fullNamePlaceholder}
-            {...field('fullName')}
+      <div className={COLUMNS}>
+        <div className="flex min-w-0 flex-col gap-4">
+          <Person field={field} />
+          {p.notice}
+          <GroupPicker
+            title={p.groupTitle}
+            note={c.groupNote}
+            groups={groups}
+            value={form.groupId}
+            onPick={(groupId) => onForm({ ...form, groupId })}
           />
-          <TextField
-            label={c.phone}
-            type="tel"
-            inputMode="tel"
-            placeholder={m.phonePlaceholder}
-            hint={m.phoneHint}
-            {...field('phone')}
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          {form.groupId !== '' && (
+            <GroupDetails
+              today={today}
+              startDate={form.startDate}
+              dateError={field('startDate').error}
+              onDate={(startDate) => onForm({ ...form, startDate })}
+              maxDate={today}
+              hint={c.startHint}
+              titul={p.titul?.view}
+              firstMonth={p.firstMonth}
+            />
+          )}
+          <MoreFields
+            form={form}
+            today={today}
+            field={field}
+            broken={!!(shown.birthDate ?? shown.guardianPhone)}
           />
-        </li>
-      </Section>
-      {p.notice}
-      <MoreFields
-        form={form}
-        today={today}
-        field={field}
-        broken={!!(shown.birthDate ?? shown.guardianPhone)}
-      />
-      <GroupPicker
-        title={p.groupTitle ?? c.group}
-        groups={groups}
-        value={form.groupId}
-        onPick={(id) => onForm({ ...form, groupId: id === form.groupId ? '' : id })}
-      />
-      {form.groupId !== '' && (
-        <StartDate today={today} field={field('startDate')} firstMonth={p.firstMonth} />
-      )}
-      {!asked && <p className="px-4 text-sm text-text-muted">{c.guardianHint}</p>}
+        </div>
+      </div>
     </main>
   );
 }

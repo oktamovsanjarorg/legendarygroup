@@ -75,6 +75,56 @@ export function datesLines(r: EnrollmentDatesResult, today: string): string[] {
   return lines;
 }
 
+export interface DatesRow {
+  key: string;
+  label: string;
+  before: bigint;
+  after: bigint;
+  /** Hisob oyi; jami qatorlarida yoʻq. */
+  period?: string;
+  /** Asosiy qator — xodim aynan shuni oladi. */
+  main: boolean;
+}
+
+const rowOf = (key: string, label: string, v: { before: string; after: string }) => ({
+  key,
+  label,
+  before: BigInt(v.before),
+  after: BigInt(v.after),
+});
+
+/**
+ * Toʻlov oynasidagi solishtirish (T-560): bitta oy va qarz shu oyniki boʻlsa — bitta qator
+ * «Dekabr qarzi»; aks holda har oy alohida, keyin jami qarz va ortiqcha toʻlov.
+ */
+export function datesRows(r: EnrollmentDatesResult, today: string): DatesRow[] {
+  const p = t.payPanel;
+  const name = (period: string) =>
+    capitalize(period.slice(0, 4) === today.slice(0, 4) ? monthName(period) : formatPeriod(period));
+  const [only] = r.months;
+  const extra = r.advance.before !== r.advance.after;
+  const advance = extra ? [{ ...rowOf('advance', p.extra, r.advance), main: false }] : [];
+  const single =
+    r.months.length === 1 && only?.before === r.debt.before && only.after === r.debt.after;
+  if (only && single)
+    return [
+      {
+        ...rowOf(only.period, p.monthDebt.replace('{month}', name(only.period)), only),
+        period: only.period,
+        main: true,
+      },
+      ...advance,
+    ];
+  const months = r.months.map((m) => ({
+    ...rowOf(m.period, p.monthBill.replace('{month}', name(m.period)), m),
+    period: m.period,
+    main: false,
+  }));
+  const debt =
+    r.debt.before === r.debt.after ? [] : [{ ...rowOf('debt', p.totalDebt, r.debt), main: true }];
+  return [...months, ...debt, ...advance];
+}
+
 /** Yopilgan oy — qaysi oy ekani bilan; boshqa xatolar o'z matni bilan (`null`). */
 export function closedMonthText(error: unknown): string | null {
   if (!(error instanceof ApiError) || error.code !== 'DATE_IN_CLOSED_MONTH') return null;

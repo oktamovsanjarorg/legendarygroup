@@ -31,11 +31,9 @@ function failedOf({ students }: Roster) {
 }
 
 /**
- * MS-04 «Oʻquvchilar» (T-177, T-566): hamma oʻquvchi bitta roʻyxatda. MS-07 «Kimdan toʻlov?» ham shu
- * roʻyxat — «Yangi» va «Ulash»siz.
+ * MS-04 «Oʻquvchilar» (T-177, T-566): hamma oʻquvchi bitta roʻyxatda.
  */
 export function StudentListScreen(p: {
-  title?: string;
   currentId?: string | undefined;
   onOpen: (s: RosterStudent) => void;
   onNew?: (() => void) | undefined;
@@ -54,7 +52,6 @@ export function StudentListScreen(p: {
   return (
     <>
       <StudentListView
-        title={p.title}
         filters={filters}
         view={view}
         failed={failedOf(roster)}

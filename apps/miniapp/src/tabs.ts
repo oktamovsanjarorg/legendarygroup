@@ -66,7 +66,7 @@ const STUDENT_TABS: readonly TabItem[] = [
 
 /**
  * Pastki menyu rolga qarab (11-ux §2, Q-113): Ustoz — Bugun/Davomat/Oʻquvchilar/Testlar/Yana;
- * Ota-ona — Asosiy/Natijalar/To'lovlar/Ko'proq; Admin va Director — Bugun/O'quvchilar/Davomat/Moliya/Yana;
+ * Ota-ona — tab yoʻq, hammasi bitta bosh sahifadan (T-564); Admin va Director — Bugun/O'quvchilar/Davomat/Moliya/Yana;
  * O'quvchi — Bugun/Testlar/Natijalar/Profil.
  */
 export const TABS: Readonly<Record<RoleCode, readonly RoleTab[]>> = {

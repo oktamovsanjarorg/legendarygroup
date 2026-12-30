@@ -19,11 +19,18 @@ import { GuardianCoverageController } from './guardian-coverage.controller.js';
 import { GuardianCoverageService } from './guardian-coverage.service.js';
 import { GuardianSheetService } from './guardian-sheet.service.js';
 import { GuardianInvitesService } from './guardian-invites.service.js';
+import { InviteSheetService } from './invites/invite-sheet.service.js';
+import {
+  InternalJoinInvitesController,
+  JoinInvitesController,
+} from './invites/join-invites.controller.js';
+import { JoinInvitesService } from './invites/join-invites.service.js';
 import { MiniAppJoinController } from './join/miniapp-join.controller.js';
 import { FamilyFixService } from './join/family-fix.service.js';
 import { FamilyPhoneService } from './join/family-phone.service.js';
 import { JoinBotService } from './join/join-bot.service.js';
 import { InternalJoinController, JoinRequestsController } from './join/join.controller.js';
+import { JoinNoticesService } from './join/join-notices.service.js';
 import { JoinQueryService } from './join/join-query.service.js';
 import { JoinRequestsService } from './join/join-requests.service.js';
 import { GuardianLinkRequestsController } from './guardian-link-requests.controller.js';
@@ -40,6 +47,7 @@ import { StudentGuardiansService } from './student-guardians.service.js';
 import { StudentScopeService } from './student-scope.service.js';
 import { StudentSubjectService } from './student-subject.service.js';
 import { PeopleDirectoryService } from './people-directory.service.js';
+import { PeopleRosterService } from './people-roster.service.js';
 import { StudentsQueryService } from './students-query.service.js';
 import { StaffViewService } from './staff-view.service.js';
 import { StudentsController } from './students.controller.js';
@@ -48,6 +56,10 @@ import { StudentsService } from './students.service.js';
 import { StudentLeaveController } from './student-leave.controller.js';
 import { StudentLeaveService } from './student-leave.service.js';
 import { StudentPurgeService } from './student-purge.service.js';
+import { StudentTeacherCodesController } from './teacher-codes/student-teacher-codes.controller.js';
+import { StudentTeacherCodesService } from './teacher-codes/student-teacher-codes.service.js';
+import { TeacherCodeAssigner } from './teacher-codes/teacher-code-assigner.service.js';
+import { TeacherCodeKeeper } from './teacher-codes/teacher-code-keeper.js';
 import { TeacherCodesController } from './teacher-codes/teacher-codes.controller.js';
 import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
 
@@ -66,6 +78,8 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     GuardianLinkRequestsController,
     GuardianInvitesController,
     InternalGuardianInvitesController,
+    JoinInvitesController,
+    InternalJoinInvitesController,
     JoinRequestsController,
     InternalJoinController,
     MiniAppJoinController,
@@ -74,6 +88,7 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     LeadsController,
     PublicLeadsController,
     TeacherCodesController,
+    StudentTeacherCodesController,
   ],
   providers: [
     EnrollmentsService,
@@ -91,6 +106,9 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     GuardianCoverageService,
     GuardianSheetService,
     GuardianInvitesService,
+    JoinInvitesService,
+    InviteSheetService,
+    JoinNoticesService,
     JoinQueryService,
     JoinRequestsService,
     JoinBotService,
@@ -100,16 +118,21 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     GroupFinishedHandler,
     StudentScopeService,
     PeopleDirectoryService,
+    PeopleRosterService,
     StudentSubjectService,
     LeadsQueryService,
     LeadNotifier,
     LeadsService,
     LeadConvertService,
     TeacherCodesService,
+    TeacherCodeAssigner,
+    TeacherCodeKeeper,
+    StudentTeacherCodesService,
   ],
   exports: [
     StudentScopeService,
     PeopleDirectoryService,
+    PeopleRosterService,
     StudentSubjectService,
     StudentsQueryService,
     EnrollmentsQueryService,

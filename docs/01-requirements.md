@@ -30,6 +30,7 @@ Har bir talab ID'ga ega (`FR-<modul>-<raqam>`). Vazifalar ([09-tasks.md](09-task
 - **FR-STU-3** Guruhga qo'shish (enrollment) sanasi bilan; guruhdan chiqarish sababi bilan (ketdi / ko'chirildi / tugatdi). Tarix saqlanadi.
 - **FR-STU-4** Lid (potensial o'quvchi) ro'yxati: sinov darsi, holat (yangi / qo'ng'iroq qilindi / sinovga keldi / yozildi / rad etdi). Konversiya statistikasi.
 - **FR-STU-5** Qidiruv: ism, telefon, guruh bo'yicha; filtrlar (qarzdor, faol, arxiv).
+- **FR-STU-7** Taklif havolasi va QR (Q-147): oʻquvchining oʻzi, ota-onasi va butun guruh uchun; oʻquvchi qoʻshilgan zahoti va keyin kartada. Kattalashtirish, yuborish, nusxa, chop etish. Raqami bazadagi bilan bir xil boʻlsa — oʻzi ulanadi, boʻlmasa xodim bitta bosishda tasdiqlaydi. Havola bor har joyda QR ham boʻladi.
 - **FR-STU-6** O'quvchi odatda arxivlanadi (soft delete); arxivlangan o'quvchi ro'yxatlarda ko'rinmaydi (faqat «Arxiv» filtri). ⚠️ Arxivdagi, pul tarixi (hisob, to'lov, ledger, chek so'rovi, eslatma) yo'q o'quvchini Director butunlay o'chira oladi (`student.delete`, Q-124); pul tarixi bo'lsa — o'chirilmaydi, arxivda qoladi. **2026-12-29 (egasi, T-568):** ilovada «Butunlay o'chirish» tugmasi yo'q — hech narsa butunlay o'chmaydi, faqat arxivga; «Arxivdan chiqarish» qoladi.
   Guruhda turgan (chiqish sanasi bugundan keyin yoki yoʻq) oʻquvchi arxivlanmaydi — avval guruhdan chiqariladi (Q-93).
 
@@ -50,7 +51,7 @@ Har bir talab ID'ga ega (`FR-<modul>-<raqam>`). Vazifalar ([09-tasks.md](09-task
 - **FR-GRD-2** Ustoz izohi — o'quvchi bo'yicha matnli fikr (dars yoki oy bo'yicha). Ota-onaga ko'rinadigan / ichki (faqat xodimlar) belgisi. Ota-onaga atalgani botga ham boradi (BR-31b).
 - **FR-GRD-3** Testlar: test yaratish (nomi, sana, guruh, maks. ball, bo'limlar).
 - **FR-GRD-4** **Excel import**: `.xlsx` yuklash → ustunlarni moslashtirish (o'quvchi ismi/ID, ball, bo'limlar) → oldindan ko'rish → xatolar (topilmagan o'quvchi, noto'g'ri ball) ko'rsatiladi → tasdiqlash. Namuna shablon yuklab olish. Moslashtirish sozlamasi keyingi importlar uchun eslab qolinadi.
-- **FR-GRD-4a** **Ustoz kodi** (titul varaq uchun): har ustozning o'z kod bazasi — o'quvchiga 3 xonali kod (1–999) ustozning o'zi beradi, tizim bo'sh kodni taklif qiladi; bir ustozda kod takrorlanmaydi, turli ustozlarda bir xil kod bo'lishi mumkin. Excel shabloni va importi testni yaratgan ustozning kodlari bilan ishlaydi (titul skaneri qo'shgan nollar — `007` — mos keladi); kod berilmagan o'quvchi — umumiy raqam (`LG-10001`) bilan (T-128, Q-92).
+- **FR-GRD-4a** **Titul kodi (ustoz kodi)** (titul varaq uchun): har ustozning o'z kod bazasi — 3 xonali kod (1–999). O'quvchi guruhga yozilganda guruhning asosiy ustozidagi bo'sh kod **o'zi beriladi** (T-554, Q-146): direktor va administrator uni «Yangi o'quvchi» formasida, guruhga yozishda va o'quvchi kartasida ko'radi va o'zgartira oladi, ustoz — o'z guruhida; tegilmasa taklif qilingani saqlanadi. Band kod yozilsa — kimniki va bo'sh kod aytiladi. Bor kod o'zi hech qachon o'zgarmaydi; bir ustozda kod takrorlanmaydi, turli ustozlarda bir xil kod bo'lishi mumkin. Excel shabloni va importi testni yaratgan ustozning kodlari bilan ishlaydi (titul skaneri qo'shgan nollar — `007` — mos keladi); kod berilmagan o'quvchi — umumiy raqam (`LG-10001`) bilan (T-128, Q-92).
 - **FR-GRD-5** Guruh reytingi, o'quvchi progress grafigi.
 - **FR-GRD-6** Test natijasi e'lon qilinganda ota-onaga xabar.
 - **FR-GRD-7** **Savol-javob** (ogʻzaki soʻrov, T-319): ustoz guruh uchun mavzuni oʻzi yozadi (sana — odatda dars kuni) va har oʻquvchiga «Oʻtdi» / «Oʻtmadi» belgisini qoʻyadi (qatnashmagan — belgisiz), ixtiyoriy qisqa izoh. Natija oʻquvchi va ota-ona «Natijalar»ida, guruh jurnali va oʻquvchi hisobotida («savol-javob 7/9»), haftalik/oylik ota-ona xulosasida koʻrinadi (BR-48).
@@ -94,9 +95,9 @@ Har bir talab ID'ga ega (`FR-<modul>-<raqam>`). Vazifalar ([09-tasks.md](09-task
 
 ## MSG — Xabarlar (ADR 0012)
 
-- **FR-MSG-1** Ota-ona va oʻquvchi botga istalgan xabar (matn, rasm, ovoz, video, fayl, audio) yoki Mini App'dan matn yozadi — bitta uzluksiz yozishmaga tushadi; 30 daqiqada bir marta «yetkazildi» tasdigʻi.
-- **FR-MSG-2** Xodimlarga (Director/Admin va bolaning asosiy ustozi) Telegram'da karta keladi; kartaga Reply — javob egasiga boradi.
-- **FR-MSG-3** Mini App «Xabarlar»: suhbatlar roʻyxati — faqat oʻzi yozgan (murojaat qilgan) odamlar, xodim boshlagan javobsiz suhbat roʻyxatda yoʻq (qidiruv; hammasi / javob kutmoqda / muammolar), suhbat, «Javob shart emas», yangi xabar (istalgan ota-ona/oʻquvchiga).
+- **FR-MSG-1** Ota-ona va oʻquvchi botga istalgan xabar (matn, rasm, ovoz, video, fayl, audio) yoki Mini App'dan matn, rasm yoki PDF yozadi — bitta uzluksiz yozishmaga tushadi; 30 daqiqada bir marta «yetkazildi» tasdigʻi. Oʻz yozishmasida bot xabarlari va eʼlonlar ham koʻrinadi (T-561).
+- **FR-MSG-2** Xodimlarga (Director/Admin va bolaning asosiy ustozi) Telegram'da karta keladi; kartaga Reply — javob egasiga boradi. Bir nechta odam tanlansa — har biriga alohida xabar, har biri oʻz yozishmasida (T-561).
+- **FR-MSG-3** Mini App «Xabarlar» — Ustoz platformasidagidek (egasi, 2026-12-29, T-561; 34-band «faqat oʻzi yozganlar» oʻrniga): botga kirgan har bir ota-ona va oʻquvchi, rahbarga ulanmagan oʻquvchilar ham (qatori kartasini ochadi); papkalar, qidiruv, guruh va teg filtri (qarzdor va tekin — faqat `payment.review` bilan), suhbat, «Javob shart emas», yangi xabar.
 - **FR-MSG-4** Xodim suhbatda shu odamga bot yuborgan hamma xabarni (davomat, toʻlov, hisobot, eʼlon) va yetib bormaganlarini koʻradi.
 - **FR-MSG-5** Ustoz faqat hozirgi guruhlaridagi oʻquvchilar va ularning ota-onalari bilan yozisha oladi.
 

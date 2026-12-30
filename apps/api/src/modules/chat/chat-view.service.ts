@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { type NotificationType, STAFF_NOTIFICATION_TYPES } from '@lg/contracts';
 import type {
-  ChatItem,
   ChatListQuery,
   ChatPerson,
   ChatThread,
@@ -8,22 +8,28 @@ import type {
   ChatThreadRow,
   MyChat,
 } from '@lg/contracts';
-import type { ChatMessageRow } from '@lg/db';
 import type { Clock } from '@lg/domain';
-import { chatMessages as t, normalizeUz } from '@lg/i18n';
+import { normalizeUz } from '@lg/i18n';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { NotificationHistoryService } from '../notifications/index.js';
 import { PeopleDirectoryService, type PersonCard } from '../students/index.js';
-import { ChatRepository, type MessageWithAuthor } from './chat.repository.js';
+import { replyDedupeKey } from './chat-content.js';
+import {
+  byTime,
+  deliveryOf,
+  messageItem,
+  ownBotItem,
+  preview,
+  PROBLEM_DAYS,
+  staffBotItem,
+} from './chat-items.js';
+import { ChatRepository } from './chat.repository.js';
 import { type ChatActor, ChatService } from './chat.service.js';
 
 const THREAD_MESSAGES = 200;
 const THREAD_BOT_ITEMS = 100;
-const PROBLEM_DAYS = 7;
 const DAY_MS = 86_400_000;
-
-const preview = (m: ChatMessageRow): string =>
-  (m.text?.trim() || (m.mediaKind ? t.media[m.mediaKind] : '')).slice(0, 140);
+const STAFF_TYPES: ReadonlySet<NotificationType> = new Set(STAFF_NOTIFICATION_TYPES);
 
 const person = (c: PersonCard): ChatPerson => ({
   userId: c.userId,
@@ -31,20 +37,6 @@ const person = (c: PersonCard): ChatPerson => ({
   role: c.role,
   about: c.about,
 });
-
-function messageItem(m: MessageWithAuthor, staffView: boolean): ChatItem {
-  return {
-    id: m.id,
-    kind: 'message',
-    direction: m.direction,
-    text: m.text,
-    mediaKind: m.mediaKind,
-    // Ota-ona/oʻquvchiga xodim ismi emas — «Markaz» (ADR 0012).
-    authorName: m.direction === 'out' ? (staffView ? m.authorName : null) : null,
-    channel: m.channel,
-    createdAt: m.createdAt.toISOString(),
-  };
-}
 
 /** Xabarlar ekranlari (MS-37/38, MG-12, M-STU-05) — faqat oʻqish. */
 @Injectable()
@@ -102,19 +94,13 @@ export class ChatViewService {
       this.history.historyFor(ownerId, THREAD_BOT_ITEMS),
       this.repo.head(ownerId),
     ]);
-    const botItems = bot.map((n): ChatItem => ({
-      id: `n:${n.id}`,
-      kind: n.status === 'failed' || n.status === 'blocked' ? 'undelivered' : 'bot',
-      direction: 'out',
-      text: [n.title, n.body].filter(Boolean).join('\n'),
-      mediaKind: null,
-      authorName: null,
-      channel: 'bot',
-      createdAt: n.createdAt.toISOString(),
-    }));
-    const items = [...messages.map((m) => messageItem(m, true)), ...botItems].sort((a, b) =>
-      a.createdAt.localeCompare(b.createdAt),
+    const sent = await this.history.statusesOf(
+      messages.filter((m) => m.direction === 'out').map((m) => replyDedupeKey(m.id)),
     );
+    const items = [
+      ...messages.map((m) => messageItem(m, true, deliveryOf(sent.get(replyDedupeKey(m.id))))),
+      ...bot.map(staffBotItem),
+    ].sort(byTime);
     return {
       person: {
         ...person(card),
@@ -128,10 +114,22 @@ export class ChatViewService {
     };
   }
 
-  /** Ota-ona/oʻquvchi: faqat yozishma (bot xabarlari uning Telegram'ida bor). */
+  /** Ota-ona/oʻquvchi: faqat yozishma (bosh sahifadagi «Xabarlar» qatori). */
   async mine(userId: string): Promise<MyChat> {
     const messages = await this.repo.messages(userId, THREAD_MESSAGES);
     return { items: messages.map((m) => messageItem(m, false)) };
+  }
+
+  /** Chat ekrani: yozishma bilan birga bot xabarlari va eʼlonlar ham (T-561). */
+  async mineWithBot(userId: string, role: ChatActor['role']): Promise<MyChat> {
+    const [{ items }, bot] = await Promise.all([
+      this.mine(userId),
+      this.history.historyFor(userId, THREAD_BOT_ITEMS),
+    ]);
+    const own = bot
+      .filter((n) => !STAFF_TYPES.has(n.type))
+      .map((n) => ownBotItem(n, role === 'guardian'));
+    return { items: [...items, ...own].sort(byTime) };
   }
 
   async searchPeople(actor: ChatActor, q: string): Promise<ChatPerson[]> {

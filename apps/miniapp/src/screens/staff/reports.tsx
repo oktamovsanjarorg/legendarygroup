@@ -1,9 +1,27 @@
 import type { ReportType } from '@lg/contracts';
 import { miniappMessages as t, reportMessages as r } from '@lg/i18n';
-import { KpiTile, ListItem, MoneyText, Section, Segmented } from '@lg/ui-tg';
+import {
+  type IconTone,
+  KpiTile,
+  ListItem,
+  MoneyText,
+  Section,
+  Segmented,
+  ToneIcon,
+} from '@lg/ui-tg';
+import {
+  CircleAlert,
+  GraduationCap,
+  type LucideIcon,
+  TrendingUp,
+  UserCheck,
+  UserRoundSearch,
+  Users,
+  Wallet,
+} from 'lucide-react';
 import type { ReportGroupBy, ReportView } from '../../data/staff-reports.js';
 import { type FileProps, FileMenu } from '../results/kit.js';
-import { EmptyRow, Screen } from './form-kit.js';
+import { EmptyRow, Pair, Screen } from './form-kit.js';
 import { PeriodBar } from './kit.js';
 import { RevenueScopeBar, type RevenueScopeProps } from './revenue-scope.js';
 
@@ -12,31 +30,53 @@ const c = t.staffReports;
 const Value = ({ value }: { value: bigint | string }) =>
   typeof value === 'bigint' ? <MoneyText amount={value} /> : <span>{value}</span>;
 
-/** MS-29 Hisobotlar ro'yxati (T-158); oxirida — Prognozlar (T-572). */
+type MenuKey = ReportType | 'forecasts';
+const LOOK: Record<MenuKey, { icon: LucideIcon; tone: IconTone }> = {
+  revenue: { icon: Wallet, tone: 'green' },
+  'debt-aging': { icon: CircleAlert, tone: 'red' },
+  attendance: { icon: UserCheck, tone: 'blue' },
+  cohort: { icon: Users, tone: 'indigo' },
+  'teacher-performance': { icon: GraduationCap, tone: 'violet' },
+  leads: { icon: UserRoundSearch, tone: 'rose' },
+  forecasts: { icon: TrendingUp, tone: 'teal' },
+};
+/** Koʻp ochiladigan uchtasi birinchi. */
+const GROUPS = {
+  daily: ['revenue', 'debt-aging', 'attendance'],
+  rare: ['cohort', 'teacher-performance', 'leads', 'forecasts'],
+} as const satisfies Record<string, readonly MenuKey[]>;
+
+/** MS-29 Hisobotlar ro'yxati (T-158, T-561): Prognozlar ham shu yerda. */
 export function ReportsMenuView(p: {
   types: readonly ReportType[];
+  /** Tushum prognozi — faqat `finance.view` bilan. */
+  money: boolean;
+  /** Kompyuterda yonida ochiq turgani. */
+  current?: ReportType | 'forecasts' | undefined;
   onOpen: (type: ReportType) => void;
   onForecasts: () => void;
 }) {
+  const row = (x: MenuKey) => {
+    const isForecast = x === 'forecasts';
+    if (!isForecast && !p.types.includes(x)) return [];
+    return (
+      <ListItem
+        key={x}
+        before={<ToneIcon {...LOOK[x]} />}
+        title={isForecast ? t.staffForecasts.title : r.titles[x]}
+        subtitle={isForecast && !p.money ? c.hints.forecastsNoMoney : c.hints[x]}
+        chevron
+        selected={x === p.current}
+        onClick={() => (isForecast ? p.onForecasts() : p.onOpen(x))}
+      />
+    );
+  };
   return (
     <Screen title={c.title}>
-      <Section>
-        {p.types.map((x) => (
-          <ListItem
-            key={x}
-            title={r.titles[x]}
-            subtitle={c.hints[x]}
-            chevron
-            onClick={() => p.onOpen(x)}
-          />
-        ))}
-        <ListItem
-          title={t.staffForecasts.title}
-          subtitle={t.staffForecasts.hint}
-          chevron
-          onClick={p.onForecasts}
-        />
-      </Section>
+      <Pair
+        left={<Section>{GROUPS.daily.flatMap(row)}</Section>}
+        right={<Section>{GROUPS.rare.flatMap(row)}</Section>}
+      />
     </Screen>
   );
 }

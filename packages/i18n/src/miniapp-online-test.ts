@@ -1,9 +1,6 @@
 /** Mini App — oʻquvchining onlayn testlari (M-STU-06/07/08, T-275). */
 export const onlineTestMessages = {
   onlineTest: {
-    entry: 'Onlayn testlar',
-    entryHint: 'Ochiq testlarni topshirish va natijalar',
-    listTitle: 'Onlayn testlar',
     empty: 'Hozircha onlayn test yoʻq',
     emptyHint: 'Ustoz test ochganda shu yerda va botda koʻrinadi.',
     open: 'Ochiq',
@@ -57,5 +54,14 @@ export const onlineTestMessages = {
     reviewAfterClose: 'Toʻgʻri javoblar test yopilgach koʻrinadi',
     notStarted: 'Siz bu testni boshlamagansiz',
     openFile: 'Savollarni ochish',
+    /** T-564: «Testlar» sahifasi. */
+    openTest: 'Ochiq test',
+    youSubmitted: 'Topshirdingiz',
+    stillOpen: '{until} ochiq',
+    seeResult: 'Natijani koʻrish',
+    resultShort: 'Natija',
+    previous: 'Oldingi testlar',
+    myResult: 'natijam',
+    paperFailed: 'Qogʻoz testlar yuklanmadi',
   },
 } as const;

@@ -65,10 +65,11 @@ export const distinct = (values: readonly (string | null | undefined)[]): string
 const groupIdsOf = (f: AnnForm): string[] =>
   f.targetType === 'group' ? (f.groupIds.length ? f.groupIds : f.targetId ? [f.targetId] : []) : [];
 
-export function useAnnouncements() {
+export function useAnnouncements(enabled = true) {
   const api = useApi();
   return useQuery({
     queryKey: [...KEY, 'list'],
+    enabled,
     queryFn: async () =>
       (await api.request<{ items: AnnouncementItem[] }>('/announcements?limit=50')).items,
   });
@@ -82,7 +83,7 @@ export function useAnnouncementStats(id: string) {
   });
 }
 
-export function useAudience(f: AnnForm) {
+export function useAudience(f: AnnForm, enabled = true) {
   const api = useApi();
   const q = new URLSearchParams({ targetType: f.targetType, recipients: f.recipients });
   const groups = groupIdsOf(f);
@@ -93,7 +94,7 @@ export function useAudience(f: AnnForm) {
   return useQuery({
     queryKey: [...KEY, 'audience', q.toString()],
     queryFn: () => api.request<AnnouncementPreviewResponse>(`/announcements/preview?${q}`),
-    enabled: annTargetReady(f),
+    enabled: enabled && annTargetReady(f),
   });
 }
 

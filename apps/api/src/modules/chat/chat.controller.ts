@@ -12,11 +12,15 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
+  type ChatInbox,
   type ChatListQuery,
   ChatListQuerySchema,
   type ChatPeopleQuery,
   ChatPeopleQuerySchema,
   type ChatPerson,
+  type ChatSendManyRequest,
+  type ChatSendManyResult,
+  ChatSendManySchema,
   type ChatSendRequest,
   ChatSendSchema,
   type ChatThread,
@@ -28,7 +32,10 @@ import { NoAudit } from '../../common/audit/audit.decorator.js';
 import { Authenticated } from '../../common/decorators/access.decorators.js';
 import { ZodBody, ZodQuery } from '../../common/decorators/zod.decorators.js';
 import { auditContext, CurrentUser, type RequestUser } from '../auth/index.js';
+import { ChatBroadcastService } from './chat-broadcast.service.js';
+import { ChatFileService } from './chat-file.service.js';
 import { ChatMediaService } from './chat-media.service.js';
+import { ChatRosterService } from './chat-roster.service.js';
 import { ChatViewService } from './chat-view.service.js';
 import { ChatService } from './chat.service.js';
 
@@ -45,8 +52,20 @@ export class ChatController {
     @Inject(ChatService) private readonly chat: ChatService,
     @Inject(ChatViewService) private readonly view: ChatViewService,
     @Inject(ChatMediaService) private readonly media: ChatMediaService,
+    @Inject(ChatFileService) private readonly files: ChatFileService,
+    @Inject(ChatRosterService) private readonly roster: ChatRosterService,
+    @Inject(ChatBroadcastService) private readonly broadcast: ChatBroadcastService,
   ) {}
 
+  @Get('inbox')
+  @Authenticated()
+  @NoAudit('GET')
+  @ApiOperation({ summary: 'FR-MSG-3: «Xabarlar» — botga kirgan har kim, guruhi va teglari bilan' })
+  inbox(@CurrentUser() user: RequestUser): Promise<ChatInbox> {
+    return this.roster.inbox(user);
+  }
+
+  /** Eski Mini App va web panel uchun; yangi roʻyxat — `GET /chat/inbox`. */
   @Get('threads')
   @Authenticated()
   @NoAudit('GET')
@@ -104,10 +123,24 @@ export class ChatController {
       ctx: auditContext(req),
       actor: user,
       ownerId: userId,
-      content: { text: body.text, media: null },
+      content: await this.files.contentOf(user.id, body),
       channel,
+      key: body.key,
     });
     return this.view.thread(user, userId);
+  }
+
+  @Post('messages')
+  @HttpCode(HttpStatus.OK)
+  @Authenticated()
+  @NoAudit('ChatService.deliver ichida (chat.reply, har biriga)')
+  @ApiOperation({ summary: 'FR-MSG-2: tanlanganlarning har biriga xabar' })
+  sendMany(
+    @CurrentUser() user: RequestUser,
+    @ZodBody(ChatSendManySchema) body: ChatSendManyRequest,
+    @Req() req: FastifyRequest,
+  ): Promise<ChatSendManyResult> {
+    return this.broadcast.send(auditContext(req), user, body, user.sessionId ? 'web' : 'app');
   }
 
   @Post('threads/:userId/handled')

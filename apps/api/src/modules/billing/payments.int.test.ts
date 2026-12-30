@@ -1,5 +1,13 @@
 import type { PaymentDetail, PublicReceipt, RoleCode, StudentLedgerSummary } from '@lg/contracts';
-import { closeDb, createDb, type Database, payments, receipts, seed } from '@lg/db';
+import {
+  closeDb,
+  createDb,
+  type Database,
+  idempotencyKeys,
+  payments,
+  receipts,
+  seed,
+} from '@lg/db';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { tokensForAllRoles } from '../../test/role-tokens.js';
@@ -146,6 +154,31 @@ describe('Payments API (T-204, FR-PAY-2, 6, BR-11, 12, 19)', () => {
         .from(payments)
         .where(eq(payments.idempotencyKey, idemKey));
       expect(allWithKey.length).toBe(1);
+    });
+
+    it('BR-11: shu kalit boshqa kun bilan — eski toʻlov jim qaytmaydi (409)', async () => {
+      const own = (await call('POST', 'students', 'admin', { fullName: 'Kunli Oʻquvchi' })).json<{
+        id: string;
+      }>().id;
+      const body = {
+        studentId: own,
+        amount: '100000',
+        method: 'cash',
+        idempotencyKey: 'idem_test_key_day_1',
+        paidAt: '2026-10-05T12:00:00+05:00',
+      };
+      const first = await call('POST', 'billing/payments', 'admin', body);
+      expect(first.statusCode).toBe(201);
+      const same = await call('POST', 'billing/payments', 'admin', body);
+      expect(same.json<PaymentDetail>().id).toBe(first.json<PaymentDetail>().id);
+      // Saqlangan javob oʻchgan (24 soat yoki javob yozilmay qolgan) — toʻlovning oʻz kaliti toʻsadi
+      await db.delete(idempotencyKeys).where(eq(idempotencyKeys.key, body.idempotencyKey));
+      const other = await call('POST', 'billing/payments', 'admin', {
+        ...body,
+        paidAt: '2026-10-04T12:00:00+05:00',
+      });
+      expect(other.statusCode).toBe(409);
+      expect(other.json<{ code: string }>().code).toBe('IDEMPOTENCY_CONFLICT');
     });
 
     it('BR-11: shu kalit boshqa foydalanuvchi/boshqa oʻquvchi bilan — eski toʻlov qaytmaydi (409)', async () => {

@@ -1,206 +1,194 @@
 import type { PaymentMethod } from '@lg/contracts';
-import { formatMoney, formatPeriod, miniappMessages as t } from '@lg/i18n';
-import {
-  InlineButton,
-  ListItem,
-  MoneyInput,
-  MoneyText,
-  Section,
-  Segmented,
-  StateShell,
-  useMainButton,
-} from '@lg/ui-tg';
-import { CheckCircle2 } from 'lucide-react';
-import { useState } from 'react';
-import { type PayMonth, PayMonths, rangeText } from './pay-months.js';
+import { formatMoney, formatMonthList, miniappMessages as t } from '@lg/i18n';
+import { BigMoneyInput, InlineButton, PrimaryButton, Section, Segmented } from '@lg/ui-tg';
+import { CalendarDays, CheckCircle2, CircleCheck, UserPlus } from 'lucide-react';
+import { type ReactNode, useState } from 'react';
+import { dayText, untilText } from '../../data/day-text.js';
+import type { PayPreview } from '../../data/staff-pay.js';
+import { PayMonths, reachedPeriods } from './pay-months.js';
+import { PersonHead, ValueRow } from './pay-parts.js';
 
 const p = t.staffPay;
-const m = t.payMonths;
-export const PAY_METHODS = [
-  'cash',
-  'card',
-  'bank',
-  'other',
-] as const satisfies readonly PaymentMethod[];
+const c = t.payPanel;
 
-export interface PayPreview {
-  debt: bigint;
-  parts: readonly { period: string; amount: bigint; closes: boolean }[];
-  advance: bigint;
-  /** BR-40: shu summa yopadigan muddat va oy tugmalari. */
-  coverage?: { from: string; until: string | null; months: readonly PayMonth[] };
+/** Tasdiqlangan rasmda uchta usul; «Boshqa» eski toʻlovlarda koʻrinaveradi. */
+export const PAY_METHODS = ['cash', 'card', 'bank'] as const satisfies readonly PaymentMethod[];
+export type PayMethod = (typeof PAY_METHODS)[number];
+
+/** Guruhga kelgan kun qatori. */
+export interface StartRow {
+  id: string;
+  group: string;
+  startDate: string;
+  /** Hozirgina shu oynada tuzatildi. */
+  fixed: boolean;
 }
 
 export interface PayViewProps {
-  student: { name: string; code: string };
-  /** Server taqsimoti (BR-12); summa kiritilmagan bo'lsa ham qarz ko'rinadi. */
+  student: { name: string; group: string };
+  today: string;
+  /** Hisob: qarz va oylar; `null` — yuklanmoqda. */
   preview: PayPreview | null;
   amount: bigint | null;
-  method: PaymentMethod;
+  /** Summa qoʻlda yozilgan: oy bosilganda jimgina almashtirilmaydi. */
+  typed: boolean;
+  method: PayMethod;
+  /** Toʻlagan kun `YYYY-MM-DD`. */
+  day: string;
+  starts: readonly StartRow[];
   saving: boolean;
-  onAmount: (v: bigint | null) => void;
-  onMethod: (m: PaymentMethod) => void;
+  /** Hisob eng yangisi emas (soʻrov ketmoqda) — tugma band. */
+  stale: boolean;
+  /** Birinchi hisobi hali yozilyapti (T-527): «qarzi yoʻq» deyilmaydi. */
+  billingPending?: boolean;
+  /** Yangi summa muddati hisoblanmoqda. */
+  checking: boolean;
+  /** Xato — tugma ustida. */
+  notice?: ReactNode;
+  onAmount: (v: bigint | null, typed: boolean) => void;
+  onMethod: (m: PayMethod) => void;
+  onDay: () => void;
+  /** Sanani tuzatish — faqat `student.manage`. */
+  onStart?: ((id: string) => void) | undefined;
   onSave: () => void;
-  /** Yangi summa bo'yicha server javobi kutilmoqda. */
-  checking?: boolean;
 }
 
-/** Chekka yoziladigan muddat — pul haqiqatda yopadigan oylar (server, BR-40). */
-function coverLine(preview: PayPreview, checking: boolean): string | null {
-  const c = preview.coverage;
-  if (!c) return null;
-  if (checking) return m.coverWait;
-  return c.until
-    ? m.cover.replace('{range}', rangeText({ from: c.from, until: c.until }))
-    : m.coverNone;
+/** «31-dekabrgacha» — pul haqiqatda yopadigan muddat (server, BR-40). */
+function coverRow(v: PayViewProps) {
+  const until = v.preview?.until;
+  if (v.checking) return { title: t.payMonths.coverWait, subtitle: c.closes };
+  if (until) return { title: untilText(until, v.today), subtitle: c.closes };
+  return { title: t.payMonths.coverNoneTitle, subtitle: t.payMonths.coverNone };
 }
 
-function Allocation({ preview, checking }: { preview: PayPreview; checking: boolean }) {
-  if (preview.parts.length === 0 && preview.advance === 0n) return null;
+/** Kelgan kun qatorlari: ikki guruhda oʻqisa — guruh nomi bilan. */
+export function StartRows(v: {
+  rows: readonly StartRow[];
+  today: string;
+  onStart?: ((id: string) => void) | undefined;
+}) {
+  return v.rows.map((s) => (
+    <ValueRow
+      key={s.id}
+      icon={UserPlus}
+      tone="violet"
+      title={dayText(s.startDate, v.today)}
+      subtitle={[s.fixed ? c.startedFixed : c.started, v.rows.length > 1 && s.group]
+        .filter(Boolean)
+        .join(' · ')}
+      badge={s.fixed ? c.updated : undefined}
+      onChange={v.onStart && (() => v.onStart?.(s.id))}
+    />
+  ));
+}
+
+function amountHint(v: PayViewProps): string {
+  if (v.amount !== null || v.preview?.debt !== 0n) return c.amountHint;
+  return v.billingPending ? t.staffProfile.billing : p.noDebt;
+}
+
+/** «10-B matematika · noyabr va dekabr uchun». */
+function headLine(v: PayViewProps): string {
+  const periods = reachedPeriods(v.preview?.months ?? [], v.amount);
+  const months =
+    periods.length > 3
+      ? c.monthCount.replace('{n}', String(periods.length))
+      : periods.length > 0 && c.months.replace('{months}', formatMonthList(periods, v.today));
+  return [v.student.group, months].filter(Boolean).join(' · ');
+}
+
+/** Muddat, toʻlagan kun va kelgan kun qatorlari. */
+function Facts(v: PayViewProps) {
+  const { today } = v;
+  const day = dayText(v.day, today);
   return (
-    <Section title={p.allocation} footer={coverLine(preview, checking)}>
-      {preview.parts.map((x) => (
-        <ListItem
-          key={x.period}
-          title={formatPeriod(x.period)}
-          subtitle={x.closes ? p.closes : undefined}
-          after={<MoneyText amount={x.amount} />}
-        />
-      ))}
-      {preview.advance > 0n && (
-        <ListItem title={p.advance.replace('{amount}', formatMoney(preview.advance))} />
+    <Section>
+      {v.amount !== null && v.preview && (
+        <ValueRow icon={CircleCheck} tone="green" {...coverRow(v)} />
       )}
+      <ValueRow
+        icon={CalendarDays}
+        tone="blue"
+        title={v.day === today ? c.today.replace('{date}', day) : day}
+        subtitle={c.paidDay}
+        onChange={v.onDay}
+      />
+      <StartRows rows={v.starts} today={today} onStart={v.onStart} />
     </Section>
   );
 }
 
-/** Qarz; «Qarzni to'liq» — bir necha oylik qarzda (bitta oy — oy tugmasining o'zi). */
-function DebtBox(props: { debt: bigint; showAll: boolean; onAll: () => void }) {
-  const { debt } = props;
+/**
+ * «Toʻladi» oynasi (T-560; T-131, T-529): summa → usul → oy → kunlar → «Toʻlov olish». Summa,
+ * muddat va oylar — serverdan (BR-12, BR-40); tugmada summa yozilgani uchun alohida tasdiq yoʻq.
+ */
+export function PayView(v: PayViewProps) {
+  const { preview, amount } = v;
+  const [target, setTarget] = useState<string | null>(null);
   return (
     <>
-      <div className={`flex flex-col gap-1 rounded-xl p-4 ${debt > 0n ? 'bg-danger-bg' : 'bg-bg'}`}>
-        <span className="text-sm text-text-muted">{p.debt}</span>
-        {debt > 0n ? (
-          <MoneyText amount={debt} owed className="text-2xl font-bold" />
-        ) : (
-          <span className="text-sm text-text">{p.noDebt}</span>
-        )}
-      </div>
-      {debt > 0n && props.showAll && (
-        <div className="px-1">
-          <InlineButton onClick={props.onAll}>
-            {p.payDebt.replace('{amount}', formatMoney(debt))}
-          </InlineButton>
-        </div>
-      )}
-    </>
-  );
-}
-
-/** Summa qo'lda yozilganmi va qaysi oy bosilgani: yozilgan summa jimgina almashtirilmaydi. */
-function useAmountSource({ amount, onAmount }: PayViewProps) {
-  const [typed, setTyped] = useState(amount !== null);
-  const [target, setTarget] = useState<string | null>(null);
-  return {
-    typed,
-    target,
-    setTarget,
-    type: (v: bigint | null) => {
-      setTyped(v !== null);
-      setTarget(null);
-      onAmount(v);
-    },
-    fill: (v: bigint) => {
-      setTyped(false);
-      onAmount(v);
-    },
-    fillDebt: (v: bigint) => {
-      setTyped(false);
-      setTarget(null);
-      onAmount(v);
-    },
-  };
-}
-
-/** MS-07 To'lov kiritish (T-131): oy yoki summa → usul → MainButton; taqsimot — serverdan. */
-export function PayView(props: PayViewProps) {
-  const { student, preview, amount, method } = props;
-  const src = useAmountSource(props);
-  const has = amount !== null && amount > 0n;
-  const debt = preview?.debt ?? 0n;
-  const months = preview?.coverage?.months ?? [];
-  useMainButton({
-    text: p.save.replace('{amount}', has ? formatMoney(amount) : ''),
-    onClick: props.onSave,
-    loading: props.saving,
-    visible: has,
-  });
-  return (
-    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
-      <header className="px-1">
-        <h1 className="text-2xl font-bold text-text">{student.name}</h1>
-        <p className="text-sm text-text-muted">{student.code}</p>
-      </header>
-      <DebtBox
-        debt={debt}
-        showAll={amount !== debt && months.filter((x) => x.billed).length !== 1}
-        onAll={() => src.fillDebt(debt)}
+      <PersonHead name={v.student.name} subtitle={headLine(v)} />
+      <BigMoneyInput
+        label={c.amount}
+        value={amount}
+        hint={amountHint(v)}
+        onChange={(x) => {
+          setTarget(null);
+          v.onAmount(x, x !== null);
+        }}
+      />
+      <Segmented
+        label={c.method}
+        value={v.method}
+        options={PAY_METHODS.map((x) => ({ value: x, label: p.methods[x] }))}
+        onChange={v.onMethod}
       />
       <PayMonths
-        months={months}
+        months={preview?.months ?? []}
         amount={amount}
-        typed={src.typed}
-        target={src.target}
-        onTarget={src.setTarget}
-        onFill={src.fill}
+        typed={v.typed}
+        target={target}
+        onTarget={setTarget}
+        onFill={(x) => v.onAmount(x, false)}
       />
-      <MoneyInput label={p.amount} value={amount} onChange={src.type} />
-      <Segmented
-        label={p.method}
-        value={method}
-        options={PAY_METHODS.map((x) => ({ value: x, label: p.methods[x] }))}
-        onChange={props.onMethod}
-      />
-      {amount !== null && preview && (
-        <Allocation preview={preview} checking={props.checking === true} />
-      )}
-    </main>
+      <Facts {...v} />
+      <div className="empty:hidden [&>p]:mx-0 [&>p]:mt-0">{v.notice}</div>
+      <PrimaryButton onClick={v.onSave} disabled={amount === null || v.saving || v.stale}>
+        {amount === null ? c.takeEmpty : c.take.replace('{amount}', formatMoney(amount))}
+      </PrimaryButton>
+    </>
   );
 }
 
 const receiptText = (notified: number | undefined): string =>
   notified === undefined ? p.receiptSaved : notified === 0 ? p.receiptNoParent : p.receipt;
 
-/** Saqlangandan keyin: chek raqami, PDF, MainButton «Tayyor» (kartochkaga qaytadi). */
-export function PayDoneView({
-  receipt,
-  cover,
-  notified,
-  onReceipt,
-  onFinish,
-}: {
+/** Saqlangandan keyin: chek raqami, muddat, PDF, «Tayyor». */
+export function PayDoneView(v: {
+  title: string;
   receipt: string;
   /** Chekdagi muddat. */
   cover?: string | null;
   /** Chek botda yetgan ota-onalar soni (`0` — hech kimga; yoʻq — xabar yuborilmagan, T-568). */
-  notified?: number;
+  notified?: number | undefined;
   onReceipt: () => void;
   onFinish: () => void;
 }) {
-  useMainButton({ text: p.finish, onClick: onFinish });
   return (
-    <StateShell
-      icon={<CheckCircle2 className="size-10 text-success" aria-hidden />}
-      title={p.done}
-      hint={[
-        cover && m.covered.replace('{range}', cover),
-        receiptText(notified).replace('{no}', receipt),
-      ]
-        .filter(Boolean)
-        .join('. ')}
-    >
-      <InlineButton onClick={onReceipt}>{p.openReceipt}</InlineButton>
-    </StateShell>
+    <div role="status" className="flex flex-col items-center gap-2 pt-3 text-center">
+      <CheckCircle2 className="size-12 text-success" aria-hidden />
+      <h2 className="text-lg font-semibold text-text">{p.done}</h2>
+      <p className="text-base text-text">{v.title}</p>
+      <p className="text-[15px] text-text-muted">
+        {[
+          v.cover && t.payMonths.covered.replace('{range}', v.cover),
+          receiptText(v.notified).replace('{no}', v.receipt),
+        ]
+          .filter(Boolean)
+          .join('. ')}
+      </p>
+      <InlineButton onClick={v.onReceipt}>{p.openReceipt}</InlineButton>
+      <PrimaryButton onClick={v.onFinish}>{p.finish}</PrimaryButton>
+    </div>
   );
 }

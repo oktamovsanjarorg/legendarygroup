@@ -14,7 +14,7 @@ export function OralCard({ items }: { items?: readonly OralResultItem[] }) {
   if (!items || items.length === 0) return null;
   const passed = items.filter((x) => x.passed).length;
   return (
-    <section className="flex flex-col gap-3 rounded-2xl bg-bg p-4">
+    <section className="flex flex-col gap-3 rounded-2xl bg-bg p-4 desk:border desk:border-border">
       <h2 className="px-1 text-[15px] font-semibold text-text-muted">{t.oral.resultsTitle}</h2>
       <p className="flex items-baseline justify-between gap-3">
         <span className="text-2xl font-bold text-text">

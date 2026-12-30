@@ -1,213 +1,251 @@
+import type { EnrollmentDatesResult } from '@lg/contracts';
 import { formatMoney, miniappMessages as t } from '@lg/i18n';
-import { TelegramProvider } from '@lg/ui-tg';
-import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { PayMonth } from './pay-months.js';
-import { PayDoneView, type PayPreview, PayView, type PayViewProps } from './pay.js';
+import { untilText } from '../../data/day-text.js';
+import { datesRows } from '../../data/staff-dates.js';
+import { type PayPreview, suggestedAmount } from '../../data/staff-pay.js';
+import { DEC, debtPreview, JAN, payMonth } from './pay-mock.js';
+import { PayDoneView, PayView, type PayViewProps } from './pay.js';
 
 afterEach(cleanup);
-const wrap = (wa: FakeWebApp, ui: ReactNode) =>
-  render(<TelegramProvider webApp={wa}>{ui}</TelegramProvider>);
-
-const PREVIEW: PayPreview = {
-  debt: 1200000n,
-  parts: [
-    { period: '2026-10', amount: 600000n, closes: true },
-    { period: '2026-11', amount: 600000n, closes: true },
-  ],
-  advance: 0n,
-};
+const c = t.payPanel;
+const m = t.payMonths;
+const TODAY = '2026-12-26';
 
 const props = (over: Partial<PayViewProps> = {}): PayViewProps => ({
-  student: { name: 'Karimov Aziz', code: 'LG-10001' },
-  preview: PREVIEW,
-  amount: null,
+  student: { name: 'Hakimov Doston', group: '10-B' },
+  today: TODAY,
+  preview: debtPreview(),
+  amount: 650_000n,
+  typed: false,
   method: 'cash',
+  day: TODAY,
+  starts: [{ id: 'e1', group: '10-B', startDate: '2026-11-03', fixed: false }],
   saving: false,
+  stale: false,
+  checking: false,
   onAmount: vi.fn(),
   onMethod: vi.fn(),
+  onDay: vi.fn(),
+  onStart: vi.fn(),
   onSave: vi.fn(),
   ...over,
 });
+const take = () => screen.getByRole<HTMLButtonElement>('button', { name: /^Toʻlov olish/ });
+const btn = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}`) });
+const pressed = (name: string) => btn(name).getAttribute('aria-pressed');
+const input = () => screen.getByLabelText<HTMLInputElement>(c.amount);
 
-describe('MS-07 toʻlov kiritish (T-131, BR-12)', () => {
-  it('summa yoʻq — MainButton yashirin; qarz koʻrinadi; «qarzni toʻliq» summani qoʻyadi', () => {
-    const wa = createFakeWebApp();
+describe('Toʻlov oynasi (T-560, BR-12, BR-40)', () => {
+  it('summa, muddat, toʻlagan va kelgan kuni; tugmada summa; bosilsa — saqlash', () => {
     const p = props();
-    wrap(wa, <PayView {...p} />);
-    expect(wa.MainButton.params.is_visible).toBe(false);
-    // T-530: «Qarz» yozuvi yonida — minussiz.
-    expect(screen.getByText('Qarz').parentElement?.textContent).toBe(
-      `Qarz${formatMoney(1200000n)}`,
-    );
-    fireEvent.click(screen.getByRole('button', { name: /^Qarzni/ }));
-    expect(p.onAmount).toHaveBeenCalledWith(1200000n);
-  });
-
-  it('summa bor — MainButton summa bilan, bosilsa saqlaydi; taqsimot oylar boʻyicha', () => {
-    const wa = createFakeWebApp();
-    const p = props({ amount: 600000n });
-    wrap(wa, <PayView {...p} />);
-    expect(wa.MainButton.params).toMatchObject({
-      is_visible: true,
-      text: `Saqlash · ${formatMoney(600000n)}`,
-    });
-    wa.MainButton.click();
+    render(<PayView {...p} />);
+    expect(input().value).toBe(formatMoney(650_000n, { withCurrency: false }));
+    expect(screen.getByText('10-B · dekabr uchun')).toBeTruthy();
+    expect(screen.getByText('31-dekabrgacha')).toBeTruthy();
+    expect(screen.getByText('Bugun, 26-dekabr')).toBeTruthy();
+    expect(screen.getByText('3-noyabr')).toBeTruthy();
+    expect(take().textContent).toBe(`Toʻlov olish · ${formatMoney(650_000n)}`);
+    fireEvent.click(take());
     expect(p.onSave).toHaveBeenCalledOnce();
-    expect(screen.getAllByText('yopiladi')).toHaveLength(2);
   });
 
-  it('usul tanlash — Terminal → card', () => {
-    const wa = createFakeWebApp();
+  it('kunlarni oʻzgartirish; `student.manage` boʻlmasa kelgan kunida tugma yoʻq', () => {
     const p = props();
-    wrap(wa, <PayView {...p} />);
+    const { rerender } = render(<PayView {...p} />);
+    fireEvent.click(btn('Bugun, 26-dekabr: '));
+    expect(p.onDay).toHaveBeenCalledOnce();
+    fireEvent.click(btn('3-noyabr: '));
+    expect(p.onStart).toHaveBeenCalledWith('e1');
+    rerender(<PayView {...p} onStart={undefined} />);
+    expect(screen.queryByRole('button', { name: /^3-noyabr/ })).toBeNull();
+  });
+
+  it.each([
+    ['toʻlov ketyapti', { saving: true }],
+    ['hisob yangilanyapti', { stale: true }],
+    ['summa yoʻq', { amount: null }],
+  ])('BR-11: %s — tugma band', (_, over) => {
+    render(<PayView {...props(over)} />);
+    expect(take().disabled).toBe(true);
+  });
+
+  it('usullar: Naqd, Karta, Bank', () => {
+    const p = props();
+    render(<PayView {...p} />);
+    expect(screen.getAllByRole('radio').map((r) => r.textContent)).toEqual([
+      'Naqd',
+      'Karta',
+      'Bank',
+    ]);
     fireEvent.click(screen.getByRole('radio', { name: 'Karta' }));
     expect(p.onMethod).toHaveBeenCalledWith('card');
   });
 
-  it('saqlanmoqda — MainButton bloklangan (ikki marta bosish = bitta toʻlov)', () => {
-    const wa = createFakeWebApp();
-    wrap(wa, <PayView {...props({ amount: 600000n, saving: true })} />);
-    expect(wa.MainButton.params.is_active).toBe(false);
-  });
-
-  it('qarz yoʻq — «Oldindan toʻlangan» izohi', () => {
-    wrap(
-      createFakeWebApp(),
-      <PayView {...props({ preview: { ...PREVIEW, debt: 0n, parts: [] } })} />,
+  it('qarz yoʻq — summa boʻsh, oy tanlash taklif qilinadi', () => {
+    render(
+      <PayView {...props({ amount: null, preview: debtPreview({ debt: 0n, months: [JAN] }) })} />,
     );
-    expect(screen.getByText(/«Oldindan toʻlangan»/)).toBeTruthy();
+    expect(screen.getByText(t.staffPay.noDebt)).toBeTruthy();
+    expect(btn('\\+ Yanvar')).toBeTruthy();
   });
 
-  it('saqlandi — chek raqami, PDF, MainButton «Tayyor»', () => {
-    const wa = createFakeWebApp();
-    const onReceipt = vi.fn();
-    const onFinish = vi.fn();
-    wrap(wa, <PayDoneView receipt="LG-2026-000123" onReceipt={onReceipt} onFinish={onFinish} />);
-    expect(screen.getByText(/LG-2026-000123/)).toBeTruthy();
-    fireEvent.click(screen.getByText(t.staffPay.openReceipt));
-    expect(onReceipt).toHaveBeenCalledOnce();
-    wa.MainButton.click();
-    expect(onFinish).toHaveBeenCalledOnce();
-  });
-
-  it('ota-ona botga ulanmagan — «yuborildi» deyilmaydi', () => {
-    const wa = createFakeWebApp();
-    const noop = () => undefined;
-    wrap(wa, <PayDoneView receipt="LG-1" notified={0} onReceipt={noop} onFinish={noop} />);
-    expect(screen.queryByText(/ota-onaga yuborildi/)).toBeNull();
-    expect(screen.getByText(/botga ulanmagan/)).toBeTruthy();
+  it('BR-40: yangi summa muddati hisoblanayotganda eskisi chiqmaydi; yetmasa — aytiladi', () => {
+    const { rerender } = render(<PayView {...props({ checking: true })} />);
+    expect(screen.getByText(m.coverWait)).toBeTruthy();
+    expect(screen.queryByText('31-dekabrgacha')).toBeNull();
+    rerender(<PayView {...props({ preview: debtPreview({ until: null }) })} />);
+    expect(screen.getByText(m.coverNoneTitle)).toBeTruthy();
   });
 });
 
-const month = (period: string, last: string, toClose: bigint, billed: boolean): PayMonth => ({
-  period,
-  from: `${period}-01`,
-  until: `${period}-${last}`,
-  billed,
-  left: 650_000n,
-  toClose,
-});
-const DEC = month('2026-12', '31', 650_000n, true);
-const JAN = month('2027-01', '31', 1_300_000n, false);
-const FEB = month('2027-02', '28', 1_950_000n, false);
-const MAR = month('2027-03', '31', 2_600_000n, false);
-
-describe('MS-07 qaysi oy uchun (T-529, BR-40, BR-12)', () => {
-  const m = t.payMonths;
-  const debtPreview = (months: readonly PayMonth[], until: string | null = null): PayPreview => ({
-    debt: 650_000n,
-    parts: [{ period: '2026-12', amount: 650_000n, closes: true }],
-    advance: 0n,
-    coverage: { from: '2026-12-01', until, months },
-  });
-  function Form({ preview, start = null }: { preview: PayPreview; start?: bigint | null }) {
-    const [amount, setAmount] = useState<bigint | null>(start);
-    return <PayView {...props({ amount, preview, onAmount: setAmount })} />;
+describe('Qaysi oy uchun (T-529, BR-12)', () => {
+  function Form({ preview, start }: { preview: PayPreview; start: bigint | null }) {
+    const [own, setOwn] = useState({ amount: start, typed: start !== null });
+    return (
+      <PayView
+        {...props({ ...own, preview, onAmount: (amount, typed) => setOwn({ amount, typed }) })}
+      />
+    );
   }
-  const open = (preview = debtPreview([DEC, JAN, FEB, MAR]), start: bigint | null = null) => {
-    const wa = createFakeWebApp();
-    wrap(wa, <Form preview={preview} start={start} />);
-    return wa;
-  };
-  const btn = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}`) });
-  const pressed = (name: string) => btn(name).getAttribute('aria-pressed');
-  const input = () => screen.getByLabelText<HTMLInputElement>(t.staffPay.amount);
+  const open = (start: bigint | null = null, preview = debtPreview()) =>
+    render(<Form preview={preview} start={start} />);
 
-  it('sana maydoni yoʻq; «Dekabr» bosilsa summa qoʻyiladi va oy belgilanadi', () => {
-    const wa = open();
-    expect(document.querySelector('input[type="date"]')).toBeNull();
+  it('«Dekabr» bosilsa summa qoʻyiladi va oy belgilanadi', () => {
+    open();
     fireEvent.click(btn('Dekabr'));
-    expect(wa.MainButton.params.text).toBe(`Saqlash · ${formatMoney(650_000n)}`);
-    expect([pressed('Dekabr'), pressed('Yanvar')]).toEqual(['true', 'false']);
+    expect(take().textContent).toContain(formatMoney(650_000n));
+    expect([pressed('Dekabr'), pressed('\\+ Yanvar')]).toEqual(['true', 'false']);
     expect(screen.queryByRole('status')).toBeNull();
   });
 
-  it('BR-12: dekabr qarzi turib «Yanvar» — «Avval dekabr yopiladi», summa ikkala oy uchun', () => {
-    const wa = open();
-    fireEvent.click(btn('Yanvar'));
+  it('dekabr qarzi turib «+ Yanvar» — «Avval dekabr yopiladi», summa ikkala oy uchun', () => {
+    open();
+    fireEvent.click(btn('\\+ Yanvar'));
     expect(screen.getByRole('status').textContent).toBe('Avval dekabr yopiladi, keyin yanvar.');
-    expect(wa.MainButton.params.text).toBe(`Saqlash · ${formatMoney(1_300_000n)}`);
+    expect(take().textContent).toContain(formatMoney(1_300_000n));
     expect([pressed('Dekabr'), pressed('Yanvar')]).toEqual(['true', 'true']);
+    expect(screen.getByText('10-B · dekabr va yanvar uchun')).toBeTruthy();
   });
 
   it('yozilgan summa jimgina almashmaydi: nega yetmasligi aytiladi, tugma bilan oʻzgaradi', () => {
-    const wa = open(undefined, 650_000n);
-    fireEvent.click(btn('Yanvar'));
-    expect(wa.MainButton.params.text).toBe(`Saqlash · ${formatMoney(650_000n)}`);
-    expect([pressed('Dekabr'), pressed('Yanvar')]).toEqual(['true', 'false']);
+    open(650_000n);
+    fireEvent.click(btn('\\+ Yanvar'));
+    expect(take().textContent).toContain(formatMoney(650_000n));
     expect(screen.getByRole('status').textContent).toContain(m.first.replace('{first}', 'dekabr'));
     fireEvent.click(btn('Summani'));
-    expect(wa.MainButton.params.text).toBe(`Saqlash · ${formatMoney(1_300_000n)}`);
+    expect(take().textContent).toContain(formatMoney(1_300_000n));
   });
 
   it('qisman summa — oy «qisman»; koʻproq summada tanlangan oyga yetarlisi aytiladi', () => {
     open();
     fireEvent.change(input(), { target: { value: '300000' } });
     expect(pressed('Dekabr')).toBe('mixed');
-    expect(btn('Dekabr').textContent).toContain(m.partial);
+    expect(btn('Dekabr').textContent).toBe('Dekabr (qisman)');
     fireEvent.change(input(), { target: { value: '1300000' } });
     fireEvent.click(btn('Dekabr'));
     expect(screen.getByRole('status').textContent).toContain('Summa koʻproq');
   });
 
   it('bir necha oy oldindan: «Yana oylar» ochadi, uzoq oy tanlanadi', () => {
-    const wa = open();
-    expect(screen.queryByRole('button', { name: /^Mart/ })).toBeNull();
+    open();
+    expect(screen.queryByRole('button', { name: /Mart$/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: m.more }));
-    fireEvent.click(btn('Mart'));
-    expect(wa.MainButton.params.text).toBe(`Saqlash · ${formatMoney(2_600_000n)}`);
+    fireEvent.click(btn('\\+ Mart'));
+    expect(take().textContent).toContain(formatMoney(2_600_000n));
   });
 
-  it('BR-40: chekka yoziladigan muddat — serverdan; javob kutilayotganda eskisi chiqmaydi', () => {
-    const preview = debtPreview([DEC, JAN], '2026-12-31');
-    const wa = createFakeWebApp();
-    const { rerender } = wrap(wa, <PayView {...props({ amount: 650_000n, preview })} />);
-    expect(screen.getByText('Chekda yoziladi: 01.12.2026 — 31.12.2026')).toBeTruthy();
-    rerender(
-      <TelegramProvider webApp={wa}>
-        <PayView {...props({ amount: 1_300_000n, preview, checking: true })} />
-      </TelegramProvider>,
-    );
-    expect(screen.getByText(m.coverWait)).toBeTruthy();
+  it('bir nomli ikki oy — keyingisi yili bilan', () => {
+    const next = payMonth('2027-12', '31', 8_450_000n, false);
+    open(null, debtPreview({ months: [DEC, JAN, next] }));
+    expect(btn('\\+ Dekabr 2027')).toBeTruthy();
   });
+});
 
-  it('bir nomli ikki oy — keyingisi yili bilan; «Qarzni toʻliq» faqat bir necha oylik qarzda', () => {
-    open(debtPreview([DEC, JAN, month('2027-12', '31', 8_450_000n, false)]));
-    expect(screen.getByText('Dekabr')).toBeTruthy();
-    expect(btn('Dekabr 2027')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /^Qarzni/ })).toBeNull();
+describe('Taklif qilinadigan summa (BR-12)', () => {
+  const NOV = { ...payMonth('2026-11', '30', 650_000n, true) };
+  const two = debtPreview({
+    debt: 1_300_000n,
+    months: [NOV, { ...DEC, toClose: 1_300_000n }, { ...JAN, toClose: 1_950_000n }],
   });
+  it('koʻrilayotgan oygacha qarz; oy berilmasa — butun qarz', () => {
+    expect(suggestedAmount(two, { period: '2026-11' })).toBe(650_000n);
+    expect(suggestedAmount(two, { period: '2026-12' })).toBe(1_300_000n);
+    expect(suggestedAmount(two)).toBe(1_300_000n);
+  });
+  it('qarz qolmagan — boʻsh: hozirgina toʻlagandan yana olinmaydi; «oldindan» — keyingi oy', () => {
+    const paid = debtPreview({ debt: 0n, months: [{ ...JAN, toClose: 650_000n }] });
+    expect(suggestedAmount(paid, { period: '2026-12' })).toBeNull();
+    expect(suggestedAmount(paid, { ahead: true })).toBe(650_000n);
+  });
+});
 
-  it('saqlandi — chekdagi muddat koʻrinadi', () => {
-    const noop = () => undefined;
+it('muddat matni: yaqin yil — yilsiz, bir yildan uzoq — yili bilan', () => {
+  expect(untilText('2027-01-31', TODAY)).toBe('31-yanvargacha');
+  expect(untilText('2028-01-31', TODAY)).toBe('2028-yil 31-yanvargacha');
+});
+
+describe('Kelgan kun tuzatilsa: eski va yangi hisob (BR-51)', () => {
+  const none = { before: '0', after: '0' };
+  const res = (over: Partial<EnrollmentDatesResult>): EnrollmentDatesResult => ({
+    months: [{ period: '2026-12', before: '800000', after: '492000' }],
+    debt: { before: '800000', after: '492000' },
+    advance: none,
+    repriced: false,
+    ...over,
+  });
+  const labels = (r: EnrollmentDatesResult) => datesRows(r, TODAY).map((x) => x.label);
+
+  it('bitta oy, qarz shu oyniki — bitta qator «Dekabr qarzi»', () => {
+    expect(datesRows(res({}), TODAY)).toMatchObject([
+      { label: 'Dekabr qarzi', before: 800_000n, after: 492_000n, main: true },
+    ]);
+  });
+  it('bir necha oy — har biri alohida, keyin jami qarz', () => {
+    const months = [
+      { period: '2026-11', before: '800000', after: '0' },
+      { period: '2026-12', before: '800000', after: '492000' },
+    ];
+    expect(labels(res({ months, debt: { before: '1600000', after: '492000' } }))).toEqual([
+      'Noyabr hisobi',
+      'Dekabr hisobi',
+      'Jami qarz',
+    ]);
+  });
+  it('toʻlab boʻlgan — hisob kamayadi, ortiqchasi avansga', () => {
+    const r = res({ debt: none, advance: { before: '0', after: '308000' } });
+    expect(labels(r)).toEqual(['Dekabr hisobi', 'Ortiqcha toʻlov']);
+  });
+});
+
+describe('Toʻlov saqlandi', () => {
+  const noop = () => undefined;
+  it('kim, chek raqami, muddat, PDF, «Tayyor»', () => {
+    const onReceipt = vi.fn();
+    const onFinish = vi.fn();
     const cover = '01.12.2026 — 31.12.2026';
-    wrap(
-      createFakeWebApp(),
-      <PayDoneView receipt="LG-1" cover={cover} onReceipt={noop} onFinish={noop} />,
+    render(
+      <PayDoneView
+        title="Hakimov Doston"
+        receipt="LG-2026-000123"
+        cover={cover}
+        onReceipt={onReceipt}
+        onFinish={onFinish}
+      />,
     );
-    expect(screen.getByText(new RegExp(cover))).toBeTruthy();
+    expect(screen.getByText('Hakimov Doston')).toBeTruthy();
+    expect(screen.getByText(/LG-2026-000123/).textContent).toContain(cover);
+    fireEvent.click(screen.getByText(t.staffPay.openReceipt));
+    fireEvent.click(screen.getByText(t.staffPay.finish));
+    expect(onReceipt).toHaveBeenCalledOnce();
+    expect(onFinish).toHaveBeenCalledOnce();
+  });
+
+  it('ota-ona botga ulanmagan — «yuborildi» deyilmaydi', () => {
+    render(<PayDoneView title="A" receipt="LG-1" notified={0} onReceipt={noop} onFinish={noop} />);
+    expect(screen.queryByText(/ota-onaga yuborildi/)).toBeNull();
+    expect(screen.getByText(/botga ulanmagan/)).toBeTruthy();
   });
 });

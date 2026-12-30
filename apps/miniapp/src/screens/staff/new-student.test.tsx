@@ -50,7 +50,8 @@ describe('MS-04a Yangi oʻquvchi (Q-97)', () => {
     expect(wa.MainButton.params).toMatchObject({ is_visible: true, text: c.save });
     expect(screen.queryByLabelText(c.startDate)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /2-guruh/ }));
-    expect(screen.getByLabelText(c.selected)).toBeTruthy();
+    const pressed = screen.getByRole('button', { name: /2-guruh/ }).getAttribute('aria-pressed');
+    expect(pressed).toBe('true');
     expect(screen.getByLabelText(c.startDate)).toBeTruthy();
     wa.MainButton.click();
     expect(onSave).toHaveBeenCalledWith(
@@ -69,7 +70,6 @@ describe('MS-04a Yangi oʻquvchi (Q-97)', () => {
     );
     expect(wa.MainButton.params).toMatchObject({ is_visible: true, is_active: true });
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(screen.getByText(m.phoneHint)).toBeTruthy();
     act(() => wa.MainButton.click());
     expect(screen.getAllByRole('alert').map((x) => x.textContent)).toEqual([
       m.needName,
@@ -157,8 +157,8 @@ describe('MS-04a Yangi oʻquvchi (Q-97)', () => {
     const { rerender } = render(view(true));
     expect(screen.getByRole('radiogroup', { name: 'Dekabr uchun qancha toʻlaydi?' })).toBeTruthy();
     const radio = (name: RegExp) => screen.getByRole('radio', { name });
-    expect(radio(/Qolgan darslar.*3 ta dars.*103.000/).getAttribute('aria-checked')).toBe('true');
-    expect(radio(/Toʻliq oy.*450.000/).getAttribute('aria-checked')).toBe('false');
+    expect(radio(/103.000.*Qolgan 3 ta dars/).getAttribute('aria-checked')).toBe('true');
+    expect(radio(/450.000.*Toʻliq oy/).getAttribute('aria-checked')).toBe('false');
     expect(screen.getByText(/^Yanvardan har oy 450.000.soʻm\.$/)).toBeTruthy();
     expect(screen.queryByText(/3\/13/)).toBeNull();
     fireEvent.click(radio(/Toʻliq oy/));
@@ -192,7 +192,7 @@ describe('MS-04a Yangi oʻquvchi (Q-97)', () => {
       allowDuplicate: false,
     });
     // T-532: faqat «Toʻliq oy» yuboriladi; standart — maydonsiz (qolgan darslar)
-    expect(newStudentRequest(f, false, true).enrollment).toEqual({
+    expect(newStudentRequest(f, false, { firstMonthFull: true }).enrollment).toEqual({
       groupId: 'g1',
       startDate: TODAY,
       firstMonthFull: true,

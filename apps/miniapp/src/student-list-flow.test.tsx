@@ -125,7 +125,8 @@ describe('Oʻquvchilar (T-566)', () => {
         name: c.inviteLabel.replace('{name}', 'Boboyeva Rayhona'),
       }),
     );
-    expect(await screen.findByText('https://t.me/lg_bot?start=gi_x')).toBeTruthy();
+    const qr = t.invites.qr.replace('{name}', 'Boboyeva Rayhona');
+    expect(await screen.findByRole('img', { name: qr })).toBeTruthy();
     expect(calls.filter((x) => x.startsWith('POST /students/s2'))).toHaveLength(1);
   });
 

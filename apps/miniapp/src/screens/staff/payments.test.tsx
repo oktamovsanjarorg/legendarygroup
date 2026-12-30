@@ -75,6 +75,7 @@ describe('MS-24 Toʻlovlar (T-153)', () => {
   it('roʻyxat: toʻlaganlar; usul filtri; davomi; almashtirgichda sonlar', () => {
     const fns = { onMethod: vi.fn(), onOpen: vi.fn(), onMore: vi.fn(), onTab: vi.fn() };
     wrap(<PaymentsView {...base} items={paidItems} hasMore {...fns} />);
+    expect(screen.getAllByText('30-noyabrgacha').length).toBeGreaterThan(0);
     expect(screen.queryByText(/Valiyeva Lola/)).toBeNull();
     expect(screen.getByRole('radio', { name: `${c.tabs.unpaid} 2` })).toBeTruthy();
     fireEvent.click(screen.getByRole('radio', { name: `${c.tabs.cancelled} 1` }));
@@ -93,7 +94,10 @@ describe('MS-24 Toʻlovlar (T-153)', () => {
     expect(screen.getByText(/IELTS-1/)).toBeTruthy();
     expect(screen.queryByRole('radio', { name: t.staffPay.methods.card })).toBeNull();
     fireEvent.click(button(/Gʻaniyev Sardor/));
-    expect(onPay).toHaveBeenCalledWith('s2');
+    expect(onPay).toHaveBeenCalledWith({
+      id: 's2',
+      name: unpaidItems.find((x) => x.studentId === 's2')?.student,
+    });
   });
 
   it('toʻlamaganlar: ruxsat yoʻq — qator bosilmaydi; boʻsh holat bir gap', () => {

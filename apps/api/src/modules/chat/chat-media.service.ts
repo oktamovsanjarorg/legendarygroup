@@ -2,6 +2,7 @@ import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type { ChatMediaKind } from '@lg/contracts';
 import { AppException } from '../../common/errors/app.exception.js';
 import { EnvService } from '../../config/env.service.js';
+import { ChatFileService } from './chat-file.service.js';
 import { ChatRepository } from './chat.repository.js';
 import { type ChatActor, ChatService } from './chat.service.js';
 
@@ -16,7 +17,10 @@ const MIME: Record<ChatMediaKind, string> = {
 /** Bot API `getFile` — 20 MB gacha. */
 const TIMEOUT_MS = 30_000;
 
-/** ADR 0012 §6: media bizda saqlanmaydi — Telegram `file_id` orqali oqim bilan beriladi. */
+/**
+ * ADR 0012 §6: botdan kelgan media bizda saqlanmaydi — Telegram `file_id` orqali oqim bilan
+ * beriladi; ilovadan biriktirilgani (📎) — oʻz omborimizdan.
+ */
 @Injectable()
 export class ChatMediaService {
   private readonly api: string;
@@ -25,6 +29,7 @@ export class ChatMediaService {
   constructor(
     @Inject(ChatRepository) private readonly repo: ChatRepository,
     @Inject(ChatService) private readonly chat: ChatService,
+    @Inject(ChatFileService) private readonly uploads: ChatFileService,
     @Inject(EnvService) env: EnvService,
   ) {
     const base = env.get('TELEGRAM_API_URL');
@@ -39,11 +44,17 @@ export class ChatMediaService {
     viewer: { ownerId: string } | { staff: ChatActor },
   ): Promise<{ mime: string; data: Buffer }> {
     const m = await this.repo.findMessage(id);
-    if (!m?.mediaFileId || !m.mediaKind) throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
+    if (!m?.mediaKind) throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
     if ('ownerId' in viewer) {
       if (m.threadUserId !== viewer.ownerId)
         throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
     } else await this.chat.visibleOwner(viewer.staff, m.threadUserId);
+    if (m.fileId) {
+      const f = await this.uploads.read(m.fileId);
+      if (!f) throw new AppException(HttpStatus.NOT_FOUND, 'CHAT_MEDIA_UNAVAILABLE');
+      return { mime: f.mime, data: f.body };
+    }
+    if (!m.mediaFileId) throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
     const data = await this.download(m.mediaFileId);
     return { mime: MIME[m.mediaKind], data };
   }

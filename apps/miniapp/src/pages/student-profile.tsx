@@ -1,51 +1,46 @@
+import type { StudentListRow } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
+import { ListItem, Section } from '@lg/ui-tg';
 import { useNavigate } from '@tanstack/react-router';
+import { useState } from 'react';
+import { groupTeachers } from '../data/family-lessons.js';
 import { QueryView } from '../data/query-view.js';
-import { useCurrentStudent } from '../data/student-panel.js';
+import { useCurrentStudent, useStudentToday } from '../data/student-panel.js';
 import { useStudentGuardians } from '../data/student-profile.js';
-import { GuardianRows } from '../screens/student/profile-parts.js';
-import { StudentProfileView } from '../screens/student/profile.js';
 import { PARENT_SECTION_ID } from '../parent-bar.js';
-import { GuardianInviteBlock } from './guardian-invite.js';
+import { StudentProfileView } from '../screens/student/profile.js';
+import { CenterContactRow } from './center-contact.js';
+import { OwnGuardianSheet } from './invite.js';
 import { NOT_LINKED } from './student-panel.js';
 
-/** T-265: «👨‍👩‍👧 Ota-onamni ulash» — ulanganlar roʻyxati va taklif havolasi (T-222). */
-function StudentGuardians({ studentId }: { studentId: string }) {
-  const guardians = useStudentGuardians(studentId);
+function Profile({ student }: { student: StudentListRow }) {
+  const navigate = useNavigate();
+  const guardians = useStudentGuardians(student.id);
+  // Ustoz ismi yaqin darslardan olinadi (bosh sahifa keshi); kelmasa — ismsiz.
+  const lessons = useStudentToday(student.id).data?.lessons ?? [];
+  const [inviting, setInviting] = useState(false);
   return (
-    <GuardianInviteBlock
-      studentId={studentId}
-      title={t.guardianInvite.studentSection}
-      hint={t.guardianInvite.studentHint}
-      action={t.studentPanel.linkGuardian}
-    >
-      {guardians.data && <GuardianRows guardians={guardians.data} />}
-    </GuardianInviteBlock>
+    <>
+      <StudentProfileView
+        student={student}
+        guardians={guardians.data ?? []}
+        teachers={groupTeachers(lessons)}
+        parentSectionId={PARENT_SECTION_ID}
+        onInvite={() => setInviting(true)}
+        onGroup={() => void navigate({ to: '/schedule' })}
+        onSettings={() => void navigate({ to: '/settings' })}
+        contact={<CenterContactRow student />}
+      />
+      {inviting && <OwnGuardianSheet studentId={student.id} onClose={() => setInviting(false)} />}
+    </>
   );
 }
 
-/**
- * M-STU-04 Oʻquvchi profili sahifasi.
- */
+/** M-STU-04 Oʻquvchi profili sahifasi. */
 export function StudentProfilePage() {
-  const navigate = useNavigate();
-  const studentQuery = useCurrentStudent();
-
   return (
-    <QueryView query={studentQuery} empty={NOT_LINKED}>
-      {(student) =>
-        student && (
-          <StudentProfileView
-            student={student}
-            onSettings={() => void navigate({ to: '/settings' })}
-            invite={
-              <div id={PARENT_SECTION_ID} className="flex flex-col gap-2">
-                <StudentGuardians studentId={student.id} />
-              </div>
-            }
-          />
-        )
-      }
+    <QueryView query={useCurrentStudent()} empty={NOT_LINKED}>
+      {(student) => student && <Profile student={student} />}
     </QueryView>
   );
 }
