@@ -241,10 +241,10 @@ export function MoneyHomeView(p: {
     <main className="flex flex-col gap-4 px-3.5 pt-3 pb-3">
       <h1 className="px-1 text-2xl font-bold text-text">{c.title}</h1>
       <div className="desk:@container">
-        <div className="flex flex-col gap-4 @xl:grid @xl:grid-cols-2 @xl:grid-rows-[auto_1fr] @xl:items-start @xl:gap-5">
+        <div className="flex flex-col gap-4 @2xl:grid @2xl:grid-cols-2 @2xl:grid-rows-[auto_1fr] @2xl:items-start @2xl:gap-5">
           <QuickActions oneRow fill items={p.links} />
           {p.debtors && (
-            <div className="flex min-w-0 flex-col gap-4 @xl:col-start-2 @xl:row-span-2 @xl:row-start-1">
+            <div className="flex min-w-0 flex-col gap-4 @2xl:col-start-2 @2xl:row-span-2 @2xl:row-start-1">
               {p.debtors}
             </div>
           )}

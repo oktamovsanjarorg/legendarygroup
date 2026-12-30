@@ -17,7 +17,9 @@ export function Pair(p: {
   const side = `flex min-w-0 flex-col ${gap} empty:hidden`;
   return (
     <div className="desk:@container">
-      <div className={`flex flex-col ${gap} @xl:grid @xl:grid-cols-2 @xl:items-start @xl:gap-5`}>
+      <div
+        className={`flex flex-col ${gap} @2xl:grid @2xl:grid-cols-2 @2xl:items-start @2xl:gap-5`}
+      >
         <div className={side}>{p.left}</div>
         <div className={side}>{p.right}</div>
       </div>
