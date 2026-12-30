@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.51.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.50.0...legendarygroup-v0.51.0) (2026-12-30)
+
+
+### Features
+
+* **miniapp:** T-597 dars sahifalari yangi koʻrinishda ([#459](https://github.com/oktamovsanjarorg/legendarygroup/issues/459)) ([c1ca7dc](https://github.com/oktamovsanjarorg/legendarygroup/commit/c1ca7dc115a22f380f39b6e4ceb7b87d9b67aea6))
+* **miniapp:** T-601 oylik sahifalari yangi koʻrinishda (xodim oyligi, bonus, avans, shartnomalar, Oyligim) ([#464](https://github.com/oktamovsanjarorg/legendarygroup/issues/464)) ([92db09d](https://github.com/oktamovsanjarorg/legendarygroup/commit/92db09dd4b473eda328663a52b158507363a94ec))
+
+
+### Bug Fixes
+
+* **miniapp:** T-595 vergulli foizlar, bir xil nomlar, raqamlar oraliq bilan ([#463](https://github.com/oktamovsanjarorg/legendarygroup/issues/463)) ([154c3a2](https://github.com/oktamovsanjarorg/legendarygroup/commit/154c3a272176b5655bcf5a327e25f144da3d1694))
+
 ## [0.50.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.49.0...legendarygroup-v0.50.0) (2026-12-30)
 
 
