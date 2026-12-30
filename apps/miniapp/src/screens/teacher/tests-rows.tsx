@@ -39,6 +39,8 @@ export interface TestRowProps {
   nowMs: number;
   tone: (x: TeacherTestItem) => IconTone;
   onOpen: (test: TeacherTestItem) => void;
+  /** Kompyuterda oʻngda ochiq turgan test. */
+  openId?: string | undefined;
 }
 
 const Value = ({ children }: { children: string }) => (
@@ -56,7 +58,7 @@ export const RunningCard = ({ test: x, nowMs, onOpen }: TestRowProps) => (
   />
 );
 
-export const RunningRow = ({ test: x, nowMs, tone, onOpen }: TestRowProps) => (
+export const RunningRow = ({ test: x, nowMs, tone, onOpen, openId }: TestRowProps) => (
   <ListItem
     before={<ToneIcon icon={ClipboardCheck} tone={tone(x)} />}
     title={x.title}
@@ -67,26 +69,29 @@ export const RunningRow = ({ test: x, nowMs, tone, onOpen }: TestRowProps) => (
         <Value>{`${x.submitted}/${audienceOf(x)}`}</Value>
       </span>
     }
+    selected={x.id === openId}
     onClick={() => onOpen(x)}
   />
 );
 
-export const ScheduledRow = ({ test: x, nowMs, tone, onOpen }: TestRowProps) => (
+export const ScheduledRow = ({ test: x, nowMs, tone, onOpen, openId }: TestRowProps) => (
   <ListItem
     before={<ToneIcon icon={ClipboardCheck} tone={tone(x)} />}
     title={x.title}
     subtitle={line(names(x), x.opensAt && h.startsAt.replace('{when}', whenText(x.opensAt, nowMs)))}
     chevron
+    selected={x.id === openId}
     onClick={() => onOpen(x)}
   />
 );
 
-export const NoScoresRow = ({ test: x, onOpen }: TestRowProps) => (
+export const NoScoresRow = ({ test: x, onOpen, openId }: TestRowProps) => (
   <ListItem
     before={<ToneIcon icon={Pencil} tone="slate" />}
     title={x.title}
     subtitle={line(h.paper, names(x))}
     after={<RowAction>{h.enterScores}</RowAction>}
+    selected={x.id === openId}
     onClick={() => onOpen(x)}
   />
 );
@@ -103,17 +108,18 @@ function unsentFacts(x: TeacherTestItem) {
   return line(n > 1 && h.questions.replace('{n}', String(n)), names(x) || h.toNobody);
 }
 
-export const UnsentRow = ({ test: x, tone, onOpen }: TestRowProps) => (
+export const UnsentRow = ({ test: x, tone, onOpen, openId }: TestRowProps) => (
   <ListItem
     before={<ToneIcon icon={Send} tone={tone(x)} />}
     title={x.title}
     subtitle={unsentFacts(x)}
     after={<RowAction>{h.send}</RowAction>}
+    selected={x.id === openId}
     onClick={() => onOpen(x)}
   />
 );
 
-export const FinishedRow = ({ test: x, tone, onOpen }: TestRowProps) => (
+export const FinishedRow = ({ test: x, tone, onOpen, openId }: TestRowProps) => (
   <ListItem
     before={<ToneIcon icon={ClipboardCheck} tone={tone(x)} />}
     title={x.title}
@@ -124,6 +130,7 @@ export const FinishedRow = ({ test: x, tone, onOpen }: TestRowProps) => (
         : { percent: x.averagePercent, tone: testBar(x.averagePercent) }
     }
     after={x.averagePercent !== null && <Value>{pctText(x.averagePercent)}</Value>}
+    selected={x.id === openId}
     onClick={() => onOpen(x)}
   />
 );

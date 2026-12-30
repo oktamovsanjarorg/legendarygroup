@@ -124,3 +124,22 @@ export const FullSection: Story = {
     </Section>
   ),
 };
+
+const NAMES = [
+  'Aliyev Jasur',
+  'Berdiyev Islom',
+  'Hamidova Kamola',
+  'Nazarov Otabek',
+  'Sobirova Madina',
+];
+
+/** Kompyuter: karta keng boʻlsa (672 px dan) roʻyxat ikki ustunda; oʻngda ochiq qator belgilangan. */
+export const Columns: Story = {
+  render: () => (
+    <Section title="Oʻquvchilar" columns>
+      {NAMES.map((n, i) => (
+        <ListItem key={n} title={n} subtitle="9-A" selected={i === 1} onClick={() => undefined} />
+      ))}
+    </Section>
+  ),
+};

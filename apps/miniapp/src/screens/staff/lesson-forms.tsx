@@ -136,45 +136,6 @@ export function ExtraLessonView(p: {
   );
 }
 
-type Comp = 'none' | 'credit';
-
-/** Bekor qilish (BR-5): sabab majburiy; kredit hozir yoki keyin. */
-export function LessonCancelView(p: {
-  saving: boolean;
-  onSave: (reason: string, compensation: 'credit' | null) => void;
-}) {
-  const [reason, setReason] = useState('');
-  const [comp, setComp] = useState<Comp>('none');
-  useMainButton({
-    text: c.cancel,
-    disabled: reason.trim().length < 3,
-    loading: p.saving,
-    onClick: () => p.onSave(reason.trim(), comp === 'credit' ? 'credit' : null),
-  });
-  return (
-    <Screen title={c.cancel}>
-      <Fields footer={c.cancelHint}>
-        <TextArea
-          label={c.reason}
-          rows={3}
-          maxLength={300}
-          value={reason}
-          onChange={(e) => setReason(e.target.value)}
-        />
-      </Fields>
-      <ChoiceSection<Comp>
-        title={c.compensation}
-        value={comp}
-        options={(['none', 'credit'] as const).map((value) => ({
-          value,
-          label: c.compensations[value],
-        }))}
-        onChange={setComp}
-      />
-    </Screen>
-  );
-}
-
 type Part = 'teacher' | 'room';
 
 /** Shu dars uchun o'rinbosar ustoz va boshqa xona (FR-ORG-6). */

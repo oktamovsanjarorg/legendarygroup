@@ -7,12 +7,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { markState, perLesson, perStudent } from '../../data/staff-attendance.js';
 import { lessonActions, whenReady } from '../../data/staff-calendar.js';
 import { courseForm, courseReady, parseLevels } from '../../data/staff-catalog.js';
-import { AttendanceDayView } from './attendance.js';
-import { LessonView } from './calendar.js';
 import { HolidaysView } from './holidays.js';
 import { lesson } from './lists-mock.js';
-import { LessonCancelView, LessonReplaceView } from './lesson-forms.js';
-import { cancelledLesson, course, day, oldUnmarked } from './org-mock.js';
+import { type CancelAudience, LessonCancelView } from './lesson-cancel.js';
+import { type LessonActionsProps, LessonView } from './lesson-card.js';
+import { LessonReplaceView } from './lesson-forms.js';
+import { cancelledLesson, course, day } from './org-mock.js';
 
 afterEach(cleanup);
 const wrap = (ui: ReactNode): FakeWebApp => {
@@ -45,9 +45,12 @@ describe('MS-22 Darslar kalendari (T-151, BR-5)', () => {
     expect(whenReady({ ...w, date: '2026-11-23' }, '2026-11-24')).toBe(false);
   });
 
-  it('kartochka: kelajak darsda davomat tugmasi yoʻq; qaytarish tasdiq bilan', () => {
+  it('dars sahifasi: amallar holatga qarab; qaytarish tasdiq bilan', () => {
     const onRestore = vi.fn();
-    const props = {
+    const props = (l: typeof lesson): LessonActionsProps => ({
+      lesson: l,
+      can: lessonActions(l, '2026-11-24'),
+      tells: true,
       busy: false,
       onAttendance: noop,
       onGrades: noop,
@@ -57,33 +60,70 @@ describe('MS-22 Darslar kalendari (T-151, BR-5)', () => {
       onMakeup: noop,
       onReplace: noop,
       onRestore,
-    };
-    const wa = wrap(
-      <LessonView lesson={lesson} can={lessonActions(lesson, '2026-11-24')} {...props} />,
-    );
-    expect(wa.MainButton.params.is_visible).toBe(false);
+    });
+    wrap(<LessonView {...props(lesson)} />);
+    // Kelajak darsda davomat yoʻq; koʻchirish, oʻrniga ustoz va bekor qilish bor.
+    expect(screen.queryByRole('button', { name: c.attendance })).toBeNull();
+    for (const x of [c.move, c.substituteSet, c.cancel, t.grades.open, c.group])
+      expect(button(new RegExp(x))).toBeTruthy();
+    expect(screen.getByText(c.cancelRowHint)).toBeTruthy();
     cleanup();
-    wrap(
-      <LessonView
-        lesson={cancelledLesson}
-        can={lessonActions(cancelledLesson, '2026-11-24')}
-        {...props}
-      />,
-    );
+    wrap(<LessonView {...props(cancelledLesson)} />);
+    expect(screen.queryByRole('button', { name: new RegExp(c.cancel) })).toBeNull();
+    expect(button(c.makeup)).toBeTruthy();
     expect(screen.getByText(c.compensations.none)).toBeTruthy();
     fireEvent.click(button(c.restore));
     fireEvent.click(screen.getAllByRole('button', { name: c.restore }).at(-1)!);
     expect(onRestore).toHaveBeenCalledOnce();
   });
 
-  it('bekor qilish: sabab shart, kredit tanlanadi', () => {
-    const onSave = vi.fn();
-    const wa = wrap(<LessonCancelView saving={false} onSave={onSave} />);
+  const cancelView = (audience: CancelAudience, onSave = vi.fn(), unsent = false) => {
+    const onResend = vi.fn();
+    const wa = wrap(
+      <LessonCancelView {...{ lesson, audience, onSave, onResend, unsent }} saving={false} />,
+    );
+    const reason = () =>
+      fireEvent.change(screen.getByLabelText(c.reason), { target: { value: 'Ustoz kasal' } });
+    return { wa, onSave, onResend, reason };
+  };
+
+  it('BR-5 bekor qilish: sabab shart, kredit tanlanadi; kimga va qanday xabar borishi koʻrinadi', () => {
+    const { wa, onSave, reason } = cancelView({ count: 14, failed: false });
     expect(wa.MainButton.params.is_active).toBe(false);
-    fireEvent.change(screen.getByLabelText(c.reason), { target: { value: 'Ustoz kasal' } });
+    expect(screen.getByText('14 kishiga, botda')).toBeTruthy();
+    expect(
+      screen.getByText(/«IELTS A1: payshanba, 26-noyabr, soat 15:00–16:20 dagi dars boʻlmaydi\.»/),
+    ).toBeTruthy();
+    reason();
     fireEvent.click(button(c.compensations.credit));
     act(() => wa.MainButton.click());
-    expect(onSave).toHaveBeenCalledWith('Ustoz kasal', 'credit');
+    expect(onSave).toHaveBeenCalledWith({
+      reason: 'Ustoz kasal',
+      compensation: 'credit',
+      notify: true,
+    });
+    fireEvent.click(button(c.notify.none));
+    expect(screen.queryByText(/dagi dars boʻlmaydi/)).toBeNull();
+    act(() => wa.MainButton.click());
+    expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ notify: false }));
+  });
+
+  it('xabar yuborib boʻlmasa — sababi yoziladi, dars xabarsiz bekor boʻladi', () => {
+    const { wa, onSave, reason } = cancelView({ off: c.notify.past });
+    expect(screen.getByText(c.notify.past)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: new RegExp(c.notify.everyone) })).toBeNull();
+    reason();
+    act(() => wa.MainButton.click());
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ notify: false }));
+  });
+
+  it('dars bekor boʻldi, xabar ketmadi — faqat xabar qayta yuboriladi', () => {
+    const { wa, onSave, onResend } = cancelView({ count: 14, failed: false }, vi.fn(), true);
+    expect(screen.getByText(c.notify.unsent)).toBeTruthy();
+    expect(wa.MainButton.params.text).toBe(c.notify.resend);
+    act(() => wa.MainButton.click());
+    expect(onResend).toHaveBeenCalledOnce();
+    expect(onSave).not.toHaveBeenCalled();
   });
 
   it('oʻrinbosar: faqat oʻzgargani yuboriladi', () => {
@@ -155,62 +195,6 @@ describe('MS-13 Davomat nazorati (T-137, BR-30)', () => {
     };
     expect(perStudent(g)).toEqual([{ id: 's1', name: 'A', came: 1, total: 1 }]);
     expect(perLesson(g)[0]).toMatchObject({ came: 1, total: 1 });
-  });
-
-  it('kun: kelmaganlar va eski belgilanmaganlar', () => {
-    const onLesson = vi.fn();
-    wrap(
-      <AttendanceDayView
-        date="2026-11-24"
-        today="2026-11-24"
-        lessons={[
-          { lesson: marked, state: 'marked' },
-          { lesson: unmarked, state: 'unmarked' },
-        ]}
-        absentees={day.absentees}
-        oldUnmarked={[oldUnmarked]}
-        onStep={noop}
-        onLesson={onLesson}
-        onStudent={noop}
-      />,
-    );
-    expect(screen.getByText('10/12 keldi')).toBeTruthy();
-    expect(screen.getByText('Kech: 20 daq')).toBeTruthy();
-    fireEvent.click(button(/Matematika 7/));
-    expect(onLesson).toHaveBeenCalledWith('les2');
-  });
-
-  it('item 32: guruh chiplari bitta bosishda, sana kalendardan', () => {
-    const onGroup = vi.fn();
-    const onDate = vi.fn();
-    const lessons = [
-      { lesson: marked, state: 'marked' as const },
-      { lesson: unmarked, state: 'unmarked' as const },
-    ];
-    const props = {
-      date: '2026-11-24',
-      today: '2026-11-24',
-      lessons,
-      absentees: day.absentees,
-      oldUnmarked: [],
-      onStep: noop,
-      onLesson: noop,
-      onStudent: noop,
-      onGroup,
-      onDate,
-    };
-    wrap(<AttendanceDayView {...props} group={null} />);
-    fireEvent.click(button(marked.groupName));
-    expect(onGroup).toHaveBeenCalledWith(marked.groupName);
-    fireEvent.change(screen.getByLabelText(t.staffAttendance.pickDate), {
-      target: { value: '2026-11-20' },
-    });
-    expect(onDate).toHaveBeenCalledWith('2026-11-20');
-    cleanup();
-    wrap(<AttendanceDayView {...props} group={unmarked.groupName} />);
-    expect(screen.queryByText('Kech: 20 daq')).toBeNull();
-    expect(screen.getByText(t.staffAttendance.noAbsent)).toBeTruthy();
-    expect(screen.queryByText('10/12 keldi')).toBeNull();
   });
 });
 

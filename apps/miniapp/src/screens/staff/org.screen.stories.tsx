@@ -1,23 +1,26 @@
+import type { LessonDto } from '@lg/contracts';
+import { DayStrip } from '@lg/ui-tg';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { dayLessons, daySummary } from '../../data/attendance-day.js';
 import { lessonActions } from '../../data/staff-calendar.js';
 import { courseForm } from '../../data/staff-catalog.js';
 import { emptyGroup } from '../../data/staff-groups.js';
 import { weekDates } from '../../data/time.js';
 import { stateStories } from '../story-kit.js';
-import { AttendanceDayView, GroupMonthView } from './attendance.js';
-import { CalendarView, LessonView } from './calendar.js';
+import { AttendanceDayView, OldUnmarked } from './attendance-day.js';
+import { GroupMonthView } from './attendance.js';
+import { DayAbsentees } from './day-absentees.js';
+import { HomeLessons } from './home-lessons.js';
+import { CalendarView } from './calendar.js';
+import { type LessonActionsProps, LessonSheet, LessonView } from './lesson-card.js';
+import { LessonCancelView } from './lesson-cancel.js';
 import { CatalogView, CourseFormView, courseRows, RoomFormView } from './catalog.js';
 import { GroupFormView, GroupScheduleView, GroupTeacherView } from './group-forms.js';
 import { GroupGradingView } from './group-grading.js';
 import { GroupsView, GroupView } from './groups.js';
 import { HolidaysView } from './holidays.js';
 import { lesson } from './lists-mock.js';
-import {
-  ExtraLessonView,
-  LessonCancelView,
-  LessonReplaceView,
-  LessonWhenView,
-} from './lesson-forms.js';
+import { ExtraLessonView, LessonReplaceView, LessonWhenView } from './lesson-forms.js';
 import { cancelledLesson, course, day, group, groupItem, oldUnmarked, roster } from './org-mock.js';
 
 const meta: Meta = { title: 'miniapp/Xodim/Guruh va darslar (MS-12, 13, 20, 21, 22)' };
@@ -138,14 +141,18 @@ export const MS20_Teacher: Story = {
 export const MS21_Courses: Story = {
   render: () => (
     <CatalogView
-      title="Kurslar"
-      empty="Kurs yoʻq"
-      addText="Yangi kurs"
-      items={courseRows([course])}
+      courses={courseRows([course])}
+      rooms={[
+        { id: 'r1', title: '1-xona', subtitle: '20 kishi' },
+        { id: 'r2', title: '2-xona', subtitle: '16 kishi' },
+      ]}
       filter="active"
       onFilter={noop}
-      onOpen={noop}
-      onAdd={noop}
+      onCourse={noop}
+      onRoom={noop}
+      onAddCourse={noop}
+      onAddRoom={noop}
+      onHolidays={noop}
     />
   ),
 };
@@ -175,7 +182,9 @@ export const MS21_Room: Story = {
 export const MS22_Week: Story = {
   render: () => (
     <CalendarView
-      title="noyabr, 2026"
+      range="23–29-noy"
+      tones={new Map([['g1', 'teal']])}
+      now={(l) => l.id === 'les3'}
       week={weekDates(today).map((d, i) => ({
         date: d,
         day: Number(d.slice(8)),
@@ -207,7 +216,9 @@ export const MS22_Week: Story = {
 export const MS22_Empty: Story = {
   render: () => (
     <CalendarView
-      title="noyabr, 2026"
+      range="23–29-noy"
+      tones={new Map([['g1', 'teal']])}
+      now={(l) => l.id === 'les3'}
       week={weekDates(today).map((d) => ({ date: d, day: Number(d.slice(8)) }))}
       selected={today}
       today={today}
@@ -219,25 +230,34 @@ export const MS22_Empty: Story = {
     />
   ),
 };
-export const MS22_Lesson: Story = {
-  render: () => (
-    <LessonView
-      lesson={lesson}
-      can={lessonActions(lesson, today)}
-      busy={false}
-      onAttendance={noop}
-      onGrades={noop}
-      onGroup={noop}
-      onCancel={noop}
-      onMove={noop}
-      onMakeup={noop}
-      onReplace={noop}
-      onRestore={noop}
-    />
-  ),
+const actions = (l: LessonDto): LessonActionsProps => ({
+  lesson: l,
+  can: lessonActions(l, '2026-11-26'),
+  tells: true,
+  busy: false,
+  onAttendance: noop,
+  onGrades: noop,
+  onGroup: noop,
+  onCancel: noop,
+  onMove: noop,
+  onMakeup: noop,
+  onReplace: noop,
+  onRestore: noop,
+});
+export const MS22_Lesson: Story = { render: () => <LessonView {...actions(lesson)} /> };
+/** T-569: telefonda dars bosilganda chiqadigan oyna. */
+export const MS22_Sheet: Story = {
+  render: () => <LessonSheet {...actions(lesson)} today="2026-11-26" onClose={noop} />,
 };
+export const MS22_SheetCancelled: Story = {
+  render: () => <LessonSheet {...actions(cancelledLesson)} today="2026-11-24" onClose={noop} />,
+};
+const cancel = { lesson, saving: false, unsent: false, onSave: noop, onResend: noop };
 export const MS22_Cancel: Story = {
-  render: () => <LessonCancelView saving={false} onSave={noop} />,
+  render: () => <LessonCancelView {...cancel} audience={{ count: 14, failed: false }} />,
+};
+export const MS22_CancelUnsent: Story = {
+  render: () => <LessonCancelView {...cancel} unsent audience={{ count: 14, failed: false }} />,
 };
 export const MS22_Move: Story = {
   render: () => (
@@ -289,22 +309,60 @@ export const MS22_Holidays: Story = {
     />
   ),
 };
+const dayList = dayLessons(day, new Date('2026-11-24T11:30:00+05:00'));
+const dayStory = (lessons: typeof dayList, absentees: typeof day.absentees) => (
+  <AttendanceDayView
+    date={today}
+    today={today}
+    week={
+      <DayStrip
+        days={weekDates(today).map((d, i) => ({ date: d, day: 23 + i, count: i % 4 }))}
+        selected={today}
+        today={today}
+        onSelect={noop}
+      />
+    }
+    summary={daySummary(lessons)}
+    monthPct="89,5%"
+    onMonth={noop}
+    onPickDay={noop}
+    lessons={
+      <HomeLessons
+        date={today}
+        today={today}
+        lessons={lessons}
+        failed={false}
+        onRetry={noop}
+        onMark={noop}
+        onOpen={noop}
+        note={(l) => [l.teacher ?? '', `${l.expected} kishi`].filter(Boolean)}
+        markNow
+      />
+    }
+    old={<OldUnmarked items={[oldUnmarked]} onMark={noop} />}
+    absentees={
+      <DayAbsentees
+        date={today}
+        today={today}
+        items={absentees}
+        summary={daySummary(lessons)}
+        onStudent={noop}
+      />
+    }
+  />
+);
+/** T-567: davomat olingan va kutayotgan darslar, kelmaganlar. */
 export const MS13_Day: Story = {
-  render: () => (
-    <AttendanceDayView
-      date={today}
-      today={today}
-      lessons={day.lessons.map((l) => ({ lesson: l, state: l.marked ? 'marked' : 'unmarked' }))}
-      absentees={day.absentees}
-      oldUnmarked={[oldUnmarked]}
-      onStep={noop}
-      onDate={noop}
-      group={null}
-      onGroup={noop}
-      onLesson={noop}
-      onStudent={noop}
-    />
-  ),
+  tags: ['primary'],
+  render: () => dayStory(dayList, day.absentees),
+};
+/** Hali hech bir darsda olinmagan. */
+export const MS13_DayWaiting: Story = {
+  render: () =>
+    dayStory(
+      dayList.map((l) => ({ ...l, state: 'mark' as const })),
+      [],
+    ),
 };
 export const MS13_Month: Story = {
   render: () => (

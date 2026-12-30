@@ -46,7 +46,7 @@ export function StudentNumbers(p: StudentNumbersProps) {
   const pct = (v: number | null | undefined) => (data || ready ? pctText(v ?? null) : '…');
   const came = data && data.marked > 0 ? ` · ${data.came}/${data.marked}` : '';
   return (
-    <div className="grid grid-cols-2 gap-2 desk:grid-cols-4">
+    <div className="grid grid-cols-2 gap-2 @xl:grid-cols-4 @xl:[column-span:all]">
       <DebtTile {...p} />
       <KpiTile
         label={`${c.attendance}${came}`}

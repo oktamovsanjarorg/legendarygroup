@@ -51,6 +51,28 @@ function Balance({ f }: { f: StudentFinance }) {
   );
 }
 
+const PaymentItem = ({
+  x,
+  onOpen,
+}: {
+  x: StudentFinance['payments'][number];
+  onOpen: () => void;
+}) => (
+  <ListItem
+    title={
+      <>
+        <MoneyText amount={BigInt(x.amount)} />{' '}
+        <span className="text-sm font-normal text-text-muted">{x.receiptNumber}</span>
+      </>
+    }
+    subtitle={[formatDateTime(new Date(x.paidAt)), t.staffPay.methods[x.method], coverText(x)]
+      .filter(Boolean)
+      .join(' · ')}
+    chevron
+    onClick={onOpen}
+  />
+);
+
 /** Oʻquvchi hisobi (T-153): qarz/avans, oylik hisoblar, toʻlovlar. */
 export function StudentFinanceView(p: {
   f: StudentFinance;
@@ -72,42 +94,29 @@ export function StudentFinanceView(p: {
           />
         </Section>
       )}
-      <Section title={c.invoices}>
-        {f.invoices.length === 0 && <EmptyRow text={c.noInvoices} />}
-        {f.invoices.map((i) => (
-          <ListItem
-            key={i.id}
-            title={formatPeriod(i.period)}
-            subtitle={formatMoney(BigInt(i.total))}
-            after={<StatusChip tone={TONES[i.status]}>{c.statuses[i.status]}</StatusChip>}
-            chevron
-            onClick={() => p.onInvoice(i.id)}
-          />
-        ))}
-      </Section>
-      <Section title={c.payments}>
-        {f.payments.length === 0 && <EmptyRow text={c.noPayments} />}
-        {f.payments.map((x) => (
-          <ListItem
-            key={x.id}
-            title={
-              <>
-                <MoneyText amount={BigInt(x.amount)} />{' '}
-                <span className="text-sm font-normal text-text-muted">{x.receiptNumber}</span>
-              </>
-            }
-            subtitle={[
-              formatDateTime(new Date(x.paidAt)),
-              t.staffPay.methods[x.method],
-              coverText(x),
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-            chevron
-            onClick={() => p.onPayment(x.id)}
-          />
-        ))}
-      </Section>
+      <div className="desk:@container">
+        <div className="flex flex-col gap-4 @xl:grid @xl:grid-cols-2 @xl:items-start @xl:gap-5">
+          <Section title={c.invoices}>
+            {f.invoices.length === 0 && <EmptyRow text={c.noInvoices} />}
+            {f.invoices.map((i) => (
+              <ListItem
+                key={i.id}
+                title={formatPeriod(i.period)}
+                subtitle={formatMoney(BigInt(i.total))}
+                after={<StatusChip tone={TONES[i.status]}>{c.statuses[i.status]}</StatusChip>}
+                chevron
+                onClick={() => p.onInvoice(i.id)}
+              />
+            ))}
+          </Section>
+          <Section title={c.payments}>
+            {f.payments.length === 0 && <EmptyRow text={c.noPayments} />}
+            {f.payments.map((x) => (
+              <PaymentItem key={x.id} x={x} onOpen={() => p.onPayment(x.id)} />
+            ))}
+          </Section>
+        </div>
+      </div>
     </Screen>
   );
 }

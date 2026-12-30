@@ -17,7 +17,7 @@ export function HeroCard({ cells }: { cells: readonly HeroCell[] }) {
   return (
     <div className="@container">
       <div
-        className={`grid overflow-hidden rounded-[20px] bg-primary text-primary-text ${cells.length > 1 ? 'grid-cols-[1.25fr_1fr]' : ''}`}
+        className={`grid h-full overflow-hidden rounded-[20px] bg-primary text-primary-text ${cells.length > 1 ? 'grid-cols-[1.25fr_1fr]' : ''}`}
       >
         {cells.map((c, i) => (
           <button

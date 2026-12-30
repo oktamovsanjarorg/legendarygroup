@@ -151,6 +151,7 @@ function Runner({ attempt }: { attempt: AttemptView }) {
     text: m.submit,
     onClick: () => (confirm ? submit.mutate() : setConfirm(true)),
     loading: submit.isPending,
+    alone: true,
   });
   return (
     <>
@@ -172,13 +173,13 @@ function Runner({ attempt }: { attempt: AttemptView }) {
   );
 }
 
-/** Topshirish tasdigʻi (tasdiqlovchi tugma — MainButton). Internet yoʻq boʻlsa ham aytiladi. */
+/** Topshirish tasdigʻi (tasdiqlovchi tugma — pastdagi «Topshirish»). Internet yoʻq boʻlsa ham aytiladi. */
 function ConfirmSubmit({ empty, onCancel }: { empty: number; onCancel: () => void }) {
   const online = useOnline();
   return (
     <div
       role="alertdialog"
-      className="fixed inset-x-2 bottom-2 z-20 rounded-xl border border-border bg-bg p-4 shadow-lg"
+      className="fixed inset-x-2 bottom-[calc(var(--lg-tab-space,0px)+8px)] z-20 rounded-xl border border-border bg-bg p-4 shadow-lg"
     >
       <p className="text-base text-text">
         {empty ? m.submitBlank.replace('{n}', String(empty)) : m.submitConfirm}
