@@ -1919,3 +1919,9 @@
 - **Bajarildi:** koʻk karta (tayyor / aniqlash kerak yoki oʻrtacha ball / saqlanmaydi), fayl qatori va «Almashtirish» (`POST /tests/excel/:id/replace`), «Shu bolami?», natijalar ball boʻyicha. Migratsiya 0073 (`excel_name_matches`, faqat qoʻshadi), `POST /tests/excel/forget`. Nom, sana, guruh «Oʻzgartirish» ostida.
 - **Cheklov:** saqlab boʻlingan ballni boshqa oʻquvchiga koʻchirish bu vazifaga kirmaydi.
 - Testlar: `name-memory.int.test.ts`, `tests-map.test.ts`, `teacher-excel-import.test.tsx`.
+
+### ✅ T-589 · Kompyuter koʻrinishi, 1-qism: umumiy jadval, Qarzdorlar, Oʻquvchilar, Toʻlovlar tarixi
+
+- **Sabab (egasi, 2026-12-30):** kompyuterda dastur koʻrinishi ayrim joylarda yoqmaydi; 01–08 maketlar tasdiqlandi. **Talablar:** 11-ux §4.11–12 · **Bajaruvchi:** Claude
+- **Bajarildi:** umumiy sahifa qismlari va `DataTable` (`packages/ui-tg`), uch sahifa jadvalda, qarzdorlar va toʻlovlar tarixida server tartibi (`sort`, `dir`; toʻlovlarda usul boʻyicha jami `byMethod`), sana maydoni, yon menyu, fokus chizigʻi va boshqa aniq kamchiliklar. Telefon koʻrinishi oʻzgarmadi. Migratsiya yoʻq.
+- **Qoldi:** qolgan maketlardagi sahifalar — keyingi qismlarda.
