@@ -505,6 +505,13 @@
       "when": 1798577498691,
       "tag": "0071_join_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1798615342563,
+      "tag": "0072_chat_files",
+      "breakpoints": true
     }
   ]
 }

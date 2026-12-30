@@ -1820,3 +1820,8 @@
 - Ota-onani ulash oynasi — T-558 dagi umumiy QR oynasi (`OwnGuardianSheet`).
 - API, baza va ruxsatlar oʻzgarmadi.
 - Testlar: `student-screens.test.tsx`, `student-tests.test.ts`, `child-charts.test.ts`, `family-lessons.test.ts`, `line-chart.test.tsx`, `child-home.test.ts`, `screens/guardian/home.test.tsx`, `guardian-routes.test.tsx`; e2e `absence`, `question-test`, `tests-hub`.
+
+### ✅ T-560 · Yozishmaga biriktirilgan fayl uchun ustun
+
+- **Sabab (egasi, 2026-12-29):** Xabarlar Ustoz platformasidagidek (T-561, T-562), yozish qatorida 📎 bor. **Talablar:** FR-MSG-1, FR-MSG-2, BR-47 · **Bajaruvchi:** Claude
+- **Bajarildi:** `chat_messages.file_id`, `file_name` (faqat qoʻshuvchi migratsiya); matn, Telegram fayli yoki ilovadan yuklangan fayl — kamida bittasi shart. Oldingi kod bilan mos.
