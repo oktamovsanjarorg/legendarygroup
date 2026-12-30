@@ -1,10 +1,15 @@
+import { DayStrip } from '@lg/ui-tg';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { dayLessons, daySummary } from '../../data/attendance-day.js';
 import { lessonActions } from '../../data/staff-calendar.js';
 import { courseForm } from '../../data/staff-catalog.js';
 import { emptyGroup } from '../../data/staff-groups.js';
 import { weekDates } from '../../data/time.js';
 import { stateStories } from '../story-kit.js';
-import { AttendanceDayView, GroupMonthView } from './attendance.js';
+import { AttendanceDayView, OldUnmarked } from './attendance-day.js';
+import { GroupMonthView } from './attendance.js';
+import { DayAbsentees } from './day-absentees.js';
+import { HomeLessons } from './home-lessons.js';
 import { CalendarView, LessonView } from './calendar.js';
 import { CatalogView, CourseFormView, courseRows, RoomFormView } from './catalog.js';
 import { GroupFormView, GroupScheduleView, GroupTeacherView } from './group-forms.js';
@@ -293,22 +298,60 @@ export const MS22_Holidays: Story = {
     />
   ),
 };
+const dayList = dayLessons(day, new Date('2026-11-24T11:30:00+05:00'));
+const dayStory = (lessons: typeof dayList, absentees: typeof day.absentees) => (
+  <AttendanceDayView
+    date={today}
+    today={today}
+    week={
+      <DayStrip
+        days={weekDates(today).map((d, i) => ({ date: d, day: 23 + i, count: i % 4 }))}
+        selected={today}
+        today={today}
+        onSelect={noop}
+      />
+    }
+    summary={daySummary(lessons)}
+    monthPct="89,5%"
+    onMonth={noop}
+    onPickDay={noop}
+    lessons={
+      <HomeLessons
+        date={today}
+        today={today}
+        lessons={lessons}
+        failed={false}
+        onRetry={noop}
+        onMark={noop}
+        onOpen={noop}
+        note={(l) => [l.teacher ?? '', `${l.expected} kishi`].filter(Boolean)}
+        markNow
+      />
+    }
+    old={<OldUnmarked items={[oldUnmarked]} onMark={noop} />}
+    absentees={
+      <DayAbsentees
+        date={today}
+        today={today}
+        items={absentees}
+        summary={daySummary(lessons)}
+        onStudent={noop}
+      />
+    }
+  />
+);
+/** T-567: davomat olingan va kutayotgan darslar, kelmaganlar. */
 export const MS13_Day: Story = {
-  render: () => (
-    <AttendanceDayView
-      date={today}
-      today={today}
-      lessons={day.lessons.map((l) => ({ lesson: l, state: l.marked ? 'marked' : 'unmarked' }))}
-      absentees={day.absentees}
-      oldUnmarked={[oldUnmarked]}
-      onStep={noop}
-      onDate={noop}
-      group={null}
-      onGroup={noop}
-      onLesson={noop}
-      onStudent={noop}
-    />
-  ),
+  tags: ['primary'],
+  render: () => dayStory(dayList, day.absentees),
+};
+/** Hali hech bir darsda olinmagan. */
+export const MS13_DayWaiting: Story = {
+  render: () =>
+    dayStory(
+      dayList.map((l) => ({ ...l, state: 'mark' as const })),
+      [],
+    ),
 };
 export const MS13_Month: Story = {
   render: () => (
