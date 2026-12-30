@@ -1766,6 +1766,15 @@
 - **Natijalar:** uch halqa, «Eʼtibor kerak», guruh/ustoz/kurs chiziqlari davomat boʻyicha, fayl — sahifa ichidagi tugma. Sonlar oʻsha soʻrovdan. Ustozniki ham shu koʻrinishda (`TeacherOverviewView` olib tashlandi), kesimsiz.
 - Testlar: `calendar-flow.test.tsx`, `calendar-week.test.tsx`, `lessons.test.tsx`, `results.test.tsx`, `teacher-overview.test.tsx`, `group-tones.test.ts`.
 
+### ✅ T-570 · «Guruhlar» va guruh ichi yangi koʻrinishda
+
+- **Sabab (egasi, 2026-12-29):** maketlari tasdiqlangan (`guruhlar`, `guruh`). **Talablar:** FR-ORG-3/4/7, FR-STU-7, MS-12, MS-12a, MS-20, MS-25, 11-ux §4 · **Qaror:** Q-152 · **Bogʻliq:** T-558 (QR), T-569 · **Bajaruvchi:** Claude
+- **Roʻyxat:** «+ Yangi» sarlavhada, qatorda guruh belgisi (jadvaldagi rangda), vaqti, ustozi va «11/16»; nomi boʻyicha tartibda (9-A, keyin 10-B). Yigʻilayotgan guruh alohida: nima yetishmasligi va «Sozlash».
+- **Guruh ichi:** bugungi dars kartasi (davomat shu yerdan belgilanadi), toʻrt ish — «Taklif va QR», «Eʼlon» (shu guruh tanlangan), «Natijalar PDF», «Oylik davomat»; boʻlimlar — «Oʻquvchilar», «Testlar», «Sozlash» (manzilda `?tab=`, «Orqaga»da saqlanadi).
+- «Oʻquvchilar»: shu oy davomati, uyga vazifa va test («Natijalar»dagi shu guruh qatori), «Qarzdor» / «Koʻp qoldirgan», qatorda eng muhim gap va qarz. «Sozlash»: jadval, ustoz, baholash, tahrir, maʼlumotlar, ustozlar, yaqin darslar, guruh holati.
+- API va baza oʻzgarmadi; ruxsatlar avvalgidek, ruxsati yoʻq ish koʻrinmaydi va soʻralmaydi.
+- Testlar: `group-flow.test.tsx`, `groups.test.tsx`, `group-list.test.ts`.
+
 ### ✅ T-554 · Titul kodi oʻzi beriladi
 
 - **Sabab (egasi, 2026-12-29):** «oʻquvchi kiritilganda u uchun tizim avtomatik titul kod taklif qilsin, oʻzgartirmasa oʻsha qoladi». **Talablar:** FR-GRD-4a, FR-STU-1/3, MS-04a, MS-05, MT-06 · **Qaror:** Q-146 (Q-92 yumshatildi) · **Bajaruvchi:** Claude

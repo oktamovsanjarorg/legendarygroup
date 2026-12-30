@@ -14,10 +14,15 @@ const BAR: Record<LessonTone, string> = {
 const BUTTON =
   'min-h-10 shrink-0 rounded-xl px-3 text-sm font-semibold whitespace-nowrap min-[375px]:px-3.5';
 
-/** Butun qator bitta tugma boʻlganda uning oʻngidagi koʻrinishi: «Ball kiritish», «Yuborish». */
-export const RowAction = ({ children }: { children: ReactNode }) => (
-  <span className={`inline-flex items-center bg-primary text-primary-text ${BUTTON}`}>
-    {children}
+const LOOK = {
+  primary: 'bg-primary text-primary-text',
+  soft: 'bg-primary/10 text-link',
+};
+
+/** Butun qator bitta tugma boʻlganda uning oʻngidagi koʻrinishi: «Ball kiritish», «Sozlash». */
+export const RowAction = (p: { tone?: keyof typeof LOOK; children: ReactNode }) => (
+  <span className={`inline-flex items-center ${LOOK[p.tone ?? 'primary']} ${BUTTON}`}>
+    {p.children}
   </span>
 );
 
@@ -25,19 +30,18 @@ export const RowAction = ({ children }: { children: ReactNode }) => (
 export function RowButton(p: {
   /** Ekran o'quvchisi uchun to'liq nomi: «9-A matematika, 09:00: Belgilash». */
   label?: string;
-  tone?: 'primary' | 'soft';
+  tone?: keyof typeof LOOK;
   disabled?: boolean;
   onClick: () => void;
   children: ReactNode;
 }) {
-  const look = p.tone === 'soft' ? 'bg-primary/10 text-link' : 'bg-primary text-primary-text';
   return (
     <button
       type="button"
       aria-label={p.label}
       disabled={p.disabled}
       onClick={p.onClick}
-      className={`active:opacity-80 disabled:opacity-50 ${BUTTON} ${look}`}
+      className={`active:opacity-80 disabled:opacity-50 ${BUTTON} ${LOOK[p.tone ?? 'primary']}`}
     >
       {p.children}
     </button>
