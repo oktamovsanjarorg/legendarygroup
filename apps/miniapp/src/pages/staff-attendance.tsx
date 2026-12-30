@@ -1,8 +1,5 @@
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
-import { useLessonAttendance } from '../data/attendance.js';
-import { lockedText } from '../data/attendance-window.js';
-import { useLessonGrades } from '../data/grades.js';
 import { useClock } from '../data/deps.js';
 import { QueryView } from '../data/query-view.js';
 import {
@@ -17,9 +14,7 @@ import { shiftPeriod } from '../data/staff-finance.js';
 import { useGroup } from '../data/staff-groups.js';
 import { addDays, atTashkent } from '../data/time.js';
 import { AttendanceDayView, GroupMonthView } from '../screens/staff/attendance.js';
-import { LessonView } from '../screens/teacher/lesson.js';
-import { useResultsLink, useSaveLesson } from './lesson.js';
-import { ErrorNotice } from './notice.js';
+import { LessonScreen } from './lesson.js';
 
 function useOpen() {
   const navigate = useNavigate();
@@ -87,39 +82,21 @@ export function StaffGroupAttendancePage() {
   );
 }
 
-/** Dars (xodim): davomat va baho bitta ekranda, ustozdagidek (Sanjar 06:28Z; T-217); o'tgan kun — sabab ixtiyoriy (BR-30). */
+/** Dars (xodim): davomat va baho bitta ekranda, ustozdagidek (Sanjar 06:28Z; T-217, T-566). */
 export function StaffLessonAttendancePage() {
   const { id } = useParams({ from: '/staff/lessons/$id/attendance' });
-  const today = useClock().today();
-  const att = useLessonAttendance(id);
-  const gradesQuery = useLessonGrades(id);
-  const [reason, setReason] = useState('');
-  const past = (att.data?.date ?? today) < today;
-  const s = useSaveLesson(id, past ? reason.trim() : undefined);
-  const results = useResultsLink();
+  const navigate = useNavigate();
   return (
-    <QueryView query={att} rows={8}>
-      {(a) => (
-        <QueryView query={gradesQuery} rows={8}>
-          {(gr) => (
-            <>
-              <ErrorNotice error={s.error} />
-              <LessonView
-                lesson={a.lesson}
-                students={a.students}
-                saved={a.saved}
-                attendanceLocked={lockedText(a, today)}
-                today={today}
-                grades={gr}
-                saving={s.saving}
-                onSave={s.save}
-                onResults={results(a.groupId)}
-                reason={past ? { value: reason, onChange: setReason } : undefined}
-              />
-            </>
-          )}
-        </QueryView>
-      )}
-    </QueryView>
+    <LessonScreen
+      id={id}
+      onDay={(next) =>
+        void navigate({
+          to: '/staff/lessons/$id/attendance',
+          params: { id: next },
+          replace: true,
+          resetScroll: false,
+        })
+      }
+    />
   );
 }

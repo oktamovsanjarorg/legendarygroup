@@ -1722,3 +1722,13 @@
 - **Bajarildi:** hamma rolda bitta qoida. Asosiy tugmasi bor sahifada pastda «Asosiy» (20%) va tugma (80%), tugmasi yoʻq sahifada menyu — ota-ona va oʻquvchida ham. Tugma endi ilovaniki (`ActionBar`), sahifalar oldingidek `useMainButton` / `useSecondaryButton` chaqiradi. Saqlanmagan maʼlumot boʻlsa, chiqishdan oldin soʻraladi. Kompyuterda yon menyu, tugma mazmun ustunining pastida.
 - **Qaror:** ota-ona menyusi — Asosiy, Natijalar, Toʻlovlar (`billing.view`), Koʻproq. Ochiq suhbatda va test ishlayotganda «Asosiy» yoʻq (adashib chiqib ketmasin). Kompyuterda «AI yordamchi» faqat unga ruxsati borlarga koʻrinadi.
 - Testlar: `action-bar.test.tsx`, `controls.test.tsx`, `bottom-nav.test.ts`, `bottom-nav-flow.test.tsx`, `phone-nav.test.ts`; e2e yordamchisi (`telegram.ts`) endi sahifadagi tugmani bosadi.
+
+### ✅ T-566 · Dars davomatida sana tanlash
+
+- **Talab:** FR-ATT-1/4/6, BR-30 (egasi, 2026-12-29; maket — `davomat-sana`). MT-02, hamma rolda bir xil.
+- Sarlavha tagida sana qatori: ‹ › shu guruhning oldingi/keyingi darsiga olib boradi, sana bosilsa — kalendar (dars kunlari belgilangan, davomati olinmagani qizil). Bir kunda ikki dars boʻlsa, ikkalasiga vaqti bilan oʻtiladi. Bekor qilingan va keyingi kunlardagi darslar tanlanmaydi; bugungi dars boshlanmagan boʻlsa ham tanlanadi (bugunga qaytish uchun).
+- Roʻyxat: `GET /attendance/groups/:groupId/days` (`attendance.mark`; koʻrinish doirasi dars davomati bilan bir xil, oʻrinbosar — faqat oʻz darsi).
+- Saqlanmagan belgi boʻlsa, kun almashishidan oldin soʻraladi. Kunlar tarixga yozilmaydi: «Orqaga» avvalgi sahifaga qaytaradi. Yangi kun toʻliq kelguncha eskisi turadi — sahifa sakramaydi.
+- «Oʻzgartirish sababi» katagi oʻrniga — «Saqlash» ustida bitta qator; faqat avval saqlangan oʻtgan kun oʻzgarganda. Kim va qachon oʻzgartirgani audit'ga avvalgidek yoziladi. BR-30 muddatlari va xabar qoidalari oʻzgarmagan.
+- Pastki menyu va «Saqlash» orqasidan roʻyxat koʻrinmaydi (`TabBar`, `SaveBar`).
+- **Tekshirildi:** `group-days.int.test.ts`, `lesson-days.test.ts`, `lesson-days-flow.test.tsx`, `lesson.test.tsx`; WebKit 375/390/393/430, Chromium 320/360/412/1024/1280.
