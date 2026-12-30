@@ -132,7 +132,7 @@ export function DeskShell(p: DeskShellProps) {
   const panel = assistant && p.path !== ASSISTANT_PATH;
 
   return (
-    <div className="flex min-h-screen">
+    <div className="group/desk flex min-h-screen" data-panel={panel || undefined}>
       <SideNav
         groups={p.side}
         active={p.path}

@@ -84,7 +84,7 @@ export function TopBar(p: {
   onAssistant?: () => void;
 }) {
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-bg/90 px-6 backdrop-blur">
+    <header className="@container sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-bg/90 px-6 backdrop-blur">
       {p.onBack && (
         <button
           type="button"
@@ -99,11 +99,11 @@ export function TopBar(p: {
         <button
           type="button"
           onClick={p.onSearch}
-          className="flex h-9 w-full max-w-md min-w-0 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm text-text-muted transition-colors hover:border-primary/40 hover:text-text"
+          className="flex h-9 w-full max-w-md min-w-9 items-center gap-2 overflow-hidden rounded-lg border border-border bg-surface px-3 @max-xl:px-2.5 text-sm text-text-muted transition-colors hover:border-primary/40 hover:text-text"
         >
           <Search className="size-4 shrink-0" aria-hidden />
-          <span className="flex-1 truncate text-left">{d.search}</span>
-          <kbd className="shrink-0 rounded border border-border bg-bg px-1.5 font-sans text-[11px] leading-5">
+          <span className="min-w-0 flex-1 truncate text-left">{d.search}</span>
+          <kbd className="shrink-0 rounded border border-border bg-bg @max-2xl:hidden px-1.5 font-sans text-[11px] leading-5">
             {p.mod} K
           </kbd>
         </button>
@@ -121,8 +121,8 @@ export function TopBar(p: {
           }`}
         >
           <Sparkles className="size-4" aria-hidden />
-          {d.assistant}
-          <kbd className="rounded bg-black/10 px-1.5 font-sans text-[11px] leading-5">
+          <span className="@max-lg:sr-only">{d.assistant}</span>
+          <kbd className="rounded bg-black/10 @max-2xl:hidden px-1.5 font-sans text-[11px] leading-5">
             {p.mod} J
           </kbd>
         </button>

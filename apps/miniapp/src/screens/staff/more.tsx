@@ -18,6 +18,8 @@ interface MenuRowsProps {
   counts?: MenuCounts | undefined;
   notes?: MenuNotes | undefined;
   onOpen: (item: StaffMenuItem) => void;
+  /** Kompyuterda keng kartada ikki ustun. */
+  columns?: boolean;
   children?: React.ReactNode;
 }
 
@@ -28,10 +30,11 @@ export function MenuRows({
   counts = {},
   notes = {},
   onOpen,
+  columns = false,
   children,
 }: MenuRowsProps) {
   return (
-    <Section {...(title ? { title } : {})}>
+    <Section columns={columns} {...(title ? { title } : {})}>
       {items.map((i) => {
         const n = counts[i.key];
         return (
@@ -82,6 +85,9 @@ export function otherPreview(other: StaffMenu['other']): string {
 }
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
+/** Telefonda ustma-ust, kompyuterda boʻlimlar yonma-yon. */
+const GRID = 'flex flex-col gap-4 @xl:grid @xl:grid-cols-2 @xl:items-start @xl:gap-5';
+
 export interface StaffMoreViewProps {
   menu: StaffMenu;
   /** Ism va rol — kim boʻlib kirgani. */
@@ -104,23 +110,26 @@ export function StaffMoreView({ menu, who, counts, notes, onOpen, onOther }: Sta
     />
   );
   return (
-    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-3">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-3 desk:@container">
       <header className="px-1">
         <h1 className="text-2xl font-bold text-text">{m.title}</h1>
         <p className="truncate text-base text-text-muted">{who}</p>
       </header>
-      {menu.more.map((g) => (
-        <MenuRows
-          key={g.key}
-          {...(g.key === 'inbox' ? {} : { title: t.sideMenu[g.key] })}
-          items={g.items}
-          counts={counts}
-          notes={notes}
-          onOpen={onOpen}
-        >
-          {g.key === 'center' && other}
-        </MenuRows>
-      ))}
+      <div className={GRID}>
+        {menu.more.map((g) => (
+          <div key={g.key} className={g.key === 'inbox' ? 'col-span-full' : undefined}>
+            <MenuRows
+              {...(g.key === 'inbox' ? { columns: true } : { title: t.sideMenu[g.key] })}
+              items={g.items}
+              counts={counts}
+              notes={notes}
+              onOpen={onOpen}
+            >
+              {g.key === 'center' && other}
+            </MenuRows>
+          </div>
+        ))}
+      </div>
     </main>
   );
 }
@@ -137,14 +146,26 @@ export function StaffOtherView({ menu, counts, onOpen }: StaffOtherViewProps) {
   const q = normalizeUz(query.trim());
   const found = menu.all.filter((i) => normalizeUz(m.items[i.key]).includes(q));
   return (
-    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-3">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-3 desk:@container">
       <h1 className="px-1 text-2xl font-bold text-text">{m.other}</h1>
-      <SearchField value={query} placeholder={m.search} clearLabel={m.clear} onChange={setQuery} />
-      {q === '' &&
-        menu.other.map((items) => (
-          <MenuRows key={items[0]?.key} items={items} counts={counts} onOpen={onOpen} />
-        ))}
-      {q !== '' && found.length > 0 && <MenuRows items={found} counts={counts} onOpen={onOpen} />}
+      <div className="desk:w-full desk:max-w-md">
+        <SearchField
+          value={query}
+          placeholder={m.search}
+          clearLabel={m.clear}
+          onChange={setQuery}
+        />
+      </div>
+      {q === '' && (
+        <div className={`${GRID} @4xl:grid-cols-3`}>
+          {menu.other.map((items) => (
+            <MenuRows key={items[0]?.key} items={items} counts={counts} onOpen={onOpen} />
+          ))}
+        </div>
+      )}
+      {q !== '' && found.length > 0 && (
+        <MenuRows items={found} counts={counts} onOpen={onOpen} columns />
+      )}
       {q !== '' && found.length === 0 && (
         <p className="px-1 text-base text-text-muted">{m.empty}</p>
       )}

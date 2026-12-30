@@ -61,52 +61,56 @@ function LessonMark({ cell }: { cell: Part['lessons'][number]['cell'] }) {
 function GroupPart({ part }: { part: Part }) {
   const s = part.summary;
   return (
-    <>
-      <Section
-        title={`${part.group.name} · ${part.group.teacherName ?? t.noTeacher}`}
-        footer={fill(u.rowStudent, {
-          a: pctText(s.attendancePct),
-          h: pctText(s.homework.pct),
-          t: pctText(s.tests.avgPct),
-        })}
-      >
-        {part.lessons.length === 0 && <EmptyRow text={u.empty} />}
-        {part.lessons.map((l) => (
-          <ListItem
-            key={l.date}
-            title={formatYmd(l.date)}
-            subtitle={l.topic ?? undefined}
-            after={<LessonMark cell={l.cell} />}
-          />
-        ))}
-      </Section>
-      {part.tests.length > 0 && (
-        <Section title={u.tests}>
-          {part.tests.map((x) => (
+    <div className="desk:@container">
+      <div className="flex flex-col gap-4 @xl:grid @xl:grid-cols-2 @xl:items-start @xl:gap-5">
+        <Section
+          title={`${part.group.name} · ${part.group.teacherName ?? t.noTeacher}`}
+          footer={fill(u.rowStudent, {
+            a: pctText(s.attendancePct),
+            h: pctText(s.homework.pct),
+            t: pctText(s.tests.avgPct),
+          })}
+        >
+          {part.lessons.length === 0 && <EmptyRow text={u.empty} />}
+          {part.lessons.map((l) => (
             <ListItem
-              key={x.id}
-              title={x.title}
-              subtitle={[
-                formatYmd(x.date),
-                x.score === null ? null : `${x.score}/${x.maxScore}`,
-                x.rank === null ? null : fill(u.rank, { n: x.rank }),
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-              after={<PctChip value={x.pct} tone={testTone(x.pct)} />}
+              key={l.date}
+              title={formatYmd(l.date)}
+              subtitle={l.topic ?? undefined}
+              after={<LessonMark cell={l.cell} />}
             />
           ))}
         </Section>
-      )}
-      <OralList part={part} />
-      {part.comments.length > 0 && (
-        <Section title={u.comments}>
-          {part.comments.map((c, i) => (
-            <ListItem key={i} title={c.text} subtitle={`${formatYmd(c.date)} · ${c.author}`} />
-          ))}
-        </Section>
-      )}
-    </>
+        <div className="flex min-w-0 flex-col gap-4 empty:hidden">
+          {part.tests.length > 0 && (
+            <Section title={u.tests}>
+              {part.tests.map((x) => (
+                <ListItem
+                  key={x.id}
+                  title={x.title}
+                  subtitle={[
+                    formatYmd(x.date),
+                    x.score === null ? null : `${x.score}/${x.maxScore}`,
+                    x.rank === null ? null : fill(u.rank, { n: x.rank }),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  after={<PctChip value={x.pct} tone={testTone(x.pct)} />}
+                />
+              ))}
+            </Section>
+          )}
+          <OralList part={part} />
+          {part.comments.length > 0 && (
+            <Section title={u.comments}>
+              {part.comments.map((c, i) => (
+                <ListItem key={i} title={c.text} subtitle={`${formatYmd(c.date)} · ${c.author}`} />
+              ))}
+            </Section>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 

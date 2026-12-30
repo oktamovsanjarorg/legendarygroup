@@ -1749,3 +1749,10 @@
 - **Qaror:** roʻyxat toʻliq yuklanib, qurilmaning oʻzida ajratiladi — sonlar roʻyxatga doim mos; qarz «Qarzdorlar» bilan bir manbadan. «Ota-onasiz» — botda ota-onasi yoʻq (eski filtr maʼnosi). Qarzi bor oʻquvchida «Ulash» oʻrnida qarz turadi, «Ota-onasiz» tanlansa — hammasida «Ulash». Arxivga oʻtilsa boshqa tanlovlar tozalanadi.
 - Umumiy: `BottomSheet` va `ActionSheet` `body`da chiziladi (yonma-yon koʻrinishda oʻng panel ustiga chiqib qolardi); «Orqaga» avval ochiq oynani yopadi.
 - Testlar: `student-roster.test.ts`, `student-list.test.tsx`, `student-list-flow.test.tsx`, `controls.test.tsx`.
+
+### ✅ T-573 · Tayyor sahifalar kompyuter oʻlchamida
+
+- **Sabab (egasi, 2026-12-30):** «har bir page ni birdan kompyuter size da ham chiroyli chiqadigan qilib yarataverda». 1280 px da roʻyxatlar bir ustunda choʻzilib, nom va qiymat orasi 900 px gacha uzoqlashardi. **Talablar:** 11-ux §4.11 · **Bajaruvchi:** Claude
+- **Bajarildi:** direktor «Bugun», «Yana», «Boshqa imkoniyatlar», oʻquvchi kartasi (uch boʻlagi), «Testlar», test ichi, ball kiritish, dars davomati; ustozning Bugun, Davomat, Oʻquvchilar, oʻquvchi sahifasi, Yana, Oyligim. «Testlar», ustozning «Oʻquvchilar»i va «Davomat»i — roʻyxat + tafsilot. Telefon koʻrinishi oʻzgarmadi, API va ruxsatlar ham.
+- **Qaror:** ustozning yon menyusi telefondagi «Yana» bilan bir xil boʻldi (rangli ikonkalar, «Eʼlon yuborish»). «Testlar»dan ochilgan qogʻoz test «Testlar» yonida ochiladi, guruhdan ochilgani — guruhlar yonida. Direktorning kunlik «Davomat» sahifasi T-566 ishida, bu yerda tegilmadi.
+- Testlar: `split-view.test.tsx`, `teacher-home-flow.test.tsx`, `teacher-test-scores.test.tsx`, `action-sheet.test.tsx`, `new-look.test.tsx`.

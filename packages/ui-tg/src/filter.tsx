@@ -91,7 +91,9 @@ export function Pills<T extends string>(p: {
     <div
       role="radiogroup"
       aria-label={p.label}
-      className={p.wrap ? 'flex flex-wrap gap-2' : 'flex shrink-0 gap-2'}
+      className={
+        p.wrap ? 'flex flex-wrap gap-2' : 'flex shrink-0 gap-2 desk:shrink desk:flex-wrap'
+      }
     >
       {p.options.map((o) => (
         <button

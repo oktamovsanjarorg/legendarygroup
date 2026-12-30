@@ -61,6 +61,8 @@ export interface LessonRowProps {
   after?: ReactNode;
   /** Qatorning o'zi bosilganda (o'ngdagi tugmadan tashqari hamma joyi). */
   onClick?: () => void;
+  /** Kompyuterda oʻngda ochilib turgan dars. */
+  selected?: boolean;
 }
 
 /**
@@ -75,8 +77,9 @@ export function LessonRow(p: LessonRowProps) {
           <button
             type="button"
             aria-label={`${p.start} · ${p.title}`}
+            aria-current={p.selected || undefined}
             onClick={p.onClick}
-            className="absolute inset-0 hover:bg-surface active:bg-surface"
+            className={`absolute inset-0 active:bg-surface ${p.selected ? 'bg-primary/10' : 'hover:bg-surface'}`}
           />
         )}
         <span className="pointer-events-none relative flex w-[42px] shrink-0 flex-col text-right leading-tight tabular-nums">
