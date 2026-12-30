@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.47.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.46.1...legendarygroup-v0.47.0) (2026-12-30)
+
+
+### Features
+
+* **miniapp:** T-592 ota-onasi botda yoʻq — soʻrov yuborish va guruh QR oynasi ([#450](https://github.com/oktamovsanjarorg/legendarygroup/issues/450)) ([4d03723](https://github.com/oktamovsanjarorg/legendarygroup/commit/4d037239f59968e36b217912f2a13f1563240fa6))
+
 ## [0.46.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.46.0...legendarygroup-v0.46.1) (2026-12-30)
 
 
