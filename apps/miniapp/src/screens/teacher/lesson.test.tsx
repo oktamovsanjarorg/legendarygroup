@@ -234,10 +234,36 @@ describe('MT-02 yopiq, oʻtgan va hali boʻlmagan dars (BR-30, BR-37)', () => {
     expect(screen.queryByText(a.botAsks)).toBeNull();
   });
 
-  it('xodim, oʻtgan kun (BR-30): sabab maydoni bor, lekin majburiy emas', () => {
-    view({ reason: { value: '', onChange: () => undefined } });
-    expect(screen.getByLabelText(t.staffAttendance.reason)).toBeTruthy();
-    expect(saveButton()).toHaveProperty('disabled', false);
+  it('BR-30: oʻtgan kun oʻzgarmaguncha sabab soʻralmaydi; oʻzgarsa — bitta qator, shart emas', () => {
+    const { onSave } = view({ today: '2026-11-15', saved: PRESENT });
+    const add = () => screen.queryByRole('button', { name: new RegExp(l.reasonAdd) });
+    expect(add()).toBeNull();
+    // Baho — davomat tuzatishi emas.
+    pick(S1.name, 4);
+    expect(add()).toBeNull();
+    tap(S2.name, a.present);
+    expect(saveButton()?.textContent).toBe('Saqlash · 1 ta oʻzgarish, 1 baho');
+    fireEvent.click(add()!);
+    const box = within(screen.getByRole('dialog')).getByRole('textbox');
+    fireEvent.change(box, { target: { value: ' Onasi aytdi ' } });
+    fireEvent.click(screen.getByRole('button', { name: l.reasonDone }));
+    expect(screen.getByText('Onasi aytdi')).toBeTruthy();
+    fireEvent.click(saveButton()!);
+    expect(saved(onSave).reason).toBe('Onasi aytdi');
+  });
+
+  it('BR-30: sababsiz ham saqlanadi; bugungi va birinchi marta olingan davomatda qator yoʻq', () => {
+    const { onSave } = view({ today: '2026-11-15', saved: PRESENT });
+    tap(S2.name, a.present);
+    fireEvent.click(saveButton()!);
+    expect(saved(onSave)).not.toHaveProperty('reason');
+    for (const over of [{ saved: PRESENT }, { today: '2026-11-15' }]) {
+      cleanup();
+      view(over);
+      tap(S2.name, a.present);
+      expect(saveButton()?.textContent).toBe('Saqlash · 3/4 keldi');
+      expect(screen.queryByText(l.reasonAdd)).toBeNull();
+    }
   });
 });
 
@@ -308,7 +334,12 @@ describe('MT-02 qolgan holatlar', () => {
     expect(saveText({ ...o, attendance: false, grades: 3, comments: 1 })).toBe(
       'Saqlash · 3 baho, 1 izoh',
     );
-    expect(countMarks(marks, null)).toEqual({ came: 1, absent: 1, excused: 0 });
-    expect(countMarks(marks, new Set(['b']))).toEqual({ came: 0, absent: 1, excused: 0 });
+    expect(countMarks(marks, null)).toEqual({ present: 1, absent: 1, late: 0, excused: 0 });
+    expect(countMarks(marks, new Set(['b']))).toEqual({
+      present: 0,
+      absent: 1,
+      late: 0,
+      excused: 0,
+    });
   });
 });

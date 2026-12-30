@@ -12,10 +12,11 @@ const c = t.staffReports;
 const Value = ({ value }: { value: bigint | string }) =>
   typeof value === 'bigint' ? <MoneyText amount={value} /> : <span>{value}</span>;
 
-/** MS-29 Hisobotlar ro'yxati (T-158). */
+/** MS-29 Hisobotlar ro'yxati (T-158); oxirida — Prognozlar (T-572). */
 export function ReportsMenuView(p: {
   types: readonly ReportType[];
   onOpen: (type: ReportType) => void;
+  onForecasts: () => void;
 }) {
   return (
     <Screen title={c.title}>
@@ -29,6 +30,12 @@ export function ReportsMenuView(p: {
             onClick={() => p.onOpen(x)}
           />
         ))}
+        <ListItem
+          title={t.staffForecasts.title}
+          subtitle={t.staffForecasts.hint}
+          chevron
+          onClick={p.onForecasts}
+        />
       </Section>
     </Screen>
   );

@@ -23,6 +23,27 @@ export const GroupAttendanceSchema = z.object({
     }),
   ),
 });
+
+/**
+ * MT-02 sana tanlash (T-566): guruhning bugungacha boʻlgan darslari. `unmarked` — boshlangan, davomati
+ * olinmagan; `idle` — belgilaydigan narsa yoʻq (hali boshlanmagan yoki oʻquvchisi boʻlmagan).
+ */
+export const LESSON_DAY_STATES = ['marked', 'unmarked', 'cancelled', 'idle'] as const;
+export const GroupLessonDaySchema = z.object({
+  id: z.string().uuid(),
+  date: z.string(),
+  startTime: z.string(),
+  endTime: z.string(),
+  state: z.enum(LESSON_DAY_STATES),
+});
+export const GroupLessonDaysSchema = z.object({
+  groupId: z.string().uuid(),
+  groupName: z.string(),
+  lessons: z.array(GroupLessonDaySchema),
+});
+export type GroupLessonDay = z.infer<typeof GroupLessonDaySchema>;
+export type GroupLessonDays = z.infer<typeof GroupLessonDaysSchema>;
+
 /** MS-13 (T-137, FR-ATT-5): kunning darslari va kelmaganlar. */
 export const DayAttendanceQuery = z.object({ date: z.iso.date() });
 export const DayAttendanceLesson = z.object({

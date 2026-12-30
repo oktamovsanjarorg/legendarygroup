@@ -117,7 +117,7 @@ function ExcelButton(
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex min-h-12 items-center justify-center gap-2.5 rounded-[18px] bg-bg px-3.5 py-2 text-base font-semibold text-link active:bg-surface-alt desk:border desk:border-border"
+        className="flex min-h-12 items-center justify-center gap-2.5 rounded-[18px] bg-bg px-3.5 py-2 text-base font-semibold text-link transition-colors active:bg-surface-alt desk:border desk:hover:border-primary/40 desk:border-border"
       >
         <FileSpreadsheet className="size-5 shrink-0" aria-hidden />
         <span className="min-w-0 break-words">{p.fileName ?? x.open}</span>
@@ -143,26 +143,32 @@ export function ScoreEntryView(p: ScoreEntryProps) {
   useEntryButton(p, draft);
   const facts = [p.groupNames.join(', '), s.max.replace('{n}', String(p.maxScore))];
   return (
-    <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-6">
-      <header className="px-1">
-        <h1 className="text-2xl leading-tight font-bold break-words text-text">{p.title}</h1>
-        <p className="text-[15px] break-words text-text-muted">
-          {facts.filter(Boolean).join(' · ')}
-        </p>
-        {p.sent && (
-          <div className="mt-1.5">
-            <StatusChip tone="success">{s.sent}</StatusChip>
-          </div>
+    <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-6 desk:@container">
+      {/* Kompyuterda «Excel» sarlavha yonida — butun kenglikka choʻzilmaydi. */}
+      <div className="flex flex-col gap-3.5 @xl:grid @xl:grid-cols-[1fr_auto] @xl:items-center">
+        <header className="px-1">
+          <h1 className="text-2xl leading-tight font-bold break-words text-text">{p.title}</h1>
+          <p className="text-[15px] break-words text-text-muted">
+            {facts.filter(Boolean).join(' · ')}
+          </p>
+          {p.sent && (
+            <div className="mt-1.5">
+              <StatusChip tone="success">{s.sent}</StatusChip>
+            </div>
+          )}
+        </header>
+        {p.error && (
+          <p
+            role="alert"
+            className="rounded-xl @xl:order-last @xl:col-span-full bg-danger-bg p-3 text-sm text-danger"
+          >
+            {p.error}
+          </p>
         )}
-      </header>
-      {p.error && (
-        <p role="alert" className="rounded-xl bg-danger-bg p-3 text-sm text-danger">
-          {p.error}
-        </p>
-      )}
-      {!p.sent && (
-        <ExcelButton fileName={p.review?.fileName} onFile={p.onFile} onTemplate={p.onTemplate} />
-      )}
+        {!p.sent && (
+          <ExcelButton fileName={p.review?.fileName} onFile={p.onFile} onTemplate={p.onTemplate} />
+        )}
+      </div>
       {p.review ? (
         <ImportReview rows={p.review.rows} maxScore={p.maxScore} onDecide={p.review.onDecide} />
       ) : (

@@ -128,10 +128,10 @@ describe('BackButton, SettingsButton, closing confirmation, SecondaryButton', ()
     expect(sheet).toHaveBeenCalledOnce();
   });
 
-  it('eski klient (7.0): SecondaryButton ishlatilmaydi', () => {
-    const wa = createFakeWebApp({ version: '7.0' });
+  it('eski klientda ham ikkinchi amal bor: tugma ilovaniki (T-565)', () => {
+    const wa = createFakeWebApp({ version: '6.0' });
     wrap(wa, <Others dirty={false} />);
-    expect(wa.SecondaryButton.params.is_visible).toBe(false);
+    expect(wa.SecondaryButton.params.is_visible).toBe(true);
   });
 });
 

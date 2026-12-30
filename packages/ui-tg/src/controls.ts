@@ -1,6 +1,11 @@
-import { createContext, createElement, type ReactNode, useContext, useEffect, useRef } from 'react';
+import { useContext, useEffect, useRef } from 'react';
+import { type BottomButtonOptions, useBottomButton, useBottomFlag } from './bottom-buttons.js';
+import { PassiveContext } from './passive.js';
 import { useWebApp } from './provider.js';
-import { type BottomButton, type SimpleButton, supports, type WebApp } from './telegram.js';
+import { type SimpleButton, supports, type WebApp } from './telegram.js';
+
+export { PassiveControls } from './passive.js';
+export type { BottomButtonOptions } from './bottom-buttons.js';
 
 /** Eng so'nggi callback'ga havola: obuna har renderda qayta qilinmaydi. */
 function useLatest<T>(value: T) {
@@ -9,73 +14,15 @@ function useLatest<T>(value: T) {
   return ref;
 }
 
-export interface BottomButtonOptions {
-  text: string;
-  onClick: () => void;
-  /** Bosib bo'lmaydi (masalan, forma to'liq emas). */
-  disabled?: boolean;
-  /** So'rov ketmoqda: aylana + takroriy bosishdan himoya. */
-  loading?: boolean;
-  /** `false` — yashirin (hook chaqirilaveradi, React qoidasi). */
-  visible?: boolean;
-}
-
-function useBottomButton(button: BottomButton | null, opts: BottomButtonOptions) {
-  const { text, disabled = false, loading = false, visible = true } = opts;
-  const onClick = useLatest(opts.onClick);
-  useEffect(() => {
-    if (!button) return;
-    const handler = () => {
-      if (!loading && !disabled) onClick.current();
-    };
-    button.setParams({ text, is_active: !disabled && !loading, is_visible: visible });
-    if (loading) button.showProgress(false);
-    else button.hideProgress();
-    button.onClick(handler);
-    return () => {
-      button.offClick(handler);
-    };
-  }, [button, text, disabled, loading, visible, onClick]);
-  // Ekrandan chiqilganda tugma yashirinadi (keyingi ekran o'zinikini ko'rsatadi).
-  useEffect(() => {
-    if (!button) return;
-    return () => {
-      button.hideProgress();
-      button.setParams({ is_visible: false });
-    };
-  }, [button]);
-}
-
 /**
- * Passiv hudud (T-164): keng ekranda chap paneldagi ro'yxat Telegram tugmalarini egallamaydi —
- * MainButton/SecondaryButton/BackButton faqat o'ng paneldagi (asosiy) ekranniki.
+ * Ekranning asosiy amali (11-ux §4.1): ilovaning oʻz tugmasi, pastda «Asosiy» yonida (`ActionBar`).
+ * Telegramning MainButton'i ishlatilmaydi: rangi boshqa edi va undan chiqish yoʻli koʻrinmasdi.
  */
-const PassiveContext = createContext(false);
+export const useMainButton = (opts: BottomButtonOptions): void => useBottomButton('main', opts);
 
-export function PassiveControls({
-  active = true,
-  children,
-}: {
-  active?: boolean;
-  children: ReactNode;
-}) {
-  // `active` almashsa ham daraxt o'zgarmaydi — ro'yxat holati (qidiruv matni) saqlanadi.
-  return createElement(PassiveContext.Provider, { value: active }, children);
-}
-
-/** Ekranning asosiy amali — pastdagi bitta `MainButton` (11-ux §4.1). */
-export function useMainButton(opts: BottomButtonOptions): void {
-  const passive = useContext(PassiveContext);
-  const wa = useWebApp();
-  useBottomButton(passive ? null : wa.MainButton, opts);
-}
-
-/** Ikkinchi amal — `SecondaryButton` (Bot API 7.10+; eski klientda ko'rinmaydi). */
-export function useSecondaryButton(opts: BottomButtonOptions): void {
-  const wa = useWebApp();
-  const passive = useContext(PassiveContext);
-  useBottomButton(!passive && supports(wa, 'secondaryButton') ? wa.SecondaryButton : null, opts);
-}
+/** Ikkinchi amal — asosiysining chap yonida. */
+export const useSecondaryButton = (opts: BottomButtonOptions): void =>
+  useBottomButton('secondary', opts);
 
 function useSimpleButton(button: SimpleButton | null, onClick: (() => void) | null) {
   const latest = useLatest(onClick);
@@ -135,10 +82,11 @@ export function useSettingsButton(onOpen: (() => void) | null): void {
   useSimpleButton(supports(wa, 'settingsButton') ? wa.SettingsButton : null, onOpen);
 }
 
-/** Saqlanmagan o'zgarish bo'lsa yopishdan oldin so'raladi (11-ux §4.3). */
+/** Saqlanmagan o'zgarish bo'lsa yopishdan va «Asosiy»/menyuga o'tishdan oldin so'raladi (11-ux §4.3). */
 export function useClosingConfirmation(enabled: boolean): void {
   const wa = useWebApp();
   const passive = useContext(PassiveContext);
+  useBottomFlag('unsaved', enabled);
   useEffect(() => {
     if (passive || !enabled || !supports(wa, 'closingConfirmation')) return;
     wa.enableClosingConfirmation();

@@ -49,21 +49,17 @@ const Count = ({ n, label, tone = '' }: { n: number; label: string; tone?: strin
   </span>
 );
 
-/** Roʻyxat ustidagi sanoq («10 keldi · 1 kelmadi · 2 baho») va izoh qanday yozilishi. */
-export function Counts(p: {
-  marks: ReturnType<typeof countMarks>;
-  /** `null` — baholash yoqilmagan. */
-  grades: number | null;
-  hint: boolean;
-}) {
+/** Roʻyxat ustidagi sanoq («44 keldi · 1 kelmadi · 1 kechikdi») va izoh qanday yozilishi. */
+export function Counts(p: { marks: ReturnType<typeof countMarks>; grades: number; hint: boolean }) {
   const { marks } = p;
   return (
     <div className="flex flex-col gap-1 px-1 text-text">
       <p className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 text-base">
-        <Count n={marks.came} label={l.countCame} tone="text-success" />
+        <Count n={marks.present} label={l.countCame} tone="text-success" />
         <Count n={marks.absent} label={l.countAbsent} tone="text-danger" />
+        <Count n={marks.late} label={l.countLate} />
         {marks.excused > 0 && <Count n={marks.excused} label={l.countExcused} />}
-        {p.grades !== null && <Count n={p.grades} label={l.countGrades} />}
+        {p.grades > 0 && <Count n={p.grades} label={l.countGrades} />}
       </p>
       {p.hint && <p className="text-[15px] text-text-muted">{l.tapName}</p>}
     </div>
@@ -80,7 +76,7 @@ const LinkButton = (p: {
     type="button"
     disabled={p.disabled}
     onClick={p.onClick}
-    className="flex min-h-[46px] min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-bg px-2 text-[15px] leading-tight font-semibold text-link active:bg-surface-alt disabled:text-text-muted disabled:opacity-60"
+    className="flex min-h-[46px] min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-bg px-2 desk:border desk:border-border desk:hover:border-primary/40 text-[15px] leading-tight font-semibold text-link active:bg-surface-alt disabled:text-text-muted disabled:opacity-60"
   >
     <p.icon className="size-5 shrink-0" aria-hidden />
     {p.label}
@@ -91,7 +87,7 @@ const LinkButton = (p: {
 export function LessonLinks(p: { onTest?: () => void; onResults?: () => void; dirty: boolean }) {
   if (!p.onTest && !p.onResults) return null;
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-1.5 desk:mx-auto desk:w-full desk:max-w-md">
       <div className="flex gap-2">
         {p.onTest && (
           <LinkButton

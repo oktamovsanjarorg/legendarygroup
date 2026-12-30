@@ -140,6 +140,7 @@ function Actions(p: Props & { onQuestions: () => void }) {
           { key: 'paper', label: m.paperShort, icon: ScanLine, tone: 'violet', onClick: p.onPaper },
           ...change,
         ]}
+        fill
       />
       {ask && (
         <ActionSheet
@@ -184,6 +185,9 @@ function KeyWarning({ test, onEditKey }: Pick<Props, 'test' | 'onEditKey'>) {
   );
 }
 
+/** Kompyuterda: chapda topshirganlar, oʻngda savollar tahlili. */
+const PAIR = 'flex flex-col gap-3.5 @xl:grid @xl:grid-cols-2 @xl:items-start @xl:gap-5';
+
 function ResultsTab(p: Props) {
   return (
     <>
@@ -208,13 +212,17 @@ function ResultsTab(p: Props) {
           )}
         </Section>
       )}
-      <OnlineResults
-        results={p.results}
-        failed={p.resultsFailed === true}
-        onRetry={p.onRetryResults}
-      />
-      <Hardest analysis={p.analysis} />
-      {p.rasch && <OnlineRasch rasch={p.rasch} />}
+      <div className={PAIR}>
+        <OnlineResults
+          results={p.results}
+          failed={p.resultsFailed === true}
+          onRetry={p.onRetryResults}
+        />
+        <div className="flex min-w-0 flex-col gap-3.5 empty:hidden desk:gap-5">
+          <Hardest analysis={p.analysis} />
+          {p.rasch && <OnlineRasch rasch={p.rasch} />}
+        </div>
+      </div>
     </>
   );
 }
@@ -239,7 +247,7 @@ export function OnlinePageView(p: Props) {
     visible: test.state === 'draft',
   });
   return (
-    <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-6">
+    <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-6 desk:@container">
       <header className="px-1">
         <h1 className="text-2xl leading-tight font-bold break-words text-text">{test.title}</h1>
         <p className="text-[15px] break-words text-text-muted">{facts(test)}</p>

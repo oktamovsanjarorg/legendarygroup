@@ -89,10 +89,12 @@ export interface Kpi {
 }
 
 export const KpiGrid = ({ items }: { items: readonly Kpi[] }) => (
-  <div className="grid grid-cols-2 gap-2 desk:grid-cols-4">
-    {items.map((k) => (
-      <KpiTile key={k.label} label={k.label} value={k.value} tone={k.tone} onClick={k.onClick} />
-    ))}
+  <div className="desk:@container">
+    <div className="grid grid-cols-2 gap-2 @lg:grid-cols-4">
+      {items.map((k) => (
+        <KpiTile key={k.label} label={k.label} value={k.value} tone={k.tone} onClick={k.onClick} />
+      ))}
+    </div>
   </div>
 );
 
