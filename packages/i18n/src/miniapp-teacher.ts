@@ -223,7 +223,7 @@ export const teacherMessages = {
     done: 'Tayyor',
   },
   schedule: {
-    title: 'Jadval',
+    title: 'Dars jadvali',
     empty: 'Bu kuni dars yoʻq',
     weekdays: ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'],
     substituteFor: 'Oʻrinbosar: {name} oʻrniga',

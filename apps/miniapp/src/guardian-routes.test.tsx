@@ -57,7 +57,7 @@ describe('T-564: ota-ona manzillari', () => {
     expect(router.state.location.pathname).toBe(to);
   });
 
-  it('bosh sahifa: «Jadval» — tanlangan farzandniki; moliya ruxsatisiz qarz yoʻq', async () => {
+  it('bosh sahifa: «Dars jadvali» — tanlangan farzandniki; moliya ruxsatisiz qarz yoʻq', async () => {
     serve([child('c1', 'Tursunova Malika'), child('c2', 'Tursunov Sardor')]);
     render(<App webApp={appWebApp()} clock={CLOCK} />);
     expect(await screen.findByRole('heading', { name: 'Tursunova Malika' })).toBeTruthy();
@@ -66,7 +66,9 @@ describe('T-564: ota-ona manzillari', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: 'Sardor' }));
     fireEvent.click(await screen.findByRole('button', { name: t.childHome.actions.schedule }));
-    expect(await screen.findByText(t.familyLessons.scheduleTitle)).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { name: t.familyLessons.scheduleTitle }),
+    ).toBeTruthy();
     expect(screen.getByText('Tursunov Sardor')).toBeTruthy();
     await waitFor(() =>
       expect(asked.some((x) => x.startsWith('/students/c2/lessons?'))).toBe(true),

@@ -52,7 +52,7 @@ export const staffOrgMessages = {
     main: 'Asosiy ustoz',
     assistant: 'Yordamchi',
     until: '{d} gacha',
-    schedule: 'Jadval',
+    schedule: 'Dars jadvali',
     students: 'Oʻquvchilar',
     noStudents: 'Hali oʻquvchi yozilmagan',
     states: { upcoming: 'Hali boshlamagan', active: '', frozen: 'Muzlatilgan', ended: 'Chiqqan' },
@@ -62,12 +62,12 @@ export const staffOrgMessages = {
     announce: 'Eʼlon',
     journal: 'Natijalar PDF',
     journalRow: 'Guruh natijalari',
-    journalHint: 'Davomat, uyga vazifa va testlar; PDF va Excel',
+    journalHint: 'Davomat, uy vazifasi va testlar; PDF va Excel',
     tabsLabel: 'Guruh boʻlimlari',
     tabs: { students: 'Oʻquvchilar', tests: 'Testlar', setup: 'Sozlash' },
     /** Shu oy raqamlari: davomat, uyga vazifa, test. */
     numbersLabel: '{month} oyi oʻrtachasi',
-    numbers: { attendance: 'Davomat', homework: 'Uyga vazifa', tests: 'Test' },
+    numbers: { attendance: 'Davomat', homework: 'Uy vazifasi', tests: 'Test' },
     /** Bugungi dars kartasi. */
     now: {
       today: 'Bugungi dars',

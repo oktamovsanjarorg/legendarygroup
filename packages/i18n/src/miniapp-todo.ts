@@ -44,7 +44,7 @@ export const todoMessages = {
     lessons: 'Bugungi darslar',
     /** Hafta qatorida boshqa kun tanlansa: «24-dekabr darslari». */
     lessonsOn: '{day} darslari',
-    schedule: 'Jadval',
+    schedule: 'Dars jadvali',
     emptyToday: 'Bugun dars yoʻq',
     empty: 'Bu kuni dars yoʻq',
     mark: 'Belgilash',

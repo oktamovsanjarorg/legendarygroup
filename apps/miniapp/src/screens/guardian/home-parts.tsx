@@ -1,5 +1,5 @@
 import type { GuardianAssignedTest, GuardianAttention, GuardianLastTest } from '@lg/contracts';
-import { formatDate, formatMoney, miniappMessages as t } from '@lg/i18n';
+import { scoreText, formatDate, formatMoney, miniappMessages as t } from '@lg/i18n';
 import {
   type ChipTone,
   KpiTile,
@@ -207,7 +207,7 @@ export function TestsSection(p: {
           subtitle={
             last.groupAverage === null
               ? s.lastTest
-              : s.groupAverage.replace('{n}', String(last.groupAverage))
+              : s.groupAverage.replace('{n}', scoreText(last.groupAverage))
           }
           after={<Pct v={last.percent} />}
           chevron

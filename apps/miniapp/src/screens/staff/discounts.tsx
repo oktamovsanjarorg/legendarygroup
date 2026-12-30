@@ -1,5 +1,5 @@
 import type { DiscountListItem } from '@lg/contracts';
-import { miniappMessages as t } from '@lg/i18n';
+import { scoreText, miniappMessages as t } from '@lg/i18n';
 import { ListItem, Section, StatusChip, TextArea, TextField, useMainButton } from '@lg/ui-tg';
 import { useState } from 'react';
 import { parsePercent } from '../../data/staff-payments.js';
@@ -23,7 +23,7 @@ export function DiscountsView(p: {
             subtitle={[d.group, d.reason, d.by && c.by.replace('{name}', d.by)]
               .filter(Boolean)
               .join(' · ')}
-            after={<StatusChip tone="info">{`${d.percent}%`}</StatusChip>}
+            after={<StatusChip tone="info">{`${scoreText(d.percent)}%`}</StatusChip>}
             onClick={() => p.onOpen(d)}
           />
         ))}

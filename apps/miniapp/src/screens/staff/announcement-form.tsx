@@ -1,5 +1,5 @@
 import { ANNOUNCEMENT_RECIPIENTS, ANNOUNCEMENT_TARGET_TYPES } from '@lg/contracts';
-import { miniappMessages as t } from '@lg/i18n';
+import { spacePhones, miniappMessages as t } from '@lg/i18n';
 import {
   type FilePickState,
   FilePicker,
@@ -177,7 +177,7 @@ function Preview({ form }: { form: AnnForm }) {
       <h2 className="px-1 text-[15px] font-semibold text-text-muted">{c.preview}</h2>
       <div className="max-w-[85%] self-start whitespace-pre-wrap break-words rounded-2xl rounded-bl-sm bg-bg px-4 py-3 text-base text-text shadow-sm">
         <p className="font-semibold">{form.title.trim()}</p>
-        {form.body.trim()}
+        {spacePhones(form.body.trim())}
       </div>
     </section>
   );
