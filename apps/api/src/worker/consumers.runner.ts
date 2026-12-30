@@ -63,7 +63,14 @@ export class ConsumersRunner implements OnApplicationBootstrap {
       );
     }
     for (const existing of await queue.getJobSchedulers()) {
-      if (existing.key && !wanted.has(existing.key)) await queue.removeJobScheduler(existing.key);
+      if (!existing.key) continue;
+      if (!wanted.has(existing.key)) {
+        await queue.removeJobScheduler(existing.key);
+        continue;
+      }
+      // Redisʼdagi amaldagi jadval: deploydan keyin yangi vaqt logda koʻrinsin.
+      const next = existing.next ? new Date(existing.next).toISOString() : '—';
+      this.logger.log(`Cron ${existing.key}: «${existing.pattern}», keyingi ${next}`);
     }
     this.logger.log(`Cron: ${wanted.size} ta vazifa ro'yxatda`);
   }
