@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.38.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.38.0...legendarygroup-v0.38.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **reports:** T-304 oylik ota-ona hisoboti oyning oxirgi kuni 18:00 da ketadi ([#430](https://github.com/oktamovsanjarorg/legendarygroup/issues/430)) ([6c3a340](https://github.com/oktamovsanjarorg/legendarygroup/commit/6c3a340e2576f7f7e8c76fcd7bd0f95b668c700a))
+
 ## [0.38.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.37.0...legendarygroup-v0.38.0) (2026-12-30)
 
 
