@@ -2,7 +2,7 @@ import { formatMoney, formatMonthList, miniappMessages as t } from '@lg/i18n';
 import { FilterBar, HeroCard, ListItem, Pills, SearchField, Section, StatusChip } from '@lg/ui-tg';
 import { untilText } from '../../data/day-text.js';
 import type { GroupPay, GroupPayRow } from '../../data/group-pay.js';
-import { EmptyRow } from './form-kit.js';
+import { EmptyRow, Pair } from './form-kit.js';
 import { MonthHead } from './month-head.js';
 import { PersonRow, SoftButton } from './person-row.js';
 import type { StudentHit } from './search.js';
@@ -100,43 +100,53 @@ function NoBillRow({ r, p }: { r: GroupPayRow; p: GroupPayViewProps }) {
   );
 }
 
+/** Kompyuterda toʻlamaganlar chapda, toʻlaganlar oʻngda. */
 function GroupList({ d, p }: { d: GroupPay; p: GroupPayViewProps }) {
   const empty = d.unpaid.length + d.paid.length + d.noBill.length === 0;
   return (
-    <>
-      <HeroCard
-        cells={[
-          { key: 'sum', value: plain(d.collected), label: g.collected },
-          { key: 'n', value: `${d.paidCount}/${d.billedCount}`, label: g.paidOf },
-        ]}
-      />
-      {empty && (
-        <Section>
-          <EmptyRow text={g.empty} />
-        </Section>
-      )}
-      {d.unpaid.length > 0 && (
-        <Section title={count(g.unpaid, d.unpaid.length)}>
-          {d.unpaid.map((r) => (
-            <UnpaidRow key={r.studentId} r={r} p={p} />
-          ))}
-        </Section>
-      )}
-      {d.paid.length > 0 && (
-        <Section title={count(g.paid, d.paid.length)}>
-          {d.paid.map((r) => (
-            <PaidRow key={r.studentId} r={r} p={p} />
-          ))}
-        </Section>
-      )}
-      {d.noBill.length > 0 && (
-        <Section title={count(g.noBill, d.noBill.length)}>
-          {d.noBill.map((r) => (
-            <NoBillRow key={r.studentId} r={r} p={p} />
-          ))}
-        </Section>
-      )}
-    </>
+    <Pair
+      tight
+      left={
+        <>
+          <HeroCard
+            cells={[
+              { key: 'sum', value: plain(d.collected), label: g.collected },
+              { key: 'n', value: `${d.paidCount}/${d.billedCount}`, label: g.paidOf },
+            ]}
+          />
+          {empty && (
+            <Section>
+              <EmptyRow text={g.empty} />
+            </Section>
+          )}
+          {d.unpaid.length > 0 && (
+            <Section title={count(g.unpaid, d.unpaid.length)}>
+              {d.unpaid.map((r) => (
+                <UnpaidRow key={r.studentId} r={r} p={p} />
+              ))}
+            </Section>
+          )}
+        </>
+      }
+      right={
+        <>
+          {d.paid.length > 0 && (
+            <Section title={count(g.paid, d.paid.length)}>
+              {d.paid.map((r) => (
+                <PaidRow key={r.studentId} r={r} p={p} />
+              ))}
+            </Section>
+          )}
+          {d.noBill.length > 0 && (
+            <Section title={count(g.noBill, d.noBill.length)}>
+              {d.noBill.map((r) => (
+                <NoBillRow key={r.studentId} r={r} p={p} />
+              ))}
+            </Section>
+          )}
+        </>
+      }
+    />
   );
 }
 
@@ -177,14 +187,18 @@ export function GroupPayView(p: GroupPayViewProps) {
         current={p.today.slice(0, 7)}
         onStep={p.onStep}
       />
-      <SearchField
-        value={p.query}
-        placeholder={g.search}
-        clearLabel={t.debtors.clear}
-        onChange={p.onQuery}
-      />
+      <div className="desk:w-full desk:max-w-md">
+        <SearchField
+          value={p.query}
+          placeholder={g.search}
+          clearLabel={t.debtors.clear}
+          onChange={p.onQuery}
+        />
+      </div>
       {p.found ? (
-        <Found items={p.found} p={p} />
+        <div className="desk:max-w-2xl">
+          <Found items={p.found} p={p} />
+        </div>
       ) : (
         <>
           <FilterBar label={g.group}>

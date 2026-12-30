@@ -25,7 +25,7 @@ export function AdvancesView(p: {
   const [remove, setRemove] = useState<string | null>(null);
   useMainButton({ text: a.add, onClick: p.onAdd });
   return (
-    <Screen title={a.title}>
+    <Screen narrow title={a.title}>
       <Section footer={a.hint}>
         {p.items.length === 0 && <EmptyRow text={a.empty} />}
         {p.items.map((x) => {
@@ -70,7 +70,7 @@ export function AdvanceNewView(p: {
     onClick: p.onSave,
   });
   return (
-    <Screen title={a.add}>
+    <Screen narrow title={a.add}>
       <Fields footer={a.hint}>
         <MoneyInput
           label={a.amount}

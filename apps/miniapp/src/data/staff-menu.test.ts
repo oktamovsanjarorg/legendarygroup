@@ -23,17 +23,17 @@ describe('MS-06 Yana (T-545, Sanjar 2026-12-29)', () => {
   it('pulga oid bandlar «Moliya»da: administratorda oylik va xarajat yoʻq', () => {
     expect(keysOf(staffMenuFor(ROLE_PERMISSIONS.director).money)).toEqual([
       'pay',
-      'debtors',
       'payments',
-      'reports',
       'payroll',
+      'reports',
+      'debtors',
       'addExpense',
     ]);
     expect(keysOf(staffMenuFor(ROLE_PERMISSIONS.admin).money)).toEqual([
       'pay',
-      'debtors',
       'payments',
       'reports',
+      'debtors',
     ]);
   });
 

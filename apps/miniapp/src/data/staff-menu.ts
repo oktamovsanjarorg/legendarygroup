@@ -147,10 +147,10 @@ const TAB_KEYS: readonly StaffMenuKey[] = ['attendance', 'finance'];
 /** Pulga oid bandlar — «Moliya» ichida: pul bir joyda (Sanjar, 2026-12-29). */
 const MONEY_KEYS: readonly StaffMenuKey[] = [
   'pay',
-  'debtors',
   'payments',
-  'reports',
   'payroll',
+  'reports',
+  'debtors',
   'addExpense',
 ];
 
