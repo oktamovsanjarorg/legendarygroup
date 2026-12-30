@@ -1999,3 +1999,11 @@
 - **Sabab (egasi, 2026-12-30):** ichki sahifalarni ham yangi dizaynga oʻtkazish. **Talablar:** FR-FIN-3, FR-DASH-3, BR-36 · **Bajaruvchi:** Claude
 - **Qilindi:** har hisobotda asosiy son tepada, taqsimoti chiziq bilan; tushumda oylar ustunlari va bitta tanlov; prognoz yaxlit millionda; «Qarzdorlik» eski havolasi «Qarzdorlar»ni ochadi, fayli oʻsha sahifada. Kompyuter jadvallari (T-606) va hisob-kitob oʻzgarmagan.
 - Testlar: `reports.test.tsx`.
+
+### ✅ T-595 · Ichki sahifalar 1/6: oʻquvchi amallari, ota-onasi, puli (18 sahifa)
+
+- **Sabab (egasi, 2026-12-30):** qolgan ichki sahifalar yangi koʻrinishga oʻtsin. **Maket:** `lg-audit/yangi/qolgan/` 01–03 · **Bajaruvchi:** Claude
+- **Pul (#457):** hisob ichi, jarimani kechish, pul qaytarish, toʻlov ichi, bekor qilish, toʻlovlar tarixi. `InvoiceWithLines.lines[].paid` (faqat oʻqish).
+- **Ota-onasi va chegirma (#472):** ota-ona qoʻshish va sahifasi, kelgan sanasi, chegirma, davomati, toʻlov holati. `GET /billing/discounts/preview`.
+- **Guruh amallari:** tahrirlash, guruhga qoʻshish, guruhi bosilganda (pastdan oyna; manzil oʻzgarmagan), koʻchirish, muzlatish, ketdi. `GET /billing/transfer-preview`, `GET /billing/freeze-preview` (faqat oʻqish); «Ketdi» sabab va izohni ham qabul qiladi.
+- Rol, ruxsat va pul hisobi oʻzgarmagan. Migratsiya yoʻq.
