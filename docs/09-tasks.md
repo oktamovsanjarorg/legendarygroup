@@ -1987,7 +1987,6 @@
 - **2-toʻplam (17, 18, 19-qatorlar):** foizlar vergul bilan; «Uy vazifasi», «Administrator», «Direktor», «Dars jadvali» — bitta narsa bitta nom; eʼlon va suhbat matnidagi telefon raqami oraliq bilan (saqlangan matn oʻzgarmaydi). Karta raqami oldinroq tuzatilgan.
 - **3-toʻplam (9, 10, 11, 16-qatorlar):** «Kim nima qildi»da maydon nomlari oʻzbekcha, texnik maydon va qurilma qatori yoʻq; havoladan yozuvning oʻzi ochiladi (`GET /audit/logs/:id`, `audit.view`); kirish-chiqish faqat «Kirish» filtrida; davomati belgilangan darsi boʻlmagan ustozda «0%» emas «Darsi boʻlmagan».
 
-
 ### ✅ T-606 · Kompyuter koʻrinishi, 2-qism: dars jadvali, guruh ichi, oyliklar, hisobotlar
 
 - **Sabab (egasi, 2026-12-30):** «Kompyuterda dasturni koʻrinishi bazi joylarda didimdagidek emas»; maketlar tasdiqlangan. **Talablar:** FR-ORG-6, BR-33, BR-50 · **Bajaruvchi:** Claude
