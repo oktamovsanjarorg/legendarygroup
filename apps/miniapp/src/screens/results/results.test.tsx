@@ -184,7 +184,7 @@ describe('T-214 natijalar ekranlari', () => {
       <AttentionView data={attentionMock} period={period()} file={file()} onStudent={onStudent} />,
     );
     expect(
-      screen.getByText(/Davomat past · Uyga vazifa topshirmagan · Test natijasi past/),
+      screen.getByText(/Davomat past · Uy vazifasini topshirmagan · Test natijasi past/),
     ).toBeDefined();
   });
 

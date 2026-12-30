@@ -119,6 +119,10 @@ export function formatPhone(e164: string): string {
   return m ? `+998${NBSP}${m[1]}${NBSP}${m[2]}${NBSP}${m[3]}${NBSP}${m[4]}` : e164;
 }
 
+/** Matn ichidagi raqamlar (eʼlon, xabar) oraliq bilan koʻrsatiladi; matnning oʻzi oʻzgarmaydi. */
+export const spacePhones = (text: string): string =>
+  text.replace(/\+998\d{9}(?!\d)/g, (phone) => formatPhone(phone));
+
 /** Hisob davri nomi, gap ichida: `2026-12` → `dekabr` (yil kerak bo'lsa — `formatPeriod`). */
 export function monthName(period: string): string {
   return MONTHS[Number(period.slice(5, 7)) - 1] ?? period;
