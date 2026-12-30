@@ -48,6 +48,19 @@ export class TestAccessService {
   ) {}
 
   async load(actor: RequestUser, id: string): Promise<TestAccess> {
+    const access = await this.shared(actor, id);
+    if (seesAll(actor)) return access;
+    const ownAlone =
+      access.test.createdBy === actor.id && !access.hidden.some((t) => t.groupId !== null);
+    if (!access.visible.some((t) => t.groupId !== null) && !ownAlone) throw notFound();
+    return access;
+  }
+
+  /**
+   * Shu Excel fayldan boshqa xodim ochgan test (T-591): ustozning guruhi hali biriktirilmagan boʻlsa ham, yangi
+   * test ochmasdan shunga qoʻshadi. Faqat importda; koʻrish va boshqarish — `load`.
+   */
+  async shared(actor: RequestUser, id: string): Promise<TestAccess> {
     const test = await this.tests.findTestById(id);
     if (!test) throw notFound();
     const all = await this.targets.list([id]);
@@ -56,7 +69,6 @@ export class TestAccessService {
     const own = test.createdBy === actor.id;
     const groupIds = all.flatMap((t) => t.groupId ?? []);
     const mine = new Set(await this.visibleGroups(actor, groupIds));
-    if (mine.size === 0 && !(own && groupIds.length === 0)) throw notFound();
     const sees = (t: TargetRow) => (t.groupId ? mine.has(t.groupId) : own);
     return {
       test,

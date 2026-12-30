@@ -1,4 +1,5 @@
 import type {
+  ConfirmExcelImportRequest,
   ExcelImportView,
   ReplaceExcelImportRequest,
   UpdateExcelImportRequest,
@@ -29,17 +30,14 @@ export function useUpdateExcelImport(id: string) {
   });
 }
 
-/** Saqlash; `accept` — xodim «Ha, shu» degan qatorlar. */
+/** Saqlash: xodim «Ha, shu» degan va bir xil ismlidan tanlagan qatorlar. */
 export function useConfirmExcelImport(id: string) {
   const api = useApi();
   const qc = useQueryClient();
   const refresh = useRefreshTests();
   return useMutation({
-    mutationFn: (accept: number[]) =>
-      api.request<ExcelImportView>(`/tests/excel/${id}/confirm`, {
-        method: 'POST',
-        body: { accept },
-      }),
+    mutationFn: (body: ConfirmExcelImportRequest) =>
+      api.request<ExcelImportView>(`/tests/excel/${id}/confirm`, { method: 'POST', body }),
     onSuccess: (view) => {
       qc.setQueryData(key(id), view);
       refresh();

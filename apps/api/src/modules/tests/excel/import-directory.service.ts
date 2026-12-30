@@ -1,6 +1,7 @@
 import { type Clock } from '@lg/domain';
 import { Inject, Injectable } from '@nestjs/common';
-import { or, type SQL } from 'drizzle-orm';
+import { students } from '@lg/db';
+import { and, isNull, not, or, type SQL } from 'drizzle-orm';
 import { CLOCK_TOKEN } from '../../../common/clock/clock.tokens.js';
 import type { RequestUser } from '../../auth/index.js';
 import { GroupScopeService } from '../../org/index.js';
@@ -19,6 +20,18 @@ export class ImportDirectoryService {
 
   load(actor: RequestUser, test: { id: string; date: string }): Promise<DirectoryStudent[]> {
     return this.repo.directory(test, this.clock.today(), this.knownTo(actor));
+  }
+
+  /**
+   * Ustoz saqlay olmaydigan (boshqa ustozning) oʻquvchilari — faqat ismi solishtiriladi: fayldagi qatorga
+   * «boshqa ustozning guruhida» deyish uchun. Guruhi va kodi olinmaydi.
+   */
+  async foreign(actor: RequestUser, test: { id: string; date: string }) {
+    const known = this.knownTo(actor);
+    if (!known) return [];
+    const where = and(not(known), isNull(students.archivedAt));
+    const list = await this.repo.directory(test, this.clock.today(), where);
+    return list.map(({ id, fullName }) => ({ id, fullName }));
   }
 
   /** Cheklovsiz boʻlsa — `undefined`. */

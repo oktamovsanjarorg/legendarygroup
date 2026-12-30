@@ -30,27 +30,41 @@ function people(template: string, names: readonly string[]): string[] {
   return [fill(template, { n: names.length, names: list })];
 }
 
-/** Yozilmaydigan qatorlar sababi boʻyicha: aniqlanmadi, boshqa guruhda, arxivda, natijasi yoʻq. */
+/** Yozilmaydigan qatorlar sababi boʻyicha: aniqlanmadi, boshqa ustozniki, arxivda, natijasi yoʻq. */
 export function leftovers(p: ImportPreviewResponse) {
   const by = (reasons: string[]) =>
     p.unmatched.filter((u) => reasons.includes(u.reason)).map((u) => u.rawIdentifier);
-  const special = ['OTHER_GROUP', 'ARCHIVED', 'NO_SCORE'];
+  const special = ['OTHER_TEACHER', 'ARCHIVED', 'NO_SCORE'];
   return {
     unknown: [
-      ...p.suggested.filter((s) => s.why !== 'group').map((s) => s.rawIdentifier),
+      ...p.suggested.map((s) => s.rawIdentifier),
       ...p.unmatched.filter((u) => !special.includes(u.reason)).map((u) => u.rawIdentifier),
     ],
-    elsewhere: [
-      ...p.suggested.filter((s) => s.why === 'group').map((s) => s.suggestedStudentName),
-      ...by(['OTHER_GROUP']),
-    ],
+    foreign: by(['OTHER_TEACHER']),
     archived: by(['ARCHIVED']),
     noScore: by(['NO_SCORE']),
   };
 }
 
-export const groupNames = (v: Pick<ExcelImportView, 'groups'>): string =>
-  v.groups.map((g) => g.name).join(', ');
+/** Sarlavhada koʻpi bilan shuncha guruh; qolgani — bitta «yana N guruh». */
+const GROUPS = 3;
+
+function heading(v: ExcelImportView): string[] {
+  const groups = v.groups.filter((g) => g.count > 0);
+  const n = v.preview.matched.length;
+  if (groups.length < 2) {
+    const names = (groups.length ? groups : v.groups).map((g) => g.name).join(', ');
+    return [fill(t.found, { group: names, n })];
+  }
+  const shown = groups.length > GROUPS + 1 ? groups.slice(0, GROUPS) : groups;
+  const rest = groups.slice(shown.length);
+  const parts = shown.map((g) => fill(t.groupPart, { group: g.name, n: g.count }));
+  if (rest.length > 0)
+    parts.push(
+      fill(t.moreGroups, { n: rest.length, count: rest.reduce((a, g) => a + g.count, 0) }),
+    );
+  return [`📊 ${parts.join(' · ')}`, fill(t.total, { n })];
+}
 
 /** Saqlashdan oldingi bitta qisqa xabar. */
 export function summaryText(v: ExcelImportView): string {
@@ -61,19 +75,18 @@ export function summaryText(v: ExcelImportView): string {
   ].join(' · ');
   const scores =
     v.average === null ? [] : [fill(t.scores, { avg: v.average, best: v.best ?? v.average })];
-  const waiting = left.unknown.length + left.elsewhere.length > 0;
   return [
-    fill(t.found, { group: groupNames(v), n: v.preview.matched.length }),
+    ...heading(v),
     about,
     ...scores,
     ...people(t.unknown, left.unknown),
-    ...people(t.elsewhere, left.elsewhere),
+    ...people(t.foreign, left.foreign),
     ...people(t.archived, left.archived),
     ...people(t.noScore, left.noScore),
-    ...(waiting ? [t.confirmLater] : []),
+    ...(left.unknown.length > 0 ? [t.confirmLater] : []),
     ...v.notes.map(
       (n) =>
-        `${n === 'UPDATES_TEST' ? '♻️' : 'ℹ️'} ${fill(t.notes[n], { max: scoreText(v.maxScore) })}`,
+        `${n === 'UPDATES_TEST' || n === 'ADDS_TO_TEST' ? '♻️' : 'ℹ️'} ${fill(t.notes[n], { max: scoreText(v.maxScore) })}`,
     ),
   ].join('\n');
 }
@@ -155,12 +168,10 @@ export function summaryButtons(v: ExcelImportView, url: string): BotExcelButton[
   const save = { text: b.save, data: callback('save', v.id) };
   const date = { text: b.date, data: callback('ask', v.id, 'date') };
   const max = { text: b.max, data: callback('ask', v.id, 'max') };
-  const group = { text: b.group, data: callback('group', v.id, 'menu') };
   return [
     ...(v.preview.matched.length > 0 ? [[save]] : []),
     [{ text: b.app, url }, date],
     ...(v.notes.includes('MAX_GUESSED') ? [[max]] : []),
-    ...(v.groupOptions.length > 1 ? [[group]] : []),
     [{ text: b.cancel, data: callback('cancel', v.id) }],
   ];
 }

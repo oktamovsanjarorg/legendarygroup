@@ -1,15 +1,19 @@
 /** T-586: xodim botga (yoki ilovaga) tashlagan Excel fayl. Bot matnlari — HTML, qiymatlar API'da ekranlanadi. */
 export const testExcelMessages = {
   found: '📊 <b>{group}</b> · {n} oʻquvchi topildi',
+  /** Ikki va undan koʻp guruh: har biridan nechta. */
+  groupPart: '<b>{group}</b> {n}',
+  moreGroups: 'yana {n} guruh: {count}',
+  total: '{n} oʻquvchi topildi',
   test: '{title}, {date}',
   questions: '{n} savol',
   scores: 'Oʻrtacha: {avg}%, eng yuqori: {best}%',
   unknown: '⚠️ {n} kishi aniqlanmadi: {names}',
-  elsewhere: '👥 Boshqa guruhda {n} kishi: {names}',
+  foreign: '🚫 Boshqa ustozning guruhida {n} kishi, saqlanmaydi: {names}',
   archived: '🗄 Arxivda {n} kishi: {names}',
   noScore: '➖ Natijasi yoʻq {n} kishi: {names}',
   more: 'yana {n} kishi',
-  /** Aniqlanmagan yoki boshqa guruhdagilar bor: ular saqlanmaydi. */
+  /** Aniqlanmaganlar bor: ular oʻzicha saqlanmaydi. */
   confirmLater: 'Ular saqlanmaydi, ilovada tasdiqlang.',
   /** Ilovada ham shu matn; botda oldiga belgi qoʻyiladi. */
   notes: {
@@ -19,6 +23,7 @@ export const testExcelMessages = {
     TOTAL_MISMATCH: 'Fayldagi «Jami» savollarga toʻgʻri kelmadi. Ball savollardan hisoblandi.',
     MAX_GUESSED: 'Eng yuqori ball faylda yoʻq, {max} deb olindi.',
     UPDATES_TEST: 'Bu test oldin saqlangan, natijalari yangilanadi.',
+    ADDS_TO_TEST: 'Bu fayl oldin saqlangan. Qolgan oʻquvchilar oʻsha testga qoʻshiladi.',
   },
   askGroup: '📊 <b>{title}</b>\nBu qaysi guruhning natijasi?',
   askKey:
@@ -68,7 +73,6 @@ export const testExcelMessages = {
     cancel: 'Bekor qilish',
     date: '📅 Sana',
     max: '🎯 Eng yuqori ball',
-    group: '👥 Boshqa guruh',
     allGroups: 'Hammasi birga',
     files: '📎 PDF va Excel',
   },

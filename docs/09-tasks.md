@@ -1932,3 +1932,10 @@
 - **Bajarildi:** `packages/ui-tg/pull-refresh*` (imo-ishora, doiracha, tebranish), `page-pull.tsx` (qaysi sahifada), `data/refresh-page.ts` (faol soʻrovlarni qayta olish, xatoda eski maʼlumot qoladi).
 - **Tekshirilmagan:** haqiqiy telefon (brauzer emulyatsiyasida sinalgan).
 - Testlar: `pull-refresh.test.tsx`, `refresh-page.test.ts`, e2e `miniapp/pull-refresh.spec.ts`.
+
+### ✅ T-591 · Excel faylda bir nechta guruh boʻlsa, har oʻquvchi oʻz guruhiga
+
+- **Sabab (egasi, 2026-12-30):** «Boshqa guruh» tugmasi keraksiz, ikkala guruhga ham saqlansin. **Talablar:** FR-GRD-4, BR-35 · **Bogʻliqlik:** T-586, T-588 · **Bajaruvchi:** Claude
+- **Bajarildi:** guruhlar oʻquvchilardan aniqlanadi (`tests/excel/group-cover.ts`), bot va ilovada bir xil; «👥 Boshqa guruh» tugmasi olib tashlandi; saqlashdan oldin «Qaysi guruhga tushadi»; bir xil ismlilar uchun «Qaysi biri?» (`picks`); boshqa ustoz oʻquvchisi sababi bilan; saqlangan fayl qayta kelsa yetishmaganlar oʻsha testga qoʻshiladi. Migratsiya yoʻq.
+- **Cheklov:** ota-onalarga yuborib boʻlingan umumiy balli (savolsiz) testga keyin qoʻshib boʻlmaydi (ballar qotadi, BR-35).
+- Testlar: `group-split.int.test.ts`, `excel-import.int.test.ts`, `test-import.int.test.ts`, `bot-text.test.ts`, `tests-map.test.ts`.

@@ -97,10 +97,12 @@ describe('T-586 bot: Excel fayl', () => {
     const r = await send(scan());
     expect(r.status).toBe('reply');
     const [text = ''] = r.texts;
-    expect(text).toContain('📊 <b>Kimyo 1</b> · 6 oʻquvchi topildi');
+    expect(text).toContain('📊 <b>Kimyo 1</b> 6 · <b>Kimyo 2</b> 1');
+    expect(text).toContain('7 oʻquvchi topildi');
     expect(text).toContain('21-dekabr, 21.12.');
     expect(text).toContain('⚠️ 1 kishi aniqlanmadi: Noma &lt;b&gt;Lumov');
-    expect(text).toContain('👥 Boshqa guruhda 1 kishi: Boshqa Bekzod');
+    expect(text).not.toContain('Boshqa guruh');
+    expect(r.buttons.flat().map((b) => b.text)).not.toContain('👥 Boshqa guruh');
     expect(text).toContain('🗄 Arxivda 1 kishi: Ketgan Kamola');
     expect(r.buttons.flat().every((b) => Buffer.byteLength(b.data ?? '') <= 64)).toBe(true);
     expect(r.buttons.flat().find((b) => b.url)?.url).toMatch(/startapp=imp_[0-9a-f-]{36}$/);
@@ -109,10 +111,10 @@ describe('T-586 bot: Excel fayl', () => {
     const saved = await press(button(r, 'save'));
     const all = saved.texts.join('\n');
     expect(all).toContain('✅ Saqlandi');
-    expect(all).toMatch(/1\. Sinovjon Aliyev: 25\/30, 83%, <b>[\d,]+<\/b> \(/);
+    expect(all).toMatch(/2\. Sinovjon Aliyev: 25\/30, 83%, <b>[\d,]+<\/b> \(/);
     expect(all).toContain('📌 Eng qiyin savollar: ');
     expect(all).toContain('kamida 30 kishi kerak');
-    expect(all).toContain('2 kishining natijasi tasdiq kutyapti');
+    expect(all).toContain('1 kishining natijasi tasdiq kutyapti');
     const told = await w.db.select().from(notifications);
     // Faqat xodimning oʻziga — PDF/Excel kartochkasi
     expect(told.map((n) => [n.userId, n.type])).toEqual([[w.teacher.id, 'report_file']]);
@@ -136,14 +138,13 @@ describe('T-586 bot: Excel fayl', () => {
     expect(saved.texts.join()).toContain('faylda har savolning natijasi yoʻq');
   });
 
-  it('kalit yoʻq: soʻraladi, notoʻgʻri boʻlsa qayta; ikki guruh teng — tugma bilan', async () => {
+  it('kalit yoʻq: soʻraladi, notoʻgʻri boʻlsa qayta; ikki guruh — soʻramaydi', async () => {
     const r = await send([
       ['F.I.Sh', 1, 2, 3, 4, 5],
       [NAMES[0] ?? '', ...'abcda'],
       ['Boshqa Bekzod', ...'abcdd'],
     ]);
-    expect(r.texts[0]).toContain('qaysi guruhning natijasi?');
-    const key = await press(button(r, 'group').replace(/\d$/, 'all'));
+    const key = r;
     expect(key.ask?.field).toBe('key');
     const text = `xl:text:${key.ask?.importId}:key`;
     const wrong = await press(text, 'abc');

@@ -12,6 +12,7 @@ import {
   useReplaceExcelImport,
   useUpdateExcelImport,
 } from '../data/test-excel.js';
+import { excelConfirmBody } from '../data/import-rows.js';
 import { fileBase64, validateExcelFile } from '../data/tests-map.js';
 import { useDecisions } from '../data/use-decisions.js';
 import { useTestDetail } from '../data/tests.js';
@@ -78,9 +79,8 @@ function ExcelImport({ view }: { view: ExcelImportView }) {
   const { decisions } = answers;
   const save = () => {
     if (confirm.isPending || answers.forgetting) return;
-    const accept = [...decisions].flatMap(([row, d]) => (d === 'accept' ? [row] : []));
     update.reset();
-    confirm.mutate(accept, {
+    confirm.mutate(excelConfirmBody(view.preview, decisions), {
       onSuccess: (saved) => {
         answers.reset();
         if (saved.testId && !leftIn(saved)) openTest(saved.testId);

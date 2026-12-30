@@ -4,7 +4,6 @@ export const testExcelAppMessages = {
     name: 'Test nomi',
     date: 'Test sanasi',
     max: 'Eng yuqori ball',
-    group: 'Guruh',
     pickGroup: 'Bu qaysi guruhning natijasi?',
     groupCount: 'fayldan {n} oʻquvchi',
     allGroups: 'Hammasi birga',

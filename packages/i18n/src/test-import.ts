@@ -3,6 +3,7 @@ const REASONS: Record<string, string> = {
   STUDENT_NOT_FOUND: 'Guruhda topilmadi',
   AMBIGUOUS_NAME: 'Shu ismli oʻquvchi bir nechta, ballini qoʻlda yozing',
   ARCHIVED: 'Arxivda',
+  OTHER_TEACHER: 'Boshqa ustozning guruhida, uni oʻsha ustoz yoki administrator saqlaydi',
   DUPLICATE_STUDENT: 'Faylda ikki marta yozilgan, qaysi ball toʻgʻriligi nomaʼlum',
   NO_SCORE: 'Ball yozilmagan',
   INVALID_SCORE: 'Ball notoʻgʻri',

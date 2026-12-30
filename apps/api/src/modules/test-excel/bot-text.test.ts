@@ -20,7 +20,7 @@ const view = (over: Partial<ExcelImportView> = {}): ExcelImportView => ({
   date: '2026-12-21',
   questionCount: 30,
   maxScore: 30,
-  groups: [{ id: 'g', name: '9-A' }],
+  groups: [{ id: 'g', name: '9-A', count: 2 }],
   groupOptions: [{ id: 'g', name: '9-A', count: 2 }],
   needs: null,
   keyTests: [],
@@ -83,6 +83,31 @@ describe('T-586 bot matnlari', () => {
     expect(text).toContain(`Ism4, ${t.more.replace('{n}', '3')}`);
     expect(text).toContain(t.archived.replace('{n}', '1').replace('{names}', 'Arxiv'));
     expect(text).toContain(t.noScore.replace('{n}', '1').replace('{names}', 'Boʻsh'));
+  });
+
+  it('T-591 guruhlar sarlavhada: ikkitasi — sanogʻi bilan, toʻrttadan koʻpi — qisqa', () => {
+    const matched = Array.from({ length: 36 }, (_, i) => ({ rowNumber: i }));
+    const head = (counts: number[]) =>
+      summaryText(
+        view({
+          groups: counts.map((count, i) => ({ id: `g${i}`, name: `Kimyo ${i + 1}`, count })),
+          preview: { matched: matched as never, suggested: [], unmatched: [] },
+        }),
+      ).split('\n');
+    expect(head([33, 3]).slice(0, 2)).toEqual([
+      '📊 <b>Kimyo 1</b> 33 · <b>Kimyo 2</b> 3',
+      '36 oʻquvchi topildi',
+    ]);
+    expect(head([20, 9, 4, 2, 1])[0]).toBe(
+      '📊 <b>Kimyo 1</b> 20 · <b>Kimyo 2</b> 9 · <b>Kimyo 3</b> 4 · yana 2 guruh: 3',
+    );
+  });
+
+  it('T-591 boshqa ustoz guruhidagi — sababi bilan; tasdiqlashga yoʻllanmaydi', () => {
+    const unmatched = [row(2, 'Begona Botir', 'OTHER_TEACHER')];
+    const text = summaryText(view({ preview: { matched: [], suggested: [], unmatched } }));
+    expect(text).toContain('🚫 Boshqa ustozning guruhida 1 kishi, saqlanmaydi: Begona Botir');
+    expect(text).not.toContain(t.confirmLater);
   });
 
   it('hech kim topilmagan boʻlsa «Saqlash» yoʻq; tugma maʼlumoti 64 baytdan oshmaydi', () => {

@@ -73,7 +73,7 @@ export class ExcelImportService {
     req: ConfirmExcelImportRequest,
     ctx: AuditContext,
   ): Promise<ExcelImportView> {
-    return this.saver.save(actor, id, req.accept, ctx);
+    return this.saver.save(actor, id, req, ctx);
   }
 
   /** «Almashtirish»: yangi fayl oʻqilgach, eski qoralama yopiladi; ilovadagi test bogʻlanishi oʻtadi. */

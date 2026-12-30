@@ -26,6 +26,8 @@ export const EXCEL_IMPORT_NOTES = [
   'MAX_GUESSED',
   /** Shu guruh, sana va nomli test bor — natijalari yangilanadi. */
   'UPDATES_TEST',
+  /** Shu fayl avval saqlangan: faqat yetishmagan oʻquvchilar oʻsha testga qoʻshiladi. */
+  'ADDS_TO_TEST',
 ] as const;
 export type ExcelImportNote = (typeof EXCEL_IMPORT_NOTES)[number];
 
@@ -40,9 +42,9 @@ export interface ExcelImportView {
   date: string;
   questionCount: number | null;
   maxScore: number;
-  /** Tanlangan (yoki koʻpchilikdan aniqlangan) guruhlar. */
-  groups: { id: string; name: string }[];
-  /** Fayldagi oʻquvchilar uchraydigan guruhlar, koʻpidan boshlab. */
+  /** Natija tushadigan guruhlar, koʻpidan boshlab; `count` — shu guruhga yoziladigan aniq qatorlar. */
+  groups: { id: string; name: string; count: number }[];
+  /** Ismsiz faylda guruh soʻraladi: uchraydigan guruhlar, koʻpidan boshlab. */
   groupOptions: { id: string; name: string; count: number }[];
   /** Saqlashdan oldin xodim nimani aytishi kerak: qaysi guruh; kalit; `students` — hech kim topilmadi. */
   needs: 'students' | 'group' | 'key' | null;
@@ -75,9 +77,15 @@ export const UpdateExcelImportRequest = z
   .strict();
 export type UpdateExcelImportRequest = z.infer<typeof UpdateExcelImportRequest>;
 
-/** `accept` — «Tasdiqlash kerak» dagi qatorlar (`rowNumber`): xodim koʻrib, toʻgʻri dedi. */
+/** `accept` — «Shu bolami?» dagi qatorlar (`rowNumber`); `picks` — bir xil ismlidan tanlangani. */
 export const ConfirmExcelImportRequest = z
-  .object({ accept: z.array(z.number().int()).max(5000).default([]) })
+  .object({
+    accept: z.array(z.number().int()).max(5000).default([]),
+    picks: z
+      .array(z.object({ rowNumber: z.number().int(), studentId: z.string().uuid() }).strict())
+      .max(5000)
+      .default([]),
+  })
   .strict();
 export type ConfirmExcelImportRequest = z.infer<typeof ConfirmExcelImportRequest>;
 

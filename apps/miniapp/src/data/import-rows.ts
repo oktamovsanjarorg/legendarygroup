@@ -1,4 +1,5 @@
 import {
+  type ConfirmExcelImportRequest,
   type ExcelImportConfirmRequest,
   type ImportPreviewResponse,
   type MatchedStudentImportRow,
@@ -17,10 +18,10 @@ const placeText = (u: UnmatchedStudentImportRow): string => {
   return u.sheet ? `${u.sheet}, ${row}` : row;
 };
 
-function whyText(why: 'name' | 'code' | 'group', group?: string): string {
+/** `group` — endi faqat hech qaysi guruhda boʻlmagan oʻquvchi (boshqa guruhdagi soʻralmaydi). */
+function whyText(why: 'name' | 'code' | 'group'): string {
   if (why === 'code') return x.whyCode;
-  if (why === 'name') return x.whyName;
-  return group ? x.whyGroup.replace('{group}', group) : x.whyDay;
+  return why === 'name' ? x.whyName : x.whyDay;
 }
 
 /** Fayldagi yozuv: ism va (boʻlsa) kod. */
@@ -41,10 +42,10 @@ const question = (q: Question, decision: Decision | undefined): ImportRow => ({
   kind: 'fuzzy',
   name: q.name,
   raw: q.raw,
-  why: whyText(q.why, q.group),
-  group: q.why === 'group' ? q.group : undefined,
+  why: whyText(q.why),
+  group: q.group,
   score: q.score,
-  decision: decision === 'ask' ? undefined : decision,
+  decision: decision === 'accept' || decision === 'reject' ? decision : undefined,
 });
 
 /** Eslab qolingan qator ustoz bosmaguncha tayyor; bosilsa — yana savol. */
@@ -56,12 +57,12 @@ function fromMatched(m: MatchedStudentImportRow, decision: Decision | undefined)
       kind: 'matched',
       name: m.studentName,
       score: m.score,
-      group: r?.groupName,
+      group: m.groupName,
       remembered: r !== undefined,
     };
   const q = { rowNumber: m.rowNumber, name: m.studentName, score: m.score };
   const raw = rawText(r.rawIdentifier, r.file.code);
-  return question({ ...q, raw, why: r.why, group: r.groupName }, decision);
+  return question({ ...q, raw, why: r.why, group: m.groupName }, decision);
 }
 
 const fromSuggested = (s: SuggestedStudentImportRow, decision: Decision | undefined) =>
@@ -77,7 +78,21 @@ const fromSuggested = (s: SuggestedStudentImportRow, decision: Decision | undefi
     decision,
   );
 
-function fromUnmatched(u: UnmatchedStudentImportRow): ImportRow {
+function fromUnmatched(u: UnmatchedStudentImportRow, decision: Decision | undefined): ImportRow {
+  if (u.candidates)
+    return {
+      row: u.rowNumber,
+      kind: 'choose',
+      raw: rawText(u.rawIdentifier, u.file?.code),
+      score: u.score ?? 0,
+      candidates: u.candidates.map((c) => ({
+        id: c.studentId,
+        name: c.studentName,
+        code: c.studentCode,
+        group: c.groupName,
+      })),
+      decision: decision === 'ask' ? undefined : decision,
+    };
   const at = { row: u.rowNumber, name: u.rawIdentifier, place: placeText(u) };
   if (u.reason === 'INVALID_SCORE') return { ...at, kind: 'bad_score', value: u.value ?? '—' };
   const score = parseScoreText(u.value ?? '');
@@ -93,7 +108,7 @@ export function toImportRows(
   return [
     ...p.matched.map((m) => fromMatched(m, decisions?.get(m.rowNumber))),
     ...p.suggested.map((s) => fromSuggested(s, decisions?.get(s.rowNumber))),
-    ...p.unmatched.map(fromUnmatched),
+    ...p.unmatched.map((u) => fromUnmatched(u, decisions?.get(u.rowNumber))),
   ].sort((a, b) => a.row - b.row);
 }
 
@@ -103,6 +118,29 @@ function toResult(m: MatchedStudentImportRow, decision: Decision | undefined) {
   const add = m.addToTest ? { addToTest: true } : {};
   if (!m.remembered || decision === undefined) return [{ ...base, ...add }];
   return decision === 'accept' ? [{ ...base, ...add, remember: m.remembered.file }] : [];
+}
+
+/** «Qaysi biri?» ga javob berilgan qatorlar. */
+function picks(p: ImportPreviewResponse, decisions: ReadonlyMap<number, Decision>) {
+  return p.unmatched.flatMap((row) => {
+    const decision = decisions.get(row.rowNumber);
+    const candidate = row.candidates?.find((c) => decision === `pick:${c.studentId}`);
+    return candidate ? [{ row, candidate }] : [];
+  });
+}
+
+/** Excel saqlashi: «Ha, shu» qatorlari va bir xil ismlidan tanlanganlar. */
+export function excelConfirmBody(
+  p: ImportPreviewResponse,
+  decisions: ReadonlyMap<number, Decision>,
+): ConfirmExcelImportRequest {
+  return {
+    accept: [...decisions].flatMap(([row, d]) => (d === 'accept' ? [row] : [])),
+    picks: picks(p, decisions).map(({ row, candidate }) => ({
+      rowNumber: row.rowNumber,
+      studentId: candidate.studentId,
+    })),
+  };
 }
 
 /** Tasdiqlash: mos kelganlar + «Ha, shu bola» deyilganlar (ular eslab qolinadi). */
@@ -118,9 +156,16 @@ export function confirmImportBody(
         studentId: s.suggestedStudentId,
         score: s.score,
         sectionScores: s.sectionScores,
-        ...(s.why === 'group' ? { addToTest: true } : {}),
+        ...(s.addToTest ? { addToTest: true } : {}),
         ...(s.file ? { remember: s.file } : {}),
       })),
+    ...picks(p, decisions).map(({ row, candidate }) => ({
+      studentId: candidate.studentId,
+      score: row.score ?? 0,
+      sectionScores: row.sectionScores ?? [],
+      ...(candidate.addToTest ? { addToTest: true } : {}),
+      ...(row.file ? { remember: row.file } : {}),
+    })),
   ];
   return { results };
 }
