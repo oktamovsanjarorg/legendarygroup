@@ -196,11 +196,11 @@ export const staffStudentMessages = {
     reverseHint:
       'Toʻlov oʻchmaydi: teskari yozuv qoʻshiladi, chek «bekor qilingan» boʻladi, qarz qaytadi.',
     reverseRequestHint:
-      'Bu toʻlov bugun kiritilmagan — Directorga soʻrov yuboriladi, tasdiqlansa bekor boʻladi.',
+      'Bu toʻlov bugun kiritilmagan — Direktorga soʻrov yuboriladi, tasdiqlansa bekor boʻladi.',
     reason: 'Sabab',
     doReverse: 'Toʻlovni bekor qilish',
     sendRequest: 'Soʻrov yuborish',
-    requestSent: 'Soʻrov Directorga yuborildi.',
+    requestSent: 'Soʻrov Direktorga yuborildi.',
     reversed: 'Toʻlov bekor qilindi.',
   },
   /** Oʻquvchi hisobi (T-153): qarz, oylik hisoblar, toʻlovlar, avansni qaytarish. */
@@ -225,8 +225,8 @@ export const staffStudentMessages = {
     refundMethod: 'Qanday qaytariladi',
     refundSave: 'Qaytarish · {amount}',
     refundSaveEmpty: 'Qaytarish',
-    refundRequestHint: 'Pul qaytarishni Director tasdiqlaydi — soʻrov yuboriladi.',
-    requestSent: 'Soʻrov Directorga yuborildi.',
+    refundRequestHint: 'Pul qaytarishni Direktor tasdiqlaydi — soʻrov yuboriladi.',
+    requestSent: 'Soʻrov Direktorga yuborildi.',
   },
   /** MS-17 Chegirmalar (T-141, BR-18). */
   staffDiscounts: {
@@ -237,12 +237,12 @@ export const staffStudentMessages = {
     by: 'Bergan: {name}',
     formTitle: 'Doimiy chegirma',
     percent: 'Foiz (0 — chegirmasiz)',
-    limit: 'Sizning limitingiz — {n}%. Undan ortigʻi Director tasdigʻi bilan.',
+    limit: 'Sizning limitingiz — {n}%. Undan ortigʻi Direktor tasdigʻi bilan.',
     nextMonth: 'Keyingi oy hisobidan amal qiladi; yozilgan hisob oʻzgarmaydi.',
     reason: 'Sabab',
     save: 'Saqlash',
-    sendRequest: 'Directorga soʻrov',
-    requestSent: 'Soʻrov Directorga yuborildi.',
+    sendRequest: 'Direktorga soʻrov',
+    requestSent: 'Soʻrov Direktorga yuborildi.',
   },
   /** T-532 (BR-3): joriy oy oʻrtasida kelgan — shu oy uchun qancha toʻlaydi. */
   firstMonth: {

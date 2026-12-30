@@ -1,5 +1,5 @@
 import type { UndeliveredNotificationItem } from '@lg/contracts';
-import { formatDateTime, miniappMessages as t } from '@lg/i18n';
+import { spacePhones, formatDateTime, miniappMessages as t } from '@lg/i18n';
 import { ActionSheet, EmptyState, ListItem, Section, Segmented, useMainButton } from '@lg/ui-tg';
 import { useState } from 'react';
 import {
@@ -51,7 +51,9 @@ function MessageSheet({
     >
       {open && (
         <div className="flex flex-col gap-2 px-4 pb-2">
-          <p className="whitespace-pre-wrap break-words text-sm text-text-muted">{open.body}</p>
+          <p className="whitespace-pre-wrap break-words text-sm text-text-muted">
+            {spacePhones(open.body)}
+          </p>
           {open.phone && <CallLink phone={open.phone} />}
         </div>
       )}

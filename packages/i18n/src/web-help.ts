@@ -56,12 +56,12 @@ export const webHelpMessages = {
       {
         to: '/approvals',
         title: 'Tasdiqlash soʻrovlari',
-        body: 'Admin chegirma, toʻlovni bekor qilish yoki pul qaytarishni soʻrasa — shu yerda (va botda) tasdiqlaysiz.',
+        body: 'Administrator chegirma, toʻlovni bekor qilish yoki pul qaytarishni soʻrasa — shu yerda (va botda) tasdiqlaysiz.',
       },
       {
         to: '/staff',
         title: 'Xodimlar',
-        body: 'Admin va ustoz qoʻshish (ular botda raqamini ulashib kiradi), rol berish, ishdan ketganni bloklash.',
+        body: 'Administrator va ustoz qoʻshish (ular botda raqamini ulashib kiradi), rol berish, ishdan ketganni bloklash.',
       },
       {
         to: '/help',

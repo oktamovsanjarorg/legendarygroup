@@ -1,5 +1,5 @@
 import type { EnrollmentDto, FreezeDto, GroupListItem } from '@lg/contracts';
-import { formatYmd, miniappMessages as t } from '@lg/i18n';
+import { scoreText, formatYmd, miniappMessages as t } from '@lg/i18n';
 import {
   type ChipTone,
   ListItem,
@@ -97,7 +97,9 @@ export function EnrollmentView(p: EnrollmentViewProps) {
         <ListItem title={enrollmentDates(e)} after={<EnrollmentState state={e.state} />} />
         <ListItem
           before={<Percent className="size-5" aria-hidden />}
-          title={e.discountPercent ? `${c.discount}: ${e.discountPercent}%` : c.noDiscount}
+          title={
+            e.discountPercent ? `${c.discount}: ${scoreText(e.discountPercent)}%` : c.noDiscount
+          }
           chevron={open && p.onDiscount !== undefined}
           onClick={open ? p.onDiscount : undefined}
         />

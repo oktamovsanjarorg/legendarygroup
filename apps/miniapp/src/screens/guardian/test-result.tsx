@@ -1,5 +1,5 @@
 import type { GuardianHardQuestion, GuardianTestResult } from '@lg/contracts';
-import { formatDateShort, miniappMessages as t } from '@lg/i18n';
+import { scoreText, formatDateShort, miniappMessages as t } from '@lg/i18n';
 import { ListItem, Section } from '@lg/ui-tg';
 import { Ban, CircleCheck, CircleMinus, CircleX } from 'lucide-react';
 
@@ -32,7 +32,7 @@ function Hardest({ r }: { r: GuardianTestResult }) {
         <ListItem
           key={h.q}
           title={m.question.replace('{q}', String(h.q))}
-          subtitle={`${m.groupCorrect.replace('{n}', String(h.correctPct))} · ${m.states[h.state]}`}
+          subtitle={`${m.groupCorrect.replace('{n}', scoreText(h.correctPct))} · ${m.states[h.state]}`}
           after={STATE_ICON[h.state]}
         />
       ))}
@@ -52,13 +52,13 @@ export function TestResultView({ r }: { r: GuardianTestResult }) {
         </p>
       </header>
       <div className="flex flex-col items-center gap-1 rounded-xl bg-bg p-6">
-        <span className="text-5xl font-bold tabular-nums text-text">{r.percent}%</span>
+        <span className="text-5xl font-bold tabular-nums text-text">{scoreText(r.percent)}%</span>
         <span className="text-base text-text-muted">
           {m.score.replace('{score}', points(r.rawMilli)).replace('{max}', points(r.maxMilli))}
         </span>
         {r.groupAverage !== null && (
           <span className={`text-sm ${above ? 'text-success' : 'text-warning'}`}>
-            {m.groupAverage.replace('{n}', String(r.groupAverage))} ·{' '}
+            {m.groupAverage.replace('{n}', scoreText(r.groupAverage))} ·{' '}
             {m.participants.replace('{n}', String(r.participants))}
           </span>
         )}
@@ -78,7 +78,7 @@ export function TestResultView({ r }: { r: GuardianTestResult }) {
                 .replace('{c}', String(s.correct))
                 .replace('{w}', String(s.wrong))
                 .replace('{b}', String(s.blank))}
-              after={<span className="tabular-nums text-text">{s.percent}%</span>}
+              after={<span className="tabular-nums text-text">{scoreText(s.percent)}%</span>}
             />
           ))}
         </Section>

@@ -8,9 +8,9 @@ export const helpSectionsOps: readonly HelpSection[] = [
     items: [
       {
         id: 'tasdiqlash-sorovlari',
-        q: 'Admin soʻrovlarini qanday tasdiqlayman?',
+        q: 'Administrator soʻrovlarini qanday tasdiqlayman?',
         steps: [
-          'Adminʼning chegirma, toʻlovni bekor qilish, qaytarish yoki davomat soʻrovlari botda va «Tasdiqlash soʻrovlari» boʻlimida koʻrinadi.',
+          'Administratorning chegirma, toʻlovni bekor qilish, qaytarish yoki davomat soʻrovlari botda va «Tasdiqlash soʻrovlari» boʻlimida koʻrinadi.',
           '«Tasdiqlash» yoki «Rad etish»ni bosing.',
         ],
         note: '48 soat javobsiz qolsa soʻrov oʻzi bekor boʻladi.',
@@ -81,7 +81,7 @@ export const helpSectionsOps: readonly HelpSection[] = [
         q: 'Markaz sozlamalarini qanday oʻzgartiraman?',
         steps: [
           'Markaz: nom, telefon, manzil.',
-          'Toʻlov: karta raqami, toʻlov muddati, Admin chegirma limiti.',
+          'Toʻlov: karta raqami, toʻlov muddati, Administrator chegirma limiti.',
           'Davomat: kech qolish chegarasi, ustozga eslatma vaqti.',
           'Bayramlar: dam olish kunlari roʻyxati.',
         ],
