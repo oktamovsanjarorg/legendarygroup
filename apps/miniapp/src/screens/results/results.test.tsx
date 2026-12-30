@@ -1,7 +1,7 @@
 import { resultsMessages as r } from '@lg/i18n';
 import { TelegramProvider } from '@lg/ui-tg';
 import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { spanRange } from '../../data/results.js';
@@ -18,9 +18,11 @@ import {
 } from '../../data/results-format.js';
 import { JournalView } from './journal.js';
 import type { FileProps, PeriodProps } from './kit.js';
-import { AttentionView, OverviewView } from './overview.js';
+import { AttentionView } from './attention.js';
+import { OverviewView } from './overview.js';
 import { attentionMock, journalMock, overviewMock, studentMock, testMock } from './results-mock.js';
-import { StudentResultsView, TestResultsView } from './student.js';
+import { StudentResultsView } from './student.js';
+import { TestResultsView } from './test-results.js';
 
 afterEach(cleanup);
 const wrap = (ui: ReactNode): FakeWebApp => {
@@ -141,8 +143,9 @@ describe('T-214 natijalar ekranlari', () => {
         onTest={noop}
       />,
     );
-    expect(wa.MainButton.params.is_visible).toBe(false);
-    fireEvent.click(screen.getByRole('button', { name: r.ui.bot }));
+    expect(wa.MainButton.params.text).toBe(r.ui.bot);
+    expect(screen.queryByRole('button', { name: r.ui.bot })).toBeNull();
+    act(() => wa.MainButton.click());
     expect(onSend).toHaveBeenCalledOnce();
   });
 
@@ -160,7 +163,7 @@ describe('T-214 natijalar ekranlari', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: /Bekzod/ }));
     expect(onStudent).toHaveBeenCalledWith(journalMock.students[1]!.id);
-    expect(screen.getByText(/^⚠ Davomat past.*Topshirmagan: 3 · Savol-javob 0\/1$/)).toBeDefined();
+    expect(screen.getByRole('button', { name: /Bekzod.*davomat/ })).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: /Unit 1/ }));
     expect(onTest).toHaveBeenCalledWith(journalMock.tests[0]!.id);
     expect(screen.getByText(/Present Simple/)).toBeDefined();
@@ -183,9 +186,7 @@ describe('T-214 natijalar ekranlari', () => {
     wrap(
       <AttentionView data={attentionMock} period={period()} file={file()} onStudent={onStudent} />,
     );
-    expect(
-      screen.getByText(/Davomat past · Uy vazifasini topshirmagan · Test natijasi past/),
-    ).toBeDefined();
+    expect(screen.getByText(/ta kelmadi, vazifasi yoʻq, testi past/)).toBeDefined();
   });
 
   it('davr: «Yil» tanlansa — onSpan(12); keyingi oy yopiq (kelajak yoʻq)', () => {

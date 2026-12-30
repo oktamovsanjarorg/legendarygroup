@@ -23,7 +23,7 @@ async function openAnnounce() {
   render(<App webApp={wa} clock={CLOCK} />);
   await userEvent.click(await find(t.tabs.students));
   await userEvent.click(await screen.findByText('IELTS B2'));
-  const announce = await screen.findByText(t.groups.announce);
+  const announce = await screen.findByText(t.groups.tileAnnounce);
   // Guruh sahifasida asosiy tugma yoʻq — pastki menyu turadi, oʻz tabi belgilangan.
   expect(tab(t.tabs.students)?.getAttribute('aria-current')).toBe('page');
   expect(tab(m.home)).toBeNull();
