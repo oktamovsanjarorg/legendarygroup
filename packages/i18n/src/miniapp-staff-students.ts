@@ -1,13 +1,5 @@
 /** Mini App — xodim: oʻquvchi kartochkasi, aʼzolik, ota-ona, toʻlovlar (MS-17, MS-23, MS-24). */
 export const staffStudentMessages = {
-  /** MS-04 Oʻquvchilar boʻlimlari (T-524): soni bilan. */
-  studentTabs: {
-    label: 'Holat',
-    tabs: { active: 'Faol', noGroup: 'Guruhsiz', archived: 'Arxiv' },
-    noGroupHint: 'Hozir hech bir guruhda oʻqimayapti — guruhga yozing yoki arxivlang.',
-    group: 'Guruh',
-    allGroups: 'Barcha guruhlar',
-  },
   /** MS-04a Yangi oʻquvchi formasi: namunalar va «Batafsil maʼlumot» (2026-12-14). */
   staffNewForm: {
     fullNamePlaceholder: 'Masalan: Aliyev Vali',
@@ -259,10 +251,5 @@ export const staffStudentMessages = {
     restHint: 'Oy oxirigacha {n} ta dars',
     restNone: 'Oy oxirigacha dars qolmagan',
     next: '{month}dan har oy {sum}.',
-  },
-  /** T-318: MS-04 filtri — ota-onasi botga ulanmagan oʻquvchilar (xabar bormaydi). */
-  parentBot: {
-    filter: 'Ota-ona botda emas',
-    hint: 'Bu oʻquvchilarning ota-onasiga bot xabarlari bormaydi. Kartani oching va «Taklif havolasi»ni yuboring.',
   },
 } as const;
