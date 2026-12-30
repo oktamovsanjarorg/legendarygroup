@@ -37,6 +37,7 @@ const DEBTORS = {
   bucketCounts: { all: 4, d0_7: 0, d8_30: 4, d30: 0 },
   nextCursor: null,
 };
+const NOBODY = { ...DEBTORS, items: [], totalDebt: '0', count: 0 };
 const PREVIEW = {
   items: ['d1', 'd2'].map((id, i) => ({
     studentId: id,
@@ -57,7 +58,11 @@ const USER = {
 const ADMIN = ['payment.create', 'payment.review', 'billing.view', 'student.view'];
 const DIRECTOR = [...ADMIN, 'finance.view', 'expense.manage', 'payroll.manage'];
 
-async function openMoney(permissions: string[], reply: () => Response = () => json(500, {})) {
+async function openMoney(
+  permissions: string[],
+  reply: () => Response = () => json(500, {}),
+  debtors: unknown = DEBTORS,
+) {
   const calls: { method: string; path: string; body: unknown }[] = [];
   const get = (path: string): Response => {
     if (path === '/auth/me') return json(200, { ...USER, permissions });
@@ -65,7 +70,7 @@ async function openMoney(permissions: string[], reply: () => Response = () => js
     if (path.startsWith('/finance/pnl')) return json(200, { ...pnl, payrollPending: true });
     if (path.startsWith('/expenses')) return json(200, []);
     if (path.startsWith('/billing/debtors/remind-preview')) return json(200, PREVIEW);
-    if (path.startsWith('/billing/debtors')) return json(200, DEBTORS);
+    if (path.startsWith('/billing/debtors')) return json(200, debtors);
     return json(404, { code: 'NOT_FOUND' });
   };
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
@@ -77,7 +82,7 @@ async function openMoney(permissions: string[], reply: () => Response = () => js
   narrow();
   render(<App webApp={appWebApp()} clock={CLOCK} />);
   fireEvent.click((await screen.findAllByText(t.fin.title))[0]!);
-  await screen.findByText('Qarzdor 1');
+  await screen.findByText(debtors === NOBODY ? t.debtors.empty : 'Qarzdor 1');
   return { calls, sent: () => calls.filter((c) => c.path === '/billing/debtors/remind') };
 }
 const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
@@ -103,6 +108,23 @@ describe('Moliya (T-561)', () => {
     expect(calls.some((c) => c.path.startsWith('/finance') || c.path.startsWith('/expenses'))).toBe(
       false,
     );
+  });
+
+  it('T-582: administrator — qarz kartasi va 6 tagacha qarzdor', async () => {
+    const items = [1, 2, 3, 4, 5, 6, 7].map((n) => debtor(n));
+    await openMoney(ADMIN, undefined, { ...DEBTORS, items, count: 7 });
+    expect(screen.getByText(t.debtors.owed)).toBeTruthy();
+    expect(screen.getByText(t.debtors.people)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: t.debtors.title })).toBeTruthy();
+    expect(screen.getByText('Qarzdor 6')).toBeTruthy();
+    expect(screen.queryByText('Qarzdor 7')).toBeNull();
+    expect(screen.getAllByText('9-A · 16 kun')).toHaveLength(6);
+  });
+
+  it('T-582: qarzdor yoʻq — kartada 0 va boʻsh holat', async () => {
+    await openMoney(ADMIN, undefined, NOBODY);
+    expect(screen.getByText(t.debtors.people)).toBeTruthy();
+    expect(screen.getAllByText('0')).toHaveLength(2);
   });
 
   it('«Toʻladi» — darrov yozmaydi, umumiy toʻlov oynasini ochadi', async () => {

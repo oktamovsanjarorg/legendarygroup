@@ -11,6 +11,8 @@ export const debtorMessages = {
     inBot: 'Botda bor · {n}',
     notInBot: 'Botda yoʻq, qoʻngʻiroq qiling · {n}',
     overdue: '{n} kun oʻtdi',
+    /** Qatordagi qisqa shakl: «Kimyo (1-guruh) · 15 kun». */
+    days: '{n} kun',
     notDue: 'muddati oʻtmagan',
     archived: 'arxivda',
     reminded: 'bugun eslatildi',

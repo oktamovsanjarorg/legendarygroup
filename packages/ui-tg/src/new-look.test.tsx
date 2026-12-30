@@ -2,6 +2,8 @@ import { AA_UI, contrastRatio } from '@lg/ui-core';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { Wallet } from 'lucide-react';
+import { QuickActions } from './action-tile.js';
 import { Avatar } from './avatar.js';
 import { BarRow, barTone } from './bar-row.js';
 import { HeroCard } from './hero-card.js';
@@ -124,5 +126,21 @@ describe('Yangi koʻrinish qismlari (T-550)', () => {
     rerender(<NowCard {...card} onClick={open} />);
     await userEvent.click(screen.getByRole('button', { name: /Ingliz tili B1/ }));
     expect(open).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('QuickActions (T-582)', () => {
+  const items = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ key: String(i), label: `Ish ${i}`, icon: Wallet }));
+
+  it.each([
+    [3, 'grid-cols-3'],
+    [5, 'grid-cols-6'],
+  ])('%i tugma: tor telefonda ham boʻsh katak qolmaydi', (n, cols) => {
+    const { container, unmount } = render(<QuickActions oneRow items={items(n)} />);
+    const classes = (container.firstChild as HTMLElement).className.split(' ');
+    expect(classes).toContain(cols);
+    expect(classes).not.toContain('grid-cols-2');
+    unmount();
   });
 });

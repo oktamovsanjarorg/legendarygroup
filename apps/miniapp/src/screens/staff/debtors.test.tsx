@@ -57,7 +57,7 @@ const openRow = () => fireEvent.click(screen.getByRole('button', { name: /^AJ|^A
 describe('MS-08 Qarzdorlar (T-132, T-561)', () => {
   it('qator: kechikish, summa, «Toʻladi»; bosilsa — qoʻngʻiroq va amallar', () => {
     const fns = show();
-    expect(screen.getByText(/16 kun oʻtdi/)).toBeTruthy();
+    expect(screen.getByText(/· 16 kun/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: `${c.pay}: Aliyev Jasur` }));
     expect(fns.onPay).toHaveBeenCalledWith(item);
     openRow();
