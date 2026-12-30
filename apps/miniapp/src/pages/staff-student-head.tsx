@@ -1,13 +1,11 @@
-import { errorText } from '@lg/ui-core';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
-import { useGuardianInvite, useShareInvite } from '../data/guardian-invite.js';
 import { resetResultsPeriod } from '../data/results-period.js';
 import { useBillingSetupState } from '../data/staff-setup.js';
 import { useStudentCard } from '../data/staff.js';
-import { InviteSheet } from '../screens/common/invite-guardian.js';
 import { StudentHead, type StudentTab } from '../screens/staff/student-head.js';
 import { useMe } from '../session/session.js';
+import { StudentInviteSheet } from './invite.js';
 
 const TAB_PATH = {
   overview: '/staff/student/$id',
@@ -34,22 +32,14 @@ function contactsOf({ student, guardians }: Card) {
   return [{ name: student.fullName, relation: '', phone: student.phone }];
 }
 
-function useInvite(id: string) {
+/** Arxivdagi oʻquvchini chaqirib boʻlmaydi — tugma ham yoʻq. */
+function useInvite(id: string, card: Card | undefined) {
   const [open, setOpen] = useState(false);
-  const invite = useGuardianInvite(id, false);
-  const share = useShareInvite();
+  if (!card || card.archivedAt !== null) return { start: undefined, sheet: null };
   return {
-    start: () => {
-      setOpen(true);
-      invite.mutate();
-    },
+    start: () => setOpen(true),
     sheet: open && (
-      <InviteSheet
-        url={invite.data?.url ?? null}
-        error={invite.isError ? errorText(invite.error) : null}
-        onShare={share}
-        onClose={() => setOpen(false)}
-      />
+      <StudentInviteSheet id={id} name={card.hit.name} onClose={() => setOpen(false)} />
     ),
   };
 }
@@ -61,7 +51,7 @@ export function StudentHeadBar({ id, tab }: { id: string; tab: StudentTab }) {
   const card = useStudentCard(id).data;
   const can = (p: (typeof permissions)[number]) => permissions.includes(p);
   const needsSetup = useBillingSetupState(id, can('student.manage')).data?.done === false;
-  const invite = useInvite(id);
+  const invite = useInvite(id, card);
   const onTab = useStudentTab(id);
   if (!card) return null;
   const open = card.archivedAt === null;
@@ -82,7 +72,7 @@ export function StudentHeadBar({ id, tab }: { id: string; tab: StudentTab }) {
         blocked={card.guardians.some((g) => g.botBlocked)}
         contacts={contactsOf(card)}
         onPay={open && can('payment.create') ? go('/staff/student/$id/pay') : undefined}
-        onInvite={open ? invite.start : undefined}
+        onInvite={invite.start}
         onEdit={manage ? go('/staff/student/$id/edit') : undefined}
         onSetup={manage && needsSetup ? go('/staff/student/$id/setup') : undefined}
         tab={tab}

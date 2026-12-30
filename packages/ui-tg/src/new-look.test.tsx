@@ -98,6 +98,24 @@ describe('Yangi koʻrinish qismlari (T-550)', () => {
     expect(screen.getByText('3')).toBeTruthy();
   });
 
+  it('T-573: ikki ustun — faqat keng kartada; oʻngda ochiq qator va dars belgilangan', () => {
+    const { container } = render(
+      <Section columns>
+        <ListItem title="Aliyev Jasur" selected onClick={vi.fn()} />
+        <ListItem title="Berdiyev Islom" onClick={vi.fn()} />
+        <LessonRow start="09:00" title="7-V" tone="done" selected onClick={vi.fn()} />
+      </Section>,
+    );
+    const current = (name: RegExp) =>
+      screen.getByRole('button', { name }).getAttribute('aria-current');
+    expect(current(/Aliyev/)).toBe('true');
+    expect(current(/Berdiyev/)).toBeNull();
+    expect(current(/7-V/)).toBe('true');
+    // Telefonda konteyner yoʻq — ustunlar ham yoʻq.
+    expect(container.querySelector('section')?.className).toContain('desk:@container');
+    expect(container.querySelector('ul')?.className).toContain('@2xl:columns-2');
+  });
+
   it('koʻk karta: tugmasi boʻlsa faqat tugma, boʻlmasa kartaning oʻzi bosiladi (T-557)', async () => {
     const open = vi.fn();
     const card = { label: 'Dars ketyapti', title: 'Ingliz tili B1', subtitle: '2-xona' };

@@ -1,5 +1,5 @@
 import { errorText } from '@lg/ui-core';
-import { useNavigate, useParams } from '@tanstack/react-router';
+import { useNavigate, useParams, useRouterState } from '@tanstack/react-router';
 import { useState } from 'react';
 import { QueryView } from '../data/query-view.js';
 import {
@@ -90,12 +90,23 @@ export function StaffApprovalPage() {
   );
 }
 
-/** MS-04 qidiruv (kamida 2 belgi; oʻ/o' bir xil — server normalizatsiyasi). */
+/** MS-04 Oʻquvchilar; keng ekranda kartasi yonida ochiladi (`SPLITS`). */
 export function StaffSearchPage() {
   const navigate = useNavigate();
+  const { permissions } = useMe();
+  const currentId = useRouterState({
+    select: (s) => /^\/staff\/student\/([^/]+)/.exec(s.location.pathname)?.[1],
+  });
   return (
     <StudentListScreen
+      invite
+      currentId={currentId}
       onOpen={(s) => void navigate({ to: '/staff/student/$id', params: { id: s.id } })}
+      onNew={
+        permissions.includes('student.manage')
+          ? () => void navigate({ to: '/staff/new' })
+          : undefined
+      }
     />
   );
 }

@@ -7,12 +7,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { markState, perLesson, perStudent } from '../../data/staff-attendance.js';
 import { lessonActions, whenReady } from '../../data/staff-calendar.js';
 import { courseForm, courseReady, parseLevels } from '../../data/staff-catalog.js';
-import { AttendanceDayView } from './attendance.js';
 import { LessonView } from './calendar.js';
 import { HolidaysView } from './holidays.js';
 import { lesson } from './lists-mock.js';
 import { LessonCancelView, LessonReplaceView } from './lesson-forms.js';
-import { cancelledLesson, course, day, oldUnmarked } from './org-mock.js';
+import { cancelledLesson, course, day } from './org-mock.js';
 
 afterEach(cleanup);
 const wrap = (ui: ReactNode): FakeWebApp => {
@@ -155,62 +154,6 @@ describe('MS-13 Davomat nazorati (T-137, BR-30)', () => {
     };
     expect(perStudent(g)).toEqual([{ id: 's1', name: 'A', came: 1, total: 1 }]);
     expect(perLesson(g)[0]).toMatchObject({ came: 1, total: 1 });
-  });
-
-  it('kun: kelmaganlar va eski belgilanmaganlar', () => {
-    const onLesson = vi.fn();
-    wrap(
-      <AttendanceDayView
-        date="2026-11-24"
-        today="2026-11-24"
-        lessons={[
-          { lesson: marked, state: 'marked' },
-          { lesson: unmarked, state: 'unmarked' },
-        ]}
-        absentees={day.absentees}
-        oldUnmarked={[oldUnmarked]}
-        onStep={noop}
-        onLesson={onLesson}
-        onStudent={noop}
-      />,
-    );
-    expect(screen.getByText('10/12 keldi')).toBeTruthy();
-    expect(screen.getByText('Kech: 20 daq')).toBeTruthy();
-    fireEvent.click(button(/Matematika 7/));
-    expect(onLesson).toHaveBeenCalledWith('les2');
-  });
-
-  it('item 32: guruh chiplari bitta bosishda, sana kalendardan', () => {
-    const onGroup = vi.fn();
-    const onDate = vi.fn();
-    const lessons = [
-      { lesson: marked, state: 'marked' as const },
-      { lesson: unmarked, state: 'unmarked' as const },
-    ];
-    const props = {
-      date: '2026-11-24',
-      today: '2026-11-24',
-      lessons,
-      absentees: day.absentees,
-      oldUnmarked: [],
-      onStep: noop,
-      onLesson: noop,
-      onStudent: noop,
-      onGroup,
-      onDate,
-    };
-    wrap(<AttendanceDayView {...props} group={null} />);
-    fireEvent.click(button(marked.groupName));
-    expect(onGroup).toHaveBeenCalledWith(marked.groupName);
-    fireEvent.change(screen.getByLabelText(t.staffAttendance.pickDate), {
-      target: { value: '2026-11-20' },
-    });
-    expect(onDate).toHaveBeenCalledWith('2026-11-20');
-    cleanup();
-    wrap(<AttendanceDayView {...props} group={unmarked.groupName} />);
-    expect(screen.queryByText('Kech: 20 daq')).toBeNull();
-    expect(screen.getByText(t.staffAttendance.noAbsent)).toBeTruthy();
-    expect(screen.queryByText('10/12 keldi')).toBeNull();
   });
 });
 

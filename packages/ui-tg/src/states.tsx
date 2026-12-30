@@ -1,6 +1,7 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { AlertTriangle, Inbox, Lock, WifiOff } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useBottomFlag } from './bottom-buttons.js';
 
 /**
  * 5 holat, Mini App varianti (11-ux §4.6, screens.md §0): matn ≥ 16 px, teginish ≥ 44 px.
@@ -12,6 +13,8 @@ export function Skeleton({ className = '' }: { className?: string }) {
 }
 
 export function LoadingState({ rows = 4 }: { rows?: number }) {
+  // Tugma bor-yoʻqligi maʼlumot kelgach bilinadi: ungacha pastki qism almashmaydi.
+  useBottomFlag('busy', true);
   return (
     <div className="flex flex-col gap-2 p-4" role="status" aria-label={t.states.loading}>
       {Array.from({ length: rows }, (_, i) => (
@@ -34,8 +37,8 @@ export function InlineButton({ onClick, children }: { onClick: () => void; child
 }
 
 /**
- * Kontent ichidagi asosiy tugma (Q-113): faqat tab ildiz ekranlarida, MainButton o'rniga —
- * MainButton u yerda pastki menyu ostida chiqib, menyuni siljitadi. Ichki ekranlarda — MainButton.
+ * Kontent ichidagi asosiy tugma (Q-113): faqat tab ildiz ekranlarida — u yerda pastda doim menyu
+ * turadi. Ichki ekranlarda — `useMainButton`.
  */
 export function PrimaryButton(p: { onClick: () => void; disabled?: boolean; children: ReactNode }) {
   return (

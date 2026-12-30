@@ -144,9 +144,12 @@ export const teacherMessages = {
     tapName: 'Izoh yozish uchun ismni bosing',
     countCame: 'keldi',
     countAbsent: 'kelmadi',
+    countLate: 'kechikdi',
     countExcused: 'sababli',
     countGrades: 'baho',
     save: 'Saqlash · {parts}',
+    /** Oʻtgan kun tuzatilganda (T-566): «Saqlash · 1 ta oʻzgarish». */
+    partChanges: '{n} ta oʻzgarish',
     partGrades: '{n} baho',
     partComments: '{n} izoh',
     summaryTitle: 'Dars saqlandi',
@@ -167,6 +170,13 @@ export const teacherMessages = {
     editLastDay: 'Davomatni bugun kechgacha tuzatsa boʻladi.',
     results: 'Natijalar PDF',
     saveFirst: 'Avval saqlang',
+    /** BR-30: oʻtgan kun oʻzgartirilganda «Saqlash» ustidagi qator va oynasi. */
+    reasonAdd: 'Oʻzgartirish sababini yozish',
+    reasonOptional: 'shart emas',
+    reasonTitle: 'Oʻzgartirish sababi',
+    reasonPlaceholder: 'Masalan: kech kelganini aytishdi',
+    reasonHint: 'Kim va qachon oʻzgartirgani baribir yozib boriladi.',
+    reasonDone: 'Tayyor',
   },
   grades: {
     open: 'Baho qoʻyish',

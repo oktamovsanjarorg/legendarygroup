@@ -1,14 +1,17 @@
 import { Search, X } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 interface Props {
   value: string;
   placeholder: string;
   clearLabel: string;
   onChange: (value: string) => void;
+  /** Oʻng chetdagi tugma (filtr), 44×44. */
+  action?: ReactNode;
 }
 
 /** Qidiruv maydoni (MS-04): `type=search`, tozalash tugmasi; normalizatsiya — chaqiruvchida (normalizeUz). */
-export function SearchField({ value, placeholder, clearLabel, onChange }: Props) {
+export function SearchField({ value, placeholder, clearLabel, onChange, action }: Props) {
   return (
     <div className="flex min-h-11 items-center gap-2 rounded-xl bg-bg px-3">
       <Search className="size-5 shrink-0 text-text-muted" aria-hidden />
@@ -26,11 +29,12 @@ export function SearchField({ value, placeholder, clearLabel, onChange }: Props)
           type="button"
           aria-label={clearLabel}
           onClick={() => onChange('')}
-          className="-mr-3 grid size-11 shrink-0 place-items-center text-text-muted"
+          className={`${action ? '' : '-mr-3'} grid size-11 shrink-0 place-items-center text-text-muted`}
         >
           <X className="size-5" aria-hidden />
         </button>
       )}
+      {action && <span className="-mr-3 shrink-0">{action}</span>}
     </div>
   );
 }

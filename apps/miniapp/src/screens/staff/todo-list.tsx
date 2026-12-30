@@ -29,6 +29,21 @@ export const AllDone = () => (
   </div>
 );
 
+/** Soʻrov qatori: bittadan koʻp boʻlsa — soni, keyin «Koʻrish» (butun qator bosiladi). */
+const ViewMark = ({ count }: { count: TodoItem['count'] }) => (
+  <span className="flex items-center gap-2.5">
+    {count !== 1 && <span className="text-lg font-bold text-text tabular-nums">{count}</span>}
+    <span className="rounded-xl bg-primary/10 px-3 py-2 font-semibold whitespace-nowrap text-link">
+      {t.todo.view}
+    </span>
+  </span>
+);
+
+const trailing = (i: TodoItem) => {
+  if (i.request) return { after: <ViewMark count={i.count} /> };
+  return i.count === undefined ? { chevron: true } : { count: i.count };
+};
+
 /** «Eʼtibor kerak» (T-220, T-551): belgisi, nomi, qisqa izohi va soni; bosilsa — aynan oʻsha joy. */
 export function TodoList({
   items,
@@ -46,7 +61,7 @@ export function TodoList({
           before={<TodoIcon icon={i.icon} />}
           title={i.title}
           subtitle={i.hint}
-          {...(i.count === undefined ? { chevron: true } : { count: i.count })}
+          {...trailing(i)}
           onClick={() => onOpen(i)}
         />
       ))}

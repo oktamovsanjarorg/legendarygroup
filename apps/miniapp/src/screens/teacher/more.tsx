@@ -60,30 +60,33 @@ export function TeacherMoreView({ who, items, chat, payroll, onOpen }: TeacherMo
       : { subtitle: payroll === null ? m.payrollNone : undefined },
   };
   return (
-    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-3">
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-3 desk:@container">
       <header className="px-1">
         <h1 className="text-2xl font-bold text-text">{t.tabs.more}</h1>
         <p className="truncate text-base text-text-muted">{who}</p>
       </header>
-      {GROUPS.map((keys) => keys.filter((k) => items.includes(k)))
-        .filter((keys) => keys.length > 0)
-        .map((keys) => (
-          <Section key={keys[0]}>
-            {keys.map((key) => {
-              const [Icon, tone, title] = LOOK[key];
-              return (
-                <ListItem
-                  key={key}
-                  before={<ToneIcon icon={Icon} tone={tone} />}
-                  title={title}
-                  chevron
-                  {...extra[key]}
-                  onClick={() => onOpen(key)}
-                />
-              );
-            })}
-          </Section>
-        ))}
+      {/* Kompyuterda: chapda xabarlar va sozlamalar, oʻngda jadval, natijalar va oylik. */}
+      <div className="flex flex-col gap-4 @xl:grid @xl:grid-cols-2 @xl:grid-rows-[auto_1fr] @xl:items-start @xl:gap-5 @xl:[&>:nth-child(2)]:row-span-2">
+        {GROUPS.map((keys) => keys.filter((k) => items.includes(k)))
+          .filter((keys) => keys.length > 0)
+          .map((keys) => (
+            <Section key={keys[0]}>
+              {keys.map((key) => {
+                const [Icon, tone, title] = LOOK[key];
+                return (
+                  <ListItem
+                    key={key}
+                    before={<ToneIcon icon={Icon} tone={tone} />}
+                    title={title}
+                    chevron
+                    {...extra[key]}
+                    onClick={() => onOpen(key)}
+                  />
+                );
+              })}
+            </Section>
+          ))}
+      </div>
     </main>
   );
 }

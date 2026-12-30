@@ -96,6 +96,9 @@ export function useHotkey(key: string, run: () => void, on = true) {
 const TYPING =
   'input:not([type=checkbox]):not([type=radio]):not([type=button]), textarea, select, [contenteditable=true]';
 
+/** Fokusda telefon klaviaturasi ochiladigan maydonmi. */
+export const isTypingField = (el: Element | null): boolean => !!el?.matches(TYPING);
+
 /** Klaviatura yopilgach menyu shuncha kutib qaytadi: bosish (mousedown → click) tugab ulgursin. */
 const RETURN_MS = 150;
 
@@ -110,7 +113,7 @@ export function useTyping(): boolean {
   useEffect(() => {
     let pressed = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const inField = () => !!document.activeElement?.matches(TYPING);
+    const inField = () => isTypingField(document.activeElement);
     const later = () => {
       clearTimeout(timer);
       timer = setTimeout(() => !pressed && setTyping(inField()), RETURN_MS);
