@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.35.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.34.0...legendarygroup-v0.35.0) (2026-12-30)
+
+
+### Features
+
+* **attendance:** T-566 dars davomatida sana tanlash ([#410](https://github.com/oktamovsanjarorg/legendarygroup/issues/410)) ([7a41cf6](https://github.com/oktamovsanjarorg/legendarygroup/commit/7a41cf671b7e0e938292ffdf46b7e27cd6584575))
+* **attendance:** T-567 direktor va administrator «Davomat» sahifasi ([#412](https://github.com/oktamovsanjarorg/legendarygroup/issues/412)) ([60b2382](https://github.com/oktamovsanjarorg/legendarygroup/commit/60b238251a705931fc4924949ecb5e13d46b134e))
+* **miniapp:** T-565 pastda «Asosiy» va tugma yoki menyu, hamma rolda bir xil ([#407](https://github.com/oktamovsanjarorg/legendarygroup/issues/407)) ([fd015b6](https://github.com/oktamovsanjarorg/legendarygroup/commit/fd015b64d827e18a0f4b0494f20c39f6cd7c52e4))
+* **miniapp:** T-566 «Oʻquvchilar» roʻyxati yangi koʻrinishda ([#411](https://github.com/oktamovsanjarorg/legendarygroup/issues/411)) ([548a676](https://github.com/oktamovsanjarorg/legendarygroup/commit/548a676a3e5396c9b5bb8455615505234a4ca9f7))
+* **miniapp:** T-572 «Boshqa imkoniyatlar» 8 band, soʻrovlar «Bugun»da ([#409](https://github.com/oktamovsanjarorg/legendarygroup/issues/409)) ([d4875db](https://github.com/oktamovsanjarorg/legendarygroup/commit/d4875db6b1943639af413d292092861115746830))
+* **miniapp:** T-573 tayyor sahifalar kompyuter oʻlchamida ([#413](https://github.com/oktamovsanjarorg/legendarygroup/issues/413)) ([7cdfc8a](https://github.com/oktamovsanjarorg/legendarygroup/commit/7cdfc8a7c6d5a1cdab219679f781b8e09a8abf71))
+
 ## [0.34.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.33.0...legendarygroup-v0.34.0) (2026-12-29)
 
 
