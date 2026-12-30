@@ -34,11 +34,13 @@ function cellsOf(period: string): (string | null)[] {
 }
 
 const ARROW =
-  'grid size-11 place-items-center rounded-xl text-text active:bg-surface disabled:text-text-muted/40';
+  'grid size-11 place-items-center rounded-xl text-text hover:bg-surface active:bg-surface disabled:bg-transparent disabled:text-text-muted/40';
 
 function dayClass(on: boolean, marked: boolean): string {
   if (on) return 'bg-primary font-semibold text-primary-text';
-  return marked ? 'text-text ring-2 ring-text-muted/60 ring-inset' : 'text-text active:bg-surface';
+  return marked
+    ? 'text-text ring-2 ring-text-muted/60 ring-inset'
+    : 'text-text hover:bg-surface active:bg-surface';
 }
 
 function Day(p: { ymd: string; on: boolean; marked: boolean; off: boolean; onPick: () => void }) {

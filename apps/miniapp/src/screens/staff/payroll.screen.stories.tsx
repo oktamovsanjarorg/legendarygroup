@@ -18,7 +18,7 @@ const view = (phase: RunPhase) => (
     run={phase === 'none' ? null : payrollRun}
     phase={phase}
     period="2026-10"
-    current="2026-11"
+    today={TODAY}
     canApprove
     busy={false}
     onStep={noop}

@@ -98,6 +98,7 @@ export const auditActionMessages = {
     'student.delete': 'Oʻquvchi butunlay oʻchirildi',
     'test.template_send': 'Test shabloni botga yuborildi',
     'payment_reminder.send': 'Qarz eslatmasi yuborildi',
+    'payment_reminder.send_many': 'Qarz eslatmasi bir necha kishiga yuborildi',
     'billing.payment.create': 'Toʻlov qabul qilindi',
     'payment.create': 'Toʻlov qabul qilindi',
     'billing.payment.reverse': 'Toʻlov bekor qilindi',

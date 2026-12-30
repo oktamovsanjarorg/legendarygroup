@@ -14,6 +14,7 @@ const pnl = (period: string): MonthlyPnLSummary => ({
   totalCosts: '7200000',
   netProfit: '2800000',
   profitMarginBp: 2800,
+  payerCount: 0,
   expensesByCategory: {},
   revenueByMethod: {},
 });

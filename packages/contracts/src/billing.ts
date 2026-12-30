@@ -303,9 +303,40 @@ export const DebtorListResponseSchema = z.object({
   count: z.number().int(),
   /** Shu filtrda eslatma yetib bormaydiganlar soni (`unreachable` tanlovidan qat'i nazar). */
   unreachableCount: z.number().int(),
+  /** Har muddatda nechta qarzdor (`bucket` tanlovidan qat'i nazar, qolgan filtrlar bilan). */
+  bucketCounts: z.record(z.enum(DEBTOR_BUCKETS), z.number().int()),
   nextCursor: z.string().nullable(),
 });
 export type DebtorListResponse = z.infer<typeof DebtorListResponseSchema>;
+
+/** «N kishiga eslatish» (T-561, BR-21): kimga va qanday matn — yuborishdan oldin ko'riladi. */
+export const BulkReminderPreviewSchema = z.object({
+  items: z.array(
+    z.object({
+      studentId: z.string().uuid(),
+      name: z.string(),
+      guardian: z.string(),
+      debt: z.string(),
+      /** Ota-onaga boradigan matnning o'zi. */
+      text: z.string(),
+    }),
+  ),
+  /** Ota-onasi bugun eslatma olgan (avtomatik ham) — ro'yxatda yo'q, xabar ketmaydi. */
+  remindedToday: z.number().int().min(0),
+});
+export type BulkReminderPreview = z.infer<typeof BulkReminderPreviewSchema>;
+
+export const BulkReminderRequest = z.object({
+  studentIds: z.array(z.string().uuid()).min(1).max(500),
+});
+export type BulkReminderInput = z.infer<typeof BulkReminderRequest>;
+
+export const BulkReminderResponseSchema = z.object({
+  sent: z.number().int().min(0),
+  /** Ko'rilgandan keyin to'lagan, eslatma olgan yoki yuborib bo'lmagan. */
+  skipped: z.number().int().min(0),
+});
+export type BulkReminderResponse = z.infer<typeof BulkReminderResponseSchema>;
 
 export const SendReminderResponseSchema = z.object({
   success: z.boolean(),

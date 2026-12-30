@@ -11,7 +11,7 @@ interface Props {
 }
 
 const ARROW =
-  'grid size-11 shrink-0 place-items-center rounded-xl text-link active:bg-surface disabled:text-text-muted/40';
+  'grid size-11 shrink-0 place-items-center rounded-xl text-link hover:bg-surface active:bg-surface disabled:bg-transparent disabled:text-text-muted/40';
 
 /** Ixcham oy almashtirgich: sahifa sarlavhasi yonida («‹ Dekabr ›»). */
 export function MonthSwitch(p: Props) {

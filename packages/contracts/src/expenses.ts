@@ -74,6 +74,8 @@ export const MonthlyPnLSummarySchema = z.object({
   profitMarginBp: z.number().int(), // bazis punktlarda (100% = 10000)
   expensesByCategory: z.record(z.string(), z.string()),
   revenueByMethod: z.record(z.string(), z.string()),
+  /** Shu oyda toʻlagan oʻquvchilar (bekor qilingan toʻlov sanalmaydi, BR-16). */
+  payerCount: z.number().int().min(0),
 });
 export type MonthlyPnLSummary = z.infer<typeof MonthlyPnLSummarySchema>;
 
