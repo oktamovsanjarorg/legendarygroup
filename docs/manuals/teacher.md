@@ -11,6 +11,12 @@ Ustoz barcha amallarni faqat Telegram Mini App orqali (parol yodlamasdan) bajara
 3. Bot tasdiqlab, **«Ilovani ochish»** tugmasini chiqaradi.
 4. Pastdagi tugma orqali Mini App ochiladi va sizning darslaringiz ko'rinadi.
 
+### Oʻquvchilarni QR bilan ulash
+
+- **Butun guruh:** guruh → **«QR»** — oʻquvchilar telefon kamerasini tutadi. Raqami roʻyxatda bor oʻquvchi oʻzi ulanadi, qolganlarining soʻrovi sizga keladi.
+- **Bitta oʻquvchi yoki ota-onasi:** oʻquvchi sahifasi → taklif havolasi. QR koʻrsating, yuboring yoki chop eting.
+- Havola 7 kun ishlaydi. Guruh havolasini istalgan payt almashtirsangiz yoki oʻchirsangiz boʻladi.
+
 ---
 
 ## 2. Dars jadvali va Davomat olish

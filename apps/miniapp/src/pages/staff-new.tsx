@@ -14,8 +14,9 @@ import {
   useCreateStudent,
   useOpenGroups,
 } from '../data/staff-new.js';
-import { useTitulCode } from '../data/titul-code.js';
+import { useHeldCode, useTitulCode } from '../data/titul-code.js';
 import { NewStudentView } from '../screens/staff/new-student.js';
+import { useAddedSheet } from './added-sheet.js';
 import { DraftNotice, ErrorNotice } from './notice.js';
 import { useExistingStudents } from '../data/student-match.js';
 import { ExistingStudentNotice } from '../screens/staff/existing-student.js';
@@ -44,11 +45,10 @@ function Existing({ fullName, phone }: { fullName: string; phone: string }) {
 }
 
 /**
- * MS-04a Yangi oʻquvchi (Q-97). Saqlangach: oldingi oydan kelgan bo'lsa — to'lov holati
- * (o'tgan oylar qarzi), aks holda kartochka.
+ * MS-04a Yangi oʻquvchi (Q-97). Saqlangach — QR oynasi (T-558); oldingi oydan kelgan boʻlsa
+ * undan keyin toʻlov holati (oʻtgan oylar qarzi).
  */
 export function StaffNewPage() {
-  const navigate = useNavigate();
   const today = useClock().today();
   const groups = useOpenGroups();
   const create = useCreateStudent();
@@ -57,17 +57,21 @@ export function StaffNewPage() {
   const month = useFirstMonth(form.groupId, form.startDate);
   const titul = useTitulCode(form.groupId);
   const extra = { firstMonthFull: month.firstMonthFull, teacherCode: titul.teacherCode };
+  const added = useAddedSheet({
+    past: form.startDate.slice(0, 7) < today.slice(0, 7),
+    /** Guruh va sana qoladi, ism-telefon va titul kodi yangidan. */
+    onMore: () => {
+      setForm({ ...emptyNewStudent(today), groupId: form.groupId, startDate: form.startDate });
+      titul.reset();
+    },
+  });
+  const shownCode = useHeldCode(titul, create.isPending || added.open);
   const save = (allowDuplicate: boolean) =>
     create.mutate(newStudentRequest(form, allowDuplicate, extra), {
-      onSuccess: (s) =>
-        void navigate({
-          to:
-            form.startDate.slice(0, 7) < today.slice(0, 7)
-              ? '/staff/student/$id/setup'
-              : '/staff/student/$id',
-          params: { id: s.id },
-          replace: true,
-        }),
+      onSuccess: (s) => {
+        const group = groups.data?.find((g) => g.id === form.groupId)?.name ?? null;
+        added.show({ id: s.id, name: s.fullName, group });
+      },
     });
   const duplicate = isDuplicate(create.error);
   return (
@@ -84,9 +88,11 @@ export function StaffNewPage() {
             onForm={setForm}
             onSave={() => save(false)}
             firstMonth={month.view}
-            titul={titul}
-            notice={<Existing fullName={form.fullName} phone={form.phone} />}
+            titul={shownCode}
+            done={added.open}
+            notice={!added.open && <Existing fullName={form.fullName} phone={form.phone} />}
           />
+          {added.sheet}
           <ActionSheet
             open={duplicate}
             title={c.duplicate}

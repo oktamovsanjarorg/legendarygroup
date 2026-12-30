@@ -30,6 +30,8 @@ interface Props {
   onJournal?: () => void;
   /** MT-05a Oʻquvchi kodlari (T-128). */
   onCodes?: () => void;
+  /** T-558: guruh havolasi va QR. */
+  invite?: Action;
   /** Faqat asosiy ustozda (MT-10). */
   onAnnounce?: () => void;
 }
@@ -43,7 +45,7 @@ const rateTone = (n: number) => {
 type Action = { key: string; label: string; icon: LucideIcon; onClick: () => void };
 
 /** T-218: guruh amallari ixcham qatorda — jurnal, testlar, kodlar, e'lon. */
-function GroupActions({ group, onJournal, onTests, onOral, onCodes, onAnnounce }: Props) {
+function GroupActions({ group, onJournal, onTests, onOral, onCodes, onAnnounce, invite }: Props) {
   const items: Action[] = [
     ...(onJournal
       ? [{ key: 'journal', label: t.groups.journal, icon: BookOpenCheck, onClick: onJournal }]
@@ -53,6 +55,7 @@ function GroupActions({ group, onJournal, onTests, onOral, onCodes, onAnnounce }
       ? [{ key: 'oral', label: t.oral.groupAction, icon: MessageCircleQuestion, onClick: onOral }]
       : []),
     ...(onCodes ? [{ key: 'codes', label: t.groups.codes, icon: Hash, onClick: onCodes }] : []),
+    ...(invite ? [invite] : []),
     ...(group.role === 'main' && onAnnounce
       ? [{ key: 'announce', label: t.groups.announce, icon: Megaphone, onClick: onAnnounce }]
       : []),

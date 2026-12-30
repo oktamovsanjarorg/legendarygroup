@@ -79,6 +79,7 @@ export const errorMessages = {
   INVALID_FILE: 'Fayl topilmadi yoki bu maqsad uchun yaroqsiz. Qayta yuklang.',
   MULTIPLE_PRIMARY_GUARDIANS: 'Faqat bitta ota-ona asosiy boʻlishi mumkin.',
   DUPLICATE_GUARDIAN_PHONE: 'Bir telefon raqam ikki marta kiritilgan.',
+  STUDENT_TELEGRAM_LINKED: 'Bu oʻquvchi botga allaqachon ulangan — havola kerak emas.',
   GUARDIAN_ALREADY_LINKED: 'Bu ota-ona oʻquvchiga allaqachon bogʻlangan.',
   SCHEDULE_CONFLICT:
     'Jadval toʻqnashuvi: xona yoki ustoz shu vaqtda boshqa guruhda band. Vaqt yoki xonani oʻzgartiring.',

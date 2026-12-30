@@ -27,6 +27,7 @@ export * from './month-switch.js';
 export * from './now-card.js';
 export * from './progress-chart.js';
 export * from './provider.js';
+export * from './qr-code.js';
 export * from './ring.js';
 export * from './save-bar.js';
 export * from './row-field.js';

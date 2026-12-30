@@ -9,6 +9,7 @@ import {
   BotGuardianInvitePeekResult,
   type BotGuardianContactResult as GuardianContactResult,
   BotJoinDecideResult,
+  BotJoinInvitePeekResult,
   BotJoinResult,
   BotSelfInviteResult,
   BotTelegramStatusResult,
@@ -50,6 +51,8 @@ export interface InternalApi {
     username?: string;
     phoneVerified?: boolean;
   }): Promise<z.output<typeof BotGuardianInviteAcceptResult>>;
+  /** T-558: `/start st_…` yoki `g_…` — kimning havolasi. */
+  peekJoinInvite(token: string): Promise<BotJoinInvitePeekResult>;
   /** T-223: qoʻlda yozilgan raqam — faqat admin soʻrovi. */
   requestGuardianByTypedPhone(input: {
     telegramId: number;
@@ -64,6 +67,8 @@ export interface InternalApi {
     fullName: string;
     phone: string;
     phoneVerified: boolean;
+    /** T-558: `/start st_…` yoki `g_…` bilan kelgan. */
+    inviteToken?: string;
   }): Promise<z.output<typeof BotJoinResult>>;
   /** T-229: ustoz kartadagi tugmani bosdi. */
   decideJoin(telegramId: number, data: string): Promise<z.output<typeof BotJoinDecideResult>>;
@@ -173,8 +178,11 @@ export function createInternalApi(
 }
 
 /** T-229: oʻquvchi soʻrovi, ustoz qarori, oʻquvchining ota-ona havolasi. */
-function joinApi(post: Post): Pick<InternalApi, 'join' | 'decideJoin' | 'selfInvite'> {
+function joinApi(
+  post: Post,
+): Pick<InternalApi, 'join' | 'decideJoin' | 'selfInvite' | 'peekJoinInvite'> {
   return {
+    peekJoinInvite: (token) => post('join-invite/peek', { token }, BotJoinInvitePeekResult),
     join: (input) =>
       post('join', { ...input, telegramId: String(input.telegramId) }, BotJoinResult),
     decideJoin: (telegramId, data) =>
