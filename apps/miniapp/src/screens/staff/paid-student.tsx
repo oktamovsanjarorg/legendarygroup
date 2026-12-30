@@ -1,9 +1,10 @@
 import type { PaymentDetail } from '@lg/contracts';
 import { formatMoney, formatMonthList, miniappMessages as t, toYmd } from '@lg/i18n';
-import { ListItem, PrimaryButton, Section, ToneIcon } from '@lg/ui-tg';
+import { ListItem, Section, ToneIcon } from '@lg/ui-tg';
 import { Wallet } from 'lucide-react';
 import { dayText, untilText } from '../../data/day-text.js';
 import type { PayPreview } from '../../data/staff-pay.js';
+import { PanelButton } from '../common/panel-button.js';
 import { EmptyRow } from './form-kit.js';
 import { type StartRow, StartRows } from './pay.js';
 import { PersonHead } from './pay-parts.js';
@@ -81,7 +82,7 @@ export function PaidStudentView(p: {
           />
         ))}
       </Section>
-      <PrimaryButton onClick={p.onPrepay}>{c.prepay}</PrimaryButton>
+      <PanelButton text={c.prepay} onClick={p.onPrepay} />
     </>
   );
 }

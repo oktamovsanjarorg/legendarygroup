@@ -1828,21 +1828,30 @@
 - API, baza va ruxsatlar oʻzgarmadi.
 - Testlar: `student-screens.test.tsx`, `student-tests.test.ts`, `child-charts.test.ts`, `family-lessons.test.ts`, `line-chart.test.tsx`, `child-home.test.ts`, `screens/guardian/home.test.tsx`, `guardian-routes.test.tsx`; e2e `absence`, `question-test`, `tests-hub`.
 
-### ✅ T-560 · Yozishmaga biriktirilgan fayl uchun ustun
+### ✅ T-575 · Yozishmaga biriktirilgan fayl uchun ustun
 
-- **Sabab (egasi, 2026-12-29):** Xabarlar Ustoz platformasidagidek (T-561, T-562), yozish qatorida 📎 bor. **Talablar:** FR-MSG-1, FR-MSG-2, BR-47 · **Bajaruvchi:** Claude
+- Kodda va PR larda T-560 deb yozilgan (raqam toʻlov vazifalari bilan toʻqnashgan).
+- **Sabab (egasi, 2026-12-29):** Xabarlar Ustoz platformasidagidek (T-576, T-577), yozish qatorida 📎 bor. **Talablar:** FR-MSG-1, FR-MSG-2, BR-47 · **Bajaruvchi:** Claude
 - **Bajarildi:** `chat_messages.file_id`, `file_name` (faqat qoʻshuvchi migratsiya); matn, Telegram fayli yoki ilovadan yuklangan fayl — kamida bittasi shart. Oldingi kod bilan mos.
 
-### ✅ T-561 · Xabarlar: odamlar roʻyxati, bir nechtasiga yozish, fayl (server)
+### ✅ T-576 · Xabarlar: odamlar roʻyxati, bir nechtasiga yozish, fayl (server)
 
-- **Sabab (egasi, 2026-12-29):** «ustozplatform bilan 1ga1 qil» — roʻyxatda botga kirgan har kim, filtr, yetkazilgan belgisi, 📎. **Talablar:** FR-MSG-1…5, BR-47, Q-148 · **Bogʻliqlik:** T-560 · **Bajaruvchi:** Claude
+- Kodda va PR larda T-561 deb yozilgan (raqam toʻlov vazifalari bilan toʻqnashgan).
+- **Sabab (egasi, 2026-12-29):** «ustozplatform bilan 1ga1 qil» — roʻyxatda botga kirgan har kim, filtr, yetkazilgan belgisi, 📎. **Talablar:** FR-MSG-1…5, BR-47, Q-148 · **Bogʻliqlik:** T-575 · **Bajaruvchi:** Claude
 - **Bajarildi:** `GET /chat/inbox` (odam, guruh, teg, oxirgi xabar, yetgani), `POST /chat/messages` (tanlanganlarga), yuborishda `key` (takrorsiz) va `fileId`; `GET /chat/me` bot xabarlari va eʼlonlar bilan, ota-onaga oʻrin qatorisiz; `GET /chat/threads` eski klient uchun oʻzgarmagan.
 - Testlar: `chat-roster.int.test.ts`, `people/tags.test.ts`.
 
-### ✅ T-562 · Xabarlar: Ustoz platformasidagi koʻrinish
+### ✅ T-577 · Xabarlar: Ustoz platformasidagi koʻrinish
 
-- **Sabab (egasi, 2026-12-29):** «ustozplatform bilan 1ga1 qil». **Talablar:** FR-MSG-1…5, BR-47, 11-ux §8, MS-37/38, MG-12, M-STU-05 · **Bogʻliqlik:** T-561 · **Bajaruvchi:** Claude
+- Kodda va PR larda T-562 deb yozilgan (raqam toʻlov vazifalari bilan toʻqnashgan).
+- **Sabab (egasi, 2026-12-29):** «ustozplatform bilan 1ga1 qil». **Talablar:** FR-MSG-1…5, BR-47, 11-ux §8, MS-37/38, MG-12, M-STU-05 · **Bogʻliqlik:** T-576 · **Bajaruvchi:** Claude
 - **Bajarildi:** roʻyxat, papkalar, qidiruv, filtr, yangi chat, bir nechtasiga yozish, suhbat, yozish qatori; ota-ona va oʻquvchining oʻz yozishmasi ham. LG dagi imkoniyatlar qoldi: «Yetib bormagan» papkasi, «Javob shart emas», qoʻngʻiroq, oʻquvchi sahifasi. Pastki menyu — LG niki. Alohida `/staff/chat/new` sahifasi oʻrniga oyna.
 - **Kompyuter (egasi, 2026-12-30):** «har bir page ni birdan kompyuter size da ham chiroyli chiqadigan qilib yarataverda» — bitta sahifa kodi, farqi `desk.css` va `kit/keys.ts` da. Umumiy qobiq (yon menyu, yuqori panel) — T-573 da.
 - **Qaror:** «Oʻqilmagan» — javob kutayotganlar (ochish bilan yoʻqolmaydi, Q-148). LG da maʼlumoti yoʻqlar koʻrsatilmaydi: Telegram rasmi va @username, «Soʻrovlar»/«Yangi» papkalari, suhbat ichidagi «test topshirdi / botga kirdi» qatorlari.
 - Testlar: `chat.test.tsx`, `desk.test.tsx`, `inbox-model.test.ts`, `use-draft.test.tsx`; e2e `chat.spec.ts`.
+
+### ✅ T-578 · Tugmali sahifada menyu chiqmasin: tekshiruv va toʻlov sahifasi
+
+- **Sabab (egasi, 2026-12-30):** «Yangi oʻquvchi»da menyu ham, tugma ham bor edi. **Talablar:** 11-ux §4.1, FR-PAY-2 · **Bogʻliqlik:** T-565 · **Bajaruvchi:** Claude
+- **Bajarildi:** hamma rolda hamma sahifa telefon va kompyuterda aylanib chiqildi. «Yangi oʻquvchi» — «Asosiy» va «Qoʻshish», yozilgani boʻlsa avval soʻraladi. Alohida ochiladigan toʻlov sahifasida tugma mazmun ichida qolgan edi — endi pastda, «Asosiy» yonida (`PanelButton`, `PanelPage`); oynada — oldingidek mazmun ostida.
+- Testlar: `titul-code-flow.test.tsx`, `group-pay-flow.test.tsx`.

@@ -1,10 +1,11 @@
 import type { PaymentMethod } from '@lg/contracts';
 import { formatMoney, formatMonthList, miniappMessages as t } from '@lg/i18n';
-import { BigMoneyInput, InlineButton, PrimaryButton, Section, Segmented } from '@lg/ui-tg';
+import { BigMoneyInput, InlineButton, Section, Segmented } from '@lg/ui-tg';
 import { CalendarDays, CheckCircle2, CircleCheck, UserPlus } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { dayText, untilText } from '../../data/day-text.js';
 import type { PayPreview } from '../../data/staff-pay.js';
+import { PanelButton } from '../common/panel-button.js';
 import { PayMonths, reachedPeriods } from './pay-months.js';
 import { PersonHead, ValueRow } from './pay-parts.js';
 
@@ -153,9 +154,12 @@ export function PayView(v: PayViewProps) {
       />
       <Facts {...v} />
       <div className="empty:hidden [&>p]:mx-0 [&>p]:mt-0">{v.notice}</div>
-      <PrimaryButton onClick={v.onSave} disabled={amount === null || v.saving || v.stale}>
-        {amount === null ? c.takeEmpty : c.take.replace('{amount}', formatMoney(amount))}
-      </PrimaryButton>
+      <PanelButton
+        text={amount === null ? c.takeEmpty : c.take.replace('{amount}', formatMoney(amount))}
+        onClick={v.onSave}
+        disabled={amount === null || v.stale}
+        loading={v.saving}
+      />
     </>
   );
 }
@@ -188,7 +192,7 @@ export function PayDoneView(v: {
           .join('. ')}
       </p>
       <InlineButton onClick={v.onReceipt}>{p.openReceipt}</InlineButton>
-      <PrimaryButton onClick={v.onFinish}>{p.finish}</PrimaryButton>
+      <PanelButton text={p.finish} onClick={v.onFinish} />
     </div>
   );
 }

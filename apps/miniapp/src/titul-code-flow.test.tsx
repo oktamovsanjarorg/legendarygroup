@@ -129,6 +129,22 @@ afterEach(() => {
 });
 
 describe('T-554: titul kodi formada', () => {
+  it('T-578: pastda «Asosiy» va «Qoʻshish», menyu yoʻq; yozilgani boʻlsa «Asosiy» avval soʻraydi', async () => {
+    await newStudent();
+    const m = t.bottomNav;
+    const button = (name: string) => screen.queryByRole('button', { name });
+    expect(button(t.staffNew.save)).toBeTruthy();
+    expect(button(t.stabs.more)).toBeNull();
+    await press(m.home);
+    expect(await screen.findByRole('dialog', { name: m.leaveTitle })).toBeTruthy();
+    await press(m.stay);
+    expect(screen.getByDisplayValue('Normatov Jahongir')).toBeTruthy();
+    await press(m.home);
+    await press(m.leave);
+    await waitFor(() => expect(button(t.stabs.more)).toBeTruthy());
+    expect(button(m.home)).toBeNull();
+  });
+
   it('tayyor turadi; tegilmasa soʻrovga qoʻshilmaydi — boʻsh kodni server beradi', async () => {
     const { wa, sent } = await newStudent();
     expect(screen.getByText(c.ready)).toBeTruthy();

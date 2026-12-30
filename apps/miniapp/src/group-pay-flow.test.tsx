@@ -2,7 +2,7 @@ import { errorMessages, miniappMessages as t } from '@lg/i18n';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
-import { appWebApp } from './test-webapp.js';
+import { appWebApp, narrow } from './test-webapp.js';
 import { CLOCK, json } from './teacher-flow-helpers.test-util.js';
 
 // Sahifa kodi oldindan yuklanadi: sekin CI da birinchi test shuni kutib qolmasin
@@ -135,6 +135,7 @@ const student = (id: string) => ({
 const GETS: Record<string, unknown> = {
   '/auth/telegram': { next: 'done', accessToken: 't', user: admin },
   '/groups?status=current': GROUPS,
+  '/assistant/status': { enabled: true },
   '/students/s1/enrollments': [{ ...enrollment('2026-09-03'), id: 'e1', studentId: 's1' }],
   '/students/s3/enrollments': [],
   '/billing/invoices?studentId=s1&limit=100': [],
@@ -172,6 +173,8 @@ function stub({ fails = [], permissions = PERMS, dates }: Options = {}) {
     return id ? json(200, student(id)) : json(404, { code: 'NOT_FOUND' });
   };
   const post = (path: string, body: { startDate?: string } | null): Response => {
+    if (path === '/assistant/chat')
+      return json(200, { reply: 'Qarzi bor.', actions: [{ screen: 'pay', studentId: 's2' }] });
     if (path === '/billing/payments')
       return queue.shift()?.() ?? json(201, { ...PAYMENT, receiptNumber: 'LG-2026-000042' });
     if (path === '/billing/enrollments/e2/dates' && dates) return dates();
@@ -392,5 +395,32 @@ describe('T-560 toʻlagan oʻquvchi', () => {
     expect(box.getByText('3-sentabr')).toBeTruthy();
     press(c.prepay);
     await waitFor(() => expect(take().textContent).toMatch(/400.000/));
+  });
+});
+
+describe('T-578: toʻlov alohida sahifada (AI yordamchidan)', () => {
+  it('pastda «Asosiy» va «Toʻlov olish», menyu yoʻq; toʻlov olingach — «Tayyor»', async () => {
+    stub();
+    narrow();
+    const wa = appWebApp();
+    render(<App webApp={wa} clock={CLOCK} />);
+    const tap = async (name: string | RegExp) =>
+      fireEvent.click(await screen.findByRole('button', { name }));
+    await tap(t.stabs.more);
+    fireEvent.click(await screen.findByText(t.staffMore.other));
+    fireEvent.click(await screen.findByText(t.staffMore.items.assistant));
+    await tap(t.assistant.suggestions[0]!);
+    await tap(new RegExp(t.assistant.open.pay));
+    await waitFor(() => expect(wa.MainButton.params.text).toMatch(/^Toʻlov olish.*800/));
+    const alone = () => {
+      expect(screen.getByRole('button', { name: t.bottomNav.home })).toBeTruthy();
+      expect(screen.queryByRole('button', { name: t.stabs.more })).toBeNull();
+    };
+    alone();
+    await ready();
+    fireEvent.click(take());
+    expect(await screen.findByText(/LG-2026-000042/)).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: t.staffPay.finish })).toHaveLength(1);
+    alone();
   });
 });
