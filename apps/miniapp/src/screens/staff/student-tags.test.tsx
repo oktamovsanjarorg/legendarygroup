@@ -1,7 +1,7 @@
-import { formatMoney, formatPhone, miniappMessages as t } from '@lg/i18n';
+import { formatMoney, miniappMessages as t } from '@lg/i18n';
 import { describe, expect, it } from 'vitest';
 import type { StudentHit } from './search.js';
-import { studentLine, studentTags } from './student-tags.js';
+import { studentTags } from './student-tags.js';
 
 const c = t.studentTags;
 const base: StudentHit = {
@@ -18,9 +18,6 @@ describe('Roʻyxat teglari (kartani ochmasdan)', () => {
     expect(studentTags(base).map(({ tone, text }) => ({ tone, text }))).toEqual([
       { tone: 'success', text: c.paid },
     ]);
-    expect(studentLine(base)).toBe(`LG-1042 · ${formatPhone('+998901234567')} · IELTS-A1`);
-    expect(formatPhone('+998901234567')).toMatch(/^\+998.90.123.45.67$/);
-    expect(studentLine({ ...base, phone: '', groups: [] })).toBe('LG-1042');
   });
 
   it('qarz, muzlatish, oy davomati, bot va ota-ona — tartib bilan', () => {

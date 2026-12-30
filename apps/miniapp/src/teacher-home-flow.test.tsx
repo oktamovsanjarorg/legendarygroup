@@ -119,7 +119,13 @@ const OPEN_TEST = {
   averagePercent: null,
 };
 
-function open(replies: typeof REPLIES = []) {
+const wideMedia = (q: string) => ({
+  matches: q.includes('min-width'),
+  addEventListener: () => undefined,
+  removeEventListener: () => undefined,
+});
+
+function open(replies: typeof REPLIES = [], wide = false) {
   setupApi({});
   const base = globalThis.fetch;
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
@@ -134,6 +140,7 @@ function open(replies: typeof REPLIES = []) {
     return json(200, { ...((await r.json()) as object), permissions: PERMISSIONS });
   });
   narrow();
+  if (wide) vi.stubGlobal('matchMedia', wideMedia);
   render(<App webApp={appWebApp({ platform: 'android' })} clock={CLOCK} />);
 }
 const tab = async (name: string) =>
@@ -254,5 +261,24 @@ describe('T-557 «Yana» va «Oyligim» (MT-11, MT-18)', () => {
     expect(await screen.findByText('Oktabr, 2026')).toBeTruthy();
     expect(screen.getByText(t.payroll.approved)).toBeTruthy();
     expect(await screen.findByText(/Guruhlarim tushumi/)).toBeTruthy();
+  });
+
+  it('T-573, kompyuter: oʻquvchi oʻngda ochiladi, roʻyxat va qidiruv chapda qoladi, qatori belgilanadi', async () => {
+    open([], true);
+    const side = await screen.findByRole('navigation', { name: 'Boʻlimlar' });
+    // Telefondagi «Yana»da bor — yon menyuda ham.
+    expect(within(side).getByText(t.teacherHome.actions.announce, { exact: false })).toBeTruthy();
+    await tab(t.tabs.students);
+    const input = await screen.findByPlaceholderText<HTMLInputElement>(t.teacherStudents.search);
+    fireEvent.change(input, { target: { value: 'Has' } });
+    fireEvent.click(await screen.findByRole('button', { name: /Hasan Valiyev/ }));
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: /Hasan Valiyev/ }).getAttribute('aria-current'),
+      ).toBe('true'),
+    );
+    expect(screen.getByPlaceholderText<HTMLInputElement>(t.teacherStudents.search).value).toBe(
+      'Has',
+    );
   });
 });

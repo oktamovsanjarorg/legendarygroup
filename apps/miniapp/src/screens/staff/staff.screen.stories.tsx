@@ -13,10 +13,6 @@ import { ROLE_PERMISSIONS } from '@lg/contracts';
 import { staffMenuFor } from '../../data/staff-menu.js';
 import { APPROVALS, KPI, QUEUE, STUDENTS } from './mock.js';
 import { ReviewView } from './review.js';
-import { matchStudents, SearchView } from './search.js';
-import { StudentListView } from './student-list.js';
-import { DEFAULT_FILTERS } from '../../data/staff-students.js';
-import { groupOptions, subjectOptions } from '../../data/student-filter-options.js';
 import { CardStory } from './student-card-story.js';
 
 const noop = () => undefined;
@@ -39,6 +35,7 @@ const student = must(STUDENTS[0]);
 const TODAY = '2026-11-12';
 const COUNTS = {
   chatWaiting: 3,
+  links: ['Rahimova Zulfiya'],
   oldUnmarked: [{ lessonId: 'l0', groupName: 'Kimyo 11-sinf', date: '2026-11-10' }],
 };
 const row = (id: string, start: string, end: string, extra: Partial<HomeLesson>): HomeLesson => ({
@@ -152,102 +149,6 @@ export const MS03_Decision: Story = {
 export const MS03_Empty: Story = {
   render: () => root('/approvals', <ApprovalsView items={[]} onOpen={noop} />),
 };
-export const MS04_Results: Story = {
-  tags: ['primary'],
-  render: () =>
-    root(
-      '/search',
-      <SearchView
-        query="ali"
-        results={matchStudents('ali', STUDENTS)}
-        onQuery={noop}
-        onOpen={noop}
-      />,
-    ),
-};
-export const MS04_Start: Story = {
-  render: () => root('/search', <SearchView query="" results={[]} onQuery={noop} onOpen={noop} />),
-};
-export const MS04_NotFound: Story = {
-  render: () =>
-    root('/search', <SearchView query="Rustamov" results={[]} onQuery={noop} onOpen={noop} />),
-};
-const listProps = {
-  filters: DEFAULT_FILTERS,
-  courses: [
-    { id: 'c1', name: 'Robototexnika' },
-    { id: 'c2', name: 'Ingliz tili' },
-    { id: 'c3', name: 'Matematika' },
-  ],
-  loading: false,
-  loadingMore: false,
-  onFilters: noop,
-  onMore: noop,
-  onOpen: noop,
-};
-export const MS04_List: Story = {
-  render: () =>
-    root(
-      '/search',
-      <StudentListView
-        {...listProps}
-        counts={{ active: 128, noGroup: 7, archived: 23 }}
-        items={STUDENTS}
-        hasMore
-      />,
-    ),
-};
-/** T-524: prod'dagidek — bitta kurs «1-guruh», fan yorligʻi yoʻq, nomlar har xil yozilgan. */
-const prodGroups = [
-  { id: 'g2', name: 'Kimyo(2-guruh)', subject: null, course: { id: 'c1' } },
-  { id: 'g1', name: 'Kimyo (1-guruh )', subject: null, course: { id: 'c1' } },
-  { id: 'g3', name: 'Ingiliz tili', subject: null, course: { id: 'c1' } },
-];
-export const MS04_GroupFilter: Story = {
-  render: () =>
-    root(
-      '/search',
-      <StudentListView
-        {...listProps}
-        courses={[{ id: 'c1', name: '1-guruh' }]}
-        subjects={subjectOptions(prodGroups)}
-        groups={groupOptions(prodGroups, DEFAULT_FILTERS)}
-        counts={{ active: 118, noGroup: 0, archived: 5 }}
-        items={STUDENTS}
-        hasMore
-      />,
-    ),
-};
-const labelled = prodGroups.map((g) => ({
-  ...g,
-  subject: g.id === 'g3' ? 'Ingliz tili' : 'Kimyo',
-}));
-export const MS04_SubjectFilter: Story = {
-  render: () =>
-    root(
-      '/search',
-      <StudentListView
-        {...listProps}
-        courses={[{ id: 'c1', name: '1-guruh' }]}
-        subjects={subjectOptions(labelled)}
-        groups={groupOptions(labelled, DEFAULT_FILTERS)}
-        items={STUDENTS}
-        hasMore
-      />,
-    ),
-};
-export const MS04_ListEmpty: Story = {
-  render: () =>
-    root(
-      '/search',
-      <StudentListView
-        {...listProps}
-        filters={{ ...DEFAULT_FILTERS, courseId: 'c3' }}
-        items={[]}
-        hasMore={false}
-      />,
-    ),
-};
 export const MS05_Card: Story = {
   tags: ['primary'],
   render: () => root('/search', <CardStory s={student} />),
@@ -272,10 +173,7 @@ export const MS06_Yana: Story = {
 /** «Boshqa imkoniyatlar»: kam ishlatiladigan boʻlimlar va qidiruv. */
 export const MS06_Boshqa: Story = {
   render: () =>
-    root(
-      '/staff/more',
-      <StaffOtherView menu={moreMenu} counts={{ queue: 2, leads: 2 }} onOpen={noop} />,
-    ),
+    root('/staff/more', <StaffOtherView menu={moreMenu} counts={{ leads: 2 }} onOpen={noop} />),
 };
 export const Loading: Story = stateStories.Loading;
 export const Error: Story = stateStories.Error;

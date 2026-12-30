@@ -1,60 +1,100 @@
 import type { Course, GradeScale, Room } from '@lg/contracts';
 import { formatMoney, miniappMessages as t } from '@lg/i18n';
 import {
-  EmptyState,
+  Avatar,
   ListItem,
   MoneyInput,
   Section,
   Segmented,
   TextArea,
   TextField,
+  ToneIcon,
   useMainButton,
   useSecondaryButton,
 } from '@lg/ui-tg';
 import { useState } from 'react';
 import { type CourseForm, courseReady } from '../../data/staff-catalog.js';
-import { Fields, Screen } from './form-kit.js';
+import { EmptyRow, Fields, Screen } from './form-kit.js';
 import { ConfirmSheet } from './kit.js';
+import { STAFF_ICONS, toneOf } from './menu-icons.js';
 
 const c = t.staffCourses;
 export type CatalogFilter = keyof typeof c.filters;
 
-export interface CatalogViewProps {
+interface CatalogRow {
+  id: string;
   title: string;
-  empty: string;
-  addText: string;
-  items: readonly { id: string; title: string; subtitle: string }[];
-  filter: CatalogFilter;
-  onFilter: (f: CatalogFilter) => void;
-  onOpen: (id: string) => void;
-  onAdd: () => void;
+  subtitle: string;
+  /** Kursning oylik narxi. */
+  price?: string;
 }
 
-export const courseRows = (list: readonly Course[]) =>
+export interface CatalogViewProps {
+  courses: readonly CatalogRow[];
+  rooms: readonly CatalogRow[];
+  filter: CatalogFilter;
+  onFilter: (f: CatalogFilter) => void;
+  onCourse: (id: string) => void;
+  onRoom: (id: string) => void;
+  onAddCourse: () => void;
+  onAddRoom: () => void;
+  /** Bayramlar — ruxsati boʻlsa. */
+  onHolidays?: (() => void) | undefined;
+}
+
+export const courseRows = (list: readonly Course[]): CatalogRow[] =>
   list.map((x) => ({
     id: x.id,
     title: x.name,
-    subtitle: [
-      formatMoney(BigInt(x.defaultMonthlyPrice)),
-      c.minutes.replace('{n}', String(x.lessonDurationMin)),
-      x.levels.join(', '),
-    ]
+    subtitle: [c.minutes.replace('{n}', String(x.lessonDurationMin)), x.levels.join(', ')]
       .filter(Boolean)
       .join(' · '),
+    price: formatMoney(BigInt(x.defaultMonthlyPrice)),
   }));
 
-export const roomRows = (list: readonly Room[]) =>
+export const roomRows = (list: readonly Room[]): CatalogRow[] =>
   list.map((x) => ({
     id: x.id,
     title: x.name,
     subtitle: c.capacityOf.replace('{n}', String(x.capacity)),
   }));
 
-/** MS-21 Kurslar / xonalar ro'yxati (T-150). */
-export function CatalogView(p: CatalogViewProps) {
-  useMainButton({ text: p.addText, onClick: p.onAdd });
+/** Doiradagi belgi: «3-xona» → «3», «Matematika» → «Ma». */
+const mark = (name: string) => /\d+/.exec(name)?.[0].slice(0, 2) ?? [...name].slice(0, 2).join('');
+
+function Rows(p: {
+  title: string;
+  empty: string;
+  items: readonly CatalogRow[];
+  /** Doira rangi: kursda — nomidan, xonalarda — bitta. */
+  colorKey?: string;
+  onOpen: (id: string) => void;
+  /** Arxivda qoʻshilmaydi. */
+  onAdd: (() => void) | undefined;
+}) {
   return (
-    <Screen title={p.title}>
+    <Section title={p.title} action={p.onAdd && { label: c.create, onClick: p.onAdd }}>
+      {p.items.length === 0 && <EmptyRow text={p.empty} />}
+      {p.items.map((x) => (
+        <ListItem
+          key={x.id}
+          before={<Avatar name={x.title} text={mark(x.title)} colorKey={p.colorKey ?? x.title} />}
+          title={x.title}
+          subtitle={x.subtitle}
+          after={x.price && <span className="font-semibold text-text">{x.price}</span>}
+          chevron
+          onClick={() => p.onOpen(x.id)}
+        />
+      ))}
+    </Section>
+  );
+}
+
+/** MS-21 Kurslar va xonalar (T-150, T-572): bitta sahifada, ostida — Bayramlar. */
+export function CatalogView(p: CatalogViewProps) {
+  const active = p.filter === 'active';
+  return (
+    <Screen title={c.title}>
       <Segmented<CatalogFilter>
         label={c.filterLabel}
         value={p.filter}
@@ -64,19 +104,30 @@ export function CatalogView(p: CatalogViewProps) {
         }))}
         onChange={p.onFilter}
       />
-      {p.items.length === 0 ? (
-        <EmptyState title={p.empty} hint={c.emptyHint} />
-      ) : (
+      <Rows
+        title={c.courses}
+        empty={c.empty}
+        items={p.courses}
+        onOpen={p.onCourse}
+        onAdd={active ? p.onAddCourse : undefined}
+      />
+      <Rows
+        title={c.roomsTitle}
+        empty={c.emptyRooms}
+        items={p.rooms}
+        colorKey={c.roomsTitle}
+        onOpen={p.onRoom}
+        onAdd={active ? p.onAddRoom : undefined}
+      />
+      {active && p.onHolidays && (
         <Section>
-          {p.items.map((x) => (
-            <ListItem
-              key={x.id}
-              title={x.title}
-              subtitle={x.subtitle}
-              chevron
-              onClick={() => p.onOpen(x.id)}
-            />
-          ))}
+          <ListItem
+            before={<ToneIcon icon={STAFF_ICONS.holidays} tone={toneOf('holidays')} />}
+            title={t.staffCalendar.holidays}
+            subtitle={c.holidaysHint}
+            chevron
+            onClick={p.onHolidays}
+          />
         </Section>
       )}
     </Screen>

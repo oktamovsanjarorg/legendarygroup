@@ -13,3 +13,6 @@ export function useWebApp(): WebApp {
   if (!wa) throw new Error("useWebApp: TelegramProvider yo'q");
   return wa;
 }
+
+/** Telegramsiz ham chiziladigan komponentlar uchun (`null` — provider yoʻq). */
+export const useOptionalWebApp = (): WebApp | null => useContext(WebAppContext);

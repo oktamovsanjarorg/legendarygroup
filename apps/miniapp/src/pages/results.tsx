@@ -14,7 +14,6 @@ import { useResultsPeriod } from '../data/results-period.js';
 import { JournalView } from '../screens/results/journal.js';
 import { AttentionView, OverviewView } from '../screens/results/overview.js';
 import { StudentResultsView, TestResultsView } from '../screens/results/student.js';
-import { TeacherOverviewView } from '../screens/results/teacher-overview.js';
 import { useMe } from '../session/session.js';
 import { useFileActions } from './file-actions.js';
 
@@ -44,9 +43,10 @@ function TeacherResultsOverview() {
       {file.notice}
       <QueryView query={useOverview('group', range)}>
         {(data) => (
-          <TeacherOverviewView
+          <OverviewView
             data={data}
             attention={attention.data}
+            by="group"
             period={props}
             file={file.props}
             onGroup={go.journal}

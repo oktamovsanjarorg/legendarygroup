@@ -21,6 +21,8 @@ const ONE_ROW = {
   tile: 'flex-row justify-start gap-2 px-2.5 py-2 text-left text-[13px] min-[375px]:flex-col min-[375px]:justify-start min-[375px]:gap-1.5 min-[375px]:px-0.5 min-[375px]:py-2.5 min-[375px]:text-center min-[375px]:text-xs',
 };
 const DESK_PILL = 'desk:flex-row desk:gap-2 desk:py-1.5 desk:pl-2 desk:pr-4 desk:text-sm';
+/** Yonidagi balandroq karta bilan teng choʻzilganda ikonka va yozuv oʻrtada. */
+const DESK_FILL = 'desk:justify-center!';
 /** Toʻrttadan kam boʻlsa — qatorni toʻldiradi, oʻng tomonda boʻsh joy qolmaydi. */
 const FEW: Record<number, string> = {
   1: 'grid-cols-1',
@@ -55,7 +57,7 @@ export function QuickActions({
         <Tile
           key={a.key}
           action={a}
-          className={`relative flex min-w-0 items-center rounded-2xl bg-bg font-medium text-text transition-colors hover:bg-surface active:bg-surface desk:border desk:border-border desk:hover:border-primary/40 desk:hover:bg-bg ${fill ? '' : DESK_PILL} ${look.tile}`}
+          className={`relative flex min-w-0 items-center rounded-2xl bg-bg font-medium text-text transition-colors hover:bg-surface active:bg-surface desk:border desk:border-border desk:hover:border-primary/40 desk:hover:bg-bg ${fill ? DESK_FILL : DESK_PILL} ${look.tile}`}
         >
           <ToneIcon icon={a.icon} tone={a.tone ?? 'blue'} />
           <span className="min-w-0 leading-tight">{a.label}</span>

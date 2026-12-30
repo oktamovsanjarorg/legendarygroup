@@ -32,13 +32,15 @@ interface Props {
   groupFilter?: boolean;
   onNew: () => void;
   onOpen: (test: TeacherTestItem) => void;
+  /** Kompyuterda oʻngda ochiq turgan test. */
+  openId?: string | undefined;
   /** Faqat guruh ichida: savollarni yozish/yuklash va qogʻoz test ballari. */
   onWriteQuestions?: () => void;
   onPaperScores?: () => void;
 }
 
 type Filter = 'all' | 'open' | 'done';
-type ListsProps = Pick<Props, 'tests' | 'nowMs' | 'onOpen'> & {
+type ListsProps = Pick<Props, 'tests' | 'nowMs' | 'onOpen' | 'openId'> & {
   tone: (x: TeacherTestItem) => IconTone;
 };
 
@@ -156,6 +158,8 @@ const Header = ({ groupName, onNew }: Pick<Props, 'groupName' | 'onNew'>) => (
   </header>
 );
 
+const STACK = 'flex flex-col gap-3.5 desk:gap-5';
+
 const ALL_GROUPS = 'all';
 
 /** Holat tugmalari va (xodimda) guruh tanlash. */
@@ -206,9 +210,10 @@ export function TestsHomeView(p: Props) {
     group === ALL_GROUPS ? p.tests : p.tests.filter((x) => x.groups.some((g) => g.id === group));
   const s = testSections(shown);
   const empty = { all: shown, open: s.running, done: s.finished }[filter].length === 0;
-  const lists = { tests: shown, nowMs: p.nowMs, onOpen: p.onOpen, tone: testTones(p.tests) };
+  const { nowMs, onOpen, openId } = p;
+  const lists = { tests: shown, nowMs, onOpen, openId, tone: testTones(p.tests) };
   return (
-    <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-6">
+    <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-6 desk:@container">
       <Header groupName={p.groupName} onNew={p.onNew} />
       {p.tests.length === 0 ? (
         <Hint title={h.empty} text={h.emptyHint} />
@@ -223,9 +228,14 @@ export function TestsHomeView(p: Props) {
             onGroup={p.groupFilter ? setGroup : undefined}
           />
           {empty && <Hint title={h.emptyFilter} />}
-          {filter !== 'done' && <Running {...lists} />}
-          {filter === 'all' && <Waiting {...lists} />}
-          {filter !== 'open' && <Finished {...lists} />}
+          {/* Kompyuterda: chapda ish kutayotganlari, oʻngda tugaganlari. */}
+          <div className={`${STACK} empty:hidden @2xl:grid @2xl:grid-cols-2 @2xl:items-start`}>
+            <div className={`${STACK} min-w-0 empty:hidden`}>
+              {filter !== 'done' && <Running {...lists} />}
+              {filter === 'all' && <Waiting {...lists} />}
+            </div>
+            {filter !== 'open' && <Finished {...lists} />}
+          </div>
         </>
       )}
       <OtherWays onWriteQuestions={p.onWriteQuestions} onPaperScores={p.onPaperScores} />

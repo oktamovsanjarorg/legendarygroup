@@ -8,9 +8,8 @@ import {
   Section,
   Skeleton,
 } from '@lg/ui-tg';
-import { Fragment } from 'react';
 import type { HomeLesson, HomeLessonState } from '../../data/home-lessons.js';
-import { dayLabel } from './calendar-week.js';
+import { dayLabel, Parts } from './calendar-week.js';
 
 const h = t.staffHome;
 const a = t.staffAttendance;
@@ -59,15 +58,6 @@ const where = (l: HomeLesson): string[] => [
   ...(l.room ? [l.room] : []),
 ];
 
-/** «Karimova Nodira · 1-xona»: har boʻlagi yaxlit — «2-» va «xona» ikki qatorga boʻlinmaydi. */
-const Parts = ({ items }: { items: readonly string[] }) =>
-  items.map((x, i) => (
-    <Fragment key={x}>
-      {i > 0 && ' · '}
-      <span className="inline-block max-w-full truncate align-bottom">{x}</span>
-    </Fragment>
-  ));
-
 export interface HomeLessonsProps<L extends HomeLesson> {
   date: string;
   today: string;
@@ -84,6 +74,8 @@ export interface HomeLessonsProps<L extends HomeLesson> {
   markNow?: boolean;
   /** «Jadval» — ruxsati boʻlsa. */
   onSchedule?: (() => void) | undefined;
+  /** Kompyuterda oʻngda ochiq turgan dars. */
+  openId?: string | undefined;
 }
 
 /** «Bugungi darslar» (T-551): qatorning oʻzida davomat holati va «Belgilash». */
@@ -123,6 +115,7 @@ export function HomeLessons<L extends HomeLesson>(p: HomeLessonsProps<L>) {
           tone={TONE[l.state]}
           after={<After l={l} markNow={p.markNow ?? false} onMark={() => p.onMark(l.id)} />}
           onClick={() => p.onOpen(l.id)}
+          selected={l.id === p.openId}
         />
       ))}
     </Section>

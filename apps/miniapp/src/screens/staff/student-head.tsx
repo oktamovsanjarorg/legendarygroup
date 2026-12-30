@@ -85,24 +85,26 @@ function CallSheet(p: { contacts: readonly CallContact[]; onClose: () => void })
 
 function Who(p: StudentHeadProps) {
   return (
-    <header className="flex flex-col items-center gap-0.5 px-1 text-center">
+    <header className="flex flex-col items-center gap-0.5 px-1 text-center @xl:flex-row @xl:gap-4 @xl:text-left">
       <Avatar name={p.name} size="lg" />
-      <h1 className="mt-1.5 max-w-full text-2xl leading-tight font-bold break-words text-text">
-        {p.name}
-      </h1>
-      <p className="max-w-full text-[15px] break-words text-text-muted">
-        {p.groups.length > 0 ? p.groups.join(', ') : c.noGroup} · {p.code}
-      </p>
-      {p.archived && (
-        <span className="mt-1.5">
-          <StatusChip tone="warning">{t.studentCard.archived}</StatusChip>
-        </span>
-      )}
-      {p.blocked && (
-        <p role="status" className="mt-1 text-sm text-warning">
-          🚫 {t.botBlocked.badge}
+      <div className="flex max-w-full min-w-0 flex-col items-center gap-0.5 @xl:items-start">
+        <h1 className="mt-1.5 max-w-full text-2xl leading-tight font-bold break-words text-text">
+          {p.name}
+        </h1>
+        <p className="max-w-full text-[15px] break-words text-text-muted">
+          {p.groups.length > 0 ? p.groups.join(', ') : c.noGroup} · {p.code}
         </p>
-      )}
+        {p.archived && (
+          <span className="mt-1.5">
+            <StatusChip tone="warning">{t.studentCard.archived}</StatusChip>
+          </span>
+        )}
+        {p.blocked && (
+          <p role="status" className="mt-1 text-sm text-warning">
+            🚫 {t.botBlocked.badge}
+          </p>
+        )}
+      </div>
     </header>
   );
 }
@@ -118,7 +120,7 @@ export function StudentHead(p: StudentHeadProps) {
         ? { href: `tel:${only.phone}` }
         : null;
   return (
-    <div className="flex flex-col gap-4 px-3.5 pt-3">
+    <div className="flex flex-col gap-4 px-3.5 pt-3 desk:@container">
       <Who {...p} />
       <QuickActions
         oneRow

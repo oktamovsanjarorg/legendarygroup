@@ -1,9 +1,16 @@
 import { formatYmd, miniappMessages as m, resultsMessages as t } from '@lg/i18n';
-import { KpiTile, PrimaryButton, Segmented, StatusChip, useMainButton } from '@lg/ui-tg';
+import {
+  KpiTile,
+  MonthSwitch,
+  PrimaryButton,
+  Segmented,
+  StatusChip,
+  useMainButton,
+} from '@lg/ui-tg';
 import { CalendarDays } from 'lucide-react';
 import type { Span } from '../../data/results.js';
 import { SPANS } from '../../data/results.js';
-import { pctText, type Tone } from '../../data/results-format.js';
+import { pctText, spanLabel, type Tone } from '../../data/results-format.js';
 import { addDays } from '../../data/time.js';
 import { PeriodBar, StepBar } from '../staff/kit.js';
 
@@ -30,6 +37,56 @@ function openPicker(input: HTMLInputElement): void {
   }
 }
 
+/** Davr turi: kun / oy / 3 oy / yil. */
+export const SpanTabs = ({ span, onSpan }: Pick<PeriodProps, 'span' | 'onSpan'>) => (
+  <Segmented<`${Span}`>
+    label={u.spanLabel}
+    value={`${span}`}
+    options={SPANS.map((s) => ({ value: `${s}`, label: u.span[s] }))}
+    onChange={(v) => onSpan(Number(v) as Span)}
+  />
+);
+
+/** Koʻrinmas sana maydoni: bosilsa telefon taqvimi ochiladi; kelajak yoʻq. */
+function DayInput({ day, today, onDay }: Pick<PeriodProps, 'day' | 'today' | 'onDay'>) {
+  return (
+    <input
+      type="date"
+      aria-label={u.dayLabel}
+      value={day}
+      max={today}
+      onClick={(e) => openPicker(e.currentTarget)}
+      // Tozalangan yoki kelajak sana — oldingi tanlov qoladi.
+      onChange={(e) => {
+        const v = e.target.value;
+        if (v && v <= today) onDay(v);
+      }}
+      className="absolute inset-0 size-full cursor-pointer opacity-0"
+    />
+  );
+}
+
+/** Sarlavha yonida davr: «‹ Dekabr ›»; «Kun»da oʻrtasi bosilsa — taqvim. */
+export function PeriodSwitch(p: PeriodProps) {
+  const byDay = p.span === 0;
+  return (
+    <div className="relative ml-auto rounded-2xl focus-within:ring-2 focus-within:ring-primary/40">
+      <MonthSwitch
+        label={spanLabel(p.span, p)}
+        prevLabel={byDay ? m.staffAttendance.prevDay : m.staffKit.prevMonth}
+        nextLabel={byDay ? m.staffAttendance.nextDay : m.staffKit.nextMonth}
+        nextDisabled={byDay ? p.day >= p.today : p.period >= p.current}
+        onStep={(s) => (byDay ? p.onDay(addDays(p.day, s)) : p.onStep(s))}
+      />
+      {byDay && (
+        <span className="absolute inset-y-0 inset-x-11">
+          <DayInput {...p} />
+        </span>
+      )}
+    </div>
+  );
+}
+
 /** Kun: yonma-yon qadam yoki sanani bosib taqvimdan; kelajak yoʻq. */
 function DayBar({ day, today, onDay }: Pick<PeriodProps, 'day' | 'today' | 'onDay'>) {
   return (
@@ -39,19 +96,7 @@ function DayBar({ day, today, onDay }: Pick<PeriodProps, 'day' | 'today' | 'onDa
         <span className="relative flex min-h-11 items-center gap-2 rounded-xl bg-bg px-4 focus-within:ring-2 focus-within:ring-primary">
           <CalendarDays className="size-5 text-link" aria-hidden />
           <span className="tabular-nums">{formatYmd(day)}</span>
-          <input
-            type="date"
-            aria-label={u.dayLabel}
-            value={day}
-            max={today}
-            onClick={(e) => openPicker(e.currentTarget)}
-            // Tozalangan yoki kelajak sana — oldingi tanlov qoladi.
-            onChange={(e) => {
-              const v = e.target.value;
-              if (v && v <= today) onDay(v);
-            }}
-            className="absolute inset-0 size-full cursor-pointer opacity-0"
-          />
+          <DayInput day={day} today={today} onDay={onDay} />
         </span>
       }
       prevLabel={m.staffAttendance.prevDay}
@@ -66,12 +111,7 @@ function DayBar({ day, today, onDay }: Pick<PeriodProps, 'day' | 'today' | 'onDa
 export function PeriodControls(p: PeriodProps) {
   return (
     <div className="flex flex-col gap-2">
-      <Segmented<`${Span}`>
-        label={u.spanLabel}
-        value={`${p.span}`}
-        options={SPANS.map((s) => ({ value: `${s}`, label: u.span[s] }))}
-        onChange={(v) => p.onSpan(Number(v) as Span)}
-      />
+      <SpanTabs span={p.span} onSpan={p.onSpan} />
       {p.span === 0 ? (
         <DayBar day={p.day} today={p.today} onDay={p.onDay} />
       ) : (
@@ -89,10 +129,12 @@ export interface Kpi {
 }
 
 export const KpiGrid = ({ items }: { items: readonly Kpi[] }) => (
-  <div className="grid grid-cols-2 gap-2 desk:grid-cols-4">
-    {items.map((k) => (
-      <KpiTile key={k.label} label={k.label} value={k.value} tone={k.tone} onClick={k.onClick} />
-    ))}
+  <div className="desk:@container">
+    <div className="grid grid-cols-2 gap-2 @lg:grid-cols-4">
+      {items.map((k) => (
+        <KpiTile key={k.label} label={k.label} value={k.value} tone={k.tone} onClick={k.onClick} />
+      ))}
+    </div>
   </div>
 );
 
@@ -118,6 +160,18 @@ export function FileMenu(p: FileProps & { inline?: boolean }) {
     </div>
   );
 }
+
+/** Roʻyxat sahifasida: pastki menyu joyida qoladi, fayl — sahifa ichidagi yumshoq tugma. */
+export const SendFile = ({ busy, onSend }: FileProps) => (
+  <button
+    type="button"
+    onClick={onSend}
+    disabled={busy}
+    className="min-h-12 w-full rounded-[15px] bg-primary/10 px-4 text-base font-semibold text-link transition-colors hover:bg-primary/15 active:bg-primary/20 disabled:opacity-60"
+  >
+    {u.botSoft}
+  </button>
+);
 
 /** Foiz belgisi: rang yagona belgi emas — qiymat matn bilan ham (design-system §1). */
 export const PctChip = ({ value, tone }: { value: number | null; tone: Tone }) => (

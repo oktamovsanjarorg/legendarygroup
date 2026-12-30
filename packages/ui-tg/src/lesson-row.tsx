@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { type IconTone, TONE_COLORS } from './icon-tone.js';
 
 /** `attention` — ish kutyapti, `now` — ketyapti, `done` — belgilangan, `idle` — hali yoki bekor. */
 export type LessonTone = 'attention' | 'now' | 'done' | 'idle';
@@ -57,10 +58,16 @@ export interface LessonRowProps {
   title: string;
   subtitle?: ReactNode;
   tone: LessonTone;
+  /** Chiziq rangi — guruhniki (jadvalda guruhlar ajralib turadi); yoʻq boʻlsa — holatniki. */
+  color?: IconTone | undefined;
+  /** Bekor qilingan: ustidan chizilgan. */
+  off?: boolean;
   /** O'ngda: holat matni, `NowTag` yoki `RowButton`. */
   after?: ReactNode;
   /** Qatorning o'zi bosilganda (o'ngdagi tugmadan tashqari hamma joyi). */
   onClick?: () => void;
+  /** Kompyuterda oʻngda ochilib turgan dars. */
+  selected?: boolean;
 }
 
 /**
@@ -75,8 +82,9 @@ export function LessonRow(p: LessonRowProps) {
           <button
             type="button"
             aria-label={`${p.start} · ${p.title}`}
+            aria-current={p.selected || undefined}
             onClick={p.onClick}
-            className="absolute inset-0 hover:bg-surface active:bg-surface"
+            className={`absolute inset-0 active:bg-surface ${p.selected ? 'bg-primary/10' : 'hover:bg-surface'}`}
           />
         )}
         <span className="pointer-events-none relative flex w-[42px] shrink-0 flex-col text-right leading-tight tabular-nums">
@@ -85,10 +93,13 @@ export function LessonRow(p: LessonRowProps) {
         </span>
         <span
           aria-hidden
-          className={`pointer-events-none relative min-h-[38px] w-1 shrink-0 self-stretch rounded-full ${BAR[p.tone]}`}
+          className={`pointer-events-none relative min-h-[38px] w-1 shrink-0 self-stretch rounded-full ${p.color ? '' : BAR[p.tone]}`}
+          style={p.color && { backgroundColor: TONE_COLORS[p.color] }}
         />
         <span className="pointer-events-none relative flex min-w-0 flex-1 flex-col">
-          <span className="line-clamp-2 text-base leading-snug font-semibold break-words text-text">
+          <span
+            className={`line-clamp-2 text-base leading-snug font-semibold break-words ${p.off ? 'text-text-muted line-through' : 'text-text'}`}
+          >
             {p.title}
           </span>
           {p.subtitle && (
