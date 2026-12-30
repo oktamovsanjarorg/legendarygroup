@@ -93,14 +93,15 @@ describe('FR-GRD-4, BR-35: titul skaneri fayli', () => {
     expect(p.matched.map((m) => [m.studentId, m.matchType, m.score])).toEqual([
       [g1['ali']!.id, 'code', 30],
       [g1['vali']!.id, 'exact_name', 21],
+      [g1['sami']!.id, 'exact_name', 18],
       [twin.id, 'code', 15],
       [other.id, 'exact_name', 12],
     ]);
     // T-591: boshqa guruhdagi soʻralmaydi — oʻz guruhi bilan qoʻshiladi
     expect(p.matched.at(-1)).toMatchObject({ groupName: 'Kimyo 2', addToTest: true });
-    expect(p.suggested.map((s) => [s.suggestedStudentId, s.why, s.score, s.groupName])).toEqual([
-      [g1['sami']!.id, 'code', 18, 'Kimyo 1'],
-    ]);
+    // Ismi aniq, kodi boshqaniki — soʻralmaydi, faylda qanday yozilgani koʻrsatiladi
+    expect(p.matched[2]?.check).toEqual({ rawIdentifier: 'Samiyev Sami', code: 302, why: 'code' });
+    expect(p.suggested).toEqual([]);
     // Ball ham koʻrinadi: natija yoʻqolib qolmasin
     expect(p.unmatched.map((u) => [u.rawIdentifier, u.reason, u.value])).toEqual([
       ['Ketgan Kamola', 'ARCHIVED', '9'],

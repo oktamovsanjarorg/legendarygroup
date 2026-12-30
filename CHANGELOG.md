@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.48.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.47.0...legendarygroup-v0.48.0) (2026-12-30)
+
+
+### Features
+
+* **tests:** T-593 Excel faylda aniq oʻquvchi soʻralmaydi — moslashtirish qoidalari yaxshilandi ([#451](https://github.com/oktamovsanjarorg/legendarygroup/issues/451)) ([a1b8eaf](https://github.com/oktamovsanjarorg/legendarygroup/commit/a1b8eaf2bfadc108a93d4c9a656474cdc4b8da11))
+
 ## [0.47.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.46.1...legendarygroup-v0.47.0) (2026-12-30)
 
 

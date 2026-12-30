@@ -24,6 +24,8 @@ export type ImportRow =
       group?: string | undefined;
       /** Avval «Ha, shu bola» deyilgan: bosib tuzatsa boʻladi. */
       remembered?: boolean | undefined;
+      /** Faylda boshqacha yozilgan (ism, kod): koʻrsatiladi, bosib tuzatsa boʻladi. */
+      raw?: string | undefined;
     }
   | {
       row: number;
@@ -77,6 +79,8 @@ export interface Ready {
   name: string;
   score: number;
   group?: string | undefined;
+  /** Faylda boshqacha yozilgani. */
+  raw?: string | undefined;
   /** Bosib qaytarsa boʻladi. */
   undo: boolean;
 }
@@ -89,8 +93,9 @@ function readyRow(r: Matched | Asked): Ready | null {
     return c ? { row: r.row, name: c.name, score: r.score, group: c.group, undo: true } : null;
   }
   if (r.kind === 'fuzzy' && r.decision !== 'accept') return null;
-  const undo = r.kind === 'fuzzy' || r.remembered === true;
-  return { row: r.row, name: r.name, score: r.score, group: r.group, undo };
+  const raw = r.kind === 'matched' ? r.raw : undefined;
+  const undo = r.kind === 'fuzzy' || r.remembered === true || raw !== undefined;
+  return { row: r.row, name: r.name, score: r.score, group: r.group, raw, undo };
 }
 
 const isPending = (r: ImportRow): r is Asked =>
@@ -191,7 +196,9 @@ function SameName({ r, maxScore, onDecide }: Parts & { r: Choose }) {
           <span className="text-base leading-snug font-semibold break-words text-text">
             {r.raw}
           </span>
-          <span className="text-sm font-medium break-words text-warning">{x.whySame}</span>
+          <span className="text-sm font-medium break-words text-warning">
+            {x.whySame.replace('{n}', String(r.candidates.length))}
+          </span>
         </span>
         <Score value={r.score} max={maxScore} />
       </span>
@@ -266,10 +273,12 @@ function Questions({ rows, maxScore, onDecide }: Parts & { rows: readonly Asked[
   );
 }
 
-const Name = ({ name, hint }: { name: string; hint?: string | undefined }) => (
+/** `note` — ikkinchi qator: faylda boshqacha yozilgani. */
+const Name = (p: { name: string; hint?: string | undefined; note?: string | undefined }) => (
   <span className="flex min-w-0 flex-1 flex-col">
-    <span className="text-base leading-snug font-semibold break-words text-text">{name}</span>
-    {hint && <span className="text-sm break-words text-text-muted">{hint}</span>}
+    <span className="text-base leading-snug font-semibold break-words text-text">{p.name}</span>
+    {p.hint && <span className="text-sm break-words text-text-muted">{p.hint}</span>}
+    {p.note && <span className="text-sm break-words text-text-muted">{p.note}</span>}
   </span>
 );
 
@@ -285,7 +294,11 @@ function Results(p: Parts & { rows: readonly Ready[]; note: string | undefined }
       {rows.map((r) => (
         <ReviewLine key={r.row} onClick={r.undo ? () => p.onDecide(r.row, 'ask') : undefined}>
           <Avatar name={r.name} />
-          <Name name={r.name} hint={many ? r.group : undefined} />
+          <Name
+            name={r.name}
+            hint={many ? r.group : undefined}
+            note={r.raw && x.fromFile.replace('{raw}', r.raw)}
+          />
           <Score value={r.score} max={p.maxScore} />
         </ReviewLine>
       ))}

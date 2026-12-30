@@ -83,15 +83,16 @@ function picked(d: ExcelDraft, picks: ExcelConfirm['picks']) {
 function rowsToSave(d: ExcelDraft, confirm: ExcelConfirm): SaveRow[] {
   const done = new Set(d.row.mapping.savedRows ?? []);
   const accept = new Set(confirm.accept);
+  const reject = new Set(confirm.reject);
   const answers = new Map(d.file.rows.map((r) => [r.id, r.answers ?? []]));
   const row = (
     from: { rowNumber: number; studentId: string; score: number },
     confirmed: boolean,
   ): SaveRow => ({ ...from, answers: answers.get(from.rowNumber) ?? [], confirmed });
   const rows = [
-    ...d.preview.matched.map((m) =>
-      row({ rowNumber: m.rowNumber, studentId: m.studentId, score: m.score }, false),
-    ),
+    ...d.preview.matched
+      .filter((m) => !reject.has(m.rowNumber))
+      .map((m) => row({ rowNumber: m.rowNumber, studentId: m.studentId, score: m.score }, false)),
     ...d.preview.suggested
       .filter((s) => accept.has(s.rowNumber))
       .map((s) =>

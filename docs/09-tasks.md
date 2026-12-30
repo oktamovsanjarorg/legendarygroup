@@ -1949,6 +1949,13 @@
 - **Cheklov:** QR oynasidagi sanoq ilova qayta ochilsa noldan boshlanadi.
 - Testlar: `guardian-coverage.int.test.ts`, `parentless.test.tsx`, `join.int.test.ts`.
 
+### ✅ T-593 · Excel: aniq oʻquvchi soʻralmaydi (moslashtirish qoidalari)
+
+- **Sabab (egasi, 2026-12-30):** «Mana bularni nega surab turibdi aniq ku, aniqlash mexanizmini yaxshila». **Talablar:** FR-GRD-4, BR-35 · **Bogʻliqlik:** T-591 · **Bajaruvchi:** Claude
+- **Bajarildi:** hamma faol oʻquvchi bitta qidiruvda; yozilish farqlari (`names.ts`); kod + oʻxshash ism va bitta harf xato (`name-distance.ts`); «Faylda: …» izohi va «bu bola emas» (`reject`); soʻrash sababi aniq. Migratsiya yoʻq, eslab qolingan javoblar kaliti oʻzgarmadi.
+- **Tekshirildi:** 300 ta oʻylab topilgan ismda xato bolaga biriktirish — 0; egasining haqiqiy fayli sinov bazasida: 38 qatordan 37 tasi oʻzi topildi, 0 ta soʻraldi, 1 tasi arxivda.
+- Testlar: `student-match*.test.ts`, `test-import.int.test.ts`, `excel-import.int.test.ts`, `teacher-excel-import.test.tsx`.
+
 ### ✅ T-594 · «Ota-onasi botda yoʻq» soddalashtirildi (T-592 oʻrniga)
 
 - **Sabab (egasi, 2026-12-30):** koʻk ekran, tushuntirish matnlari va ommaviy xabar kerak emas; ota-onaga havola oʻquvchi profilidan beriladi. **Bajaruvchi:** Claude

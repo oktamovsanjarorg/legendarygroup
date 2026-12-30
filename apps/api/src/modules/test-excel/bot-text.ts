@@ -79,6 +79,10 @@ export function summaryText(v: ExcelImportView): string {
     ...heading(v),
     about,
     ...scores,
+    ...people(
+      t.differs,
+      v.preview.matched.flatMap((m) => (m.check ? [m.studentName] : [])),
+    ),
     ...people(t.unknown, left.unknown),
     ...people(t.foreign, left.foreign),
     ...people(t.archived, left.archived),

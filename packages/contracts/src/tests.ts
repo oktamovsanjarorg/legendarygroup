@@ -143,6 +143,14 @@ export const MatchedStudentImportRow = ImportRowPlace.extend({
   addToTest: z.boolean().optional(),
   /** Natija qaysi guruhga tushadi. */
   groupName: z.string().optional(),
+  /** Oʻzi topilgan, lekin faylda boshqacha yozilgan yoki kodi mos emas: koʻrsatiladi, bosib tuzatiladi. */
+  check: z
+    .object({
+      rawIdentifier: z.string(),
+      code: z.number().int().nullable(),
+      why: z.enum(IMPORT_SUGGEST_REASONS),
+    })
+    .optional(),
   /** Avval «Ha, shu bola» deyilgani uchun soʻralmadi; xato boʻlsa `ids` bilan unutiladi. */
   remembered: z
     .object({

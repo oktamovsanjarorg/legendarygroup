@@ -15,6 +15,7 @@ import {
   sameName,
   validateSectionScores,
   validateTestScore,
+  writtenDiffers,
 } from '@lg/domain';
 import type { Known } from './score-file/columns.js';
 import { parseExamDate } from './score-file/exam.js';
@@ -104,6 +105,33 @@ function choice(
   };
 }
 
+/** Oʻzi topilgan qatorda xodim koʻrib qoʻyadigan farq: ism boshqacha yozilgan yoki kod mos emas. */
+function checkOf(r: ScoreRow, s: RosterStudent): MatchedStudentImportRow['check'] {
+  if (!r.name) return undefined;
+  const written = { rawIdentifier: r.name, code: r.code };
+  if (writtenDiffers(r.name, s.fullName)) return { ...written, why: 'name' };
+  return r.code === null || s.codes.includes(r.code) ? undefined : { ...written, why: 'code' };
+}
+
+function matchedRow(
+  r: ScoreRow,
+  s: RosterStudent,
+  by: 'code' | 'exact_name' | 'near',
+  sections: TestSectionScore[],
+): MatchedStudentImportRow {
+  const check = checkOf(r, s);
+  return {
+    ...place(r),
+    studentId: s.id,
+    studentName: s.fullName,
+    studentCode: s.code,
+    matchType: by === 'near' ? 'fuzzy' : by,
+    score: r.score.num ?? 0,
+    sectionScores: sections,
+    ...(check ? { check } : {}),
+  };
+}
+
 /** Bitta qator natijasi — qaysi roʻyxatga tushishi. */
 function route(out: ImportPreviewResponse, r: ScoreRow, m: RowMatch, sections: TestSectionScore[]) {
   const score = r.score.num ?? 0;
@@ -118,16 +146,7 @@ function route(out: ImportPreviewResponse, r: ScoreRow, m: RowMatch, sections: T
     return void out.unmatched.push(failed(r, reason, groupsText(m.student)));
   }
   const s = m.student as RosterStudent;
-  if (m.type === 'matched')
-    return void out.matched.push({
-      ...place(r),
-      studentId: s.id,
-      studentName: s.fullName,
-      studentCode: s.code,
-      matchType: m.by,
-      score,
-      sectionScores: sections,
-    });
+  if (m.type === 'matched') return void out.matched.push(matchedRow(r, s, m.by, sections));
   out.suggested.push({
     ...place(r),
     rawIdentifier: idText(r),
