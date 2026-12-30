@@ -110,7 +110,7 @@ const BUILDERS: { [K in ReportType]: (d: ReportDataMap[K]) => Body } = {
       i.teacherName,
       i.groupCount,
       i.studentCount,
-      pct(i.attendancePercentBp),
+      i.attendancePercentBp === null ? null : pct(i.attendancePercentBp),
       pct(i.retentionPercentBp),
       i.averageGradeScoreBp === null ? null : pct(i.averageGradeScoreBp),
     ]),

@@ -83,7 +83,8 @@ export const teacherColumns: ColumnDef<ReportTeacherRow, unknown>[] = [
   {
     accessorKey: 'attendancePercent',
     header: c.attendance,
-    cell: ({ row }) => fmtPercent(row.original.attendancePercent),
+    cell: ({ row }) =>
+      row.original.attendancePercent === null ? '—' : fmtPercent(row.original.attendancePercent),
   },
   {
     accessorKey: 'retentionPercent',

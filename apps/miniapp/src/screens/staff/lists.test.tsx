@@ -213,6 +213,7 @@ describe('MS-33 Audit (T-162)', () => {
     expect(diffText(null)).toBe('—');
     expect(diffText({ a: 1 })).toBe('{"a":1}');
     wrap(<AuditItemView item={auditItem} />);
-    expect(screen.getByText('discountPercent')).toBeTruthy();
+    expect(screen.getByText('Chegirma, %')).toBeTruthy();
+    expect(screen.queryByText(t.audit.who)).toBeTruthy();
   });
 });

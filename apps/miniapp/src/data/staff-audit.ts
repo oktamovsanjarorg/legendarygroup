@@ -33,12 +33,24 @@ export function useAuditLog(filter: AuditFilter) {
     queryKey: [...KEY, 'log', filter],
     queryFn: ({ pageParam }) =>
       api.request<AuditLogItem[]>(
-        `/audit/logs?limit=${PAGE}&offset=${pageParam}${filter === 'all' ? '' : `&action=${PREFIX[filter]}`}`,
+        `/audit/logs?limit=${PAGE}&offset=${pageParam}${filter === 'all' ? '&hideLogins=1' : `&action=${PREFIX[filter]}`}`,
       ),
     initialPageParam: 0,
     getNextPageParam: (last, pages) => (last.length < PAGE ? undefined : pages.length * PAGE),
   });
 }
+
+/** Bitta yozuv: roʻyxatdan — keshdagisi, havoladan — serverdan. */
+export function useAuditItem(id: string) {
+  const api = useApi();
+  return useQuery({
+    queryKey: auditItemKey(id),
+    queryFn: () => api.request<AuditLogItem>(`/audit/logs/${id}`),
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+}
+
+export const auditItemKey = (id: string) => [...KEY, 'item', id];
 
 export function useSuspicious() {
   const api = useApi();

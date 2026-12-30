@@ -6,7 +6,7 @@ import {
   StaffActivityQuery,
   type SuspiciousActivityItem,
 } from '@lg/contracts';
-import { Controller, Get, Inject } from '@nestjs/common';
+import { Controller, Get, Inject, Param, ParseUUIDPipe } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { NoAudit } from '../../common/audit/audit.decorator.js';
 import { RequirePermission } from '../../common/decorators/access.decorators.js';
@@ -29,6 +29,17 @@ export class AuditLogController {
     @ZodQuery(ListAuditLogsQuery) query: ListAuditLogsQuery,
   ): Promise<AuditLogItem[]> {
     return this.service.listAuditLogs(actor, query);
+  }
+
+  @Get('logs/:id')
+  @RequirePermission('audit.view')
+  @NoAudit('GET query')
+  @ApiOperation({ summary: 'FR-AUD-1 Bitta audit yozuvi (havoladan ochish)' })
+  async getLog(
+    @CurrentUser() actor: RequestUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<AuditLogItem> {
+    return this.service.getAuditLog(actor, id);
   }
 
   @Get('suspicious')

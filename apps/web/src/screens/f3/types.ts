@@ -176,7 +176,8 @@ export interface ReportTeacherRow {
   teacher: string;
   groups: number;
   students: number;
-  attendancePercent: number;
+  /** Davomati belgilangan darsi yoʻq — `null`. */
+  attendancePercent: number | null;
   retentionPercent: number;
   /** Baho qo'yilmagan — `null`. */
   avgGrade: number | null;
