@@ -1,5 +1,5 @@
 import type { AnswerReveal, AttemptReviewItem, AttemptScoreView } from '@lg/contracts';
-import { miniappMessages as t } from '@lg/i18n';
+import { scoreText, miniappMessages as t } from '@lg/i18n';
 import { Section } from '@lg/ui-tg';
 import { Ban, CircleCheck, CircleMinus, CircleX } from 'lucide-react';
 
@@ -65,7 +65,9 @@ export function TestResultView({
       <h1 className="px-1 text-2xl font-bold text-text">{title}</h1>
       <Section title={m.resultTitle}>
         <div className="flex flex-col items-center gap-1 px-4 py-4">
-          <span className="text-4xl font-bold text-text tabular-nums">{score.percent}%</span>
+          <span className="text-4xl font-bold text-text tabular-nums">
+            {scoreText(score.percent)}%
+          </span>
           <span className="text-text-muted tabular-nums">
             {m.score}: {points(score.rawMilli)} / {points(score.maxMilli)}
             {score.grade ? ` · ${m.grade}: ${score.grade}` : ''}

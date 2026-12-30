@@ -1978,3 +1978,4 @@
 
 - **Sabab (egasi, 2026-12-30):** ichki sahifalarni koʻrib, xatolarini tuzatish soʻraldi. **Talablar:** FR-PAY-4, FR-GRD-3, BR-5 · **Bajaruvchi:** Claude
 - **1-toʻplam (2, 12, 13, 15, 20, 21, 22-qatorlar):** oylik hisob belgisi sarlavha tagida va oy soʻz bilan; «Qaytarish ·» → «Qaytarish»; chek navbatida boʻsh guruh chiqmaydi; guruh jurnalida bitta «Botga yuborish»; baho tugmasi dars boshlanganda; tezkor testda oʻquvchilar darrov chiqadi, ortiqcha xato soʻrov yoʻq; «Bayramlar» eng yaqin bayram yilida ochiladi.
+- **2-toʻplam (17, 18, 19-qatorlar):** foizlar vergul bilan; «Uy vazifasi», «Administrator», «Direktor», «Dars jadvali» — bitta narsa bitta nom; eʼlon va suhbat matnidagi telefon raqami oraliq bilan (saqlangan matn oʻzgarmaydi). Karta raqami oldinroq tuzatilgan.

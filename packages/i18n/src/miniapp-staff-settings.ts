@@ -36,7 +36,7 @@ export const staffSettingsMessages = {
     removeCardTitle: 'Karta oʻchirilsinmi?',
     dueDay: 'Toʻlov muddati — oyning kuni (1–28)',
     dueDayHint: 'Yangi hisoblarga qoʻllanadi; yozilgan hisoblarning muddati oʻzgarmaydi.',
-    discount: 'Admin chegirma limiti, %',
+    discount: 'Administrator chegirma limiti, %',
     discountHint: 'Bundan katta chegirma uchun Direktor tasdigʻi kerak.',
     penaltyOn: 'Jarima',
     on: 'Yoqilgan',

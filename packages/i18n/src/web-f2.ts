@@ -60,7 +60,7 @@ export const webF2Messages = {
     verify: 'Tekshirish havolasi (QR)',
     ledger: 'Hisob yozuvlari',
     reverse: 'Bekor qilish',
-    reverseHintToday: 'Bugun kiritilgan — Admin bekor qila oladi.',
+    reverseHintToday: 'Bugun kiritilgan — Administrator bekor qila oladi.',
     reverseHintRequest: 'Kiritilgan kundan keyin — Direktorga soʻrov yuboriladi.',
     refund: 'Pulni qaytarish',
     refundHint: 'Faqat Direktor (yoki soʻrov orqali).',
@@ -95,7 +95,8 @@ export const webF2Messages = {
     },
     kinds: { percent: 'Foiz (doimiy)', amount: 'Summa (bir martalik)' },
     status: { active: 'Faol', pending: 'Direktor tasdigʻida', expired: 'Tugagan' },
-    limitNote: 'Admin limiti: {n}%. Undan yuqori chegirma Direktorga soʻrov sifatida yuboriladi.',
+    limitNote:
+      'Administrator limiti: {n}%. Undan yuqori chegirma Direktorga soʻrov sifatida yuboriladi.',
     biggestWins: 'Bir nechta chegirma qoʻshilmaydi — soʻmdagi qiymati eng kattasi qoʻllanadi.',
     empty: 'Amaldagi chegirma yoʻq',
     form: {

@@ -110,14 +110,14 @@ const helpSections: readonly HelpSection[] = [
         permission: 'discount.grant',
         q: 'Chegirma qanday beriladi?',
         steps: ['«Yana» → «Boshqa imkoniyatlar» → «Chegirmalar» yoki oʻquvchi kartasi.'],
-        note: 'Admin limitidan katta chegirma Direktor tasdigʻiga ketadi.',
+        note: 'Administrator limitidan katta chegirma Direktor tasdigʻiga ketadi.',
       },
       {
         id: 'storno',
         permission: 'payment.reverse',
         q: 'Xato toʻlovni qanday bekor qilaman?',
         steps: ['«Moliya» → «Toʻlovlar tarixi» → toʻlov → bekor qilish yoki qaytarish.'],
-        note: 'Admin oʻsha kuni oʻzi bekor qiladi; keyin va pul qaytarishda Direktor tasdigʻi kerak.',
+        note: 'Administrator oʻsha kuni oʻzi bekor qiladi; keyin va pul qaytarishda Direktor tasdigʻi kerak.',
       },
       {
         id: 'kassa',
@@ -201,7 +201,7 @@ const helpSections: readonly HelpSection[] = [
       {
         id: 'sorov',
         permission: 'approval.decide',
-        q: 'Admin soʻrovlarini qanday tasdiqlayman?',
+        q: 'Administrator soʻrovlarini qanday tasdiqlayman?',
         steps: ['Botdagi xabardan yoki «Bugun» → «Eʼtibor kerak»dagi «Koʻrish» tugmasidan.'],
         note: '48 soat javobsiz qolsa, soʻrov oʻzi bekor boʻladi.',
       },

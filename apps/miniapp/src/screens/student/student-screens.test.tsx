@@ -65,7 +65,7 @@ describe('M-STU-01 Oʻquvchi Bugun ekrani (T-126, T-564)', () => {
     expect(screen.getByText('Chorshanba, 18-noyabr')).toBeDefined();
     expect(screen.getByText('Keyingi dars')).toBeDefined();
     expect(screen.getByText('Chorshanba, 18-noyabr · 14:00 · 101-xona')).toBeDefined();
-    fireEvent.click(screen.getByRole('button', { name: 'Jadval' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Dars jadvali' }));
     fireEvent.click(screen.getByRole('button', { name: 'Kelolmayman' }));
     fireEvent.click(screen.getByRole('button', { name: 'Ustozga yozish' }));
     for (const f of [p.onSchedule, p.onAbsence, p.onChat]) expect(f).toHaveBeenCalledOnce();

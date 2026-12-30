@@ -1,5 +1,5 @@
 import type { ChatDelivery, ChatItem } from '@lg/contracts';
-import { miniappMessages } from '@lg/i18n';
+import { spacePhones, miniappMessages } from '@lg/i18n';
 import { Fragment } from 'react';
 import { dayLabel, hhmm } from './format.js';
 import { ChatBubble, SystemLine } from './kit/index.js';
@@ -52,7 +52,7 @@ function MessageItem({ m, next, v }: { m: ChatItem; next: boolean; v: View }) {
       bad={v.mine ? undefined : failureOf(m)}
     >
       {m.kind === 'message' ? <Media m={m} onFail={v.onFail} /> : null}
-      {m.text}
+      {m.text && spacePhones(m.text)}
     </ChatBubble>
   );
 }
