@@ -7,14 +7,19 @@ export function Screen(p: {
   /** Yoʻq boʻlsa — sarlavha sahifaning oʻzida (oʻquvchi kartasi boʻlaklari). */
   title?: ReactNode;
   subtitle?: ReactNode;
+  /** Sarlavha oʻngida: davr almashtirgich, «+ Yangi»; tor ekranda ostiga tushadi. */
+  action?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
       {(p.title || p.subtitle) && (
-        <header className="flex flex-col gap-1 px-1">
-          {p.title && <h1 className="text-2xl font-bold text-text">{p.title}</h1>}
-          {p.subtitle && <p className="text-sm text-text-muted">{p.subtitle}</p>}
+        <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <div className="flex min-w-0 flex-col gap-1 px-1">
+            {p.title && <h1 className="text-2xl font-bold text-text">{p.title}</h1>}
+            {p.subtitle && <p className="text-sm text-text-muted">{p.subtitle}</p>}
+          </div>
+          {p.action}
         </header>
       )}
       {p.children}

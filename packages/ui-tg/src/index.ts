@@ -22,6 +22,7 @@ export * from './mark-dot.js';
 export * from './money-input.js';
 export * from './month-picker.js';
 export * from './money-text.js';
+export * from './month-switch.js';
 export * from './now-card.js';
 export * from './progress-chart.js';
 export * from './provider.js';

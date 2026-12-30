@@ -19,13 +19,13 @@ export { StaffAuditItemPage, StaffAuditPage } from '../pages/staff-audit.js';
 export {
   StaffCalendarPage,
   StaffHolidaysPage,
-  StaffLessonCancelPage,
   StaffLessonMakeupPage,
   StaffLessonMovePage,
   StaffLessonNewPage,
   StaffLessonPage,
   StaffLessonReplacePage,
 } from '../pages/staff-calendar.js';
+export { StaffLessonCancelPage } from '../pages/staff-lesson-cancel.js';
 export { StaffCashPage } from '../pages/staff-cash.js';
 export {
   StaffCourseNewPage,
