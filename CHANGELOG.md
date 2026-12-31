@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.57.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.56.0...legendarygroup-v0.57.0) (2026-12-31)
+
+
+### Features
+
+* **miniapp:** T-610 oʻquvchining test sahifalari yangi koʻrinishda ([#476](https://github.com/oktamovsanjarorg/legendarygroup/issues/476)) ([cef9159](https://github.com/oktamovsanjarorg/legendarygroup/commit/cef9159357c912fcc67f0acacdbc3060fe354ae8))
+* **miniapp:** T-611 ota-ona toʻlov sahifalari yangi koʻrinishda ([#480](https://github.com/oktamovsanjarorg/legendarygroup/issues/480)) ([5f76a9b](https://github.com/oktamovsanjarorg/legendarygroup/commit/5f76a9b4beb7ff4f7b4f9a24477de00a4ff061a6))
+* **miniapp:** T-612 «Yangi test» — uch yoʻl bitta sahifada ([#481](https://github.com/oktamovsanjarorg/legendarygroup/issues/481)) ([390dd15](https://github.com/oktamovsanjarorg/legendarygroup/commit/390dd1587d406e8f433f1446d417bce72212cf73))
+* **miniapp:** T-612 xodimlar sahifalari yangi koʻrinishda, ruxsatlar guruhlangan ([#483](https://github.com/oktamovsanjarorg/legendarygroup/issues/483)) ([02895e9](https://github.com/oktamovsanjarorg/legendarygroup/commit/02895e965c933b265342a6e2e8ba43b8d7ea5d1e))
+* **miniapp:** T-613 qogʻoz javoblari, kalit va ustoz jadvali ([#484](https://github.com/oktamovsanjarorg/legendarygroup/issues/484)) ([4845951](https://github.com/oktamovsanjarorg/legendarygroup/commit/4845951d87aae3e7cafc9c0130890902cb07b141))
+
 ## [0.56.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.55.0...legendarygroup-v0.56.0) (2026-12-30)
 
 
