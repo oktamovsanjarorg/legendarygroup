@@ -10,9 +10,15 @@ const route = <P extends string>(path: P, component: () => React.JSX.Element) =>
 const STEPS: readonly unknown[] = ['whom', 'students'] satisfies TestStep[];
 
 /** «Kimga» — sahifa bosqichi (`?step=`); `?group=` — guruh ichidan ochilgan «Yangi test». */
-const testSearch = (s: Record<string, unknown>): { step?: TestStep; group?: string } => ({
+const testSearch = (
+  s: Record<string, unknown>,
+): { step?: TestStep; group?: string; mode?: 'write' | 'paper'; date?: string } => ({
   ...(STEPS.includes(s['step']) ? { step: s['step'] as TestStep } : {}),
   ...(typeof s['group'] === 'string' ? { group: s['group'] } : {}),
+  ...(s['mode'] === 'write' || s['mode'] === 'paper' ? { mode: s['mode'] } : {}),
+  ...(typeof s['date'] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s['date'])
+    ? { date: s['date'] }
+    : {}),
 });
 
 /**

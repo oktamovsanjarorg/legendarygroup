@@ -1,4 +1,4 @@
-import { createRoute } from '@tanstack/react-router';
+import { createRoute, redirect } from '@tanstack/react-router';
 import { staff } from './role-bundles.js';
 import { root } from './route-root.js';
 import { GROUP_TABS, type GroupTab } from './data/group-tabs.js';
@@ -118,7 +118,17 @@ export const staffRoutes = [
   route('/staff/groups/$id/grading', staff('StaffGroupGradingPage')),
   route('/staff/groups/$id/attendance', staff('StaffGroupAttendancePage')),
   route('/staff/groups/$id/tests', staff('StaffTestsPage')),
-  route('/staff/groups/$id/tests/new', staff('StaffTestCreatePage')),
+  createRoute({
+    getParentRoute: () => root,
+    path: '/staff/groups/$id/tests/new',
+    beforeLoad: ({ params }) => {
+      throw redirect({
+        to: '/tests/new',
+        search: { mode: 'paper', group: params.id },
+        replace: true,
+      });
+    },
+  }),
   route('/staff/groups/$id/tests/$testId', staff('StaffTestPage')),
   route('/staff/calendar', staff('StaffCalendarPage')),
   route('/staff/calendar/new', staff('StaffLessonNewPage')),

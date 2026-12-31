@@ -18,6 +18,7 @@ import {
   invoiceRows,
   METHOD,
   paidAmount,
+  receiptOf,
   paymentRows,
 } from './guardian-map.js';
 import { childSummary, lessonsUntil, owedOf } from './child-home.js';
@@ -95,16 +96,22 @@ export function useChildPayments(studentId: string | undefined) {
         billing(api, id),
         api.request<PaymentDetail[]>(`/billing/payments?studentId=${id}`),
       ]);
-      const partial = await Promise.all(
+      // Toʻlov qaysi oyni yopganini bilish uchun — hisob qatorlari (bir farzandda oyiga bitta).
+      const details = await Promise.all(
         invoices
-          .filter((i) => i.status === 'partially_paid')
+          .filter((i) => i.status === 'paid' || i.status === 'partially_paid')
           .map((i) => api.request<InvoiceWithLines>(`/billing/invoices/${i.id}`)),
       );
-      const detail = new Map(partial.map((d) => [d.id, d]));
+      const detail = new Map(details.map((d) => [d.id, d]));
       return {
         debt: -BigInt(ledger.balance),
         owed: owedOf(invoices),
-        invoices: invoiceRows(invoices, (i) => paidAmount(i, detail.get(i.id), payments), today),
+        invoices: invoiceRows(
+          invoices,
+          (i) => paidAmount(i, detail.get(i.id), payments),
+          today,
+          (i) => receiptOf(detail.get(i.id), payments),
+        ),
         payments: paymentRows(payments),
       };
     },

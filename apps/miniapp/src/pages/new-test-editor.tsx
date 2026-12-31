@@ -2,7 +2,7 @@ import type { AnswerKeyView, OnlineTestView, TestAudienceOptions } from '@lg/con
 import { miniappMessages as t } from '@lg/i18n';
 import type { FilePickState } from '@lg/ui-tg';
 import { useNavigate, useRouter } from '@tanstack/react-router';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useClock } from '../data/deps.js';
 import {
   EMPTY_TEST,
@@ -41,6 +41,7 @@ interface Props {
   draft?: { test: OnlineTestView; key: AnswerKeyView };
   /** Guruh ichidan ochilgan boʻlsa — oʻsha guruh belgilangan. */
   groupId?: string;
+  tabs?: ReactNode;
 }
 
 const savedFile = (test?: OnlineTestView): FilePickState =>
@@ -138,6 +139,7 @@ export function NewTestEditor(p: Props) {
           errors={errorLines(e.save.error)}
           onWhom={() => go('whom')}
           onSubmit={e.submit}
+          tabs={p.tabs}
         />
       )}
     </>

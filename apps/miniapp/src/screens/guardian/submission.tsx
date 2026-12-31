@@ -1,6 +1,6 @@
 import { formatDateShort, formatTime, miniappMessages as t } from '@lg/i18n';
-import { ListItem, MoneyText, Section, StateShell, useMainButton } from '@lg/ui-tg';
-import { CheckCircle2, FileText, Hourglass, XCircle } from 'lucide-react';
+import { ListItem, MoneyText, Section, ToneIcon, useMainButton } from '@lg/ui-tg';
+import { Check, MessageCircle, X } from 'lucide-react';
 
 /** BR-13: pending_review → confirmed | rejected (sabab bilan). */
 export type SubmissionStatus =
@@ -15,64 +15,85 @@ export interface Submission {
   status: SubmissionStatus;
 }
 
-const LOOK = {
-  pending_review: {
-    icon: <Hourglass className="size-10 text-warning" aria-hidden />,
-    title: t.submission.pending,
-  },
-  confirmed: {
-    icon: <CheckCircle2 className="size-10 text-success" aria-hidden />,
-    title: t.submission.confirmed,
-  },
-  rejected: {
-    icon: <XCircle className="size-10 text-danger" aria-hidden />,
-    title: t.submission.rejected,
-  },
-};
+const s9n = t.submission;
+
+const Waiting = () => (
+  <span
+    aria-hidden
+    className="block size-[38px] shrink-0 rounded-full border-2 border-dashed border-border min-[366px]:size-[42px]"
+  />
+);
+
+const Done = () => <ToneIcon icon={Check} tone="green" />;
+
+/** Uch bosqich: yuborildi → markaz tekshiradi → chek (yoki rad sababi). */
+function Steps({ s, onReceipt }: { s: Submission; onReceipt: () => void }) {
+  const { status } = s;
+  const sent = `${formatDateShort(s.sentAt)} ${formatTime(s.sentAt)}`;
+  return (
+    <Section>
+      <ListItem
+        before={<Done />}
+        title={s9n.stepSent}
+        subtitle={s9n.sentOn.replace('{time}', sent)}
+      />
+      {status.kind === 'pending_review' && (
+        <ListItem before={<Waiting />} title={s9n.stepReview} subtitle={s9n.stepReviewHint} />
+      )}
+      {status.kind === 'pending_review' && (
+        <ListItem before={<Waiting />} title={s9n.stepDone} subtitle={s9n.stepDoneHint} />
+      )}
+      {status.kind === 'confirmed' && (
+        <ListItem
+          before={<Done />}
+          title={s9n.confirmed}
+          subtitle={`${s9n.receiptPdf} · ${status.receiptNo}`}
+          chevron
+          onClick={onReceipt}
+        />
+      )}
+      {status.kind === 'rejected' && (
+        <ListItem
+          before={<ToneIcon icon={X} tone="red" />}
+          title={s9n.stepRejected}
+          subtitle={s9n.reason.replace('{reason}', () => status.reason)}
+        />
+      )}
+    </Section>
+  );
+}
 
 interface Props {
   s: Submission;
   onResend: () => void;
   onReceipt: () => void;
+  onWrite: () => void;
 }
 
-/** MG-07 Chek holati: rad etilsa — sabab va "Qayta yuborish" (MainButton). */
-export function SubmissionView({ s, onResend, onReceipt }: Props) {
+/** MG-07 Chek holati (T-611): summa va bosqichlar; rad etilsa — «Qayta yuborish». */
+export function SubmissionView({ s, onResend, onReceipt, onWrite }: Props) {
   useMainButton({
-    text: t.submission.resend,
+    text: s9n.resend,
     onClick: onResend,
     visible: s.status.kind === 'rejected',
   });
-  const look = LOOK[s.status.kind];
-  const hint =
-    s.status.kind === 'pending_review'
-      ? t.submission.pendingHint
-      : s.status.kind === 'rejected'
-        ? t.submission.reason.replace('{reason}', s.status.reason)
-        : undefined;
   return (
-    <main className="flex flex-col gap-2 px-3.5 pt-2 pb-6">
-      <StateShell icon={look.icon} title={look.title} hint={hint}>
-        <MoneyText amount={s.amount} className="text-2xl font-bold" />
-        <span className="text-sm text-text-muted">
-          {s.childName} ·{' '}
-          {t.submission.sentAt.replace(
-            '{time}',
-            `${formatDateShort(s.sentAt)} ${formatTime(s.sentAt)}`,
-          )}
-        </span>
-      </StateShell>
-      {s.status.kind === 'confirmed' && (
-        <Section>
-          <ListItem
-            before={<FileText className="size-5" aria-hidden />}
-            title={t.submission.receiptPdf}
-            subtitle={s.status.receiptNo}
-            chevron
-            onClick={onReceipt}
-          />
-        </Section>
-      )}
+    <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-6 desk:max-w-2xl">
+      <header className="px-1">
+        <h1 className="text-2xl font-bold text-text">{s9n.sentTitle}</h1>
+        <p className="text-[15px] text-text-muted">{s.childName}</p>
+      </header>
+      <MoneyText amount={s.amount} className="text-center text-3xl font-bold" />
+      <Steps s={s} onReceipt={onReceipt} />
+      <Section>
+        <ListItem
+          before={<ToneIcon icon={MessageCircle} tone="violet" />}
+          title={s9n.write}
+          subtitle={s9n.writeHint}
+          chevron
+          onClick={onWrite}
+        />
+      </Section>
     </main>
   );
 }

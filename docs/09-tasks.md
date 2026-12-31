@@ -2012,3 +2012,16 @@
 - **Qilindi:** boshlash (savol soni, vaqt, muddat), ishlash (taymer, chiziq, variantlar), topshirish oynasi (javobsiz savollar raqami bilan), natija (foiz halqada, har savol ✓/✕), ota-onadagi test natijasi. API va hisob-kitob oʻzgarmagan.
 - **Qaror:** ota-onada har savolning javobi serverda yoʻq — oʻrniga mavjud «eng koʻp xato» roʻyxati qoldi.
 - Testlar: `student-screens.test.tsx`, `student-tests-flow.test.tsx`, `student-tests-resume.test.tsx`, `guardian/test-result.test.tsx`; e2e `question-test`, `tests-hub`.
+
+### ✅ T-611 · Ichki sahifalar yangi koʻrinishda: ota-ona toʻlovlari
+
+- **Sabab (egasi, 2026-12-30):** ichki sahifalar ham yangi dizaynga moslansin. **Talablar:** FR-PAY-3/7/8, FR-ATT-7, BR-13, BR-20 · **Bajaruvchi:** Claude
+- **Qilindi:** «Toʻlovlar» (qarz kartasi «Toʻlash» bilan, har oy bir qatorda, cheki yoʻqolmaydi), chek, yuborilgan toʻlov bosqichlari, «kelolmaydi» tugmasida kun; oʻquvchi profilida «Sozlamalar» faqat bir nechta rol boʻlsa. Summalar serverniki, hisob oʻzgarmagan.
+- **Qaror:** «Koʻproq» va xabar sozlamalari T-564 da olib tashlangan — qaytarilmadi.
+- Testlar: `screens/guardian/screens.test.tsx`, `receipt.test.tsx`.
+
+### ✅ T-612 · «Yangi test» — uch yoʻl bitta sahifada
+
+- **Sabab (egasi, 2026-12-30):** ichki sahifalar ham yangi dizaynga moslansin (maket: besh sahifa oʻrniga bitta). **Talablar:** FR-TST-1, FR-GRD-3, Q-62, T-312 · **Bajaruvchi:** Claude
+- **Qilindi:** «Fayldan · Yozaman · Qogʻozda»; eski manzillar (guruhdagi qogʻoz test, savolli test, xodimniki, darsdagi tezkor test) shu sahifani oʻsha guruh va turda ochadi.
+- **Qaror:** tezkor testda ball saqlashdan oldin emas, saqlagach ochiladigan ball roʻyxatida kiritiladi (maket, 2-band). Savolli test faqat ustozda (avvalgidek).

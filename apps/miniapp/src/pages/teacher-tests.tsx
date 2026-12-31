@@ -6,7 +6,8 @@ import { useTeacherGroup } from '../data/teacher.js';
 import { useTeacherTests, useTestAudience } from '../data/teacher-tests.js';
 import { TestsHomeView } from '../screens/teacher/tests-home.js';
 import { useMe } from '../session/session.js';
-import { isStaffRole, NewTestEditor } from './new-test-editor.js';
+import { isStaffRole } from './new-test-editor.js';
+import { NewTestModes } from './new-test-modes.js';
 
 /** Qogʻoz testning ball varagʻi — guruh ichida, rolga qarab. */
 export function useOpenScores() {
@@ -92,20 +93,22 @@ export function TeacherTestsPage() {
     <GroupTestsScreen
       groupId={id}
       groupName={group.data?.group.name ?? ''}
-      onPaperScores={() => void navigate({ to: '/group/$id/tests/new', params: { id } })}
+      onPaperScores={() =>
+        void navigate({ to: '/tests/new', search: { mode: 'paper', group: id } })
+      }
       onWriteQuestions={() =>
-        void navigate({ to: '/group/$id/tests/import-questions', params: { id } })
+        void navigate({ to: '/tests/new', search: { mode: 'write', group: id } })
       }
     />
   );
 }
 
-/** «Yangi test» — guruhga kirmasdan; `?group=` — guruh ichidan ochilgan. */
+/** «Yangi test» — uch yoʻl bitta sahifada; `?group=` — guruh ichidan ochilgan. */
 export function TeacherNewTestPage() {
-  const { step, group } = useSearch({ from: '/tests/new' });
+  const search = useSearch({ from: '/tests/new' });
   return (
     <QueryView query={useTestAudience()}>
-      {(options) => <NewTestEditor options={options} step={step} groupId={group} />}
+      {(options) => <NewTestModes options={options} {...search} />}
     </QueryView>
   );
 }

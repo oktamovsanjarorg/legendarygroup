@@ -80,6 +80,7 @@ export function GuardianSubmissionPage() {
             s={d.submission}
             onResend={() => void navigate({ to: '/pay' })}
             onReceipt={() => void navigate({ to: '/payments' })}
+            onWrite={() => void navigate({ to: '/chat' })}
           />
         )
       }
