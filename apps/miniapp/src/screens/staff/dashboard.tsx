@@ -73,7 +73,7 @@ function heroCells({ k, money = true, onOpen = {} }: StaffDashboardProps): HeroC
 export interface StaffDashboardProps {
   k: StaffKpi;
   today: string;
-  /** `false` — pulga ruxsati yoʻq xodim: bugungi tushum koʻrinmaydi (T-625). */
+  /** `false` — pulga ruxsati yoʻq xodim: bugungi tushum koʻrinmaydi (T-626). */
   money?: boolean;
   /** Hafta qatori (jadvalni koʻrish ruxsati bilan). */
   week?: ReactNode;

@@ -104,7 +104,7 @@ export function useDecideApproval(id: string) {
 /** Hisob yozilayotgan boʻlsa — shu oraliqda qayta soʻraladi. */
 const PENDING_POLL_MS = 1500;
 
-/** `billing.view` yoʻq xodimda hisob soʻralmaydi: karta ochiladi, puli koʻrinmaydi (T-625). */
+/** `billing.view` yoʻq xodimda hisob soʻralmaydi: karta ochiladi, puli koʻrinmaydi (T-626). */
 export function useStudentCard(id: string) {
   const api = useApi();
   const canBill = useMe().permissions.includes('billing.view');

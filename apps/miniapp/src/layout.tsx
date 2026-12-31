@@ -16,6 +16,7 @@ import { useLessonQueueFlush } from './data/queue-flush.js';
 import { BottomNav, bottomSpace, useBottomNav } from './bottom-nav.js';
 import { DeskShell } from './desk/desk-shell.js';
 import { ExpandBanner } from './desk/expand-banner.js';
+import { stepBack } from './history-back.js';
 import { useLeaveGuard } from './leave-guard.js';
 import { useNavModel } from './nav-model.js';
 import { PagePull } from './page-pull.js';
@@ -34,13 +35,7 @@ function useShellBack(path: string) {
   const navigate = useNavigate();
   const back = () => {
     if (closeTopSheet()) return;
-    // Saqlagandan keyin forma oʻrnida kartochkaning oʻzi turadi: bir manzil ketma-ket — bitta qadam.
-    const here = router.history.location.href;
-    while (router.history.canGoBack()) {
-      router.history.back();
-      if (router.history.location.href !== here) return;
-    }
-    void navigate({ to: '/' });
+    if (!stepBack(router.history)) void navigate({ to: '/' });
   };
   const onBack = path === '/' ? null : back;
   useBackButton(onBack);

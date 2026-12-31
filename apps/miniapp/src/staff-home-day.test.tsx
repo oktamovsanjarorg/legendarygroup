@@ -159,7 +159,7 @@ describe('«Bugun»: kun va darslar', () => {
   it('forbidden: ruxsat yoʻq — hafta, darslar va «Jadval» yoʻq, soʻrov ham ketmaydi', async () => {
     const calls = open([]);
     const label = await screen.findByText(h.taken);
-    // T-625: pulga oid ruxsati yoʻq — bugungi tushum ham koʻrinmaydi
+    // T-626: pulga oid ruxsati yoʻq — bugungi tushum ham koʻrinmaydi
     expect(screen.queryByText(h.revenue)).toBeNull();
     expect(screen.queryByRole('heading', { name: h.lessons })).toBeNull();
     expect(screen.queryByRole('button', { name: h.schedule })).toBeNull();

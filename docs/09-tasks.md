@@ -2074,7 +2074,7 @@
 - **2-qism:** Xodimlar, Qiziqqanlar, Eʼlonlar, Chegirmalar, Jurnal, Eʼtibor, Kim nima qildi, Koʻzi bilan koʻrish, Kurslar va xonalar, titul kodlari, oylik davomat — jadvalda; qoʻshish va «Botga yuborish» sarlavha qatorida; direktor Moliyasida qarzdor bir qatorda (administratornikiga tegilmagan). Server boʻlib beradigan roʻyxatlar (jurnal, eʼlonlar, chala kelgan qiziqqanlar, koʻrish qidiruvi) mijozda tartiblanmaydi.
 - Testlar: `tests-desk.test.tsx`, `payments-desk.test.tsx`, `desk-lists.test.tsx`.
 
-### ✅ T-625 · Yakuniy tekshiruv: «Orqaga», pul ruxsatlari va Direktorga soʻrovlar
+### ✅ T-626 · Yakuniy tekshiruv: «Orqaga», pul ruxsatlari va Direktorga soʻrovlar
 
 - **Sabab (egasi, 2026-12-31):** T-595…T-624 birgalikda koʻrilmagan edi — 5 rolda hamma sahifa haqiqiy API bilan yurib chiqildi. **Talablar:** 11-ux §4.1, BR-18, FR-AUTH · **Bajaruvchi:** Claude
 - **«Orqaga»:** ochiq oyna (toʻlov, kalendar, tasdiqlash, QR) ustida bosilsa — faqat oyna yopiladi (`useSheetBack` endi `BottomSheet`/`ActionSheet` ichida); saqlagandan keyin bir manzil ikki marta turmaydi; saqlangan formaga qaytmaydi.

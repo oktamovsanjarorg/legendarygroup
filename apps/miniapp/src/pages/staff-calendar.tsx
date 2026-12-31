@@ -18,6 +18,7 @@ import { useNarrowList } from '../desk/pane.js';
 import { WeekGridPage } from './staff-week-grid.js';
 import { useStaffCall } from '../data/staff-call.js';
 import { addDays, weekDates } from '../data/time.js';
+import { useCloseBack } from '../history-back.js';
 import { CalendarView } from '../screens/staff/calendar.js';
 import { weekRange } from '../screens/staff/calendar-week.js';
 import { HolidaysView } from '../screens/staff/holidays.js';
@@ -161,6 +162,7 @@ function LessonLoaded({ lesson }: { lesson: LessonDto }) {
 function LessonInCalendar({ lesson }: { lesson: LessonDto }) {
   const navigate = useNavigate();
   const today = useClock().today();
+  const close = useCloseBack(() => void navigate({ to: '/staff/calendar', replace: true }));
   const [date, setDate] = useState(lesson.date);
   return (
     <QueryView query={useWeekLessons(date)} rows={6}>
@@ -170,7 +172,7 @@ function LessonInCalendar({ lesson }: { lesson: LessonDto }) {
           list={list}
           day={{ date, setDate, today }}
           openSheet={lesson.id}
-          onSheetClose={() => void navigate({ to: '/staff/calendar', replace: true })}
+          onSheetClose={close}
         />
       )}
     </QueryView>

@@ -5,7 +5,7 @@ import { App } from './app.js';
 import { CLOCK, json } from './teacher-flow-helpers.test-util.js';
 import { appWebApp, narrow } from './test-webapp.js';
 
-/** T-625: pulga ruxsati boʻlmagan xodim va Direktorga ketadigan soʻrovlar. Bugun — 2026-11-16. */
+/** T-626: pulga ruxsati boʻlmagan xodim va Direktorga ketadigan soʻrovlar. Bugun — 2026-11-16. */
 const ENROLLMENT = {
   id: 'e1',
   studentId: 's1',
@@ -64,7 +64,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('Pul ruxsatlari (T-625)', () => {
+describe('Pul ruxsatlari (T-626)', () => {
   it('hisobni koʻrishga ruxsati yoʻq xodimda karta ochiladi, puli soʻralmaydi va koʻrinmaydi', async () => {
     const { calls } = open(['student.view', 'student.manage']);
     expect(await screen.findByRole('button', { name: /Matematika 9/ })).toBeTruthy();

@@ -6,7 +6,7 @@ import { closeTopSheet } from './sheet-back.js';
 
 afterEach(cleanup);
 
-describe('Telegram «Orqaga» va ochiq oyna (T-625)', () => {
+describe('Telegram «Orqaga» va ochiq oyna (T-626)', () => {
   it('oyna yoʻq — hech narsa yopilmaydi, sahifa oʻzi orqaga ketadi', () => {
     expect(closeTopSheet()).toBe(false);
   });
