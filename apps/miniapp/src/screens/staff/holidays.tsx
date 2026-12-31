@@ -1,14 +1,6 @@
 import type { HolidayDto } from '@lg/contracts';
 import { formatDate, formatYmd, miniappMessages as t } from '@lg/i18n';
-import {
-  EmptyState,
-  ListItem,
-  RowField,
-  Section,
-  SectionTitle,
-  useMainButton,
-  useWide,
-} from '@lg/ui-tg';
+import { ListItem, RowField, Section, SectionTitle, useMainButton, useWide } from '@lg/ui-tg';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { Screen } from './form-kit.js';
@@ -121,7 +113,7 @@ export function HolidaysView(p: HolidaysViewProps) {
   return (
     <Screen title={c.holidays} action={<YearPick year={p.year} onYear={p.onYear} />} narrow>
       {p.items.length === 0 ? (
-        <EmptyState title={c.noHolidays} />
+        <p className="px-1 text-[15px] text-text-muted">{c.noHolidays}</p>
       ) : (
         <Section>
           {p.items.map((h) => {
