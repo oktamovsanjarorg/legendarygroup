@@ -44,7 +44,6 @@ export function PaperExcelSection(p: {
       <ListItem
         before={<ToneIcon icon={Send} tone="slate" />}
         title={ti.template}
-        subtitle={t.questionTest.templateHint}
         onClick={p.onSendTemplate}
       />
     </Section>
