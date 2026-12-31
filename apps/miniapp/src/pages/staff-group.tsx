@@ -45,7 +45,7 @@ function useOpen(id: string) {
     announce: () => void navigate({ to: '/staff/announcements/new', search: { group: id } }),
     journal: () => void navigate({ to: '/results/journal/$groupId', params: { groupId: id } }),
     newTest: () => void navigate({ to: '/tests/new', search: { group: id } }),
-    paperScores: () => void navigate({ to: '/staff/groups/$id/tests/new', params }),
+    paperScores: () => void navigate({ to: '/tests/new', search: { mode: 'paper', group: id } }),
     student: (s: string) => void navigate({ to: '/staff/student/$id', params: { id: s } }),
     lesson: (l: string) => void navigate({ to: '/staff/lessons/$id', params: { id: l } }),
     now: (l: string, marking: boolean) =>

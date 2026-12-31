@@ -14,7 +14,6 @@ function Harness({ onSendTemplate = () => {} }: { onSendTemplate?: () => void })
   return (
     <TelegramProvider webApp={createFakeWebApp()}>
       <QuestionCreateView
-        groupName="MATH-01"
         groups={[
           { id: 'g1', name: 'MATH-01' },
           { id: 'g2', name: 'MATH-02' },
