@@ -12,7 +12,8 @@ export const PersonRow = (p: {
   end?: ReactNode;
   /** Kompyuterda oʻngda ochilib turgan qator. */
   selected?: boolean | undefined;
-  onOpen: () => void;
+  /** Boʻlmasa qator bosilmaydi (faqat oʻngdagi tugma). */
+  onOpen?: (() => void) | undefined;
 }) => (
   <li
     className={`flex items-center gap-2 pr-3.5 transition-colors ${p.selected ? 'bg-primary/10' : 'hover:bg-surface'}`}
@@ -21,6 +22,7 @@ export const PersonRow = (p: {
       type="button"
       aria-current={p.selected || undefined}
       onClick={p.onOpen}
+      disabled={!p.onOpen}
       className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2 pl-3.5 text-left active:opacity-70"
     >
       <Avatar name={p.name} />

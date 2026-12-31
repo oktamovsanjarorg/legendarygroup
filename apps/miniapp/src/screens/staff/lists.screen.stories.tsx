@@ -27,10 +27,12 @@ const noop = () => undefined;
 
 export const MS15_List: Story = {
   tags: ['primary'],
-  render: () => <AnnouncementsView items={[announcement]} onOpen={noop} onAdd={noop} />,
+  render: () => (
+    <AnnouncementsView items={[announcement]} today="2026-12-20" onOpen={noop} onAdd={noop} />
+  ),
 };
 export const MS15_Empty: Story = {
-  render: () => <AnnouncementsView items={[]} onOpen={noop} onAdd={noop} />,
+  render: () => <AnnouncementsView items={[]} today="2026-12-20" onOpen={noop} onAdd={noop} />,
 };
 const annForm = (over: object = {}, night = false) => (
   <AnnFormView
@@ -63,7 +65,9 @@ export const MS15_NewNight: Story = { render: () => annForm({}, true) };
 export const MS15_NewGroups: Story = {
   render: () => annForm({ targetType: 'group', groupIds: ['g1', 'g2'], recipients: 'guardians' }),
 };
-export const MS15_Stats: Story = { render: () => <AnnouncementView stats={annStats} /> };
+export const MS15_Stats: Story = {
+  render: () => <AnnouncementView stats={annStats} today="2026-12-20" />,
+};
 const undelivered = (items: (typeof undeliveredItem)[]) => (
   <UnreachedView
     people={unreached([], items)}
