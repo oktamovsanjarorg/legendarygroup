@@ -12,6 +12,8 @@ import {
 import { CheckCheck, Clock, Megaphone } from 'lucide-react';
 import { useState } from 'react';
 import { agoText } from '../../data/day-text.js';
+import { useDeskList } from '../../desk/pane.js';
+import { AnnouncementsDesk } from './announcements-desk.js';
 import { CallDot } from './call.js';
 import { NewButton, Screen } from './form-kit.js';
 import { PersonRow } from './person-row.js';
@@ -63,13 +65,17 @@ function Rows(p: {
   );
 }
 
-/** «Eʼlonlar» (MS-15, T-139): kutilayotgani va yuborilgani alohida. */
-export function AnnouncementsView(p: {
+interface ListProps {
   items: readonly AnnouncementItem[];
   today: string;
   onOpen: (x: AnnouncementItem) => void;
   onAdd: () => void;
-}) {
+}
+
+/** «Eʼlonlar» (MS-15, T-139): kutilayotgani va yuborilgani alohida. */
+export function AnnouncementsView(p: ListProps) {
+  const desk = useDeskList();
+  if (desk) return <AnnouncementsDesk {...p} pending={pending} note={(x) => note(x, p.today)} />;
   return (
     <Screen
       title={c.title}

@@ -1,12 +1,14 @@
 import { resultsMessages as r } from '@lg/i18n';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
 import { resetResultsPeriod } from './data/results-period.js';
 import { journalMock } from './screens/results/results-mock.js';
-import { appWebApp } from './test-webapp.js';
+import { appWebApp, narrow } from './test-webapp.js';
 import { CLOCK, json } from './teacher-flow-helpers.test-util.js';
 
+// Telefon oqimi: kompyuterda tugma sarlavha qatorida (desk-lists.test.tsx).
+beforeEach(narrow);
 afterEach(() => {
   cleanup();
   resetResultsPeriod();

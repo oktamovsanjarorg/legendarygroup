@@ -3,7 +3,9 @@ import { formatPhone, miniappMessages as t } from '@lg/i18n';
 import { ListItem, RowField, Section, ToneIcon, useMainButton } from '@lg/ui-tg';
 import { GraduationCap, type LucideIcon, Phone, UserCog } from 'lucide-react';
 import { isStaffRole, type PersonForm, personValid } from '../../data/staff-people.js';
+import { useDeskList } from '../../desk/pane.js';
 import { EmptyRow, NewButton, Screen } from './form-kit.js';
+import { PeopleDesk } from './people-desk.js';
 import { PersonRow } from './person-row.js';
 
 const c = t.staffPeople;
@@ -33,15 +35,21 @@ const Call = ({ phone, name }: { phone: string; name: string }) => (
   </a>
 );
 
-/** MS-31 Xodimlar (T-160): vazifasi boʻyicha ajratilgan, qoʻngʻiroq yonida. */
-export function PeopleView(p: {
+export interface PeopleProps {
   items: readonly StaffListItem[];
   meId: string;
   /** Ustoz → guruhlari soni. */
   groups: ReadonlyMap<string, number>;
   onOpen: (id: string) => void;
   onAdd: () => void;
-}) {
+}
+
+/** MS-31 Xodimlar (T-160): vazifasi boʻyicha ajratilgan, qoʻngʻiroq yonida. */
+export function PeopleView(p: PeopleProps) {
+  return useDeskList() ? <PeopleDesk {...p} /> : <PeopleList {...p} />;
+}
+
+function PeopleList(p: PeopleProps) {
   return (
     <Screen
       title={c.title}

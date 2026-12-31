@@ -2,6 +2,7 @@ import { miniappMessages as t } from '@lg/i18n';
 import { LessonRow, RowButton, Section } from '@lg/ui-tg';
 import type { ReactNode } from 'react';
 import type { TeacherLesson } from '../../data/teacher-day.js';
+import { useDeskList } from '../../desk/pane.js';
 import { dayLabel, dayName } from '../staff/calendar-week.js';
 
 const d = t.teacherDay;
@@ -28,6 +29,7 @@ export function TeacherAttendanceView({
   onMark,
   openId,
 }: TeacherAttendanceProps) {
+  const desk = useDeskList();
   return (
     <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-3">
       <header className="px-1">
@@ -37,32 +39,37 @@ export function TeacherAttendanceView({
             (waiting > 0 ? d.waiting.replace('{n}', String(waiting)) : d.allDone)}
         </p>
       </header>
-      {week}
-      {list}
-      {old.length > 0 && (
-        <Section title={d.old}>
-          {old.map((l) => (
-            <LessonRow
-              key={l.id}
-              start={l.start}
-              end={l.end}
-              title={l.group}
-              subtitle={`${dayName(l.date)}, ${dayLabel(l.date)}`}
-              tone="attention"
-              after={
-                <RowButton
-                  label={h.markLabel.replace('{group}', l.group).replace('{time}', l.start)}
-                  onClick={() => onMark(l.id)}
-                >
-                  {h.mark}
-                </RowButton>
-              }
-              onClick={() => onMark(l.id)}
-              selected={l.id === openId}
-            />
-          ))}
-        </Section>
-      )}
+      {/* Kompyuterda butun enda: hafta va kun darslari chapda, qolib ketganlari oʻngda. */}
+      <div className={desk ? 'grid grid-cols-2 items-start gap-5' : 'contents'}>
+        <div className={desk ? 'flex min-w-0 flex-col gap-3.5' : 'contents'}>
+          {week}
+          {list}
+        </div>
+        {old.length > 0 && (
+          <Section title={d.old}>
+            {old.map((l) => (
+              <LessonRow
+                key={l.id}
+                start={l.start}
+                end={l.end}
+                title={l.group}
+                subtitle={`${dayName(l.date)}, ${dayLabel(l.date)}`}
+                tone="attention"
+                after={
+                  <RowButton
+                    label={h.markLabel.replace('{group}', l.group).replace('{time}', l.start)}
+                    onClick={() => onMark(l.id)}
+                  >
+                    {h.mark}
+                  </RowButton>
+                }
+                onClick={() => onMark(l.id)}
+                selected={l.id === openId}
+              />
+            ))}
+          </Section>
+        )}
+      </div>
     </main>
   );
 }

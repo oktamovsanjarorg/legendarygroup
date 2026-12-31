@@ -16,12 +16,14 @@ import { useState } from 'react';
 import { type CourseForm, courseReady } from '../../data/staff-catalog.js';
 import { EmptyRow, Screen } from './form-kit.js';
 import { type ArchiveProps, ArchiveRow } from './catalog-archive.js';
+import { useDeskList } from '../../desk/pane.js';
+import { CatalogDesk, mark } from './catalog-desk.js';
 import { STAFF_ICONS, toneOf } from './menu-icons.js';
 
 const c = t.staffCourses;
 export type CatalogFilter = 'active' | 'archived';
 
-interface CatalogRow {
+export interface CatalogRow {
   id: string;
   title: string;
   subtitle: string;
@@ -69,9 +71,6 @@ export const roomRows = (list: readonly Room[]): CatalogRow[] =>
     subtitle: c.capacityOf.replace('{n}', String(x.capacity)),
   }));
 
-/** Doiradagi belgi: «3-xona» → «3», «Matematika» → «Ma». */
-const mark = (name: string) => /\d+/.exec(name)?.[0].slice(0, 2) ?? [...name].slice(0, 2).join('');
-
 function Rows(p: {
   title: string;
   empty: string;
@@ -102,6 +101,10 @@ function Rows(p: {
 
 /** MS-21 Kurslar va xonalar (T-150, T-572): bitta sahifada; arxiv va Bayramlar — ostida. */
 export function CatalogView(p: CatalogViewProps) {
+  return useDeskList() ? <CatalogDesk {...p} /> : <CatalogList {...p} />;
+}
+
+function CatalogList(p: CatalogViewProps) {
   const active = p.filter === 'active';
   return (
     <Screen title={active ? c.title : c.archived}>

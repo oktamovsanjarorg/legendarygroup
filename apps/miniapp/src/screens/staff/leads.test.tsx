@@ -9,10 +9,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { convertRequest, existingLeadId, leadForm, leadReady } from '../../data/staff-leads.js';
 import { emptyNewStudent } from '../../data/staff-new.js';
 import { LostSheet, TrialSheet } from './lead-sheets.js';
+import { narrow } from '../../test-webapp.js';
 import { LeadsView, LeadView } from './leads.js';
 import { lead, lesson } from './lists-mock.js';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 const wrap = (ui: ReactNode): FakeWebApp => {
   const wa = createFakeWebApp();
   render(<TelegramProvider webApp={wa}>{ui}</TelegramProvider>);
@@ -38,6 +42,7 @@ describe('MS-09 Lidlar (T-133, Q-87)', () => {
   );
 
   it('T-524: bosqich tablarida son', () => {
+    narrow();
     wrap(
       <LeadsView
         items={[lead]}

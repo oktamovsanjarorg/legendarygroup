@@ -53,7 +53,12 @@ export const SPLITS: readonly Split[] = [
     wide: true,
     solo: /^\/staff\/(reports\/[^/]+|forecasts)$/,
   },
-  { list: '/staff/leads', List: staff('StaffLeadsPage'), details: ['/staff/leads/'] },
+  {
+    list: '/staff/leads',
+    List: staff('StaffLeadsPage'),
+    details: ['/staff/leads/'],
+    wide: true,
+  },
   { list: '/staff/approvals', List: staff('StaffApprovalsPage'), details: ['/staff/approvals/'] },
   {
     list: '/staff/groups',
@@ -77,11 +82,17 @@ export const SPLITS: readonly Split[] = [
     details: ['/staff/chat/'],
     Pick: chat('ChatPickPage'),
   },
-  { list: '/staff/people', List: staff('StaffPeoplePage'), details: ['/staff/people/'] },
+  {
+    list: '/staff/people',
+    List: staff('StaffPeoplePage'),
+    details: ['/staff/people/'],
+    wide: true,
+  },
   {
     list: '/staff/announcements',
     List: staff('StaffAnnouncementsPage'),
     details: ['/staff/announcements/'],
+    wide: true,
   },
   {
     list: '/tests',
@@ -107,6 +118,7 @@ export const SPLITS: readonly Split[] = [
     List: teacher('TeacherAttendancePage'),
     details: ['/lesson/'],
     roles: ['teacher'],
+    wide: true,
     roomy: true,
   },
   // Ota-ona: toʻlovlar va bosilganining cheki yonma-yon (T-564).

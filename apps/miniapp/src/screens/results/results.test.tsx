@@ -3,7 +3,7 @@ import { TelegramProvider } from '@lg/ui-tg';
 import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { spanRange } from '../../data/results.js';
 import {
   attendanceTone,
@@ -16,6 +16,7 @@ import {
   spanLabel,
   testTone,
 } from '../../data/results-format.js';
+import { narrow } from '../../test-webapp.js';
 import { JournalView } from './journal.js';
 import type { FileProps, PeriodProps } from './kit.js';
 import { AttentionView } from './attention.js';
@@ -24,7 +25,12 @@ import { attentionMock, journalMock, overviewMock, studentMock, testMock } from 
 import { StudentResultsView } from './student.js';
 import { TestResultsView } from './test-results.js';
 
-afterEach(cleanup);
+// Telefon koʻrinishi; kompyuterdagisi — desk-lists.test.tsx.
+beforeEach(narrow);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 const wrap = (ui: ReactNode): FakeWebApp => {
   const wa = createFakeWebApp();
   render(<TelegramProvider webApp={wa}>{ui}</TelegramProvider>);
