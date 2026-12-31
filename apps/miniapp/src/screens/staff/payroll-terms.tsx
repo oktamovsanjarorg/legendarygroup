@@ -1,7 +1,16 @@
 import type { TeacherContract } from '@lg/contracts';
 import { formatMoney, miniappMessages as t } from '@lg/i18n';
-import { ListItem, RowValue, Section, StatusChip, ToneIcon, useMainButton } from '@lg/ui-tg';
-import { Archive } from 'lucide-react';
+import {
+  ListItem,
+  RowValue,
+  Section,
+  StatusChip,
+  ToneIcon,
+  useMainButton,
+  DeskButton,
+  useWide,
+} from '@lg/ui-tg';
+import { Archive, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { contractPay, contractState, contractTerms } from '../../data/staff-payroll.js';
 import { EmptyRow, Screen } from './form-kit.js';
@@ -27,9 +36,15 @@ export function ContractsView(p: {
   onOpen: (id: string) => void;
   onAdd: () => void;
 }) {
-  useMainButton({ text: c.add, onClick: p.onAdd });
+  const wide = useWide();
+  useMainButton({ text: c.add, visible: !wide, onClick: p.onAdd });
+  const action = wide && (
+    <DeskButton icon={Plus} onClick={p.onAdd}>
+      {c.add}
+    </DeskButton>
+  );
   return (
-    <Screen narrow title={c.title}>
+    <Screen action={action} narrow title={c.title}>
       <Section>
         {p.items.length === 0 && <EmptyRow text={c.empty} />}
         {p.items.map((k) => {

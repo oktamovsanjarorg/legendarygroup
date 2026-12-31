@@ -1,6 +1,6 @@
 import type { DebtorItem } from '@lg/contracts';
 import { formatMoney, formatPhone, miniappMessages as t, tidyLabel } from '@lg/i18n';
-import { Avatar, ToneIcon } from '@lg/ui-tg';
+import { Avatar, ToneIcon, useWide } from '@lg/ui-tg';
 import { Bell, Phone } from 'lucide-react';
 import type { ReactNode } from 'react';
 
@@ -89,6 +89,60 @@ export const DebtorRow = (p: {
   /** Toʻlov olish ruxsati yoʻq boʻlsa — berilmaydi. */
   onPay?: (() => void) | undefined;
   /** Bitta eslatma: kompyuterda qatorning oʻzida (telefonda — qator bosilganda). */
+  onRemind?: (() => void) | undefined;
+  selected?: boolean;
+  /** Kompyuterda summa va tugma bir qatorda (direktor Moliyasi); administratornikiga tegilmaydi. */
+  inline?: boolean;
+}) => {
+  const wide = useWide();
+  return p.inline && wide ? <InlineRow {...p} /> : <StackedRow {...p} />;
+};
+
+function InlineRow(p: {
+  d: DebtorItem;
+  onOpen: () => void;
+  onPay?: (() => void) | undefined;
+  selected?: boolean;
+}) {
+  return (
+    <li
+      className={`flex items-center gap-3 pr-3.5 transition-colors ${p.selected ? 'bg-primary/10' : 'hover:bg-surface'}`}
+    >
+      <button
+        type="button"
+        aria-current={p.selected || undefined}
+        onClick={p.onOpen}
+        className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2 pl-3.5 text-left"
+      >
+        <Avatar name={p.d.name} />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-base leading-snug font-semibold break-words text-text">
+            {p.d.name}
+          </span>
+          <span className="text-sm break-words text-warning">{lineOf(p.d)}</span>
+        </span>
+        <span className="shrink-0 text-base font-bold text-danger tabular-nums">
+          {plain(BigInt(p.d.debt))}
+        </span>
+      </button>
+      {p.onPay && (
+        <button
+          type="button"
+          aria-label={`${c.pay}: ${p.d.name}`}
+          onClick={p.onPay}
+          className={`${PILL} min-h-11 shrink-0 text-link hover:bg-primary/20`}
+        >
+          {c.pay}
+        </button>
+      )}
+    </li>
+  );
+}
+
+const StackedRow = (p: {
+  d: DebtorItem;
+  onOpen: () => void;
+  onPay?: (() => void) | undefined;
   onRemind?: (() => void) | undefined;
   selected?: boolean;
 }) => (
