@@ -51,12 +51,12 @@ describe('MS-37 Xabarlar roʻyxati (T-562)', () => {
 
   it('tepada Eʼlonlar; «Yetib bormagan» papkasida toʻliq roʻyxatlarga yoʻl', () => {
     const onOpen = vi.fn();
-    const links = [{ key: 'botBlocked' as const, onOpen }];
+    const links = [{ key: 'undelivered' as const, onOpen }];
     wrap(<Inbox announcements={{ last: null, onOpen }} links={links} />);
-    expect(screen.queryByText(c.undelivered.blocked)).toBeNull();
+    expect(screen.queryByText(c.undelivered.list)).toBeNull();
     fireEvent.click(button(/^Eʼlonlar/));
     fireEvent.click(screen.getByRole('tab', { name: c.folders.undelivered }));
-    fireEvent.click(button(new RegExp(c.undelivered.blocked)));
+    fireEvent.click(button(new RegExp(c.undelivered.list)));
     expect(onOpen).toHaveBeenCalledTimes(2);
   });
 

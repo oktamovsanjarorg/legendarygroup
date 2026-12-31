@@ -114,21 +114,20 @@ export const staffListMessages = {
   },
   /** T-523 «Botni bloklaganlar»: Telegram 403 kelgan ota-ona va oʻquvchilar. */
   botBlocked: {
-    title: 'Botni bloklaganlar',
-    hint: 'Bu odamlarga xabar bormaydi. Botni qayta ochsa yoki /start bossa — roʻyxatdan chiqadi.',
-    empty: 'Botni bloklagan hech kim yoʻq',
-    emptyHint: 'Kimdir botni bloklasa, shu yerda koʻrinadi.',
-    guardianOf: 'Ota-onasi: {names}',
-    student: 'Oʻquvchi',
-    since: 'Bloklagan: {date}',
     badge: 'Botni bloklagan — xabar bormaydi',
     guardianBadge: 'bot bloklangan',
   },
   /** MS-26 Yetib bormagan xabarlar (T-155, FR-RPT-6). */
   undelivered: {
-    title: 'Yetib bormagan xabarlar',
+    title: 'Xabar bormayapti',
+    hint: 'Qoʻngʻiroq qilib, botni ochishni soʻrang',
+    footer: 'Botni qayta ochsa, roʻyxatdan oʻzi chiqadi.',
+    parentOf: '{names}ning ota-onasi',
+    student: 'Oʻquvchi',
+    card: 'Oʻquvchi kartasi',
+    call: 'Qoʻngʻiroq qilish',
     filterLabel: 'Sabab',
-    filters: { all: 'Hammasi', blocked: 'Bloklagan', failed: 'Yetmadi' },
+    filters: { all: 'Hammasi', blocked: 'Bloklagan', failed: 'Yetmagan' },
     reasons: {
       blocked: 'Botni bloklagan',
       notLinked: 'Botga ulanmagan',
@@ -161,7 +160,6 @@ export const staffListMessages = {
     retry: 'Qayta yuborish',
     retryAll: 'Hammasini qayta yuborish ({n})',
     queued: 'Xabar qayta navbatga qoʻyildi.',
-    hint: 'Botga ulanmagan yoki bloklagan boʻlsa — qoʻngʻiroq qilib, botni ochishni soʻrang.',
     empty: 'Yetib bormagan xabar yoʻq',
     emptyHint: 'Hamma xabarlar yetkazilgan.',
   },

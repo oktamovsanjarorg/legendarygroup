@@ -115,12 +115,6 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
     to: '/staff/undelivered',
     within: 'chat.handle',
   },
-  {
-    key: 'botBlocked',
-    permission: 'student.manage',
-    to: '/staff/bot-blocked',
-    within: 'chat.handle',
-  },
   { key: 'approvals', permission: 'approval.decide', to: '/staff/approvals', within: TODAY },
   // `stats.operational` ustozda ham bor (scope bilan) — markaz hisobotlari faqat xodim menyusida
   { key: 'reports', permission: 'stats.operational', to: '/staff/reports' },

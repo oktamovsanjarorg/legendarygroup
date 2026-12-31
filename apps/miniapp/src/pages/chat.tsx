@@ -51,15 +51,13 @@ function useKeptPlace(ready: boolean) {
   }, [ready]);
 }
 
-/** «Eʼlonlar», «Yetib bormagan» va «Botni bloklaganlar» — ruxsat boʻyicha (rahbarda). */
+/** «Eʼlonlar» va «Xabar bormayapti» — ruxsat boʻyicha (rahbarda). */
 function useLinks(): { announcements: (() => void) | null; undelivered: UndeliveredLink[] } {
   const navigate = useNavigate();
   const items = chatLinksFor(useMe().permissions);
   const ann = items.find((i) => i.key === 'announcements');
   const undelivered = items.flatMap((i): UndeliveredLink[] =>
-    i.key === 'undelivered' || i.key === 'botBlocked'
-      ? [{ key: i.key, onOpen: () => void navigate({ to: i.to }) }]
-      : [],
+    i.key === 'undelivered' ? [{ key: i.key, onOpen: () => void navigate({ to: i.to }) }] : [],
   );
   return { announcements: ann ? () => void navigate({ to: ann.to }) : null, undelivered };
 }
