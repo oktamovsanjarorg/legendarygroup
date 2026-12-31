@@ -12,6 +12,7 @@ import {
   reverseCall,
 } from '../../data/staff-payments.js';
 import { DiscountFormView } from './discount-form.js';
+import { narrow } from '../../test-webapp.js';
 import { DiscountsView } from './discounts.js';
 import { PaymentDetailView, ReverseView } from './payment-detail.js';
 import { PaymentsView } from './payments.js';
@@ -273,6 +274,7 @@ describe('MS-17 Chegirmalar (T-141, BR-18)', () => {
       by: 'Director',
     };
     const onOpen = vi.fn();
+    narrow();
     wrap(<DiscountsView items={[item]} onOpen={onOpen} />);
     fireEvent.click(button(/Karimov Aziz.*Aka-uka.*10%/));
     expect(onOpen).toHaveBeenCalledWith(item);

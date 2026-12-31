@@ -37,7 +37,11 @@ export const PersonRow = (p: {
         )}
       </span>
     </button>
-    {p.end && <span className="flex shrink-0 flex-col items-end gap-1 py-2">{p.end}</span>}
+    {p.end && (
+      <span className="flex shrink-0 flex-col items-end gap-1 py-2 desk:flex-row desk:items-center desk:gap-3">
+        {p.end}
+      </span>
+    )}
   </li>
 );
 

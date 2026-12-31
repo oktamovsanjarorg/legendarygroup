@@ -2,7 +2,9 @@ import type { JournalResponse } from '@lg/contracts';
 import { formatYmd, resultsMessages as t, scoreText } from '@lg/i18n';
 import { ListItem, Section } from '@lg/ui-tg';
 import { fill } from '../../data/results-format.js';
+import { useDeskList } from '../../desk/pane.js';
 import { EmptyRow, Screen } from '../staff/form-kit.js';
+import { JournalDesk } from './journal-desk.js';
 import { StudentTable, Totals } from './journal-table.js';
 import { FileMenu, type FileProps, PeriodSwitch, type PeriodProps, SpanTabs } from './kit.js';
 
@@ -73,6 +75,10 @@ function OralSection({ j }: { j: JournalResponse }) {
 
 /** Guruh jurnali (T-214): oy, uch raqam, oʻquvchilar jadvali; ostida testlar va darslar. */
 export function JournalView(p: JournalViewProps) {
+  return useDeskList() ? <JournalDesk {...p} /> : <JournalList {...p} />;
+}
+
+function JournalList(p: JournalViewProps) {
   const j = p.data;
   return (
     <Screen

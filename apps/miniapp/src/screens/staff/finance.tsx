@@ -239,6 +239,7 @@ export function MoneyDebtors(p: {
           d={d}
           onOpen={() => p.onOpen(d)}
           onPay={p.onPay && (() => p.onPay?.(d))}
+          inline={!p.inHero}
         />
       ))}
     </Section>

@@ -1,15 +1,23 @@
 import type { DiscountListItem } from '@lg/contracts';
 import { scoreText, miniappMessages as t } from '@lg/i18n';
 import { Avatar, ListItem, Section } from '@lg/ui-tg';
+import { useDeskList } from '../../desk/pane.js';
+import { DiscountsDesk } from './discounts-desk.js';
 import { EmptyRow, Screen } from './form-kit.js';
 
 const c = t.staffDiscounts;
 
 /** MS-17 Chegirmalar (T-141, BR-18): kimga qancha berilgan — sabab va kim bergani. */
-export function DiscountsView(p: {
+export function DiscountsView(p: Props) {
+  return useDeskList() ? <DiscountsDesk {...p} /> : <DiscountsList {...p} />;
+}
+
+interface Props {
   items: readonly DiscountListItem[];
   onOpen: (d: DiscountListItem) => void;
-}) {
+}
+
+function DiscountsList(p: Props) {
   return (
     <Screen narrow title={c.title} subtitle={c.subtitle}>
       <Section footer={c.footer}>

@@ -21,6 +21,7 @@ import { shiftPeriod } from '../data/staff-finance.js';
 import { useGroup } from '../data/staff-groups.js';
 import { MonthSheet } from '../screens/common/month-sheet.js';
 import { AttendanceDayView, OldUnmarked } from '../screens/staff/attendance-day.js';
+import { groupMonth } from '../data/group-month.js';
 import { GroupMonthView } from '../screens/staff/attendance.js';
 import { dayLabel } from '../screens/staff/calendar-week.js';
 import { DayAbsentees } from '../screens/staff/day-absentees.js';
@@ -186,6 +187,7 @@ export function StaffGroupAttendancePage() {
           current={today.slice(0, 7)}
           students={perStudent(g)}
           lessons={perLesson(g)}
+          marks={groupMonth(g, today)}
           today={today}
           onStep={(s) => setPeriod(shiftPeriod(period, s))}
           onStudent={open.student}

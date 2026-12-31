@@ -1,6 +1,16 @@
 import type { PayrollStaffOption, TeacherAdvance } from '@lg/contracts';
 import { formatMoney, miniappMessages as t } from '@lg/i18n';
-import { MoneyAmount, PillChoice, RowArea, Section, SectionTitle, useMainButton } from '@lg/ui-tg';
+import {
+  MoneyAmount,
+  PillChoice,
+  RowArea,
+  Section,
+  SectionTitle,
+  useMainButton,
+  DeskButton,
+  useWide,
+} from '@lg/ui-tg';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { advanceBody, type AdvanceForm } from '../../data/staff-payroll.js';
 import { EmptyRow, Pair, Screen } from './form-kit.js';
@@ -19,9 +29,15 @@ export function AdvancesView(p: {
   onRemove: (id: string) => void;
 }) {
   const [remove, setRemove] = useState<string | null>(null);
-  useMainButton({ text: a.add, onClick: p.onAdd });
+  const wide = useWide();
+  useMainButton({ text: a.add, visible: !wide, onClick: p.onAdd });
+  const action = wide && (
+    <DeskButton icon={Plus} onClick={p.onAdd}>
+      {a.add}
+    </DeskButton>
+  );
   return (
-    <Screen narrow title={a.title}>
+    <Screen action={action} narrow title={a.title}>
       <Section footer={a.hint}>
         {p.items.length === 0 && <EmptyRow text={a.empty} />}
         {p.items.map((x) => {

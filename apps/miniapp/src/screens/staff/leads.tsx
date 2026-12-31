@@ -12,7 +12,9 @@ import {
 } from '@lg/ui-tg';
 import { CalendarDays, CalendarPlus, Pencil, Phone, RotateCcw, UserSearch, X } from 'lucide-react';
 import { agoText } from '../../data/day-text.js';
+import { useDeskList } from '../../desk/pane.js';
 import { CallDot } from './call.js';
+import { LeadsDesk } from './leads-desk.js';
 import { InfoSection, NewButton, Screen } from './form-kit.js';
 import { PersonRow } from './person-row.js';
 import { RadioRows } from './pick-kit.js';
@@ -46,6 +48,10 @@ const SEARCH_FROM = 6;
 
 /** «Qiziqqanlar» (MS-09, T-133): bosqich → roʻyxat, qoʻngʻiroq qatorning oʻzida. */
 export function LeadsView(p: LeadsViewProps) {
+  return useDeskList() ? <LeadsDesk {...p} /> : <LeadsList {...p} />;
+}
+
+function LeadsList(p: LeadsViewProps) {
   return (
     <Screen
       title={c.title}

@@ -1,8 +1,11 @@
 import { formatYmd, miniappMessages as t } from '@lg/i18n';
 import { Avatar, type IconTone, ListItem, Section, Segmented } from '@lg/ui-tg';
 import { useState } from 'react';
+import type { GroupMonth } from '../../data/group-month.js';
 import type { GroupMonthRow } from '../../data/staff-attendance.js';
+import { useDeskList } from '../../desk/pane.js';
 import { EmptyRow } from './form-kit.js';
+import { GroupMonthDesk } from './group-month-desk.js';
 import { MonthHead } from './month-head.js';
 
 const c = t.staffAttendance;
@@ -21,6 +24,8 @@ export interface GroupMonthViewProps {
     total: number;
   }[];
   today: string;
+  /** Kunma-kun belgilar (kompyuterdagi jadval). */
+  marks?: GroupMonth;
   onStep: (step: -1 | 1) => void;
   onStudent: (id: string) => void;
   onLesson: (id: string) => void;
@@ -79,6 +84,10 @@ type Part = 'students' | 'lessons';
 
 /** Guruhning oylik davomati (W-12 mobil): o'quvchi va dars kesimida. */
 export function GroupMonthView(p: GroupMonthViewProps) {
+  return useDeskList() ? <GroupMonthDesk {...p} /> : <GroupMonthList {...p} />;
+}
+
+function GroupMonthList(p: GroupMonthViewProps) {
   const [part, setPart] = useState<Part>('students');
   return (
     <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6 desk:w-full desk:max-w-2xl">

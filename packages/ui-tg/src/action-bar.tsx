@@ -82,7 +82,7 @@ export function DeskActionBar() {
   if (!buttons) return null;
   return (
     <div className="sticky bottom-0 z-10 bg-surface px-[30px] py-3">
-      <div className="flex w-fit max-w-full gap-2 [&>button]:min-w-44">{buttons}</div>
+      <div className="flex w-fit max-w-full flex-wrap gap-2 [&>button]:min-w-44">{buttons}</div>
     </div>
   );
 }

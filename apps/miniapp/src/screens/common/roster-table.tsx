@@ -48,7 +48,7 @@ const tier = (back: number): string =>
 
 const cellBox = (i: number, n: number) => `w-6 shrink-0 justify-center ${tier(n - 1 - i)}`;
 
-function DayHead({ days, today }: { days: readonly MonthDay[]; today: string }) {
+export function DayHead({ days, today }: { days: readonly MonthDay[]; today: string }) {
   return (
     <span className="flex">
       {days.map((d, i) => (
@@ -63,7 +63,7 @@ function DayHead({ days, today }: { days: readonly MonthDay[]; today: string }) 
   );
 }
 
-function Marks({ days, month }: { days: readonly MonthDay[]; month: StudentMonth }) {
+export function Marks({ days, month }: { days: readonly MonthDay[]; month: StudentMonth }) {
   return (
     <span className="flex">
       {days.map((d, i) => {

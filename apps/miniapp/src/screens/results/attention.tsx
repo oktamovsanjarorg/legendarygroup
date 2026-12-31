@@ -3,7 +3,9 @@ import { resultsMessages as t } from '@lg/i18n';
 import { Avatar, ListItem, PillChoice, Section } from '@lg/ui-tg';
 import { useState } from 'react';
 import { fill, pctText, spanLabel } from '../../data/results-format.js';
+import { useDeskList } from '../../desk/pane.js';
 import { EmptyRow, Screen } from '../staff/form-kit.js';
+import { AttentionDesk } from './attention-desk.js';
 import { type FileProps, PeriodSwitch, type PeriodProps, SendFile, SpanTabs } from './kit.js';
 
 const u = t.ui;
@@ -57,6 +59,8 @@ export interface AttentionViewProps {
 /** E'tibor talab qiladiganlar: ism, guruhi va sababi; oʻngda davomati. */
 export function AttentionView(p: AttentionViewProps) {
   const { shown, pills } = useGroupFilter(p.data.rows);
+  const desk = useDeskList();
+  if (desk) return <AttentionDesk {...p} shown={shown} pills={pills} why={attentionWhy} />;
   return (
     <Screen
       title={t.titles.attention}
