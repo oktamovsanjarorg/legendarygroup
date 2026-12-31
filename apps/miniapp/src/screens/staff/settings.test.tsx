@@ -15,7 +15,8 @@ import {
   withPrimary,
 } from '../../data/staff-settings.js';
 import { SettingsMenuView } from './settings-menu.js';
-import { CardView, SettingsSectionView, StartView } from './settings.js';
+import { CardView } from './cards.js';
+import { SettingsSectionView, StartView } from './settings.js';
 import { cards, settings, start } from './settings-mock.js';
 
 afterEach(cleanup);
@@ -121,7 +122,7 @@ describe('MS-32 ekranlari', () => {
       />,
     );
     expect(screen.queryByText(t.staffSettings.makePrimary)).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: t.staffSettings.removeCard }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(t.staffSettings.removeCard) }));
     expect(onRemove).not.toHaveBeenCalled();
     const inSheet = [...screen.getByRole('dialog').querySelectorAll('button')];
     fireEvent.click(inSheet.find((b) => b.textContent === t.staffSettings.removeCard)!);

@@ -2,13 +2,15 @@ import type { DebtWriteOffPreview, DebtWriteOffResult } from '@lg/contracts';
 import { formatMoney, formatPeriod, miniappMessages as t } from '@lg/i18n';
 import {
   ActionSheet,
+  Avatar,
   EmptyState,
   ListItem,
-  MoneyText,
+  RowArea,
   Section,
-  TextArea,
+  ToneIcon,
   useMainButton,
 } from '@lg/ui-tg';
+import { Check } from 'lucide-react';
 import { useState } from 'react';
 import { shiftPeriod } from '../../data/staff-finance.js';
 import { Screen } from './form-kit.js';
@@ -29,37 +31,26 @@ export interface DebtResetViewProps {
 const fill = (s: string, n: number, amount: string) =>
   s.replace('{n}', String(n)).replace('{amount}', formatMoney(BigInt(amount)));
 
-/** Jami, oylar va o'quvchilar bo'yicha — Director nima kechirilishini ko'radi. */
+/** Kimlarning qancha qarzi kechiriladi va nima oʻzgarmaydi. */
 function Breakdown({ p }: { p: DebtWriteOffPreview }) {
   return (
-    <>
-      <Section>
-        <ListItem title={<MoneyText amount={BigInt(p.total)} />} subtitle={c.total} />
+    <Section
+      title={c.waived.replace('{n}', String(p.studentCount))}
+      note={formatMoney(BigInt(p.total))}
+    >
+      {p.students.map((x) => (
         <ListItem
-          title={c.studentCount.replace('{n}', String(p.studentCount))}
-          subtitle={c.students}
+          key={x.studentId}
+          before={<Avatar name={x.fullName} />}
+          title={x.fullName}
+          after={
+            <span className="text-base font-bold text-text">
+              {formatMoney(BigInt(x.amount), { withCurrency: false })}
+            </span>
+          }
         />
-      </Section>
-      <Section title={c.byPeriod}>
-        {p.periods.map((x) => (
-          <ListItem
-            key={x.period}
-            title={formatPeriod(x.period)}
-            subtitle={c.studentCount.replace('{n}', String(x.studentCount))}
-            after={<MoneyText amount={BigInt(x.amount)} />}
-          />
-        ))}
-      </Section>
-      <Section title={c.byStudent}>
-        {p.students.map((x) => (
-          <ListItem
-            key={x.studentId}
-            title={x.fullName}
-            after={<MoneyText amount={BigInt(x.amount)} />}
-          />
-        ))}
-      </Section>
-    </>
+      ))}
+    </Section>
   );
 }
 
@@ -75,7 +66,7 @@ function CurrentWarning(p: { current: string; amount: string | null; onBack: () 
   if (p.amount === null) return null;
   const month = formatPeriod(p.current);
   return (
-    <div role="alert" className="mx-2 flex flex-col gap-1 rounded-xl bg-danger-bg p-3 text-danger">
+    <div role="alert" className="flex flex-col gap-1 rounded-xl bg-danger-bg p-3 text-danger">
       <p className="font-semibold">{c.currentTitle.replace('{month}', month)}</p>
       <p className="text-sm">
         {c.currentText.replace('{month}', month).replace('{amount}', formatMoney(BigInt(p.amount)))}
@@ -122,6 +113,30 @@ function ConfirmSheet(p: {
   );
 }
 
+/** Sabab (majburiy) va nima oʻzgarmasligi. */
+function Reason(p: { value: string; onChange: (v: string) => void }) {
+  return (
+    <>
+      <Section footer={c.reasonHint}>
+        <RowArea
+          label={c.reason}
+          placeholder={c.reasonPlaceholder}
+          maxLength={500}
+          value={p.value}
+          onChange={(e) => p.onChange(e.target.value)}
+        />
+      </Section>
+      <Section>
+        <ListItem
+          before={<ToneIcon icon={Check} tone="green" />}
+          title={c.unchanged}
+          subtitle={c.unchangedHint}
+        />
+      </Section>
+    </>
+  );
+}
+
 /** MS-36 Hisobni noldan boshlash (BR-39, `debt.write_off`): ko'rib chiqish → sabab → tasdiq. */
 export function DebtResetView(p: DebtResetViewProps) {
   const [reason, setReason] = useState('');
@@ -130,36 +145,28 @@ export function DebtResetView(p: DebtResetViewProps) {
   const amount = currentDebt(p);
   const month = formatPeriod(p.current);
   useMainButton({
-    text: c.submit,
+    text: has ? c.submit.replace('{amount}', formatMoney(BigInt(p.preview.total))) : '',
     visible: has && reason.trim().length >= 3,
     loading: p.busy,
+    danger: true,
     onClick: () => setConfirm(true),
   });
   return (
-    <Screen title={c.title} subtitle={c.subtitle}>
-      <PeriodBar period={p.period} current={p.current} onStep={p.onStep} />
-      <p className="px-4 text-sm text-text-muted">{c.through}</p>
+    <Screen title={c.title} subtitle={c.subtitle} narrow>
+      <div className="flex flex-col gap-1">
+        <p className="px-1 text-sm text-text-muted">{c.through}</p>
+        <PeriodBar period={p.period} current={p.current} onStep={p.onStep} />
+      </div>
       {p.done && (
-        <p role="status" className="mx-2 rounded-xl bg-success-bg p-3 text-sm text-success">
+        <p role="status" className="rounded-xl bg-success-bg p-3 text-sm text-success">
           {fill(c.done, p.done.studentCount, p.done.total)}
         </p>
       )}
       {has ? (
         <>
           <CurrentWarning current={p.current} amount={amount} onBack={() => p.onStep(-1)} />
-          <p className="mx-2 rounded-xl bg-warning-bg p-3 text-sm text-warning">{c.explain}</p>
           <Breakdown p={p.preview} />
-          <div className="flex flex-col gap-1.5 px-1">
-            <TextArea
-              label={c.reason}
-              placeholder={c.reasonPlaceholder}
-              rows={3}
-              maxLength={500}
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-            />
-            <p className="px-4 text-xs text-text-muted">{c.reasonHint}</p>
-          </div>
+          <Reason value={reason} onChange={setReason} />
         </>
       ) : (
         <EmptyState title={c.empty} hint={c.emptyHint} />

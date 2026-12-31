@@ -4,7 +4,8 @@ import { applyNotice } from '../../data/staff-notices.js';
 import { emptyCard, type SettingsSection, toForm } from '../../data/staff-settings.js';
 import { SettingsMenuView } from './settings-menu.js';
 import { NoticesView } from './notices.js';
-import { CardsView, CardView, SettingsSectionView, StartView } from './settings.js';
+import { CardsView, CardView } from './cards.js';
+import { SettingsSectionView, StartView } from './settings.js';
 import { cards, settings, start } from './settings-mock.js';
 
 const noop = () => undefined;

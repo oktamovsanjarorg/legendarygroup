@@ -1,23 +1,18 @@
-import type { PaymentCard } from '@lg/contracts';
-import { miniappMessages as t } from '@lg/i18n';
+import { formatMoney, miniappMessages as t } from '@lg/i18n';
 import {
   type FilePickState,
-  FilePicker,
-  InlineButton,
   ListItem,
-  MoneyInput,
+  RowField,
   Section,
-  Segmented,
   StatusChip,
-  TextField,
+  Switch,
+  ToneIcon,
   useMainButton,
 } from '@lg/ui-tg';
+import { CalendarX, CircleHelp, FileImage, Image } from 'lucide-react';
 import { BotInvite } from '../common/bot-invite.js';
-import { type ChangeEvent, type ReactNode, useState } from 'react';
+import { type ReactNode, useId } from 'react';
 import {
-  type CardForm,
-  cardText,
-  cardValid,
   sectionPatch,
   type SettingsForm,
   type SettingsSection,
@@ -25,8 +20,7 @@ import {
   type StartState,
   type StartStep,
 } from '../../data/staff-settings.js';
-import { EmptyRow, Fields, Screen } from './form-kit.js';
-import { ConfirmSheet } from './kit.js';
+import { Screen } from './form-kit.js';
 
 const c = t.staffSettings;
 const s = t.staffStart;
@@ -44,69 +38,149 @@ export interface SettingsSectionProps {
 }
 
 type TextKey = Exclude<keyof SettingsForm, 'penaltyOn' | 'perLesson'>;
+type FormProps = Pick<SettingsSectionProps, 'form' | 'onForm'>;
 
-function Input(
-  p: Pick<SettingsSectionProps, 'form' | 'onForm'> & {
-    k: TextKey;
-    label: string;
-    type?: 'text' | 'tel' | 'time';
-    numeric?: boolean;
-    hint?: string;
-  },
-) {
+/** Qisqa savol va oʻngida qiymati. */
+function ValueRow(p: {
+  label: string;
+  hint: string;
+  value: string;
+  type?: 'time';
+  suffix?: string;
+  onChange: (v: string) => void;
+}) {
+  const id = useId();
   return (
-    <TextField
-      label={p.label}
-      type={p.type}
-      inputMode={p.numeric ? 'numeric' : undefined}
-      hint={p.hint}
-      value={p.form[p.k]}
-      onChange={(e) => p.onForm({ ...p.form, [p.k]: e.target.value })}
-    />
+    <li>
+      <label htmlFor={id} className="flex min-h-16 cursor-text items-center gap-3 px-3.5 py-2">
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-base leading-snug font-semibold text-text">{p.label}</span>
+          <span className="text-sm text-text-muted">{p.hint}</span>
+        </span>
+        <span className="flex min-h-12 shrink-0 items-center gap-1 rounded-xl border border-primary px-3 text-[17px] font-bold text-link focus-within:bg-primary/5">
+          <input
+            id={id}
+            aria-label={p.label}
+            type={p.type}
+            inputMode={p.type ? undefined : 'numeric'}
+            value={p.value}
+            onChange={(e) => p.onChange(e.target.value)}
+            className={`bg-transparent text-right font-bold outline-none ${p.type ? 'w-24 [&::-webkit-calendar-picker-indicator]:hidden' : 'w-[5.5ch] max-w-24'}`}
+          />
+          {p.suffix && <span aria-hidden>{p.suffix}</span>}
+        </span>
+      </label>
+    </li>
   );
 }
 
+const row = (p: FormProps, k: TextKey) => ({
+  value: p.form[k],
+  onChange: (v: string) => p.onForm({ ...p.form, [k]: v }),
+});
+
 function CenterFields(p: SettingsSectionProps) {
+  const field = (k: TextKey) => ({
+    value: p.form[k],
+    onChange: (e: { target: { value: string } }) => p.onForm({ ...p.form, [k]: e.target.value }),
+  });
+  const logo = p.logo;
   return (
-    <Fields footer={c.centerHint}>
-      <Input {...p} k="name" label={c.name} />
-      <Input {...p} k="phone" label={c.phone} type="tel" />
-      <Input {...p} k="address" label={c.address} />
-      <FilePicker
-        label={c.logo}
-        state={p.logo}
-        pickLabel={c.pickLogo}
-        replaceLabel={c.replaceLogo}
-        uploadingLabel={t.staffKit.uploading}
-        onPick={p.onPickLogo}
+    <>
+      <Section footer={c.centerHint}>
+        <RowField label={c.name} {...field('name')} />
+        <RowField label={c.phone} type="tel" inputMode="tel" {...field('phone')} />
+        <RowField label={c.address} {...field('address')} />
+      </Section>
+      <Section>
+        <ListItem
+          before={<ToneIcon icon={Image} tone="violet" />}
+          title={c.logo}
+          subtitle={
+            logo.kind === 'uploading'
+              ? t.staffKit.uploading
+              : logo.kind === 'ready'
+                ? logo.name
+                : logo.kind === 'error'
+                  ? logo.message
+                  : c.logoHint
+          }
+          after={
+            <span className="font-semibold text-link">
+              {p.onOpenLogo || logo.kind === 'ready' ? c.replaceLogo : c.pickLogo}
+            </span>
+          }
+          disabled={logo.kind === 'uploading'}
+          onClick={p.onPickLogo}
+        />
+        {p.onOpenLogo && (
+          <ListItem
+            before={<ToneIcon icon={FileImage} tone="slate" />}
+            title={c.openLogo}
+            chevron
+            onClick={p.onOpenLogo}
+          />
+        )}
+      </Section>
+    </>
+  );
+}
+
+/** «4 ta dars qoldirsa → 20 000»: bepuldan bitta ortiq — jarima aynan bir darsniki (BR-8). */
+function Example({ form }: Pick<FormProps, 'form'>) {
+  const free = Number(form.threshold);
+  if (!form.perLesson || !Number.isInteger(free) || free < 1) return null;
+  return (
+    <Section>
+      <ListItem
+        before={<ToneIcon icon={CircleHelp} tone="slate" />}
+        title={c.example}
+        subtitle={c.exampleHint.replace('{n}', String(free + 1))}
+        after={
+          <span className="text-base font-bold text-text">
+            {formatMoney(form.perLesson, { withCurrency: false })}
+          </span>
+        }
       />
-      {p.onOpenLogo && <InlineButton onClick={p.onOpenLogo}>{c.openLogo}</InlineButton>}
-    </Fields>
+    </Section>
   );
 }
 
 function PenaltyFields(p: SettingsSectionProps) {
   const { form, onForm } = p;
+  const money = form.perLesson === null ? '' : formatMoney(form.perLesson, { withCurrency: false });
   return (
-    <Fields footer={c.penaltyHint}>
-      <Segmented
-        label={c.penaltyOn}
-        value={form.penaltyOn ? 'on' : 'off'}
-        options={[
-          { value: 'off', label: c.off },
-          { value: 'on', label: c.on },
-        ]}
-        onChange={(v) => onForm({ ...form, penaltyOn: v === 'on' })}
-      />
-      <Input {...p} k="threshold" label={c.threshold} numeric />
-      <MoneyInput
-        label={c.perLesson}
-        allowZero
-        value={form.perLesson}
-        onChange={(perLesson) => onForm({ ...form, perLesson })}
-      />
-      <Input {...p} k="late" label={c.late} numeric />
-    </Fields>
+    <>
+      <Section>
+        <ListItem
+          before={<ToneIcon icon={CalendarX} tone="rose" />}
+          title={c.penaltyOn}
+          subtitle={form.penaltyOn ? c.on : c.off}
+          after={
+            <Switch
+              on={form.penaltyOn}
+              label={c.penaltyOn}
+              onChange={(penaltyOn) => onForm({ ...form, penaltyOn })}
+            />
+          }
+        />
+      </Section>
+      <Section>
+        <ValueRow label={c.threshold} hint={c.thresholdHint} {...row(p, 'threshold')} />
+        <ValueRow
+          label={c.perLesson}
+          hint={c.perLessonHint}
+          value={money}
+          onChange={(v) => {
+            const d = v.replace(/\D/g, '').slice(0, 8);
+            onForm({ ...form, perLesson: d === '' ? null : BigInt(d) });
+          }}
+        />
+        <ValueRow label={c.late} hint={c.lateHint} {...row(p, 'late')} />
+      </Section>
+      {form.penaltyOn && <Example form={form} />}
+      <p className="px-1 text-sm text-text-muted">{c.penaltyHint}</p>
+    </>
   );
 }
 
@@ -114,22 +188,36 @@ const FIELDS: Record<SettingsSection, (p: SettingsSectionProps) => ReactNode> = 
   center: CenterFields,
   penalty: PenaltyFields,
   billing: (p) => (
-    <Fields>
-      <Input {...p} k="dueDay" label={c.dueDay} hint={c.dueDayHint} numeric />
-      <Input {...p} k="discount" label={c.discount} hint={c.discountHint} numeric />
-    </Fields>
+    <Section footer={c.billingHint}>
+      <ValueRow label={c.dueDay} hint={c.dueDayHint} suffix="-kun" {...row(p, 'dueDay')} />
+      <ValueRow label={c.discount} hint={c.discountHint} suffix="%" {...row(p, 'discount')} />
+    </Section>
   ),
   times: (p) => (
-    <Fields>
-      <Input {...p} k="morning" label={c.morning} type="time" />
-      <Input {...p} k="evening" label={c.evening} type="time" />
-      <Input {...p} k="attendance" label={c.attendance} numeric />
-      <Input {...p} k="absence" label={c.absence} hint={c.absenceHint} numeric />
-    </Fields>
+    <>
+      <Section>
+        <ValueRow label={c.morning} hint={c.morningHint} type="time" {...row(p, 'morning')} />
+        <ValueRow label={c.evening} hint={c.eveningHint} type="time" {...row(p, 'evening')} />
+      </Section>
+      <Section title={c.attendanceGroup}>
+        <ValueRow
+          label={c.attendance}
+          hint={c.attendanceHint}
+          suffix={c.minutes}
+          {...row(p, 'attendance')}
+        />
+        <ValueRow
+          label={c.absence}
+          hint={c.absenceHint}
+          suffix={c.minutes}
+          {...row(p, 'absence')}
+        />
+      </Section>
+    </>
   ),
 };
 
-/** MS-32a Bo'lim: maydonlar → MainButton. */
+/** MS-32a Boʻlim: qisqa savol va yonida qiymati → MainButton. */
 export function SettingsSectionView(p: SettingsSectionProps) {
   useMainButton({
     text: c.save,
@@ -140,100 +228,13 @@ export function SettingsSectionView(p: SettingsSectionProps) {
   });
   const Body = FIELDS[p.section];
   return (
-    <Screen title={c.sections[p.section]}>
+    <Screen title={c.sections[p.section]} narrow>
       <Body {...p} />
     </Screen>
   );
 }
 
-/** MS-32b Karta rekvizitlari. */
-export function CardsView(p: {
-  cards: readonly PaymentCard[];
-  onOpen: (id: string) => void;
-  onAdd: () => void;
-}) {
-  useMainButton({ text: c.addCard, onClick: p.onAdd });
-  return (
-    <Screen title={c.sections.cards}>
-      <Section footer={c.primaryHint}>
-        {p.cards.length === 0 && <EmptyRow text={c.noCards} />}
-        {p.cards.map((x) => (
-          <ListItem
-            key={x.id}
-            title={cardText(x.cardNumber)}
-            subtitle={`${x.holderName} · ${x.bankName}`}
-            after={x.isPrimary ? <StatusChip tone="success">{c.primary}</StatusChip> : undefined}
-            onClick={() => p.onOpen(x.id)}
-          />
-        ))}
-      </Section>
-    </Screen>
-  );
-}
-
-export function CardView(p: {
-  form: CardForm;
-  /** Yangi karta — `null`. */
-  saved: PaymentCard | null;
-  saving: boolean;
-  onForm: (f: CardForm) => void;
-  onSave: () => void;
-  onPrimary: () => void;
-  onRemove: () => void;
-}) {
-  const [ask, setAsk] = useState(false);
-  useMainButton({
-    text: p.saved ? c.save : c.addCard,
-    disabled: !cardValid(p.form),
-    loading: p.saving,
-    onClick: p.onSave,
-  });
-  const field = (k: keyof CardForm) => ({
-    value: p.form[k],
-    onChange: (e: ChangeEvent<HTMLInputElement>) => p.onForm({ ...p.form, [k]: e.target.value }),
-  });
-  return (
-    <Screen title={c.cardTitle}>
-      <Fields>
-        <TextField
-          label={c.cardNumber}
-          inputMode="numeric"
-          autoComplete="off"
-          maxLength={24}
-          {...field('cardNumber')}
-        />
-        <TextField label={c.holder} autoComplete="off" maxLength={100} {...field('holderName')} />
-        <TextField label={c.bank} autoComplete="off" maxLength={100} {...field('bankName')} />
-      </Fields>
-      {p.saved && (
-        <Section>
-          {!p.saved.isPrimary && (
-            <ListItem
-              title={<span className="text-link">{c.makePrimary}</span>}
-              disabled={p.saving}
-              onClick={p.onPrimary}
-            />
-          )}
-          <ListItem
-            title={<span className="text-danger">{c.removeCard}</span>}
-            disabled={p.saving}
-            onClick={() => setAsk(true)}
-          />
-        </Section>
-      )}
-      <ConfirmSheet
-        open={ask}
-        danger
-        title={c.removeCardTitle}
-        action={c.removeCard}
-        onClose={() => setAsk(false)}
-        onConfirm={p.onRemove}
-      />
-    </Screen>
-  );
-}
-
-/** MS-32c Boshlash ustasi (T-117): qadam holati haqiqiy ma'lumotdan, bosilsa — o'sha ekran. */
+/** MS-32c Boshlash ustasi (T-117): qadam holati haqiqiy maʼlumotdan, bosilsa — oʻsha ekran. */
 export function StartView(p: { state: StartState; onStep: (x: StartStep) => void }) {
   const { done, botUrl } = p.state;
   const n = START_STEPS.filter((x) => done[x]).length;
