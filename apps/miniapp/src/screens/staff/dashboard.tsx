@@ -55,7 +55,9 @@ function attendanceCell(k: StaffKpi): Pick<HeroCell, 'value' | 'label' | 'note'>
 }
 
 /** Koʻk karta: bugungi pul va davomat; ruxsati boʻlsa — bosilganda toʻliq roʻyxat. */
-function heroCells(k: StaffKpi, onOpen: Partial<Record<KpiTarget, () => void>>): HeroCell[] {
+function heroCells({ k, money = true, onOpen = {} }: StaffDashboardProps): HeroCell[] {
+  const attendance = { key: 'attendance', ...attendanceCell(k), onClick: onOpen.attendance };
+  if (!money) return [attendance];
   return [
     {
       key: 'payments',
@@ -64,13 +66,15 @@ function heroCells(k: StaffKpi, onOpen: Partial<Record<KpiTarget, () => void>>):
       note: h.yesterday.replace('{v}', formatMoney(k.revenueYesterday)),
       onClick: onOpen.payments,
     },
-    { key: 'attendance', ...attendanceCell(k), onClick: onOpen.attendance },
+    attendance,
   ];
 }
 
 export interface StaffDashboardProps {
   k: StaffKpi;
   today: string;
+  /** `false` — pulga ruxsati yoʻq xodim: bugungi tushum koʻrinmaydi (T-625). */
+  money?: boolean;
   /** Hafta qatori (jadvalni koʻrish ruxsati bilan). */
   week?: ReactNode;
   /** Tanlangan kun darslari. */
@@ -108,7 +112,7 @@ export function StaffDashboardView(p: StaffDashboardProps) {
       </header>
       {p.week}
       <div className="flex flex-col gap-3 @xl:grid @xl:grid-cols-2 @xl:gap-5 @xl:[&>:only-child]:col-span-2">
-        <HeroCard cells={heroCells(p.k, p.onOpen ?? {})} />
+        <HeroCard cells={heroCells(p)} />
         <QuickActions items={p.actions ?? []} oneRow fill />
       </div>
       <div className="grid grid-cols-1 gap-5 pt-2 @xl:grid-cols-2 @xl:items-start">

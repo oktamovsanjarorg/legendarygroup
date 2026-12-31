@@ -100,7 +100,8 @@ describe('«Dekabr toʻlangan» (T-529)', () => {
       const path = String(url).replace('/api', '').split('?')[0] ?? '';
       asked.push(path);
       if (path === '/auth/telegram') return json(200, { next: 'done', accessToken: 't', user });
-      if (path === '/auth/me') return json(200, { ...user, permissions: ['student.view'] });
+      if (path === '/auth/me')
+        return json(200, { ...user, permissions: ['student.view', 'billing.view'] });
       if (path === '/students') return json(200, { items: [student], nextCursor: null });
       if (path === '/billing/balances')
         return json(200, { items: [{ studentId: id, balance: '0' }] });

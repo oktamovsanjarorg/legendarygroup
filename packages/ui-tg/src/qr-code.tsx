@@ -1,6 +1,7 @@
 import { QR_QUIET, qrShape, type QrShape } from '@lg/ui-core';
 import { X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useSheetBack } from './sheet-back.js';
 
 function useQr(value: string) {
   const [state, setState] = useState<{ value: string; shape: QrShape | null } | null>(null);
@@ -80,6 +81,7 @@ function QrFull(p: {
   onClose: () => void;
 }) {
   const { onClose } = p;
+  useSheetBack(onClose);
   useEffect(() => {
     // Esc faqat shu qatlamni yopadi, ostidagi oynani emas
     const onKey = (e: KeyboardEvent) => {

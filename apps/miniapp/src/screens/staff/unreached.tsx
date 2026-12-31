@@ -15,7 +15,6 @@ import { UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { retryable, undeliveredReason } from '../../data/staff-undelivered.js';
 import { matches, type Unreached, type UnreachedFilter } from '../../data/unreached.js';
-import { useSheetBack } from '../../sheet-back.js';
 import { CallDot, CallRow } from './call.js';
 import { Screen } from './form-kit.js';
 import { PersonRow } from './person-row.js';
@@ -45,7 +44,6 @@ function Message(p: { m: UndeliveredNotificationItem; onRetry: (ids: readonly st
 
 /** Odam bosilganda: kartasi, yetmagan xabarlari va qayta yuborish. */
 function PersonSheet({ p, onClose, ...on }: Actions & { p: Unreached; onClose: () => void }) {
-  useSheetBack(onClose);
   return (
     <BottomSheet cards label={p.name} onClose={onClose}>
       <header className="flex items-center gap-3 px-1">

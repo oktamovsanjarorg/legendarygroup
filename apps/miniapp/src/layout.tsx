@@ -3,6 +3,7 @@ import {
   ForbiddenState,
   OfflineBanner,
   type TabItem,
+  closeTopSheet,
   useBackButton,
   useHaptic,
   useDesktopFullscreen,
@@ -22,7 +23,6 @@ import { ParentBar } from './parent-bar.js';
 import { NotSavedBar } from './not-saved-bar.js';
 import { MenuHint } from './menu-hint.js';
 import { hasMore } from './phone-nav.js';
-import { closeTopSheet } from './sheet-back.js';
 import { PAGE_WIDTH, sidePath, SplitView, useSplit } from './split-view.js';
 import { StaffViewBar } from './staff-view-bar.js';
 import { useMe } from './session/session.js';
@@ -34,8 +34,13 @@ function useShellBack(path: string) {
   const navigate = useNavigate();
   const back = () => {
     if (closeTopSheet()) return;
-    if (router.history.canGoBack()) router.history.back();
-    else void navigate({ to: '/' });
+    // Saqlagandan keyin forma oʻrnida kartochkaning oʻzi turadi: bir manzil ketma-ket — bitta qadam.
+    const here = router.history.location.href;
+    while (router.history.canGoBack()) {
+      router.history.back();
+      if (router.history.location.href !== here) return;
+    }
+    void navigate({ to: '/' });
   };
   const onBack = path === '/' ? null : back;
   useBackButton(onBack);

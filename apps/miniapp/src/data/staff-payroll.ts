@@ -203,6 +203,10 @@ export const contractTerms = (k: TeacherContract): string =>
     .filter(Boolean)
     .join(' + ');
 
+/** Qaysi guruhlaridan: doimiy oylikda guruhning farqi yoʻq — aytilmaydi. */
+export const contractGroups = (k: TeacherContract): string | null =>
+  k.groupName ?? (k.type === 'fixed' ? null : t.staffContracts.allGroups);
+
 /** «2 000 000 soʻm + tushgan pulning 40%». */
 export function contractPay(k: TeacherContract): string {
   const c = t.staffContracts;
@@ -230,8 +234,9 @@ export function contractRow(
   if (!first) return undefined;
   if (own.length > 1)
     return { id: null, terms: t.staffContracts.many.replace('{n}', String(own.length)) };
+  const groups = first.groupName ?? contractGroups(first)?.toLowerCase();
   return {
     id: first.id,
-    terms: `${contractTerms(first)}, ${first.groupName ?? t.staffContracts.allGroups.toLowerCase()}`,
+    terms: [contractTerms(first), groups].filter(Boolean).join(', '),
   };
 }

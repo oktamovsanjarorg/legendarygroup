@@ -10,13 +10,15 @@ export function closeTopSheet(): boolean {
   return top !== undefined;
 }
 
-export function useSheetBack(onClose: () => void): void {
+/** `BottomSheet` va `ActionSheet` buni oʻzi chaqiradi; oʻz oynasini chizgan joy — alohida. */
+export function useSheetBack(onClose: () => void, on = true): void {
   const latest = useRef(onClose);
   latest.current = onClose;
   // Layout effekt: oyna yoʻqolishi bilan hisobdan ham chiqadi, tez bosilgan «Orqaga» behuda ketmaydi.
   useLayoutEffect(() => {
+    if (!on) return;
     const me = { close: () => latest.current() };
     open.push(me);
     return () => void open.splice(open.indexOf(me), 1);
-  }, []);
+  }, [on]);
 }

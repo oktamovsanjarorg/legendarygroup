@@ -26,9 +26,10 @@ export function StaffDiscountPage() {
   const e = card.data?.enrollments.find((x) => x.id === enrollmentId);
   const [percent, setPercent] = useState<number | null>(null);
   const preview = useDiscountPreview(enrollmentId, percent ?? e?.discountPercent ?? 0);
+  const discounts = useDiscounts();
   if (sent) return <OkNotice text={t.staffDiscounts.requestSent} />;
   return (
-    <QueryView query={useDiscounts()}>
+    <QueryView query={discounts}>
       {(d) =>
         e ? (
           <>

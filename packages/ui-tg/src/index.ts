@@ -49,6 +49,7 @@ export * from './date-bar.js';
 export * from './desk.js';
 export * from './count-badge.js';
 export * from './count-tile.js';
+export { closeTopSheet, useSheetBack } from './sheet-back.js';
 export * from './side-nav.js';
 export * from './states.js';
 export * from './status-chip.js';

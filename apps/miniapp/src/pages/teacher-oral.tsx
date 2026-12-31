@@ -71,7 +71,7 @@ export function TeacherOralNewPage() {
   const onSave = (d: OralDraft) =>
     save.mutate(
       { groupId: id, ...d },
-      { onSuccess: () => void navigate({ to: '/group/$id/oral', params: { id } }) },
+      { onSuccess: () => void navigate({ to: '/group/$id/oral', params: { id }, replace: true }) },
     );
   return (
     <QueryView query={useOralRoster(id, today)}>
@@ -100,7 +100,7 @@ export function TeacherOralEditPage() {
   const today = useClock().today();
   const save = useSaveOral(oralId);
   const del = useDeleteOral(oralId);
-  const back = () => void navigate({ to: '/group/$id/oral', params: { id } });
+  const back = () => void navigate({ to: '/group/$id/oral', params: { id }, replace: true });
   return (
     <QueryView query={useOralCheck(oralId)}>
       {(c: OralCheckDetail) => (

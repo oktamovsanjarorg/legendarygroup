@@ -1,5 +1,5 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
 import { shareTextFor, shareUrl } from './data/invites.js';
@@ -179,6 +179,25 @@ describe('Oʻquvchi kartasi (T-552)', () => {
     fireEvent.click(await button(new RegExp(h.unlink)));
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: h.unlink }));
     await waitFor(() => expect(calls).toContain('POST /students/s1/telegram-unlink'));
+  });
+
+  it('T-625: Telegram «Orqaga» avval oynani yopadi, sahifada qoladi', async () => {
+    const { wa } = open();
+    fireEvent.click(await button(h.actions.invite));
+    await screen.findByRole('dialog');
+    act(() => wa.BackButton.click());
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(await screen.findByText('91,7%')).toBeTruthy();
+  });
+
+  it('T-625: tahrir saqlangach «Orqaga» bir bosishda kartadan chiqadi', async () => {
+    const { wa } = open();
+    fireEvent.click(await button(h.actions.edit));
+    await button(new RegExp(h.unlink));
+    act(() => wa.MainButton.click());
+    expect(await screen.findByText('91,7%')).toBeTruthy();
+    act(() => wa.BackButton.click());
+    await waitFor(() => expect(screen.queryByText('91,7%')).toBeNull());
   });
 
   it('arxivda: belgisi bor, toʻlov, taklif va tahrir yoʻq', async () => {

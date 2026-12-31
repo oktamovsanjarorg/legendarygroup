@@ -1,5 +1,5 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { ListItem, Section, TextField, ToneIcon, useMainButton } from '@lg/ui-tg';
+import { CheckItem, ListItem, Section, TextField, ToneIcon, useMainButton } from '@lg/ui-tg';
 import { FileUp, Send } from 'lucide-react';
 import { type ReactNode, useRef } from 'react';
 import { QuestionEditor, type EditorProps } from './question-editor.js';
@@ -119,30 +119,24 @@ function Settings({ p }: { p: QuestionCreateProps }) {
         onChange={(e) => onForm({ closesAt: e.target.value })}
       />
       {p.groups.length > 0 && (
-        <fieldset className="flex flex-col gap-1 px-1">
-          <legend className="mb-1 text-sm font-semibold text-text">{m.groups}</legend>
+        <Section title={m.groups}>
           {p.groups.map((g) => (
-            <label key={g.id} className="flex min-h-11 items-center gap-3 text-base text-text">
-              <input
-                type="checkbox"
-                className="size-5"
-                checked={form.groupIds.includes(g.id)}
-                onChange={() => toggle(g.id)}
-              />
-              {g.name}
-            </label>
+            <CheckItem
+              key={g.id}
+              title={g.name}
+              checked={form.groupIds.includes(g.id)}
+              onToggle={() => toggle(g.id)}
+            />
           ))}
-        </fieldset>
+        </Section>
       )}
-      <label className="flex items-start gap-3 px-1 text-base text-text">
-        <input
-          type="checkbox"
-          className="mt-1 size-5 shrink-0"
+      <Section>
+        <CheckItem
+          title={m.openNow}
           checked={form.openNow}
-          onChange={(e) => onForm({ openNow: e.target.checked })}
+          onToggle={() => onForm({ openNow: !form.openNow })}
         />
-        {m.openNow}
-      </label>
+      </Section>
     </div>
   );
 }

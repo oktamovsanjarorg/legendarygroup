@@ -30,6 +30,9 @@ const QUICK: readonly { key: StaffMenuKey; permission: string; to: string }[] = 
   { key: 'newStudent', permission: 'student.manage', to: '/staff/new' },
 ];
 
+/** Bugungi tushumni koʻrish: pulga oid ruxsatlardan biri. */
+const MONEY = ['payment.review', 'billing.view', 'finance.view'] as const;
+
 /** Koʻk karta → sahifa; ruxsati yoʻq xodimda katak bosilmaydi. */
 const KPI_ROUTES: Record<KpiTarget, { permission: string; to: string }> = {
   payments: { permission: 'payment.review', to: '/staff/payments' },
@@ -64,6 +67,7 @@ function Home({ k, can }: { k: StaffKpi; can: Can }) {
     <StaffDashboardView
       k={k}
       today={today}
+      money={MONEY.some(can)}
       week={day && <DayStrip days={day.days} selected={date} today={today} onSelect={setPicked} />}
       lessons={
         day && (

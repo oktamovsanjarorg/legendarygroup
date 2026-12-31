@@ -8,7 +8,8 @@ import type { CardMonth, CardResults } from '../../data/student-card.js';
 const c = t.studentHome;
 
 export interface StudentNumbersProps {
-  debt: bigint;
+  /** `null` — hisobni koʻrishga ruxsat yoʻq: katak chizilmaydi. */
+  debt: bigint | null;
   /** T-527: birinchi hisob hali yozilmoqda — «Qarz yoʻq» deyilmaydi. */
   billingPending?: boolean;
   /** `null` — yuklanmadi; `ready: false` — hali kelmoqda. */
@@ -19,6 +20,7 @@ export interface StudentNumbersProps {
 }
 
 function DebtTile(p: Pick<StudentNumbersProps, 'debt' | 'billingPending' | 'onDebt'>) {
+  if (p.debt === null) return null;
   if (p.debt > 0n)
     return (
       <KpiTile

@@ -19,7 +19,7 @@ export const reportMessages = {
   },
   titles: {
     revenue: 'Tushum',
-    'debt-aging': 'Qarzdorlik',
+    'debt-aging': 'Qarzdorlar',
     attendance: 'Davomat',
     cohort: 'Oʻquvchilar saqlanishi',
     leads: 'Qiziqqanlar natijasi',

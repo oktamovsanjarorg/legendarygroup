@@ -77,7 +77,7 @@ describe('T-227 bosh sahifada «Oʻquvchilar natijasi»', () => {
 
   it('forbidden: `group.view` yoʻq — blok va soʻrov yoʻq', async () => {
     const calls = open({ role: 'director', permissions: [] });
-    expect(await screen.findByText(t.staffHome.revenue)).toBeTruthy();
+    expect(await screen.findByText(t.staffHome.attendance)).toBeTruthy();
     expect(screen.queryByText(r.ui.homeTitle)).toBeNull();
     expect(calls.some((c) => c.startsWith('/results/'))).toBe(false);
   });
@@ -85,6 +85,6 @@ describe('T-227 bosh sahifada «Oʻquvchilar natijasi»', () => {
   it('raqamlar yuklanmasa — bosh sahifa ishlaydi, havola qoladi', async () => {
     open({ role: 'director', overview: () => json(403, { code: 'FORBIDDEN' }) });
     await waitFor(() => expect(screen.getByText(r.ui.homeFailed)).toBeTruthy());
-    expect(screen.getByText(t.staffHome.revenue)).toBeTruthy();
+    expect(screen.getByText(t.staffHome.attendance)).toBeTruthy();
   });
 });

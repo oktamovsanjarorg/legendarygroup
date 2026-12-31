@@ -223,9 +223,10 @@ export function StaffRefundPage() {
   const [key] = useState(() => crypto.randomUUID());
   const back = () =>
     void navigate({ to: '/staff/student/$id/finance', params: { id }, replace: true });
+  const finance = useStudentFinance(id);
   if (call.isSuccess && !direct) return <OkNotice text={f.requestSent} />;
   return (
-    <QueryView query={useStudentFinance(id)}>
+    <QueryView query={finance}>
       {(d) => (
         <>
           <ErrorNotice error={call.error} />
