@@ -1,6 +1,7 @@
 import { capitalize, formatMoney, miniappMessages as t, monthName } from '@lg/i18n';
 import { CountBadge, type IconTone, ListItem, Section, ToneIcon } from '@lg/ui-tg';
 import {
+  Archive,
   BarChart3,
   CalendarDays,
   Coins,
@@ -13,7 +14,8 @@ import type { PayrollMonth } from './payroll.js';
 
 const m = t.teacherMore;
 
-export type TeacherMoreKey = 'chat' | 'announce' | 'schedule' | 'results' | 'payroll' | 'settings';
+export type TeacherMoreKey =
+  'chat' | 'announce' | 'schedule' | 'results' | 'payroll' | 'archive' | 'settings';
 
 const LOOK: Record<TeacherMoreKey, readonly [LucideIcon, IconTone, string]> = {
   chat: [MessageCircle, 'blue', t.chat.title],
@@ -21,13 +23,14 @@ const LOOK: Record<TeacherMoreKey, readonly [LucideIcon, IconTone, string]> = {
   schedule: [CalendarDays, 'violet', m.schedule],
   results: [BarChart3, 'teal', m.results],
   payroll: [Coins, 'green', m.payroll],
+  archive: [Archive, 'slate', t.archive.title],
   settings: [Settings, 'slate', m.settings],
 };
 
 const GROUPS: readonly (readonly TeacherMoreKey[])[] = [
   ['chat', 'announce'],
   ['schedule', 'results', 'payroll'],
-  ['settings'],
+  ['archive', 'settings'],
 ];
 
 /** «Dekabr, hisoblanyapti» — oxirgi hisoblangan oy. */

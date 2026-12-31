@@ -63,6 +63,7 @@ export const staffMessages = {
       announcements: 'Eʼlonlar',
       undelivered: 'Yetib bormagan xabarlar',
       botBlocked: 'Botni bloklaganlar',
+      archive: 'Arxiv',
       groups: 'Guruhlar',
       calendar: 'Dars jadvali',
       attendance: 'Davomat',
@@ -233,7 +234,7 @@ export const staffMessages = {
     reasons: { left: 'Ketdi', finished: 'Kursni tugatdi' },
     save: 'Guruhdan chiqarish',
     removeTitle: 'Xato yozilgan guruhdan olib tashlansinmi?',
-    removeText: 'Faqat toʻlov qilinmagan boʻlsa. Yozuv va hisobi arxivda saqlanadi.',
+    removeText: 'Faqat toʻlov qilinmagan boʻlsa. Yozuv va hisobi arxivga oʻtadi, qaytarsa boʻladi.',
     cancel: 'Bekor qilish',
   },
   /** Toʻlov oynasi (MS-07; T-131, T-560, FR-PAY-1/2, BR-12); qolgan matnlar — `payPanel`. */

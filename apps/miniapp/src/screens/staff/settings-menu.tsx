@@ -1,6 +1,7 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { type IconTone, ListItem, Section, ToneIcon } from '@lg/ui-tg';
 import {
+  Archive,
   Bell,
   Building2,
   CalendarOff,
@@ -18,7 +19,7 @@ import { Screen } from './form-kit.js';
 const c = t.staffSettings;
 
 export type SettingsTarget =
-  SettingsSection | 'cards' | 'notices' | 'holidays' | 'start' | 'debtReset';
+  SettingsSection | 'cards' | 'notices' | 'holidays' | 'archive' | 'start' | 'debtReset';
 
 interface Item {
   key: SettingsTarget;
@@ -37,6 +38,7 @@ const CENTER: readonly Item[] = [
   { key: 'notices', icon: Bell, tone: 'blue', title: t.staffNotices.title },
   { key: 'times', icon: Clock, tone: 'slate', title: c.sections.times },
   { key: 'holidays', icon: CalendarOff, tone: 'teal', title: c.holidays },
+  { key: 'archive', icon: Archive, tone: 'slate', title: t.archive.title },
   { key: 'start', icon: ListChecks, tone: 'violet', title: c.start },
 ];
 const RESET: Item = { key: 'debtReset', icon: Coins, tone: 'red', title: t.debtReset.title };

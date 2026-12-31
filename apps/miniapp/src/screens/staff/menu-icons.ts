@@ -1,4 +1,5 @@
 import {
+  Archive,
   Ban,
   BarChart3,
   BookOpen,
@@ -82,6 +83,7 @@ const ITEM_TONES: Record<StaffMenuKey, IconTone> = {
   approvals: 'green',
   forecasts: 'blue',
   audit: 'slate',
+  archive: 'slate',
   studentView: 'indigo',
   assistant: 'violet',
   help: 'amber',
@@ -112,6 +114,7 @@ export const STAFF_ICONS: Record<StaffMenuKey, LucideIcon> = {
   undelivered: MailWarning,
   botBlocked: Ban,
   audit: ScrollText,
+  archive: Archive,
   cash: Vault,
   addExpense: ShoppingCart,
   finance: ChartLine,
