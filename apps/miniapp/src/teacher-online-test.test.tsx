@@ -117,7 +117,9 @@ const open = async (...stub: Parameters<typeof stubOnline>) => {
   const calls = stubOnline(...stub);
   const wa = appWebApp();
   render(<App webApp={wa} clock={CLOCK} />);
-  await userEvent.click(await screen.findByRole('button', { name: t.tabs.tests }));
+  // Birinchi testda boʻlaklar sovuq yuklanadi — CI yuklamasida 5 s yetmaydi.
+  const tests = await screen.findByRole('button', { name: t.tabs.tests }, { timeout: 15_000 });
+  await userEvent.click(tests);
   const next = stub[0] ? '5-mavzu' : t.testsHub.new;
   await userEvent.click(await screen.findByRole('button', { name: new RegExp(next, 'u') }));
   const button = async (text: string) => {

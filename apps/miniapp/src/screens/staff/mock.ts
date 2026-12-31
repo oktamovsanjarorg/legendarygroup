@@ -67,6 +67,8 @@ export const APPROVALS: ApprovalRequest[] = [
       { label: 'Chegirma', value: '25% (limit 10%)' },
       { label: 'Oyiga', value: '−162 500 soʻm' },
     ],
+    student: { id: 's1', name: 'Aliyev Sardor', group: 'IELTS 6.0 — B1' },
+    discount: { enrollmentId: 'e1', percent: 25 },
     expiresAt: d('2026-11-14T08:00:00'),
   },
   {
@@ -79,6 +81,8 @@ export const APPROVALS: ApprovalRequest[] = [
       { label: 'Chek', value: 'LG-2026-000498' },
       { label: 'Summa', value: '650 000 soʻm' },
     ],
+    student: { id: 's2', name: 'Aliyeva Madina', group: 'IELTS 7.0 — B2' },
+    discount: null,
     expiresAt: d('2026-11-13T17:20:00'),
   },
 ];

@@ -47,12 +47,24 @@ describe('MS-34 Yordam (T-163)', () => {
     expect(inMoney.filter((x) => !names(menu.money).includes(x))).toEqual([]);
   });
 
-  it('savol bosilsa qadamlar ochiladi, yana bosilsa yopiladi', () => {
+  it('koʻp soʻraladigan savol bosilsa qadamlar oynada ochiladi', () => {
     render(<HelpView permissions={ROLE_PERMISSIONS.admin} />);
-    const q = screen.getByRole('button', { name: /Kassani qanday/ });
-    fireEvent.click(q);
+    const name = t.staffHelp.popularTitles.tolov;
+    fireEvent.click(screen.getByRole('button', { name }));
+    expect(screen.getByRole('dialog').textContent).toContain('«Toʻladi»');
+  });
+
+  it('boʻlim bosilsa savollari ochiladi; qidiruvda savollar darrov koʻrinadi', () => {
+    render(<HelpView permissions={ROLE_PERMISSIONS.admin} />);
+    expect(screen.queryByRole('button', { name: /Kassani qanday/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Pul' }));
+    fireEvent.click(screen.getByRole('button', { name: /Kassani qanday/ }));
     expect(screen.getByText(/sanalgan naqdni kiriting/)).toBeDefined();
-    fireEvent.click(q);
-    expect(screen.queryByText(/sanalgan naqdni kiriting/)).toBeNull();
+    cleanup();
+    render(<HelpView permissions={ROLE_PERMISSIONS.admin} />);
+    fireEvent.change(screen.getByPlaceholderText(t.staffHelp.search), {
+      target: { value: 'kassa' },
+    });
+    expect(screen.getByRole('button', { name: /Kassani qanday/ })).toBeDefined();
   });
 });

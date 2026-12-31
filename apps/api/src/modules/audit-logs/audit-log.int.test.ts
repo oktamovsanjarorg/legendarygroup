@@ -1,8 +1,9 @@
-import type {
-  AuditLogItem,
-  RoleCode,
-  StaffActivityItem,
-  SuspiciousActivityItem,
+import {
+  type AuditLogItem,
+  DEFAULT_BRANCH_ID,
+  type RoleCode,
+  type StaffActivityItem,
+  type SuspiciousActivityItem,
 } from '@lg/contracts';
 import {
   approvalRequests,
@@ -12,6 +13,7 @@ import {
   type Database,
   payments,
   seed,
+  students,
 } from '@lg/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
@@ -243,5 +245,43 @@ describe('T-404: Audit UI va shubhali harakatlar (FR-AUD-1, 2, 3)', () => {
     // 30 daqiqa bo'lishi kerak
     expect(testAdmin?.avgResponseTimeMinutes).toBe(30);
     expect(testAdmin?.avgResponseTimeFormatted).toBe('30 daq');
+  });
+});
+
+describe('Kim nima qildi: yozuv kimga tegishli va filtrlar (T-620)', () => {
+  it('yozuvda oʻquvchi ismi qaytadi; topilmasa — maydon yoʻq', async () => {
+    const [student] = await db
+      .insert(students)
+      .values({
+        branchId: DEFAULT_BRANCH_ID,
+        fullName: 'Sinov Oʻquvchi',
+        searchName: 'sinov oʻquvchi',
+      })
+      .returning({ id: students.id });
+    const [row] = await db
+      .insert(auditLogs)
+      .values({
+        actorId: adminUserId,
+        actorRole: 'admin',
+        action: 'student.update',
+        entity: 'student',
+        entityId: student!.id,
+        at: new Date('2026-11-13T10:00:00Z'),
+      })
+      .returning({ id: auditLogs.id });
+    const res = await call('GET', `audit/logs/${row!.id}`, directorToken);
+    expect(res.json<AuditLogItem>().subject).toEqual({
+      studentId: student!.id,
+      name: 'Sinov Oʻquvchi',
+      detail: null,
+    });
+    const list = await call('GET', 'audit/logs?action=course.', directorToken);
+    expect(list.json<AuditLogItem[]>().every((x) => x.subject === undefined)).toBe(true);
+  });
+
+  it('vergul bilan bir nechta amal boshlanishi', async () => {
+    const res = await call('GET', 'audit/logs?action=course.,billing.&limit=100', directorToken);
+    const actions = new Set(res.json<AuditLogItem[]>().map((x) => x.action.split('.')[0]));
+    expect([...actions].sort()).toEqual(['billing', 'course']);
   });
 });

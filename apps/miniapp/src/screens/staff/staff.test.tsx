@@ -1,10 +1,11 @@
 import { formatMoney, miniappMessages as t } from '@lg/i18n';
 import { TelegramProvider } from '@lg/ui-tg';
 import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { QUEUE } from './mock.js';
+import { ApprovalDecisionView } from './approvals.js';
+import { APPROVALS, QUEUE } from './mock.js';
 import { ReviewView } from './review.js';
 
 afterEach(cleanup);
@@ -121,5 +122,37 @@ describe('MS-06 Yana (T-545)', () => {
       'Qiziqqanlar, xodimlar, kassa va yana 5\u00a0ta',
     );
     expect(otherPreview(staffMenuFor(['cash.close']).other)).toBe(t.staffMore.items.cash);
+  });
+});
+
+describe('MS-03 qaror (T-620)', () => {
+  const discount = APPROVALS[0]!;
+  const som = (n: bigint) => formatMoney(n, { withCurrency: false });
+  const exact = { normalizer: (x: string) => x };
+
+  it('narx serverdagidek; asosiy tugmada foiz', () => {
+    const wa = createFakeWebApp();
+    const price = { before: '800000', after: '600000' };
+    wrap(
+      wa,
+      <ApprovalDecisionView r={discount} price={price} onApprove={vi.fn()} onReject={vi.fn()} />,
+    );
+    expect(screen.getByText(som(800_000n), exact)).toBeTruthy();
+    expect(screen.getByText(som(600_000n), exact)).toBeTruthy();
+    expect(wa.MainButton.params.text).toBe(`${t.approvals.grant} · 25%`);
+  });
+
+  it('rad etish — faqat tasdiqdan keyin, javob bilan', () => {
+    const onReject = vi.fn();
+    wrap(
+      createFakeWebApp(),
+      <ApprovalDecisionView r={discount} onApprove={vi.fn()} onReject={onReject} />,
+    );
+    fireEvent.change(screen.getByLabelText(t.approvals.reply), { target: { value: ' Yoʻq ' } });
+    fireEvent.click(screen.getByRole('button', { name: t.approvals.reject }));
+    expect(onReject).not.toHaveBeenCalled();
+    const sheet = screen.getByRole('dialog');
+    fireEvent.click(within(sheet).getByRole('button', { name: t.approvals.reject }));
+    expect(onReject).toHaveBeenCalledWith('Yoʻq');
   });
 });

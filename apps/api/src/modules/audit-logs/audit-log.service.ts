@@ -8,10 +8,14 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type { RequestUser } from '../auth/index.js';
 import { mapAuditLogRow, mapStaffStats, mapSuspiciousRow } from './audit-log.mappers.js';
 import { AuditLogRepository } from './audit-log.repository.js';
+import { AuditSubjects } from './audit-subjects.service.js';
 
 @Injectable()
 export class AuditLogService {
-  constructor(@Inject(AuditLogRepository) private readonly repo: AuditLogRepository) {}
+  constructor(
+    @Inject(AuditLogRepository) private readonly repo: AuditLogRepository,
+    @Inject(AuditSubjects) private readonly subjects: AuditSubjects,
+  ) {}
 
   async listAuditLogs(_actor: RequestUser, query: ListAuditLogsQuery): Promise<AuditLogItem[]> {
     const rows = await this.repo.findAuditLogs({
@@ -24,13 +28,15 @@ export class AuditLogService {
       limit: query.limit,
       offset: query.offset,
     });
-    return rows.map(mapAuditLogRow);
+    return this.subjects.attach(rows.map(mapAuditLogRow));
   }
 
   async getAuditLog(_actor: RequestUser, id: string): Promise<AuditLogItem> {
     const row = await this.repo.findAuditLog(id);
     if (!row) throw new NotFoundException();
-    return mapAuditLogRow(row);
+    const item = mapAuditLogRow(row);
+    const [found = item] = await this.subjects.attach([item]);
+    return found;
   }
 
   async listSuspiciousActivities(

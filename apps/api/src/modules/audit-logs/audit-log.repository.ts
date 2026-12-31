@@ -88,7 +88,9 @@ export class AuditLogRepository {
   async findAuditLogs(filter: AuditLogFilter): Promise<RawAuditLogRow[]> {
     const conditions = [];
     if (filter.actorId) conditions.push(eq(auditLogs.actorId, filter.actorId));
-    if (filter.action) conditions.push(like(auditLogs.action, `${filter.action}%`));
+    const prefixes = filter.action?.split(',').filter(Boolean) ?? [];
+    if (prefixes.length > 0)
+      conditions.push(or(...prefixes.map((x) => like(auditLogs.action, `${x}%`))));
     if (filter.entity) conditions.push(eq(auditLogs.entity, filter.entity));
     if (filter.hideLogins) conditions.push(notInArray(auditLogs.action, [...LOGIN_ACTIONS]));
     if (filter.from) conditions.push(gte(auditLogs.at, tashkentDayRange(filter.from).start));

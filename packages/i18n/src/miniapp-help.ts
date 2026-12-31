@@ -239,7 +239,15 @@ const helpSections: readonly HelpSection[] = [
 export const staffHelpMessages = {
   staffHelp: {
     title: 'Qoʻllanma',
-    search: 'Savol yoki soʻz boʻyicha qidirish',
+    popular: 'Koʻp soʻraladi',
+    popularTitles: {
+      'oquvchi-qoshish': 'Yangi oʻquvchi qoʻshish',
+      'ota-ona': 'Ota-onani botga ulash',
+      tolov: 'Toʻlov kiritish',
+      storno: 'Xato toʻlovni bekor qilish',
+    },
+    sectionsTitle: 'Boʻlimlar',
+    search: 'Nimani bilmoqchisiz?',
     clear: 'Tozalash',
     empty: 'Hech narsa topilmadi.',
     sections: helpSections,

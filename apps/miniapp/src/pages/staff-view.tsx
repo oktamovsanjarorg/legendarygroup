@@ -1,7 +1,6 @@
-import type { StaffViewKind, StudentListRow } from '@lg/contracts';
-import { miniappMessages as t } from '@lg/i18n';
+import type { StaffViewKind } from '@lg/contracts';
 import { errorText } from '@lg/ui-core';
-import { ActionSheet, ErrorState } from '@lg/ui-tg';
+import { ErrorState } from '@lg/ui-tg';
 import { useState } from 'react';
 import { useOpenView, useViewCandidates } from '../data/staff-view.js';
 import { StudentViewPicker } from '../screens/staff/student-view.js';
@@ -14,29 +13,22 @@ import { enterViewSession } from '../session/staff-view.js';
  */
 export function StaffViewPage() {
   const [q, setQ] = useState('');
-  const [picked, setPicked] = useState<StudentListRow | null>(null);
+  const [kind, setKind] = useState<StaffViewKind>('student');
   const list = useViewCandidates(q);
   const open = useOpenView();
-  const go = (view: StaffViewKind) => {
-    if (!picked) return;
-    const studentId = picked.id;
-    setPicked(null);
-    open.mutate({ studentId, view }, { onSuccess: enterViewSession });
-  };
-  const actions = [
-    { label: t.staffView.asStudent, onSelect: () => go('student') },
-    { label: t.staffView.asGuardian, onSelect: () => go('guardian') },
-  ];
   return (
     <>
       {open.isError && <ErrorState message={errorText(open.error)} onRetry={() => open.reset()} />}
-      <StudentViewPicker q={q} onQuery={setQ} rows={list.data} onPick={setPicked} />
-      <ActionSheet
-        open={picked !== null}
-        title={picked?.fullName ?? ''}
-        actions={actions}
-        cancelLabel={t.attendance.cancel}
-        onClose={() => setPicked(null)}
+      <StudentViewPicker
+        q={q}
+        onQuery={setQ}
+        kind={kind}
+        onKind={setKind}
+        rows={list.data}
+        onPick={(s) => {
+          if (!open.isPending)
+            open.mutate({ studentId: s.id, view: kind }, { onSuccess: enterViewSession });
+        }}
       />
     </>
   );

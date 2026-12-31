@@ -5,8 +5,7 @@ import { createFakeWebApp } from '@lg/ui-tg/testing';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { applyNotice } from '../../data/staff-notices.js';
-import { diffText } from '../../data/staff-audit.js';
-import { fieldLabel } from './audit.js';
+import { diffText, fieldLabel } from '../../data/audit-look.js';
 import { NoticesView } from './notices.js';
 import { settings } from './settings-mock.js';
 
