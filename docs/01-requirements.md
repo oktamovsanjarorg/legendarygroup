@@ -12,7 +12,7 @@ Har bir talab ID'ga ega (`FR-<modul>-<raqam>`). Vazifalar ([09-tasks.md](09-task
 - **FR-AUTH-4** JWT access (15 daq) + refresh token (30 kun, rotatsiya, httpOnly cookie, qayta ishlatilsa — barcha sessiyalar bekor).
 - **FR-AUTH-5** Bir foydalanuvchi bir nechta rolga ega bo'lishi mumkin (masalan Ustoz ham Ota-ona). Mini App rol tanlash ekrani.
 - **FR-AUTH-6** Bitta ota-onada bir nechta farzand; bitta farzandda bir nechta ota-ona (ota, ona).
-- **FR-AUTH-7** Sessiyalar ro'yxati va "barcha qurilmalardan chiqish".
+- **FR-AUTH-7** "Barcha qurilmalardan chiqish" (API). Sessiyalar ro'yxati sahifasi («Kompyuterdagi kirishlar») olib tashlandi (T-625, [ADR 0016](adr/0016-ishlatilmagan-bolimlar.md)).
 
 ## ORG — Tashkiliy tuzilma
 
@@ -32,6 +32,7 @@ Har bir talab ID'ga ega (`FR-<modul>-<raqam>`). Vazifalar ([09-tasks.md](09-task
 - **FR-STU-5** Qidiruv: ism, telefon, guruh bo'yicha; filtrlar (qarzdor, faol, arxiv).
 - **FR-STU-7** Taklif havolasi va QR (Q-147): oʻquvchining oʻzi, ota-onasi va butun guruh uchun; oʻquvchi qoʻshilgan zahoti va keyin kartada. Kattalashtirish, yuborish, nusxa, chop etish. Raqami bazadagi bilan bir xil boʻlsa — oʻzi ulanadi, boʻlmasa xodim bitta bosishda tasdiqlaydi. Havola bor har joyda QR ham boʻladi.
 - **FR-STU-6** O'quvchi odatda arxivlanadi (soft delete); arxivlangan o'quvchi ro'yxatlarda ko'rinmaydi (faqat «Arxiv» filtri). ⚠️ Arxivdagi, pul tarixi (hisob, to'lov, ledger, chek so'rovi, eslatma) yo'q o'quvchini Director butunlay o'chira oladi (`student.delete`, Q-124); pul tarixi bo'lsa — o'chirilmaydi, arxivda qoladi. **2026-12-29 (egasi, T-568):** ilovada «Butunlay o'chirish» tugmasi yo'q — hech narsa butunlay o'chmaydi, faqat arxivga; «Arxivdan chiqarish» qoladi.
+  Arxivga o'tgan yoki o'chirilgan yozuvlar «Arxiv» sahifasida ko'rinadi va qaytariladi (T-605).
   Guruhda turgan (chiqish sanasi bugundan keyin yoki yoʻq) oʻquvchi arxivlanmaydi — avval guruhdan chiqariladi (Q-93).
 
 ## ATT — Davomat
@@ -54,7 +55,7 @@ Har bir talab ID'ga ega (`FR-<modul>-<raqam>`). Vazifalar ([09-tasks.md](09-task
 - **FR-GRD-4a** **Titul kodi (ustoz kodi)** (titul varaq uchun): har ustozning o'z kod bazasi — 3 xonali kod (1–999). O'quvchi guruhga yozilganda guruhning asosiy ustozidagi bo'sh kod **o'zi beriladi** (T-554, Q-146): direktor va administrator uni «Yangi o'quvchi» formasida, guruhga yozishda va o'quvchi kartasida ko'radi va o'zgartira oladi, ustoz — o'z guruhida; tegilmasa taklif qilingani saqlanadi. Band kod yozilsa — kimniki va bo'sh kod aytiladi. Bor kod o'zi hech qachon o'zgarmaydi; bir ustozda kod takrorlanmaydi, turli ustozlarda bir xil kod bo'lishi mumkin. Excel shabloni va importi testni yaratgan ustozning kodlari bilan ishlaydi (titul skaneri qo'shgan nollar — `007` — mos keladi); kod berilmagan o'quvchi — umumiy raqam (`LG-10001`) bilan (T-128, Q-92).
 - **FR-GRD-5** Guruh reytingi, o'quvchi progress grafigi.
 - **FR-GRD-6** Test natijasi e'lon qilinganda ota-onaga xabar.
-- **FR-GRD-7** **Savol-javob** (ogʻzaki soʻrov, T-319): ustoz guruh uchun mavzuni oʻzi yozadi (sana — odatda dars kuni) va har oʻquvchiga «Oʻtdi» / «Oʻtmadi» belgisini qoʻyadi (qatnashmagan — belgisiz), ixtiyoriy qisqa izoh. Natija oʻquvchi va ota-ona «Natijalar»ida, guruh jurnali va oʻquvchi hisobotida («savol-javob 7/9»), haftalik/oylik ota-ona xulosasida koʻrinadi (BR-48).
+- **FR-GRD-7** ~~Savol-javob (ogʻzaki soʻrov)~~ — olib tashlandi (T-625). BR-48 tarixiy yozuvlarga tegishli.
 
 ## PAY — To'lovlar
 
@@ -67,7 +68,7 @@ Har bir talab ID'ga ega (`FR-<modul>-<raqam>`). Vazifalar ([09-tasks.md](09-task
 - **FR-PAY-7** Qarzdorlar ro'yxati, avtomatik eslatmalar: to'lov muddatidan 3 kun oldin, muddat kuni, 3/7 kun o'tganda.
 - **FR-PAY-8** Chek raqami ketma-ket va o'zgarmas (`LG-2026-000123`), chekda QR kod — tekshirish sahifasiga (haqiqiyligini tasdiqlash).
 - **FR-PAY-9** To'lov yozuvi o'chirilmaydi — faqat "bekor qilish" (storno) yozuvi bilan, sabab va audit.
-- **FR-PAY-10** Kassa: kunlik yopish (naqd summa sanaladi va tizimdagi bilan solishtiriladi).
+- **FR-PAY-10** ~~Kassa: kunlik yopish~~ — sahifa olib tashlandi (T-625). Naqd toʻlov kiritish va tushum hisobotlari qoladi.
 
 ## SAL — Ustoz oyligi
 
@@ -86,7 +87,7 @@ Har bir talab ID'ga ega (`FR-<modul>-<raqam>`). Vazifalar ([09-tasks.md](09-task
 ## RPT — Ota-onaga hisobotlar va bildirishnomalar
 
 - **FR-RPT-1** Darhol: kelmadi, kech qoldi, baho (ixtiyoriy, sozlanadi), to'lov tasdiqlandi/rad etildi, chek, test natijasi.
-- **FR-RPT-2** Haftalik (standart — yakshanba 19:00; kun markaz bo'yicha bitta, Sozlamalarda, T-568): har farzand bo'yicha — davomat (x/y), o'rtacha baho, ustoz izohlari, to'lov holati. Ma'lumoti yo'q qator (uy vazifasi/faollik o'rtachasi yo'q yoki 0, davrda dars yo'q, oylikda test yo'q) xabarda, PDF'da umuman chiqmaydi (T-579); ota-ona va o'quvchi ilovasida o'rtacha 0 o'rniga «—». To'lov holati (T-580): «Qarzdorlik» faqat muddati o'tgan hisobga; muddati kelmagani — summa va «… gacha». Xabarda havola matni yo'q — ilovani tugma ochadi. Haftada na dars, na baho (test, savol-javob), na izoh bo'lsa haftalik xulosa yuborilmaydi (faqat to'lov qolgan xabar ketmaydi); boshqa farzandniki ketaveradi (T-587).
+- **FR-RPT-2** Haftalik (standart — yakshanba 19:00; kun markaz bo'yicha bitta, Sozlamalarda, T-568): har farzand bo'yicha — davomat (x/y), o'rtacha baho, ustoz izohlari, to'lov holati. Ma'lumoti yo'q qator (uy vazifasi/faollik o'rtachasi yo'q yoki 0, davrda dars yo'q, oylikda test yo'q) xabarda, PDF'da umuman chiqmaydi (T-579); ota-ona va o'quvchi ilovasida o'rtacha 0 o'rniga «—». To'lov holati (T-580): «Qarzdorlik» faqat muddati o'tgan hisobga; muddati kelmagani — summa va «… gacha». Xabarda havola matni yo'q — ilovani tugma ochadi. Haftada na dars, na baho (test), na izoh bo'lsa haftalik xulosa yuborilmaydi (faqat to'lov qolgan xabar ketmaydi); boshqa farzandniki ketaveradi (T-587).
 - **FR-RPT-3** Oylik (oyning oxirgi kuni 18:00, Toshkent vaqti): yuqoridagilar + test natijalari, dinamika grafigi (rasm yoki Mini App havolasi), PDF versiya. Guruhdagi o'rni ota-onaga ko'rsatilmaydi (Q-42). Sarlavhada oy nomi, oydagi hamma e'lon qilingan test (5 tadan ko'pi — «va yana N ta»); aytadigan ma'lumot bo'lmagan farzand uchun oylik xabar yuborilmaydi (T-580). Oxirgi, ota-onaga ko'rinadigan ustoz izohi «📝 Ustoz izohi: …» qatori bo'lib chiqadi (bo'lmasa qator yo'q, ichki izoh hech qachon); oylik xabar va PDF'da to'lov yo'q (T-587).
 - **FR-RPT-4** Kimga qanday xabar borishi — markaz bo'yicha **bitta** sozlama (xabar turi × o'quvchi / ota-ona), faqat Director (`settings.manage`), BR-54, T-568. O'quvchi va ota-onaning shaxsiy sozlamasi yo'q (T-265/T-266 bekor). Xodim o'quvchi kartochkasida «Xabar oladi» (`student_guardians.notify`) belgisini o'chirsa — o'sha ota-onaga shu o'quvchi bo'yicha hech qanday xabar bormaydi (davomat, to'lov, eslatma, e'lon — bitta qoida, T-191).
 - **FR-RPT-5** Ommaviy e'lon: Admin/Director tanlangan guruh(lar) ota-onalariga xabar yuboradi (rasm/fayl bilan), yetkazilish statistikasi.
@@ -111,17 +112,12 @@ Har bir talab ID'ga ega (`FR-<modul>-<raqam>`). Vazifalar ([09-tasks.md](09-task
 - **FR-TST-6** Ustozga savol tahlili: qiyinlik, diskriminatsiya, chalgʻituvchi variantlar, «Eng qiyin 5 savol»; Excel/PDF.
 - **FR-TST-7** Qogʻoz test: ustoz oʻquvchi javoblarini qator qilib yoki Excel bilan kiritadi — xuddi shunday baholanadi.
 
-## DASH — Statistika, prognoz, monitoring
+## DASH — Statistika va monitoring
 
 - **FR-DASH-1** Director bosh sahifasi: bugungi/oylik tushum, qarz jami, faol o'quvchilar, davomat %, yangi/ketgan o'quvchilar, to'lov tasdiqlash navbati soni.
 - **FR-DASH-2** Hisobotlar: daromad (oy, kurs, guruh, ustoz bo'yicha), qarzdorlik yoshi (aging), davomat (guruh/ustoz), o'quvchi oqimi (cohort), lid konversiyasi, ustoz samaradorligi (davomat, o'quvchi saqlash, natija o'sishi).
-- **FR-DASH-3** **Prognozlar:**
-  - keyingi 1–3 oy tushum prognozi (faol enrollment × narx × tarixiy yig'ilish koeffitsienti);
-  - **ketish xavfi (churn risk)** — davomat pasayishi, kech to'lov, baho pasayishi asosida ball (0–100), "xavfli o'quvchilar" ro'yxati;
-  - qarzni undirish ehtimoli;
-  - guruh to'lishi prognozi.
-  - v1 — qoidaviy/statistik model (izohlanadigan); v2 — ML (yetarli tarix to'plangach).
-- **FR-DASH-4** Excel/PDF eksport har bir hisobotdan.
+- **FR-DASH-3** ~~Prognozlar (tushum, ketish xavfi, undirish, guruh toʻlishi)~~ — olib tashlandi (T-625).
+- **FR-DASH-4** Excel/PDF eksport har bir hisobotdan; Mini App'da fayl bot chatiga keladi.
 - **FR-DASH-5** Mini App'da Director uchun ixcham dashboard.
 
 ## AUD — Administrator nazorati

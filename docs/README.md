@@ -24,6 +24,7 @@
 | —   | [ux/screens.md](ux/screens.md)                     | Ekranlar xaritasi (ID), FR qamrovi, oqimlar, deep link'lar                         |
 | 12  | [12-ai-playbook.md](12-ai-playbook.md)             | AI agent ish tartibi: prompt shablonlari, kod tuzilishi, qaror qoidalari           |
 | —   | [redesign/](redesign/README.md)                    | To'liq reja (2026-12): audit, hamma ish to'lqinlarda, savollar, redesign, maketlar |
+| —   | [manuals/](manuals/)                               | Har rol uchun bir sahifalik yoʻriqnoma                                             |
 | —   | [../CLAUDE.md](../CLAUDE.md)                       | Kod yozuvchi AI agentlar uchun qat'iy qoidalar                                     |
 | —   | [adr/](adr/)                                       | Arxitektura qarorlari jurnali (ADR)                                                |
 | —   | [plan-2026-12.md](plan-2026-12.md)                 | Reja: Xabarlar, ota-ona/oʻquvchi rejimlari, oʻz onlayn test tizimi (UI/UX bilan)   |
