@@ -82,6 +82,7 @@
 ## G. Baholar va testlar
 
 - **BR-33** Guruh sozlamasi: baho shkalasi (`0–5` standart, yoki `0–100`), baholanadigan turlar (uy vazifasi, faollik).
+- **BR-33b** O'rtacha baho bitta shkalada — o'sha shkalada. O'quvchi (yoki ustoz) 5 va 100 ballik guruhda birga bo'lsa — hammasi 100 ballikka keltirib o'rtacha olinadi (4 → 80). Ustoz samaradorligi — doim 100 ballikda.
 - **BR-33a** Shkala o'zgartirilsa (Admin/Director, `group.manage`) guruhning saqlangan baholari shu tranzaksiyada yangi shkalaga o'tkaziladi: `round(baho × yangi_max / eski_max)`, yarim — yuqoriga (0–5 → 0–100: ×20; 0–100 → 0–5: 87 → 4). Audit `grade.rescale` (eski/yangi shkala, baholar soni). Shkala o'zgarmasa baholarga tegilmaydi (qayta yuborish xavfsiz).
 - **BR-34** Test bali `0..max_score`; foiz = ball / max × 100.
 - **BR-35** Excel import: oʻquvchi moslashtirish (`createStudentMatcher`; ilova va bot — bitta mexanizm). Kod (titul kodi — testni yaratgan va guruhning asosiy ustoziniki, yoki umumiy raqam) va F.I.Sh birga solishtiriladi. Hamma koʻrinadigan faol oʻquvchi guruhidan qatʼi nazar **bitta** qidiruvda qaraladi (egasi 2026-12-30, T-593: «aniq ku»).

@@ -2088,6 +2088,7 @@ keyin kerak boʻlsa qaytadi. Eski havolalar bosh sahifaga ochiladi; `/tickets` �
 - **Ruxsat:** `billing.view` olib qoʻyilgan xodimda oʻquvchi kartasi ochilmasdi — endi ochiladi, puli koʻrinmaydi; pulga oid ruxsati yoʻq xodimga bosh sahifada bugungi tushum chiqmaydi.
 - **Bir xillik:** «Qarzdorlar» hisobotlarda ham shu nom; oylikda «xodim» (administrator ham bor); doimiy oylikda «Hamma guruhlari» yozilmaydi; topilmagan chek tushuntiriladi; «Yangi test → Yozaman» umumiy uslubda.
 - **Kompyuter:** boʻlak tugmalarida («Gaplashildi 1», «Oʻquvchilar 8») yozuv endi ikki qatorga tushmaydi — tugma eni yozuviga qarab.
+- **Oʻrtacha baho (BR-33b):** oʻquvchi 5 va 100 ballik guruhda birga oʻqisa, ota-ona hisobotida va ustoz samaradorligida shkalalar aralashib ketardi — endi 100 ballikka keltiriladi (`grade-scale.int.test.ts`).
 - Testlar: `sheet-back.test.tsx`, `student-card-flow.test.tsx`, `money-access-flow.test.tsx`.
 
 ### ✅ T-627 · Qisqa qoʻllanma (egasi, 2026-12-31)

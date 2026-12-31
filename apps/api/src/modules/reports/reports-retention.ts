@@ -2,6 +2,7 @@ import {
   attendance,
   type Database,
   enrollments,
+  gradeOf100Sql,
   grades,
   groupTeachers,
   groups,
@@ -107,7 +108,7 @@ async function teacherGrades(db: Database, branchId: string, filter: DateFilter)
   const rows = await db
     .select({
       teacherId: lessons.teacherId,
-      avg: sql<number>`avg(${grades.value})::float`,
+      avg: sql<number>`avg(${gradeOf100Sql})::float`,
     })
     .from(grades)
     .innerJoin(lessons, eq(lessons.id, grades.lessonId))

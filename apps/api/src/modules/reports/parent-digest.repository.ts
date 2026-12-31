@@ -1,8 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
   attendance,
+  averageGradeSql,
   type Database,
   grades,
+  groups,
   guardians,
   invoiceOutstandingSql,
   invoices,
@@ -92,10 +94,11 @@ export class ParentDigestRepository {
   ): Promise<number | null> {
     const [row] = await this.db
       .select({
-        avgGrade: sql<number | null>`round(avg(${grades.value})::numeric, 1)::float`,
+        avgGrade: averageGradeSql,
       })
       .from(grades)
       .innerJoin(lessons, eq(lessons.id, grades.lessonId))
+      .innerJoin(groups, eq(groups.id, lessons.groupId))
       .where(
         and(
           eq(grades.studentId, studentId),
