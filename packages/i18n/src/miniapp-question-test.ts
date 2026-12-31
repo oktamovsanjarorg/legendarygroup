@@ -3,8 +3,7 @@ export const questionTestMessages = {
   questionTest: {
     fromWord: 'Word yoki Exceldan yuklash',
     templateHint: 'Namunasi botga yuboriladi',
-    importHint:
-      'Excel (.xlsx), CSV yoki Word (.docx) fayl. Excel: Savol | A | B | C | D | Toʻgʻri | Ball. Word: «1. savol», «A) variant», oxirida «Javoblar: 1-A 2-C».',
+    importHint: 'Excel, CSV yoki Word. Excel: Savol | A | B | C | D | Toʻgʻri | Ball',
     name: 'Test nomi',
     namePlaceholder: 'Masalan: 5-mavzu boʻyicha test',
     pickFile: 'Fayl tanlash',

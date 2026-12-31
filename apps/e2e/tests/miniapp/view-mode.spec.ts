@@ -21,11 +21,8 @@ async function login(page: Page, tgId: string, name: string) {
 
 /** C-06 tanishtiruv: tugma yozuvi chiqishi kutiladi — sekin serverda bosish boʻshga ketmasin. */
 async function skipIntro(page: Page): Promise<void> {
-  for (const [i] of m.intro.staff.entries()) {
-    const next = i === m.intro.staff.length - 1 ? m.intro.start : m.intro.next;
-    await expect.poll(() => mainButtonText(page), { timeout: 20_000 }).toBe(next);
-    await clickMainButton(page);
-  }
+  await expect.poll(() => mainButtonText(page)).toBe(m.intro.start);
+  await clickMainButton(page);
 }
 
 /** «Yana» → «Boshqa imkoniyatlar» (T-545) → «Oʻquvchi va ota-ona koʻzi bilan». */

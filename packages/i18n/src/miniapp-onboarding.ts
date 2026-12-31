@@ -5,8 +5,7 @@ export const onboardingMessages = {
     hint: 'Ism va familiyangizni yozing, keyin raqamingizni ulashing. Login va parol kerak emas.',
     /** T-229: havolasiz kelgan — oʻquvchi; ota-ona — farzandi yuborgan havola orqali. */
     fullName: 'Ism va familiya',
-    fullNameHint:
-      'Hujjatdagidek, masalan: Dilnura Allayarova. Ota-onalar farzandi yoki ustoz yuborgan havola orqali ulanadi.',
+    fullNameHint: 'Masalan: Dilnura Allayarova.',
     pendingTitle: 'Soʻrov ustozga yuborildi',
     pendingHint: 'Ustoz tasdiqlagach, ilova shu yerda ochiladi.',
     typeOther: '✍️ Boshqa raqamni yozish',

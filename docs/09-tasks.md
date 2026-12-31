@@ -2089,3 +2089,9 @@ keyin kerak boʻlsa qaytadi. Eski havolalar bosh sahifaga ochiladi; `/tickets` �
 - **Bir xillik:** «Qarzdorlar» hisobotlarda ham shu nom; oylikda «xodim» (administrator ham bor); doimiy oylikda «Hamma guruhlari» yozilmaydi; topilmagan chek tushuntiriladi; «Yangi test → Yozaman» umumiy uslubda.
 - **Kompyuter:** boʻlak tugmalarida («Gaplashildi 1», «Oʻquvchilar 8») yozuv endi ikki qatorga tushmaydi — tugma eni yozuviga qarab.
 - Testlar: `sheet-back.test.tsx`, `student-card-flow.test.tsx`, `money-access-flow.test.tsx`.
+
+### ✅ T-627 · Qisqa qoʻllanma (egasi, 2026-12-31)
+
+Har rolga koʻpi bilan 8 ish: menyudagi nomi, bitta gap va sahifani ochadigan tugma (MS-34, W-36).
+Birinchi kirishdagi tanishtiruv — bitta ekran, veb-panel tanishtiruvi olib tashlandi. Ikki qatordan
+uzun tushuntirishlar qisqardi; pul va qaytarib boʻlmaydigan ish haqidagi ogohlantirishlar qoldi.

@@ -202,8 +202,7 @@ export const teacherMessages = {
     grades: '{n} ta baho qoʻyildi',
     noGrades: 'Baho qoʻyilmadi',
     comments: '{n} ta izoh yozildi',
-    notify:
-      'Kelmaganlarning sababini bot ota-ona va oʻquvchidan soʻraydi. {time} gacha «keldi» qilsangiz, soʻralmaydi.',
+    notify: 'Bot sababini soʻraydi — {time} gacha «keldi» qilsangiz, soʻramaydi.',
     /** BR-30: guruh nomi tagidagi qator. */
     attendanceClosed: 'Davomat yopilgan',
     attendanceFuture: 'Dars hali boʻlmagan',

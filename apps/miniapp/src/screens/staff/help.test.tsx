@@ -1,70 +1,36 @@
 import { ROLE_PERMISSIONS } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { staffMenuFor } from '../../data/staff-menu.js';
-import { afterEach, describe, expect, it } from 'vitest';
-import { helpFor } from '../../data/staff-help.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { HELP_LIMIT, HELP_ORDER, helpFor } from '../../data/staff-help.js';
+import { STAFF_MENU } from '../../data/staff-menu.js';
+import { createAppRouter } from '../../router.js';
 import { HelpView } from './help.js';
 
 afterEach(cleanup);
-const ids = (role: 'admin' | 'director', q = '') =>
-  helpFor(ROLE_PERMISSIONS[role], q).flatMap((s) => s.items.map((i) => i.id));
+const keys = (role: 'admin' | 'director') => helpFor(ROLE_PERMISSIONS[role]).map((x) => x.key);
 
-describe('MS-34 Yordam (T-163)', () => {
-  it('ruxsatga qarab: Adminda oylik, sozlama, xodim savollari yoʻq', () => {
-    expect(ids('director')).toEqual(expect.arrayContaining(['oylik', 'sozlama', 'xodim']));
-    for (const id of ['oylik', 'sozlama', 'xodim', 'moliya'])
-      expect(ids('admin')).not.toContain(id);
+describe('MS-34 Qoʻllanma (T-163, T-627)', () => {
+  it('har rolga koʻpi bilan 8 ta; ruxsati yoʻq ish chiqmaydi', () => {
+    for (const role of ['admin', 'director'] as const) expect(keys(role)).toHaveLength(HELP_LIMIT);
+    for (const key of ['finance', 'payroll', 'people']) expect(keys('admin')).not.toContain(key);
+    expect(helpFor(['lead.manage']).map((x) => x.key)).toEqual(['leads']);
+    expect(helpFor([])).toEqual([]);
   });
 
-  it("qidiruv ikki yozuvda bir xil (o' va oʻ); topilmasa — boʻsh", () => {
-    expect(ids('director', "to'lov")).toEqual(ids('director', 'toʻlov'));
-    expect(ids('director', "to'lov").length).toBeGreaterThan(0);
-    expect(ids('director', 'xyzxyz')).toEqual([]);
+  it('har ish — menyudagi band, tugma ochadigan yoʻl bor', () => {
+    const routes = Object.keys(createAppRouter().routesByPath).map((x) => x.replace(/\/$/, ''));
+    for (const key of HELP_ORDER) {
+      const item = STAFF_MENU.find((i) => i.key === key);
+      expect(routes, key).toContain(item?.to);
+    }
   });
 
-  it('tashqi saytga yoʻl koʻrsatilmaydi (Q-99)', () => {
-    const text = JSON.stringify(t.staffHelp.sections);
-    expect(text).not.toMatch(/https?:|web panel|boshqaruv panel/i);
-  });
-
-  it('T-545: yoʻllar hozirgi menyuga mos — «Yana», «Boshqa imkoniyatlar» va «Moliya» bandlari', () => {
-    const steps = t.staffHelp.sections.flatMap((s) => s.items.flatMap((i) => i.steps));
-    const text = steps.join(' ');
-    expect(text).not.toMatch(/«Menyu»|Murojaat|☰|Boshqa boʻlimlar/);
-    const menu = staffMenuFor(ROLE_PERMISSIONS.director);
-    const names = (items: readonly { key: keyof typeof t.staffMore.items }[]) =>
-      items.map((i) => t.staffMore.items[i.key] as string);
-    const more = names(menu.more.flatMap((g) => g.items));
-    const other = names(menu.other.flat());
-    const via = (re: RegExp) => [...text.matchAll(re)].map((x) => x[1] ?? '');
-    const inOther = via(/«Yana» → «Boshqa imkoniyatlar»(?: → |da )«([^»]+)»/g);
-    const inMore = via(/«Yana» → «([^»]+)»/g).filter((x) => x !== t.staffMore.other);
-    const inMoney = via(/«Moliya» → «([^»]+)»/g);
-    expect([inOther.length, inMore.length, inMoney.length].every((n) => n > 2)).toBe(true);
-    expect(inOther.filter((x) => !other.includes(x))).toEqual([]);
-    expect(inMore.filter((x) => !more.includes(x))).toEqual([]);
-    expect(inMoney.filter((x) => !names(menu.money).includes(x))).toEqual([]);
-  });
-
-  it('koʻp soʻraladigan savol bosilsa qadamlar oynada ochiladi', () => {
-    render(<HelpView permissions={ROLE_PERMISSIONS.admin} />);
-    const name = t.staffHelp.popularTitles.tolov;
-    fireEvent.click(screen.getByRole('button', { name }));
-    expect(screen.getByRole('dialog').textContent).toContain('«Toʻladi»');
-  });
-
-  it('boʻlim bosilsa savollari ochiladi; qidiruvda savollar darrov koʻrinadi', () => {
-    render(<HelpView permissions={ROLE_PERMISSIONS.admin} />);
-    expect(screen.queryByRole('button', { name: /Chegirma qanday/ })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Pul' }));
-    fireEvent.click(screen.getByRole('button', { name: /Chegirma qanday/ }));
-    expect(screen.getByText(/oʻquvchi kartasi/)).toBeDefined();
-    cleanup();
-    render(<HelpView permissions={ROLE_PERMISSIONS.admin} />);
-    fireEvent.change(screen.getByPlaceholderText(t.staffHelp.search), {
-      target: { value: 'chegirma' },
-    });
-    expect(screen.getByRole('button', { name: /Chegirma qanday/ })).toBeDefined();
+  it('nomi menyu bilan bir xil; bosilsa oʻsha sahifa ochiladi', () => {
+    const onOpen = vi.fn();
+    render(<HelpView permissions={ROLE_PERMISSIONS.admin} onOpen={onOpen} />);
+    fireEvent.click(screen.getByText(t.staffMore.items.pay));
+    expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ to: '/staff/pay' }));
+    expect(screen.getByText(t.staffHelp.tasks.pay)).toBeDefined();
   });
 });

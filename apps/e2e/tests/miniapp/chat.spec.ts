@@ -16,7 +16,7 @@ async function login(page: Page, id: string, startParam: string) {
 async function untilVisible(page: Page, testId: string) {
   await expect(async () => {
     const text = await mainButtonText(page);
-    if (text === m.intro.next || text === m.intro.start) await clickMainButton(page);
+    if (text === m.intro.start) await clickMainButton(page);
     await expect(page.getByTestId(testId)).toBeVisible({ timeout: 500 });
   }).toPass();
 }

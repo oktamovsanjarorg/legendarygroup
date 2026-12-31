@@ -69,8 +69,7 @@ export const studentMessages = {
   /** T-222: ota-onani havola bilan taklif qilish (oʻquvchi profili va xodim kartochkasi). */
   guardianInvite: {
     studentSection: 'Ota-onam',
-    studentHint:
-      'Ota-onangiz QR rasmga telefon kamerasini tutadi yoki siz yuborgan havolani ochadi — raqamini ulashib, davomat va baholaringizni koʻradi.',
+    studentHint: 'Ota-onangiz QR yoki havola orqali ulanadi.',
     shareText:
       'Legendary Group ilovasiga ulaning — davomat, baholar va toʻlovlar bir joyda. Telefon raqamingizni ulashing, boʻldi.',
   },
@@ -82,7 +81,7 @@ export const studentMessages = {
     lockedTitle: 'Natijangizni koʻrish uchun ota-onangizni ulang',
     hint: 'Baholar, reyting va test natijalari ota-onangiz ulanishi bilan ochiladi.',
     steps:
-      '1. «Ota-onamni ulash»ni bosing va havolani ota-onangizga yuboring.\n2. Ota-onangiz havolani ochib, telefon raqamini ulashadi.\n3. Shu yerga qaytib «Tekshirish»ni bosing.',
+      '1. Havolani ota-onangizga yuboring.\n2. Ular raqamini ulashadi.\n3. «Tekshirish»ni bosing.',
     action: 'Ota-onamni ulash',
     check: 'Tekshirish',
     notYet: 'Hali ulanmagan. Ota-onangiz havolani ochib, raqamini ulashishi kerak.',

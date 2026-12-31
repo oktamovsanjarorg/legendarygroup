@@ -54,10 +54,6 @@ export const errorMessages = {
   UPLOAD_NOT_FOUND: 'Yuklash muddati tugagan. Faylni qayta tanlang.',
   INVALID_INIT_DATA: 'Telegram maʼlumotlari tasdiqlanmadi. Ilovani bot orqali qayta oching.',
   INVALID_CONTACT: 'Raqamni tasdiqlab boʻlmadi. Oʻzingizning raqamingizni qayta ulashing.',
-  ASSISTANT_DISABLED: 'Yordamchi hali yoqilmagan. Direktor tizim sozlamasida yoqishi kerak.',
-  ASSISTANT_UNAVAILABLE: 'Yordamchi hozir javob bera olmadi. Birozdan keyin qayta soʻrang.',
-  ASSISTANT_REFUSED: 'Bu savolga javob bera olmayman. Markaz boshqaruvi boʻyicha soʻrang.',
-  ASSISTANT_TOO_COMPLEX: 'Savol juda murakkab chiqdi. Uni qisqaroq, bitta ishga boʻlib soʻrang.',
   TELEGRAM_NOT_LINKED:
     'Telegram akkauntingiz hali tizimda yoʻq. Ilovada «📱 Raqamni ulashish»ni bosing.',
   NON_DELEGABLE_PERMISSION:
@@ -153,9 +149,6 @@ export const errorMessages = {
   GRADE_SCALE_EXCEEDED: 'Kiritilgan baho guruh baholash shkalasidan oshib ketdi.',
   GRADE_KIND_NOT_ALLOWED: 'Ushbu guruhda bu baho turi yoqilmagan.',
   GRADE_FUTURE: 'Dars hali boʻlmagan — baho dars kunidan qoʻyiladi.',
-  ORAL_WINDOW_CLOSED:
-    'Savol-javob natijasini 3 kun ichida kiritish yoki oʻzgartirish mumkin. Endi — faqat administrator.',
-  ORAL_DATE_IN_FUTURE: 'Savol-javob sanasi kelajakda boʻlmaydi.',
   DUPLICATE_STUDENT: 'Bitta oʻquvchi roʻyxatda ikki marta kelgan.',
   TEST_NOT_FOUND: 'Test topilmadi.',
   TEST_ALREADY_PUBLISHED: 'Eʼlon qilingan testni tahrirlab boʻlmaydi.',
@@ -234,7 +227,6 @@ export const errorMessages = {
   CASH_DATE_IN_FUTURE: 'Kelajak kun kassasini yopib boʻlmaydi.',
   CASH_DIFF_NOTE_REQUIRED: 'Sanalgan summa farq qiladi — sababini izohda yozing.',
   EXPENSE_DATE_IN_FUTURE: 'Xarajat sanasi bugundan keyin boʻlishi mumkin emas.',
-  TICKET_CLOSED: 'Murojaat yopilgan. Javob yozish uchun avval qayta oching.',
   NO_TELEGRAM: 'Foydalanuvchi Telegram botga ulanmagan — avval botga ulanishi kerak.',
   CHAT_UNREACHABLE: 'Bu odam botga ulanmagan yoki botni bloklagan — xabar yetib bormaydi.',
   PARENT_REQUIRED: 'Natijangizni koʻrish uchun ota-onangizni ulang.',

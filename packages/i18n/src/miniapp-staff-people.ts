@@ -33,7 +33,7 @@ export const staffPeopleMessages = {
     salary: 'Oyligi',
     duty: 'Vazifasi',
     howTitle: 'Xodim qanday kiradi',
-    how: 'Markaz ilovasini (bot menyusi) ochib «📱 Raqamni ulashish»ni bosadi. Parol kerak emas. Telegramdagi raqami shu yerdagi raqam bilan bir xil boʻlishi shart.',
+    how: 'Ilovani ochib, shu yerdagi raqamini ulashadi.',
     botLink: 'Bot havolasi',
     copy: 'Nusxalash',
     copied: 'Nusxalandi',
