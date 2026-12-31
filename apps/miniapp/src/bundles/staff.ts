@@ -73,13 +73,16 @@ export {
   StaffGroupsPage,
   StaffGroupTeacherPage,
 } from '../pages/staff-groups.js';
-export { StaffLeadPage, StaffLeadsPage } from '../pages/staff-leads.js';
+export {
+  StaffLeadLostPage,
+  StaffLeadPage,
+  StaffLeadsPage,
+  StaffLeadTrialPage,
+} from '../pages/staff-leads.js';
 export {
   StaffLeadConvertPage,
   StaffLeadEditPage,
-  StaffLeadLostPage,
   StaffLeadNewPage,
-  StaffLeadTrialPage,
 } from '../pages/staff-lead-forms.js';
 export { StaffLinkApprovePage, StaffLinkRejectPage } from '../pages/staff-links.js';
 export {
