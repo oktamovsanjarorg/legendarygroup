@@ -4,6 +4,12 @@ import { SCHEDULE, WEEK } from './mock-more.js';
 import { ScheduleView } from './schedule.js';
 
 const noop = () => undefined;
+const CLOCK = {
+  today: '2026-11-12',
+  now: Date.parse('2026-11-12T09:30:00+05:00'),
+  onWeek: noop,
+  onToday: noop,
+};
 const meta: Meta = {
   title: 'miniapp/Ustoz/MT-09 Jadval',
   decorators: [
@@ -21,6 +27,7 @@ export const Default: Story = {
   tags: ['primary'],
   render: () => (
     <ScheduleView
+      {...CLOCK}
       week={WEEK}
       selected="2026-11-12"
       lessons={SCHEDULE}
@@ -31,13 +38,21 @@ export const Default: Story = {
 };
 export const EmptyDay: Story = {
   render: () => (
-    <ScheduleView week={WEEK} selected="2026-11-15" lessons={[]} onSelect={noop} onOpen={noop} />
+    <ScheduleView
+      {...CLOCK}
+      week={WEEK}
+      selected="2026-11-15"
+      lessons={[]}
+      onSelect={noop}
+      onOpen={noop}
+    />
   ),
 };
 export const Offline: Story = {
   render: () => (
     <OfflineFrame>
       <ScheduleView
+        {...CLOCK}
         week={WEEK}
         selected="2026-11-12"
         lessons={SCHEDULE}
