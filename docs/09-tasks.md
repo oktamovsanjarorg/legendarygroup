@@ -2025,3 +2025,9 @@
 - **Sabab (egasi, 2026-12-30):** ichki sahifalar ham yangi dizaynga moslansin (maket: besh sahifa oʻrniga bitta). **Talablar:** FR-TST-1, FR-GRD-3, Q-62, T-312 · **Bajaruvchi:** Claude
 - **Qilindi:** «Fayldan · Yozaman · Qogʻozda»; eski manzillar (guruhdagi qogʻoz test, savolli test, xodimniki, darsdagi tezkor test) shu sahifani oʻsha guruh va turda ochadi.
 - **Qaror:** tezkor testda ball saqlashdan oldin emas, saqlagach ochiladigan ball roʻyxatida kiritiladi (maket, 2-band). Savolli test faqat ustozda (avvalgidek).
+
+### ✅ T-613 · Qogʻoz javoblari, kalit va ustoz jadvali
+
+- **Sabab (egasi, 2026-12-30):** ichki sahifalar ham yangi dizaynga moslansin. **Talablar:** FR-TST-7, FR-TST-2, MT-09 · **Bajaruvchi:** Claude
+- **Qilindi:** qogʻoz javoblari oʻquvchi ismi ostida yoziladi va bitta tugmada saqlanadi (mavjud toʻplam yoʻli, har qator alohida baholanadi va auditga tushadi); ustozning telefondagi jadvalida hafta almashtirgich va yangi dars qatori; kalit sahifasi sarlavhasi moslandi.
+- Testlar: `screens/teacher/paper-answers.test.tsx`.

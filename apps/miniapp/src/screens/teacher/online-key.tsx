@@ -49,12 +49,15 @@ export function OnlineKeyView({
   return (
     <main className="flex flex-col gap-4 px-3.5 pt-3 pb-3">
       <header className="px-1">
-        <h1 className="text-xl font-semibold text-text">{m.keyTitle}</h1>
-        <p className="text-sm text-text-muted">{title}</p>
+        <h1 className="text-2xl font-bold text-text">{m.keyTitle}</h1>
+        <p className="text-[15px] break-words text-text-muted">
+          {title} ·{' '}
+          {t.testsHub.questions.replace('{n}', String(questionCount)).replace(' ', '\u00a0')}
+        </p>
       </header>
       <TextArea
         label={m.keyLabel}
-        rows={4}
+        rows={2}
         value={text}
         autoCapitalize="none"
         autoCorrect="off"

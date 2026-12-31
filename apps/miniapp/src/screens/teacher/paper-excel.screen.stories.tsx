@@ -61,9 +61,7 @@ const main = (excel: React.ReactNode) => (
     questionCount={5}
     variants={4}
     roster={ROSTER}
-    selectedId={null}
-    errors={[]}
-    onSelect={noop}
+    failed={new Map()}
     onSave={noop}
     excel={excel}
   />
