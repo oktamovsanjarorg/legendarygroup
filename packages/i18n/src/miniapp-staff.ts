@@ -61,7 +61,7 @@ export const staffMessages = {
       parentless: 'Ota-onasi botda yoʻq',
       chat: 'Xabarlar',
       announcements: 'Eʼlonlar',
-      undelivered: 'Yetib bormagan xabarlar',
+      undelivered: 'Xabar bormayapti',
       botBlocked: 'Botni bloklaganlar',
       archive: 'Arxiv',
       groups: 'Guruhlar',

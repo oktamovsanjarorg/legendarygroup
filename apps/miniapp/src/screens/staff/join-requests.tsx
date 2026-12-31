@@ -1,43 +1,36 @@
 import type {
   FirstMonthQuote,
   GroupListItem,
-  JoinSuggestion,
+  GuardianLinkRequest,
   StudentJoinRequestItem,
 } from '@lg/contracts';
-import { formatDateTime, formatPhone, miniappMessages as t } from '@lg/i18n';
-import { ActionSheet, EmptyState, ListItem, Section, useMainButton, useWide } from '@lg/ui-tg';
+import { formatPhone, miniappMessages as t } from '@lg/i18n';
+import { Avatar, EmptyState, ListItem, Section, useMainButton, useWide } from '@lg/ui-tg';
 import { Check } from 'lucide-react';
-import { Fragment, useState } from 'react';
+import { Fragment, type ReactNode, useState } from 'react';
+import { agoText } from '../../data/day-text.js';
 import { FirstMonthChoice } from './first-month-choice.js';
-import { CallLink } from './kit.js';
 
 const j = t.joinReq;
 const i = t.invites;
 
-const nameOf = (r: StudentJoinRequestItem) =>
+export const nameOf = (r: StudentJoinRequestItem) =>
   r.username ? `${r.fullName} (@${r.username})` : r.fullName;
 
-const subtitleOf = (r: StudentJoinRequestItem) =>
-  [formatPhone(r.phone), r.phoneVerified ? null : j.typed, formatDateTime(new Date(r.createdAt))]
+const subtitleOf = (r: StudentJoinRequestItem, today: string) =>
+  [formatPhone(r.phone), r.phoneVerified ? null : j.typed, agoText(r.createdAt, today)]
     .filter(Boolean)
     .join(' · ');
 
 /** 47-band: bazada aniq mos oʻquvchi(lar) — «yangi oʻquvchi» faqat ataylab. */
 export const strongOf = (r: StudentJoinRequestItem) => r.suggestions.filter((s) => s.strong);
 
-const linkLabel = (s: JoinSuggestion) =>
-  s.groupName
-    ? j.linkGroup.replace('{name}', s.fullName).replace('{group}', s.groupName)
-    : j.link.replace('{name}', s.fullName);
-
 type JoinTarget = Pick<GroupListItem, 'id' | 'name'>;
 
-export interface JoinActions {
-  onLink: (r: StudentJoinRequestItem, s: JoinSuggestion) => void;
-  onGroup: (r: StudentJoinRequestItem) => void;
+export interface OneTapActions {
+  onLink: (r: StudentJoinRequestItem, studentId: string) => void;
   /** T-558: guruh havolasi bilan kelgan — oʻsha guruhga bir bosishda. */
   onInvited: (r: StudentJoinRequestItem, group: JoinTarget) => void;
-  onReject: (r: StudentJoinRequestItem) => void;
 }
 
 /**
@@ -49,7 +42,7 @@ function OneTap({
   busy,
   onLink,
   onInvited,
-}: JoinActions & { r: StudentJoinRequestItem; busy: boolean }) {
+}: OneTapActions & { r: StudentJoinRequestItem; busy: boolean }) {
   const student = r.suggestions.find((s) => s.invited);
   const group = !student && strongOf(r).length === 0 ? r.invitedGroup : null;
   if (!student && !group) return null;
@@ -57,7 +50,7 @@ function OneTap({
     ? [
         i.joinStudent.replace('{name}', student.fullName),
         i.joinLink.replace('{name}', student.fullName),
-        () => onLink(r, student),
+        () => onLink(r, student.studentId),
       ]
     : [
         i.joinGroup.replace('{name}', group?.name ?? ''),
@@ -79,23 +72,22 @@ function OneTap({
   );
 }
 
-/** Telefonda — bitta roʻyxat; kompyuterda har soʻrov alohida karta, yonma-yon. */
-function RequestList({
-  items,
-  busy,
-  onOpen,
-  ...on
-}: JoinActions & {
+interface ListProps extends OneTapActions {
   items: readonly StudentJoinRequestItem[];
+  today: string;
   busy: boolean;
   onOpen: (r: StudentJoinRequestItem) => void;
-}) {
+}
+
+/** Telefonda — bitta roʻyxat; kompyuterda har soʻrov alohida karta, yonma-yon. */
+function RequestList({ items, today, busy, onOpen, ...on }: ListProps) {
   const wide = useWide();
   const rows = items.map((r) => (
     <Fragment key={r.id}>
       <ListItem
+        before={<Avatar name={r.fullName} />}
         title={nameOf(r)}
-        subtitle={subtitleOf(r)}
+        subtitle={subtitleOf(r, today)}
         chevron
         disabled={busy}
         onClick={() => onOpen(r)}
@@ -113,54 +105,56 @@ function RequestList({
   );
 }
 
+function ParentList(p: {
+  links: readonly GuardianLinkRequest[];
+  today: string;
+  onOpen: (r: GuardianLinkRequest) => void;
+}) {
+  if (p.links.length === 0) return null;
+  return (
+    <Section title={j.parents}>
+      {p.links.map((r) => (
+        <ListItem
+          key={r.id}
+          before={<Avatar name={r.fullName} />}
+          title={r.fullName}
+          subtitle={`${formatPhone(r.phone)} · ${agoText(r.createdAt, p.today)}`}
+          chevron
+          onClick={() => p.onOpen(r)}
+        />
+      ))}
+    </Section>
+  );
+}
+
 /**
- * T-229 «Yangi oʻquvchilar»: botga havolasiz kelganlar. Bosilsa — botdagi kartadagi kabi:
- * oʻxshash oʻquvchiga bogʻlash, guruhga yangi oʻquvchi qilib qoʻshish yoki «Begona».
+ * «Yangi oʻquvchilar» (T-229) va ota-ona bogʻlanish soʻrovlari (MS-11) — bitta sahifa (T-624).
+ * `parentsFirst` — eski «Bogʻlanish soʻrovlari» havolasidan kelganda ota-onalar tepada.
  */
 export function JoinRequestsView({
-  items,
+  links,
+  parentsFirst = false,
+  onParent,
   busy = false,
-  ...on
-}: JoinActions & { items: readonly StudentJoinRequestItem[]; busy?: boolean }) {
-  const [openId, setOpenId] = useState<string | null>(null);
-  const open = items.find((r) => r.id === openId);
-  const act = (run: (r: StudentJoinRequestItem) => void) => () => {
-    setOpenId(null);
-    if (open) run(open);
-  };
-  const actions = open
-    ? [
-        ...open.suggestions.map((s) => ({
-          label: linkLabel(s),
-          onSelect: act((r) => on.onLink(r, s)),
-        })),
-        {
-          label: strongOf(open).length > 0 ? j.groupOther : j.group,
-          onSelect: act(on.onGroup),
-        },
-        { label: j.reject, tone: 'danger' as const, onSelect: act(on.onReject) },
-      ]
-    : [];
+  ...list
+}: Omit<ListProps, 'busy'> & {
+  busy?: boolean;
+  links: readonly GuardianLinkRequest[];
+  parentsFirst?: boolean;
+  onParent: (r: GuardianLinkRequest) => void;
+}) {
+  const students = list.items.length > 0 && <RequestList busy={busy} {...list} />;
+  const parents = <ParentList links={links} today={list.today} onOpen={onParent} />;
   return (
     <main className="flex flex-col gap-3 px-3.5 pt-3 pb-6">
-      <h1 className="px-1 text-2xl font-bold text-text">{j.title}</h1>
-      {items.length === 0 ? (
-        <EmptyState title={j.empty} hint={j.emptyHint} />
-      ) : (
-        <>
-          <p className="px-1 text-sm text-text-muted">{j.hint}</p>
-          <RequestList items={items} busy={busy} onOpen={(r) => setOpenId(r.id)} {...on} />
-        </>
-      )}
-      <ActionSheet
-        open={open !== undefined}
-        title={open && nameOf(open)}
-        cancelLabel={j.cancel}
-        onClose={() => setOpenId(null)}
-        actions={actions}
-      >
-        {open && <CallLink phone={open.phone} />}
-      </ActionSheet>
+      <header className="px-1">
+        <h1 className="text-2xl font-bold text-text">{j.title}</h1>
+        <p className="text-sm text-text-muted">{j.hint}</p>
+      </header>
+      {list.items.length + links.length === 0 && <EmptyState title={j.empty} hint={j.emptyHint} />}
+      {parentsFirst && parents}
+      {students}
+      {!parentsFirst && parents}
     </main>
   );
 }
@@ -171,54 +165,6 @@ type GroupLine = Pick<GroupListItem, 'name'> &
 const groupLine = (g: GroupLine) =>
   [g.course?.name, g.mainTeacher?.fullName].filter(Boolean).join(' · ');
 
-/** Bitta tanlov: kompyuterda qatorlar choʻzilib ketmaydi. */
-const NARROW = 'flex flex-col px-3.5 pt-3 pb-6 desk:w-full desk:max-w-2xl';
-
-/** Guruhga yangi oʻquvchi qilib qoʻshish: joriy guruhlar (ustozga — server oʻz guruhlari bilan cheklaydi). */
-export function JoinGroupView({
-  req,
-  groups,
-  busy,
-  onPick,
-}: {
-  req: StudentJoinRequestItem;
-  groups: readonly GroupListItem[];
-  busy: boolean;
-  onPick: (g: GroupListItem) => void;
-}) {
-  return (
-    <main className={`${NARROW} gap-3`}>
-      <h1 className="px-1 text-2xl font-bold text-text">{j.pickGroup}</h1>
-      <p className="px-1 text-sm text-text-muted">{nameOf(req)}</p>
-      {strongOf(req).length > 0 && (
-        <div role="alert" className="mx-2 flex flex-col gap-1 rounded-xl bg-warning-bg p-3">
-          <p className="text-base font-semibold text-text">
-            {j.strongWarn.replace(
-              '{names}',
-              strongOf(req)
-                .map((s) => s.fullName)
-                .join(', '),
-            )}
-          </p>
-          <p className="text-sm text-text-muted">{j.strongConfirm}</p>
-        </div>
-      )}
-      <Section>
-        {groups.map((g) => (
-          <ListItem
-            key={g.id}
-            title={g.name}
-            subtitle={groupLine(g)}
-            chevron
-            disabled={busy}
-            onClick={() => onPick(g)}
-          />
-        ))}
-      </Section>
-    </main>
-  );
-}
-
 /** T-532: guruh tanlandi, oy oʻrtasi — shu oy uchun qancha toʻlashi (kelgan kun — bugun). */
 export function JoinMonthView(p: {
   req: StudentJoinRequestItem;
@@ -228,11 +174,13 @@ export function JoinMonthView(p: {
   /** Guruhga bosilsa — roʻyxatga qaytadi. */
   onBack: () => void;
   onSave: (firstMonthFull: boolean) => void;
+  notice?: ReactNode;
 }) {
   const [full, setFull] = useState(false);
   useMainButton({ text: j.add, loading: p.saving, onClick: () => p.onSave(full) });
   return (
-    <main className={`${NARROW} gap-4`}>
+    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6 desk:w-full desk:max-w-2xl">
+      {p.notice}
       <h1 className="px-1 text-2xl font-bold text-text">{nameOf(p.req)}</h1>
       <Section>
         <ListItem

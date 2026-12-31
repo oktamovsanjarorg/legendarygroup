@@ -25,10 +25,7 @@ function List({ data, start = EMPTY_FILTER }: { data: ChatInbox; start?: InboxFi
       onFilter={setFilter}
       search={{ query, onQuery: setQuery, found: NOBODY, loading: false }}
       announcements={{ last: null, onOpen: noop }}
-      links={[
-        { key: 'undelivered', onOpen: noop },
-        { key: 'botBlocked', onOpen: noop },
-      ]}
+      links={[{ key: 'undelivered', onOpen: noop }]}
       onOpen={noop}
       sendMany={(b) => Promise.resolve({ sent: b.userIds.length, missed: 0 })}
     />

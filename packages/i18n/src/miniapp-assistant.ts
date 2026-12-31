@@ -48,7 +48,7 @@ export const assistantMessages = {
       courses: 'Kurslar',
       rooms: 'Xonalar',
       holidays: 'Bayramlar',
-      undelivered: 'Yetib bormagan xabarlar',
+      undelivered: 'Xabar bormayapti',
       payroll: 'Oyliklar',
       forecasts: 'Prognozlar',
       people: 'Xodimlar',

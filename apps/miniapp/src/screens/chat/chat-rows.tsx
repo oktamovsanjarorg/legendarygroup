@@ -126,14 +126,13 @@ export function AnnounceLine({ a, today }: { a: PinnedAnnouncements; today: stri
   );
 }
 
-/** «Yetib bormagan» papkasi tepasida: toʻliq roʻyxatlar (qayta yuborish, botni bloklaganlar). */
+/** «Yetib bormagan» papkasi tepasida: toʻliq roʻyxat (qayta yuborish, botni bloklaganlar). */
 export interface UndeliveredLink {
-  key: 'undelivered' | 'botBlocked';
+  key: 'undelivered';
   onOpen: () => void;
 }
 const LINKS = {
   undelivered: { name: c.undelivered.list, text: c.undelivered.listSub, glyph: '⚠️' },
-  botBlocked: { name: c.undelivered.blocked, text: c.undelivered.blockedSub, glyph: '🚫' },
 } as const;
 
 export const UndeliveredLinks = ({ links }: { links: readonly UndeliveredLink[] }) => (

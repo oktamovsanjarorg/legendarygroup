@@ -1,8 +1,9 @@
-import type {
-  AuditLogItem,
-  RoleCode,
-  StaffActivityItem,
-  SuspiciousActivityItem,
+import {
+  type AuditLogItem,
+  DEFAULT_BRANCH_ID,
+  type RoleCode,
+  type StaffActivityItem,
+  type SuspiciousActivityItem,
 } from '@lg/contracts';
 import {
   approvalRequests,
@@ -10,7 +11,6 @@ import {
   closeDb,
   createDb,
   type Database,
-  DEFAULT_BRANCH_ID,
   payments,
   seed,
   students,

@@ -1,76 +1,27 @@
 import { GUARDIAN_RELATIONS, type GuardianLinkRequest, type StudentListRow } from '@lg/contracts';
-import { formatDateTime, formatPhone, miniappMessages as t } from '@lg/i18n';
+import { formatPhone, miniappMessages as t } from '@lg/i18n';
 import {
-  ActionSheet,
-  EmptyState,
+  Avatar,
+  BottomSheet,
   ListItem,
   SearchField,
   Section,
   Segmented,
   TextArea,
+  ToneIcon,
   useMainButton,
 } from '@lg/ui-tg';
-import { useState } from 'react';
+import { X } from 'lucide-react';
+import { type ReactNode, useState } from 'react';
 import type { Relation } from '../../data/staff-links.js';
-import { CallLink } from './kit.js';
+import { useSheetBack } from '../../sheet-back.js';
+import { CallRow } from './call.js';
+import { RadioRows } from './pick-kit.js';
 
 const l = t.linkReq;
 
-const nameOf = (r: GuardianLinkRequest) =>
+export const linkName = (r: GuardianLinkRequest) =>
   r.telegramUsername ? `${r.fullName} (@${r.telegramUsername})` : r.fullName;
-
-/** MS-11 ro'yxat (T-135): so'rov → bog'lash / rad etish. */
-export function LinkRequestsView({
-  items,
-  onLink,
-  onReject,
-}: {
-  items: readonly GuardianLinkRequest[];
-  onLink: (r: GuardianLinkRequest) => void;
-  onReject: (r: GuardianLinkRequest) => void;
-}) {
-  const [openId, setOpenId] = useState<string | null>(null);
-  const open = items.find((r) => r.id === openId);
-  const act = (run: (r: GuardianLinkRequest) => void) => () => {
-    setOpenId(null);
-    if (open) run(open);
-  };
-  return (
-    <main className="flex flex-col gap-3 px-3.5 pt-3 pb-6">
-      <h1 className="px-1 text-2xl font-bold text-text">{l.title}</h1>
-      {items.length === 0 ? (
-        <EmptyState title={l.empty} hint={l.emptyHint} />
-      ) : (
-        <>
-          <p className="px-1 text-sm text-text-muted">{l.hint}</p>
-          <Section>
-            {items.map((r) => (
-              <ListItem
-                key={r.id}
-                title={nameOf(r)}
-                subtitle={`${formatPhone(r.phone)} · ${formatDateTime(new Date(r.createdAt))}`}
-                chevron
-                onClick={() => setOpenId(r.id)}
-              />
-            ))}
-          </Section>
-        </>
-      )}
-      <ActionSheet
-        open={open !== undefined}
-        title={open && nameOf(open)}
-        cancelLabel={l.cancel}
-        onClose={() => setOpenId(null)}
-        actions={[
-          { label: l.link, onSelect: act(onLink) },
-          { label: l.reject, tone: 'danger', onSelect: act(onReject) },
-        ]}
-      >
-        {open && <CallLink phone={open.phone} />}
-      </ActionSheet>
-    </main>
-  );
-}
 
 interface LinkProps {
   req: GuardianLinkRequest;
@@ -79,112 +30,111 @@ interface LinkProps {
   saving: boolean;
   onQuery: (q: string) => void;
   onSave: (studentId: string, relation: Relation) => void;
+  onReject: () => void;
 }
 
-function StudentSearch({
-  query,
-  found,
-  onQuery,
-  onPick,
-}: Pick<LinkProps, 'query' | 'found' | 'onQuery'> & { onPick: (s: StudentListRow) => void }) {
-  return (
-    <>
-      <SearchField
-        value={query}
-        placeholder={t.search.placeholder}
-        clearLabel={l.cancel}
-        onChange={onQuery}
-      />
-      {found.length > 0 ? (
-        <Section>
-          {found.map((s) => (
-            <ListItem
-              key={s.id}
-              title={s.fullName}
-              subtitle={`LG-${s.code}`}
-              chevron
-              onClick={() => onPick(s)}
-            />
-          ))}
-        </Section>
-      ) : (
-        <p className="px-1 text-sm text-text-muted">{t.search.notFound}</p>
-      )}
-    </>
-  );
-}
+const hint = (s: StudentListRow) =>
+  [s.groups.map((g) => g.name).join(', ') || `LG-${s.code}`, s.guardian ? null : l.noParent]
+    .filter(Boolean)
+    .join(' · ');
 
-/** So'rovni farzandga bog'lash: qidirib tanlash → qarindoshlik → MainButton. */
-export function LinkStudentView({ req, query, found, saving, onQuery, onSave }: LinkProps) {
+/** Farzandini tanlash: qidirish → doira; qarindoshlik; pastda «… ga bogʻlash». */
+export function LinkStudentView({ req, query, found, saving, ...on }: LinkProps) {
   const [student, setStudent] = useState<StudentListRow | null>(null);
   const [relation, setRelation] = useState<Relation>('mother');
   useMainButton({
-    text: l.save,
+    text: l.save.replace('{name}', student?.fullName ?? ''),
     visible: student !== null,
     loading: saving,
-    onClick: () => student && onSave(student.id, relation),
+    onClick: () => student && on.onSave(student.id, relation),
   });
+  // Qidiruv oʻzgarsa ham tanlangani roʻyxatda qoladi — koʻrinmagan bolaga bogʻlanib ketmasin.
+  const rows = student && !found.some((s) => s.id === student.id) ? [student, ...found] : found;
   return (
-    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+    <main className="flex flex-col gap-3 px-3.5 pt-3 pb-6 desk:w-full desk:max-w-2xl">
       <header className="px-1">
         <h1 className="text-2xl font-bold text-text">{l.pickTitle}</h1>
-        <p className="text-sm text-text-muted">
-          {nameOf(req)} · {formatPhone(req.phone)}
+        <p className="text-sm break-words text-text-muted">
+          {linkName(req)} · {formatPhone(req.phone)}
         </p>
       </header>
-      {student ? (
-        <>
-          <Section title={l.student}>
-            <ListItem title={student.fullName} subtitle={`LG-${student.code}`} />
-            <ListItem
-              title={<span className="text-link">{l.change}</span>}
-              onClick={() => setStudent(null)}
-            />
-          </Section>
-          <Segmented<Relation>
-            label={l.relation}
-            value={relation}
-            options={GUARDIAN_RELATIONS.map((r) => ({
-              value: r,
-              label: t.studentCard.relations[r],
-            }))}
-            onChange={setRelation}
-          />
-        </>
+      <Segmented<Relation>
+        label={l.relation}
+        value={relation}
+        options={GUARDIAN_RELATIONS.map((r) => ({ value: r, label: t.studentCard.relations[r] }))}
+        onChange={setRelation}
+      />
+      <SearchField
+        value={query}
+        placeholder={l.childName}
+        clearLabel={l.cancel}
+        onChange={on.onQuery}
+      />
+      {rows.length > 0 ? (
+        <RadioRows
+          label={l.student}
+          value={student?.id ?? null}
+          options={rows.map((s) => ({
+            value: s.id,
+            title: s.fullName,
+            hint: hint(s),
+            before: <Avatar name={s.fullName} />,
+          }))}
+          onChange={(id) => setStudent(rows.find((s) => s.id === id) ?? null)}
+        />
       ) : (
-        <StudentSearch query={query} found={found} onQuery={onQuery} onPick={setStudent} />
+        <p className="px-1 text-sm text-text-muted">{t.search.notFound}</p>
       )}
+      <Section>
+        <CallRow phone={req.phone} title={l.callAsk} />
+        <ListItem
+          before={<ToneIcon icon={X} tone="red" />}
+          title={<span className="text-danger">{l.reject}</span>}
+          subtitle={l.rejectRowHint}
+          chevron
+          onClick={on.onReject}
+        />
+      </Section>
     </main>
   );
 }
 
-/** Rad etish: sabab majburiy (so'rov egasi botda ko'radi). */
-export function RejectLinkView({
-  req,
-  saving,
-  onSave,
-}: {
+/** Rad etish: sabab majburiy (soʻrov egasi botda koʻradi). */
+export function RejectLinkSheet(p: {
   req: GuardianLinkRequest;
   saving: boolean;
+  notice?: ReactNode;
+  onClose: () => void;
   onSave: (reason: string) => void;
 }) {
+  useSheetBack(p.onClose);
   const [reason, setReason] = useState('');
-  useMainButton({
-    text: l.reject,
-    disabled: reason.trim().length < 2,
-    loading: saving,
-    onClick: () => onSave(reason.trim()),
-  });
   return (
-    <main className="flex flex-col gap-3 px-3.5 pt-3 pb-3">
-      <h1 className="px-1 text-2xl font-bold text-text">{nameOf(req)}</h1>
+    <BottomSheet cards label={l.rejectSheet} onClose={p.onClose}>
+      <header className="flex items-center gap-3 px-1">
+        <Avatar name={p.req.fullName} />
+        <span className="flex min-w-0 flex-col">
+          <h2 className="text-lg font-bold break-words text-text">{linkName(p.req)}</h2>
+          <span className="text-sm text-text-muted">{l.rejectSheet}</span>
+        </span>
+      </header>
+      {p.notice}
       <TextArea
         label={l.rejectTitle}
+        rows={3}
         value={reason}
         maxLength={500}
         onChange={(e) => setReason(e.target.value)}
       />
-      <p className="px-4 text-sm text-text-muted">{l.rejectHint}</p>
-    </main>
+      <p className="px-1 text-sm text-text-muted">{l.rejectHint}</p>
+      <button
+        type="button"
+        disabled={reason.trim().length < 2 || p.saving}
+        onClick={() => p.onSave(reason.trim())}
+        className="min-h-13 w-full shrink-0 rounded-2xl bg-danger text-base font-bold text-white disabled:opacity-40"
+      >
+        {l.reject}
+      </button>
+    </BottomSheet>
   );
 }

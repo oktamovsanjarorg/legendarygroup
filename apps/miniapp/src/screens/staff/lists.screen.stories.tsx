@@ -12,8 +12,8 @@ import {
   suspicious,
   undeliveredItem,
 } from './lists-mock.js';
-import { BotBlockedView } from './bot-blocked.js';
-import { UndeliveredView } from './undelivered.js';
+import { UnreachedView } from './unreached.js';
+import { unreached } from '../../data/unreached.js';
 
 const meta: Meta = { title: 'miniapp/Xodim/Aloqa va audit (MS-15, 26, 33)' };
 export default meta;
@@ -58,41 +58,21 @@ export const MS15_NewNight: Story = { render: () => annForm({}, true) };
 export const MS15_NewGroups: Story = {
   render: () => annForm({ targetType: 'group', groupIds: ['g1', 'g2'], recipients: 'guardians' }),
 };
-export const MS15_BotBlocked: Story = {
-  tags: ['primary'],
-  render: () => (
-    <BotBlockedView
-      onOpen={noop}
-      items={[
-        {
-          userId: 'u1',
-          kind: 'guardian',
-          name: 'Aliyeva Nodira',
-          phone: '+998901234567',
-          studentNames: ['Aliyev Vali'],
-          studentIds: ['s1'],
-          groups: ['IELTS A1'],
-          blockedAt: '2026-12-18T06:00:00.000Z',
-        },
-        {
-          userId: 'u2',
-          kind: 'student',
-          name: 'Karimov Jasur',
-          phone: '+998907654321',
-          studentNames: [],
-          studentIds: ['s2'],
-          groups: ['Kimyo 9-sinf'],
-          blockedAt: '2026-12-15T11:30:00.000Z',
-        },
-      ]}
-    />
-  ),
-};
 export const MS15_Stats: Story = { render: () => <AnnouncementView stats={annStats} /> };
 const undelivered = (items: (typeof undeliveredItem)[]) => (
-  <UndeliveredView items={items} filter="all" busy={false} onFilter={noop} onRetry={noop} />
+  <UnreachedView
+    people={unreached([], items)}
+    filter="all"
+    busy={false}
+    onFilter={noop}
+    onRetry={noop}
+    onStudent={noop}
+  />
 );
-export const MS26_List: Story = { render: () => undelivered([undeliveredItem]) };
+export const MS26_List: Story = {
+  tags: ['primary'],
+  render: () => undelivered([undeliveredItem]),
+};
 export const MS26_Empty: Story = { render: () => undelivered([]) };
 export const MS33_Log: Story = {
   render: () => (

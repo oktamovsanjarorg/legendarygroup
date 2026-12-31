@@ -9,33 +9,8 @@ import {
   useLinkRequests,
   useStudentPick,
 } from '../data/staff-links.js';
-import {
-  LinkRequestsView,
-  LinkStudentView,
-  RejectLinkView,
-} from '../screens/staff/link-requests.js';
+import { LinkStudentView, RejectLinkSheet } from '../screens/staff/link-requests.js';
 import { ErrorNotice } from './notice.js';
-
-/** MS-11 Bog'lanish so'rovlari (T-135, FR-AUTH-1). */
-export function StaffLinkRequestsPage() {
-  const navigate = useNavigate();
-  const list = useLinkRequests();
-  return (
-    <QueryView query={list}>
-      {(items) => (
-        <LinkRequestsView
-          items={items}
-          onLink={(r) =>
-            void navigate({ to: '/staff/link-requests/$id/link', params: { id: r.id } })
-          }
-          onReject={(r) =>
-            void navigate({ to: '/staff/link-requests/$id/reject', params: { id: r.id } })
-          }
-        />
-      )}
-    </QueryView>
-  );
-}
 
 /** Qaror berilgach — ro'yxatga (`replace`: orqaga bosilsa formaga qaytmaydi). */
 function useDecision() {
@@ -46,7 +21,7 @@ function useDecision() {
     decide.mutate(d, {
       onSuccess: () => {
         haptic.success();
-        void navigate({ to: '/staff/link-requests', replace: true });
+        void navigate({ to: '/staff/join-requests', replace: true });
       },
       onError: () => haptic.error(),
     });
@@ -56,11 +31,12 @@ function useDecision() {
 /** Ro'yxatda yo'q (boshqa xodim hal qilgan) — bo'sh holat. */
 const gone = { title: t.linkReq.empty, hint: t.linkReq.emptyHint };
 
-export function StaffLinkApprovePage() {
-  const { id } = useParams({ from: '/staff/link-requests/$id/link' });
+/** «Kimning ota-onasi?»; `reject` — eski rad etish havolasi: oyna ochiq keladi. */
+function LinkPage({ id, reject = false }: { id: string; reject?: boolean }) {
   const list = useLinkRequests();
   const { decide, run } = useDecision();
   const [q, setQ] = useState('');
+  const [rejecting, setRejecting] = useState(reject);
   const found = useStudentPick(q);
   return (
     <QueryView query={list} empty={{ when: (d) => !d.some((r) => r.id === id), ...gone }}>
@@ -69,7 +45,7 @@ export function StaffLinkApprovePage() {
           .filter((r) => r.id === id)
           .map((req) => (
             <div key={req.id}>
-              <ErrorNotice error={decide.error} />
+              {!rejecting && <ErrorNotice error={decide.error} />}
               <LinkStudentView
                 req={req}
                 query={q}
@@ -77,7 +53,17 @@ export function StaffLinkApprovePage() {
                 saving={decide.isPending}
                 onQuery={setQ}
                 onSave={(studentId, relation) => run({ kind: 'approve', req, studentId, relation })}
+                onReject={() => setRejecting(true)}
               />
+              {rejecting && (
+                <RejectLinkSheet
+                  req={req}
+                  saving={decide.isPending}
+                  notice={decide.error ? <ErrorNotice error={decide.error} /> : null}
+                  onClose={() => setRejecting(false)}
+                  onSave={(reason) => run({ kind: 'reject', req, reason })}
+                />
+              )}
             </div>
           ))
       }
@@ -85,26 +71,12 @@ export function StaffLinkApprovePage() {
   );
 }
 
+export function StaffLinkApprovePage() {
+  const { id } = useParams({ from: '/staff/link-requests/$id/link' });
+  return <LinkPage key={id} id={id} />;
+}
+
 export function StaffLinkRejectPage() {
   const { id } = useParams({ from: '/staff/link-requests/$id/reject' });
-  const list = useLinkRequests();
-  const { decide, run } = useDecision();
-  return (
-    <QueryView query={list} empty={{ when: (d) => !d.some((r) => r.id === id), ...gone }}>
-      {(items) =>
-        items
-          .filter((r) => r.id === id)
-          .map((req) => (
-            <div key={req.id}>
-              <ErrorNotice error={decide.error} />
-              <RejectLinkView
-                req={req}
-                saving={decide.isPending}
-                onSave={(reason) => run({ kind: 'reject', req, reason })}
-              />
-            </div>
-          ))
-      }
-    </QueryView>
-  );
+  return <LinkPage key={id} id={id} reject />;
 }
