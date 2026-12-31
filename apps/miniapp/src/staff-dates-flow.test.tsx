@@ -59,10 +59,10 @@ function open(reply: (path: string) => Response | null = () => null) {
 }
 const press = async (name: string | RegExp) =>
   fireEvent.click(await screen.findByRole('button', { name }));
-/** Kartochka → guruh → «Sanani tuzatish». */
+/** Kartochka → guruh oynasi → «Kelgan sanasi». */
 const toDates = async () => {
   await press(/Matematika 9/);
-  await press(c.open);
+  await press(/Kelgan sanasi/);
 };
 /** Kalendarda kun bosiladi; boshqa oy boʻlsa — avval oldingi oyga. */
 const setStart = async (day: string, back = 0) => {

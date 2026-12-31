@@ -2027,3 +2027,17 @@
 - **Sabab (egasi, 2026-12-30):** ichki sahifalar ham yangi dizaynga moslansin (maket: besh sahifa oʻrniga bitta). **Talablar:** FR-TST-1, FR-GRD-3, Q-62, T-312 · **Bajaruvchi:** Claude
 - **Qilindi:** «Fayldan · Yozaman · Qogʻozda»; eski manzillar (guruhdagi qogʻoz test, savolli test, xodimniki, darsdagi tezkor test) shu sahifani oʻsha guruh va turda ochadi.
 - **Qaror:** tezkor testda ball saqlashdan oldin emas, saqlagach ochiladigan ball roʻyxatida kiritiladi (maket, 2-band). Savolli test faqat ustozda (avvalgidek).
+
+### ✅ T-613 · Qogʻoz javoblari, kalit va ustoz jadvali
+
+- **Sabab (egasi, 2026-12-30):** ichki sahifalar ham yangi dizaynga moslansin. **Talablar:** FR-TST-7, FR-TST-2, MT-09 · **Bajaruvchi:** Claude
+- **Qilindi:** qogʻoz javoblari oʻquvchi ismi ostida yoziladi va bitta tugmada saqlanadi (mavjud toʻplam yoʻli, har qator alohida baholanadi va auditga tushadi); ustozning telefondagi jadvalida hafta almashtirgich va yangi dars qatori; kalit sahifasi sarlavhasi moslandi.
+- Testlar: `screens/teacher/paper-answers.test.tsx`.
+
+### ✅ T-595 · Ichki sahifalar 1/6: oʻquvchi amallari, ota-onasi, puli (18 sahifa)
+
+- **Sabab (egasi, 2026-12-30):** qolgan ichki sahifalar yangi koʻrinishga oʻtsin. **Maket:** `lg-audit/yangi/qolgan/` 01–03 · **Bajaruvchi:** Claude
+- **Pul (#457):** hisob ichi, jarimani kechish, pul qaytarish, toʻlov ichi, bekor qilish, toʻlovlar tarixi. `InvoiceWithLines.lines[].paid` (faqat oʻqish).
+- **Ota-onasi va chegirma (#472):** ota-ona qoʻshish va sahifasi, kelgan sanasi, chegirma, davomati, toʻlov holati. `GET /billing/discounts/preview`.
+- **Guruh amallari:** tahrirlash, guruhga qoʻshish, guruhi bosilganda (pastdan oyna; manzil oʻzgarmagan), koʻchirish, muzlatish, ketdi. `GET /billing/transfer-preview`, `GET /billing/freeze-preview` (faqat oʻqish); «Ketdi» sabab va izohni ham qabul qiladi.
+- Rol, ruxsat va pul hisobi oʻzgarmagan. Migratsiya yoʻq.

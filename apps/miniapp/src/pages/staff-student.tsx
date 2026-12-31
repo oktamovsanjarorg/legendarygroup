@@ -1,3 +1,4 @@
+import type { EnrollmentDto } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { errorText } from '@lg/ui-core';
 import { useNavigate, useParams } from '@tanstack/react-router';
@@ -106,7 +107,8 @@ function useStudentExits(id: string) {
 
 /** MS-05 oʻquvchi kartasi, «Umumiy» (T-552); `student.manage` — guruh, ota-ona va arxiv (T-144). */
 export function StaffStudentPage() {
-  const { id } = useParams({ from: '/staff/student/$id' });
+  // Guruh oynasi manzili ham shu kartani chizadi — ikkala manzilda `id` bir xil.
+  const { id = '' } = useParams({ strict: false });
   const { permissions } = useMe();
   const today = useClock().today();
   const { archive, leave, error, busy } = useStudentExits(id);
@@ -117,7 +119,7 @@ export function StaffStudentPage() {
     busy,
     ...open,
     today,
-    onLeave: (endDate) => leave.mutate(endDate),
+    onLeave: (endDate) => leave.mutate({ endDate, reason: 'left', note: null }),
     onArchive: () => archive.mutate('archive'),
     onRestore: () => archive.mutate('restore'),
   });
@@ -144,38 +146,50 @@ export function StaffStudentPage() {
   );
 }
 
-function LeaveForm(props: {
-  studentId: string;
-  enrollmentId: string;
-  student: string;
-  group: string;
-  minDate: string;
-}) {
+function LeaveForm(props: { card: StudentCard; studentId: string; e: EnrollmentDto }) {
+  const { card, studentId, e } = props;
   const navigate = useNavigate();
   const today = useClock().today();
   const [value, setValue] = useState<LeaveInput>({ endDate: today, reason: 'left', note: null });
-  const end = useEndEnrollment(props.enrollmentId);
-  const remove = useRemoveEnrollment(props.enrollmentId);
-  const back = () => void navigate({ to: '/staff/student/$id', params: { id: props.studentId } });
+  const end = useEndEnrollment(e.id);
+  const remove = useRemoveEnrollment(e.id);
+  const leave = useLeaveStudent(studentId);
+  const back = () => void navigate({ to: '/staff/student/$id', params: { id: studentId } });
+  const current = card.enrollments.filter((x) => x.endReason === null);
   return (
     <>
       {end.isError && <Alert error={end.error} />}
       {remove.isError && <Alert error={remove.error} />}
+      {leave.isError && <Alert error={leave.error} />}
       <LeaveView
-        student={props.student}
-        group={props.group}
-        minDate={props.minDate}
+        student={card.hit.name}
+        groups={current.map((x) => ({ id: x.id, name: x.group.name }))}
+        enrollmentId={e.id}
+        today={today}
+        minDate={e.startDate}
+        debt={card.hit.debt}
         value={value}
-        saving={end.isPending || remove.isPending}
+        saving={end.isPending || remove.isPending || leave.isPending}
+        onGroup={(enrollmentId) =>
+          void navigate({
+            to: '/staff/student/$id/leave/$enrollmentId',
+            params: { id: studentId, enrollmentId },
+            replace: true,
+          })
+        }
         onChange={setValue}
-        onSave={() => end.mutate(value, { onSuccess: back })}
+        onSave={(archive) =>
+          archive
+            ? leave.mutate(value, { onSuccess: back })
+            : end.mutate(value, { onSuccess: back })
+        }
         onRemove={() => remove.mutate(undefined, { onSuccess: back })}
       />
     </>
   );
 }
 
-/** MS-05a Guruhdan chiqarish (T-144). */
+/** MS-05a «Ketdi» (T-144). */
 export function StaffLeavePage() {
   const { id, enrollmentId } = useParams({ from: '/staff/student/$id/leave/$enrollmentId' });
   const query = useStudentCard(id);
@@ -184,15 +198,7 @@ export function StaffLeavePage() {
       {(d) => {
         const e = d.enrollments.find((x) => x.id === enrollmentId);
         if (!e) return <p className="p-4 text-sm text-text-muted">{t.staffLeave.title}</p>;
-        return (
-          <LeaveForm
-            studentId={id}
-            enrollmentId={enrollmentId}
-            student={d.hit.name}
-            group={e.group.name}
-            minDate={e.startDate}
-          />
-        );
+        return <LeaveForm key={e.id} card={d} studentId={id} e={e} />;
       }}
     </QueryView>
   );

@@ -1,9 +1,8 @@
 import type { PaperRosterItem } from '@lg/contracts';
-import { scoreText as numText, miniappMessages as t } from '@lg/i18n';
-import { EmptyState, ListItem, Section, StatusChip, TextArea, useMainButton } from '@lg/ui-tg';
+import { miniappMessages as t } from '@lg/i18n';
+import { Avatar, EmptyState, ListItem, Section, TextField, useMainButton } from '@lg/ui-tg';
 import { type ReactNode, useState } from 'react';
 import { keyCells } from '../../data/teacher-online-map.js';
-import { KeyCells } from './online-key.js';
 
 const m = t.onlineTeacher;
 
@@ -12,116 +11,141 @@ interface Props {
   questionCount: number;
   variants: number;
   roster: readonly PaperRosterItem[];
-  selectedId: string | null;
   saving?: boolean;
-  /** Server xatolari (qaysi savol). */
-  errors: readonly string[];
-  onSelect: (studentId: string) => void;
-  onSave: (studentId: string, answers: string) => void;
-  /** Excel bloki (shablon, fayl) va undan keyingi xabarlar — roʻyxatdan oldin. */
+  /** Saqlanmagan oʻquvchilar: id → sabab. */
+  failed: ReadonlyMap<string, string>;
+  /** `done` — server qabul qilgan qatorlarni tozalash uchun. */
+  onSave: (
+    rows: { studentId: string; answers: string }[],
+    done: (entered: readonly string[]) => void,
+  ) => void;
+  /** Excel bloki (shablon, fayl) va undan keyingi xabarlar — roʻyxatdan keyin. */
   excel?: ReactNode;
 }
 
-function scoreText(r: PaperRosterItem, total: number): string {
-  if (r.status === 'started') return m.paperInProgress;
-  if (!r.score) return m.paperNotEntered;
-  return m.paperScore
-    .replace('{correct}', String(r.score.correct))
-    .replace('{total}', String(total))
-    .replace('{percent}', numText(r.score.percent));
-}
-
-interface EditorProps {
-  student: PaperRosterItem;
+interface RowProps {
+  r: PaperRosterItem;
   questionCount: number;
   variants: number;
-  saving?: boolean;
-  errors: readonly string[];
-  onSave: (answers: string) => void;
+  draft: string | undefined;
+  open: boolean;
+  error: string | undefined;
+  onOpen: () => void;
+  onDraft: (text: string) => void;
 }
 
-/** Tanlangan oʻquvchi: bitta maydon, jonli katakchalar (boʻsh — sariq). */
-function Editor({ student, questionCount, variants, saving, errors, onSave }: EditorProps) {
-  const [text, setText] = useState(student.answers ?? '');
-  const busy = student.status === 'started';
-  useMainButton({
-    text: m.paperSave,
-    onClick: () => onSave(text),
-    disabled: !text.trim() || busy,
-    loading: saving,
-  });
+/** «a c b — a»: javoblar qanday oʻqilgani shu yerda koʻrinadi. */
+const spaced = (text: string, total: number, variants: number): string =>
+  keyCells(text, total, variants)
+    .map((c) => c ?? '—')
+    .join(' ');
+
+function Action({ r, total }: { r: PaperRosterItem; total: number }) {
+  if (r.status === 'started') return null;
+  if (r.score)
+    return (
+      <span className="text-[17px] font-bold text-text tabular-nums">
+        {r.score.correct}/{total}
+      </span>
+    );
   return (
-    <section className="flex flex-col gap-3 rounded-xl bg-surface-alt py-3">
-      <h2 className="px-4 font-semibold text-text">{student.fullName}</h2>
-      <TextArea
-        label={m.keyLabel}
-        rows={2}
-        value={text}
-        autoCapitalize="none"
-        autoCorrect="off"
-        disabled={busy}
-        onChange={(e) => setText(e.target.value)}
-      />
-      <p className="-mt-2 px-4 text-sm text-text-muted">{busy ? m.paperInProgress : m.paperHint}</p>
-      <KeyCells cells={keyCells(text, questionCount, variants)} />
-      {errors.length > 0 && (
-        <ul
-          role="alert"
-          className="mx-2 flex flex-col gap-1 rounded-xl bg-danger-bg p-3 text-sm text-danger"
-        >
-          {errors.map((e) => (
-            <li key={e}>{e}</li>
-          ))}
-        </ul>
-      )}
-    </section>
+    <span className="rounded-lg bg-primary/10 px-3 py-2 text-sm font-semibold text-link">
+      {m.paperWrite}
+    </span>
   );
 }
 
-/** T-279 (FR-TST-7) Qogʻoz test: oʻquvchini tanlab javoblar qatorini kiritish; saqlangach keyingisi. */
-export function PaperAnswersView(p: Props) {
-  const selected = p.roster.find((r) => r.studentId === p.selectedId) ?? null;
-  const done = p.roster.filter((r) => r.score).length;
+/** Oʻquvchi qatori; bosilsa ostida javob maydoni ochiladi. */
+function Row({ r, questionCount, variants, draft, open, error, onOpen, onDraft }: RowProps) {
+  const busy = r.status === 'started';
+  const text = draft ?? r.answers ?? '';
+  const answered = text.trim() ? spaced(text, questionCount, variants) : m.paperAsk;
   return (
-    <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
+    <>
+      <ListItem
+        before={<Avatar name={r.fullName} />}
+        title={r.fullName}
+        subtitle={
+          <span className={error ? 'text-danger' : 'break-words'}>
+            {error ?? (busy ? m.paperInProgress : answered)}
+          </span>
+        }
+        after={<Action r={r} total={questionCount} />}
+        {...(busy ? {} : { onClick: onOpen })}
+      />
+      {open && !busy && (
+        <li className="px-3.5 pb-3">
+          <TextField
+            label={m.keyLabel}
+            value={text}
+            autoFocus
+            autoCapitalize="none"
+            autoCorrect="off"
+            onChange={(e) => onDraft(e.target.value)}
+          />
+        </li>
+      )}
+    </>
+  );
+}
+
+/** Yozilgan va saqlanganidan farq qiladigan qatorlar. */
+const changedRows = (roster: readonly PaperRosterItem[], drafts: ReadonlyMap<string, string>) =>
+  roster.flatMap((r) => {
+    const answers = drafts.get(r.studentId)?.trim();
+    return answers && answers !== r.answers && r.status !== 'started'
+      ? [{ studentId: r.studentId, answers }]
+      : [];
+  });
+
+/**
+ * T-279/T-613 (FR-TST-7) Qogʻoz test: har oʻquvchi ismi ostiga javoblar qatori yoziladi, hammasi bitta tugma
+ * bilan saqlanadi.
+ */
+export function PaperAnswersView(p: Props) {
+  const [drafts, setDrafts] = useState<ReadonlyMap<string, string>>(new Map());
+  const [openId, setOpenId] = useState<string | null>(null);
+  const rows = changedRows(p.roster, drafts);
+  useMainButton({
+    text: rows.length ? m.paperSaveN.replace('{n}', String(rows.length)) : m.paperSave,
+    onClick: () =>
+      p.onSave(rows, (entered) => {
+        setDrafts((d) => new Map([...d].filter(([id]) => !entered.includes(id))));
+        setOpenId(null);
+      }),
+    disabled: rows.length === 0,
+    loading: p.saving,
+  });
+  return (
+    <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-6">
       <header className="px-1">
-        <h1 className="text-xl font-semibold text-text">{m.paperTitle}</h1>
-        <p className="text-sm text-text-muted">
+        <h1 className="text-2xl font-bold text-text">{m.paperTitle}</h1>
+        <p className="text-[15px] break-words text-text-muted">
           {p.title} ·{' '}
-          {m.paperEntered
-            .replace('{done}', String(done))
-            .replace('{total}', String(p.roster.length))}
+          {t.testsHub.questions.replace('{n}', String(p.questionCount)).replace(' ', '\u00a0')}
         </p>
       </header>
-      {selected && (
-        <Editor
-          key={selected.studentId}
-          student={selected}
-          questionCount={p.questionCount}
-          variants={p.variants}
-          saving={p.saving}
-          errors={p.errors}
-          onSave={(answers) => p.onSave(selected.studentId, answers)}
-        />
-      )}
-      {p.excel}
       {p.roster.length === 0 ? (
         <EmptyState title={m.paperEmpty} />
       ) : (
-        <Section title={m.paperPick}>
+        <Section>
           {p.roster.map((r) => (
-            <ListItem
+            <Row
               key={r.studentId}
-              title={r.fullName}
-              subtitle={`#${r.code} · ${scoreText(r, p.questionCount)}`}
-              after={
-                r.score ? <StatusChip tone="success">{numText(r.score.percent)}%</StatusChip> : null
-              }
-              onClick={() => p.onSelect(r.studentId)}
+              r={r}
+              questionCount={p.questionCount}
+              variants={p.variants}
+              draft={drafts.get(r.studentId)}
+              open={openId === r.studentId}
+              error={p.failed.get(r.studentId)}
+              onOpen={() => setOpenId(r.studentId)}
+              onDraft={(text) => setDrafts((d) => new Map(d).set(r.studentId, text))}
             />
           ))}
         </Section>
       )}
+      {p.excel}
+      <p className="px-1 text-sm text-text-muted">{m.paperHint}</p>
     </main>
   );
 }

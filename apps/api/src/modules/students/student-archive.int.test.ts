@@ -109,6 +109,14 @@ describe('«Ketdi» (T-530, FR-STU-3, FR-STU-6): chiqarish + arxiv bitta amalda'
     ]);
   });
 
+  it('sabab va izoh aʼzolikka yoziladi (yagona guruh: «Kursni tugatdi»)', async () => {
+    const id = await idOf('students', { fullName: 'Tugatgan Testov' });
+    await idOf('enrollments', { studentId: id, groupId, startDate: start });
+    const body = { endDate: today, reason: 'finished', note: 'sertifikat oldi' };
+    expect((await call('POST', `students/${id}/leave`, body)).statusCode).toBe(200);
+    expect((await enrollmentsOf(id)).map((e) => e.endReason)).toEqual(['finished']);
+  });
+
   it('Q-93: kelajak sana — 400; kelgan kundan oldin — 400 va hech narsa oʻzgarmaydi', async () => {
     const id = await idOf('students', { fullName: 'Sanasi Testov' });
     await idOf('enrollments', { studentId: id, groupId, startDate: start });

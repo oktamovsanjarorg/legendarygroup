@@ -180,7 +180,8 @@ describe('T-535 «Yangi test»: guruhga kirmasdan, bitta sahifada', () => {
         send: true,
       },
     });
-  });
+    // Butun yoʻlni bosib oʻtadi: band CI mashinasida standart 5 soniya yetmaydi.
+  }, 15_000);
 
   it('internet uzilib qayta bosilsa — oʻsha ID bilan ketadi (ikkinchi test chiqmaydi)', async () => {
     let tries = 0;

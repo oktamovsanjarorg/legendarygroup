@@ -68,9 +68,13 @@ export function TeacherSchedulePage() {
         ) : (
           <ScheduleView
             week={days}
+            today={today}
+            now={clock.nowMs()}
             selected={selected}
             lessons={byDay(selected)}
             onSelect={setSelected}
+            onWeek={(n) => setSelected(addDays(selected, n * 7))}
+            onToday={() => setSelected(today)}
             onOpen={(l) => open(l.id)}
           />
         );
