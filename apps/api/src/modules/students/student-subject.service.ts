@@ -6,6 +6,7 @@ import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 
 export interface StudentSubject {
+  studentId: string;
   studentName: string;
   groupName: string | null;
 }
@@ -39,7 +40,7 @@ export class StudentSubjectService {
     const found = new Map<string, StudentSubject>();
     for (const r of rows) {
       const names = [found.get(r.id)?.groupName, r.groupName].filter(Boolean).join(', ');
-      found.set(r.id, { studentName: r.studentName, groupName: names || null });
+      found.set(r.id, { studentId: r.id, studentName: r.studentName, groupName: names || null });
     }
     return found;
   }
@@ -48,7 +49,12 @@ export class StudentSubjectService {
   async byEnrollment(ids: readonly string[]): Promise<Map<string, StudentSubject>> {
     if (ids.length === 0) return new Map();
     const rows = await this.db
-      .select({ id: enrollments.id, studentName: students.fullName, groupName: groups.name })
+      .select({
+        id: enrollments.id,
+        studentId: students.id,
+        studentName: students.fullName,
+        groupName: groups.name,
+      })
       .from(enrollments)
       .innerJoin(students, eq(students.id, enrollments.studentId))
       .innerJoin(groups, eq(groups.id, enrollments.groupId))

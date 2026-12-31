@@ -5,11 +5,12 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { annReady, emptyAnn } from '../../data/staff-announcements.js';
-import { diffText } from '../../data/staff-audit.js';
+import { diffText, headline, targetText } from '../../data/audit-look.js';
 import { retryable, undeliveredReason } from '../../data/staff-undelivered.js';
 import { AnnFormView, AnnouncementView } from './announcements.js';
 import { BotBlockedView } from './bot-blocked.js';
-import { AuditItemView, AuditLogList } from './audit.js';
+import { AuditRecord } from './audit-sheet.js';
+import { AuditLogList } from './audit.js';
 import { annStats, auditItem, undeliveredItem } from './lists-mock.js';
 import { UndeliveredView } from './undelivered.js';
 
@@ -198,6 +199,7 @@ describe('MS-33 Audit (T-162)', () => {
     wrap(
       <AuditLogList
         items={[auditItem, { ...auditItem, id: 'x9', action: 'new.code' }]}
+        today="2026-11-24"
         filter="all"
         hasMore={false}
         onFilter={noop}
@@ -212,8 +214,27 @@ describe('MS-33 Audit (T-162)', () => {
   it('diff: oldin → keyin', () => {
     expect(diffText(null)).toBe('—');
     expect(diffText({ a: 1 })).toBe('{"a":1}');
-    wrap(<AuditItemView item={auditItem} />);
+    wrap(<AuditRecord item={auditItem} today="2026-11-24" />);
     expect(screen.getByText('Chegirma, %')).toBeTruthy();
-    expect(screen.queryByText(t.audit.who)).toBeTruthy();
+    expect(screen.getByText('10%')).toBeTruthy();
+    expect(screen.getByText(t.audit.actor)).toBeTruthy();
+  });
+
+  it('T-620: kimga va qancha — roʻyxatda; oʻquvchi bosilsa kartasi ochiladi', () => {
+    const onStudent = vi.fn();
+    const item = {
+      ...auditItem,
+      subject: { studentId: 's1', name: 'Sinov Oʻquvchi', detail: '9-A' },
+      diff: [
+        { field: 'discountPercent', before: 0, after: 10 },
+        { field: 'reason', before: null, after: 'aʼlochi' },
+      ],
+    };
+    expect([headline(item), targetText(item)]).toEqual(['10%', 'Sinov Oʻquvchi']);
+    wrap(<AuditRecord item={item} today="2026-11-25" onStudent={onStudent} />);
+    expect(screen.getByText(new RegExp(`^${t.audit.yesterday}, `))).toBeTruthy();
+    expect(screen.getByText(t.audit.reasonLine.replace('{text}', 'aʼlochi'))).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Sinov Oʻquvchi/ }));
+    expect(onStudent).toHaveBeenCalledWith('s1');
   });
 });

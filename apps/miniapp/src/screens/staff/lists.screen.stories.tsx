@@ -2,13 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { emptyAnn } from '../../data/staff-announcements.js';
 import { stateStories } from '../story-kit.js';
 import { AnnFormView, AnnouncementsView, AnnouncementView } from './announcements.js';
-import {
-  AuditItemView,
-  AuditLogList,
-  AuditScreen,
-  StaffActivityList,
-  SuspiciousList,
-} from './audit.js';
+import { AuditLogList, AuditScreen, StaffActivityList, SuspiciousList } from './audit.js';
+import { AuditRecord } from './audit-sheet.js';
 import {
   activity,
   announcement,
@@ -104,6 +99,7 @@ export const MS33_Log: Story = {
     <AuditScreen tab="log" onTab={noop}>
       <AuditLogList
         items={[auditItem]}
+        today="2026-11-24"
         filter="all"
         hasMore
         onFilter={noop}
@@ -116,18 +112,20 @@ export const MS33_Log: Story = {
 export const MS33_Suspicious: Story = {
   render: () => (
     <AuditScreen tab="suspicious" onTab={noop}>
-      <SuspiciousList items={[suspicious]} />
+      <SuspiciousList items={[suspicious]} today="2026-11-24" onOpen={noop} />
     </AuditScreen>
   ),
 };
 export const MS33_Staff: Story = {
   render: () => (
     <AuditScreen tab="staff" onTab={noop}>
-      <StaffActivityList items={[activity]} period="2026-11" current="2026-11" onPeriod={noop} />
+      <StaffActivityList items={[activity]} />
     </AuditScreen>
   ),
 };
-export const MS33_Item: Story = { render: () => <AuditItemView item={auditItem} /> };
+export const MS33_Item: Story = {
+  render: () => <AuditRecord item={auditItem} today="2026-11-24" />,
+};
 export const Loading: Story = stateStories.Loading;
 export const Error: Story = stateStories.Error;
 export const Forbidden: Story = stateStories.Forbidden;

@@ -57,8 +57,9 @@ const dayOf = (r: ApprovalRequest, payment?: PaymentSubject, lesson?: LessonSubj
 function subjectOf(r: ApprovalRequest, ref: Refs, found: Found): ApprovalSubject {
   const payment = found.payments.get(ref.paymentId ?? '');
   const lesson = found.lessons.get(ref.lessonId ?? '');
-  const who = whoOf(ref, found, payment) ?? { studentName: null, groupName: null };
+  const who = whoOf(ref, found, payment) ?? { studentId: null, studentName: null, groupName: null };
   return {
+    studentId: who.studentId,
     studentName: who.studentName,
     groupName: lesson?.groupName ?? payment?.groupName ?? who.groupName,
     amount: payment ? payment.amount.toString() : null,

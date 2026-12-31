@@ -1995,6 +1995,7 @@
 - **Xodimlar:** roʻyxat vazifa boʻyicha, qoʻngʻiroq yonida; xodim ichida aloqa, guruhlari, oyligi, vazifa almashtirgichlari; ruxsatlar guruhlangan va «Saqlash» bilan (02 §4). Server va ruxsat hisobi oʻzgarmagan.
 - **Kurslar va xonalar, bayramlar:** bitta sahifada narx va guruhlar soni; kam kerak maydonlar «Batafsil»da; arxiv va qaytarish qatorda; bayram kunining belgisi va yil tanlagichi.
 - **Sozlamalar ichi:** qisqa savol va qiymati; jarimada misol; bitta karta boʻlsa roʻyxatsiz, oʻchirish oʻrniga arxiv; «Noldan boshlash» tugmasida summa.
+- **Nazorat va yordam:** ruxsat soʻrovida oyiga eski va yangi summa (server hisobi), rad etish tasdiq bilan; «Kim nima qildi» kunlar boʻyicha, kimga va qancha, yozuv pastdan ochiladi (havola ham); qoʻllanmada koʻp soʻraladiganlar; koʻzi bilan koʻrish bitta bosishda. Jurnalga yozuv egasining ismi qoʻshildi (faqat koʻrsatish).
 
 ### ✅ T-606 · Kompyuter koʻrinishi, 2-qism: dars jadvali, guruh ichi, oyliklar, hisobotlar
 

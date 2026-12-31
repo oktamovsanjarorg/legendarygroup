@@ -86,7 +86,6 @@ test.describe("Mini App: ko'rish rejimi", () => {
     await openPanel(page);
     await page.getByPlaceholder(m.staffView.search).fill(view.studentName.slice(0, 6));
     await page.getByText(view.studentName).first().click();
-    await page.getByText(m.staffView.asStudent).click();
 
     const bar = page.getByText(m.staffView.bar.replace('{name}', view.studentName));
     await expect(bar).toBeVisible();

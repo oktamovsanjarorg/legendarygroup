@@ -1,5 +1,5 @@
 import type { AuditLogItem, StaffActivityItem, SuspiciousActivityItem } from '@lg/contracts';
-import { miniappMessages as t } from '@lg/i18n';
+import type { miniappMessages as t } from '@lg/i18n';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useApi } from './deps.js';
 
@@ -7,25 +7,15 @@ const KEY = ['staff', 'audit'] as const;
 const PAGE = 50;
 export type AuditFilter = keyof typeof t.audit.filters;
 
-/** Amal kodi prefiksi (`GET /audit/logs?action=`). */
-const PREFIX: Record<AuditFilter, string> = {
-  all: '',
-  billing: 'billing.',
-  student: 'student.',
-  enrollment: 'enrollment.',
-  attendance: 'attendance.',
-  lesson: 'lesson.',
-  user: 'user.',
+/** Amal kodi boshlanishlari (`GET /audit/logs?action=a.,b.`). */
+const PREFIX: Record<Exclude<AuditFilter, 'all'>, string> = {
+  billing: 'billing.,payment,submission.,expense.,payroll.,contract.,advance.,receipt.',
+  student: 'student.,student_,enrollment.,guardian,lead.',
+  attendance: 'attendance.,absence_',
+  lesson: 'lesson.,group.,holiday.',
+  settings: 'settings.,user.,staff.,rbac.,course.,room.',
   auth: 'auth.',
-  settings: 'settings.',
 };
-
-/** Diff qiymati matni: `null` — tire, ha/yoʻq, obyekt — JSON. */
-export function diffText(v: unknown): string {
-  if (v === null || v === undefined || v === '') return '—';
-  if (typeof v === 'boolean') return v ? t.audit.yes : t.audit.no;
-  return typeof v === 'object' ? JSON.stringify(v) : String(v);
-}
 
 export function useAuditLog(filter: AuditFilter) {
   const api = useApi();

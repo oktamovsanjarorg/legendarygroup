@@ -1,8 +1,9 @@
-import type {
-  ApprovalRequest as ApiApproval,
-  DirectorDashboardKpi,
-  PaymentSubmission,
-  StudentListRow,
+import {
+  type ApprovalRequest as ApiApproval,
+  DiscountPayloadSchema,
+  type DirectorDashboardKpi,
+  type PaymentSubmission,
+  type StudentListRow,
 } from '@lg/contracts';
 import { approvalAmount, approvalDay, approvalRows } from '@lg/i18n';
 import type { ApprovalRequest } from '../screens/staff/approvals.js';
@@ -74,6 +75,11 @@ export const queueItem = (
       : undefined,
 });
 
+function discountOf(a: ApiApproval) {
+  const parsed = a.type === 'discount' ? DiscountPayloadSchema.safeParse(a.payload) : null;
+  return parsed?.success ? parsed.data : null;
+}
+
 export const approvalRequest = (a: ApiApproval): ApprovalRequest => ({
   id: a.id,
   type: a.type,
@@ -84,6 +90,14 @@ export const approvalRequest = (a: ApiApproval): ApprovalRequest => ({
     what: [approvalAmount(a), approvalDay(a)].filter(Boolean).join(' · '),
   },
   details: approvalRows(a),
+  student: a.subject?.studentName
+    ? {
+        id: a.subject.studentId ?? null,
+        name: a.subject.studentName,
+        group: a.subject.groupName,
+      }
+    : null,
+  discount: discountOf(a),
   expiresAt: new Date(a.expiresAt),
 });
 

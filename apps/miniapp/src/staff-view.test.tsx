@@ -70,8 +70,8 @@ describe("Ko'rish rejimi — ega/admin (Sanjar, 2026-12-18)", () => {
         </QueryClientProvider>
       </TelegramProvider>,
     );
+    fireEvent.click(screen.getByRole('radio', { name: t.staffView.guardian }));
     fireEvent.click(await screen.findByText('Ali Valiyev'));
-    fireEvent.click(await screen.findByText(t.staffView.asGuardian));
     await waitFor(() => expect(reload).toHaveBeenCalled());
     expect(calls).toContain('POST /students/st1/staff-view');
     const saved = loadViewSession(CLOCK.nowMs());

@@ -149,7 +149,7 @@ describe('Approvals API (T-119, 02 §5)', () => {
     const [reversal, edit, refund, discount] = made.map(
       (m) => list.find((x) => x.id === m.id)?.subject,
     );
-    const who = { studentName: 'Ali Valiyev', groupName: 'M-1' };
+    const who = { studentId: expect.any(String), studentName: 'Ali Valiyev', groupName: 'M-1' };
     const paidOn = formatDateToYmd(new Date(Date.now() - 86_400_000));
     expect(reversal).toEqual({ ...who, amount: '2000000', date: paidOn, method: 'cash' });
     expect(edit).toEqual({ ...who, amount: null, date: addDays(today, -35), method: null });

@@ -11,6 +11,14 @@ export const AuditDiffItemSchema = z.object({
 });
 export type AuditDiffItem = z.infer<typeof AuditDiffItemSchema>;
 
+/** Yozuv kimga tegishli — faqat koʻrsatish uchun: oʻquvchi (guruhi) yoki dars (kuni). */
+export const AuditSubjectSchema = z.object({
+  studentId: z.string().uuid().nullable(),
+  name: z.string(),
+  detail: z.string().nullable(),
+});
+export type AuditSubject = z.infer<typeof AuditSubjectSchema>;
+
 export const AuditLogItemSchema = z.object({
   id: z.string().uuid(),
   timestamp: z.string(),
@@ -24,11 +32,13 @@ export const AuditLogItemSchema = z.object({
   ip: z.string().nullable(),
   userAgent: z.string().nullable(),
   diff: z.array(AuditDiffItemSchema).optional(),
+  subject: AuditSubjectSchema.optional(),
 });
 export type AuditLogItem = z.infer<typeof AuditLogItemSchema>;
 
 export const ListAuditLogsQuery = z.object({
   actorId: z.string().uuid().optional(),
+  /** Amal kodi boshlanishi; vergul bilan bir nechtasi. */
   action: z.string().optional(),
   /** Kirish-chiqish yozuvlarisiz (umumiy roʻyxatni bosib ketmasin). */
   hideLogins: z.literal('1').optional(),

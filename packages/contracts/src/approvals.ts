@@ -89,6 +89,7 @@ export type DecideApprovalRequestInput = z.infer<typeof DecideApprovalRequest>;
 
 /** So'rov kimga va nimaga tegishli — server payload'dagi ID'lardan yig'adi (faqat ko'rsatish). */
 export const ApprovalSubjectSchema = z.object({
+  studentId: z.string().uuid().nullable().optional(),
   studentName: z.string().nullable(),
   groupName: z.string().nullable(),
   /** Bekor qilinadigan to'lov summasi; boshqa turlarda `null` (refund — payload'da). */

@@ -9,6 +9,7 @@ import {
   useReviewDecision,
   useReviewQueue,
 } from '../data/staff.js';
+import { useDiscountPreview } from '../data/staff-payments.js';
 import { ApprovalDecisionView, ApprovalsView } from '../screens/staff/approvals.js';
 import { ReviewView } from '../screens/staff/review.js';
 import { AfterRow } from './review-after.js';
@@ -75,6 +76,13 @@ export function StaffApprovalPage() {
   const query = useApproval(id);
   const decide = useDecideApproval(id);
   const back = () => void navigate({ to: '/staff/approvals' });
+  // Chegirmada yangi narx — serverdagi haqiqiy hisob (UI pul hisoblamaydi).
+  const discount = query.data?.discount;
+  const price = useDiscountPreview(
+    discount?.enrollmentId ?? '',
+    discount?.percent ?? 0,
+    Boolean(discount),
+  );
   return (
     <QueryView query={query}>
       {(r) => (
@@ -82,9 +90,15 @@ export function StaffApprovalPage() {
           {decide.isError && <Alert error={decide.error} />}
           <ApprovalDecisionView
             r={r}
+            price={price.data}
             busy={decide.isPending}
+            onStudent={(student) =>
+              void navigate({ to: '/staff/student/$id', params: { id: student } })
+            }
             onApprove={() => decide.mutate({ decision: 'approve' }, { onSuccess: back })}
-            onReject={(note) => decide.mutate({ decision: 'reject', note }, { onSuccess: back })}
+            onReject={(note) =>
+              decide.mutate({ decision: 'reject', note: note || undefined }, { onSuccess: back })
+            }
           />
         </>
       )}
