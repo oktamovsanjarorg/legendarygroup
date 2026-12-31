@@ -37,7 +37,10 @@ async function openHome(page: Page, entry: string) {
 async function send(page: Page, pick: { day: RegExp; reason: string }) {
   await page.getByRole('radio', { name: pick.day }).click();
   await page.getByRole('radio', { name: pick.reason, exact: true }).click();
-  await expect.poll(() => mainButtonText(page)).toBe(a.send);
+  // Tugmada tanlangan kun yoziladi: «1-yanvarga xabar berish».
+  await expect
+    .poll(() => mainButtonText(page))
+    .toMatch(new RegExp(a.sendFor.replace('{day}', '.+')));
   await clickMainButton(page);
   await expect(page.getByText(a.sent)).toBeVisible();
 }
