@@ -1,5 +1,5 @@
 import type { DebtWriteOffPreview } from '@lg/contracts';
-import { formatPeriod, miniappMessages as t } from '@lg/i18n';
+import { formatMoney, formatPeriod, miniappMessages as t } from '@lg/i18n';
 import { TelegramProvider } from '@lg/ui-tg';
 import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -50,8 +50,8 @@ describe('MS-36 Hisobni noldan boshlash (T-194, BR-39)', () => {
   it('BR-39: oʻquvchi va oylar boʻyicha summa koʻrinadi; sababsiz tugma yoʻq', () => {
     const { wa } = view();
     expect(screen.getByText('Aliyev Aziz')).toBeTruthy();
-    expect(screen.getByText(c.byPeriod)).toBeTruthy();
-    expect(screen.getByText(c.explain)).toBeTruthy();
+    expect(screen.getByText(c.waived.replace('{n}', '1'))).toBeTruthy();
+    expect(screen.getByText(c.unchanged)).toBeTruthy();
     expect(wa.MainButton.params.is_visible).toBe(false);
   });
 
@@ -59,6 +59,7 @@ describe('MS-36 Hisobni noldan boshlash (T-194, BR-39)', () => {
     const { wa, onSubmit } = view();
     fireEvent.change(screen.getByLabelText(c.reason), { target: { value: '  Noldan  ' } });
     expect(wa.MainButton.params.is_visible).toBe(true);
+    expect(wa.MainButton.params.text).toBe(c.submit.replace('{amount}', formatMoney(800_000n)));
     act(() => wa.MainButton.click());
     expect(screen.getByText(c.confirmTitle)).toBeTruthy();
     expect(onSubmit).not.toHaveBeenCalled();

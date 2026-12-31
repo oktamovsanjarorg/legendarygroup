@@ -2,20 +2,16 @@
 export const debtResetMessages = {
   debtReset: {
     title: 'Hisobni noldan boshlash',
-    subtitle: 'Tanlangan oygacha barcha qarzlar hisobdan chiqariladi',
+    subtitle: 'Eski qarzlar kechiladi, tarixda qoladi',
     menuHint: 'Eski qarzlar kechiladi',
     through: 'Qaysi oygacha (shu oy ham)',
-    explain:
-      'Qarzlar oʻchirilmaydi — kechirilgani tarixda qoladi. Toʻlovlar, oldindan toʻlangan pul va keyingi oylar oʻzgarmaydi. Kassa, daromad va ustoz oyligiga taʼsir qilmaydi.',
-    total: 'Jami hisobdan chiqariladi',
-    students: 'Oʻquvchilar',
-    studentCount: '{n} ta oʻquvchi',
-    byPeriod: 'Oylar boʻyicha',
-    byStudent: 'Oʻquvchilar boʻyicha',
+    waived: 'Kechiladi · {n} kishi',
+    unchanged: 'Oʻzgarmaydi',
+    unchangedHint: 'Toʻlovlar, oldindan toʻlangan pul, keyingi oylar, kassa va oyliklar',
     reason: 'Sabab',
     reasonPlaceholder: 'Masalan: tizimga oʻtish — hisobni noldan boshlaymiz',
     reasonHint: 'Kamida 3 ta belgi. «Kim nima qildi»da saqlanadi.',
-    submit: 'Qarzlarni hisobdan chiqarish',
+    submit: '{amount}ni kechish',
     confirmTitle: 'Qarzlar hisobdan chiqarilsinmi?',
     confirmText:
       '{n} ta oʻquvchining jami {amount} qarzi kechiriladi. Bu amalni qaytarib boʻlmaydi.',

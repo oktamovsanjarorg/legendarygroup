@@ -1994,6 +1994,7 @@
 - **Sabab (egasi, 2026-12-30):** ichki sahifalarni ham yangi dizaynga oʻtkazish. **Talablar:** FR-AUTH-5, BR-42 · **Bajaruvchi:** Claude
 - **Xodimlar:** roʻyxat vazifa boʻyicha, qoʻngʻiroq yonida; xodim ichida aloqa, guruhlari, oyligi, vazifa almashtirgichlari; ruxsatlar guruhlangan va «Saqlash» bilan (02 §4). Server va ruxsat hisobi oʻzgarmagan.
 - **Kurslar va xonalar, bayramlar:** bitta sahifada narx va guruhlar soni; kam kerak maydonlar «Batafsil»da; arxiv va qaytarish qatorda; bayram kunining belgisi va yil tanlagichi.
+- **Sozlamalar ichi:** qisqa savol va qiymati; jarimada misol; bitta karta boʻlsa roʻyxatsiz, oʻchirish oʻrniga arxiv; «Noldan boshlash» tugmasida summa.
 
 ### ✅ T-606 · Kompyuter koʻrinishi, 2-qism: dars jadvali, guruh ichi, oyliklar, hisobotlar
 

@@ -22,7 +22,8 @@ import {
   withPrimary,
 } from '../data/staff-settings.js';
 import { SettingsMenuView, type SettingsTarget } from '../screens/staff/settings-menu.js';
-import { CardsView, CardView, SettingsSectionView, StartView } from '../screens/staff/settings.js';
+import { CardsView, CardView } from '../screens/staff/cards.js';
+import { SettingsSectionView, StartView } from '../screens/staff/settings.js';
 import { useMe } from '../session/session.js';
 import { ErrorNotice } from './notice.js';
 import { useFilePicker } from './use-file-picker.js';
@@ -104,23 +105,43 @@ export function StaffSettingsSectionPage() {
   );
 }
 
+const cardPath = '/staff/settings/cards/$id';
+
+/** Bitta karta (yoki hali yoʻq) — roʻyxatsiz, toʻgʻridan-toʻgʻri karta sahifasi. */
 export function StaffCardsPage() {
   const navigate = useNavigate();
-  const open = (id: string) => void navigate({ to: '/staff/settings/cards/$id', params: { id } });
+  const open = (id: string) => void navigate({ to: cardPath, params: { id } });
   return (
     <QueryView query={useSettings()}>
-      {(x) => <CardsView cards={x.paymentCards} onOpen={open} onAdd={() => open('new')} />}
+      {({ paymentCards: cards }) => {
+        const [only] = cards;
+        if (cards.length > 1)
+          return <CardsView cards={cards} onOpen={open} onAdd={() => open('new')} />;
+        return (
+          <CardEditor
+            key={only?.id ?? 'new'}
+            cards={cards}
+            id={only?.id ?? 'new'}
+            back="/staff/settings"
+            onAddAnother={only && (() => open('new'))}
+          />
+        );
+      }}
     </QueryView>
   );
 }
 
-function CardEditor({ cards, id }: { cards: readonly PaymentCard[]; id: string }) {
+function CardEditor(p: {
+  cards: readonly PaymentCard[];
+  id: string;
+  /** Saqlangach qayerga. */
+  back: '/staff/settings' | '/staff/settings/cards';
+  onAddAnother?: (() => void) | undefined;
+}) {
   const navigate = useNavigate();
-  const saved = cards.find((x) => x.id === id) ?? null;
+  const saved = p.cards.find((x) => x.id === p.id) ?? null;
   const [form, setForm] = useState<CardForm>(saved ?? emptyCard);
-  const { save, run } = useSave(
-    () => void navigate({ to: '/staff/settings/cards', replace: true }),
-  );
+  const { save, run } = useSave(() => void navigate({ to: p.back, replace: true }));
   const put = (paymentCards: PaymentCard[]) => run({ paymentCards });
   return (
     <>
@@ -130,19 +151,20 @@ function CardEditor({ cards, id }: { cards: readonly PaymentCard[]; id: string }
         saved={saved}
         saving={save.isPending}
         onForm={setForm}
-        onSave={() => put(withCard(cards, saved?.id ?? crypto.randomUUID(), form))}
-        onPrimary={() => put(withPrimary(cards, id))}
-        onRemove={() => put(withoutCard(cards, id))}
+        onSave={() => put(withCard(p.cards, saved?.id ?? crypto.randomUUID(), form))}
+        onPrimary={() => put(withPrimary(p.cards, p.id))}
+        onRemove={() => put(withoutCard(p.cards, p.id))}
+        onAddAnother={p.onAddAnother}
       />
     </>
   );
 }
 
 export function StaffCardPage() {
-  const { id } = useParams({ from: '/staff/settings/cards/$id' });
+  const { id } = useParams({ from: cardPath });
   return (
     <QueryView query={useSettings()}>
-      {(x) => <CardEditor cards={x.paymentCards} id={id} />}
+      {(x) => <CardEditor cards={x.paymentCards} id={id} back="/staff/settings/cards" />}
     </QueryView>
   );
 }
