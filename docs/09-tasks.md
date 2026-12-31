@@ -2071,4 +2071,5 @@
 
 - **Sabab (egasi, 2026-12-30):** «Kompyuterda dasturni koʻrinishi bazi joylarda didimdagidek emas»; 08-maket va shu uslub tasdiqlangan. **Talablar:** 11-ux §4.11–12 · **Bajaruvchi:** Claude
 - **Qilindi (faqat ≥ 900 px):** oʻquvchi «Testlar» (koʻk karta, oʻrtacha va eng yaxshi natija, bitta jadval); oʻquvchi/ota-ona dars jadvali toʻrda; ota-ona toʻlovlari va ustoz «Oyligim» jadvalda; oʻquvchi/ota-ona menyusi rangli, tepada boʻlim nomi; asosiy tugma osilib turmaydi (mazmun ortidan, chapda); maydon, chip, segment, kun/oy tanlagich bir oʻlchamda. Telefon koʻrinishi oʻzgarmagan.
-- Testlar: `tests-desk.test.tsx`.
+- **2-qism:** Xodimlar, Qiziqqanlar, Eʼlonlar, Chegirmalar, Jurnal, Eʼtibor, Kim nima qildi, Koʻzi bilan koʻrish, Kurslar va xonalar, titul kodlari, oylik davomat — jadvalda; qoʻshish va «Botga yuborish» sarlavha qatorida; direktor Moliyasida qarzdor bir qatorda (administratornikiga tegilmagan); eʼlon shakli ikki ustunda. Server boʻlib beradigan roʻyxatlar (jurnal, eʼlonlar, chala kelgan qiziqqanlar, koʻrish qidiruvi) mijozda tartiblanmaydi.
+- Testlar: `tests-desk.test.tsx`, `payments-desk.test.tsx`, `desk-lists.test.tsx`.
