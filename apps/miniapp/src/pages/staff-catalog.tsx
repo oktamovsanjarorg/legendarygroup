@@ -1,11 +1,10 @@
 import type { Course, Room } from '@lg/contracts';
-import { miniappMessages as t } from '@lg/i18n';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { QueryView } from '../data/query-view.js';
 import { useStaffCall } from '../data/staff-call.js';
 import { courseBody, courseForm, emptyCourse } from '../data/staff-catalog.js';
-import { useCourses, useOrgItem, useRooms } from '../data/staff-org.js';
+import { useCourses, useGroups, useOrgItem, useRooms } from '../data/staff-org.js';
 import {
   type CatalogFilter,
   CatalogView,
@@ -17,21 +16,22 @@ import {
 import { useMe } from '../session/session.js';
 import { ErrorNotice } from './notice.js';
 
-const c = t.staffCourses;
-
 /** MS-21 Kurslar va xonalar (T-150, T-572); eski `/staff/rooms` ham shu sahifa. */
 export function StaffCoursesPage() {
   const navigate = useNavigate();
   const { permissions } = useMe();
   const [filter, setFilter] = useState<CatalogFilter>('active');
   const rooms = useRooms(filter);
+  const groups = useGroups();
+  const count = new Map<string, number>();
+  for (const g of groups.data ?? []) count.set(g.course.id, (count.get(g.course.id) ?? 0) + 1);
   return (
     <QueryView query={useCourses(filter)}>
       {(courses) => (
         <QueryView query={rooms}>
           {(list) => (
             <CatalogView
-              courses={courseRows(courses)}
+              courses={courseRows(courses, count)}
               rooms={roomRows(list)}
               filter={filter}
               onFilter={setFilter}
@@ -80,7 +80,7 @@ function CourseEditor({ course }: { course?: Course }) {
     <>
       <ErrorNotice error={call.error} />
       <CourseFormView
-        title={course?.name ?? c.add}
+        {...(course && { name: course.name })}
         form={form}
         saving={call.isPending}
         onForm={setForm}
@@ -99,7 +99,7 @@ function RoomEditor({ room }: { room?: Room }) {
     <>
       <ErrorNotice error={call.error} />
       <RoomFormView
-        title={room?.name ?? c.addRoom}
+        {...(room && { name: room.name })}
         initial={{ name: room?.name ?? '', capacity: room?.capacity ?? 15 }}
         saving={call.isPending}
         onSave={save}
