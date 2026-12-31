@@ -15,7 +15,7 @@ import {
 import { CashView, type CashViewProps } from './cash.js';
 import { ExpenseView } from './expense.js';
 import { FinanceView, marginText } from './finance.js';
-import { LinkRequestsView, LinkStudentView, RejectLinkView } from './link-requests.js';
+import { LinkStudentView, RejectLinkSheet } from './link-requests.js';
 import { cashDay, expense, linkReq, pnl, studentRow } from './work-mock.js';
 
 afterEach(cleanup);
@@ -29,19 +29,6 @@ const noop = () => undefined;
 const money = (v: bigint) => formatMoney(v, { withCurrency: false }).replace(/\s/g, ' ');
 
 describe('MS-11 Bogʻlanish soʻrovlari (T-135)', () => {
-  it('qator → qoʻngʻiroq havolasi, bogʻlash va rad etish', () => {
-    const onLink = vi.fn();
-    const onReject = vi.fn();
-    wrap(<LinkRequestsView items={[linkReq]} onLink={onLink} onReject={onReject} />);
-    fireEvent.click(button(/Aliyeva Nodira/));
-    expect(screen.getByRole('link').getAttribute('href')).toBe('tel:+998901234567');
-    fireEvent.click(button(t.linkReq.link));
-    expect(onLink).toHaveBeenCalledWith(linkReq);
-    fireEvent.click(button(/Aliyeva Nodira/));
-    fireEvent.click(button(t.linkReq.reject));
-    expect(onReject).toHaveBeenCalledWith(linkReq);
-  });
-
   it('farzand tanlanmaguncha MainButton yoʻq; tanlangach qarindoshlik bilan saqlanadi', () => {
     const onSave = vi.fn();
     const wa = wrap(
@@ -52,10 +39,12 @@ describe('MS-11 Bogʻlanish soʻrovlari (T-135)', () => {
         saving={false}
         onQuery={noop}
         onSave={onSave}
+        onReject={noop}
       />,
     );
     expect(wa.MainButton.params.is_visible).toBe(false);
-    fireEvent.click(button(/Aliyev Jasur/));
+    expect(screen.getByRole('link').getAttribute('href')).toBe('tel:+998901234567');
+    fireEvent.click(screen.getByRole('radio', { name: /Aliyev Jasur/ }));
     fireEvent.click(screen.getByRole('radio', { name: t.studentCard.relations.father }));
     act(() => wa.MainButton.click());
     expect(onSave).toHaveBeenCalledWith('s1', 'father');
@@ -63,10 +52,10 @@ describe('MS-11 Bogʻlanish soʻrovlari (T-135)', () => {
 
   it('rad etish — sababsiz boʻlmaydi', () => {
     const onSave = vi.fn();
-    const wa = wrap(<RejectLinkView req={linkReq} saving={false} onSave={onSave} />);
-    expect(wa.MainButton.params.is_active).toBe(false);
+    wrap(<RejectLinkSheet req={linkReq} saving={false} onClose={noop} onSave={onSave} />);
+    expect(button(t.linkReq.reject).hasAttribute('disabled')).toBe(true);
     fireEvent.change(screen.getByRole('textbox'), { target: { value: ' Tanimadik ' } });
-    act(() => wa.MainButton.click());
+    fireEvent.click(button(t.linkReq.reject));
     expect(onSave).toHaveBeenCalledWith('Tanimadik');
   });
 });

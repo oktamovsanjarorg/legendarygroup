@@ -5,7 +5,7 @@ import { stateStories } from '../story-kit.js';
 import { CashView } from './cash.js';
 import { ExpenseView } from './expense.js';
 import { FinanceView } from './finance.js';
-import { LinkRequestsView, LinkStudentView, RejectLinkView } from './link-requests.js';
+import { LinkStudentView, RejectLinkSheet } from './link-requests.js';
 import { cashDay, expense, linkReq, pnl, studentRow } from './work-mock.js';
 
 const meta: Meta = { title: 'miniapp/Xodim/Ish ekranlari (T-135…T-156)' };
@@ -13,14 +13,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 const noop = () => undefined;
 
-export const MS11_List: Story = {
-  tags: ['primary'],
-  render: () => <LinkRequestsView items={[linkReq]} onLink={noop} onReject={noop} />,
-};
-export const MS11_Empty: Story = {
-  render: () => <LinkRequestsView items={[]} onLink={noop} onReject={noop} />,
-};
 export const MS11_Link: Story = {
+  tags: ['primary'],
   render: () => (
     <LinkStudentView
       req={linkReq}
@@ -29,11 +23,12 @@ export const MS11_Link: Story = {
       saving={false}
       onQuery={noop}
       onSave={noop}
+      onReject={noop}
     />
   ),
 };
 export const MS11_Reject: Story = {
-  render: () => <RejectLinkView req={linkReq} saving={false} onSave={noop} />,
+  render: () => <RejectLinkSheet req={linkReq} saving={false} onClose={noop} onSave={noop} />,
 };
 
 function CashFlow() {
