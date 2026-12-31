@@ -171,7 +171,7 @@ export function ChartSection({ c }: { c: ChildCharts }) {
  * Natijalar sahifasi: telefonda davomat → grafik → qolgani; kompyuterda chapda davomat va qolgani,
  * oʻngda grafik. Oʻquvchi va ota-onada bir xil.
  */
-export function ResultsGrid(p: { attendance: ReactNode; chart: ReactNode; rest: ReactNode }) {
+export function ResultsGrid(p: { attendance: ReactNode; chart: ReactNode; rest?: ReactNode }) {
   return (
     <div className="flex flex-col gap-5 @2xl:grid @2xl:grid-cols-2 @2xl:grid-rows-[auto_1fr] @2xl:items-start">
       <div className="min-w-0">{p.attendance}</div>

@@ -35,7 +35,10 @@ function fakeApi() {
     if (path === '/auth/telegram')
       return json(200, { next: 'done', accessToken: 't', user: admin });
     if (path === '/auth/me')
-      return json(200, { ...admin, permissions: ['student.view', 'student.manage'] });
+      return json(200, {
+        ...admin,
+        permissions: ['student.view', 'student.manage', 'lead.manage'],
+      });
     if (path === '/students') return json(200, { items: [row], nextCursor: null });
     if (path === '/billing/balances')
       return json(200, { items: [{ studentId: SID, balance: '0' }] });
@@ -88,13 +91,13 @@ describe('Keng ekran: roʻyxat + tafsilot (T-164)', () => {
     expect(resolveSplit('/staff/groups/g1/tests/new', tests)?.split.list).toBe('/staff/groups');
   });
 
-  it('T-561: qarzdorlardan ochilgan karta — menyuda «Qarzdorlar»; prognoz «Hisobotlar» yonida', () => {
+  it('T-561: qarzdorlardan ochilgan karta — menyuda «Qarzdorlar»', () => {
     const debtors = SPLITS.find((s) => s.list === '/staff/debtors') ?? null;
     const card = `/staff/student/${SID}`;
     expect(sidePath(card, resolveSplit(card, debtors))).toBe('/staff/debtors/detail');
     expect(sidePath(card, resolveSplit(card, null))).toBe(card);
     expect(sidePath('/staff/debtors', resolveSplit('/staff/debtors', null))).toBe('/staff/debtors');
-    for (const path of ['/staff/reports/revenue', '/staff/forecasts'])
+    for (const path of ['/staff/reports/revenue', '/staff/reports/attendance'])
       expect(resolveSplit(path, null)?.split).toMatchObject({ list: '/staff/reports', wide: true });
   });
 
@@ -175,9 +178,9 @@ describe('Keng ekran: roʻyxat + tafsilot (T-164)', () => {
     await screen.findByText(t.staffMore.items.joinRequests);
     expect(screen.queryByText(t.staffMore.items.linkRequests)).toBeNull();
     fireEvent.click(await screen.findByText(t.staffMore.other));
-    for (const key of ['studentView', 'assistant'] as const)
+    for (const key of ['studentView', 'leads'] as const)
       await screen.findByText(t.staffMore.items[key]);
-    fireEvent.click(screen.getByText(t.staffMore.items.assistant));
+    fireEvent.click(screen.getByText(t.staffMore.items.leads));
     await waitFor(() => expect(screen.queryByText(t.staffMore.items.studentView)).toBeNull());
     // Ichki sahifada ham panel bor, «Yana» belgilangan.
     expect(tab(t.stabs.more).getAttribute('aria-current')).toBe('page');

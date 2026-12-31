@@ -4,7 +4,6 @@ import {
   INNER_PATHS,
   type MoreGroupKey,
   type StaffMenuItem,
-  type StaffMenuKey,
   permittedItems,
   staffMenuFor,
 } from './data/staff-menu.js';
@@ -130,9 +129,6 @@ function teacherSide(
   ];
 }
 
-/** Kompyuterda AI yordamchi doim yuqori panelda — yon menyuda takrorlanmaydi. */
-const DESK_HIDDEN: readonly StaffMenuKey[] = ['assistant'];
-
 /** Kompyuter yon menyusidagi tablar («Yana» yoʻq: uning bandlari shu yerda ochiq turadi). */
 const sideTabs = (tabs: readonly TabItem[], permissions: readonly string[]): SideNavItem[] =>
   tabs
@@ -168,7 +164,7 @@ function staffSide(
   const group = (key: MoreGroupKey) =>
     (menu.more.find((g) => g.key === key)?.items ?? []).map(item);
   const money = menu.money.map(item);
-  const other = menu.other.flat().filter((i) => !DESK_HIDDEN.includes(i.key));
+  const other = menu.other.flat();
   // «Toʻlovlar» — kundalik ish, yigʻiladigan guruhga kirmaydi.
   const pay = money.filter((i) => i.to === '/staff/pay');
   return [

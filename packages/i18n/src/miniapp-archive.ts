@@ -9,7 +9,6 @@ export const archiveMessages = {
     kinds: {
       expense: 'Xarajatlar',
       contract: 'Shartnomalar',
-      oral_check: 'Savol-javob',
       payment_card: 'Toʻlov kartalari',
       enrollment: 'Guruhdan olib tashlanganlar',
     },

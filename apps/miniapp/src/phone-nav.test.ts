@@ -22,7 +22,6 @@ describe('Pastki panel ichki sahifalarda (T-545)', () => {
       ['/staff/link-requests', '/'],
       ['/staff/approvals/1', '/'],
       ['/staff/queue', '/'],
-      ['/staff/forecasts', '/staff/finance'],
       ['/staff/parentless', '/staff/search'],
       ['/staff/holidays', MORE_PATH],
     ] as const)

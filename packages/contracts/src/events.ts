@@ -33,7 +33,6 @@ export const EVENT_TYPES = [
   // T-241: guruhdan chiqdi/tugatdi — billing chiqqan oydan keyingi toʻlanmagan hisobni bekor qiladi (BR-4).
   'EnrollmentEnded',
   // T-138: murojaatga xabar yozildi — xodim javobi ota-onaga, ota-ona xabari xodimlarga.
-  'TicketMessageCreated',
   // T-135: nomaʼlum raqam soʻrov qoldirdi / soʻrov tasdiqlandi.
   'GuardianLinkRequested',
   'GuardianLinkApproved',
@@ -69,7 +68,6 @@ export interface EventPayloads {
   OnlineTestAttemptClosed: { testId: string };
   EnrollmentCreated: { enrollmentId: string; studentId: string };
   EnrollmentEnded: { enrollmentId: string; studentId: string };
-  TicketMessageCreated: { ticketId: string; messageId: string };
   GroupFinished: { groupId: string; date: string };
   GroupResumed: { groupId: string; date: string };
   GroupMainTeacherAssigned: { groupId: string; teacherId: string };

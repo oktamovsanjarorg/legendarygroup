@@ -139,32 +139,6 @@ describe('Telegram matni: foydalanuvchi matni formatlashni buzmaydi (T-109)', ()
   });
 });
 
-describe('T-319 savol-javob haftalik/oylik xulosada (alohida xabar yoʻq)', () => {
-  it("bor bo'lsa — «🗣 Savol-javob» qatori; yo'q bo'lsa — qator chiqmaydi", () => {
-    const withOral = renderNotificationTemplate('weekly_parent_report', {
-      studentName: 'Aziza',
-      oral: '2/3 oʻtdi',
-    });
-    expect(withOral.body).toContain('🗣 Savol-javob: 2/3 oʻtdi');
-    const monthly = renderNotificationTemplate('monthly_parent_report', { oral: '1/1 oʻtdi' });
-    expect(monthly.body).toContain('🗣 Savol-javob: 1/1 oʻtdi');
-    const none = renderNotificationTemplate('weekly_parent_report', { oral: '' });
-    expect(none.body).not.toContain('Savol-javob');
-  });
-
-  it("T-546 (Q-42): ota-ona xulosasida oʻrin umuman yoʻq — payload'da berilgan boʻlsa ham", () => {
-    for (const type of ['weekly_parent_report', 'monthly_parent_report'] as const) {
-      const r = renderNotificationTemplate(type, {
-        studentName: 'Aziza',
-        attendance: '90%',
-        rank: 2,
-        totalStudents: 12,
-      });
-      expect(`${r.title} ${r.body}`).not.toMatch(/🏆|oʻrni|oʻrin|reyting|2\/12/iu);
-    }
-  });
-});
-
 describe('O-01 yanvar hisobi: qarz eslatmasi matni (BR-BILL, FR-RPT-4)', () => {
   it("«soʻm» ikki marta chiqmaydi (summa formatMoney'dan «600 000 soʻm» bilan keladi)", () => {
     const r = renderNotificationTemplate('billing_reminder', {
@@ -188,7 +162,7 @@ describe('FR-RPT-2/3: ota-ona xulosasida maʼnosiz 0 va boʻsh qator yoʻq', () 
     renderNotificationTemplate('monthly_parent_report', { ...base, ...p }).body;
 
   it.each([null, 0])('baho %s, dars va test yoʻq — qatorlar chiqmaydi', (grade) => {
-    const empty = { averageGrade: grade, activityGrade: grade, oral: '', comments: '' };
+    const empty = { averageGrade: grade, activityGrade: grade, comments: '' };
     expect(weekly({ ...empty, attendedLessons: 0, totalLessons: 0 })).toBe(
       '💳 Toʻlov holati: ✅ Toʻlangan',
     );

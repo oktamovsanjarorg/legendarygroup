@@ -1,4 +1,4 @@
-import type { LessonDto, OralResultItem, StudentProgressResponse } from '@lg/contracts';
+import type { LessonDto, StudentProgressResponse } from '@lg/contracts';
 import { formatDate, miniappMessages as t, monthName } from '@lg/i18n';
 import type { ChartPoint } from '@lg/ui-tg';
 import type { GuardianGradesHistory } from './results-map.js';
@@ -48,8 +48,6 @@ export interface ChildCharts {
   tests: DayPoint[];
   /** Hamma testlar soni (`tests`da — oxirgi 6 tasi). */
   testCount: number;
-  /** T-319 savol-javob natijalari (yangi → eski). */
-  oral?: readonly OralResultItem[];
 }
 
 const TESTS = 6;
@@ -137,7 +135,6 @@ export function childCharts(
     activity: gradePoints(grades, 'activity'),
     tests: testPoints(tests),
     testCount: tests.length,
-    oral: p?.oralResults ?? [],
   };
 }
 

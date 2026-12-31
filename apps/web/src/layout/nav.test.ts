@@ -15,11 +15,9 @@ describe('Menyu ruxsatga qarab (11-ux §2)', () => {
     ]);
   });
 
-  it('W-36 «Yordam» menyuda sessions oldidan joylashgan va hammaga koʻrinadi', () => {
+  it('W-36 «Yordam» menyuda oxirida va hammaga koʻrinadi', () => {
     const helpIdx = NAV.findIndex((i) => i.screen === 'W-36');
-    const sessionsIdx = NAV.findIndex((i) => i.screen === 'W-32');
-    expect(helpIdx).toBeGreaterThan(-1);
-    expect(sessionsIdx).toBe(helpIdx + 1);
+    expect(helpIdx).toBe(NAV.length - 1);
 
     const helpItem = NAV[helpIdx];
     expect(helpItem?.to).toBe('/help');

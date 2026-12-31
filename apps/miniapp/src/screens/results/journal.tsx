@@ -49,30 +49,6 @@ function LessonsSection({ j }: { j: JournalResponse }) {
   );
 }
 
-/** T-319 savol-javoblar: mavzu, sana va «o'tdi / belgilangan». */
-function OralSection({ j }: { j: JournalResponse }) {
-  if (j.orals.length === 0) return null;
-  return (
-    <Section title={u.oral}>
-      {j.orals.map((o, i) => {
-        const marks = j.students.flatMap((s) => (s.orals[i] ? [s.orals[i]] : []));
-        return (
-          <ListItem
-            key={o.id}
-            title={o.topic}
-            subtitle={formatYmd(o.date)}
-            after={
-              <span className="font-medium tabular-nums text-text">
-                {fill(u.rowOral, { p: marks.filter((m) => m.passed).length, n: marks.length })}
-              </span>
-            }
-          />
-        );
-      })}
-    </Section>
-  );
-}
-
 /** Guruh jurnali (T-214): oy, uch raqam, oʻquvchilar jadvali; ostida testlar va darslar. */
 export function JournalView(p: JournalViewProps) {
   return useDeskList() ? <JournalDesk {...p} /> : <JournalList {...p} />;
@@ -102,7 +78,6 @@ function JournalList(p: JournalViewProps) {
           ))}
         </Section>
       )}
-      <OralSection j={j} />
       <LessonsSection j={j} />
       <FileMenu {...p.file} />
     </Screen>

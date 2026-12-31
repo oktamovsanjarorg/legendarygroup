@@ -4,26 +4,20 @@ import {
   ListItem,
   RowField,
   Section,
-  StatusChip,
   Switch,
   ToneIcon,
   useMainButton,
 } from '@lg/ui-tg';
 import { CalendarX, CircleHelp, FileImage, Image } from 'lucide-react';
-import { BotInvite } from '../common/bot-invite.js';
 import { type ReactNode, useId } from 'react';
 import {
   sectionPatch,
   type SettingsForm,
   type SettingsSection,
-  START_STEPS,
-  type StartState,
-  type StartStep,
 } from '../../data/staff-settings.js';
 import { Screen } from './form-kit.js';
 
 const c = t.staffSettings;
-const s = t.staffStart;
 
 export interface SettingsSectionProps {
   section: SettingsSection;
@@ -230,34 +224,6 @@ export function SettingsSectionView(p: SettingsSectionProps) {
   return (
     <Screen title={c.sections[p.section]} narrow>
       <Body {...p} />
-    </Screen>
-  );
-}
-
-/** MS-32c Boshlash ustasi (T-117): qadam holati haqiqiy maʼlumotdan, bosilsa — oʻsha ekran. */
-export function StartView(p: { state: StartState; onStep: (x: StartStep) => void }) {
-  const { done, botUrl } = p.state;
-  const n = START_STEPS.filter((x) => done[x]).length;
-  const progress = s.progress.replace('{n}', String(n)).replace('{m}', String(START_STEPS.length));
-  return (
-    <Screen title={s.title} subtitle={progress}>
-      <Section>
-        {START_STEPS.map((x, i) => (
-          <ListItem
-            key={x}
-            title={`${i + 1}. ${s.steps[x]}`}
-            after={
-              <StatusChip tone={done[x] ? 'success' : 'warning'}>
-                {done[x] ? s.done : s.todo}
-              </StatusChip>
-            }
-            chevron
-            onClick={() => p.onStep(x)}
-          />
-        ))}
-      </Section>
-      <p className="px-1 text-sm text-text-muted">{s.inviteHint}</p>
-      <BotInvite url={botUrl} name={s.invite} kind="bot" />
     </Screen>
   );
 }

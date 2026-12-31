@@ -1,9 +1,12 @@
-import { TICKET_PRIORITIES, TICKET_STATUSES } from '@lg/contracts';
 import { check, index, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 import { createdAt, oneOf, primaryUuid, tstz, updatedAt } from './common.js';
 import { branchId } from './org.js';
 import { students } from './students.js';
 import { users } from './users.js';
+
+// Boʻlim ilovadan olib tashlangan (T-625); jadval va yozuvlar saqlanadi.
+const TICKET_STATUSES = ['open', 'in_progress', 'resolved', 'closed'] as const;
+const TICKET_PRIORITIES = ['low', 'normal', 'high'] as const;
 
 export const tickets = pgTable(
   'tickets',

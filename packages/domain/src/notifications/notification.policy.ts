@@ -65,11 +65,10 @@ const average = (label: string, v: unknown): string | null =>
 /** Boʻsh qatorsiz. Havola yoʻq: xabar ostidagi tugma xuddi shu hisobotni ochadi. */
 const reportBody = (lines: readonly (string | null)[]): string => lines.filter(Boolean).join('\n');
 
-/** Uy vazifasi, faollik va savol-javob — ikkala xulosada bir xil. */
+/** Uy vazifasi va faollik — ikkala xulosada bir xil. */
 const markLines = (p: Record<string, unknown>) => [
   average('⭐️ Uy vazifasi (oʻrtacha)', p.averageGrade),
   average('🙋 Faollik (oʻrtacha)', p.activityGrade),
-  line('🗣 Savol-javob', p.oral),
 ];
 
 const weeklyReportBody = (p: Record<string, unknown>): string =>

@@ -9,7 +9,6 @@ import {
   ClipboardList,
   CircleAlert,
   CheckCheck,
-  Banknote,
   HandCoins,
   Home,
   Receipt,
@@ -18,12 +17,9 @@ import {
   LifeBuoy,
   Link2,
   Megaphone,
-  MessagesSquare,
   MailWarning,
-  MonitorSmartphone,
   Settings,
   ShieldCheck,
-  Sparkles,
   Target,
   UserCog,
   Users,
@@ -119,7 +115,6 @@ export const NAV: readonly NavItem[] = [
     icon: BadgePercent,
     permission: 'discount.grant',
   },
-  { screen: 'W-16', to: '/cash', label: t.cash.title, icon: Banknote, permission: 'cash.close' },
   {
     screen: 'W-31',
     to: '/approvals',
@@ -158,13 +153,6 @@ export const NAV: readonly NavItem[] = [
     permission: 'test.manage',
   },
   {
-    screen: 'W-21',
-    to: '/tickets',
-    label: t.tickets.title,
-    icon: MessagesSquare,
-    permission: 'ticket.handle',
-  },
-  {
     screen: 'W-22',
     to: '/failed-messages',
     label: t.failedMessages.title,
@@ -177,13 +165,6 @@ export const NAV: readonly NavItem[] = [
     label: t.announcements.title,
     icon: Megaphone,
     permission: 'announcement.send',
-  },
-  {
-    screen: 'W-27',
-    to: '/forecasts',
-    label: t.forecasts.title,
-    icon: Sparkles,
-    permission: 'stats.operational',
   },
   {
     screen: 'W-30',
@@ -200,7 +181,6 @@ export const NAV: readonly NavItem[] = [
     permission: 'settings.manage',
   },
   { screen: 'W-36', to: '/help', label: t.menu.help, icon: LifeBuoy },
-  { screen: 'W-32', to: '/sessions', label: t.nav.sessions, icon: MonitorSmartphone },
 ];
 
 /** Ruxsatga qarab menyu (UI faqat qulaylik — haqiqiy tekshiruv API'da). */

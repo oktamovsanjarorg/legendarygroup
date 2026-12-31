@@ -8,7 +8,6 @@ import {
   ResultsGrid,
   sinceMonth,
 } from '../common/progress-cards.js';
-import { OralCard } from '../guardian/oral-card.js';
 
 const sp = t.studentPanel;
 
@@ -53,7 +52,6 @@ export function StudentResultsView({ stats: s }: { stats: StudentStats }) {
           />
         }
         chart={<ChartSection c={c} />}
-        rest={<OralCard items={c.oral} />}
       />
     </main>
   );

@@ -4,17 +4,7 @@ import { type PermissionRow, toggleCall } from './staff-people.js';
 
 /** Ruxsatlar sahifasining boʻlimlari va almashtirgichlari (tartibi — ekrandagi tartib). */
 export const PERMISSION_SECTIONS = {
-  money: [
-    'pay',
-    'balances',
-    'reverse',
-    'cash',
-    'discount',
-    'expense',
-    'finance',
-    'payroll',
-    'myPay',
-  ],
+  money: ['pay', 'balances', 'reverse', 'discount', 'expense', 'finance', 'payroll', 'myPay'],
   students: ['studentView', 'studentManage', 'studentDelete', 'leads'],
   lessons: ['groups', 'lessons', 'attendance', 'grades', 'results'],
   messages: ['announce', 'chat'],
@@ -25,7 +15,7 @@ export type ToggleKey = (typeof PERMISSION_SECTIONS)[keyof typeof PERMISSION_SEC
 
 /**
  * Har ruxsat — aynan bitta almashtirgichda (yangi ruxsat qoʻshilsa, typecheck yiqiladi).
- * `null` — faqat ota-ona/oʻquvchiniki: xodim sahifasida chiqmaydi.
+ * `null` — xodim sahifasida chiqmaydi: ota-ona/oʻquvchiniki yoki olib tashlangan boʻlimniki (T-625).
  */
 export const TOGGLE_OF: Record<Permission, ToggleKey | null> = {
   'payment.create': 'pay',
@@ -33,7 +23,7 @@ export const TOGGLE_OF: Record<Permission, ToggleKey | null> = {
   'billing.view': 'balances',
   'payment.reverse': 'reverse',
   'payment.refund': 'reverse',
-  'cash.close': 'cash',
+  'cash.close': null,
   'discount.grant': 'discount',
   'penalty.waive': 'discount',
   'debt.write_off': 'discount',
@@ -59,7 +49,7 @@ export const TOGGLE_OF: Record<Permission, ToggleKey | null> = {
   'announcement.send': 'announce',
   'chat.handle': 'chat',
   'chat.handle_own': 'chat',
-  'ticket.handle': 'chat',
+  'ticket.handle': null,
   'staff.manage': 'staff',
   'staff.permissions': 'staff',
   'settings.manage': 'settings',

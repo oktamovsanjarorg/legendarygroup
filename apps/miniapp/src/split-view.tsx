@@ -49,7 +49,7 @@ export const SPLITS: readonly Split[] = [
   {
     list: '/staff/reports',
     List: staff('StaffReportsPage'),
-    details: ['/staff/reports/', '/staff/forecasts'],
+    details: ['/staff/reports/'],
     wide: true,
     solo: /^\/staff\/(reports\/[^/]+|forecasts)$/,
   },
@@ -226,14 +226,12 @@ const PANE = 'sticky top-14 h-[calc(100vh-3.5rem)] shrink-0 overflow-y-auto bord
 /** Roʻyxat kengligi ekranga qarab: 1024 px da tafsilotga ham joy qoladi. */
 const LIST = 'w-[340px] xl:w-[360px] min-[1400px]:w-[400px]';
 const ROOMY = 'w-[380px] xl:w-[420px]';
-/** Yordamchi paneli ochiq va joy tor — tafsilot yolgʻiz qoladi, roʻyxatga «Orqaga» qaytaradi. */
-const YIELD = 'group-data-[panel]/desk:max-2xl:hidden';
 
 function listLook(split: Split, detail: boolean) {
   if (split.Pick) return { box: `${PANE} w-[360px]`, body: 'h-full shrink-0' };
   if (split.wide && !detail) return { box: 'min-w-0 flex-1', body: PAGE_WIDTH };
   return {
-    box: `${PANE} ${split.roomy ? ROOMY : LIST} ${detail ? YIELD : ''} ${detail && split.roomy ? 'max-[1023px]:hidden' : ''}`,
+    box: `${PANE} ${split.roomy ? ROOMY : LIST} ${detail && split.roomy ? 'max-[1023px]:hidden' : ''}`,
     body: 'shrink-0 grow px-2',
   };
 }

@@ -56,15 +56,15 @@ describe('MS-34 Yordam (T-163)', () => {
 
   it('boʻlim bosilsa savollari ochiladi; qidiruvda savollar darrov koʻrinadi', () => {
     render(<HelpView permissions={ROLE_PERMISSIONS.admin} />);
-    expect(screen.queryByRole('button', { name: /Kassani qanday/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Chegirma qanday/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Pul' }));
-    fireEvent.click(screen.getByRole('button', { name: /Kassani qanday/ }));
-    expect(screen.getByText(/sanalgan naqdni kiriting/)).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: /Chegirma qanday/ }));
+    expect(screen.getByText(/oʻquvchi kartasi/)).toBeDefined();
     cleanup();
     render(<HelpView permissions={ROLE_PERMISSIONS.admin} />);
     fireEvent.change(screen.getByPlaceholderText(t.staffHelp.search), {
-      target: { value: 'kassa' },
+      target: { value: 'chegirma' },
     });
-    expect(screen.getByRole('button', { name: /Kassani qanday/ })).toBeDefined();
+    expect(screen.getByRole('button', { name: /Chegirma qanday/ })).toBeDefined();
   });
 });

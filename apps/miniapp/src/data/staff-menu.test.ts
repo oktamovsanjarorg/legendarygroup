@@ -37,11 +37,11 @@ describe('MS-06 Yana (T-545, Sanjar 2026-12-29)', () => {
     ]);
   });
 
-  it('T-572: «Boshqa imkoniyatlar» — 8 band (Sanjar, 2026-12-30)', () => {
+  it('T-572: «Boshqa imkoniyatlar» — (Sanjar, 2026-12-30)', () => {
     expect(staffMenuFor(ROLE_PERMISSIONS.director).other.map(keysOf)).toEqual([
       ['leads', 'people', 'courses'],
-      ['cash', 'discounts'],
-      ['audit', 'studentView', 'assistant'],
+      ['discounts'],
+      ['audit', 'studentView'],
     ]);
   });
 

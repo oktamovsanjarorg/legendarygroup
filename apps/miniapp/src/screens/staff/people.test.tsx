@@ -4,7 +4,7 @@ import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { changedCalls, flip, togglesOf } from '../../data/permission-groups.js';
+import { changedCalls, flip, TOGGLE_OF, togglesOf } from '../../data/permission-groups.js';
 import { permissionRows, toggleCall, updateBody } from '../../data/staff-people.js';
 import { PersonFormView } from './people.js';
 import { PersonView } from './person.js';
@@ -44,7 +44,7 @@ describe('MS-31 ruxsatlar (02 §4)', () => {
   });
 
   it('almashtirish: standartdan — PUT, oʻzgarganidan — DELETE (standartga)', () => {
-    const on = { permission: 'cash.close', inRole: true, effective: true } as const;
+    const on = { permission: 'lead.manage', inRole: true, effective: true } as const;
     expect(toggleCall('u', on)).toMatchObject({ method: 'PUT', body: { granted: false } });
     expect(toggleCall('u', { ...on, effective: false })).toMatchObject({ method: 'DELETE' });
     const extra = { permission: 'finance.view', inRole: false, effective: false } as const;
@@ -55,7 +55,9 @@ describe('MS-31 ruxsatlar (02 §4)', () => {
     for (const roles of [['admin'], ['teacher'], ['director'], ['admin', 'teacher']] as const) {
       const rows = permissionRows({ roles: [...roles], overrides: [] });
       const inside = togglesOf(rows).flatMap((x) => x.rows.map((r) => r.permission));
-      expect([...inside].sort()).toEqual(rows.map((r) => r.permission).sort());
+      // T-625: olib tashlangan boʻlim ruxsatlari sahifada chiqmaydi
+      const shown = rows.filter((r) => TOGGLE_OF[r.permission] !== null);
+      expect([...inside].sort()).toEqual(shown.map((r) => r.permission).sort());
     }
   });
 
@@ -92,11 +94,11 @@ describe('MS-31 ruxsatlar (02 §4)', () => {
     const wa = wrap(<PermissionsView person={admin} saving={false} onSave={onSave} />);
     act(() => wa.MainButton.click());
     expect(onSave).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('switch', { name: c.toggles.cash }));
+    fireEvent.click(screen.getByRole('switch', { name: c.toggles.leads }));
     expect(onSave).not.toHaveBeenCalled();
     act(() => wa.MainButton.click());
     expect(onSave).toHaveBeenCalledWith([
-      { path: '/rbac/users/u2/overrides/cash.close', method: 'PUT', body: { granted: false } },
+      { path: '/rbac/users/u2/overrides/lead.manage', method: 'PUT', body: { granted: false } },
     ]);
   });
 });

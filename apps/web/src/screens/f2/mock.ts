@@ -1,6 +1,5 @@
 import { must } from '../story-kit.js';
 import type { WebApproval } from './approvals.js';
-import type { CashDay } from './cash.js';
 import type { DebtorRow } from './debtors.js';
 import type { DiscountRow } from './discounts.js';
 import type { PayEntryState, PayStudent } from './pay-entry.js';
@@ -131,44 +130,6 @@ export const DEBTORS: DebtorRow[] = [
   },
 ];
 export const DEBT_TOTAL = 4_450_000n;
-
-/** Kutilgan = naqd to'lovlar yig'indisi: 650 000 × 2 + 550 000 × 2 + 200 000 = 2 600 000. */
-export const CASH_DAY: CashDay = {
-  date: '12-noyabr, 2026',
-  expected: 2_600_000n,
-  payments: [
-    {
-      time: d('2026-11-12T09:12:00'),
-      student: 'Ergasheva Nilufar',
-      amount: 650_000n,
-      receipt: 'LG-2026-000506',
-    },
-    {
-      time: d('2026-11-12T10:40:00'),
-      student: 'Latipov Doniyor',
-      amount: 550_000n,
-      receipt: 'LG-2026-000508',
-    },
-    {
-      time: d('2026-11-12T13:05:00'),
-      student: 'Karimova Zarina',
-      amount: 650_000n,
-      receipt: 'LG-2026-000510',
-    },
-    {
-      time: d('2026-11-12T15:20:00'),
-      student: 'Saidov Temur',
-      amount: 550_000n,
-      receipt: 'LG-2026-000511',
-    },
-    {
-      time: d('2026-11-12T16:45:00'),
-      student: 'Usmonov Behruz',
-      amount: 200_000n,
-      receipt: 'LG-2026-000512',
-    },
-  ],
-};
 
 export const PAYMENT: PaymentDetail = {
   receiptNo: 'LG-2026-000418',

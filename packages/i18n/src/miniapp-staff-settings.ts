@@ -3,7 +3,6 @@ export const staffSettingsMessages = {
   staffSettings: {
     title: 'Sozlamalar',
     groups: { money: 'Pul', center: 'Markaz', danger: 'Ehtiyot boʻling' },
-    start: 'Boshlash ustasi',
     sections: {
       center: 'Markaz',
       cards: 'Kartalar',
@@ -103,22 +102,5 @@ export const staffSettingsMessages = {
     offText: '«{type}» xabari {who} bormay qoladi. Istalgan payt qayta yoqasiz.',
     offWho: { student: 'hech bir oʻquvchiga', guardian: 'hech bir ota-onaga' },
     off: 'Oʻchirish',
-  },
-  staffStart: {
-    title: 'Boshlash ustasi',
-    progress: '{n} / {m} qadam tayyor',
-    done: 'Tayyor',
-    todo: 'Kiritilmagan',
-    steps: {
-      center: 'Markaz maʼlumoti',
-      cards: 'Karta rekvizitlari',
-      courses: 'Kurslar',
-      rooms: 'Xonalar',
-      teachers: 'Ustozlar',
-      groups: 'Guruhlar',
-      students: 'Oʻquvchilar',
-    },
-    invite: 'Ota-onalarni taklif qilish',
-    inviteHint: 'Ota-ona ilovani ochib, raqamini ulashadi va farzandiga bogʻlanadi.',
   },
 } as const;

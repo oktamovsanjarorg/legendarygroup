@@ -9,7 +9,6 @@ import {
   Clock,
   Coins,
   CreditCard,
-  ListChecks,
   type LucideIcon,
   Percent,
 } from 'lucide-react';
@@ -19,7 +18,7 @@ import { Screen } from './form-kit.js';
 const c = t.staffSettings;
 
 export type SettingsTarget =
-  SettingsSection | 'cards' | 'notices' | 'holidays' | 'archive' | 'start' | 'debtReset';
+  SettingsSection | 'cards' | 'notices' | 'holidays' | 'archive' | 'debtReset';
 
 interface Item {
   key: SettingsTarget;
@@ -39,7 +38,6 @@ const CENTER: readonly Item[] = [
   { key: 'times', icon: Clock, tone: 'slate', title: c.sections.times },
   { key: 'holidays', icon: CalendarOff, tone: 'teal', title: c.holidays },
   { key: 'archive', icon: Archive, tone: 'slate', title: t.archive.title },
-  { key: 'start', icon: ListChecks, tone: 'violet', title: c.start },
 ];
 const RESET: Item = { key: 'debtReset', icon: Coins, tone: 'red', title: t.debtReset.title };
 

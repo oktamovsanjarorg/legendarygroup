@@ -78,7 +78,7 @@ afterAll(async () => {
 it('arxiv yoʻllari ruxsatsiz — 403', async () => {
   const parent = tokens.get('guardian')!;
   const id = '00000000-0000-4000-8000-000000000001';
-  for (const kind of ['expense', 'contract', 'oral_check', 'payment_card', 'enrollment']) {
+  for (const kind of ['expense', 'contract', 'payment_card', 'enrollment']) {
     expect((await call('GET', `archive/${kind}`, undefined, parent)).statusCode).toBe(403);
     expect((await restore(kind, id, parent)).statusCode).toBe(403);
   }
@@ -126,24 +126,6 @@ it('shartnoma: qaytadi; oʻrniga yangisi kiritilgan boʻlsa — 409', async () =
   const res = await restore('contract', again!.id);
   expect([res.statusCode, res.json<{ code: string }>().code]).toEqual([409, 'ARCHIVE_CONFLICT']);
   expect(await count('teacher_contracts')).toBe(1);
-});
-
-it('BR-48: savol-javob belgilari bilan qaytadi; begona ustoz koʻrmaydi', async () => {
-  const studentId = await idOf('students', { fullName: 'Savol Bola' });
-  await idOf('enrollments', { studentId, groupId, startDate: today });
-  const marks = [{ studentId, passed: true, note: 'Yaxshi' }];
-  const id = await idOf('oral-checks', { groupId, topic: 'Mavzu', date: today, marks }, teacher);
-  expect((await call('DELETE', `oral-checks/${id}`, undefined, teacher)).statusCode).toBe(200);
-  expect(await count('oral_check_marks')).toBe(0);
-
-  const otherId = await createUserWithRole(db, 'teacher', '+998901110088');
-  const other = await tokenFor(t, db, otherId, 'teacher');
-  expect(await archived('oral_check', other)).toEqual([]);
-  const [item] = await archived('oral_check', teacher);
-  expect(item).toMatchObject({ title: 'Mavzu', detail: 'A-1' });
-  expect((await restore('oral_check', item!.id, other)).statusCode).toBe(404);
-  expect((await restore('oral_check', item!.id, teacher)).statusCode).toBe(201);
-  expect(await count('oral_check_marks')).toBe(1);
 });
 
 it('toʻlov kartasi: roʻyxatdan olinsa arxivda, qaytarilsa asosiy boʻlmay qoʻshiladi', async () => {

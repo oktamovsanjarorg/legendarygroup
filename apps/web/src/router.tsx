@@ -13,7 +13,6 @@ import { AppLayout } from './layout/app-layout.js';
 import { HandoffPage } from './pages/handoff.js';
 import { HomePage } from './pages/home.js';
 import { LoginPage } from './pages/login.js';
-import { SessionsPage } from './pages/sessions.js';
 import { VerifyPage } from './pages/verify.js';
 
 // T-504: bo'limlar alohida bo'lak, ochilganda (havolaga sichqoncha borganda oldindan) yuklanadi; kirish va bosh sahifa asosiy faylda.
@@ -22,7 +21,6 @@ const ApprovalsPage = lazyRouteComponent(
   () => import('./routes/billing/approvals.js'),
   'ApprovalsPage',
 );
-const CashPage = lazyRouteComponent(() => import('./routes/billing/cash.js'), 'CashPage');
 const DiscountsPage = lazyRouteComponent(
   () => import('./routes/billing/discounts.js'),
   'DiscountsPage',
@@ -57,13 +55,8 @@ const FailedMessagesPage = lazyRouteComponent(
   () => import('./routes/failed-messages/index.js'),
   'FailedMessagesPage',
 );
-const ForecastsPage = lazyRouteComponent(
-  () => import('./routes/forecasts/index.js'),
-  'ForecastsPage',
-);
 const ReportsPage = lazyRouteComponent(() => import('./routes/reports/index.js'), 'ReportsPage');
 const TestsPage = lazyRouteComponent(() => import('./routes/tests/index.js'), 'TestsPage');
-const TicketsPage = lazyRouteComponent(() => import('./routes/tickets/index.js'), 'TicketsPage');
 const GroupsPage = lazyRouteComponent(() => import('./routes/groups/index.js'), 'GroupsPage');
 const HelpPage = lazyRouteComponent(() => import('./routes/help/index.js'), 'HelpPage');
 const LandingPage = lazyRouteComponent(() => import('./routes/landing/index.js'), 'LandingPage');
@@ -79,7 +72,6 @@ const StudentCardPage = lazyRouteComponent(
   'StudentCardPage',
 );
 const StudentsPage = lazyRouteComponent(() => import('./routes/students/index.js'), 'StudentsPage');
-const WizardPage = lazyRouteComponent(() => import('./routes/wizard/index.js'), 'WizardPage');
 
 const root = createRootRoute({
   component: Outlet,
@@ -117,13 +109,18 @@ const landing = createRoute({
   path: '/landing',
   component: () => <LandingPage />,
 });
+/** Olib tashlangan sahifalarning eski havolalari xato bermasin — bosh sahifaga. */
+const removed = ['/cash', '/forecasts', '/sessions', '/tickets', '/wizard'].map((path) =>
+  createRoute({
+    getParentRoute: () => root,
+    path,
+    beforeLoad: () => {
+      throw redirect({ to: '/' });
+    },
+  }),
+);
 const app = createRoute({ getParentRoute: () => root, id: 'app', component: AppLayout });
 const home = createRoute({ getParentRoute: () => app, path: '/', component: HomePage });
-const sessions = createRoute({
-  getParentRoute: () => app,
-  path: '/sessions',
-  component: SessionsPage,
-});
 const courses = createRoute({
   getParentRoute: () => app,
   path: '/courses',
@@ -178,7 +175,6 @@ const discounts = createRoute({
   path: '/discounts',
   component: DiscountsPage,
 });
-const cash = createRoute({ getParentRoute: () => app, path: '/cash', component: CashPage });
 const approvals = createRoute({
   getParentRoute: () => app,
   path: '/approvals',
@@ -215,16 +211,6 @@ const reports = createRoute({
   path: '/reports',
   component: ReportsPage,
 });
-const forecasts = createRoute({
-  getParentRoute: () => app,
-  path: '/forecasts',
-  component: ForecastsPage,
-});
-const tickets = createRoute({
-  getParentRoute: () => app,
-  path: '/tickets',
-  component: TicketsPage,
-});
 const failedMessages = createRoute({
   getParentRoute: () => app,
   path: '/failed-messages',
@@ -241,7 +227,6 @@ const testsRoute = createRoute({
   component: TestsPage,
 });
 const audit = createRoute({ getParentRoute: () => app, path: '/audit', component: AuditPage });
-const wizard = createRoute({ getParentRoute: () => app, path: '/wizard', component: WizardPage });
 const helpRoute = createRoute({ getParentRoute: () => app, path: '/help', component: HelpPage });
 
 const routeTree = root.addChildren([
@@ -250,6 +235,7 @@ const routeTree = root.addChildren([
   verify,
   handoff,
   landing,
+  ...removed,
   app.addChildren([
     home,
     students,
@@ -259,16 +245,12 @@ const routeTree = root.addChildren([
     groups,
     calendar,
     staff,
-    sessions,
-    wizard,
     helpRoute,
     payNew,
     audit,
     reports,
-    forecasts,
     announcements,
     testsRoute,
-    tickets,
     failedMessages,
     payroll,
     pnl,
@@ -278,7 +260,6 @@ const routeTree = root.addChildren([
     attendanceGrid,
     debtors,
     approvals,
-    cash,
     discounts,
     payment,
     queue,

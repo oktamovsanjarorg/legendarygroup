@@ -1,9 +1,6 @@
 import type {
   AuditLogItem,
-  ChurnStudentItem,
-  ForecastMonth,
   LandingCourseItem,
-  OccupancyItem,
   ReportAgingRow,
   ReportKpi,
   ReportRevenueRow,
@@ -31,51 +28,6 @@ export const MOCK_REPORT_KPI: ReportKpi = {
   debtors: 46,
   conversionPercent: 47.8,
 };
-
-// W-27: Prognozlar — faqat Storybook.
-export const MOCK_FORECAST_MONTHS: readonly ForecastMonth[] = [
-  { month: '2026-12', lower: 66_500_000n, expected: 70_000_000n, upper: 73_500_000n },
-  { month: '2027-01', lower: 63_000_000n, expected: 70_000_000n, upper: 77_000_000n },
-  { month: '2027-02', lower: 59_500_000n, expected: 70_000_000n, upper: 80_500_000n },
-];
-
-export const MOCK_CHURN_STUDENTS: readonly ChurnStudentItem[] = [
-  {
-    id: 's1',
-    name: 'Jasur Aliyev',
-    group: 'MAT-1',
-    riskScore: 82,
-    factors: [
-      { factor: 'attendance_drop', score: 32 },
-      { factor: 'payment_delay', score: 30 },
-      { factor: 'grade_drop', score: 10 },
-      { factor: 'bot_unresponsive', score: 10 },
-    ],
-  },
-  {
-    id: 's2',
-    name: 'Madina Karimova',
-    group: 'IELTS-2',
-    riskScore: 64,
-    factors: [
-      { factor: 'payment_delay', score: 30 },
-      { factor: 'attendance_drop', score: 24 },
-      { factor: 'bot_unresponsive', score: 10 },
-    ],
-  },
-];
-
-export const MOCK_OCCUPANCY: readonly OccupancyItem[] = [
-  {
-    id: 'g1',
-    group: 'MAT-1',
-    capacity: 15,
-    active: 13,
-    occupancyPercent: 86.67,
-    projectedChurn: 1,
-    projectedPercent: 80,
-  },
-];
 
 export const MOCK_AUDIT_LOGS: readonly AuditLogItem[] = [
   {

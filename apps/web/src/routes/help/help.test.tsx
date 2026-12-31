@@ -21,7 +21,7 @@ describe('W-36 «Yordam» ekrani (T-123)', () => {
 
     expect(screen.getByRole('heading', { level: 2, name: 'Kirish' })).toBeDefined();
     expect(screen.getByRole('heading', { level: 2, name: 'Ustozlar oyligi' })).toBeDefined();
-    expect(screen.getByText('Kassani qanday yopaman?')).toBeDefined();
+    expect(screen.getByText('Ota-ona yuborgan oʻtkazma cheki qanday tekshiriladi?')).toBeDefined();
   });
 
   it("qidiruv «o'qituvchi» va «oʻqituvchi» bilan bir xil natija beradi", async () => {
@@ -72,14 +72,14 @@ describe('W-36 «Yordam» ekrani (T-123)', () => {
     ).toBeNull();
   });
 
-  it('/help#kassa-yopish — toʻgʻridan-toʻgʻri oʻsha savol kartasini koʻrsatadi', async () => {
+  it('/help#chek-navbati — toʻgʻridan-toʻgʻri oʻsha savol kartasini koʻrsatadi', async () => {
     fakeApi(ROLE_PERMISSIONS.director, () => undefined);
-    renderApp('/help#kassa-yopish');
+    renderApp('/help#chek-navbati');
 
     await waitFor(() => {
-      const card = document.getElementById('kassa-yopish');
+      const card = document.getElementById('chek-navbati');
       expect(card).not.toBeNull();
-      expect(card?.textContent).toContain('Kassani qanday yopaman?');
+      expect(card?.textContent).toContain('Ota-ona yuborgan oʻtkazma cheki qanday tekshiriladi?');
     });
   });
 
@@ -102,8 +102,8 @@ describe('W-36 «Yordam» ekrani (T-123)', () => {
   it('hash bilan ochilgandan keyin boʻlim chipi ishlaydi (hash tanlovni qaytarib yubormaydi)', async () => {
     const user = userEvent.setup();
     fakeApi(ROLE_PERMISSIONS.director, () => undefined);
-    renderApp('/help#kassa-yopish');
-    await screen.findByText('Kassani qanday yopaman?');
+    renderApp('/help#chek-navbati');
+    await screen.findByText('Ota-ona yuborgan oʻtkazma cheki qanday tekshiriladi?');
     await user.click(screen.getByText('Xodimlar', { selector: 'button' }));
     await waitFor(() =>
       expect(screen.queryByRole('heading', { level: 2, name: 'Toʻlovlar' })).toBeNull(),

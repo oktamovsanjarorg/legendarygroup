@@ -2073,3 +2073,9 @@
 - **Qilindi (faqat ≥ 900 px):** oʻquvchi «Testlar» (koʻk karta, oʻrtacha va eng yaxshi natija, bitta jadval); oʻquvchi/ota-ona dars jadvali toʻrda; ota-ona toʻlovlari va ustoz «Oyligim» jadvalda; oʻquvchi/ota-ona menyusi rangli, tepada boʻlim nomi; asosiy tugma osilib turmaydi (mazmun ortidan, chapda); maydon, chip, segment, kun/oy tanlagich bir oʻlchamda. Telefon koʻrinishi oʻzgarmagan.
 - **2-qism:** Xodimlar, Qiziqqanlar, Eʼlonlar, Chegirmalar, Jurnal, Eʼtibor, Kim nima qildi, Koʻzi bilan koʻrish, Kurslar va xonalar, titul kodlari, oylik davomat — jadvalda; qoʻshish va «Botga yuborish» sarlavha qatorida; direktor Moliyasida qarzdor bir qatorda (administratornikiga tegilmagan). Server boʻlib beradigan roʻyxatlar (jurnal, eʼlonlar, chala kelgan qiziqqanlar, koʻrish qidiruvi) mijozda tartiblanmaydi.
 - Testlar: `tests-desk.test.tsx`, `payments-desk.test.tsx`, `desk-lists.test.tsx`.
+
+### ✅ T-625 · Ishlatilmagan boʻlimlarni olib tashlash (egasi, 2026-12-31)
+
+AI yordamchi, savol-javob, prognozlar, kassani yopish, fikr va murojaat qoldiqlari, boshlash ustasi
+olib tashlandi. Prodda birorta ishlatilmagan edi. Baza jadvallari va yozuvlariga tegilmadi —
+keyin kerak boʻlsa qaytadi. Eski havolalar bosh sahifaga ochiladi; `/tickets` — yozishmaga.

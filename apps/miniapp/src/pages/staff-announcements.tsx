@@ -1,9 +1,7 @@
-import { miniappMessages as t } from '@lg/i18n';
 import { useHaptic } from '@lg/ui-tg';
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useClock } from '../data/deps.js';
-import { useAssistantDraft } from '../data/assistant.js';
 import { QueryView } from '../data/query-view.js';
 import {
   distinct,
@@ -22,7 +20,7 @@ import {
   AnnouncementsView,
   AnnouncementView,
 } from '../screens/staff/announcements.js';
-import { DraftNotice, ErrorNotice } from './notice.js';
+import { ErrorNotice } from './notice.js';
 import { useFilePicker } from './use-file-picker.js';
 
 /** MS-15 Eʼlonlar (T-139). */
@@ -70,14 +68,11 @@ export function StaffAnnouncementNewPage() {
   const haptic = useHaptic();
   const groups = useOpenGroups();
   const courses = useCourses();
-  const draft = useAssistantDraft('newAnnouncement');
   // Guruh sahifasidan ochilsa — shu guruh tanlangan.
   const { group } = useSearch({ from: '/staff/announcements/new' });
   const [form, setForm] = useState(() => ({
     ...emptyAnn,
     ...(group ? { targetType: 'group' as const, groupIds: [group] } : {}),
-    title: draft?.title ?? '',
-    body: draft?.body ?? '',
   }));
   const audience = useAudience(form);
   const picker = useFilePicker('announcement');
@@ -87,7 +82,6 @@ export function StaffAnnouncementNewPage() {
     <QueryView query={groups}>
       {(list) => (
         <>
-          <DraftNotice on={!!draft} text={t.assistant.draftNote} />
           <ErrorNotice error={send.error ?? audience.error ?? courses.error} />
           {picker.input}
           <AnnFormView

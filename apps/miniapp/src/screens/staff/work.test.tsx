@@ -4,7 +4,6 @@ import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cashReady } from '../../data/staff-cash.js';
 import {
   emptyExpense,
   expenseReady,
@@ -12,11 +11,10 @@ import {
   periodRange,
   shiftPeriod,
 } from '../../data/staff-finance.js';
-import { CashView, type CashViewProps } from './cash.js';
 import { ExpenseView } from './expense.js';
 import { FinanceView, marginText } from './finance.js';
 import { LinkStudentView, RejectLinkSheet } from './link-requests.js';
-import { cashDay, expense, linkReq, pnl, studentRow } from './work-mock.js';
+import { expense, linkReq, pnl, studentRow } from './work-mock.js';
 
 afterEach(cleanup);
 const wrap = (ui: ReactNode): FakeWebApp => {
@@ -57,51 +55,6 @@ describe('MS-11 Bogʻlanish soʻrovlari (T-135)', () => {
     fireEvent.change(screen.getByRole('textbox'), { target: { value: ' Tanimadik ' } });
     fireEvent.click(button(t.linkReq.reject));
     expect(onSave).toHaveBeenCalledWith('Tanimadik');
-  });
-});
-
-describe('MS-16 Kassa (T-140, FR-PAY-10)', () => {
-  const props = (over: Partial<CashViewProps> = {}): CashViewProps => ({
-    day: cashDay,
-    today: '2026-11-24',
-    form: { counted: 1_300_000n, note: '' },
-    saving: false,
-    history: [],
-    onDate: vi.fn(),
-    onForm: vi.fn(),
-    onClose: vi.fn(),
-    ...over,
-  });
-
-  it('farq bor — izohsiz yopilmaydi; nol sanoq ham qiymat', () => {
-    expect(cashReady({ counted: null, note: '' }, 0n)).toBe(false);
-    expect(cashReady({ counted: 0n, note: '' }, 0n)).toBe(true);
-    expect(cashReady({ counted: 1n, note: ' ' }, 0n)).toBe(false);
-    expect(cashReady({ counted: 1n, note: 'Qaytim' }, 0n)).toBe(true);
-  });
-
-  it('yopish — tasdiq bilan', () => {
-    const p = props();
-    const wa = wrap(<CashView {...p} />);
-    act(() => wa.MainButton.click());
-    expect(p.onClose).not.toHaveBeenCalled();
-    fireEvent.click(button(t.cash.close));
-    expect(p.onClose).toHaveBeenCalledOnce();
-  });
-
-  it('yopilgan kun: tugma yoʻq, keyingi naqd harakat ogohlantiriladi', () => {
-    const closed = {
-      at: '2026-11-24T14:00:00.000Z',
-      by: 'Admin',
-      expectedCash: '1200000',
-      countedCash: '1200000',
-      note: null,
-    };
-    const wa = wrap(<CashView {...props({ day: { ...cashDay, closed } })} />);
-    expect(wa.MainButton.params.is_visible).toBe(false);
-    expect(screen.getByText(/naqd harakat/).textContent).toBe(
-      t.cash.lateChange.replace('{amount}', formatMoney(100_000n)),
-    );
   });
 });
 

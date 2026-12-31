@@ -1,5 +1,4 @@
 import type {
-  CashDay,
   ExpenseItem,
   GuardianLinkRequest,
   MonthlyPnLSummary,
@@ -33,15 +32,6 @@ export const studentRow: StudentListRow = {
   frozen: false,
   guardian: null,
 } as unknown as StudentListRow;
-
-export const cashDay: CashDay = {
-  date: '2026-11-24',
-  expectedCash: '1300000',
-  payments: [
-    { id: 'p1', paidAt: AT, student: 'Aliyev Jasur', amount: '1300000', receiptNumber: 'LG-1' },
-  ],
-  closed: null,
-};
 
 export const pnl: MonthlyPnLSummary = {
   period: '2026-11',

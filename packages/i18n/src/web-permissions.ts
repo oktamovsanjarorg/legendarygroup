@@ -33,7 +33,7 @@ export const permissionLabels = {
   'billing.view': 'Qarz, balans, toʻlovlar tarixi',
   'cash.close': 'Kassani kunlik yopish',
   'expense.manage': 'Xarajatlar',
-  'finance.view': 'Foyda-zarar, tushum hisobotlari, prognoz',
+  'finance.view': 'Foyda-zarar, tushum hisobotlari',
   'payroll.manage': 'Ustoz shartnomasi va oylik hisobi',
   'payroll.view_own': 'Oʻz oyligini koʻrish',
   'announcement.send': 'Ommaviy eʼlon',

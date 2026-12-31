@@ -35,8 +35,6 @@ x-api-env: &api-env
   TELEGRAM_MINIAPP_URL: https://${APP_DOMAIN:?}/app/
   CORS_ORIGINS: https://${APP_DOMAIN:?}
   JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?}
-  # AI yordamchi (Q-114, Q-119 — DeepSeek): bo'sh — yordamchi o'chiq, qolgani ishlaydi.
-  DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
   # T-314: SMS kanali; standart off — Telegram'siz ota-onaga xabar avvalgidek ketmaydi.
   SMS_PROVIDER: ${SMS_PROVIDER:-off}
   S3_REGION: ${S3_REGION:?}

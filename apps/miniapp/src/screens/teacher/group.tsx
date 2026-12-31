@@ -16,7 +16,6 @@ import {
   Hash,
   type LucideIcon,
   Megaphone,
-  MessageCircleQuestion,
 } from 'lucide-react';
 import type { HomeLesson } from '../../data/home-lessons.js';
 import { Today } from '../staff/group-view.js';
@@ -40,8 +39,6 @@ export interface GroupViewProps {
   onNow?: (lessonId: string) => void;
   onStudent: (s: GroupStudent) => void;
   onTests: () => void;
-  /** T-319 Savol-javob: mavzu va «Oʻtdi / Oʻtmadi». */
-  onOral?: () => void;
   /** T-214: jurnal — davomat, uyga vazifa, testlar; PDF/Excel. */
   onJournal?: () => void;
   /** MT-05a Oʻquvchi kodlari (T-128). */
@@ -56,15 +53,12 @@ type Action = { key: string; label: string; icon: LucideIcon; onClick: () => voi
 
 /** Guruh amallari — kompyuterda sarlavha yonida (telefonda — plitkalar). */
 export function groupActions(p: GroupViewProps): Action[] {
-  const { group, onJournal, onTests, onOral, onCodes, onAnnounce, invite } = p;
+  const { group, onJournal, onTests, onCodes, onAnnounce, invite } = p;
   return [
     ...(onJournal
       ? [{ key: 'journal', label: t.groups.journal, icon: BookOpenCheck, onClick: onJournal }]
       : []),
     { key: 'tests', label: t.groups.tests, icon: FileSpreadsheet, onClick: onTests },
-    ...(onOral
-      ? [{ key: 'oral', label: t.oral.groupAction, icon: MessageCircleQuestion, onClick: onOral }]
-      : []),
     ...(onCodes ? [{ key: 'codes', label: t.groups.codes, icon: Hash, onClick: onCodes }] : []),
     ...(invite ? [invite] : []),
     ...(group.role === 'main' && onAnnounce
@@ -99,27 +93,17 @@ function tiles({ group, onJournal, onTests, onCodes, onAnnounce }: GroupViewProp
   return items;
 }
 
-/** Kamroq ishlatiladiganlari roʻyxat ostida: savol-javob va guruhga taklif. */
-function More({ onOral, invite }: GroupViewProps) {
-  if (!onOral && !invite) return null;
+/** Kamroq ishlatiladiganlari roʻyxat ostida: guruhga taklif. */
+function More({ invite }: GroupViewProps) {
+  if (!invite) return null;
   return (
     <Section>
-      {onOral && (
-        <ListItem
-          before={<ToneIcon icon={MessageCircleQuestion} tone="teal" />}
-          title={t.oral.groupAction}
-          chevron
-          onClick={onOral}
-        />
-      )}
-      {invite && (
-        <ListItem
-          before={<ToneIcon icon={invite.icon} tone="violet" />}
-          title={invite.label}
-          chevron
-          onClick={invite.onClick}
-        />
-      )}
+      <ListItem
+        before={<ToneIcon icon={invite.icon} tone="violet" />}
+        title={invite.label}
+        chevron
+        onClick={invite.onClick}
+      />
     </Section>
   );
 }

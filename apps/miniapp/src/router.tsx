@@ -131,21 +131,6 @@ const teacherTestImport = createRoute({
   component: teacher('TeacherTestImportPage'),
 });
 // T-319 Savol-javob (MT-15, MT-16).
-const teacherOral = createRoute({
-  getParentRoute: () => root,
-  path: '/group/$id/oral',
-  component: teacher('TeacherOralListPage'),
-});
-const teacherOralNew = createRoute({
-  getParentRoute: () => root,
-  path: '/group/$id/oral/new',
-  component: teacher('TeacherOralNewPage'),
-});
-const teacherOralEdit = createRoute({
-  getParentRoute: () => root,
-  path: '/group/$id/oral/$oralId',
-  component: teacher('TeacherOralEditPage'),
-});
 const teacherCodes = createRoute({
   getParentRoute: () => root,
   path: '/group/$id/codes',
@@ -233,6 +218,29 @@ const oldNotifications = createRoute({
   },
 });
 
+/**
+ * Olib tashlangan sahifalar (T-625): ochiq qolgan eski havola xato bermaydi, «Bugun»ga ochiladi.
+ */
+const REMOVED_PATHS = [
+  '/staff/assistant',
+  '/staff/forecasts',
+  '/staff/cash',
+  '/staff/settings/start',
+  '/staff/sessions',
+  '/group/$id/oral',
+  '/group/$id/oral/new',
+  '/group/$id/oral/$oralId',
+] as const;
+const removedRoutes = REMOVED_PATHS.map((path) =>
+  createRoute({
+    getParentRoute: () => root,
+    path,
+    beforeLoad: () => {
+      throw redirect({ to: '/', replace: true });
+    },
+  }),
+);
+
 // Xodim (staff - admin/director)
 
 const guardianPay = createRoute({
@@ -266,9 +274,6 @@ const routeTree = root.addChildren([
   teacherTestImport,
   teacherQuestionImport,
   teacherAnnounce,
-  teacherOral,
-  teacherOralNew,
-  teacherOralEdit,
   teacherCodes,
   teacherStudent,
   teacherComment,
@@ -285,6 +290,7 @@ const routeTree = root.addChildren([
   guardianSubmission,
   guardianAbsence,
   oldNotifications,
+  ...removedRoutes,
   ...staffRoutes,
   ...chatRoutes,
   ...resultsRoutes,

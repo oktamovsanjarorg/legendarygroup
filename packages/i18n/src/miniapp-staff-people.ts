@@ -63,7 +63,6 @@ export const staffPeopleMessages = {
       pay: 'Toʻlov olish',
       balances: 'Qarz va hisoblarni koʻrish',
       reverse: 'Toʻlovni bekor qilish, qaytarish',
-      cash: 'Kassani yopish',
       discount: 'Chegirma va kechirish',
       expense: 'Xarajatlar',
       finance: 'Foyda va hisobotlar',

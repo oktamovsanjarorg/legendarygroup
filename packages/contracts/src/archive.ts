@@ -1,11 +1,5 @@
 /** T-605: «oʻchirilgan» yozuvlar arxivi — bazadan yoʻqolmaydi, qaytarsa boʻladi. */
-export const ARCHIVE_KINDS = [
-  'expense',
-  'contract',
-  'oral_check',
-  'payment_card',
-  'enrollment',
-] as const;
+export const ARCHIVE_KINDS = ['expense', 'contract', 'payment_card', 'enrollment'] as const;
 export type ArchiveKind = (typeof ARCHIVE_KINDS)[number];
 
 /** Roʻyxatda koʻrinadigan qismi: nom va (boʻlsa) izoh, toifa, summa, sana. */

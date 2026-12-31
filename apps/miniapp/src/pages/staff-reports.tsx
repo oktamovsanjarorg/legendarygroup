@@ -19,8 +19,6 @@ import {
   useReportFile,
   withRevenueScope,
 } from '../data/staff-reports.js';
-import { useForecasts } from '../data/staff-forecasts.js';
-import { ForecastsView } from '../screens/staff/forecasts.js';
 import { ReportDetailView, ReportsMenuView } from '../screens/staff/reports.js';
 import { useMe } from '../session/session.js';
 import { useFileActions } from './file-actions.js';
@@ -40,11 +38,9 @@ export function StaffReportsPage() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   return (
     <ReportsMenuView
-      current={[...REPORT_TYPES, 'forecasts' as const].find((x) => path.endsWith(`/${x}`))}
+      current={REPORT_TYPES.find((x) => path.endsWith(`/${x}`))}
       types={reportTypesFor(permissions)}
-      money={permissions.includes('finance.view')}
       onOpen={(type) => void navigate({ to: '/staff/reports/$type', params: { type } })}
-      onForecasts={() => void navigate({ to: '/staff/forecasts' })}
     />
   );
 }
@@ -115,16 +111,4 @@ export function StaffReportPage() {
   // «Qarzdorlik» — «Qarzdorlar»ning oʻzi (T-602); eski havolalar ham shu yerga.
   if (type === 'debt-aging') return <Navigate to="/staff/debtors" replace />;
   return <Report key={type} type={type} />;
-}
-
-/** MS-30 Prognozlar (T-159). */
-export function StaffForecastsPage() {
-  const { permissions } = useMe();
-  const toStudent = useOpenStudent();
-  const desk = useWide();
-  return (
-    <QueryView query={useForecasts(permissions.includes('finance.view'))}>
-      {(data) => <ForecastsView desk={desk} data={data} onStudent={toStudent} />}
-    </QueryView>
-  );
 }
