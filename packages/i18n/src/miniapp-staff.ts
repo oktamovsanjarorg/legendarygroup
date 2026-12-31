@@ -231,16 +231,10 @@ export const staffMessages = {
   staffLeave: {
     title: 'Guruhdan chiqarish',
     date: 'Oxirgi kun',
-    dateHint: 'Shu kundan keyingi oylar uchun hisob yozilmaydi.',
-    reason: 'Sabab',
     reasons: { left: 'Ketdi', finished: 'Kursni tugatdi' },
-    note: 'Izoh (ixtiyoriy)',
     save: 'Guruhdan chiqarish',
-    remove: 'Xato kiritilgan — butunlay olib tashlash',
-    removeHint:
-      'Notoʻgʻri guruhga yoki xato yozilgan boʻlsa. Bu guruh boʻyicha hisob ham olib tashlanadi. Arxivdan qaytarsa boʻladi.',
-    removeTitle: 'Guruhdan butunlay olib tashlansinmi?',
-    removeText: 'Faqat toʻlov qilinmagan boʻlsa. Toʻlov boʻlsa — avval toʻlovni bekor qiling.',
+    removeTitle: 'Xato yozilgan guruhdan olib tashlansinmi?',
+    removeText: 'Faqat toʻlov qilinmagan boʻlsa. Yozuv va hisobi arxivga oʻtadi, qaytarsa boʻladi.',
     cancel: 'Bekor qilish',
   },
   /** Toʻlov oynasi (MS-07; T-131, T-560, FR-PAY-1/2, BR-12); qolgan matnlar — `payPanel`. */

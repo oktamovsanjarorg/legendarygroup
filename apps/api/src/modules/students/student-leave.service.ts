@@ -36,7 +36,7 @@ export class StudentLeaveService {
         await this.enrollments.end(
           ctx,
           e.id,
-          { endDate: input.endDate, reason: 'left', note: null },
+          { endDate: input.endDate, reason: input.reason, note: input.note },
           tx,
         );
       return this.students.setArchived(ctx, id, 'archive', tx);

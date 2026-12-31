@@ -1,23 +1,10 @@
-import { ACQUISITION_SOURCES, GENDERS, type StudentDetail } from '@lg/contracts';
+import type { StudentDetail } from '@lg/contracts';
 import { formatPhone, formatYmd, miniappMessages as t } from '@lg/i18n';
-import {
-  ListItem,
-  Section,
-  StatusChip,
-  TextArea,
-  TextField,
-  ToneIcon,
-  useMainButton,
-} from '@lg/ui-tg';
-import { Unlink } from 'lucide-react';
-import { useState } from 'react';
-import { type StudentForm, studentFormReady } from '../../data/staff-profile.js';
-import { Fields, type InfoItem, Screen } from './form-kit.js';
-import { ChoiceSection, ConfirmSheet } from './kit.js';
+import { Section } from '@lg/ui-tg';
+import type { InfoItem } from './form-kit.js';
 
 const c = t.staffProfile;
 const h = t.studentHome;
-const NONE = '';
 
 const Cell = ({ label, value }: InfoItem) => (
   <div className="flex min-w-0 flex-col">
@@ -59,123 +46,5 @@ export function StudentInfo({ s }: { s: StudentDetail }) {
         </dl>
       </li>
     </Section>
-  );
-}
-
-/** Oʻquvchining oʻz Telegrami: notoʻgʻri hisob ulanib qolsa — uziladi (T-126, D6). */
-function TelegramSection(p: { linked: boolean; busy: boolean; onUnlink: () => void }) {
-  const [ask, setAsk] = useState(false);
-  return (
-    <Section>
-      <ListItem
-        title={h.telegram}
-        after={
-          <StatusChip tone={p.linked ? 'success' : 'muted'}>
-            {p.linked ? h.telegramOn : h.telegramOff}
-          </StatusChip>
-        }
-      />
-      {p.linked && (
-        <ListItem
-          before={<ToneIcon icon={Unlink} tone="red" />}
-          title={<span className="text-danger">{h.unlink}</span>}
-          disabled={p.busy}
-          onClick={() => setAsk(true)}
-        />
-      )}
-      {ask && (
-        <li>
-          <ConfirmSheet
-            open
-            danger
-            title={h.unlinkTitle}
-            action={h.unlink}
-            onClose={() => setAsk(false)}
-            onConfirm={p.onUnlink}
-          >
-            <p className="px-4 pb-3 text-sm text-text-muted">{h.unlinkText}</p>
-          </ConfirmSheet>
-        </li>
-      )}
-    </Section>
-  );
-}
-
-function EditChoices(p: { form: StudentForm; onForm: (f: StudentForm) => void }) {
-  const { form, onForm } = p;
-  return (
-    <>
-      <ChoiceSection
-        title={c.gender}
-        value={form.gender ?? NONE}
-        options={[
-          { value: NONE, label: c.notSet },
-          ...GENDERS.map((g) => ({ value: g, label: c.genders[g] })),
-        ]}
-        onChange={(v) => onForm({ ...form, gender: v === NONE ? null : v })}
-      />
-      <ChoiceSection
-        title={c.source}
-        value={form.source ?? NONE}
-        options={[
-          { value: NONE, label: c.notSet },
-          ...ACQUISITION_SOURCES.map((s) => ({ value: s, label: t.leads.sources[s] })),
-        ]}
-        onChange={(v) => onForm({ ...form, source: v === NONE ? null : v })}
-      />
-    </>
-  );
-}
-
-type TextKey = 'fullName' | 'phone' | 'school' | 'grade';
-
-/** Shaxsiy ma'lumotlar tahriri (FR-STU-1). */
-export function StudentEditView(p: {
-  form: StudentForm;
-  today: string;
-  saving: boolean;
-  onForm: (f: StudentForm) => void;
-  onSave: () => void;
-  telegram: { linked: boolean; busy: boolean; onUnlink: () => void };
-}) {
-  const { form, today, onForm } = p;
-  useMainButton({
-    text: c.save,
-    disabled: !studentFormReady(form, today),
-    loading: p.saving,
-    onClick: p.onSave,
-  });
-  const text = (key: TextKey) => ({
-    label: c[key],
-    value: form[key],
-    onChange: (e: { target: { value: string } }) => onForm({ ...form, [key]: e.target.value }),
-  });
-  return (
-    <Screen title={c.edit}>
-      <Fields>
-        <TextField autoComplete="off" maxLength={120} {...text('fullName')} />
-        <TextField type="tel" inputMode="tel" {...text('phone')} />
-        <TextField
-          label={c.birthDate}
-          type="date"
-          max={today}
-          value={form.birthDate}
-          onChange={(e) => onForm({ ...form, birthDate: e.target.value })}
-        />
-        <TextField maxLength={120} {...text('school')} />
-        <TextField maxLength={20} {...text('grade')} />
-      </Fields>
-      <EditChoices form={form} onForm={onForm} />
-      <Fields>
-        <TextArea
-          label={c.notes}
-          rows={3}
-          maxLength={2000}
-          value={form.notes}
-          onChange={(e) => onForm({ ...form, notes: e.target.value })}
-        />
-      </Fields>
-      <TelegramSection {...p.telegram} />
-    </Screen>
   );
 }

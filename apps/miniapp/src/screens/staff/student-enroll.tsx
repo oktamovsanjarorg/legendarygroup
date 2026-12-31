@@ -1,22 +1,30 @@
-import type { EnrollmentDto, FreezeDto, GroupListItem } from '@lg/contracts';
-import { scoreText, formatYmd, miniappMessages as t } from '@lg/i18n';
+import type { EnrollmentDto, FreezeDto } from '@lg/contracts';
+import { formatMoney, formatYmd, miniappMessages as t, scoreText } from '@lg/i18n';
 import {
+  Avatar,
   type ChipTone,
+  type IconTone,
   ListItem,
   Section,
   StatusChip,
-  TextArea,
-  TextField,
-  useMainButton,
+  ToneIcon,
 } from '@lg/ui-tg';
-import { ArrowRightLeft, CalendarDays, LogOut, Percent, Snowflake } from 'lucide-react';
+import {
+  ArrowRightLeft,
+  CalendarDays,
+  LogOut,
+  type LucideIcon,
+  Percent,
+  Snowflake,
+} from 'lucide-react';
 import { useState } from 'react';
 import { freezeAction } from '../../data/staff-profile.js';
 import { enrollmentDates } from '../../data/staff-student.js';
-import { EmptyRow, Fields, Screen } from './form-kit.js';
-import { ChoiceSection, ConfirmSheet } from './kit.js';
+import { groupMark } from '../../data/student-card.js';
+import { ConfirmSheet } from './kit.js';
 
 const c = t.staffEnroll;
+const g = t.studentGroup;
 const TONES: Record<EnrollmentDto['state'], ChipTone> = {
   upcoming: 'info',
   active: 'success',
@@ -61,9 +69,12 @@ function FreezeRow(p: {
 }
 
 export interface EnrollmentViewProps {
-  student: string;
   e: EnrollmentDto;
   today: string;
+  /** «Ustoz · Du, Ch 14:00–15:30». */
+  info?: string | undefined;
+  /** Chegirmadan keyingi oylik — serverdagi hisob (`discount.grant`siz — chegirmasiz narx). */
+  monthly?: bigint | undefined;
   /** `student.manage`. */
   canManage: boolean;
   busy: boolean;
@@ -78,31 +89,80 @@ export interface EnrollmentViewProps {
   onFreezeCancel: (freezeId: string) => void;
 }
 
-/** MS-23a A'zolik: holat, chegirma, sana, muzlatish, koʻchirish, chiqarish. */
-export function EnrollmentView(p: EnrollmentViewProps) {
+interface Action {
+  icon: LucideIcon;
+  tone: IconTone;
+  title: string;
+  sub?: string | undefined;
+  danger?: boolean;
+  run: (() => void) | undefined;
+}
+
+function actionsOf(p: EnrollmentViewProps): Action[] {
   const { e } = p;
   const open = e.endReason === null;
-  const dates = { icon: CalendarDays, title: t.staffDates.open, run: p.onDates };
-  const actions = open
-    ? [
-        dates,
-        { icon: ArrowRightLeft, title: c.transfer, run: p.onTransfer },
-        { icon: Snowflake, title: c.freeze, run: p.onFreeze },
-        { icon: LogOut, title: c.leave, run: p.onLeave },
-      ]
-    : [dates];
+  const manage = p.canManage;
+  const percent = e.discountPercent ? `${scoreText(e.discountPercent)}%` : g.noDiscount;
+  const monthly =
+    p.monthly === undefined
+      ? undefined
+      : g.perMonth.replace('{amount}', formatMoney(p.monthly, { withCurrency: false }));
+  const list: (Action | false)[] = [
+    manage && {
+      icon: CalendarDays,
+      tone: 'blue',
+      title: g.startDate,
+      sub: enrollmentDates(e),
+      run: p.onDates,
+    },
+    {
+      icon: Percent,
+      tone: 'amber',
+      title: c.discount,
+      sub: [percent, monthly].filter(Boolean).join(', '),
+      run: open ? p.onDiscount : undefined,
+    },
+    manage &&
+      open && { icon: ArrowRightLeft, tone: 'violet', title: c.transfer, run: p.onTransfer },
+    manage &&
+      open && { icon: Snowflake, tone: 'teal', title: c.freeze, sub: g.freezeSub, run: p.onFreeze },
+    manage &&
+      open && {
+        icon: LogOut,
+        tone: 'red',
+        title: c.leave,
+        sub: g.removeSub,
+        danger: true,
+        run: p.onLeave,
+      },
+  ];
+  return list.filter((x) => x !== false);
+}
+
+/** MS-23a Guruhi bosilganda (pastdan oyna): sana, chegirma, koʻchirish, muzlatish, chiqarish. */
+export function EnrollmentView(p: EnrollmentViewProps) {
+  const { e } = p;
   return (
-    <Screen title={e.group.name} subtitle={p.student}>
+    <>
+      <div className="flex items-center gap-3 px-1 pt-1">
+        <Avatar name={e.group.name} text={groupMark(e.group.name)} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <h2 className="text-lg leading-snug font-bold break-words text-text">{e.group.name}</h2>
+          {p.info && <p className="text-sm text-text-muted">{p.info}</p>}
+        </div>
+        {e.state !== 'active' && <EnrollmentState state={e.state} />}
+      </div>
       <Section>
-        <ListItem title={enrollmentDates(e)} after={<EnrollmentState state={e.state} />} />
-        <ListItem
-          before={<Percent className="size-5" aria-hidden />}
-          title={
-            e.discountPercent ? `${c.discount}: ${scoreText(e.discountPercent)}%` : c.noDiscount
-          }
-          chevron={open && p.onDiscount !== undefined}
-          onClick={open ? p.onDiscount : undefined}
-        />
+        {actionsOf(p).map((a) => (
+          <ListItem
+            key={a.title}
+            before={<ToneIcon icon={a.icon} tone={a.tone} />}
+            title={a.danger ? <span className="text-danger">{a.title}</span> : a.title}
+            subtitle={a.sub}
+            chevron={a.run !== undefined}
+            onClick={a.run}
+          />
+        ))}
       </Section>
       {e.freezes.length > 0 && (
         <Section title={c.freezes}>
@@ -118,134 +178,6 @@ export function EnrollmentView(p: EnrollmentViewProps) {
           ))}
         </Section>
       )}
-      {p.canManage && (
-        <Section>
-          {actions.map(({ icon: Icon, title, run }) => (
-            <ListItem
-              key={title}
-              before={<Icon className="size-5" aria-hidden />}
-              title={title}
-              chevron
-              onClick={run}
-            />
-          ))}
-        </Section>
-      )}
-    </Screen>
-  );
-}
-
-export type GroupOption = Pick<GroupListItem, 'id' | 'name' | 'course'>;
-
-const options = (groups: readonly GroupOption[]) =>
-  groups.map((g) => ({ value: g.id, label: g.name, hint: g.course.name }));
-
-function GroupChoice(p: {
-  groups: readonly GroupOption[];
-  value: string | null;
-  onChange: (id: string) => void;
-}) {
-  if (p.groups.length === 0)
-    return (
-      <Section title={c.group}>
-        <EmptyRow text={c.noGroups} />
-      </Section>
-    );
-  return (
-    <ChoiceSection
-      title={c.group}
-      value={p.value}
-      options={options(p.groups)}
-      onChange={p.onChange}
-    />
-  );
-}
-
-/** Koʻchirish: eski guruhda sana−1 gacha, yangisida sanadan (Q-103). */
-export function TransferView(p: {
-  student: string;
-  fromGroup: string;
-  minDate: string;
-  today: string;
-  groups: readonly GroupOption[];
-  saving: boolean;
-  onSave: (v: { toGroupId: string; date: string; note: string | null }) => void;
-}) {
-  const [groupId, setGroup] = useState<string | null>(null);
-  const [date, setDate] = useState(p.today);
-  const [note, setNote] = useState('');
-  useMainButton({
-    text: c.move,
-    disabled: groupId === null || date === '' || date <= p.minDate,
-    loading: p.saving,
-    onClick: () => groupId && p.onSave({ toGroupId: groupId, date, note: note.trim() || null }),
-  });
-  return (
-    <Screen title={c.transferTitle} subtitle={`${p.student} · ${p.fromGroup}`}>
-      <GroupChoice groups={p.groups} value={groupId} onChange={setGroup} />
-      <Fields footer={c.transferHint}>
-        <TextField
-          label={c.transferDate}
-          type="date"
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-        />
-        <TextArea
-          label={c.note}
-          rows={2}
-          maxLength={500}
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-        />
-      </Fields>
-    </Screen>
-  );
-}
-
-/** Muzlatish (BR-9): davr va sabab. */
-export function FreezeView(p: {
-  student: string;
-  group: string;
-  minDate: string;
-  today: string;
-  saving: boolean;
-  onSave: (v: { from: string; to: string; reason: string }) => void;
-}) {
-  const [from, setFrom] = useState(p.today > p.minDate ? p.today : p.minDate);
-  const [to, setTo] = useState('');
-  const [reason, setReason] = useState('');
-  const valid = from >= p.minDate && to >= from && reason.trim().length >= 3;
-  useMainButton({
-    text: c.freezeSave,
-    disabled: !valid,
-    loading: p.saving,
-    onClick: () => p.onSave({ from, to, reason: reason.trim() }),
-  });
-  return (
-    <Screen title={c.freezeTitle} subtitle={`${p.student} · ${p.group}`}>
-      <Fields footer={c.freezeHint}>
-        <TextField
-          label={c.freezeFrom}
-          type="date"
-          min={p.minDate}
-          value={from}
-          onChange={(e) => setFrom(e.target.value)}
-        />
-        <TextField
-          label={c.freezeTo}
-          type="date"
-          min={from}
-          value={to}
-          onChange={(e) => setTo(e.target.value)}
-        />
-        <TextArea
-          label={c.freezeReason}
-          rows={2}
-          maxLength={500}
-          value={reason}
-          onChange={(e) => setReason(e.target.value)}
-        />
-      </Fields>
-    </Screen>
+    </>
   );
 }

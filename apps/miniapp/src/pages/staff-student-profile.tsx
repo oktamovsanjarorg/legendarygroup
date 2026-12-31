@@ -17,7 +17,7 @@ import {
 } from '../data/staff-profile.js';
 import { useStudentCard } from '../data/staff.js';
 import { StudentAttendanceView } from '../screens/staff/student-attendance.js';
-import { StudentEditView } from '../screens/staff/student-edit.js';
+import { StudentEditView } from '../screens/staff/student-edit-form.js';
 import {
   GuardianEditView,
   GuardianNewView,
@@ -48,6 +48,7 @@ function StudentEditor({ student }: { student: StudentDetail }) {
     <>
       <ErrorNotice error={call.error ?? unlink.error} />
       <StudentEditView
+        student={student.fullName}
         form={form}
         today={today}
         saving={call.isPending}

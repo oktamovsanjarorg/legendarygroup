@@ -6,10 +6,12 @@ import { DiscountsView } from './discounts.js';
 import { PaymentDetailView, ReverseView } from './payment-detail.js';
 import { PaymentsView } from './payments.js';
 import { StudentAttendanceView } from './student-attendance.js';
-import { StudentEditView } from './student-edit.js';
+import { StudentEditView } from './student-edit-form.js';
 import { DatesView } from './student-dates.js';
 import { EnrollView } from './enroll-form.js';
-import { EnrollmentView, FreezeView, TransferView } from './student-enroll.js';
+import { EnrollmentView } from './student-enroll.js';
+import { FreezeView } from './student-freeze.js';
+import { TransferView } from './student-transfer.js';
 import { InvoiceView } from './invoice.js';
 import { RefundView } from './refund.js';
 import { StudentFinanceView } from './student-finance.js';
@@ -38,6 +40,7 @@ function Edit() {
   const [f, setF] = useState(() => studentForm(studentDetail));
   return (
     <StudentEditView
+      student={A.student}
       form={f}
       today={TODAY}
       saving={false}
@@ -81,7 +84,6 @@ export const MS23a_Enrollment: Story = {
   tags: ['primary'],
   render: () => (
     <EnrollmentView
-      student={A.student}
       e={enrollment}
       today={TODAY}
       canManage
@@ -116,11 +118,24 @@ export const MS23a_Transfer: Story = {
       minDate="2026-09-01"
       today={TODAY}
       groups={groupOptions}
+      choice={{ toGroupId: 'g2', date: TODAY }}
+      preview={{ kept: null, next: { period: '2026-12', amount: '800000' } }}
+      onChoice={noop}
     />
   ),
 };
 export const MS23a_Freeze: Story = {
-  render: () => <FreezeView {...A} group="IELTS-1" minDate="2026-09-01" today={TODAY} />,
+  render: () => (
+    <FreezeView
+      {...A}
+      group="IELTS-1"
+      minDate="2026-09-01"
+      today={TODAY}
+      range={{ from: TODAY, to: '2026-12-20' }}
+      preview={{ lessons: 6 }}
+      onRange={noop}
+    />
+  ),
 };
 
 const list = {

@@ -33,6 +33,8 @@ import { PaymentPreviewController } from './payment-preview.controller.js';
 import { CashDayService } from './cash-day.service.js';
 import { DiscountListService } from './discount-list.service.js';
 import { DiscountPreviewService } from './discount-preview.service.js';
+import { EnrollmentPreviewController } from './enrollment-preview.controller.js';
+import { EnrollmentPreviewService } from './enrollment-preview.service.js';
 import { PaymentPreviewService } from './payment-preview.service.js';
 import { UnpaidListService } from './unpaid-list.service.js';
 import { PaymentHistoryService } from './payment-history.service.js';
@@ -84,6 +86,7 @@ import { StudentBalancesService } from './student-balances.service.js';
   controllers: [
     GroupPaymentsController,
     PaymentPreviewController,
+    EnrollmentPreviewController,
     BillingController,
     DebtorsController,
     SubmissionsController,
@@ -118,6 +121,7 @@ import { StudentBalancesService } from './student-balances.service.js';
     FirstMonthQuoteService,
     DiscountListService,
     DiscountPreviewService,
+    EnrollmentPreviewService,
     CashDayService,
     PaymentHistoryService,
     UnpaidListService,
