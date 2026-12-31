@@ -102,6 +102,7 @@ export function GuardianPaymentsPage() {
   const children = useChildren();
   const [childId] = useSelectedChild(children.data?.map((c) => c.id) ?? []);
   const payments = useChildPayments(childId);
+  const clock = useClock();
   const child = children.data?.find((c) => c.id === childId);
   return (
     <QueryView query={children} empty={NO_CHILD}>
@@ -113,6 +114,7 @@ export function GuardianPaymentsPage() {
               debt={d.debt}
               invoices={d.invoices}
               payments={d.payments}
+              now={new Date(clock.nowMs())}
               openNo={openNo}
               onPay={() => void navigate({ to: '/pay' })}
               onReceipt={(p) =>

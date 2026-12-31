@@ -10,9 +10,11 @@ import { StudentProfileView } from '../screens/student/profile.js';
 import { CenterContactRow } from './center-contact.js';
 import { OwnGuardianSheet } from './invite.js';
 import { NOT_LINKED } from './student-panel.js';
+import { useMe } from '../session/session.js';
 
 function Profile({ student }: { student: StudentListRow }) {
   const navigate = useNavigate();
+  const me = useMe();
   const guardians = useStudentGuardians(student.id);
   // Ustoz ismi yaqin darslardan olinadi (bosh sahifa keshi); kelmasa — ismsiz.
   const lessons = useStudentToday(student.id).data?.lessons ?? [];
@@ -26,7 +28,7 @@ function Profile({ student }: { student: StudentListRow }) {
         parentSectionId={PARENT_SECTION_ID}
         onInvite={() => setInviting(true)}
         onGroup={() => void navigate({ to: '/schedule' })}
-        onSettings={() => void navigate({ to: '/settings' })}
+        onSettings={me.roles.length > 1 ? () => void navigate({ to: '/settings' }) : undefined}
         contact={<CenterContactRow student />}
       />
       {inviting && <OwnGuardianSheet studentId={student.id} onClose={() => setInviting(false)} />}

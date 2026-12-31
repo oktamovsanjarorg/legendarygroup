@@ -17,6 +17,9 @@ const a = t.absence;
 const DAYS_SHOWN = 3;
 const OTHER_MAX = 300;
 
+const dayOnly = (date: string) =>
+  formatDate(new Date(`${date}T12:00:00+05:00`), { withYear: false });
+
 /** «Ertaga, 27-dekabr»; bugun/ertadan keyin — faqat sana. */
 export function absenceDayTitle(date: string, today: string): string {
   const text = formatDate(new Date(`${date}T12:00:00+05:00`), { withYear: false });
@@ -189,7 +192,7 @@ export function AbsenceView(p: Props) {
   const reason =
     kind && (kind !== 'other' || text.trim()) ? absenceReasonText(kind, text.trim()) : '';
   useMainButton({
-    text: a.send,
+    text: date ? a.sendFor.replace('{day}', () => dayOnly(date)) : a.send,
     onClick: () => date && reason && p.onSend({ date, reason }),
     disabled: !date || !reason,
     loading: p.sending,
