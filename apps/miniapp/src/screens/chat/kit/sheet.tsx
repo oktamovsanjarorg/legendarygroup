@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { useSheetBack } from '../../../sheet-back.js';
+import { useSheetBack } from '@lg/ui-tg';
 import { Icon } from './icon.js';
 import { useDialogFocus } from './keys.js';
 

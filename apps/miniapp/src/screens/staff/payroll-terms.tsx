@@ -12,7 +12,12 @@ import {
 } from '@lg/ui-tg';
 import { Archive, Plus } from 'lucide-react';
 import { useState } from 'react';
-import { contractPay, contractState, contractTerms } from '../../data/staff-payroll.js';
+import {
+  contractGroups,
+  contractPay,
+  contractState,
+  contractTerms,
+} from '../../data/staff-payroll.js';
 import { EmptyRow, Screen } from './form-kit.js';
 import { ConfirmSheet } from './kit.js';
 import { PersonRow } from './person-row.js';
@@ -53,7 +58,7 @@ export function ContractsView(p: {
             <PersonRow
               key={k.id}
               name={k.teacherName ?? c.title}
-              subtitle={[contractTerms(k), k.groupName ?? c.allGroups].join(' · ')}
+              subtitle={[contractTerms(k), contractGroups(k)].filter(Boolean).join(' · ')}
               onOpen={() => p.onOpen(k.id)}
               end={state !== 'active' && <StatusChip tone={TONE[state]}>{c[state]}</StatusChip>}
             />

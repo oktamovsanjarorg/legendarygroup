@@ -122,6 +122,7 @@ export function useDeleteExpense(id: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: () => api.request(`/expenses/${id}`, { method: 'DELETE' }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
+    // Kutilmaydi: oʻchirilgan xarajatning oʻzi 404 beradi va sahifa bir necha soniya turib qolardi.
+    onSuccess: () => void qc.invalidateQueries({ queryKey: KEY }),
   });
 }

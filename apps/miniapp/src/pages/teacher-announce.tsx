@@ -39,7 +39,10 @@ export function Announce({
         body: text,
         fileId: picker.fileId ?? undefined,
       },
-      { onSuccess: () => void navigate({ to: '/group/$id', params: { id: groupId } }) },
+      {
+        onSuccess: () =>
+          void navigate({ to: '/group/$id', params: { id: groupId }, replace: true }),
+      },
     );
   };
   const error = send.error ?? preview.error;

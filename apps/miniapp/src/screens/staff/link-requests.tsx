@@ -14,7 +14,6 @@ import {
 import { X } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import type { Relation } from '../../data/staff-links.js';
-import { useSheetBack } from '../../sheet-back.js';
 import { CallRow } from './call.js';
 import { RadioRows } from './pick-kit.js';
 
@@ -107,7 +106,6 @@ export function RejectLinkSheet(p: {
   onClose: () => void;
   onSave: (reason: string) => void;
 }) {
-  useSheetBack(p.onClose);
   const [reason, setReason] = useState('');
   return (
     <BottomSheet cards label={l.rejectSheet} onClose={p.onClose}>

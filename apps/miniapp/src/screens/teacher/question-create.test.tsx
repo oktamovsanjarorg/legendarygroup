@@ -49,7 +49,7 @@ describe('F-07 savolli test ekrani', () => {
       { text: '2+2?', options: ['3', '4'], correct: 'b', pointsMilli: 1000 },
     ]);
     expect(screen.getByRole('alert').textContent).toContain('4-qator');
-    expect(screen.getByLabelText('MATH-02')).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: 'MATH-02' })).toBeTruthy();
   });
 
   it('savol qoʻshish va oʻchirish; shablon tugmasi', async () => {

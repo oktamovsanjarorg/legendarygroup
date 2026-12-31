@@ -82,7 +82,7 @@ describe('«Bugun»dagi «Qabul» bloki (Sanjar, 2026-12-15)', () => {
 
   it('ruxsat yoʻq — blok ham, soʻrov ham yoʻq', async () => {
     const calls = open([]);
-    expect(await screen.findByText(t.staffHome.revenue)).toBeTruthy();
+    expect(await screen.findByText(t.staffHome.attendance)).toBeTruthy();
     expect(screen.queryByRole('heading', { name: t.todo.intake })).toBeNull();
     expect(calls.some((c) => c.startsWith('/leads'))).toBe(false);
   });
@@ -114,7 +114,7 @@ describe('«Bugun»dagi «Qabul» bloki (Sanjar, 2026-12-15)', () => {
     expect(await screen.findByText(t.todo.allDone)).toBeTruthy();
     cleanup();
     open(['attendance.edit_past']); // `/attendance/unmarked` — 404
-    expect(await screen.findByText(t.staffHome.revenue)).toBeTruthy();
+    expect(await screen.findByText(t.staffHome.attendance)).toBeTruthy();
     expect(screen.queryByText(t.todo.allDone)).toBeNull();
   });
 

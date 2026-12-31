@@ -8,6 +8,7 @@ import type {
 } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMe } from '../session/session.js';
 import { useApi } from './deps.js';
 import { paidRow } from './paid-months.js';
 import { approvalRequest, queueItem, staffKpi, studentHit } from './staff-map.js';
@@ -103,8 +104,10 @@ export function useDecideApproval(id: string) {
 /** Hisob yozilayotgan boʻlsa — shu oraliqda qayta soʻraladi. */
 const PENDING_POLL_MS = 1500;
 
+/** `billing.view` yoʻq xodimda hisob soʻralmaydi: karta ochiladi, puli koʻrinmaydi (T-626). */
 export function useStudentCard(id: string) {
   const api = useApi();
+  const canBill = useMe().permissions.includes('billing.view');
   return useQuery({
     queryKey: ['staff', 'student', id],
     // T-527: yangi oʻquvchining birinchi hisobi 1–2 soniyada yoziladi — qarz oʻzi chiqadi
@@ -113,7 +116,7 @@ export function useStudentCard(id: string) {
       const [s, enrollments, ledger] = await Promise.all([
         api.request<StudentDetail>(`/students/${id}`),
         api.request<EnrollmentDto[]>(`/students/${id}/enrollments`),
-        api.request<StudentLedgerSummary>(`/billing/ledger/${id}/summary`),
+        canBill ? api.request<StudentLedgerSummary>(`/billing/ledger/${id}/summary`) : null,
       ]);
       // Bugun amaldagi guruhlar (muzlatilgani ham — o'quvchi guruhda).
       const groups = enrollments
@@ -122,10 +125,10 @@ export function useStudentCard(id: string) {
       return {
         hit: studentHit(
           { ...s, groups, frozen: false, guardian: null, course: null },
-          -BigInt(ledger.balance),
+          -BigInt(ledger?.balance ?? '0'),
         ),
-        billingPending: ledger.billingPending,
-        paid: paidRow(ledger.paidMonths),
+        billingPending: ledger?.billingPending ?? false,
+        paid: ledger && paidRow(ledger.paidMonths),
         enrollments,
         student: s,
         archivedAt: s.archivedAt,

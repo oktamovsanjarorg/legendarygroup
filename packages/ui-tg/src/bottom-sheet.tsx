@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useDialogFocus } from './dialog-keys.js';
+import { useSheetBack } from './sheet-back.js';
 import { useEscape } from './use-escape.js';
 
 interface Props {
@@ -17,7 +18,7 @@ interface Props {
 }
 
 /**
- * Pastdan chiqadigan oyna: roʻyxat ustida bitta ish (izoh yozish). Fon yoki Esc — yopiladi.
+ * Pastdan chiqadigan oyna: roʻyxat ustida bitta ish (izoh yozish). Fon, Esc yoki Telegram «Orqaga» — yopiladi.
  * Klaviatura ochilib joy qolmasa, ichi suriladi; kompyuterda — oʻrtada.
  * `body`da chiziladi: yonma-yon koʻrinishda oʻng paneldagi belgilar ustiga chiqib qolmaydi (T-566).
  */
@@ -28,6 +29,7 @@ export function BottomSheet(p: Props) {
 function Sheet({ label, onClose, top = false, cards = false, wide = false, children }: Props) {
   const ref = useDialogFocus();
   useEscape(onClose);
+  useSheetBack(onClose);
   return (
     <div
       className={`fixed inset-0 z-40 flex flex-col bg-black/45 ${top ? 'px-3.5' : 'justify-end'} desk:items-center desk:justify-center desk:pt-3!`}

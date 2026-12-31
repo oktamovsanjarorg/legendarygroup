@@ -3,7 +3,6 @@ import { formatYmd, miniappMessages as t } from '@lg/i18n';
 import { Avatar, BottomSheet, PillChoice, PrimaryButton, TextArea } from '@lg/ui-tg';
 import { type ReactNode, useState } from 'react';
 import { scheduleText } from '../../data/staff-groups.js';
-import { useSheetBack } from '../../sheet-back.js';
 import { RadioRows } from './pick-kit.js';
 
 const c = t.leads;
@@ -16,7 +15,6 @@ interface SheetProps {
 }
 
 function LeadSheet(p: SheetProps & { title: string; children: ReactNode }) {
-  useSheetBack(p.onClose);
   return (
     <BottomSheet cards label={p.title} onClose={p.onClose}>
       <header className="flex items-center gap-3 px-1">

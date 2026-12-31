@@ -18,6 +18,7 @@ import { type EnrollForm, EnrollView } from '../screens/staff/enroll-form.js';
 import { EnrollmentView } from '../screens/staff/student-enroll.js';
 import { type FreezeRange, FreezeView } from '../screens/staff/student-freeze.js';
 import { type TransferChoice, TransferView } from '../screens/staff/student-transfer.js';
+import { useCloseBack } from '../history-back.js';
 import { useMe } from '../session/session.js';
 import { ErrorNotice } from './notice.js';
 import { StaffStudentPage } from './staff-student.js';
@@ -98,18 +99,15 @@ function EnrollmentSheet(p: { e: EnrollmentDto; studentId: string }) {
 export function StaffEnrollmentPage() {
   const params = useParams({ from: '/staff/student/$id/enrollment/$enrollmentId' });
   const navigate = useNavigate();
+  const close = useCloseBack(
+    () => void navigate({ to: '/staff/student/$id', params: { id: params.id }, replace: true }),
+  );
   const e = useStudentCard(params.id).data?.enrollments.find((x) => x.id === params.enrollmentId);
   return (
     <>
       <StaffStudentPage />
       {e && (
-        <BottomSheet
-          cards
-          label={e.group.name}
-          onClose={() =>
-            void navigate({ to: '/staff/student/$id', params: { id: params.id }, replace: true })
-          }
-        >
+        <BottomSheet cards label={e.group.name} onClose={close}>
           <EnrollmentSheet e={e} studentId={params.id} />
         </BottomSheet>
       )}

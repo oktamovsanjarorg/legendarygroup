@@ -75,7 +75,7 @@ export function StaffApprovalPage() {
   const navigate = useNavigate();
   const query = useApproval(id);
   const decide = useDecideApproval(id);
-  const back = () => void navigate({ to: '/staff/approvals' });
+  const back = () => void navigate({ to: '/staff/approvals', replace: true });
   // Chegirmada yangi narx — serverdagi haqiqiy hisob (UI pul hisoblamaydi).
   const discount = query.data?.discount;
   const price = useDiscountPreview(
