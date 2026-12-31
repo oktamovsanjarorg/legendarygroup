@@ -90,16 +90,16 @@ RBAC qatlamida ✅/🔸/🟡 = rolda **bor**; ❌/—/D/faqat ⬆️ = rolda **y
 | `penalty.waive`          | Jarimani bekor qilish                              |    ✅    |          ✅ (sabab)          |                 ❌                 |                   ❌                   |    ❌    |
 | `debt.write_off`         | Qarzni hisobdan chiqarish (BR-39) ⚠️               |    ✅    |              ❌              |                 ❌                 |                   ❌                   |    ❌    |
 | `billing.view`           | Qarz, balans, to'lovlar tarixi                     |    ✅    |              ✅              |                 ❌                 |                   🔸                   |    ❌    |
-| `cash.close`             | Kassa kunlik yopish                                |    ✅    |              ✅              |                 ❌                 |                   ❌                   |    ❌    |
+| `cash.close`             | Kassa kunlik yopish (sahifasi yoʻq, T-625)         |    ✅    |              ✅              |                 ❌                 |                   ❌                   |    ❌    |
 | **Moliya va oylik**      |                                                    |          |                              |                                    |                                        |          |
 | `expense.manage`         | Xarajatlar                                         |    ✅    |              D               |                 ❌                 |                   ❌                   |    ❌    |
-| `finance.view`           | P&L, tushum hisobotlari, prognoz                   |    ✅    |              D               |                 ❌                 |                   ❌                   |    ❌    |
+| `finance.view`           | P&L, tushum hisobotlari                            |    ✅    |              D               |                 ❌                 |                   ❌                   |    ❌    |
 | `payroll.manage`         | Ustoz shartnomasi, oylik hisob, tasdiqlash         |    ✅    |              ❌              |                 ❌                 |                   ❌                   |    ❌    |
 | `payroll.view_own`       | O'z oyligini ko'rish                               |    —     |              —               |                 ✅                 |                   —                    |    —     |
 | **Aloqa**                |                                                    |          |                              |                                    |                                        |          |
 | `announcement.send`      | Ommaviy e'lon                                      |    ✅    |              ✅              | 🔸 (faqat `main`, o'z guruhlariga) |                   ❌                   |    ❌    |
-| `ticket.handle`          | Ota-ona murojaatlariga javob                       |    ✅    |              ✅              |                 ❌                 |                   ❌                   |    ❌    |
-| `ticket.create`          | Murojaat yuborish                                  |    —     |              —               |                 —                  |                   ✅                   |    —     |
+| `ticket.handle`          | Murojaatlar (ishlatilmaydi, T-625)                 |    ✅    |              ✅              |                 ❌                 |                   ❌                   |    ❌    |
+| `ticket.create`          | Murojaat yuborish (ishlatilmaydi, T-625)           |    —     |              —               |                 —                  |                   ✅                   |    —     |
 | `chat.handle`            | Xabarlar: hamma suhbatga javob (ADR 0012)          |    ✅    |              ✅              |                 ❌                 |                   ❌                   |    ❌    |
 | `chat.handle_own`        | Xabarlar: oʻz guruhlari oʻquvchi/ota-onasi         |    —     |              —               |                 🔸                 |                   —                    |    —     |
 | `chat.write`             | Markazga/ustozga yozish (oʻz yozishmasi)           |    —     |              —               |                 —                  |                   ✅                   |    ✅    |
@@ -111,7 +111,7 @@ RBAC qatlamida ✅/🔸/🟡 = rolda **bor**; ❌/—/D/faqat ⬆️ = rolda **y
 
 **Override qoidasi (`user_permission_overrides`):** `granted = true` — faqat `DELEGABLE_PERMISSIONS` (`expense.manage`, `finance.view`) va faqat Admin'ga; `granted = false` — rolning istalgan standart ruxsatini shu foydalanuvchidan olib qo'yish (cheklash). O'zgarish → `permissions_version + 1`.
 
-**Mini App «Ruxsatlar» sahifasi (T-620):** ruxsatlar maʼnosi boʻyicha almashtirgichlarga guruhlangan (roʻyxat — `apps/miniapp/src/data/permission-groups.ts`, har ruxsat aynan bittasida). Faqat **tegilgan** almashtirgichning ruxsatlari «Saqlash» bilan oʻzgaradi; bir qismi yoqilgani shunday koʻrsatiladi va tegilmasa oʻz holicha qoladi. Web panelda har ruxsat alohida.
+**Mini App «Ruxsatlar» sahifasi (T-620):** ruxsatlar maʼnosi boʻyicha almashtirgichlarga guruhlangan (roʻyxat — `apps/miniapp/src/data/permission-groups.ts`, har ruxsat aynan bittasida). `cash.close` va `ticket.*` bu sahifada koʻrsatilmaydi (T-625; katalog va matritsada qoladi). Faqat **tegilgan** almashtirgichning ruxsatlari «Saqlash» bilan oʻzgaradi; bir qismi yoqilgani shunday koʻrsatiladi va tegilmasa oʻz holicha qoladi. Web panelda har ruxsat alohida.
 
 **Yordamchi ustoz (`assistant`):** `attendance.mark`, `grade.write` (izohsiz), `group.view`, `student.view`, `test.manage` (oʻzi biriktirilgan guruhlar, T-535). `announcement.send`, izoh yozish — faqat `main` (Q-62).
 
@@ -141,10 +141,10 @@ Policy'lar `packages/domain/policies`da — sof funksiyalar, har biri unit test 
 
 ## 7. Kanal × rol (qaysi rol qayerda ishlaydi)
 
-| Rol      | Bot                                                              | Mini App                                                  | Web panel                    |
-| -------- | ---------------------------------------------------------------- | --------------------------------------------------------- | ---------------------------- |
-| Director | Xabarlar, tasdiqlash so'rovlari (inline tugmalar), kunlik xulosa | Dashboard, tasdiqlash so'rovlari, chek navbati            | **To'liq** (asosiy ish joyi) |
-| Admin    | Yangi chek / murojaat xabarlari                                  | Xodim rejimi: chek navbati, bugungi darslar holati (Q-65) | **To'liq** (asosiy ish joyi) |
-| Ustoz    | Eslatmalar; Excel faylni botga yuborish → import                 | **Asosiy va yagona ish joyi** (Q-60)                      | —                            |
-| Ota-ona  | Xabarlar, ro'yxatdan o'tish, chek rasmini yuborish               | Farzand profili, baholar, to'lovlar, chek yuborish        | —                            |
-| Oʻquvchi | Kod orqali kirish (bot orqali bogʻlanish)                        | Oʻquvchi paneli: bugun, jadval, natijalar, profil         | —                            |
+| Rol      | Bot                                                              | Mini App                                           | Web panel             |
+| -------- | ---------------------------------------------------------------- | -------------------------------------------------- | --------------------- |
+| Director | Xabarlar, tasdiqlash so'rovlari (inline tugmalar), kunlik xulosa | **Asosiy ish joyi** (ADR 0008): barcha bo'limlar   | Yopilmoqda (ADR 0008) |
+| Admin    | Yangi chek va yozishma xabarlari                                 | **Asosiy ish joyi**: xodim rejimi                  | Yopilmoqda (ADR 0008) |
+| Ustoz    | Eslatmalar; Excel faylni botga yuborish → import                 | **Asosiy va yagona ish joyi** (Q-60)               | —                     |
+| Ota-ona  | Xabarlar, ro'yxatdan o'tish, chek rasmini yuborish               | Farzand profili, baholar, to'lovlar, chek yuborish | —                     |
+| Oʻquvchi | Telefon raqamni ulashib bogʻlanish                               | Oʻquvchi paneli: bugun, jadval, natijalar, profil  | —                     |

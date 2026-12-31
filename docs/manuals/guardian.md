@@ -1,39 +1,30 @@
-# Foydalanuvchi Qo'llanmasi: Ota-ona (Guardian) (T-506)
+# Ota-ona uchun yoʻriqnoma
 
-Ota-onalar markazdagi barcha yangiliklar, farzandining davomati, baholari va to'lovlarini Telegram bot va Mini App orqali kuzatib boradilar.
+Farzandingizning davomati, baholari va toʻlovi — Telegramdagi markaz botining ilovasida.
 
----
+## Ulanish
 
-## 1. Botga ulanish
+1. Botni oching va **Start** bosing (markaz yoki farzandingiz QR bergan boʻlsa — kamerani tuting).
+2. **«Telefon raqamni ulashish»** tugmasini bosing, soʻng **«Ilovani ochish»**.
+3. Raqamingiz markazda boʻlmasa, soʻrov administratorga ketadi; tasdiqlangach bot xabar beradi.
 
-1. Telegramda [@legendary_group_bot](https://t.me/legendary_group_bot) botiga kiring va `/start` bosing. Markaz yoki farzandingiz QR bergan boʻlsa — telefon kamerasini tuting, bot oʻzi ochiladi.
-2. Bot taklif etgan **«Telefon raqamni ulashish»** tugmasini bosing.
-3. Agar sizning telefon raqamingiz o'quv markaz bazasida mavjud bo'lsa:
-   - Profilingiz avtomatik bog'lanadi va farzandlaringiz ro'yxati ko'rsatiladi.
-4. Agar raqamingiz bazada topilmasa:
-   - Administratorga bog'lanish arizasi yuboriladi va tasdiqlangach sizga xabar beriladi.
+## Ilovada
 
----
+Pastda: **Asosiy · Natijalar · Toʻlovlar · Koʻproq**. Ikki va undan koʻp farzand boʻlsa, tepadan tanlaysiz.
 
-## 2. Imkoniyatlar va Funksiyalar
+**Asosiy** — bugungi dars va davomat, qarz, shu oy darslari, baho, test va ustoz izohi.
 
-Hammasi bitta sahifada: farzandingiz bugun darsga keldimi, qarz bormi, bahosi va testi.
-Farzandingiz ikkita yoki koʻp boʻlsa, tepadan tanlaysiz.
+- **Kelolmaydi** — farzandingiz darsga kela olmasa, oldindan ayting.
+- **Ustozga yozish** — ustoz yoki markazga xabar.
+- **Dars jadvali** — haftalik darslar.
 
-1. **Davomat:**
-   - Farzandingiz darsga kelgani, kechikkani yoki kelmagani haqida Telegram xabari olasiz.
-   - Bosh sahifada shu oydagi har bir dars belgisi: ✓ keldi, ✕ kelmadi, K kechikdi, S sababli.
-   - Farzandingiz darsga kelolmasa — **Kelolmaydi** tugmasi orqali oldindan ayting.
+**Natijalar** — davomat, baholar va testlar.
 
-2. **Baholar va natijalar:**
-   - **Natijalar** tugmasida davomat va test foizi, baholar grafigi va ustoz izohlari bor.
-   - **Jadval** tugmasida haftalik darslar.
+**Toʻlash** (qarz boʻlsa, qizil kartada):
 
-3. **Toʻlash:**
-   - Qarz boʻlsa, bosh sahifada qizil kartada chiqadi — **Toʻlash**ni bosing.
-   - Karta raqamini nusxalab, Click yoki Payme orqali oʻtkazing.
-   - Chekni (rasm yoki PDF) tanlab, **Yuborish**ni bosing. Cheksiz yuborib boʻlmaydi, izoh shart emas.
-   - Markaz tasdiqlagach sizga xabar keladi.
+1. Karta raqamini nusxalab, Click yoki Payme orqali oʻtkazing.
+2. Chek rasmi yoki PDF faylini tanlab, **«Yuborish»**ni bosing.
+3. Markaz tekshirgach, botga javob va kvitansiya keladi.
 
-4. **Haftalik va Oylik hisobotlar:**
-   - Har yakshanba kuni farzandingizning haftalik davomat va baho hisoboti Telegramga PDF va matn ko'rinishida yuboriladi.
+**Toʻlovlar** — oldingi toʻlovlar va cheklar. **Koʻproq** — sozlamalar va markaz bilan bogʻlanish.
+Botga yana davomat xabarlari va haftalik, oylik hisobotlar keladi.

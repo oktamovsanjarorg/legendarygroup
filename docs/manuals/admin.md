@@ -1,31 +1,30 @@
-# Foydalanuvchi Qo'llanmasi: Administrator (Admin) (T-506)
+# Administrator uchun yoʻriqnoma
 
-Administrator — markazning kundalik operatsion jarayonlarini (lidlar, guruhlar, to'lovlar, davomat nazorati va ota-onalar bilan aloqa) boshqaruvchi asosiy mas'ul xodim.
+Hamma ish Telegramdagi markaz botining ilovasida. Telefonda pastda: **Bugun · Oʻquvchilar · Davomat · Moliya · Yana**. Kompyuterda shu boʻlimlar chap menyuda.
 
----
+**Kirish:** botni oching → **Start** → **«Telefon raqamni ulashish»** → **«Ilovani ochish»**. Parol yoʻq.
 
-## 1. Lidlar va Qabul (Leads Kanban)
+## Qabul
 
-- **Yangi lid kiritish:** telefon raqami tekshiriladi (takroriy telefon bo'lsa ogohlantirish beriladi).
-- **QR bilan ulash:** oʻquvchi qoʻshilgach QR chiqadi (oʻzi yoki ota-onasi uchun); keyin — kartadagi «Taklif». Butun guruhga: guruh → «Taklif va QR» (chop etish, almashtirish, oʻchirish ham shu yerda).
-- **Statuslar bo'yicha siljitish:** Yangi → Aloqada → Sinov darsi belgilandi → O'quvchiga aylandi (Won) / Rad etildi (Lost).
-- **Sinov darsiga yozish:** guruh va sanani tanlab, o'quvchini ustoz ro'yxatida sinov belgisi bilan ko'rsatish.
+- **Yangi oʻquvchi:** **Bugun** → **Yangi oʻquvchi**: ism, ota-ona raqami, guruh. Chiqqan QR bilan oʻzi yoki ota-onasi ulanadi; keyin ham kartada **«QR va havola»**.
+- Botdan yozilganlar: **Yana** → **Yangi oʻquvchilar**.
+- **Qiziqqanlar:** **Yana** → **Boshqa imkoniyatlar** → **Qiziqqanlar**.
+- Butun guruh uchun bitta QR: guruh → **«Taklif va QR»**.
 
----
+## Har kuni
 
-## 2. To'lov cheklarini tasdiqlash navbati (Submissions)
+- **Eʼtibor kerak** (**Bugun**): tekshiriladigan cheklar va bogʻlanish soʻrovlari shu yerda chiqadi.
+- **Chek:** rasm va summani bank ilovasi bilan solishtiring → **Tasdiqlash** yoki **Rad etish** (sababi ota-onaga boradi).
+- **Toʻlov kiritish:** **Moliya** → **Toʻlovlar** → guruh → oʻquvchi yonidagi **«Toʻladi»**. Chek botga boradi.
+- **Qarzdorlar** va **Toʻlovlar tarixi:** **Moliya**.
+- **Davomat** — pastdagi boʻlim; oʻtgan kunni tuzatish ham shu yerda.
+- **Koʻchirish, muzlatish, chiqarish, chegirma:** oʻquvchi kartasi.
+- Chegaradan katta chegirma, pulni qaytarish va eski toʻlovni bekor qilish Direktor tasdigʻiga ketadi.
 
-Ota-onalar ilova orqali yuborgan to'lov cheklari ushbu navbatga tushadi:
+## Qolganlari
 
-1. **Navbatni ochish:** rasm kattalashtirilib (zoom) ko'rsatiladi.
-2. **Qulflash (Optimistic Lock):** administrator chekni ochganda u 5 daqiqaga qulflanadi (ikki admin bir vaqtda tasdiqlashidan himoya).
-3. **Tasdiqlash:** haqiqiy tushgan summa tekshiriladi, kerak bo'lsa tahrirlanadi va «Tasdiqlash» bosiladi. Tizim avtomatik rasmiy kvitansiya generatsiya qiladi va ota-ona hisobiga biriktiradi.
-4. **Rad etish:** chek soxta yoki xato bo'lsa, sabab tanlanib rad etiladi. Ota-onaga Telegram orqali tushuntirish xabari yuboriladi.
+- **Xabarlar** (**Yana**): javob berish; yuqorisida **Eʼlonlar** va yetib bormagan xabarlar.
+- **Guruhlar, Dars jadvali, Testlar, Natijalar:** **Yana**.
+- **Kurslar va xonalar** (bayramlar ham), **Chegirmalar**, **Arxiv:** **Yana** → **Boshqa imkoniyatlar**.
 
----
-
-## 3. Naqd to'lov qabul qilish va Kassa
-
-- **To'lov kiritish (W-16):** o'quvchini tanlash → summa → to'lov turi (naqd, terminal, o'tkazma).
-- **Chek chop etish / yuborish:** to'lov kiritilishi bilanoq rasmiy PDF kvitansiya generatsiya qilinadi.
-- **Kunlik kassa yopish:** kun yakunida kassadagi jami naqd pul sanaladi va tizim bilan solishtiriladi.
+Sahifa topilmasa — **«Nima kerak?»** qidiruvi. Qisqa yordam: **Yana** → **Qoʻllanma**.

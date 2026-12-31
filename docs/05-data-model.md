@@ -31,6 +31,8 @@ expenses, files, notifications, outbox_events, audit_logs, settings, holidays, l
 
 ## Jadvallar
 
+> **T-625:** olib tashlangan boʻlimlar (savol-javob, kassa yopish, fikr va eski murojaatlar) jadvallari va yozuvlari bazada **saqlanadi** — ilova ularni endi koʻrsatmaydi ([ADR 0016](adr/0016-ishlatilmagan-bolimlar.md)).
+
 ### Identifikatsiya
 
 | Jadval                      | Asosiy maydonlar                                                                                                                                                                                                                                                                                                                                 |
@@ -127,6 +129,8 @@ expenses, files, notifications, outbox_events, audit_logs, settings, holidays, l
 | `files`                               | id, s3_key, mime, size, sha256, uploaded_by, purpose                                                                                                                                                                                                    |
 | `notifications`                       | id, user_id, channel (telegram), template, payload (jsonb), status (queued/sent/failed/blocked), sent_at, error, telegram_message_id (Reply → suhbat, ADR 0012)                                                                                         |
 | `notification_prefs`                  | user_id, type, enabled                                                                                                                                                                                                                                  |
+| `notification_settings`               | user_id (PK), weekly_report_day — haftalik hisobot kuni (T-568)                                                                                                                                                                                         |
+| `archived_records`                    | id, kind, entity_id, summary, payload (jsonb), archived_by, restored_at, restored_by — «Arxiv» (T-605)                                                                                                                                                  |
 | `announcements`                       | id, text, file_id, audience (jsonb), created_by, stats (jsonb)                                                                                                                                                                                          |
 | `support_tickets` / `ticket_messages` | ota-ona murojaatlari — ADR 0012 bilan `chat_*`ga koʻchirildi, T-256 da olib tashlanadi                                                                                                                                                                  |
 | `chat_threads`                        | user_id (PK, ota-ona/oʻquvchi), last_message_at, waiting_since (javob kutilmoqda) — ADR 0012                                                                                                                                                            |
