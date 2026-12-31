@@ -1989,6 +1989,11 @@
 - **3-toʻplam (9, 10, 11, 16-qatorlar):** «Kim nima qildi»da maydon nomlari oʻzbekcha, texnik maydon va qurilma qatori yoʻq; havoladan yozuvning oʻzi ochiladi (`GET /audit/logs/:id`, `audit.view`); kirish-chiqish faqat «Kirish» filtrida; davomati belgilangan darsi boʻlmagan ustozda «0%» emas «Darsi boʻlmagan».
 - **4-toʻplam (23-qator, qaror 2026-12-31):** «oʻchirish» yozuvni `archived_records` ga koʻchiradi (xarajat, shartnoma, savol-javob, toʻlov kartasi, guruhdan butunlay olib tashlash) — hisob soʻrovlari oʻzgarmaydi, «Arxiv» sahifasidan qaytadi; bogʻliq narsa oʻzgargan boʻlsa 409. Shu qarordan oldin oʻchirilganlar arxivda yoʻq.
 
+### ✅ T-612 · Ichki sahifalar 6/6: xodimlar, sozlamalar, nazorat yangi koʻrinishda
+
+- **Sabab (egasi, 2026-12-30):** ichki sahifalarni ham yangi dizaynga oʻtkazish. **Talablar:** FR-AUTH-5, BR-42 · **Bajaruvchi:** Claude
+- **Xodimlar:** roʻyxat vazifa boʻyicha, qoʻngʻiroq yonida; xodim ichida aloqa, guruhlari, oyligi, vazifa almashtirgichlari; ruxsatlar guruhlangan va «Saqlash» bilan (02 §4). Server va ruxsat hisobi oʻzgarmagan.
+
 ### ✅ T-606 · Kompyuter koʻrinishi, 2-qism: dars jadvali, guruh ichi, oyliklar, hisobotlar
 
 - **Sabab (egasi, 2026-12-30):** «Kompyuterda dasturni koʻrinishi bazi joylarda didimdagidek emas»; maketlar tasdiqlangan. **Talablar:** FR-ORG-6, BR-33, BR-50 · **Bajaruvchi:** Claude

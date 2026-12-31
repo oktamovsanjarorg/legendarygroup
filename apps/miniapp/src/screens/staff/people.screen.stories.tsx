@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { PeopleView, PersonFormView, PersonView } from './people.js';
+import { PeopleView, PersonFormView } from './people.js';
+import { PersonView } from './person.js';
 import { admin, people, teacher } from './people-mock.js';
 import { PermissionsView } from './people-permissions.js';
 
@@ -11,23 +12,27 @@ type Story = StoryObj<typeof meta>;
 const card = {
   own: false,
   canPermissions: true,
-  groups: ['MATH-01'],
+  groups: [{ id: 'g1', name: 'MATH-01' }],
   busy: false,
   onAction: noop,
   onEdit: noop,
   onPermissions: noop,
+  onGroup: noop,
+  onMessage: noop,
 };
 
 export const MS31_List: Story = {
-  render: () => <PeopleView items={people} meId="u1" onOpen={noop} onAdd={noop} />,
+  render: () => (
+    <PeopleView items={people} meId="u1" groups={new Map()} onOpen={noop} onAdd={noop} />
+  ),
 };
 export const MS31_Empty: Story = {
-  render: () => <PeopleView items={[]} meId="u1" onOpen={noop} onAdd={noop} />,
+  render: () => <PeopleView items={[]} meId="u1" groups={new Map()} onOpen={noop} onAdd={noop} />,
 };
 export const MS31a_Teacher: Story = { render: () => <PersonView {...card} person={teacher} /> };
 export const MS31a_Admin: Story = { render: () => <PersonView {...card} person={admin} /> };
 export const MS31b_Permissions: Story = {
-  render: () => <PermissionsView person={admin} busy={false} onToggle={noop} />,
+  render: () => <PermissionsView person={admin} saving={false} onSave={noop} />,
 };
 export const MS31c_New: Story = {
   render: () => (
