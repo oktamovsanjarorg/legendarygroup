@@ -2015,6 +2015,12 @@
 - **Qaror:** «Koʻproq» va xabar sozlamalari T-564 da olib tashlangan — qaytarilmadi.
 - Testlar: `screens/guardian/screens.test.tsx`, `receipt.test.tsx`.
 
+### ✅ T-612 · «Yangi test» — uch yoʻl bitta sahifada
+
+- **Sabab (egasi, 2026-12-30):** ichki sahifalar ham yangi dizaynga moslansin (maket: besh sahifa oʻrniga bitta). **Talablar:** FR-TST-1, FR-GRD-3, Q-62, T-312 · **Bajaruvchi:** Claude
+- **Qilindi:** «Fayldan · Yozaman · Qogʻozda»; eski manzillar (guruhdagi qogʻoz test, savolli test, xodimniki, darsdagi tezkor test) shu sahifani oʻsha guruh va turda ochadi.
+- **Qaror:** tezkor testda ball saqlashdan oldin emas, saqlagach ochiladigan ball roʻyxatida kiritiladi (maket, 2-band). Savolli test faqat ustozda (avvalgidek).
+
 ### ✅ T-595 · Ichki sahifalar 1/6: oʻquvchi amallari, ota-onasi, puli (18 sahifa)
 
 - **Sabab (egasi, 2026-12-30):** qolgan ichki sahifalar yangi koʻrinishga oʻtsin. **Maket:** `lg-audit/yangi/qolgan/` 01–03 · **Bajaruvchi:** Claude

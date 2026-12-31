@@ -10,7 +10,7 @@ import {
   useMainButton,
 } from '@lg/ui-tg';
 import { ChevronDown, ChevronUp, Users } from 'lucide-react';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import {
   checkAnswers,
   extraSummary,
@@ -39,6 +39,8 @@ export interface NewTestProps {
   errors: readonly string[];
   onWhom: () => void;
   onSubmit: () => void;
+  /** Sarlavha ostida: test yaratish yoʻllari. */
+  tabs?: ReactNode;
 }
 
 const buttonText = (next: NextStep): string => {
@@ -95,7 +97,8 @@ export function NewTestView(p: NewTestProps) {
   const Arrow = more ? ChevronUp : ChevronDown;
   return (
     <main className="flex flex-col gap-4 px-3.5 pt-3 pb-6">
-      <h1 className="px-1 text-xl font-semibold text-text">{n.title}</h1>
+      <h1 className="px-1 text-2xl font-bold text-text">{n.title}</h1>
+      {p.tabs}
       {p.errors.length > 0 && (
         <ul role="alert" className="rounded-xl bg-danger-bg p-3 text-sm text-danger">
           {p.errors.map((e) => (

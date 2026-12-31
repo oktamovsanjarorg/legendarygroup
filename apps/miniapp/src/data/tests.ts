@@ -9,7 +9,6 @@ import type {
   TestScoreSheet,
 } from '@lg/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef } from 'react';
 import { useApi } from './deps.js';
 
 export const TESTS_KEY = ['tests'] as const;
@@ -134,29 +133,4 @@ export interface QuickTestInput {
   date: string;
   maxScore: number;
   results: { studentId: string; score: number }[];
-}
-
-/**
- * T-312: tezkor test — yaratish va ballar bitta bosishda. Ballar saqlanmay qolsa, yaratilgan test qayta
- * ishlatiladi (ikkinchi bosish yangi test ochmaydi).
- */
-export function useQuickTest(groupId: string) {
-  const api = useApi();
-  const qc = useQueryClient();
-  const created = useRef<string | null>(null);
-  return useMutation({
-    mutationFn: async (input: QuickTestInput) => {
-      const { results, ...test } = input;
-      created.current ??= (
-        await api.request<TestItem>('/tests', {
-          method: 'POST',
-          body: { ...test, groupId, sections: [] },
-        })
-      ).id;
-      const testId = created.current;
-      await api.request(`/tests/${testId}/results`, { method: 'POST', body: { results } });
-      return testId;
-    },
-    onSettled: () => void qc.invalidateQueries({ queryKey: TESTS_KEY }),
-  });
 }
