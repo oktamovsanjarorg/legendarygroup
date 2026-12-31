@@ -8,7 +8,7 @@ export const staffMessages = {
     attendance: 'Davomat',
     more: 'Yana',
   },
-  /** Kompyuter qobigʻi (T-174): yon panel, qidiruv, yordamchi paneli. */
+  /** Kompyuter qobigʻi (T-174): yon panel, qidiruv. */
   desk: {
     brand: 'Legendary',
     motto: 'Zulmatdan yorugʻlik sari',
@@ -21,7 +21,7 @@ export const staffMessages = {
     settings: 'Sozlamalar',
     back: 'Orqaga',
     expandTitle: 'Kompyuter koʻrinishi',
-    expandHint: 'Yon panel, tezkor qidiruv va yordamchi paneli — toʻliq ekranda.',
+    expandHint: 'Toʻliq ekranda qulayroq.',
     expand: 'Kengaytirish',
     shrink: 'Kichraytirish',
     expandManual: 'Oynani kattalashtiring yoki toʻliq ekranga oʻting.',
@@ -224,7 +224,7 @@ export const staffMessages = {
     open: 'Toʻlov holatini sozlash',
     openHint: 'Kelgan sanasi va oldingi oylar — toʻlov qabul qilishdan oldin.',
     title: 'Toʻlov holati',
-    hint: 'Oʻquvchi qachon kelgan va qaysi oylar uchun toʻlamagan? Kiritilmagan oʻtgan oylar toʻlangan hisoblanadi.',
+    hint: 'Kiritilmagan oʻtgan oylar toʻlangan hisoblanadi.',
     startDate: 'Kelgan sana',
     months: 'Oldingi oylar',
     paid: 'Toʻlangan',

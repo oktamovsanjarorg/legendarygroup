@@ -41,7 +41,7 @@ async function openHome(page: Page) {
   // Birinchi kirishdagi tanishtiruv (boʻlsa) — oxirigacha
   await expect(async () => {
     const text = await mainButtonText(page);
-    if (text === m.intro.next || text === m.intro.start) await clickMainButton(page);
+    if (text === m.intro.start) await clickMainButton(page);
     await expect(page.getByText(view.studentName).first()).toBeVisible({ timeout: 300 });
   }).toPass();
   await page.waitForLoadState('networkidle');

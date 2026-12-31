@@ -1,19 +1,32 @@
-import { miniappMessages as t, normalizeUz } from '@lg/i18n';
+import type { miniappMessages as t } from '@lg/i18n';
+import { permittedItems, type StaffMenuItem } from './staff-menu.js';
 
-const { sections } = t.staffHelp;
-export type HelpSectionView = (typeof sections)[number];
+export type HelpKey = keyof typeof t.staffHelp.tasks;
 
-/** Ruxsatga qarab bo'limlar va qidiruv (ikki yozuv bir xil — CLAUDE.md "Qidiruv"). */
-export function helpFor(permissions: readonly string[], query: string): HelpSectionView[] {
-  const may = (p?: string) => p === undefined || permissions.includes(p);
-  const q = normalizeUz(query.trim());
-  return sections
-    .filter((s) => may(s.permission))
-    .map((s) => ({
-      ...s,
-      items: s.items.filter(
-        (i) => may(i.permission) && normalizeUz([i.q, ...i.steps, i.note].join(' ')).includes(q),
-      ),
-    }))
-    .filter((s) => s.items.length > 0);
+/** Eng kerakli ishlar — shu tartibda; ruxsati yoʻgʻi chiqmaydi. */
+export const HELP_ORDER: readonly HelpKey[] = [
+  'newStudent',
+  'pay',
+  'debtors',
+  'attendance',
+  'chat',
+  'finance',
+  'payroll',
+  'people',
+  'groups',
+  'announcements',
+  'leads',
+  'tests',
+];
+
+export const HELP_LIMIT = 8;
+
+export type HelpTask = StaffMenuItem & { key: HelpKey };
+
+/** Ruxsatdagi birinchi 8 ta ish: nomi, ruxsati va yoʻli — menyu bandidan. */
+export function helpFor(permissions: readonly string[]): HelpTask[] {
+  const items = permittedItems(permissions);
+  return HELP_ORDER.flatMap((key) =>
+    items.flatMap((i) => (i.key === key ? [{ ...i, key }] : [])),
+  ).slice(0, HELP_LIMIT);
 }

@@ -7,8 +7,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const MS34_Director: Story = {
-  render: () => <HelpView permissions={ROLE_PERMISSIONS.director} />,
+  render: () => <HelpView permissions={ROLE_PERMISSIONS.director} onOpen={() => undefined} />,
 };
 export const MS34_Admin: Story = {
-  render: () => <HelpView permissions={ROLE_PERMISSIONS.admin} />,
+  render: () => <HelpView permissions={ROLE_PERMISSIONS.admin} onOpen={() => undefined} />,
 };

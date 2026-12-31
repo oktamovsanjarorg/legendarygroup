@@ -9,7 +9,7 @@ import { refreshPage } from './data/refresh-page.js';
  */
 const NO_PULL = [
   /^\/(chat|tickets)$/,
-  /^\/staff\/(chat|assistant)(\/|$)/,
+  /^\/staff\/chat(\/|$)/,
   /^\/lesson\//,
   /^\/staff\/lessons\/[^/]+\/attendance$/,
   /\/(new|edit|import|import-questions|quick-test|paper|key|announce)(\/|$)/,

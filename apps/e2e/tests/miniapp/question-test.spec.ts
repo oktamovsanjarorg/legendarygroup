@@ -17,11 +17,8 @@ const CSV = [
 test.use({ viewport: { width: 390, height: 844 } });
 
 async function skipIntro(page: Page) {
-  for (const [i] of t.intro.teacher.entries()) {
-    const next = i === t.intro.teacher.length - 1 ? t.intro.start : t.intro.next;
-    await expect.poll(() => mainButtonText(page)).toBe(next);
-    await clickMainButton(page);
-  }
+  await expect.poll(() => mainButtonText(page)).toBe(t.intro.start);
+  await clickMainButton(page);
 }
 
 async function shot(page: Page, name: string) {

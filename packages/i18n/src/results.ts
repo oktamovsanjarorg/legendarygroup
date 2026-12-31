@@ -106,10 +106,8 @@ export const resultsMessages = {
     test: '{group} · {date} · Maks. {max} ball',
   },
   notes: {
-    journal:
-      'Davomat = (keldi + kechikdi) / belgilangan darslar. «Topshirmagan» — uy vazifasi tekshirilgan darsda oʻquvchiga baho qoʻyilmagan (kelmagan kunlar ham). Faqat eʼlon qilingan testlar.',
-    attention:
-      'Mezonlar: davomat 75% dan past, uy vazifasi 2 va undan koʻp marta topshirilmagan yoki test oʻrtachasi 50% dan past.',
+    journal: 'Hisobga faqat eʼlon qilingan testlar kiradi.',
+    attention: 'Davomat <75%, 2+ vazifa topshirilmagan yoki test <50%.',
   },
   card: {
     pdf: 'PDF — chop etish va ulashish uchun',

@@ -10,14 +10,9 @@ const TITLE = 'E2E: kasrlar';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
-async function skipIntro(page: Page, kind: 'teacher' | 'guardian') {
-  const cards = t.intro[kind];
-  for (const [i] of cards.entries()) {
-    await expect
-      .poll(() => mainButtonText(page))
-      .toBe(i === cards.length - 1 ? t.intro.start : t.intro.next);
-    await clickMainButton(page);
-  }
+async function skipIntro(page: Page) {
+  await expect.poll(() => mainButtonText(page)).toBe(t.intro.start);
+  await clickMainButton(page);
 }
 
 async function press(page: Page, text: string) {
@@ -54,7 +49,7 @@ async function teacherSends(page: Page) {
   const { attendance: a } = fixtures();
   await stubUpload(page);
   await login(page, a.teacherTelegramId, a.teacherFirstName);
-  await skipIntro(page, 'teacher');
+  await skipIntro(page);
   await page.getByRole('navigation').getByRole('button', { name: t.tabs.tests }).click();
   await page.getByRole('button', { name: h.new }).click();
   await page.getByLabel(n.name).fill(TITLE);
@@ -101,14 +96,14 @@ test.describe('Mini App: «Testlar» (T-535)', () => {
     await teacherSends(page);
     const parent = await newPage(browser, page);
     await login(parent, a.parentTelegramId, a.parentFirstName);
-    await skipIntro(parent, 'guardian');
+    await skipIntro(parent);
     await expect(parentRow(parent).getByText(t.simpleHome.testNotStarted)).toBeVisible();
     await pupilSolves(await newPage(browser, page));
     await parent.reload();
-    await skipIntro(parent, 'guardian');
+    await skipIntro(parent);
     await expect(parentRow(parent).getByText(t.simpleHome.testDone)).toBeVisible();
     await page.reload();
-    await skipIntro(page, 'teacher');
+    await skipIntro(page);
     await page.getByRole('navigation').getByRole('button', { name: t.tabs.tests }).click();
     // Ochiq testlar bir nechta boʻlsa, qatorda «1/3», koʻk kartada «3 tadan 1 tasi topshirdi»
     const row = page.getByRole('button', { name: TITLE });

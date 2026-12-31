@@ -79,7 +79,7 @@ export const staffStudentMessages = {
   /** 45-band: yangi oʻquvchi formasida bazadagi xuddi shu oʻquvchi. */
   staffExisting: {
     title: 'Bu oʻquvchi bazada bor — guruhga qoʻshasizmi?',
-    hint: 'Bir oʻquvchi bir nechta guruhda oʻqiy oladi — ismni qayta kiritmang. Toʻlov har guruhga alohida hisoblanadi.',
+    hint: 'Ismni qayta kiritmang. Toʻlov har guruhga alohida.',
     noGroup: 'Hozir guruhsiz',
     add: 'Guruhga qoʻshish',
   },

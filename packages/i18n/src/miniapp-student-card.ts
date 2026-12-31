@@ -42,7 +42,6 @@ export const studentCardMessages = {
     telegramOff: 'Ulanmagan',
     unlink: 'Telegramdan uzish',
     unlinkTitle: 'Oʻquvchining Telegrami uzilsinmi?',
-    unlinkText:
-      'Notoʻgʻri hisob ulanib qolgan boʻlsa — uzing. Oʻquvchi botga kirib, oʻz raqamini ulashsa, qayta ulanadi.',
+    unlinkText: 'Uzilsa, oʻquvchi raqamini ulashib qayta ulanadi.',
   },
 } as const;

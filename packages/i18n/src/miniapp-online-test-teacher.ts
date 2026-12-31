@@ -2,8 +2,7 @@
 export const onlineTestTeacherMessages = {
   onlineTeacher: {
     writtenKeyLabel: 'Yozma javoblar ({from}-savoldan)',
-    writtenKeyHint:
-      'Har qatorda bitta savol: 31: 12,5 yoki 32: Navoiy | Navoi. Bir nechta toʻgʻri javob — | bilan.',
+    writtenKeyHint: 'Har qatorda: 31: 12,5 yoki 32: Navoiy | Navoi',
     raschTitle: 'Daraja (Rasch)',
     raschNotReady: '{need} kishidan keyin chiqadi',
     raschNow: 'Hozir {n} kishi topshirdi',
@@ -12,8 +11,7 @@ export const onlineTestTeacherMessages = {
     raschPreliminary: 'Dastlabki ball',
     raschFinal: '{need} kishidan keyin aniqlashadi',
     raschTestPart: 'Bu test qismi bali, yozma qism kirmaydi.',
-    raschNoSubject:
-      'Ball chiqmadi: guruhning fani aniq emas. Fanni guruh sozlamasida Administrator yozadi, masalan: Kimyo.',
+    raschNoSubject: 'Ball chiqmadi: guruhda fan yozilmagan.',
     raschNoLevel: 'daraja yoʻq',
     keyTitle: 'Kalit',
     keyLabel: 'Javoblar',

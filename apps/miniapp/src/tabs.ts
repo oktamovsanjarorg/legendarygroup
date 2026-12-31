@@ -29,7 +29,7 @@ const TEACHER_TABS: readonly TabItem[] = [
 /** Ruxsati bo'lmagan tab ko'rsatilmaydi; bir nechta ruxsat — bittasi yetadi. */
 export type RoleTab = TabItem & { permission?: string | readonly string[] };
 
-/** Davomat (T-246): xodim har kuni belgilaydi. AI yordamchi — menyuda va kompyuterda yuqorida. */
+/** Davomat (T-246): xodim har kuni belgilaydi. */
 const ATTENDANCE_TAB: RoleTab = {
   screen: 'MS-13',
   to: '/staff/attendance',

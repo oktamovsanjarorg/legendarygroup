@@ -29,7 +29,7 @@ async function openHome(page: Page, entry: string) {
   await expect(async () => {
     if (await button.isVisible()) return;
     const text = await mainButtonText(page);
-    if (text === m.intro.next || text === m.intro.start) await clickMainButton(page);
+    if (text === m.intro.start) await clickMainButton(page);
     await expect(button).toBeVisible({ timeout: 300 });
   }).toPass();
 }

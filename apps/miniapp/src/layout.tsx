@@ -62,7 +62,7 @@ const SAFE = {
 /**
  * Mini App qobig'i: offline chiziq, xavfsiz zona, Telegram BackButton (ichki ekranlarda),
  * menyudagi "Sozlamalar" (C-04), rolga qarab pastki menyu yoki «Asosiy» + sahifaning tugmasi (T-565).
- * Kompyuterda (T-164, T-174) — pastki menyu o'rniga `DeskShell`: yon panel, qidiruv, yordamchi.
+ * Kompyuterda (T-164, T-174) — pastki menyu o'rniga `DeskShell`: yon panel, qidiruv.
  */
 export function AppLayout() {
   const online = useOnline();
