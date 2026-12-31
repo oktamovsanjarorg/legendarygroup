@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.59.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.58.0...legendarygroup-v0.59.0) (2026-12-31)
+
+
+### Features
+
+* **miniapp:** T-620 ichki sahifalar 6/6 — kurslar, xonalar, bayramlar (7 sahifa) ([#485](https://github.com/oktamovsanjarorg/legendarygroup/issues/485)) ([0c826c9](https://github.com/oktamovsanjarorg/legendarygroup/commit/0c826c91f61d13ca435424e7668aee419f949c86))
+* **miniapp:** T-620 ichki sahifalar 6/6 — sozlamalar ichi (7 sahifa) ([#488](https://github.com/oktamovsanjarorg/legendarygroup/issues/488)) ([6af4fbd](https://github.com/oktamovsanjarorg/legendarygroup/commit/6af4fbd026e1ba56cd61aadb2e673bb9f38ce8f7))
+* **miniapp:** T-621 xabar bormaydiganlar — bloklaganlar va yetmagan xabarlar bitta sahifada ([#490](https://github.com/oktamovsanjarorg/legendarygroup/issues/490)) ([b56c23e](https://github.com/oktamovsanjarorg/legendarygroup/commit/b56c23ecf22b8f5864f6a715b8db0a79e51608a0))
+* **miniapp:** T-622 qiziqqanlar sahifalari yangi koʻrinishda ([#491](https://github.com/oktamovsanjarorg/legendarygroup/issues/491)) ([81b40cb](https://github.com/oktamovsanjarorg/legendarygroup/commit/81b40cbe2dd4607a973853d371e3a0c1e2ab0be1))
+* **miniapp:** T-623 eʼlon sahifalari yangi koʻrinishda ([#493](https://github.com/oktamovsanjarorg/legendarygroup/issues/493)) ([8b31611](https://github.com/oktamovsanjarorg/legendarygroup/commit/8b316111987c2d38270c7f2da4511de115cee0a9))
+* **miniapp:** T-624 qabul — yangi oʻquvchilar va bogʻlanish soʻrovlari bitta sahifada ([#489](https://github.com/oktamovsanjarorg/legendarygroup/issues/489)) ([6cc90ad](https://github.com/oktamovsanjarorg/legendarygroup/commit/6cc90adf0835fe444177cb0a1b7e155c8b243776))
+
 ## [0.58.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.57.0...legendarygroup-v0.58.0) (2026-12-31)
 
 
