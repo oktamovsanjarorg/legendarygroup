@@ -3,23 +3,23 @@ import { formatMoney, miniappMessages as t } from '@lg/i18n';
 import {
   Avatar,
   ListItem,
-  MoneyInput,
+  RowArea,
+  RowField,
   Section,
   Segmented,
-  TextArea,
-  TextField,
+  SectionTitle,
   ToneIcon,
   useMainButton,
-  useSecondaryButton,
 } from '@lg/ui-tg';
+import { Archive, ArchiveRestore, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { type CourseForm, courseReady } from '../../data/staff-catalog.js';
-import { EmptyRow, Fields, Screen } from './form-kit.js';
-import { ConfirmSheet } from './kit.js';
+import { EmptyRow, Screen } from './form-kit.js';
+import { type ArchiveProps, ArchiveRow } from './catalog-archive.js';
 import { STAFF_ICONS, toneOf } from './menu-icons.js';
 
 const c = t.staffCourses;
-export type CatalogFilter = keyof typeof c.filters;
+export type CatalogFilter = 'active' | 'archived';
 
 interface CatalogRow {
   id: string;
@@ -42,15 +42,25 @@ export interface CatalogViewProps {
   onHolidays?: (() => void) | undefined;
 }
 
-export const courseRows = (list: readonly Course[]): CatalogRow[] =>
-  list.map((x) => ({
-    id: x.id,
-    title: x.name,
-    subtitle: [c.minutes.replace('{n}', String(x.lessonDurationMin)), x.levels.join(', ')]
-      .filter(Boolean)
-      .join(' · '),
-    price: formatMoney(BigInt(x.defaultMonthlyPrice)),
-  }));
+/** `groups` — kurs → hozirgi guruhlar soni. */
+export const courseRows = (
+  list: readonly Course[],
+  groups: ReadonlyMap<string, number> = new Map(),
+): CatalogRow[] =>
+  list.map((x) => {
+    const n = groups.get(x.id);
+    return {
+      id: x.id,
+      title: x.name,
+      subtitle: [
+        c.minutes.replace('{n}', String(x.lessonDurationMin)),
+        n ? c.groupCount.replace('{n}', String(n)) : '',
+      ]
+        .filter(Boolean)
+        .join(' · '),
+      price: formatMoney(BigInt(x.defaultMonthlyPrice), { withCurrency: false }),
+    };
+  });
 
 export const roomRows = (list: readonly Room[]): CatalogRow[] =>
   list.map((x) => ({
@@ -81,8 +91,8 @@ function Rows(p: {
           before={<Avatar name={x.title} text={mark(x.title)} colorKey={p.colorKey ?? x.title} />}
           title={x.title}
           subtitle={x.subtitle}
-          after={x.price && <span className="font-semibold text-text">{x.price}</span>}
-          chevron
+          after={x.price && <span className="text-base font-bold text-text">{x.price}</span>}
+          chevron={!x.price}
           onClick={() => p.onOpen(x.id)}
         />
       ))}
@@ -90,20 +100,11 @@ function Rows(p: {
   );
 }
 
-/** MS-21 Kurslar va xonalar (T-150, T-572): bitta sahifada, ostida — Bayramlar. */
+/** MS-21 Kurslar va xonalar (T-150, T-572): bitta sahifada; arxiv va Bayramlar — ostida. */
 export function CatalogView(p: CatalogViewProps) {
   const active = p.filter === 'active';
   return (
-    <Screen title={c.title}>
-      <Segmented<CatalogFilter>
-        label={c.filterLabel}
-        value={p.filter}
-        options={(['active', 'archived'] as const).map((value) => ({
-          value,
-          label: c.filters[value],
-        }))}
-        onChange={p.onFilter}
-      />
+    <Screen title={active ? c.title : c.archived}>
       <Rows
         title={c.courses}
         empty={c.empty}
@@ -119,8 +120,14 @@ export function CatalogView(p: CatalogViewProps) {
         onOpen={p.onRoom}
         onAdd={active ? p.onAddRoom : undefined}
       />
-      {active && p.onHolidays && (
-        <Section>
+      <Section>
+        <ListItem
+          before={<ToneIcon icon={active ? Archive : ArchiveRestore} tone="slate" />}
+          title={active ? c.archived : c.backToActive}
+          chevron
+          onClick={() => p.onFilter(active ? 'archived' : 'active')}
+        />
+        {active && p.onHolidays && (
           <ListItem
             before={<ToneIcon icon={STAFF_ICONS.holidays} tone={toneOf('holidays')} />}
             title={t.staffCalendar.holidays}
@@ -128,42 +135,15 @@ export function CatalogView(p: CatalogViewProps) {
             chevron
             onClick={p.onHolidays}
           />
-        </Section>
-      )}
+        )}
+      </Section>
     </Screen>
   );
 }
 
-interface ArchiveProps {
-  /** Yangi yozuvda — yo'q. */
-  archived?: boolean;
-  onArchive?: () => void;
-}
-
-/** Arxivlash (tasdiq bilan) / arxivdan chiqarish — SecondaryButton. */
-function ArchiveButton({ archived, onArchive }: ArchiveProps) {
-  const [open, setOpen] = useState(false);
-  useSecondaryButton({
-    text: archived ? c.restore : c.archive,
-    visible: onArchive !== undefined,
-    onClick: () => (archived ? onArchive?.() : setOpen(true)),
-  });
-  return (
-    <ConfirmSheet
-      open={open}
-      title={c.archive}
-      action={c.archive}
-      danger
-      onClose={() => setOpen(false)}
-      onConfirm={() => onArchive?.()}
-    >
-      {c.archiveAsk}
-    </ConfirmSheet>
-  );
-}
-
 export interface CourseFormViewProps extends ArchiveProps {
-  title: string;
+  /** Tahrirda — kurs nomi; yangisida yoʻq. */
+  name?: string;
   form: CourseForm;
   saving: boolean;
   onForm: (f: CourseForm) => void;
@@ -171,15 +151,52 @@ export interface CourseFormViewProps extends ArchiveProps {
 }
 
 const digits = (v: string) => v.replace(/\D/g, '');
+const money = (v: bigint | null) => (v === null ? '' : formatMoney(v, { withCurrency: false }));
+const readMoney = (v: string) => {
+  const d = digits(v).slice(0, 12);
+  return d === '' ? null : BigInt(d);
+};
 
-const ScalePicker = (p: { value: GradeScale; onChange: (s: GradeScale) => void }) => (
-  <Segmented<GradeScale>
-    label={c.scale}
-    value={p.value}
-    options={(['0_5', '0_100'] as const).map((value) => ({ value, label: c.scales[value] }))}
-    onChange={p.onChange}
-  />
-);
+type FormProps = Pick<CourseFormViewProps, 'form' | 'onForm'>;
+
+/** Kam kerak boʻladiganlari: darajalar, davomiyligi, tavsif. */
+function More({ form, onForm }: FormProps) {
+  const [open, setOpen] = useState(false);
+  const set = (patch: Partial<CourseForm>) => onForm({ ...form, ...patch });
+  if (!open)
+    return (
+      <Section>
+        <ListItem
+          before={<ToneIcon icon={Plus} tone="slate" />}
+          title={c.more}
+          subtitle={c.moreHint}
+          chevron
+          onClick={() => setOpen(true)}
+        />
+      </Section>
+    );
+  return (
+    <Section footer={c.levelsHint}>
+      <RowField
+        label={c.months}
+        inputMode="numeric"
+        value={form.months}
+        onChange={(e) => set({ months: digits(e.target.value) })}
+      />
+      <RowField
+        label={c.levels}
+        value={form.levels}
+        onChange={(e) => set({ levels: e.target.value })}
+      />
+      <RowArea
+        label={c.description}
+        maxLength={1000}
+        value={form.description}
+        onChange={(e) => set({ description: e.target.value })}
+      />
+    </Section>
+  );
+}
 
 export function CourseFormView(p: CourseFormViewProps) {
   const { form, onForm } = p;
@@ -192,55 +209,55 @@ export function CourseFormView(p: CourseFormViewProps) {
   });
   const set = (patch: Partial<CourseForm>) => onForm({ ...form, ...patch });
   return (
-    <Screen title={p.title}>
-      <Fields footer={c.priceHint}>
-        <TextField
+    <Screen title={p.name ? c.editCourse : c.add} subtitle={p.name} narrow>
+      <Section>
+        <RowField
           label={c.name}
           value={form.name}
           onChange={(e) => set({ name: e.target.value })}
         />
-        <MoneyInput
-          label={c.price}
-          allowZero
-          value={form.price}
-          onChange={(price) => set({ price })}
+      </Section>
+      <div className="flex flex-col gap-2">
+        <div className="grid grid-cols-2 gap-2.5">
+          <Section>
+            <RowField
+              label={c.price}
+              inputMode="numeric"
+              autoComplete="off"
+              value={money(form.price)}
+              onChange={(e) => set({ price: readMoney(e.target.value) })}
+            />
+          </Section>
+          <Section>
+            <RowField
+              label={c.duration}
+              inputMode="numeric"
+              value={form.duration}
+              onChange={(e) => set({ duration: digits(e.target.value) })}
+            />
+          </Section>
+        </div>
+        <p className="px-1 text-sm text-text-muted">{c.priceHint}</p>
+      </div>
+      <div className="flex flex-col gap-2">
+        <SectionTitle>{c.scale}</SectionTitle>
+        <Segmented<GradeScale>
+          label={c.scale}
+          value={form.scale}
+          options={(['0_5', '0_100'] as const).map((value) => ({ value, label: c.scales[value] }))}
+          onChange={(scale) => set({ scale })}
         />
-        <TextField
-          label={c.duration}
-          inputMode="numeric"
-          value={form.duration}
-          onChange={(e) => set({ duration: digits(e.target.value) })}
-        />
-        <TextField
-          label={c.months}
-          inputMode="numeric"
-          value={form.months}
-          onChange={(e) => set({ months: digits(e.target.value) })}
-        />
-      </Fields>
-      <ScalePicker value={form.scale} onChange={(scale) => set({ scale })} />
-      <Fields footer={c.levelsHint}>
-        <TextField
-          label={c.levels}
-          value={form.levels}
-          onChange={(e) => set({ levels: e.target.value })}
-        />
-        <TextArea
-          label={c.description}
-          rows={3}
-          maxLength={1000}
-          value={form.description}
-          onChange={(e) => set({ description: e.target.value })}
-        />
-      </Fields>
-      <ArchiveButton archived={p.archived} onArchive={p.onArchive} />
+      </div>
+      <More form={form} onForm={onForm} />
+      <ArchiveRow archived={p.archived} onArchive={p.onArchive} />
     </Screen>
   );
 }
 
 export function RoomFormView(
   p: ArchiveProps & {
-    title: string;
+    /** Tahrirda — xona nomi; yangisida yoʻq. */
+    name?: string;
     initial: { name: string; capacity: number };
     saving: boolean;
     onSave: (v: { name: string; capacity: number }) => void;
@@ -257,17 +274,21 @@ export function RoomFormView(
     onClick: () => p.onSave({ name: name.trim(), capacity: n }),
   });
   return (
-    <Screen title={p.title}>
-      <Fields>
-        <TextField label={c.name} value={name} onChange={(e) => setName(e.target.value)} />
-        <TextField
-          label={c.capacity}
-          inputMode="numeric"
-          value={capacity}
-          onChange={(e) => setCapacity(digits(e.target.value))}
-        />
-      </Fields>
-      <ArchiveButton archived={p.archived} onArchive={p.onArchive} />
+    <Screen title={p.name ? c.editRoom : c.addRoom} subtitle={p.name} narrow>
+      <div className="grid grid-cols-2 gap-2.5">
+        <Section>
+          <RowField label={c.name} value={name} onChange={(e) => setName(e.target.value)} />
+        </Section>
+        <Section>
+          <RowField
+            label={c.capacity}
+            inputMode="numeric"
+            value={capacity}
+            onChange={(e) => setCapacity(digits(e.target.value))}
+          />
+        </Section>
+      </div>
+      <ArchiveRow archived={p.archived} onArchive={p.onArchive} />
     </Screen>
   );
 }

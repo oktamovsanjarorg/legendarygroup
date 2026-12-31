@@ -214,7 +214,7 @@ export const MS21_Courses: Story = {
 export const MS21_Course: Story = {
   render: () => (
     <CourseFormView
-      title={course.name}
+      name={course.name}
       form={courseForm(course)}
       saving={false}
       onForm={noop}
@@ -226,7 +226,7 @@ export const MS21_Course: Story = {
 export const MS21_Room: Story = {
   render: () => (
     <RoomFormView
-      title="2-xona"
+      name="2-xona"
       initial={{ name: '2-xona', capacity: 16 }}
       saving={false}
       onSave={noop}
