@@ -178,7 +178,7 @@ export const staffOrgMessages = {
     duration: 'Bitta dars, daqiqa',
     months: 'Necha oy (ixtiyoriy)',
     scale: 'Baholash',
-    scales: { '0_5': '5 ballik', '0_100': '100 ballik' },
+    scales: { '0_5': '5 balli', '0_100': '100 balli' },
     more: 'Batafsil',
     moreHint: 'Darajalari, necha oy, tavsifi',
     levels: 'Darajalar (vergul bilan)',
