@@ -53,7 +53,8 @@ export interface StudentProfileProps {
   teachers: Readonly<Record<string, string>>;
   onInvite: () => void;
   onGroup: () => void;
-  onSettings: () => void;
+  /** Faqat rol almashtirish kerak boʻlganda (bir nechta rol) — aks holda sahifa boʻsh. */
+  onSettings?: (() => void) | undefined;
   /** «Markaz bilan bogʻlanish» qatori. */
   contact?: ReactNode;
   /** «Ulash» yozuvi shu boʻlimga olib keladi (BR-52). */
@@ -114,12 +115,14 @@ export function StudentProfileView(p: StudentProfileProps) {
             <Groups student={p.student} teachers={p.teachers} onGroup={p.onGroup} />
             <Section>
               {p.contact}
-              <ListItem
-                before={<ToneIcon icon={Settings} tone="slate" />}
-                title={t.settings.title}
-                chevron
-                onClick={p.onSettings}
-              />
+              {p.onSettings && (
+                <ListItem
+                  before={<ToneIcon icon={Settings} tone="slate" />}
+                  title={t.settings.title}
+                  chevron
+                  onClick={p.onSettings}
+                />
+              )}
             </Section>
           </>
         }

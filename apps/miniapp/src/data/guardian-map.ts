@@ -16,6 +16,7 @@ export const invoiceRows = (
   invoices: readonly Invoice[],
   paidOf: (i: Invoice) => bigint,
   today: string,
+  receiptFor: (i: Invoice) => PaymentRow | undefined = () => undefined,
 ): InvoiceRow[] =>
   invoices
     .filter((i) => i.status !== 'void')
@@ -26,7 +27,25 @@ export const invoiceRows = (
       paid: paidOf(i),
       dueDate: atTashkent(i.dueDate, '23:59'),
       overdue: i.status !== 'paid' && i.dueDate < today,
+      receipt: receiptFor(i),
     }));
+
+/** Oyni yopgan oxirgi toʻlov (cheki bor, summasi musbat) — «Chek» shuni ochadi. */
+export function receiptOf(
+  detail: InvoiceWithLines | undefined,
+  payments: readonly PaymentDetail[],
+): PaymentRow | undefined {
+  if (!detail) return undefined;
+  const lines = new Set(detail.lines.map((l) => l.id));
+  const covering = payments.filter(
+    (p) =>
+      p.receiptNumber &&
+      BigInt(p.amount) > 0n &&
+      p.allocations.some((a) => lines.has(a.invoiceLineId)),
+  );
+  const last = covering.sort((a, b) => Date.parse(b.paidAt) - Date.parse(a.paidAt))[0];
+  return last ? paymentRows([last])[0] : undefined;
+}
 
 export const periodTitle = (period: string): string =>
   formatMonth(atTashkent(`${period}-15`, '12:00'));
