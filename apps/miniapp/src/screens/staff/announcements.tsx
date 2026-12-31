@@ -1,91 +1,167 @@
+import type { AnnouncementItem, AnnouncementRecipientItem, AnnouncementStats } from '@lg/contracts';
+import { capitalize, formatTime, miniappMessages as t, spacePhones } from '@lg/i18n';
 import {
-  type AnnouncementItem,
-  type AnnouncementStats,
-  type NotificationStatus,
-} from '@lg/contracts';
-import { formatDateTime, miniappMessages as t } from '@lg/i18n';
-import { type ChipTone, EmptyState, ListItem, Section, StatusChip, useMainButton } from '@lg/ui-tg';
-import { Screen } from './form-kit.js';
+  Avatar,
+  EmptyState,
+  HeroCard,
+  ListItem,
+  Section,
+  ToneIcon,
+  useMainButton,
+} from '@lg/ui-tg';
+import { CheckCheck, Clock, Megaphone } from 'lucide-react';
+import { useState } from 'react';
+import { agoText } from '../../data/day-text.js';
+import { CallDot } from './call.js';
+import { NewButton, Screen } from './form-kit.js';
+import { PersonRow } from './person-row.js';
 
 export { AnnFormView, type AnnFormViewProps } from './announcement-form.js';
 
 const c = t.staffAnn;
 
-const delivered = (x: AnnouncementItem) =>
-  x.status === 'processing'
-    ? c.processing
-    : x.status === 'scheduled'
-      ? c.scheduledFor.replace('{at}', formatDateTime(new Date(x.scheduledAt ?? x.createdAt)))
-      : x.status === 'cancelled'
-        ? c.cancelled
-        : x.deliverAt
-          ? c.morning
-          : c.delivered
-              .replace('{n}', String(x.sentCount))
-              .replace('{total}', String(x.totalRecipients));
+/** «Bugun, 11:20» yoki «8-yanvar, 10:00». */
+const when = (iso: string, today: string) =>
+  `${capitalize(agoText(iso, today))}, ${formatTime(new Date(iso))}`;
 
-/** MS-15 Eʼlonlar ro'yxati (T-139). */
+const pending = (x: AnnouncementItem) => x.status === 'scheduled' || x.status === 'processing';
+
+function note(x: AnnouncementItem, today: string): string {
+  if (x.status === 'scheduled')
+    return c.goesAt.replace('{at}', when(x.scheduledAt ?? x.createdAt, today));
+  if (x.status === 'processing') return c.processing;
+  const state = x.status === 'cancelled' ? c.cancelled : x.deliverAt ? c.morning : null;
+  return `${when(x.createdAt, today)} · ${state ?? c.to[x.targetType]}`;
+}
+
+function Rows(p: {
+  title: string;
+  items: readonly AnnouncementItem[];
+  today: string;
+  onOpen: (x: AnnouncementItem) => void;
+}) {
+  if (p.items.length === 0) return null;
+  return (
+    <Section title={p.title}>
+      {p.items.map((x) => (
+        <ListItem
+          key={x.id}
+          before={
+            <ToneIcon
+              icon={pending(x) ? Clock : Megaphone}
+              tone={pending(x) ? 'amber' : x.status === 'cancelled' ? 'slate' : 'blue'}
+            />
+          }
+          title={x.title}
+          subtitle={note(x, p.today)}
+          count={x.status === 'completed' ? `${x.sentCount}/${x.totalRecipients}` : undefined}
+          chevron={x.status !== 'completed'}
+          onClick={() => p.onOpen(x)}
+        />
+      ))}
+    </Section>
+  );
+}
+
+/** «Eʼlonlar» (MS-15, T-139): kutilayotgani va yuborilgani alohida. */
 export function AnnouncementsView(p: {
   items: readonly AnnouncementItem[];
+  today: string;
   onOpen: (x: AnnouncementItem) => void;
   onAdd: () => void;
 }) {
-  useMainButton({ text: c.add, onClick: p.onAdd });
-  if (p.items.length === 0)
-    return (
-      <Screen title={c.title}>
-        <EmptyState title={c.empty} hint={c.emptyHint} />
-      </Screen>
-    );
   return (
-    <Screen title={c.title}>
-      <Section>
-        {p.items.map((x) => (
-          <ListItem
-            key={x.id}
-            title={x.title}
-            subtitle={`${c.audiences[x.targetType]} · ${formatDateTime(new Date(x.createdAt))}`}
-            after={<span className="text-sm text-text-muted">{delivered(x)}</span>}
-            chevron
-            onClick={() => p.onOpen(x)}
-          />
-        ))}
-      </Section>
+    <Screen
+      title={c.title}
+      action={<NewButton label={c.add} text={c.newShort} onClick={p.onAdd} />}
+      narrow
+    >
+      {p.items.length === 0 && <EmptyState title={c.empty} hint={c.emptyHint} />}
+      <Rows title={c.waiting} items={p.items.filter(pending)} today={p.today} onOpen={p.onOpen} />
+      <Rows
+        title={c.sent}
+        items={p.items.filter((x) => !pending(x))}
+        today={p.today}
+        onOpen={p.onOpen}
+      />
     </Screen>
   );
 }
 
-const TONES: Record<NotificationStatus, ChipTone> = {
-  queued: 'info',
-  sent: 'success',
-  failed: 'danger',
-  blocked: 'warning',
-};
-
-function Report({ stats }: { stats: AnnouncementStats }) {
-  const rows: [string, number, ChipTone][] = [
-    [c.reportSent, stats.sentCount, 'success'],
-    [c.reportFailed, stats.failedCount, 'danger'],
-    [c.reportBlocked, stats.blockedCount, 'warning'],
-    [c.reportQueued, stats.queuedCount, 'info'],
-  ];
+function People(p: { title: string; people: readonly AnnouncementRecipientItem[] }) {
   return (
-    <Section title={c.report}>
-      {rows
-        .filter(([, n]) => n > 0 || stats.totalRecipients === 0)
-        .map(([label, n, tone]) => (
-          <ListItem key={label} title={label} after={<StatusChip tone={tone}>{n}</StatusChip>} />
+    <Section title={p.title}>
+      {p.people.map((r) => (
+        <PersonRow
+          key={r.id}
+          name={r.recipientName}
+          subtitle={c.status[r.status]}
+          tone={r.status === 'sent' ? 'muted' : 'warning'}
+          end={
+            r.recipientPhone && r.status !== 'sent' ? (
+              <CallDot phone={r.recipientPhone} name={r.recipientName} />
+            ) : undefined
+          }
+        />
+      ))}
+    </Section>
+  );
+}
+
+/** Yetganlar — bitta qator; bosilsa ochiladi. */
+function Reached({ people }: { people: readonly AnnouncementRecipientItem[] }) {
+  const [open, setOpen] = useState(false);
+  if (people.length === 0) return null;
+  return (
+    <Section>
+      <ListItem
+        before={<ToneIcon icon={CheckCheck} tone="green" />}
+        title={c.reached}
+        subtitle={c.people.replace('{n}', String(people.length))}
+        chevron
+        onClick={() => setOpen(!open)}
+      />
+      {open &&
+        people.map((r) => (
+          <ListItem key={r.id} before={<Avatar name={r.recipientName} />} title={r.recipientName} />
         ))}
     </Section>
   );
 }
 
-/** Bitta eʼlon: hisobot (yetdi / yetmadi / bloklagan), kimga yetdi, kimga yo'q (qo'ng'iroq uchun telefon). */
+function Delivery({ stats }: { stats: AnnouncementStats }) {
+  const missed = stats.recipients.filter((r) => r.status === 'failed' || r.status === 'blocked');
+  const queued = stats.recipients.filter((r) => r.status === 'queued');
+  return (
+    <>
+      <HeroCard
+        cells={[
+          { key: 'ok', value: `${stats.sentCount}/${stats.totalRecipients}`, label: c.okLabel },
+          {
+            key: 'no',
+            value: String(stats.failedCount + stats.blockedCount),
+            label: c.noLabel,
+          },
+        ]}
+      />
+      {missed.length > 0 && <People title={c.missed} people={missed} />}
+      {queued.length > 0 && <People title={c.reportQueued} people={queued} />}
+      <Reached people={stats.recipients.filter((r) => r.status === 'sent')} />
+    </>
+  );
+}
+
+/** Bitta eʼlon: necha kishiga yetdi, yetmaganlarga qoʻngʻiroq, matni. */
 export function AnnouncementView({
   stats,
+  item,
+  today,
   onCancel,
 }: {
   stats: AnnouncementStats;
+  /** Roʻyxatdagi yozuvi: matni va kimga yuborilgani (topilmasa — faqat hisobot). */
+  item?: AnnouncementItem | undefined;
+  today: string;
   /** Rejalashtirilgan, hali ketmagan eʼlonni bekor qilish. */
   onCancel?: () => void;
 }) {
@@ -95,38 +171,20 @@ export function AnnouncementView({
     visible: scheduled && !!onCancel,
     onClick: onCancel ?? (() => undefined),
   });
+  const subtitle = scheduled
+    ? c.goesAt.replace('{at}', when(stats.scheduledAt ?? '', today))
+    : stats.status === 'cancelled'
+      ? c.cancelled
+      : item && note(item, today);
   return (
-    <Screen
-      title={stats.title}
-      subtitle={
-        scheduled
-          ? c.scheduledFor.replace('{at}', formatDateTime(new Date(stats.scheduledAt ?? '')))
-          : stats.status === 'cancelled'
-            ? c.cancelled
-            : stats.deliverAt
-              ? c.morning
-              : c.delivered
-                  .replace('{n}', String(stats.sentCount))
-                  .replace('{total}', String(stats.totalRecipients))
-      }
-    >
-      <Report stats={stats} />
-      <Section title={c.recipients}>
-        {stats.recipients.map((r) => (
-          <ListItem
-            key={r.id}
-            title={r.recipientName}
-            subtitle={
-              r.recipientPhone && r.status !== 'sent' ? (
-                <a className="text-link" href={`tel:${r.recipientPhone}`}>
-                  {r.recipientPhone}
-                </a>
-              ) : undefined
-            }
-            after={<StatusChip tone={TONES[r.status]}>{c.status[r.status]}</StatusChip>}
-          />
-        ))}
-      </Section>
+    <Screen title={stats.title} subtitle={subtitle} narrow>
+      {/* Bekor qilingan eʼlon hech kimga ketmagan — hisobot chalgʻitadi. */}
+      {!scheduled && stats.status !== 'cancelled' && <Delivery stats={stats} />}
+      {item && (
+        <p className="rounded-[18px] bg-bg px-3.5 py-3 text-base break-words whitespace-pre-wrap text-text">
+          {spacePhones(item.body)}
+        </p>
+      )}
     </Screen>
   );
 }

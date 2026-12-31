@@ -28,11 +28,13 @@ import { useFilePicker } from './use-file-picker.js';
 /** MS-15 Eʼlonlar (T-139). */
 export function StaffAnnouncementsPage() {
   const navigate = useNavigate();
+  const today = useClock().today();
   return (
     <QueryView query={useAnnouncements()}>
       {(items) => (
         <AnnouncementsView
           items={items}
+          today={today}
           onOpen={(x) => void navigate({ to: '/staff/announcements/$id', params: { id: x.id } })}
           onAdd={() => void navigate({ to: '/staff/announcements/new' })}
         />
@@ -44,12 +46,19 @@ export function StaffAnnouncementsPage() {
 export function StaffAnnouncementPage() {
   const { id } = useParams({ from: '/staff/announcements/$id' });
   const cancel = useCancelScheduled();
+  const today = useClock().today();
+  const item = useAnnouncements().data?.find((x) => x.id === id);
   return (
     <QueryView query={useAnnouncementStats(id)}>
       {(stats) => (
         <>
           <ErrorNotice error={cancel.error} />
-          <AnnouncementView stats={stats} onCancel={() => cancel.mutate(id)} />
+          <AnnouncementView
+            stats={stats}
+            item={item}
+            today={today}
+            onCancel={() => cancel.mutate(id)}
+          />
         </>
       )}
     </QueryView>

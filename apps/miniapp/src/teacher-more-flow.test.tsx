@@ -4,7 +4,7 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
-import { announceGroups } from './pages/teacher-pick.js';
+import { announceGroups } from './pages/teacher-announce.js';
 import type { TeacherGroup } from './screens/teacher/groups.js';
 import { CLOCK, setupApi } from './teacher-flow-helpers.test-util.js';
 

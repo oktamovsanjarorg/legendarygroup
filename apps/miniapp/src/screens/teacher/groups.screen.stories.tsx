@@ -52,7 +52,7 @@ export const MT04_NoStudents: Story = {
 export const MT04_Offline: Story = { render: () => <OfflineFrame>{students()}</OfflineFrame> };
 /** Eʼlon uchun guruh tanlash (`/pick/announce`). */
 export const PickGroup: Story = {
-  render: () => <GroupsView groups={GROUPS} onOpen={noop} title={t.pickGroup.announce} />,
+  render: () => <GroupsView groups={GROUPS} onOpen={noop} title={t.payroll.announce} />,
 };
 export const MT05_MainTeacher: Story = {
   tags: ['primary'],

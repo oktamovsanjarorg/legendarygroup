@@ -34,7 +34,7 @@ describe('MS-15 Eʼlon (T-139)', () => {
     <AnnFormView
       form={form}
       groups={[{ id: 'g1', name: 'A1' }]}
-      courses={[]}
+      courses={[{ id: 'c1', name: 'Ingliz tili' }]}
       count={12}
       file={{ kind: 'empty' }}
       sending={false}
@@ -70,14 +70,14 @@ describe('MS-15 Eʼlon (T-139)', () => {
   it('auditoriya almashsa — tanlangan guruh tozalanadi', () => {
     const onForm = vi.fn();
     wrap(view({ onForm }));
-    fireEvent.click(button(t.staffAnn.audiences.course));
+    fireEvent.click(button(t.staffAnn.pills.course));
     expect(onForm).toHaveBeenCalledWith(
       expect.objectContaining({ targetType: 'course', targetId: null }),
     );
   });
 
   it('yetmaganga qoʻngʻiroq havolasi', () => {
-    wrap(<AnnouncementView stats={annStats} />);
+    wrap(<AnnouncementView stats={annStats} today="2026-12-20" />);
     expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
       'tel:+998901230001',
     ]);
@@ -103,11 +103,10 @@ describe('T-523 Ommaviy xabar va botni bloklaganlar', () => {
     />
   );
 
-  it('«N kishiga ketadi (M tasi botni bloklagan)» va tasdiqda faqat yetadiganlar soni', () => {
+  it('tugmada yetib boradiganlar soni, eslatmada bloklaganlar; tasdiq ham shu son', () => {
     const wa = wrap(view({}));
-    expect(
-      screen.getByText(t.staffAnn.countBlocked.replace('{n}', '10').replace('{m}', '2')),
-    ).toBeTruthy();
+    expect(screen.getByText(t.staffAnn.blockedNote.replace('{m}', '2'))).toBeTruthy();
+    expect(wa.MainButton.params.text).toBe(t.staffAnn.sendTo.replace('{n}', '10'));
     act(() => wa.MainButton.click());
     expect(screen.getByText(t.staffAnn.confirm.replace('{n}', '10'))).toBeTruthy();
   });
@@ -126,11 +125,12 @@ describe('T-523 Ommaviy xabar va botni bloklaganlar', () => {
   it('bir nechta guruh belgilanadi, filial filtri tanlanadi', () => {
     const onForm = vi.fn();
     wrap(view({ form: { ...form, targetType: 'group' }, onForm }));
-    fireEvent.click(screen.getByText('A1'));
+    fireEvent.click(button(t.staffAnn.pickGroup));
+    fireEvent.click(screen.getByRole('checkbox', { name: /A1/ }));
     expect(onForm).toHaveBeenCalledWith(expect.objectContaining({ groupIds: ['g1'] }));
     cleanup();
     wrap(view({ onForm }));
-    fireEvent.click(screen.getByText('Chelak'));
+    fireEvent.click(button(t.staffAnn.pills.place));
     expect(onForm).toHaveBeenLastCalledWith(expect.objectContaining({ place: 'Chelak' }));
   });
 });

@@ -7,8 +7,10 @@ import { CLOCK, setupApi } from './teacher-flow-helpers.test-util.js';
 import { appWebApp, narrow } from './test-webapp.js';
 
 const m = t.bottomNav;
-const find = (name: string) => screen.findByRole('button', { name });
-const tab = (name: string) => screen.queryByRole('button', { name });
+const find = (name: string | RegExp) => screen.findByRole('button', { name });
+const tab = (name: string | RegExp) => screen.queryByRole('button', { name });
+/** Eʼlon tugmasi: soni kelguncha «Yuborish», keyin «N kishiga yuborish». */
+const SEND = /yuborish$/iu;
 
 beforeEach(narrow);
 afterEach(() => {
@@ -36,7 +38,7 @@ describe('Ichki sahifaning pastki qismi (T-565)', () => {
   it('tugmali sahifada «Asosiy» + tugma, menyu yoʻq; «Asosiy» — bosh sahifaga', async () => {
     await openAnnounce();
     expect(tab(t.tabs.students)).toBeNull();
-    expect(await find(t.announce.send)).toBeTruthy();
+    expect(await find(SEND)).toBeTruthy();
     await userEvent.click(await find(m.home));
     await waitFor(() => expect(tab(t.tabs.today)?.getAttribute('aria-current')).toBe('page'));
     expect(tab(m.home)).toBeNull();
@@ -48,7 +50,7 @@ describe('Ichki sahifaning pastki qismi (T-565)', () => {
     await userEvent.type(screen.getByPlaceholderText(t.announce.placeholder), text);
     // Yozish paytida «Asosiy» yashirin, sahifaning tugmasi esa joyida.
     expect(tab(m.home)).toBeNull();
-    expect(tab(t.announce.send)).toBeTruthy();
+    expect(tab(SEND)).toBeTruthy();
     act(() => (document.activeElement as HTMLElement).blur());
 
     await userEvent.click(await find(m.home));

@@ -2059,3 +2059,9 @@
 - **Sabab (egasi, 2026-12-30):** ichki sahifalarni yangi dizaynga oʻtkazish (maket `06-qiziqqanlar`). **Talablar:** FR-STU-4 · **Bajaruvchi:** Claude
 - **Qilindi:** roʻyxatda qoʻngʻiroq tugmasi va «Yangi»; bosqich kartochkada bir bosishda; sinov darsi va rad etish — oyna (eski havolalar ishlaydi); shaklda tugmachalar. Ruxsat va oqim (Q-87) oʻzgarmagan.
 - Testlar: `leads.test.tsx`.
+
+### ✅ T-623 · Eʼlon sahifalari yangi koʻrinishda
+
+- **Sabab (egasi, 2026-12-30):** ichki sahifalarni yangi dizaynga oʻtkazish (maket `16-elon-va-xabar`). **Talablar:** FR-RPT-5, BR-35, Q-62 · **Bajaruvchi:** Claude
+- **Qilindi:** kutilayotgan va yuborilgan alohida; bitta «Kimga?», guruhlar oynada; tugmada necha kishiga ketishi; eʼlon ichida matn va yetmaganlar (qoʻngʻiroq); ustozda guruh shu sahifada tanlanadi (`/pick/announce` ham shuni ochadi). Ruxsat va yuborish mantiqi oʻzgarmagan. «Yangi xabar» T-562 oynasi boʻlib qoldi.
+- Testlar: `lists.test.tsx`, `screens.test.tsx`, `teacher-announce-flow.test.tsx`.
