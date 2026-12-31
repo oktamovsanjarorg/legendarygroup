@@ -178,7 +178,8 @@ export function AnnouncementView({
       : item && note(item, today);
   return (
     <Screen title={stats.title} subtitle={subtitle} narrow>
-      {!scheduled && <Delivery stats={stats} />}
+      {/* Bekor qilingan eʼlon hech kimga ketmagan — hisobot chalgʻitadi. */}
+      {!scheduled && stats.status !== 'cancelled' && <Delivery stats={stats} />}
       {item && (
         <p className="rounded-[18px] bg-bg px-3.5 py-3 text-base break-words whitespace-pre-wrap text-text">
           {spacePhones(item.body)}
