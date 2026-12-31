@@ -242,10 +242,11 @@ describe('M-STU-08 Test natijasi: javoblar (T-275)', () => {
       createFakeWebApp(),
       <TestResultView title="Mock" score={score} review={review} reveal="after_close" />,
     );
-    expect(screen.getByText('Javoblar')).toBeDefined();
+    expect(screen.getByText('Javoblarim')).toBeDefined();
     expect(screen.getByLabelText('2. Xato')).toBeDefined();
     expect(screen.getByLabelText('4. bekor')).toBeDefined();
-    expect(screen.getByLabelText('3. Javobsiz').textContent).toContain('Toʻgʻri: c');
+    expect(screen.getByLabelText('3. Javobsiz')).toBeDefined();
+    expect(screen.getByText('Belgilanmadi · toʻgʻrisi: C')).toBeDefined();
     expect(screen.queryByText(/yopilgach/)).toBeNull();
   });
 
@@ -261,6 +262,6 @@ describe('M-STU-08 Test natijasi: javoblar (T-275)', () => {
       <TestResultView title="Mock" score={score} review={null} reveal="never" />,
     );
     expect(screen.queryByText(/yopilgach/)).toBeNull();
-    expect(screen.queryByText('Javoblar')).toBeNull();
+    expect(screen.queryByText('Javoblarim')).toBeNull();
   });
 });

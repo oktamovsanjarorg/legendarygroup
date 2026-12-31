@@ -92,6 +92,10 @@ export const guardianMessages = {
   },
   testResult: {
     score: '{score} / {max} ball',
+    result: 'natijasi',
+    correctAnswers: 'toʻgʻri javob',
+    wrongCount: '{n} ta xato',
+    skippedCount: '{n} ta javobsiz',
     sections: 'Boʻlimlar',
     groupAverage: 'Guruh oʻrtachasi: {n}%',
     participants: '{n} kishi topshirdi',

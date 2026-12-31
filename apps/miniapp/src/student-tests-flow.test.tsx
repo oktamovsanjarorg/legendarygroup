@@ -26,7 +26,7 @@ describe('T-275 oʻquvchi onlayn testi: roʻyxat → boshlash → avtosaqlash �
 
     fireEvent.click(await screen.findByRole('button', { name: m.start }));
     await waitFor(() => expect(wa.MainButton.params.text).toBe(m.start));
-    expect(screen.getByText(m.startConfirm)).toBeTruthy();
+    expect(screen.getByText(m.onceTimed)).toBeTruthy();
     act(() => wa.MainButton.click());
 
     fireEvent.click(await screen.findByRole('button', { name: '1. A' }));
@@ -44,10 +44,11 @@ describe('T-275 oʻquvchi onlayn testi: roʻyxat → boshlash → avtosaqlash �
 
     await waitFor(() => expect(wa.MainButton.params.text).toBe(m.submit));
     act(() => wa.MainButton.click());
-    expect(screen.getByText(m.submitBlank.replace('{n}', '1'))).toBeTruthy();
-    act(() => wa.MainButton.click());
+    expect(screen.getByRole('dialog', { name: m.confirmTitle })).toBeTruthy();
+    expect(screen.getByText(m.blankCount.replace('{n}', '1'))).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: m.submitAnyway }));
     expect(await screen.findByText('67%')).toBeTruthy();
-    expect(screen.getByText(m.reviewTitle)).toBeTruthy();
+    expect(screen.getByText(m.myAnswers)).toBeTruthy();
     expect(screen.getByLabelText('3. Javobsiz')).toBeTruthy();
     const submit = calls.find((c) => c.path === '/tests/t1/attempt/submit');
     expect(submit?.body).toEqual({ clientSeq: 2, answers: {} });
