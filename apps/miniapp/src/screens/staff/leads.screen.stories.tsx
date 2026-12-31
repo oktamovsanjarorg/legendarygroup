@@ -1,7 +1,9 @@
+import type { GroupListItem } from '@lg/contracts';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { leadForm } from '../../data/staff-leads.js';
 import { stateStories } from '../story-kit.js';
-import { LeadFormView, LeadTrialView, ReasonView } from './lead-forms.js';
+import { LeadFormView } from './lead-forms.js';
+import { LostSheet, TrialSheet } from './lead-sheets.js';
 import { LeadsView, LeadView } from './leads.js';
 import { lead, lesson } from './lists-mock.js';
 
@@ -16,7 +18,8 @@ const list = (items: (typeof lead)[]) => (
     status="new"
     counts={{ new: items.length, contacted: 4, trial: 2, won: 18, lost: 6 }}
     query=""
-    summary="Shu oy: 12 ta lid, oʻquvchi boʻldi — 25%"
+    summary="Shu oy 12 kishi"
+    today="2026-11-24"
     onStatus={noop}
     onQuery={noop}
     onOpen={noop}
@@ -29,6 +32,7 @@ export const Card: Story = {
   render: () => (
     <LeadView
       lead={lead}
+      today="2026-11-24"
       busy={false}
       onStatus={noop}
       onLost={noop}
@@ -52,20 +56,18 @@ export const Form: Story = {
   ),
 };
 export const Lost: Story = {
-  render: () => (
-    <ReasonView title="Rad etdi" label="Sabab" action="Saqlash" saving={false} onSave={noop} />
-  ),
+  render: () => <LostSheet name="Aliyev Vali" saving={false} onClose={noop} onSave={noop} />,
 };
 export const Trial: Story = {
   render: () => (
-    <LeadTrialView
-      groups={[{ id: 'g1', name: 'IELTS A1' }]}
+    <TrialSheet
+      name="Aliyev Vali"
+      groups={[{ id: 'g1', name: 'IELTS A1', slots: [] } as unknown as GroupListItem]}
       groupId="g1"
       lessons={[lesson]}
-      lessonId="les1"
       saving={false}
+      onClose={noop}
       onGroup={noop}
-      onLesson={noop}
       onSave={noop}
     />
   ),

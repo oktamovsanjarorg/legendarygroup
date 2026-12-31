@@ -16,9 +16,9 @@ import {
   useLeadSave,
 } from '../data/staff-leads.js';
 import { emptyNewStudent, useOpenGroups } from '../data/staff-new.js';
-import { useCourses, useUpcomingLessons } from '../data/staff-org.js';
+import { useCourses } from '../data/staff-org.js';
 import { useHeldCode, useTitulCode } from '../data/titul-code.js';
-import { LeadFormView, LeadTrialView, ReasonView } from '../screens/staff/lead-forms.js';
+import { LeadFormView } from '../screens/staff/lead-forms.js';
 import { NewStudentView } from '../screens/staff/new-student.js';
 import { useAddedSheet } from './added-sheet.js';
 import { ErrorNotice } from './notice.js';
@@ -64,63 +64,6 @@ export const StaffLeadNewPage = () => <LeadEditor />;
 export function StaffLeadEditPage() {
   const { id } = useParams({ from: '/staff/leads/$id/edit' });
   return <QueryView query={useLead(id)}>{(lead) => <LeadEditor lead={lead} />}</QueryView>;
-}
-
-export function StaffLeadLostPage() {
-  const { id } = useParams({ from: '/staff/leads/$id/lost' });
-  const toLead = useToLead();
-  const save = useLeadSave(id);
-  return (
-    <>
-      <ErrorNotice error={save.error} />
-      <ReasonView
-        title={c.to.lost}
-        label={c.lostReason}
-        action={c.save}
-        saving={save.isPending}
-        onSave={(lostReason) =>
-          save.mutate(
-            { path: 'status', body: { status: 'lost', lostReason } },
-            { onSuccess: () => toLead(id) },
-          )
-        }
-      />
-    </>
-  );
-}
-
-export function StaffLeadTrialPage() {
-  const { id } = useParams({ from: '/staff/leads/$id/trial' });
-  const toLead = useToLead();
-  const groups = useOpenGroups();
-  const [groupId, setGroupId] = useState<string | null>(null);
-  const [lessonId, setLessonId] = useState<string | null>(null);
-  const lessons = useUpcomingLessons(groupId);
-  const save = useLeadSave(id);
-  return (
-    <QueryView query={groups}>
-      {(list) => (
-        <>
-          <ErrorNotice error={save.error ?? lessons.error} />
-          <LeadTrialView
-            groups={list}
-            groupId={groupId}
-            lessons={lessons.data ?? []}
-            lessonId={lessonId}
-            saving={save.isPending}
-            onGroup={(g) => {
-              setGroupId(g);
-              setLessonId(null);
-            }}
-            onLesson={setLessonId}
-            onSave={() =>
-              save.mutate({ path: 'trial', body: { lessonId } }, { onSuccess: () => toLead(id) })
-            }
-          />
-        </>
-      )}
-    </QueryView>
-  );
 }
 
 function ConvertForm({ lead }: { lead: LeadDto }) {
