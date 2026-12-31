@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.62.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.61.2...legendarygroup-v0.62.0) (2026-12-31)
+
+
+### Features
+
+* T-625 ishlatilmagan boʻlimlar olib tashlandi ([#497](https://github.com/oktamovsanjarorg/legendarygroup/issues/497)) ([b36c68f](https://github.com/oktamovsanjarorg/legendarygroup/commit/b36c68f6bff97afd4bbe7979b026fdafface1ab4))
+* T-627 qoʻllanma qisqardi, tanishtiruv bitta ekran ([#503](https://github.com/oktamovsanjarorg/legendarygroup/issues/503)) ([e57630c](https://github.com/oktamovsanjarorg/legendarygroup/commit/e57630c258680162c23cd166758a18d0f79cb948))
+
+
+### Bug Fixes
+
+* **reports:** T-626 oʻrtacha bahoda 5 va 100 ballik shkala aralashmaydi ([#505](https://github.com/oktamovsanjarorg/legendarygroup/issues/505)) ([7664d14](https://github.com/oktamovsanjarorg/legendarygroup/commit/7664d14fdbf296e60140a387b2f900d85baaa629))
+
 ## [0.61.2](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.61.1...legendarygroup-v0.61.2) (2026-12-31)
 
 
