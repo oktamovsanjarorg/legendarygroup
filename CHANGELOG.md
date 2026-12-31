@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.60.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.59.0...legendarygroup-v0.60.0) (2026-12-31)
+
+
+### Features
+
+* **miniapp:** T-620 nazorat va yordam yangi koʻrinishda (6 sahifa) ([#492](https://github.com/oktamovsanjarorg/legendarygroup/issues/492)) ([4e9503d](https://github.com/oktamovsanjarorg/legendarygroup/commit/4e9503d13fcf689e4ac799cfcfbe7338191fa538))
+
 ## [0.59.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.58.0...legendarygroup-v0.59.0) (2026-12-31)
 
 
