@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.58.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.57.0...legendarygroup-v0.58.0) (2026-12-31)
+
+
+### Features
+
+* **miniapp:** T-595 ichki sahifalar 1/6 — guruh amallari va tahrir (6 sahifa) ([#478](https://github.com/oktamovsanjarorg/legendarygroup/issues/478)) ([4e2faac](https://github.com/oktamovsanjarorg/legendarygroup/commit/4e2faac528be2e3b5d610e4575678a247931fd0b))
+
 ## [0.57.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.56.0...legendarygroup-v0.57.0) (2026-12-31)
 
 
