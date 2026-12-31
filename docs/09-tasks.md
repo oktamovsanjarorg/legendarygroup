@@ -2081,4 +2081,5 @@
 - **Soʻrovlar:** limitdan katta chegirma va pul qaytarish soʻrovi yuborilgach sahifa «Kutilmagan xato» bilan buzilardi — soʻrov ketgan boʻlsa ham.
 - **Ruxsat:** `billing.view` olib qoʻyilgan xodimda oʻquvchi kartasi ochilmasdi — endi ochiladi, puli koʻrinmaydi; pulga oid ruxsati yoʻq xodimga bosh sahifada bugungi tushum chiqmaydi.
 - **Bir xillik:** «Qarzdorlar» hisobotlarda ham shu nom; oylikda «xodim» (administrator ham bor); doimiy oylikda «Hamma guruhlari» yozilmaydi; topilmagan chek tushuntiriladi; «Yangi test → Yozaman» umumiy uslubda.
+- **Kompyuter:** boʻlak tugmalarida («Gaplashildi 1», «Oʻquvchilar 8») yozuv endi ikki qatorga tushmaydi — tugma eni yozuviga qarab.
 - Testlar: `sheet-back.test.tsx`, `student-card-flow.test.tsx`, `money-access-flow.test.tsx`.
