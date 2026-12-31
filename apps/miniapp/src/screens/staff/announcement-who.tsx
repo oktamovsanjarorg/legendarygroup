@@ -14,7 +14,6 @@ import {
 import { Users } from 'lucide-react';
 import { useState } from 'react';
 import type { AnnForm } from '../../data/staff-announcements.js';
-import { useSheetBack } from '../../sheet-back.js';
 import { PillSection } from './pick-kit.js';
 
 const c = t.staffAnn;
@@ -47,7 +46,6 @@ const picked = (f: AnnForm): readonly string[] =>
   f.groupIds.length ? f.groupIds : f.targetId ? [f.targetId] : [];
 
 function GroupSheet(p: WhoProps & { onClose: () => void }) {
-  useSheetBack(p.onClose);
   const chosen = new Set(picked(p.form));
   const toggle = (id: string) => {
     const next = new Set(chosen);

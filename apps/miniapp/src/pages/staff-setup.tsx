@@ -51,7 +51,11 @@ function SetupForm(props: { studentId: string; student: string; enrollments: rea
               onSave={() =>
                 setup.mutate(setupRequest(groups, rows, today), {
                   onSuccess: () =>
-                    void navigate({ to: '/staff/student/$id', params: { id: props.studentId } }),
+                    void navigate({
+                      to: '/staff/student/$id',
+                      params: { id: props.studentId },
+                      replace: true,
+                    }),
                 })
               }
             />

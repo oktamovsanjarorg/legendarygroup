@@ -3,6 +3,7 @@ import {
   ForbiddenState,
   OfflineBanner,
   type TabItem,
+  closeTopSheet,
   useBackButton,
   useHaptic,
   useDesktopFullscreen,
@@ -15,6 +16,7 @@ import { useLessonQueueFlush } from './data/queue-flush.js';
 import { BottomNav, bottomSpace, useBottomNav } from './bottom-nav.js';
 import { DeskShell } from './desk/desk-shell.js';
 import { ExpandBanner } from './desk/expand-banner.js';
+import { stepBack } from './history-back.js';
 import { useLeaveGuard } from './leave-guard.js';
 import { useNavModel } from './nav-model.js';
 import { PagePull } from './page-pull.js';
@@ -22,7 +24,6 @@ import { ParentBar } from './parent-bar.js';
 import { NotSavedBar } from './not-saved-bar.js';
 import { MenuHint } from './menu-hint.js';
 import { hasMore } from './phone-nav.js';
-import { closeTopSheet } from './sheet-back.js';
 import { PAGE_WIDTH, sidePath, SplitView, useSplit } from './split-view.js';
 import { StaffViewBar } from './staff-view-bar.js';
 import { useMe } from './session/session.js';
@@ -34,8 +35,7 @@ function useShellBack(path: string) {
   const navigate = useNavigate();
   const back = () => {
     if (closeTopSheet()) return;
-    if (router.history.canGoBack()) router.history.back();
-    else void navigate({ to: '/' });
+    if (!stepBack(router.history)) void navigate({ to: '/' });
   };
   const onBack = path === '/' ? null : back;
   useBackButton(onBack);

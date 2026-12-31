@@ -38,7 +38,8 @@ it('T-527: yangi oʻquvchi hisobi yozilguncha «Qarz yoʻq» emas; yozilgach qar
     const path = String(url).replace('/api', '').split('?')[0];
     if (path === '/auth/telegram')
       return json(200, { next: 'done', accessToken: 't', user: admin });
-    if (path === '/auth/me') return json(200, { ...admin, permissions: ['student.view'] });
+    if (path === '/auth/me')
+      return json(200, { ...admin, permissions: ['student.view', 'billing.view'] });
     if (path === '/students') return json(200, { items: [student], nextCursor: null });
     if (path === '/billing/balances')
       return json(200, { items: [{ studentId: SID, balance: '0' }] });

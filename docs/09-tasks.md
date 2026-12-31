@@ -2079,3 +2079,12 @@
 AI yordamchi, savol-javob, prognozlar, kassani yopish, fikr va murojaat qoldiqlari, boshlash ustasi
 olib tashlandi. Prodda birorta ishlatilmagan edi. Baza jadvallari va yozuvlariga tegilmadi —
 keyin kerak boʻlsa qaytadi. Eski havolalar bosh sahifaga ochiladi; `/tickets` — yozishmaga.
+
+### ✅ T-626 · Yakuniy tekshiruv: «Orqaga», pul ruxsatlari va Direktorga soʻrovlar
+
+- **Sabab (egasi, 2026-12-31):** T-595…T-624 birgalikda koʻrilmagan edi — 5 rolda hamma sahifa haqiqiy API bilan yurib chiqildi. **Talablar:** 11-ux §4.1, BR-18, FR-AUTH · **Bajaruvchi:** Claude
+- **«Orqaga»:** ochiq oyna (toʻlov, kalendar, tasdiqlash, QR) ustida bosilsa — faqat oyna yopiladi (`useSheetBack` endi `BottomSheet`/`ActionSheet` ichida); saqlagandan keyin bir manzil ikki marta turmaydi; saqlangan formaga qaytmaydi.
+- **Soʻrovlar:** limitdan katta chegirma va pul qaytarish soʻrovi yuborilgach sahifa «Kutilmagan xato» bilan buzilardi — soʻrov ketgan boʻlsa ham.
+- **Ruxsat:** `billing.view` olib qoʻyilgan xodimda oʻquvchi kartasi ochilmasdi — endi ochiladi, puli koʻrinmaydi; pulga oid ruxsati yoʻq xodimga bosh sahifada bugungi tushum chiqmaydi.
+- **Bir xillik:** «Qarzdorlar» hisobotlarda ham shu nom; oylikda «xodim» (administrator ham bor); doimiy oylikda «Hamma guruhlari» yozilmaydi; topilmagan chek tushuntiriladi; «Yangi test → Yozaman» umumiy uslubda.
+- Testlar: `sheet-back.test.tsx`, `student-card-flow.test.tsx`, `money-access-flow.test.tsx`.

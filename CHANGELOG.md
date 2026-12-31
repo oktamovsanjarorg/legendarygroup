@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.61.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.61.0...legendarygroup-v0.61.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **miniapp:** T-626 «Orqaga», Direktorga soʻrov va pul ruxsatlari tuzatildi ([#498](https://github.com/oktamovsanjarorg/legendarygroup/issues/498)) ([59da97e](https://github.com/oktamovsanjarorg/legendarygroup/commit/59da97e536e0f158dc4ea55f73e62a2a1336dda3))
+
 ## [0.61.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.60.0...legendarygroup-v0.61.0) (2026-12-31)
 
 

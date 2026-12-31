@@ -1,9 +1,9 @@
 import type { ChatItem } from '@lg/contracts';
 import { miniappMessages } from '@lg/i18n';
+import { useSheetBack } from '@lg/ui-tg';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useChatMedia, useOpenChatMedia } from '../../data/chat.js';
-import { useSheetBack } from '../../sheet-back.js';
 import { IconButton } from './kit/index.js';
 
 const c = miniappMessages.chat;

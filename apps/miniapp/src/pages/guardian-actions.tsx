@@ -56,7 +56,7 @@ export function GuardianPayPage() {
                   { ...form, studentId: form.childId, fileId: picker.fileId },
                   {
                     onSuccess: (s) =>
-                      void navigate({ to: '/submission/$id', params: { id: s.id } }),
+                      void navigate({ to: '/submission/$id', params: { id: s.id }, replace: true }),
                   },
                 )
               }
@@ -68,12 +68,18 @@ export function GuardianPayPage() {
   );
 }
 
+const NO_SUBMISSION = {
+  when: (d: unknown) => d === null,
+  title: t.submission.notFound,
+  hint: t.submission.notFoundHint,
+};
+
 export function GuardianSubmissionPage() {
   const { id } = useParams({ from: '/submission/$id' });
   const navigate = useNavigate();
   const query = useMySubmission(id);
   return (
-    <QueryView query={query} empty={{ when: (d) => d === null, title: t.submission.title }}>
+    <QueryView query={query} empty={NO_SUBMISSION}>
       {(d) =>
         d && (
           <SubmissionView

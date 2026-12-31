@@ -1,10 +1,9 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { TelegramProvider } from '@lg/ui-tg';
+import { closeTopSheet, TelegramProvider } from '@lg/ui-tg';
 import { createFakeWebApp } from '@lg/ui-tg/testing';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { type ReactNode, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { closeTopSheet } from '../../sheet-back.js';
 import { draftOf, fullInbox, idOf, ME, myChat, richThread, thread, TODAY } from './chat-mock.js';
 import { InboxView, type InboxProps } from './inbox.js';
 import { EMPTY_FILTER } from './inbox-model.js';

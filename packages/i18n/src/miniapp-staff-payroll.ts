@@ -7,7 +7,7 @@ export const staffPayrollMessages = {
     left: 'Qoldi',
     toGive: 'soʻm berish kerak',
     givenNote: '{sum} berilgan',
-    teachers: 'ustoz',
+    teachers: 'xodim',
     phases: {
       open: 'oy tugamagan',
       stale: 'hisob eskirgan',
@@ -23,7 +23,7 @@ export const staffPayrollMessages = {
     giveAsk: '{name}ga {sum} berildimi?',
     givenList: 'Berilgan oyliklar',
     removeGiven: 'Bu belgi olib tashlansinmi? Summa yana «Qoldi»ga qaytadi.',
-    staff: 'Ustozlar',
+    staff: 'Xodimlar',
     staffNote: 'qolgan summa',
     empty: 'Bu oy uchun hech kimga oylik yozilmagan. Shartnomalarni tekshiring.',
     notYet: 'Hisob hali chiqarilmagan.',

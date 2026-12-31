@@ -47,7 +47,7 @@ function CardNumbers({ id, card }: { id: string; card: StudentCard }) {
   return (
     <>
       <StudentNumbers
-        debt={card.hit.debt}
+        debt={canBill ? card.hit.debt : null}
         billingPending={card.billingPending}
         results={results}
         onDebt={canBill ? () => onTab('finance') : undefined}
@@ -154,7 +154,8 @@ function LeaveForm(props: { card: StudentCard; studentId: string; e: EnrollmentD
   const end = useEndEnrollment(e.id);
   const remove = useRemoveEnrollment(e.id);
   const leave = useLeaveStudent(studentId);
-  const back = () => void navigate({ to: '/staff/student/$id', params: { id: studentId } });
+  const back = () =>
+    void navigate({ to: '/staff/student/$id', params: { id: studentId }, replace: true });
   const current = card.enrollments.filter((x) => x.endReason === null);
   return (
     <>

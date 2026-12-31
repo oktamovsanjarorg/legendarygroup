@@ -1,5 +1,6 @@
 import { AlertTriangle, Loader2, ZoomIn } from 'lucide-react';
 import { useState } from 'react';
+import { useSheetBack } from './sheet-back.js';
 
 interface Props {
   src: string;
@@ -15,6 +16,7 @@ interface Props {
 export function ImageViewer({ src, alt, hint, errorLabel }: Props) {
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [full, setFull] = useState(false);
+  useSheetBack(() => setFull(false), full);
   return (
     <>
       <button

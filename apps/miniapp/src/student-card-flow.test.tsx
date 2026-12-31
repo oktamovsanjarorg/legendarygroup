@@ -1,5 +1,5 @@
 import { miniappMessages as t } from '@lg/i18n';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.js';
 import { shareTextFor, shareUrl } from './data/invites.js';
@@ -47,7 +47,24 @@ const ALL = [
   'results.view',
 ] as const;
 
-function open(o: { student?: Partial<typeof STUDENT>; permissions?: readonly string[] } = {}) {
+const ENROLLMENT = {
+  id: 'e1',
+  studentId: 's1',
+  group: { id: 'g1', name: 'Matematika 9' },
+  startDate: '2026-11-15',
+  endDate: null,
+  endReason: null,
+  discountPercent: null,
+  state: 'active',
+  freezes: [],
+};
+interface Opts {
+  student?: Partial<typeof STUDENT>;
+  permissions?: readonly string[];
+  enrollments?: readonly unknown[];
+}
+
+function open(o: Opts = {}) {
   const calls: string[] = [];
   const user = { id: 'u1', fullName: 'Ali Valiyev', roles: ['admin'], activeRole: 'admin' };
   const permissions = o.permissions ?? ALL;
@@ -63,7 +80,7 @@ function open(o: { student?: Partial<typeof STUDENT>; permissions?: readonly str
     '/auth/telegram': { next: 'done', accessToken: 't', user },
     '/auth/me': { ...user, phone: '+998901112233', permissions },
     '/students/s1': student,
-    '/students/s1/enrollments': [],
+    '/students/s1/enrollments': o.enrollments ?? [],
     '/billing/ledger/s1/summary': {
       balance: '-800000',
       totalDebt: '800000',
@@ -179,6 +196,36 @@ describe('Oʻquvchi kartasi (T-552)', () => {
     fireEvent.click(await button(new RegExp(h.unlink)));
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: h.unlink }));
     await waitFor(() => expect(calls).toContain('POST /students/s1/telegram-unlink'));
+  });
+
+  it('T-626: Telegram «Orqaga» avval oynani yopadi, sahifada qoladi', async () => {
+    const { wa } = open();
+    fireEvent.click(await button(h.actions.invite));
+    await screen.findByRole('dialog');
+    act(() => wa.BackButton.click());
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(await screen.findByText('91,7%')).toBeTruthy();
+  });
+
+  it('T-626: tahrir saqlangach «Orqaga» bir bosishda kartadan chiqadi', async () => {
+    const { wa } = open();
+    fireEvent.click(await button(h.actions.edit));
+    await button(new RegExp(h.unlink));
+    act(() => wa.MainButton.click());
+    expect(await screen.findByText('91,7%')).toBeTruthy();
+    act(() => wa.BackButton.click());
+    await waitFor(() => expect(screen.queryByText('91,7%')).toBeNull());
+  });
+
+  it('T-626: guruh oynasi «Orqaga» bilan kartaga yopiladi va qayta ochilmaydi', async () => {
+    const { wa } = open({ enrollments: [ENROLLMENT] });
+    fireEvent.click(await button(/Matematika 9/));
+    await screen.findByRole('dialog');
+    act(() => wa.BackButton.click());
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    act(() => wa.BackButton.click());
+    await waitFor(() => expect(screen.queryByText('91,7%')).toBeNull());
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('arxivda: belgisi bor, toʻlov, taklif va tahrir yoʻq', async () => {

@@ -12,7 +12,6 @@ import {
 } from '@lg/ui-tg';
 import { Link2, X } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
-import { useSheetBack } from '../../sheet-back.js';
 import { CallRow } from './call.js';
 import { FirstMonthChoice } from './first-month-choice.js';
 import { nameOf, strongOf } from './join-requests.js';
@@ -68,7 +67,6 @@ function Suggestions({ p }: { p: JoinSheetProps }) {
 
 /** Kelgan odam bosilganda: oʻxshash oʻquvchiga bogʻlash, guruhga qoʻshish, qoʻngʻiroq yoki rad. */
 export function JoinSheet(p: JoinSheetProps) {
-  useSheetBack(p.onClose);
   const invited = p.groups.find((g) => g.id === p.req.invitedGroup?.id);
   const [picked, setPicked] = useState<string | null>(null);
   const [full, setFull] = useState(false);

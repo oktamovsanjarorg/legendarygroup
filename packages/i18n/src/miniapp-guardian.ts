@@ -180,6 +180,8 @@ export const guardianMessages = {
   },
   submission: {
     title: 'Chek holati',
+    notFound: 'Bu chek topilmadi',
+    notFoundHint: 'Havola eskirgan boʻlishi mumkin. Toʻlovlaringiz «Toʻlovlar»da turadi.',
     pending: 'Tekshirilmoqda',
     pendingHint: 'Administrator tushumni tekshirib, tasdiqlaydi. Natija botga keladi.',
     confirmed: 'Tasdiqlandi',

@@ -158,12 +158,13 @@ describe('«Bugun»: kun va darslar', () => {
 
   it('forbidden: ruxsat yoʻq — hafta, darslar va «Jadval» yoʻq, soʻrov ham ketmaydi', async () => {
     const calls = open([]);
-    expect(await screen.findByText('800 000'.replace(' ', ' '))).toBeTruthy();
+    const label = await screen.findByText(h.taken);
+    // T-626: pulga oid ruxsati yoʻq — bugungi tushum ham koʻrinmaydi
+    expect(screen.queryByText(h.revenue)).toBeNull();
     expect(screen.queryByRole('heading', { name: h.lessons })).toBeNull();
     expect(screen.queryByRole('button', { name: h.schedule })).toBeNull();
     expect(calls.some((c) => c.startsWith('/lessons?') || c.startsWith('/attendance'))).toBe(false);
-    // Koʻk karta kataklari ham bosilmaydi
-    const cell = screen.getByText(h.revenue).closest('button');
-    expect(cell?.disabled).toBe(true);
+    // Koʻk karta katagi ham bosilmaydi
+    expect(label.closest('button')?.disabled).toBe(true);
   });
 });
