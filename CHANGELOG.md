@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.61.2](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.61.1...legendarygroup-v0.61.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **miniapp:** T-626 kompyuterda boʻlak tugmalarining yozuvi bir qatorda ([#500](https://github.com/oktamovsanjarorg/legendarygroup/issues/500)) ([1340dbd](https://github.com/oktamovsanjarorg/legendarygroup/commit/1340dbdc8bc37ad22ace03789ebefc86d7451a50))
+
 ## [0.61.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.61.0...legendarygroup-v0.61.1) (2026-12-31)
 
 
