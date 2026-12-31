@@ -2040,3 +2040,8 @@
 - **Ota-onasi va chegirma (#472):** ota-ona qoʻshish va sahifasi, kelgan sanasi, chegirma, davomati, toʻlov holati. `GET /billing/discounts/preview`.
 - **Guruh amallari:** tahrirlash, guruhga qoʻshish, guruhi bosilganda (pastdan oyna; manzil oʻzgarmagan), koʻchirish, muzlatish, ketdi. `GET /billing/transfer-preview`, `GET /billing/freeze-preview` (faqat oʻqish); «Ketdi» sabab va izohni ham qabul qiladi.
 - Rol, ruxsat va pul hisobi oʻzgarmagan. Migratsiya yoʻq.
+### ✅ T-624 · Qabul: yangi oʻquvchilar va bogʻlanish soʻrovlari bitta sahifada
+
+- **Sabab (egasi, 2026-12-30):** ichki sahifalarni ham yangi dizaynga oʻtkazish (maket `05-qabul`). **Talablar:** FR-AUTH-1, FR-STU-1, BR-3 · **Bajaruvchi:** Claude
+- **Qilindi:** bogʻlanish soʻrovlari «Yangi oʻquvchilar» ichida; odam bosilganda oynada guruh tanlanadi (oy oʻrtasida summa shu yerda); rad etish — oyna; eski havolalar yangi joyni ochadi. Ruxsat va hisob-kitob oʻzgarmagan.
+- Testlar: `join-requests.test.tsx`, `work.test.tsx`, `first-month-flow.test.tsx`.

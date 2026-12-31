@@ -35,6 +35,7 @@ function open(permissions: string[], links: object[] = [LINK], role = 'admin') {
     if (path === '/auth/me') return json(200, { ...user, phone: '+998901112233', permissions });
     if (path === '/dashboard/director') return json(200, KPI);
     if (path.startsWith('/guardians/link-requests?')) return json(200, { items: links });
+    if (path === '/students/join-requests') return json(200, []);
     if (path === '/courses?status=active')
       return json(200, [
         {
@@ -77,7 +78,7 @@ describe('T-572: soʻrovlar «Eʼtibor kerak»da', () => {
     const tab = () => screen.getByRole('button', { name: new RegExp(`^${t.stabs.today}`) });
     await waitFor(() => expect(tab().textContent).toContain('3'));
     fireEvent.click(row);
-    expect(await screen.findByRole('heading', { name: t.linkReq.title })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: t.joinReq.title })).toBeTruthy();
     expect(tab().getAttribute('aria-current')).toBe('page');
   });
 
@@ -100,7 +101,7 @@ describe('T-572: soʻrovlar «Eʼtibor kerak»da', () => {
       target: { value: "bog'lanish" },
     });
     fireEvent.click(await screen.findByText(t.staffMore.items.linkRequests));
-    expect(await screen.findByRole('heading', { name: t.linkReq.title })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: t.joinReq.title })).toBeTruthy();
   });
 
   it('«Kurslar va xonalar»: ikkalasi bir sahifada, Bayramlar shu yerdan', async () => {

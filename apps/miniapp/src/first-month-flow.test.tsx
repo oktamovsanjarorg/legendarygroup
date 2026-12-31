@@ -150,21 +150,21 @@ describe('T-532: oy oʻrtasida kelgan — qancha toʻlaydi', () => {
   const toJoinGroup = async () => {
     await press(new RegExp(t.joinReq.title));
     await press(/Karimov Bobur/);
-    await press(t.joinReq.group);
     await press(/Matematika 9/);
+    await press(t.joinReq.add);
   };
-  const decision = { action: 'group', groupId: 'g1', confirmNew: true };
+  const decision = { action: 'group', groupId: 'g1' };
 
   it('bot soʻrovi saqlangach roʻyxat ochiladi (scrollIntoView Promise qaytaradigan brauzerda ham)', async () => {
     const scroll = vi.fn(() => Promise.resolve());
     const old = Element.prototype.scrollIntoView;
     Element.prototype.scrollIntoView = scroll as unknown as typeof old;
     try {
-      const { wa, posts } = open('director', ['student.manage', 'student.view']);
+      const { posts } = open('director', ['student.manage', 'student.view']);
       await toJoinGroup();
       await pickFull();
       expect(scroll).toHaveBeenCalled();
-      act(() => wa.MainButton.click());
+      await press(t.joinReq.add);
       await waitFor(() => expect(posts).toHaveLength(1));
       expect(await screen.findByText(t.joinReq.hint)).toBeTruthy();
       cleanup();
@@ -178,7 +178,7 @@ describe('T-532: oy oʻrtasida kelgan — qancha toʻlaydi', () => {
     await toJoinGroup();
     await pickFull();
     expect(asked.posts).toEqual([]);
-    act(() => asked.wa.MainButton.click());
+    await press(t.joinReq.add);
     await waitFor(() =>
       expect(asked.posts[0]?.body).toEqual({ ...decision, firstMonthFull: true }),
     );

@@ -1,14 +1,15 @@
-import type { FirstMonthQuote, GroupListItem } from '@lg/contracts';
-import { miniappMessages as t } from '@lg/i18n';
-import { EmptyState, useHaptic } from '@lg/ui-tg';
+import type { FirstMonthQuote, GroupListItem, StudentJoinRequestItem } from '@lg/contracts';
+import { useHaptic } from '@lg/ui-tg';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useClock } from '../data/deps.js';
 import { useAskFirstMonth } from '../data/first-month.js';
 import { QueryView } from '../data/query-view.js';
 import { useDecideJoin, useJoinRequests } from '../data/staff-joins.js';
+import { useLinkRequests } from '../data/staff-links.js';
 import { useGroups } from '../data/staff-org.js';
-import { JoinGroupView, JoinMonthView, JoinRequestsView } from '../screens/staff/join-requests.js';
+import { JoinMonthView, JoinRequestsView, strongOf } from '../screens/staff/join-requests.js';
+import { JoinSheet } from '../screens/staff/join-sheet.js';
 import { useMe } from '../session/session.js';
 import { ErrorNotice } from './notice.js';
 
@@ -77,41 +78,90 @@ export function useJoinGroup(confirmNew: boolean, done?: () => void) {
   };
 }
 
-/** T-229 «Yangi oʻquvchilar» (Mini App; botdagi ustoz kartasi bilan bir xil qarorlar). */
-export function StaffJoinRequestsPage() {
+/** Ochiq oyna: bogʻlash, guruhga qoʻshish (oy oʻrtasida — summa bilan), rad etish. */
+function Sheet({ req, onClose }: { req: StudentJoinRequestItem; onClose: () => void }) {
+  const groups = useGroups('current');
+  // 47-band: aniq mos bola boʻlsa, oynada ogohlantirish turadi — guruh tanlash «boshqa bola» tasdigʻi.
+  const sure = strongOf(req).length > 0;
+  const { step, ...join } = useJoinGroup(sure, onClose);
+  const error = join.error ?? groups.error;
+  return (
+    <JoinSheet
+      req={req}
+      groups={groups.data ?? []}
+      month={step ? { groupId: step.group.id, quote: step.quote } : null}
+      busy={join.busy}
+      notice={error ? <ErrorNotice error={error} /> : null}
+      onClose={onClose}
+      onLink={(studentId) => join.decide({ id: req.id, decision: { action: 'link', studentId } })}
+      onAdd={(g) => join.pick(req.id, g)}
+      onSaveMonth={(full) => step && join.accept(req.id, step.group.id, full)}
+      onRepick={join.back}
+      onReject={() => join.decide({ id: req.id, decision: { action: 'reject' } })}
+    />
+  );
+}
+
+/** Sahifa ochiq oynasi: eski `/group` havolasidan kelganda — oʻsha odam bilan. */
+function useOpen(initial: string | undefined) {
   const navigate = useNavigate();
+  const [id, setId] = useState<string | null>(initial ?? null);
+  const close = () => {
+    setId(null);
+    // `replace`: orqaga bosilsa yopilgan oyna qayta ochilmaydi.
+    if (initial) void navigate({ to: '/staff/join-requests', replace: true });
+  };
+  return { id, open: setId, close };
+}
+
+function Intake(p: { openId?: string; parentsFirst?: boolean }) {
+  const navigate = useNavigate();
+  const today = useClock().today();
+  const canLink = useMe().permissions.includes('student.manage');
   const list = useJoinRequests();
-  const { decide, run } = useDecision();
-  const { step, ...join } = useJoinGroup(false);
+  const links = useLinkRequests(canLink);
+  const sheet = useOpen(p.openId);
+  const quick = useDecision();
+  const invited = useJoinGroup(false);
+  const busy = quick.decide.isPending || invited.busy;
+  const error = quick.decide.error ?? invited.error ?? links.error;
   return (
     <>
-      <ErrorNotice error={decide.error ?? join.error} />
+      <ErrorNotice error={error} />
       <QueryView query={list}>
         {(items) => {
-          const asking = step && items.find((r) => r.id === step.id);
+          const open = items.find((r) => r.id === sheet.id);
+          const asking = invited.step && items.find((r) => r.id === invited.step?.id);
+          const step = invited.step;
           if (step && asking)
             return (
               <JoinMonthView
                 req={asking}
                 {...step}
-                saving={join.busy}
-                onBack={join.back}
-                onSave={(full) => join.accept(step.id, step.group.id, full)}
+                saving={invited.busy}
+                onBack={invited.back}
+                onSave={(full) => invited.accept(asking.id, step.group.id, full)}
               />
             );
           return (
-            <JoinRequestsView
-              items={items}
-              busy={decide.isPending || join.busy}
-              onInvited={(r, group) => join.pick(r.id, group)}
-              onLink={(r, s) =>
-                run({ id: r.id, decision: { action: 'link', studentId: s.studentId } })
-              }
-              onGroup={(r) =>
-                void navigate({ to: '/staff/join-requests/$id/group', params: { id: r.id } })
-              }
-              onReject={(r) => run({ id: r.id, decision: { action: 'reject' } })}
-            />
+            <>
+              <JoinRequestsView
+                items={items}
+                links={links.data ?? []}
+                parentsFirst={p.parentsFirst}
+                today={today}
+                busy={busy}
+                onOpen={(r) => sheet.open(r.id)}
+                onParent={(r) =>
+                  void navigate({ to: '/staff/link-requests/$id/link', params: { id: r.id } })
+                }
+                onInvited={(r, group) => invited.pick(r.id, group)}
+                onLink={(r, studentId) =>
+                  quick.run({ id: r.id, decision: { action: 'link', studentId } })
+                }
+              />
+              {open && <Sheet key={open.id} req={open} onClose={sheet.close} />}
+            </>
           );
         }}
       </QueryView>
@@ -119,43 +169,14 @@ export function StaffJoinRequestsPage() {
   );
 }
 
-/** T-229 guruh tanlash (va oy oʻrtasida — shu oy uchun toʻlov). */
+/** «Yangi oʻquvchilar» (T-229, T-624). */
+export const StaffJoinRequestsPage = () => <Intake />;
+
+/** Eski «Bogʻlanish soʻrovlari» havolasi (bot xabarlari, MS-11) — shu sahifa, ota-onalar tepada. */
+export const StaffLinkRequestsPage = () => <Intake parentsFirst />;
+
+/** Eski «Qaysi guruhga?» havolasi — oʻsha odamning oynasi ochiq holda. */
 export function StaffJoinGroupPage() {
   const { id } = useParams({ from: '/staff/join-requests/$id/group' });
-  const list = useJoinRequests();
-  const groups = useGroups('current');
-  const { step, ...join } = useJoinGroup(true);
-  return (
-    <>
-      <ErrorNotice error={join.error} />
-      <QueryView query={list}>
-        {(items) => {
-          const req = items.find((r) => r.id === id);
-          if (!req) return <EmptyState title={t.joinReq.empty} hint={t.joinReq.emptyHint} />;
-          if (step)
-            return (
-              <JoinMonthView
-                req={req}
-                {...step}
-                saving={join.busy}
-                onBack={join.back}
-                onSave={(full) => join.accept(id, step.group.id, full)}
-              />
-            );
-          return (
-            <QueryView query={groups}>
-              {(gs) => (
-                <JoinGroupView
-                  req={req}
-                  groups={gs}
-                  busy={join.busy}
-                  onPick={(g) => join.pick(id, g)}
-                />
-              )}
-            </QueryView>
-          );
-        }}
-      </QueryView>
-    </>
-  );
+  return <Intake openId={id} />;
 }
