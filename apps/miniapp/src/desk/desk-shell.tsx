@@ -3,9 +3,7 @@ import {
   activeItem,
   type Command,
   CommandPalette,
-  LoadingState,
   modKey,
-  PassiveControls,
   SideNav,
   type SideNavGroup,
   type SideNavItem,
@@ -13,17 +11,13 @@ import {
   useWebApp,
 } from '@lg/ui-tg';
 import { useNavigate } from '@tanstack/react-router';
-import { Sparkles, UserRound } from 'lucide-react';
-import { type ReactNode, Suspense, useCallback, useMemo, useState } from 'react';
-import { useAssistantChat } from '../data/assistant.js';
-import { staff } from '../role-bundles.js';
+import { UserRound } from 'lucide-react';
+import { type ReactNode, useCallback, useMemo, useState } from 'react';
 import { useMe } from '../session/session.js';
 import { useQuickStudents } from './desk-data.js';
-import { AssistantPanel, Brand, TopBar, UserCard } from './desk-parts.js';
+import { Brand, TopBar, UserCard } from './desk-parts.js';
 
 const d = t.desk;
-const StaffAssistantPage = staff('StaffAssistantPage');
-const ASSISTANT_PATH = '/staff/assistant';
 
 interface DeskShellProps {
   path: string;
@@ -35,15 +29,9 @@ interface DeskShellProps {
   children: ReactNode;
 }
 
-/** Buyruqlar: barcha bo'limlar + yozilganga qarab o'quvchilar va yordamchiga savol. */
-function useCommands(
-  { side, hidden }: Pick<DeskShellProps, 'side' | 'hidden'>,
-  query: string,
-  /** `null` — yordamchiga ruxsat yoʻq. */
-  openAssistant: (() => void) | null,
-) {
+/** Buyruqlar: barcha bo'limlar + yozilganga qarab o'quvchilar. */
+function useCommands({ side, hidden }: Pick<DeskShellProps, 'side' | 'hidden'>, query: string) {
   const navigate = useNavigate();
-  const chat = useAssistantChat();
   const students = useQuickStudents(query);
   const commands = useMemo<Command[]>(
     () =>
@@ -58,7 +46,7 @@ function useCommands(
       ),
     [side, hidden, navigate],
   );
-  const dynamic = (q: string) => ({
+  const dynamic = () => ({
     before: (students.data ?? []).map((s) => ({
       key: `student:${s.id}`,
       label: `${s.fullName} · LG-${s.code}`,
@@ -66,78 +54,39 @@ function useCommands(
       icon: UserRound,
       run: () => void navigate({ to: '/staff/student/$id', params: { id: s.id } }),
     })),
-    after: openAssistant
-      ? [
-          {
-            key: 'ask',
-            label: d.ask.replace('{q}', q),
-            icon: Sparkles,
-            run: () => {
-              openAssistant();
-              chat.ask(q);
-            },
-          },
-        ]
-      : [],
+    after: [],
   });
   return { commands, dynamic };
 }
 
-/** O'ng paneldagi yordamchi: Telegram tugmalari asosiy ekranniki bo'lib qoladi. */
-function Assistant({ onClose }: { onClose: () => void }) {
-  return (
-    <AssistantPanel onClose={onClose}>
-      <PassiveControls>
-        <Suspense fallback={<LoadingState />}>
-          <StaffAssistantPage />
-        </Suspense>
-      </PassiveControls>
-    </AssistantPanel>
-  );
-}
-
-/** Yuqori panel asboblari: yordamchi — ruxsati borga (server ham shuni talab qiladi), qidiruv — xodimga. */
-function useDeskTools(openSearch: () => void, toggleAssistant: () => void) {
-  const { activeRole, permissions } = useMe();
+/** Qidiruv — xodimga (Ctrl/⌘ K). */
+function useDeskSearch(open: () => void) {
+  const { activeRole } = useMe();
   const search = activeRole !== 'student' && activeRole !== 'guardian';
-  const assistant = permissions.includes('student.manage');
-  useHotkey('k', openSearch, search);
-  useHotkey('j', toggleAssistant, assistant);
-  return {
-    onSearch: search ? openSearch : undefined,
-    onAssistant: assistant ? toggleAssistant : undefined,
-  };
+  useHotkey('k', open, search);
+  return search ? open : undefined;
 }
 
 /**
- * Kompyuter qobig'i (T-174): chapda yon panel (logo, bo'limlar, foydalanuvchi), tepada qidiruv va
- * AI yordamchi tugmasi, o'ngda — yordamchi paneli (sahifani yopmasdan). Ctrl/⌘ K — buyruqlar
- * oynasi, Ctrl/⌘ J — yordamchi. Telefon kengligida ishlatilmaydi.
+ * Kompyuter qobig'i (T-174): chapda yon panel (logo, bo'limlar, foydalanuvchi), tepada qidiruv.
+ * Ctrl/⌘ K — buyruqlar oynasi. Telefon kengligida ishlatilmaydi.
  */
 export function DeskShell(p: DeskShellProps) {
   const navigate = useNavigate();
   const me = useMe();
   const mod = modKey(useWebApp().platform);
   const [palette, setPalette] = useState(false);
-  const [assistant, setAssistant] = useState(false);
   const [query, setQuery] = useState('');
   const openPalette = useCallback(() => setPalette(true), []);
-  const toggleAssistant = useCallback(() => setAssistant((a) => !a), []);
-  const tools = useDeskTools(openPalette, toggleAssistant);
-  const { commands, dynamic } = useCommands(
-    p,
-    palette ? query : '',
-    tools.onAssistant ? () => setAssistant(true) : null,
-  );
-  // Yordamchi sahifasining o'zida panel kerak emas.
-  const panel = assistant && p.path !== ASSISTANT_PATH;
+  const onSearch = useDeskSearch(openPalette);
+  const { commands, dynamic } = useCommands(p, palette ? query : '');
   const current = activeItem(p.side, p.path);
-  const title = tools.onSearch
+  const title = onSearch
     ? undefined
     : p.side.flatMap((g) => g.items).find((i) => i.to === current)?.label;
 
   return (
-    <div className="group/desk flex min-h-screen" data-panel={panel || undefined}>
+    <div className="group/desk flex min-h-screen">
       <SideNav
         groups={p.side}
         active={p.path}
@@ -152,10 +101,9 @@ export function DeskShell(p: DeskShellProps) {
         }
       />
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar onBack={p.onBack} title={title} mod={mod} assistant={panel} {...tools} />
+        <TopBar onBack={p.onBack} title={title} mod={mod} {...(onSearch ? { onSearch } : {})} />
         <div className="min-w-0 flex-1">{p.children}</div>
       </div>
-      {panel && <Assistant onClose={() => setAssistant(false)} />}
       <CommandPalette
         open={palette}
         onClose={() => setPalette(false)}

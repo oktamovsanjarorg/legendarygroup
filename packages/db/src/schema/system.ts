@@ -1,4 +1,3 @@
-import { FEEDBACK_PLATFORMS, FEEDBACK_TYPES } from '@lg/contracts';
 import { sql } from 'drizzle-orm';
 import {
   bigint,
@@ -15,6 +14,10 @@ import {
 } from 'drizzle-orm/pg-core';
 import { createdAt, oneOf, primaryUuid, tstz, updatedAt } from './common.js';
 import { users } from './users.js';
+
+// Boʻlim ilovadan olib tashlangan (T-625); jadval va yozuvlar saqlanadi.
+const FEEDBACK_TYPES = ['bug', 'suggestion', 'general'] as const;
+const FEEDBACK_PLATFORMS = ['web', 'miniapp', 'bot'] as const;
 
 export const settings = pgTable('settings', {
   key: text('key').primaryKey(),

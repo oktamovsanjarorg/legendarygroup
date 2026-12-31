@@ -4,8 +4,6 @@ import type {
   ImportRow,
   TestItem,
   TestResultRow,
-  TicketItem,
-  TicketMessage,
 } from './types.js';
 import { at } from './mock-time.js';
 
@@ -81,42 +79,6 @@ export const MOCK_ANNOUNCEMENTS: readonly AnnouncementItem[] = [
     failed: 0,
     blocked: 0,
   },
-];
-
-export const MOCK_TICKETS: readonly TicketItem[] = [
-  {
-    id: 'tk-1',
-    senderName: 'Malika Ergasheva',
-    senderPhone: '+998901112233',
-    studentName: 'Jasur Ergashev',
-    topic: 'Dars jadvali oʻzgarishi',
-    status: 'open',
-    priority: 'normal',
-    assignedName: null,
-    lastAt: at('2026-11-15 09:20'),
-  },
-  {
-    id: 'tk-2',
-    senderName: 'Rustam Aliyev',
-    senderPhone: null,
-    studentName: null,
-    topic: 'Toʻlov cheki kelmadi',
-    status: 'in_progress',
-    priority: 'high',
-    assignedName: 'Admin',
-    lastAt: at('2026-11-14 18:05'),
-  },
-];
-
-export const MOCK_TICKET_MESSAGES: readonly TicketMessage[] = [
-  {
-    id: 'm1',
-    sender: 'Malika Ergasheva',
-    isStaff: false,
-    text: 'Ertangi dars soat nechada boʻladi?',
-    at: at('2026-11-15 09:20'),
-  },
-  { id: 'm2', sender: 'Admin', isStaff: true, text: 'Soat 15:00 da.', at: at('2026-11-15 09:40') },
 ];
 
 export const MOCK_FAILED_MESSAGES: readonly FailedMessageItem[] = [

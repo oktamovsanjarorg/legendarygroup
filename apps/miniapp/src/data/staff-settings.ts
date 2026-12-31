@@ -1,15 +1,4 @@
-import {
-  type Course,
-  DEFAULT_SYSTEM_SETTINGS,
-  type GroupListItem,
-  normalizePhone,
-  type PaymentCard,
-  type PublicSettings,
-  type Room,
-  type StaffListItem,
-  type StudentListResult,
-  type SystemSettings,
-} from '@lg/contracts';
+import { normalizePhone, type PaymentCard, type SystemSettings } from '@lg/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi } from './deps.js';
 
@@ -162,58 +151,5 @@ export function useSaveSettings() {
     mutationFn: (body: object) => api.request<Settings>('/settings', { method: 'PATCH', body }),
     onSuccess: (next) => qc.setQueryData(SETTINGS_KEY, next),
     onSettled: () => qc.invalidateQueries({ queryKey: ['settings'] }),
-  });
-}
-
-export const START_STEPS = [
-  'center',
-  'cards',
-  'courses',
-  'rooms',
-  'teachers',
-  'groups',
-  'students',
-] as const;
-export type StartStep = (typeof START_STEPS)[number];
-
-export interface StartState {
-  done: Record<StartStep, boolean>;
-  botUrl: string;
-}
-
-const def = DEFAULT_SYSTEM_SETTINGS.centerInfo;
-
-/** Markaz ma'lumoti standart (seed) qiymatdan o'zgartirilgan bo'lsa — kiritilgan. */
-export const centerFilled = ({ centerInfo: c }: Pick<Settings, 'centerInfo'>): boolean =>
-  c.name !== def.name || c.phone !== def.phone || c.address !== def.address;
-
-/** Qadamlar holati — haqiqiy ma'lumotdan (T-117), alohida saqlanmaydi. */
-export function useStart() {
-  const api = useApi();
-  return useQuery({
-    queryKey: ['staff', 'start'],
-    queryFn: async (): Promise<StartState> => {
-      const [settings, pub, courses, rooms, staff, groups, students] = await Promise.all([
-        api.request<Settings>('/settings'),
-        api.request<PublicSettings>('/settings/public'),
-        api.request<Course[]>('/courses?status=active'),
-        api.request<Room[]>('/rooms?status=active'),
-        api.request<StaffListItem[]>('/staff'),
-        api.request<GroupListItem[]>('/groups?status=current'),
-        api.request<StudentListResult>('/students?status=active'),
-      ]);
-      return {
-        botUrl: pub.botUrl,
-        done: {
-          center: centerFilled(settings),
-          cards: settings.paymentCards.length > 0,
-          courses: courses.length > 0,
-          rooms: rooms.length > 0,
-          teachers: staff.some((x) => x.roles.includes('teacher')),
-          groups: groups.length > 0,
-          students: students.items.length > 0,
-        },
-      };
-    },
   });
 }

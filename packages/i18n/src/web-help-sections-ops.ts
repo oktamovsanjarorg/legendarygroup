@@ -49,7 +49,6 @@ export const helpSectionsOps: readonly HelpSection[] = [
           'Foyda va zarar: «Foyda va zararlar (P&L)».',
           'Xarajat kiritish: «Xarajatlar» → «Xarajat qoʻshish».',
           'Davomat va ustozlar tahlili: «Tahlil va hisobotlar».',
-          'Xavf ostidagi oʻquvchilar: «Prognozlar».',
           'Amallar tarixi: «Kim nima qildi».',
         ],
       },
@@ -65,7 +64,6 @@ export const helpSectionsOps: readonly HelpSection[] = [
         q: 'Eʼlon va xabarlar qanday yuboriladi?',
         steps: [
           'Ommaviy eʼlon: «Eʼlonlar» → «Yangi eʼlon» → «Yuborish».',
-          'Ota-ona murojaatlari: «Murojaatlar» → javob yozing → «Javob yuborish».',
           'Yetib bormagan xabarlar: «Yetib bormagan xabarlar» → «Qayta yuborish».',
         ],
       },

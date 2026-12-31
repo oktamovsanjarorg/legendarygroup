@@ -1,4 +1,3 @@
-import { ORAL_NOTE_MAX, ORAL_TOPIC_MAX } from '@lg/contracts';
 import { sql } from 'drizzle-orm';
 import { boolean, check, date, index, pgTable, primaryKey, text, uuid } from 'drizzle-orm/pg-core';
 import { createdAt, primaryUuid, updatedAt } from './common.js';
@@ -6,6 +5,10 @@ import { groups } from './groups.js';
 import { branches } from './org.js';
 import { students } from './students.js';
 import { users } from './users.js';
+
+// Boʻlim ilovadan olib tashlangan (T-625); jadval va yozuvlar saqlanadi.
+const ORAL_TOPIC_MAX = 200;
+const ORAL_NOTE_MAX = 300;
 
 /** T-319 «Savol-javob» (BR-48): ustoz yozgan mavzu, guruh va sana. */
 export const oralChecks = pgTable(

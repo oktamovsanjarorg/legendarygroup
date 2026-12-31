@@ -2074,6 +2074,12 @@
 - **2-qism:** Xodimlar, Qiziqqanlar, Eʼlonlar, Chegirmalar, Jurnal, Eʼtibor, Kim nima qildi, Koʻzi bilan koʻrish, Kurslar va xonalar, titul kodlari, oylik davomat — jadvalda; qoʻshish va «Botga yuborish» sarlavha qatorida; direktor Moliyasida qarzdor bir qatorda (administratornikiga tegilmagan). Server boʻlib beradigan roʻyxatlar (jurnal, eʼlonlar, chala kelgan qiziqqanlar, koʻrish qidiruvi) mijozda tartiblanmaydi.
 - Testlar: `tests-desk.test.tsx`, `payments-desk.test.tsx`, `desk-lists.test.tsx`.
 
+### ✅ T-625 · Ishlatilmagan boʻlimlarni olib tashlash (egasi, 2026-12-31)
+
+AI yordamchi, savol-javob, prognozlar, kassani yopish, fikr va murojaat qoldiqlari, boshlash ustasi
+olib tashlandi. Prodda birorta ishlatilmagan edi. Baza jadvallari va yozuvlariga tegilmadi —
+keyin kerak boʻlsa qaytadi. Eski havolalar bosh sahifaga ochiladi; `/tickets` — yozishmaga.
+
 ### ✅ T-626 · Yakuniy tekshiruv: «Orqaga», pul ruxsatlari va Direktorga soʻrovlar
 
 - **Sabab (egasi, 2026-12-31):** T-595…T-624 birgalikda koʻrilmagan edi — 5 rolda hamma sahifa haqiqiy API bilan yurib chiqildi. **Talablar:** 11-ux §4.1, BR-18, FR-AUTH · **Bajaruvchi:** Claude

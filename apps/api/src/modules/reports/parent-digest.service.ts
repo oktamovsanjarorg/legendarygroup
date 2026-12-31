@@ -11,13 +11,7 @@ import { capitalize, monthName } from '@lg/i18n';
 import { EnvService } from '../../config/env.service.js';
 import { NotificationsService } from '../notifications/index.js';
 import { SettingsService } from '../settings/index.js';
-import {
-  attendanceText,
-  hasDigestContent,
-  oralText,
-  paymentText,
-  testsText,
-} from './parent-digest-text.js';
+import { attendanceText, hasDigestContent, paymentText, testsText } from './parent-digest-text.js';
 import { ParentDigestRepository } from './parent-digest.repository.js';
 import { isoWeekday } from './weekly-day.js';
 
@@ -49,14 +43,13 @@ export class ParentDigestService {
 
     const { from, to } = this.resolveDateRange(period);
 
-    const [att, avgGrade, activityGrade, comments, billing, testRes, oral] = await Promise.all([
+    const [att, avgGrade, activityGrade, comments, billing, testRes] = await Promise.all([
       this.repo.getStudentAttendance(studentId, from, to),
       this.repo.getStudentAverageGrade(studentId, from, to, 'homework'),
       this.repo.getStudentAverageGrade(studentId, from, to, 'activity'),
       this.repo.getStudentComments(studentId, from, to),
       this.repo.getStudentBillingStatus(studentId, to),
       this.repo.getStudentTestResults(studentId, from, to),
-      this.repo.getStudentOral(studentId, from, to),
     ]);
 
     const attendanceRatePercent =
@@ -83,7 +76,6 @@ export class ParentDigestService {
         nextDueDate: billing.nextDueDate,
       },
       testResults: testRes,
-      oral,
       // screens.md §5: `<bot>/app?startapp=rep_<id>` → MG-04 (`progress_` prefiksi Mini App'da yo'q edi).
       miniAppUrl: `https://t.me/${this.env.get('TELEGRAM_BOT_USERNAME')}/app?startapp=rep_${student.id}`,
     };
@@ -117,7 +109,6 @@ export class ParentDigestService {
             totalLessons: report.totalLessons,
             averageGrade: report.averageGrade,
             activityGrade: report.activityGrade,
-            oral: oralText(report),
             paymentStatus: paymentText(report.paymentStatus),
             comments: report.comments[0] ?? '',
           },
@@ -162,7 +153,6 @@ export class ParentDigestService {
             attendance: attendanceText(report),
             averageGrade: report.averageGrade,
             activityGrade: report.activityGrade,
-            oral: oralText(report),
             testScore: testsText(report),
             // Oyning oxirgi, ota-onaga koʻrinadigan izohi; toʻlov bu yerga qoʻshilmaydi.
             comments: report.comments[0] ?? '',

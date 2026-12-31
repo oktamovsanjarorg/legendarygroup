@@ -92,7 +92,7 @@ describe('MS-06 Yana (T-545)', () => {
     const { staffMenuFor } = await import('../../data/staff-menu.js');
     const onOpen = vi.fn();
     const onOther = vi.fn();
-    const menu = staffMenuFor(['lead.manage', 'cash.close']);
+    const menu = staffMenuFor(['lead.manage', 'discount.grant']);
     const counts = { leads: 3 };
     const { unmount } = render(
       <StaffMoreView
@@ -119,9 +119,9 @@ describe('MS-06 Yana (T-545)', () => {
     const { staffMenuFor } = await import('../../data/staff-menu.js');
     const { ROLE_PERMISSIONS } = await import('@lg/contracts');
     expect(otherPreview(staffMenuFor(ROLE_PERMISSIONS.director).other)).toBe(
-      'Qiziqqanlar, xodimlar, kassa va yana 5\u00a0ta',
+      'Qiziqqanlar, xodimlar, chegirmalar va yana 3\u00a0ta',
     );
-    expect(otherPreview(staffMenuFor(['cash.close']).other)).toBe(t.staffMore.items.cash);
+    expect(otherPreview(staffMenuFor(['discount.grant']).other)).toBe(t.staffMore.items.discounts);
   });
 });
 

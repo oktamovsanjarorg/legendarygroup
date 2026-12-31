@@ -67,8 +67,8 @@ export const quickActions = (
     onClick: () => onOpen(i),
   }));
 
-/** «Qiziqqanlar, xodimlar, kassa va yana 5 ta» — ichida nima borligi bir qarashda. */
-const PREVIEW: readonly StaffMenuKey[] = ['leads', 'people', 'cash'];
+/** «Qiziqqanlar, xodimlar, chegirmalar va yana 3 ta» — ichida nima borligi bir qarashda. */
+const PREVIEW: readonly StaffMenuKey[] = ['leads', 'people', 'discounts'];
 export function otherPreview(other: StaffMenu['other']): string {
   const all = other.flat();
   const first = all.filter((i) => PREVIEW.includes(i.key));
@@ -78,7 +78,7 @@ export function otherPreview(other: StaffMenu['other']): string {
     PREVIEW.length,
   );
   const names = shown
-    .map((i, n) => (n === 0 || i.key === 'assistant' ? m.items[i.key] : lowerFirst(m.items[i.key])))
+    .map((i, n) => (n === 0 ? m.items[i.key] : lowerFirst(m.items[i.key])))
     .join(', ');
   const more = all.length - shown.length;
   return more > 0 ? m.otherRest.replace('{names}', names).replace('{n}', String(more)) : names;

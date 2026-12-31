@@ -24,7 +24,6 @@ export {
   StaffLessonReplacePage,
 } from '../pages/staff-lesson-forms.js';
 export { StaffLessonCancelPage } from '../pages/staff-lesson-cancel.js';
-export { StaffCashPage } from '../pages/staff-cash.js';
 export {
   StaffCourseNewPage,
   StaffCoursePage,
@@ -58,12 +57,11 @@ export {
   StaffCardsPage,
   StaffSettingsPage,
   StaffSettingsSectionPage,
-  StaffStartPage,
 } from '../pages/staff-settings.js';
 export { StaffNoticesPage } from '../pages/staff-notices.js';
 export { StaffGroupGradingPage } from '../pages/staff-group-grading.js';
 export { StaffDebtResetPage } from '../pages/staff-debt-reset.js';
-export { StaffForecastsPage, StaffReportPage, StaffReportsPage } from '../pages/staff-reports.js';
+export { StaffReportPage, StaffReportsPage } from '../pages/staff-reports.js';
 export { StaffDebtorsPage } from '../pages/staff-debtors.js';
 export { StaffExpenseNewPage, StaffExpensePage, StaffFinancePage } from '../pages/staff-finance.js';
 export {
@@ -97,7 +95,6 @@ export { StaffMorePage, StaffOtherPage } from '../pages/staff-more.js';
 export { StaffNewPage } from '../pages/staff-new.js';
 export { StaffPayPage } from '../pages/staff-pay.js';
 export { StaffGroupPayPage } from '../pages/staff-group-pay.js';
-export { StaffAssistantPage } from '../pages/staff-assistant.js';
 export {
   StaffDiscountsPage,
   StaffInvoicePage,

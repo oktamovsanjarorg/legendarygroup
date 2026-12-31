@@ -1,12 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
 import { emptyExpense } from '../../data/staff-finance.js';
 import { stateStories } from '../story-kit.js';
-import { CashView } from './cash.js';
 import { ExpenseView } from './expense.js';
 import { FinanceView } from './finance.js';
-import { LinkStudentView, RejectLinkSheet } from './link-requests.js';
-import { cashDay, expense, linkReq, pnl, studentRow } from './work-mock.js';
+import { LinkStudentView } from './link-requests.js';
+import { expense, linkReq, pnl, studentRow } from './work-mock.js';
 
 const meta: Meta = { title: 'miniapp/Xodim/Ish ekranlari (T-135…T-156)' };
 export default meta;
@@ -27,53 +25,6 @@ export const MS11_Link: Story = {
     />
   ),
 };
-export const MS11_Reject: Story = {
-  render: () => <RejectLinkSheet req={linkReq} saving={false} onClose={noop} onSave={noop} />,
-};
-
-function CashFlow() {
-  const [form, setForm] = useState<{ counted: bigint | null; note: string }>({
-    counted: 1_250_000n,
-    note: '',
-  });
-  return (
-    <CashView
-      day={cashDay}
-      today="2026-11-24"
-      form={form}
-      saving={false}
-      history={[]}
-      onDate={noop}
-      onForm={setForm}
-      onClose={noop}
-    />
-  );
-}
-export const MS16_Count: Story = { render: () => <CashFlow /> };
-export const MS16_Closed: Story = {
-  render: () => (
-    <CashView
-      day={{
-        ...cashDay,
-        closed: {
-          at: '2026-11-24T14:00:00.000Z',
-          by: 'Karimova Dilnoza',
-          expectedCash: '1200000',
-          countedCash: '1150000',
-          note: 'Qaytim berildi',
-        },
-      }}
-      today="2026-11-24"
-      form={{ counted: null, note: '' }}
-      saving={false}
-      history={[]}
-      onDate={noop}
-      onForm={noop}
-      onClose={noop}
-    />
-  ),
-};
-
 export const MS27_Finance: Story = {
   render: () => (
     <FinanceView

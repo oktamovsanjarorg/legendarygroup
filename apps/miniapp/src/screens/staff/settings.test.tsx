@@ -6,7 +6,6 @@ import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   cardValid,
-  centerFilled,
   emptyCard,
   sectionPatch,
   toForm,
@@ -16,8 +15,8 @@ import {
 } from '../../data/staff-settings.js';
 import { SettingsMenuView } from './settings-menu.js';
 import { CardView } from './cards.js';
-import { SettingsSectionView, StartView } from './settings.js';
-import { cards, settings, start } from './settings-mock.js';
+import { SettingsSectionView } from './settings.js';
+import { cards, settings } from './settings-mock.js';
 
 afterEach(cleanup);
 const wrap = (ui: ReactNode): FakeWebApp => {
@@ -81,7 +80,6 @@ describe('MS-32 boʻlim PATCH (T-161)', () => {
     expect(withPrimary(cards, 'c2').map((x) => x.isPrimary)).toEqual([false, true]);
     expect(cardValid(card)).toBe(true);
     expect(cardValid({ ...card, cardNumber: '8600 5555' })).toBe(false);
-    expect(centerFilled(settings)).toBe(false);
   });
 });
 
@@ -127,13 +125,5 @@ describe('MS-32 ekranlari', () => {
     const inSheet = [...screen.getByRole('dialog').querySelectorAll('button')];
     fireEvent.click(inSheet.find((b) => b.textContent === t.staffSettings.removeCard)!);
     expect(onRemove).toHaveBeenCalledOnce();
-  });
-
-  it('usta: tayyor qadamlar soni va qadamga oʻtish', () => {
-    const onStep = vi.fn();
-    wrap(<StartView state={start} onStep={onStep} />);
-    expect(screen.getByText('3 / 7 qadam tayyor')).toBeDefined();
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(t.staffStart.steps.rooms) }));
-    expect(onStep).toHaveBeenCalledWith('rooms');
   });
 });

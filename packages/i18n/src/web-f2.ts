@@ -43,17 +43,6 @@ export const webF2Messages = {
     remindNow: 'Hozir eslatish',
     empty: 'Qarzdor yoʻq',
   },
-  cash: {
-    title: 'Kassa',
-    date: 'Sana',
-    expected: 'Tizim boʻyicha naqd',
-    counted: 'Sanalgan naqd',
-    diff: 'Farq',
-    diffNote: 'Farq sababi (majburiy)',
-    close: 'Kunni yopish',
-    closed: 'Yopilgan: {time}, {name}',
-    payments: 'Bugungi naqd toʻlovlar',
-  },
   payDetail: {
     title: 'Toʻlov {no}',
     receipt: 'Chek',

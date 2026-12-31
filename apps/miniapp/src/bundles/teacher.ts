@@ -23,8 +23,3 @@ export {
   TeacherTestsHomePage,
   TeacherTestsPage,
 } from '../pages/teacher-tests.js';
-export {
-  TeacherOralEditPage,
-  TeacherOralListPage,
-  TeacherOralNewPage,
-} from '../pages/teacher-oral.js';

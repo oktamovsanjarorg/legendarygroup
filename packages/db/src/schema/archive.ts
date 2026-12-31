@@ -3,6 +3,9 @@ import { check, index, jsonb, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 import { createdAt, oneOf, primaryUuid, tstz } from './common.js';
 import { users } from './users.js';
 
+/** Baza cheklovi: olib tashlangan savol-javob turi ham qoladi — migratsiyasiz (T-625). */
+const DB_KINDS = ['expense', 'contract', 'oral_check', 'payment_card', 'enrollment'] as const;
+
 /**
  * T-605: «oʻchirish» — yozuv asl jadvaldan shu yerga koʻchadi (hisob-kitobga kirmaydi) va
  * qaytarilsa qayta yoziladi. Arxiv qatori oʻchirilmaydi (`lg_app` da DELETE yoʻq).
@@ -24,6 +27,6 @@ export const archivedRecords = pgTable(
     index('archived_records_kind_idx').on(t.kind, t.createdAt),
     index('archived_records_archived_by_idx').on(t.archivedBy),
     index('archived_records_restored_by_idx').on(t.restoredBy),
-    check('archived_records_kind_check', oneOf(t.kind, ARCHIVE_KINDS)),
+    check('archived_records_kind_check', oneOf(t.kind, DB_KINDS)),
   ],
 );

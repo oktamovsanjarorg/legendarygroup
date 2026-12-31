@@ -1,4 +1,4 @@
-/** F3 web ekranlari ko'rinish modellari (maket; W-19…W-27, W-30, W-35). */
+/** F3 web ekranlari ko'rinish modellari (maket; W-19…W-26, W-30, W-35). */
 
 // W-19: Testlar
 /** W-19: /tests?groupId (ro'yxat). */
@@ -51,31 +51,6 @@ export interface AnnouncementItem {
   sent: number;
   failed: number;
   blocked: number;
-}
-
-// W-21: Murojaatlar
-export type { TicketPriority, TicketStatus } from '@lg/contracts';
-import type { TicketPriority, TicketStatus } from '@lg/contracts';
-
-/** W-21: /tickets ro'yxati (xabarlarsiz). */
-export interface TicketItem {
-  id: string;
-  senderName: string;
-  senderPhone: string | null;
-  studentName: string | null;
-  topic: string;
-  status: TicketStatus;
-  priority: TicketPriority;
-  assignedName: string | null;
-  lastAt: Date;
-}
-
-export interface TicketMessage {
-  id: string;
-  sender: string;
-  isStaff: boolean;
-  text: string;
-  at: Date;
 }
 
 // W-22: Yetib bormagan xabarlar
@@ -189,35 +164,6 @@ export interface ReportKpi {
   attendancePercent: number | null;
   debtors: number | null;
   conversionPercent: number | null;
-}
-
-// W-27: Prognozlar (API: /forecasts/*). Pul — bigint, hisob serverda.
-export interface ForecastMonth {
-  month: string;
-  lower: bigint;
-  expected: bigint;
-  upper: bigint;
-}
-
-export type ChurnFactor = 'attendance_drop' | 'payment_delay' | 'grade_drop' | 'bot_unresponsive';
-
-export interface ChurnStudentItem {
-  id: string;
-  name: string;
-  group: string | null;
-  riskScore: number;
-  /** Ball qo'shgan omillar (eng kattasi birinchi). */
-  factors: readonly { factor: ChurnFactor; score: number }[];
-}
-
-export interface OccupancyItem {
-  id: string;
-  group: string;
-  capacity: number;
-  active: number;
-  occupancyPercent: number;
-  projectedChurn: number;
-  projectedPercent: number;
 }
 
 // W-30: Audit

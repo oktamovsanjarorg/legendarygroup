@@ -7,7 +7,6 @@ import { auditActionMessages } from './miniapp-audit.js';
 import { staffHelpMessages } from './miniapp-help.js';
 import { onboardingMessages } from './miniapp-onboarding.js';
 import { groupPayMessages } from './miniapp-group-pay.js';
-import { assistantMessages } from './miniapp-assistant.js';
 import { guardianMessages } from './miniapp-guardian.js';
 import { staffMessages } from './miniapp-staff.js';
 import { debtResetMessages } from './miniapp-debt-reset.js';
@@ -43,7 +42,6 @@ import { webMessages } from './web.js';
 import { chatUiMessages } from './miniapp-chat.js';
 import { lessonDayMessages } from './miniapp-lesson-days.js';
 import { staffDayMessages } from './miniapp-staff-day.js';
-import { oralMessages } from './miniapp-oral.js';
 
 /** Telegram Mini App matnlari (C-*, MT-*, MG-*, MS-* — docs/ux/screens.md). */
 export const miniappMessages = {
@@ -112,7 +110,6 @@ export const miniappMessages = {
   ...debtResetMessages,
   ...onboardingMessages,
   ...groupPayMessages,
-  ...assistantMessages,
   ...auditActionMessages,
   ...studentMessages,
   ...onlineTestMessages,
@@ -121,18 +118,8 @@ export const miniappMessages = {
   ...onlineTestTeacherMessages,
   ...questionTestMessages,
   ...introMessages,
-  ...oralMessages,
   ...lessonDayMessages,
   ...staffDayMessages,
-  feedback: {
-    title: 'Taklif yoki xato haqida',
-    hint: 'Nima yaxshi ishlamayapti yoki nimani yaxshilash kerak? Biz har bir xabarni oʻqiymiz.',
-    placeholder: 'Masalan: davomatni saqlashda tugma ishlamadi.',
-    screenshot: 'Ekran rasmini qoʻshish',
-    context: 'Avtomatik qoʻshiladi: ekran, rol, ilova versiyasi.',
-    send: 'Yuborish',
-    sent: 'Rahmat! Xabaringiz qabul qilindi.',
-  },
   states: {
     loading: 'Yuklanmoqda…',
     retry: 'Qayta urinish',

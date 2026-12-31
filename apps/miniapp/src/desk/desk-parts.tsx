@@ -1,8 +1,8 @@
 import type { RoleCode } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { useFullscreenToggle, useWebApp } from '@lg/ui-tg';
-import { ArrowLeft, Maximize2, Minimize2, Search, Settings, Sparkles, X } from 'lucide-react';
-import { lazy, type ReactNode, Suspense } from 'react';
+import { ArrowLeft, Maximize2, Minimize2, Search, Settings } from 'lucide-react';
+import { lazy, Suspense } from 'react';
 
 const d = t.desk;
 
@@ -81,9 +81,6 @@ export function TopBar(p: {
   mod: string;
   /** Yoʻq boʻlsa — qidiruv koʻrinmaydi (oʻquvchi, ota-ona). */
   onSearch?: () => void;
-  assistant: boolean;
-  /** Yoʻq boʻlsa — yordamchiga ruxsat yoʻq. */
-  onAssistant?: () => void;
 }) {
   return (
     <header className="@container sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-bg/90 px-6 backdrop-blur">
@@ -112,60 +109,7 @@ export function TopBar(p: {
       )}
       {p.title && <span className="truncate text-[15px] font-semibold text-text">{p.title}</span>}
       <span className="flex-1" />
-      {p.onAssistant && (
-        <button
-          type="button"
-          onClick={p.onAssistant}
-          aria-pressed={p.assistant}
-          className={`flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-semibold whitespace-nowrap transition-colors ${
-            p.assistant
-              ? 'bg-primary/15 text-primary ring-1 ring-primary/40'
-              : 'bg-primary/10 text-primary hover:bg-primary/15'
-          }`}
-        >
-          <Sparkles className="size-4" aria-hidden />
-          <span className="@max-lg:sr-only">{d.assistant}</span>
-          <kbd className="rounded bg-black/10 @max-2xl:hidden px-1.5 font-sans text-[11px] leading-5">
-            {p.mod} J
-          </kbd>
-        </button>
-      )}
       <WindowToggle />
     </header>
-  );
-}
-
-/** O'ng panel: AI yordamchi istalgan sahifa ustida (sahifa o'zgarmaydi). */
-export function AssistantPanel({
-  onClose,
-  children,
-}: {
-  onClose: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <aside
-      aria-label={d.assistant}
-      className="sticky top-0 flex h-screen w-[400px] shrink-0 flex-col border-l border-border bg-bg"
-    >
-      <div className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-4">
-        <span className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
-          <Sparkles className="size-4" aria-hidden />
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col leading-tight">
-          <span className="text-sm font-semibold text-text">{d.assistant}</span>
-          <span className="truncate text-xs text-text-muted">{d.assistantHint}</span>
-        </span>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={d.close}
-          className="flex size-8 items-center justify-center rounded-lg text-text-muted hover:bg-surface hover:text-text"
-        >
-          <X className="size-4" aria-hidden />
-        </button>
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
-    </aside>
   );
 }

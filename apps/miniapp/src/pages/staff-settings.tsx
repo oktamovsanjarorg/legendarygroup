@@ -12,18 +12,16 @@ import {
   SETTINGS_SECTIONS,
   type SettingsForm,
   type SettingsSection,
-  type StartStep,
   toForm,
   useSaveSettings,
   useSettings,
-  useStart,
   withCard,
   withoutCard,
   withPrimary,
 } from '../data/staff-settings.js';
 import { SettingsMenuView, type SettingsTarget } from '../screens/staff/settings-menu.js';
 import { CardsView, CardView } from '../screens/staff/cards.js';
-import { SettingsSectionView, StartView } from '../screens/staff/settings.js';
+import { SettingsSectionView } from '../screens/staff/settings.js';
 import { useMe } from '../session/session.js';
 import { ErrorNotice } from './notice.js';
 import { useFilePicker } from './use-file-picker.js';
@@ -165,26 +163,6 @@ export function StaffCardPage() {
   return (
     <QueryView query={useSettings()}>
       {(x) => <CardEditor cards={x.paymentCards} id={id} back="/staff/settings/cards" />}
-    </QueryView>
-  );
-}
-
-const STEP_PATHS: Record<StartStep, string> = {
-  center: '/staff/settings/center',
-  cards: '/staff/settings/cards',
-  courses: '/staff/courses',
-  rooms: '/staff/rooms',
-  teachers: '/staff/people',
-  groups: '/staff/groups',
-  students: '/staff/new',
-};
-
-/** MS-32c Boshlash ustasi. */
-export function StaffStartPage() {
-  const navigate = useNavigate();
-  return (
-    <QueryView query={useStart()}>
-      {(state) => <StartView state={state} onStep={(x) => void navigate({ to: STEP_PATHS[x] })} />}
     </QueryView>
   );
 }

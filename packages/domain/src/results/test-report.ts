@@ -101,9 +101,5 @@ export function studentPart(
       rank: score === null ? null : all.filter((x) => x > score).length + 1,
     };
   });
-  const orals = j.orals.flatMap((o, i) => {
-    const m = row.orals[i];
-    return m ? [{ date: o.date, topic: o.topic, ...m }] : [];
-  });
-  return { group: j.group, lessons, tests, comments, orals, summary: row.summary };
+  return { group: j.group, lessons, tests, comments, summary: row.summary };
 }

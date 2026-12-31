@@ -3,7 +3,6 @@ import type {
   DebtAgingResponse,
   RevenueReportResponse,
 } from '@lg/contracts';
-import type { Forecasts } from '../../data/staff-forecasts.js';
 
 export const revenueReport: RevenueReportResponse = {
   items: [
@@ -64,73 +63,4 @@ export const attendanceReport: AttendanceReportResponse = {
     },
   ],
   overallAttendancePercentBp: 8611,
-};
-
-export const forecasts: Forecasts = {
-  revenue: {
-    items: [
-      {
-        month: '2026-12',
-        expected: '41000000',
-        lowerBound: '38950000',
-        upperBound: '43050000',
-        activeEnrollmentsCount: 102,
-        historicalCollectionRateBp: 9120,
-      },
-    ],
-  },
-  backtest: {
-    period: '2026-10',
-    predictedRevenue: '40000000',
-    actualRevenue: '42000000',
-    errorPercentage: 4.7,
-    predictedChurnCount: 3,
-    actualChurnCount: 2,
-  },
-  churn: {
-    totalStudents: 2,
-    atRiskCount: 1,
-    items: [
-      {
-        studentId: 's2',
-        studentName: 'Soliyeva Lola',
-        studentCode: 102,
-        groupName: 'MATH-01',
-        churnScore: 70,
-        isAtRisk: true,
-        factors: [
-          { factor: 'payment_delay', score: 30, weight: 30, reason: 'Toʻlov 45 kunga kechikkan' },
-          {
-            factor: 'attendance_drop',
-            score: 40,
-            weight: 40,
-            reason: 'Oxirgi 4 haftada darslarning 100% iga kelmagan',
-          },
-          { factor: 'bot_unresponsive', score: 0, weight: 10, reason: 'Bot faol ulangan' },
-        ],
-      },
-      {
-        studentId: 's1',
-        studentName: 'Karimov Ali',
-        studentCode: 101,
-        groupName: 'MATH-01',
-        churnScore: 0,
-        isAtRisk: false,
-        factors: [],
-      },
-    ],
-  },
-  occupancy: {
-    items: [
-      {
-        groupId: 'g1',
-        groupName: 'MATH-01',
-        capacity: 12,
-        currentActive: 10,
-        occupancyRateBp: 8333,
-        projectedChurn: 1,
-        projectedOccupancyRateBp: 7500,
-      },
-    ],
-  },
 };

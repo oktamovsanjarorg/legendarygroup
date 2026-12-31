@@ -44,7 +44,6 @@ function archiveController(kind: ArchiveKind, permission: Permission) {
 export const ARCHIVE_CONTROLLERS = [
   archiveController('expense', 'expense.manage'),
   archiveController('contract', 'payroll.manage'),
-  archiveController('oral_check', 'grade.write'),
   archiveController('payment_card', 'settings.manage'),
   archiveController('enrollment', 'student.manage'),
 ];

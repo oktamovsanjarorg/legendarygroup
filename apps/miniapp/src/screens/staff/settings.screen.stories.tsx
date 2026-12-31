@@ -5,8 +5,8 @@ import { emptyCard, type SettingsSection, toForm } from '../../data/staff-settin
 import { SettingsMenuView } from './settings-menu.js';
 import { NoticesView } from './notices.js';
 import { CardsView, CardView } from './cards.js';
-import { SettingsSectionView, StartView } from './settings.js';
-import { cards, settings, start } from './settings-mock.js';
+import { SettingsSectionView } from './settings.js';
+import { cards, settings } from './settings-mock.js';
 
 const noop = () => undefined;
 const meta: Meta = { title: 'miniapp/Xodim/MS-32 Sozlamalar' };
@@ -74,4 +74,3 @@ export const MS32b_NewCard: Story = {
     />
   ),
 };
-export const MS32c_Start: Story = { render: () => <StartView state={start} onStep={noop} /> };

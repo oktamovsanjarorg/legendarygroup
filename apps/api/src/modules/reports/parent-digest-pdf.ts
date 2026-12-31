@@ -3,7 +3,7 @@ import { formatYmd, scoreText } from '@lg/i18n';
 import { PDFDocument, type PDFFont, type PDFPage, rgb, StandardFonts } from 'pdf-lib';
 import { decimalText } from '../../common/export/export-doc.js';
 import { pdfText } from '../../common/pdf/pdf-text.js';
-import { attendanceText, oralText, paymentText } from './parent-digest-text.js';
+import { attendanceText, paymentText } from './parent-digest-text.js';
 
 const A4: [number, number] = [595.28, 841.89];
 const LEFT = 50;
@@ -74,7 +74,6 @@ export const metrics = (r: ParentDigestReport): [string, string | null][] => [
   // Baho yo'q yoki o'rtacha 0 — qator chiqmaydi (ota-onaga «0 ball» ketmaydi).
   ['Uy vazifasi:', r.averageGrade ? `${decimalText(r.averageGrade)} ball` : null],
   ['Faollik:', r.activityGrade ? `${decimalText(r.activityGrade)} ball` : null],
-  ['Savol-javob:', oralText(r) || null],
   ...r.testResults.map((t): [string, string] => [
     'Test:',
     `${t.title} — ${scoreText(t.score)}/${scoreText(t.maxScore)}`,

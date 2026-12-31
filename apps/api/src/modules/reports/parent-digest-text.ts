@@ -6,8 +6,6 @@ import { decimalText } from '../../common/export/export-doc.js';
 const TESTS_SHOWN = 5;
 
 /** T-319: savol-javob bo'lmasa — qator chiqmaydi (bo'sh satr). */
-export const oralText = (r: ParentDigestReport): string =>
-  r.oral && r.oral.total > 0 ? `${r.oral.passed}/${r.oral.total} oʻtdi` : '';
 
 /** «11/12 dars (91,7%)». Davrda belgilangan dars bo'lmasa — `null`: qator chiqmaydi (100% emas). */
 export const attendanceText = (r: ParentDigestReport): string | null =>
@@ -51,6 +49,5 @@ export const hasDigestContent = (r: ParentDigestReport): boolean =>
   r.totalLessons > 0 ||
   Boolean(r.averageGrade) ||
   Boolean(r.activityGrade) ||
-  oralText(r) !== '' ||
   r.testResults.length > 0 ||
   r.comments.length > 0;

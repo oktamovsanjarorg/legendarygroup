@@ -119,14 +119,6 @@ const helpSections: readonly HelpSection[] = [
         steps: ['«Moliya» → «Toʻlovlar tarixi» → toʻlov → bekor qilish yoki qaytarish.'],
         note: 'Administrator oʻsha kuni oʻzi bekor qiladi; keyin va pul qaytarishda Direktor tasdigʻi kerak.',
       },
-      {
-        id: 'kassa',
-        permission: 'cash.close',
-        q: 'Kassani qanday yopaman?',
-        steps: [
-          '«Yana» → «Boshqa imkoniyatlar» → «Kassa» → sanalgan naqdni kiriting; farq boʻlsa — sababini yozing.',
-        ],
-      },
     ],
   },
   {
@@ -218,12 +210,11 @@ const helpSections: readonly HelpSection[] = [
       {
         id: 'moliya',
         permission: 'finance.view',
-        q: 'Foyda, hisobot va prognoz qayerda?',
+        q: 'Foyda va hisobot qayerda?',
         steps: [
           '«Moliya» — foyda va zarar.',
           '«Moliya» → «Hisobotlar» — Excel yoki PDF fayl bot chatingizga keladi.',
           '«Moliya»: Xarajatlar yonidagi «+ Qoʻshish» — yangi chiqim.',
-          '«Moliya» → «Hisobotlar» → «Prognozlar» — kutilayotgan tushum va ketish xavfi bor oʻquvchilar.',
         ],
       },
       {

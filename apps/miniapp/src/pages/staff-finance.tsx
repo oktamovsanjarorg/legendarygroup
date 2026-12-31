@@ -3,7 +3,6 @@ import { miniappMessages as t } from '@lg/i18n';
 import { ForbiddenState, type QuickAction, useHaptic } from '@lg/ui-tg';
 import { useNavigate, useParams, useRouter } from '@tanstack/react-router';
 import { useState } from 'react';
-import { useAssistantDraft } from '../data/assistant.js';
 import { startDateText } from '../screens/staff/start-date-row.js';
 import { useClock } from '../data/deps.js';
 import { QueryView } from '../data/query-view.js';
@@ -26,7 +25,7 @@ import { DebtHero, FinanceView, MoneyDebtors, MoneyHomeView } from '../screens/s
 import { MenuRows, quickActions } from '../screens/staff/more.js';
 import { useOpenFile } from '../data/open-file.js';
 import { useMe } from '../session/session.js';
-import { DraftNotice, ErrorNotice } from './notice.js';
+import { ErrorNotice } from './notice.js';
 import { PaySheet } from './pay-sheet.js';
 import { useFilePicker } from './use-file-picker.js';
 
@@ -158,22 +157,12 @@ function useDone() {
 /** MS-18 Yangi xarajat (T-142). */
 export function StaffExpenseNewPage() {
   const today = useClock().today();
-  const draft = useAssistantDraft('addExpense');
-  const [form, setForm] = useState(() => {
-    const f = emptyExpense(today);
-    return {
-      ...f,
-      amount: draft?.amount ? BigInt(draft.amount) : f.amount,
-      category: draft?.category ?? f.category,
-      note: draft?.note ?? f.note,
-    };
-  });
+  const [form, setForm] = useState(() => emptyExpense(today));
   const save = useSaveExpense();
   const file = useFilePicker('expense_receipt');
   const done = useDone();
   return (
     <>
-      <DraftNotice on={!!draft} text={t.assistant.draftNote} />
       <ErrorNotice error={save.error} />
       {file.input}
       <ExpenseView

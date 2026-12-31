@@ -21,7 +21,6 @@ import { BillingModule } from './modules/billing/billing.module.js';
 import { ApprovalsModule } from './modules/approvals/approvals.module.js';
 import { AttendanceModule } from './modules/attendance/attendance.module.js';
 import { GradesModule } from './modules/grades/grades.module.js';
-import { OralModule } from './modules/oral/index.js';
 import { TestsModule } from './modules/tests/index.js';
 import { PayrollModule } from './modules/payroll/index.js';
 import { FinanceModule } from './modules/finance/index.js';
@@ -30,15 +29,11 @@ import { DashboardModule } from './modules/dashboard/index.js';
 import { ReportsModule } from './modules/reports/index.js';
 import { ResultsModule } from './modules/results/index.js';
 import { TestExcelModule } from './modules/test-excel/index.js';
-import { ForecastsModule } from './modules/forecasts/index.js';
 import { NotificationsModule } from './modules/notifications/index.js';
 import { AnnouncementsModule } from './modules/announcements/index.js';
 import { BotBlocksModule } from './modules/bot-blocks/index.js';
-import { TicketsModule } from './modules/tickets/index.js';
 import { ChatModule } from './modules/chat/index.js';
 import { GuardianModule } from './modules/guardian/index.js';
-import { FeedbackModule } from './modules/feedback/index.js';
-import { AssistantModule } from './modules/assistant/index.js';
 import { OrgModule } from './modules/org/org.module.js';
 import { OutboxModule } from './modules/outbox/outbox.module.js';
 import { RbacModule } from './modules/rbac/rbac.module.js';
@@ -81,7 +76,6 @@ export class AppModule {
         ApprovalsModule,
         AttendanceModule,
         GradesModule,
-        OralModule,
         TestsModule,
         PayrollModule,
         FinanceModule,
@@ -90,15 +84,11 @@ export class AppModule {
         ReportsModule,
         ResultsModule,
         TestExcelModule,
-        ForecastsModule,
         NotificationsModule,
         AnnouncementsModule,
         BotBlocksModule,
-        TicketsModule,
         ChatModule,
         GuardianModule,
-        FeedbackModule,
-        AssistantModule,
         HealthModule,
         InternalModule,
         ...(opts.role === 'worker' ? [WorkerModule] : []),

@@ -45,13 +45,6 @@ export const helpSectionsOrg: readonly HelpSection[] = [
           'Raqam «Xodimlar»dagi raqam bilan bir xil boʻlsa — darhol ulanadi.',
         ],
       },
-      {
-        id: 'sessiyalar',
-        q: 'Boshqa qurilmalardan qanday chiqaman?',
-        steps: [
-          'Menyu → «Mening sessiyalarim» → kerakli qurilmada «Chiqish» yoki «Barcha qurilmalardan chiqish».',
-        ],
-      },
     ],
   },
   {
@@ -227,15 +220,6 @@ export const helpSectionsOrg: readonly HelpSection[] = [
         q: 'Toʻlovni qanday bekor qilaman yoki pulni qaytaraman?',
         steps: ['Toʻlov sahifasi → «Bekor qilish» yoki qaytarish.'],
         note: 'Administrator buni qilsa, Direktorga tasdiqlash soʻrovi ketadi.',
-      },
-      {
-        id: 'kassa-yopish',
-        permission: 'cash.close',
-        q: 'Kassani qanday yopaman?',
-        steps: [
-          'Menyu → «Kassa» → «Sanalgan naqd»ni kiriting.',
-          'Farq boʻlsa sababini yozing → «Kunni yopish».',
-        ],
       },
     ],
   },

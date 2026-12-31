@@ -34,7 +34,6 @@ export const webMessages = {
   },
   nav: {
     home: 'Bosh sahifa',
-    sessions: 'Mening sessiyalarim',
     logout: 'Chiqish',
     role: 'Faol rol',
   },
@@ -54,15 +53,6 @@ export const webMessages = {
     hint: 'Panelga endi faqat Telegram orqali kiriladi. Hozir ulab qoʻying — aks holda chiqib ketsangiz, qayta kira olmaysiz.',
     open: 'Botni ochish va ulash',
     steps: 'Botda «Start» bosing va telefon raqamingizni ulashing.',
-  },
-  sessions: {
-    title: 'Mening sessiyalarim',
-    current: 'Joriy qurilma',
-    revoke: 'Chiqish',
-    revokeAll: 'Barcha qurilmalardan chiqish',
-    confirmRevokeAll: 'Barcha qurilmalardan chiqasizmi? Shu qurilmada ham qayta kirasiz.',
-    empty: 'Faol sessiya yoʻq.',
-    unknownDevice: 'Nomaʼlum qurilma',
   },
   states: {
     loading: 'Yuklanmoqda…',

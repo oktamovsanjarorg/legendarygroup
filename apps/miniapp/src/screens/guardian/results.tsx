@@ -4,7 +4,6 @@ import { cameRate, type ChildCharts, type MonthMarks } from '../../data/child-ch
 import { pctText } from '../../data/results-format.js';
 import { AttendanceSection, ChartSection, ResultsGrid } from '../common/progress-cards.js';
 import { type TeacherComment, TeacherComments } from '../common/teacher-comments.js';
-import { OralCard } from './oral-card.js';
 
 const r = t.results;
 
@@ -75,12 +74,7 @@ export function ResultsView(p: Props) {
           />
         }
         chart={<ChartSection c={data.charts} />}
-        rest={
-          <>
-            <OralCard items={data.charts.oral} />
-            <TeacherComments comments={data.comments} />
-          </>
-        }
+        rest={<TeacherComments comments={data.comments} />}
       />
     </main>
   );

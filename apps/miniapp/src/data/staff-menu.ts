@@ -15,7 +15,6 @@ export type StaffMenuKey =
   | 'payments'
   | 'discounts'
   | 'queue'
-  | 'cash'
   | 'addExpense'
   | 'groups'
   | 'calendar'
@@ -32,12 +31,10 @@ export type StaffMenuKey =
   | 'results'
   | 'tests'
   | 'reports'
-  | 'forecasts'
   | 'people'
   | 'settings'
   | 'audit'
   | 'archive'
-  | 'assistant'
   | 'studentView'
   | 'help';
 
@@ -95,7 +92,6 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
   { key: 'debtors', permission: 'payment.review', to: '/staff/debtors' },
   { key: 'payments', permission: 'payment.review', to: '/staff/payments' },
   { key: 'queue', permission: 'payment.review', to: '/staff/queue', within: TODAY },
-  { key: 'cash', permission: 'cash.close', to: '/staff/cash' },
   { key: 'addExpense', permission: 'expense.manage', to: '/staff/expenses/new' },
   { key: 'finance', permission: 'finance.view', to: '/staff/finance' },
   { key: 'payroll', permission: 'payroll.manage', to: '/staff/payroll' },
@@ -118,13 +114,6 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
   { key: 'approvals', permission: 'approval.decide', to: '/staff/approvals', within: TODAY },
   // `stats.operational` ustozda ham bor (scope bilan) — markaz hisobotlari faqat xodim menyusida
   { key: 'reports', permission: 'stats.operational', to: '/staff/reports' },
-  // Hisobotlar ichida
-  {
-    key: 'forecasts',
-    permission: 'stats.operational',
-    to: '/staff/forecasts',
-    within: 'stats.operational',
-  },
   { key: 'audit', permission: 'audit.view', to: '/staff/audit' },
   // Sozlamalar ichida (T-605); sozlamaga ruxsati yoʻq xodimda menyuda qoladi
   { key: 'archive', permission: 'student.manage', to: '/staff/archive', within: 'settings.manage' },
@@ -134,7 +123,6 @@ export const STAFF_MENU: readonly StaffMenuItem[] = [
   { key: 'holidays', permission: 'lesson.manage', to: '/staff/holidays', within: 'course.manage' },
   { key: 'settings', permission: 'settings.manage', to: '/staff/settings' },
   { key: 'studentView', permission: 'student.view', to: '/staff/view' },
-  { key: 'assistant', permission: 'student.manage', to: '/staff/assistant' },
   { key: 'help', permission: null, to: '/staff/help' },
 ];
 
@@ -164,13 +152,13 @@ const MORE_GROUPS: readonly { key: MoreGroupKey; keys: readonly StaffMenuKey[] }
 ];
 
 /**
- * «Boshqa imkoniyatlar» (Sanjar, 2026-12-30): 8 band — odamlar va markaz, pul, nazorat va yordam.
+ * «Boshqa imkoniyatlar» (Sanjar, 2026-12-30) — odamlar va markaz, pul, nazorat va yordam.
  * Joyi aytilmagan yangi band oxirgi guruhga tushadi.
  */
 const OTHER_GROUPS: readonly (readonly StaffMenuKey[])[] = [
   ['leads', 'people', 'courses'],
-  ['cash', 'discounts'],
-  ['audit', 'studentView', 'assistant'],
+  ['discounts'],
+  ['audit', 'studentView'],
 ];
 
 /** «Bugun»da doimiy tugmasi bor — roʻyxatda takrorlanmaydi, qidiruvda topiladi. */
@@ -224,7 +212,6 @@ export const MONEY_PERMISSIONS: readonly string[] = STAFF_MENU.filter(
 export const INNER_PATHS: Partial<Record<StaffMenuKey | 'students', readonly string[]>> = {
   students: ['/staff/student', '/staff/new', '/staff/parentless'],
   courses: ['/staff/rooms', '/staff/holidays'],
-  reports: ['/staff/forecasts'],
   calendar: ['/staff/lessons'],
   results: ['/results'],
   finance: ['/staff/expenses'],

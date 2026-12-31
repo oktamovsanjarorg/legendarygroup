@@ -127,7 +127,7 @@ describe('W-01 kirish: faqat Telegram (Q-98)', () => {
     const limited = () =>
       json(429, { code: 'LOGIN_RATE_LIMITED', message: errorMessages.LOGIN_RATE_LIMITED });
     vi.stubGlobal('fetch', async () => limited());
-    renderApp('/sessions');
+    renderApp('/students');
     expect((await screen.findByRole('alert')).textContent).toBe(errorMessages.LOGIN_RATE_LIMITED);
   });
 
@@ -152,7 +152,16 @@ describe('W-01 kirish: faqat Telegram (Q-98)', () => {
 
   it("kirmagan foydalanuvchi himoyalangan sahifadan /login'ga", async () => {
     fakeApi();
-    const router = renderApp('/sessions');
+    const router = renderApp('/students');
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
   });
+
+  it.each(['/cash', '/forecasts', '/sessions', '/tickets', '/wizard'])(
+    'olib tashlangan sahifa %s — xatosiz bosh sahifaga, kirmagan boʻlsa /login',
+    async (path) => {
+      fakeApi();
+      const router = renderApp(path);
+      await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
+    },
+  );
 });

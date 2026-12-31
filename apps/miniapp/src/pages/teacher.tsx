@@ -125,7 +125,6 @@ export function TeacherGroupPage() {
                 })
               }
               onTests={() => void navigate({ to: '/group/$id/tests', params: { id } })}
-              onOral={() => void navigate({ to: '/group/$id/oral', params: { id } })}
               onJournal={() =>
                 void navigate({ to: '/results/journal/$groupId', params: { groupId: id } })
               }

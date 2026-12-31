@@ -5,7 +5,6 @@ import {
   CircleAlert,
   GraduationCap,
   type LucideIcon,
-  TrendingUp,
   UserCheck,
   UserRoundSearch,
   Users,
@@ -21,44 +20,38 @@ import type { RevenueScopeProps } from './revenue-scope.js';
 
 const c = t.staffReports;
 
-type MenuKey = ReportType | 'forecasts';
-const LOOK: Record<MenuKey, { icon: LucideIcon; tone: IconTone }> = {
+const LOOK: Record<ReportType, { icon: LucideIcon; tone: IconTone }> = {
   revenue: { icon: Wallet, tone: 'green' },
   'debt-aging': { icon: CircleAlert, tone: 'red' },
   attendance: { icon: UserCheck, tone: 'blue' },
   cohort: { icon: Users, tone: 'indigo' },
   'teacher-performance': { icon: GraduationCap, tone: 'violet' },
   leads: { icon: UserRoundSearch, tone: 'rose' },
-  forecasts: { icon: TrendingUp, tone: 'teal' },
 };
 /** Koʻp ochiladigan uchtasi birinchi. */
 const GROUPS = {
   daily: ['revenue', 'debt-aging', 'attendance'],
-  rare: ['cohort', 'teacher-performance', 'leads', 'forecasts'],
-} as const satisfies Record<string, readonly MenuKey[]>;
+  rare: ['cohort', 'teacher-performance', 'leads'],
+} as const satisfies Record<string, readonly ReportType[]>;
 
-/** MS-29 Hisobotlar ro'yxati (T-158, T-561): Prognozlar ham shu yerda. */
+/** MS-29 Hisobotlar ro'yxati (T-158, T-561). */
 export function ReportsMenuView(p: {
   types: readonly ReportType[];
-  /** Tushum prognozi — faqat `finance.view` bilan. */
-  money: boolean;
   /** Kompyuterda yonida ochiq turgani. */
-  current?: ReportType | 'forecasts' | undefined;
+  current?: ReportType | undefined;
   onOpen: (type: ReportType) => void;
-  onForecasts: () => void;
 }) {
-  const row = (x: MenuKey) => {
-    const isForecast = x === 'forecasts';
-    if (!isForecast && !p.types.includes(x)) return [];
+  const row = (x: ReportType) => {
+    if (!p.types.includes(x)) return [];
     return (
       <ListItem
         key={x}
         before={<ToneIcon {...LOOK[x]} />}
-        title={isForecast ? t.staffForecasts.title : r.titles[x]}
-        subtitle={isForecast && !p.money ? c.hints.forecastsNoMoney : c.hints[x]}
+        title={r.titles[x]}
+        subtitle={c.hints[x]}
         chevron
         selected={x === p.current}
-        onClick={() => (isForecast ? p.onForecasts() : p.onOpen(x))}
+        onClick={() => p.onOpen(x)}
       />
     );
   };

@@ -8,7 +8,6 @@ import { type GroupViewProps, groupActions } from './group.js';
 const TONES = {
   journal: 'blue',
   tests: 'teal',
-  oral: 'violet',
   codes: 'indigo',
   announce: 'amber',
 } as const;

@@ -103,25 +103,7 @@ function lessonColumns(j: JournalResponse): DeskColumn<Lesson>[] {
   ];
 }
 
-type Oral = JournalResponse['orals'][number] & { i: number };
-
-function oralColumns(j: JournalResponse): DeskColumn<Oral>[] {
-  return [
-    { key: 'topic', head: h.topic, wrap: true, cell: (o) => <b>{o.topic}</b> },
-    { key: 'date', head: h.date, cell: (o) => formatYmd(o.date) },
-    {
-      key: 'passed',
-      head: h.passed,
-      align: 'right',
-      cell: (o) => {
-        const marks = j.students.flatMap((s) => (s.orals[o.i] ? [s.orals[o.i]] : []));
-        return fill(u.rowOral, { p: marks.filter((x) => x?.passed).length, n: marks.length });
-      },
-    },
-  ];
-}
-
-/** Testlar, savol-javoblar va darslar — yonma-yon jadvallarda. */
+/** Testlar va darslar — yonma-yon jadvallarda. */
 function Extra({ j, onTest }: { j: JournalResponse; onTest: (id: string) => void }) {
   const lessons = j.lessons.map((l, i) => ({ ...l, i }));
   return (
@@ -146,17 +128,6 @@ function Extra({ j, onTest }: { j: JournalResponse; onTest: (id: string) => void
                 rows={j.tests}
                 rowKey={(x) => x.id}
                 onOpen={(x) => onTest(x.id)}
-                flush
-              />
-            </DeskBlock>
-          )}
-          {j.orals.length > 0 && (
-            <DeskBlock title={u.oral}>
-              <DataTable
-                label={u.oral}
-                columns={oralColumns(j)}
-                rows={j.orals.map((o, i) => ({ ...o, i }))}
-                rowKey={(o) => o.id}
                 flush
               />
             </DeskBlock>

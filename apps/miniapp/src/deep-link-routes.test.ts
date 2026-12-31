@@ -1,6 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { ASSISTANT_SCREENS } from '@lg/contracts';
-import { actionTarget } from './data/assistant.js';
 import { deepLinkPath, parseStartParam, SCREEN_PATHS } from './deep-link.js';
 import { createAppRouter } from './router.js';
 
@@ -20,11 +18,20 @@ describe('SCREEN_PATHS — har deep link mavjud marshrutga olib boradi', () => {
   });
 });
 
-describe('AI yordamchi tugmalari mavjud marshrutga olib boradi', () => {
-  const routes = Object.keys(createAppRouter().routesByPath).map(toRegex);
-  it.each([...ASSISTANT_SCREENS])('%s', (screen) => {
-    const { to } = actionTarget({ screen, studentId: '01a2b3c4-0000-7000-8000-000000000001' });
-    expect(routes.some((r) => r.test(to))).toBe(true);
+describe('T-625: olib tashlangan sahifaning eski havolasi «Bugun»ga ochiladi', () => {
+  it.each([
+    '/staff/assistant',
+    '/staff/forecasts',
+    '/staff/cash',
+    '/staff/settings/start',
+    '/staff/sessions',
+    '/group/g1/oral',
+    '/group/g1/oral/new',
+    '/group/g1/oral/o1',
+  ])('%s', async (path) => {
+    const router = createAppRouter(path);
+    await router.load();
+    expect(router.state.location.pathname).toBe('/');
   });
 });
 

@@ -7,7 +7,6 @@ const KINDS: readonly (readonly [ArchiveKind, Permission])[] = [
   ['enrollment', 'student.manage'],
   ['expense', 'expense.manage'],
   ['contract', 'payroll.manage'],
-  ['oral_check', 'grade.write'],
   ['payment_card', 'settings.manage'],
 ];
 
