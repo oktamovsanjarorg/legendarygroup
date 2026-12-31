@@ -73,7 +73,8 @@ describe('boshlash oynasi', () => {
     const { wa } = await openTest({});
     await waitFor(() => expect(wa.MainButton.params.text).toBe(m.start));
     expect(screen.getByText('Mock test 1')).toBeTruthy();
-    expect(screen.getByText('3 ta savol · 30 daqiqa')).toBeTruthy();
+    for (const text of ['3', m.startQuestions, '30', m.startMinutes, m.once])
+      expect(screen.getByText(text)).toBeTruthy();
   });
 
   it('tugagan test havola orqali ochilsa «Boshlash» chiqmaydi', async () => {

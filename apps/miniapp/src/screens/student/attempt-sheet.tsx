@@ -1,6 +1,6 @@
 import { miniappMessages as t } from '@lg/i18n';
 import { type ChipTone, StatusChip } from '@lg/ui-tg';
-import { Clock3, FileText, Pencil } from 'lucide-react';
+import { FileText, Pencil, Timer } from 'lucide-react';
 import { useState } from 'react';
 import { type Answers, countdown, parseQuickEntry } from '../../data/attempt-map.js';
 import type { AttemptQuestion } from '@lg/contracts';
@@ -35,27 +35,37 @@ export interface SheetProps {
   openingFile?: boolean;
 }
 
+/** Tepada: qolgan vaqt, nechta javob va saqlash holati; ostida chiziq (T-610). */
 function Header({ title, questionCount, answers, status, remainingMs }: SheetProps) {
   const done = Object.values(answers).filter((v) => v?.trim()).length;
   const low = remainingMs !== null && remainingMs < 5 * 60_000;
   return (
-    <header className="sticky top-0 z-10 flex flex-col gap-1 border-b border-border bg-bg px-4 py-2">
-      <h1 className="line-clamp-1 text-lg font-bold text-text">{title}</h1>
-      <div className="flex flex-wrap items-center gap-2 text-sm">
+    <header className="sticky top-0 z-10 flex flex-col gap-2 bg-surface px-4.5 pt-3 pb-2">
+      <h1 className="sr-only">{title}</h1>
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
         <span
-          className={`inline-flex items-center gap-1 font-semibold tabular-nums ${low ? 'text-danger' : 'text-text'}`}
-          aria-label={m.timeLeft}
+          className={`mr-auto inline-flex items-center gap-1.5 text-xl font-bold tabular-nums ${low ? 'text-danger' : 'text-text'}`}
         >
-          <Clock3 className="size-4" aria-hidden />
+          <Timer className="size-5 text-link" aria-hidden />
+          <span className="sr-only">{m.timeLeft}</span>
           {remainingMs === null ? m.noLimit : countdown(remainingMs)}
         </span>
-        <span className="text-text-muted tabular-nums">
+        <span className="font-semibold text-text tabular-nums">
           {m.progress.replace('{done}', String(done)).replace('{total}', String(questionCount))}
         </span>
-        <StatusChip tone={SAVE[status].tone}>
-          {remainingMs === 0 && status !== 'saved' ? m.timeUpOffline : SAVE[status].text}
-        </StatusChip>
+        <StatusChip tone={SAVE[status].tone}>{SAVE[status].text}</StatusChip>
       </div>
+      <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-border">
+        <span
+          className="block h-full rounded-full bg-primary"
+          style={{ width: `${Math.min(100, (done / questionCount) * 100)}%` }}
+        />
+      </span>
+      {status === 'offline' && remainingMs === 0 && (
+        <p role="alert" className="text-sm text-danger">
+          {m.timeUpOffline}
+        </p>
+      )}
     </header>
   );
 }
@@ -70,7 +80,7 @@ function QuickEntry({ questionCount, variants, onSet }: SheetProps) {
     setNote([m.quickApplied.replace('{n}', String(n)), ...r.errors.map((e) => `✗ ${e}`)].join(' '));
   };
   return (
-    <details className="rounded-xl bg-surface-alt px-4 py-2">
+    <details className="rounded-xl bg-bg px-4 py-2">
       <summary className="cursor-pointer py-1 font-semibold text-text">{m.quickEntry}</summary>
       <p className="text-sm text-text-muted">{m.quickEntryHint}</p>
       <textarea
@@ -105,7 +115,7 @@ function Navigator({ questionCount, answers }: SheetProps) {
           <a
             key={q}
             href={`#q-${q}`}
-            className={`flex size-8 items-center justify-center rounded-md text-sm tabular-nums ${filled ? 'bg-link text-bg' : 'bg-surface-alt text-text-muted'}`}
+            className={`flex size-8 items-center justify-center rounded-md text-sm tabular-nums ${filled ? 'bg-link text-bg' : 'bg-bg text-text-muted'}`}
           >
             {q}
           </a>
@@ -201,13 +211,13 @@ export function AttemptSheetView(props: SheetProps) {
   return (
     <main className="flex flex-col gap-3 pb-24">
       <Header {...props} />
-      <div className="flex flex-col gap-3 px-1">
+      <div className="flex flex-col gap-3 px-3.5">
         {props.onOpenFile && (
           <button
             type="button"
             disabled={props.openingFile}
             onClick={props.onOpenFile}
-            className="flex min-h-11 items-center gap-2 rounded-xl bg-surface-alt px-4 font-semibold text-link disabled:opacity-60"
+            className="flex min-h-11 items-center gap-2 rounded-xl bg-bg px-4 font-semibold text-link disabled:opacity-60"
           >
             <FileText className="size-5 shrink-0" aria-hidden />
             {m.openFile}
@@ -219,7 +229,7 @@ export function AttemptSheetView(props: SheetProps) {
           <>
             <QuickEntry {...props} />
             <Navigator {...props} />
-            <ul className="rounded-xl bg-surface-alt">
+            <ul className="rounded-xl bg-bg">
               {Array.from({ length: props.questionCount }, (_, i) => i + 1).map((q) => (
                 <QuestionRow
                   key={q}

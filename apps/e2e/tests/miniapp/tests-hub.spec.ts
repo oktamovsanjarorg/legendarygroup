@@ -85,8 +85,7 @@ async function pupilSolves(page: Page) {
   for (const answer of ['1. A', '2. B', '3. C', '4. A'])
     await page.getByRole('button', { name: answer }).click();
   await press(page, t.onlineTest.submit);
-  await expect(page.getByRole('alertdialog')).toBeVisible();
-  await clickMainButton(page);
+  await page.getByRole('dialog').getByRole('button', { name: t.onlineTest.submit }).click();
   await expect(page.getByText('75%').first()).toBeVisible();
 }
 

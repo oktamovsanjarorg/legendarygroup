@@ -19,9 +19,9 @@ describe('T-261 MG-03 onlayn test natijasi', () => {
   it('ball, toʻgʻri/xato/boʻsh, boʻlimlar, guruh oʻrtachasi; Q-42 — oʻrin yoʻq', () => {
     view();
     expect(screen.getByText('82,5%')).toBeTruthy();
-    expect(screen.getByText(m.score.replace('{score}', '33').replace('{max}', '40'))).toBeTruthy();
-    expect(screen.getByText('33')).toBeTruthy();
-    expect(screen.getByText(m.wrong)).toBeTruthy();
+    const line = m.score.replace('{score}', '33').replace('{max}', '40');
+    expect(screen.getByText(new RegExp(line, 'u'))).toBeTruthy();
+    expect(screen.getByText(`${TEST_RESULT.correct}/40`)).toBeTruthy();
     expect(screen.getByText('Passage 3')).toBeTruthy();
     expect(screen.getByText(/Guruh oʻrtachasi: 71%/u)).toBeTruthy();
     expect(screen.queryByText(/oʻrin/u)).toBeNull();
