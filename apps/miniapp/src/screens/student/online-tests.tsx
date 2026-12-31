@@ -10,49 +10,22 @@ import {
   Section,
   StatusChip,
   ToneIcon,
+  useWide,
 } from '@lg/ui-tg';
 import { ClipboardCheck } from 'lucide-react';
 import { useState } from 'react';
 import { actionOf } from '../../data/attempt-map.js';
 import { pctText, testBar } from '../../data/results-format.js';
 import { type DoneTest, type StudentTests } from '../../data/student-tests.js';
-import { deadlineOf } from '../../data/student-today-tests.js';
-import { dayText, untilText, whenText } from '../../data/test-when.js';
+import { dayText, whenText } from '../../data/test-when.js';
 import { DeskColumns } from '../common/desk-columns.js';
-import { correctText } from './today-tests.js';
+import { StudentTestsDesk } from './tests-desk.js';
+import { factsOf, openFacts } from './test-facts.js';
 
 const m = t.onlineTest;
 const h = t.testsHub;
 
 type Open = (i: MyOnlineTestItem) => void;
-
-const factsOf = (i: MyOnlineTestItem) =>
-  [
-    m.questions.replace('{n}', String(i.questionCount)),
-    i.timeLimitMin && m.minutes.replace('{n}', String(i.timeLimitMin)),
-  ]
-    .filter(Boolean)
-    .join(' · ');
-
-/** Ochiq testning holati: hali boshlanmagan, boshlangan yoki topshirilgan. */
-function openFacts(i: MyOnlineTestItem, nowMs: number) {
-  const action = actionOf(i);
-  const deadline = action === 'continue' ? deadlineOf(i) : i.closesAt;
-  const until = deadline ? untilText(deadline, nowMs) : undefined;
-  if (action === 'result')
-    return {
-      label: m.youSubmitted,
-      when: until && m.stillOpen.replace('{until}', until),
-      subtitle: i.attempt?.score ? correctText(i) : factsOf(i),
-      action: m.seeResult,
-    };
-  return {
-    label: action === 'continue' ? m.inProgress : m.openTest,
-    when: until,
-    subtitle: factsOf(i),
-    action: action === 'continue' ? m.continue : m.start,
-  };
-}
 
 /** Ochiq testlar: birinchisi koʻk kartada, qolgani roʻyxatda. */
 function OpenTests(p: { items: readonly MyOnlineTestItem[]; nowMs: number; onOpen: Open }) {
@@ -138,12 +111,21 @@ export interface StudentTestsProps {
   onRetry?: (() => void) | undefined;
 }
 
+/** Qogʻoz test natijalari kelmadi. */
+export const PaperRetry = ({ onRetry }: { onRetry: () => void }) => (
+  <Section>
+    <ListItem title={m.paperFailed} subtitle={t.states.retry} chevron onClick={onRetry} />
+  </Section>
+);
+
 /** M-STU-06 Testlar (T-564): ochiq test koʻk kartada, oldingilari natija chizigʻi bilan. */
 export function StudentTestsView({ tests, nowMs, onOpen, onRetry }: StudentTestsProps) {
   const [filter, setFilter] = useState<Filter>('all');
+  const wide = useWide();
   const { open, scheduled, done } = tests;
   const total = open.length + scheduled.length + done.length;
   const shown = { all: total, open: open.length, done: done.length }[filter];
+  if (wide && total > 0) return <StudentTestsDesk {...{ tests, nowMs, onOpen, onRetry }} />;
   return (
     <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-6 desk:gap-5 desk:@container">
       <h1 className="px-1 text-2xl font-bold text-text">{h.title}</h1>
@@ -191,11 +173,7 @@ export function StudentTestsView({ tests, nowMs, onOpen, onRetry }: StudentTests
           />
         </>
       )}
-      {onRetry && (
-        <Section>
-          <ListItem title={m.paperFailed} subtitle={t.states.retry} chevron onClick={onRetry} />
-        </Section>
-      )}
+      {onRetry && <PaperRetry onRetry={onRetry} />}
     </main>
   );
 }

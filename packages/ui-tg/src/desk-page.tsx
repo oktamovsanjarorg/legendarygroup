@@ -108,3 +108,11 @@ export function DeskChip(p: {
     </button>
   );
 }
+
+/** Sarlavhali boʻlak: ichida jadval yoki karta (qoʻshimcha chegara qoʻshilmaydi). */
+export const DeskBlock = (p: { title: string; children: ReactNode }) => (
+  <section className="flex min-w-0 flex-col gap-2">
+    <h2 className="px-1 text-[15px] font-semibold text-text-muted">{p.title}</h2>
+    {p.children}
+  </section>
+);

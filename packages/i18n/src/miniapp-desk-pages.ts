@@ -2,6 +2,27 @@
 export const deskPageMessages = {
   deskPages: {
     total: 'Jami',
+    family: {
+      som: 'soʻm',
+      month: 'Oy',
+      state: 'Holati',
+      sum: 'Summa, soʻm',
+      date: 'Sana',
+      method: 'Usul',
+      receipt: 'Chek',
+    },
+    tests: {
+      sub: '{done} ta ishlangan, {fresh} ta yangi',
+      average: 'Oʻrtacha natijam',
+      best: 'Eng yaxshi natijam',
+      test: 'Test',
+      when: 'Qachon',
+      questions: 'Savollar',
+      count: '{n} ta',
+      paper: 'Qogʻozda',
+      score: 'Natijam',
+      openNow: 'Hali ochiq',
+    },
     week: {
       time: 'Vaqt',
       sub: 'Hafta davomida {n} ta dars',

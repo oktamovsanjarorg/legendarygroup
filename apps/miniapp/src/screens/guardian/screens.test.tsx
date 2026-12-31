@@ -4,6 +4,7 @@ import { createFakeWebApp, type FakeWebApp } from '@lg/ui-tg/testing';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { NarrowList } from '../../desk/pane.js';
 import { CARD, CHILD_TABS } from './mock.js';
 import { PayView } from './pay.js';
 import { PaymentsView } from './payments.js';
@@ -157,19 +158,22 @@ describe('MG-07 MainButton', () => {
 it('MG-05 (T-544): cheki yoʻq qator (storno) — raqamsiz «Chek» yoʻq va ochilmaydi', () => {
   const onReceipt = vi.fn();
   const row = { date: new Date('2026-12-26T10:00:00+05:00'), method: 'transfer' as const };
+  // Telefon koʻrinishi (test muhiti oynasi keng).
   render(
-    <PaymentsView
-      childName="Sardor"
-      debt={0n}
-      invoices={[]}
-      payments={[
-        { ...row, id: 'p1', amount: 800_000n, receiptNo: 'LG-1' },
-        { ...row, id: 'p2', amount: -800_000n, receiptNo: '' },
-      ]}
-      now={new Date('2026-12-26T10:00:00+05:00')}
-      onPay={noop}
-      onReceipt={onReceipt}
-    />,
+    <NarrowList.Provider value>
+      <PaymentsView
+        childName="Sardor"
+        debt={0n}
+        invoices={[]}
+        payments={[
+          { ...row, id: 'p1', amount: 800_000n, receiptNo: 'LG-1' },
+          { ...row, id: 'p2', amount: -800_000n, receiptNo: '' },
+        ]}
+        now={new Date('2026-12-26T10:00:00+05:00')}
+        onPay={noop}
+        onReceipt={onReceipt}
+      />
+    </NarrowList.Provider>,
   );
   expect(screen.getAllByText(/^Chek/).map((e) => e.textContent)).toEqual(['Chek LG-1']);
   fireEvent.click(screen.getByText(/−800/));

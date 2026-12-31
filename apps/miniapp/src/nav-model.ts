@@ -48,7 +48,7 @@ export function useNavModel(): {
         key: 'main',
         items: teacher
           ? teacherSide(tabs, me.permissions, ownChat.data)
-          : tabs.map((x) => ({ ...x, inner: insideOf(x.to) })),
+          : tabs.map((x) => ({ ...x, tone: FAMILY_TONES[x.to], inner: insideOf(x.to) })),
       },
     ],
   };
@@ -65,6 +65,16 @@ const TEACHER_TONES: Readonly<Record<string, IconTone>> = {
   '/schedule': 'violet',
   '/results/overview': 'teal',
   '/payroll': 'green',
+};
+
+/** Oʻquvchi va ota-ona menyusi ham rangli (11-ux §4.12). */
+const FAMILY_TONES: Readonly<Record<string, IconTone>> = {
+  '/': 'rose',
+  '/tests': 'violet',
+  '/results': 'teal',
+  '/profile': 'green',
+  '/payments': 'green',
+  '/settings': 'slate',
 };
 
 /** Ustoz kompyuterda: tablar va «Yana» bandlari bitta roʻyxatda (sozlamalar — pastda, ism yonida). */

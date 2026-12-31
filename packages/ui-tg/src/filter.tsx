@@ -2,7 +2,7 @@ import { ChevronDown, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 const pill = (on: boolean) =>
-  `h-9 rounded-full border text-[13px] font-medium transition-colors ${
+  `h-9 desk:h-11 desk:text-sm rounded-full border text-[13px] font-medium transition-colors ${
     on
       ? 'border-primary/40 bg-primary/10 text-primary'
       : 'border-border bg-bg text-text hover:border-primary/30'
@@ -103,7 +103,7 @@ export function Pills<T extends string>(p: {
           role="radio"
           aria-checked={o.value === p.value}
           onClick={() => p.onChange(o.value)}
-          className={`min-h-10 rounded-full px-3 text-[15px] whitespace-nowrap min-[375px]:px-4 ${
+          className={`min-h-10 desk:min-h-11 rounded-full px-3 text-[15px] whitespace-nowrap min-[375px]:px-4 ${
             o.value === p.value
               ? 'bg-primary font-semibold text-primary-text'
               : 'bg-bg text-text hover:bg-surface-alt active:bg-surface-alt'

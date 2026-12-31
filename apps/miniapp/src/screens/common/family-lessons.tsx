@@ -11,7 +11,9 @@ import {
   Section,
   StatusChip,
   type StripDay,
+  useWide,
 } from '@lg/ui-tg';
+import { FamilyGridView } from './family-grid.js';
 import type { FamilyLesson } from '../../data/family-lessons.js';
 import { DeskColumns } from './desk-columns.js';
 import { dayLabel, dayName, weekRange, WeekSwitch } from '../staff/calendar-week.js';
@@ -104,9 +106,11 @@ function weekFacts(p: FamilyScheduleProps, current: boolean): string {
 
 /** M-STU-02 / MG-10 Dars jadvali: hafta, darsli kunlar va tanlangan kun darslari. */
 export function FamilyScheduleView(p: FamilyScheduleProps) {
+  const wide = useWide();
   const current = p.days.some((d) => d.date === p.today);
   const first = p.days[0]?.date ?? p.selected;
   const last = p.days.at(-1)?.date ?? p.selected;
+  if (wide) return <FamilyGridView {...p} />;
   return (
     <main className="flex flex-col gap-3.5 px-3.5 pt-3 pb-6 desk:@container">
       <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
