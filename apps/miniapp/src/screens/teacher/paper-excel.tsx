@@ -1,7 +1,7 @@
 import type { PaperImportPreview, PaperImportRow } from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
-import { InlineButton, ListItem, Section, StatusChip, useMainButton } from '@lg/ui-tg';
-import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, HelpCircle } from 'lucide-react';
+import { InlineButton, ListItem, Section, StatusChip, ToneIcon, useMainButton } from '@lg/ui-tg';
+import { AlertTriangle, CheckCircle2, FileSpreadsheet, HelpCircle, Send } from 'lucide-react';
 import { useRef, type ChangeEvent } from 'react';
 import {
   hasPendingSuggestions,
@@ -14,7 +14,7 @@ const m = t.onlineTeacher;
 const ti = t.testImport;
 const icon = 'size-5 shrink-0';
 
-/** T-279: «Excel orqali» — shablonni botga olish va toʻldirilgan faylni tanlash. */
+/** T-279: Excel — toʻldirilgan faylni tanlash va namunani botga olish. */
 export function PaperExcelSection(p: {
   onSendTemplate: () => void;
   onFileSelect: (file: File) => void;
@@ -26,7 +26,7 @@ export function PaperExcelSection(p: {
     e.target.value = '';
   };
   return (
-    <Section title={m.paperExcel} footer={m.paperExcelHint}>
+    <Section>
       <input
         ref={input}
         type="file"
@@ -36,14 +36,16 @@ export function PaperExcelSection(p: {
         onChange={onChange}
       />
       <ListItem
-        before={<Download className="size-5" aria-hidden />}
-        title={<span className="text-link">{ti.template}</span>}
-        onClick={p.onSendTemplate}
+        before={<ToneIcon icon={FileSpreadsheet} tone="green" />}
+        title={m.paperExcel}
+        chevron
+        onClick={() => input.current?.click()}
       />
       <ListItem
-        before={<FileSpreadsheet className="size-5" aria-hidden />}
-        title={<span className="text-link">{ti.chooseFile}</span>}
-        onClick={() => input.current?.click()}
+        before={<ToneIcon icon={Send} tone="slate" />}
+        title={ti.template}
+        subtitle={t.questionTest.templateHint}
+        onClick={p.onSendTemplate}
       />
     </Section>
   );
