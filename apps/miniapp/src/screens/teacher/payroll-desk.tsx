@@ -5,7 +5,6 @@ import {
   DeskHeader,
   DeskPage,
   DeskStats,
-  EmptyState,
   MoneyText,
   DeskBlock,
   StatTile,
@@ -59,7 +58,10 @@ export function PayrollDesk({ months, onOpen, revenue, rate }: ListProps) {
       {last ? (
         <Stats last={last} rate={rate} />
       ) : (
-        <EmptyState title={t.payroll.empty} hint={t.payroll.emptyHint} />
+        <p className="rounded-[18px] border border-border bg-bg px-4 py-4 text-text-muted">
+          <b className="block text-text">{t.payroll.empty}</b>
+          {t.payroll.emptyHint}
+        </p>
       )}
       <div className="@container">
         <DeskColumns

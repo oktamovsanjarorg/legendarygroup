@@ -10,9 +10,9 @@ import { TAB_BAR_SPACE } from './tab-bar.js';
 export const ACTION_BAR_TYPING_SPACE = '72px';
 
 const base =
-  'flex h-14 desk:h-11 desk:rounded-[14px] min-w-0 items-center justify-center rounded-[15px] font-semibold outline-offset-2 focus-visible:outline-2 focus-visible:outline-primary';
+  'flex h-14 desk:h-auto desk:min-h-11 desk:py-1.5 desk:rounded-[14px] min-w-0 items-center justify-center rounded-[15px] font-semibold outline-offset-2 focus-visible:outline-2 focus-visible:outline-primary';
 const label =
-  'desk:text-[15px] desk:whitespace-nowrap desk:px-5 text-[clamp(14px,4.2vw,16.5px)] leading-[1.15] text-balance';
+  'desk:text-[15px] desk:px-5 text-[clamp(14px,4.2vw,16.5px)] leading-[1.15] text-balance';
 
 /** Avval klaviatura yopiladi, keyin sahifaning amali bajariladi (oyna klaviatura ostida qolmasin). */
 function press(button: BottomButtonState) {

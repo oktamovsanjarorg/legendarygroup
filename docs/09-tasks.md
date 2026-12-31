@@ -2066,3 +2066,9 @@
 - **Sabab (egasi, 2026-12-30):** ichki sahifalarni yangi dizaynga oʻtkazish (maket `16-elon-va-xabar`). **Talablar:** FR-RPT-5, BR-35, Q-62 · **Bajaruvchi:** Claude
 - **Qilindi:** kutilayotgan va yuborilgan alohida; bitta «Kimga?», guruhlar oynada; tugmada necha kishiga ketishi; eʼlon ichida matn va yetmaganlar (qoʻngʻiroq); ustozda guruh shu sahifada tanlanadi (`/pick/announce` ham shuni ochadi). Ruxsat va yuborish mantiqi oʻzgarmagan. «Yangi xabar» T-562 oynasi boʻlib qoldi.
 - Testlar: `lists.test.tsx`, `screens.test.tsx`, `teacher-announce-flow.test.tsx`.
+
+### ✅ T-607 · Kompyuter koʻrinishi, 3-qism: oʻquvchi va ota-ona sahifalari, umumiy bir xillik
+
+- **Sabab (egasi, 2026-12-30):** «Kompyuterda dasturni koʻrinishi bazi joylarda didimdagidek emas»; 08-maket va shu uslub tasdiqlangan. **Talablar:** 11-ux §4.11–12 · **Bajaruvchi:** Claude
+- **Qilindi (faqat ≥ 900 px):** oʻquvchi «Testlar» (koʻk karta, oʻrtacha va eng yaxshi natija, bitta jadval); oʻquvchi/ota-ona dars jadvali toʻrda; ota-ona toʻlovlari va ustoz «Oyligim» jadvalda; oʻquvchi/ota-ona menyusi rangli, tepada boʻlim nomi; asosiy tugma osilib turmaydi (mazmun ortidan, chapda); maydon, chip, segment, kun/oy tanlagich bir oʻlchamda. Telefon koʻrinishi oʻzgarmagan.
+- Testlar: `tests-desk.test.tsx`.

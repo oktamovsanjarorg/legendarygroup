@@ -221,7 +221,7 @@ function listLook(split: Split, detail: boolean) {
   if (split.Pick) return { box: `${PANE} w-[360px]`, body: 'h-full shrink-0' };
   if (split.wide && !detail) return { box: 'min-w-0 flex-1', body: PAGE_WIDTH };
   return {
-    box: `${PANE} ${split.roomy ? ROOMY : LIST} ${detail ? YIELD : ''}`,
+    box: `${PANE} ${split.roomy ? ROOMY : LIST} ${detail ? YIELD : ''} ${detail && split.roomy ? 'max-[1023px]:hidden' : ''}`,
     body: 'shrink-0 grow px-2',
   };
 }

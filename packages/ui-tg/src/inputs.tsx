@@ -51,7 +51,7 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="flex rounded-[14px] bg-border/70 p-[3px] desk:w-fit desk:max-w-full desk:self-start"
+      className="flex rounded-[14px] bg-border/70 p-[3px] desk:w-fit desk:min-w-[min(18rem,100%)] desk:max-w-full desk:self-start"
     >
       {options.map((o) => (
         <button
@@ -60,7 +60,7 @@ export function Segmented<T extends string>({
           role="radio"
           aria-checked={o.value === value}
           onClick={() => onChange(o.value)}
-          className={`min-h-10 flex-1 rounded-[11px] px-1 desk:min-h-[38px] desk:min-w-24 desk:px-4 text-[clamp(13px,3.75vw,15px)] leading-tight ${o.value === value ? 'bg-bg font-bold text-link' : 'text-text-muted hover:text-text'}`}
+          className={`min-h-10 flex-1 rounded-[11px] px-1 desk:min-h-[38px] desk:min-w-0 desk:px-2.5 text-[clamp(13px,3.75vw,15px)] leading-tight ${o.value === value ? 'bg-bg font-bold text-link' : 'text-text-muted hover:text-text'}`}
         >
           {o.label}
         </button>
