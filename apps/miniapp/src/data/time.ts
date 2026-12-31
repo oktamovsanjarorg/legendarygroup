@@ -3,6 +3,7 @@
  * beradi — ular Toshkent bo'yicha (03 §5).
  */
 export const TASHKENT_OFFSET = '+05:00';
+export const TASHKENT_OFFSET_MS = 5 * 3_600_000;
 
 export const atTashkent = (date: string, hhmm: string): Date =>
   new Date(`${date}T${hhmm}:00${TASHKENT_OFFSET}`);

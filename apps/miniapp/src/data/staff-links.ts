@@ -24,19 +24,22 @@ export function useLinkRequests(enabled = true) {
   });
 }
 
-/** Farzandni tanlash: qidirmasdan — A–Z ro'yxat, yozilsa — ism/ID (qarzsiz; T-178). */
+/** Farzandni tanlash: qidirmasdan — A–Z ro'yxat, yozilsa — ism/ID (qarzsiz; T-178).
+ *  Ota-onasi yoʻqlar birinchi (T-624). */
 export function useStudentPick(q: string) {
   const api = useApi();
   const query = q.trim();
   return useQuery({
     queryKey: ['staff', 'pick', query],
     placeholderData: keepPreviousData,
-    queryFn: async () =>
-      (
-        await api.request<{ items: StudentListRow[] }>(
-          `/students?sort=name&limit=20${query.length >= 2 ? `&q=${encodeURIComponent(query)}` : ''}`,
-        )
-      ).items,
+    queryFn: async () => {
+      const found = await api.request<{ items: StudentListRow[] }>(
+        `/students?sort=name&limit=100${query.length >= 2 ? `&q=${encodeURIComponent(query)}` : ''}`,
+      );
+      return [...found.items]
+        .sort((a, b) => Number(!!a.guardian) - Number(!!b.guardian))
+        .slice(0, 20);
+    },
   });
 }
 
