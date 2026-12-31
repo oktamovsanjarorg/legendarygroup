@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.61.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.60.0...legendarygroup-v0.61.0) (2026-12-31)
+
+
+### Features
+
+* **miniapp:** T-607 kompyuterda oʻquvchi va ota-ona sahifalari, umumiy bir xillik ([#482](https://github.com/oktamovsanjarorg/legendarygroup/issues/482)) ([6186785](https://github.com/oktamovsanjarorg/legendarygroup/commit/6186785a1f521fce4527010e3e0dfde63dad972c))
+* **miniapp:** T-607 kompyuterda qolgan roʻyxatlar jadvalda, tugmalar sarlavha qatorida ([#495](https://github.com/oktamovsanjarorg/legendarygroup/issues/495)) ([d731ccb](https://github.com/oktamovsanjarorg/legendarygroup/commit/d731ccb467bcaadb39a1706358ca7cace5c7758b))
+
 ## [0.60.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.59.0...legendarygroup-v0.60.0) (2026-12-31)
 
 
