@@ -2005,3 +2005,10 @@
 - **Sabab (egasi, 2026-12-30):** ichki sahifalarni ham yangi dizaynga oʻtkazish. **Talablar:** FR-FIN-3, FR-DASH-3, BR-36 · **Bajaruvchi:** Claude
 - **Qilindi:** har hisobotda asosiy son tepada, taqsimoti chiziq bilan; tushumda oylar ustunlari va bitta tanlov; prognoz yaxlit millionda; «Qarzdorlik» eski havolasi «Qarzdorlar»ni ochadi, fayli oʻsha sahifada. Kompyuter jadvallari (T-606) va hisob-kitob oʻzgarmagan.
 - Testlar: `reports.test.tsx`.
+
+### ✅ T-610 · Ichki sahifalar yangi koʻrinishda: oʻquvchining test sahifalari
+
+- **Sabab (egasi, 2026-12-30):** ichki sahifalar ham yangi dizaynga moslansin. **Talablar:** FR-TST-3, FR-GRD-5, BR-44, BR-45 · **Bajaruvchi:** Claude
+- **Qilindi:** boshlash (savol soni, vaqt, muddat), ishlash (taymer, chiziq, variantlar), topshirish oynasi (javobsiz savollar raqami bilan), natija (foiz halqada, har savol ✓/✕), ota-onadagi test natijasi. API va hisob-kitob oʻzgarmagan.
+- **Qaror:** ota-onada har savolning javobi serverda yoʻq — oʻrniga mavjud «eng koʻp xato» roʻyxati qoldi.
+- Testlar: `student-screens.test.tsx`, `student-tests-flow.test.tsx`, `student-tests-resume.test.tsx`, `guardian/test-result.test.tsx`; e2e `question-test`, `tests-hub`.
