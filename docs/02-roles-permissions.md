@@ -111,6 +111,8 @@ RBAC qatlamida ✅/🔸/🟡 = rolda **bor**; ❌/—/D/faqat ⬆️ = rolda **y
 
 **Override qoidasi (`user_permission_overrides`):** `granted = true` — faqat `DELEGABLE_PERMISSIONS` (`expense.manage`, `finance.view`) va faqat Admin'ga; `granted = false` — rolning istalgan standart ruxsatini shu foydalanuvchidan olib qo'yish (cheklash). O'zgarish → `permissions_version + 1`.
 
+**Mini App «Ruxsatlar» sahifasi (T-612):** ruxsatlar maʼnosi boʻyicha almashtirgichlarga guruhlangan (roʻyxat — `apps/miniapp/src/data/permission-groups.ts`, har ruxsat aynan bittasida). Faqat **tegilgan** almashtirgichning ruxsatlari «Saqlash» bilan oʻzgaradi; bir qismi yoqilgani shunday koʻrsatiladi va tegilmasa oʻz holicha qoladi. Web panelda har ruxsat alohida.
+
 **Yordamchi ustoz (`assistant`):** `attendance.mark`, `grade.write` (izohsiz), `group.view`, `student.view`, `test.manage` (oʻzi biriktirilgan guruhlar, T-535). `announcement.send`, izoh yozish — faqat `main` (Q-62).
 
 ## 5. Tasdiqlash so'rovlari (approval requests)

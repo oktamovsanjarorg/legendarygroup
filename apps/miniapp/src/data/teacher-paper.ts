@@ -1,6 +1,5 @@
 import type {
   PaperAnswersRequest,
-  PaperAnswersView,
   PaperBatchResult,
   PaperImportPreview,
   PaperRosterItem,
@@ -17,17 +16,6 @@ export function usePaperRoster(testId: string) {
   return useQuery({
     queryKey: key(testId),
     queryFn: () => api.request<PaperRosterItem[]>(`/tests/${testId}/paper`),
-  });
-}
-
-/** Bitta oʻquvchining javoblar qatori; saqlangach roʻyxat va MT-14 yangilanadi. */
-export function useEnterPaper(testId: string) {
-  const api = useApi();
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (body: { studentId: string; answers: string }) =>
-      api.request<PaperAnswersView>(`/tests/${testId}/paper`, { method: 'PUT', body }),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ['online-teacher', testId] }),
   });
 }
 
@@ -55,7 +43,7 @@ export function usePaperPreview(testId: string) {
   });
 }
 
-/** Koʻrib chiqilgan qatorlar — har biri alohida baholanadi (xatolar `failed`da). */
+/** Qoʻlda yozilgan yoki koʻrib chiqilgan qatorlar — har biri alohida baholanadi (xatolar `failed`da). */
 export function useSavePaperBatch(testId: string) {
   const api = useApi();
   const qc = useQueryClient();
@@ -67,13 +55,6 @@ export function useSavePaperBatch(testId: string) {
       }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['online-teacher', testId] }),
   });
-}
-
-/** Saqlangach keyingi kiritilmagan oʻquvchi (roʻyxat tartibida, aylanib). */
-export function nextPending(roster: readonly PaperRosterItem[], afterId: string): string | null {
-  const i = roster.findIndex((r) => r.studentId === afterId);
-  const order = [...roster.slice(i + 1), ...roster.slice(0, Math.max(i, 0))];
-  return order.find((r) => r.answers === null)?.studentId ?? null;
 }
 
 export type PaperDecisions = ReadonlyMap<number, 'accept' | 'reject'>;

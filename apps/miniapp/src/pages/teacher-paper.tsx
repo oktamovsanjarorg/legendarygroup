@@ -5,11 +5,9 @@ import { useState } from 'react';
 import { QueryView } from '../data/query-view.js';
 import { useAnswerKey } from '../data/teacher-online.js';
 import {
-  nextPending,
   type PaperDecisions,
   paperBatchRows,
   paperReasonText,
-  useEnterPaper,
   usePaperPreview,
   usePaperRoster,
   useSavePaperBatch,
@@ -23,7 +21,6 @@ import {
   PaperExcelSection,
 } from '../screens/teacher/paper-excel.js';
 import { ErrorNotice, OkNotice } from './notice.js';
-import { errorLines } from './error-lines.js';
 
 const FROM = '/tests/$testId/paper';
 
@@ -120,14 +117,21 @@ function ExcelBlock({
   );
 }
 
-/** T-279: qogʻoz test javoblari — qoʻlda (saqlangach keyingi oʻquvchi) yoki Excel'dan. */
+/** Qoʻlda saqlash natijasi. */
+const ManualNotice = ({ saved, error }: { saved: number | undefined; error: Error | null }) => (
+  <>
+    <OkNotice text={saved ? t.onlineTeacher.paperSavedN.replace('{n}', String(saved)) : null} />
+    <ErrorNotice error={error} />
+  </>
+);
+
+/** T-279: qogʻoz test javoblari — qoʻlda (bir nechta oʻquvchi bitta tugmada) yoki Excel'dan. */
 export function TeacherPaperAnswersPage() {
   const { testId } = useParams({ from: FROM });
   const testQuery = useAnswerKey(testId);
   const roster = usePaperRoster(testId);
-  const enter = useEnterPaper(testId);
+  const manual = useSavePaperBatch(testId);
   const excel = usePaperExcel(testId);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   if (excel.review)
     return (
       <>
@@ -143,6 +147,9 @@ export function TeacherPaperAnswersPage() {
         />
       </>
     );
+  const failed = new Map(
+    manual.data?.failed.map((f) => [f.studentId, paperReasonText(f.code, f.details)]),
+  );
   return (
     <QueryView query={testQuery}>
       {({ test }) => (
@@ -153,20 +160,19 @@ export function TeacherPaperAnswersPage() {
               questionCount={test.questionCount}
               variants={test.settings.variants ?? 4}
               roster={rows}
-              selectedId={selectedId ?? rows.find((r) => r.answers === null)?.studentId ?? null}
-              saving={enter.isPending}
-              errors={errorLines(enter.error)}
-              onSelect={(sid) => {
-                enter.reset();
-                setSelectedId(sid);
-              }}
-              onSave={(studentId, answers) =>
-                enter.mutate(
-                  { studentId, answers },
-                  { onSuccess: () => setSelectedId(nextPending(rows, studentId) ?? studentId) },
-                )
+              saving={manual.isPending}
+              failed={failed}
+              onSave={(answers, done) =>
+                manual.mutate(answers, {
+                  onSuccess: (res) => done(res.entered.map((e) => e.studentId)),
+                })
               }
-              excel={<ExcelBlock excel={excel} roster={rows} />}
+              excel={
+                <>
+                  <ManualNotice saved={manual.data?.entered.length} error={manual.error} />
+                  <ExcelBlock excel={excel} roster={rows} />
+                </>
+              }
             />
           )}
         </QueryView>
