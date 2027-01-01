@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.62.8](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.62.7...legendarygroup-v0.62.8) (2027-01-01)
+
+
+### Bug Fixes
+
+* **students:** T-637 oʻquvchini butunlay oʻchirish yoʻli olib tashlandi ([#521](https://github.com/oktamovsanjarorg/legendarygroup/issues/521)) ([3605701](https://github.com/oktamovsanjarorg/legendarygroup/commit/36057014de9389ce262573427967089b325b2000))
+
 ## [0.62.7](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.62.6...legendarygroup-v0.62.7) (2027-01-01)
 
 
