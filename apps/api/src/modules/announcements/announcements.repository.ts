@@ -11,7 +11,7 @@ import {
   type Transaction,
   users,
 } from '@lg/db';
-import { and, asc, desc, eq, gte, inArray, isNull, lte, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNull, notInArray, lte, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import type { Clock } from '@lg/domain';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
@@ -122,6 +122,43 @@ export class AnnouncementsRepository {
   ) {
     if (items.length === 0) return [];
     return tx.insert(announcementRecipients).values(items).returning();
+  }
+
+  /**
+   * Rejalashtirilgan e'lon yuborilayotganda ro'yxat yangilanadi: hali yuborilmaganlardan `keep`da
+   * yo'qlari olinadi, yangi qo'shilganlar yoziladi. Yuborilgani (`notification_id`) tegilmaydi.
+   */
+  async syncRecipients(
+    announcementId: string,
+    keep: readonly string[],
+    now: { userId: string; recipientName: string; recipientPhone: string | null }[],
+  ): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      const own = eq(announcementRecipients.announcementId, announcementId);
+      await tx
+        .delete(announcementRecipients)
+        .where(
+          and(
+            own,
+            isNull(announcementRecipients.notificationId),
+            inArray(announcementRecipients.status, ['queued', 'blocked']),
+            keep.length > 0 ? notInArray(announcementRecipients.userId, [...keep]) : undefined,
+          ),
+        );
+      if (now.length > 0)
+        await tx
+          .insert(announcementRecipients)
+          .values(now.map((r) => ({ ...r, announcementId, status: 'queued' as const })))
+          .onConflictDoNothing();
+      const total = tx
+        .select({ n: sql<number>`count(*)::int` })
+        .from(announcementRecipients)
+        .where(own);
+      await tx
+        .update(announcements)
+        .set({ totalRecipients: sql`(${total})` })
+        .where(eq(announcements.id, announcementId));
+    });
   }
 
   /** Hamma qabul qiluvchi navbatga qo'yildi. */

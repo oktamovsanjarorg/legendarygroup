@@ -3,6 +3,7 @@ import {
   type AnnouncementRecipients,
   type AnnouncementTargetType,
   DEFAULT_BRANCH_ID,
+  type NoticeAudience,
 } from '@lg/contracts';
 import type { Clock } from '@lg/domain';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
@@ -76,6 +77,40 @@ export class AnnouncementAudienceService {
     const recipients = [...new Map(list.map((r) => [r.userId, r])).values()];
     const blocked = await this.botBlocks.blockedAmong(recipients.map((r) => r.userId));
     return { recipients, blocked };
+  }
+
+  /**
+   * Yuborish paytidagi ro'yxat: `now` — hozir oladiganlar, `keep` — auditoriyada qolganlar (shu
+   * orada sozlamada o'chirilgan tomon ham: u «o'chirilgan» deb belgilanadi, jimgina yo'qolmaydi).
+   */
+  async refresh(spec: AudienceSpec): Promise<{ now: AudienceRecipient[]; keep: string[] }> {
+    const { recipients } = await this.resolve(spec);
+    const ids = await this.studentIds(spec);
+    const all = [
+      ...(spec.recipients === 'students' ? [] : await this.repo.guardiansOf(ids)),
+      ...(spec.recipients === 'guardians' ? [] : await this.repo.studentsOf(ids)),
+    ];
+    return { now: recipients, keep: [...new Set(all.map((r) => r.userId))] };
+  }
+
+  /** E'lon kimga «qaysi tomon» bo'lib boradi: o'zi ham o'quvchi, ham ota-ona — yoqilgani. */
+  async sidesOf(
+    userIds: string[],
+    recipients: AnnouncementRecipients,
+  ): Promise<Map<string, NoticeAudience>> {
+    const order: NoticeAudience[] =
+      recipients === 'guardians'
+        ? ['guardian']
+        : recipients === 'students'
+          ? ['student']
+          : ['guardian', 'student'];
+    const on: NoticeAudience[] = [];
+    for (const side of order)
+      if (await this.notifications.isAllowed(side, 'announcement')) on.push(side);
+    const sides = await this.repo.sidesAmong(userIds);
+    const pick = (own: ReadonlySet<NoticeAudience>) =>
+      on.find((s) => own.has(s)) ?? order.find((s) => own.has(s)) ?? 'guardian';
+    return new Map(userIds.map((id) => [id, pick(sides.get(id) ?? new Set())]));
   }
 
   private async studentIds(spec: AudienceSpec): Promise<string[]> {

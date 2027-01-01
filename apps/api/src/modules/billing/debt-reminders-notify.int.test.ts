@@ -6,16 +6,19 @@ import {
   invoices,
   ledgerEntries,
   notifications,
+  paymentReminders,
   seed,
   studentGuardians,
   students,
   users,
 } from '@lg/db';
-import { addDays, formatDateToYmd } from '@lg/domain';
+import { addDays, type Clock, formatDateToYmd } from '@lg/domain';
 import { eq } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { createUserWithRole } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
+import { DebtorsRepository } from './debtors.repository.js';
 import { DebtRemindersService } from './debt-reminders.service.js';
 
 /** T-191, BR-21: eslatma «Xabar oladi» yoqilgan ota-onaga (asosiysi o'chirgan bo'lsa — keyingisiga). */
@@ -76,5 +79,27 @@ describe('BR-21: qarz eslatmasi va «Xabar oladi» belgisi (T-191)', () => {
       .from(notifications)
       .where(eq(notifications.type, 'billing_reminder'));
     expect(sent).toEqual([{ userId: secondUserId }]);
+  });
+
+  it('T-634: xabar ketib, yozuvi qolib ketgan — ertasiga oʻsha bosqich takrorlanmaydi', async () => {
+    const today = vi.spyOn(t.app.get<Clock>(CLOCK_TOKEN), 'today');
+    const save = vi.spyOn(t.app.get(DebtorsRepository), 'createReminders');
+    const run = (day: number) => {
+      today.mockReturnValue(addDays(TODAY, day));
+      return t.app.get(DebtRemindersService).processScheduledReminders();
+    };
+    save.mockRejectedValueOnce(new Error('jarayon uzildi')); // +7 kun: xabar ketdi, yozuv yoʻq
+    await expect(run(4)).rejects.toThrow('jarayon uzildi');
+    await run(5);
+    vi.restoreAllMocks();
+    const sent = await db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.type, 'billing_reminder'));
+    expect(sent).toHaveLength(2); // +3 va +7 — bittadan
+    expect((await db.select().from(paymentReminders)).map((r) => r.type).sort()).toEqual([
+      'overdue_3',
+      'overdue_7',
+    ]);
   });
 });

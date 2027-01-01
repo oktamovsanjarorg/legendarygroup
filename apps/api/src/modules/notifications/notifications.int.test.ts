@@ -181,6 +181,28 @@ describe('T-109, W-22: yetkazish holati — haqiqiy holatlar', () => {
     expect(res.json<{ code: string }>().code).toBe('NOT_RETRYABLE');
   });
 
+  it('T-634: navbat uzilgan paytdagi xabar hodisa qayta ishlanganda ketadi; ketgani takrorlanmaydi', async () => {
+    const service = t.app.get(NotificationsService);
+    const send = () =>
+      service.notify({
+        userId: parentUserId,
+        type: 'attendance_absent',
+        audience: 'guardian',
+        payload: { studentName: 'A', groupName: 'B', date: '2026-11-16' },
+        dedupeKey: 't634-redis',
+      });
+    const outbox = vi.spyOn(t.app.get(TelegramOutbox), 'enqueue');
+    outbox.mockRejectedValueOnce(new Error('ECONNREFUSED'));
+    await expect(send()).rejects.toThrow('ECONNREFUSED');
+    outbox.mockResolvedValue('job').mockClear();
+    const id = await send();
+    expect(id).not.toBeNull();
+    expect((await statusOf(id!))?.status).toBe('queued');
+    expect(await send()).toBeNull();
+    expect(outbox).toHaveBeenCalledTimes(1);
+    outbox.mockRestore();
+  });
+
   it('B-03: 1 soatdan eski `queued` — `failed` (STALE_QUEUED); yangisi tegilmaydi; kech yetsa `sent`', async () => {
     const mk = (recipient: string, createdAt: Date) =>
       db
