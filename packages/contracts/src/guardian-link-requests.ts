@@ -65,6 +65,8 @@ export const BotGuardianContactResult = z.object({
     'staff_linked',
     'conflict',
     'not_found',
+    /** T-632: Telegram — shu farzandning oʻziniki; oʻziga ota-ona boʻlmaydi. */
+    'own_phone',
   ]),
   fullName: z.string().optional(),
   students: z.array(z.object({ id: z.string(), fullName: z.string() })).optional(),

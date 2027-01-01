@@ -4,7 +4,7 @@ import { type Database, students, studentGuardians, type Transaction } from '@lg
 import { and, eq, isNull } from 'drizzle-orm';
 import { AuditService } from '../../../common/audit/audit.service.js';
 import { DB_TOKEN } from '../../../common/db/db.tokens.js';
-import { claimGuardianTelegram } from '../../rbac/index.js';
+import { claimGuardianTelegram, ownStudentOf } from '../../rbac/index.js';
 import { ensurePrimary, findOrCreateGuardian } from '../guardian-links.js';
 import { closestByName } from './family-phone.js';
 
@@ -53,7 +53,12 @@ export class FamilyPhoneService {
     children: StudentRow[],
   ): Promise<{ res: BotJoinResult; guardianId: string | null }> {
     const names = children.map((c) => c.fullName);
-    const linked = await this.db.transaction(async (tx) => {
+    const childIds = children.map((c) => c.id);
+    return this.db.transaction(async (tx) => {
+      // T-632 (BR-52): ulangan oʻquvchi boshqa ism bilan qaytdi — oʻziga ota-ona boʻlmaydi
+      const own = await ownStudentOf(tx, input.telegramId, childIds);
+      if (own)
+        return { res: { result: 'already_linked', fullName: own.fullName }, guardianId: null };
       const { guardian } = await findOrCreateGuardian(tx, input);
       const id = await claimGuardianTelegram(tx, {
         guardian,
@@ -61,7 +66,7 @@ export class FamilyPhoneService {
         username: input.username ?? null,
         verifiedPhone: input.phone,
       });
-      if (!id) return null;
+      if (!id) return { res: { result: 'in_use' }, guardianId: null };
       for (const c of children) await this.attach(tx, c.id, guardian.id);
       await this.audit.record(
         { actorId: id, actorRole: 'guardian', ip: null, userAgent: null, requestId: null },
@@ -69,15 +74,12 @@ export class FamilyPhoneService {
           action: 'guardian.family_phone_linked',
           entity: 'guardian',
           entityId: guardian.id,
-          after: { studentIds: children.map((c) => c.id) },
+          after: { studentIds: childIds },
         },
         tx,
       );
-      return guardian.id;
+      return { res: { result: 'guardian_linked', children: names }, guardianId: guardian.id };
     });
-    return linked
-      ? { res: { result: 'guardian_linked', children: names }, guardianId: linked }
-      : { res: { result: 'in_use' }, guardianId: null };
   }
 
   private async attach(tx: Transaction, studentId: string, guardianId: string): Promise<void> {

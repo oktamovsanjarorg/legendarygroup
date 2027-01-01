@@ -382,6 +382,15 @@ describe('T-231 (Q-133): farzandlarga ota-ona raqami yozilgan (aka-uka bitta gur
     });
   });
 
+  it('T-632 (BR-52): ulangan oʻquvchi oila raqami bilan qaytsa — oʻquvchi, oʻziga ota-ona emas', async () => {
+    const phone = '+998934448890';
+    const me = idOf(await api('POST', 'students', admin, { fullName: 'Anvar Qodirov', phone }));
+    expect((await submit(TG + 74n, 'Anvar Qodirov', phone, true)).result).toBe('linked');
+    expect((await submit(TG + 74n, 'Oila Boshligʻi', phone, true)).result).toBe('already_linked');
+    const mine = db.select().from(studentGuardians).where(eq(studentGuardians.studentId, me));
+    expect(await mine).toHaveLength(0);
+  });
+
   it('yozilgan (tasdiqlanmagan) raqam — oilaga ulanmaydi, ustoz kartasiga', async () => {
     expect((await submit(TG + 72n, 'Begona Odam', FAMILY, false)).result).toBe('pending');
   });

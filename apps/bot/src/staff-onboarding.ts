@@ -162,6 +162,10 @@ async function handleGuardianContact(input: GuardianContactInput): Promise<void>
     await ctx.reply(t.staffInvite.conflict, { reply_markup: { remove_keyboard: true } });
     return;
   }
+  if (res.result === 'own_phone') {
+    await ctx.reply(t.guardianInvite.ownPhone, { reply_markup: { remove_keyboard: true } });
+    return;
+  }
   if (res.result === 'not_found') {
     // T-229 (Q-131): ota-ona/xodim emas — oʻquvchi (raqam mos kelsa darhol, aks holda ustozga)
     await submitJoin({ ctx, api, store, phone, verified: true, openApp });

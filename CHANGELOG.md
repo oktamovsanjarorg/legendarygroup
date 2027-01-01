@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.62.4](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.62.3...legendarygroup-v0.62.4) (2027-01-01)
+
+
+### Bug Fixes
+
+* **students:** T-632 oʻquvchi oʻziga oʻzi ota-ona boʻlib ulanmaydi ([#513](https://github.com/oktamovsanjarorg/legendarygroup/issues/513)) ([23b3a64](https://github.com/oktamovsanjarorg/legendarygroup/commit/23b3a6471e770cf4dcabf0285b085d23f6bcff23))
+
 ## [0.62.3](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.62.2...legendarygroup-v0.62.3) (2027-01-01)
 
 
