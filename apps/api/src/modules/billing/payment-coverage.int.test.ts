@@ -13,7 +13,7 @@ import {
 } from '@lg/db';
 import { addDaysYmd, addMonthsClamped, formatDateToYmd } from '@lg/domain';
 import { eq } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { expectMoneyInvariants } from '../../test/money-invariants.js';
 import { tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
@@ -22,6 +22,9 @@ let t: TestApp;
 let db: Database;
 let tokens: Map<RoleCode, string>;
 let groupId = '';
+/** Sanalar 2026-yil oxiriga bogʻlangan — «bugun» muzlatiladi, aks holda yangi oy/yilda yiqiladi. */
+vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-15T10:00:00+05:00') });
+
 const thisMonth = `${formatDateToYmd(new Date()).slice(0, 7)}-01`;
 
 let key = 0;

@@ -213,9 +213,10 @@ describe('T-111, T-112, T-113 Davomat tizimi (BR-29, BR-30, BR-31, BR-32)', () =
   });
 
   /** Oʻtgan dars, soat `days` kun keyin: muddat haqiqiy kunga (oy boshiga) bogʻliq boʻlmasin. */
-  const daysAfterLesson = async (lessonDate: string, days: number, run: () => Promise<void>) => {
+  type Run = () => Promise<void>;
+  const daysAfterLesson = async (date: string, days: number, run: Run, at = '20:00') => {
     const clock = t.app.get<Clock>(CLOCK_TOKEN);
-    const now = tashkentInstant(addDays(lessonDate, days), '20:00');
+    const now = tashkentInstant(addDays(date, days), at);
     const spies = [
       vi.spyOn(clock, 'now').mockImplementation(() => new Date(now)),
       vi.spyOn(clock, 'nowMs').mockImplementation(() => now.getTime()),
@@ -282,12 +283,14 @@ describe('T-111, T-112, T-113 Davomat tizimi (BR-29, BR-30, BR-31, BR-32)', () =
     const last = addDays(`${TODAY.slice(0, 7)}-01`, -1);
     const id = await lessonOn(last);
     const body = { items: [{ studentId: student1Id, status: 'present' }] };
-    await daysAfterLesson(last, 1, async () => {
+    const run = async () => {
       const teacher = await call('POST', `attendance/lessons/${id}`, teacherToken, body);
       expect(teacher.json<{ code: string }>().code).toBe('ATTENDANCE_LOCKED_PAST');
       const admin = await call('POST', `attendance/lessons/${id}`, tokens.get('admin')!, body);
       expect(admin.statusCode).toBe(201);
-    });
+    };
+    // 00:00 — oyning 1-sanasida ham soat kelajakka oʻtmaydi (token muddati tugamaydi).
+    await daysAfterLesson(last, 1, run, '00:00');
   });
 
   it('BR-30 administrator va direktor oʻtgan kunni sababsiz tuzatadi; yozilgan sabab auditda', async () => {
@@ -410,7 +413,8 @@ describe('GET attendance/groups (W-12, T-112, FR-ATT-4)', () => {
     const res = await call('GET', url(), tokens.get('admin')!);
     expect(res.statusCode).toBe(200);
     const g = res.json<GroupAttendance>();
-    expect(g.lessons.map((l) => l.id)).toEqual([pastLessonId, todayLessonId]);
+    // Oy boshida BR-30 testlarining oʻtgan oy darslari ham shu oraliqqa tushadi — ular oldinroq.
+    expect(g.lessons.map((l) => l.id).slice(-2)).toEqual([pastLessonId, todayLessonId]);
     expect(g.students.map((s) => s.id).sort()).toEqual([student1Id, student2Id].sort());
     expect(g.marks).toContainEqual({
       lessonId: todayLessonId,
