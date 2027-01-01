@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.62.7](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.62.6...legendarygroup-v0.62.7) (2027-01-01)
+
+
+### Bug Fixes
+
+* **payroll:** T-636 ustoz foizi bir puldan ikki marta hisoblanmaydi ([#519](https://github.com/oktamovsanjarorg/legendarygroup/issues/519)) ([3de377a](https://github.com/oktamovsanjarorg/legendarygroup/commit/3de377a7acbe98f73ba9bb0b915317765636d177))
+
+## [0.62.6](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.62.5...legendarygroup-v0.62.6) (2027-01-01)
+
+
+### Bug Fixes
+
+* **notifications:** T-634 xabarlar takrorlanmaydi va yoʻqolmaydi ([6864758](https://github.com/oktamovsanjarorg/legendarygroup/commit/6864758bc66701eedb93eec4caad3d3fec31b54e))
+* **rbac:** T-635 har amal oʻz ruxsati bilan, chek auditga bir marta ([#518](https://github.com/oktamovsanjarorg/legendarygroup/issues/518)) ([6864758](https://github.com/oktamovsanjarorg/legendarygroup/commit/6864758bc66701eedb93eec4caad3d3fec31b54e))
+
 ## [0.62.5](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.62.4...legendarygroup-v0.62.5) (2027-01-01)
 
 

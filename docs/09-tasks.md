@@ -2140,6 +2140,11 @@ uzun tushuntirishlar qisqardi; pul va qaytarib boʻlmaydigan ish haqidagi ogohla
 - Qarz eslatmasi yuborish — `billing.view` + `payment.create`; ruxsati yoʻqda tugma ham yoʻq. Hisobni qoʻlda yozdirish — faqat Director (oylik hisobni cron yozadi).
 - Chek yuborish/tasdiqlash/rad etish auditga bir marta yoziladi.
 
+### ✅ T-636 · Ustoz foizi bir puldan ikki marta hisoblanmaydi (kod tekshiruvi, 2027-01-01)
+
+- **Sabab:** tasdiqlangan oydan keyin hisob tuzatilsa, boʻshagan pul yangi sana bilan qayta taqsimlanib, foizga yana kirardi; mavjud taqsimotga qoʻshilgani esa eski oyga tushardi. Prodda hali boʻlmagan. **Talablar:** BR-24, BR-27 · **Bogʻliqlik:** T-537 · **Bajaruvchi:** Claude
+- `payment_allocation_moves` — taqsimotning har oʻzgarishi kuni bilan (oʻzgarmas, trigger yozadi). «Yigʻilgan pul» bazasi shundan; storno qoidasi oʻzgarmadi.
+
 ### ✅ T-638 · Hisobot, eslatma va karta yoʻqolmaydi (maslahat, 2027-01-01)
 
 - **Talablar:** FR-RPT-2, FR-RPT-3, FR-ATT-5, Q-129, Q-147 · **Bogʻliqlik:** T-558, T-568, T-587 · **Bajaruvchi:** Claude
