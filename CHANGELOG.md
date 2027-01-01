@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.62.2](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.62.1...legendarygroup-v0.62.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* **notifications:** T-630 «Xabar bormayapti» faqat haqiqatan yetmayotganlarni koʻrsatadi ([#509](https://github.com/oktamovsanjarorg/legendarygroup/issues/509)) ([8cca5ff](https://github.com/oktamovsanjarorg/legendarygroup/commit/8cca5ff937814b4fdc248e59b8b5f87e90ba1d3c))
+
 ## [0.62.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.62.0...legendarygroup-v0.62.1) (2027-01-01)
 
 
