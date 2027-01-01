@@ -110,8 +110,9 @@ export class BillingController {
     return this.billing.getStudentLedgerSummary(user, studentId);
   }
 
+  // Oylik hisobni cron yozadi (BR-2); qoʻlda (shu jumladan oʻtgan oyga) — faqat Director
   @Post('invoices/generate')
-  @RequirePermission('payment.create')
+  @RequirePermission('settings.manage')
   @NoAudit('BillingService.generateInvoices ichida audit yoziladi')
   @ApiOperation({ summary: 'Oylik invoicelarni avtomatik generatsiya qilish (BR-1, BR-2)' })
   async generateInvoices(

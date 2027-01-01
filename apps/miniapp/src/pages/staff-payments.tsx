@@ -96,8 +96,8 @@ export function StaffPaymentPage() {
   const { permissions } = useMe();
   const pdf = useReceiptPdf();
   const today = useClock().today();
-  // Bugungi emas — Adminda soʻrov yoʻli (02 §5); soʻrov `payment.create` bilan yuboriladi.
-  const canAsk = permissions.includes('payment.reverse') && permissions.includes('payment.create');
+  // Bugungi emas — Adminda soʻrov yoʻli (02 §5).
+  const canAsk = permissions.includes('payment.reverse');
   return (
     <QueryView query={usePaymentView(id)}>
       {(v) => (

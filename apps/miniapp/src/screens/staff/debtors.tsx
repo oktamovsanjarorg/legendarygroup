@@ -51,6 +51,7 @@ function SheetInfo({ d }: { d: DebtorItem }) {
 export interface DebtorsViewProps {
   data: DebtorsData;
   filter: DebtorFilter;
+  /** Toʻlov kiritish va eslatma yuborish (`payment.create`). */
   canPay: boolean;
   /** Eslatma ketadiganlar va bugun olganlar soni; `null` — hali hisoblanmoqda. */
   remind: { count: number; already: number } | null;
@@ -87,7 +88,7 @@ function BucketPills({ p }: { p: DebtorsViewProps }) {
 }
 
 function RemindAll({ p }: { p: DebtorsViewProps }) {
-  if (!p.remind) return null;
+  if (!p.canPay || !p.remind) return null;
   const { count: n, already } = p.remind;
   return (
     <>
@@ -115,7 +116,9 @@ const InBot = ({ p, items, onOpen }: ListProps) =>
           selected={d.id === p.desk?.openId}
           onOpen={() => onOpen(d)}
           onPay={p.canPay ? () => p.onPay(d) : undefined}
-          onRemind={p.desk && !p.desk.openId && mayRemind(d) ? () => p.onRemind(d) : undefined}
+          onRemind={
+            p.canPay && p.desk && !p.desk.openId && mayRemind(d) ? () => p.onRemind(d) : undefined
+          }
         />
       ))}
     </Section>
@@ -142,7 +145,7 @@ function DebtorSheet(v: { d: DebtorItem | undefined; p: DebtorsViewProps; onClos
   });
   const actions = [
     ...(p.canPay ? [act(c.pay, p.onPay)] : []),
-    ...(d && mayRemind(d) ? [act(c.remind, p.onRemind)] : []),
+    ...(p.canPay && d && mayRemind(d) ? [act(c.remind, p.onRemind)] : []),
     act(c.card, p.onCard),
   ];
   return (

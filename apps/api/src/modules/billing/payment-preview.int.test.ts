@@ -49,8 +49,8 @@ beforeAll(async () => {
   });
   studentId = await id('students', { fullName: 'Preview Oʻquvchi' });
   await call('POST', 'enrollments', 'admin', { studentId, groupId, startDate: '2026-10-01' });
-  await call('POST', 'billing/invoices/generate', 'admin', { period: '2026-10' });
-  await call('POST', 'billing/invoices/generate', 'admin', { period: '2026-11' });
+  await call('POST', 'billing/invoices/generate', 'director', { period: '2026-10' });
+  await call('POST', 'billing/invoices/generate', 'director', { period: '2026-11' });
 });
 
 afterAll(async () => {

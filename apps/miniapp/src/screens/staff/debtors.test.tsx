@@ -106,9 +106,11 @@ describe('MS-08 Qarzdorlar (T-132, T-561)', () => {
     expect(screen.queryByRole('button', { name: `${c.remind}: Aliyev Jasur` })).toBeNull();
   });
 
-  it('toʻlov ruxsati yoʻq — «Toʻladi» yoʻq', () => {
+  it('toʻlov ruxsati yoʻq — «Toʻladi» ham, eslatma ham yoʻq (T-635)', () => {
     show({}, { canPay: false });
+    expect(screen.queryByRole('button', { name: c.remindAll.replace('{n}', '5') })).toBeNull();
     openRow();
+    expect(screen.queryByRole('button', { name: c.remind })).toBeNull();
     expect(screen.queryByRole('button', { name: new RegExp(`^${c.pay}`) })).toBeNull();
   });
 

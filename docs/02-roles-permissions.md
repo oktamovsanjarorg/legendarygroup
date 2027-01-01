@@ -124,6 +124,8 @@ RBAC qatlamida ✅/🔸/🟡 = rolda **bor**; ❌/—/D/faqat ⬆️ = rolda **y
 | Refund                                             | Admin        | Director       | 48 soat                        |
 | O'tgan oy davomatini o'zgartirish (hisob yopilgan) | Admin        | Director       | 48 soat                        |
 
+So'rovni shu amalning o'z ruxsati ochadi (T-635): chegirma — `discount.grant`, storno — `payment.reverse`, refund — `payment.create`, davomat — `attendance.edit_past`. Qarz eslatmasi yuborish — `billing.view` bilan birga `payment.create`.
+
 Oqim: so'rov (sabab majburiy) → Director'ga bot xabari inline tugmalar bilan → qaror → amal bajariladi (yoki rad) → so'rovchiga natija. Hammasi audit'da. Jadval: `approval_requests` (type, payload, requested_by, status, decided_by, decided_at, reason).
 
 ## 6. Policy qoidalari (vaqt va holatga bog'liq)

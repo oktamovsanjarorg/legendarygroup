@@ -1,4 +1,4 @@
-import { SetMetadata } from '@nestjs/common';
+import { applyDecorators, SetMetadata } from '@nestjs/common';
 import type { Permission } from '@lg/contracts';
 
 export const PERMISSIONS_KEY = 'lg:permissions';
@@ -10,6 +10,14 @@ export const AUTHENTICATED_KEY = 'lg:authenticated';
  */
 export const RequirePermission = (...permissions: [Permission, ...Permission[]]) =>
   SetMetadata(PERMISSIONS_KEY, permissions);
+
+export const ANY_PERMISSION_KEY = 'lg:any-permission';
+/**
+ * Ko'rsatilgan ruxsatlardan **bittasi** yetarli. Faqat kerakli ruxsat so'rov mazmuniga bog'liq
+ * bo'lganda: aniq ruxsatni service tekshiradi (`POST /approvals` — so'rov turi bo'yicha).
+ */
+export const RequireAnyPermission = (...permissions: [Permission, ...Permission[]]) =>
+  applyDecorators(SetMetadata(PERMISSIONS_KEY, permissions), SetMetadata(ANY_PERMISSION_KEY, true));
 
 /**
  * Faqat tizimga kirgan bo'lish yetarli (o'z profili, o'z sessiyalari). Scope = joriy foydalanuvchi.

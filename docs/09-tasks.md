@@ -2132,3 +2132,10 @@ uzun tushuntirishlar qisqardi; pul va qaytarib boʻlmaydigan ish haqidagi ogohla
 - Navbat (Redis) uzilgan paytdagi xabar hodisa qayta ishlanganda ketadi.
 - Rejalashtirilgan eʼlon roʻyxati yuborish paytida yangilanadi; ham ota-ona, ham oʻquvchi boʻlgan akkauntga toʻgʻri tomon sozlamasi qoʻllanadi.
 - Test natijasi arxivdagi oʻquvchi oilasiga bormaydi.
+
+### ✅ T-635 · Har amal oʻz ruxsati bilan (kod tekshiruvi, 2027-01-01)
+
+- **Talablar:** 02 §4–5, BR-2, BR-13, BR-16…BR-18, FR-AUD-1 · **Bogʻliqlik:** T-119, T-620 · **Bajaruvchi:** Claude
+- Tasdiqlash soʻrovi turining oʻz ruxsati bilan ochiladi (`RequireAnyPermission` + xizmatda tur boʻyicha): «Toʻlov» oʻchiq admin ham chegirma va bekor qilishni soʻray oladi.
+- Qarz eslatmasi yuborish — `billing.view` + `payment.create`; ruxsati yoʻqda tugma ham yoʻq. Hisobni qoʻlda yozdirish — faqat Director (oylik hisobni cron yozadi).
+- Chek yuborish/tasdiqlash/rad etish auditga bir marta yoziladi.

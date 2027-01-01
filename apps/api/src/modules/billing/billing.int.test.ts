@@ -95,15 +95,17 @@ describe('Billing API (T-202, FR-BIL-1, 2, BR-1, 2, 6, 20)', () => {
       expect(res.statusCode).toBe(403);
     });
 
-    it('teacher invoice generate qila olmaydi (403 FORBIDDEN)', async () => {
-      const res = await call('POST', 'billing/invoices/generate', 'teacher', { period: '2026-11' });
-      expect(res.statusCode).toBe(403);
+    it('T-635: hisobni qoʻlda yozdirish faqat Director’da (ustoz, admin — 403)', async () => {
+      for (const role of ['teacher', 'admin'] as const) {
+        const res = await call('POST', 'billing/invoices/generate', role, { period: '2026-11' });
+        expect(res.statusCode).toBe(403);
+      }
     });
   });
 
   describe('Oylik invoicelar generatsiyasi (POST /api/billing/invoices/generate)', () => {
     it('Admin yangi oy uchun invoicelarni yaratadi va ledger yozuvlarini hosil qiladi', async () => {
-      const res = await call('POST', 'billing/invoices/generate', 'admin', {
+      const res = await call('POST', 'billing/invoices/generate', 'director', {
         period: '2026-11',
         dueDate: '2026-11-10',
       });
@@ -118,7 +120,7 @@ describe('Billing API (T-202, FR-BIL-1, 2, BR-1, 2, 6, 20)', () => {
     });
 
     it('Idempotentlik: qayta ishga tushirilganda 0 ta yangi invoice yaratiladi', async () => {
-      const res = await call('POST', 'billing/invoices/generate', 'admin', {
+      const res = await call('POST', 'billing/invoices/generate', 'director', {
         period: '2026-11',
       });
 

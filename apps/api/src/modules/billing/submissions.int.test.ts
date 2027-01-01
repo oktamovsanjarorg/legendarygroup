@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import type { PaymentSubmission, RoleCode } from '@lg/contracts';
 import {
+  auditLogs,
   closeDb,
   createDb,
   type Database,
@@ -348,5 +349,15 @@ describe('T-206 & T-207 Toʻlov cheki yuborish va Admin tasdiqlash oqimi (BR-13,
       {},
     );
     expect(teacherConfirm.statusCode).toBe(403);
+  });
+
+  it('T-635: chek amali tarixda bitta qator (ikki marta yozilmaydi)', async () => {
+    const rows = await db
+      .select({ action: auditLogs.action, id: auditLogs.entityId })
+      .from(auditLogs)
+      .where(eq(auditLogs.entity, 'payment_submission'));
+    const keys = rows.map((r) => `${r.action}:${r.id}`);
+    expect(new Set(rows.map((r) => r.action)).size).toBe(3);
+    expect(keys).toHaveLength(new Set(keys).size);
   });
 });

@@ -14,7 +14,7 @@ import {
   type SubmissionActionResponse,
 } from '@lg/contracts';
 import type { FastifyRequest } from 'fastify';
-import { Audit, NoAudit } from '../../common/audit/audit.decorator.js';
+import { NoAudit } from '../../common/audit/audit.decorator.js';
 import { auditContext } from '../../common/audit/request-context.js';
 import { RequirePermission } from '../../common/decorators/access.decorators.js';
 import { ZodBody, ZodQuery } from '../../common/decorators/zod.decorators.js';
@@ -29,7 +29,7 @@ export class SubmissionsController {
 
   @Post()
   @RequirePermission('payment.submit')
-  @Audit({ action: 'submission.create', entity: 'payment_submission' })
+  @NoAudit('SubmissionsService ichida yoziladi')
   @ApiOperation({ summary: 'FR-PAY-3 Ota-ona tomonidan toʻlov chekini yuborish' })
   async createSubmission(
     @CurrentUser() user: RequestUser,
@@ -78,7 +78,7 @@ export class SubmissionsController {
 
   @Post(':id/confirm')
   @RequirePermission('payment.review')
-  @Audit({ action: 'submission.confirm', entity: 'payment_submission' })
+  @NoAudit('SubmissionsService ichida yoziladi')
   @ApiOperation({ summary: 'BR-13 Chekni tasdiqlash va toʻlovga oʻtkazish' })
   async confirmSubmission(
     @CurrentUser() user: RequestUser,
@@ -91,7 +91,7 @@ export class SubmissionsController {
 
   @Post(':id/reject')
   @RequirePermission('payment.review')
-  @Audit({ action: 'submission.reject', entity: 'payment_submission' })
+  @NoAudit('SubmissionsService ichida yoziladi')
   @ApiOperation({ summary: 'BR-13 Chekni rad etish' })
   async rejectSubmission(
     @CurrentUser() user: RequestUser,
