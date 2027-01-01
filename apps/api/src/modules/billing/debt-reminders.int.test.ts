@@ -13,10 +13,11 @@ import {
   students,
   users,
 } from '@lg/db';
-import { addDays, formatDateToYmd } from '@lg/domain';
+import { addDays, type Clock, formatDateToYmd } from '@lg/domain';
 import { eq } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createUserWithRole, tokensForAllRoles } from '../../test/role-tokens.js';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
+import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
 import { DebtRemindersService } from './debt-reminders.service.js';
 
@@ -27,6 +28,7 @@ let db: Database;
 let tokens: Map<RoleCode, string>;
 let studentId: string;
 let parentUserId: string;
+let adminId: string;
 
 const call = (method: 'GET' | 'POST', url: string, role: RoleCode = 'admin') =>
   t.app.inject({
@@ -64,6 +66,7 @@ beforeAll(async () => {
     .values({ fullName: 'Oʻktam Gʻaniyev', searchName: "o'ktam g'aniyev" })
     .returning();
   studentId = s!.id;
+  adminId = await createUserWithRole(db, 'admin');
   parentUserId = await createUserWithRole(db, 'guardian', '+998905550011');
   const [g] = await db
     .insert(guardians)
@@ -109,7 +112,23 @@ describe('Qarz eslatmalari (T-132, BR-21, Q-100)', () => {
     expect((await service.processScheduledReminders()).sentCount).toBe(0);
   });
 
+  it('T-634 (BR-21): avtomatik eslatma ketgan kuni qoʻlda ikkinchisi ketmaydi', async () => {
+    const res = await remind();
+    expect([res.statusCode, res.json<{ code: string }>().code]).toEqual([
+      409,
+      'REMINDER_ALREADY_SENT',
+    ]);
+    expect(await db.select().from(notifications)).toHaveLength(1);
+  });
+
   it('qoʻlda: bir kunda bitta — ikkinchisi 409, ikkinchi xabar yoʻq', async () => {
+    // Ertasiga (avtomatigi kecha ketgan) — qoʻlda yuborish mumkin
+    const clock = t.app.get<Clock>(CLOCK_TOKEN);
+    const at = new Date(Date.now() + 86_400_000);
+    vi.spyOn(clock, 'now').mockReturnValue(at);
+    vi.spyOn(clock, 'today').mockReturnValue(formatDateToYmd(at));
+    const old = tokens;
+    tokens = new Map([['admin', await tokenFor(t, db, adminId, 'admin')]]);
     const first = await remind();
     expect(first.statusCode).toBe(201);
     expect(first.json<SendReminderResponse>().reminderCount).toBe(2);
@@ -118,6 +137,8 @@ describe('Qarz eslatmalari (T-132, BR-21, Q-100)', () => {
     expect(second.statusCode).toBe(409);
     expect(second.json<{ code: string }>().code).toBe('REMINDER_ALREADY_SENT');
     expect(await db.select().from(notifications)).toHaveLength(2);
+    vi.restoreAllMocks();
+    tokens = old;
   });
 
   it('T-530: botni bloklagan ota-onaga xabar bormaydi — belgi, soni va filtri', async () => {

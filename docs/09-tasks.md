@@ -2116,3 +2116,12 @@ uzun tushuntirishlar qisqardi; pul va qaytarib boʻlmaydigan ish haqidagi ogohla
 
 - **Sabab:** oʻquvchi ota-ona havolasini oʻz Telegramida ochsa yoki raqamini ulashsa, oʻziga ota-ona boʻlib qolardi (prodda 6 ta): qarz va «kelmadi» xabari bolaga borgan, baho qulfi ochilgan. **Talablar:** BR-52, FR-AUTH-1 · **Bogʻliqlik:** T-222, T-231 · **Bajaruvchi:** Claude
 - Uchala yoʻlda bitta tekshiruv (`ownStudentOf`): Telegram shu oʻquvchiniki boʻlsa — ulanmaydi, havola sarflanmaydi. Mavjud 6 tasi oʻzgarmaydi — xodim soʻrab chiqadi.
+
+### ✅ T-634 · Xabarlar takrorlanmaydi va yoʻqolmaydi (kod tekshiruvi, 2027-01-01)
+
+- **Talablar:** BR-21, FR-RPT-5/6, FR-PAY-8 · **Bogʻliqlik:** T-561, T-139 · **Bajaruvchi:** Claude
+- Avtomatik eslatma ketgan kuni qoʻlda ikkinchisi ketmaydi (roʻyxatda ham «eslatilgan» turadi); bosqich kaliti kun emas, hisob + bosqich.
+- «Chekni yuborish» va test shabloni ikki marta bosilsa — bitta fayl (`pressKey`, 10 soniya).
+- Navbat (Redis) uzilgan paytdagi xabar hodisa qayta ishlanganda ketadi.
+- Rejalashtirilgan eʼlon roʻyxati yuborish paytida yangilanadi; ham ota-ona, ham oʻquvchi boʻlgan akkauntga toʻgʻri tomon sozlamasi qoʻllanadi.
+- Test natijasi arxivdagi oʻquvchi oilasiga bormaydi.

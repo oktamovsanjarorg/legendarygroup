@@ -1,14 +1,15 @@
 import { Controller, HttpStatus, Inject, Param, Post, Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { Clock } from '@lg/domain';
 import type { FastifyRequest } from 'fastify';
-import { uuidv7 } from 'uuidv7';
 import { Audit } from '../../common/audit/audit.decorator.js';
 import { auditContext } from '../../common/audit/request-context.js';
+import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { RequirePermission } from '../../common/decorators/access.decorators.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { CurrentUser, type RequestUser } from '../auth/index.js';
 import { FilesService } from '../files/index.js';
-import { NotificationsService } from '../notifications/index.js';
+import { NotificationsService, pressKey } from '../notifications/index.js';
 import { PaymentsService } from './payments.service.js';
 import { ReceiptPdfService } from './receipt-pdf.service.js';
 
@@ -25,6 +26,7 @@ export class ReceiptSendController {
     @Inject(ReceiptPdfService) private readonly pdf: ReceiptPdfService,
     @Inject(FilesService) private readonly files: FilesService,
     @Inject(NotificationsService) private readonly notifications: NotificationsService,
+    @Inject(CLOCK_TOKEN) private readonly clock: Clock,
   ) {}
 
   @Post('receipts/:number/send')
@@ -48,7 +50,7 @@ export class ReceiptSendController {
     await this.notifications.notify({
       userId: user.id,
       type: 'report_file',
-      dedupeKey: `receipt-${uuidv7()}`,
+      dedupeKey: pressKey(`receipt-${number}`, user.id, this.clock.now()),
       payload: {
         title: `Chek ${number}`,
         body: '',

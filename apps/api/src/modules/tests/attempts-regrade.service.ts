@@ -2,7 +2,7 @@ import type { NoticeAudience } from '@lg/contracts';
 import { exactScore } from '@lg/domain';
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import { type Database, guardians, studentGuardians, students, type TestRow } from '@lg/db';
-import { and, eq, isNotNull } from 'drizzle-orm';
+import { and, eq, isNotNull, isNull } from 'drizzle-orm';
 import { AuditService, SYSTEM_ACTOR } from '../../common/audit/audit.service.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { NotificationsService } from '../notifications/index.js';
@@ -117,7 +117,7 @@ export class AttemptsRegradeService implements OnModuleInit {
     const [student] = await this.db
       .select({ userId: students.userId, name: students.fullName })
       .from(students)
-      .where(eq(students.id, studentId));
+      .where(and(eq(students.id, studentId), isNull(students.archivedAt)));
     if (!student) return [];
     const parents = await this.db
       .select({ userId: guardians.userId, notify: studentGuardians.notify })

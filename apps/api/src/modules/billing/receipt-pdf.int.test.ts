@@ -10,8 +10,10 @@ import {
   students,
   users,
 } from '@lg/db';
+import type { Clock } from '@lg/domain';
 import { eq } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
 import { expectMoneyInvariants } from '../../test/money-invariants.js';
@@ -147,12 +149,13 @@ describe('PDF Chek va Ommaviy Tekshirish (T-205, FR-PAY-8, BR-19)', () => {
     expect(unlinked.json<{ code: string }>().code).toBe('NO_TELEGRAM');
     const linked = await createUserWithRole(db, 'admin');
     await db.update(users).set({ telegramId: 990002n }).where(eq(users.id, linked));
-    const res = await t.app.inject({
-      method: 'POST',
-      url: `/api/${url}`,
-      headers: { authorization: `Bearer ${await tokenFor(t, db, linked, 'admin')}` },
-    });
-    expect(res.statusCode).toBe(201);
+    const headers = { authorization: `Bearer ${await tokenFor(t, db, linked, 'admin')}` };
+    const press = () => t.app.inject({ method: 'POST', url: `/api/${url}`, headers });
+    // T-634: tez ikki marta bosildi — bot chatiga bitta chek
+    const clock = vi.spyOn(t.app.get<Clock>(CLOCK_TOKEN), 'now').mockReturnValue(new Date());
+    const both = await Promise.all([press(), press()]);
+    clock.mockRestore();
+    expect(both.map((r) => r.statusCode)).toEqual([201, 201]);
     const sent = await db.select().from(notifications).where(eq(notifications.userId, linked));
     expect(sent.map((n) => n.type)).toEqual(['report_file']);
   });

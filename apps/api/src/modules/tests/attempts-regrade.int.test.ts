@@ -20,6 +20,7 @@ import { createRealTestApp, type TestApp } from '../../test/test-app.js';
 import { attachPaper } from '../../test/test-paper.js';
 import type { EventPayloads } from '@lg/contracts';
 import { EventHandlers } from '../outbox/index.js';
+import { TestResultsNotifier } from './test-results-notifier.js';
 
 let t: TestApp;
 let db: Database;
@@ -210,6 +211,23 @@ describe('T-277 qayta baholash (BR-46)', () => {
       expect(await changedSent(id)).toHaveLength(1);
     } finally {
       await mute(true);
+    }
+  });
+
+  it('T-634: arxivdagi oʻquvchining oilasiga ball xabari bormaydi', async () => {
+    const id = await submitted();
+    const { studentId } = (await result(id))!;
+    const archive = (archivedAt: Date | null) =>
+      db.update(students).set({ archivedAt }).where(eq(students.id, studentId));
+    await call('POST', `tests/${id}/publish`, teacher);
+    await call('POST', `tests/${id}/questions/5/void`, teacher);
+    await archive(new Date());
+    try {
+      await deliverKeyChanged(id);
+      expect(await changedSent(id)).toHaveLength(0);
+      expect(await t.app.get(TestResultsNotifier).notifyParents(id)).toBe(0);
+    } finally {
+      await archive(null);
     }
   });
 

@@ -121,7 +121,7 @@ export class DebtorsService {
         this.repo.findLastPaymentsForStudents(studentIds),
         this.repo.countRemindersForStudents(studentIds),
         this.repo.findGuardians(studentIds),
-        this.repo.findManuallyReminded(studentIds, tashkentDayRange(today).start),
+        this.repo.findReminded(studentIds, tashkentDayRange(today).start),
         this.repo.findPendingReceipts(studentIds),
       ]);
 

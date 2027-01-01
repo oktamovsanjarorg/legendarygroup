@@ -87,6 +87,10 @@ export class DebtRemindersService {
     if (!guardian?.userId)
       throw new AppException(HttpStatus.CONFLICT, 'GUARDIAN_TELEGRAM_NOT_LINKED');
 
+    // BR-21: kuniga bitta — bugun avtomatigi ketgan boʻlsa ham
+    const { start } = tashkentDayRange(this.clock.today());
+    if ((await this.repo.findReminded([studentId], start)).has(studentId))
+      throw new AppException(HttpStatus.CONFLICT, 'REMINDER_ALREADY_SENT');
     const sentAt = await this.deliverManual(student, { ...guardian, userId: guardian.userId });
     if (!sentAt) throw new AppException(HttpStatus.CONFLICT, 'REMINDER_ALREADY_SENT');
     const counts = await this.repo.countRemindersForStudents([studentId]);
@@ -196,7 +200,8 @@ export class DebtRemindersService {
       type: 'billing_reminder',
       audience: 'guardian',
       payload: reminderPayload(student, open, today),
-      dedupeKey: `remind:sched:${student.id}:${today}`,
+      // Kalit — bosqich, kun emas: xabar ketib yozuv qolib ketsa, ertaga oʻsha bosqich takrorlanmaydi
+      dedupeKey: `remind:sched:${due.map((d) => `${d.invoice.invoiceId}-${d.type}`).join('-')}`,
       branchId: first.branchId,
     });
     await this.repo.createReminders(
