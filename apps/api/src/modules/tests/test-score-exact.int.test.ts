@@ -10,7 +10,7 @@ import {
 } from '@lg/db';
 import { and, eq, sql } from 'drizzle-orm';
 import ExcelJS from 'exceljs';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { linkParentOnBot } from '../../test/parent-link.js';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
@@ -132,6 +132,9 @@ async function everyView(testId: string) {
 
 const allSame = (views: object, expected: [number, number, number]) =>
   expect(views).toEqual(Object.fromEntries(Object.keys(views).map((k) => [k, expected])));
+
+/** Sanalar 2026-yil oxiriga bogʻlangan — «bugun» muzlatiladi, aks holda yangi oy/yilda yiqiladi. */
+vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-15T10:00:00+05:00') });
 
 beforeAll(async () => {
   t = await createRealTestApp();
