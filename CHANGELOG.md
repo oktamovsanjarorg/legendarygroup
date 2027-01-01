@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.62.3](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.62.2...legendarygroup-v0.62.3) (2027-01-01)
+
+
+### Bug Fixes
+
+* **miniapp:** T-631 tor telefonda «Hisoblanyapti» kesilmaydi ([#511](https://github.com/oktamovsanjarorg/legendarygroup/issues/511)) ([04e6d0b](https://github.com/oktamovsanjarorg/legendarygroup/commit/04e6d0bd25621efd6cecd12271ea93c6bd7842eb))
+
 ## [0.62.2](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.62.1...legendarygroup-v0.62.2) (2027-01-01)
 
 
