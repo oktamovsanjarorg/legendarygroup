@@ -5,6 +5,7 @@ import {
   type Database,
   enrollments,
   groups,
+  groupTeachers,
   lessons,
   notifications,
   seed,
@@ -69,9 +70,9 @@ const alertedFor = async (lessonId: string) =>
       .where(like(notifications.dedupeKey, `att_rem_admin_%_${lessonId}_${DAY}`))
   ).map((r) => r.userId);
 
-const run = async () => {
+const run = async (time = '11:05') => {
   const clock = t.app.get<Clock>(CLOCK_TOKEN);
-  const now = vi.spyOn(clock, 'now').mockReturnValue(tashkentInstant(DAY, '11:05'));
+  const now = vi.spyOn(clock, 'now').mockReturnValue(tashkentInstant(DAY, time));
   const today = vi.spyOn(clock, 'today').mockReturnValue(DAY);
   await t.app.get(UnmarkedLessonsService).sendAttendanceReminders();
   now.mockRestore();
@@ -110,5 +111,37 @@ describe('FR-ATT-5: 2 soatlik ogohlantirish va ustoz-rahbar (Sanjar, 30.12)', ()
     const got = await alertedFor(shared);
     expect(got).toContain(other);
     expect(got).not.toContain(boss);
+  });
+
+  it('T-638: birinchi eslatma yordamchi ustozlarga ham, har biriga bir marta', async () => {
+    const main = await createUserWithRole(db, 'director');
+    const [helper, former, stranger] = await Promise.all([
+      createUserWithRole(db, 'teacher'),
+      createUserWithRole(db, 'teacher'),
+      createUserWithRole(db, 'teacher'),
+    ]);
+    const lessonId = await lessonOf(main, 'Kimyo 3', '14:00');
+    const [l] = await db.select().from(lessons).where(eq(lessons.id, lessonId));
+    const role = 'assistant' as const;
+    await db.insert(groupTeachers).values([
+      { groupId: l!.groupId, teacherId: main, role: 'main', fromDate: '2026-12-01' },
+      { groupId: l!.groupId, teacherId: helper, role, fromDate: '2026-12-01' },
+      // Tayinlovi tugagan yordamchiga bormaydi
+      {
+        groupId: l!.groupId,
+        teacherId: former,
+        role,
+        fromDate: '2026-12-01',
+        toDate: '2026-12-15',
+      },
+    ]);
+    await run('14:40');
+    await run('14:50');
+    const got = await db
+      .select({ userId: notifications.userId })
+      .from(notifications)
+      .where(like(notifications.dedupeKey, `att_rem_teacher_${lessonId}_${DAY}%`));
+    expect(got.map((r) => r.userId).sort()).toEqual([main, helper].sort());
+    expect(got.map((r) => r.userId)).not.toContain(stranger);
   });
 });

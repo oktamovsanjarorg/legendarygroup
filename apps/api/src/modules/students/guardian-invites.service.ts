@@ -58,10 +58,11 @@ export class GuardianInvitesService {
     ctx: AuditContext,
     user: RequestUser,
     studentId: string,
+    ttlDays: number = GUARDIAN_INVITE_TTL_DAYS,
   ): Promise<GuardianInviteResult> {
     await this.scope.assertVisible(user, studentId);
     const token = randomBytes(24).toString('base64url');
-    const expiresAt = new Date(this.clock.now().getTime() + GUARDIAN_INVITE_TTL_DAYS * DAY_MS);
+    const expiresAt = new Date(this.clock.now().getTime() + ttlDays * DAY_MS);
     await this.db.transaction(async (tx) => {
       const [row] = await tx
         .insert(guardianInvites)
