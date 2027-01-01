@@ -2144,3 +2144,8 @@ uzun tushuntirishlar qisqardi; pul va qaytarib boʻlmaydigan ish haqidagi ogohla
 
 - **Sabab:** tasdiqlangan oydan keyin hisob tuzatilsa, boʻshagan pul yangi sana bilan qayta taqsimlanib, foizga yana kirardi; mavjud taqsimotga qoʻshilgani esa eski oyga tushardi. Prodda hali boʻlmagan. **Talablar:** BR-24, BR-27 · **Bogʻliqlik:** T-537 · **Bajaruvchi:** Claude
 - `payment_allocation_moves` — taqsimotning har oʻzgarishi kuni bilan (oʻzgarmas, trigger yozadi). «Yigʻilgan pul» bazasi shundan; storno qoidasi oʻzgarmadi.
+
+### ✅ T-639 · Testlar roʻyxati: «12/13 ball yozilgan» (tekshiruv, 2027-01-01)
+
+- **Talablar:** FR-TST-1 · **Bogʻliqlik:** T-535 · **Bajaruvchi:** Claude
+- Oddiy test oluvchilari test kunidagi aʼzolar: keyin kelgan oʻquvchi sanalmaydi, ochilgan roʻyxat bilan son bir xil. Onlayn test oʻzgarmadi.

@@ -72,6 +72,26 @@ describe('T-535 test bir nechta guruhga (FR-TST-1)', () => {
     expect(list.find((i) => i.id === test.id)).toMatchObject({ audience: 3, submitted: 0 });
   });
 
+  it('T-639: oddiy testda keyin kelgan oʻquvchi sanalmaydi, keyin ketgani sanaladi', async () => {
+    const res = await w.call('POST', 'tests', w.teacher.token, {
+      groupId: w.g1,
+      title: 'Qogʻoz test',
+      date: dayAt(-3),
+      maxScore: 100,
+    });
+    expect(res.statusCode, res.body).toBe(201);
+    const { id } = res.json<{ id: string }>();
+    const count = async () =>
+      (await w.call('GET', 'tests/mine', w.teacher.token))
+        .json<TeacherTestItem[]>()
+        .find((i) => i.id === id)?.audience;
+    const before = await count();
+    await w.student('Testdan Keyin', [w.g1], dayAt(-1));
+    expect(await count()).toBe(before);
+    await w.student('Test Kuni', [w.g1], dayAt(-3));
+    expect(await count()).toBe((before ?? 0) + 1);
+  });
+
   it('guruhga keyin qoʻshilgan oʻquvchi ochiq testni koʻradi va ishlay oladi', async () => {
     const test = await created(w.teacher.token, { targets: { groupIds: [w.g1], studentIds: [] } });
     const late = await w.student('Kech Qoʻshilgan', [w.g1], dayAt(0));
