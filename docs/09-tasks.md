@@ -2144,3 +2144,8 @@ uzun tushuntirishlar qisqardi; pul va qaytarib boʻlmaydigan ish haqidagi ogohla
 
 - **Sabab:** tasdiqlangan oydan keyin hisob tuzatilsa, boʻshagan pul yangi sana bilan qayta taqsimlanib, foizga yana kirardi; mavjud taqsimotga qoʻshilgani esa eski oyga tushardi. Prodda hali boʻlmagan. **Talablar:** BR-24, BR-27 · **Bogʻliqlik:** T-537 · **Bajaruvchi:** Claude
 - `payment_allocation_moves` — taqsimotning har oʻzgarishi kuni bilan (oʻzgarmas, trigger yozadi). «Yigʻilgan pul» bazasi shundan; storno qoidasi oʻzgarmadi.
+
+### ✅ T-637 · Oʻquvchini butunlay oʻchirish yoʻli olib tashlandi (maslahat, 2027-01-01)
+
+- **Sabab:** tugmasi T-568 da olingan, lekin `DELETE /students/:id` ochiq, «Oʻquvchini oʻchirish» almashtirgichi hech narsa qilmasdi. **Talablar:** FR-STU-6 · **Qaror:** Q-124 bekor · **Bajaruvchi:** Claude
+- Yoʻl, xizmat va `student.delete` ruxsati yoʻq; arxivlash va arxivdan chiqarish oʻzgarmadi. Eski audit yozuvi nomi bilan koʻrinaveradi.
