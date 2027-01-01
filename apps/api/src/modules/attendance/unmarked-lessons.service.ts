@@ -88,28 +88,14 @@ export class UnmarkedLessonsService {
     let teacherReminders = 0;
     let adminReminders = 0;
     const admins = await this.repo.findAdminUsers();
+    const assistants = unmarked.length > 0 ? await this.repo.findAssistants(today) : [];
 
     for (const lesson of unmarked) {
       const lessonStartTime = tashkentInstant(lesson.date, lesson.startTime);
       const minutesPassed = Math.floor((now.getTime() - lessonStartTime.getTime()) / 60000);
 
-      if (lesson.teacherId && minutesPassed >= remindAfter && minutesPassed < ADMIN_AFTER_MIN) {
-        await this.notifications.notify({
-          userId: lesson.teacherId,
-          type: 'announcement',
-          audience: 'staff',
-          payload: {
-            title: texts.teacherTitle,
-            message: fill(texts.teacherBody, {
-              group: lesson.groupName,
-              min: String(minutesPassed),
-            }),
-            appLink: `att_${lesson.lessonId}`,
-          },
-          dedupeKey: `att_rem_teacher_${lesson.lessonId}_${lesson.date}`,
-        });
-        teacherReminders += 1;
-      }
+      if (minutesPassed >= remindAfter && minutesPassed < ADMIN_AFTER_MIN)
+        teacherReminders += await this.remindTeachers(lesson, assistants, minutesPassed);
 
       if (minutesPassed >= ADMIN_AFTER_MIN) {
         for (const admin of escalationTo(admins, lesson.teacherId)) {
@@ -132,5 +118,42 @@ export class UnmarkedLessonsService {
     }
 
     return { teacherReminders, adminReminders };
+  }
+
+  /** Dars ustozi va guruh yordamchilari: belgilay oladigan hammaga bittadan (T-638). */
+  private async remindTeachers(
+    lesson: {
+      lessonId: string;
+      groupId: string;
+      groupName: string;
+      teacherId: string | null;
+      date: string;
+    },
+    assistants: readonly { groupId: string; userId: string }[],
+    minutesPassed: number,
+  ): Promise<number> {
+    const helpers = assistants
+      .filter((a) => a.groupId === lesson.groupId && a.userId !== lesson.teacherId)
+      .map((a) => a.userId);
+    const key = `att_rem_teacher_${lesson.lessonId}_${lesson.date}`;
+    const targets = [
+      ...(lesson.teacherId ? [{ userId: lesson.teacherId, dedupeKey: key }] : []),
+      ...helpers.map((userId) => ({ userId, dedupeKey: `${key}_${userId}` })),
+    ];
+    for (const to of targets)
+      await this.notifications.notify({
+        ...to,
+        type: 'announcement',
+        audience: 'staff',
+        payload: {
+          title: texts.teacherTitle,
+          message: fill(texts.teacherBody, {
+            group: lesson.groupName,
+            min: String(minutesPassed),
+          }),
+          appLink: `att_${lesson.lessonId}`,
+        },
+      });
+    return targets.length;
   }
 }

@@ -1,5 +1,9 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import type { SendInviteSheetRequest, SendInviteSheetResult } from '@lg/contracts';
+import {
+  INVITE_CARD_TTL_DAYS,
+  type SendInviteSheetRequest,
+  type SendInviteSheetResult,
+} from '@lg/contracts';
 import { type Database, enrollments, students } from '@lg/db';
 import type { Clock } from '@lg/domain';
 import { formatDateShort, inviteSheetMessages as m } from '@lg/i18n';
@@ -131,8 +135,8 @@ export class InviteSheetService {
     for (const r of rows.sort((a, b) => a.name.localeCompare(b.name))) {
       const { url, expiresAt } =
         kind === 'guardian'
-          ? await this.guardians.create(ctx, user, r.id)
-          : await this.joins.createForStudent(ctx, user, r.id);
+          ? await this.guardians.create(ctx, user, r.id, INVITE_CARD_TTL_DAYS)
+          : await this.joins.createForStudent(ctx, user, r.id, INVITE_CARD_TTL_DAYS);
       out.push({ name: r.name, hint: sheetHint[kind](expiresAt), url, expiresAt });
     }
     return out;

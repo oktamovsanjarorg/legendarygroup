@@ -31,7 +31,7 @@ Har bir talab ID'ga ega (`FR-<modul>-<raqam>`). Vazifalar ([09-tasks.md](09-task
 - **FR-STU-4** Lid (potensial o'quvchi) ro'yxati: sinov darsi, holat (yangi / qo'ng'iroq qilindi / sinovga keldi / yozildi / rad etdi). Konversiya statistikasi.
 - **FR-STU-5** Qidiruv: ism, telefon, guruh bo'yicha; filtrlar (qarzdor, faol, arxiv).
 - **FR-STU-7** Taklif havolasi va QR (Q-147): oʻquvchining oʻzi, ota-onasi va butun guruh uchun; oʻquvchi qoʻshilgan zahoti va keyin kartada. Kattalashtirish, yuborish, nusxa, chop etish. Raqami bazadagi bilan bir xil boʻlsa — oʻzi ulanadi, boʻlmasa xodim bitta bosishda tasdiqlaydi. Havola bor har joyda QR ham boʻladi.
-- **FR-STU-6** O'quvchi odatda arxivlanadi (soft delete); arxivlangan o'quvchi ro'yxatlarda ko'rinmaydi (faqat «Arxiv» filtri). ⚠️ Arxivdagi, pul tarixi (hisob, to'lov, ledger, chek so'rovi, eslatma) yo'q o'quvchini Director butunlay o'chira oladi (`student.delete`, Q-124); pul tarixi bo'lsa — o'chirilmaydi, arxivda qoladi. **2026-12-29 (egasi, T-568):** ilovada «Butunlay o'chirish» tugmasi yo'q — hech narsa butunlay o'chmaydi, faqat arxivga; «Arxivdan chiqarish» qoladi.
+- **FR-STU-6** O'quvchi odatda arxivlanadi (soft delete); arxivlangan o'quvchi ro'yxatlarda ko'rinmaydi (faqat «Arxiv» filtri). **2026-12-29 (egasi, T-568):** hech narsa butunlay o'chmaydi, faqat arxivga; «Arxivdan chiqarish» qoladi. Server yo'li va `student.delete` ruxsati ham olib tashlangan (T-637).
   Arxivga o'tgan yoki o'chirilgan yozuvlar «Arxiv» sahifasida ko'rinadi va qaytariladi (T-605).
   Guruhda turgan (chiqish sanasi bugundan keyin yoki yoʻq) oʻquvchi arxivlanmaydi — avval guruhdan chiqariladi (Q-93).
 
@@ -41,7 +41,7 @@ Har bir talab ID'ga ega (`FR-<modul>-<raqam>`). Vazifalar ([09-tasks.md](09-task
 - **FR-ATT-2** Standart holat "keldi" — ustoz faqat istisnolarni bosadi (tezlik uchun).
 - **FR-ATT-3** Davomat saqlangach, "kelmadi" va "kech qoldi" (≥ 15 daq, sozlanadi — BR-10) bo'yicha ota-onaga bot xabari — 3 daqiqalik tuzatish oynasidan keyin, jami ≤ 5 daqiqa (BR-31). Oyna sozlamada 1–30 daqiqa (Q-107): uzunroq oyna — Direktor tanlovi, standart 3 daqiqa maqsadga mos.
 - **FR-ATT-4** Davomatni tahrirlash: ustoz — dars kunidan keyin 3 kungacha (shu oy ichida, BR-30); keyin Admin/Director. Sabab ixtiyoriy, har tuzatish audit'ga yoziladi (T-537).
-- **FR-ATT-5** Dars boshlanganidan 30 daqiqa o'tib davomat belgilanmasa — ustozga eslatma, 2 soatdan keyin — Admin'ga. 2 soatlik ogohlantirish dars ustozining o'ziga bormaydi (u rahbar bo'lsa ham); botda boshqa rahbar bo'lmasa — boradi (T-587).
+- **FR-ATT-5** Dars boshlanganidan 30 daqiqa o'tib davomat belgilanmasa — dars ustoziga va guruhning amaldagi yordamchi ustozlariga eslatma (T-638), 2 soatdan keyin — Admin'ga. 2 soatlik ogohlantirish dars ustozining o'ziga bormaydi (u rahbar bo'lsa ham); botda boshqa rahbar bo'lmasa — boradi (T-587).
 - **FR-ATT-6** Offline chidamlilik: internet uzilsa, Mini App davomatni lokal saqlaydi va tarmoq qaytganda yuboradi (idempotent kalit bilan).
 - **FR-ATT-7** Ota-ona yoki oʻquvchining oʻzi dars boshlanguncha «Darsga kelolmayman» deb sana va sababini aytadi (Mini App bosh ekrani; bot: /kelolmayman va «🤒 Darsga kelolmayman» tugmasi) → ustoz ro'yxatida «Sababli» oʻzi chiqadi.
 - **FR-ATT-8** Kelmagan oʻquvchidan sababi soʻraladi va xodimga koʻrinadi (BR-31a).

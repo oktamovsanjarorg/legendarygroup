@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.62.9](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.62.8...legendarygroup-v0.62.9) (2027-01-01)
+
+
+### Bug Fixes
+
+* **reports:** T-638 hisobot, davomat eslatmasi va QR karta yoʻqolmaydi ([#522](https://github.com/oktamovsanjarorg/legendarygroup/issues/522)) ([c4248d9](https://github.com/oktamovsanjarorg/legendarygroup/commit/c4248d9146f7647e59b6f72c240b5d9622b94268))
+
+## [0.62.8](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.62.7...legendarygroup-v0.62.8) (2027-01-01)
+
+
+### Bug Fixes
+
+* **students:** T-637 oʻquvchini butunlay oʻchirish yoʻli olib tashlandi ([#521](https://github.com/oktamovsanjarorg/legendarygroup/issues/521)) ([3605701](https://github.com/oktamovsanjarorg/legendarygroup/commit/36057014de9389ce262573427967089b325b2000))
+
+## [0.62.7](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.62.6...legendarygroup-v0.62.7) (2027-01-01)
+
+
+### Bug Fixes
+
+* **payroll:** T-636 ustoz foizi bir puldan ikki marta hisoblanmaydi ([#519](https://github.com/oktamovsanjarorg/legendarygroup/issues/519)) ([3de377a](https://github.com/oktamovsanjarorg/legendarygroup/commit/3de377a7acbe98f73ba9bb0b915317765636d177))
+
 ## [0.62.6](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.62.5...legendarygroup-v0.62.6) (2027-01-01)
 
 

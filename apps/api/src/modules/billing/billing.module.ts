@@ -60,13 +60,11 @@ import { DateRebillService } from './date-rebill.service.js';
 import { EnrollmentRemoveController } from './enrollment-remove.controller.js';
 import { EnrollmentArchive } from './enrollment.archive.js';
 import { EnrollmentRemoveService } from './enrollment-remove.service.js';
-import { StudentDeleteController } from './student-delete.controller.js';
 import { DebtWriteOffController } from './debt-write-off.controller.js';
 import { DebtWriteOffRepository } from './debt-write-off.repository.js';
 import { DebtWriteOffService } from './debt-write-off.service.js';
 import { CoverageAccountRepository } from './coverage-account.repository.js';
 import { PaymentCoverageService } from './payment-coverage.service.js';
-import { StudentDeleteService } from './student-delete.service.js';
 
 import { GroupPaymentsController } from './group-payments.controller.js';
 import { GroupPaymentsService } from './group-payments.service.js';
@@ -93,7 +91,6 @@ import { StudentBalancesService } from './student-balances.service.js';
     StudentBillingSetupController,
     EnrollmentRemoveController,
     DateCorrectionController,
-    StudentDeleteController,
     DebtWriteOffController,
     ReceiptSendController,
   ],
@@ -147,7 +144,6 @@ import { StudentBalancesService } from './student-balances.service.js';
     DateCorrectionRepository,
     DateRebillService,
     DateCorrectionService,
-    StudentDeleteService,
   ],
   exports: [
     PaymentSubjectService,

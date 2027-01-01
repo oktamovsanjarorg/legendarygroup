@@ -15,7 +15,7 @@ const today = formatDateToYmd(new Date());
 const start = addDays(today, -30);
 
 const call = (
-  method: 'GET' | 'POST',
+  method: 'GET' | 'POST' | 'DELETE',
   url: string,
   payload?: object,
   role: RoleCode | null = 'admin',
@@ -68,6 +68,13 @@ describe('Arxivlash va faol guruh (FR-STU-6, Q-93)', () => {
     const enr = await idOf('enrollments', { studentId: id, groupId, startDate: start });
     await call('POST', `enrollments/${enr}/end`, { endDate: addDays(today, 10), reason: 'left' });
     expect((await call('POST', `students/${id}/archive`)).statusCode).toBe(409);
+  });
+
+  it('T-637: butunlay oʻchirish yoʻli yoʻq — arxivdagi oʻquvchi Director soʻrovida ham qoladi', async () => {
+    const id = await idOf('students', { fullName: 'Qoladigan Testov' });
+    expect((await call('POST', `students/${id}/archive`)).statusCode).toBe(200);
+    expect((await call('DELETE', `students/${id}`, undefined, 'director')).statusCode).toBe(404);
+    expect((await call('GET', `students/${id}`, undefined, 'director')).statusCode).toBe(200);
   });
 
   it('guruhsiz oʻquvchi — arxivlanadi', async () => {

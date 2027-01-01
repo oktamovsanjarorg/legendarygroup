@@ -12,6 +12,7 @@ import {
   closeDb,
   createDb,
   type Database,
+  guardianInvites,
   joinInvites,
   notifications,
   seed,
@@ -356,6 +357,16 @@ describe('T-558: chop etish (PDF bot chatiga)', () => {
     });
     expect((await send({ groupId, kind: 'student' })).count).toBeGreaterThan(1);
     expect((await send({ groupId, kind: 'guardian' })).count).toBeGreaterThan(1);
+    // T-638: qogʻozdagi shaxsiy karta 60 kun, ekrandagi havola — avvalgidek 7 kun
+    const days = async (table: typeof joinInvites | typeof guardianInvites) =>
+      (await db.select().from(table).where(eq(table.studentId, s.id))).map((i) =>
+        Math.round((i.expiresAt.getTime() - i.createdAt.getTime()) / 86_400_000),
+      );
+    expect(new Set([...(await days(joinInvites)), ...(await days(guardianInvites))])).toEqual(
+      new Set([60]),
+    );
+    await api('POST', `students/${s.id}/guardian-invite`, admin);
+    expect((await days(guardianInvites)).sort()).toContain(7);
     const before = await openGroup(groupId);
     expect((await send({ groupId, kind: 'group' })).count).toBe(1);
     // Chop etish guruh havolasini almashtirmaydi

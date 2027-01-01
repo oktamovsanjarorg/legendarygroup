@@ -70,7 +70,6 @@ export const staffPeopleMessages = {
       myPay: 'Oʻz oyligini koʻrish',
       studentView: 'Oʻquvchilarni koʻrish',
       studentManage: 'Qoʻshish, koʻchirish, muzlatish',
-      studentDelete: 'Oʻquvchini oʻchirish',
       leads: 'Qiziqqanlar',
       groups: 'Guruh va jadval',
       lessons: 'Dars koʻchirish, bekor qilish',

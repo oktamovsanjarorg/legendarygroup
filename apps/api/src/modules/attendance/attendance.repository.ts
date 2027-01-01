@@ -7,6 +7,7 @@ import {
   enrollmentFreezes,
   enrollments,
   groups,
+  groupTeachers,
   guardians,
   lessons,
   type NewAttendanceRow,
@@ -213,6 +214,22 @@ export class AttendanceRepository {
       .where(and(...conds))
       .groupBy(lessons.id, groups.id, courses.id, users.id)
       .orderBy(desc(lessons.date), desc(lessons.startTime));
+  }
+
+  /** Shu kuni guruhga biriktirilgan yordamchi ustozlar: ular ham davomat belgilay oladi. */
+  async findAssistants(date: string): Promise<{ groupId: string; userId: string }[]> {
+    return this.db
+      .selectDistinct({ groupId: groupTeachers.groupId, userId: groupTeachers.teacherId })
+      .from(groupTeachers)
+      .innerJoin(users, eq(users.id, groupTeachers.teacherId))
+      .where(
+        and(
+          eq(groupTeachers.role, 'assistant'),
+          eq(users.status, 'active'),
+          lte(groupTeachers.fromDate, date),
+          or(isNull(groupTeachers.toDate), gte(groupTeachers.toDate, date)),
+        ),
+      );
   }
 
   async findAdminUsers() {

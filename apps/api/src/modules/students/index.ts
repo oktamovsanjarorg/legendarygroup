@@ -2,7 +2,6 @@ export * from './students.module.js';
 export * from './student-scope.service.js';
 export * from './students-query.service.js';
 export * from './students.service.js';
-export * from './student-purge.service.js';
 export type { Removed } from './enrollment-restore.js';
 export * from './enrollments.service.js';
 export * from './enrollment-dates.service.js';

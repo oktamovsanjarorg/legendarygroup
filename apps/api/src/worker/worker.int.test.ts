@@ -159,14 +159,15 @@ describe('Cron (T-005)', () => {
     expect(schedulers.every((s) => s.tz === 'Asia/Tashkent')).toBe(true);
   });
 
-  it('FR-RPT-3: oylik hisobot 20:00 → 18:00 — eski ish Redisʼda qolmaydi', async () => {
+  it('FR-RPT-3: oylik hisobot 20:00 → 18:00–21:00 — eski ish Redisʼda qolmaydi', async () => {
     const queue = svc(QueueService).queue(QUEUES.cron);
     const mine = (await queue.getJobSchedulers()).filter((s) => s.key === MONTHLY);
-    expect(mine.map((s) => s.pattern)).toEqual(['0 18 28-31 * *']);
+    expect(mine.map((s) => s.pattern)).toEqual(['0 18-21 28-31 * *']);
     const delayed = (await queue.getDelayed()).filter((j) => j.name === MONTHLY);
     expect(delayed).toHaveLength(1);
     const at = new Date(delayed[0]!.timestamp + delayed[0]!.delay + 5 * 3_600_000);
-    expect(at.getUTCHours()).toBe(18); // Toshkent = UTC+5
+    // Toshkent = UTC+5; 21:00 gacha qayta tekshiruv (T-638)
+    expect([18, 19, 20, 21]).toContain(at.getUTCHours());
   });
 });
 

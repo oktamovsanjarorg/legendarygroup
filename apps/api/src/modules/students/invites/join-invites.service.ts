@@ -56,6 +56,7 @@ export class JoinInvitesService {
     ctx: AuditContext,
     user: RequestUser,
     studentId: string,
+    ttlDays: number = JOIN_INVITE_TTL_DAYS,
   ): Promise<StudentInviteResult> {
     assertStaff(user);
     await this.studentScope.assertVisible(user, studentId);
@@ -66,7 +67,7 @@ export class JoinInvitesService {
     if (!s || s.archivedAt) throw new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND');
     if (s.userId) throw new AppException(HttpStatus.CONFLICT, 'STUDENT_TELEGRAM_LINKED');
     const token = randomToken();
-    const expiresAt = this.expiry();
+    const expiresAt = this.expiry(ttlDays);
     await this.db.transaction(async (tx) => {
       const id = uuidv7();
       await tx.insert(joinInvites).values({
@@ -207,8 +208,8 @@ export class JoinInvitesService {
     return this.env.get('JWT_ACCESS_SECRET');
   }
 
-  private expiry(): Date {
-    return new Date(this.clock.now().getTime() + JOIN_INVITE_TTL_DAYS * DAY_MS);
+  private expiry(ttlDays: number = JOIN_INVITE_TTL_DAYS): Date {
+    return new Date(this.clock.now().getTime() + ttlDays * DAY_MS);
   }
 
   private alive(i: JoinInviteRow): boolean {

@@ -54,7 +54,6 @@ import { StudentIntakeService } from './student-intake.service.js';
 import { StudentsService } from './students.service.js';
 import { StudentLeaveController } from './student-leave.controller.js';
 import { StudentLeaveService } from './student-leave.service.js';
-import { StudentPurgeService } from './student-purge.service.js';
 import { StudentTeacherCodesController } from './teacher-codes/student-teacher-codes.controller.js';
 import { StudentTeacherCodesService } from './teacher-codes/student-teacher-codes.service.js';
 import { TeacherCodeAssigner } from './teacher-codes/teacher-code-assigner.service.js';
@@ -97,7 +96,6 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     StudentsService,
     StaffViewService,
     StudentLeaveService,
-    StudentPurgeService,
     StudentIntakeService,
     StudentsQueryService,
     StudentGuardiansService,
@@ -136,7 +134,6 @@ import { TeacherCodesService } from './teacher-codes/teacher-codes.service.js';
     EnrollmentsQueryService,
     EnrollmentsService,
     EnrollmentDatesService,
-    StudentPurgeService,
     TeacherCodesService,
   ],
 })

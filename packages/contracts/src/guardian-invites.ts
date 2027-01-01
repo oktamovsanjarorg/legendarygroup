@@ -2,6 +2,11 @@ import { z } from 'zod';
 
 /** T-222: ota-ona taklif havolasi 7 kun amal qiladi, bir martalik. */
 export const GUARDIAN_INVITE_TTL_DAYS = 7;
+/**
+ * T-638: chop etilgan shaxsiy karta (ota-ona, oʻquvchi) 60 kun ishlaydi — qogʻoz oʻquvchi bilan uyga
+ * boradi, 7 kunda ulgurilmaydi. Bir martalikligicha; oxirgi kuni kartaning oʻzida yozilgan.
+ */
+export const INVITE_CARD_TTL_DAYS = 60;
 /** `/start gi_<token>` — Telegram start parametri (≤ 64 belgi, `[A-Za-z0-9_-]`). */
 export const GUARDIAN_INVITE_START_PREFIX = 'gi_';
 export const GuardianInviteToken = z.string().regex(/^[A-Za-z0-9_-]{32}$/);

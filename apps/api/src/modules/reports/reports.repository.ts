@@ -40,11 +40,6 @@ export class ReportsRepository {
     @Inject(ReportsRevenueRepository) private readonly revenueRepo: ReportsRevenueRepository,
   ) {}
 
-  /** Tungi rejimda materialized view'ni yangilaydi (AC: T-501) */
-  async refreshMaterializedViews(): Promise<void> {
-    await this.db.execute(sql`REFRESH MATERIALIZED VIEW mv_monthly_revenue;`);
-  }
-
   /** 1. Daromad hisoboti (sof, davr va kesim bo'yicha). */
   getRevenueReport(
     branchId: string,
