@@ -2096,3 +2096,8 @@ keyin kerak boʻlsa qaytadi. Eski havolalar bosh sahifaga ochiladi; `/tickets` �
 Har rolga koʻpi bilan 8 ish: menyudagi nomi, bitta gap va sahifani ochadigan tugma (MS-34, W-36).
 Birinchi kirishdagi tanishtiruv — bitta ekran, veb-panel tanishtiruvi olib tashlandi. Ikki qatordan
 uzun tushuntirishlar qisqardi; pul va qaytarib boʻlmaydigan ish haqidagi ogohlantirishlar qoldi.
+
+### ✅ T-629 · Botdagi Excel xabari: farqning sababi tushunarli (egasi, 2027-01-01)
+
+- **Sabab:** «Faylda boshqacha yozilgan» qatoridan ustoz nima farq qilishini va nima qilishni tushunmagan. **Talablar:** FR-GRD-4, BR-35 · **Bogʻliqlik:** T-586 · **Bajaruvchi:** Claude
+- Bitta qator oʻrniga sababi boʻyicha ikkita (ism yoki titul kodi), qavsda fayldagi yozuv. Moslashtirish, saqlash, tugmalar va ilova ekrani oʻzgarmadi.
