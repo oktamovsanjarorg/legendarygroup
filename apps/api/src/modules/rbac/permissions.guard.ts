@@ -10,6 +10,7 @@ import { Reflector } from '@nestjs/core';
 import type { Permission } from '@lg/contracts';
 import type { FastifyRequest } from 'fastify';
 import {
+  ANY_PERMISSION_KEY,
   AUTHENTICATED_KEY,
   CENTER_WIDE_KEY,
   PARENT_LOCK_KEY,
@@ -56,8 +57,11 @@ export class PermissionsGuard implements CanActivate {
       throw new AppException(HttpStatus.FORBIDDEN, 'FORBIDDEN');
     }
     const granted = await this.permissions.forUser(user.id, user.role, user.pv);
-    if (!required.every((p) => granted.has(p)))
-      throw new AppException(HttpStatus.FORBIDDEN, 'FORBIDDEN');
+    const any = this.reflector.getAllAndOverride<boolean>(ANY_PERMISSION_KEY, targets);
+    const allowed = any
+      ? required.some((p) => granted.has(p))
+      : required.every((p) => granted.has(p));
+    if (!allowed) throw new AppException(HttpStatus.FORBIDDEN, 'FORBIDDEN');
     const centerWide = this.reflector.getAllAndOverride<boolean>(CENTER_WIDE_KEY, targets);
     if (centerWide && user.role !== 'director' && user.role !== 'admin')
       throw new AppException(HttpStatus.FORBIDDEN, 'FORBIDDEN');

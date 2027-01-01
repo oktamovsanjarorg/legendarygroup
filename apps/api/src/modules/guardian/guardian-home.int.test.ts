@@ -118,7 +118,9 @@ describe('T-260 GET /guardian/home (MG-01)', () => {
     await call('PUT', `tests/${testId}/key`, teacher, { text: 'abcda' });
     await attachPaper(db, testId);
     await call('POST', `tests/${testId}/open`, teacher);
-    const gen = await call('POST', 'billing/invoices/generate', admin, { period: '2026-12' });
+    const gen = await call('POST', 'billing/invoices/generate', tokens.get('director')!, {
+      period: '2026-12',
+    });
     expect(gen.statusCode).toBeLessThan(300);
     await submit(testId, childId, 'abcda');
     await submit(testId, otherId, 'abxxx');
