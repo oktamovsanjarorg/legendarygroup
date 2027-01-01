@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.62.5](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.62.4...legendarygroup-v0.62.5) (2027-01-01)
+
+
+### Bug Fixes
+
+* **billing:** T-633 kech muzlatish va takror qaytarishda pul yoʻqolmaydi ([#515](https://github.com/oktamovsanjarorg/legendarygroup/issues/515)) ([86e54df](https://github.com/oktamovsanjarorg/legendarygroup/commit/86e54df07f53f7a97302422acc51dd372cd28cd5))
+
 ## [0.62.4](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.62.3...legendarygroup-v0.62.4) (2027-01-01)
 
 
