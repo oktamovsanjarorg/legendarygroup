@@ -307,6 +307,14 @@ describe('Ustozni ulash (T-101) va Ota-ona onboarding (T-110)', () => {
     expect(calls.map((c) => c.payload['text'])).toEqual([botMessages.staffInvite.conflict]);
   });
 
+  it('T-632: Telegram farzandning oʻziniki — «havolani ota-onangizga yuboring»', async () => {
+    const api = fakeApi();
+    api.shareGuardianContact = async () => ({ result: 'own_phone' });
+    const { bot, calls } = setup(undefined, api);
+    await bot.handleUpdate(contact('+998901112233'));
+    expect(calls.map((c) => c.payload['text'])).toEqual([botMessages.guardianInvite.ownPhone]);
+  });
+
   it('farzandi roʻyxatsiz ota-ona — matn i18n dan', async () => {
     const api = fakeApi();
     api.shareGuardianContact = async () => ({

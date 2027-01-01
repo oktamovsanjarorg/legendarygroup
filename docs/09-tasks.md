@@ -2111,3 +2111,8 @@ uzun tushuntirishlar qisqardi; pul va qaytarib boʻlmaydigan ish haqidagi ogohla
 
 - **Sabab:** «Oyligim» → «Oldingi oylar»da 320 px ekranda «Hisoblany» boʻlib kesilardi. **Talablar:** 11-ux §5 · **Bogʻliqlik:** T-557 · **Bajaruvchi:** Claude
 - Roʻyxat qatorining izohi sigʻmasa keyingi qatorga oʻtadi (`ListItem`); summa «Oyligim» kartasidagi kabi birliksiz.
+
+### ✅ T-632 · Oʻquvchi oʻziga oʻzi ota-ona boʻlib ulanmaydi (kod tekshiruvi, 2027-01-01)
+
+- **Sabab:** oʻquvchi ota-ona havolasini oʻz Telegramida ochsa yoki raqamini ulashsa, oʻziga ota-ona boʻlib qolardi (prodda 6 ta): qarz va «kelmadi» xabari bolaga borgan, baho qulfi ochilgan. **Talablar:** BR-52, FR-AUTH-1 · **Bogʻliqlik:** T-222, T-231 · **Bajaruvchi:** Claude
+- Uchala yoʻlda bitta tekshiruv (`ownStudentOf`): Telegram shu oʻquvchiniki boʻlsa — ulanmaydi, havola sarflanmaydi. Mavjud 6 tasi oʻzgarmaydi — xodim soʻrab chiqadi.

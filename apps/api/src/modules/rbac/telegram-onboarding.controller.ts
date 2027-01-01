@@ -65,7 +65,10 @@ export class TelegramOnboardingController {
       username: who.username,
       createRequest: body.createRequest,
     });
-    const linked = ['guardian_linked', 'already_linked', 'staff_linked'].includes(g.result);
+    // `own_phone` (T-632): odam oʻquvchi sifatida allaqachon ulangan — ilova shunday ochiladi
+    const linked = ['guardian_linked', 'already_linked', 'staff_linked', 'own_phone'].includes(
+      g.result,
+    );
     if (linked) return { result: 'linked' };
     // T-229: topilmasa — Mini App ism bilan `POST /auth/telegram/join` (oʻquvchi / T-231 oila)
     if (g.result === 'request_created' || g.result === 'pending_approval')

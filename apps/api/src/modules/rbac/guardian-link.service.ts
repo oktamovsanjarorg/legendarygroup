@@ -23,6 +23,7 @@ import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { OutboxService } from '../outbox/index.js';
 import { normalizePhone } from './staff-link.service.js';
+import { ownStudentOf } from './own-student.js';
 import { claimGuardianTelegram } from './telegram-claim.js';
 
 /**
@@ -98,13 +99,15 @@ export class GuardianLinkService {
     return { status: 'not_registered' };
   }
 
-  private async hasChildren(tx: Transaction, guardianId: string): Promise<boolean> {
-    const [link] = await tx
-      .select({ id: studentGuardians.studentId })
+  private async childrenOf(
+    tx: Transaction,
+    guardianId: string,
+  ): Promise<{ id: string; fullName: string }[]> {
+    return tx
+      .select({ id: students.id, fullName: students.fullName })
       .from(studentGuardians)
-      .where(eq(studentGuardians.guardianId, guardianId))
-      .limit(1);
-    return link !== undefined;
+      .innerJoin(students, eq(students.id, studentGuardians.studentId))
+      .where(eq(studentGuardians.guardianId, guardianId));
   }
 
   private async hasPendingJoin(telegramId: bigint): Promise<boolean> {
@@ -131,8 +134,11 @@ export class GuardianLinkService {
 
       // T-236: farzandi yoʻq ota-ona yozuvi (uzilgan/eski) — ota-ona emas: boʻsh panel ochilmasin,
       // odam oʻquvchi oqimiga (T-229) oʻtadi
-      if (!existingGuardian || !(await this.hasChildren(tx, existingGuardian.id)))
-        return this.unknownPhone(tx, input, phone);
+      const children = existingGuardian ? await this.childrenOf(tx, existingGuardian.id) : [];
+      if (!existingGuardian || children.length === 0) return this.unknownPhone(tx, input, phone);
+
+      const childIds = children.map((c) => c.id);
+      if (await ownStudentOf(tx, input.telegramId, childIds)) return { result: 'own_phone' };
 
       const userId = await claimGuardianTelegram(tx, {
         guardian: { ...existingGuardian, phone },
@@ -156,12 +162,6 @@ export class GuardianLinkService {
           ),
         );
 
-      const studentList = await tx
-        .select({ id: students.id, fullName: students.fullName })
-        .from(studentGuardians)
-        .innerJoin(students, eq(students.id, studentGuardians.studentId))
-        .where(eq(studentGuardians.guardianId, existingGuardian.id));
-
       await this.audit.record(
         { actorId: userId, actorRole: 'guardian', ip: null, userAgent: null, requestId: null },
         { action: 'guardian.telegram_linked', entity: 'guardian', entityId: existingGuardian.id },
@@ -171,7 +171,7 @@ export class GuardianLinkService {
       return {
         result: 'guardian_linked',
         fullName: existingGuardian.fullName,
-        students: studentList,
+        students: children,
       };
     });
   }

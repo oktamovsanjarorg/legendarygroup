@@ -24,7 +24,7 @@ import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { EnvService } from '../../config/env.service.js';
 import type { RequestUser } from '../auth/index.js';
-import { claimGuardianTelegram, normalizePhone } from '../rbac/index.js';
+import { claimGuardianTelegram, normalizePhone, ownStudentOf } from '../rbac/index.js';
 import { ensurePrimary, findOrCreateGuardian } from './guardian-links.js';
 import { StudentScopeService } from './student-scope.service.js';
 import { typedPhoneAllowed } from './typed-phone.js';
@@ -101,6 +101,8 @@ export class GuardianInvitesService {
         // T-231: farzandga ota-ona raqami yozilgan boʻlishi mumkin — raqam oʻquvchiniki deb
         // faqat u shu raqam bilan botga ulangan boʻlsa hisoblanadi
         if (student.phone === phone && student.userId !== null) return { result: 'own_phone' };
+        // T-632: raqam boshqa boʻlsa ham Telegram oʻquvchining oʻziniki boʻlishi mumkin
+        if (await ownStudentOf(tx, input.telegramId, [student.id])) return { result: 'own_phone' };
         const verified = input.phoneVerified !== false;
         const who = { phone, studentId: student.id, telegramId: input.telegramId };
         if (!verified && !(await typedPhoneAllowed(tx, who))) return { result: 'phone_taken' };
