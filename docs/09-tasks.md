@@ -2123,3 +2123,8 @@ uzun tushuntirishlar qisqardi; pul va qaytarib boʻlmaydigan ish haqidagi ogohla
 - Yopilgan oydan boshlangan muzlatish rad etiladi, kalendarda ham tanlanmaydi (ilgari puli jimgina qaytmasdi).
 - Qaytarishda ham `Idempotency-Key` majburiy; sahifa qayta ochilsa yoki soʻrov qayta tasdiqlansa — bitta qaytarish.
 - Toʻlov va uning auditi bitta tranzaksiyada. Oylik hisob oʻquvchi holatini qulf ostida oʻqiydi.
+
+### ✅ T-636 · Ustoz foizi bir puldan ikki marta hisoblanmaydi (kod tekshiruvi, 2027-01-01)
+
+- **Sabab:** tasdiqlangan oydan keyin hisob tuzatilsa, boʻshagan pul yangi sana bilan qayta taqsimlanib, foizga yana kirardi; mavjud taqsimotga qoʻshilgani esa eski oyga tushardi. Prodda hali boʻlmagan. **Talablar:** BR-24, BR-27 · **Bogʻliqlik:** T-537 · **Bajaruvchi:** Claude
+- `payment_allocation_moves` — taqsimotning har oʻzgarishi kuni bilan (oʻzgarmas, trigger yozadi). «Yigʻilgan pul» bazasi shundan; storno qoidasi oʻzgarmadi.
