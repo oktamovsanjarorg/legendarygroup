@@ -62,6 +62,13 @@ const accept = async (token: string, phone: string, telegramId = tg) =>
     })
   ).json<BotGuardianInviteAcceptResult>();
 
+/** Ulangan oʻquvchi akkauntining raqami (Telegram'niki). */
+const setAccountPhone = (phone: string) =>
+  db
+    .update(users)
+    .set({ phone })
+    .where(eq(users.telegramId, tg + 100n));
+
 beforeAll(async () => {
   t = await createRealTestApp();
   await seed(t.db.url, { withTestDirector: false });
@@ -184,6 +191,40 @@ describe('T-222: ota-ona havola orqali ulanadi', () => {
   it('botga ulangan oʻquvchining oʻz raqami → own_phone', async () => {
     const token = await invite(tokens.get('admin')!);
     expect((await accept(token, '+998932220001', tg + 3n)).result).toBe('own_phone');
+  });
+
+  it('T-632 (BR-52): oʻquvchi oʻz Telegramidan, kartadagidan boshqa raqam bilan → own_phone', async () => {
+    const token = await invite(studentToken);
+    // Prod'dagi holat: akkaunt raqami — Telegram'niki, kartadagi raqam — boshqa
+    await setAccountPhone('+998932220077');
+    expect((await accept(token, '+998932220077', tg + 100n)).result).toBe('own_phone');
+    // Kartada raqam yoʻq
+    await db.update(students).set({ phone: null }).where(eq(students.id, ownId));
+    expect((await accept(token, '+998932220077', tg + 100n)).result).toBe('own_phone');
+    await db.update(students).set({ phone: '+998932220001' }).where(eq(students.id, ownId));
+    expect(
+      await db.select().from(guardians).where(eq(guardians.phone, '+998932220077')),
+    ).toHaveLength(0);
+    // Havola sarflanmaydi — haqiqiy ota-ona ulanadi
+    expect((await accept(token, '+998932220079', tg + 6n)).result).toBe('linked');
+  });
+
+  it('T-632: oʻquvchi ota-onasining raqamini ulashsa ham oʻziga ota-ona boʻlmaydi', async () => {
+    const phone = '+998932220078';
+    await setAccountPhone(phone);
+    const [g] = await db.insert(guardians).values({ fullName: 'Ona', phone }).returning();
+    await db
+      .insert(studentGuardians)
+      .values({ studentId: ownId, guardianId: g!.id, relation: 'mother', isPrimary: false });
+    const res = await t.app.inject({
+      method: 'POST',
+      url: '/internal/guardian/contact',
+      headers: { 'x-internal-token': TEST_ENV.INTERNAL_API_TOKEN },
+      payload: { telegramId: String(tg + 100n), phone, fullName: 'Taklif Bola' },
+    });
+    expect(res.json<{ result: string }>().result).toBe('own_phone');
+    const [after] = await db.select().from(guardians).where(eq(guardians.id, g!.id));
+    expect(after?.userId).toBeNull();
   });
 
   it('T-231: botga ulanmagan oʻquvchiga ota-ona raqami yozilgan → ota-ona ulanadi', async () => {
