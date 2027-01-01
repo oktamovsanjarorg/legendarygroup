@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.62.6](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.62.5...legendarygroup-v0.62.6) (2027-01-01)
+
+
+### Bug Fixes
+
+* **notifications:** T-634 xabarlar takrorlanmaydi va yoʻqolmaydi ([6864758](https://github.com/oktamovsanjarorg/legendarygroup/commit/6864758bc66701eedb93eec4caad3d3fec31b54e))
+* **rbac:** T-635 har amal oʻz ruxsati bilan, chek auditga bir marta ([#518](https://github.com/oktamovsanjarorg/legendarygroup/issues/518)) ([6864758](https://github.com/oktamovsanjarorg/legendarygroup/commit/6864758bc66701eedb93eec4caad3d3fec31b54e))
+
 ## [0.62.5](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.62.4...legendarygroup-v0.62.5) (2027-01-01)
 
 
