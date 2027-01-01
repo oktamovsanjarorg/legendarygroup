@@ -14,6 +14,7 @@ export * from './join-invites.js';
 export * from './enrollments.js';
 export * from './lessons.js';
 export * from './leads.js';
+export * from './allocation-moves.js';
 export * from './billing.js';
 export * from './approvals.js';
 export * from './attendance.js';

@@ -79,6 +79,8 @@ export class PayrollMetricsRepository {
   /**
    * BR-24: shu oyda (Toshkent) ustoz guruhlariga taqsimlangan to'lovlar — taqsimlangan kun
    * bo'yicha (Q-104): oldindan to'langan avans keyingi oylarda hisobga tushganda ham sanaladi.
+   * Taqsimot emas, uning harakatlari qo'shiladi (T-636): hisob tuzatilib bo'shagan pul o'sha kuni
+   * ayriladi, qayta qo'llangani qo'shiladi — bir pul ikki oyda sanalmaydi, o'tgan oy o'zgarmaydi.
    * Shu oy oxirigacha storno qilingan to'lov hisobga olinmaydi; oldingi oyda taqsimlangani shu
    * oyda storno qilinsa — shu oy bazasidan ayriladi (yopilgan hisob o'zgarmaydi, BR-27).
    */
@@ -90,24 +92,21 @@ export class PayrollMetricsRepository {
     const to = sql`(${days.to}::date::timestamp AT TIME ZONE 'Asia/Tashkent')`;
     const teacherOwns = sql`EXISTS (
       SELECT 1 FROM group_teachers gt
-      WHERE gt.group_id = e.group_id AND gt.teacher_id = ${teacherId} AND gt.role = 'main'
-        AND gt.from_date <= (pa.created_at AT TIME ZONE 'Asia/Tashkent')::date
-        AND (gt.to_date IS NULL OR gt.to_date >= (pa.created_at AT TIME ZONE 'Asia/Tashkent')::date)
-    ) ${scopeSql(sql`e.group_id`, days.scope)}`;
-    const allocations = sql`payment_allocations pa
-      JOIN payments p ON p.id = pa.payment_id
-      JOIN invoice_lines il ON il.id = pa.invoice_line_id
-      JOIN enrollments e ON e.id = il.enrollment_id`;
+      WHERE gt.group_id = m.group_id AND gt.teacher_id = ${teacherId} AND gt.role = 'main'
+        AND gt.from_date <= (m.created_at AT TIME ZONE 'Asia/Tashkent')::date
+        AND (gt.to_date IS NULL OR gt.to_date >= (m.created_at AT TIME ZONE 'Asia/Tashkent')::date)
+    ) ${scopeSql(sql`m.group_id`, days.scope)}`;
     const rows = await this.db.execute<{ total: string }>(sql`
       SELECT (
-        COALESCE((SELECT sum(pa.amount) FROM ${allocations}
-          WHERE pa.created_at >= ${from} AND pa.created_at < ${to} AND ${teacherOwns}
-            AND NOT EXISTS (SELECT 1 FROM payments r WHERE r.reversal_of = p.id AND r.paid_at < ${monthEnd})
+        COALESCE((SELECT sum(m.amount) FROM payment_allocation_moves m
+          WHERE m.created_at >= ${from} AND m.created_at < ${to} AND ${teacherOwns}
+            AND NOT EXISTS (SELECT 1 FROM payments r
+              WHERE r.reversal_of = m.payment_id AND r.paid_at < ${monthEnd})
         ), 0)
-        - COALESCE((SELECT sum(pa.amount) FROM ${allocations}
-          JOIN payments r ON r.reversal_of = p.id
+        - COALESCE((SELECT sum(m.amount) FROM payment_allocation_moves m
+          JOIN payments r ON r.reversal_of = m.payment_id
           WHERE r.paid_at >= ${from} AND r.paid_at < ${to}
-            AND pa.created_at < ${monthStart} AND ${teacherOwns}
+            AND m.created_at < ${monthStart} AND ${teacherOwns}
         ), 0)
       )::text AS total
     `);
