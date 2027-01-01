@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.62.10](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.62.9...legendarygroup-v0.62.10) (2027-01-01)
+
+
+### Bug Fixes
+
+* **tests:** T-639 testdan keyin kelgan oʻquvchi sanalmaydi ([#524](https://github.com/oktamovsanjarorg/legendarygroup/issues/524)) ([4cac048](https://github.com/oktamovsanjarorg/legendarygroup/commit/4cac0481345cb283e8f3fd4851208bcfc7b994e2))
+
 ## [0.62.9](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.62.8...legendarygroup-v0.62.9) (2027-01-01)
 
 
