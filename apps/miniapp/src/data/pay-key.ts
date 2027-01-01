@@ -13,6 +13,9 @@ export function payKey(studentId: string): string {
   return key;
 }
 
+/** Qaytarish ham shunday: sahifa qayta ochilsa kalit oʻsha — pul ikki marta qaytmaydi. */
+export const refundKeyOf = (studentId: string): string => `refund:${studentId}`;
+
 export const dropPayKey = (studentId: string): void => void keys.delete(studentId);
 
 /** Javob kelmadi (internet, server) — toʻlov yozilgan-yozilmagani nomaʼlum: oʻsha kalit bilan qayta. */

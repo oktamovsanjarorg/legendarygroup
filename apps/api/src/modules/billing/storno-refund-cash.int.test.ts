@@ -5,6 +5,7 @@ import {
   closeDb,
   createDb,
   type Database,
+  idempotencyKeys,
   ledgerEntries,
   payments,
   receiptCancellations,
@@ -185,6 +186,7 @@ describe('Storno, Refund va Kassa Yopish (T-209, FR-PAY-9, 10, BR-16, 17)', () =
         amount: '10000000',
         method: 'cash',
         reason: 'Avans yoʻq',
+        idempotencyKey: 'storno-test-refund-0',
       });
       expect(res.statusCode).toBe(409);
       expect(res.json<{ code: string }>().code).toBe('REFUND_EXCEEDS_ADVANCE');
@@ -203,6 +205,7 @@ describe('Storno, Refund va Kassa Yopish (T-209, FR-PAY-9, 10, BR-16, 17)', () =
         amount: '10000000',
         method: 'cash',
         reason: 'Oʻqish toʻxtatilgani sababli qoldiq qaytarildi',
+        idempotencyKey: 'storno-test-refund-1',
       });
       expect(res.statusCode).toBe(201);
 
@@ -213,6 +216,38 @@ describe('Storno, Refund va Kassa Yopish (T-209, FR-PAY-9, 10, BR-16, 17)', () =
       const refEntry = ledgers.find((l) => l.entryType === 'refund');
       expect(refEntry).toBeDefined();
       expect(refEntry!.amount).toBe(10000000n);
+    });
+
+    it('T-633 (BR-11): kalitsiz qaytarish yozilmaydi; takror kalit — oʻsha qaytarish', async () => {
+      const student = (
+        await call('POST', 'students', 'admin', { fullName: 'Takror Qaytarma' })
+      ).json<{ id: string }>().id;
+      await call('POST', 'billing/payments', 'admin', {
+        studentId: student,
+        amount: '900000',
+        method: 'cash',
+        idempotencyKey: 'storno-test-pay-4',
+      });
+      const body = { studentId: student, amount: '100000', method: 'cash', reason: 'Qoldiq' };
+      const noKey = await call('POST', 'billing/payments/refund', 'director', body);
+      expect([noKey.statusCode, noKey.json<{ code: string }>().code]).toEqual([
+        400,
+        'IDEMPOTENCY_KEY_REQUIRED',
+      ]);
+      const send = (amount = '100000') =>
+        call('POST', 'billing/payments/refund', 'director', {
+          ...body,
+          amount,
+          idempotencyKey: 'storno-test-refund-2',
+        });
+      const first = (await send()).json<{ refundId: string }>().refundId;
+      // Interceptor yozuvi eskirgan (24 soatdan keyin) — himoya toʻlov jadvalining oʻzida
+      await db.delete(idempotencyKeys);
+      expect((await send()).json<{ refundId: string }>().refundId).toBe(first);
+      await db.delete(idempotencyKeys);
+      expect((await send('200000')).json<{ code: string }>().code).toBe('IDEMPOTENCY_CONFLICT');
+      const rows = await db.select().from(payments).where(eq(payments.studentId, student));
+      expect(rows.filter((r) => r.amount < 0n)).toHaveLength(1);
     });
 
     it('T-165: pul qaytarilgan avans toʻlovini storno qilib boʻlmaydi (409) — qaytarilgan pul toʻlovsiz qolardi', async () => {

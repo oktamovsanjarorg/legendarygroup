@@ -44,7 +44,9 @@ export class ApprovalExecutor {
         return;
       }
       case 'refund': {
-        await this.stornoCash.refundPayment(RefundPayloadSchema.parse(raw), director, ctx);
+        // Qaytarish o'z tranzaksiyasida yoziladi: qaror yozilmay qolib qayta tasdiqlansa ham bitta
+        const p = { ...RefundPayloadSchema.parse(raw), idempotencyKey: `approval:${req.id}` };
+        await this.stornoCash.refundPayment(p, director, ctx);
         return;
       }
       case 'attendance_edit': {

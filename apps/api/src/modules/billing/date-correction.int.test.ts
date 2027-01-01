@@ -4,6 +4,7 @@ import {
   closeDb,
   createDb,
   type Database,
+  enrollmentFreezes,
   enrollments,
   invoiceLines,
   invoices,
@@ -136,6 +137,11 @@ const lineOf = async (enrollmentId: string, period = DEC) =>
   )[0]?.amount;
 const row = async (id: string) =>
   (await db.select().from(enrollments).where(eq(enrollments.id, id)))[0]!;
+/** Noyabrda kiritilgan muzlatish (yopilgan oyga endi API orqali yozilmaydi — BR-9). */
+const freezeNov = (enrollmentId: string) =>
+  db
+    .insert(enrollmentFreezes)
+    .values({ enrollmentId, fromDate: `${NOV}-01`, toDate: `${NOV}-14`, reason: 'Kasallik' });
 const open = (startDate: string): Dates => ({ startDate, endDate: null });
 
 beforeAll(async () => {
@@ -403,11 +409,7 @@ describe('T-537: guruh almashgan, muzlatilgan', () => {
   it('BR-9 muzlatish krediti yangi oynaga moslanadi va qaytadi', async () => {
     const j = await idOf('students', { fullName: 'Muzlagan Testov' });
     const e = await idOf('enrollments', { studentId: j, groupId: g.c, startDate: `${NOV}-01` });
-    await call('POST', `enrollments/${e}/freezes`, {
-      from: `${NOV}-01`,
-      to: `${NOV}-14`,
-      reason: 'Kasallik',
-    });
+    await freezeNov(e);
     await generate(NOV!);
     await generate(DEC!);
     // Noyabr 10 darsdan 6 tasi muzlatilgan: dekabrdan 300 000 kredit
@@ -428,8 +430,7 @@ describe('T-539: ikki guruh — kredit ikki marta berilmaydi (BR-5, BR-9, BR-51)
     const at = { studentId: s, startDate: `${NOV}-01` };
     const a = await idOf('enrollments', { ...at, groupId: g.a });
     const b = await idOf('enrollments', { ...at, groupId: g.b });
-    const freeze = { from: `${NOV}-01`, to: `${NOV}-14`, reason: 'Kasallik' };
-    await call('POST', `enrollments/${a}/freezes`, freeze);
+    await freezeNov(a);
     await generate(NOV!);
     await idOf(`enrollments/${a}/end`, { endDate: `${NOV}-25`, reason: 'left', note: null });
     await generate(DEC!);

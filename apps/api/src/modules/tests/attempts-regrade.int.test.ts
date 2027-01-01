@@ -229,6 +229,8 @@ describe('T-277 qayta baholash (BR-46)', () => {
     } finally {
       await archive(null);
     }
+    // Nazorat: arxivda boʻlmasa — boradi
+    expect(await t.app.get(TestResultsNotifier).notifyParents(id)).toBeGreaterThan(0);
   });
 
   it("ball o'zgarmasa: test_results versiyasi oshmaydi, audit va xabar yo'q; noto'g'ri savol raqami 400", async () => {

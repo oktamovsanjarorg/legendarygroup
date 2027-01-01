@@ -24,6 +24,8 @@ export type PaymentAction =
       method: PaymentMethod;
       reason: string;
       direct: boolean;
+      /** BR-11: oyna ochiq turganda bitta — qayta bosish ikkinchi marta qaytarmaydi. */
+      key: string;
     };
 
 /**
@@ -47,9 +49,11 @@ function send(a: PaymentAction): Promise<unknown> {
     });
   }
   const body = { studentId: a.studentId, amount: a.amount, method: a.method, reason: a.reason };
-  if (a.direct) return api.request('/billing/payments/refund', { method: 'POST', body });
+  const headers = { 'idempotency-key': a.key };
+  if (a.direct) return api.request('/billing/payments/refund', { method: 'POST', body, headers });
   return api.request('/approvals', {
     method: 'POST',
+    headers,
     body: { type: 'refund', payload: body, reason: a.reason },
   });
 }

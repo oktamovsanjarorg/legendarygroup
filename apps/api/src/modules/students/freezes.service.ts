@@ -40,6 +40,9 @@ export class FreezesService {
     try {
       return await this.db.transaction(async (tx) => {
         const e = await this.enrollments.lock(tx, enrollmentId);
+        // BR-9: kredit oy yopilganda bir marta hisoblanadi — yopilgan oyniki qaytmay qolardi
+        if (input.from.slice(0, 7) < this.clock.today().slice(0, 7))
+          throw new AppException(HttpStatus.CONFLICT, 'FREEZE_MONTH_CLOSED');
         const others = await this.freezesOf(tx, enrollmentId);
         const error = validateFreeze(enrollmentSpan(e), others.map(freezeSpan), input);
         if (error) throw new AppException(HttpStatus.CONFLICT, error);

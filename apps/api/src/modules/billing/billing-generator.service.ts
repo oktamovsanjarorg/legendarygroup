@@ -19,6 +19,13 @@ export interface GenerateResult {
   totalAmount: string;
 }
 
+/** Hisob oyi: `YYYY-MM` va uning birinchi/oxirgi kuni. */
+interface BillingMonth {
+  period: string;
+  start: string;
+  end: string;
+}
+
 /** Ledger: o'qish — `invoice` (+brutto) va kredit bo'lsa `credit` (−kredit); jarima — `penalty`. */
 export function ledgerFor(
   studentId: string,
@@ -56,25 +63,33 @@ export class BillingGeneratorService {
     const { monthStart, monthEnd } = this.calculateMonthDates(period);
     const dueDate = customDueDate ?? (await this.settings.dueDateOf(period));
 
-    const enrollmentsList = await this.repo.findActiveEnrollmentsForMonth(monthStart, monthEnd);
-    const studentLinesMap = await this.prepareLinesByStudent(
-      enrollmentsList,
-      monthStart,
-      monthEnd,
-      period,
-    );
-    // BR-2 1-qadam: o'tgan oy yopiladi (kredit, jarima). Xato bo'lsa — 2-qadam (invoice) yo'q.
+    const month = { start: monthStart, end: monthEnd, period };
+    const active = await this.repo.findActiveEnrollmentsForMonth(monthStart, monthEnd);
     const billed = await this.repo.billedEnrollments(period);
-    for (const [studentId, lines] of studentLinesMap) {
-      const done = billed.get(studentId);
-      const missing = done ? lines.filter((l) => !done.has(l.enrollmentId)) : lines;
-      const scope = done ? 'own' : 'student';
-      if (missing.length === 0) studentLinesMap.delete(studentId);
-      else
-        studentLinesMap.set(studentId, await this.adjusted(studentId, period, missing, { scope }));
-    }
+    const pending = active.filter((e) => !billed.get(e.studentId)?.has(e.enrollmentId));
+    const students = [...new Set(pending.map((e) => e.studentId))];
+    return this.persistInvoices(month, dueDate, { students, billed });
+  }
 
-    return this.persistInvoices(period, dueDate, studentLinesMap);
+  /**
+   * Yoziladigan qatorlar — o'quvchi qulfi ostida o'qiladi: ro'yxat olingandan keyin guruhdan chiqqan
+   * yoki chegirmasi o'zgargan o'quvchiga eski holat bo'yicha yozilmaydi. BR-2 1-qadam shu yerda:
+   * o'tgan oy yopiladi (kredit, jarima); xato bo'lsa — tranzaksiya qaytadi, hech kimga hisob yo'q.
+   */
+  private async plan(
+    tx: Transaction,
+    studentId: string,
+    month: BillingMonth,
+    done: ReadonlySet<string> | undefined,
+  ): Promise<PreparedLine[]> {
+    const one = { studentId, tx };
+    const active = await this.repo.findActiveEnrollmentsForMonth(month.start, month.end, one);
+    const lines: PreparedLine[] = [];
+    for (const e of active)
+      if (!done?.has(e.enrollmentId)) lines.push(await enrollmentLine(this.repo, e, month));
+    if (lines.length === 0) return [];
+    const scope = done ? 'own' : 'student';
+    return this.adjusted(studentId, month.period, lines, { scope, tx });
   }
 
   /**
@@ -104,24 +119,6 @@ export class BillingGeneratorService {
     return { monthStart, monthEnd };
   }
 
-  private async prepareLinesByStudent(
-    enrollmentsList: ActiveEnrollmentInfo[],
-    monthStart: string,
-    monthEnd: string,
-    period: string,
-  ): Promise<Map<string, PreparedLine[]>> {
-    const studentLinesMap = new Map<string, PreparedLine[]>();
-
-    for (const enrollment of enrollmentsList) {
-      const line = await this.calculateEnrollmentLine(enrollment, monthStart, monthEnd, period);
-      const existing = studentLinesMap.get(enrollment.studentId) ?? [];
-      existing.push(line);
-      studentLinesMap.set(enrollment.studentId, existing);
-    }
-
-    return studentLinesMap;
-  }
-
   /** BR-3 (kelgan sana bo'yicha) va doimiy chegirma; Q-95 handler ham ishlatadi. */
   async calculateEnrollmentLine(
     enrollment: ActiveEnrollmentInfo,
@@ -133,16 +130,19 @@ export class BillingGeneratorService {
   }
 
   private async persistInvoices(
-    period: string,
+    month: BillingMonth,
     dueDate: string,
-    studentLinesMap: Map<string, PreparedLine[]>,
+    of: { students: readonly string[]; billed: ReadonlyMap<string, ReadonlySet<string>> },
   ): Promise<GenerateResult> {
+    const { period } = month;
     let invoicesCreated = 0;
     let linesCreated = 0;
     let totalAmount = 0n;
 
     await this.db.transaction(async (tx) => {
-      for (const [studentId, lines] of studentLinesMap) {
+      for (const studentId of of.students) {
+        await this.balance.lockStudent(tx, studentId);
+        const lines = await this.plan(tx, studentId, month, of.billed.get(studentId));
         const saved = await this.persistStudent(tx, { studentId, period, dueDate }, lines);
         if (!saved) continue;
         if (saved.created) invoicesCreated++;
@@ -170,7 +170,6 @@ export class BillingGeneratorService {
     planned: readonly PreparedLine[],
   ): Promise<{ created: boolean; lines: number; total: bigint } | null> {
     const { studentId } = at;
-    await this.balance.lockStudent(tx, studentId);
     const existing = await this.repo.findInvoiceByStudentAndPeriod(tx, studentId, at.period);
     const lines: PreparedLine[] = [];
     for (const l of planned)

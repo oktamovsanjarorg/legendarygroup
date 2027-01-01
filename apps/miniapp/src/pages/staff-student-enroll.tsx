@@ -211,13 +211,15 @@ function Freeze(p: { e: EnrollmentDto; student: string; onDone: () => void }) {
     to: '',
   });
   const preview = useFreezePreview(e.id, range.from, range.to);
+  // Yopilgan oyga muzlatish yozilmaydi (BR-9) — kalendarda ham tanlanmaydi
+  const monthStart = `${today.slice(0, 7)}-01`;
   return (
     <>
       <ErrorNotice error={call.error ?? preview.error} />
       <FreezeView
         student={p.student}
         group={e.group.name}
-        minDate={e.startDate}
+        minDate={e.startDate > monthStart ? e.startDate : monthStart}
         today={today}
         range={range}
         preview={preview.data}

@@ -71,6 +71,11 @@ export class StornoCashRepository {
     return row;
   }
 
+  async findByIdempotencyKey(key: string, tx: Transaction): Promise<PaymentRow | undefined> {
+    const [row] = await tx.select().from(payments).where(eq(payments.idempotencyKey, key));
+    return row;
+  }
+
   async findReversalOf(paymentId: string, tx: Transaction): Promise<PaymentRow | undefined> {
     const [row] = await tx.select().from(payments).where(eq(payments.reversalOf, paymentId));
     return row;
