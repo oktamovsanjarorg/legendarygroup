@@ -151,7 +151,10 @@ export class TestTargetsRepository {
     return rows.map((r) => ({ ...r, code: Number(r.code) }));
   }
 
-  /** Har test uchun oluvchilar soni (roʻyxat — N+1 siz); ikki guruhdagi oʻquvchi — bir marta. */
+  /**
+   * Har test uchun oluvchilar soni (roʻyxat — N+1 siz); ikki guruhdagi oʻquvchi — bir marta. Oddiy
+   * test — oʻz kunidagi aʼzolar (`receiveWindow`): keyin kelgan oʻquvchi «12/13»da sanalmaydi (T-639).
+   */
   async audienceCounts(
     testIds: readonly string[],
     window: Window,
@@ -159,11 +162,17 @@ export class TestTargetsRepository {
   ): Promise<Map<string, number>> {
     if (testIds.length === 0) return new Map();
     const tt = alias(testTargets, 'tt_');
+    const day = (online: string) =>
+      sql`case when ${tests.mode} = 'online' then ${online}::date else ${tests.date} end`;
+    const member = and(
+      lte(enrollments.startDate, day(window.to)),
+      or(isNull(enrollments.endDate), gte(enrollments.endDate, day(window.from))),
+    );
     const rows = await this.db
       .select({ testId: tt.testId, n: countDistinct(students.id) })
       .from(tt)
       .innerJoin(tests, eq(tests.id, tt.testId))
-      .leftJoin(enrollments, and(eq(enrollments.groupId, tt.groupId), memberIn(window)))
+      .leftJoin(enrollments, and(eq(enrollments.groupId, tt.groupId), member))
       .innerJoin(
         students,
         and(

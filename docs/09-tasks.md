@@ -2157,3 +2157,8 @@ uzun tushuntirishlar qisqardi; pul va qaytarib boʻlmaydigan ish haqidagi ogohla
 - Davomat eslatmasi guruhning amaldagi yordamchi ustozlariga ham boradi, har biriga bittadan.
 - Chop etilgan shaxsiy QR karta 60 kun ishlaydi (bir martalikligicha); ekrandagi havola va guruh havolasi — 7 kun.
 - Hech kim oʻqimaydigan `mv_monthly_revenue` tungi yangilanishi olib tashlandi (jadval qoldi). Oylik tiklash sinovi `@lg/contracts` yigʻilmagani uchun yiqilardi.
+
+### ✅ T-639 · Testlar roʻyxati: «12/13 ball yozilgan» (tekshiruv, 2027-01-01)
+
+- **Talablar:** FR-TST-1 · **Bogʻliqlik:** T-535 · **Bajaruvchi:** Claude
+- Oddiy test oluvchilari test kunidagi aʼzolar: keyin kelgan oʻquvchi sanalmaydi, ochilgan roʻyxat bilan son bir xil. Onlayn test oʻzgarmadi.
