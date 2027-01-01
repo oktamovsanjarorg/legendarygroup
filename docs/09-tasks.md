@@ -2111,3 +2111,10 @@ uzun tushuntirishlar qisqardi; pul va qaytarib boʻlmaydigan ish haqidagi ogohla
 
 - **Sabab:** «Oyligim» → «Oldingi oylar»da 320 px ekranda «Hisoblany» boʻlib kesilardi. **Talablar:** 11-ux §5 · **Bogʻliqlik:** T-557 · **Bajaruvchi:** Claude
 - Roʻyxat qatorining izohi sigʻmasa keyingi qatorga oʻtadi (`ListItem`); summa «Oyligim» kartasidagi kabi birliksiz.
+
+### ✅ T-633 · Pul: kech muzlatish, takror qaytarish, izsiz toʻlov (kod tekshiruvi, 2027-01-01)
+
+- **Talablar:** BR-2, BR-9, BR-11, BR-17 · **Bogʻliqlik:** T-203, T-119 · **Bajaruvchi:** Claude
+- Yopilgan oydan boshlangan muzlatish rad etiladi, kalendarda ham tanlanmaydi (ilgari puli jimgina qaytmasdi).
+- Qaytarishda ham `Idempotency-Key` majburiy; sahifa qayta ochilsa yoki soʻrov qayta tasdiqlansa — bitta qaytarish.
+- Toʻlov va uning auditi bitta tranzaksiyada. Oylik hisob oʻquvchi holatini qulf ostida oʻqiydi.
