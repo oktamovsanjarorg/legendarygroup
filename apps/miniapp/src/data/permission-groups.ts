@@ -5,7 +5,7 @@ import { type PermissionRow, toggleCall } from './staff-people.js';
 /** Ruxsatlar sahifasining boʻlimlari va almashtirgichlari (tartibi — ekrandagi tartib). */
 export const PERMISSION_SECTIONS = {
   money: ['pay', 'balances', 'reverse', 'discount', 'expense', 'finance', 'payroll', 'myPay'],
-  students: ['studentView', 'studentManage', 'studentDelete', 'leads'],
+  students: ['studentView', 'studentManage', 'leads'],
   lessons: ['groups', 'lessons', 'attendance', 'grades', 'results'],
   messages: ['announce', 'chat'],
   control: ['staff', 'settings', 'control'],
@@ -33,7 +33,6 @@ export const TOGGLE_OF: Record<Permission, ToggleKey | null> = {
   'payroll.view_own': 'myPay',
   'student.view': 'studentView',
   'student.manage': 'studentManage',
-  'student.delete': 'studentDelete',
   'lead.manage': 'leads',
   'group.view': 'groups',
   'group.manage': 'groups',

@@ -31,7 +31,7 @@ Har bir talab ID'ga ega (`FR-<modul>-<raqam>`). Vazifalar ([09-tasks.md](09-task
 - **FR-STU-4** Lid (potensial o'quvchi) ro'yxati: sinov darsi, holat (yangi / qo'ng'iroq qilindi / sinovga keldi / yozildi / rad etdi). Konversiya statistikasi.
 - **FR-STU-5** Qidiruv: ism, telefon, guruh bo'yicha; filtrlar (qarzdor, faol, arxiv).
 - **FR-STU-7** Taklif havolasi va QR (Q-147): oʻquvchining oʻzi, ota-onasi va butun guruh uchun; oʻquvchi qoʻshilgan zahoti va keyin kartada. Kattalashtirish, yuborish, nusxa, chop etish. Raqami bazadagi bilan bir xil boʻlsa — oʻzi ulanadi, boʻlmasa xodim bitta bosishda tasdiqlaydi. Havola bor har joyda QR ham boʻladi.
-- **FR-STU-6** O'quvchi odatda arxivlanadi (soft delete); arxivlangan o'quvchi ro'yxatlarda ko'rinmaydi (faqat «Arxiv» filtri). ⚠️ Arxivdagi, pul tarixi (hisob, to'lov, ledger, chek so'rovi, eslatma) yo'q o'quvchini Director butunlay o'chira oladi (`student.delete`, Q-124); pul tarixi bo'lsa — o'chirilmaydi, arxivda qoladi. **2026-12-29 (egasi, T-568):** ilovada «Butunlay o'chirish» tugmasi yo'q — hech narsa butunlay o'chmaydi, faqat arxivga; «Arxivdan chiqarish» qoladi.
+- **FR-STU-6** O'quvchi odatda arxivlanadi (soft delete); arxivlangan o'quvchi ro'yxatlarda ko'rinmaydi (faqat «Arxiv» filtri). **2026-12-29 (egasi, T-568):** hech narsa butunlay o'chmaydi, faqat arxivga; «Arxivdan chiqarish» qoladi. Server yo'li va `student.delete` ruxsati ham olib tashlangan (T-637).
   Arxivga o'tgan yoki o'chirilgan yozuvlar «Arxiv» sahifasida ko'rinadi va qaytariladi (T-605).
   Guruhda turgan (chiqish sanasi bugundan keyin yoki yoʻq) oʻquvchi arxivlanmaydi — avval guruhdan chiqariladi (Q-93).
 

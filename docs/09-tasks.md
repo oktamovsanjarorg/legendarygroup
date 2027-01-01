@@ -2132,3 +2132,8 @@ uzun tushuntirishlar qisqardi; pul va qaytarib boʻlmaydigan ish haqidagi ogohla
 - Navbat (Redis) uzilgan paytdagi xabar hodisa qayta ishlanganda ketadi.
 - Rejalashtirilgan eʼlon roʻyxati yuborish paytida yangilanadi; ham ota-ona, ham oʻquvchi boʻlgan akkauntga toʻgʻri tomon sozlamasi qoʻllanadi.
 - Test natijasi arxivdagi oʻquvchi oilasiga bormaydi.
+
+### ✅ T-637 · Oʻquvchini butunlay oʻchirish yoʻli olib tashlandi (maslahat, 2027-01-01)
+
+- **Sabab:** tugmasi T-568 da olingan, lekin `DELETE /students/:id` ochiq, «Oʻquvchini oʻchirish» almashtirgichi hech narsa qilmasdi. **Talablar:** FR-STU-6 · **Qaror:** Q-124 bekor · **Bajaruvchi:** Claude
+- Yoʻl, xizmat va `student.delete` ruxsati yoʻq; arxivlash va arxivdan chiqarish oʻzgarmadi. Eski audit yozuvi nomi bilan koʻrinaveradi.
