@@ -2106,3 +2106,8 @@ uzun tushuntirishlar qisqardi; pul va qaytarib boʻlmaydigan ish haqidagi ogohla
 
 - **Sabab:** «Bugun»da bloklagan 3 ta, sahifada 5 ta; keyin xabari yetgan odamlar ham turgan. **Talablar:** FR-RPT-6 · **Bogʻliqlik:** T-523 · **Bajaruvchi:** Claude
 - «Bloklagan» — faqat hozir bloklagan (`bot_blocked_at`), soni «Bugun» katagi bilan bir xil. Keyin boshqa xabari yetgan odam roʻyxatda yoʻq (yozuv bazada qoladi; W-22 ham shu roʻyxatdan oʻqiydi). Bloklaganga qayta yuborish yoʻq. Har qatorda kimning ota-onasi va guruhi.
+
+### ✅ T-631 · Tor telefonda «Hisoblanyapti» kesilmaydi (qayta tekshiruv, 2027-01-01)
+
+- **Sabab:** «Oyligim» → «Oldingi oylar»da 320 px ekranda «Hisoblany» boʻlib kesilardi. **Talablar:** 11-ux §5 · **Bogʻliqlik:** T-557 · **Bajaruvchi:** Claude
+- Roʻyxat qatorining izohi sigʻmasa keyingi qatorga oʻtadi (`ListItem`); summa «Oyligim» kartasidagi kabi birliksiz.

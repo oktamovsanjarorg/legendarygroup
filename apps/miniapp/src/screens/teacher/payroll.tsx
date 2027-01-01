@@ -106,7 +106,9 @@ function Past({
           }
           title={`${capitalize(monthName(m.period))}${m.period.startsWith(year) ? '' : `, ${m.period.slice(0, 4)}`}`}
           subtitle={capitalize(t.staffPayroll.stateNames[m.state])}
-          after={<MoneyText amount={m.total} className="text-base font-semibold text-text" />}
+          after={
+            <span className="text-base font-semibold text-text tabular-nums">{plain(m.total)}</span>
+          }
           chevron
           onClick={() => onOpen(m)}
         />

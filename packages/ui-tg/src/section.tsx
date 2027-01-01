@@ -124,7 +124,9 @@ export function ListItem({
         <span className="line-clamp-2 text-base leading-snug font-semibold break-words text-text">
           {title}
         </span>
-        {subtitle && <span className="line-clamp-2 text-sm text-text-muted">{subtitle}</span>}
+        {subtitle && (
+          <span className="line-clamp-2 text-sm break-words text-text-muted">{subtitle}</span>
+        )}
         {meta && <span className="mt-1 flex flex-wrap gap-1">{meta}</span>}
         {bar && (
           <span className="mt-1.5 mb-0.5">
