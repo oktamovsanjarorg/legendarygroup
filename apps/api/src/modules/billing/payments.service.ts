@@ -112,22 +112,13 @@ export class PaymentsService {
     const paidAt = this.paidAt(input.paidAt);
 
     const { payment, receiptNumber, allocs, advance, verifyToken } = await this.db.transaction(
-      (tx) => this.executePaymentTx(tx, { input, userId: user.id, amount, paidAt }),
+      async (tx) => {
+        const r = await this.executePaymentTx(tx, { input, userId: user.id, amount, paidAt });
+        await this.auditPayment(tx, ctx, r);
+        return r;
+      },
     );
 
-    await this.audit.record(ctx, {
-      action: 'payment.create',
-      entity: 'payment',
-      entityId: payment.id,
-      after: {
-        amount: input.amount,
-        method: input.method,
-        receiptNumber,
-        allocationsCount: allocs.length,
-        coversFrom: payment.coversFrom,
-        coversUntil: payment.coversUntil,
-      },
-    });
     // O'tkazma cheki tasdiqlanganda ota-onaga o'z xabari boradi (BR-13) — bu yerda faqat kassa.
     const notified = input.submissionId
       ? null
@@ -146,6 +137,31 @@ export class PaymentsService {
         ? {}
         : { guardiansNotified: notified.guardians, studentNotified: notified.student }),
     };
+  }
+
+  /** Toʻlov bilan bitta tranzaksiyada: yozuvi bor, izi yoʻq toʻlov boʻlmaydi. */
+  private async auditPayment(
+    tx: Transaction,
+    ctx: AuditContext,
+    { payment, receiptNumber, allocs }: PaymentTxResult,
+  ): Promise<void> {
+    await this.audit.record(
+      ctx,
+      {
+        action: 'payment.create',
+        entity: 'payment',
+        entityId: payment.id,
+        after: {
+          amount: payment.amount.toString(),
+          method: payment.method,
+          receiptNumber,
+          allocationsCount: allocs.length,
+          coversFrom: payment.coversFrom,
+          coversUntil: payment.coversUntil,
+        },
+      },
+      tx,
+    );
   }
 
   private async executePaymentTx(tx: Transaction, p: PaymentTxParams): Promise<PaymentTxResult> {

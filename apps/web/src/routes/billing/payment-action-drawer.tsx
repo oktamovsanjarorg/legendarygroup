@@ -69,6 +69,7 @@ function MethodSelect({ value, onChange }: { value: PayMethod; onChange: (m: Pay
 /** Forma holati va yuborish: sabab ≥ 3 belgi, refund'da summa > 0. */
 function useActionForm({ kind, p, direct, onDone }: Omit<ActionDrawerProps, 'onClose'>) {
   const act = usePaymentAction();
+  const [key] = useState(() => crypto.randomUUID());
   const [reason, setReason] = useState('');
   const [amount, setAmount] = useState<bigint | null>(null);
   const [method, setMethod] = useState<PayMethod>('cash');
@@ -88,7 +89,7 @@ function useActionForm({ kind, p, direct, onDone }: Omit<ActionDrawerProps, 'onC
       return;
     }
     const body = { studentId: p.studentId, amount: String(amount), method: API_METHOD[method] };
-    act.mutate({ kind, ...body, reason: r, direct }, done);
+    act.mutate({ kind, ...body, reason: r, direct, key }, done);
   };
   return { act, reason, setReason, amount, setAmount, method, setMethod, errors, submit };
 }

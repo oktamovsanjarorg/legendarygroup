@@ -1,7 +1,6 @@
 import {
   Controller,
   Get,
-  HttpStatus,
   Inject,
   Param,
   ParseUUIDPipe,
@@ -46,7 +45,6 @@ import {
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { NoAudit } from '../../common/audit/audit.decorator.js';
 import { auditContext } from '../../common/audit/request-context.js';
-import { AppException } from '../../common/errors/app.exception.js';
 import { RequirePermission } from '../../common/decorators/access.decorators.js';
 import { Public } from '../../common/decorators/public.decorator.js';
 import { ZodBody, ZodQuery } from '../../common/decorators/zod.decorators.js';
@@ -56,6 +54,7 @@ import { BillingService } from './billing.service.js';
 import { DiscountsService } from './discounts.service.js';
 import { PaymentsService } from './payments.service.js';
 import { ReceiptPdfService } from './receipt-pdf.service.js';
+import { requireIdempotencyKey } from './idempotency-key.js';
 import { StornoCashService } from './storno-cash.service.js';
 
 @ApiTags('Billing')
@@ -133,13 +132,7 @@ export class BillingController {
     @Req() req: FastifyRequest,
     @ZodBody(CreatePaymentRequest) body: CreatePaymentInput,
   ): Promise<PaymentDetail> {
-    const rawHeader = req.headers['idempotency-key'];
-    // Faqat sarlavhadan: IdempotencyInterceptor ham shu kalitni band qiladi (parallel — 409).
-    const idempotencyKey =
-      typeof rawHeader === 'string' && rawHeader.trim() ? rawHeader.trim() : undefined;
-    if (!idempotencyKey) {
-      throw new AppException(HttpStatus.BAD_REQUEST, 'IDEMPOTENCY_KEY_REQUIRED');
-    }
+    const idempotencyKey = requireIdempotencyKey(req);
     return this.payments.createPayment(auditContext(req), user, { ...body, idempotencyKey });
   }
 
@@ -256,7 +249,8 @@ export class BillingController {
     @Req() req: FastifyRequest,
     @ZodBody(RefundPaymentRequest) body: RefundPaymentInput,
   ): Promise<{ refundId: string; amount: string }> {
-    return this.stornoCash.refundPayment(body, user, auditContext(req));
+    const idempotencyKey = requireIdempotencyKey(req);
+    return this.stornoCash.refundPayment({ ...body, idempotencyKey }, user, auditContext(req));
   }
 
   @Post('cash/close')

@@ -204,6 +204,16 @@ describe('Koʻchirish, chiqarish, roʻyxat (BR-32)', () => {
       to: addDays(today, to),
       reason: 'Kasalxona',
     });
+    it('T-633 (BR-9): yopilgan oydan boshlangan muzlatish — rad (krediti jimgina yoʻqolardi)', async () => {
+      const lastMonth = addDays(`${today.slice(0, 7)}-01`, -1);
+      const res = await call('POST', `enrollments/${moved.id}/freezes`, {
+        from: lastMonth,
+        to: addDays(lastMonth, 20),
+        reason: 'Kasalxona',
+      });
+      expect([res.statusCode, codeOf(res)]).toEqual([409, 'FREEZE_MONTH_CLOSED']);
+    });
+
     it('< 14 kun — rad; kelajakdagisi — bekor qilinadi; kesishuv — rad', async () => {
       expect(codeOf(await call('POST', `enrollments/${moved.id}/freezes`, fz(1, 10)))).toBe(
         'FREEZE_TOO_SHORT',

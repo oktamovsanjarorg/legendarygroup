@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useNarrowList } from '../desk/pane.js';
 import { useClock } from '../data/deps.js';
 import { useReceiptPdf } from '../data/guardian.js';
+import { dropPayKey, isLostAnswer, payKey, refundKeyOf } from '../data/pay-key.js';
 import { QueryView } from '../data/query-view.js';
 import { useStaffCall } from '../data/staff-call.js';
 import { shiftPeriod } from '../data/staff-finance.js';
@@ -220,7 +221,7 @@ export function StaffRefundPage() {
   const direct = useMe().permissions.includes('payment.refund');
   const card = useStudentCard(id);
   const call = useStaffCall();
-  const [key] = useState(() => crypto.randomUUID());
+  const slot = refundKeyOf(id);
   const back = () =>
     void navigate({ to: '/staff/student/$id/finance', params: { id }, replace: true });
   const finance = useStudentFinance(id);
@@ -236,10 +237,20 @@ export function StaffRefundPage() {
             direct={direct}
             saving={call.isPending}
             onSave={({ amount, method, reason }) =>
-              call.mutate(
-                refundCall({ studentId: id, amount: String(amount), method, reason }, direct, key),
-                { onSuccess: () => (direct ? back() : undefined) },
-              )
+              // Kalit javob kelgach almashadi — sahifa yopilgan boʻlsa ham (shuning uchun promise)
+              void call
+                .mutateAsync(
+                  refundCall(
+                    { studentId: id, amount: String(amount), method, reason },
+                    direct,
+                    payKey(slot),
+                  ),
+                  { onSuccess: () => (direct ? back() : undefined) },
+                )
+                .then(
+                  () => dropPayKey(slot),
+                  (e: unknown) => (isLostAnswer(e) ? undefined : dropPayKey(slot)),
+                )
             }
           />
         </>
