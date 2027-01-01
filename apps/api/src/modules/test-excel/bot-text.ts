@@ -46,6 +46,21 @@ export function leftovers(p: ImportPreviewResponse) {
   };
 }
 
+/** Oʻzi topilgan, lekin farqi bor: sababi boʻyicha alohida qator, qavsda fayldagi yozuv. */
+function differing(matched: ImportPreviewResponse['matched']): string[] {
+  const by = (why: 'name' | 'code') =>
+    matched.flatMap((m) => {
+      if (m.check?.why !== why) return [];
+      const written = String(why === 'name' ? m.check.rawIdentifier : m.check.code);
+      return [
+        t.inFile.replace(/\{(name|written)\}/g, (_, key: string) =>
+          key === 'name' ? m.studentName : written,
+        ),
+      ];
+    });
+  return [...people(t.nameDiffers, by('name')), ...people(t.codeDiffers, by('code'))];
+}
+
 /** Sarlavhada koʻpi bilan shuncha guruh; qolgani — bitta «yana N guruh». */
 const GROUPS = 3;
 
@@ -79,10 +94,7 @@ export function summaryText(v: ExcelImportView): string {
     ...heading(v),
     about,
     ...scores,
-    ...people(
-      t.differs,
-      v.preview.matched.flatMap((m) => (m.check ? [m.studentName] : [])),
-    ),
+    ...differing(v.preview.matched),
     ...people(t.unknown, left.unknown),
     ...people(t.foreign, left.foreign),
     ...people(t.archived, left.archived),

@@ -110,6 +110,47 @@ describe('T-586 bot matnlari', () => {
     expect(text).not.toContain(t.confirmLater);
   });
 
+  const found = (studentName: string, why: 'name' | 'code', written: string | number) => ({
+    studentName,
+    check: {
+      why,
+      rawIdentifier: why === 'name' ? String(written) : studentName,
+      code: why === 'code' ? Number(written) : 7,
+    },
+  });
+  const differs = (...matched: ReturnType<typeof found>[]) =>
+    summaryText(view({ preview: { matched: matched as never, suggested: [], unmatched: [] } }))
+      .split('\n')
+      .filter((line) => /^(✏️|🔢)/u.test(line));
+  const byName = found('Sinovov Alisher', 'name', 'Sinovov Alisser');
+  const byCode = found('Namunayev Bobur', 'code', 224);
+
+  it('BR-35 faqat ismi boshqacha: ilovadagi ism, qavsda fayldagisi', () => {
+    expect(differs(byName)).toEqual([
+      '✏️ Ismi faylda boshqacharoq, lekin topildi: Sinovov Alisher (faylda Sinovov Alisser)',
+    ]);
+  });
+
+  it('BR-35 faqat titul kodi boshqa: qavsda fayldagi kod', () => {
+    expect(differs(byCode)).toEqual([
+      '🔢 Titul kodi boshqa, ismi boʻyicha topildi: Namunayev Bobur (faylda 224)',
+    ]);
+  });
+
+  it('BR-35 ikkala sabab — ikki qator; fayldagi yozuv ekranlanadi', () => {
+    expect(differs(byCode, found('Sinovov Alisher', 'name', '<b>$& Alisser</b>'))).toEqual([
+      '✏️ Ismi faylda boshqacharoq, lekin topildi: Sinovov Alisher (faylda &lt;b&gt;$&amp; Alisser&lt;/b&gt;)',
+      '🔢 Titul kodi boshqa, ismi boʻyicha topildi: Namunayev Bobur (faylda 224)',
+    ]);
+  });
+
+  it('BR-35 uzun roʻyxat — beshtasi va «yana N kishi»', () => {
+    const many = Array.from({ length: 8 }, (_, i) => found(`Sinov ${i}`, 'code', 100 + i));
+    const [line = ''] = differs(...many);
+    expect(line).toContain(`Sinov 4 (faylda 104), ${t.more.replace('{n}', '3')}`);
+    expect(line).not.toContain('Sinov 5');
+  });
+
   it('hech kim topilmagan boʻlsa «Saqlash» yoʻq; tugma maʼlumoti 64 baytdan oshmaydi', () => {
     const datas = summaryButtons(view(), 'https://x').flatMap((r) =>
       r.flatMap((b) => b.data ?? []),
