@@ -1,9 +1,9 @@
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
-import type { BotBlockedList } from '@lg/contracts';
+import type { BotBlockedList, NotificationPerson } from '@lg/contracts';
 import type { Clock } from '@lg/domain';
 import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { EventHandlers } from '../outbox/index.js';
-import { BotBlocksRepository } from './bot-blocks.repository.js';
+import { type BlockedPerson, BotBlocksRepository } from './bot-blocks.repository.js';
 
 /**
  * Botni bloklaganlar (T-523): Telegram 403 («bot was blocked by the user» / «user is deactivated»)
@@ -44,24 +44,40 @@ export class BotBlocksService implements OnModuleInit {
 
   async list(): Promise<BotBlockedList> {
     const people = await this.repo.blockedPeople();
+    const about = await this.aboutOf(people);
+    return {
+      total: people.length,
+      items: people.map((p) => ({
+        userId: p.userId,
+        name: p.name,
+        phone: p.phone,
+        ...about(p),
+        blockedAt: (p.blockedAt as Date).toISOString(),
+      })),
+    };
+  }
+
+  /** Kimning ota-onasi va qaysi guruh. Xodim (ota-ona ham, oʻquvchi ham emas) xaritada yoʻq. */
+  async describe(userIds: string[]): Promise<Map<string, NotificationPerson>> {
+    const people = await this.repo.peopleByIds(userIds);
+    const about = await this.aboutOf(people);
+    const out = new Map<string, NotificationPerson>();
+    for (const p of people) if (!out.has(p.userId)) out.set(p.userId, about(p));
+    return out;
+  }
+
+  private async aboutOf(people: BlockedPerson[]) {
     const ids = [...new Set(people.flatMap((p) => p.studentIds))];
     const [names, groups] = await Promise.all([
       this.repo.studentNames(ids),
       this.repo.groupNames(ids, this.clock.today()),
     ]);
-    return {
-      total: people.length,
-      items: people.map((p) => ({
-        userId: p.userId,
-        kind: p.kind,
-        name: p.name,
-        phone: p.phone,
-        studentNames: p.kind === 'guardian' ? p.studentIds.flatMap((i) => names.get(i) ?? []) : [],
-        studentIds: p.studentIds,
-        groups: [...new Set(p.studentIds.flatMap((i) => groups.get(i) ?? []))],
-        blockedAt: p.blockedAt.toISOString(),
-      })),
-    };
+    return (p: BlockedPerson): NotificationPerson => ({
+      kind: p.kind,
+      studentNames: p.kind === 'guardian' ? p.studentIds.flatMap((i) => names.get(i) ?? []) : [],
+      studentIds: p.studentIds,
+      groups: [...new Set(p.studentIds.flatMap((i) => groups.get(i) ?? []))],
+    });
   }
 
   async count(): Promise<number> {

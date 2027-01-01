@@ -2101,3 +2101,8 @@ uzun tushuntirishlar qisqardi; pul va qaytarib boʻlmaydigan ish haqidagi ogohla
 
 - **Sabab:** «Faylda boshqacha yozilgan» qatoridan ustoz nima farq qilishini va nima qilishni tushunmagan. **Talablar:** FR-GRD-4, BR-35 · **Bogʻliqlik:** T-586 · **Bajaruvchi:** Claude
 - Bitta qator oʻrniga sababi boʻyicha ikkita (ism yoki titul kodi), qavsda fayldagi yozuv. Moslashtirish, saqlash, tugmalar va ilova ekrani oʻzgarmadi.
+
+### ✅ T-630 · «Xabar bormayapti»: roʻyxatda faqat haqiqatan yetmayotganlar (egasi, 2027-01-01)
+
+- **Sabab:** «Bugun»da bloklagan 3 ta, sahifada 5 ta; keyin xabari yetgan odamlar ham turgan. **Talablar:** FR-RPT-6 · **Bogʻliqlik:** T-523 · **Bajaruvchi:** Claude
+- «Bloklagan» — faqat hozir bloklagan (`bot_blocked_at`), soni «Bugun» katagi bilan bir xil. Keyin boshqa xabari yetgan odam roʻyxatda yoʻq (yozuv bazada qoladi; W-22 ham shu roʻyxatdan oʻqiydi). Bloklaganga qayta yuborish yoʻq. Har qatorda kimning ota-onasi va guruhi.

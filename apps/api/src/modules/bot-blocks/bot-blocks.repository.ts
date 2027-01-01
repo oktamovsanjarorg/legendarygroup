@@ -8,7 +8,7 @@ import {
   students,
   users,
 } from '@lg/db';
-import { and, asc, eq, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, isNull, or, type SQL, sql } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 
 type Executor = Pick<Database, 'update'>;
@@ -18,7 +18,7 @@ export interface BlockedPerson {
   kind: 'guardian' | 'student';
   name: string;
   phone: string;
-  blockedAt: Date;
+  blockedAt: Date | null;
   studentIds: string[];
 }
 
@@ -61,6 +61,16 @@ export class BotBlocksRepository {
 
   /** Bloklagan ota-onalar va o'quvchilar (eng yangisi birinchi). */
   async blockedPeople(): Promise<BlockedPerson[]> {
+    const people = await this.people(isNotNull(users.botBlockedAt));
+    return people.sort((a, b) => (b.blockedAt?.getTime() ?? 0) - (a.blockedAt?.getTime() ?? 0));
+  }
+
+  /** Shu foydalanuvchilar orasidagi ota-ona va o'quvchilar (avval ota-ona yozuvlari). */
+  async peopleByIds(userIds: string[]): Promise<BlockedPerson[]> {
+    return userIds.length === 0 ? [] : this.people(inArray(users.id, userIds));
+  }
+
+  private async people(where: SQL): Promise<BlockedPerson[]> {
     const guardianRows = await this.db
       .select({
         userId: users.id,
@@ -72,7 +82,7 @@ export class BotBlocksRepository {
       .from(users)
       .innerJoin(guardians, eq(guardians.userId, users.id))
       .leftJoin(studentGuardians, eq(studentGuardians.guardianId, guardians.id))
-      .where(isNotNull(users.botBlockedAt));
+      .where(where);
     const studentRows = await this.db
       .select({
         userId: users.id,
@@ -83,7 +93,7 @@ export class BotBlocksRepository {
       })
       .from(users)
       .innerJoin(students, eq(students.userId, users.id))
-      .where(isNotNull(users.botBlockedAt));
+      .where(where);
     const out = new Map<string, BlockedPerson>();
     const add = (kind: BlockedPerson['kind']) => (r: (typeof guardianRows)[number]) => {
       const key = `${kind}-${r.userId}`;
@@ -92,7 +102,7 @@ export class BotBlocksRepository {
         kind,
         name: r.name,
         phone: r.phone,
-        blockedAt: r.blockedAt as Date,
+        blockedAt: r.blockedAt,
         studentIds: [],
       };
       if (r.studentId && !p.studentIds.includes(r.studentId)) p.studentIds.push(r.studentId);
@@ -100,7 +110,7 @@ export class BotBlocksRepository {
     };
     guardianRows.forEach(add('guardian'));
     studentRows.forEach(add('student'));
-    return [...out.values()].sort((a, b) => b.blockedAt.getTime() - a.blockedAt.getTime());
+    return [...out.values()];
   }
 
   async studentNames(ids: string[]): Promise<Map<string, string>> {
