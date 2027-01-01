@@ -41,7 +41,7 @@ Har bir talab ID'ga ega (`FR-<modul>-<raqam>`). Vazifalar ([09-tasks.md](09-task
 - **FR-ATT-2** Standart holat "keldi" — ustoz faqat istisnolarni bosadi (tezlik uchun).
 - **FR-ATT-3** Davomat saqlangach, "kelmadi" va "kech qoldi" (≥ 15 daq, sozlanadi — BR-10) bo'yicha ota-onaga bot xabari — 3 daqiqalik tuzatish oynasidan keyin, jami ≤ 5 daqiqa (BR-31). Oyna sozlamada 1–30 daqiqa (Q-107): uzunroq oyna — Direktor tanlovi, standart 3 daqiqa maqsadga mos.
 - **FR-ATT-4** Davomatni tahrirlash: ustoz — dars kunidan keyin 3 kungacha (shu oy ichida, BR-30); keyin Admin/Director. Sabab ixtiyoriy, har tuzatish audit'ga yoziladi (T-537).
-- **FR-ATT-5** Dars boshlanganidan 30 daqiqa o'tib davomat belgilanmasa — ustozga eslatma, 2 soatdan keyin — Admin'ga. 2 soatlik ogohlantirish dars ustozining o'ziga bormaydi (u rahbar bo'lsa ham); botda boshqa rahbar bo'lmasa — boradi (T-587).
+- **FR-ATT-5** Dars boshlanganidan 30 daqiqa o'tib davomat belgilanmasa — dars ustoziga va guruhning amaldagi yordamchi ustozlariga eslatma (T-638), 2 soatdan keyin — Admin'ga. 2 soatlik ogohlantirish dars ustozining o'ziga bormaydi (u rahbar bo'lsa ham); botda boshqa rahbar bo'lmasa — boradi (T-587).
 - **FR-ATT-6** Offline chidamlilik: internet uzilsa, Mini App davomatni lokal saqlaydi va tarmoq qaytganda yuboradi (idempotent kalit bilan).
 - **FR-ATT-7** Ota-ona yoki oʻquvchining oʻzi dars boshlanguncha «Darsga kelolmayman» deb sana va sababini aytadi (Mini App bosh ekrani; bot: /kelolmayman va «🤒 Darsga kelolmayman» tugmasi) → ustoz ro'yxatida «Sababli» oʻzi chiqadi.
 - **FR-ATT-8** Kelmagan oʻquvchidan sababi soʻraladi va xodimga koʻrinadi (BR-31a).

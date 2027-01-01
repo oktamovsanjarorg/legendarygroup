@@ -2139,3 +2139,11 @@ uzun tushuntirishlar qisqardi; pul va qaytarib boʻlmaydigan ish haqidagi ogohla
 - Tasdiqlash soʻrovi turining oʻz ruxsati bilan ochiladi (`RequireAnyPermission` + xizmatda tur boʻyicha): «Toʻlov» oʻchiq admin ham chegirma va bekor qilishni soʻray oladi.
 - Qarz eslatmasi yuborish — `billing.view` + `payment.create`; ruxsati yoʻqda tugma ham yoʻq. Hisobni qoʻlda yozdirish — faqat Director (oylik hisobni cron yozadi).
 - Chek yuborish/tasdiqlash/rad etish auditga bir marta yoziladi.
+
+### ✅ T-638 · Hisobot, eslatma va karta yoʻqolmaydi (maslahat, 2027-01-01)
+
+- **Talablar:** FR-RPT-2, FR-RPT-3, FR-ATT-5, Q-129, Q-147 · **Bogʻliqlik:** T-558, T-568, T-587 · **Bajaruvchi:** Claude
+- Haftalik va oylik hisobot 21:00 gacha har soat qayta tekshiriladi: server belgilangan daqiqada oʻchiq boʻlsa ham ketadi, ikkinchi marta bormaydi.
+- Davomat eslatmasi guruhning amaldagi yordamchi ustozlariga ham boradi, har biriga bittadan.
+- Chop etilgan shaxsiy QR karta 60 kun ishlaydi (bir martalikligicha); ekrandagi havola va guruh havolasi — 7 kun.
+- Hech kim oʻqimaydigan `mv_monthly_revenue` tungi yangilanishi olib tashlandi (jadval qoldi). Oylik tiklash sinovi `@lg/contracts` yigʻilmagani uchun yiqilardi.

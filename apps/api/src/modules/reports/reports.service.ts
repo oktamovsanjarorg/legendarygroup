@@ -228,11 +228,6 @@ export class ReportsService {
     return { items };
   }
 
-  /** Materialized view yangilash */
-  async refreshMaterializedViews(): Promise<void> {
-    await this.repo.refreshMaterializedViews();
-  }
-
   /** Hisobot fayli (Excel yoki PDF); moliyaviysi — `finance.view` (FR-FIN-3). */
   /** Ruxsat, ma'lumot va jadval — fayl va kartochka uchun umumiy. */
   private async prepare(type: ReportType, actor: RequestUser, filter: ReportFilter) {

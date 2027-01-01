@@ -48,6 +48,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # Seed ruxsatlar ro'yxatini @lg/contracts'dan oladi — yig'ilmagan bo'lsa sinov boshlanmay yiqiladi
+      - name: Build Contracts
+        run: pnpm --filter @lg/contracts build
+
       - name: Run Migrations on Source Database
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/legendary_drill_source
