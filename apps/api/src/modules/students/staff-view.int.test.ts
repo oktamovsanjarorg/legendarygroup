@@ -138,7 +138,10 @@ describe("Ko'rish rejimi — o'quvchi sessiyasi, faqat o'qish", () => {
     ['PATCH', '/api/students/00000000-0000-4000-8000-000000000000'],
     ['POST', '/api/billing/payments'],
     ['POST', '/api/chat/threads/00000000-0000-4000-8000-000000000000/messages'],
-    ['DELETE', '/api/students/00000000-0000-4000-8000-000000000000'],
+    [
+      'DELETE',
+      '/api/students/00000000-0000-4000-8000-000000000000/guardians/00000000-0000-4000-8000-000000000001',
+    ],
   ])('%s %s — 403 VIEW_READ_ONLY', async (method, url) => {
     const res = await t.app.inject({
       method: method as 'POST',
