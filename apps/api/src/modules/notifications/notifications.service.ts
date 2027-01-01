@@ -320,7 +320,9 @@ export class NotificationsService {
     status?: 'failed' | 'blocked',
   ): Promise<UndeliveredNotificationItem[]> {
     const rows = await this.repo.getUndelivered(branchId, status);
+    const people = await this.botBlocks.describe([...new Set(rows.map((r) => r.userId))]);
     return rows.map((r) => ({
+      person: people.get(r.userId) ?? null,
       id: r.id,
       userId: r.userId,
       userName: r.userName,

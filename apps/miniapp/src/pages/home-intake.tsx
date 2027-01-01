@@ -6,6 +6,7 @@ import { useJoinRequests } from '../data/staff-joins.js';
 import { useLeads } from '../data/staff-leads.js';
 import type { StaffMenuKey } from '../data/staff-menu.js';
 import { useGuardianCoverage } from '../data/staff-parentless.js';
+import { blockedCount } from '../data/unreached.js';
 import { STAFF_ICONS, toneOf } from '../screens/staff/menu-icons.js';
 import { useMe } from '../session/session.js';
 
@@ -25,10 +26,8 @@ function useIntakeTiles(students: boolean, leads: boolean): IntakeTile[][] {
   const newLeads = useLeads('new', '', leads).data?.length ?? 0;
   // F-01 (Q-9 a): ota-onasi botda yoʻq oʻquvchilar — QR varaq va taklif shu yerdan.
   const parentless = useGuardianCoverage(students).data?.withoutParent ?? 0;
-  // T-523: botni bloklagan ota-onalar.
-  const blocked = (useBotBlocked(students).data?.items ?? []).filter(
-    (x) => x.kind === 'guardian',
-  ).length;
+  // T-523: botni bloklaganlar — «Xabar bormayapti» sahifasi bilan bir xil hisob.
+  const blocked = blockedCount(useBotBlocked(students).data?.items ?? []);
   const rows: IntakeTile[][] = [
     [
       { icon: 'joinRequests', label: s.joinRequests, n: joins, to: '/staff/join-requests' },
@@ -39,7 +38,7 @@ function useIntakeTiles(students: boolean, leads: boolean): IntakeTile[][] {
       {
         icon: 'botBlocked',
         tone: 'slate',
-        label: t.todo.blocked,
+        label: s.botBlocked,
         n: blocked,
         to: '/staff/bot-blocked',
       },

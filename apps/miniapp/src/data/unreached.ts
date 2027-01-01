@@ -1,4 +1,8 @@
-import type { BotBlockedItem, UndeliveredNotificationItem } from '@lg/contracts';
+import type {
+  BotBlockedItem,
+  NotificationPerson,
+  UndeliveredNotificationItem,
+} from '@lg/contracts';
 import { miniappMessages as t } from '@lg/i18n';
 import { undeliveredReason } from './staff-undelivered.js';
 
@@ -9,8 +13,9 @@ export interface Unreached {
   userId: string;
   name: string;
   phone: string | null;
-  /** Kim: «…ning ota-onasi», «Oʻquvchi» yoki xabar nega yetmagani. */
+  /** Kim («…ning ota-onasi» / «Oʻquvchi») va guruhi; xodimda — xabar nega yetmagani. */
   about: string;
+  /** Hozir bloklagan (`bot_blocked_at`) — eski xabarning holati emas. */
   blocked: boolean;
   failed: boolean;
   students: readonly { id: string; name: string }[];
@@ -19,43 +24,59 @@ export interface Unreached {
 
 export type UnreachedFilter = 'all' | 'blocked' | 'failed';
 
-function fromBlocked(x: BotBlockedItem): Unreached {
-  const who =
-    x.kind === 'guardian' ? c.parentOf.replace('{names}', x.studentNames.join(', ')) : c.student;
-  return {
-    userId: x.userId,
-    name: x.name,
-    phone: x.phone,
-    about: [who, x.groups.join(', ')].filter(Boolean).join(' · '),
-    blocked: true,
-    failed: false,
-    students: x.studentIds.map((id, i) => ({ id, name: x.studentNames[i] ?? x.name })),
-    messages: [],
-  };
+function aboutOf(p: NotificationPerson): string {
+  const names = p.studentNames.join(', ');
+  const parent = names ? c.parentOf.replace('{names}', names) : '';
+  return [p.kind === 'guardian' ? parent : c.student, p.groups.join(', ')]
+    .filter(Boolean)
+    .join(' · ');
 }
+
+const studentsOf = (p: NotificationPerson, own: string) =>
+  p.studentIds.map((id, i) => ({ id, name: p.studentNames[i] ?? own }));
+
+const fromBlocked = (x: BotBlockedItem): Unreached => ({
+  userId: x.userId,
+  name: x.name,
+  phone: x.phone,
+  about: aboutOf(x),
+  blocked: true,
+  failed: false,
+  students: studentsOf(x, x.name),
+  messages: [],
+});
 
 const fromMessage = (m: UndeliveredNotificationItem): Unreached => ({
   userId: m.userId,
   name: m.userName,
   phone: m.phone,
-  about: `${undeliveredReason(m)} · ${c.types[m.type]}`,
+  about: (m.person && aboutOf(m.person)) || `${undeliveredReason(m)} · ${c.types[m.type]}`,
   blocked: false,
   failed: false,
-  students: [],
+  students: m.person ? studentsOf(m.person, m.userName) : [],
   messages: [],
 });
+
+/** Ham ota-ona, ham oʻquvchi boʻlgan bir odam — bitta (server ota-ona yozuvini oldin beradi). */
+function blockedPeople(items: readonly BotBlockedItem[]): Map<string, Unreached> {
+  const people = new Map<string, Unreached>();
+  for (const x of items) if (!people.has(x.userId)) people.set(x.userId, fromBlocked(x));
+  return people;
+}
+
+/** «Bugun» kartasi va sahifadagi «Bloklagan» — bitta hisob. */
+export const blockedCount = (items: readonly BotBlockedItem[]): number => blockedPeople(items).size;
 
 export function unreached(
   blocked: readonly BotBlockedItem[],
   messages: readonly UndeliveredNotificationItem[],
 ): Unreached[] {
-  const people = new Map(blocked.map((x) => [x.userId, fromBlocked(x)]));
+  const people = blockedPeople(blocked);
   for (const m of messages) {
     const p = people.get(m.userId) ?? fromMessage(m);
     people.set(m.userId, {
       ...p,
-      blocked: p.blocked || m.status === 'blocked',
-      failed: p.failed || m.status === 'failed',
+      failed: p.failed || m.status === 'failed' || !p.blocked,
       messages: [...p.messages, m],
     });
   }

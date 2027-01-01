@@ -26,7 +26,11 @@ interface Actions {
   onRetry: (ids: readonly string[]) => void;
 }
 
-function Message(p: { m: UndeliveredNotificationItem; onRetry: (ids: readonly string[]) => void }) {
+function Message(p: {
+  m: UndeliveredNotificationItem;
+  canRetry: boolean;
+  onRetry: (ids: readonly string[]) => void;
+}) {
   return (
     <li className="flex flex-col gap-1.5 px-3.5 py-2.5">
       <span className="text-sm text-text-muted">
@@ -35,7 +39,7 @@ function Message(p: { m: UndeliveredNotificationItem; onRetry: (ids: readonly st
       <span className="text-base break-words whitespace-pre-wrap text-text">
         {spacePhones(p.m.body)}
       </span>
-      {p.m.retryable && (
+      {p.canRetry && p.m.retryable && (
         <PrimaryButton onClick={() => p.onRetry([p.m.id])}>{c.retry}</PrimaryButton>
       )}
     </li>
@@ -73,6 +77,7 @@ function PersonSheet({ p, onClose, ...on }: Actions & { p: Unreached; onClose: (
             <Message
               key={m.id}
               m={m}
+              canRetry={!p.blocked}
               onRetry={(ids) => {
                 onClose();
                 on.onRetry(ids);
@@ -102,7 +107,8 @@ export function UnreachedView(p: UnreachedViewProps) {
   const [openId, setOpenId] = useState<string | null>(null);
   const shown = p.people.filter((x) => matches(x, p.filter));
   const open = shown.find((x) => x.userId === openId);
-  const again = retryable(shown.flatMap((x) => x.messages)).map((m) => m.id);
+  const reachable = shown.filter((x) => !x.blocked);
+  const again = retryable(reachable.flatMap((x) => x.messages)).map((m) => m.id);
   useMainButton({
     text: c.retryAll.replace('{n}', String(again.length)),
     visible: again.length > 0,

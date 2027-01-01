@@ -80,6 +80,15 @@ export const NotificationItemSchema = z.object({
 export type NotificationItem = z.infer<typeof NotificationItemSchema>;
 
 // Undelivered
+/** Qabul qiluvchi kim: ota-ona (farzandlari) yoki oʻquvchi, guruhlari. */
+export const NotificationPersonSchema = z.object({
+  kind: z.enum(['guardian', 'student']),
+  studentNames: z.array(z.string()),
+  studentIds: z.array(z.string().uuid()),
+  groups: z.array(z.string()),
+});
+export type NotificationPerson = z.infer<typeof NotificationPersonSchema>;
+
 export const UndeliveredNotificationItemSchema = z.object({
   id: z.string().uuid(),
   userId: z.string().uuid(),
@@ -95,6 +104,8 @@ export const UndeliveredNotificationItemSchema = z.object({
   failedReason: z.string().nullable(),
   attempts: z.number().int().nonnegative(),
   createdAt: z.string(),
+  /** Xodimda `null`. */
+  person: NotificationPersonSchema.nullable().optional(),
 });
 export type UndeliveredNotificationItem = z.infer<typeof UndeliveredNotificationItemSchema>;
 

@@ -1,7 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { type Database, type NewNotificationRow, notifications, users } from '@lg/db';
 import type { NotificationChannel, NotificationStatus, NotificationType } from '@lg/contracts';
-import { and, desc, eq, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray, isNotNull, isNull, notExists, or, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 
 /** Tranzaksiya ichida ham (event handler) ishlashi uchun. */
@@ -89,11 +90,25 @@ export class NotificationsRepository {
       .where(eq(notifications.id, id));
   }
 
-  /** Yetib bormagan (failed/blocked) bildirishnomalar ro'yxati */
+  /**
+   * Yetib bormagan (failed/blocked) bildirishnomalar ro'yxati. Shu odamga keyinroq boshqa xabar
+   * yetgan boʻlsa — koʻrsatilmaydi (yozuv bazada qoladi).
+   */
   async getUndelivered(branchId: string, status?: 'failed' | 'blocked') {
     const targetStatuses: Array<'failed' | 'blocked' | 'queued' | 'sent'> = status
       ? [status]
       : ['failed', 'blocked'];
+    const later = alias(notifications, 'later');
+    const reachedSince = this.db
+      .select({ id: later.id })
+      .from(later)
+      .where(
+        and(
+          eq(later.userId, notifications.userId),
+          eq(later.status, 'sent'),
+          gt(later.sentAt, notifications.createdAt),
+        ),
+      );
 
     return this.db
       .select({
@@ -113,7 +128,11 @@ export class NotificationsRepository {
       .from(notifications)
       .innerJoin(users, eq(users.id, notifications.userId))
       .where(
-        and(eq(notifications.branchId, branchId), inArray(notifications.status, targetStatuses)),
+        and(
+          eq(notifications.branchId, branchId),
+          inArray(notifications.status, targetStatuses),
+          notExists(reachedSince),
+        ),
       )
       .orderBy(desc(notifications.createdAt))
       .limit(UNDELIVERED_LIMIT);

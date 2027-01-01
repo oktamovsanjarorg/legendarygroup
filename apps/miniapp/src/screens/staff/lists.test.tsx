@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { annReady, emptyAnn } from '../../data/staff-announcements.js';
 import { diffText, headline, targetText } from '../../data/audit-look.js';
 import { retryable, undeliveredReason } from '../../data/staff-undelivered.js';
-import { unreached } from '../../data/unreached.js';
+import { blockedCount, matches, unreached } from '../../data/unreached.js';
 import { AnnFormView, AnnouncementView } from './announcements.js';
 import { AuditRecord } from './audit-sheet.js';
 import { AuditLogList } from './audit.js';
@@ -174,7 +174,7 @@ describe('MS-26 Yetib bormagan xabarlar (T-155)', () => {
   );
 
   it('bir odam — bitta qator; qoʻngʻiroq qatorda; oynada karta va qayta yuborish', () => {
-    const people = unreached([nodira], [undeliveredItem]);
+    const people = unreached([], [{ ...undeliveredItem, person: nodira }]);
     expect(people).toHaveLength(1);
     const onRetry = vi.fn();
     const onStudent = vi.fn();
@@ -185,6 +185,56 @@ describe('MS-26 Yetib bormagan xabarlar (T-155)', () => {
     fireEvent.click(button(new RegExp(t.undelivered.card)));
     fireEvent.click(button(t.undelivered.retry));
     expect(onRetry).toHaveBeenCalledWith(['n1']);
+  });
+
+  const person = {
+    kind: 'guardian' as const,
+    studentNames: ['Aliyev Vali'],
+    studentIds: ['s1'],
+    groups: ['IELTS A1'],
+  };
+  const old = { ...undeliveredItem, person };
+
+  it('«Bloklagan» — faqat hozir bloklagan; eski `blocked` xabar «Yetmagan»ga tushadi', () => {
+    const [p] = unreached([], [old]);
+    expect([p?.blocked, p?.failed]).toEqual([false, true]);
+    expect(matches(p!, 'blocked')).toBe(false);
+  });
+
+  it('soni «Bugun» kartasi bilan bir xil: ham ota-ona, ham oʻquvchi — bitta', () => {
+    const both = [nodira, { ...nodira, kind: 'student' as const, studentNames: [] }];
+    const other = { ...nodira, userId: 'u2', kind: 'student' as const, studentNames: [] };
+    const items = [...both, other];
+    const people = unreached(items, [old]);
+    expect(blockedCount(items)).toBe(2);
+    expect(people.filter((x) => matches(x, 'blocked'))).toHaveLength(2);
+    expect(people[0]?.about).toBe('Aliyev Valining ota-onasi · IELTS A1');
+  });
+
+  it('hamma qatorda bir xil izoh; xodimda — sabab va tur', () => {
+    const [a] = unreached([], [old]);
+    expect(a?.about).toBe('Aliyev Valining ota-onasi · IELTS A1');
+    expect(a?.students).toEqual([{ id: 's1', name: 'Aliyev Vali' }]);
+    const [staff] = unreached([], [undeliveredItem]);
+    expect(staff?.about).toBe(
+      `${t.undelivered.reasons.blocked} · ${t.undelivered.types.billing_reminder}`,
+    );
+  });
+
+  it('bloklaganga qayta yuborish yoʻq: na pastki tugma, na oynadagi', () => {
+    const wa = wrap(view(unreached([nodira], [old])));
+    expect(wa.MainButton.params.is_visible).not.toBe(true);
+    fireEvent.click(button(/^Aliyeva Nodira/));
+    expect(screen.queryByRole('button', { name: t.undelivered.retry })).toBeNull();
+  });
+
+  it('pastki tugmada faqat bloklamaganlarning xabari', () => {
+    const onRetry = vi.fn();
+    const ok = { ...old, id: 'n3', userId: 'u3', userName: 'Boshqa Odam' };
+    const wa = wrap(view(unreached([nodira], [old, ok]), { onRetry }));
+    expect(wa.MainButton.params.text).toBe(t.undelivered.retryAll.replace('{n}', '1'));
+    act(() => wa.MainButton.click());
+    expect(onRetry).toHaveBeenCalledWith(['n3']);
   });
 
   it('faqat bloklagan, bitta farzandli — bosilsa toʻgʻri kartaga; filtr', () => {

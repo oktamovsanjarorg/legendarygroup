@@ -29,7 +29,6 @@ export const todoMessages = {
     /** «Qabul» kataklari (Sanjar, 2026-12-15): ish boʻlsagina koʻrinadi. */
     intake: 'Qabul',
     leads: 'Yangi qiziqqanlar',
-    blocked: 'Botni bloklagan ota-ona',
   },
   staffHome: {
     subtitle: '{center} · bugun {n} ta dars',

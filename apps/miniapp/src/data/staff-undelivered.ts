@@ -16,7 +16,7 @@ export function undeliveredReason(x: UndeliveredNotificationItem): string {
   return r.error;
 }
 
-/** Bloklaganga qayta yuborish befoyda emas (ochgan bo'lishi mumkin), lekin ulanmaganga — befoyda. */
+/** Ulanmaganga qayta yuborish befoyda; hozir bloklaganlar ro'yxatdan oldinroq chiqarib tashlanadi. */
 export const retryable = (items: readonly UndeliveredNotificationItem[]) =>
   items.filter((x) => x.retryable).slice(0, RETRY_BATCH);
 

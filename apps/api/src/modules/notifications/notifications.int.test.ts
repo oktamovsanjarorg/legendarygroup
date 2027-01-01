@@ -4,7 +4,17 @@ import {
   type RoleCode,
   type UndeliveredNotificationItem,
 } from '@lg/contracts';
-import { closeDb, createDb, type Database, notifications, seed, users } from '@lg/db';
+import {
+  closeDb,
+  createDb,
+  type Database,
+  guardians,
+  notifications,
+  seed,
+  studentGuardians,
+  students,
+  users,
+} from '@lg/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createUserWithRole, tokenFor, tokensForAllRoles } from '../../test/role-tokens.js';
@@ -248,5 +258,67 @@ describe('T-109, W-22: yetkazish holati — haqiqiy holatlar', () => {
       ['sendDocument', { caption: 'QR: 9-A' }],
     ]);
     add.mockRestore();
+  });
+});
+
+describe('Xabar bormayapti: keyin yetgan xabar va qabul qiluvchi (FR-RPT-6)', () => {
+  const list = async () =>
+    (await call('GET', 'notifications/undelivered', directorToken)).json<
+      UndeliveredNotificationItem[]
+    >();
+  const add = (userId: string, status: 'failed' | 'blocked' | 'sent', day: string) =>
+    db
+      .insert(notifications)
+      .values({
+        branchId: DEFAULT_BRANCH_ID,
+        userId,
+        type: 'announcement',
+        recipient: '1',
+        body: 'x',
+        status,
+        createdAt: new Date(`${day}T06:00:00Z`),
+        sentAt: status === 'sent' ? new Date(`${day}T06:00:05Z`) : null,
+      })
+      .returning({ id: notifications.id })
+      .then((r) => r[0]!.id);
+
+  it('keyinroq boshqa xabar yetgan — roʻyxatda yoʻq, yozuv bazada qoladi', async () => {
+    const userId = await createUserWithRole(db, 'guardian', '+998905550301');
+    const before = await add(userId, 'sent', '2026-11-01');
+    const old = await add(userId, 'blocked', '2026-11-02');
+    expect((await list()).map((x) => x.id)).toContain(old);
+    await add(userId, 'sent', '2026-11-03');
+    const fresh = await add(userId, 'failed', '2026-11-04');
+    const ids = (await list()).map((x) => x.id);
+    expect(ids).not.toContain(old);
+    expect(ids).toContain(fresh);
+    const kept = await db.select().from(notifications).where(eq(notifications.userId, userId));
+    expect(kept.map((r) => r.id)).toEqual(expect.arrayContaining([before, old, fresh]));
+  });
+
+  it('ota-onada — farzand va guruh, xodimda — null', async () => {
+    const userId = await createUserWithRole(db, 'guardian', '+998905550302');
+    const [g] = await db
+      .insert(guardians)
+      .values({ userId, fullName: 'Ota Ona', phone: '+998905550302' })
+      .returning();
+    const [s] = await db
+      .insert(students)
+      .values({ fullName: 'Aliyev Vali', searchName: 'aliyev vali' })
+      .returning();
+    await db
+      .insert(studentGuardians)
+      .values({ studentId: s!.id, guardianId: g!.id, relation: 'mother' });
+    const parent = await add(userId, 'failed', '2026-11-05');
+    const staffId = await createUserWithRole(db, 'admin', '+998905550303');
+    const staff = await add(staffId, 'failed', '2026-11-05');
+    const items = await list();
+    expect(items.find((x) => x.id === parent)?.person).toEqual({
+      kind: 'guardian',
+      studentNames: ['Aliyev Vali'],
+      studentIds: [s!.id],
+      groups: [],
+    });
+    expect(items.find((x) => x.id === staff)?.person).toBeNull();
   });
 });
