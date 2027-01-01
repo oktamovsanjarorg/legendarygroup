@@ -1,10 +1,11 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { uuidv7 } from 'uuidv7';
+import type { Clock } from '@lg/domain';
 import type { AuditContext } from '../../common/audit/audit.service.js';
+import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import type { RequestUser } from '../auth/index.js';
 import { FilesService } from '../files/index.js';
-import { NotificationsService } from '../notifications/index.js';
+import { NotificationsService, pressKey } from '../notifications/index.js';
 import { questionTemplate } from './question-file.js';
 import { PaperExcelService } from './paper-excel.service.js';
 import { TestsService } from './tests.service.js';
@@ -22,6 +23,7 @@ export class TestTemplateDeliveryService {
     @Inject(FilesService) private readonly files: FilesService,
     @Inject(NotificationsService) private readonly notifications: NotificationsService,
     @Inject(PaperExcelService) private readonly paper: PaperExcelService,
+    @Inject(CLOCK_TOKEN) private readonly clock: Clock,
   ) {}
 
   async send(actor: RequestUser, testId: string, ctx: AuditContext): Promise<{ status: 'queued' }> {
@@ -30,7 +32,7 @@ export class TestTemplateDeliveryService {
     const buffer = await this.tests.getTemplate(actor, testId);
     return this.deliver(
       actor,
-      { title, buffer, fileName: `shablon-${testId.slice(0, 8)}.xlsx` },
+      { key: testId, title, buffer, fileName: `shablon-${testId.slice(0, 8)}.xlsx` },
       ctx,
     );
   }
@@ -45,7 +47,7 @@ export class TestTemplateDeliveryService {
     await this.assertTelegram(actor);
     return this.deliver(
       actor,
-      { title, buffer, fileName: `javoblar-${testId.slice(0, 8)}.xlsx` },
+      { key: testId, title, buffer, fileName: `javoblar-${testId.slice(0, 8)}.xlsx` },
       ctx,
     );
   }
@@ -56,7 +58,7 @@ export class TestTemplateDeliveryService {
     const buffer = await questionTemplate();
     return this.deliver(
       actor,
-      { title: 'Test shabloni', buffer, fileName: 'test-shablon.xlsx' },
+      { key: 'questions', title: 'Test shabloni', buffer, fileName: 'test-shablon.xlsx' },
       ctx,
     );
   }
@@ -68,10 +70,10 @@ export class TestTemplateDeliveryService {
 
   private async deliver(
     actor: RequestUser,
-    file: { title: string; buffer: Buffer; fileName: string },
+    file: { key: string; title: string; buffer: Buffer; fileName: string },
     ctx: AuditContext,
   ): Promise<{ status: 'queued' }> {
-    const { title, buffer, fileName } = file;
+    const { key, title, buffer, fileName } = file;
     const stored = await this.files.ingest(
       buffer,
       { purpose: 'report_export', declaredMime: XLSX, uploadedBy: actor.id },
@@ -80,7 +82,7 @@ export class TestTemplateDeliveryService {
     await this.notifications.notify({
       userId: actor.id,
       type: 'report_file',
-      dedupeKey: `test-template-${uuidv7()}`,
+      dedupeKey: pressKey(`test-template-${key}-${fileName}`, actor.id, this.clock.now()),
       payload: {
         title,
         body: '',

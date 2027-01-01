@@ -2124,6 +2124,15 @@ uzun tushuntirishlar qisqardi; pul va qaytarib boʻlmaydigan ish haqidagi ogohla
 - Qaytarishda ham `Idempotency-Key` majburiy; sahifa qayta ochilsa yoki soʻrov qayta tasdiqlansa — bitta qaytarish.
 - Toʻlov va uning auditi bitta tranzaksiyada. Oylik hisob oʻquvchi holatini qulf ostida oʻqiydi.
 
+### ✅ T-634 · Xabarlar takrorlanmaydi va yoʻqolmaydi (kod tekshiruvi, 2027-01-01)
+
+- **Talablar:** BR-21, FR-RPT-5/6, FR-PAY-8 · **Bogʻliqlik:** T-561, T-139 · **Bajaruvchi:** Claude
+- Avtomatik eslatma ketgan kuni qoʻlda ikkinchisi ketmaydi (roʻyxatda ham «eslatilgan» turadi); bosqich kaliti kun emas, hisob + bosqich.
+- «Chekni yuborish» va test shabloni ikki marta bosilsa — bitta fayl (`pressKey`, 10 soniya).
+- Navbat (Redis) uzilgan paytdagi xabar hodisa qayta ishlanganda ketadi.
+- Rejalashtirilgan eʼlon roʻyxati yuborish paytida yangilanadi; ham ota-ona, ham oʻquvchi boʻlgan akkauntga toʻgʻri tomon sozlamasi qoʻllanadi.
+- Test natijasi arxivdagi oʻquvchi oilasiga bormaydi.
+
 ### ✅ T-635 · Har amal oʻz ruxsati bilan (kod tekshiruvi, 2027-01-01)
 
 - **Talablar:** 02 §4–5, BR-2, BR-13, BR-16…BR-18, FR-AUD-1 · **Bogʻliqlik:** T-119, T-620 · **Bajaruvchi:** Claude

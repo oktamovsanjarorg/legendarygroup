@@ -1,3 +1,4 @@
+export { pressKey } from './press-key.js';
 export * from './notifications.module.js';
 export * from './notifications.service.js';
 export * from './notifications.repository.js';

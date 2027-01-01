@@ -1,5 +1,7 @@
 import type { RoleCode } from '@lg/contracts';
 import {
+  announcementRecipients,
+  announcements,
   closeDb,
   courses,
   createDb,
@@ -265,6 +267,42 @@ describe('Ommaviy xabar va botni bloklaganlar (T-523)', () => {
       (await post(`/api/announcements/${id}/cancel`, {})).json<{ status: string }>().status,
     ).toBe('cancelled');
     expect((await post(`/api/announcements/${id}/cancel`, {})).statusCode).toBe(409);
+  });
+
+  it('T-634: rejalashtirilgan e‘lon — ro‘yxat yuborish paytida: uzilgan olmaydi, yangi qo‘shilgan oladi', async () => {
+    const res = await post('/api/announcements', {
+      title: 'Ertaga',
+      body: 'Ertaga dars soat 10 da',
+      targetType: 'all',
+      recipients: 'guardians',
+      scheduledAt: new Date(Date.now() + 3_600_000).toISOString(),
+    });
+    const { id } = res.json<{ id: string }>();
+    // Orada: 1-ota-ona uzildi, 2-o‘quvchiga yangi ota-ona qo‘shildi
+    await db.delete(studentGuardians).where(eq(studentGuardians.guardianId, g[0]!));
+    const fresh = await createUserWithRole(db, 'guardian', '+998901230009');
+    await db.update(users).set({ telegramId: 777009n }).where(eq(users.id, fresh));
+    const [gd] = await db
+      .insert(guardians)
+      .values({ fullName: 'Yangi ota-ona', phone: '+998901230009', userId: fresh })
+      .returning();
+    await db
+      .insert(studentGuardians)
+      .values({ studentId: s[1]!, guardianId: gd!.id, relation: 'mother', isPrimary: false });
+    await db
+      .update(announcements)
+      .set({ scheduledAt: new Date(Date.now() - 1000) })
+      .where(eq(announcements.id, id));
+    expect(await t.app.get(AnnouncementsService).dispatchDue()).toBe(1);
+    await dispatchEvents(t, db, 'AnnouncementCreated');
+    const rows = await db
+      .select()
+      .from(announcementRecipients)
+      .where(eq(announcementRecipients.announcementId, id));
+    expect(rows.map((r) => r.userId).sort()).toEqual([guardianUsers[1], fresh].sort());
+    expect(rows.every((r) => r.notificationId !== null)).toBe(true);
+    const [a] = await db.select().from(announcements).where(eq(announcements.id, id));
+    expect(a?.totalRecipients).toBe(2);
   });
 
   it('forbidden: ota-ona yubora olmaydi; ustoz — faqat o‘z guruhiga', async () => {

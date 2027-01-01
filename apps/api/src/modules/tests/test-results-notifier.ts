@@ -1,8 +1,8 @@
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
-import { type Database, guardians, studentGuardians } from '@lg/db';
+import { type Database, guardians, studentGuardians, students } from '@lg/db';
 import { exactMaxScore } from '@lg/domain';
 import { scoreText } from '@lg/i18n';
-import { and, eq, inArray, isNotNull } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, isNull } from 'drizzle-orm';
 import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { NotificationsService } from '../notifications/index.js';
 import { EventHandlers } from '../outbox/index.js';
@@ -36,6 +36,7 @@ export class TestResultsNotifier implements OnModuleInit {
       .select({ studentId: studentGuardians.studentId, userId: guardians.userId })
       .from(studentGuardians)
       .innerJoin(guardians, eq(guardians.id, studentGuardians.guardianId))
+      .innerJoin(students, eq(students.id, studentGuardians.studentId))
       .where(
         and(
           inArray(
@@ -43,6 +44,7 @@ export class TestResultsNotifier implements OnModuleInit {
             results.map((r) => r.studentId),
           ),
           isNotNull(guardians.userId),
+          isNull(students.archivedAt), // ketgan oʻquvchining oilasiga xabar yoʻq
           eq(studentGuardians.notify, true), // «Xabar oladi» (T-191)
         ),
       );

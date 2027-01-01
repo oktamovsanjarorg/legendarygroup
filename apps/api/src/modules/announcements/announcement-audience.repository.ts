@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import type { NoticeAudience } from '@lg/contracts';
 import {
   type Database,
   enrollments,
@@ -96,14 +97,25 @@ export class AnnouncementAudienceRepository {
     );
   }
 
-  /** Shu foydalanuvchilardan qaysilari — o'quvchining o'zi (qolgani ota-ona). */
-  async studentUsersAmong(userIds: string[]): Promise<Set<string>> {
-    if (userIds.length === 0) return new Set();
-    const rows = await this.db
-      .select({ userId: students.userId })
-      .from(students)
-      .where(inArray(students.userId, userIds));
-    return new Set(rows.flatMap((r) => r.userId ?? []));
+  /** Har foydalanuvchi kim: o'quvchining o'zi, ota-ona yoki ikkalasi ham. */
+  async sidesAmong(userIds: string[]): Promise<Map<string, Set<NoticeAudience>>> {
+    const sides = new Map<string, Set<NoticeAudience>>();
+    if (userIds.length === 0) return sides;
+    const add = (side: NoticeAudience, rows: { userId: string | null }[]) => {
+      for (const { userId } of rows)
+        if (userId) sides.set(userId, (sides.get(userId) ?? new Set()).add(side));
+    };
+    const asStudent = { userId: students.userId };
+    add(
+      'student',
+      await this.db.select(asStudent).from(students).where(inArray(students.userId, userIds)),
+    );
+    const asGuardian = { userId: guardians.userId };
+    add(
+      'guardian',
+      await this.db.select(asGuardian).from(guardians).where(inArray(guardians.userId, userIds)),
+    );
+    return sides;
   }
 
   /** Hali chiqmagan (chiqish kuni bugundan oldin emas) a'zolar; `any` — filial/fan bo'yicha. */
