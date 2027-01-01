@@ -68,8 +68,8 @@ beforeAll(async () => {
       startDate: '2026-10-01',
     });
   }
-  await call('POST', 'billing/invoices/generate', 'admin', { period: '2026-10' });
-  await call('POST', 'billing/invoices/generate', 'admin', { period: '2026-11' });
+  await call('POST', 'billing/invoices/generate', 'director', { period: '2026-10' });
+  await call('POST', 'billing/invoices/generate', 'director', { period: '2026-11' });
   const pay = (name: string, amount: string) =>
     call('POST', 'billing/payments', 'admin', { studentId: ids[name], amount, method: 'cash' });
   await pay('Aziz Toʻlagan', '800000');

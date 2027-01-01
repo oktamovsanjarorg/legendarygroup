@@ -21,9 +21,10 @@ import {
 } from '@lg/db';
 import { addDays, formatDateToYmd } from '@lg/domain';
 import { and, eq, inArray, like } from 'drizzle-orm';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createUserWithRole, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
+import { PermissionsService } from '../rbac/index.js';
 import { DebtRemindersService } from './debt-reminders.service.js';
 
 const TODAY = formatDateToYmd(new Date());
@@ -194,6 +195,20 @@ describe('BR-21: «N kishiga eslatish» (T-561)', () => {
     await send(all);
     await t.app.get(DebtRemindersService).processScheduledReminders();
     expect(await messages()).toHaveLength(3);
+  });
+
+  it('T-635: faqat koʻrish ruxsati (`billing.view`) bilan eslatma yuborilmaydi', async () => {
+    const spy = vi.spyOn(t.app.get(PermissionsService), 'forUser');
+    spy.mockResolvedValue(new Set(['billing.view']));
+    try {
+      expect((await call('GET', '/remind-preview')).statusCode).toBe(200);
+      const many = await call('POST', '/remind', 'admin', { studentIds: [ids['Aka']!] });
+      const one = await call('POST', `/${ids['Aka']!}/remind`);
+      expect([many.statusCode, one.statusCode]).toEqual([403, 403]);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(await messages()).toHaveLength(0);
   });
 
   it('ustoz va ota-ona: 403; boʻsh roʻyxat: 400', async () => {

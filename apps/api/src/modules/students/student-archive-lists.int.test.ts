@@ -34,7 +34,8 @@ const call = (method: 'GET' | 'POST' | 'PUT', url: string, payload?: object) =>
     url: `/api/${url}`,
     payload,
     headers: {
-      authorization: `Bearer ${tokens.get('admin') ?? ''}`,
+      // Hisobni qoʻlda faqat Director yozdiradi (T-635)
+      authorization: `Bearer ${tokens.get(url.endsWith('/generate') ? 'director' : 'admin') ?? ''}`,
       ...(url === 'billing/payments' ? { 'idempotency-key': crypto.randomUUID() } : {}),
     },
   });

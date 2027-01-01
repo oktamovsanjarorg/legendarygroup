@@ -79,7 +79,7 @@ beforeAll(async () => {
     groupId: group.json<{ id: string }>().id,
     startDate: '2026-10-01',
   });
-  const gen = await call('POST', 'billing/invoices/generate', 'admin', { period: '2026-10' });
+  const gen = await call('POST', 'billing/invoices/generate', 'director', { period: '2026-10' });
   expect(gen.statusCode).toBe(201);
 });
 
@@ -146,7 +146,7 @@ describe('BR-11/12/13: invoice holati, storno va qarz summasi', () => {
   });
 
   it('BR-12: keyingi oy invoice yaratilganda avans avtomatik qoʻllanadi', async () => {
-    const gen = await call('POST', 'billing/invoices/generate', 'admin', { period: '2026-11' });
+    const gen = await call('POST', 'billing/invoices/generate', 'director', { period: '2026-11' });
     expect(gen.statusCode).toBe(201);
     expect(await invoiceStatus('2026-11')).toBe('partially_paid');
     expect(await debtOf()).toBe('200000');

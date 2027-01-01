@@ -72,8 +72,8 @@ beforeAll(async () => {
   });
 
   // Ikki oylik invoice generatsiyasi (2026-10 va 2026-11)
-  await call('POST', 'billing/invoices/generate', 'admin', { period: '2026-10' });
-  await call('POST', 'billing/invoices/generate', 'admin', { period: '2026-11' });
+  await call('POST', 'billing/invoices/generate', 'director', { period: '2026-10' });
+  await call('POST', 'billing/invoices/generate', 'director', { period: '2026-11' });
 });
 
 afterAll(async () => {

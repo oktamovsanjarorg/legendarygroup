@@ -87,7 +87,7 @@ const Parent = ({ x }: { x: DebtorItem }) =>
 function Actions({ x, p }: { x: DebtorItem; p: DebtorsViewProps }) {
   return (
     <span className="inline-flex items-center justify-end gap-1">
-      {mayRemind(x) ? (
+      {p.canPay && mayRemind(x) ? (
         <button
           type="button"
           title={c.remind}
@@ -218,7 +218,7 @@ function Stats({ data }: { data: DebtorsViewProps['data'] }) {
 
 /** MS-08 kompyuterda: hamma qarzdor bitta jadvalda, tartib va jami — serverdan. */
 export function DebtorsTable(p: DebtorsViewProps) {
-  const remind = p.remind;
+  const remind = p.canPay ? p.remind : null;
   return (
     <DeskPage>
       <DeskHeader
