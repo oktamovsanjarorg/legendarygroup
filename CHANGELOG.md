@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.62.9](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.62.8...legendarygroup-v0.62.9) (2027-01-01)
+
+
+### Bug Fixes
+
+* **reports:** T-638 hisobot, davomat eslatmasi va QR karta yoʻqolmaydi ([#522](https://github.com/oktamovsanjarorg/legendarygroup/issues/522)) ([c4248d9](https://github.com/oktamovsanjarorg/legendarygroup/commit/c4248d9146f7647e59b6f72c240b5d9622b94268))
+
 ## [0.62.8](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.62.7...legendarygroup-v0.62.8) (2027-01-01)
 
 
