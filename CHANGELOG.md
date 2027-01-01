@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.62.1](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.62.0...legendarygroup-v0.62.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **bot:** T-629 Excel xabarida farqning sababi alohida yoziladi ([#506](https://github.com/oktamovsanjarorg/legendarygroup/issues/506)) ([54b1200](https://github.com/oktamovsanjarorg/legendarygroup/commit/54b1200feec701f2785d51c1191b9220c6a845f4))
+
 ## [0.62.0](https://github.com/oktamovsanjarorg/legendarygroup/compare/legendarygroup-v0.61.2...legendarygroup-v0.62.0) (2026-12-31)
 
 
