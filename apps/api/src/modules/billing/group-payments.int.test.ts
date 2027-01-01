@@ -5,7 +5,7 @@ import type {
   RoleCode,
 } from '@lg/contracts';
 import { closeDb, createDb, type Database, seed } from '@lg/db';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
 import { expectMoneyInvariants } from '../../test/money-invariants.js';
@@ -37,6 +37,9 @@ const debtorDays = async (name: string): Promise<number | undefined> =>
   (await call('GET', 'billing/debtors', 'admin'))
     .json<DebtorListResponse>()
     .items.find((x) => x.name === name)?.overdueDays;
+
+/** Sanalar 2026-yil oxiriga bogʻlangan — «bugun» muzlatiladi, aks holda yangi oy/yilda yiqiladi. */
+vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-15T10:00:00+05:00') });
 
 beforeAll(async () => {
   t = await createRealTestApp();
@@ -158,7 +161,8 @@ describe('GET billing/group-payments (T-225)', () => {
     expect(row(paid, 'Vali Qarzdor')).toMatchObject({ status: 'paid', toClose: '0' });
 
     const id = pay.json<{ id: string }>().id;
-    const storno = await call('POST', `billing/payments/${id}/reverse`, 'admin', {
+    // Toʻlov sanasini baza yozadi (haqiqiy kun), soat esa muzlatilgan: bekor qilish — direktor nomidan.
+    const storno = await call('POST', `billing/payments/${id}/reverse`, 'director', {
       reason: 'Xato oʻquvchiga yozilgan',
     });
     expect(storno.statusCode).toBe(201);
