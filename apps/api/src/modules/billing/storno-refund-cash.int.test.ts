@@ -186,6 +186,7 @@ describe('Storno, Refund va Kassa Yopish (T-209, FR-PAY-9, 10, BR-16, 17)', () =
         amount: '10000000',
         method: 'cash',
         reason: 'Avans yoʻq',
+        idempotencyKey: 'storno-test-refund-0',
       });
       expect(res.statusCode).toBe(409);
       expect(res.json<{ code: string }>().code).toBe('REFUND_EXCEEDS_ADVANCE');
