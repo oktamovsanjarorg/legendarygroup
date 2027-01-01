@@ -2,8 +2,10 @@ import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type {
   ApprovalListQueryInput,
   ApprovalRequest,
+  ApprovalRequestType,
   CreateApprovalRequestInput,
   DecideApprovalRequestInput,
+  Permission,
 } from '@lg/contracts';
 import { type Database, type Transaction } from '@lg/db';
 import type { Clock } from '@lg/domain';
@@ -13,12 +15,21 @@ import { DB_TOKEN } from '../../common/db/db.tokens.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import type { RequestUser } from '../auth/index.js';
 import { OutboxService } from '../outbox/index.js';
+import { PermissionsService } from '../rbac/index.js';
 import { ApprovalExecutor } from './approval-executor.service.js';
 import { ApprovalSubjects } from './approval-subjects.service.js';
 import { ApprovalsRepository, type ApprovalWithUsers } from './approvals.repository.js';
 import { serializeApproval } from './approvals.serializer.js';
 
 const EXPIRATION_HOURS = 48;
+
+/** So'rovni shu amalning o'z ruxsati ochadi: «Toʻlov» o'chiq admin ham chegirma so'ray oladi. */
+const REQUEST_PERMISSION: Readonly<Record<ApprovalRequestType, Permission>> = {
+  discount: 'discount.grant',
+  reversal: 'payment.reverse',
+  refund: 'payment.create',
+  attendance_edit: 'attendance.edit_past',
+};
 
 @Injectable()
 export class ApprovalsService {
@@ -30,6 +41,7 @@ export class ApprovalsService {
     @Inject(ApprovalExecutor) private readonly executor: ApprovalExecutor,
     @Inject(OutboxService) private readonly outbox: OutboxService,
     @Inject(ApprovalSubjects) private readonly subjects: ApprovalSubjects,
+    @Inject(PermissionsService) private readonly permissions: PermissionsService,
   ) {}
 
   async createRequest(
@@ -37,6 +49,9 @@ export class ApprovalsService {
     user: RequestUser,
     ctx: AuditContext,
   ): Promise<ApprovalRequest> {
+    const granted = await this.permissions.forUser(user.id, user.role, user.pv);
+    if (!granted.has(REQUEST_PERMISSION[input.type]))
+      throw new AppException(HttpStatus.FORBIDDEN, 'FORBIDDEN');
     const now = this.clock.now();
     const expiresAt = new Date(now.getTime() + EXPIRATION_HOURS * 60 * 60 * 1000);
 

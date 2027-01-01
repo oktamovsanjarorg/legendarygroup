@@ -2123,3 +2123,10 @@ uzun tushuntirishlar qisqardi; pul va qaytarib boʻlmaydigan ish haqidagi ogohla
 - Yopilgan oydan boshlangan muzlatish rad etiladi, kalendarda ham tanlanmaydi (ilgari puli jimgina qaytmasdi).
 - Qaytarishda ham `Idempotency-Key` majburiy; sahifa qayta ochilsa yoki soʻrov qayta tasdiqlansa — bitta qaytarish.
 - Toʻlov va uning auditi bitta tranzaksiyada. Oylik hisob oʻquvchi holatini qulf ostida oʻqiydi.
+
+### ✅ T-635 · Har amal oʻz ruxsati bilan (kod tekshiruvi, 2027-01-01)
+
+- **Talablar:** 02 §4–5, BR-2, BR-13, BR-16…BR-18, FR-AUD-1 · **Bogʻliqlik:** T-119, T-620 · **Bajaruvchi:** Claude
+- Tasdiqlash soʻrovi turining oʻz ruxsati bilan ochiladi (`RequireAnyPermission` + xizmatda tur boʻyicha): «Toʻlov» oʻchiq admin ham chegirma va bekor qilishni soʻray oladi.
+- Qarz eslatmasi yuborish — `billing.view` + `payment.create`; ruxsati yoʻqda tugma ham yoʻq. Hisobni qoʻlda yozdirish — faqat Director (oylik hisobni cron yozadi).
+- Chek yuborish/tasdiqlash/rad etish auditga bir marta yoziladi.

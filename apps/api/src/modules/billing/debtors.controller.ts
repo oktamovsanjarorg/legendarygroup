@@ -68,7 +68,7 @@ export class DebtorsController {
 
   @Post('remind')
   @HttpCode(200)
-  @RequirePermission('billing.view')
+  @RequirePermission('billing.view', 'payment.create')
   @Audit({ action: 'payment_reminder.send_many', entity: 'payment_reminder' })
   @ApiOperation({ summary: 'T-561 Koʻrib chiqilgan qarzdorlar ota-onasiga eslatma' })
   async remindMany(
@@ -79,7 +79,7 @@ export class DebtorsController {
   }
 
   @Post(':studentId/remind')
-  @RequirePermission('billing.view')
+  @RequirePermission('billing.view', 'payment.create')
   @Audit({ action: 'payment_reminder.send', entity: 'payment_reminder' })
   @ApiOperation({ summary: 'Qarzdor oʻquvchi ota-onasiga qoʻlda eslatma yuborish' })
   async remindStudent(

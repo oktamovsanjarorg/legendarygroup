@@ -18,6 +18,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createUserWithRole, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
 import { EventHandlers } from '../outbox/index.js';
+import { PermissionsService } from '../rbac/index.js';
 import { expectMoneyInvariants } from '../../test/money-invariants.js';
 import { ApprovalsRepository } from './approvals.repository.js';
 
@@ -126,6 +127,29 @@ describe('Approvals API (T-119, 02 §5)', () => {
         (await call('POST', `approvals/${r.id}/decide`, role, { decision: 'approve' })).statusCode,
       ).toBe(403);
     expect(await statusOf(r.id)).toBe('pending');
+  });
+
+  it('T-635: har tur oʻz ruxsati bilan — «Toʻlov» oʻchiq adminda ham, begona ruxsat bilan emas', async () => {
+    const p = { studentId: f.student, reason: 'Sabab bor' };
+    const bodies = {
+      'discount.grant': ['discount', { enrollmentId: f.enrollment, percent: 20, reason: p.reason }],
+      'payment.reverse': ['reversal', { paymentId: f.payment, reason: p.reason }],
+      'payment.create': ['refund', { ...p, amount: '1000', method: 'cash' }],
+      'attendance.edit_past': ['attendance_edit', { ...p, lessonId: f.lesson, status: 'excused' }],
+    } as const;
+    const keys = Object.keys(bodies) as (keyof typeof bodies)[];
+    const spy = vi.spyOn(t.app.get(PermissionsService), 'forUser');
+    try {
+      for (const own of keys)
+        for (const key of keys) {
+          spy.mockResolvedValue(new Set([own]));
+          const [type, payload] = bodies[key];
+          const res = await call('POST', 'approvals', 'admin', { type, payload, reason: p.reason });
+          expect([own, type, res.statusCode]).toEqual([own, type, own === key ? 201 : 403]);
+        }
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('soʻrovda oʻquvchi, guruh, summa va kun koʻrinadi (roʻyxatda ham)', async () => {

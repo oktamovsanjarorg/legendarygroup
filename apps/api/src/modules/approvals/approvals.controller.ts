@@ -12,7 +12,10 @@ import {
 import type { FastifyRequest } from 'fastify';
 import { NoAudit } from '../../common/audit/audit.decorator.js';
 import { auditContext } from '../../common/audit/request-context.js';
-import { RequirePermission } from '../../common/decorators/access.decorators.js';
+import {
+  RequireAnyPermission,
+  RequirePermission,
+} from '../../common/decorators/access.decorators.js';
 import { ZodBody, ZodQuery } from '../../common/decorators/zod.decorators.js';
 import { CurrentUser, type RequestUser } from '../auth/index.js';
 import { ApprovalsService } from './approvals.service.js';
@@ -45,7 +48,13 @@ export class ApprovalsController {
   }
 
   @Post()
-  @RequirePermission('payment.create')
+  // Turning o'z ruxsati — ApprovalsService.createRequest'da (REQUEST_PERMISSION)
+  @RequireAnyPermission(
+    'discount.grant',
+    'payment.reverse',
+    'payment.create',
+    'attendance.edit_past',
+  )
   @NoAudit('Handled in service transaction')
   @ApiOperation({ summary: "Yangi tasdiqlash so'rovi ochish (Admin)" })
   async create(
