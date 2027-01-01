@@ -124,6 +124,8 @@ export const errorMessages = {
     'Muzlatish kamida 14 kun boʻlishi kerak. Qisqa sababli qatnashmaslik — davomatda belgilanadi.',
   FREEZE_OUTSIDE_ENROLLMENT: 'Muzlatish davri oʻquvchining guruhdagi davri ichida boʻlishi kerak.',
   FREEZE_OVERLAP: 'Bu davrda allaqachon muzlatish bor.',
+  FREEZE_MONTH_CLOSED:
+    'Oʻtgan oy yopilgan — uning puli qaytmaydi. Muzlatishni shu oyning 1-sanasidan boshlang.',
   FREEZE_STARTED: 'Boshlangan muzlatishni bekor qilib boʻlmaydi — erta tugating.',
   LEAD_EXISTS: 'Bu telefon raqam «Qiziqqanlar»da allaqachon bor. Oʻsha yozuvni oching.',
   LEAD_CLOSED: 'Bu qiziqqan yopilgan (yozildi yoki rad etdi). Rad etganini avval qayta oching.',

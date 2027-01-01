@@ -177,9 +177,12 @@ export class StornoCashService {
     return reversal;
   }
 
-  /** FR-PAY-6: refund — faqat mavjud avans doirasida (qarz turgan pulni qaytarib bo'lmaydi). */
+  /**
+   * FR-PAY-6: refund — faqat mavjud avans doirasida (qarz turgan pulni qaytarib bo'lmaydi).
+   * `idempotencyKey` (BR-11) — bir amal bir marta: takror so'rov o'sha qaytarishni beradi.
+   */
   async refundPayment(
-    input: RefundPaymentInput,
+    { idempotencyKey, ...input }: RefundPaymentInput & { idempotencyKey: string },
     user: RequestUser,
     ctx: AuditContext,
   ): Promise<{ refundId: string; amount: string }> {
@@ -187,6 +190,12 @@ export class StornoCashService {
     const amountBig = BigInt(input.amount);
     return this.db.transaction(async (tx: Transaction) => {
       await this.balance.lockStudent(tx, input.studentId);
+      const done = await this.repo.findByIdempotencyKey(idempotencyKey, tx);
+      if (done) {
+        if (done.studentId !== input.studentId || done.amount !== -amountBig)
+          throw new AppException(HttpStatus.CONFLICT, 'IDEMPOTENCY_CONFLICT');
+        return { refundId: done.id, amount: input.amount };
+      }
       if (amountBig > (await this.balance.availableAdvance(tx, input.studentId))) {
         throw new AppException(HttpStatus.CONFLICT, 'REFUND_EXCEEDS_ADVANCE');
       }
@@ -197,6 +206,7 @@ export class StornoCashService {
           method: input.method,
           paidAt: this.clock.now(),
           receivedBy: user.id,
+          idempotencyKey,
         },
         tx,
       );

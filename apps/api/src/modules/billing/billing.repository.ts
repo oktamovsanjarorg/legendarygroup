@@ -110,8 +110,10 @@ export class BillingRepository {
   async findActiveEnrollmentsForMonth(
     monthStart: string,
     monthEnd: string,
+    /** Bitta oʻquvchi, uning qulfi ostida (hisob yozilayotgan paytdagi holat). */
+    one?: { studentId: string; tx: Transaction },
   ): Promise<ActiveEnrollmentInfo[]> {
-    return this.db
+    return (one?.tx ?? this.db)
       .select({
         enrollmentId: enrollments.id,
         studentId: enrollments.studentId,
@@ -128,6 +130,7 @@ export class BillingRepository {
       .innerJoin(groups, eq(groups.id, enrollments.groupId))
       .where(
         and(
+          one ? eq(enrollments.studentId, one.studentId) : undefined,
           lte(enrollments.startDate, monthEnd),
           or(isNull(enrollments.endDate), gte(enrollments.endDate, monthStart)),
           // Q-102: to'xtatilgan va oy boshlanishidan oldin yakunlangan guruh — hisob yo'q.

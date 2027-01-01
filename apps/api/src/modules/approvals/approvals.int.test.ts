@@ -9,15 +9,17 @@ import {
   lessons,
   notifications,
   outboxEvents,
+  payments,
   seed,
 } from '@lg/db';
 import { addDays, formatDateToYmd } from '@lg/domain';
 import { eq } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createUserWithRole, tokensForAllRoles } from '../../test/role-tokens.js';
 import { createRealTestApp, type TestApp } from '../../test/test-app.js';
 import { EventHandlers } from '../outbox/index.js';
 import { expectMoneyInvariants } from '../../test/money-invariants.js';
+import { ApprovalsRepository } from './approvals.repository.js';
 
 /** T-119, 02 §5: so'rov → Director qarori → amal bajariladi (yoki rad). */
 let t: TestApp;
@@ -200,6 +202,23 @@ describe('Approvals API (T-119, 02 §5)', () => {
       totalAdvance: string;
     }>();
     expect(BigInt(before.totalAdvance) - BigInt(after.totalAdvance)).toBe(100_000n);
+  });
+
+  it('T-633: qaror yozilmay qolib qayta tasdiqlansa — pul ikki marta qaytarilmaydi', async () => {
+    const refunds = async () =>
+      (await db.select().from(payments).where(eq(payments.studentId, f.student))).filter(
+        (p) => p.amount < 0n && p.reversalOf === null,
+      ).length;
+    const before = await refunds();
+    const refund = { studentId: f.student, amount: '50000', method: 'cash', reason: 'Qaytarish' };
+    const r = await request('refund', refund);
+    const save = vi.spyOn(t.app.get(ApprovalsRepository), 'updateDecision');
+    save.mockRejectedValueOnce(new Error('ulanish uzildi'));
+    expect((await approve(r.id)).statusCode).toBe(500);
+    expect(await statusOf(r.id)).toBe('pending');
+    expect((await approve(r.id)).statusCode).toBe(201);
+    save.mockRestore();
+    expect((await refunds()) - before).toBe(1);
   });
 
   it('storno (BR-16): kechagi toʻlov bekor qilinadi; qayta qaror — 409', async () => {

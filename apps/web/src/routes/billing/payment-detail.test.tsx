@@ -81,6 +81,8 @@ describe('W-17 Toʻlov tafsiloti (T-205, BR-16, BR-17)', () => {
       expect(calls.find((c) => c.method === 'POST')).toEqual({
         method: 'POST',
         path: '/approvals',
+        // BR-11: qayta bosish ikkinchi qaytarish yozmasin
+        idempotencyKey: expect.any(String) as string,
         body: {
           type: 'refund',
           payload: {
