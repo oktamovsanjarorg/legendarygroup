@@ -6,11 +6,24 @@ import { CLOCK_TOKEN } from '../../common/clock/clock.tokens.js';
 import { BotBlocksService } from '../bot-blocks/index.js';
 import { NotificationsService } from '../notifications/index.js';
 import { EventHandlers } from '../outbox/index.js';
-import { AnnouncementAudienceRepository } from './announcement-audience.repository.js';
+import { AnnouncementAudienceService, type AudienceSpec } from './announcement-audience.service.js';
 import { AnnouncementsRepository } from './announcements.repository.js';
 
 /** `failedReason`: markaz sozlamasida bu tomonga e'lon o'chirilgan (T-568). */
 export const OPTED_OUT = 'OPTED_OUT';
+
+/** E'lon yozuvidan auditoriya tavsifi (yaratishda `filters`ga saqlangan). */
+function specOf(a: AnnouncementRow): AudienceSpec {
+  const f = (a.filters ?? {}) as Partial<AudienceSpec>;
+  return {
+    targetType: a.targetType,
+    targetId: a.targetId,
+    recipients: f.recipients ?? 'guardians',
+    groupIds: f.groupIds ?? [],
+    place: f.place ?? null,
+    subject: f.subject ?? null,
+  };
+}
 
 /**
  * E'lon yuborish (T-139, FR-RPT-5/6): har qabul qiluvchi uchun bitta bildirishnoma (dedupe —
@@ -24,8 +37,7 @@ export class AnnouncementDispatcher implements OnModuleInit {
     @Inject(NotificationsService) private readonly notifications: NotificationsService,
     @Inject(CLOCK_TOKEN) private readonly clock: Clock,
     @Inject(BotBlocksService) private readonly botBlocks: BotBlocksService,
-    @Inject(AnnouncementAudienceRepository)
-    private readonly audience: AnnouncementAudienceRepository,
+    @Inject(AnnouncementAudienceService) private readonly audience: AnnouncementAudienceService,
   ) {}
 
   onModuleInit(): void {
@@ -37,12 +49,14 @@ export class AnnouncementDispatcher implements OnModuleInit {
   private async dispatch(id: string): Promise<void> {
     const row = await this.repo.findById(id);
     if (!row) return;
+    const spec = specOf(row.announcement);
+    if (row.announcement.scheduledAt) await this.syncAudience(id, spec);
     const queued = (await this.repo.findRecipients(id)).filter(
       (r) => r.notificationId === null && r.status === 'queued',
     );
     // T-523: rejalashtirilgan vaqtgacha botni bloklaganlar — yuborilmaydi, «bloklagan» deb hisoblanadi.
     const userIds = queued.map((r) => r.userId);
-    const students = await this.audience.studentUsersAmong(userIds);
+    const sides = await this.audience.sidesOf(userIds, spec.recipients);
     const blocked = await this.botBlocks.blockedAmong(userIds);
     for (const r of queued) {
       if (blocked.has(r.userId))
@@ -50,9 +64,23 @@ export class AnnouncementDispatcher implements OnModuleInit {
           status: 'blocked',
           failedReason: BOT_BLOCKED_REASON,
         });
-      else await this.sendOne(row.announcement, r, students.has(r.userId) ? 'student' : 'guardian');
+      else await this.sendOne(row.announcement, r, sides.get(r.userId) ?? 'guardian');
     }
     await this.repo.markCompleted(id, this.clock.now());
+  }
+
+  /** Rejalashtirilgan e'lon: orada uzilgan/arxivlangan olmaydi, yangi qo'shilgan oladi. */
+  private async syncAudience(id: string, spec: AudienceSpec): Promise<void> {
+    const { now, keep } = await this.audience.refresh(spec);
+    await this.repo.syncRecipients(
+      id,
+      keep,
+      now.map((r) => ({
+        userId: r.userId,
+        recipientName: r.guardianName,
+        recipientPhone: r.phone,
+      })),
+    );
   }
 
   private async sendOne(
@@ -60,12 +88,13 @@ export class AnnouncementDispatcher implements OnModuleInit {
     r: AnnouncementRecipientRow,
     audience: NoticeAudience,
   ): Promise<void> {
-    const notificationId = await this.notifications.notify({
+    const dedupeKey = `announcement-${a.id}-${r.userId}`;
+    const sent = await this.notifications.notify({
       userId: r.userId,
       type: 'announcement',
       audience,
       branchId: a.branchId,
-      dedupeKey: `announcement-${a.id}-${r.userId}`,
+      dedupeKey,
       payload: {
         night: 'defer',
         title: a.title,
@@ -73,6 +102,8 @@ export class AnnouncementDispatcher implements OnModuleInit {
         ...(a.fileId ? { fileId: a.fileId, fileType: a.fileType, fileName: a.title } : {}),
       },
     });
+    // `null` — o'chirilgan yoki oldingi urinishda ketgan: ketgani bo'lsa, o'shaning holati olinadi
+    const notificationId = sent ?? (await this.notifications.idByKey(dedupeKey));
     const d = notificationId
       ? (await this.notifications.deliveryOf([notificationId])).get(notificationId)
       : undefined;

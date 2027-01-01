@@ -245,8 +245,8 @@ export class DebtorsRepository {
     return map;
   }
 
-  /** Shu paytdan beri qo'lda eslatma yuborilgan o'quvchilar. */
-  async findManuallyReminded(studentIds: string[], since: Date): Promise<Set<string>> {
+  /** Shu paytdan beri eslatma ketgan o'quvchilar: qo'lda yoki avtomatik (BR-21: kuniga bitta). */
+  async findReminded(studentIds: string[], since: Date): Promise<Set<string>> {
     if (studentIds.length === 0) return new Set();
     const rows = await this.db
       .select({ studentId: paymentReminders.studentId })
@@ -254,7 +254,7 @@ export class DebtorsRepository {
       .where(
         and(
           inArray(paymentReminders.studentId, studentIds),
-          eq(paymentReminders.type, 'manual'),
+          ne(paymentReminders.type, CALL_REMINDER),
           gte(paymentReminders.sentAt, since),
         ),
       );

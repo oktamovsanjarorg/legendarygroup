@@ -65,6 +65,22 @@ export class NotificationsRepository {
     return row;
   }
 
+  /** Navbatga tushmay qolgan (`reason`) yozuvni qaytadan `queued` qiladi — atomik, bittasi oladi. */
+  async reclaim(dedupeKey: string, reason: string) {
+    const [row] = await this.db
+      .update(notifications)
+      .set({ status: 'queued', failedReason: null, updatedAt: sql`now()` })
+      .where(
+        and(
+          eq(notifications.dedupeKey, dedupeKey),
+          eq(notifications.status, 'failed'),
+          eq(notifications.failedReason, reason),
+        ),
+      )
+      .returning();
+    return row;
+  }
+
   /** Kalit prefiksi bo'yicha yuborilgan Telegram kartalar (bir hodisa — bir necha xodimga). */
   async findSentCardsByPrefix(prefix: string) {
     return this.db

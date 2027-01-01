@@ -106,7 +106,7 @@ export class NotificationsService {
       dedupeKey: params.dedupeKey,
     });
 
-    if (!notif) return null;
+    if (!notif) return this.resume(params.dedupeKey);
 
     if (user.telegramId) {
       await this.enqueue(notif, recipient, params.dedupeKey);
@@ -120,6 +120,19 @@ export class NotificationsService {
     // Telegram bog'lanmagan — yuborib bo'lmaydi: W-22 da ko'rinadi, bog'langach qayta yuboriladi.
     await this.repo.updateStatus(notif.id, 'failed', { failedReason: NO_TELEGRAM });
     return notif.id;
+  }
+
+  /**
+   * Takror kalit: odatda xabar ketgan (`null`). Navbat (Redis) uzilgan paytda yozilgani esa hech
+   * qachon ketmagan — hodisa qayta ishlanganda oʻsha yozuv navbatga qoʻyiladi, xabar yoʻqolmaydi.
+   */
+  private async resume(dedupeKey: string | undefined): Promise<string | null> {
+    if (!dedupeKey) return null;
+    const row = await this.repo.reclaim(dedupeKey, ENQUEUE_FAILED);
+    if (!row) return null;
+    if (row.channel === 'sms') await this.enqueueSms(row, dedupeKey);
+    else await this.enqueue(row, row.recipient, dedupeKey);
+    return row.id;
   }
 
   /**
@@ -336,6 +349,11 @@ export class NotificationsService {
       attempts: r.attempts,
       createdAt: r.createdAt.toISOString(),
     }));
+  }
+
+  /** Shu kalit bilan yozilgan xabar (yuborilgan-yuborilmagani `deliveryOf`da). */
+  async idByKey(dedupeKey: string): Promise<string | null> {
+    return (await this.repo.findByDedupeKey(dedupeKey))?.id ?? null;
   }
 
   /** Yetkazish holati (e'lon statistikasi uchun — boshqa modul jadvalga to'g'ridan-to'g'ri kirmaydi). */
