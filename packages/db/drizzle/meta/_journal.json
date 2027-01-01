@@ -540,6 +540,13 @@
       "when": 1798669307250,
       "tag": "0076_archived_records",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1798832064064,
+      "tag": "0077_allocation_moves",
+      "breakpoints": true
     }
   ]
 }

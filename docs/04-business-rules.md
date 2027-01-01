@@ -62,7 +62,7 @@
   - `PERCENT`: guruh(lar)dan tushgan summadan `P%`;
   - `MIXED`: `F + P%`;
   - qo'shimcha: `PER_LESSON` stavka — o'rinbosar sifatida o'tilgan darslar uchun.
-- **BR-24** Foiz bazasi (standart): ustoz guruhlari invoice'lariga **taqsimlangan** to'lovlar ⚠️. Hisob oyi yopilgandan (`APPROVED`) keyin o'tgan oy qarzi to'lansa — u o'sha yopilgan hisobni o'zgartirmaydi, balki **joriy ochiq hisobga** "o'tgan davr tuzatishi (YYYY-MM)" qatori sifatida qo'shiladi (BR-27 bilan mos). Muqobil (sozlama): hisoblangan summa.
+- **BR-24** Foiz bazasi (standart): ustoz guruhlari invoice'lariga **taqsimlangan** to'lovlar ⚠️. Hisob oyi yopilgandan (`APPROVED`) keyin o'tgan oy qarzi to'lansa — u o'sha yopilgan hisobni o'zgartirmaydi, balki **joriy ochiq hisobga** "o'tgan davr tuzatishi (YYYY-MM)" qatori sifatida qo'shiladi (BR-27 bilan mos). Hisob tuzatilib bo'shagan pul bo'shagan kuni bazadan ayriladi, qayta qo'llangani qo'shiladi: bir pul ikki oyda sanalmaydi (T-636). Muqobil (sozlama): hisoblangan summa.
 - **BR-25** Ustoz o'tmagan dars (o'rinbosar o'tgan): fiks qism `F − prorate(F, o'rinbosar o'tgan darslar, rejalashtirilgan darslar)` bo'ladi, o'rinbosar `PER_LESSON` oladi ⚠️.
 - **BR-26** Jarima/bonus — Director qo'lda, sabab bilan.
 - **BR-27** Oylik hisob holatlari: `DRAFT → APPROVED → PAID`. `APPROVED`dan keyin o'zgartirish — faqat tuzatish yozuvi (keyingi oyga).
